@@ -71,6 +71,28 @@ def _release_workflow(catalog, repository: Repository) -> str | None:
     return None
 
 
+def _release_is_stale(status: github.ReleaseStatus | None) -> bool:
+    if status is None:
+        return False
+    commits = status.commits_since
+    return (
+        status.state in {"behind", "diverged"}
+        and isinstance(commits, int)
+        and not isinstance(commits, bool)
+        and commits >= github.RELEASE_STALE_COMMITS
+    )
+
+
+def _stale_repositories(
+    repositories: tuple[Repository, ...], releases: dict[str, github.ReleaseStatus]
+) -> tuple[Repository, ...]:
+    return tuple(
+        repository
+        for repository in repositories
+        if _release_is_stale(releases.get(str(repository.id)))
+    )
+
+
 def _color(state: RepoState) -> str:
     return {
         _STATE_EXISTS: "32",
@@ -247,6 +269,15 @@ def _release(args: argparse.Namespace) -> int:
     catalog = common.default_catalog()
     repositories = common.select_repositories(catalog, args.repo, args.tag)
     remotes = github.remote_metadata(repositories)
+    if not args.repo and not args.tag:
+        releases = github.release_status(repositories, remotes)
+        selected = _stale_repositories(repositories, releases)
+        print(
+            f"release: {len(selected)} of {len(repositories)} repositories have a release "
+            f"at least {github.RELEASE_STALE_COMMITS} commits behind",
+            file=sys.stderr,
+        )
+        repositories = selected
     targets = [
         ReleaseTarget(
             repository=repository,

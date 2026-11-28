@@ -1489,6 +1489,7 @@ def upstream_status(
 
 
 RELEASE_CACHE_TTL_SECONDS = 3600
+RELEASE_STALE_COMMITS = 10
 _RELEASE_STATES = ("up-to-date", "behind", "diverged", "no-releases", "unknown")
 
 

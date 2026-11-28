@@ -164,5 +164,12 @@ each selected checkout's current branch when it is ahead of its origin upstream 
 anything else with a reason. `topics apply`
 replaces GitHub topics with the catalog's complete tag set.
 
+`release` without `--repo`/`--tag` selects repositories by release age: the release `status`
+reports (`behind` or `diverged`, with at least `RELEASE_STALE_COMMITS` commits since it). The
+threshold is shared from `github.py` with status's surfacing rule. Explicit selectors bypass
+the filter so an up-to-date repository can be released on demand. Release then dispatches a
+recognized release or prerelease workflow on the default branch, reuses a matching run, and
+skips repositories without one.
+
 `pins refresh`, the musl toolchain lock, and the canonical musl image are described in
 [fleet](fleet.md#pins) and [policy development](policy-development.md#musl-toolchain-lock).

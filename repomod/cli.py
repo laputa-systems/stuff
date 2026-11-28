@@ -24,7 +24,7 @@ from repomod.cmd.sync import _sync
 from repomod.cmd.tools import _tools
 from repomod.cmd.topics import _topics
 from repomod.git import GitError
-from repomod.github import GitHubError
+from repomod.github import RELEASE_STALE_COMMITS, GitHubError
 from repomod.policy import PolicyError
 
 OWNED_TOOL_FOOTER = """\
@@ -200,8 +200,12 @@ def _parser() -> argparse.ArgumentParser:
     merge.add_argument("--workers", help="maximum concurrent operations", type=int, default=4)
 
     release = commands.add_parser(
-        "release", epilog="Examples:\n  repomod release --repo laputa-systems/stuff",
-        help="trigger release builds for the current default-branch HEAD and poll until green",
+        "release",
+        epilog="Examples:\n  repomod release\n  repomod release --repo laputa-systems/stuff",
+        help=(
+            f"trigger release builds for the current default-branch HEAD and poll until green; "
+            f"without --repo/--tag, target releases at least {RELEASE_STALE_COMMITS} commits behind"
+        ),
     )
     _filters(release)
 

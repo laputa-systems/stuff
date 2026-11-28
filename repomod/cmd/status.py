@@ -340,7 +340,7 @@ def _release_surfaced(row: dict[str, object]) -> bool:
         release.get("state") == "behind"
         and isinstance(commits, int)
         and not isinstance(commits, bool)
-        and commits >= 10
+        and commits >= github.RELEASE_STALE_COMMITS
     )
 
 
