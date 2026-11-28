@@ -148,6 +148,27 @@ name = "jaq-x86_64-unknown-linux-musl.tar.xz"
 size = 959540
 sha256 = "47ab25725dd0dc99643bd3151b88fed7105a1ff45da247619f6debde17bd6765"
 
+[tools.ast-grep]
+repository = "laputa-systems/ast-grep"
+tag = "release-ece6c9546dd52b2644d217c66bf107c08b83b87f"
+product = "ast-grep"
+version = ""
+
+[tools.ast-grep.assets.aarch64-apple-darwin]
+name = "ast-grep-aarch64-apple-darwin.tar.xz"
+size = 5495484
+sha256 = "52a171a8df49bfb9c4dd11e382b76428242a7e18f2aae67084926ce51bdde6cd"
+
+[tools.ast-grep.assets.aarch64-unknown-linux-musl]
+name = "ast-grep-aarch64-unknown-linux-musl.tar.xz"
+size = 4967408
+sha256 = "7281d4bf4ea3ef106bbe6c3a8dfd3224ee5afb925dd3944306ef5ce7ad7a3b44"
+
+[tools.ast-grep.assets.x86_64-unknown-linux-musl]
+name = "ast-grep-x86_64-unknown-linux-musl.tar.xz"
+size = 5434772
+sha256 = "ec3a987d0df0b8dded39ab4771eb0ec53f7cf5529fa1a29672f79f5621221844"
+
 [tools.llvm]
 repository = "laputa-systems/llvm-prebuilt-musl"
 tag = "release-b29e4d07a2b9a5e72319b37429cf375149212755"
