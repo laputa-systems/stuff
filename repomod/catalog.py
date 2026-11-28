@@ -46,7 +46,15 @@ LANGUAGE_TAGS = frozenset(
 PUBLISHING_TAGS = frozenset({"crates-io", "pypi", "npm"})
 PLATFORM_TAGS = frozenset({"linux", "macos"})
 FORK_TAGS = frozenset({"fork", "fork-diverged"})
-TAGS = PRIMARY_TAGS | LANGUAGE_TAGS | PUBLISHING_TAGS | PLATFORM_TAGS | FORK_TAGS
+CI_EXEMPT_TAG = "exempt-ci"
+TAGS = (
+    PRIMARY_TAGS
+    | LANGUAGE_TAGS
+    | PUBLISHING_TAGS
+    | PLATFORM_TAGS
+    | FORK_TAGS
+    | frozenset({CI_EXEMPT_TAG})
+)
 REPOSITORY_IGNORE = "IGNORE"
 _IDENTIFIER = re.compile(r"[A-Za-z0-9_.-]+\Z")
 DEPENDENCY_IGNORE_PREFIX = "audit-upgrades:"

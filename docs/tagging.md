@@ -7,6 +7,12 @@ publishes the exact catalog tag set.
 `IGNORE` excludes a repository from management and discovery. It is not a GitHub topic.
 Other tags may remain on an ignored repository for later use.
 
+`exempt-ci` hides a repository's CI results from `status`, `status --failed`, and the
+dependency dashboard CI strip, while `status --json` still reports the true `ci_state`.
+It does not change workflow policy, excuse a missing workflow, or make a red pull request
+mergeable. Use it for heavy work whose CI is knowingly red, and remove it when CI is green.
+Unlike `IGNORE`, `topics apply` publishes `exempt-ci` as a GitHub topic.
+
 No tag marks a repository as private. GitHub's visibility decides, and repomod caches it for an hour
 at `$XDG_CACHE_HOME/repomod/visibility.json` (default `~/.cache/repomod/visibility.json`).
 Reporting commands (`status`, `lint`, `deps report`,

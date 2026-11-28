@@ -120,7 +120,9 @@ successful release (latest published GitHub Release, or newest version tag when 
 repository has no releases). Passing repositories and passing workflow entries are omitted.
 `--json` still reports every selected repository. `status --offline` reads cached CI, upstream,
 and release data without network calls. `--failed` narrows the report to CI failures, conflicting
-pull requests, and forks behind their upstream.
+pull requests, and forks behind their upstream. Repositories tagged `exempt-ci` keep their true
+`ci_state` in JSON but do not surface CI failures in the text report or `--failed`; see
+[tagging semantics](tagging.md).
 
 ```sh
 uv run repomod status --offline

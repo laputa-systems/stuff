@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from repomod import github
-from repomod.catalog import CatalogError, repository_path
+from repomod.catalog import CI_EXEMPT_TAG, CatalogError, repository_path
 from repomod.git import branch_checked_out_time, oldest_unpushed_commit_time, status
 from repomod.types import (
     Catalog,
@@ -358,32 +358,33 @@ def status_items(row: dict[str, object], ci: CiResult) -> tuple[StatusItem, ...]
         local = str(row["local"])
         color = _local_color(local, row.get("stale_local_work") is True)
         items.append(StatusItem(StatusArea.LOCAL, local, StatusLevel(color)))
-    failed_workflows = ci.workflows is not None and any(
-        workflow.state == "failed" for workflow in ci.workflows
-    )
-    if ci.state not in {"passed", "none"} and not (ci.state == "failed" and failed_workflows):
-        items.append(
-            StatusItem(
-                StatusArea.CI,
-                _ci_label(ci),
-                StatusLevel(_state_color(ci.state)),
-                running=ci.state == "pending",
-            )
+    if row.get("ci_exempt") is not True:
+        failed_workflows = ci.workflows is not None and any(
+            workflow.state == "failed" for workflow in ci.workflows
         )
-    if ci.workflows is None:
-        items.append(StatusItem(StatusArea.WORKFLOWS, "unavailable", StatusLevel.ATTENTION))
-    else:
-        items.extend(
-            StatusItem(
-                StatusArea.WORKFLOWS,
-                f"{_workflow_label(workflow.state)} {workflow.name}",
-                StatusLevel(_state_color(workflow.state)),
-                workflow.url,
-                running=workflow.state == "pending",
+        if ci.state not in {"passed", "none"} and not (ci.state == "failed" and failed_workflows):
+            items.append(
+                StatusItem(
+                    StatusArea.CI,
+                    _ci_label(ci),
+                    StatusLevel(_state_color(ci.state)),
+                    running=ci.state == "pending",
+                )
             )
-            for workflow in ci.workflows
-            if _workflow_surfaced(workflow)
-        )
+        if ci.workflows is None:
+            items.append(StatusItem(StatusArea.WORKFLOWS, "unavailable", StatusLevel.ATTENTION))
+        else:
+            items.extend(
+                StatusItem(
+                    StatusArea.WORKFLOWS,
+                    f"{_workflow_label(workflow.state)} {workflow.name}",
+                    StatusLevel(_state_color(workflow.state)),
+                    workflow.url,
+                    running=workflow.state == "pending",
+                )
+                for workflow in ci.workflows
+                if _workflow_surfaced(workflow)
+            )
     requests = row.get("open_prs")
     if isinstance(requests, list):
         items.extend(
@@ -548,6 +549,7 @@ def collect_status(
             "ci_cached": ci_result.cached,
             "ci_age_seconds": ci_result.age_seconds,
             "ci_error": ci_result.error,
+            "ci_exempt": CI_EXEMPT_TAG in repository.tags,
             "workflows": (
                 [
                     {"name": workflow.name, "state": workflow.state, "url": workflow.url}
@@ -592,10 +594,15 @@ def _status(args: argparse.Namespace) -> int:
         rows = [
             row
             for row in rows
-            if row["ci_state"] == "failed"
-            or any(
-                workflow.state == "failed"
-                for workflow in ci[str(row["repository"])].workflows or ()
+            if (
+                row.get("ci_exempt") is not True
+                and (
+                    row["ci_state"] == "failed"
+                    or any(
+                        workflow.state == "failed"
+                        for workflow in ci[str(row["repository"])].workflows or ()
+                    )
+                )
             )
             or _has_conflicting_pr(row)
             or _upstream_behind(row)
@@ -606,8 +613,11 @@ def _status(args: argparse.Namespace) -> int:
     status_text(rows, ci)
     if args.details:
         visible = {str(row["repository"]) for row in rows}
+        exempt = {
+            str(row["repository"]) for row in rows if row.get("ci_exempt") is True
+        }
         for name in sorted(visible, key=str.casefold):
-            if ci[name].error is not None:
+            if name not in exempt and ci[name].error is not None:
                 print(f"  {name}: CI detail: {ci[name].error}", file=sys.stderr)
             for row in rows:
                 if str(row["repository"]) != name:
@@ -621,7 +631,7 @@ def _status(args: argparse.Namespace) -> int:
                 release: Any = row.get("release")
                 if isinstance(release, dict) and isinstance(release.get("error"), str):
                     print(f"  {name}: release detail: {release['error']}", file=sys.stderr)
-            for check in ci[name].checks:
+            for check in () if name in exempt else ci[name].checks:
                 if check.state in {"failure", "failed", "error", "timed_out", "action_required", "startup_failure"}:
                     print(f"  {name}: {check.name} {check.state} {check.url or ''}", file=sys.stderr)
             for row in rows:
