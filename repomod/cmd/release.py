@@ -27,6 +27,7 @@ _STATE_PASSED = "passed"
 _STATE_FAILED = "failed"
 _STATE_SKIPPED = "skipped"
 _STATE_ERROR = "error"
+_STATE_BLOCKED = "blocked"
 
 
 @dataclass(slots=True)
@@ -46,7 +47,14 @@ class ReleaseTarget:
 
     @property
     def done(self) -> bool:
-        return self.state in {_STATE_EXISTS, _STATE_PASSED, _STATE_FAILED, _STATE_SKIPPED, _STATE_ERROR}
+        return self.state in {
+            _STATE_EXISTS,
+            _STATE_PASSED,
+            _STATE_FAILED,
+            _STATE_SKIPPED,
+            _STATE_ERROR,
+            _STATE_BLOCKED,
+        }
 
 
 def _release_workflow(catalog, repository: Repository) -> str | None:
@@ -101,6 +109,7 @@ def _color(state: RepoState) -> str:
         _STATE_DISPATCHED: "33",
         _STATE_FAILED: "31",
         _STATE_ERROR: "31",
+        _STATE_BLOCKED: "31",
         _STATE_SKIPPED: "90",
     }.get(state, "90")
 
@@ -152,6 +161,18 @@ def _attach_run(target: ReleaseTarget) -> bool:
     return False
 
 
+def _ci_gate_detail(repository: Repository, remote: RemoteRepository) -> str | None:
+    name = str(repository.id)
+    ci = github.ci_status((repository,), {name: remote}, refresh=True)[name]
+    if ci.error is not None:
+        return f"CI unavailable: {ci.error}"
+    if ci.sha != remote.sha:
+        return "CI result is not for the default branch tip"
+    if ci.state != "passed":
+        return f"CI on {str(remote.sha)[:12]} is {ci.state}"
+    return None
+
+
 def _dispatch_target(catalog, target: ReleaseTarget) -> None:
     target.workflow = _release_workflow(catalog, target.repository)
     if target.workflow is None:
@@ -173,6 +194,11 @@ def _dispatch_target(catalog, target: ReleaseTarget) -> None:
             if remote is not None and remote.error is not None and remote.error != ""
             else "default branch HEAD unavailable"
         )
+        return
+    gate = _ci_gate_detail(target.repository, remote)
+    if gate is not None:
+        target.state = _STATE_BLOCKED
+        target.detail = gate
         return
     target.tag = f"release-{remote.sha}"
     try:
@@ -315,7 +341,11 @@ def _release(args: argparse.Namespace) -> int:
             time.sleep(_POLL_INTERVAL_SECONDS)
 
     passed = sum(1 for target in targets if target.state in {_STATE_EXISTS, _STATE_PASSED})
-    failed = sum(1 for target in targets if target.state in {_STATE_FAILED, _STATE_ERROR})
+    failed = sum(
+        1
+        for target in targets
+        if target.state in {_STATE_FAILED, _STATE_ERROR, _STATE_BLOCKED}
+    )
     skipped = sum(1 for target in targets if target.state == _STATE_SKIPPED)
     print(f"summary: ok {passed}; failed {failed}; skipped {skipped}")
     return 1 if failed else 0

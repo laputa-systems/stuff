@@ -8,7 +8,7 @@ import pytest
 from repomod import github
 from repomod.catalog import load_catalog
 from repomod.cmd import release as release_cmd
-from repomod.types import RemoteRepository, RepoId, Repository
+from repomod.types import CiResult, CiState, RemoteRepository, RepoId, Repository
 
 
 def repository(name: str) -> Repository:
@@ -83,6 +83,61 @@ def test_release_without_selectors_targets_only_stale_repositories(
     assert release_cmd._release(argparse.Namespace(repo=[], tag=[])) == 0
     assert dispatched == ["acme/old"]
     assert "1 of 3 repositories" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("state", "sha", "error", "expected"),
+    [
+        ("passed", "a" * 40, None, None),
+        ("failed", "a" * 40, None, "CI on aaaaaaaaaaaa is failed"),
+        ("pending", "a" * 40, None, "CI on aaaaaaaaaaaa is pending"),
+        ("none", "a" * 40, None, "CI on aaaaaaaaaaaa is none"),
+        ("passed", "b" * 40, None, "CI result is not for the default branch tip"),
+        ("passed", "a" * 40, "API down", "CI unavailable: API down"),
+    ],
+)
+def test_ci_gate_requires_passed_results_on_the_tip(
+    monkeypatch: pytest.MonkeyPatch,
+    state: CiState,
+    sha: str,
+    error: str | None,
+    expected: str | None,
+) -> None:
+    remote = RemoteRepository("acme/old", "main", "a" * 40, False)
+    result = CiResult("acme/old", "main", sha, state, (), error=error)
+    monkeypatch.setattr(
+        github, "ci_status", lambda repositories, remotes, **kwargs: {"acme/old": result}
+    )
+
+    assert release_cmd._ci_gate_detail(repository("old"), remote) == expected
+
+
+def test_dispatch_is_blocked_when_ci_is_red(monkeypatch: pytest.MonkeyPatch) -> None:
+    remote = RemoteRepository("acme/old", "main", "a" * 40, False)
+    target = release_cmd.ReleaseTarget(
+        repository=repository("old"),
+        workflow=None,
+        remote=remote,
+        tag=None,
+        state=release_cmd._STATE_SKIPPED,
+        detail="pending",
+    )
+    result = CiResult("acme/old", "main", "a" * 40, "failed", ())
+    monkeypatch.setattr(release_cmd, "_release_workflow", lambda catalog, repository: "release.yml")
+    monkeypatch.setattr(
+        github, "ci_status", lambda repositories, remotes, **kwargs: {"acme/old": result}
+    )
+
+    def forbidden(*args: object, **kwargs: object) -> None:
+        pytest.fail("a red commit must not reach dispatch or tag checks")
+
+    monkeypatch.setattr(github, "dispatch_workflow", forbidden)
+    monkeypatch.setattr(github, "release_tag_exists", forbidden)
+
+    release_cmd._dispatch_target(None, target)
+
+    assert target.state == release_cmd._STATE_BLOCKED
+    assert target.detail == "CI on aaaaaaaaaaaa is failed"
 
 
 def test_release_with_explicit_repo_bypasses_release_age_filter(
