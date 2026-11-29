@@ -13,6 +13,8 @@ respawn_period=60
 output_log="/var/log/stuff-native/replica-sync.log"
 error_log="/var/log/stuff-native/replica-sync.log"
 retry="TERM/30/KILL/5"
+export REPLICA_SYNC_ENV=/etc/stuff-native/replica-sync.env
+export REPLICA_SYNC_LEDGER_DIR=/var/lib/stuff-native/replica-sync
 
 depend() {
 	need net
@@ -21,5 +23,5 @@ depend() {
 start_pre() {
 	[ -r /etc/stuff-native/replica-sync.env ] || { eerror "missing /etc/stuff-native/replica-sync.env"; return 1; }
 	[ -x /opt/stuff-native/replica-sync/replica-sync.sh ] || { eerror "missing replica-sync.sh"; return 1; }
-	/bin/mkdir -p /var/lib/openorange/replica-sync
+	/bin/mkdir -p /var/log/stuff-native "$REPLICA_SYNC_LEDGER_DIR"
 }

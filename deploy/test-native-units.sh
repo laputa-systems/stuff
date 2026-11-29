@@ -20,9 +20,15 @@ fi
 
 grep -q 'env-file /etc/stuff-native/store.env' deploy/native/store.openrc || fail "store env file is not root-only external"
 grep -q '/etc/stuff-native/replica-sync.env' deploy/native/replica-sync.openrc || fail "replica env file is not root-only external"
-grep -q '/var/lib/openorange/store/data:/data' deploy/native/store.openrc || fail "store data path changed"
+grep -q '/var/lib/stuff-native/store/data:/data' deploy/native/store.openrc || fail "store data path changed"
 grep -q '\-lt 90' deploy/native/store.openrc || fail "store readiness window is shorter than the live store's 90s"
 grep -q '/var/log/stuff-native' deploy/native/store.openrc || fail "store log directory is not created"
+rg -q '127.0.0.1:7070:7070' deploy/native/store.openrc || fail "store host listener is not loopback"
+rg -q '^export REPLICA_SYNC_ENV=/etc/stuff-native/' deploy/native/replica-sync.openrc || fail "replica sync does not use the native env"
+rg -q '^export REPLICA_SYNC_LEDGER_DIR=/var/lib/stuff-native/' deploy/native/replica-sync.openrc || fail "replica sync does not use the native ledger"
+if rg -n '172\.29\.80\.|/rivet' deploy/native/edge/Caddyfile; then
+  fail "native edge still refers to retired routes"
+fi
 
 digest=$(python3 -c 'import json; d=json.load(open("deploy/openorange/images.lock.json")); print(d["images"]["store"]["index_digest"])')
 grep -q "$digest" deploy/native/store.openrc || fail "store image pin drifted from images.lock.json"
@@ -32,7 +38,7 @@ import json, pathlib
 lock = json.load(open("deploy/openorange/images.lock.json"))
 pins = lock["images"]
 expected = {
-    "deploy/native/edge/caddy.openrc": lock["local_builds"]["caddy"]["tag"],
+    "deploy/native/edge/caddy.openrc": lock["local_builds"]["caddy"]["tag"].replace("openorange/", "stuff-native/"),
     "deploy/native/edge/dns.openrc": "docker.io/coredns/coredns@" + pins["coredns"]["index_digest"],
     "deploy/native/edge/tunnel.openrc": "docker.io/cloudflare/cloudflared@" + pins["cloudflared"]["index_digest"],
 }
