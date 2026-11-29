@@ -171,19 +171,19 @@ sha256 = "ec3a987d0df0b8dded39ab4771eb0ec53f7cf5529fa1a29672f79f5621221844"
 
 [tools.llvm]
 repository = "laputa-systems/llvm-prebuilt-musl"
-tag = "release-b29e4d07a2b9a5e72319b37429cf375149212755"
+tag = "release-0f53cf4d70cd763315fac18edadff298453c0542"
 product = "llvm"
 version = "23.1.5"
 
 [tools.llvm.assets.aarch64-unknown-linux-musl]
 name = "llvm-23.1.5-aarch64-unknown-linux-musl.tar.xz"
-size = 94369760
-sha256 = "4d8b637d65ed0299c8b7852c1e7e1d41f7141346ce31e707f0975ff67460121e"
+size = 94329044
+sha256 = "cde3d7c0d2f8d198d373f52c664d88c815bf2522ef1f913dea0627ea9edf63ef"
 
 [tools.llvm.assets.x86_64-unknown-linux-musl]
 name = "llvm-23.1.5-x86_64-unknown-linux-musl.tar.xz"
-size = 101344736
-sha256 = "de3f6d0ad089391482147c61648c511c500b25289132fe7f2c446a0905406d2a"
+size = 101373220
+sha256 = "5d5b7ab23f4517a04bda60ce84a24d0f37c685206d900884ae84c801859165f4"
 
 
 [tools.mold]
