@@ -21,6 +21,8 @@ fi
 grep -q 'env-file /etc/stuff-native/store.env' deploy/native/store.openrc || fail "store env file is not root-only external"
 grep -q '/etc/stuff-native/replica-sync.env' deploy/native/replica-sync.openrc || fail "replica env file is not root-only external"
 grep -q '/var/lib/openorange/store/data:/data' deploy/native/store.openrc || fail "store data path changed"
+grep -q '\-lt 90' deploy/native/store.openrc || fail "store readiness window is shorter than the live store's 90s"
+grep -q '/var/log/stuff-native' deploy/native/store.openrc || fail "store log directory is not created"
 
 digest=$(python3 -c 'import json; d=json.load(open("deploy/openorange/images.lock.json")); print(d["images"]["store"]["index_digest"])')
 grep -q "$digest" deploy/native/store.openrc || fail "store image pin drifted from images.lock.json"
