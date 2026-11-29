@@ -9,6 +9,9 @@ for unit in deploy/native/store.openrc deploy/native/replica-sync.openrc deploy/
   if grep -Eq '/opt/openorange|oo-common|OO_BIN|oo-[a-z-]+' "$unit"; then
     fail "$unit still depends on OpenOrange"
   fi
+  if grep -q 'checkpath' "$unit"; then
+    fail "$unit uses checkpath, which is unavailable on the host"
+  fi
 done
 
 if rg -n 'eyJ|Bearer |[A-Fa-f0-9]{32,}' deploy/native/edge/Caddyfile deploy/native/edge/Corefile >/dev/null 2>&1; then
