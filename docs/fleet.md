@@ -482,8 +482,8 @@ repository's default branch and polls its run. With no `--repo`/`--tag`, it targ
 repositories whose latest release is at least 10 commits behind the default branch, including
 diverged releases — the release age `status` reports — and prints the selection to stderr.
 `--repo`/`--tag` select explicitly and bypass that filter, so an up-to-date repository can be
-released on demand. It reuses a matching existing run and skips repositories without a recognized
-workflow. Before dispatch it requires freshly fetched CI on the default branch tip to be green;
+released on demand. It reuses a matching existing run and skips repositories without a dispatchable
+workflow that uses a `release-<sha>` tag. Before dispatch it requires freshly fetched CI on the default branch tip to be green;
 a failed, pending, absent, or stale result is reported as `blocked` and the command exits nonzero.
 The release workflow itself does not run CI. A published `release-<sha>` already at the observed
 head is reported as present. This command writes to GitHub and may publish release artifacts:

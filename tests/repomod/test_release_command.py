@@ -140,6 +140,29 @@ def test_dispatch_is_blocked_when_ci_is_red(monkeypatch: pytest.MonkeyPatch) -> 
     assert target.detail == "CI on aaaaaaaaaaaa is failed"
 
 
+@pytest.mark.parametrize(
+    ("workflow_body", "expected"),
+    [
+        ("run: gh release create \"$GITHUB_REF_NAME\" --notes-file release-notes.md", None),
+        ("env: {RELEASE_TAG: 'release-${{ github.sha }}'}", "release.yml"),
+        ("run: gh release create \"release-${GITHUB_SHA}\" --prerelease", "release.yml"),
+    ],
+)
+def test_release_requires_a_commit_tag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, workflow_body: str, expected: str | None
+) -> None:
+    use_catalog(tmp_path, monkeypatch)
+    workflows = tmp_path / "repos" / "old" / ".github" / "workflows"
+    workflows.mkdir(parents=True)
+    (workflows / "release.yml").write_text(
+        f"on:\n  workflow_dispatch:\njobs:\n  release:\n    steps:\n      - {workflow_body}\n",
+        encoding="utf-8",
+    )
+
+    catalog = release_cmd.common.default_catalog()
+    assert release_cmd._release_workflow(catalog, repository("old")) == expected
+
+
 def test_release_with_explicit_repo_bypasses_release_age_filter(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

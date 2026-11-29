@@ -15,6 +15,7 @@ from repomod.rules.release_notes import render_workflow_step as render_release_n
 from repomod.rules.static_elf import STATIC_SMOKE_NAME, render_workflow_step
 from repomod.rules.workflows import read_workflow_sources
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
+from repomod.workflow_policy import has_sha_release_tag
 
 _BINARY_POLICY = _RELEASE_POLICY["binary"]
 _PORTABLE_TARGETS = frozenset(_BINARY_POLICY["portable_targets"])
@@ -32,7 +33,6 @@ _PRERELEASE_COMMAND = re.compile(
 _RELEASE_ACTION = re.compile(r"\bsoftprops/action-gh-release\b", re.IGNORECASE)
 _PRERELEASE_INPUT = re.compile(r"(?m)^\s*prerelease\s*:\s*true\b", re.IGNORECASE)
 _WORKFLOW_DISPATCH = re.compile(r"(?m)^\s*workflow_dispatch\s*:")
-_SHA_RELEASE_TAG = re.compile(r"release-(?:\$\{\{\s*github\.sha\s*\}\}|\$\{?GITHUB_SHA\}?)", re.IGNORECASE)
 _SOURCE_TARGET = re.compile(
     r"(?:--target\s+['\"]?\$\{?GITHUB_SHA\}?|target_commitish\s*:\s*\$\{\{\s*github\.sha\s*\}\})",
     re.IGNORECASE,
@@ -319,7 +319,7 @@ def _release_kind(root: Path, source: str) -> str:
         and native_build
         and native_assets
         and artifact_transfer
-        and _SHA_RELEASE_TAG.search(source) is not None
+        and has_sha_release_tag(source)
         and (_SOURCE_TARGET.search(source) is not None or _API_TAG_CREATE.search(source) is not None)
     )
     if binary_contract is True:
@@ -569,7 +569,7 @@ def _standard_format_findings(
                 "binary prerelease must run on workflow_dispatch like ish",
             )
         )
-    if _SHA_RELEASE_TAG.search(source) is None:
+    if not has_sha_release_tag(source):
         findings.append(
             violation(
                 repository,

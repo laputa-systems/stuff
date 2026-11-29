@@ -1,11 +1,21 @@
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator, Mapping
 from pathlib import PurePosixPath
 from typing import cast
 
 FORK_CI_WORKFLOW_NAMES = frozenset({"ci", "lint", "test"})
 FORK_WORKFLOW_NAMES = FORK_CI_WORKFLOW_NAMES | {"android", "prerelease", "release"}
+
+_SHA_RELEASE_TAG = re.compile(
+    r"release-(?:\$\{\{\s*github\.sha\s*\}\}|\$\{GITHUB_SHA\}|\$GITHUB_SHA\b)",
+    re.IGNORECASE,
+)
+
+
+def has_sha_release_tag(source: str) -> bool:
+    return _SHA_RELEASE_TAG.search(source) is not None
 
 
 def is_fork_workflow(path: str | PurePosixPath) -> bool:

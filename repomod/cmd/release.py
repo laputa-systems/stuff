@@ -10,6 +10,7 @@ from typing import Any
 from repomod import github
 from repomod.catalog import repository_path
 from repomod.types import RemoteRepository, Repository
+from repomod.workflow_policy import has_sha_release_tag
 
 from . import common
 
@@ -74,7 +75,7 @@ def _release_workflow(catalog, repository: Repository) -> str | None:
         except (OSError, UnicodeError):
             continue
         lowered = source.casefold()
-        if "workflow_dispatch" in lowered and "release-" in lowered:
+        if "workflow_dispatch" in lowered and has_sha_release_tag(source):
             return name
     return None
 
