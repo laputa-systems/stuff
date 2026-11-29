@@ -26,9 +26,10 @@ start_pre() {
 start_post() {
 	n=0
 	while [ "$n" -lt 10 ]; do
-		if timeout 1 nslookup hq.17166969.xyz 100.68.104.43 2>/dev/null |
-			awk '/^Address: 100\.68\.104\.43$/ { found = 1 } END { exit !found }'; then
-			return 0
+		if answer=$(timeout 1 nslookup hq.17166969.xyz 100.68.104.43 2>/dev/null); then
+			case "$answer" in
+				*'Address: 100.68.104.43') return 0 ;;
+			esac
 		fi
 		n=$((n + 1))
 		sleep 1
