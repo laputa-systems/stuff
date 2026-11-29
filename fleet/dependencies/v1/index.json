@@ -136,9 +136,9 @@
    "inputs_fingerprint": "10663a4e59df4ea674ec05ab8cd188a32d0dee8723d9f09f79b93e9b039067df",
    "state": "complete"
   },
-  "joshuarli/soulseek-rs": {
-   "commit": "d4a36968b1574706369137dbb1790c8facee3cd8",
-   "inputs_fingerprint": "715b9ca4ec2dc39bc65db848d4a933ebbdb0c3cf2550c20216e9cd72cf245284",
+  "joshuarli/slsk": {
+   "commit": "3550a7356a368a96b4981b7a1e2fffe02ed26d95",
+   "inputs_fingerprint": "5be6c75db0c6a7e417877f032af95b79f759f945f28eb236d414c59733bf6436",
    "state": "complete"
   },
   "joshuarli/stats": {

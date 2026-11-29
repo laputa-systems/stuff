@@ -101,9 +101,9 @@
    "loc_fingerprint": "d7d50e4ec1c8b3b2faf205e2c7d41a02a62e0d1926d8d7414af54834cd44efc5",
    "state": "complete"
   },
-  "joshuarli/soulseek-rs": {
-   "commit": "78eded5743a9c91325512f2e2c722819f379c5a5",
-   "loc_fingerprint": "e4878858da0eaf5a841c881bbc92359d8e5cca717fc1d6aba9753136cd9c38de",
+  "joshuarli/slsk": {
+   "commit": "3550a7356a368a96b4981b7a1e2fffe02ed26d95",
+   "loc_fingerprint": "b45fa8ec1d2c930befff59151da3ab0e59f13b18d975483a4c76a395e0a2262b",
    "state": "complete"
   },
   "joshuarli/stats": {

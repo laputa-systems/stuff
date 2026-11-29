@@ -97,7 +97,7 @@ Remove recurring cross-fleet dependency friction. F1 registry failover and F3 bu
 
 ### Baseline
 
-F4 still needs a release trigger, own-registry cache invalidation, support for exact and git pins, updates to `sources.lock.json`, vendored copies and derived assets, missing producer bump or tag tooling, and a decision for private consumers. Remaining ptytest consumers include fz, xsh, e and defuddle-rs on 0.4, soulseek-rs on 0.3 and lz's git pin. Recheck current versions first.
+F4 still needs a release trigger, own-registry cache invalidation, support for exact and git pins, updates to `sources.lock.json`, vendored copies and derived assets, missing producer bump or tag tooling, and a decision for private consumers. Remaining ptytest consumers include fz, xsh, e and defuddle-rs on 0.4, slsk on 0.3 and lz's git pin. Recheck current versions first.
 
 ### Acceptance
 

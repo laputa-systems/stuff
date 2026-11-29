@@ -715,6 +715,12 @@
    "purl": "pkg:command/gzip"
   },
   {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
    "display_name": "kill",
    "ecosystem": "command",
    "name": "kill",
@@ -751,12 +757,6 @@
    "purl": "pkg:command/printf"
   },
   {
-   "display_name": "ps",
-   "ecosystem": "command",
-   "name": "ps",
-   "purl": "pkg:command/ps"
-  },
-  {
    "display_name": "python3",
    "ecosystem": "command",
    "name": "python3",
@@ -787,10 +787,10 @@
    "purl": "pkg:command/sed"
   },
   {
-   "display_name": "seq",
+   "display_name": "sh",
    "ecosystem": "command",
-   "name": "seq",
-   "purl": "pkg:command/seq"
+   "name": "sh",
+   "purl": "pkg:command/sh"
   },
   {
    "display_name": "sha256sum",
@@ -835,12 +835,6 @@
    "purl": "pkg:command/test"
   },
   {
-   "display_name": "tr",
-   "ecosystem": "command",
-   "name": "tr",
-   "purl": "pkg:command/tr"
-  },
-  {
    "display_name": "true",
    "ecosystem": "command",
    "name": "true",
@@ -851,12 +845,6 @@
    "ecosystem": "command",
    "name": "uname",
    "purl": "pkg:command/uname"
-  },
-  {
-   "display_name": "wc",
-   "ecosystem": "command",
-   "name": "wc",
-   "purl": "pkg:command/wc"
   },
   {
    "display_name": "actions/checkout",
@@ -987,6 +975,24 @@
     {
      "locator": "jobs.lint.steps[0].uses",
      "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.preflight.steps[1].uses",
+     "path": ".github/workflows/release.yml"
     }
    ],
    "from": ".:repo",
@@ -5197,8 +5203,12 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "1ed9ff3502e355580b4e89437fed7115d0c9e88e",
+   "blob": "ae5f2cab6bed0e7f8a3a6b417193601bddad4aed",
    "path": ".github/workflows/release.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "23176bcd7d3ef1866a2e9987df367b27e98c7b8c",
@@ -5217,11 +5227,15 @@
    "path": "rust-toolchain.toml"
   },
   {
-   "blob": "3d329c1659b3db5b6d2884c69a43800248be4f4e",
+   "blob": "8c7d65f088aba5e14d55c9e426dee6ef8626fcbe",
    "path": "scripts/daemon_rss.sh"
   },
   {
-   "blob": "c33e59a6eb23c617909f456009ee79862c4e6c06",
+   "blob": "5b6f905db04b78f1373ddf827dc25efdc348f6cf",
+   "path": "scripts/daemon_rss_helper.py"
+  },
+  {
+   "blob": "7ca33d69bc3aeb8e181854c8514079b85ed562f0",
    "path": "scripts/interop_nicotine.py"
   },
   {
@@ -5241,7 +5255,7 @@
    "path": "soulseek-rs/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "715b9ca4ec2dc39bc65db848d4a933ebbdb0c3cf2550c20216e9cd72cf245284",
+ "inputs_fingerprint": "5be6c75db0c6a7e417877f032af95b79f759f945f28eb236d414c59733bf6436",
  "instances": [
   {
    "commit": null,
@@ -6910,6 +6924,19 @@
   {
    "commit": null,
    "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/gh#workflow",
@@ -6966,6 +6993,19 @@
    "first_party": false,
    "id": "pkg:command/gzip#shell",
    "purl": "pkg:command/gzip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7104,32 +7144,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/ps",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/ps#shell",
-   "purl": "pkg:command/ps",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/python3",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/python3#shell",
-   "purl": "pkg:command/python3",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/python3",
    "context": "workflow",
    "first_party": false,
@@ -7208,11 +7222,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/seq",
-   "context": "shell",
+   "component": "pkg:command/sh",
+   "context": "workflow",
    "first_party": false,
-   "id": "pkg:command/seq#shell",
-   "purl": "pkg:command/seq",
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7338,11 +7352,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/tr",
+   "component": "pkg:command/test",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/tr#shell",
-   "purl": "pkg:command/tr",
+   "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7369,19 +7383,6 @@
    "first_party": false,
    "id": "pkg:command/uname#shell",
    "purl": "pkg:command/uname",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/wc",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/wc#shell",
-   "purl": "pkg:command/wc",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7555,7 +7556,7 @@
    "id": "soulseek-rs:cargo"
   }
  ],
- "repository": "joshuarli/soulseek-rs",
+ "repository": "joshuarli/slsk",
  "schema": 1,
  "tags": [
   "fork",

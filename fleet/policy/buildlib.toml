@@ -95,7 +95,7 @@ reassess = "Reassess if the fork's release packaging gains shared Python build t
 reason = "Native tooling sufficient."
 reassess = "Reassess if verified acquisition, release, or archive tooling appears that buildlib replaces."
 
-[exempt."joshuarli/soulseek-rs"]
+[exempt."joshuarli/slsk"]
 reason = "Native tooling sufficient."
 reassess = "Reassess if verified acquisition, release, or archive tooling appears that buildlib replaces."
 

@@ -123,10 +123,10 @@ stonks = { gap = "primary help does not print the owned-tool footer yet" }
 [producers."joshuarli/shck".commands]
 shellcheck = { gap = "ignored in the catalog with no checkout; ShellCheck-compatible help is not migrated" }
 
-[producers."joshuarli/soulseek-rs"]
+[producers."joshuarli/slsk"]
 
-[producers."joshuarli/soulseek-rs".commands]
-soulseek-rs = { help = { source = "soulseek-rs/src/cli/help.rs", test = "soulseek-rs/tests/cli_e2e.rs" } }
+[producers."joshuarli/slsk".commands]
+slsk = { help = { source = "slsk/src/cli/help.rs", test = "slsk/tests/cli_e2e.rs" } }
 
 [producers."joshuarli/stats"]
 

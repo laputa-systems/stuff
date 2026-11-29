@@ -141,7 +141,7 @@ miniserde = ["miniserde"]
 nanoserde = ["nanoserde"]
 
 [serialization.exceptions]
-"joshuarli/soulseek-rs" = "serde_json and schemars are dev-dependencies: the OpenRPC test derives JSON Schema for docs/openrpc.json with schemars, and deser has no schema generator."
+"joshuarli/slsk" = "serde_json and schemars are dev-dependencies: the OpenRPC test derives JSON Schema for docs/openrpc.json with schemars, and deser has no schema generator."
 
 [regex]
 ecosystem = "cargo"
