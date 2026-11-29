@@ -1,0 +1,34 @@
+# Supported platforms for the platform-support rule. This is the machine-readable
+# copy of the owner platform standard (~/.agents/standards/platform.md); change
+# both together. Targets are matched by architecture, OS and ABI, so Rust, Zig,
+# Clang and Debian spellings of the same platform agree.
+version = 1
+
+# Built, never run as hosts.
+compile_only_arch = ["wasm32", "bpfel", "bpfeb", "bpf"]
+
+# OS/architecture pairs as OCI and Go spell them.
+platform_pairs = ["linux/amd64", "linux/arm64", "linux/arm64/v8", "darwin/arm64"]
+
+# Hosted runner labels for excluded platforms.
+excluded_runners = '^(windows-.*|macos-.*-intel|macos-1[0-3](\..*)?(-.*)?)$'
+
+# Tracked paths that are not first-party sources.
+skip_components = ["vendor", "third_party", "third-party", "node_modules", "testdata", "fixtures"]
+skip_suffixes = [".md", ".lock", ".lock.json", ".svg", ".snap", ".txt", ".rst", ".html", ".css", ".csv", ".tsv", ".patch", ".diff"]
+
+# Host targets: Linux on x86_64 and aarch64 with musl, and macOS on Apple silicon.
+[[host]]
+arch = ["x86_64", "amd64"]
+os = ["linux"]
+abi = ["musl"]
+
+[[host]]
+arch = ["aarch64", "arm64"]
+os = ["linux"]
+abi = ["musl"]
+
+[[host]]
+arch = ["aarch64", "arm64", "arm64e"]
+os = ["darwin", "macos", "macosx"]
+abi = []

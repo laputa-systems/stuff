@@ -421,6 +421,25 @@ those entries to the approval and writes the file as `buildlib tools lock` does:
 indent, sorted keys and a trailing newline. See
 [acquiring owned tools](fleet.md#acquiring-owned-tools).
 
+## Platform support
+
+`fleet/policy/platforms.toml` backs the read-only `platform-support` rule
+(`rules/platform_support.py`), which enforces the owner `platform` standard in
+[usr](https://github.com/joshuarli/usr). The file lists the host targets by architecture, OS and
+ABI, the compile-only architectures, the allowed OCI and Go platform pairs, a pattern for excluded
+runner labels, and the vendored components and file suffixes the scan skips. Change it together with
+the standard.
+
+Findings are warnings while the [platform floor campaign](roadmap.md#campaign-platform-floor)
+trims the fleet, so `repomod lint` stays green; `--strict` makes them fail. Each finding's `code`
+names its category: `target` (an excluded target triple or platform pair), `runner` (an excluded
+hosted runner), `code` (a conditional or file for an excluded platform), `dependency` (a manifest
+conditional for one), `resolution` (uv or pnpm resolving for every platform) and `tree` (a committed
+symlink, case collision or exfat-invalid name). Target spellings are judged by architecture, OS and
+ABI, so Rust, Zig, Clang and Debian forms agree; a Linux spelling without an ABI is too vague to
+judge and is skipped. Cargo lockfiles are not read, because Cargo resolves every target. Repositories
+tagged `fork` are skipped unless they are also `fork-diverged`.
+
 ## Shell portability
 
 `fleet/policy/shell-portability.toml` backs the `shell-portability` rule

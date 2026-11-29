@@ -21,6 +21,7 @@ from repomod.rules.mirrored_docs import mirrored_docs_rules
 from repomod.rules.musl_toolchain import musl_toolchain_rules
 from repomod.rules.owned_substitution import owned_substitution_rules
 from repomod.rules.owned_tools import owned_tool_rules
+from repomod.rules.platform_support import platform_rules
 from repomod.rules.python_standard import python_standard_rules
 from repomod.rules.registry_sources import registry_sources_rules
 from repomod.rules.release import release_rules
@@ -85,6 +86,7 @@ def rules() -> tuple[Rule, ...]:
         *rust_release_profiles_rules(),
         *rust_collection_rules(),
         *shell_portability_rules(),
+        *platform_rules(),
         Rule(
             "topics",
             "Compare GitHub repository topics with catalog tags",

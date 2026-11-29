@@ -1,0 +1,129 @@
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+from repomod.rules.platform_support import check
+from repomod.types import RepoId, Repository
+
+
+def repository(*tags: str) -> Repository:
+    return Repository(RepoId("acme", "demo"), tags or ("tool",))
+
+
+def commit(root: Path, files: dict[str, str], symlinks: dict[str, str] | None = None) -> Path:
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    for name, target in (symlinks or {}).items():
+        (root / name).symlink_to(target)
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    return root
+
+
+def summary(root: Path, *tags: str) -> list[tuple[str | None, str | None, int | None, str]]:
+    return [(finding.code, finding.file, finding.line, finding.message) for finding in check(root, repository(*tags))]
+
+
+def test_target_spellings_are_judged_by_arch_os_and_abi(tmp_path: Path) -> None:
+    makefile = (
+        "SUPPORTED := x86_64-unknown-linux-musl aarch64-unknown-linux-musl aarch64-apple-darwin\n"
+        "ZIG := x86_64-linux-musl aarch64-macos\n"
+        "COMPILE_ONLY := wasm32-unknown-unknown bpfel-unknown-none\n"
+        "GLIBC := x86_64-unknown-linux-gnu\n"
+        "WINDOWS := x86_64-pc-windows-msvc\n"
+        "INTEL_MAC := x86_64-apple-darwin\n"
+        "VAGUE := x86_64-linux\n"
+    )
+    commit(tmp_path, {"Makefile": makefile})
+
+    assert [(code, line, message) for code, _, line, message in summary(tmp_path)] == [
+        ("target", 4, "names excluded target 'x86_64-unknown-linux-gnu'"),
+        ("target", 5, "names excluded target 'x86_64-pc-windows-msvc'"),
+        ("target", 6, "names excluded target 'x86_64-apple-darwin'"),
+    ]
+
+
+def test_platform_pairs_and_runners(tmp_path: Path) -> None:
+    workflow = (
+        "jobs:\n"
+        "  build:\n"
+        "    strategy:\n"
+        "      matrix:\n"
+        "        os: [ubuntu-26.04, windows-2025, macos-15-intel, xcode-27]\n"
+        "    runs-on: ${{ matrix.os }}\n"
+        "    steps:\n"
+        "      - run: docker buildx build --platform linux/amd64,linux/arm64,linux/arm/v7 .\n"
+    )
+    commit(tmp_path, {".github/workflows/ci.yml": workflow})
+
+    assert [(code, line, message) for code, _, line, message in summary(tmp_path)] == [
+        ("runner", 5, "runs on excluded runner 'windows-2025'"),
+        ("runner", 5, "runs on excluded runner 'macos-15-intel'"),
+        ("target", 8, "names excluded platform 'linux/arm/v7'"),
+    ]
+
+
+def test_conditionals_for_excluded_platforms_in_sources_and_manifests(tmp_path: Path) -> None:
+    commit(
+        tmp_path,
+        {
+            "src/lib.rs": (
+                '#[cfg(windows)]\nfn a() {}\n#[cfg(target_os = "macos")]\nfn b() {}\n'
+                '#[cfg(any(target_os = "linux", target_os = "freebsd"))]\nfn c() {}\n#[cfg(unix)]\nfn d() {}\n'
+            ),
+            "tool.py": "import sys\nif sys.platform == 'win32':\n    pass\nif sys.platform == 'darwin':\n    pass\n",
+            "cli.ts": "if (process.platform === 'win32') {}\nif (process.platform === 'darwin') {}\n",
+            "Cargo.toml": "[target.'cfg(windows)'.dependencies]\nwindows-sys = \"0.61\"\n",
+            "src/pipe_windows.rs": "pub fn open() {}\n",
+        },
+    )
+
+    assert summary(tmp_path) == [
+        ("dependency", "Cargo.toml", 1, "conditional for an excluded platform: windows"),
+        ("code", "cli.ts", 1, "conditional for an excluded platform: process.platform === 'win32'"),
+        ("code", "src/lib.rs", 1, "conditional for an excluded platform: windows"),
+        ("code", "src/lib.rs", 5, 'conditional for an excluded platform: target_os = "freebsd"'),
+        ("code", "src/pipe_windows.rs", None, "file exists for an excluded platform"),
+        ("code", "tool.py", 2, "conditional for an excluded platform: sys.platform == 'win32'"),
+    ]
+
+
+def test_exfat_unsafe_trees_and_unrestricted_resolution(tmp_path: Path) -> None:
+    commit(
+        tmp_path,
+        {
+            "README": "a\n",
+            "docs/Notes.txt": "a\n",
+            "pyproject.toml": "[project]\nname = 'demo'\n",
+            "uv.lock": "version = 1\n",
+            "web/pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+            "web/pnpm-workspace.yaml": "supportedArchitectures:\n  os: [linux, darwin]\n",
+        },
+        {"link": "README"},
+    )
+    blob = subprocess.run(
+        ["git", "hash-object", "-w", "--stdin"], cwd=tmp_path, input="b\n", text=True, capture_output=True, check=True
+    ).stdout.strip()
+    index_entry = f"100644,{blob},docs/notes.txt"
+    subprocess.run(["git", "update-index", "--add", "--cacheinfo", index_entry], cwd=tmp_path, check=True)
+
+    assert summary(tmp_path) == [
+        ("tree", "link", None, "committed symlink; exfat checkouts cannot hold it"),
+        ("tree", "docs/notes.txt", None, "differs from 'docs/Notes.txt' only by case; apfs and exfat see one file"),
+        (
+            "resolution",
+            "pyproject.toml",
+            None,
+            "uv resolves for every platform; set [tool.uv] environments to Linux and macOS",
+        ),
+    ]
+
+
+def test_upstream_forks_keep_their_platform_code(tmp_path: Path) -> None:
+    commit(tmp_path, {"src/lib.rs": "#[cfg(windows)]\nfn a() {}\n"})
+
+    assert summary(tmp_path, "fork") == []
+    assert [code for code, *_ in summary(tmp_path, "fork", "fork-diverged")] == ["code"]
