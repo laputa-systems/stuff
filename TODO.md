@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 137
+Next: 138
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -382,6 +382,15 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Fix with:** none
 - **Effort:** S
 
+### STUF-137 · P3 · Owned-tools policy test fails for the catalogued big-pile-of-zig
+
+- **Area:** Fleet policy
+- **Where:** tests/repomod/test_owned_tools.py:472; fleet/catalog.toml; fleet/policy/owned-tools.toml
+- **Problem:** test_repository_policy_is_valid_and_catalogued fails on main with AssertionError RepoId(owner=joshuarli, name=big-pile-of-zig): the repository is catalogued but has no producer or not_applicable entry in owned-tools.toml, so make repomod-test reports 1 failure.
+- **Recommendation:** Classify big-pile-of-zig in owned-tools.toml (producer with its commands, or not_applicable with a reason) and keep the test unchanged.
+- **Fix with:** root-cause
+- **Effort:** S
+
 ### STUF-111 · P4 · stuff-server matches route prefixes against the raw request target
 
 - **Area:** stuff-server · routing
@@ -408,3 +417,4 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Recommendation:** Use the encoded byte length, or omit the header and let the runtime set it. Assert the header against the byte length in the existing worker harness case.
 - **Fix with:** root-cause
 - **Effort:** S
+
