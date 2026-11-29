@@ -350,6 +350,11 @@ Otherwise `status` is one of:
 `missing`, or `error`, and exits 1 until all are implemented or not applicable. See
 [owned-tool support](policy-development.md#owned-tool-support).
 
+The [owned-tool CLI standard](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/standards/design-cli.md#owned-tools)
+requires the maintainer footer in primary help and terminal version output.
+Version output sent to scripts or structured consumers keeps its machine
+format. The fleet policy records the source and tests for the footer.
+
 ```sh
 uv run repomod tools which kache --json
 uv run repomod tools coverage
