@@ -21,5 +21,5 @@ depend() {
 start_pre() {
 	[ -r /etc/stuff-native/replica-sync.env ] || { eerror "missing /etc/stuff-native/replica-sync.env"; return 1; }
 	[ -x /opt/stuff-native/replica-sync/replica-sync.sh ] || { eerror "missing replica-sync.sh"; return 1; }
-	checkpath --directory --mode 0700 /var/lib/openorange/replica-sync
+	/bin/mkdir -p /var/lib/openorange/replica-sync
 }

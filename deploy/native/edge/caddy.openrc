@@ -18,8 +18,9 @@ depend() {
 start_pre() {
 	[ -r /etc/stuff-native/edge.env ] || { eerror "missing /etc/stuff-native/edge.env"; return 1; }
 	[ -r /etc/stuff-native/cloudflare-dns.env ] || { eerror "missing /etc/stuff-native/cloudflare-dns.env"; return 1; }
-	checkpath --directory --owner 10001:10001 --mode 0700 /run/stuff-native/identity || return 1
-	checkpath --directory --owner 10001:10001 --mode 0700 /run/stuff-native/caddy || return 1
+	/bin/mkdir -p /run/stuff-native/identity /run/stuff-native/caddy || return 1
+	/bin/chown 10001:10001 /run/stuff-native/identity /run/stuff-native/caddy || return 1
+	/bin/chmod 0700 /run/stuff-native/identity /run/stuff-native/caddy || return 1
 	/usr/bin/docker rm -f stuff-edge >/dev/null 2>&1 || true
 	command_args="run --rm --log-driver none --security-opt no-new-privileges --cap-drop ALL --cap-add NET_BIND_SERVICE --name stuff-edge --network host --read-only --user 10001:10001 --stop-timeout 30 --env-file /etc/stuff-native/edge.env --env-file /etc/stuff-native/cloudflare-dns.env -v /etc/stuff-native/edge/Caddyfile:/etc/caddy/Caddyfile:ro -v /var/lib/openorange/caddy/data:/data -v /var/lib/openorange/caddy/config:/config -v /run/stuff-native/identity:/run/identity -v /run/stuff-native/caddy:/run/caddy --tmpfs /tmp openorange/caddy:2.11.9-cf0.2.4 caddy run --config /etc/caddy/Caddyfile --adapter caddyfile"
 }

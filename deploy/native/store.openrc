@@ -18,7 +18,9 @@ depend() {
 
 start_pre() {
 	[ -r /etc/stuff-native/store.env ] || { eerror "missing /etc/stuff-native/store.env"; return 1; }
-	checkpath --directory --owner 10001:10001 --mode 0700 /run/stuff-native/store-admin || return 1
+	/bin/mkdir -p /run/stuff-native/store-admin || return 1
+	/bin/chown 10001:10001 /run/stuff-native/store-admin || return 1
+	/bin/chmod 0700 /run/stuff-native/store-admin || return 1
 	/usr/bin/docker rm -f stuff-store >/dev/null 2>&1 || true
 	command_args="run --rm --log-driver none --security-opt no-new-privileges --cap-drop ALL --name stuff-store --network openorange --ip 172.29.80.10 --read-only --user 10001:10001 --env-file /etc/stuff-native/store.env -v /var/lib/openorange/store/data:/data -v /var/lib/openorange/store/versions:/versions -v /var/lib/openorange/store/iam:/iam -v /run/stuff-native/store-admin:/run/adm --tmpfs /tmp docker.io/versity/versitygw@sha256:8319a530d08d537426e2f855bae5280709795dc73a3f0c347973ef915d6343c5 --port :7070 --admin-port /run/adm/admin.sock --region us-east-1 --iam-dir /iam --health /health --quiet posix --fsync --versioning-dir /versions /data"
 }
