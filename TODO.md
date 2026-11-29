@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 140
+Next: 141
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -433,5 +433,14 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Where:** crates/stuff-worker/entry.ts `writeErrorPlan` (line 378) and `ociFetch` (line 752)
 - **Problem:** Probed under `workerd` at DSLP-15's base and still present on `d51b2786`. Both set `content-length` from `String.length`, which counts UTF-16 code units. A tags list with `n=%C3%BC` returned a 101-byte body declared as 100. `workerd` drops the header and delivers the full body, so no truncation was observed. Correctness depends on that runtime normalization.
 - **Recommendation:** Use the encoded byte length, or omit the header and let the runtime set it. Assert the header against the byte length in the existing worker harness case.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### STUF-140 · P2 · shell-portability misses violations through the joint ast-grep parse
+
+- **Area:** repomod shell-portability / dependency command inventory
+- **Where:** `repomod/dependencies/commands.py` `assemble` + `call_sites`; rule `repomod/rules/shell_portability.py`
+- **Problem:** `assemble` concatenates every surfaced file into one blob for a single ast-grep scan, so one file's syntax can shift another file's matches. The approved `bootstrap/buildlib-run` (shasum at line 38) yields zero call sites inside joshuarli/img's tree but one when parsed alone — a false negative that let img#21 pass the fixer gate while the byte-identical content correctly fails it in shck, play, node-build, cmake-build, ffmpeg-build and zig-build.
+- **Recommendation:** Parse each surfaced file separately (or attribute matches per file) so files cannot poison each other's scan; add a regression test that the img tree and the solo file agree on the shasum site. Re-audit recent shell-portability passes for other joint-parse misses once fixed.
 - **Fix with:** root-cause
 - **Effort:** S
