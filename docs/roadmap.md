@@ -638,6 +638,8 @@ First-party findings by repository, sources and tests together (the PL4 queue):
 
 Beyond the rule, python-build's CPU baselines are above the floor: `buildsys/targets.py` builds x86_64 with `-march=broadwell` (AVX2, about x86-64-v3) and arm64 with `-march=armv8-a+crypto`, whose crypto extension Armv8.0-A does not require. Graviola's requirements set the fleet floor, so python-build already meets it: its arm64 flag is the floor, and `-march=broadwell` targets the same CPU generations as the floor's x86_64 feature set. PL3 aligns every producer's CPU flags to the floor's spelling and finds producers built below it that could use run-time selection, or above it without a run-time check.
 
+The PyPI mirror is the inverse of the floor for older entries. `crates/stuff/src/publish/pypi.rs` still mirrors glibc `linux-x86_64` and `linux-aarch64` (manylinux) wheels, which no supported host installs because fleet Python is python-build's musl CPython. Entries published before musllinux support (123814dd31, 2026-11-12) also lack `musllinux_1_2` wheels and still carry retired `macosx_10_12_x86_64` ones. ty 0.0.99 is one: toolbox's lint could not install it on Linux until toolbox moved to the approved ty 0.0.104. PL5 drops the glibc platforms from the publisher and republishes pinned versions that lack musllinux wheels.
+
 `target` findings include deny-list references, such as code that rejects `linux-gnu` binaries or tests that prove an excluded platform is refused. PL4 rewrites those to name the supported set where it can, and keeps the rest with a reasoned catalog exemption.
 
 ### Acceptance
