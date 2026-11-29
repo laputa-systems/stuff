@@ -1,45 +1,9 @@
 Prefix: STUF
-Next: 135
+Next: 137
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
 Review priorities are reviewer-assigned; existing owner-assigned priorities are retained.
-
-### STUF-134 · P2 · Give each native reader its own Lisa tunnel
-
-- **Area:** Operations · Ingress
-- **Where:** deploy/native/oo-stuff-native-tunnel.openrc; Lisa's `recovery-routes.json` (`stuff` upstream 18493, standby 18494)
-- **Problem:** One SSH process carries both reader forwards, so if it dies both upstreams fail together and the health-checked standby cannot help: detection takes up to 45 s (ServerAlive 15 s x 3) plus the 3 s respawn, and public requests get 502s.
-- **Recommendation:** Run one tunnel instance per reader. Moving a forward means restarting the current tunnel or reloading Caddy onto new ports, and either closes live connections, so stage it: start a second tunnel on new local ports, add them as further standby upstreams in one planned reload window, then drop the shared tunnel.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-133 · P3 · Return the Stuff guest's idle memory to the host
-
-- **Area:** Operations · Host
-- **Where:** threadripper's Stuff VM unit (`qemu-system-x86_64 ... -m 8192 -drive file=os.qcow2 ...`)
-- **Problem:** QEMU keeps every page the guest has touched, so the host holds about 8.2 GiB for the guest regardless of its use; the Stats guest showed the same pattern (4.1 GiB held, under 300 MiB used) until it got a balloon with free page reporting on 2026-11-26 (Stats `e41da366`).
-- **Recommendation:** Add `-device virtio-balloon-pci,free-page-reporting=on` and size `-m` to measured need. The change needs a VM restart, which interrupts public reads; do it only with a second serving guest or in an announced window.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-131 · P3 · Avoid re-reading every OCI blob on each OCI publication
-
-- **Area:** Publisher · OCI
-- **Where:** crates/stuff/src/publish/oci.rs
-- **Problem:** `stuff publish oci --layout` with a one-layer image downloaded the registry's existing blobs through the gateway (about 11 GB at roughly 3 MB/s, more than 15 minutes) before uploading anything, on 2026-11-26 both before and after the native handoff. Publication time grows with the registry's total blob size, and the long lease raises the chance that a handoff or maintenance hold has to wait.
-- **Recommendation:** Verify existing blobs by size and digest from the stored inventory (or by HEAD) instead of downloading them, keeping the integrity guarantee for blobs this publication adds.
-- **Fix with:** root-cause
-- **Effort:** M
-
-### STUF-132 · P2 · Make an interrupted OCI state pull resumable
-
-- **Area:** Publisher · OCI · Crash recovery
-- **Where:** crates/stuff/src/publish/oci.rs (`sync_live_state`, `pull_generation_blobs`)
-- **Problem:** `sync_live_state` pulls the live generation into `site/` and then its blobs. If the publisher is killed during `pull_generation_blobs`, `site/` already names the marker generation, so the next run skips the blob pull and `adopt` fails with `integrity: No such file or directory (os error 2)` (exit 4). On 2026-11-26 a canary killed by `timeout` after 50 minutes (7.6 of about 11 GB cached) failed this way on every rerun; moving `site/` aside recovered it, and the cached blobs were reused.
-- **Recommendation:** Pull into a sibling directory and rename it to `site/` only after its blobs are complete, so `current_generation` never names a generation with missing blobs. Regression test: interrupt after the metadata pull, rerun, publish succeeds.
-- **Fix with:** root-cause
-- **Effort:** S
 
 ## On hold
 
@@ -76,6 +40,24 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Remaining: pass the paired 24-hour soaks (no probe failure outside a restart window, all twelve restarts recovered, candidate latency no worse than upstream; explain any candidate failure from its evidence directory), then swap Lisa with `oo set-engine-image sha256:7df2c2be…` and an Engine-only restart, check the registries, and roll back with `oo set-engine-image upstream` on any failure. Landed 2026-11-21: `oo set-engine-image` with `upstream` rollback and `build-rivet-engine image` (`c7782d25`), soak mode in `restore-rehearsal` (`13871a7f`), the native build `f8e364dc…` as image `sha256:98d3d60b…`, a production-state rehearsal and the fixed workload qualification (docs/openorange-engine-qualification.md). The first soak pair failed after a peer drill stopped production `oo-app.stuff`; `181b7170` fixed the restart race and now keeps timestamps, failed responses and logs. The rerun started 09:38 UTC with the seven-patch candidate and the upstream pin; logs are `/var/log/openorange/soak-{candidate,upstream}.log`.
 - **Fix with:** blast-radius
 - **Effort:** L
+
+### STUF-135 · P1 · Finish the Xsh fleet release
+
+- **Area:** Fleet release
+- **Where:** https://github.com/laputa-systems/xsh/actions/runs/46276492878, https://github.com/laputa-systems/xsh/commit/9fbe430f9b4a85b7ebb23575e1597fb253ca48a4, docs/roadmap.md
+- **Problem:** Release 804bd06c969b passed Linux ARM64. macOS failed after the shared character device changed timestamps, and x86-64 failed a timing-sensitive profiler comparison. Attempt 2 is retrying both jobs at the same revision. Publication and artifacts remain unverified.
+- **Recommendation:** Check attempt 2 and verify the exact published tag, checksums, and macOS products if it passes. If it fails, diagnose the remaining job failures, wait for green CI on the default-branch tip with the private device fixture, and dispatch with uv run repomod release --repo laputa-systems/xsh.
+- **Fix with:** fleet-release
+- **Effort:** M
+
+### STUF-136 · P1 · Give Chromium an eligible macOS release runner with enough disk
+
+- **Area:** Fleet release
+- **Where:** https://github.com/laputa-systems/chromium-build/actions/runs/46216129122, https://github.com/laputa-systems/chromium-build/blob/master/TODO.md (CHB-38)
+- **Problem:** The Apple Silicon runner had 5.4 GiB free on the work volume after fetching locked inputs. The native macOS release needs at least 80 GiB there and stopped before building or publishing.
+- **Recommendation:** Resolve CHB-38 by providing an eligible runner with at least 80 GiB free after input fetch. Once default-branch CI is green, dispatch with uv run repomod release --repo laputa-systems/chromium-build and verify the resulting archive and SHA256SUMS.
+- **Fix with:** fleet-release
+- **Effort:** M
 
 ### STUF-88 · P2 · Keep actor inventory available during native resource collection
 
@@ -156,6 +138,60 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Recommendation:** Serve pinned APKs from the stuff artifact mirror (`stuff publish mirror`) and list it before dl-cdn in each lock's URL list, so retired revisions stay fetchable at their pinned bytes; add a repomod rule that reports Alpine APK pins without a mirror URL, and a scheduled check that reports pins whose upstream revision was retired so they are bumped deliberately.
 - **Fix with:** none
 - **Effort:** M
+
+### STUF-126 · P2 · llvm-prebuilt-musl ships no glibc-targeted compiler for apt stages
+
+- **Area:** producers · llvm-prebuilt-musl
+- **Where:** laputa-systems/llvm-prebuilt-musl release targets; glibc Dockerfiles and apt stages across the fleet
+- **Problem:** The owned clang and mold are musl-targeted. When they replace `gcc`/`build-essential` in a Debian or Ubuntu stage, ld.lld cannot find `-lgcc_s` for Rust host build scripts, and compiling against glibc headers produces undefined `__isoc23_*` symbols (reproduced in joshuarli/tm#49). Those stages therefore keep the distribution compiler under reasoned owned-tool-substitution exemptions.
+- **Recommendation:** Publish a glibc-targeted clang (and linker) from an owned producer, with a release check that compiles a glibc C program and links a Rust host build script, then drop the affected exemptions.
+- **Fix with:** none
+- **Effort:** L
+
+### STUF-127 · P2 · git-build omits HTTPS, so HTTPS-fetching stages keep distribution git
+
+- **Area:** producers · git-build
+- **Where:** laputa-systems/git-build release feature set; consumers that clone or fetch over HTTPS
+- **Problem:** git-build ships relocatable git without HTTPS by product decision. Dockerfile stages that fetch dependencies or sources over HTTPS must keep the distribution git package, so they remain owned-tool-substitution findings.
+- **Recommendation:** Add HTTPS support to git-build with a release smoke test that clones a private HTTPS repository, then drop the affected exemptions.
+- **Fix with:** none
+- **Effort:** L
+
+### STUF-128 · P2 · The owned-tools image does not provide every substituted command
+
+- **Area:** producers · owned-tools image
+- **Where:** stuff `docker/owned-tools/Dockerfile`, `fleet/policy/owned-tools-image.toml`
+- **Problem:** The image ships cmake, cpython, fd, ffmpeg-runtime, git, gluon, jaq, llvm, mold and rg. Stages that need kache/ccache, an SSH server, pip or venv, or another minor of Python cannot drop their distribution packages, so they carry owned-tool-substitution exemptions.
+- **Recommendation:** Add the missing owned tools to the image and the package map (with release pins and smoke checks) — notably a pip/venv-capable cpython and ssh-build's server binaries — then drop the affected exemptions.
+- **Fix with:** none
+- **Effort:** L
+
+### STUF-129 · P2 · Owned cmake and gluon assets are not wired into every runner stage
+
+- **Area:** producers · cmake-build, gluon
+- **Where:** brew and apt stages in joshuarli/crabc, joshuarli/ghostty, joshuarli/img, joshuarli/kache, laputa-systems/asterinas and laputa-systems/ffmpeg-build
+- **Problem:** cmake-build and gluon publish musl and darwin assets, but those stages acquire CMake and Meson/Ninja from the distribution because no verified `.github/tools.lock.json` and `buildlib/setup` step exists for them yet. They carry reasoned owned-tool-substitution exemptions in the meantime.
+- **Recommendation:** For each stage, add a buildlib setup step with producer-verified pins, verify the tool runs on that runner, and remove the corresponding exemption.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-132 · P2 · Make an interrupted OCI state pull resumable
+
+- **Area:** Publisher · OCI · Crash recovery
+- **Where:** crates/stuff/src/publish/oci.rs (`sync_live_state`, `pull_generation_blobs`)
+- **Problem:** `sync_live_state` pulls the live generation into `site/` and then its blobs. If the publisher is killed during `pull_generation_blobs`, `site/` already names the marker generation, so the next run skips the blob pull and `adopt` fails with `integrity: No such file or directory (os error 2)` (exit 4). On 2026-11-26 a canary killed by `timeout` after 50 minutes (7.6 of about 11 GB cached) failed this way on every rerun; moving `site/` aside recovered it, and the cached blobs were reused.
+- **Recommendation:** Pull into a sibling directory and rename it to `site/` only after its blobs are complete, so `current_generation` never names a generation with missing blobs. Regression test: interrupt after the metadata pull, rerun, publish succeeds.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### STUF-134 · P2 · Give each native reader its own Lisa tunnel
+
+- **Area:** Operations · Ingress
+- **Where:** deploy/native/oo-stuff-native-tunnel.openrc; Lisa's `recovery-routes.json` (`stuff` upstream 18493, standby 18494)
+- **Problem:** One SSH process carries both reader forwards, so if it dies both upstreams fail together and the health-checked standby cannot help: detection takes up to 45 s (ServerAlive 15 s x 3) plus the 3 s respawn, and public requests get 502s.
+- **Recommendation:** Run one tunnel instance per reader. Moving a forward means restarting the current tunnel or reloading Caddy onto new ports, and either closes live connections, so stage it: start a second tunnel on new local ports, add them as further standby upstreams in one planned reload window, then drop the shared tunnel.
+- **Fix with:** none
+- **Effort:** S
 
 ### STUF-89 · P3 · Owned tools lack the design-cli help reference, examples, and footer
 
@@ -328,41 +364,23 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-129 · P2 · Owned cmake and gluon assets are not wired into every runner stage
+### STUF-131 · P3 · Avoid re-reading every OCI blob on each OCI publication
 
-- **Area:** producers · cmake-build, gluon
-- **Where:** brew and apt stages in joshuarli/crabc, joshuarli/ghostty, joshuarli/img, joshuarli/kache, laputa-systems/asterinas and laputa-systems/ffmpeg-build
-- **Problem:** cmake-build and gluon publish musl and darwin assets, but those stages acquire CMake and Meson/Ninja from the distribution because no verified `.github/tools.lock.json` and `buildlib/setup` step exists for them yet. They carry reasoned owned-tool-substitution exemptions in the meantime.
-- **Recommendation:** For each stage, add a buildlib setup step with producer-verified pins, verify the tool runs on that runner, and remove the corresponding exemption.
-- **Fix with:** none
+- **Area:** Publisher · OCI
+- **Where:** crates/stuff/src/publish/oci.rs
+- **Problem:** `stuff publish oci --layout` with a one-layer image downloaded the registry's existing blobs through the gateway (about 11 GB at roughly 3 MB/s, more than 15 minutes) before uploading anything, on 2026-11-26 both before and after the native handoff. Publication time grows with the registry's total blob size, and the long lease raises the chance that a handoff or maintenance hold has to wait.
+- **Recommendation:** Verify existing blobs by size and digest from the stored inventory (or by HEAD) instead of downloading them, keeping the integrity guarantee for blobs this publication adds.
+- **Fix with:** root-cause
 - **Effort:** M
 
-### STUF-126 · P2 · llvm-prebuilt-musl ships no glibc-targeted compiler for apt stages
+### STUF-133 · P3 · Return the Stuff guest's idle memory to the host
 
-- **Area:** producers · llvm-prebuilt-musl
-- **Where:** laputa-systems/llvm-prebuilt-musl release targets; glibc Dockerfiles and apt stages across the fleet
-- **Problem:** The owned clang and mold are musl-targeted. When they replace `gcc`/`build-essential` in a Debian or Ubuntu stage, ld.lld cannot find `-lgcc_s` for Rust host build scripts, and compiling against glibc headers produces undefined `__isoc23_*` symbols (reproduced in joshuarli/tm#49). Those stages therefore keep the distribution compiler under reasoned owned-tool-substitution exemptions.
-- **Recommendation:** Publish a glibc-targeted clang (and linker) from an owned producer, with a release check that compiles a glibc C program and links a Rust host build script, then drop the affected exemptions.
+- **Area:** Operations · Host
+- **Where:** threadripper's Stuff VM unit (`qemu-system-x86_64 ... -m 8192 -drive file=os.qcow2 ...`)
+- **Problem:** QEMU keeps every page the guest has touched, so the host holds about 8.2 GiB for the guest regardless of its use; the Stats guest showed the same pattern (4.1 GiB held, under 300 MiB used) until it got a balloon with free page reporting on 2026-11-26 (Stats `e41da366`).
+- **Recommendation:** Add `-device virtio-balloon-pci,free-page-reporting=on` and size `-m` to measured need. The change needs a VM restart, which interrupts public reads; do it only with a second serving guest or in an announced window.
 - **Fix with:** none
-- **Effort:** L
-
-### STUF-127 · P2 · git-build omits HTTPS, so HTTPS-fetching stages keep distribution git
-
-- **Area:** producers · git-build
-- **Where:** laputa-systems/git-build release feature set; consumers that clone or fetch over HTTPS
-- **Problem:** git-build ships relocatable git without HTTPS by product decision. Dockerfile stages that fetch dependencies or sources over HTTPS must keep the distribution git package, so they remain owned-tool-substitution findings.
-- **Recommendation:** Add HTTPS support to git-build with a release smoke test that clones a private HTTPS repository, then drop the affected exemptions.
-- **Fix with:** none
-- **Effort:** L
-
-### STUF-128 · P2 · The owned-tools image does not provide every substituted command
-
-- **Area:** producers · owned-tools image
-- **Where:** stuff `docker/owned-tools/Dockerfile`, `fleet/policy/owned-tools-image.toml`
-- **Problem:** The image ships cmake, cpython, fd, ffmpeg-runtime, git, gluon, jaq, llvm, mold and rg. Stages that need kache/ccache, an SSH server, pip or venv, or another minor of Python cannot drop their distribution packages, so they carry owned-tool-substitution exemptions.
-- **Recommendation:** Add the missing owned tools to the image and the package map (with release pins and smoke checks) — notably a pip/venv-capable cpython and ssh-build's server binaries — then drop the affected exemptions.
-- **Fix with:** none
-- **Effort:** L
+- **Effort:** S
 
 ### STUF-111 · P4 · stuff-server matches route prefixes against the raw request target
 
