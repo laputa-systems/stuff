@@ -14,7 +14,8 @@ platform_pairs = ["linux/amd64", "linux/arm64", "linux/arm64/v8", "darwin/arm64"
 excluded_runners = '^(windows-.*|macos-.*-intel|macos-1[0-3](\..*)?(-.*)?)$'
 
 # Tracked paths that are not first-party sources.
-skip_components = ["vendor", "third_party", "third-party", "node_modules", "testdata", "fixtures"]
+# docs/ holds prose and recorded evidence, not sources.
+skip_components = ["docs", "vendor", "third_party", "third-party", "node_modules", "testdata", "fixtures"]
 skip_suffixes = [".md", ".lock", ".lock.json", ".svg", ".snap", ".txt", ".rst", ".html", ".css", ".csv", ".tsv", ".patch", ".diff"]
 
 # Host targets: Linux on x86_64 and aarch64 with musl, and macOS on Apple silicon.

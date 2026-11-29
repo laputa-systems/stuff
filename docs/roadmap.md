@@ -9,8 +9,8 @@ This is the single plan for this repository: all current and future work, and th
 - State: Owned tools first closed 2026-11-26. Acceptance passes: `uv run repomod lint --rule owned-tool-substitution --rule buildlib-usage` returns 0 findings fleet-wide, and `make repomod-lint` plus `make repomod-test` pass (1818 passed, 5 skipped). The principle and generated producer table stay in [docs/fleet.md](fleet.md#owned-tools-first); residual upstream installs are reasoned exemptions in `fleet/policy/owned-substitutes.toml`, each linked to an open producer ticket (STUF-117, STUF-123, STUF-126, STUF-127, STUF-128, STUF-129).
 - Last accepted Stuff revision: `a92d66cc9d` on `main`, after kache#170 merged and its stale exemptions were removed; repomod tests, ruff and ty pass there. Owned-tools image v4 `sha256:aaec19e7…` and node 26.13.1 are approved.
 - Needs owner: ghostty branch `lane/ot7-owned-tools` at `ae86acd0f` (no PR by that repo's rule — owner applies it, then removes `[exempt."joshuarli/ghostty"]` from `fleet/policy/buildlib.toml`); NODE-6 decided Alpine-only; laputa seed work deferred to LAP-94 with image publishing approved.
-- Needs environment: cmake-build coverage needs a python-build 3.15.2 release. llvm-prebuilt-musl#12 was closed as superseded by master's LLVM-1 fix and #13, which adds the missing native compiler-rt builtins prefix map and checks every runtime archive for build paths; #13's CI built and validated both arches (255 passed each). Next for it: merge, release, bump the image and rerun play's `build/owned-clang`. ffmpeg-build#91 regenerates FFB-9's receipts and is green on all three runners (73 checks). loc#40 bounds its mutation gate by the critical regex and is green (30 caught, 0 missed, 214–448 s); loc#33 rebases after it merges. Merging #13, #91 and #40 awaits the owner. toolbox#31 and #33 are verified locally but blocked on private-repo Actions billing.
-- Platform floor (PL): opened 2026-11-29. The supported set is decided and written as the `~/usr` `platform` standard (usr `c8129e81`). Next: PL1, `fleet/policy/platforms.toml` and the read-only `platform-support` rule, whose first fleet-wide run records the Baseline. Resume from [Campaign: Platform floor](#campaign-platform-floor).
+- Needs environment: cmake-build coverage needs a python-build 3.15.2 release. llvm-prebuilt-musl#12 was closed as superseded by master's LLVM-1 fix and #13, which adds the missing native compiler-rt builtins prefix map and checks every runtime archive for build paths; #13's CI built and validated both arches (255 passed each). Next for it: merge, release, bump the image and rerun play's `build/owned-clang`. ffmpeg-build#91 regenerates FFB-9's receipts and is green on all three runners (73 checks). llvm-prebuilt-musl#13, ffmpeg-build#91 and loc#40 and #33 are merged; the llvm release from `074de1d` is running, then the image bump and play's `build/owned-clang` rerun. toolbox#31 and #33 are verified locally but blocked on private-repo Actions billing.
+- Platform floor (PL): opened 2026-11-29. The supported set is the `~/usr` `platform` standard (usr `c8129e81`). PL1 accepted: `fleet/policy/platforms.toml` and the `platform-support` rule (stuff `62b7529833`) measured the campaign Baseline: 3,741 findings in 58 of 75 checked repositories, 1,196 of them first-party. Next: PL2 (uv and pnpm resolution restrictions, 31 projects) and PL4 per repository, starting with kache. Resume from [Campaign: Platform floor](#campaign-platform-floor).
 - Other campaigns: owned-tool maintenance (tm#28, STUF-89); dependency friction F2 (kache#104 release) and F5; release archives (ctrs unpushed, fastermod uncommitted, xsh broader changes). The old Lisa Engine soak is no longer a prerequisite for Stuff primary: production runs native. XSH-196/197 are with another session.
 - OpenOrange/Rivet retirement preparation (2026-11-29): `deploy/native/store.openrc` and `deploy/native/replica-sync.openrc` reconstruct the Versity store and R2 replication without `/opt/openorange` tooling, using root-only env files and the pinned store digest. `deploy/test-native-units.sh` checks independence, paths and the pins. `deploy/native/edge/` captures the effective Caddy and CoreDNS configuration plus independent units for Caddy, identity, DNS and the cloudflared tunnel, all with root-only env files and no `oo` dependency. Activation of these definitions and the app migrations remain.
 - Pre-existing, not from this campaign: 10 stuff worktrees under .work/wt (three oo-* trees hold uncommitted changes) and about 114 unmerged stuff branches; triage before reuse.
@@ -32,7 +32,6 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | STUF-104 | Stuff primary | `deploy/openorange/`, `crates/stuff-worker/` and host runtime | Lisa Engine soak ends and is recorded; verify current state | Complete the cutover checks and canary in the procedure below |
 | F5 | Dependency friction | usr sync, affected macOS fixtures | Identify supported pinned tools and fixture dependencies | macOS component slices record coverage and mutation; PLAY-55 closes |
 | F6 | Dependency friction | Affected repository workflows | Inspect each job's actual runner needs and hosted access | Verify runner choice per workflow and compare standard-job queue times |
-| PL1 | Platform floor | `fleet/policy/platforms.toml`, a read-only repomod rule under `repomod/rules/` and its tests | Owner-approved supported set (below) | `uv run repomod lint --rule platform-support` runs fleet-wide; record per-category finding counts as this campaign's Baseline |
 | PL2 | Platform floor | Affected repositories' `pyproject.toml`, `.npmrc` or `pnpm-workspace.yaml`, OCI build platform lists | PL1 | `platform-support` reports no unrestricted resolution or excluded OCI platform; each repository's tests pass |
 | PL3 | Platform floor | Workflow and release matrices, `fleet/policy/musl-toolchain.toml`, build repositories' target and CPU-floor flags | PL1 | `platform-support` reports no excluded runner, target or glibc triple; `uv run repomod lint --rule release-archive-format --rule binary-release-standard` stays clean |
 | PL4 | Platform floor | Per-repository source trimming, one repository per slice | PL1 | That repository's `platform-support` findings are zero and its CI passes on `ubuntu-26.04`, `ubuntu-26.04-arm` and `xcode-27` |
@@ -608,7 +607,34 @@ Cargo resolves every target into `Cargo.lock`, so excluded-platform crates there
 
 ### Baseline
 
-To be recorded by PL1. Known instances: stuff's `.github/workflows/ci.yml` names a `linux-gnu` triple or manylinux tag, and ffmpeg-build accepted two mutants as equivalent only on macOS's case-insensitive volume.
+Measured 2026-11-29 at stuff `62b7529833` plus the `docs` skip, after `uv run repomod sync`, with `uv run repomod lint --include-private --rule platform-support --json`. 75 of the 99 catalogued repositories are checked (24 undiverged forks are skipped). 58 of them have at least one of the 3,741 findings. No repository uses an excluded hosted runner.
+
+| Where | code | target | tree | dependency | resolution | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First-party sources | 446 | 336 | 45 | 9 | 31 | 867 |
+| First-party tests | 105 | 155 | 69 | 0 | 0 | 329 |
+| Upstream code carried in first-party trees | 285 | 138 | 11 | 0 | 0 | 434 |
+| Diverged forks | 2,010 | 55 | 1 | 45 | 0 | 2,111 |
+
+"Upstream code carried in first-party trees" is a path heuristic (`overlay/`, `donor/`, `deps/`, `sources/`, `ntpd-rs/`), for example python-build's CPython overlay and pi-build's pi sources. PL4 confirms each path before trimming or exempting it. Of the diverged forks, rustix holds 1,946 findings: a cross-platform crate whose trimming is its own slice. asterinas (95), rust-brotli (27), fd (21) and rust-fontconfig (12) follow.
+
+First-party findings by repository, sources and tests together (the PL4 queue):
+
+| Repository | Findings | Main categories |
+| --- | ---: | --- |
+| joshuarli/kache | 209 | target 168 (mostly `linux-gnu` triples in cache-key tests), code 38 |
+| joshuarli/big-pile-of-zig | 166 | code 106, target 54, resolution 5 |
+| laputa-systems/laputa | 139 | target 85, code 41, tree 12 |
+| laputa-systems/xsh | 121 | code 79, tree 36 (symlink test fixtures) |
+| laputa-systems/smolith | 80 | code 73 (carried async-io crates), dependency 7 |
+| joshuarli/tf | 76 | code 72 (`os.tag == .windows`), resolution 4 |
+| laputa-systems/stuff | 43 | target 35, code 3, resolution 3, tree 2 |
+| joshuarli/shck | 41 | target 17, code 15, tree 8 |
+| joshuarli/vpn | 38 | code 33, target 5 |
+| joshuarli/ctrs | 32 | target 32 (OCI index platform pairs) |
+| 31 more repositories | 251 | 26 or fewer each |
+
+`target` findings include deny-list references, such as code that rejects `linux-gnu` binaries or tests that prove an excluded platform is refused. PL4 rewrites those to name the supported set where it can, and keeps the rest with a reasoned catalog exemption.
 
 ### Acceptance
 
