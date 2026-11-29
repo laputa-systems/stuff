@@ -137,8 +137,8 @@
    "state": "complete"
   },
   "joshuarli/slsk": {
-   "commit": "3550a7356a368a96b4981b7a1e2fffe02ed26d95",
-   "inputs_fingerprint": "5be6c75db0c6a7e417877f032af95b79f759f945f28eb236d414c59733bf6436",
+   "commit": "8fbc913dd3cb8e878f2a067fd289c0384ab9e4cf",
+   "inputs_fingerprint": "f1d193adbdd8144775dbfcd4a41545e660f7325bf50f9aca8aefa657a69e4dd7",
    "state": "complete"
   },
   "joshuarli/stats": {

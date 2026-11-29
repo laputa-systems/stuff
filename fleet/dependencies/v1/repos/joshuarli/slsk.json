@@ -877,16 +877,16 @@
    "purl": "pkg:github/swatinem/rust-cache"
   },
   {
-   "display_name": "soulseek-rs",
+   "display_name": "slsk",
    "ecosystem": "local",
-   "name": "soulseek-rs",
-   "purl": "pkg:local/soulseek-rs"
+   "name": "slsk",
+   "purl": "pkg:local/slsk"
   },
   {
-   "display_name": "soulseek-rs-lib",
+   "display_name": "slsk-lib",
    "ecosystem": "local",
-   "name": "soulseek-rs-lib",
-   "purl": "pkg:local/soulseek-rs-lib"
+   "name": "slsk-lib",
+   "purl": "pkg:local/slsk-lib"
   },
   {
    "display_name": "apt/dub",
@@ -4754,14 +4754,14 @@
    "evidence": [
     {
      "locator": "dependencies.libc",
-     "path": "soulseek-rs-lib/Cargo.toml"
+     "path": "slsk-lib/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs-lib,version=19.1.0].dependencies[0]",
+     "locator": "package[name=slsk-lib,version=19.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs-lib:cargo",
+   "from": "slsk-lib:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -4776,14 +4776,14 @@
    "evidence": [
     {
      "locator": "dependencies.deser-json",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[1]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -4798,14 +4798,14 @@
    "evidence": [
     {
      "locator": "dependencies.deser-toml",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[2]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -4820,14 +4820,14 @@
    "evidence": [
     {
      "locator": "dependencies.deser-value",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[3]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -4842,14 +4842,14 @@
    "evidence": [
     {
      "locator": "dependencies.deser",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[0]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -4864,14 +4864,14 @@
    "evidence": [
     {
      "locator": "dependencies.directories",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[4]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -4886,14 +4886,14 @@
    "evidence": [
     {
      "locator": "dependencies.getrandom",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[5]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -4908,14 +4908,14 @@
    "evidence": [
     {
      "locator": "dependencies.h12tiny",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[6]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -4930,14 +4930,14 @@
    "evidence": [
     {
      "locator": "dependencies.kasuari",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[7]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -4952,14 +4952,14 @@
    "evidence": [
     {
      "locator": "dev-dependencies.laputa-ptytest",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[8]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -4974,14 +4974,14 @@
    "evidence": [
     {
      "locator": "dependencies.lexopt",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[9]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -4996,14 +4996,14 @@
    "evidence": [
     {
      "locator": "dependencies.libc",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[10]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -5018,14 +5018,14 @@
    "evidence": [
     {
      "locator": "dependencies.log",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[11]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -5040,14 +5040,14 @@
    "evidence": [
     {
      "locator": "dependencies.rustix",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[12]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -5062,14 +5062,14 @@
    "evidence": [
     {
      "locator": "dev-dependencies.schemars",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[13]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -5084,14 +5084,14 @@
    "evidence": [
     {
      "locator": "dev-dependencies.serde_json",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[14]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -5106,14 +5106,14 @@
    "evidence": [
     {
      "locator": "dev-dependencies.tempfile",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[16]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[16]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -5128,14 +5128,14 @@
    "evidence": [
     {
      "locator": "dependencies.unicode-width",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[17]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[17]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -5150,14 +5150,14 @@
    "evidence": [
     {
      "locator": "dependencies.xmltree",
-     "path": "soulseek-rs/Cargo.toml"
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[18]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[18]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -5171,22 +5171,22 @@
    "constraint": "19.1.0",
    "evidence": [
     {
-     "locator": "dependencies.soulseek-rs-lib",
-     "path": "soulseek-rs/Cargo.toml"
+     "locator": "dependencies.slsk-lib",
+     "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=soulseek-rs,version=19.1.0].dependencies[15]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[15]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "soulseek-rs:cargo",
+   "from": "slsk:cargo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
    "resolved_version": "19.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/soulseek-rs-lib@19.1.0#"
+   "to": "pkg:local/slsk-lib@19.1.0#"
   }
  ],
  "inputs": [
@@ -5195,7 +5195,7 @@
    "path": ".githooks/commit-msg"
   },
   {
-   "blob": "a6afd13455d31b8653e70c0852e6fbfdeeb39254",
+   "blob": "a9fb93a1531957c1a846fcf3776dad9fd7476f02",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -5203,7 +5203,7 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "ae5f2cab6bed0e7f8a3a6b417193601bddad4aed",
+   "blob": "fdbf6da0b5906f37964817a9017997ba39bab202",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -5211,15 +5211,15 @@
    "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
-   "blob": "23176bcd7d3ef1866a2e9987df367b27e98c7b8c",
+   "blob": "da565d62cb96c0c69766a85d737bba74a06772d6",
    "path": "Cargo.lock"
   },
   {
-   "blob": "1f4ad0429b3913c45eae433177e11a61ce7a74a8",
+   "blob": "b0d7ca93837e56f141737796eeeb20546aa6073f",
    "path": "Cargo.toml"
   },
   {
-   "blob": "1e350fdb955c0f1debe85a8ce2230a9db16d5647",
+   "blob": "25d17c9da911bc912e004cc5bb064a394ddc34cd",
    "path": "Makefile"
   },
   {
@@ -5227,7 +5227,7 @@
    "path": "rust-toolchain.toml"
   },
   {
-   "blob": "8c7d65f088aba5e14d55c9e426dee6ef8626fcbe",
+   "blob": "f8d5e8d548789820ebd34044c0baae3475b2c9d6",
    "path": "scripts/daemon_rss.sh"
   },
   {
@@ -5235,27 +5235,27 @@
    "path": "scripts/daemon_rss_helper.py"
   },
   {
-   "blob": "7ca33d69bc3aeb8e181854c8514079b85ed562f0",
+   "blob": "960d093dd45edb772cc74ef1f8705cc6b084ad4d",
    "path": "scripts/interop_nicotine.py"
   },
   {
-   "blob": "82160985ea75ec6129bff294a0c18fda7700aa6e",
+   "blob": "e8876ede12fc9afa47174b95cb82095be0bf643f",
    "path": "scripts/package-linux.sh"
   },
   {
-   "blob": "36896ba6cfc5c9fb18f1be37af3c5a646d63e789",
+   "blob": "16a8b6517ecbbf72e16d409dc6ce91946e5d989c",
    "path": "scripts/stress.sh"
   },
   {
-   "blob": "c295ace19063f31402492395514f06cf6dd84899",
-   "path": "soulseek-rs-lib/Cargo.toml"
+   "blob": "e45c9e19308d433fcaa86c36f313c1942b7e81ef",
+   "path": "slsk-lib/Cargo.toml"
   },
   {
-   "blob": "2aceb518ece69656385017e78e25dd10ec51423c",
-   "path": "soulseek-rs/Cargo.toml"
+   "blob": "d2070ae3ed59cff4f0e022409b5d29f04b988012",
+   "path": "slsk/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "5be6c75db0c6a7e417877f032af95b79f759f945f28eb236d414c59733bf6436",
+ "inputs_fingerprint": "f1d193adbdd8144775dbfcd4a41545e660f7325bf50f9aca8aefa657a69e4dd7",
  "instances": [
   {
    "commit": null,
@@ -7456,11 +7456,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:local/soulseek-rs-lib",
+   "component": "pkg:local/slsk-lib",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/soulseek-rs-lib@19.1.0#",
-   "purl": "pkg:local/soulseek-rs-lib@19.1.0",
+   "id": "pkg:local/slsk-lib@19.1.0#",
+   "purl": "pkg:local/slsk-lib@19.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
@@ -7469,11 +7469,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:local/soulseek-rs",
+   "component": "pkg:local/slsk",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/soulseek-rs@19.1.0#",
-   "purl": "pkg:local/soulseek-rs@19.1.0",
+   "id": "pkg:local/slsk@19.1.0#",
+   "purl": "pkg:local/slsk@19.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
@@ -7546,14 +7546,14 @@
    "id": ".github/workflows:repo"
   },
   {
-   "directory": "soulseek-rs-lib",
+   "directory": "slsk-lib",
    "ecosystem": "cargo",
-   "id": "soulseek-rs-lib:cargo"
+   "id": "slsk-lib:cargo"
   },
   {
-   "directory": "soulseek-rs",
+   "directory": "slsk",
    "ecosystem": "cargo",
-   "id": "soulseek-rs:cargo"
+   "id": "slsk:cargo"
   }
  ],
  "repository": "joshuarli/slsk",
