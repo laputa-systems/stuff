@@ -49,6 +49,7 @@ TOOLS_LOCK_TOOLS = frozenset({
     "ffmpeg-play-sdk",
     "ffmpeg-fixtures",
     "mold",
+    "zig",
 })
 
 

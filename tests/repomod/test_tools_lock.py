@@ -93,6 +93,14 @@ def test_unknown_tool_is_reported_but_not_fixed(tmp_path: Path) -> None:
     assert fix(root, REPOSITORY) == {}
 
 
+def test_unreleased_zig_tool_is_known_without_an_approved_release(tmp_path: Path) -> None:
+    (tmp_path / 'tools.lock.json').write_text(json.dumps({
+        'schema': 1,
+        'tools': {'zig': {'repository': 'laputa-systems/zig-build'}},
+    }), encoding='utf-8')
+    assert tools_lock_rules()[0].check(tmp_path, REPOSITORY) == []
+
+
 def test_invalid_schema_is_reported_but_not_fixed(tmp_path: Path) -> None:
     root = tmp_path / 'repo'
     root.mkdir()

@@ -304,6 +304,12 @@ upstream = "llvm/llvm-project"
 [producers."laputa-systems/llvm-prebuilt-musl".commands]
 clang = { help = { source = "patches/0002-clang-primary-help-footer.patch", test = "tests/clang-help.sh" } }
 
+[producers."laputa-systems/zig-build"]
+upstream = "ziglang/zig"
+
+[producers."laputa-systems/zig-build".commands]
+zig = { help = { source = "patches/0008-identify-the-owned-compiler.patch", test = "tests/provenance.sh" } }
+
 [producers."laputa-systems/mdevd-rs"]
 
 [producers."laputa-systems/mdevd-rs".commands]

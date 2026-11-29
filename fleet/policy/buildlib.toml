@@ -35,6 +35,10 @@ bootstrap = true
 entrypoints = ["build.py", "buildsys/__init__.py", "scripts/setup-dev"]
 bootstrap = true
 
+[enrolled."laputa-systems/zig-build"]
+entrypoints = ["scripts/build.py", "scripts/fetch.py", "scripts/package.py"]
+bootstrap = true
+
 [enrolled."joshuarli/img"]
 entrypoints = ["scripts/package-release.py"]
 bootstrap = true
