@@ -226,14 +226,14 @@ sha256 = "127290726c9a8ce789b2154c37922def9021ba451bf4d69fc43fe77501370118"
 
 [tools.node]
 repository = "laputa-systems/node-build"
-tag = "release-218265ba0c51e2c002a18c96685441bc318d0102"
+tag = "release-ff57bab5e5c90bf9012c4516b781b07c2d34b790"
 product = "node"
 version = "26.13.1"
 
 [tools.node.assets.aarch64-apple-darwin]
 name = "node-26.13.1-aarch64-apple-darwin.tar.xz"
-size = 22101796
-sha256 = "19f928140075eec1bac38ec53a1cee7492abfbd4d94536f5f541498c93a7c0ff"
+size = 22154396
+sha256 = "5f54fca349c11fc27ff20ac6071fbe193e65a8cefb5821122f2d4883e3d0fd5d"
 
 [tools.node.assets.aarch64-unknown-linux-musl]
 name = "node-26.13.1-aarch64-unknown-linux-musl.tar.xz"
