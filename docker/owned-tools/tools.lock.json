@@ -166,18 +166,18 @@
       "assets": {
         "aarch64-unknown-linux-musl": {
           "name": "llvm-23.1.5-aarch64-unknown-linux-musl.tar.xz",
-          "sha256": "cde3d7c0d2f8d198d373f52c664d88c815bf2522ef1f913dea0627ea9edf63ef",
-          "size": 94329044
+          "sha256": "8f527ec413f5f60b51bb3e3ab66f10c8e25163f10df1670b03f764c312c42486",
+          "size": 95321324
         },
         "x86_64-unknown-linux-musl": {
           "name": "llvm-23.1.5-x86_64-unknown-linux-musl.tar.xz",
-          "sha256": "5d5b7ab23f4517a04bda60ce84a24d0f37c685206d900884ae84c801859165f4",
-          "size": 101373220
+          "sha256": "a510d92bbe1123a9fdac792581d1090b8c1075a083f0748922275e8bdc51c4f0",
+          "size": 102486216
         }
       },
       "product": "llvm",
       "repository": "laputa-systems/llvm-prebuilt-musl",
-      "tag": "release-0f53cf4d70cd763315fac18edadff298453c0542",
+      "tag": "release-074de1d26996f1154b5ea80757c37caa906cebca",
       "version": "23.1.5"
     },
     "mold": {
