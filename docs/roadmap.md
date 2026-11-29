@@ -37,6 +37,7 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | PL4 | Platform floor | Per-repository source trimming, one repository per slice | PL1 | That repository's `platform-support` findings are zero and its CI passes on `ubuntu-26.04`, `ubuntu-26.04-arm` and `xcode-27` |
 | PL5 | Platform floor | `crates/mypypi/`, `crates/mynpm/`, `crates/myoci/` acquisition filters | PL1 | Each registry's acquisition rejects excluded wheel tags, npm platform packages and OCI platforms, with a regression test per ecosystem; publication parity holds |
 | PL6 | Platform floor | Committed trees fleet-wide | PL1 | `platform-support` reports no committed symlink, case collision, exfat-invalid name or executable-bit-only script invocation |
+| PL7 | Platform floor | `laputa-systems/buildlib` `bootstrap/`, each consumer's vendored `bootstrap/python.lock`, `~/usr` `tools/sync/installer.py` | buildlib release | buildlib's shim runs only python-build's musl CPython: the glibc uv and upstream CPython fallback for hosts without musl 1.2.5 and the `uv` entries in every `python.lock` are gone, and the fleet's vendored shims match buildlib's release |
 
 ## Fleet release of 2026-11-28
 
@@ -598,6 +599,7 @@ Specify the fleet's supported platforms once and enforce them, trimming software
 - Filesystems: ext4, xfs, apfs and exfat, plus tmpfs, overlayfs, virtiofs and 9p. User data and checkouts must work on exfat (no committed symlinks, case-unique and exfat-valid names, scripts run through their interpreter). Build trees and state stores may require ext4, xfs or apfs and must say so. NTFS, FAT32, btrfs, ZFS, NFS and SMB are excluded.
 - Compile-only targets: `wasm32` (Workers, browsers) and LLVM's BPF and WebAssembly backends. They are built, never hosts.
 - BSD is incidental: shared POSIX and macOS paths keep working, with no BSD-only code, no BSD CI and no BSD artifacts. Everything else is excluded: Windows, WSL as a target, Intel macOS, iOS, Android, 32-bit and big-endian CPUs, RISC-V and glibc-linked Linux builds.
+- No fallbacks for hosts below the floor (owner, 2026-11-29). Old Ubuntu releases and old-hardware cloud environments are not supported. The `~/usr` `linux-capsule` skill runs Alpine and `ubuntu:26.04` natively, and PL7 removes buildlib's glibc uv fallback.
 - Service managers are OpenRC and launchd; systemd units are excluded. Web UIs target the current stable Safari, Chromium and Firefox. Toolchain and runtime floors are the pins in `fleet/policy/`.
 - `fleet/policy/platforms.toml` will be the single machine-readable copy of this set. The repomod rule and any fixer read it; the `~/usr` standard is the prose and must agree with it.
 
