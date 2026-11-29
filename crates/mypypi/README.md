@@ -24,9 +24,12 @@ compare them with the published wheel hashes after publishing.
 
 ## Publish and validate platforms
 
-`stuff publish pypi` selects the glibc Linux targets `linux-x86_64` and
-`linux-aarch64`, the musl Linux targets `linux-musl-x86_64` and
-`linux-musl-aarch64`, and the macOS target `macos-arm64`. macOS is supported
+`stuff publish pypi` selects the musl Linux targets `linux-musl-x86_64` and
+`linux-musl-aarch64` and the macOS target `macos-arm64`, the fleet's supported
+Python hosts. It no longer selects the glibc targets `linux-x86_64` and
+`linux-aarch64`: fleet Python is python-build's musl CPython, so no supported
+host installs manylinux wheels. Wheels already published for them stay
+served. mypypi itself still supports the glibc targets. macOS is supported
 on Apple silicon only; `macos-x86_64` is retired: never planned as a target,
 while manifest rows that record it stay served and are carried forward. The
 planner skips a retired recorded target instead of failing, so the live
