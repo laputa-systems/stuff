@@ -127,3 +127,11 @@ def test_upstream_forks_keep_their_platform_code(tmp_path: Path) -> None:
 
     assert summary(tmp_path, "fork") == []
     assert [code for code, *_ in summary(tmp_path, "fork", "fork-diverged")] == ["code"]
+
+
+def test_an_unreadable_manifest_is_operational(tmp_path: Path) -> None:
+    commit(tmp_path, {"pyproject.toml": "[project\n", "uv.lock": "version = 1\n"})
+
+    findings = check(tmp_path, repository())
+
+    assert [(finding.kind, finding.file) for finding in findings] == [("operational", "pyproject.toml")]

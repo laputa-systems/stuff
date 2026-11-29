@@ -249,7 +249,10 @@ def _resolution_findings(root: Path, repository: Repository, paths_: set[str]) -
         project = str(parent / "pyproject.toml") if str(parent) != "." else "pyproject.toml"
         try:
             data = tomllib.loads((root / project).read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+        except FileNotFoundError:
+            continue
+        except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+            yield operational(repository, RULE, project, f"cannot read {project}: {error}")
             continue
         uv = data.get("tool", {}).get("uv", {})
         if not isinstance(uv, dict) or "environments" not in uv:
@@ -263,8 +266,10 @@ def _resolution_findings(root: Path, repository: Repository, paths_: set[str]) -
         for config in configs:
             try:
                 text += (root / config).read_text(encoding="utf-8")
-            except (OSError, UnicodeDecodeError):
+            except FileNotFoundError:
                 continue
+            except (OSError, UnicodeDecodeError) as error:
+                yield operational(repository, RULE, config, f"cannot read {config}: {error}")
         if "supportedArchitectures" not in text and "supported-architectures" not in text:
             message = "pnpm installs packages for every platform; set supportedArchitectures"
             yield _warn(repository, configs[0], message, "resolution")
@@ -332,10 +337,11 @@ def check(root: Path, repository: Repository) -> list[Finding]:
             continue
         target = root / path
         try:
-            if target.is_symlink() or not target.is_file() or target.stat().st_size > _MAX_BYTES:
+            if not target.is_file() or target.stat().st_size > _MAX_BYTES:
                 continue
             data = target.read_bytes()
-        except OSError:
+        except OSError as error:
+            findings.append(operational(repository, RULE, path, f"cannot read {path}: {error}"))
             continue
         if not _is_text(data):
             continue
