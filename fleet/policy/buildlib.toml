@@ -5,11 +5,11 @@ wheel_version = "0.3.2"
 wheel_filename = "laputa_buildlib-0.3.2-py3-none-any.whl"
 wheel_sha256 = "fb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024"
 wheel_size = 33576
-bootstrap_revision = "4ed2e0a1e0a5d23911ffccdd97349d30a7885f01"
+bootstrap_revision = "7e22e038e990197c56002dd4e1c0307155f2ce79"
 
 [artifact.bootstrap_sha256]
-"buildlib-run" = ["c433798d3cb4ac51aa785e514d6b3a6ede56d28dbe9cddd8ca879645e218ce07"]
-"python.lock" = "bdf85cbfb7a9a9c8910a8687c32f067a5ee5ba6693a619ce3ec535d24b5d7d2c"
+"buildlib-run" = ["659067eda54c0a4a457d0119c974184f74563cb9ae2311ba4900769d83d91629"]
+"python.lock" = "6cd240e467b68eacb875ff35f466f44a8cb9d68d1f2204a42039dea8f1fbced3"
 
 [enrolled."joshuarli/pi-build"]
 entrypoints = ["tools/release.py", "tools/toolchain.sh"]
