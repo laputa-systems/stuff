@@ -9,7 +9,8 @@ This is the single plan for this repository: all current and future work, and th
 - State: Owned tools first closed 2026-11-26. Acceptance passes: `uv run repomod lint --rule owned-tool-substitution --rule buildlib-usage` returns 0 findings fleet-wide, and `make repomod-lint` plus `make repomod-test` pass (1818 passed, 5 skipped). The principle and generated producer table stay in [docs/fleet.md](fleet.md#owned-tools-first); residual upstream installs are reasoned exemptions in `fleet/policy/owned-substitutes.toml`, each linked to an open producer ticket (STUF-117, STUF-123, STUF-126, STUF-127, STUF-128, STUF-129).
 - Last accepted Stuff revision: `a92d66cc9d` on `main`, after kache#170 merged and its stale exemptions were removed; repomod tests, ruff and ty pass there. Owned-tools image v4 `sha256:aaec19e7…` and node 26.13.1 are approved.
 - Needs owner: ghostty branch `lane/ot7-owned-tools` at `ae86acd0f` (no PR by that repo's rule — owner applies it, then removes `[exempt."joshuarli/ghostty"]` from `fleet/policy/buildlib.toml`); NODE-6 decided Alpine-only; laputa seed work deferred to LAP-94 with image publishing approved.
-- Needs environment: llvm-prebuilt-musl#12 (LLVM-1) unverified — retry `make build && make verify` on threadripper, dispatch ci.yml, release, bump the image and rerun play's `build/owned-clang`. FFB-9 needs a hosted mutation-receipt generation job. cmake-build coverage needs a python-build 3.15.2 release. loc#33 needs a rebase and recheck.
+- Needs environment: cmake-build coverage needs a python-build 3.15.2 release. llvm-prebuilt-musl#12 was closed as superseded by master's LLVM-1 fix and #13, which adds the missing native compiler-rt builtins prefix map and checks every runtime archive for build paths; #13's CI built and validated both arches (255 passed each). Next for it: merge, release, bump the image and rerun play's `build/owned-clang`. FFB-9's receipts are regenerated on ffmpeg-build#91 from xcode-27 runs; its Linux mutation jobs are the remaining proof. loc#40 bounds its mutation gate by the critical regex and passes locally (37 mutants, 392 s); loc#33 rebases after it. toolbox#31 and #33 are verified locally but blocked on private-repo Actions billing.
+- Platform floor (PL): opened 2026-11-29. The supported set is decided and written as the `~/usr` `platform` standard (usr `c8129e81`). Next: PL1, `fleet/policy/platforms.toml` and the read-only `platform-support` rule, whose first fleet-wide run records the Baseline. Resume from [Campaign: Platform floor](#campaign-platform-floor).
 - Other campaigns: owned-tool maintenance (tm#28, STUF-89); dependency friction F2 (kache#104 release) and F5; release archives (ctrs unpushed, fastermod uncommitted, xsh broader changes). The old Lisa Engine soak is no longer a prerequisite for Stuff primary: production runs native. XSH-196/197 are with another session.
 - OpenOrange/Rivet retirement preparation (2026-11-29): `deploy/native/store.openrc` and `deploy/native/replica-sync.openrc` reconstruct the Versity store and R2 replication without `/opt/openorange` tooling, using root-only env files and the pinned store digest. `deploy/test-native-units.sh` checks independence, paths and the pins. `deploy/native/edge/` captures the effective Caddy and CoreDNS configuration plus independent units for Caddy, identity, DNS and the cloudflared tunnel, all with root-only env files and no `oo` dependency. Activation of these definitions and the app migrations remain.
 - Pre-existing, not from this campaign: 10 stuff worktrees under .work/wt (three oo-* trees hold uncommitted changes) and about 114 unmerged stuff branches; triage before reuse.
@@ -31,6 +32,12 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | STUF-104 | Stuff primary | `deploy/openorange/`, `crates/stuff-worker/` and host runtime | Lisa Engine soak ends and is recorded; verify current state | Complete the cutover checks and canary in the procedure below |
 | F5 | Dependency friction | usr sync, affected macOS fixtures | Identify supported pinned tools and fixture dependencies | macOS component slices record coverage and mutation; PLAY-55 closes |
 | F6 | Dependency friction | Affected repository workflows | Inspect each job's actual runner needs and hosted access | Verify runner choice per workflow and compare standard-job queue times |
+| PL1 | Platform floor | `fleet/policy/platforms.toml`, a read-only repomod rule under `repomod/rules/` and its tests | Owner-approved supported set (below) | `uv run repomod lint --rule platform-support` runs fleet-wide; record per-category finding counts as this campaign's Baseline |
+| PL2 | Platform floor | Affected repositories' `pyproject.toml`, `.npmrc` or `pnpm-workspace.yaml`, OCI build platform lists | PL1 | `platform-support` reports no unrestricted resolution or excluded OCI platform; each repository's tests pass |
+| PL3 | Platform floor | Workflow and release matrices, `fleet/policy/musl-toolchain.toml`, build repositories' target and CPU-floor flags | PL1 | `platform-support` reports no excluded runner, target or glibc triple; `uv run repomod lint --rule release-archive-format --rule binary-release-standard` stays clean |
+| PL4 | Platform floor | Per-repository source trimming, one repository per slice | PL1 | That repository's `platform-support` findings are zero and its CI passes on `ubuntu-26.04`, `ubuntu-26.04-arm` and `xcode-27` |
+| PL5 | Platform floor | `crates/mypypi/`, `crates/mynpm/`, `crates/myoci/` acquisition filters | PL1 | Each registry's acquisition rejects excluded wheel tags, npm platform packages and OCI platforms, with a regression test per ecosystem; publication parity holds |
+| PL6 | Platform floor | Committed trees fleet-wide | PL1 | `platform-support` reports no committed symlink, case collision, exfat-invalid name or executable-bit-only script invocation |
 
 ## Fleet release of 2026-11-28
 
@@ -577,6 +584,47 @@ Do not restart Lisa’s Engine or disturb other applications. After the first gu
 ### Reference
 
 [OpenOrange runtime](openorange-runtime.md), [rollouts](openorange-rollouts.md), [STUF-104](../TODO.md).
+
+## Campaign: Platform floor
+
+### Goal and state
+
+Specify the fleet's supported platforms once and enforce them, trimming software for everything outside the set. The owner decided the set on 2026-11-29 and it is written as the `platform` standard in `~/usr` (`dotfiles/base/.agents/standards/platform.md`), which agents apply at the completion gate. No repomod enforcement exists yet; PL1 starts it. Much of the fleet is already Windows-free by convention, which this campaign makes a checked rule.
+
+### Decisions
+
+- Supported hosts: Linux kernel 7.0+ on `x86_64` and `aarch64` with musl (`x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`), and macOS 27.0+ on Apple silicon (`aarch64-apple-darwin`, Xcode 27 SDK).
+- Nothing links glibc. glibc hosts, such as hosted Ubuntu runners, are supported only for running scripts and static musl binaries.
+- CPU floors are x86-64-v2 and Armv8.0-A. Newer instructions are runtime-selected with the floor path kept and tested. 64-bit little-endian only. 4 KiB, 16 KiB and 64 KiB pages all work.
+- Filesystems: ext4, xfs, apfs and exfat, plus tmpfs, overlayfs, virtiofs and 9p. User data and checkouts must work on exfat (no committed symlinks, case-unique and exfat-valid names, scripts run through their interpreter). Build trees and state stores may require ext4, xfs or apfs and must say so. NTFS, FAT32, btrfs, ZFS, NFS and SMB are excluded.
+- Compile-only targets: `wasm32` (Workers, browsers) and LLVM's BPF and WebAssembly backends. They are built, never hosts.
+- BSD is incidental: shared POSIX and macOS paths keep working, with no BSD-only code, no BSD CI and no BSD artifacts. Everything else is excluded: Windows, WSL as a target, Intel macOS, iOS, Android, 32-bit and big-endian CPUs, RISC-V and glibc-linked Linux builds.
+- Service managers are OpenRC and launchd; systemd units are excluded. Web UIs target the current stable Safari, Chromium and Firefox. Toolchain and runtime floors are the pins in `fleet/policy/`.
+- `fleet/policy/platforms.toml` will be the single machine-readable copy of this set. The repomod rule and any fixer read it; the `~/usr` standard is the prose and must agree with it.
+
+### Enforcement
+
+Cargo resolves every target into `Cargo.lock`, so excluded-platform crates there are not findings; the rule evaluates `cargo tree --target` for each supported triple instead. Python and npm resolution are restricted with uv `[tool.uv] environments` and pnpm `supportedArchitectures`. OCI builds list only `linux/amd64` and `linux/arm64`. Runner labels are `ubuntu-26.04`, `ubuntu-26.04-arm` and `xcode-27`.
+
+### Baseline
+
+To be recorded by PL1. Known instances: stuff's `.github/workflows/ci.yml` names a `linux-gnu` triple or manylinux tag, and ffmpeg-build accepted two mutants as equivalent only on macOS's case-insensitive volume.
+
+### Acceptance
+
+Each Sequence item's command above. The campaign closes when `uv run repomod lint --rule platform-support` reports zero findings fleet-wide outside reasoned exemptions, and the registries' acquisition filters are in place.
+
+### Needs environment
+
+Kernel 7.0 floor and 64 KiB-page runs need an arm64 Linux host booted with a 64 KiB-page kernel; hosted runners do not provide one. exfat behavior needs a real exfat volume on Linux and macOS.
+
+### Execution boundary and non-goals
+
+Rules stay read-only and fixers stay validated file plans in their owning modules. Do not remove a platform that a published consumer still documents without first updating that consumer. Third-party forks keep upstream's platform code unless the fork already diverges. The `~/usr` standard and `platforms.toml` change together.
+
+### Reference
+
+[Fleet policy](fleet.md), [policy development](policy-development.md), [build repository contracts](build-repos.md), `~/usr` `platform`, `portability` and `os-boundaries` standards.
 
 ## Later
 
