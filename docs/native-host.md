@@ -33,7 +33,7 @@ write the store or read `main.env`.
 Lisa's Caddy sends every Stuff hostname, public and tailnet, to a primary
 route with two health-checked upstreams (`recovery-routes.json`:
 `"standby": ["127.0.0.1:18494"]`, `"health_uri":
-"/.well-known/stuff-native/ready"`); `oo-stuff-native-tunnel` carries both
+"/.well-known/stuff-native/ready"`); `stuff-reader-tunnel` carries both
 forwards. Caddy keeps the first healthy reader (`lb_policy first`, one-second
 checks). Readers answer that path only for a loopback `Host`, so it is not
 visible through Cloudflare.

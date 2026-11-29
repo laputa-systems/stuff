@@ -8,7 +8,7 @@ described in [PUBLISHING.md](PUBLISHING.md#registry-access).
 
 **Current state (2026-11-26):** the origin is the [native registry host](native-host.md)
 in the Stuff primary VM on Threadripper. `oo-replica-sync` runs on Lisa again, with its source pointed at
-the primary's store through the `oo-stuff-primary-tunnel` forward
+the primary's store through the `stuff-store-tunnel` forward
 (`STUFF_COPY_SOURCE_S3_ENDPOINT=http://127.0.0.1:18492`, the stuff app's store
 credentials) instead of Lisa's retired local store, so the replica follows the
 primary every five minutes ([cutover record](roadmap.md#campaign-stuff-primary-on-threadripper)).
