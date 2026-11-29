@@ -170,10 +170,12 @@ STUFF ?= target/release/stuff
 
 HOST = $(shell rustc -vV | sed -n 's/^host: //p')
 TARGET ?= $(subst -unknown-linux-gnu,-unknown-linux-musl,$(HOST))
+MUSL_RELEASE_TARGET = $(findstring -linux-musl,$(TARGET))
 
 release: ## Build the stuff CLI for TARGET with the dist profile; run Linux musl builds inside the docker/musl image
-	MUSL_TARGET="$(TARGET)" MUSL_BUILD_MODE=release-static $(if $(findstring -linux-musl,$(TARGET)),musl-cargo,cargo) \
-	  build --locked --profile dist -p stuff -Z build-std=std -Z build-std-features= --target $(TARGET)
+	MUSL_TARGET="$(TARGET)" MUSL_BUILD_MODE=release-static $(if $(MUSL_RELEASE_TARGET),musl-cargo,cargo) \
+	  build --locked --profile dist -p stuff --target $(TARGET) \
+	  $(if $(MUSL_RELEASE_TARGET),-Z build-std=std -Z build-std-features=)
 
 stuff-release: ## Build the release stuff CLI once
 	cargo build -q --release -p stuff
