@@ -198,7 +198,7 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Area:** Owned-tool help
 - **Where:** `fleet/policy/owned-tools.toml` (every `gap` entry outside joshuarli/usr), `docs/roadmap.md` (owned-tool maintenance), usr `dotfiles/base/.agents/skills/design-cli/SKILL.md`
 - **Problem:** Agents learn an owned tool from its -h, but most fleet tools print no examples, many omit subcommand details from top-level help, some error on bare invocation, and about 40 commands still lack the owned-tool footer (`uv run repomod tools coverage` lists them). Sampled: fastermod, loc, xsh, vault print no or one example and no footer.
-- **Recommendation:** Remaining: land the five pending PR checks (ctrs, img, toolbox, mdevd-rs, xsh) and the chromium-build draft, flip each policy entry from `gap` to `help` with its test, then reach `repomod tools coverage` with no ordinary gap. The campaign method is settled: one campaign over all repos at once, one worker per repository in parallel batches, one integrator for policy and backlog. Original tools get the full design-cli contract (complete top-level reference, an Examples: section, bare invocation printing help, footer); forks and build distributions get only the footer through their maintained patch path, never an upstream schema rewrite. Land source only through each repo's workflow and do not release just for help. No parser migrations. Skip checkout-less and parked repos. When closing a primary-help gap, also check the built command's terminal version footer and preserve its redirected version output. STUF-138 tracks unverified version behavior.
+- **Recommendation:** Remaining: land the five pending PR checks (ctrs, img, toolbox, mdevd-rs, xsh) and the chromium-build draft, flip each policy entry from `gap` to `help` with its test, then reach `repomod tools coverage` with no ordinary gap. The campaign method is settled: one campaign over all repos at once, one worker per repository in parallel batches, one integrator for policy and backlog. Original tools get the full design-cli contract (complete top-level reference, an Examples: section, bare invocation printing help, footer); forks and build distributions get only the footer through their maintained patch path, never an upstream schema rewrite. Land source only through each repo's workflow and do not release just for help. No parser migrations. Skip checkout-less and parked repos. When closing a primary-help gap, apply the version contract from STUF-138 and keep the redirected version output stable.
 - **Fix with:** design-cli, orchestrate
 - **Effort:** L
 
@@ -396,7 +396,7 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Area:** Owned-tool CLI
 - **Where:** `fleet/policy/owned-tools.toml`; usr `dotfiles/base/.agents/standards/design-cli.md#owned-tools`; audit in this TODO's introducing commit
 - **Problem:** The inventory covered 141 command registrations, including 33 exemptions. The first macOS pass probed 28 owned commands. Eighty in-scope commands still need a runtime probe, and mactop timed out under the tested selector. The introducing commit lists all remaining commands and their evidence status.
-- **Recommendation:** Check each registered command's actual version selector from current source. Run the producer's verified build with stdout on a PTY and with redirected output. Record the exact footer match, machine output and exit behavior separately. Keep existing short-flag meanings and protocol-specific version formats. File confirmed failures in the producer's backlog. Check the matching producer ticket before filing for a command already tracked by this audit or STUF-89.
+- **Recommendation:** Audit both required entry points, `--version` and the `version` subcommand, in each verified producer build. Record missing forms, exact footer matches, redirected machine output, and exit behavior separately. `-v` is optional and must keep its established meaning, including verbose. Record Git's terminal `version` subcommand as a follow-up to its qualified terminal flags. File confirmed gaps in producer backlogs and reuse the existing tickets listed in the audit commit.
 - **Fix with:** none
 - **Effort:** L
 
@@ -405,7 +405,7 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Area:** Owned-tool CLI
 - **Where:** joshuarli/bctl `crates/bctl/src/help.rs`, `crates/bctl/tests/help.rs`, and `TODO.md` BCTL-44
 - **Problem:** The provenance-verified macOS installation exited 2 for bctl --version in a pseudoterminal and under capture. The producer's backlog tool rejects the existing Status field in BCTL-44, so this finding is recorded here.
-- **Recommendation:** Identify the supported version entry point in the current producer build. Use the maintainer footer for a terminal version response and preserve piped version and other flag semantics. Assert both forms in the built CLI tests. Move the record to the producer backlog when it validates.
+- **Recommendation:** Implement both `--version` and the `version` subcommand. Show the same maintainer footer once in both terminal responses. Preserve the existing redirected and structured version formats. Keep `-v` as an alias only where it already means version, and preserve verbose or other meanings elsewhere. Test both required forms on a PTY and under capture. Move the record to the producer backlog when it validates.
 - **Fix with:** none
 - **Effort:** S
 
@@ -435,4 +435,3 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Recommendation:** Use the encoded byte length, or omit the header and let the runtime set it. Assert the header against the byte length in the existing worker harness case.
 - **Fix with:** root-cause
 - **Effort:** S
-
