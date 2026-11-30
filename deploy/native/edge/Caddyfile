@@ -31,8 +31,6 @@ stats.17166969.xyz {
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -72,8 +70,6 @@ stuff.17166969.xyz, stuff-publish.17166969.xyz, crates.17166969.xyz, crates-blob
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -122,8 +118,6 @@ tansu.17166969.xyz {
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -163,8 +157,6 @@ hq.17166969.xyz, research.17166969.xyz, hq-admin.17166969.xyz {
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -204,8 +196,6 @@ hq-preview.17166969.xyz, research-preview.17166969.xyz, hq-preview-admin.1716696
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -245,8 +235,6 @@ shop.17166969.xyz, shop-admin.17166969.xyz {
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -286,8 +274,6 @@ agentctl.17166969.xyz {
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -327,8 +313,6 @@ stats-next.17166969.xyz {
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -368,8 +352,6 @@ wine.17166969.xyz, wine-research.17166969.xyz, wine-admin.17166969.xyz {
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -396,8 +378,6 @@ http://stuff.17166969.xyz:18480, http://crates.17166969.xyz:18480, http://crates
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -441,8 +421,6 @@ http://hq.17166969.xyz:18480, http://research.17166969.xyz:18480 {
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -466,8 +444,6 @@ http://hq-preview.17166969.xyz:18480, http://research-preview.17166969.xyz:18480
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -491,8 +467,6 @@ http://shop.17166969.xyz:18480 {
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
@@ -516,8 +490,6 @@ http://wine.17166969.xyz:18480, http://wine-research.17166969.xyz:18480 {
 		request_header -Tailscale-*
 		request_header -Stats-Gateway-Secret
 		request_header -Stats-Tailnet-Identity
-		request_header -X-OO-Peer
-		request_header -X-OO-Ingress
 		request_header -X-Stuff-Peer
 		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*

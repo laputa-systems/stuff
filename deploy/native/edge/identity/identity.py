@@ -35,7 +35,6 @@ LISTEN_SOCKET = os.environ.get("STUFF_IDENTITY_SOCKET", "/run/identity/identity.
 TIMEOUT = float(os.environ.get("STUFF_WHOIS_TIMEOUT", "3"))
 IDENT_HEADER = "Stats-Tailnet-Identity"
 PEER_HEADER = "X-Stuff-Peer"
-LEGACY_PEER_HEADER = "X-OO-Peer"
 
 TAILNET_V4 = ipaddress.ip_network("100.64.0.0/10")
 TAILNET_V6 = ipaddress.ip_network("fd7a:115c:a1e0::/48")
@@ -126,7 +125,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def _decide(self):
-        peers = self.headers.get_all(PEER_HEADER) or self.headers.get_all(LEGACY_PEER_HEADER) or []
+        peers = self.headers.get_all(PEER_HEADER) or []
         if len(peers) != 1:
             return 403, None, "missing or repeated peer header"
         addr = parse_peer(peers[0])

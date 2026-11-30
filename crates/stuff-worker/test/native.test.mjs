@@ -16,7 +16,6 @@ const app = fileURLToPath(new URL("../build/native/app", import.meta.url));
 const digest = (text) => createHash("sha256").update(text).digest("hex");
 const md5 = (text) => createHash("md5").update(text).digest("hex");
 const tailnet = { "x-stuff-ingress": "tailnet", authorization: "Bearer coordinator" };
-const legacyTailnet = { "x-oo-ingress": "tailnet", authorization: "Bearer coordinator" };
 const MUTATIONS = new Set(["PUT", "POST", "DELETE"]);
 
 function stateDirectory(t) {
@@ -70,22 +69,6 @@ test("the reader never mutates storage and hides publication routes", async (t) 
   assert.notEqual(push.status, 202);
   const writes = harness.s3.log.slice(before).filter(entry => MUTATIONS.has(entry.method));
   assert.deepEqual(writes, []);
-});
-
-test("the previous ingress header still authorizes a tailnet request during the edge switch", async (t) => {
-  const directory = stateDirectory(t);
-  initAuthority(directory, "native");
-  const s3 = fakeS3();
-  const endpoint = await s3.listen();
-  t.after(() => s3.close());
-  stageGeneration(s3, "mynpm", "g0", { "catalog.json": "{}" });
-  for (const name of ["mycrates", "mynpm", "pypi", "oci", "mirror"]) s3.put(name, "current", "g0");
-  const publisher = await nativePublisher(t, directory, s3, endpoint);
-  const health = await publisher.fetch("https://publish.test/healthz", { headers: legacyTailnet });
-  assert.equal(health.status, 200);
-  const current = await publisher.fetch("https://publish.test/_publication/npm/current", { headers: legacyTailnet });
-  assert.equal(current.status, 200);
-  assert.equal((await current.json()).generation, "g0");
 });
 
 test("legacy publication authority proxies tailnet publication requests unchanged", async (t) => {
