@@ -160,7 +160,7 @@ bin = ["dotfiles/base/.local/bin", "dotfiles/darwin/.local/bin", "dotfiles/linux
 
 [producers."joshuarli/usr".commands]
 "agent-instructions.py" = { exempt = "SessionStart hook that must print only the selected contract" }
-agent-mail = { gap = "help has no owned-tool footer" }
+agent-mail = { help = { source = "tools/mail/mail.py", test = "tools/mail/test_mail.py" } }
 bash = { exempt = "shim that executes the real bash; its help belongs to bash" }
 claude-api = { exempt = "harness launcher; arguments, including --help, pass through to the launched harness" }
 claude-ds = { exempt = "harness launcher; arguments, including --help, pass through to the launched harness" }
