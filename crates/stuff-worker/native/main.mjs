@@ -27,6 +27,8 @@ const ROLES = ["reader", "publisher"];
 const PUBLICATION_RETRY_AFTER_S = 5;
 const READY_PATH = "/.well-known/stuff-native/ready";
 const LOOPBACK = /^(127\.\d+\.\d+\.\d+|::1|localhost)$/;
+const INGRESS_HEADER = "x-stuff-ingress";
+const LEGACY_INGRESS_HEADER = "x-oo-ingress";
 const ARTIFACT = new URL("../", import.meta.url);
 
 function address(name, value, { loopback = false } = {}) {
@@ -96,6 +98,10 @@ function tokenMatches(supplied, token) {
   return timingSafeEqual(a, b);
 }
 
+function tailnetIngress(headers) {
+  return headers[INGRESS_HEADER] === "tailnet" || headers[LEGACY_INGRESS_HEADER] === "tailnet";
+}
+
 function json(outgoing, status, value) {
   const body = JSON.stringify(value);
   outgoing.writeHead(status, { "content-type": "application/json", "cache-control": "no-store", "content-length": Buffer.byteLength(body) });
@@ -152,7 +158,7 @@ async function main() {
     publisherHealthUntil = Date.now() + 1000;
     publisherHealthResult = new Promise(resolve => {
       if (!config.publicationUpstream) { resolve(null); return; }
-      const req = httpRequest(`http://${config.publicationUpstream}/healthz`, { headers: { host: config.publishHost, "x-oo-ingress": "tailnet" }, signal: AbortSignal.timeout(400) }, response => {
+      const req = httpRequest(`http://${config.publicationUpstream}/healthz`, { headers: { host: config.publishHost, [INGRESS_HEADER]: "tailnet", [LEGACY_INGRESS_HEADER]: "tailnet" }, signal: AbortSignal.timeout(400) }, response => {
         let body = "";
         response.setEncoding("utf8");
         response.on("data", chunk => { body += chunk; if (Buffer.byteLength(body) > 4096) req.destroy(); });
@@ -230,7 +236,7 @@ async function main() {
       }
       if (incoming.method === "GET" && target.pathname === "/healthz") {
         if (target.hostname === config.publishHost) {
-          if (incoming.headers["x-oo-ingress"] !== "tailnet") { json(outgoing, 404, { error: "not found" }); return; }
+          if (!tailnetIngress(incoming.headers)) { json(outgoing, 404, { error: "not found" }); return; }
           if (config.role === "reader") {
             route = "health-forward";
             const result = await publisherHealth() ?? { status: "down", service: "stuff", role: "publisher", release: config.release.slice(0, 128), checks: { publisher: { status: "down", ms: 400 } } };
@@ -252,7 +258,7 @@ async function main() {
       }
       if (config.publishHost !== undefined && isPublicationRequest(target, config.publishHost)) {
         route = "publication";
-        if (incoming.headers["x-oo-ingress"] !== "tailnet") { json(outgoing, 404, { error: "not found" }); return; }
+        if (!tailnetIngress(incoming.headers)) { json(outgoing, 404, { error: "not found" }); return; }
         if (authority === null) {
           if (publicationProxy === null) { json(outgoing, 404, { error: "not found" }); return; }
           route = "publication-forward";

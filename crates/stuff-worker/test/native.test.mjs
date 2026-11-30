@@ -15,7 +15,8 @@ const scratch = fileURLToPath(new URL("../../../.work/tmp", import.meta.url));
 const app = fileURLToPath(new URL("../build/native/app", import.meta.url));
 const digest = (text) => createHash("sha256").update(text).digest("hex");
 const md5 = (text) => createHash("md5").update(text).digest("hex");
-const tailnet = { "x-oo-ingress": "tailnet", authorization: "Bearer coordinator" };
+const tailnet = { "x-stuff-ingress": "tailnet", authorization: "Bearer coordinator" };
+const legacyTailnet = { "x-oo-ingress": "tailnet", authorization: "Bearer coordinator" };
 const MUTATIONS = new Set(["PUT", "POST", "DELETE"]);
 
 function stateDirectory(t) {
@@ -71,6 +72,22 @@ test("the reader never mutates storage and hides publication routes", async (t) 
   assert.deepEqual(writes, []);
 });
 
+test("the previous ingress header still authorizes a tailnet request during the edge switch", async (t) => {
+  const directory = stateDirectory(t);
+  initAuthority(directory, "native");
+  const s3 = fakeS3();
+  const endpoint = await s3.listen();
+  t.after(() => s3.close());
+  stageGeneration(s3, "mynpm", "g0", { "catalog.json": "{}" });
+  for (const name of ["mycrates", "mynpm", "pypi", "oci", "mirror"]) s3.put(name, "current", "g0");
+  const publisher = await nativePublisher(t, directory, s3, endpoint);
+  const health = await publisher.fetch("https://publish.test/healthz", { headers: legacyTailnet });
+  assert.equal(health.status, 200);
+  const current = await publisher.fetch("https://publish.test/_publication/npm/current", { headers: legacyTailnet });
+  assert.equal(current.status, 200);
+  assert.equal((await current.json()).generation, "g0");
+});
+
 test("legacy publication authority proxies tailnet publication requests unchanged", async (t) => {
   const seen = [];
   const legacy = createServer(async (req, res) => {
@@ -91,7 +108,7 @@ test("legacy publication authority proxies tailnet publication requests unchange
   assert.equal(result.status, 201);
   assert.equal(result.headers.get("x-legacy"), "yes");
   assert.deepEqual(seen, [{ method: "POST", url: "/_publication/npm/begin", host: "publish.test", authorization: "Bearer coordinator", body: '{"hello":"world"}' }]);
-  const publicIngress = await harness.fetch("https://publish.test/_publication/npm/current", { headers: { ...tailnet, "x-oo-ingress": "public" } });
+  const publicIngress = await harness.fetch("https://publish.test/_publication/npm/current", { headers: { ...tailnet, "x-stuff-ingress": "public" } });
   assert.equal(publicIngress.status, 404);
   assert.equal(seen.length, 1);
   const status = await (await harness.control("/coordinators")).json();
@@ -333,7 +350,7 @@ function signedHeaders(method, path, body, token, overrides = {}) {
   const scope = `${date.slice(0, 8)}/auto/s3/aws4_request`;
   const key = hmac(hmac(hmac(hmac("AWS4service-secret", date.slice(0, 8)), "auto"), "s3"), "aws4_request");
   const signature = createHmac("sha256", key).update(["AWS4-HMAC-SHA256", date, scope, digest(canonical)].join("\n")).digest("hex");
-  return { ...headers, "x-oo-ingress": "tailnet", authorization: `AWS4-HMAC-SHA256 Credential=service/${date.slice(0, 8)}/auto/s3/aws4_request, SignedHeaders=${names.join(";")}, Signature=${signature}` };
+  return { ...headers, "x-stuff-ingress": "tailnet", authorization: `AWS4-HMAC-SHA256 Credential=service/${date.slice(0, 8)}/auto/s3/aws4_request, SignedHeaders=${names.join(";")}, Signature=${signature}` };
 }
 
 test("publisher shutdown cuts blob streams without abandoning a coordinator", { timeout: 10000 }, async (t) => {
@@ -507,7 +524,7 @@ test("a reader forwards tailnet publication to the publisher and holds it while 
   const seen = [];
   const publisher = createServer(async (req, res) => {
     for await (const chunk of req) void chunk;
-    seen.push({ method: req.method, url: req.url, ingress: req.headers["x-oo-ingress"] });
+    seen.push({ method: req.method, url: req.url, ingress: req.headers["x-stuff-ingress"] });
     res.writeHead(200, { "content-type": "application/json" });
     res.end('{"from":"publisher"}');
   });
@@ -519,7 +536,7 @@ test("a reader forwards tailnet publication to the publisher and holds it while 
   const forwarded = await publication(harness, "oci", "renew", { token: "x" });
   assert.deepEqual([forwarded.status, forwarded.body], [200, { from: "publisher" }]);
   assert.deepEqual(seen, [{ method: "POST", url: "/_publication/oci/renew", ingress: "tailnet" }]);
-  const hidden = await harness.fetch("https://publish.test/_publication/oci/current", { headers: { ...tailnet, "x-oo-ingress": "public" } });
+  const hidden = await harness.fetch("https://publish.test/_publication/oci/current", { headers: { ...tailnet, "x-stuff-ingress": "public" } });
   assert.equal(hidden.status, 404);
   await new Promise(resolve => publisher.close(resolve));
   const held = await publication(harness, "oci", "begin", {});
@@ -556,12 +573,12 @@ test("health reports bounded cached reader and publisher checks", async (t) => {
   assert.equal(s3.log.slice(before).filter(item => item.key === "current").length, 10);
   await reader.fetch("https://stuff.17166969.xyz/healthz");
   assert.equal(s3.log.slice(before).filter(item => item.key === "current").length, 10);
-  const forwarded = await reader.fetch("https://publish.test/healthz", { headers: { "x-oo-ingress": "tailnet" } });
+  const forwarded = await reader.fetch("https://publish.test/healthz", { headers: { "x-stuff-ingress": "tailnet" } });
   const publisherBody = await forwarded.text();
   assert.ok(Buffer.byteLength(publisherBody) <= 4096);
   for (const secret of [endpoint, "127.0.0.1", "health-access-key", "health-secret-key", "health-telemetry-token", "service-secret", "Bearer "]) assert.equal(publisherBody.includes(secret), false, secret);
   assert.equal(JSON.parse(publisherBody).role, "publisher");
-  assert.equal((await reader.fetch("https://publish.test/healthz", { headers: { "x-oo-ingress": "public" } })).status, 404);
+  assert.equal((await reader.fetch("https://publish.test/healthz", { headers: { "x-stuff-ingress": "public" } })).status, 404);
   await reader.control("/withdraw", { method: "POST" });
   const down = await reader.fetch("https://stuff.17166969.xyz/healthz");
   assert.equal(down.status, 503);
@@ -582,7 +599,7 @@ test("health degrades for partial store loss and publisher loss, and goes down f
   assert.equal(partial.status, "degraded");
   assert.equal(partial.checks.store.status, "degraded");
   assert.equal(partial.checks.publisher.status, "degraded");
-  const forwarded = await reader.fetch("https://publish.test/healthz", { headers: { "x-oo-ingress": "tailnet" } });
+  const forwarded = await reader.fetch("https://publish.test/healthz", { headers: { "x-stuff-ingress": "tailnet" } });
   assert.equal(forwarded.status, 503);
   assert.equal((await forwarded.json()).status, "down");
   s3.faults.push({ method: "GET", bucket: "mynpm", key: "current", status: 500 });
@@ -630,7 +647,7 @@ test("publisher health degrades when a coordinator queue is over half full", { t
     state = await (await publisher.control("/coordinators")).json();
     if (state.coordinators.npm.waiting <= 128) await new Promise(resolve => setTimeout(resolve, 10));
   } while (state.coordinators.npm.waiting <= 128);
-  const response = await publisher.fetch("https://publish.test/healthz", { headers: { "x-oo-ingress": "tailnet" } });
+  const response = await publisher.fetch("https://publish.test/healthz", { headers: { "x-stuff-ingress": "tailnet" } });
   assert.equal(response.status, 200);
   assert.equal((await response.json()).checks.coordinators.status, "degraded");
   await Promise.all([active, ...waiting]);
