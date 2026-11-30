@@ -101,6 +101,11 @@
    "inputs_fingerprint": "c48c2597fcae60d76491419c3c137bcc790e90187c29cf8648d4248ca383d6d1",
    "state": "complete"
   },
+  "joshuarli/mold": {
+   "commit": "be9f2c3bcc2426877da28133d388445df9fab62f",
+   "inputs_fingerprint": "895a55693f8a56fe6e61713e955f60039e0cb6dd217c93e6d7cd8d53aea3d9d7",
+   "state": "complete"
+  },
   "joshuarli/nanoshop": {
    "commit": "7f41e185f7a5cc7698aeeac48ba6fa8ba40c2efe",
    "inputs_fingerprint": "f6baaa90697ad30d9f1c405350f436915b3f439906c2bbda5eca6c87d24894b8",

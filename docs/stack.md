@@ -19,9 +19,9 @@ line was written from scratch. Upstream code is welcome when it can meet the con
 cannot, it becomes a maintained fork with a tracked patch stack. The result is reproducibility
 without isolationism, and a stack that can be maintained by a small agent fleet rather than by hand.
 
-The catalog currently holds 141 entries: 43 tagged `IGNORE` and 98 active, including 35 fork entries
+The catalog currently holds 141 entries: 42 tagged `IGNORE` and 99 active, including 36 fork entries
 (11 diverged), 10 build repositories, and 11 applications. The platform-floor baseline covered 75
-repositories, and the upgrade graph has 146 nodes and 215 edges.
+repositories, and the upgrade graph has 146 nodes and 216 edges.
 
 ## Shape
 
@@ -30,17 +30,17 @@ repositories, and the upgrade graph has 146 nodes and 215 edges.
 | Host and install | `~/usr`: dotfiles, macOS/Alpine provisioning, `sh sync`, pinned installers, harness switches, skills, worktree lifecycle, `vault`, `sbx` | Homebrew + mise/asdf + machine bootstrap + agent control plane |
 | OS and userland | Laputa, XSH, `crabc`, Tinyland, Asterinas, Millipede | distro, libc, init, package manager, desktop, language |
 | Virtualization and browsers | `ctrs`, `bctl`, `shadowdriver` | Docker Desktop/OrbStack/Colima + browser VM runners + CDP automation |
-| Toolchain and build | `llvm-prebuilt-musl`, `kache`, `ccache`, `gluon`, `cmake-build`, `git-build`, `ssh-build`, `buildlib` | LLVM/Clang, linker, compiler cache, Meson/Ninja, CMake, Git, OpenSSH |
+| Toolchain and build | `llvm-prebuilt-musl`, `mold`, `kache`, `ccache`, `gluon`, `cmake-build`, `git-build`, `ssh-build`, `buildlib` | LLVM/Clang, linker, compiler cache, Meson/Ninja, CMake, Git, OpenSSH |
 | Language runtimes | `python-build`, `node-build`, `ffmpeg-build`, `pi-build`, `zig-build` | CPython, Node, FFmpeg, Pi, Zig |
 | Libraries | `smolith`, `rustls`, `webpki`, `graviola`, compression, fonts, storage, verification, testing | Tokio/hyper, OpenSSL/BoringSSL, C libraries, test and bench tooling |
-| Distribution | `stuff` registries, OpenOrange host stack | crates.io/npm/PyPI/Docker Hub + artifact hosting + ingress and storage |
+| Distribution | `stuff` registries | crates.io/npm/PyPI/Docker Hub + artifact hosting |
 | Fleet automation | `repomod`, `fleet/` policy, `github-actions-report` | Renovate/Dependabot + release engineering + repository policy + CI analysis |
 | Applications | Hosted products, browser/desktop/media tools, personal products | the workloads that prove the stack |
 
 The canonical chains are the dogfooding:
 
-- `llvm-prebuilt-musl` builds Rust and C/C++; `kache` makes it fast; Chromium is the stress test;
-  `bctl` runs the result.
+- `llvm-prebuilt-musl` builds Rust and C/C++; `mold` links it; `kache` makes it fast; Chromium is
+  the stress test; `bctl` runs the result.
 - `rustls`, `graviola`, and `webpki` feed `python-build`'s TLS and hashing; `python-build` feeds
   `buildlib`, `repomod`, CI, and every Python consumer.
 - `smolith` and `h12tiny` feed Manganese's HTTP/2 and `ctrs`'s image client.
@@ -173,6 +173,9 @@ development package supplies `llvm-config`, static LLVM component libraries, CMa
 internal headers, and LLD headers and libraries for Zig's CMake discovery, C++ bridge, and linker
 integration.
 
+`mold` is the optimized linker, installed as `mold` and `ld.mold` by `usr`. The owned LLVM also
+ships `lld`, but mold is the fast path for C/C++ and Rust link steps.
+
 `kache` is the compiler cache for Rust and C/C++ on Linux and macOS. It restores matching compiler
 outputs across worktrees and CI runs, caches eligible Rust libraries, executables, and build scripts,
 and caches GCC, Clang, and clang-cl. It keeps identical output bytes once in a disk-budgeted cache,
@@ -299,9 +302,9 @@ mutation-testing fork. `rustix` provides memory-safe POSIX wrappers, `laputa-ui-
 dashboard design system, and `defuddle-rs` extracts readable article content and metadata from
 static HTML.
 
-`fd`, `rg`, `jaq`, `ast-grep`, `gh`, `syncthing`, `ghostty`, and `ccache` are maintained forks. The
-reasons vary: remove telemetry, remove Windows/extension/attestation surfaces, add musl builds,
-tighten behavior, or make the tool usable as a library in the fleet.
+`fd`, `rg`, `jaq`, `ast-grep`, `gh`, `syncthing`, `ghostty`, `mold`, and `ccache` are maintained
+forks. The reasons vary: remove telemetry, remove Windows/extension/attestation surfaces, add musl
+builds, tighten behavior, or make the tool usable as a library in the fleet.
 
 ## Distribution
 
@@ -334,20 +337,10 @@ holding coordinator state. Three OpenRC instances run on the Threadripper guest:
 `reader-b`, and `publisher`. Readers are stateless and read-only against the store; the publisher
 holds the coordinator and authority record. Caddy on Lisa sends every Stuff hostname to a primary
 route with two health-checked upstreams. The guest's Versity store is the S3 backend; R2 replication
-runs from it. OpenOrange, Rivet, and the Engine are not on the serving or publication path.
-
-The OpenOrange deployment in `deploy/openorange/` is the shared host stack for the applications that
-still use it: Lisa, Alpine 3.25, musl, x86_64, OpenRC, Docker, and a tailnet address. `apps.toml` declares the applications. Every
-image is pinned by multi-arch index digest in `images.lock.json`, and `bin/pin-verify` re-checks
-both the index digest and the `linux/amd64` manifest. The components are Rivet Engine, Versity S3,
-Caddy with a Cloudflare DNS builder, and an identity base. The deployed stack uses per-app IAM users
-and buckets, conditional writes, and an S3 conformance suite. OpenOrange provides public and tailnet
-ingress, identity, storage, backup, and rollout/recovery. Stuff and Stats have moved to native Node;
-the OpenOrange/Rivet retirement is in progress.
+runs from it.
 
 The details are in [publishing](PUBLISHING.md), [registry failover](registry-failover.md),
-[OCI design](oci-design.md), [native host](native-host.md), and
-[OpenOrange runtime](openorange-runtime.md).
+[OCI design](oci-design.md), and [native host](native-host.md).
 
 ## Fleet automation
 
@@ -356,9 +349,9 @@ opens pull requests for fixes, releases binaries, keeps the dependency inventory
 plans upgrades, and ranks CI.
 
 The catalog is a tagged inventory. Entries carry tags such as `rust`, `tool`, `library`, `build`,
-`app`, `system`, `fork`, `fork-diverged`, `openorange`, `python`, `typescript`, `zig`, `go`, `swift`,
-`c`, `cpp`, `extension`, `linux`, `macos`, `exempt-ci`, and `IGNORE`. It has per-repository overrides
-with reasons for ignored rules, and `IGNORE` entries are outside the managed set.
+`app`, `system`, `fork`, `fork-diverged`, `python`, `typescript`, `zig`, `go`, `swift`, `c`, `cpp`,
+`extension`, `linux`, `macos`, `exempt-ci`, and `IGNORE`. It has per-repository overrides with reasons
+for ignored rules, and `IGNORE` entries are outside the managed set.
 
 `repomod sync` updates checkouts from their remotes. Canonical checkouts are user data and must stay
 clean; `fix` publishes only from an unchanged checkout. `status` reports fleet state; `clean`
@@ -396,8 +389,8 @@ substitutable, and 1,896 upstream package names. The recorded command inventory 
 and reports 37 owned, 9 substitutable, 82 baseline, and 1,105 external command names.
 
 `repomod upgrades` orders fleet upgrades from foundations to consumers and checks the evidence that
-lets a consumer adopt a new foundation. The graph has 146 nodes and 215 edges: 186 observed, 1
-declared, 28 canaries. It records 98 substitution opportunities and 96 upstream source inputs.
+lets a consumer adopt a new foundation. The graph has 146 nodes and 216 edges: 186 observed, 1
+declared, 29 canaries. It records 98 substitution opportunities and 96 upstream source inputs.
 Coverage records 39 complete repositories, 55 partial, 42 excluded by `IGNORE`, and 5 failed
 inventories. There are two bootstrap cycles, both explained: `python` (buildlib's bootstrap and CI run
 python-build's CPython, and python-build builds with the buildlib wheel) and `llvm-image`
@@ -405,9 +398,9 @@ python-build's CPython, and python-build builds with the buildlib wheel) and `ll
 Linux builds use owned clang, and llvm-prebuilt-musl's macOS build uses owned CMake — the image edge
 remains on Linux).
 
-The real plan produced 37 targets and 72 actions: 16 eligible, 1 waiting, 55 blocked. Eligible now
-include 12 fork refreshes, the crabtables, graviola, and ptytest upgrades, and buildlib's bootstrap
-stage. Blockers include missing default-branch CI on 13 forks, conflicting PRs, failed inventories,
+The last recorded plan produced 37 targets and 72 actions: 16 eligible, 1 waiting, 55 blocked.
+Eligible actions include 12 fork refreshes, the crabtables, graviola, and ptytest upgrades, and
+buildlib's bootstrap stage. Blockers include missing default-branch CI on 13 forks, conflicting PRs, failed inventories,
 stats' CI exemption, and the now-repaired stuff CI.
 
 The evidence schema has nine milestones: target researched, source prepared, candidate built,
@@ -468,8 +461,8 @@ Personal and utility:
 
 These projects are canaries. Play exercises FFmpeg, fonts, and the media stack. Bctl exercises
 Chromium, Tinyland, the Rust kernel, and VMs. Manganese exercises the Rust browser stack. Stats
-exercises the native host and observability. Discover and Nanoshop exercise OpenOrange, SQLite, MCP,
-and the TypeScript toolchain. Aincrad2 exercises browser clients and authoritative simulation. TF
+exercises the native host and observability. Discover and Nanoshop exercise the hosted stack, SQLite,
+MCP, and the TypeScript toolchain. Aincrad2 exercises browser clients and authoritative simulation. TF
 exercises Zig/Metal. Obscura exercises the Rust renderer.
 
 ## How the loops close
@@ -477,8 +470,9 @@ exercises Zig/Metal. Obscura exercises the Rust renderer.
 The important thing is not that the projects exist; it is that they form loops with no silent
 fallback.
 
-1. **Build.** `llvm-prebuilt-musl` builds Rust and C/C++; `kache` makes it fast; Chromium is the
-   stress test; `bctl` runs the result. If LLVM or kache regresses, Chromium and bctl regress.
+1. **Build.** `llvm-prebuilt-musl` builds Rust and C/C++; `mold` links it; `kache` makes it fast;
+   Chromium is the stress test; `bctl` runs the result. If LLVM, mold, or kache regresses, Chromium
+   and bctl regress.
 2. **Runtime.** `rustls`, `graviola`, and `webpki` feed `python-build`'s TLS. If the crypto stack
    regresses, Python's TLS regresses. `python-build` feeds `buildlib`, `repomod`, CI, and every
    Python tool.
@@ -486,8 +480,8 @@ fallback.
    images; `usr` installs them through `buildlib.tools`; the fleet consumes them. If a registry
    generation is wrong, installs fail.
 4. **Toolchain.** `llvm-prebuilt-musl` builds `zig-build`; `zig-build` builds `tf`; `big-pile-of-zig`
-   is the intended consumer and remains an adoption gap; `kache` speeds the builds; the build
-   repositories produce the releases that `usr` installs.
+   is the intended consumer and remains an adoption gap; `mold` and `kache` speed the builds; the
+   build repositories produce the releases that `usr` installs.
 5. **Fleet.** `repomod` syncs the catalog, lints policy, inventories dependencies, plans upgrades,
    and releases producers; the producers publish to `stuff`; `usr` installs; the apps run; the
    apps' failures become tickets; the tickets become fixes in the producer.
@@ -497,7 +491,7 @@ fallback.
    automates it; `extensions` extends it.
 
 The owned-tools-first policy is what prevents the loops from quietly breaking. If a repository needs
-Meson, Ninja, CMake, Clang, Node, CPython, Git, OpenSSH, ripgrep, fd, jaq, ShellCheck,
+Meson, Ninja, CMake, Clang, Node, CPython, Git, OpenSSH, ripgrep, fd, jaq, mold, ShellCheck,
 ccache/sccache, pytest-xdist, or criterion/divan, it takes the owned producer's release. If the
 producer lacks something, the consumer files or fixes it in the producer, not by falling back to the
 upstream package. Each consumer is then a test of the producer, and a fix lands once for every
@@ -552,11 +546,9 @@ As of 2026-11-30:
   CPython, LLVM, and Node are approved; 25 publications landed across 24 of 26 selected
   repositories; 17 `usr` install tasks completed with smoke checks. Remaining: hosted releases,
   owned-tool pin qualification, and Chromium runner capacity.
-- **Native migration** moved production Stuff reads and publication authority to the native host
-  with no OpenOrange app, Rivet, or Engine on the path. Stats moved to native Node/SQLite. The
-  guest's old `oo-engine`, `oo-app.stuff`, and related units were removed. Open: the 24-hour
-  observation, GC resume, and the Rust-serving decision (currently: keep the engine-free Node
-  reader).
+- **Native migration** moved production Stuff reads and publication authority to the native host.
+  Stats moved to native Node/SQLite. Open: the 24-hour observation, GC resume, and the Rust-serving
+  decision (currently: keep the native Node reader).
 - **Platform floor** measured 3,741 findings in 58 of 75 checked repositories, 1,196 first-party.
   PL7 dropped the glibc uv fallback and moved build repositories to musl CPython; PL5 added
   acquisition filters for excluded wheel tags, npm platform packages, and OCI platforms. Remaining
@@ -564,6 +556,8 @@ As of 2026-11-30:
 - **Owned tools first** closed on 2026-11-26 with zero `owned-tool-substitution` and
   `buildlib-usage` findings fleet-wide; residual upstream installs are reasoned exemptions linked to
   producer tickets.
+- **Mold** is an active catalog entry and owned producer; its first inventory is recorded, and its
+  help migration remains a producer gap.
 - **Docker replacement** is the primary `ctrs` milestone. The engine matrix is 131 verified, 0
   unqualified, 0 wrong, and 9 refused across 140 rows; the native client's 604-case cell is 601/604;
   ctrs is the default engine and client on macOS and Linux, with OrbStack as fallback until the
@@ -582,7 +576,7 @@ The details and the resume point are in the [roadmap](roadmap.md).
 
 ## Boundaries and risks
 
-- **Maintenance surface.** 35 forks and 10 build repositories mean upstream drift, patch-stack
+- **Maintenance surface.** 36 forks and 10 build repositories mean upstream drift, patch-stack
   rebases, CVEs, and platform changes. The upgrade planner helps, but it is only as good as the
   inventory and the CI baseline.
 - **Single-owner concentration.** Much of the stack encodes the owner's taste and authority. The

@@ -3,9 +3,9 @@
 Infrastructure for a self-hosted, reproducible software stack.
 
 `stuff` is the distribution and fleet layer. It publishes the packages and images the stack
-consumes, manages the repositories that produce them, and runs the shared host stack. The rest of
-the stack runs from a musl Linux distribution and its libc, through owned C/C++, Rust, Python, and
-Node toolchains, up to Chromium and the applications built on it.
+consumes and manages the repositories that produce them. The rest of the stack runs from a musl
+Linux distribution and its libc, through owned C/C++, Rust, Python, and Node toolchains, up to
+Chromium and the applications built on it.
 
 ## The stack
 
@@ -20,24 +20,24 @@ tracked patch stack.
 | Host and install | `~/usr`: dotfiles, macOS/Alpine provisioning, `sh sync`, pinned installers, harness switches, skills, worktree lifecycle |
 | OS and userland | Laputa, XSH, `crabc`, Tinyland, Asterinas, Millipede |
 | Virtualization and browsers | `ctrs`, `bctl`, `shadowdriver` |
-| Toolchain and build | `llvm-prebuilt-musl`, `kache`, `ccache`, `gluon`, `cmake-build`, `git-build`, `ssh-build`, `buildlib` |
+| Toolchain and build | `llvm-prebuilt-musl`, `mold`, `kache`, `ccache`, `gluon`, `cmake-build`, `git-build`, `ssh-build`, `buildlib` |
 | Language runtimes | `python-build`, `node-build`, `ffmpeg-build`, `pi-build`, `zig-build` |
 | Libraries | `smolith`, `rustls`, `webpki`, `graviola`, compression, fonts, storage, verification, testing |
-| Distribution | these registries and the OpenOrange host stack |
+| Distribution | these registries |
 | Fleet automation | `repomod`, `fleet/` policy, `github-actions-report` |
 | Applications | Hosted products, browser/desktop/media tools, personal products |
 
 The dogfooding is deliberate:
 
-- `llvm-prebuilt-musl` builds Rust and C/C++; `kache` makes it fast; Chromium is the stress test;
-  `bctl` runs the result.
+- `llvm-prebuilt-musl` builds Rust and C/C++; `mold` links it; `kache` makes it fast; Chromium is
+  the stress test; `bctl` runs the result.
 - `rustls`, `graviola`, and `webpki` feed `python-build`'s TLS; `python-build` feeds `buildlib`,
   `repomod`, CI, and every Python consumer.
 - `stuff` publishes the `buildlib` wheel, crates, npm packages, wheels, and OCI images; `usr`
   installs them; the fleet consumes them.
 - `repomod` inventories the graph, plans upgrades in dependency order, and keeps the fleet green.
 
-The catalog holds 141 entries today: 43 tagged `IGNORE`, 98 active, including 35 fork entries
+The catalog holds 141 entries today: 42 tagged `IGNORE`, 99 active, including 36 fork entries
 (11 diverged), 10 build repositories, and 11 applications. The current work is about keeping that
 graph maintainable at critical mass: CI critical-path reduction, the musl/macOS platform floor,
 dependency-ordered upgrades, and the shared policy that keeps owned producers on the path. Read
@@ -51,8 +51,6 @@ dependency-ordered upgrades, and the shared policy that keeps owned producers on
   checkouts, checks policy and opens pull requests for fixes, releases binaries, and keeps a
   dependency inventory with a dashboard (`make deps`) that shows what the fleet depends on, who
   owns it, and how much of it these registries mirror.
-- **[OpenOrange host stack](docs/openorange-runtime.md):** runs the shared application runtime,
-  public and tailnet ingress, storage, and backup operations.
 
 `stuff` publishes immutable generations, serves a searchable catalog, and supports rollback to retained generations. Package resolution and installation use the ecosystem tools: Cargo, npm/pnpm, uv/CPython, and oras.
 
