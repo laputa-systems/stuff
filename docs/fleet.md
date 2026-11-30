@@ -450,23 +450,43 @@ dependency order, including maintained forks, from the plan described in
 [github-actions-report](https://github.com/joshuarli/github-actions-report) collector from its
 catalogued checkout, or from `CI_REPORT_REPO` when that is set. It writes a new dataset under
 `.work/ci-report/data/fleet-SINCE-UNTIL` covering the last 7 days through today (`--days N` widens it) for every
-catalogued repository. `--html` also builds the offline report, and `make ci-report` does both and
-serves the report. The collector pauses when 1,500 GitHub API requests remain. The datasets and
-the report contain private repository names, so keep them local.
+catalogued repository. The collector also fetches the 30 days before that range, so a 7-day
+dataset already holds the runs for the 30-day fallback below. `--html` also builds the offline
+report, and `make ci-report` does both and serves the report. The collector pauses when 1,500
+GitHub API requests remain. The datasets and the report contain private repository names, so keep
+them local.
 
 These commands read the newest dataset offline:
-- `uv run repomod ci rank [--limit N] [--days N] [--json]` ranks repositories by default-branch
-  time-to-green.
-  - A commit's time-to-green runs from its earliest workflow run creation to its latest
-    completion, over successful and failed push runs.
-  - Its critical job is the commit's slowest job; the reported one is the job that is most often
-    slowest.
+- `uv run repomod ci rank [--limit N] [--days N] [--json]` ranks repositories by the 90th
+  percentile of default-branch time-to-green.
+  - Default-branch pushes and pull-request head commits are measured separately.
+  - A commit is green when every workflow's latest successful or failed run on it succeeded.
+    Cancelled runs are ignored.
+  - The success rate is green commits over measured commits.
+  - Time-to-green covers green commits only. It runs from the commit's earliest workflow run
+    creation to its latest completion.
+  - A repository with fewer than 5 default-branch commits in the window is measured over the last
+    30 days of collected runs instead. It is marked `*` when even that leaves it short.
+    Short repositories rank last.
+  - The critical job is a default-branch commit's slowest job; the reported one is the job that is
+    most often slowest.
   - Queue time (job creation to start) and runner minutes (all branches) are reported
     separately.
 - `uv run repomod ci steps --repo OWNER/REPO` fetches step timings for the latest critical-path
   job, one GitHub API call.
-- `uv run repomod ci snapshot` writes public repositories' aggregates to `fleet/ci/v1/index.json`.
-  Commit it, so `git diff` shows fleet CI progress.
+- `uv run repomod ci snapshot` writes `fleet/ci/v1/index.json`. Commit it, so `git diff` shows
+  fleet CI progress.
+  - It names every public repository in the dataset, including those with too few commits
+    (`"sufficient": false`).
+  - Its `fleet` totals cover every repository, private ones included, without naming them:
+    - Repository count, and how many have enough commits.
+    - Runner minutes.
+    - Medians, across repositories with enough commits, of default-branch time-to-green and
+      success rate.
+    - The median pull-request time-to-green, across repositories with at least 5 pull-request
+      commits.
+  - Visibility comes from the collector's dataset; a repository without a recorded `public`
+    visibility is treated as private.
 
 ## Push
 

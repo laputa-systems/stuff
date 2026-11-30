@@ -80,8 +80,10 @@ def _load(args: argparse.Namespace) -> tuple[Dataset, tuple[RepositoryCI, ...]]:
 
 
 def _rank(args: argparse.Namespace) -> int:
+    from repomod import ci
+
     dataset, ranked = _load(args)
-    rows = [item for item in ranked if item.commits > 0]
+    rows = [item for item in ranked if item.default_branch.count > 0 or item.pull_requests.count > 0]
     if args.limit is not None:
         rows = rows[: args.limit]
     if args.json:
@@ -93,14 +95,22 @@ def _rank(args: argparse.Namespace) -> int:
             }
         )
         return 0
-    print(f"{'repository':40} {'commits':>7} {'p50':>7} {'p90':>7} {'queue90':>7} {'runner-min':>10}  critical job")
+    print(
+        f"{'repository':40} {'days':>4} {'commits':>7} {'green':>5} {'p50':>7} {'p90':>7} "
+        f"{'prs':>4} {'pr-p90':>7} {'queue90':>7} {'runner-min':>10}  critical job"
+    )
     for item in rows:
         critical = f"{item.critical.name} ({_minutes(item.critical.p90_seconds)})" if item.critical else "-"
+        main, pulls = item.default_branch, item.pull_requests
+        marker = "" if item.sufficient else "*"
         print(
-            f"{item.repository:40} {item.commits:>7} {_minutes(item.time_to_green_p50):>7} "
-            f"{_minutes(item.time_to_green_p90):>7} {_minutes(item.queue_p90):>7} "
+            f"{item.repository + marker:40} {item.window_days:>4} {main.count:>7} {_percent(main.success_rate):>5} "
+            f"{_minutes(main.time_to_green_p50):>7} {_minutes(main.time_to_green_p90):>7} "
+            f"{pulls.count:>4} {_minutes(pulls.time_to_green_p90):>7} {_minutes(item.queue_p90):>7} "
             f"{item.runner_minutes:>10.0f}  {critical}"
         )
+    if any(not item.sufficient for item in rows):
+        print(f"* fewer than {ci.MIN_COMMITS} default-branch commits even over the widened window")
     return 0
 
 
@@ -140,16 +150,17 @@ def _snapshot(args: argparse.Namespace) -> int:
     from repomod import ci
 
     dataset, ranked = _load(args)
-    catalog = common.default_catalog()
-    visible = common.with_visibility(catalog.repositories)
-    public = [str(repository.id) for repository in visible if not repository.private]
-    since = dataset.since if args.days is None else max(dataset.since, dataset.until - dt.timedelta(days=args.days))
-    document = ci.snapshot(ranked, public, since, dataset.until)
+    public = [slug for slug in dataset.repositories if slug not in dataset.private]
+    document = ci.snapshot(ranked, public, ci.window_since(dataset, args.days), dataset.until)
     target = paths.FLEET / "ci" / "v1" / "index.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {target.relative_to(paths.ROOT)}")
     return 0
+
+
+def _percent(rate: float | None) -> str:
+    return "-" if rate is None else f"{rate:.0%}"
 
 
 def _minutes(seconds: float | None) -> str:
@@ -188,8 +199,11 @@ def register[P: argparse.ArgumentParser](commands: argparse._SubParsersAction[P]
         epilog="Examples:\n  repomod ci rank --limit 20\n  repomod ci rank --json",
         help="rank repositories by default-branch time-to-green from saved data, offline",
         description=(
-            "Time-to-green is a default-branch push commit's earliest run creation to latest "
-            "completion; the critical job is the commit's slowest job."
+            "Time-to-green is a green commit's earliest run creation to latest completion, for "
+            "default-branch pushes and separately for pull-request heads; a commit is green when every "
+            "workflow's latest run succeeded. A repository with fewer than 5 default-branch commits in "
+            "the window is measured over the last 30 days of collected runs. The critical job is the "
+            "slowest job of a default-branch commit."
         ),
     )
     window(rank)
@@ -206,6 +220,6 @@ def register[P: argparse.ArgumentParser](commands: argparse._SubParsersAction[P]
     snapshot = operations.add_parser(
         "snapshot",
         epilog="Examples:\n  repomod ci snapshot",
-        help="write public repositories' CI aggregates to fleet/ci/v1/index.json",
+        help="write public repositories' CI aggregates and fleet-wide totals to fleet/ci/v1/index.json",
     )
     window(snapshot)

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import datetime as dt
 import json
+from collections.abc import Mapping
 from pathlib import Path
 
 from repomod import ci
@@ -9,19 +9,29 @@ from repomod import ci
 type Records = list[dict[str, object]]
 
 
-def _write(root: Path, name: str, until: str, repositories: dict[str, tuple[Records, Records]]) -> Path:
+def _write(
+    root: Path,
+    name: str,
+    until: str,
+    repositories: Mapping[str, tuple[Records, Records]],
+    *,
+    since: str = "2026-11-01",
+    runs_since: str | None = None,
+    private: frozenset[str] = frozenset(),
+) -> Path:
     dataset = root / name
     dataset.mkdir(parents=True)
-    (dataset / "manifest.json").write_text(
-        json.dumps(
-            {
-                "since": "2026-11-01",
-                "until": until,
-                "repositories": [{"slug": slug, "defaultBranch": "main"} for slug in repositories],
-            }
-        ),
-        encoding="utf-8",
-    )
+    manifest: dict[str, object] = {
+        "since": since,
+        "until": until,
+        "repositories": [
+            {"slug": slug, "defaultBranch": "main", "visibility": "private" if slug in private else "public"}
+            for slug in repositories
+        ],
+    }
+    if runs_since is not None:
+        manifest["runSince"] = runs_since
+    (dataset / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     for slug, (runs, jobs) in repositories.items():
         directory = dataset / "repositories" / slug
         directory.mkdir(parents=True)
@@ -32,6 +42,7 @@ def _write(root: Path, name: str, until: str, repositories: dict[str, tuple[Reco
 
 
 def _run(identifier: int, sha: str, created: str, completed: str, **extra: object) -> dict[str, object]:
+    day = extra.pop("day", "2026-11-10")
     return {
         "id": identifier,
         "name": extra.pop("name", "ci"),
@@ -39,8 +50,8 @@ def _run(identifier: int, sha: str, created: str, completed: str, **extra: objec
         "branch": extra.pop("branch", "main"),
         "sha": sha,
         "conclusion": extra.pop("conclusion", "success"),
-        "createdAt": f"2026-11-10T{created}Z",
-        "completedAt": f"2026-11-10T{completed}Z",
+        "createdAt": f"{day}T{created}Z",
+        "completedAt": f"{day}T{completed}Z",
     }
 
 
@@ -58,7 +69,11 @@ def _job(identifier: int, run_id: int, name: str, created: str, started: str, co
     }
 
 
-def test_time_to_green_spans_every_workflow_of_a_default_branch_commit(tmp_path: Path) -> None:
+def _commits(prefix: str, count: int, *, day: str, first_id: int) -> Records:
+    return [_run(first_id + index, f"{prefix}{index}", "10:00:00", "10:10:00", day=day) for index in range(count)]
+
+
+def test_time_to_green_spans_every_workflow_of_a_commit_per_event(tmp_path: Path) -> None:
     runs = [
         _run(1, "a", "10:00:00", "10:05:00"),
         _run(2, "a", "10:00:30", "10:20:00", name="lint"),
@@ -76,9 +91,10 @@ def test_time_to_green_spans_every_workflow_of_a_default_branch_commit(tmp_path:
 
     (result,) = ci.rank(dataset)
 
-    assert result.commits == 2
-    assert result.time_to_green_p90 == 20 * 60
-    assert result.time_to_green_p50 == 10 * 60
+    assert (result.default_branch.count, result.default_branch.green) == (2, 2)
+    assert result.default_branch.time_to_green_p90 == 20 * 60
+    assert result.default_branch.time_to_green_p50 == 10 * 60
+    assert (result.pull_requests.count, result.pull_requests.time_to_green_p90) == (1, 60 * 60)
     assert result.critical is not None
     assert result.critical.name == "ci / test"
     assert result.critical.job_id == 12
@@ -86,20 +102,86 @@ def test_time_to_green_spans_every_workflow_of_a_default_branch_commit(tmp_path:
     assert round(result.runner_minutes * 60) == 4 * 60 + 19 * 60 + 20 + 9 * 60 + 50 + 60 * 60
 
 
-def test_rank_orders_slowest_first_and_snapshot_keeps_only_public_repositories(tmp_path: Path) -> None:
-    fast = ([_run(1, "a", "10:00:00", "10:02:00")], [_job(10, 1, "t", "10:00:00", "10:00:00", "10:02:00")])
-    slow = ([_run(2, "b", "10:00:00", "10:30:00")], [_job(20, 2, "t", "10:00:00", "10:00:00", "10:30:00")])
+def test_failed_commits_lower_the_success_rate_but_not_time_to_green(tmp_path: Path) -> None:
+    runs = [
+        _run(1, "a", "10:00:00", "10:05:00"),
+        _run(2, "b", "11:00:00", "11:01:00", conclusion="failure"),
+        _run(3, "b", "11:00:00", "11:40:00", name="lint"),
+        _run(4, "c", "12:00:00", "12:02:00", conclusion="failure"),
+        _run(5, "c", "12:10:00", "12:30:00"),
+    ]
+    dataset = ci.load_dataset(_write(tmp_path, "fleet", "2026-12-01", {"acme/app": (runs, [])}))
+
+    (result,) = ci.rank(dataset)
+
+    assert (result.default_branch.count, result.default_branch.green) == (3, 2)
+    assert result.default_branch.success_rate == 2 / 3
+    assert result.default_branch.time_to_green_p90 == 30 * 60
+
+
+def test_a_quiet_repository_is_measured_over_the_wider_collected_window(tmp_path: Path) -> None:
+    quiet = _commits("q", 2, day="2026-11-27", first_id=1) + _commits("o", 4, day="2026-11-05", first_id=10)
+    sparse = _commits("s", 1, day="2026-11-27", first_id=20)
+    busy = _commits("b", 6, day="2026-11-27", first_id=30) + _commits("x", 4, day="2026-11-05", first_id=40)
     dataset = ci.load_dataset(
-        _write(tmp_path, "fleet", "2026-12-01", {"acme/fast": fast, "acme/slow": slow, "acme/secret": slow})
+        _write(
+            tmp_path,
+            "fleet",
+            "2026-12-01",
+            {"acme/quiet": (quiet, []), "acme/sparse": (sparse, []), "acme/busy": (busy, [])},
+            since="2026-11-24",
+            runs_since="2026-10-25",
+        )
     )
 
-    ranked = ci.rank(dataset)
-    document = ci.snapshot(ranked, ["acme/fast", "acme/slow"], dataset.since, dataset.until)
+    results = {item.repository: item for item in ci.rank(dataset)}
 
-    assert [item.repository for item in ranked][-1] == "acme/fast"
+    assert (results["acme/busy"].window_days, results["acme/busy"].default_branch.count) == (7, 6)
+    assert (results["acme/quiet"].window_days, results["acme/quiet"].default_branch.count) == (30, 6)
+    assert results["acme/quiet"].sufficient
+    assert (results["acme/sparse"].window_days, results["acme/sparse"].sufficient) == (30, False)
+    assert [item.repository for item in ci.rank(dataset)][-1] == "acme/sparse"
+
+
+def test_snapshot_names_every_public_repository_and_totals_private_ones_anonymously(tmp_path: Path) -> None:
+    def repository(prefix: str, minutes: int, first_id: int) -> tuple[Records, Records]:
+        runs = [
+            _run(first_id + index, f"{prefix}{index}", "10:00:00", f"10:{minutes:02}:00") for index in range(5)
+        ]
+        return runs, [_job(first_id, first_id, "t", "10:00:00", "10:00:00", f"10:{minutes:02}:00")]
+
+    dataset = ci.load_dataset(
+        _write(
+            tmp_path,
+            "fleet",
+            "2026-12-01",
+            {
+                "acme/fast": repository("f", 2, 1),
+                "acme/slow": repository("s", 30, 10),
+                "acme/secret": repository("p", 50, 20),
+                "acme/idle": ([], []),
+            },
+            private=frozenset({"acme/secret"}),
+        )
+    )
+    public = [slug for slug in dataset.repositories if slug not in dataset.private]
+
+    document = ci.snapshot(ci.rank(dataset), public, dataset.since, dataset.until)
+
     repositories = document["repositories"]
     assert isinstance(repositories, dict)
-    assert set(repositories) == {"acme/fast", "acme/slow"}
+    assert set(repositories) == {"acme/fast", "acme/slow", "acme/idle"}
+    assert json.loads(json.dumps(document))["repositories"]["acme/idle"]["sufficient"] is False
+    assert document["fleet"] == {
+        "repositories": 4,
+        "sufficient": 3,
+        "runner_minutes": 82.0,
+        "median_default_branch_time_to_green_p50_seconds": 30 * 60.0,
+        "median_default_branch_time_to_green_p90_seconds": 30 * 60.0,
+        "median_pull_request_time_to_green_p90_seconds": None,
+        "median_default_branch_success_rate": 1.0,
+    }
+    assert "secret" not in json.dumps(document)
     assert "latest_job_url" not in json.dumps(document)
 
 
@@ -117,10 +199,11 @@ def test_percentile_uses_nearest_rank() -> None:
 
 
 def test_days_narrows_the_window(tmp_path: Path) -> None:
-    runs = [_run(1, "a", "10:00:00", "10:05:00")]
+    runs = _commits("n", 5, day="2026-11-27", first_id=1) + _commits("o", 3, day="2026-11-10", first_id=10)
     dataset = ci.load_dataset(_write(tmp_path, "fleet", "2026-12-01", {"acme/app": (runs, [])}))
 
-    (result,) = ci.rank(dataset, days=7)
+    (whole,) = ci.rank(dataset)
+    (recent,) = ci.rank(dataset, days=7)
 
-    assert result.commits == 0
-    assert dataset.until - dt.timedelta(days=7) == dt.date(2026, 11, 24)
+    assert (whole.default_branch.count, whole.window_days) == (8, 30)
+    assert (recent.default_branch.count, recent.window_days) == (5, 7)
