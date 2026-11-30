@@ -5,6 +5,7 @@ This is the single plan for this repository: all current and future work, and th
 ## Status
 
 - CI optimization (CI): opened 2026-11-30 by owner decision. It runs before the fleet-wide `upgrade-the-world` run, because every upgrade step waits on CI. CI1 is in progress. CI4 lanes, per the owner on 2026-11-30: kache is already improved in a separate session, ctrs (31% default-branch success rate) is being improved by another agent, so leave both alone here. ghostty and img are open and next, slowest first after kache. ghostty takes no pull requests by that repository's rule, so its change goes to the owner as a branch. Resume from [Campaign: CI optimization](#campaign-ci-optimization).
+- Owned stack integration (OS): opened 2026-11-30 by owner decision. It extends dogfooding from single-producer tests to tested combinations of owned tools, and runs alongside CI optimization before the fleet-wide upgrade, because canaries only prove something when the stack they run on is the owned one. OS1 is next. Resume from [Campaign: Owned stack integration](#campaign-owned-stack-integration).
 - Upgrade planning (UP): UP1–UP7 landed on 2026-11-30, documented in [upgrade planning](upgrades.md). The real read-only plan is `1171eb0a910b336e`, recorded in the [campaign](#campaign-upgrade-planning) with its blockers. The fleet-wide upgrade is the next run of the rewritten `upgrade-the-world` skill. stuff's red CI was repaired on 2026-11-30: big-pile-of-zig lost its mistaken `tool` tag, and seven recently catalogued repositories gained owned-tool coverage entries. slsk and oxish gained tracking from their `upstream` remotes. stats stays blocked until its CI is green and `exempt-ci` comes off. Remaining blockers: STUF-142, STUF-143 and STUF-145.
 - The [2026-11-28 fleet release](#fleet-release-of-2026-11-28) is in progress. Stuff is installed from the verified release. Remaining work covers hosted releases, owned-tool pin qualification, and Chromium runner capacity.
 - Native migration (NM): active since 2026-11-26. Production Stuff reads and publication authority run on the [native host](native-host.md) with no OpenOrange app, Rivet or Engine on their path (reads since 04:49 UTC, authority since the 05:14 handoff). The guest's `oo-engine`, old `oo-app.stuff` units and images and Lisa's 18491 forward were removed at 15:55 UTC on 2026-11-26 by owner decision, before the 24 h window ended. Open: NM7 (24 h observation, GC resume, Rust-serving decision). Migration-induced failure windows are recorded in the campaign and halt any further reload-based change. Resume from [Campaign: Native Stats and Stuff](#campaign-native-stats-and-stuff).
@@ -39,6 +40,10 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | CI3 | CI optimization | `repomod/rules/` CI rules, `fleet/policy/` | CI2 | `uv run repomod lint --rule <ci rules>` reports Python test suites without pytest-parallel or its network guard, unmarked network tests, test jobs with network access, and caches that are read but never written |
 | CI4 | CI optimization | Per-repository workflows, one repository per lane, slowest first | CI1, CI2 | That repository's critical path drops in `repomod ci rank`, every required check still runs and can fail, and the before/after step, job and runner-minute report is in the PR |
 | CI5 | CI optimization | `repomod/ci.py`, stuff CI | CI1 | A repository whose critical-path p90 regresses beyond the agreed threshold fails `repomod ci check` |
+| OS1 | Owned stack integration | `fleet/upgrades.toml` canaries, consumer workflows | None | `uv run repomod upgrades validate` passes with runtime interop canaries, starting with git-build → kache; kache's CI runs its suite on owned git selected from its tools lock, and `upgrades plan` shows the canary gating a git-build target |
+| OS2 | Owned stack integration | `laputa-systems/buildlib` `setup`, `repomod/rules/`, `fleet/policy/` | None | buildlib `setup` puts locked tools ahead of runner-preinstalled ones and records the selected path; a repomod rule reports a workflow that runs an owned-producer tool (git, cmake, python, node, clang and the like) without locking it, and the fleet's existing findings are listed or fixed |
+| OS3 | Owned stack integration | `laputa-systems/buildlib` CLI and docs | OS2 | One documented buildlib command materializes a repository's `.github/tools.lock.json` locally on macOS and Linux, so `make test` runs on the same tool versions as CI; a consumer's `scripts/setup-dev` uses it |
+| OS4 | Owned stack integration | `docker/owned-tools/`, stuff CI | OS1 | Publishing the owned-tools image runs a whole-stack smoke test: a real Rust project builds and tests through kache with owned git, LLVM and mold inside the image, and a failure blocks the image's approval |
 | UP1 | Upgrade planning | `fleet/upgrades.toml`, `repomod/upgrades/manifest.py`, `repomod/cmd/upgrades.py` | None | `uv run repomod upgrades validate` exits 0 on the seed and rejects each malformed-manifest fixture with a located diagnostic |
 | UP2 | Upgrade planning | `repomod/dependencies/adapters/`, `repomod/dependencies/snapshot.py`, `fleet/dependencies/` | None (parallel with UP1) | `make repomod-test`; a fresh `uv run repomod deps snapshot` records owned-lock provider edges and lists each catalog repository without inventory as a coverage gap |
 | UP3 | Upgrade planning | `repomod/upgrades/graph.py`, `repomod/upgrades/plan.py` | UP1, UP2 | `upgrades graph --json` and `upgrades plan --json` produce byte-identical output on repeated offline runs; the chain, diamond, cycle and condition fixtures pass |
@@ -97,6 +102,30 @@ State before CI1:
 ### Acceptance
 
 The CI rows in Sequence. The campaign closes when the ten slowest public repositories each have a merged optimization or a recorded reason none applies, and the regression gate runs in stuff CI.
+
+## Campaign: Owned stack integration
+
+### Goal and state
+
+Test owned tools in the combinations the fleet actually runs, not only one producer at a time, and make the owned stack the one CI really uses. The owner opened the campaign on 2026-11-30.
+
+State on 2026-11-30:
+- Each producer tests only its own artifact. git-build's `test/runtime.sh` checks the version, exec-path and relocation of its git.
+- kache runs git at runtime (`src/cache_key.rs`, `src/build_script.rs`, `src/build_script_inputs.rs`), but its CI uses the runner's preinstalled git, so no test covers kache on owned git.
+- The `owned-tool-substitution` rule catches upstream installs, but not tools a runner already ships (git, curl, python, cmake). Those silently stand in for owned producers.
+- buildlib's `setup` action installs locked tools in CI through `buildlib tools install` and a cache. Whether one documented local command gives the same environment outside Actions is unverified.
+- The upgrade planner already supports canary edges and selection-proof evidence (install receipt, provenance or resolved path, never PATH alone); see [upgrade planning](upgrades.md).
+
+### Decisions
+
+- **Canaries are runtime pairs.** A canary links a producer to a consumer that executes it at runtime. A build-time-only consumer is already ordered by the plan and needs no canary.
+- **Selection is proven, not assumed.** A tool counts as owned in CI only when the workflow locked it and the run selected the locked binary; a runner's preinstalled copy never counts.
+- **One lock, two environments.** Local development and CI read the same `.github/tools.lock.json`; buildlib owns the install in both.
+- **The image is the integration environment.** The owned-tools image already packages the owned toolchain, so the whole-stack smoke test runs there.
+
+### Acceptance
+
+The OS rows in Sequence. The campaign closes when every runtime pair in the upgrade graph has a canary or a recorded reason it needs none, the unlocked-tool rule reports no unexempted findings fleet-wide, and the image smoke test gates image approval.
 
 ## Campaign: Upgrade planning
 
