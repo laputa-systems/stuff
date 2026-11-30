@@ -37,8 +37,8 @@ The dogfooding is deliberate:
   installs them; the fleet consumes them.
 - `repomod` inventories the graph, plans upgrades in dependency order, and keeps the fleet green.
 
-The catalog holds 141 entries today: 42 tagged `IGNORE`, 99 active, including 36 fork entries
-(11 diverged), 10 build repositories, and 11 applications. The current work is about keeping that
+The catalog holds 139 entries today: 40 tagged `IGNORE`, 99 active, including 36 fork entries
+(11 diverged), 10 build repositories, and 12 applications. The current work is about keeping that
 graph maintainable at critical mass: CI critical-path reduction, the musl/macOS platform floor,
 dependency-ordered upgrades, and the shared policy that keeps owned producers on the path. Read
 [the stack](docs/stack.md) for the full map.

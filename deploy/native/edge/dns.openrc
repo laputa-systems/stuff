@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# Recursive DNS for the shared tailnet hostnames. No OpenOrange runtime dependency.
+# Recursive DNS for the shared tailnet hostnames.
 
 description="Stuff edge CoreDNS"
 supervisor=supervise-daemon

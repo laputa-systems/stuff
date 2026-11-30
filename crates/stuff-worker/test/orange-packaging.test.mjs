@@ -6,7 +6,7 @@ import { stage } from "../scripts/stage-orange.mjs";
 
 const scratch = resolve(import.meta.dirname, "../../../.work/tmp");
 
-test("staged Orange descriptor and worker modules survive relocation", (t) => {
+test("staged runtime descriptor and worker modules survive relocation", (t) => {
   mkdirSync(scratch, { recursive: true });
   const dir = mkdtempSync(join(scratch, "orange-package-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

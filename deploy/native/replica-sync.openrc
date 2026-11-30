@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# R2 replica sync for Stuff's registry buckets, without OpenOrange tooling.
+# R2 replica sync for Stuff's registry buckets.
 # Install the scripts from deploy/ under /opt/stuff-native/replica-sync and
 # copy the root-only env file to /etc/stuff-native/replica-sync.env.
 

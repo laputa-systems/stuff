@@ -30,11 +30,7 @@ class OrangeAdapter:
     name: ClassVar[str] = "orange"
 
     def matches(self, path: str) -> bool:
-        return (
-            path == "openorange/apps.toml"
-            or path.endswith("/openorange/apps.toml")
-            or path.rsplit("/", 1)[-1] == "orange.jsonc"
-        )
+        return path.rsplit("/", 1)[-1] == "orange.jsonc"
 
     def extract(self, inputs: Sequence[InputContent]) -> AdapterResult:
         issues: list[Issue] = []
@@ -48,23 +44,7 @@ class OrangeAdapter:
                 continue
             directory = posixpath.dirname(content.path) or "."
             project = Project(project_key(directory, Ecosystem.GENERIC), Ecosystem.GENERIC, directory)
-            bindings: list[tuple[str, str, str, str]] = []
-            if content.path == "openorange/apps.toml" or content.path.endswith("/openorange/apps.toml"):
-                apps = document.get("apps", {})
-                if isinstance(apps, dict):
-                    for app, config in apps.items():
-                        if not isinstance(config, dict) or config.get("kind") != "orange":
-                            continue
-                        for field, kind in (("namespace", "namespace"), ("buckets", "r2"),
-                                            ("hostnames", "private-host"), ("public_hostnames", "public-host")):
-                            value = config.get(field)
-                            values = value if isinstance(value, list) else [value]
-                            for index, item in enumerate(values):
-                                if isinstance(item, str) and item:
-                                    suffix = f"[{index}]" if isinstance(value, list) else ""
-                                    bindings.append((kind, f"{app}/{item}", item, f"apps.{app}.{field}{suffix}"))
-            else:
-                bindings.extend(_bindings(document))
+            bindings = _bindings(document)
             if bindings:
                 projects[project.id] = project
             for kind, binding, identifier, locator in bindings:

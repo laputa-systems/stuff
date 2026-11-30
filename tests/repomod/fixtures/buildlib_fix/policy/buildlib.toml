@@ -260,7 +260,7 @@ reason = "Effectively-upstream fork; its build is the upstream crate's cargo and
 reassess = "Reassess if the fork gains its own release or acquisition tooling."
 
 [exempt."joshuarli/stats"]
-reason = "The repository is under active work in another session (the Engine and OpenOrange soaks); its build-static.sh acquisition is a BLD-3 candidate."
+reason = "The repository is under active work in another session (the active soak work); its build-static.sh acquisition is a BLD-3 candidate."
 reassess = "Reassess when that session completes, starting with agent/scripts/build-static.sh."
 
 [exempt."joshuarli/bctl"]

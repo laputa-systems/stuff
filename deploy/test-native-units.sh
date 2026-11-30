@@ -7,7 +7,7 @@ fail() { echo "native-units: $*" >&2; exit 1; }
 for unit in deploy/native/store.openrc deploy/native/replica-sync.openrc deploy/native/edge/*.openrc; do
   sh -n "$unit" || fail "$unit is not valid shell"
   if grep -Eq '/opt/openorange|oo-common|OO_BIN|oo-[a-z-]+' "$unit"; then
-    fail "$unit still depends on OpenOrange"
+    fail "$unit still depends on the retired host runtime"
   fi
   if grep -q 'checkpath' "$unit"; then
     fail "$unit uses checkpath, which is unavailable on the host"

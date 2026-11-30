@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# Versitygw object store for native Stuff. No OpenOrange runtime dependency.
+# Versitygw object store for native Stuff.
 
 description="Stuff native S3 object store (versitygw)"
 supervisor=supervise-daemon

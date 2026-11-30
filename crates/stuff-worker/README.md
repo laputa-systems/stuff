@@ -1,6 +1,6 @@
 # stuff-worker
 
-OpenOrange Worker that serves the registry layouts and static artifact mirror
+Registry Worker that serves the registry layouts and static artifact mirror
 through R2-compatible bindings backed by the host's S3 store. URL routing
 and response planning are Rust (`src/map.rs`, `src/api.rs`, shared `stuff-http`
 semantics, `deser` for config parsing), with no `worker` SDK and no async
@@ -12,7 +12,7 @@ The thin fetch handler `entry.ts` initializes the compiled wasm once
 
 That boundary is the wasm-bindgen ABI produced by `scripts/build-wasm.sh`.
 The exports are synchronous and carry JSON strings and primitives.
-workerd and OpenOrange instantiate the resulting core module. A WIT component
+workerd and the local runtime instantiate the resulting core module. A WIT component
 would need a second host. Workers load core
 modules through `WebAssembly.instantiate`, and the platform's Rust path is
 wasm-bindgen, so this Worker does not add a component host.
@@ -26,9 +26,9 @@ for runtime bindings and compatibility settings. The build needs the pinned
 Rust toolchain with the `wasm32-unknown-unknown` target installed.
 
 `pnpm run build:wasm` runs only the wasm step. `pnpm run typecheck` checks
-the TypeScript without emitting. `pnpm run dev` starts the OpenOrange local
+the TypeScript without emitting. `pnpm run dev` starts the local runtime
 server; `make dev` installs both pinned dependency closures first.
-`make worker-check` validates the OpenOrange package without credentials.
+`make worker-check` validates the runtime package without credentials.
 
 Development binds to `127.0.0.1:8787` by default (`PORT` overrides the port).
 The unified page links to `/cargo`, `/npm`, `/pypi`, and `/mirror`; OCI uses
@@ -93,42 +93,25 @@ numbers. Read those from production with the `stats-improve` workflow.
 The wasm step must run before `tsrs` because `entry.ts` imports the generated
 wasm glue. The runtime tests use the build output from the same directory.
 
-## OpenOrange
+## Runtime and deployment
 
-The registry runs on self-hosted OpenOrange (pinned in `orange/`; runtime in
-`deploy/openorange`). `scripts/orange.mjs OUTPUT RELEASE` writes the runtime descriptor from `orange.jsonc` and rejects unmapped fields;
-it derives the S3 bucket binding map and sets `STUFF_RELEASE`. `make worker-orange-test` runs the
-built Worker under the pinned `orange dev` with seeded storage for every
-registry hostname.
+`orange.jsonc` is the runtime descriptor. `scripts/orange.mjs OUTPUT RELEASE`
+writes it, rejects unmapped fields, derives the S3 bucket binding map and sets
+`STUFF_RELEASE`. `make worker-orange-test` runs the built Worker under the
+pinned local runtime with seeded storage for every registry hostname.
 
-For an image, install the existing locked Worker dependencies, commit the tree,
-then run `crates/stuff-worker/orange/build-image.sh HOST`. It builds the Worker,
-stages a portable descriptor and bundle, and builds `stuff:<commit>` on HOST
-for Linux amd64 over SSH. Supply runtime secrets separately on the host. Run
-`make worker-orange-package-test` to verify the relocated staging paths.
-
-From the repository root, `make deploy ORANGE_HOST=lisa` runs the Worker and
-OpenOrange checks, builds the committed image on the selected host, and deploys
-it. The host must already have the Stuff app configured and running. The
-deployment checks Orange readiness, confirms the selected image, and requests
-the unified registry over HTTPS using the host's Tailscale IPv4 address. It
-restores the previous image if deployment fails or is interrupted. Image
-selection and rollback compare the expected image under the host's deployment
-lock, preserving newer concurrent deployments. Configuration, credentials and
-publication state are retained. Publish registry changes separately with the
-native `stuff` publisher. Run
-`make worker-deploy-test` for the local deployment and rollback regression.
-
-The [shared host runbook](../../docs/openorange-runtime.md) owns ingress,
-storage, credentials, and recovery. The checked-in app configuration enables
-the coordinator and private publishing host, with anonymous public registry
-reads. Optional OCI HTTP pushes require separate configuration.
+From the repository root, `make deploy` tests the committed native artifact and
+stages it on the Stuff primary guest; it rolls the readers and restarts the
+publisher. The [native host runbook](../../docs/native-host.md) owns ingress,
+storage, credentials, rollout and recovery. The checked-in app configuration
+enables the coordinator and private publishing host, with anonymous public
+registry reads. Optional OCI HTTP pushes require separate configuration.
 
 ### Read replica
 
 `cloudflare.ts` is a separate Cloudflare entrypoint for a route-attached Worker
-that serves the registry hostnames from an R2 replica when the OpenOrange origin
-does not answer. `cloudflare.config.ts` is its configuration (`stuff-failover`,
+that serves the registry hostnames from an R2 replica when the origin does not
+answer. `cloudflare.config.ts` is its configuration (`stuff-failover`,
 six R2 bindings, no Durable Object, no `domains`). The failover decision lives in
 `src/failover.ts` so it is testable without a network, and
 [registry failover](../../docs/registry-failover.md) owns the routed hosts, the
@@ -138,12 +121,12 @@ the entrypoint and its config, `pnpm run build:failover` emits it under
 
 Cloudflare-specific surfaces and what replaced them:
 
-| Surface | On OpenOrange |
+| Surface | Native runtime |
 | --- | --- |
-| `ctx.exports.Registry.fetch` with `cf.cacheKey` | Removed; one fetch handler. Orange 1.0.2 builds `request.url` from the Host header, so hostname routing is unchanged |
+| `ctx.exports.Registry.fetch` with `cf.cacheKey` | Removed; one fetch handler. The runtime builds `request.url` from the Host header, so hostname routing is unchanged |
 | `caches.default` render cache | In-process LRU of rendered unified pages (64 entries, 16 MiB) keyed by origin, release, generation ids and path; artifact bodies always stream from storage |
 | `env.VERSION` | `STUFF_RELEASE` text binding |
-| `.wasm` import + `initSync` | Orange loads `.wasm` imports as `WebAssembly.Module`; unchanged |
+| `.wasm` import + `initSync` | The runtime loads `.wasm` imports as `WebAssembly.Module`; unchanged |
 | Conditional R2 `put` | The S3 facade pins the write with `If-None-Match: *` or `If-Match`; the self-hosted store honors both |
 
 The facade spools streamed S3 PUT bodies to a temporary file. Publishers upload

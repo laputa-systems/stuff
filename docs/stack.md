@@ -19,9 +19,9 @@ line was written from scratch. Upstream code is welcome when it can meet the con
 cannot, it becomes a maintained fork with a tracked patch stack. The result is reproducibility
 without isolationism, and a stack that can be maintained by a small agent fleet rather than by hand.
 
-The catalog currently holds 141 entries: 42 tagged `IGNORE` and 99 active, including 36 fork entries
-(11 diverged), 10 build repositories, and 11 applications. The platform-floor baseline covered 75
-repositories, and the upgrade graph has 146 nodes and 216 edges.
+The catalog currently holds 139 entries: 40 tagged `IGNORE` and 99 active, including 36 fork entries
+(11 diverged), 10 build repositories, and 12 applications. The platform-floor baseline covered 75
+repositories, and the upgrade graph has 144 nodes and 217 edges.
 
 ## Shape
 
@@ -389,9 +389,9 @@ substitutable, and 1,896 upstream package names. The recorded command inventory 
 and reports 37 owned, 9 substitutable, 82 baseline, and 1,105 external command names.
 
 `repomod upgrades` orders fleet upgrades from foundations to consumers and checks the evidence that
-lets a consumer adopt a new foundation. The graph has 146 nodes and 216 edges: 186 observed, 1
+lets a consumer adopt a new foundation. The graph has 144 nodes and 217 edges: 187 observed, 1
 declared, 29 canaries. It records 98 substitution opportunities and 96 upstream source inputs.
-Coverage records 39 complete repositories, 55 partial, 42 excluded by `IGNORE`, and 5 failed
+Coverage records 39 complete repositories, 55 partial, 40 excluded by `IGNORE`, and 5 failed
 inventories. There are two bootstrap cycles, both explained: `python` (buildlib's bootstrap and CI run
 python-build's CPython, and python-build builds with the buildlib wheel) and `llvm-image`
 (llvm-prebuilt-musl builds inside the owned-tools image, which packages LLVM and CMake; cmake-build's

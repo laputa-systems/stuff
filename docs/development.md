@@ -63,7 +63,7 @@ Ruff caches. It preserves installed dependencies and refuses symlinked outputs o
 | repomod | `uv sync`, then `uv run repomod --help`; `make repomod-test`, `make repomod-lint`. Set `TMPDIR` to `.work/tmp` for scratch data. |
 | Fleet dashboard | `make deps` (syncs checkouts, snapshots tracked inventory, renders and serves); `make bench`; `make preview` (canonical preview dataset). See [dependency dashboard](dependency-dashboard.md). |
 | Search | `make test-search`; after changing `crates/stuff-catalog/web/`, `make search-bundle` and commit `assets/search.js` (install Worker dependencies first). |
-| Browser assets | `make ts-assets` after editing `repomod/dependencies/assets/*.ts` or `deploy/openorange/rivet/*.ts`; commit sources and compiled `.js` together. |
+| Browser assets | `make ts-assets` after editing `repomod/dependencies/assets/*.ts`; commit sources and compiled `.js` together. |
 | Catalog styles | `make catalog-css` after bumping `@laputa-systems/ui-dashboard` in `crates/stuff-worker/package.json`; commit `crates/stuff-catalog/assets/ui-dashboard/` and regenerate the mycrates golden generation. |
 | Worker | `make worker-test`, `make worker-check`; build instructions are in [its README](../crates/stuff-worker/README.md). |
 | Offline maintenance | `make test-r2`, `make test-publish-lock`; `make test-r2-live` accesses real R2 and is opt-in. |

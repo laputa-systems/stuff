@@ -8,7 +8,7 @@ This is the single plan for this repository: all current and future work, and th
 - Owned stack integration (OS): opened 2026-11-30 by owner decision. It extends dogfooding from single-producer tests to tested combinations of owned tools, and runs alongside CI optimization before the fleet-wide upgrade, because canaries only prove something when the stack they run on is the owned one. OS1 is in progress: git-build → `stuff#ci` landed in `53bd1e16268` and is proven on hosted CI (run 46493976227: the owned-git selection step and `make test` passed on ubuntu-26.04 and xcode-27). Next, find the remaining runtime pairs. Resume from [Campaign: Owned stack integration](#campaign-owned-stack-integration).
 - Upgrade planning (UP): UP1–UP7 landed on 2026-11-30, documented in [upgrade planning](upgrades.md). The real read-only plan is `1171eb0a910b336e`, recorded in the [campaign](#campaign-upgrade-planning) with its blockers. The fleet-wide upgrade is the next run of the rewritten `upgrade-the-world` skill. stuff's red CI was repaired on 2026-11-30: big-pile-of-zig lost its mistaken `tool` tag, and seven recently catalogued repositories gained owned-tool coverage entries. slsk and oxish gained tracking from their `upstream` remotes. stats stays blocked until its CI is green and `exempt-ci` comes off. Remaining blockers: STUF-142, STUF-143 and STUF-145.
 - The [2026-11-28 fleet release](#fleet-release-of-2026-11-28) is in progress. Stuff is installed from the verified release. Remaining work covers hosted releases, owned-tool pin qualification, and Chromium runner capacity.
-- Native migration (NM): active since 2026-11-26. Production Stuff reads and publication authority run on the [native host](native-host.md) with no OpenOrange app, Rivet or Engine on their path (reads since 04:49 UTC, authority since the 05:14 handoff). The guest's `oo-engine`, old `oo-app.stuff` units and images and Lisa's 18491 forward were removed at 15:55 UTC on 2026-11-26 by owner decision, before the 24 h window ended. Open: NM7 (24 h observation, GC resume, Rust-serving decision). Migration-induced failure windows are recorded in the campaign and halt any further reload-based change. Resume from [Campaign: Native Stats and Stuff](#campaign-native-stats-and-stuff).
+- Native host (NM): production Stuff reads and publication authority run on the [native host](native-host.md). The cutover landed on 2026-11-26 (reads at 04:49 UTC, authority at 05:14 UTC) and the previous writer's units and images were removed the same day. Open: NM7 (post-cutover observation, GC resume). Migration-induced failure windows are recorded in the campaign and halt any further reload-based change. Resume from [Campaign: Native host](#campaign-native-host).
 - State: Owned tools first closed 2026-11-26. Acceptance passes: `uv run repomod lint --rule owned-tool-substitution --rule buildlib-usage` returns 0 findings fleet-wide, and `make repomod-lint` plus `make repomod-test` pass (1818 passed, 5 skipped). The principle and generated producer table stay in [docs/fleet.md](fleet.md#owned-tools-first); residual upstream installs are reasoned exemptions in `fleet/policy/owned-substitutes.toml`, each linked to an open producer ticket (STUF-117, STUF-123, STUF-126, STUF-127, STUF-128, STUF-129).
 - Last accepted Stuff revision: `a92d66cc9d` on `main`, after kache#170 merged and its stale exemptions were removed; repomod tests, ruff and ty pass there. Owned-tools image v4 `sha256:aaec19e7…` and node 26.13.1 are approved.
 - Needs owner: ghostty branch `lane/ot7-owned-tools` at `ae86acd0f` (no PR by that repo's rule — owner applies it, then removes `[exempt."joshuarli/ghostty"]` from `fleet/policy/buildlib.toml`); NODE-6 decided Alpine-only; laputa seed work deferred to LAP-94 with image publishing approved.
@@ -22,9 +22,8 @@ Open:
 - shadowdriver#11 (pin updates) waits on repository CI health. Its Python package needs a cargo-registry or release-archive publication route; the toolbox registry move and bctl's VM-capable runner decision follow.
 - zig-build#1 is for the owner. toolbox#31 and #33 are merged: toolbox is public, its CI checks out at the workspace root without the private shadowdriver, runs its macOS job on xcode-27 (python-build's CPython targets macOS 27 and segfaulted in `pipe2` on the macOS 26 `macos-latest` image), and takes ruff, ty and coverage versions the mirror carries as musllinux wheels.
 - Platform floor (PL): opened 2026-11-29. The supported set is the `~/usr` `platform` standard (usr `c8129e81`). PL1 accepted: `fleet/policy/platforms.toml` and the `platform-support` rule (stuff `62b7529833`) measured the campaign Baseline: 3,741 findings in 58 of 75 checked repositories, 1,196 of them first-party. PL7 landed: buildlib#42 dropped the glibc uv fallback, stuff `1d1902c717` approved bootstrap `7e22e038`, and its re-vendoring merged in shck#42, play#29, node-build#104, cmake-build#145 and ffmpeg-build#92. Those three build repos' `scripts/setup-dev` now pin musl uv in `scripts/setup-dev.lock`; cmake-build's `native-setup` installs the musl loader; ffmpeg-build#92 also refreshed the configure receipt that 8a1c188ac left stale. Open for PL7: buildlib main gained 9964123 (shasum fallback for stock macOS), approved in stuff `1cb147f729` with path-scoped shell-portability exemptions for the six re-vendoring consumers (`a0b937363b`; img needs none — the joint-parse false negative in STUF-140 hides its finding). The fixer re-ran: img#21 plus shck#43, play#30, node-build#105, cmake-build#145's successor #146 and ffmpeg-build#93 carry only the shasum hunk, and zig-build#1 is rebased onto master (`fea3b37`, approved content, MERGEABLE) after its conflict. img's canonical checkout was reconciled by reset to origin/master (all 355 local commits duplicated upstream; the 4 patch-id differences were rebase artifacts, bench re-captures, and the gif decoder without its committed target/ dir). zig-build#1's CI fails before the shim on all three runners: qualified.lock.json on master has `producer_revision: null`, a pre-existing gap in the release-workflow lane, so that session decides when it lands. PL5 publisher half landed (stuff `d813808347`, no glibc Linux wheels); an independent re-scan of the 55 mirror-sourced pins (42 packages) found 0 missing and 0 lacking musllinux wheels, and the ty 0.0.99 / coverage 7.16.1 negative controls behave as reported, so no republish is needed. Next: PL2 (uv and pnpm resolution restrictions, 31 projects) and PL4 per repository, starting with kache. Resume from [Campaign: Platform floor](#campaign-platform-floor).
-- Other campaigns: owned-tool maintenance (tm#28, STUF-89); dependency friction F2 (kache#104 release) and F5; release archives (ctrs unpushed, fastermod uncommitted, xsh broader changes). The old Lisa Engine soak is no longer a prerequisite for Stuff primary: production runs native. XSH-196/197 are with another session.
-- OpenOrange/Rivet retirement preparation (2026-11-29): `deploy/native/store.openrc` and `deploy/native/replica-sync.openrc` reconstruct the Versity store and R2 replication without `/opt/openorange` tooling, using root-only env files and the pinned store digest. `deploy/test-native-units.sh` checks independence, paths and the pins. `deploy/native/edge/` captures the effective Caddy and CoreDNS configuration plus independent units for Caddy, identity, DNS and the cloudflared tunnel, all with root-only env files and no `oo` dependency. Activation of these definitions and the app migrations remain.
-- Pre-existing, not from this campaign: 10 stuff worktrees under .work/wt (three oo-* trees hold uncommitted changes) and about 114 unmerged stuff branches; triage before reuse.
+- Other campaigns: owned-tool maintenance (tm#28, STUF-89); dependency friction F2 (kache#104 release) and F5; release archives (ctrs unpushed, fastermod uncommitted, xsh broader changes). XSH-196/197 are with another session.
+- Pre-existing, not from this campaign: 10 stuff worktrees under .work/wt (some hold uncommitted changes) and about 114 unmerged stuff branches; triage before reuse.
 - Next: choose from the other campaigns above. Owned tools first needs no further local work.
 
 ## Charter
@@ -55,8 +54,8 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | F4 | Dependency friction | `repomod/`, `fleet/`, producer and consumer release inputs | Inventory each release hand-off; preserve registry holds | One documented release command reaches consumer lockfiles; `uv run repomod lint --include-private --rule audit-upgrades` |
 | STUF-89 | Owned-tool maintenance | `fleet/policy/owned-tools.toml`, affected owned tools and [TODO.md](../TODO.md) | Recheck pending PRs and each source checkout | `uv run repomod tools coverage` has no ordinary gaps; built help tests pass |
 | A1 | Release archives | Producer release definitions and consumer installer pins | Consumers accept tar.xz before producers switch; verify held checkouts and current release state | `uv run repomod lint --rule release-archive-format --rule binary-release-standard`; verify downloaded archive and checksums per release |
-| NM | Native Stats and Stuff | `crates/stuff-worker/native/`, `deploy/native/`, `deploy/openorange/` ingress and rollout adapters | Stats native parity (Stats roadmap NS); independent observer evidence | Per-stage acceptance in the campaign below |
-| STUF-104 | Stuff primary | `deploy/openorange/`, `crates/stuff-worker/` and host runtime | Lisa Engine soak ends and is recorded; verify current state | Complete the cutover checks and canary in the procedure below |
+| NM | Native host | `crates/stuff-worker/native/`, `deploy/native/` | Stats native parity (Stats roadmap NS); independent observer evidence | Per-stage acceptance in the campaign below |
+| STUF-104 | Stuff primary | `deploy/native/`, `crates/stuff-worker/` | Native host serving | Complete the live acceptance in [TODO.md](../TODO.md) |
 | F5 | Dependency friction | usr sync, affected macOS fixtures | Identify supported pinned tools and fixture dependencies | macOS component slices record coverage and mutation; PLAY-55 closes |
 | F6 | Dependency friction | Affected repository workflows | Inspect each job's actual runner needs and hosted access | Verify runner choice per workflow and compare standard-job queue times |
 | PL2 | Platform floor | Affected repositories' `pyproject.toml`, `.npmrc` or `pnpm-workspace.yaml`, OCI build platform lists | PL1 | `platform-support` reports no unrestricted resolution or excluded OCI platform; each repository's tests pass |
@@ -367,7 +366,7 @@ F2 needs a kache release containing kache#104 and a fresh Ubuntu capsule. F5 nee
 
 ### Execution boundary and non-goals
 
-Respect Cargo publish holds and do not run live fleet fix while changing repomod. The Engine retry storm is STUF-102, outside this campaign.
+Respect Cargo publish holds and do not run live fleet fix while changing repomod.
 
 ### Reference
 
@@ -458,383 +457,37 @@ Do not publish a producer before its consumers can read tar.xz or alter external
 
 [Build repository contracts](build-repos.md), [fleet policy](fleet.md), [backlog](../TODO.md).
 
-## Campaign: Native Stats and Stuff
+## Campaign: Native host
 
 ### Goal and state
 
-Run production Stats and Stuff with no OpenOrange or Rivet runtime, keeping
-Cloudflare (DNS, TLS, Tunnel, Worker routes, R2 fallback), Versity, the
-existing VM isolation and the bucket/version identities. This campaign
-supersedes the earlier decisions to keep OpenOrange/Rivet for these two
-applications and to treat native Node only as a reference adapter. It does
-not change agentctl, Discover, nanoshop, discover-wine, tansu or the shared
-Lisa Engine/store/ingress units those parked apps use. Stats-side stages live
-in the Stats roadmap (campaign NS); this section owns Stuff and the shared
-deployment path.
+Production Stuff runs on the native host described in [native host](native-host.md):
+the existing Worker entry, its wasm planner and the publication coordinator under
+plain Node, with `node:http` serving requests and `node:sqlite` holding
+coordinator state. Cloudflare, the Lisa ingress, Versity and the bucket/version
+identities are unchanged. Stats runs on native Node/SQLite too.
 
-Hard gates: zero migration-induced public Stuff errors; no lost acknowledged
-publication, receipt, artifact or retirement record; the private publisher
-contract (30 s request timeout, 503 + `Retry-After` retried for up to 15
-minutes, `crates/stuff/src/publish/coordinator.rs`) is preserved, so any
-admission hold must be a 503 with `Retry-After` inside that window.
-
-### Baseline (2026-11-26 03:10–03:50 UTC, read-only inspection)
-
-| Fact | Observed |
-| --- | --- |
-| Public path | Cloudflare → `cloudflared` on Lisa → Caddy v2.11.9 `127.0.0.1:18480` (`X-OO-Ingress: public`, `/_s3`, `/_publication`, `/admin` denied, GET/HEAD only) → `127.0.0.1:18491` |
-| Tailnet path | Caddy `100.68.104.43:443`, `X-OO-Ingress: tailnet`, identity sidecar, all nine hosts incl. `stuff-publish` → `127.0.0.1:18491` |
-| Forward | Lisa `oo-stuff-primary-tunnel` (ssh `-L 18491:172.29.80.21:8080 -L 18492:172.29.80.10:7070` via Threadripper `127.0.0.1:49187`); 11 respawns recorded |
-| Caddy reload | `grace_period 15s`; the largest object is a 1 GiB OCI blob (`stuff-oci-blobs/sha256/2c06ade9…`), so a reload under the current setting can truncate long downloads |
-| Writer | Guest `stuff-primary` (Alpine 3.24.4, 8 vCPU, 8 GiB), `oo-app-stuff` image `stuff:5020a6f70e24` with five Rivet-backed coordinators; Engine `7df2c2be40ce`; Lisa's coordinators frozen as the fence and Lisa's `oo-app.stuff` removed |
-| Store | `oo-store` versitygw `sha256:8319a530…` `posix --fsync --versioning-dir`, `172.29.80.10:7070`; six buckets ≈20 GB, 154,761 files; per-app IAM accounts with role `user` |
-| Replica | Lisa `oo-replica-sync` is running (every 300 s) from `127.0.0.1:18492` (guest store) to R2; the STUF-104 record that says no replica is fed is stale |
-| Observer | Threadripper `stats-observer` (`/var/lib/stats-observer/evidence.jsonl`, 60 s) probes Stats health and crates/npm/pypi/mirror status codes only |
-| Incidents | Both guests restarted 2026-11-25 18:06 (three `console.log.crash-*` each on 11-25); Threadripper load ≈20 |
-
-### Stages
-
-| Stage | What | Prerequisites | Acceptance and evidence | Recovery | Status |
-| --- | --- | --- | --- | --- | --- |
-| NM1 | Native host (`crates/stuff-worker/native/`): existing entry, wasm planner and coordinator on node:http/node:sqlite | — | `pnpm run build:native && pnpm run test:native && pnpm run test:runtime && pnpm run lint && pnpm run typecheck` | None needed | Done (`1e3451edd7`, fixes through `baa0d1f462`) |
-| NM2 | Evidence path: observer content probes on public and direct paths, full-body digests, rotated fsynced evidence | NM1 | Threadripper `/var/lib/stats-observer/content.jsonl`; 28 targets every 15 s | Revert observer unit | Done (Stats `ed0eb708`, pool fix `1c71da65`) |
-| NM3 | Private reader parity on real buckets | NM1, NM2 | `deploy/native/parity.mjs`: 2,545 requests over 499 URLs, 458 MB, 0 mismatches against the live app | Stop candidate | Done |
-| NM4 | Caddy reload rehearsal | NM3 | 40 s and 1 GiB downloads survive reloads; 21,039 keep-alive requests over 20 local reloads, 0 failures | n/a | Done; production still showed resets (below) |
-| NM5 | Public reads to native readers | NM4 | Windows at 04:10, 04:49, 05:02 and 05:12 (probe files under Threadripper `~/stuff-native-rehearsal/window/`) | Reader recovery: withdraw a reader, or route back to another reader | Done; failures recorded |
-| NM6 | Writer handoff | NM5, rehearsal `test/native-handoff.test.mjs` | Guest journal `/var/lib/stuff-native/handoff-20261126/journal/`: no live lease, five exports, canonical import, fence, authority generation 2, admission at 05:14:01; publication held 12 s; store inventory unchanged (154,359 data and 70 version files) | Before 05:14:01: unwind; since then: reverse handoff only | Done; canary below |
-| NM7 | Observation, GC resume, Rust-serving decision, removal of the guest's `oo-engine` and old `oo-app.stuff` image | NM6 + 24 h | 24 h post-cutover observation; restore rehearsal | Retained exports, handoff journal and Engine depot (`/var/lib/openorange/engine`, archive only); the old image and units are deleted | Open (removal done) |
-
-### Improvement cycle (2026-11-26)
-
-1. **Cost.** Native readers spent about 6 ms of CPU per request under live
-   and probe traffic (control-listener `/metrics`; 2.0 S3 requests per read).
-2. **Hypothesis and objective.** Re-deriving the SigV4 key (four chained
-   HMACs and a key import) on every S3 request is a measurable part of that
-   cost; caching the derived key lowers reader CPU per request beyond the
-   run-to-run spread. Objective: CPU µs per request on a fixed workload.
-3. **Baseline and protocol.** The idle standby reader served 60 s of 32-way
-   load over eight live read routes (`/tmp/measure.mjs` in the guest, CPU
-   from the reader's own counters), alternating baseline and candidate
-   releases: base 2,834 (pre-run), 2,910, 3,879, 4,882, 3,119 µs; candidate
-   2,579, 2,769, 1,586 µs. Guest load 1.8–2.7; one baseline run lost a third
-   of its throughput to host contention.
-4. **Change.** `acadf76eaf` caches the imported signing key per day, region
-   and secret (bounded to 16 entries).
-5. **Result.** Lower in all three pairs and every candidate run below every
-   baseline run (one-sided Mann–Whitney p ≈ 0.02, 5 vs 3); the median falls
-   about 17%. The ±30% spread under uncontrolled host load means the
-   magnitude is not established; this is recorded as a direction, not a
-   percentage win.
-6. **Qualification and rollout.** `pnpm run test:native` and the runtime
-   suite pass; parity against production 1,537 requests, 0 mismatches;
-   artifact `0cd13c02ea11` rolled to both readers through
-   `rollout-reader.sh` at 05:36 UTC.
-7. **Next.** Measure again on a quiet host with more pairs before claiming a
-   size; the next candidate is the second S3 request per pointer read.
-
-### Rust serving decision
-
-The engine-free reader is the supported final reader. It reproduces the live
-contract byte for byte (parity above), its direct-path medians are below the
-OpenOrange app's on every probed route (observer, legacy 04:00–04:49 versus
-native 05:15–06:00: Cargo config 214 → 34 ms, `llms.txt` 224 → 42 ms, PyPI
-simple 48 → 24 ms, OCI ping 20 → 7 ms), and it costs about 110 MiB RSS and a
-few milliseconds of CPU per read. A Rust reader would need the hostname,
-catalog, OCI and alias logic the Worker entry already has, plus its own S3 and
-streaming path, for no measured need, and Stuff would then carry two serving
-implementations. The Rust crates remain the publisher and the shared
-protocol/catalog libraries; no experiment dependency was added.
+The cutover landed on 2026-11-26. Native readers took public reads at 04:49 UTC
+and the publisher took publication authority at 05:14 UTC through the journaled
+handoff. The guest's previous writer units and images were removed the same day.
+The native readers reproduced the live contract byte for byte (2,545 requests
+over 499 URLs, 0 mismatches), and the native reader is the supported final
+reader; the Rust crates remain the publisher and the shared protocol/catalog
+libraries.
 
 ### Recorded failures (2026-11-26)
 
 | Window (UTC) | What clients saw | Cause | Disposition |
 | --- | --- | --- | --- |
-| 04:10:02–04:36:48 | Four 500s from the native reader out of about 75,000 requests (paths not recorded) | undici cancelled the body of a garbage-collected store Response before the entry forwarded it | Reads returned to the legacy app at 04:36:48; fixed with a forced-GC regression test (`b013ec18c6`); failure logs now carry method, host and path |
-| 05:02:28 | Eight probe requests (Threadripper and workstation) reset | Caddy reload closed idle keep-alive connections that clients reused | Reload-based route changes stopped; readers fail over by health check (`baa0d1f462`) |
-| 05:12:02 | Two probe requests reset at the reload that installed the health-checked route | same | Last planned reload of the Stuff route; reader restarts use `rollout-reader.sh` (05:13:16, no failures) |
+| 04:10:02–04:36:48 | Four 500s from the native reader out of about 75,000 requests | undici cancelled the body of a garbage-collected store Response before the entry forwarded it | Reads returned to the previous app at 04:36:48; fixed with a forced-GC regression test (`b013ec18c6`); failure logs now carry method, host and path |
+| 05:02:28 | Eight probe requests reset | Caddy reload closed idle keep-alive connections that clients reused | Reload-based route changes stopped |
+| 05:12:02 | Two probe requests reset at the reload that installed the health-checked route | same | Last planned reload of the Stuff route; reader restarts use `rollout-reader.sh` |
 
-Until `0a2c1bbe10` the window probe's public and direct requests shared one
-keep-alive pool per hostname, so a request labelled public may have used a
-tailnet socket; the observer had the same flaw (fixed in Stats `1c71da65`).
-The workstation's own OCI publisher state was stale (it expected revision 14,
-`c0ed40fc…`, while another machine had already published revision 15 before
-this campaign), so its first native canary attempt correctly refused with a
-conflict and nothing was uploaded; canaries run with a fresh
-`STUFF_STATE_HOME`.
+### Open
 
-Canary through the native authority: `stuff publish oci --layout` of a
-one-layer image to `native-canary-20261126:native-authority-b`. The first run
-(05:16:45) was killed by its own 50-minute `timeout` while pulling the
-registry's existing blobs (STUF-131), before any upload; OCI stayed at
-revision 15 and the upload lease expired. Reruns then failed with
-`integrity: No such file or directory` until the interrupted `site/` was moved
-aside (STUF-132). The run of 06:10:37–06:28:58 published generation
-`02bfc28c52e74efc5ace63aa` (27 objects, 133,545 bytes uploaded, 363 skipped):
-the coordinator reached revision 16 with 16 receipts and no lease, the tag and
-manifest resolve publicly, the layer blob changed from 404 `no-store` to 200
-`public, max-age=31536000, immutable` with its digest, and Lisa's replica sync
-copied pointer `02bfc28c…` to R2. The publisher had been restarted onto
-`0cd13c02ea11` at 06:07:16 (ready in 1.1 s), so the canary exercised the
-final artifact. The publisher was also stopped 05:19:50–05:21:47 for the
-restore drill's consistent copy; the first run retried through it.
-
-Post-cutover hardening (2026-11-26, after an independent review of
-`69fbf0a284..main`):
-
-- **Store credentials:**
-  - Readers now hold a store user with read-only bucket policies on the six
-    Stuff buckets, proved first on a scratch bucket.
-  - Readers run as `stuff-reader`, which cannot open `main.env`
-    (`4c9cebeacd`).
-  - Lisa's replica sync completed unchanged afterwards.
-- **Release `db5c4ad01313` (merge `bb011147f1`):**
-  - A handoff that fails during freeze now unwinds, and its hold budget
-    starts at the first freeze.
-  - Authority returns to legacy only when every native coordinator is frozen
-    and idle; admission is atomic with the authority check.
-  - Per-waiter admission deadlines and a bounded body on coordinator reads.
-  - Chunked GET/DELETE bodies are framed when proxied (closes a
-    request-smuggling path).
-  - Withdrawal persists in `/run/stuff-native/NAME/`.
-  - The publisher drain is 30 s; long blob streams are cut, coordinator
-    operations are never abandoned.
-  - Client disconnects are logged as `request_cancelled`.
-  - A ranged read requires 206.
-  - Per-minute event-loop samples.
-  - New `/healthz` under the Stats health contract.
-- **Rollout:** both readers rolled with no ingress reload, then the publisher
-  restarted in 1.2 s. 896 observer probes 10:15–10:24 UTC recorded no failure.
-- **Stats probe:** `https://stuff.17166969.xyz/healthz` probes `ok`.
-- **Follow-ups:**
-  - STUF-132: an interrupted OCI state pull is not resumable.
-  - STUF-133: the guest's idle memory is not returned to the host.
-  - STUF-134: both reader forwards share one tunnel.
-
-## Campaign: Stuff primary on Threadripper
-
-### Goal and state
-
-Stuff's write primary moves from Lisa's shared Engine to its own VM on
-Threadripper. Lisa keeps the edge: Cloudflare, `cloudflared` and Caddy. Its
-ingress sends Stuff's public and tailnet hostnames to the VM over a supervised
-SSH forward. The move takes no downtime. Reads never stop, and publishers retry
-while the coordinators are frozen. Lisa's Engine is never restarted, so
-Discover, nanoshop and agentctl are not touched.
-
-### Baseline
-
-The following is the recorded target configuration; verify current live state before cutover.
-
-#### What runs where
-
-| Piece | Where |
-| --- | --- |
-| VM | Threadripper `/var/lib/stuff-primary/` (`os.qcow2`, a 160 GiB preallocated `data.qcow2`, `seed.iso`), OpenRC `stuff-primary-vm` and `stuff-primary-vm-watchdog` from `deploy/openorange/standby/` |
-| Reservation | `cpu.weight 10000`, `memory.min 9G`, `memory.swap.max 0`, `io.latency` 10 ms on the image's disk |
-| Guest | Alpine 3.24, 8 vCPU, 8 GiB. `/opt/openorange` from this repository; the overlay `/etc/openorange/overlay.toml` disables Rivet, the platform bridge, the tunnel and DNS and caps the Engine at 4 CPUs and 3 GiB. Since 2026-11-26 only `oo-store` and the `stuff-native` instances run; the Engine depot stays as an archive |
-| Engine | The seven-patch candidate `sha256:7df2c2be40ce9d4fa40ddccc4ae20383088b9a5b38754ea94d7430c7c5e74918` on a fresh depot |
-| Access | `~/.config/stuff/primary/ssh_config` (`stuff-primary`, through Threadripper). The host's `shutdown` key may only power the guest off |
-| Forward | Lisa `oo-stuff-primary-tunnel` (`deploy/openorange/standby/oo-stuff-primary-tunnel.openrc`): `127.0.0.1:18492` is the guest store. The 18491 app forward was removed on 2026-11-26 |
-
-The guest has its own Engine, so its coordinator state is moved with the
-coordinator handoff ops (`docs/openorange-runtime.md`), not by copying a depot.
-The Stuff buckets are copied with their extended attributes, so object ETags
-and version IDs stay identical.
-
-#### Load drill
-
-On 2026-11-21 from 16:48 to 17:19 UTC, Threadripper ran 64 unconfined busy
-loops and repeated 8 GB direct writes beside the VM's image while the guest
-served reads. Host load ranged from 10 to 132. All 30 one-minute samples showed
-no Engine warning (`command_capacity`, `could not register`,
-`request_deadline_exceeded`, `fenced`, `overloaded`) and no failed probe round.
-The guest's probe made 845 reads of five registry paths, every one a 200:
-p50 116 ms, p99 433 ms, max 4.3 s, against a p99 of 338 ms beforehand.
-Production Stats health on the same host stayed 200 throughout. The
-reservation holds; disk contention adds tail latency but no errors.
-
-### Acceptance and cutover
-
-Run after Lisa's Engine soak has ended and been recorded. Each step lists its
-check and its rollback. Until the guest is thawed in step 7, Lisa remains the
-only writer and every step is reversible.
-
-1. **Deploy the handoff build to Lisa.** `crates/stuff-worker/orange/deploy.sh lisa`
-   from `main`. Reads fail over to R2 while `oo-app.stuff` restarts.
-   `main` includes the STUF-104 blob-miss fix.
-   Check: `oo deployment stuff` names the new image, a HEAD for a random
-   absent `https://oci-blobs.17166969.xyz/sha256/<hex>` carries
-   `cache-control: no-store`, and
-   `POST /_publication/cargo/thaw` with the coordinator token answers 200; the
-   previous build answers 404 for that op.
-   Rollback: the script restores the previous image.
-2. **Refresh the guest's Stuff environment.** Copy Lisa's
-   `/etc/openorange/apps/stuff.env` and `stuff.extra.env` into the guest. Run
-   `oo secrets` there so the Engine-derived values point at the guest Engine,
-   then build the guest's image from the commit deployed to Lisa in step 1
-   (`crates/stuff-worker/orange/build-image.sh stuff-primary`, then
-   `oo set-image stuff stuff:<sha12>`) and restart `oo-app.stuff`. Since
-   2026-11-21 the guest runs `stuff:5020a6f70e24`, which already has the
-   STUF-104 fix; rebuild only if step 1 deploys a later commit.
-   Check: `curl -H 'Host: crates.17166969.xyz' http://172.29.80.21:8080/current/registry/config.json`
-   in the guest answers 200.
-3. **Pre-copy the buckets.** Lisa's root has no route to the guest, and the
-   guest's sshd allows no remote forwards, so the operator's machine relays one
-   rsync session. Lisa runs the sender, the guest runs the client, and two pipes
-   carry the protocol between them:
-
-   ```sh
-   mkfifo f
-   ssh lisa 'doas rsync --server --sender -lHogDtpAXre.iLsfxCIvu --numeric-ids . SRC/' < f |
-     ssh -F ~/.config/stuff/primary/ssh_config stuff-primary \
-       'rsync -aHAX --numeric-ids --delete -e /root/stdio-rsh x:SRC/ SRC/ 3<&0 4>&1 1>&2' > f
-   ```
-
-   `/root/stdio-rsh` copies its stdin to fd 4 and fd 3 to its stdout, and exits
-   when fd 3 closes:
-
-   ```sh
-   #!/bin/sh
-   exec 5<&0
-   cat <&5 >&4 &
-   out=$!
-   cat <&3
-   kill $out 2>/dev/null
-   ```
-
-   Run it for each `store/data/stuff-*` and `store/versions/stuff-*` under
-   `/var/lib/openorange`. The sender's flags are what the guest's rsync 3.5.2
-   asks for with `-aHAX --numeric-ids --delete`; print them again with
-   `-e` pointing at a script that echoes its arguments if either rsync changes.
-   Check: a repeat run reports `Number of regular files transferred: 0`, and a
-   sampled object's `user.etag` is equal on both sides. On 2026-11-21 the
-   relay carried `stuff-oci` with every `user.*` attribute intact.
-4. **Freeze Lisa's coordinators.** For `cargo npm pypi oci mirror`:
-   `POST https://stuff-publish.17166969.xyz/_publication/REGISTRY/freeze`.
-   New publishes now receive 503 with `Retry-After: 30` and retry. In-flight
-   publishes finish.
-   Check: `GET .../export` answers 200 for all five, which means no lease is
-   live. Rollback: `POST .../thaw` on each.
-5. **Final delta and export.** Run the step 3 rsync again; it must report no
-   changes when repeated. Save each registry's export.
-   Check: each export's `current.generation` equals the bucket's `current`
-   object in the guest.
-6. **Import into the guest.** Post each export to the guest coordinator's
-   `import` op through the guest app with the coordinator token and the
-   gateway secret. Import must be the first op each guest coordinator sees:
-   any other op, `export` included, seeds an empty coordinator from the
-   bucket's `current` object, and import then answers `409`.
-   Check: each guest export equals Lisa's export. Rollback: stop the guest app,
-   discard its Engine depot, thaw Lisa.
-7. **Switch the route and thaw the guest. Point of no return.**
-   Install and start `oo-stuff-primary-tunnel` on Lisa. Write
-   `/etc/openorange/apps/stuff.recovery.env` with the guest's
-   `GATEWAY_SECRET`. Add `"stuff": {"mode": "primary", "upstream":
-   "127.0.0.1:18491"}` to `/etc/openorange/recovery-routes.json`, keeping the
-   other entries. Run `oo render --stdout`, then `oo reload-ingress`. Stop and
-   disable Lisa's `oo-replica-sync`, because Lisa's frozen pointers would
-   otherwise rewrite R2's `current` objects backwards. Then
-   `POST .../thaw` on the guest for all five registries.
-   Check: public reads carry no `x-stuff-served-by`; a canary `stuff publish`
-   succeeds and reads back. Make the canary an OCI push, and HEAD one of its
-   new layer URLs on `oci-blobs` before the push (404, `BYPASS`) and after it
-   (200, `public, max-age=31536000, immutable`); this is STUF-104's live
-   acceptance. Lisa stays frozen as the fence.
-   Rollback before the canary publish: restore `recovery-routes.json` and
-   reload, freeze the guest, thaw Lisa, restart Lisa's replica sync. After the
-   first write lands on the guest, roll back only by repeating this handoff in
-   the other direction.
-8. **Feed the replicas.** In the guest, install and start `oo-replica-sync`
-   with Lisa's `replica-sync.env` (the guest store has the same endpoint
-   address and credentials). On Lisa, a second sync instance copies from
-   `http://127.0.0.1:18492` into Lisa's store.
-   Check: after a canary publish, R2 and Lisa name the new generation within
-   ten minutes.
-9. **Rotate the store credential.** The guest store's Stuff account key was
-   exposed in an operator transcript on 2026-11-21. Create a new account in the
-   guest store, update `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in the guest's
-   `stuff.env`, restart `oo-app.stuff`, then delete the old account.
-
-### Execution record (2026-11-24)
-
-The handoff was executed. Live evidence, in runbook order:
-
-1. Lisa deployed `stuff:5020a6f70e24` from the clean worktree at that commit
-   (`oo deployment stuff` version 5). A HEAD for an absent
-   `oci-blobs` layer returned `404`, `cf-cache-status: BYPASS`,
-   `cache-control: no-store`; `POST /_publication/cargo/thaw` returned 200.
-2. The guest already ran the same image and served
-   `curl -H 'Host: crates.17166969.xyz' http://172.29.80.21:8080/current/registry/config.json`
-   with 200. Its app binds the private IP, not `127.0.0.1`.
-3. All six `data/stuff-*` and five `versions/stuff-*` trees were copied with
-   the FIFO relay. The shipped `/root/stdio-rsh` failed with
-   `cat: write error: Resource temporarily unavailable` under throughput; it
-   was replaced on the guest with a Python pump that clears `O_NONBLOCK` and
-   retries writes. Repeat rsync reported no changes after the final delta.
-4. All five Lisa coordinators froze with `liveLease: false` and produced
-   `GET .../export` 200 (`cargo` r12, `npm` r12, `pypi` r26, `oci` r6,
-   `mirror` r1).
-5. The final delta copied only the changed `current` pointers.
-6. Import initially returned `coordinator not empty`: the guest app's
-   readiness probe (`GET /`) seeds each coordinator from the bucket pointer,
-   so an import cannot be the first op after a normal app start. The guest
-   Engine depot was moved aside (backups `log.pre-import3-*` and
-   `objects.pre-import3-*`), `oo provision` recreated namespace `stuff`, the
-   readiness probe was temporarily removed from the guest's `oo-app.stuff`
-   unit, and import ran before any read. All five returned
-   `{"imported":true}`; each guest export is byte-identical to Lisa's, and
-   each guest bucket `current` matches the imported generation. The unit was
-   restored and `oo wait app stuff 90` passes.
-7. `oo-stuff-primary-tunnel` was installed on Lisa with its existing
-   `~/.local/share/stuff-primary` key, `stuff.recovery.env` received the
-   guest gateway secret, and `recovery-routes.json` gained
-   `{"stuff":{"mode":"primary","upstream":"127.0.0.1:18491"}}`. Lisa's
-   installed `oo`/`oolib.py` predated primary-route support and were refreshed
-   from this repository; `oo validate` and `render --stdout` then showed both
-   the public and tailnet 18491 routes. `oo reload-ingress` succeeded. Public
-   probes of stuff/crates/npm/pypi/oci answer with no `x-stuff-served-by`.
-   `oo-replica-sync` was stopped and removed from the default runlevel, then
-   all five guest coordinators were thawed (200 `{"frozen":false}`).
-
-8. Not performed: no replica is fed, so there is no read-only fallback. The
-   R2 Worker and its routes remain deployed but stale; see
-   [registry failover](registry-failover.md).
-9. The guest store's exposed account was replaced in place in
-   `/var/lib/openorange/store/iam/users.json` and `stuff.env` (old access key
-   `OOAPP10D…` is gone, new key `OOAPP834…` is present), and `oo-app.stuff`
-   was restarted. Public reads stayed 200.
-10. Canary: `stuff publish oci --layout` produced generation
-    `6acfbe3ff87b3cc5f81c10ac`, revision 7, 16 new objects. The new layer
-    returned `404`/`BYPASS`/`no-store` before the push and `200` with
-    `public, max-age=31536000, immutable` after it (STUF-104's live check).
-    The public tag returned 200 with no `x-stuff-served-by` header.
-11. Lisa's `oo-app.stuff` was stopped and removed from the default runlevel.
-    `oo deployment stuff` still reports
-    `recoveryWriter: 127.0.0.1:18491`; public stuff/crates/canary reads stayed
-    200 after the decommission.
-
-Lisa's Engine remains frozen as the rollback fence. The owner explicitly
-parked Discover, discover-preview, nanoshop, agentctl and discover-wine on
-Lisa on 2026-11-24, so their Engine/store and the edge units stay in place;
-no cutover for them is planned. This closes the Stats/Stuff cutover: Lisa no
-longer hosts a canonical Stats or Stuff deployment, and no read replica is
-fed.
-
-### Decisions
-
-Keep Lisa as the only writer until the guest is thawed. Preserve the fencing and rollback order below.
-
-### Needs environment
-
-Wait for Lisa’s Engine soak to end and be recorded. This procedure needs access to Lisa and Threadripper, the guest, coordinator credentials and publication tools.
-
-### Execution boundary and non-goals
-
-Do not restart Lisa’s Engine or disturb other applications. After the first guest write, reverse the handoff rather than thawing Lisa directly.
-
-### Reference
-
-[OpenOrange runtime](openorange-runtime.md), [rollouts](openorange-rollouts.md), [STUF-104](../TODO.md).
+- NM7: finish the post-cutover observation and resume GC. The native Node
+  reader is the decision; operations, rollout and recovery are in
+  [native host](native-host.md).
 
 ## Campaign: Platform floor
 
@@ -913,5 +566,5 @@ Rules stay read-only and fixers stay validated file plans in their owning module
 
 - STUF-91: finish the stable Solid 2.0 consumer upgrade when its registry and VM prerequisites are met; Discover remains excluded during rearchitecture.
 - STUF-95: qualify repomod performance comparisons and attribution.
-- STUF-102, STUF-103 and STUF-104: Engine recovery, rollout and OCI edge follow-ups are in [TODO.md](../TODO.md).
+- STUF-104: the OCI edge live acceptance is in [TODO.md](../TODO.md).
 - STUF-105 through STUF-113: component findings and reproduction details are in [TODO.md](../TODO.md) and [reconciliation evidence](evidence/retired-p3-reconciliation-20261121.md).

@@ -3,8 +3,7 @@
 Production Stuff runs the existing Worker entry (`crates/stuff-worker/entry.ts`),
 its wasm planner and the publication coordinator (`src/coordinator.ts`) under
 plain Node: `node:http` serves requests and `node:sqlite` holds coordinator
-state. OpenOrange, Rivet and the Engine are not on the serving or publication
-path. Cloudflare, the Lisa ingress, Versity and the bucket/version identities
+state. Cloudflare, the Lisa ingress, Versity and the bucket/version identities
 are unchanged.
 
 ## Processes
@@ -161,9 +160,9 @@ Recovery is three separate operations:
   instances; the coordinator schema is the Durable Object's.
 - **Authority**: after the native authority accepted any mutation, return to
   another writer only through a fenced reverse handoff (freeze, drain, export
-  from the native publisher, import elsewhere). The old `oo-app.stuff`
-  units, image and Engine were removed; never rebuild that writer from its
-  retained depot, whose coordinator would rewrite `current` from stale state.
+  from the native publisher, import elsewhere). The previous writer's units and
+  images were removed; never rebuild that writer from its retained depot, whose
+  coordinator would rewrite `current` from stale state.
 
 ## Diagnosis
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copy the six registry buckets from the OpenOrange store to the R2 replica.
+# Copy the six registry buckets from the registry store to the R2 replica.
 #
 # The failover Worker (crates/stuff-worker/cloudflare.ts) answers from this
 # replica when the origin does not, so the replica must hold a generation
@@ -10,7 +10,7 @@
 #
 # Source credentials are the store's S3 user and destination credentials are
 # the R2 replica token; both come from the root-only
-# /etc/openorange/replica-sync.env. Neither is ever printed.
+# /etc/stuff-native/replica-sync.env. Neither is ever printed.
 #
 # Usage: replica-sync.sh [--interval SECONDS] [BUCKET...]
 #   Without --interval the buckets are synced once.
@@ -20,8 +20,8 @@
 set -eu
 
 HERE=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
-ENV_FILE=${REPLICA_SYNC_ENV:-/etc/openorange/replica-sync.env}
-LEDGER_DIR=${REPLICA_SYNC_LEDGER_DIR:-/var/lib/openorange/replica-sync}
+ENV_FILE=${REPLICA_SYNC_ENV:-/etc/stuff-native/replica-sync.env}
+LEDGER_DIR=${REPLICA_SYNC_LEDGER_DIR:-/var/lib/stuff-native/replica-sync}
 STORE_COPY=${STORE_COPY:-$HERE/store-copy.py}
 DEFAULT_BUCKETS="stuff-mycrates stuff-mynpm stuff-mypypi stuff-oci stuff-mirror stuff-oci-blobs"
 

@@ -1,9 +1,9 @@
-.PHONY: help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-mycrates test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck worker-build worker-bundle worker-check worker-deploy worker-deploy-test worker-test worker-orange-test worker-orange-package-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish oci-bench test-r2-multipart fleet-ingest test-mypypi-native test-mypypi-linux-native
+.PHONY: help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-mycrates test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish oci-bench test-r2-multipart fleet-ingest test-mypypi-native test-mypypi-linux-native
 
 help: ## Show this help
 	@grep -E '^[a-z-]+: ## ' $(MAKEFILE_LIST) | sort | awk -F': ## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 
-dev: ## Run the isolated OpenOrange registry fixture with Rust rebuilds
+dev: ## Run the local registry fixture with Rust rebuilds
 	pnpm --dir crates/stuff-worker install --frozen-lockfile
 	pnpm --dir crates/stuff-worker/orange install --frozen-lockfile --ignore-scripts
 	pnpm --dir crates/stuff-worker run dev
@@ -148,10 +148,10 @@ worker-bundle: ## Build the registry modules for runtime checks and deployment
 worker-test: worker-bundle ## Exercise the worker bundle under the workerd runtime
 	cd $(WORKER_DIR) && pnpm run test:runtime
 
-worker-orange-package-test: worker-bundle ## Verify relocated OpenOrange image inputs
+worker-orange-package-test: worker-bundle ## Verify relocated runtime staging paths
 	cd $(WORKER_DIR) && node --test test/orange-packaging.test.mjs
 
-worker-orange-test: ## Run the built registry Worker under the pinned OpenOrange with seeded storage
+worker-orange-test: ## Run the built registry Worker under the pinned local runtime with seeded storage
 	pnpm --dir crates/stuff-worker install --frozen-lockfile
 	cd crates/stuff-worker/orange && pnpm install --frozen-lockfile
 	pnpm --dir crates/stuff-worker run build
@@ -160,9 +160,6 @@ worker-orange-test: ## Run the built registry Worker under the pinned OpenOrange
 
 worker-deploy: worker-check ## Deploy the committed native registry release
 	sh deploy/native/deploy-worker.sh
-
-worker-deploy-test: ## Exercise OpenOrange deployment and rollback with local stubs
-	node --test crates/stuff-worker/test/deploy-orange.test.mjs
 
 STUFF ?= target/release/stuff
 

@@ -311,7 +311,7 @@ unregistered purl types that exist only inside this inventory:
   become `pypi` instances and `image` inputs become `docker` instances. `reference` inputs are
   optional edges. [Upgrade planning](upgrades.md) reads these to order producers before
   consumers.
-- `service` — a service binding from Wrangler or Orange configuration, or an OpenOrange app namespace, bucket, or host from tracked `deploy/openorange/apps.toml`. Orange runtime package closures use the existing JavaScript lockfile extraction; generated descriptors are not tracked source evidence.
+- `service` — a service binding from Wrangler or `orange.jsonc`, or an app namespace, bucket, or host from a tracked `apps.toml`. Orange runtime package closures use the existing JavaScript lockfile extraction; generated descriptors are not tracked source evidence.
 - `generic` — the residual bucket for components with no better identity. Anything new that
   adapters emit must land in one of these types or carry explicit qualifiers; `generic` carries
   no meaning beyond "some other dependency".

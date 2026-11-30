@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# Cloudflare tunnel for the shared edge. No OpenOrange runtime dependency.
+# Cloudflare tunnel for the shared edge.
 
 description="Stuff edge cloudflared tunnel"
 supervisor=supervise-daemon

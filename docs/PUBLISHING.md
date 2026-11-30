@@ -370,7 +370,7 @@ stuff republish npm
 stuff republish pypi
 ```
 
-`make deploy` runs the serving and OpenOrange checks, then builds and deploys the committed image to Lisa. It preserves publication state and credentials. Publish each registry separately with the native commands; an image deployment does not republish packages.
+`make deploy` builds and tests the native Worker artifact, then stages it on the Stuff primary guest. It preserves publication state and credentials. Publish each registry separately with the native commands; a deployment does not republish packages.
 ## Shared stores
 
 Generation-scoped aliases (`wheels/`, `tarballs/`, `-/tarballs/`, listed in `deploy/shared-store-paths.txt`) are not uploaded. The Worker resolves them to the shared store, including direct `generations/<id>/...` requests. Files over the 300 MB single-PUT cap upload through S3 multipart and are skipped when the remote multipart ETag already matches.
@@ -414,15 +414,15 @@ The Python `mycrates` adoption sequence (`mycrates init`, `adopt`, and `verify`)
 ## Deploy the serving application
 
 ```sh
-make deploy ORANGE_HOST=lisa
+make deploy
 ```
 
-The image build consumes the existing compatibility build output and pinned
-OpenOrange closure. Deployment reads the host's previous image, changes only
-that app's image, and verifies stored registry data through the real HTTPS
-hostname at the selected host's Tailscale address. Failure or interruption
-restores the previous image. Runtime configuration and service credentials stay
-on the host; image deployment does not publish registry content.
+`make deploy` builds and tests the native Worker artifact, stages it on the
+Stuff primary guest, verifies the digest there, rolls the two readers one at a
+time and restarts the publisher. A failed activation restores the changed
+instance selections. The [native host runbook](native-host.md#build-release-and-rollout)
+covers manual release and recovery. Runtime configuration and service
+credentials stay on the host; a deployment does not publish registry content.
 
 ## Registry access
 
@@ -430,7 +430,7 @@ Registry and blob hostnames accept anonymous GET and HEAD through the public
 tunnel and loopback ingress. Package clients need no Tailscale connection,
 Cloudflare login, or browser challenge. `stuff-publish.17166969.xyz` resolves
 directly to Lisa's tailnet ingress for authenticated publication. The
-[host runbook](openorange-runtime.md#public-listener) defines both listeners.
+[native host runbook](native-host.md#reads-and-publication) defines both listeners.
 When the origin does not answer, reads are served from an R2 replica by a
 route-attached Cloudflare Worker; [registry failover](registry-failover.md)
 defines what fails over, the replica lag, and how to drill and remove it.

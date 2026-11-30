@@ -24,7 +24,7 @@ published after the cutover answered 404 whenever a request failed over.
 | Cloudflare config | `crates/stuff-worker/cloudflare.config.ts` |
 | Tests | `crates/stuff-worker/test/failover.test.mjs` |
 | Replica copy | `deploy/store-copy.py sync`, driven by `deploy/replica-sync.sh` |
-| Sync supervisor | `deploy/openorange/openrc/oo-replica-sync` |
+| Sync supervisor | `deploy/native/replica-sync.openrc` |
 
 The Worker is attached to the eight hostnames as **routes**, never as custom
 domains. A custom domain would take the hostname away from the tunnel; a route

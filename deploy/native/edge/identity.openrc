@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# Tailnet identity sidecar for the shared edge. No OpenOrange runtime dependency.
+# Tailnet identity sidecar for the shared edge.
 
 description="Stuff edge identity sidecar"
 supervisor=supervise-daemon

@@ -21,7 +21,7 @@ export const ROUTES = JSON.stringify([
   { host: "mirror.test", bucket_binding: "MIRROR", key_prefix: "" },
 ]);
 
-// The OpenOrange build emits entry.ts as its main module. The replica
+// The worker build emits entry.ts as its main module. The replica
 // entrypoint is compiled separately so the origin requester can be injected,
 // which is what lets the failover decision run without a network.
 export function buildFailoverBundle() {

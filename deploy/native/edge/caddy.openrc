@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# Edge Caddy for Stuff and the other parked apps. No OpenOrange runtime dependency.
+# Edge Caddy for Stuff and the other parked apps.
 
 description="Stuff edge Caddy"
 supervisor=supervise-daemon

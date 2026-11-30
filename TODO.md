@@ -15,31 +15,12 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
-- **Area:** OpenOrange durability
-- **Where:** deploy/openorange/bin/backup, bin/restore-rehearsal, docs/openorange-runtime.md; Engine filesystem log and object tier are one recovery unit
-- **Problem:** Fenced backups and known off-host Mac copies are manually made. The shared installer installs log rotation but no recurring backup scheduler was found in its source. There is no recurring independently verified S3 copy or restore freshness guarantee. Host or disk loss can lose writes after the latest independently verified off-host fence. The owner explicitly defers S3 backup implementation as P1.
-- **Recommendation:** Use existing fenced artifacts for protected recurring S3 copies, complete manifests, integrity checks, retention and freshness monitoring. Add a non-production full restore rehearsal measuring RPO/RTO. Keep Engine logs and object state together, distinguish backup storage from the Engine backend, and resume scheduling and credential work when the owner resumes this P1.
+- **Area:** Native host durability
+- **Where:** deploy/native/store.openrc, deploy/replica-sync.sh, docs/native-host.md; the store's data and version directories are one recovery unit
+- **Problem:** Fenced backups and known off-host Mac copies are manually made. The native store unit installs log rotation but no recurring backup scheduler. There is no recurring independently verified S3 copy or restore freshness guarantee. Host or disk loss can lose writes after the latest independently verified off-host fence. The owner explicitly defers S3 backup implementation as P1.
+- **Recommendation:** Use existing fenced artifacts for protected recurring S3 copies, complete manifests, integrity checks, retention and freshness monitoring. Add a non-production full restore rehearsal measuring RPO/RTO. Keep store data and versions together, distinguish backup storage from the store backend, and resume scheduling and credential work when the owner resumes this P1.
 - **Fix with:** durable-state
 - **Effort:** M
-
-### STUF-102 · P1 · Stop refused envoy reconnects from feeding the Engine overload that refused them
-
-- **Area:** OpenOrange Engine
-- **Where:** Rivet `e5ed3911` `engine/packages/pegboard-envoy/src/connection.rs` (pre-init `EnvoyRead`, refusal at 1612-1617, disconnect write); the envoy client's reconnect loop; docs/openorange-engine-degradation.md sections 3 and 5
-- **Problem:** On 2026-11-21 three capsule containers (owner unknown) ran `cargo test --workspace` on Lisa from 05:02 to about 05:11 UTC, holding load at 16-21 on 8 cores with 14% iowait. The production Engine's storage refused commands (`command_capacity`), its worker lease expired waiting on the object store, and it fenced and exited at 05:04 and 05:10. crates, mirror, npm and pypi returned 500 from about 05:02 to 05:24. After the outside load ended, the Engine stayed at about 750% CPU with every tokio worker busy. Each minute 150-850 envoy connects were refused as "storage could not register" with `retry_after_ms=100`, and most refusals then attempted an "envoy disconnect write", itself a storage command that also failed. Refusals generated more storage work, so the overload sustained itself until the worker fenced again at 05:21; after that restart it went idle and the registries recovered. A 30 s perf sample after recovery showed slatedb merge-iterator reads and allocation, so the spin itself was not profiled. The same envoy-refusal pattern occurred on the Threadripper standby on 2026-11-20 and 2026-11-21 (Stats STA-135).
-- **Recommendation:** Deploy the seven-patch image. Finish the paired soak on the Threadripper standby, require no probe failure outside a restart window and a drained Engine, then swap `oo-engine` with `oo set-engine-image sha256:7df2c2be…`. Move `sources.toml:30-32` from `deployment = "held"` to production once deployed. Profile the next spin with perf on Lisa before restarting.
-- **Design:** `deploy/openorange/patches/rivet-e5ed391-envoy-refusal.patch` (SHA-256 `17041863ae7269915bdfb3b0a46c4a685f86768f33592e95fdd8a06668d95f50`) applies seventh, after staged-refusal, staged-head, empty-abort, page-read-refusal, inventory-read and actor-lifecycle, to a fresh checkout at `e5ed3911`. Server: `disconnect` writes nothing when neither the pool admission nor the record write landed; a connection whose admission landed still releases its pool lease. Client (`rivet-envoy-client`, shared by native and wasm transports): a hinted refusal keeps the server hint as the floor while its jitter ceiling doubles per consecutive refusal, capped at the ordinary reconnect ceiling, and an init from the engine resets the streak. Two disconnect regressions and five backoff regressions fail on the original code and pass with the patch; both packages and the wasm target check. All seven patches apply in order to a pristine archive of `e5ed3911`. The isolated Threadripper drill (`deploy/openorange/bin/drill-envoy-storm`, `docs/openorange-engine-qualification.md` § Envoy-refusal contention drill) ran both images on 2026-11-21: the candidate refused 33,510 connects with 0 disconnect writes and drained in 0.129 s (quiesce 5.59 s), while the upstream pin refused 24,688 with 98,760 disconnect writes and drained in 0.068 s (quiesce 6.33 s); neither restarted. The drill does not reproduce the self-sustaining phase (upstream also drained in 0.07 s), so a soak is still required. An admitted lease whose registration write was refused lapses after `ENVOY_HEARTBEAT_TIMEOUT_MS` (15 s, `pegboard/src/catalog.rs:1124-1126`); an expired lease does not block `PoolDelete` (`catalog.rs:1151-1169`).
-- **Fix with:** root-cause
-- **Effort:** M
-
-### STUF-103 · P1 · Roll Lisa's Engine onto the patched laputa-systems build through a qualified rollout
-
-- **Area:** OpenOrange Engine · Rollout
-- **Where:** deploy/openorange/sources/sources.toml; deploy/openorange/lib/oobuild.py; deploy/openorange/patches/README.md; docs/openorange-rollouts.md; Lisa's `oo-engine` unit
-- **Problem:** Production on Lisa runs the upstream `rivetdev/engine` image (`sha256:6e585002…`). The six Rivet repairs, now also on `laputa-systems/rivet` `laputa/e5ed391` (`128bcfc0`), have never run in production, and STUF-102's reconnect fix will join them. The rollout controller's only real adapter is the Stats native app on the Threadripper standby guest; nothing builds a patched Engine image, qualifies it against a copy of Lisa's Engine state, or swaps `oo-engine` under the maintenance lock with rollback.
-- **Recommendation:** Remaining: pass the paired 24-hour soaks (no probe failure outside a restart window, all twelve restarts recovered, candidate latency no worse than upstream; explain any candidate failure from its evidence directory), then swap Lisa with `oo set-engine-image sha256:7df2c2be…` and an Engine-only restart, check the registries, and roll back with `oo set-engine-image upstream` on any failure. Landed 2026-11-21: `oo set-engine-image` with `upstream` rollback and `build-rivet-engine image` (`c7782d25`), soak mode in `restore-rehearsal` (`13871a7f`), the native build `f8e364dc…` as image `sha256:98d3d60b…`, a production-state rehearsal and the fixed workload qualification (docs/openorange-engine-qualification.md). The first soak pair failed after a peer drill stopped production `oo-app.stuff`; `181b7170` fixed the restart race and now keeps timestamps, failed responses and logs. The rerun started 09:38 UTC with the seven-patch candidate and the upstream pin; logs are `/var/log/openorange/soak-{candidate,upstream}.log`.
-- **Fix with:** blast-radius
-- **Effort:** L
 
 ### STUF-135 · P1 · Finish the Xsh fleet release
 
@@ -59,24 +40,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** fleet-release
 - **Effort:** M
 
-### STUF-88 · P2 · Keep actor inventory available during native resource collection
-
-- **Area:** OpenOrange lifecycle observability
-- **Where:** deploy/openorange/rivet/server.py; Stats bench/native-soak.py and bench/results/2026-11-15-soak-progress/README.md; protected Lisa maintained-rollup-soak-v2.jsonl
-- **Problem:** The live 2026-11-15 Stats production soak recorded actor inventory HTTP 503 at 23 of its first 152 samples and one application-health timeout. W6 requires no unavailable groups, so the collection cannot establish plateau acceptance. This is observed diagnostic unavailability, not proof of production data loss or a classified Engine defect. P2 assumed for a repeatable gap blocking production resource validation. At 2026-11-16 04:11 UTC, one read-only production inventory sweep returned 200 for names and all eight first pages, without further cursors. The historical 503 did not reproduce; continuous availability remains unproven. Stats bench/results/2026-11-16-resume-diagnosis/README.md preserves the qualification. 2026-11-16 review: the actor-list 503s come from the Engine itself — the sampler hits cfg.engine_url directly with a Bearer token; this proxy maps Engine errors to 502, and the identity sidecar fails closed with 503 only when tailscaled is unavailable. Diagnosis needs the preserved indices and the live collection on Lisa; acceptance requires a complete 24-hour collection with zero unavailable groups. No change was made to the sampler or the shared Engine; the bounded-inventory-path design is open for the owner. The protected v2 collector now classifies new failures as depot.overloaded with volume_transition and a 100-ms hint. Candidate Engine source dc461cb uses bounded inventory-edge retries and the existing shared budget; seven dev/release tests and three restored fault controls pass. The full private release build succeeds. docs/openorange-inventory-retries.md records its contract and verification limits. Runtime refusal proof and a complete qualified 24-hour collection remain outstanding; no shared Engine or sampler changed. Latest evidence: The separate bounded collector captured HTTP 503, `depot.overloaded` and `Retry-After: 1` on three actor-name pages at sample 73. Other requests in that sweep succeeded. This classifies the new failures; historical samples still lack endpoint/error evidence. The in-progress 24-hour collection has already failed zero-unavailability acceptance. Its failed samples and protected bodies remain intact.
-- **Recommendation:** Diagnose the failed actor-list requests using preserved sample indices without restarting the shared Engine or changing the active sampler. Establish a supported bounded inventory path that remains available during normal traffic, preserve unknown lifecycle states and explicit failures, and verify a complete 24-hour collection with zero unavailable groups. Handle the application-health timeout separately if it has an independent cause; do not hide outages with dropped samples or relaxed acceptance.
-- **Fix with:** root-cause
-- **Effort:** M
-
-### STUF-90 · P2 · Classify the private Engine lease fence during TERM
-
-- **Area:** OpenOrange recovery
-- **Where:** docs/openorange-engine-term-fence.md; Stats bench/results/2026-11-17-observation-overhead/engine-recovery.json; protected Lisa /home/josh/.work/stats-perf-campaign/sta128-20261117/fresh/engine-study.stdout.log
-- **Problem:** Nine gated Engine-only TERM/start cycles preserve all 219939 canonical observation events and unchanged Installation state, with the application processes unchanged. On the tenth TERM the patched release binary exits 1 after dependent_failed topology fencing and the singleton heartbeat-lifetime guard. The driver stops before starting cycle ten, so ten-cycle acceptance is unestablished. The original 203950-row import passes; no production impact or acknowledged data loss is demonstrated. The underlying shutdown trigger is unproven. P2 assumed for a repeated-recovery qualification blocker.
-- **Recommendation:** Preserve the stopped depot and original receipt. Identify the first unexpected completion or cleanup drop before the dependent_failed fence, tracing the storage service owner, depot-client watcher and EngineBackground shutdown. Keep lease and heartbeat safeguards intact. Add a decisive regression for the established cause, then run a bounded private ten-cycle cohort with canonical table hashes and the unchanged fifteen-second readiness limit. Do not restart the shared Engine for this investigation.
-- **Fix with:** root-cause
-- **Effort:** M
-
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
 - **Area:** Fleet · frontend dependencies
@@ -93,13 +56,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** A GET or HEAD for a blob that is not yet uploaded returns `404 not found` with `cache-control: public, max-age=31536000`, and Cloudflare caches it (`cf-cache-status: HIT`). Reproduction 2026-11-21: a crabc build fetched 153 locked inputs from `https://oci-blobs.17166969.xyz/sha256/<hex>` minutes before `stuff publish oci --layout ... --repository crabc/image-inputs --tag x86_64` (generation 4b124444500568dec2362721) uploaded them. Afterwards every exact URL still answers 404 from cache (`age: 464`) while `?nocache=1` returns 200 with the right bytes, and the registry's own `/v2/crabc/image-inputs/blobs/sha256:<hex>` 307s to the poisoned URL. Any read that races a publish, or probes a digest before it exists, makes that content-addressed URL unusable at that edge for a year.
 - **Fix with:** root-cause
 - **Effort:** S
-- **Recommendation:** Remaining, in the Stuff primary cutover (`docs/roadmap.md#campaign-stuff-primary-on-threadripper` steps 1, 2 and 7):
-  1. Deploy a Worker image that contains the origin fix below to Lisa. The Threadripper guest has it (`stuff:5020a6f70e24`; a miss answers `no-store`).
+- **Recommendation:** Remaining, on the native host:
+  1. Deploy an artifact that contains the origin fix below. The Threadripper guest has it (`stuff:5020a6f70e24`; a miss answers `no-store`).
   2. Accept live with a HEAD for an absent digest, its upload, and a second HEAD that must return 200, while existing 200 responses keep `public, max-age=31536000, immutable`.
 
 Landed 2026-11-21: blob-host misses (an absent object or a malformed `/sha256/` path) now return `cache-control: no-store` instead of `public, max-age=60`. Present blobs keep the immutable header on GET, HEAD and 206. The runtime test `an oci blob read before its upload is not cached, and the uploaded blob is immutable` performs absent HEAD and GET, the upload, then HEAD, GET and range; it fails on the previous Worker with `public, max-age=60`.
 
-Edge, same day: the `/sha256/*` Cache Rule (zone ruleset `stuff cache rules`, version 3) now keeps the year-long edge lifetime for 200 and 206 only, sets 300 to 599 to no-store, and respects the origin's browser lifetime. Before, it overrode every status to a year. The 153 poisoned `crabc/image-inputs` blob URLs were purged. Afterwards all 154 of that manifest's blobs answer 200 with `public, max-age=31536000, immutable`, a second read is a `HIT`, and the registry's `/v2/crabc/image-inputs/blobs/` 307s to a working URL. Three HEADs and a GET for a random absent digest each answered 404 with `cf-cache-status: BYPASS`. The Lisa Worker still sends `public, max-age=60` on that miss until step 1.
+Edge, same day: the `/sha256/*` Cache Rule (zone ruleset `stuff cache rules`, version 3) now keeps the year-long edge lifetime for 200 and 206 only, sets 300 to 599 to no-store, and respects the origin's browser lifetime. Before, it overrode every status to a year. The 153 poisoned `crabc/image-inputs` blob URLs were purged. Afterwards all 154 of that manifest's blobs answer 200 with `public, max-age=31536000, immutable`, a second read is a `HIT`, and the registry's `/v2/crabc/image-inputs/blobs/` 307s to a working URL. Three HEADs and a GET for a random absent digest each answered 404 with `cf-cache-status: BYPASS`.
 
 The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an absent path returned `404` with `public, max-age=31536000`, and the second was a `HIT`. It got the same status-code TTLs (ruleset version 4); absent paths now answer `BYPASS`, and `stuff doctor --registry cargo --sample-artifacts` still matches a sampled crate's hash.
 
@@ -119,15 +82,6 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Problem:** On ubuntu-26.04-arm the buildlib setup action installed the locked ffmpeg-runtime and `ffmpeg -version` failed with 'cannot execute: required file not found': the binary needs /lib/ld-musl-aarch64.so.1, which Ubuntu runners lack (and the runtime also needs libva). python-build's musl builds have the same limit, which is why buildlib-run falls back to uv's upstream CPython on glibc. Static owned tools (gluon, rg) ran fine. Until fixed, consumers on GitHub-hosted Linux runners cannot use these producers and need exemptions.
 - **Recommendation:** Pick one fleet-wide fix: either the setup action provisions a pinned musl loader (and the runtime's shared libraries) on glibc hosts from an owned producer such as llvm-prebuilt-musl's sysroot, or ffmpeg-build and python-build publish a fully static or glibc-loadable variant. Prove it with the buildlib setup workflow running `ffmpeg -version` and `python3 -c 'import ssl'` on ubuntu-26.04 and ubuntu-26.04-arm.
 - **Fix with:** architect
-- **Effort:** M
-
-### STUF-118 · P2 · Rotating an app's store key leaves its buckets owned by the deleted user
-
-- **Area:** openorange · store
-- **Where:** deploy/openorange/bin/oo (cmd_secrets, provision_store)
-- **Problem:** On 2026-11-24 at 18:17 the stuff primary's S3_ACCESS_KEY_ID was changed by hand and the old store user deleted, without running `oo provision stuff`. The ORANGE_R2_* bindings kept the deleted key and every stuff bucket stayed owned by the deleted user, so all bucket requests answered 403 AccessDenied: publication failed at `list stuff-mypypi`, the coordinator Durable Objects could not load, and the app stopped passing readiness after its next restart. `oo provision stuff` repaired it on 2026-11-25 by rewriting the bindings and changing each bucket's owner.
-- **Recommendation:** Give key rotation one command (for example `oo rotate-store-key APP`) that creates the new user, runs change-bucket-owner for every app bucket, rewrites the derived bindings and only then deletes the old user; make `oo health` fail when an app's bucket owner or ORANGE_R2_* key differs from its S3_ACCESS_KEY_ID.
-- **Fix with:** none
 - **Effort:** M
 
 ### STUF-119 · P2 · Alpine retiring pinned APK revisions breaks fleet builds
@@ -247,12 +201,12 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Fix with:** repomod
 - **Effort:** S
 
-### STUF-98 · P3 · Deslop deploy/: OpenOrange host tooling and maintenance scripts
+### STUF-98 · P3 · Deslop deploy/: maintenance scripts
 
 - **Area:** Needs owner · deploy
-- **Where:** deploy/ (141 files), including deploy/openorange/ and its rivet TypeScript
-- **Problem:** Deferred: deploy/openorange/ (host runtime, ingress, storage, recovery) is owned by a separate active OpenOrange campaign (docs/openorange-runtime.md). The generic maintenance scripts (R2 pull, put and gc, store copy, fake S3, smoke checks) share that tree. Deslop edits here would collide with that work.
-- **Recommendation:** The owner decides whether the OpenOrange campaign has finished or whether deslop takes the non-OpenOrange scripts separately. Until then do not schedule this component. If scheduled: Diagnose first (none exists), then Types, Tests and Dead code; accept with `make test-r2`, `make test-publish-lock`, `make test-store-copy`, `make pipecheck`, `make worker-deploy-test`; live checks (`make test-r2-live`, `make smoke-deployed`, deployments) stay opt-in.
+- **Where:** deploy/ maintenance scripts, store helpers and smoke checks
+- **Problem:** Deferred: the generic maintenance scripts (R2 pull, put and gc, store copy, fake S3, smoke checks) share one tree and have no diagnosis.
+- **Recommendation:** Diagnose first, then Types, Tests and Dead code; accept with `make test-r2`, `make test-publish-lock`, `make test-store-copy`, `make pipecheck`; live checks (`make test-r2-live`, `make smoke-deployed`, deployments) stay opt-in.
 - **Fix with:** deslop
 - **Effort:** L
 
