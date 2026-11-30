@@ -4,12 +4,14 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-- CI optimization (CI) and Owned stack integration (OS): opened 2026-11-30 by owner decision; both run before the fleet-wide `upgrade-the-world` run, because every upgrade step waits on CI. **Resume from [the handoff](#handoff-ci-optimization-and-owned-stack-integration)**, step 1.
+- CI optimization (CI) and Owned stack integration (OS): opened 2026-11-30 by owner decision; both run before the fleet-wide `upgrade-the-world` run, because every upgrade step waits on CI. **Resume from [the handoff](#handoff-ci-optimization-and-owned-stack-integration)**, step 2.
   - Done: `repomod ci` (refresh, rank, steps, snapshot; 7-day default with a 30-day fallback; pull-request time-to-green, success rate, anonymous fleet totals) and the `optimize-ci` skill updates in `~/usr`.
   - Done: joshuarli/img#24 (merge `7e7f76e85a`). Warm Linux x86_64 job 927 s → 212 s and aarch64 660 s → 289 s on run 46512851582; the critical path is now the macOS job, about 8.4 min, against a 25.8 min Linux p90.
   - Done: OS1's first pair, git-build → `stuff#ci` (`53bd1e16268`, proven on run 46493976227).
   - Done: OS1 adds ffmpeg-build → Play for Linux x86-64 musl. Play's [Linux run 46342496464](https://github.com/joshuarli/play/actions/runs/46342496464) downloaded the release in `ffmpeg-runtime.lock.json`, verified linkage to the shared runtime, and passed 464 checks.
-  - Applied, unmeasured: ghostty's per-job Zig caches, on ghostty `main` at `d67649370f`.
+  - Done: Ghostty's per-job Zig cache measurement. In one paired run on `xcode-27`, lint was 12m39s cold and 8m14s warm, and test was 24m43s cold and 23m01s warm. Both reruns restored the exact cache key and passed.
+  - CI1 backfill resumed from 72 of 98 complete repositories and is waiting for the next GitHub quota reset at 23:30 UTC. Keep the 1,500-request reserve. The [collector retry fix](https://github.com/joshuarli/github-actions-report/pull/1) recovered real TCP timeouts locally. GitHub blocked its hosted checks at the billing gate.
+  - CI7 precondition: the collector currently reads only the latest attempt per run ID, and Repomod's loader deduplicates attempts. Collect earlier outcomes from the attempt endpoint before enabling flake classification or the CI5 gate.
   - In qualification: [buildlib#44](https://github.com/laputa-systems/buildlib/pull/44) adds the Kache restore and save actions. Local lint, 326 tests, Pinact, and a Cargo rebuild through the pinned macOS release passed. [Hosted run 46524315311](https://github.com/laputa-systems/buildlib/actions/runs/46524315311/job/142221143474) saved and restored the store and recorded two cache hits after cleaning the build. The mutation gate initially rejected unclassified action paths. It now recognizes the actions as CI configuration and still selects the critical shards. The release and consumer rollout require the rerun to pass.
   - CI6 audit: `uv run repomod lint --rule compile-cache --include-private --json` reported 125 Cargo jobs in 55 repositories. The rule reports warnings during rollout. The fixer and hosted consumer measurements still depend on releasing and approving the buildlib actions.
   - Approved: the CI5 gate threshold is a p90 increase greater than both 20% and two minutes. The stack map now names declared canaries and remaining hosted proof.
@@ -71,17 +73,20 @@ Written 2026-11-30 when the owner paused the session, for an agent taking over b
 
 ### Step 1: ghostty warm measurement (CI4)
 
-State:
-- `d67649370f01107ff90280cce41ff41a105a4964` is on ghostty `main`. The owner approved applying it, and it was fast-forwarded and pushed.
-- Its cold runs were in progress when the session paused: `lint` run 46521751194 and `test` run 46521751890, both at attempt 1.
-- Neither has been rerun.
+Completed on `d67649370f01107ff90280cce41ff41a105a4964`. Both push workflows passed on
+`xcode-27` in attempts 1 and 2. GitHub stored 755,062,815 bytes for lint and 533,271,335 bytes
+for test. The attempt 2 logs show exact-key restores.
 
-Do:
-1. Wait for both runs to finish: `gh run watch RUN -R joshuarli/ghostty --exit-status --interval 120`. If either failed, read `gh run view RUN -R joshuarli/ghostty --log-failed`. Fix the cause in a ghostty commit on `main`. ghostty takes no pull requests, and the owner approved direct pushes for this lane. Then go back to item 1.
-2. Confirm the cache entries `zig-test-…` and `zig-lint-…` exist with the cache command above. If they are missing, check the post-job "Restore and save Zig cache" log for the reason.
-3. Rerun both runs once: `gh run rerun 46521751194 -R joshuarli/ghostty` and `gh run rerun 46521751890 -R joshuarli/ghostty`.
-4. Compare attempt 1 with attempt 2 for the `test` and `lint` steps and jobs.
-5. Record the result. Replace the ghostty sentence in Status with the before and after numbers. The before numbers were: default-branch p90 38.2 min; critical job `test / test` p90 27.6 min; `make test` step 13.6 min in job 141505749580. If warm is not faster, record that, and open a ghostty `TODO.md` ticket with the measured step times.
+| Workflow | Queue, cold → warm | Check step, cold → warm | Job, cold → warm | Queue + job, cold → warm |
+| --- | --- | --- | --- | --- |
+| [lint 46521751194](https://github.com/joshuarli/ghostty/actions/runs/46521751194) | 38 s → 11 s | 692 s → 443 s | 759 s → 494 s | 797 s → 505 s |
+| [test 46521751890](https://github.com/joshuarli/ghostty/actions/runs/46521751890) | 38 s → 11 s | 1,425 s → 1,332 s | 1,483 s → 1,381 s | 1,521 s → 1,392 s |
+
+Runner time across the two jobs was 37.4 minutes cold and 31.3 minutes warm. The test job
+remained the critical path. This comparison covers one cold and warm attempt per workflow.
+Use `gh api repos/joshuarli/ghostty/actions/runs/RUN/attempts/N/jobs` to reproduce the table.
+The prior fleet baseline was 38.2 minutes at p90 for default-branch time-to-green and
+27.6 minutes at p90 for the critical test job.
 
 ### Step 2: finish CI1 and commit the first snapshot
 
