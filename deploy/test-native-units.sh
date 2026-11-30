@@ -42,6 +42,14 @@ guest=deploy/native/guest-store.openrc
 sh -n "$guest" || fail "$guest is not valid shell"
 rg -qF "$digest" "$guest" || fail "guest Store image pin drifted from images.lock.json"
 rg -q 'mountpoint -q "\$state"' "$guest" || fail "guest Store must require its data disk"
+rg -q '^state=/var/lib/stuff-native$' "$guest" || fail "guest Store data path changed"
+rg -q '^admin=/run/stuff-native/store-admin$' "$guest" || fail "guest Store admin path changed"
+rg -q '^parent=/stuff.slice/stuff-store.slice$' "$guest" || fail "guest Store cgroup path changed"
+rg -q -- '--name stuff-store --network stuff-native' "$guest" || fail "guest Store names changed"
+rg -q 'after stuff-store' deploy/native/stuff-native.openrc || fail "native instances do not order after the store"
+if rg -n '/var/lib/openorange|/run/openorange|network openorange|oo-store|oo\.slice|oo0' deploy/native docs/native-host.md deploy/replica-sync.sh; then
+  fail "native definitions still use the retired host names"
+fi
 if rg -n '/opt/openorange|oo-common|OO_BIN' "$guest"; then
   fail "guest Store still depends on the retired runtime"
 fi

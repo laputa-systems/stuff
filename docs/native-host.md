@@ -20,14 +20,14 @@ each configured by `/etc/conf.d/stuff-native.NAME`:
 
 The guest's Versity process starts from
 [`deploy/native/guest-store.openrc`](../deploy/native/guest-store.openrc),
-installed as `/etc/init.d/oo-store` to preserve the existing supervision and
-registry boot order. The unit uses `/etc/stuff-native/store.env` (root 0600).
-It requires the attached data disk at `/var/lib/openorange` and the internal
-Docker bridge `openorange`, subnet `172.29.80.0/24` with bridge device `oo0`.
-On a fresh guest, create the bridge with
-`docker network create --driver bridge --internal --subnet 172.29.80.0/24 --opt com.docker.network.bridge.name=oo0 openorange`.
+installed as `/etc/init.d/stuff-store`. The unit uses `/etc/stuff-native/store.env`
+(root 0600). It requires the attached data disk at `/var/lib/stuff-native` and the
+internal Docker bridge `stuff-native`, subnet `172.29.80.0/24` with bridge device
+`stuff0`. On a fresh guest, create the bridge with
+`docker network create --driver bridge --internal --subnet 172.29.80.0/24 --opt com.docker.network.bridge.name=stuff0 stuff-native`.
 The Store keeps `172.29.80.10:7070`, its data, IAM and versions directories,
-and its existing admin socket and cgroup paths.
+and its admin socket and cgroup paths under `/run/stuff-native/store-admin` and
+`/stuff.slice/stuff-store.slice`.
 
 Each instance runs `/opt/stuff-native/releases/<artifact>/native/main.mjs`
 with `/opt/stuff-native/node-v26.13.1-linux-x64-musl/bin/node` as the
