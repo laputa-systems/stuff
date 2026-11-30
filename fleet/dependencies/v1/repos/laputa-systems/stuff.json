@@ -1315,12 +1315,6 @@
    "purl": "pkg:command/basename"
   },
   {
-   "display_name": "build-image.sh",
-   "ecosystem": "command",
-   "name": "build-image.sh",
-   "purl": "pkg:command/build-image.sh"
-  },
-  {
    "display_name": "caddy",
    "ecosystem": "command",
    "name": "caddy",
@@ -1501,12 +1495,6 @@
    "purl": "pkg:command/grep"
   },
   {
-   "display_name": "gzip",
-   "ecosystem": "command",
-   "name": "gzip",
-   "purl": "pkg:command/gzip"
-  },
-  {
    "display_name": "head",
    "ecosystem": "command",
    "name": "head",
@@ -1555,18 +1543,6 @@
    "purl": "pkg:command/ln"
   },
   {
-   "display_name": "logger",
-   "ecosystem": "command",
-   "name": "logger",
-   "purl": "pkg:command/logger"
-  },
-  {
-   "display_name": "ls",
-   "ecosystem": "command",
-   "name": "ls",
-   "purl": "pkg:command/ls"
-  },
-  {
    "display_name": "make",
    "ecosystem": "command",
    "name": "make",
@@ -1603,12 +1579,6 @@
    "purl": "pkg:command/mv"
   },
   {
-   "display_name": "nc",
-   "ecosystem": "command",
-   "name": "nc",
-   "purl": "pkg:command/nc"
-  },
-  {
    "display_name": "node",
    "ecosystem": "command",
    "name": "node",
@@ -1627,12 +1597,6 @@
    "purl": "pkg:command/nproc"
   },
   {
-   "display_name": "npx",
-   "ecosystem": "command",
-   "name": "npx",
-   "purl": "pkg:command/npx"
-  },
-  {
    "display_name": "oci-bench.sh",
    "ecosystem": "command",
    "name": "oci-bench.sh",
@@ -1643,12 +1607,6 @@
    "ecosystem": "command",
    "name": "oci-conformance.sh",
    "purl": "pkg:command/oci-conformance.sh"
-  },
-  {
-   "display_name": "openssl",
-   "ecosystem": "command",
-   "name": "openssl",
-   "purl": "pkg:command/openssl"
   },
   {
    "display_name": "or",
@@ -1705,12 +1663,6 @@
    "purl": "pkg:command/rc-service"
   },
   {
-   "display_name": "rc-update",
-   "ecosystem": "command",
-   "name": "rc-update",
-   "purl": "pkg:command/rc-update"
-  },
-  {
    "display_name": "readelf",
    "ecosystem": "command",
    "name": "readelf",
@@ -1745,12 +1697,6 @@
    "ecosystem": "command",
    "name": "rmdir",
    "purl": "pkg:command/rmdir"
-  },
-  {
-   "display_name": "rsync",
-   "ecosystem": "command",
-   "name": "rsync",
-   "purl": "pkg:command/rsync"
   },
   {
    "display_name": "rustc",
@@ -1829,12 +1775,6 @@
    "ecosystem": "command",
    "name": "sudo",
    "purl": "pkg:command/sudo"
-  },
-  {
-   "display_name": "supervise-daemon",
-   "ecosystem": "command",
-   "name": "supervise-daemon",
-   "purl": "pkg:command/supervise-daemon"
   },
   {
    "display_name": "tail",
@@ -1973,12 +1913,6 @@
    "ecosystem": "docker",
    "name": "library/caddy",
    "purl": "pkg:docker/library/caddy?digest=sha256%3A646fee578e680989ca5c7fd1ce6f1de574d19fd71ef2221810cc0510a9f40c86"
-  },
-  {
-   "display_name": "library/node",
-   "ecosystem": "docker",
-   "name": "library/node",
-   "purl": "pkg:docker/library/node?digest=sha256%3A5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1"
   },
   {
    "display_name": "library/python",
@@ -4927,256 +4861,10 @@
    "purl": "pkg:pypi/uv"
   },
   {
-   "display_name": "cloudflare-durable-object/COUNTER",
-   "ecosystem": "service",
-   "name": "cloudflare-durable-object/COUNTER",
-   "purl": "pkg:service/cloudflare-durable-object/COUNTER"
-  },
-  {
-   "display_name": "cloudflare-r2/DATA",
-   "ecosystem": "service",
-   "name": "cloudflare-r2/DATA",
-   "purl": "pkg:service/cloudflare-r2/DATA"
-  },
-  {
    "display_name": "orange-durable-object/COORDINATOR",
    "ecosystem": "service",
    "name": "orange-durable-object/COORDINATOR",
    "purl": "pkg:service/orange-durable-object/COORDINATOR"
-  },
-  {
-   "display_name": "orange-namespace/agentctl/agentctl",
-   "ecosystem": "service",
-   "name": "orange-namespace/agentctl/agentctl",
-   "purl": "pkg:service/orange-namespace/agentctl/agentctl"
-  },
-  {
-   "display_name": "orange-namespace/discover-preview/discover-preview",
-   "ecosystem": "service",
-   "name": "orange-namespace/discover-preview/discover-preview",
-   "purl": "pkg:service/orange-namespace/discover-preview/discover-preview"
-  },
-  {
-   "display_name": "orange-namespace/discover/discover",
-   "ecosystem": "service",
-   "name": "orange-namespace/discover/discover",
-   "purl": "pkg:service/orange-namespace/discover/discover"
-  },
-  {
-   "display_name": "orange-namespace/nanoshop/nanoshop-storied",
-   "ecosystem": "service",
-   "name": "orange-namespace/nanoshop/nanoshop-storied",
-   "purl": "pkg:service/orange-namespace/nanoshop/nanoshop-storied"
-  },
-  {
-   "display_name": "orange-namespace/stats/stats-prod",
-   "ecosystem": "service",
-   "name": "orange-namespace/stats/stats-prod",
-   "purl": "pkg:service/orange-namespace/stats/stats-prod"
-  },
-  {
-   "display_name": "orange-namespace/stuff/stuff",
-   "ecosystem": "service",
-   "name": "orange-namespace/stuff/stuff",
-   "purl": "pkg:service/orange-namespace/stuff/stuff"
-  },
-  {
-   "display_name": "orange-private-host/agentctl/agentctl.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/agentctl/agentctl.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/agentctl/agentctl.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/discover-preview/hq-preview-admin.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/discover-preview/hq-preview-admin.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/discover-preview/hq-preview-admin.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/discover-preview/hq-preview.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/discover-preview/hq-preview.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/discover-preview/hq-preview.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/discover-preview/research-preview.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/discover-preview/research-preview.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/discover-preview/research-preview.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/discover/hq-admin.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/discover/hq-admin.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/discover/hq-admin.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/discover/hq.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/discover/hq.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/discover/hq.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/discover/research.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/discover/research.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/discover/research.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/nanoshop/shop-admin.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/nanoshop/shop-admin.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/nanoshop/shop-admin.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/nanoshop/shop.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/nanoshop/shop.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/nanoshop/shop.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/stats/stats-next.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/stats/stats-next.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/stats/stats-next.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/stats/stats.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/stats/stats.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/stats/stats.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/stuff/crates-blobs.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/stuff/crates-blobs.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/stuff/crates-blobs.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/stuff/crates.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/stuff/crates.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/stuff/crates.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/stuff/mirror.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/stuff/mirror.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/stuff/mirror.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/stuff/npm.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/stuff/npm.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/stuff/npm.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/stuff/oci-blobs.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/stuff/oci-blobs.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/stuff/oci-blobs.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/stuff/oci.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/stuff/oci.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/stuff/oci.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/stuff/pypi.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/stuff/pypi.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/stuff/pypi.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/stuff/stuff-publish.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/stuff/stuff-publish.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/stuff/stuff-publish.17166969.xyz"
-  },
-  {
-   "display_name": "orange-private-host/stuff/stuff.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-private-host/stuff/stuff.17166969.xyz",
-   "purl": "pkg:service/orange-private-host/stuff/stuff.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/discover-preview/hq-preview.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/discover-preview/hq-preview.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/discover-preview/hq-preview.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/discover-preview/research-preview.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/discover-preview/research-preview.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/discover-preview/research-preview.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/discover/hq.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/discover/hq.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/discover/hq.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/discover/research.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/discover/research.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/discover/research.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/nanoshop/shop.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/nanoshop/shop.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/nanoshop/shop.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/stuff/crates-blobs.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/stuff/crates-blobs.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/stuff/crates-blobs.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/stuff/crates.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/stuff/crates.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/stuff/crates.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/stuff/mirror.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/stuff/mirror.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/stuff/mirror.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/stuff/npm.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/stuff/npm.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/stuff/npm.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/stuff/oci-blobs.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/stuff/oci-blobs.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/stuff/oci-blobs.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/stuff/oci.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/stuff/oci.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/stuff/oci.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/stuff/pypi.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/stuff/pypi.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/stuff/pypi.17166969.xyz"
-  },
-  {
-   "display_name": "orange-public-host/stuff/stuff.17166969.xyz",
-   "ecosystem": "service",
-   "name": "orange-public-host/stuff/stuff.17166969.xyz",
-   "purl": "pkg:service/orange-public-host/stuff/stuff.17166969.xyz"
   },
   {
    "display_name": "orange-r2/MIRROR",
@@ -5213,66 +4901,6 @@
    "ecosystem": "service",
    "name": "orange-r2/PYPI",
    "purl": "pkg:service/orange-r2/PYPI"
-  },
-  {
-   "display_name": "orange-r2/discover-preview/discover-preview-artifacts",
-   "ecosystem": "service",
-   "name": "orange-r2/discover-preview/discover-preview-artifacts",
-   "purl": "pkg:service/orange-r2/discover-preview/discover-preview-artifacts"
-  },
-  {
-   "display_name": "orange-r2/discover/discover-artifacts",
-   "ecosystem": "service",
-   "name": "orange-r2/discover/discover-artifacts",
-   "purl": "pkg:service/orange-r2/discover/discover-artifacts"
-  },
-  {
-   "display_name": "orange-r2/nanoshop/nanoshop-media-storied",
-   "ecosystem": "service",
-   "name": "orange-r2/nanoshop/nanoshop-media-storied",
-   "purl": "pkg:service/orange-r2/nanoshop/nanoshop-media-storied"
-  },
-  {
-   "display_name": "orange-r2/stats/stats-exports",
-   "ecosystem": "service",
-   "name": "orange-r2/stats/stats-exports",
-   "purl": "pkg:service/orange-r2/stats/stats-exports"
-  },
-  {
-   "display_name": "orange-r2/stuff/stuff-mirror",
-   "ecosystem": "service",
-   "name": "orange-r2/stuff/stuff-mirror",
-   "purl": "pkg:service/orange-r2/stuff/stuff-mirror"
-  },
-  {
-   "display_name": "orange-r2/stuff/stuff-mycrates",
-   "ecosystem": "service",
-   "name": "orange-r2/stuff/stuff-mycrates",
-   "purl": "pkg:service/orange-r2/stuff/stuff-mycrates"
-  },
-  {
-   "display_name": "orange-r2/stuff/stuff-mynpm",
-   "ecosystem": "service",
-   "name": "orange-r2/stuff/stuff-mynpm",
-   "purl": "pkg:service/orange-r2/stuff/stuff-mynpm"
-  },
-  {
-   "display_name": "orange-r2/stuff/stuff-mypypi",
-   "ecosystem": "service",
-   "name": "orange-r2/stuff/stuff-mypypi",
-   "purl": "pkg:service/orange-r2/stuff/stuff-mypypi"
-  },
-  {
-   "display_name": "orange-r2/stuff/stuff-oci",
-   "ecosystem": "service",
-   "name": "orange-r2/stuff/stuff-oci",
-   "purl": "pkg:service/orange-r2/stuff/stuff-oci"
-  },
-  {
-   "display_name": "orange-r2/stuff/stuff-oci-blobs",
-   "ecosystem": "service",
-   "name": "orange-r2/stuff/stuff-oci-blobs",
-   "purl": "pkg:service/orange-r2/stuff/stuff-oci-blobs"
   },
   {
    "display_name": "apt/bubblewrap",
@@ -5799,7 +5427,7 @@
    "constraint": "v10.3.3",
    "evidence": [
     {
-     "locator": "jobs.rust.steps[6].uses",
+     "locator": "jobs.rust.steps[7].uses",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -6105,7 +5733,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L38",
+     "locator": "L39",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -6123,7 +5751,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L96",
+     "locator": "L105",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -6141,7 +5769,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L130",
+     "locator": "L139",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -6207,6 +5835,60 @@
    "scope": "toolchain",
    "source_kind": "url",
    "to": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.git.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.56.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3Af57c64344937f7afce517f96a54e2d5bba7bd8dd627967a4d6a92a0c38324401&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-877cea1c2c661769bdad708d83bcb2531b4d54ad%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.git.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.56.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aa393b912945082ea3c15201bfc6748ec1c5327a327510de723e7e1103e73bfcf&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-877cea1c2c661769bdad708d83bcb2531b4d54ad%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.git.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.56.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A77926ce8229a73edb814cd634c8ffabe40c3323db907ad2cc1d4cf14ed8753ed&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-877cea1c2c661769bdad708d83bcb2531b4d54ad%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": "target == aarch64-apple-darwin",
@@ -7986,24 +7668,6 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1",
-   "evidence": [
-    {
-     "locator": "L1",
-     "path": "crates/stuff-worker/orange/Dockerfile"
-    }
-   ],
-   "from": "crates/stuff-worker/orange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "26.13.1-bookworm-slim",
-   "scope": "image",
-   "source_kind": "image",
-   "to": "pkg:docker/library/node@26.13.1-bookworm-slim?digest=sha256%3A5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1#"
-  },
-  {
-   "condition": null,
    "constraint": "pnpm@12.20.0",
    "evidence": [
     {
@@ -9091,960 +8755,6 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/library/python@3.14-alpine?digest=sha256%3A5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67#"
-  },
-  {
-   "condition": null,
-   "constraint": "Counter",
-   "evidence": [
-    {
-     "locator": "durable_objects.bindings[0].name",
-     "path": "deploy/openorange/demo/wrangler.jsonc"
-    }
-   ],
-   "from": "deploy/openorange/demo:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/cloudflare-durable-object/COUNTER#"
-  },
-  {
-   "condition": null,
-   "constraint": "demo-data",
-   "evidence": [
-    {
-     "locator": "r2_buckets[0].binding",
-     "path": "deploy/openorange/demo/wrangler.jsonc"
-    }
-   ],
-   "from": "deploy/openorange/demo:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/cloudflare-r2/DATA#"
-  },
-  {
-   "condition": null,
-   "constraint": "sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1",
-   "evidence": [
-    {
-     "locator": "L1",
-     "path": "deploy/openorange/platform/Dockerfile"
-    }
-   ],
-   "from": "deploy/openorange/platform:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "26.13.1-bookworm-slim",
-   "scope": "image",
-   "source_kind": "image",
-   "to": "pkg:docker/library/node@26.13.1-bookworm-slim?digest=sha256%3A5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1#"
-  },
-  {
-   "condition": null,
-   "constraint": "sha256:5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67",
-   "evidence": [
-    {
-     "locator": "L2",
-     "path": "deploy/openorange/rivet/Dockerfile"
-    }
-   ],
-   "from": "deploy/openorange/rivet:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3.14-alpine",
-   "scope": "image",
-   "source_kind": "image",
-   "to": "pkg:docker/library/python@3.14-alpine?digest=sha256%3A5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67#"
-  },
-  {
-   "condition": null,
-   "constraint": "agentctl",
-   "evidence": [
-    {
-     "locator": "apps.agentctl.namespace",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-namespace/agentctl/agentctl#"
-  },
-  {
-   "condition": null,
-   "constraint": "discover-preview",
-   "evidence": [
-    {
-     "locator": "apps.discover-preview.namespace",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-namespace/discover-preview/discover-preview#"
-  },
-  {
-   "condition": null,
-   "constraint": "discover",
-   "evidence": [
-    {
-     "locator": "apps.discover.namespace",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-namespace/discover/discover#"
-  },
-  {
-   "condition": null,
-   "constraint": "nanoshop-storied",
-   "evidence": [
-    {
-     "locator": "apps.nanoshop.namespace",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-namespace/nanoshop/nanoshop-storied#"
-  },
-  {
-   "condition": null,
-   "constraint": "stats-prod",
-   "evidence": [
-    {
-     "locator": "apps.stats.namespace",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-namespace/stats/stats-prod#"
-  },
-  {
-   "condition": null,
-   "constraint": "stuff",
-   "evidence": [
-    {
-     "locator": "apps.stuff.namespace",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-namespace/stuff/stuff#"
-  },
-  {
-   "condition": null,
-   "constraint": "agentctl.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.agentctl.hostnames[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/agentctl/agentctl.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "hq-preview-admin.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.discover-preview.hostnames[2]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/discover-preview/hq-preview-admin.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "hq-preview.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.discover-preview.hostnames[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/discover-preview/hq-preview.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "research-preview.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.discover-preview.hostnames[1]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/discover-preview/research-preview.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "hq-admin.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.discover.hostnames[2]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/discover/hq-admin.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "hq.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.discover.hostnames[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/discover/hq.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "research.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.discover.hostnames[1]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/discover/research.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "shop-admin.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.nanoshop.hostnames[1]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/nanoshop/shop-admin.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "shop.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.nanoshop.hostnames[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/nanoshop/shop.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "stats-next.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stats.hostnames[1]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/stats/stats-next.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "stats.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stats.hostnames[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/stats/stats.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "crates-blobs.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.hostnames[3]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/stuff/crates-blobs.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "crates.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.hostnames[2]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/stuff/crates.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "mirror.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.hostnames[8]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/stuff/mirror.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "npm.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.hostnames[4]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/stuff/npm.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "oci-blobs.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.hostnames[7]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/stuff/oci-blobs.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "oci.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.hostnames[6]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/stuff/oci.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "pypi.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.hostnames[5]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/stuff/pypi.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "stuff-publish.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.hostnames[1]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/stuff/stuff-publish.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "stuff.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.hostnames[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-private-host/stuff/stuff.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "hq-preview.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.discover-preview.public_hostnames[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/discover-preview/hq-preview.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "research-preview.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.discover-preview.public_hostnames[1]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/discover-preview/research-preview.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "hq.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.discover.public_hostnames[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/discover/hq.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "research.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.discover.public_hostnames[1]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/discover/research.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "shop.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.nanoshop.public_hostnames[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/nanoshop/shop.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "crates-blobs.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.public_hostnames[2]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/stuff/crates-blobs.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "crates.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.public_hostnames[1]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/stuff/crates.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "mirror.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.public_hostnames[7]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/stuff/mirror.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "npm.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.public_hostnames[3]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/stuff/npm.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "oci-blobs.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.public_hostnames[6]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/stuff/oci-blobs.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "oci.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.public_hostnames[5]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/stuff/oci.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "pypi.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.public_hostnames[4]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/stuff/pypi.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "stuff.17166969.xyz",
-   "evidence": [
-    {
-     "locator": "apps.stuff.public_hostnames[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-public-host/stuff/stuff.17166969.xyz#"
-  },
-  {
-   "condition": null,
-   "constraint": "discover-preview-artifacts",
-   "evidence": [
-    {
-     "locator": "apps.discover-preview.buckets[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-r2/discover-preview/discover-preview-artifacts#"
-  },
-  {
-   "condition": null,
-   "constraint": "discover-artifacts",
-   "evidence": [
-    {
-     "locator": "apps.discover.buckets[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-r2/discover/discover-artifacts#"
-  },
-  {
-   "condition": null,
-   "constraint": "nanoshop-media-storied",
-   "evidence": [
-    {
-     "locator": "apps.nanoshop.buckets[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-r2/nanoshop/nanoshop-media-storied#"
-  },
-  {
-   "condition": null,
-   "constraint": "stats-exports",
-   "evidence": [
-    {
-     "locator": "apps.stats.buckets[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-r2/stats/stats-exports#"
-  },
-  {
-   "condition": null,
-   "constraint": "stuff-mirror",
-   "evidence": [
-    {
-     "locator": "apps.stuff.buckets[4]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-r2/stuff/stuff-mirror#"
-  },
-  {
-   "condition": null,
-   "constraint": "stuff-mycrates",
-   "evidence": [
-    {
-     "locator": "apps.stuff.buckets[0]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-r2/stuff/stuff-mycrates#"
-  },
-  {
-   "condition": null,
-   "constraint": "stuff-mynpm",
-   "evidence": [
-    {
-     "locator": "apps.stuff.buckets[1]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-r2/stuff/stuff-mynpm#"
-  },
-  {
-   "condition": null,
-   "constraint": "stuff-mypypi",
-   "evidence": [
-    {
-     "locator": "apps.stuff.buckets[2]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-r2/stuff/stuff-mypypi#"
-  },
-  {
-   "condition": null,
-   "constraint": "stuff-oci",
-   "evidence": [
-    {
-     "locator": "apps.stuff.buckets[3]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-r2/stuff/stuff-oci#"
-  },
-  {
-   "condition": null,
-   "constraint": "stuff-oci-blobs",
-   "evidence": [
-    {
-     "locator": "apps.stuff.buckets[5]",
-     "path": "deploy/openorange/apps.toml"
-    }
-   ],
-   "from": "deploy/openorange:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "service",
-   "source_kind": "registry",
-   "to": "pkg:service/orange-r2/stuff/stuff-oci-blobs#"
   },
   {
    "condition": null,
@@ -31847,11 +30557,11 @@
  ],
  "inputs": [
   {
-   "blob": "daedfffb1388f4d5d4d3bbbccea5eb6a38c64966",
+   "blob": "fcd6aa9cf37ecd76f0301adfe8588e08cce3cfdd",
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "ba85fe81e62acf1e2dfd688478f495ae62f12f2f",
+   "blob": "7ed5ac88cf570a5f2fc20a19ba77b0b306a72697",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -31883,7 +30593,7 @@
    "path": "Cargo.toml"
   },
   {
-   "blob": "ee8e6b47084682dfc254480a599d05c3f5932a15",
+   "blob": "81f2c5f4203d6b63c4e1f5845ec06f5f7aa6af21",
    "path": "Makefile"
   },
   {
@@ -31939,19 +30649,7 @@
    "path": "crates/stuff-worker/orange.jsonc"
   },
   {
-   "blob": "307c678460400d676f5a5a26f16ad3375003e754",
-   "path": "crates/stuff-worker/orange/Dockerfile"
-  },
-  {
-   "blob": "d955026a2fdfece39911180d999f919313045f0b",
-   "path": "crates/stuff-worker/orange/build-image.sh"
-  },
-  {
-   "blob": "0766fd97098c73fb4a4600a66cabb4626fb7661e",
-   "path": "crates/stuff-worker/orange/deploy.sh"
-  },
-  {
-   "blob": "1874348985f943a43f8cc596c51d2346cadf57ce",
+   "blob": "0470f96b549dd9e1df330159e83caa75e3ce9e84",
    "path": "crates/stuff-worker/orange/package.json"
   },
   {
@@ -32071,90 +30769,6 @@
    "path": "deploy/oci-conformance.sh"
   },
   {
-   "blob": "7338318da549799fd4a02410df0588d1ff6b029c",
-   "path": "deploy/openorange/apps.toml"
-  },
-  {
-   "blob": "902976170ff59dea83bd9b3bb862d06477d4cfc6",
-   "path": "deploy/openorange/bin/build-images"
-  },
-  {
-   "blob": "9d05503c5b56a7a4c2e500ac78895057d5dac53a",
-   "path": "deploy/openorange/bin/build-orange-app"
-  },
-  {
-   "blob": "11bd572cf47db91920112e9179a19a918d392bf8",
-   "path": "deploy/openorange/bin/build-platform-bridge"
-  },
-  {
-   "blob": "d80a38facb92411dfdf8d0ccbdb17b8a79b33a40",
-   "path": "deploy/openorange/bin/build-rivet"
-  },
-  {
-   "blob": "02dea5ef25c9b9abe02e66725e1146705d34ed51",
-   "path": "deploy/openorange/bin/build-runtime-artifact"
-  },
-  {
-   "blob": "76aee9eb18ad046a018e9271c0af174211a43dd0",
-   "path": "deploy/openorange/bin/drain"
-  },
-  {
-   "blob": "d719ce64ba05e7ff5357b798a7172c00edae4314",
-   "path": "deploy/openorange/bin/install"
-  },
-  {
-   "blob": "c344631bf387fa8e43750967cc8d7f558d7fe40f",
-   "path": "deploy/openorange/bin/install-app"
-  },
-  {
-   "blob": "4215c32479a15594011de27aa42d972373b624d1",
-   "path": "deploy/openorange/bin/logrotate"
-  },
-  {
-   "blob": "abca6f5d07f90d6140a5a4a7633a295fec5cc7f7",
-   "path": "deploy/openorange/bin/sync-code"
-  },
-  {
-   "blob": "c8bdfe1dbdeefd543bf4a526fc49892868cb0de9",
-   "path": "deploy/openorange/demo/package.json"
-  },
-  {
-   "blob": "5491788ef1239976ceb297c6702921db39b82199",
-   "path": "deploy/openorange/demo/wrangler.jsonc"
-  },
-  {
-   "blob": "9013961269fd27a3c2ac55d72a8d7f3cc896fad9",
-   "path": "deploy/openorange/engine/Dockerfile"
-  },
-  {
-   "blob": "917913c193154c51a37dd75dd120f6f9d2716379",
-   "path": "deploy/openorange/openrc/oo-common.sh"
-  },
-  {
-   "blob": "a9cb6ad3b94256a1d6cd883856b5387aca59978d",
-   "path": "deploy/openorange/platform/Dockerfile"
-  },
-  {
-   "blob": "3889c5a71e8ee1e73b5b0aaff20aeaba7f405109",
-   "path": "deploy/openorange/rivet/Dockerfile"
-  },
-  {
-   "blob": "f4406ad3784e23f9686c757867d03c6481f22f66",
-   "path": "deploy/openorange/runtime-artifact/install.sh"
-  },
-  {
-   "blob": "309fad93629e04a9f83693a501f9a685188744ba",
-   "path": "deploy/openorange/standby/vm-watchdog"
-  },
-  {
-   "blob": "5a431bc3747ac8fa1a18b172df2298b0cf20c583",
-   "path": "deploy/openorange/tests/client-checks.sh"
-  },
-  {
-   "blob": "d68c5a54293d8c350dc91ef1e5eee06161397645",
-   "path": "deploy/openorange/tests/public-listener-checks.sh"
-  },
-  {
    "blob": "44c0c9863da1297a12fa8c5201188651d69a4436",
    "path": "deploy/provision-mypypi-repair.sh"
   },
@@ -32167,7 +30781,7 @@
    "path": "deploy/publish-lock.sh"
   },
   {
-   "blob": "bee952aebf21ef602a157f34f1f53d6fc5c369f4",
+   "blob": "07fc2379f57e15a774bcd99c939bebd0c61e8750",
    "path": "deploy/replica-sync.sh"
   },
   {
@@ -32179,7 +30793,7 @@
    "path": "deploy/test-mypypi-native.sh"
   },
   {
-   "blob": "a9148e5da18d3c4375b6d7eb43dafadd4cfc4044",
+   "blob": "29e782499894c7ff96d59c02a32d1410dadcc975",
    "path": "deploy/test-native-units.sh"
   },
   {
@@ -32299,7 +30913,7 @@
    "path": "tools/ts-assets/package-lock.json"
   },
   {
-   "blob": "29f791b19845d2dc6c317daa101669d24e072737",
+   "blob": "f004f5d31e4dbc12c2b290cd51705abbe933c34a",
    "path": "tools/ts-assets/package.json"
   },
   {
@@ -32307,7 +30921,7 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "e42381c515ea9de05c315b7b0629eb72c453fe79957d938c2d6f85d46c3d3597",
+ "inputs_fingerprint": "4f520fe09899d89b0bb193d21cd0cf4a06ff193c158c876a02d3ec78b90e1cbc",
  "instances": [
   {
    "commit": null,
@@ -35327,19 +33941,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/build-image.sh",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/build-image.sh#shell",
-   "purl": "pkg:command/build-image.sh",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/caddy",
    "context": "dockerfile",
    "first_party": false,
@@ -35938,6 +34539,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/git",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/git#workflow",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/go",
    "context": "shell",
    "first_party": false,
@@ -36003,19 +34617,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/gzip",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/gzip#shell",
-   "purl": "pkg:command/gzip",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/head",
    "context": "shell",
    "first_party": false,
@@ -36046,19 +34647,6 @@
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/install#makefile",
-   "purl": "pkg:command/install",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/install",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/install#shell",
    "purl": "pkg:command/install",
    "registry_url": null,
    "repository_url": null,
@@ -36138,32 +34726,6 @@
    "first_party": false,
    "id": "pkg:command/ln#shell",
    "purl": "pkg:command/ln",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/logger",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/logger#shell",
-   "purl": "pkg:command/logger",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/ls",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/ls#shell",
-   "purl": "pkg:command/ls",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -36315,19 +34877,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/nc",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/nc#shell",
-   "purl": "pkg:command/nc",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/node",
    "context": "makefile",
    "first_party": false,
@@ -36346,19 +34895,6 @@
    "first_party": false,
    "id": "pkg:command/node#shell",
    "purl": "pkg:command/node",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/npm",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/npm#dockerfile",
-   "purl": "pkg:command/npm",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -36406,19 +34942,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/npx",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/npx#shell",
-   "purl": "pkg:command/npx",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/oci-bench.sh",
    "context": "makefile",
    "first_party": false,
@@ -36437,19 +34960,6 @@
    "first_party": false,
    "id": "pkg:command/oci-conformance.sh#makefile",
    "purl": "pkg:command/oci-conformance.sh",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/openssl",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/openssl#shell",
-   "purl": "pkg:command/openssl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -36502,19 +35012,6 @@
    "first_party": false,
    "id": "pkg:command/perl#shell",
    "purl": "pkg:command/perl",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/pnpm",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/pnpm#dockerfile",
-   "purl": "pkg:command/pnpm",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -36666,11 +35163,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/rc-service",
-   "context": "shell",
+   "component": "pkg:command/python3",
+   "context": "workflow",
    "first_party": false,
-   "id": "pkg:command/rc-service#shell",
-   "purl": "pkg:command/rc-service",
+   "id": "pkg:command/python3#workflow",
+   "purl": "pkg:command/python3",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -36679,11 +35176,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/rc-update",
+   "component": "pkg:command/rc-service",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/rc-update#shell",
-   "purl": "pkg:command/rc-update",
+   "id": "pkg:command/rc-service#shell",
+   "purl": "pkg:command/rc-service",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -36801,19 +35298,6 @@
    "first_party": false,
    "id": "pkg:command/rmdir#shell",
    "purl": "pkg:command/rmdir",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/rsync",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/rsync#shell",
-   "purl": "pkg:command/rsync",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -37095,19 +35579,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/supervise-daemon",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/supervise-daemon#shell",
-   "purl": "pkg:command/supervise-daemon",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/tail",
    "context": "shell",
    "first_party": false,
@@ -37190,6 +35661,19 @@
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/test#workflow",
    "purl": "pkg:command/test",
    "registry_url": null,
    "repository_url": null,
@@ -37521,19 +36005,6 @@
    "source_kind": "image",
    "vcs_url": null,
    "version": "2.11.9-builder-alpine"
-  },
-  {
-   "commit": null,
-   "component": "pkg:docker/library/node?digest=sha256%3A5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:docker/library/node@26.13.1-bookworm-slim?digest=sha256%3A5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1#",
-   "purl": "pkg:docker/library/node@26.13.1-bookworm-slim?digest=sha256%3A5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "image",
-   "vcs_url": null,
-   "version": "26.13.1-bookworm-slim"
   },
   {
    "commit": null,
@@ -45285,544 +43756,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:service/cloudflare-durable-object/COUNTER",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/cloudflare-durable-object/COUNTER#",
-   "purl": "pkg:service/cloudflare-durable-object/COUNTER",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/cloudflare-r2/DATA",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/cloudflare-r2/DATA#",
-   "purl": "pkg:service/cloudflare-r2/DATA",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:service/orange-durable-object/COORDINATOR",
    "context": "",
    "first_party": false,
    "id": "pkg:service/orange-durable-object/COORDINATOR#",
    "purl": "pkg:service/orange-durable-object/COORDINATOR",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-namespace/agentctl/agentctl",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-namespace/agentctl/agentctl#",
-   "purl": "pkg:service/orange-namespace/agentctl/agentctl",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-namespace/discover-preview/discover-preview",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-namespace/discover-preview/discover-preview#",
-   "purl": "pkg:service/orange-namespace/discover-preview/discover-preview",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-namespace/discover/discover",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-namespace/discover/discover#",
-   "purl": "pkg:service/orange-namespace/discover/discover",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-namespace/nanoshop/nanoshop-storied",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-namespace/nanoshop/nanoshop-storied#",
-   "purl": "pkg:service/orange-namespace/nanoshop/nanoshop-storied",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-namespace/stats/stats-prod",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-namespace/stats/stats-prod#",
-   "purl": "pkg:service/orange-namespace/stats/stats-prod",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-namespace/stuff/stuff",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-namespace/stuff/stuff#",
-   "purl": "pkg:service/orange-namespace/stuff/stuff",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/agentctl/agentctl.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/agentctl/agentctl.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/agentctl/agentctl.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/discover-preview/hq-preview-admin.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/discover-preview/hq-preview-admin.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/discover-preview/hq-preview-admin.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/discover-preview/hq-preview.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/discover-preview/hq-preview.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/discover-preview/hq-preview.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/discover-preview/research-preview.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/discover-preview/research-preview.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/discover-preview/research-preview.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/discover/hq-admin.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/discover/hq-admin.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/discover/hq-admin.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/discover/hq.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/discover/hq.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/discover/hq.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/discover/research.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/discover/research.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/discover/research.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/nanoshop/shop-admin.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/nanoshop/shop-admin.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/nanoshop/shop-admin.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/nanoshop/shop.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/nanoshop/shop.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/nanoshop/shop.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/stats/stats-next.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/stats/stats-next.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/stats/stats-next.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/stats/stats.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/stats/stats.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/stats/stats.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/stuff/crates-blobs.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/stuff/crates-blobs.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/stuff/crates-blobs.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/stuff/crates.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/stuff/crates.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/stuff/crates.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/stuff/mirror.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/stuff/mirror.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/stuff/mirror.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/stuff/npm.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/stuff/npm.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/stuff/npm.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/stuff/oci-blobs.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/stuff/oci-blobs.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/stuff/oci-blobs.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/stuff/oci.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/stuff/oci.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/stuff/oci.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/stuff/pypi.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/stuff/pypi.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/stuff/pypi.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/stuff/stuff-publish.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/stuff/stuff-publish.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/stuff/stuff-publish.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-private-host/stuff/stuff.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-private-host/stuff/stuff.17166969.xyz#",
-   "purl": "pkg:service/orange-private-host/stuff/stuff.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/discover-preview/hq-preview.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/discover-preview/hq-preview.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/discover-preview/hq-preview.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/discover-preview/research-preview.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/discover-preview/research-preview.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/discover-preview/research-preview.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/discover/hq.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/discover/hq.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/discover/hq.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/discover/research.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/discover/research.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/discover/research.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/nanoshop/shop.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/nanoshop/shop.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/nanoshop/shop.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/stuff/crates-blobs.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/stuff/crates-blobs.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/stuff/crates-blobs.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/stuff/crates.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/stuff/crates.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/stuff/crates.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/stuff/mirror.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/stuff/mirror.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/stuff/mirror.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/stuff/npm.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/stuff/npm.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/stuff/npm.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/stuff/oci-blobs.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/stuff/oci-blobs.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/stuff/oci-blobs.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/stuff/oci.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/stuff/oci.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/stuff/oci.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/stuff/pypi.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/stuff/pypi.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/stuff/pypi.17166969.xyz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-public-host/stuff/stuff.17166969.xyz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-public-host/stuff/stuff.17166969.xyz#",
-   "purl": "pkg:service/orange-public-host/stuff/stuff.17166969.xyz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -45901,136 +43839,6 @@
    "first_party": false,
    "id": "pkg:service/orange-r2/PYPI#",
    "purl": "pkg:service/orange-r2/PYPI",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-r2/discover-preview/discover-preview-artifacts",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-r2/discover-preview/discover-preview-artifacts#",
-   "purl": "pkg:service/orange-r2/discover-preview/discover-preview-artifacts",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-r2/discover/discover-artifacts",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-r2/discover/discover-artifacts#",
-   "purl": "pkg:service/orange-r2/discover/discover-artifacts",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-r2/nanoshop/nanoshop-media-storied",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-r2/nanoshop/nanoshop-media-storied#",
-   "purl": "pkg:service/orange-r2/nanoshop/nanoshop-media-storied",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-r2/stats/stats-exports",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-r2/stats/stats-exports#",
-   "purl": "pkg:service/orange-r2/stats/stats-exports",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-r2/stuff/stuff-mirror",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-r2/stuff/stuff-mirror#",
-   "purl": "pkg:service/orange-r2/stuff/stuff-mirror",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-r2/stuff/stuff-mycrates",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-r2/stuff/stuff-mycrates#",
-   "purl": "pkg:service/orange-r2/stuff/stuff-mycrates",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-r2/stuff/stuff-mynpm",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-r2/stuff/stuff-mynpm#",
-   "purl": "pkg:service/orange-r2/stuff/stuff-mynpm",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-r2/stuff/stuff-mypypi",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-r2/stuff/stuff-mypypi#",
-   "purl": "pkg:service/orange-r2/stuff/stuff-mypypi",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-r2/stuff/stuff-oci",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-r2/stuff/stuff-oci#",
-   "purl": "pkg:service/orange-r2/stuff/stuff-oci",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:service/orange-r2/stuff/stuff-oci-blobs",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:service/orange-r2/stuff/stuff-oci-blobs#",
-   "purl": "pkg:service/orange-r2/stuff/stuff-oci-blobs",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -46260,12 +44068,6 @@
   },
   {
    "kind": "dynamic_value",
-   "locator": "L2",
-   "message": "FROM image '${UPSTREAM}' is not literal",
-   "path": "deploy/openorange/engine/Dockerfile"
-  },
-  {
-   "kind": "dynamic_value",
    "locator": "L39",
    "message": "artifact URL 'https://github.com/laputa-systems/llvm-prebuilt-musl/releases/download/llvm-musl-23.1.5-4c2254e/clang+llvm-23.1.5-${arch}-linux-musl.tar.xz' is not literal",
    "path": "docker/musl/Dockerfile"
@@ -46406,31 +44208,6 @@
    "id": "deploy/native/edge/identity:repo"
   },
   {
-   "directory": "deploy/openorange/demo",
-   "ecosystem": "generic",
-   "id": "deploy/openorange/demo:repo"
-  },
-  {
-   "directory": "deploy/openorange/engine",
-   "ecosystem": "generic",
-   "id": "deploy/openorange/engine:repo"
-  },
-  {
-   "directory": "deploy/openorange/platform",
-   "ecosystem": "generic",
-   "id": "deploy/openorange/platform:repo"
-  },
-  {
-   "directory": "deploy/openorange/rivet",
-   "ecosystem": "generic",
-   "id": "deploy/openorange/rivet:repo"
-  },
-  {
-   "directory": "deploy/openorange",
-   "ecosystem": "generic",
-   "id": "deploy/openorange:repo"
-  },
-  {
    "directory": "deploy",
    "ecosystem": "generic",
    "id": "deploy:repo"
@@ -46474,9 +44251,9 @@
  "repository": "laputa-systems/stuff",
  "schema": 1,
  "tags": [
-  "openorange",
   "python",
   "rust",
+  "system",
   "typescript"
  ]
 }
