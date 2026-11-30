@@ -138,7 +138,12 @@ def _parser() -> argparse.ArgumentParser:
         help="sync selected checkouts, repair policy violations, and open pull requests",
     )
     _filters(fix)
-    fix.add_argument("--rule", action="append", default=[], help="policy rule to select (repeatable)")
+    fix.add_argument(
+        "--rule",
+        action="append",
+        default=[],
+        help="policy rule to select (repeatable); compile-cache requires explicit selection",
+    )
     fix.add_argument("--workers", help="maximum concurrent operations", type=int, default=4)
     fix.add_argument(
         "--no-mirror",

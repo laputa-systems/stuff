@@ -8,6 +8,7 @@ from fix_helpers import file_rule, git, initialize_repository
 
 from repomod.cmd import fix as command
 from repomod.github import AutoMergeHeld, AutoMergeSkipped, FixPullRequest
+from repomod.policy import PolicyError
 from repomod.types import RemoteRepository, Repository
 
 
@@ -112,3 +113,17 @@ def test_fix_forwards_the_auto_merge_hold_to_pull_request_publication(
     assert requested == [not no_auto_merge]
     if no_auto_merge:
         assert "auto-merge held" in capsys.readouterr().out
+
+
+def test_compile_cache_rollout_requires_explicit_rule(
+    tmp_path: Path, git_environment: None, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    catalog, repository, _, _ = initialize_repository(tmp_path)
+    monkeypatch.setattr(command.common, "default_catalog", lambda: catalog)
+    monkeypatch.setattr(command.common, "with_visibility", lambda repos: repos)
+    monkeypatch.setattr(command.policy, "selected_rules", lambda **kwargs: (
+        file_rule("compile-cache", "fix.txt", "fixed\n"),
+    ))
+    repo = str(repository.id)
+    with pytest.raises(PolicyError, match="no automatic fixer"):
+        command._fix(argparse.Namespace(workers=1, repo=[repo], tag=[], rule=[]))

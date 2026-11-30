@@ -200,6 +200,12 @@ step or `kache-save` after the last one. It recognizes direct Cargo commands and
 recipes, including their named prerequisites. It reports warnings during rollout. Commands hidden
 inside reusable workflows, separate scripts, and generated Make recipes need manual inspection.
 
+During the cache rollout, run `repomod fix --rule compile-cache --repo OWNER/REPO --no-auto-merge`
+for a selected consumer. The fixer handles native Cargo jobs and simple root Make recipes that
+invoke Cargo directly. Existing caches, cross-compilation, matrices, and container jobs need a
+manual plan. Run a successful cold job and confirm that the store was saved before rerunning the
+same commit to measure a warm job.
+
 Catalog-backed fixes preserve action subpaths, refuse major changes and downgrades, and do not
 treat an unlabeled SHA as approval. The bounded checker is not a complete implementation of
 GitHub's workflow validator; dynamic and unsupported syntax remain outside its coverage claims.

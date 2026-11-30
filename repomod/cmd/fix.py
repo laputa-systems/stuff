@@ -38,7 +38,10 @@ def _fix(args: argparse.Namespace) -> int:
     repositories = common.with_visibility(common.select_repositories(catalog, args.repo, args.tag))
     policy.validate_ignored_rules(repositories)
     available = policy.selected_rules(rule_ids=args.rule)
-    fixers = tuple(rule for rule in available if rule.fix is not None)
+    fixers = tuple(
+        rule for rule in available
+        if rule.fix is not None and (rule.id != "compile-cache" or rule.id in (args.rule or ()))
+    )
     if not fixers:
         raise policy.PolicyError("selected rules have no automatic fixer")
     remotes = github.remote_metadata(repositories)
