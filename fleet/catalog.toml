@@ -201,7 +201,7 @@ ignore_reason = "Tokio is only reachable through wasm-bindgen's opt-in wasm_bind
 
 [overrides."joshuarli/toolbox"]
 ignore = ["registry-sources:path:shadowdriver"]
-ignore_reason = "shadowdriver stays private and is never published to stuff, so toolbox keeps its sibling-path dependency on it."
+ignore_reason = "shadowdriver is public but not yet published to stuff, so toolbox keeps its sibling-path dependency on it until the shadowdriver Python package ships in the mirror."
 
 [overrides."laputa-systems/stuff"]
 ignore = ["binary-release-tags", "registry-sources", "laputa-rustix"]
