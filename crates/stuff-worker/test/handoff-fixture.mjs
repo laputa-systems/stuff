@@ -14,7 +14,7 @@ export const app = join(workerDir, "build/native/app");
 export const digest = (text) => createHash("sha256").update(text).digest("hex");
 const md5 = (text) => createHash("md5").update(text).digest("hex");
 export const BUCKETS = { MYCRATES: "stuff-mycrates", MYNPM: "stuff-mynpm", PYPI: "stuff-mypypi", OCI: "stuff-oci", OCI_BLOBS: "stuff-oci-blobs", MIRROR: "stuff-mirror" };
-export const tailnet = { "x-oo-ingress": "tailnet", authorization: "Bearer coordinator" };
+export const tailnet = { "x-stuff-ingress": "tailnet", authorization: "Bearer coordinator" };
 
 async function freePort() {
   const server = createServer();

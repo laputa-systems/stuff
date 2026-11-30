@@ -96,7 +96,7 @@ function http(target, path, { method = "GET", headers = {}, body } = {}) {
     req.end(body);
   });
 }
-const publication = (registry, op, body) => http(LISTEN, `/_publication/${registry}/${op}`, { method: body === undefined ? "GET" : "POST", body: body === undefined ? undefined : JSON.stringify(body), headers: { host: PUBLISH_HOST, "x-oo-ingress": "tailnet", authorization: `Bearer ${env.STUFF_COORDINATOR_TOKEN}` } });
+const publication = (registry, op, body) => http(LISTEN, `/_publication/${registry}/${op}`, { method: body === undefined ? "GET" : "POST", body: body === undefined ? undefined : JSON.stringify(body), headers: { host: PUBLISH_HOST, "x-stuff-ingress": "tailnet", authorization: `Bearer ${env.STUFF_COORDINATOR_TOKEN}` } });
 const control = (path, body) => http(CONTROL, path, { method: body === undefined ? "GET" : "POST", body: body === undefined ? undefined : JSON.stringify(body), headers: { authorization: `Bearer ${env.STUFF_NATIVE_CONTROL_TOKEN}` } });
 const canonical = value => ({ schemaVersion: value.schemaVersion, registry: value.registry, current: value.current, receipts: value.receipts, retired_generations: value.retired_generations, retired_versions: value.retired_versions });
 const sha = text => createHash("sha256").update(text).digest("hex");

@@ -20,7 +20,7 @@ function send(target, spec) {
   const [host, port] = target.split(":");
   return new Promise((resolve, reject) => {
     const started = performance.now();
-    const req = request({ host, port: Number(port), method: spec.method ?? "GET", path: spec.path, headers: { host: spec.host, "x-forwarded-proto": "https", "x-oo-ingress": "public", ...spec.headers } }, res => {
+    const req = request({ host, port: Number(port), method: spec.method ?? "GET", path: spec.path, headers: { host: spec.host, "x-forwarded-proto": "https", "x-stuff-ingress": "public", ...spec.headers } }, res => {
       const hash = createHash("sha256");
       let bytes = 0;
       const chunks = [];
