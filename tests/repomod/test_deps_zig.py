@@ -231,3 +231,16 @@ def test_extraction_is_deterministic() -> None:
     result = _extract(files)
     assert _extract(files) == result
     assert len(result.edges) == 2
+
+
+def test_one_path_under_two_dependency_names_keeps_every_edge_endpoint() -> None:
+    result = _extract(
+        {
+            "a/build.zig.zon": '.{ .name = .a, .dependencies = .{ .utf = .{ .path = "../repo" } } }',
+            "b/build.zig.zon": '.{ .name = .b, .dependencies = .{ .new = .{ .path = "../repo" } } }',
+        }
+    )
+
+    instance_ids = {instance.id for instance in result.instances}
+    assert {edge.to_id for edge in result.edges} <= instance_ids
+    assert {purl(Ecosystem.LOCAL, "utf") + "#", purl(Ecosystem.LOCAL, "new") + "#"} <= instance_ids

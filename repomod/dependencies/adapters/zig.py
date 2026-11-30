@@ -67,7 +67,7 @@ class ZigAdapter:
                 if resolved is None:
                     continue
                 ref, edge = resolved
-                drafts.setdefault(ref.key, ref)
+                drafts.setdefault(ref.instance_id, ref)
                 edges.append(edge)
         components: dict[str, Component] = {}
         instances: list[Instance] = []
@@ -97,7 +97,6 @@ class ZigAdapter:
 class _Ref:
     name: str
     source_kind: SourceKind
-    source_key: str
     ecosystem: Ecosystem
     first_party: bool = False
     qualifiers: tuple[tuple[str, str], ...] = ()
@@ -109,10 +108,6 @@ class _Ref:
     @property
     def component(self) -> str:
         return self.purl
-
-    @property
-    def key(self) -> str:
-        return self.source_key
 
     @property
     def instance_id(self) -> str:
@@ -163,7 +158,6 @@ def _dependency(
         ref = _Ref(
             name,
             SourceKind.VENDORED if vendored else SourceKind.URL,
-            f"url:{target}",
             Ecosystem.ARTIFACT,
             qualifiers=(("download_url", target),),
         )
@@ -181,7 +175,6 @@ def _dependency(
         ref = _Ref(
             name,
             SourceKind.VENDORED if vendored else SourceKind.PATH,
-            f"path:{target}",
             Ecosystem.LOCAL,
             first_party=_inside(target) and not vendored,
         )
