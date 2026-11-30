@@ -112,11 +112,18 @@ second. Withdrawal and draining change the reported status immediately.
 ```sh
 cd crates/stuff-worker
 pnpm run build:native      # build/native/app with native/artifact.json (file digests, source commit)
-pnpm --dir orange install --frozen-lockfile # handoff rehearsal prerequisite
-pnpm run test:native       # native tests, the handoff rehearsal, and the runtime suite on the native host
+pnpm run test:native       # native tests and the runtime suite on the native host
 ```
 
-Copy `build/native/app` to `/opt/stuff-native/releases/<first 12 of the
+From the repository root, `make deploy` tests and stages the artifact,
+verifies the digest in the guest, rolls the two readers one at a time and
+restarts the publisher. It rolls back changed instance selections if an
+activation fails. The guest staging path contains the previous instance
+configs if an interrupted deployment requires manual repair. To verify a
+built artifact and current service readiness without restarting anything,
+run `sh deploy/native/deploy-worker.sh --check`.
+
+For a manual release or recovery, copy `build/native/app` to `/opt/stuff-native/releases/<first 12 of the
 artifact digest>/`, set `stuff_release` and `stuff_source_commit` in the conf.d
 file, then roll each reader with
 [`rollout-reader.sh`](../deploy/native/rollout-reader.sh) `a` and `b`: it

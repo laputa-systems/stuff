@@ -139,8 +139,8 @@ test-search: ## Run the package search tests
 worker-build: ## Compile the worker wasm glue into crates/stuff-worker/build
 	cd $(WORKER_DIR) && pnpm run build:wasm
 
-worker-check: ## Validate the worker build and OpenOrange package without credentials
-	$(MAKE) worker-orange-package-test
+worker-check: ## Build and test the native registry worker
+	cd $(WORKER_DIR) && node scripts/build-native.mjs --test
 
 worker-bundle: ## Build the registry modules for runtime checks and deployment
 	cd $(WORKER_DIR) && pnpm run build
@@ -155,13 +155,11 @@ worker-orange-test: ## Run the built registry Worker under the pinned OpenOrange
 	pnpm --dir crates/stuff-worker install --frozen-lockfile
 	cd crates/stuff-worker/orange && pnpm install --frozen-lockfile
 	pnpm --dir crates/stuff-worker run build
-	cd crates/stuff-worker && node --test --test-concurrency=1 test/orange.test.mjs test/coordinator-orange.test.mjs test/gateway-orange.test.mjs test/gc-orange.test.mjs test/oci-coordinator-orange.test.mjs test/coordinator-handoff-orange.test.mjs test/application-producer.test.mjs
+	cd crates/stuff-worker && node --test --test-concurrency=1 test/orange.test.mjs test/coordinator-orange.test.mjs test/gateway-orange.test.mjs test/gc-orange.test.mjs test/oci-coordinator-orange.test.mjs test/coordinator-handoff-orange.test.mjs test/native-handoff.test.mjs test/application-producer.test.mjs
 
 
-ORANGE_HOST ?= lisa
-
-worker-deploy: ## Deploy the committed worker image to OpenOrange
-	crates/stuff-worker/orange/deploy.sh "$(ORANGE_HOST)"
+worker-deploy: worker-check ## Deploy the committed native registry release
+	sh deploy/native/deploy-worker.sh
 
 worker-deploy-test: ## Exercise OpenOrange deployment and rollback with local stubs
 	node --test crates/stuff-worker/test/deploy-orange.test.mjs
@@ -187,9 +185,7 @@ install: stuff-release ## Install the release stuff CLI to $(PREFIX)/bin ([PREFI
 	install -m 755 target/release/stuff "$(PREFIX)/bin/stuff"
 	"$(PREFIX)/bin/stuff" lock-path --registry cargo >/dev/null
 
-deploy: ## Test and deploy the committed worker image to OpenOrange
-	$(MAKE) worker-test worker-orange-package-test worker-orange-test worker-deploy-test
-	$(MAKE) worker-deploy ORANGE_HOST="$(ORANGE_HOST)"
+deploy: worker-deploy ## Test and deploy the committed native registry release
 
 republish-mycrates: stuff-release ## Republish the mycrates site from state
 	$(STUFF) republish cargo

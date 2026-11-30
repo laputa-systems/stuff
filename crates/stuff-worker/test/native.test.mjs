@@ -467,18 +467,15 @@ test("native suite runner executes all suites after a failure", { timeout: 12000
   writeFileSync(preload, `import child from "node:child_process"; import fs from "node:fs"; import { syncBuiltinESMExports } from "node:module"; const run = child.execFileSync; child.execFileSync = (command, args, options) => { const name = args?.find(value => /^test\\/(native|native-handoff|runtime)\\.test\\.mjs$/.test(value)); if (!name) return run(command, args, options); fs.appendFileSync(${JSON.stringify(log)}, name + "\\n"); if (name === "test/native.test.mjs") throw new Error("injected failure"); return Buffer.alloc(0); }; syncBuiltinESMExports();`);
   const root = fileURLToPath(new URL("..", import.meta.url));
   assert.throws(() => execFileSync(process.execPath, ["scripts/build-native.mjs", "--test"], { cwd: root, env: { ...process.env, NODE_OPTIONS: `--import=${preload}` }, stdio: "pipe" }));
-  assert.deepEqual(readFileSync(log, "utf8").trim().split("\n"), ["test/native.test.mjs", "test/native-handoff.test.mjs", "test/runtime.test.mjs"]);
+  assert.deepEqual(readFileSync(log, "utf8").trim().split("\n"), ["test/native.test.mjs", "test/runtime.test.mjs"]);
 });
 
-test("native suite runner names the missing handoff prerequisite", { timeout: 120000 }, (t) => {
+test("native suite runner works without the former handoff runtime", { timeout: 120000 }, (t) => {
   const directory = stateDirectory(t);
   const preload = join(directory, "missing-orange.mjs");
   writeFileSync(preload, `import child from "node:child_process"; import fs from "node:fs"; import { syncBuiltinESMExports } from "node:module"; const exists = fs.existsSync; const run = child.execFileSync; fs.existsSync = path => String(path).endsWith("orange/node_modules/open-orange/dist/bin.js") ? false : exists(path); child.execFileSync = (command, args, options) => args?.includes("--test") ? Buffer.alloc(0) : run(command, args, options); syncBuiltinESMExports();`);
   const root = fileURLToPath(new URL("..", import.meta.url));
-  let error;
-  try { execFileSync(process.execPath, ["scripts/build-native.mjs", "--test"], { cwd: root, env: { ...process.env, NODE_OPTIONS: `--import=${preload}` }, stdio: "pipe" }); }
-  catch (caught) { error = caught; }
-  assert.match(error?.stderr?.toString() ?? "", /pnpm --dir orange install --frozen-lockfile/);
+  execFileSync(process.execPath, ["scripts/build-native.mjs", "--test"], { cwd: root, env: { ...process.env, NODE_OPTIONS: `--import=${preload}` }, stdio: "pipe" });
 });
 
 test("a chunked GET body cannot become another upstream request", async (t) => {
