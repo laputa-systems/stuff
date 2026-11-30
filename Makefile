@@ -1,4 +1,4 @@
-.PHONY: help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-mycrates test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish oci-bench test-r2-multipart fleet-ingest test-mypypi-native test-mypypi-linux-native
+.PHONY: help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-mycrates test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish oci-bench test-r2-multipart fleet-ingest test-mypypi-native test-mypypi-linux-native
 
 help: ## Show this help
 	@grep -E '^[a-z-]+: ## ' $(MAKEFILE_LIST) | sort | awk -F': ## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -158,7 +158,19 @@ worker-orange-test: ## Run the built registry Worker under the pinned local runt
 	cd crates/stuff-worker && node --test --test-concurrency=1 test/orange.test.mjs test/coordinator-orange.test.mjs test/gateway-orange.test.mjs test/gc-orange.test.mjs test/oci-coordinator-orange.test.mjs test/coordinator-handoff-orange.test.mjs test/native-handoff.test.mjs test/application-producer.test.mjs
 
 
-worker-deploy: worker-check ## Deploy the committed native registry release
+require-iac: ## Fail unless iac describes the stuff scope
+	@set -eu; iac_scope=stuff; iac_host=; \
+	iac_scope=$${iac_scope:-}; \
+	iac_host=$${iac_host:-}; \
+	[ -n "$$iac_scope" ] || { printf 'iac: no scope selected\n' >&2; exit 1; }; \
+	if [ -n "$${IAC_ROOT:-}" ]; then iac=$$IAC_ROOT/bin/iac; else iac=$$(command -v iac) || iac=; fi; \
+	[ -n "$$iac" ] && [ -x "$$iac" ] || { printf 'iac: set IAC_ROOT to a checkout with bin/iac, or put iac on PATH\n' >&2; exit 1; }; \
+	inventory=$$("$$iac" inventory --json) || { printf 'iac: cannot read the inventory\n' >&2; exit 1; }; \
+	printf '%s\n' "$$inventory" | jaq -e '.schema == 1' >/dev/null || { printf 'iac: the inventory schema is not 1\n' >&2; exit 1; }; \
+	if [ -n "$$iac_host" ]; then printf '%s\n' "$$inventory" | jaq -e --arg scope "$$iac_scope" --arg host "$$iac_host" ".schema == 1 and any(.scopes[]; .id == \$$scope and any(.hosts[]; . == \$$host)) and any(.hosts[]; .id == \$$host)" >/dev/null || { printf 'iac: the inventory does not describe host %s in scope %s\n' "$$iac_host" "$$iac_scope" >&2; exit 1; }; fi; \
+	if [ -z "$$iac_host" ]; then printf '%s\n' "$$inventory" | jaq -e --arg scope "$$iac_scope" ".schema == 1 and any(.scopes[]; .id == \$$scope)" >/dev/null || { printf 'iac: the inventory does not describe scope %s\n' "$$iac_scope" >&2; exit 1; }; fi
+
+worker-deploy: require-iac worker-check ## Deploy the committed native registry release
 	sh deploy/native/deploy-worker.sh
 
 STUFF ?= target/release/stuff
