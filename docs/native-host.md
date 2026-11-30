@@ -19,6 +19,17 @@ each configured by `/etc/conf.d/stuff-native.NAME`:
 | `reader-b` | `127.0.0.1:8092` / `8093` | stateless reader; Lisa forwards `127.0.0.1:18494` here |
 | `publisher` | `127.0.0.1:8094` / `8095` | coordinators and authority record in `/var/lib/stuff-native/main/state` |
 
+The guest's Versity process starts from
+[`deploy/native/guest-store.openrc`](../deploy/native/guest-store.openrc),
+installed as `/etc/init.d/oo-store` to preserve the existing supervision and
+registry boot order. The unit uses `/etc/stuff-native/store.env` (root 0600).
+It requires the attached data disk at `/var/lib/openorange` and the internal
+Docker bridge `openorange`, subnet `172.29.80.0/24` with bridge device `oo0`.
+On a fresh guest, create the bridge with
+`docker network create --driver bridge --internal --subnet 172.29.80.0/24 --opt com.docker.network.bridge.name=oo0 openorange`.
+The Store keeps `172.29.80.10:7070`, its data, IAM and versions directories,
+and its existing admin socket and cgroup paths.
+
 Each instance runs `/opt/stuff-native/releases/<artifact>/native/main.mjs`
 with `/opt/stuff-native/node-v26.13.1-linux-x64-musl/bin/node` as the
 unprivileged user named by `stuff_user`: `stuff-native` for the publisher and

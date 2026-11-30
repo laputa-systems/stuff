@@ -32,6 +32,13 @@ fi
 
 digest=$(jaq -er '.images.store.index_digest' deploy/images.lock.json)
 rg -qF "$digest" deploy/native/store.openrc || fail "store image pin drifted from images.lock.json"
+guest=deploy/native/guest-store.openrc
+sh -n "$guest" || fail "$guest is not valid shell"
+rg -qF "$digest" "$guest" || fail "guest Store image pin drifted from images.lock.json"
+rg -q 'mountpoint -q "\$state"' "$guest" || fail "guest Store must require its data disk"
+if rg -n '/opt/openorange|oo-common|OO_BIN' "$guest"; then
+  fail "guest Store still depends on the retired runtime"
+fi
 
 pins=$(jaq -er '
   ("deploy/native/edge/caddy.openrc " + .local_builds.caddy.native_tag),
