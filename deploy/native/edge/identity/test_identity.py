@@ -83,11 +83,11 @@ class IdentityTest(unittest.TestCase):
         cls.srv.server_close()
         cls.fake.server_close()
 
-    def ask(self, peer, extra=None):
+    def ask(self, peer, extra=None, header=None):
         c = Conn(self.ids)
         h = dict(extra or {})
         if peer is not None:
-            h["X-OO-Peer"] = peer
+            h[header or identity.PEER_HEADER] = peer
         c.request("GET", "/auth", headers=h)
         r = c.getresponse()
         r.read()
@@ -97,6 +97,9 @@ class IdentityTest(unittest.TestCase):
 
     def test_user(self):
         self.assertEqual(self.ask("100.64.0.5:1111"), (200, "user:alice@example.com"))
+
+    def test_legacy_peer_header(self):
+        self.assertEqual(self.ask("100.64.0.5:1111", header=identity.LEGACY_PEER_HEADER), (200, "user:alice@example.com"))
 
     def test_user_v6(self):
         self.assertEqual(self.ask("[fd7a:115c:a1e0::1]:5555"), (200, "user:v6@example.com"))

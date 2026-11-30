@@ -29,7 +29,7 @@ files with their mode intact; never put them in argv, a repository or a
 deployment log.
 
 The Caddy and identity units expect local images `stuff-native/caddy:2.11.9-cf0.2.4`
-and `stuff-native/identity:1`. From the repository root, build them on Linux amd64:
+and `stuff-native/identity:2`. From the repository root, build them on Linux amd64:
 
 ```sh
 sh deploy/native/edge/build-images.sh

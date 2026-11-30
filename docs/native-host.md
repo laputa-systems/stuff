@@ -56,7 +56,7 @@ advance publication state. Tailnet requests to `stuff-publish` under `/_s3` or
 `/_publication` are forwarded to the publisher; while the publisher is
 unreachable the reader answers 503 with `Retry-After: 5`, which the native
 publisher retries within its 15-minute window. Public ingress never reaches
-publication routes (`X-OO-Ingress: public` is refused, and Caddy denies the
+publication routes (`X-Stuff-Ingress: public` is refused, and Caddy denies the
 paths).
 
 The publisher owns one WAL database per registry (`synchronous=FULL`,

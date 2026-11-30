@@ -48,7 +48,7 @@
   "local_builds": {
     "identity": {
       "dockerfile": "../native/edge/identity/Dockerfile",
-      "native_tag": "stuff-native/identity:1"
+      "native_tag": "stuff-native/identity:2"
     },
     "caddy": {
       "modules": [
