@@ -3969,7 +3969,7 @@
    "path": "scripts/check-demo-coverage.mjs"
   }
  ],
- "inputs_fingerprint": "188d6e46ffde3ab20c38a37e3ce146ea77da30b3b15c0d552f71bb9abb234c30",
+ "inputs_fingerprint": "f73a273d63ed13590afc7f2c6b90a80762624807eede22728a28ee3d58335d7b",
  "instances": [
   {
    "commit": null,

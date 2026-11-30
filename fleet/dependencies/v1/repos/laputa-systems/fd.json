@@ -613,6 +613,12 @@
    "purl": "pkg:command/sed"
   },
   {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
+  },
+  {
    "display_name": "sha256sum",
    "ecosystem": "command",
    "name": "sha256sum",
@@ -3777,8 +3783,12 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "cbe14021be1b4feb1e4ae8b07e37b7a232d9e594",
+   "blob": "b709e1f43cd8be966a97336a39a304ca54ce9cd8",
    "path": ".github/workflows/release.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "3b192c92e219e6894f6bd9ac6f4fe2bbd7f4c970",
@@ -3821,7 +3831,7 @@
    "path": "scripts/version-bump.sh"
   }
  ],
- "inputs_fingerprint": "9082990107ce3d5f3acf3f367c749672b1e25181e5f383b4e7cc27438a8313df",
+ "inputs_fingerprint": "3904597b0f9926251fb01f9440b5e5ad90a9aec9766c96cdc2f9554fcc08473c",
  "instances": [
   {
    "commit": null,
@@ -5048,6 +5058,19 @@
   {
    "commit": null,
    "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/gh#workflow",
@@ -5294,6 +5317,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sha256sum",
    "context": "workflow",
    "first_party": false,
@@ -5376,6 +5412,19 @@
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/test#makefile",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
    "purl": "pkg:command/test",
    "registry_url": null,
    "repository_url": null,

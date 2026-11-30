@@ -1,6 +1,24 @@
 {
  "components": [
   {
+   "display_name": "gluon-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "gluon-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "gluon-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "gluon-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "gluon-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "gluon-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
    "display_name": "libxkbcommon",
    "ecosystem": "artifact",
    "name": "libxkbcommon",
@@ -1117,6 +1135,12 @@
    "purl": "pkg:github/actions/checkout"
   },
   {
+   "display_name": "laputa-systems/buildlib",
+   "ecosystem": "github",
+   "name": "laputa-systems/buildlib",
+   "purl": "pkg:github/laputa-systems/buildlib#setup"
+  },
+  {
    "display_name": "xkbcommon/libxkbcommon",
    "ecosystem": "github",
    "name": "xkbcommon/libxkbcommon",
@@ -1213,18 +1237,6 @@
    "purl": "pkg:system/apt/libxml2-dev"
   },
   {
-   "display_name": "apt/meson",
-   "ecosystem": "system",
-   "name": "apt/meson",
-   "purl": "pkg:system/apt/meson"
-  },
-  {
-   "display_name": "apt/ninja-build",
-   "ecosystem": "system",
-   "name": "apt/ninja-build",
-   "purl": "pkg:system/apt/ninja-build"
-  },
-  {
    "display_name": "apt/pkg-config",
    "ecosystem": "system",
    "name": "apt/pkg-config",
@@ -1255,7 +1267,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "jobs.test.steps[2].run",
+     "locator": "jobs.test.steps[3].run",
      "path": ".github/workflows/test.yml"
     }
    ],
@@ -1273,7 +1285,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "jobs.test.steps[2].run",
+     "locator": "jobs.test.steps[3].run",
      "path": ".github/workflows/test.yml"
     }
    ],
@@ -1342,6 +1354,42 @@
   },
   {
    "condition": null,
+   "constraint": "v0.3.2",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[1].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4ed2e0a1e0a5d23911ffccdd97349d30a7885f01",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.3.2",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[1].uses",
+     "path": ".github/workflows/test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4ed2e0a1e0a5d23911ffccdd97349d30a7885f01",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01#setup#"
+  },
+  {
+   "condition": null,
    "constraint": null,
    "evidence": [
     {
@@ -1381,7 +1429,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L32",
+     "locator": "L37",
      "path": ".github/workflows/lint.yml"
     }
    ],
@@ -1399,7 +1447,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L32",
+     "locator": "L37",
      "path": ".github/workflows/test.yml"
     }
    ],
@@ -1417,7 +1465,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L32",
+     "locator": "L37",
      "path": ".github/workflows/test.yml"
     }
    ],
@@ -1435,7 +1483,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L32",
+     "locator": "L37",
      "path": ".github/workflows/lint.yml"
     }
    ],
@@ -1453,7 +1501,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L32",
+     "locator": "L37",
      "path": ".github/workflows/test.yml"
     }
    ],
@@ -1471,79 +1519,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L32",
-     "path": ".github/workflows/lint.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/meson#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L32",
-     "path": ".github/workflows/test.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/meson#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L32",
-     "path": ".github/workflows/lint.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/ninja-build#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L32",
-     "path": ".github/workflows/test.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/ninja-build#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L32",
+     "locator": "L37",
      "path": ".github/workflows/test.yml"
     }
    ],
@@ -1561,7 +1537,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L32",
+     "locator": "L37",
      "path": ".github/workflows/test.yml"
     }
    ],
@@ -1579,7 +1555,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L32",
+     "locator": "L37",
      "path": ".github/workflows/test.yml"
     }
    ],
@@ -1591,6 +1567,60 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:system/apt/xsltproc#"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.gluon.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-02d562437eca7cf3b6d353030ea2f846aad62f4f",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0d6d1e75ff062415cc6446167675cea0512a9995d37b54953dbdeddaf23d5c9a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-02d562437eca7cf3b6d353030ea2f846aad62f4f%2Fgluon-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.gluon.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-02d562437eca7cf3b6d353030ea2f846aad62f4f",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Ae972a27dbfccf188ee1994f88b95dc5cac8f915e0e6cce181107014061e3be96&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-02d562437eca7cf3b6d353030ea2f846aad62f4f%2Fgluon-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.gluon.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-02d562437eca7cf3b6d353030ea2f846aad62f4f",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Afdbfc23eaa666384eed6a7baa95022fbb05281c9ed210370d43b231281bb13f5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-02d562437eca7cf3b6d353030ea2f846aad62f4f%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": null,
@@ -8377,11 +8407,15 @@
  ],
  "inputs": [
   {
-   "blob": "85d201a5119d83ad0f0db6936b5099d1c496c691",
+   "blob": "792bd7403f84241e2bea1e49dc37d594a55f87a7",
+   "path": ".github/tools.lock.json"
+  },
+  {
+   "blob": "ec85724e0b1080b2d4746b6663af7e60bc2ff2e1",
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "a910a76dbae3eaf6a9e5717509188f622a32e6c0",
+   "blob": "32fa05c4ca94968267aceceee7574a94bd084493",
    "path": ".github/workflows/test.yml"
   },
   {
@@ -8453,8 +8487,47 @@
    "path": "x11-tests/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "c4f6f946f0951e25f48155a9f31ba70367c149ab5c2730c46de249b1c156a961",
+ "inputs_fingerprint": "1bf9e00271bca675bdae156397fe10a8437b3594d69de8ad5e9dd5a959aaf082",
  "instances": [
+  {
+   "commit": "02d562437eca7cf3b6d353030ea2f846aad62f4f",
+   "component": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=gluon;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0d6d1e75ff062415cc6446167675cea0512a9995d37b54953dbdeddaf23d5c9a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-02d562437eca7cf3b6d353030ea2f846aad62f4f%2Fgluon-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0d6d1e75ff062415cc6446167675cea0512a9995d37b54953dbdeddaf23d5c9a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-02d562437eca7cf3b6d353030ea2f846aad62f4f%2Fgluon-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/gluon",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-02d562437eca7cf3b6d353030ea2f846aad62f4f"
+  },
+  {
+   "commit": "02d562437eca7cf3b6d353030ea2f846aad62f4f",
+   "component": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=gluon;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Ae972a27dbfccf188ee1994f88b95dc5cac8f915e0e6cce181107014061e3be96&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-02d562437eca7cf3b6d353030ea2f846aad62f4f%2Fgluon-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Ae972a27dbfccf188ee1994f88b95dc5cac8f915e0e6cce181107014061e3be96&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-02d562437eca7cf3b6d353030ea2f846aad62f4f%2Fgluon-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/gluon",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-02d562437eca7cf3b6d353030ea2f846aad62f4f"
+  },
+  {
+   "commit": "02d562437eca7cf3b6d353030ea2f846aad62f4f",
+   "component": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=gluon;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Afdbfc23eaa666384eed6a7baa95022fbb05281c9ed210370d43b231281bb13f5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-02d562437eca7cf3b6d353030ea2f846aad62f4f%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Afdbfc23eaa666384eed6a7baa95022fbb05281c9ed210370d43b231281bb13f5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-02d562437eca7cf3b6d353030ea2f846aad62f4f%2Fgluon-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/gluon",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-02d562437eca7cf3b6d353030ea2f846aad62f4f"
+  },
   {
    "commit": null,
    "component": "pkg:artifact/libxkbcommon?download_url=https%3A%2F%2Fgithub.com%2Fxkbcommon%2Flibxkbcommon",
@@ -10939,6 +11012,19 @@
    "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
   },
   {
+   "commit": "4ed2e0a1e0a5d23911ffccdd97349d30a7885f01",
+   "component": "pkg:github/laputa-systems/buildlib#setup",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/laputa-systems/buildlib@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01#setup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/laputa-systems/buildlib",
+   "version": "4ed2e0a1e0a5d23911ffccdd97349d30a7885f01"
+  },
+  {
    "commit": "d1442aaa6b635551182e83c3b55037f4c118c962",
    "component": "pkg:github/xkbcommon/libxkbcommon",
    "context": "",
@@ -11148,32 +11234,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/meson",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/meson#",
-   "purl": "pkg:system/apt/meson",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/ninja-build",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/ninja-build#",
-   "purl": "pkg:system/apt/ninja-build",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/pkg-config",
    "context": "",
    "first_party": false,
@@ -11249,6 +11309,11 @@
    "directory": ".github/workflows",
    "ecosystem": "generic",
    "id": ".github/workflows:repo"
+  },
+  {
+   "directory": ".github",
+   "ecosystem": "generic",
+   "id": ".github:repo"
   },
   {
    "directory": "compile-tests",

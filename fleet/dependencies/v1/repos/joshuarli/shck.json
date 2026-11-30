@@ -1,6 +1,24 @@
 {
  "components": [
   {
+   "display_name": "cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
    "display_name": "addr2line",
    "ecosystem": "cargo",
    "name": "addr2line",
@@ -2509,6 +2527,12 @@
    "purl": "pkg:local/shuck-server"
   },
   {
+   "display_name": "laputa-buildlib",
+   "ecosystem": "pypi",
+   "name": "laputa-buildlib",
+   "purl": "pkg:pypi/laputa-buildlib"
+  },
+  {
    "display_name": "rust",
    "ecosystem": "toolchain",
    "name": "rust",
@@ -2641,6 +2665,78 @@
    "scope": "toolchain",
    "source_kind": "url",
    "to": "pkg:toolchain/rust@nightly-2026-09-15#"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L3",
+     "path": "bootstrap/python.lock"
+    }
+   ],
+   "from": "bootstrap:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A81b336d7f1813fac0803316c150b67de295880c4eebb22755fb1e186f5bd5ef2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#bootstrap-oracle"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L4",
+     "path": "bootstrap/python.lock"
+    }
+   ],
+   "from": "bootstrap:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A3baf1fbd660807b5b4c08c6c6ee5a7221ac82b2416f88239a4b61107f73fcfa5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#bootstrap-oracle"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "bootstrap/python.lock"
+    }
+   ],
+   "from": "bootstrap:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A9cb15d2b4f1d984063a0102e69e84cec29ee00007e801a4c04e57d144e9e03a2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#bootstrap-oracle"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "bootstrap/python.lock"
+    }
+   ],
+   "from": "bootstrap:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#library"
   },
   {
    "condition": null,
@@ -18251,8 +18347,12 @@
  ],
  "inputs": [
   {
-   "blob": "00e0842328d744e1faae5c830f5c907cd16b5728",
+   "blob": "70f8aa38c742f429ffb8b2f8a0067b514b8416f7",
    "path": ".github/workflows/release.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "1e96cc0fef7ecf401fe1c3adab160544c66c071e",
@@ -18267,12 +18367,16 @@
    "path": "Cargo.toml"
   },
   {
-   "blob": "0038ea5361256dfc4e5a31e1d8a9c89565a73a6e",
+   "blob": "d390eee7347ed350567de5278b7f1980851789db",
    "path": "Makefile"
   },
   {
-   "blob": "e276a18ba935aad3f64afd72da40635e6355107f",
+   "blob": "3d102eb11ad9bdc108efa086f043a5c4d2dba420",
    "path": "bootstrap/buildlib-run"
+  },
+  {
+   "blob": "4bf2a3aadf1eeb28913d7dae5106c6adeb4d39ff",
+   "path": "bootstrap/python.lock"
   },
   {
    "blob": "0d9ff2ca1071379a8d00f13c5a48fbdaaf3e9b8b",
@@ -18519,7 +18623,7 @@
    "path": "scripts/compact_large_corpus_log.py"
   },
   {
-   "blob": "ff47769882840b1e5e0030e3f0da42c6cb022fc7",
+   "blob": "f231b5f5d0a7715cbfeadf3f7e25fae9a35ef53d",
    "path": "scripts/corpus-download.sh"
   },
   {
@@ -18571,8 +18675,47 @@
    "path": "scripts/workspace-publish-crates.py"
   }
  ],
- "inputs_fingerprint": "10663a4e59df4ea674ec05ab8cd188a32d0dee8723d9f09f79b93e9b039067df",
+ "inputs_fingerprint": "9a4e68cf4452af1854dca419d03b1529db4f2a7605bf2603ad8e5fbf2c2eb804",
  "instances": [
+  {
+   "commit": "6f7c0d46e2eda7f66c705022f1950034045f74d0",
+   "component": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "context": "role=bootstrap-oracle;product=python;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A81b336d7f1813fac0803316c150b67de295880c4eebb22755fb1e186f5bd5ef2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#bootstrap-oracle",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A81b336d7f1813fac0803316c150b67de295880c4eebb22755fb1e186f5bd5ef2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-6f7c0d46e2eda7f66c705022f1950034045f74d0"
+  },
+  {
+   "commit": "6f7c0d46e2eda7f66c705022f1950034045f74d0",
+   "component": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=bootstrap-oracle;product=python;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A3baf1fbd660807b5b4c08c6c6ee5a7221ac82b2416f88239a4b61107f73fcfa5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#bootstrap-oracle",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A3baf1fbd660807b5b4c08c6c6ee5a7221ac82b2416f88239a4b61107f73fcfa5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-6f7c0d46e2eda7f66c705022f1950034045f74d0"
+  },
+  {
+   "commit": "6f7c0d46e2eda7f66c705022f1950034045f74d0",
+   "component": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=bootstrap-oracle;product=python;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A9cb15d2b4f1d984063a0102e69e84cec29ee00007e801a4c04e57d144e9e03a2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#bootstrap-oracle",
+   "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A9cb15d2b4f1d984063a0102e69e84cec29ee00007e801a4c04e57d144e9e03a2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-6f7c0d46e2eda7f66c705022f1950034045f74d0"
+  },
   {
    "commit": null,
    "component": "pkg:cargo/addr2line",
@@ -23126,6 +23269,19 @@
   {
    "commit": null,
    "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/gh#workflow",
@@ -24074,6 +24230,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sha256sum",
    "context": "shell",
    "first_party": false,
@@ -24815,6 +24984,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:pypi/laputa-buildlib",
+   "context": "role=library",
+   "first_party": false,
+   "id": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#library",
+   "purl": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.3.2"
+  },
+  {
+   "commit": null,
    "component": "pkg:toolchain/rust",
    "context": "",
    "first_party": false,
@@ -24833,6 +25015,11 @@
    "directory": ".",
    "ecosystem": "generic",
    "id": ".:repo"
+  },
+  {
+   "directory": "bootstrap",
+   "ecosystem": "generic",
+   "id": "bootstrap:repo"
   },
   {
    "directory": "crates/shuck-ast",

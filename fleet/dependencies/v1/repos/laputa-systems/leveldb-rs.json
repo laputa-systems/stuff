@@ -1,0 +1,1084 @@
+{
+ "components": [
+  {
+   "display_name": "async-std",
+   "ecosystem": "cargo",
+   "name": "async-std",
+   "purl": "pkg:cargo/async-std"
+  },
+  {
+   "display_name": "bencher",
+   "ecosystem": "cargo",
+   "name": "bencher",
+   "purl": "pkg:cargo/bencher"
+  },
+  {
+   "display_name": "bytes",
+   "ecosystem": "cargo",
+   "name": "bytes",
+   "purl": "pkg:cargo/bytes"
+  },
+  {
+   "display_name": "canteen",
+   "ecosystem": "cargo",
+   "name": "canteen",
+   "purl": "pkg:cargo/canteen"
+  },
+  {
+   "display_name": "crc32c",
+   "ecosystem": "cargo",
+   "name": "crc32c",
+   "purl": "pkg:cargo/crc32c"
+  },
+  {
+   "display_name": "errno",
+   "ecosystem": "cargo",
+   "name": "errno",
+   "purl": "pkg:cargo/errno"
+  },
+  {
+   "display_name": "fs2",
+   "ecosystem": "cargo",
+   "name": "fs2",
+   "purl": "pkg:cargo/fs2"
+  },
+  {
+   "display_name": "integer-encoding",
+   "ecosystem": "cargo",
+   "name": "integer-encoding",
+   "purl": "pkg:cargo/integer-encoding"
+  },
+  {
+   "display_name": "miniz_oxide",
+   "ecosystem": "cargo",
+   "name": "miniz_oxide",
+   "purl": "pkg:cargo/miniz_oxide"
+  },
+  {
+   "display_name": "rand",
+   "ecosystem": "cargo",
+   "name": "rand",
+   "purl": "pkg:cargo/rand"
+  },
+  {
+   "display_name": "snap",
+   "ecosystem": "cargo",
+   "name": "snap",
+   "purl": "pkg:cargo/snap"
+  },
+  {
+   "display_name": "time-test",
+   "ecosystem": "cargo",
+   "name": "time-test",
+   "purl": "pkg:cargo/time-test"
+  },
+  {
+   "display_name": "tokio",
+   "ecosystem": "cargo",
+   "name": "tokio",
+   "purl": "pkg:cargo/tokio"
+  },
+  {
+   "display_name": "awk",
+   "ecosystem": "command",
+   "name": "awk",
+   "purl": "pkg:command/awk"
+  },
+  {
+   "display_name": "cargo",
+   "ecosystem": "command",
+   "name": "cargo",
+   "purl": "pkg:command/cargo"
+  },
+  {
+   "display_name": "echo",
+   "ecosystem": "command",
+   "name": "echo",
+   "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "find",
+   "ecosystem": "command",
+   "name": "find",
+   "purl": "pkg:command/find"
+  },
+  {
+   "display_name": "xdg-open",
+   "ecosystem": "command",
+   "name": "xdg-open",
+   "purl": "pkg:command/xdg-open"
+  },
+  {
+   "display_name": "actions-rs/cargo",
+   "ecosystem": "github",
+   "name": "actions-rs/cargo",
+   "purl": "pkg:github/actions-rs/cargo"
+  },
+  {
+   "display_name": "actions-rs/toolchain",
+   "ecosystem": "github",
+   "name": "actions-rs/toolchain",
+   "purl": "pkg:github/actions-rs/toolchain"
+  },
+  {
+   "display_name": "actions/checkout",
+   "ecosystem": "github",
+   "name": "actions/checkout",
+   "purl": "pkg:github/actions/checkout"
+  },
+  {
+   "display_name": "rusty-leveldb",
+   "ecosystem": "local",
+   "name": "rusty-leveldb",
+   "purl": "pkg:local/rusty-leveldb"
+  }
+ ],
+ "edges": [
+  {
+   "condition": "feature:async-std",
+   "constraint": "1.12.0",
+   "evidence": [
+    {
+     "locator": "dependencies.async-std",
+     "path": "Cargo.toml"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/async-std#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.1",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.bencher",
+     "path": "Cargo.toml"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bencher#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.10.1",
+   "evidence": [
+    {
+     "locator": "dependencies.bytes",
+     "path": "Cargo.toml"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bytes#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.6.8",
+   "evidence": [
+    {
+     "locator": "dependencies.crc32c",
+     "path": "Cargo.toml"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/crc32c#"
+  },
+  {
+   "condition": "feature:errno",
+   "constraint": "0.2",
+   "evidence": [
+    {
+     "locator": "dependencies.errno",
+     "path": "Cargo.toml"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/errno#"
+  },
+  {
+   "condition": "feature:fs2",
+   "constraint": "0.4.3",
+   "evidence": [
+    {
+     "locator": "dependencies.fs2",
+     "path": "Cargo.toml"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/fs2#"
+  },
+  {
+   "condition": null,
+   "constraint": "3.0",
+   "evidence": [
+    {
+     "locator": "dependencies.integer-encoding",
+     "path": "Cargo.toml"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/integer-encoding#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.8.5",
+   "evidence": [
+    {
+     "locator": "dependencies.rand",
+     "path": "Cargo.toml"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rand#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.0",
+   "evidence": [
+    {
+     "locator": "dependencies.snap",
+     "path": "Cargo.toml"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/snap#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.3",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.time-test",
+     "path": "Cargo.toml"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/time-test#"
+  },
+  {
+   "condition": "feature:tokio",
+   "constraint": "1.39.3",
+   "evidence": [
+    {
+     "locator": "dependencies.tokio",
+     "path": "Cargo.toml"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/tokio#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1",
+   "evidence": [
+    {
+     "locator": "jobs.build_and_test.steps[2].uses",
+     "path": ".github/workflows/test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions-rs/cargo@v1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1",
+   "evidence": [
+    {
+     "locator": "jobs.build_and_test.steps[1].uses",
+     "path": ".github/workflows/test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions-rs/toolchain@v1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v2",
+   "evidence": [
+    {
+     "locator": "jobs.build_and_test.steps[0].uses",
+     "path": ".github/workflows/test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v2#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.12.0",
+   "evidence": [
+    {
+     "locator": "dependencies.async-std",
+     "path": "examples/asyncdb-async-std/Cargo.toml"
+    }
+   ],
+   "from": "examples/asyncdb-async-std:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/async-std#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.rusty-leveldb",
+     "path": "examples/asyncdb-async-std/Cargo.toml"
+    }
+   ],
+   "from": "examples/asyncdb-async-std:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.0.2",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/rusty-leveldb@4.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.21",
+   "evidence": [
+    {
+     "locator": "dependencies.tokio",
+     "path": "examples/asyncdb-tokio/Cargo.toml"
+    }
+   ],
+   "from": "examples/asyncdb-tokio:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/tokio#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.rusty-leveldb",
+     "path": "examples/asyncdb-tokio/Cargo.toml"
+    }
+   ],
+   "from": "examples/asyncdb-tokio:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.0.2",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/rusty-leveldb@4.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.5",
+   "evidence": [
+    {
+     "locator": "dependencies.canteen",
+     "path": "examples/kvserver/Cargo.toml"
+    }
+   ],
+   "from": "examples/kvserver:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/canteen#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.rusty-leveldb",
+     "path": "examples/kvserver/Cargo.toml"
+    }
+   ],
+   "from": "examples/kvserver:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.0.2",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/rusty-leveldb@4.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.rusty-leveldb",
+     "path": "examples/leveldb-tool/Cargo.toml"
+    }
+   ],
+   "from": "examples/leveldb-tool:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.0.2",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/rusty-leveldb@4.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.7.1",
+   "evidence": [
+    {
+     "locator": "dependencies.miniz_oxide",
+     "path": "examples/mcpe/Cargo.toml"
+    }
+   ],
+   "from": "examples/mcpe:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/miniz_oxide#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.rusty-leveldb",
+     "path": "examples/mcpe/Cargo.toml"
+    }
+   ],
+   "from": "examples/mcpe:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.0.2",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/rusty-leveldb@4.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.8.5",
+   "evidence": [
+    {
+     "locator": "dependencies.rand",
+     "path": "examples/stresstest/Cargo.toml"
+    }
+   ],
+   "from": "examples/stresstest:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rand#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.2.3",
+   "evidence": [
+    {
+     "locator": "dependencies.time-test",
+     "path": "examples/stresstest/Cargo.toml"
+    }
+   ],
+   "from": "examples/stresstest:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/time-test#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.rusty-leveldb",
+     "path": "examples/stresstest/Cargo.toml"
+    }
+   ],
+   "from": "examples/stresstest:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.0.2",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/rusty-leveldb@4.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.integer-encoding",
+     "path": "examples/word-analyze/Cargo.toml"
+    }
+   ],
+   "from": "examples/word-analyze:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/integer-encoding#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.rusty-leveldb",
+     "path": "examples/word-analyze/Cargo.toml"
+    }
+   ],
+   "from": "examples/word-analyze:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.0.2",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/rusty-leveldb@4.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.3",
+   "evidence": [
+    {
+     "locator": "dependencies.rand",
+     "path": "examples/write-a-lot/Cargo.toml"
+    }
+   ],
+   "from": "examples/write-a-lot:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rand#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.rusty-leveldb",
+     "path": "examples/write-a-lot/Cargo.toml"
+    }
+   ],
+   "from": "examples/write-a-lot:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.0.2",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/rusty-leveldb@4.0.2#"
+  }
+ ],
+ "inputs": [
+  {
+   "blob": "39e05c549b99fc362e5255951e0055fbf62497ca",
+   "path": ".github/workflows/test.yml"
+  },
+  {
+   "blob": "cc282097fd377855e456af817242380088b1c2e9",
+   "path": "Cargo.toml"
+  },
+  {
+   "blob": "4a2550964a3a7011092b2f9fb98fa02edc2ea7c7",
+   "path": "coverage.sh"
+  },
+  {
+   "blob": "a48e0fea66a78103860cf231634fb1d7d91f009e",
+   "path": "examples/asyncdb-async-std/Cargo.toml"
+  },
+  {
+   "blob": "b04eb67bd6ec96fb291664a051d675d32c4d0e61",
+   "path": "examples/asyncdb-tokio/Cargo.toml"
+  },
+  {
+   "blob": "b9b9afee8c65cebc7439a17d67802109223154af",
+   "path": "examples/build_examples.sh"
+  },
+  {
+   "blob": "6c22898b49c379684c889852f1c0c9796a073464",
+   "path": "examples/kvserver/Cargo.toml"
+  },
+  {
+   "blob": "4d7a1c2838ad0182e7e8a02cffae408db38e3919",
+   "path": "examples/leveldb-tool/Cargo.toml"
+  },
+  {
+   "blob": "874cc62014dc97b276e1998c75c9507b9c88f3bb",
+   "path": "examples/mcpe/Cargo.toml"
+  },
+  {
+   "blob": "4de4b5cd4437c9309fa0c548d7d67667b9e489b0",
+   "path": "examples/stresstest/Cargo.toml"
+  },
+  {
+   "blob": "273310ae25814a7f4e0e54703515ecd809f49709",
+   "path": "examples/word-analyze/Cargo.toml"
+  },
+  {
+   "blob": "5e38414bebdf2276a84d729911a6933c27e268de",
+   "path": "examples/write-a-lot/Cargo.toml"
+  }
+ ],
+ "inputs_fingerprint": "37fbbbd14ad90675b1f109857bb6b70965773e69fc4defc50103c1185a168c87",
+ "instances": [
+  {
+   "commit": null,
+   "component": "pkg:cargo/async-std",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/async-std#",
+   "purl": "pkg:cargo/async-std",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/bencher",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/bencher#",
+   "purl": "pkg:cargo/bencher",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/bytes",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/bytes#",
+   "purl": "pkg:cargo/bytes",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/canteen",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/canteen#",
+   "purl": "pkg:cargo/canteen",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/crc32c",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/crc32c#",
+   "purl": "pkg:cargo/crc32c",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/errno",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/errno#",
+   "purl": "pkg:cargo/errno",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/fs2",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/fs2#",
+   "purl": "pkg:cargo/fs2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/integer-encoding",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/integer-encoding#",
+   "purl": "pkg:cargo/integer-encoding",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/miniz_oxide",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/miniz_oxide#",
+   "purl": "pkg:cargo/miniz_oxide",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/rand",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/rand#",
+   "purl": "pkg:cargo/rand",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/snap",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/snap#",
+   "purl": "pkg:cargo/snap",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/time-test",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/time-test#",
+   "purl": "pkg:cargo/time-test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/tokio",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/tokio#",
+   "purl": "pkg:cargo/tokio",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/awk#shell",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cargo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cargo#shell",
+   "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/find",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/find#shell",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xdg-open",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xdg-open#shell",
+   "purl": "pkg:command/xdg-open",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions-rs/cargo",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions-rs/cargo@v1#",
+   "purl": "pkg:github/actions-rs/cargo@v1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions-rs/cargo",
+   "version": "v1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions-rs/toolchain",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions-rs/toolchain@v1#",
+   "purl": "pkg:github/actions-rs/toolchain@v1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions-rs/toolchain",
+   "version": "v1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@v2#",
+   "purl": "pkg:github/actions/checkout@v2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "v2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/rusty-leveldb",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/rusty-leveldb@4.0.2#",
+   "purl": "pkg:local/rusty-leveldb@4.0.2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "4.0.2"
+  }
+ ],
+ "issues": [
+  {
+   "kind": "missing_lock",
+   "locator": null,
+   "message": "no lockfile at Cargo.lock",
+   "path": "Cargo.lock"
+  }
+ ],
+ "projects": [
+  {
+   "directory": ".",
+   "ecosystem": "cargo",
+   "id": ".:cargo"
+  },
+  {
+   "directory": ".",
+   "ecosystem": "generic",
+   "id": ".:repo"
+  },
+  {
+   "directory": "examples/asyncdb-async-std",
+   "ecosystem": "cargo",
+   "id": "examples/asyncdb-async-std:cargo"
+  },
+  {
+   "directory": "examples/asyncdb-tokio",
+   "ecosystem": "cargo",
+   "id": "examples/asyncdb-tokio:cargo"
+  },
+  {
+   "directory": "examples/kvserver",
+   "ecosystem": "cargo",
+   "id": "examples/kvserver:cargo"
+  },
+  {
+   "directory": "examples/leveldb-tool",
+   "ecosystem": "cargo",
+   "id": "examples/leveldb-tool:cargo"
+  },
+  {
+   "directory": "examples/mcpe",
+   "ecosystem": "cargo",
+   "id": "examples/mcpe:cargo"
+  },
+  {
+   "directory": "examples/stresstest",
+   "ecosystem": "cargo",
+   "id": "examples/stresstest:cargo"
+  },
+  {
+   "directory": "examples/word-analyze",
+   "ecosystem": "cargo",
+   "id": "examples/word-analyze:cargo"
+  },
+  {
+   "directory": "examples/write-a-lot",
+   "ecosystem": "cargo",
+   "id": "examples/write-a-lot:cargo"
+  }
+ ],
+ "repository": "laputa-systems/leveldb-rs",
+ "schema": 1,
+ "tags": [
+  "fork",
+  "library",
+  "rust"
+ ]
+}

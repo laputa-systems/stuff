@@ -289,6 +289,12 @@
    "purl": "pkg:command/install-tmux-ref.sh"
   },
   {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
    "display_name": "ln",
    "ecosystem": "command",
    "name": "ln",
@@ -347,6 +353,12 @@
    "ecosystem": "command",
    "name": "sed",
    "purl": "pkg:command/sed"
+  },
+  {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
   },
   {
    "display_name": "sha256sum",
@@ -433,16 +445,16 @@
    "purl": "pkg:local/tm"
   },
   {
-   "display_name": "apt/build-essential",
-   "ecosystem": "system",
-   "name": "apt/build-essential",
-   "purl": "pkg:system/apt/build-essential"
-  },
-  {
    "display_name": "apt/less",
    "ecosystem": "system",
    "name": "apt/less",
    "purl": "pkg:system/apt/less"
+  },
+  {
+   "display_name": "apt/libc6-dev",
+   "ecosystem": "system",
+   "name": "apt/libc6-dev",
+   "purl": "pkg:system/apt/libc6-dev"
   },
   {
    "display_name": "apt/libevent-dev",
@@ -461,6 +473,12 @@
    "ecosystem": "system",
    "name": "apt/libutf8proc-dev",
    "purl": "pkg:system/apt/libutf8proc-dev"
+  },
+  {
+   "display_name": "apt/make",
+   "ecosystem": "system",
+   "name": "apt/make",
+   "purl": "pkg:system/apt/make"
   },
   {
    "display_name": "apt/pkg-config",
@@ -839,6 +857,24 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
+     "locator": "jobs.preflight.steps[1].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
      "locator": "jobs.build.steps[0].uses",
      "path": ".github/workflows/release.yml"
     }
@@ -976,7 +1012,7 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/build-essential#"
+   "to": "pkg:system/apt/less#"
   },
   {
    "condition": null,
@@ -994,7 +1030,7 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/less#"
+   "to": "pkg:system/apt/libc6-dev#"
   },
   {
    "condition": null,
@@ -1066,6 +1102,24 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
+   "to": "pkg:system/apt/make#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L36",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
    "to": "pkg:system/apt/pkg-config#"
   },
   {
@@ -1109,7 +1163,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L90",
+     "locator": "L100",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1145,7 +1199,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L90",
+     "locator": "L100",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1181,7 +1235,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L90",
+     "locator": "L100",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1863,7 +1917,7 @@
  ],
  "inputs": [
   {
-   "blob": "4cf478bba3d78cec635718a74df19a7f8a885c27",
+   "blob": "7634800e52b844091da879ba2e993d739255b996",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -1871,8 +1925,12 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "56c947eb42d116a4732871018f09c65813bdbf4d",
+   "blob": "93d5420de7b3dc57bf8e114e2d0845febcc5bdf8",
    "path": ".github/workflows/release.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "cb88d3b649bf47c960be6adbd7f56648b80c208a",
@@ -1899,7 +1957,7 @@
    "path": "tests/support/install-tmux-ref.sh"
   }
  ],
- "inputs_fingerprint": "0261125bdd996d470d70db286d8c35ca6ecec986000bc655b1164bcfb57b579f",
+ "inputs_fingerprint": "5dcc205bc41b199aa0033377912738b57ac966f11a615846973b08d86bbe5055",
  "instances": [
   {
    "commit": null,
@@ -2515,6 +2573,19 @@
   {
    "commit": null,
    "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/gh#workflow",
@@ -2532,6 +2603,19 @@
    "first_party": false,
    "id": "pkg:command/install-tmux-ref.sh#workflow",
    "purl": "pkg:command/install-tmux-ref.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2597,6 +2681,19 @@
    "first_party": false,
    "id": "pkg:command/mold#dockerfile",
    "purl": "pkg:command/mold",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2675,6 +2772,19 @@
    "first_party": false,
    "id": "pkg:command/sed#workflow",
    "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2765,6 +2875,19 @@
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/test#dockerfile",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
    "purl": "pkg:command/test",
    "registry_url": null,
    "repository_url": null,
@@ -2891,11 +3014,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/build-essential",
+   "component": "pkg:system/apt/less",
    "context": "",
    "first_party": false,
-   "id": "pkg:system/apt/build-essential#",
-   "purl": "pkg:system/apt/build-essential",
+   "id": "pkg:system/apt/less#",
+   "purl": "pkg:system/apt/less",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -2904,11 +3027,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/less",
+   "component": "pkg:system/apt/libc6-dev",
    "context": "",
    "first_party": false,
-   "id": "pkg:system/apt/less#",
-   "purl": "pkg:system/apt/less",
+   "id": "pkg:system/apt/libc6-dev#",
+   "purl": "pkg:system/apt/libc6-dev",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -2948,6 +3071,19 @@
    "first_party": false,
    "id": "pkg:system/apt/libutf8proc-dev#",
    "purl": "pkg:system/apt/libutf8proc-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/make",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/make#",
+   "purl": "pkg:system/apt/make",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",

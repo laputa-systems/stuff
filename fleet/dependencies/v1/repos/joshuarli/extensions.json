@@ -73,6 +73,12 @@
    "purl": "pkg:github/actions/setup-node"
   },
   {
+   "display_name": "actions/upload-artifact",
+   "ecosystem": "github",
+   "name": "actions/upload-artifact",
+   "purl": "pkg:github/actions/upload-artifact"
+  },
+  {
    "display_name": "pnpm/action-setup",
    "ecosystem": "github",
    "name": "pnpm/action-setup",
@@ -107,6 +113,12 @@
    "ecosystem": "npm",
    "name": "@bcoe/v8-coverage",
    "purl": "pkg:npm/%40bcoe/v8-coverage"
+  },
+  {
+   "display_name": "@blazediff/core",
+   "ecosystem": "npm",
+   "name": "@blazediff/core",
+   "purl": "pkg:npm/%40blazediff/core"
   },
   {
    "display_name": "@jridgewell/resolve-uri",
@@ -245,6 +257,12 @@
    "ecosystem": "npm",
    "name": "@oxlint/binding-win32-x64-msvc",
    "purl": "pkg:npm/%40oxlint/binding-win32-x64-msvc"
+  },
+  {
+   "display_name": "@polka/url",
+   "ecosystem": "npm",
+   "name": "@polka/url",
+   "purl": "pkg:npm/%40polka/url"
   },
   {
    "display_name": "@rolldown/binding-android-arm-eabi",
@@ -439,6 +457,18 @@
    "purl": "pkg:npm/%40types/node"
   },
   {
+   "display_name": "@vitest/browser",
+   "ecosystem": "npm",
+   "name": "@vitest/browser",
+   "purl": "pkg:npm/%40vitest/browser"
+  },
+  {
+   "display_name": "@vitest/browser-playwright",
+   "ecosystem": "npm",
+   "name": "@vitest/browser-playwright",
+   "purl": "pkg:npm/%40vitest/browser-playwright"
+  },
+  {
    "display_name": "@vitest/coverage-v8",
    "ecosystem": "npm",
    "name": "@vitest/coverage-v8",
@@ -463,10 +493,28 @@
    "purl": "pkg:npm/%40vitest/mocker"
   },
   {
+   "display_name": "@vitest/pretty-format",
+   "ecosystem": "npm",
+   "name": "@vitest/pretty-format",
+   "purl": "pkg:npm/%40vitest/pretty-format"
+  },
+  {
    "display_name": "@vitest/spy",
    "ecosystem": "npm",
    "name": "@vitest/spy",
    "purl": "pkg:npm/%40vitest/spy"
+  },
+  {
+   "display_name": "@vitest/ui",
+   "ecosystem": "npm",
+   "name": "@vitest/ui",
+   "purl": "pkg:npm/%40vitest/ui"
+  },
+  {
+   "display_name": "@vitest/utils",
+   "ecosystem": "npm",
+   "name": "@vitest/utils",
+   "purl": "pkg:npm/%40vitest/utils"
   },
   {
    "display_name": "assertion-error",
@@ -485,6 +533,12 @@
    "ecosystem": "npm",
    "name": "chai",
    "purl": "pkg:npm/chai"
+  },
+  {
+   "display_name": "convert-source-map",
+   "ecosystem": "npm",
+   "name": "convert-source-map",
+   "purl": "pkg:npm/convert-source-map"
   },
   {
    "display_name": "detect-libc",
@@ -527,6 +581,18 @@
    "ecosystem": "npm",
    "name": "fdir",
    "purl": "pkg:npm/fdir"
+  },
+  {
+   "display_name": "fflate",
+   "ecosystem": "npm",
+   "name": "fflate",
+   "purl": "pkg:npm/fflate"
+  },
+  {
+   "display_name": "flatted",
+   "ecosystem": "npm",
+   "name": "flatted",
+   "purl": "pkg:npm/flatted"
   },
   {
    "display_name": "fsevents",
@@ -625,6 +691,12 @@
    "purl": "pkg:npm/magicast"
   },
   {
+   "display_name": "mrmime",
+   "ecosystem": "npm",
+   "name": "mrmime",
+   "purl": "pkg:npm/mrmime"
+  },
+  {
    "display_name": "nanoid",
    "ecosystem": "npm",
    "name": "nanoid",
@@ -641,6 +713,12 @@
    "ecosystem": "npm",
    "name": "oxlint",
    "purl": "pkg:npm/oxlint"
+  },
+  {
+   "display_name": "pathe",
+   "ecosystem": "npm",
+   "name": "pathe",
+   "purl": "pkg:npm/pathe"
   },
   {
    "display_name": "picocolors",
@@ -667,6 +745,12 @@
    "purl": "pkg:npm/playwright-core"
   },
   {
+   "display_name": "pngjs",
+   "ecosystem": "npm",
+   "name": "pngjs",
+   "purl": "pkg:npm/pngjs"
+  },
+  {
    "display_name": "postcss",
    "ecosystem": "npm",
    "name": "postcss",
@@ -677,6 +761,12 @@
    "ecosystem": "npm",
    "name": "rolldown",
    "purl": "pkg:npm/rolldown"
+  },
+  {
+   "display_name": "sirv",
+   "ecosystem": "npm",
+   "name": "sirv",
+   "purl": "pkg:npm/sirv"
   },
   {
    "display_name": "source-map-js",
@@ -715,6 +805,12 @@
    "purl": "pkg:npm/tinyrainbow"
   },
   {
+   "display_name": "totalist",
+   "ecosystem": "npm",
+   "name": "totalist",
+   "purl": "pkg:npm/totalist"
+  },
+  {
    "display_name": "tsrs",
    "ecosystem": "npm",
    "name": "tsrs",
@@ -743,6 +839,12 @@
    "ecosystem": "npm",
    "name": "why-is-node-running",
    "purl": "pkg:npm/why-is-node-running"
+  },
+  {
+   "display_name": "ws",
+   "ecosystem": "npm",
+   "name": "ws",
+   "purl": "pkg:npm/ws"
   },
   {
    "display_name": "pnpm",
@@ -793,6 +895,24 @@
    "constraint": "5.0.5",
    "evidence": [
     {
+     "locator": "importers[.].devDependencies.'@vitest/browser-playwright'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": ".:npm",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "5.0.5",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40vitest/browser-playwright@5.0.5#(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)"
+  },
+  {
+   "condition": null,
+   "constraint": "5.0.5",
+   "evidence": [
+    {
      "locator": "importers[.].devDependencies.'@vitest/coverage-v8'",
      "path": "pnpm-lock.yaml"
     }
@@ -804,7 +924,7 @@
    "resolved_version": "5.0.5",
    "scope": "dev",
    "source_kind": "registry",
-   "to": "pkg:npm/%40vitest/coverage-v8@5.0.5#(vitest@5.0.5)"
+   "to": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)"
   },
   {
    "condition": null,
@@ -930,7 +1050,7 @@
    "resolved_version": "5.0.5",
    "scope": "dev",
    "source_kind": "registry",
-   "to": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))"
+   "to": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))"
   },
   {
    "condition": null,
@@ -957,42 +1077,6 @@
     {
      "locator": "jobs.installed-browser.steps[0].uses",
      "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
-  },
-  {
-   "condition": null,
-   "constraint": "v7.0.1",
-   "evidence": [
-    {
-     "locator": "jobs.check.steps[0].uses",
-     "path": ".github/workflows/onefile.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
-  },
-  {
-   "condition": null,
-   "constraint": "v7.0.1",
-   "evidence": [
-    {
-     "locator": "jobs.check.steps[0].uses",
-     "path": ".github/workflows/x-bookmarks.yml"
     }
    ],
    "from": ".:repo",
@@ -1042,39 +1126,39 @@
   },
   {
    "condition": null,
-   "constraint": "v7.1.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.check.steps[2].uses",
-     "path": ".github/workflows/onefile.yml"
+     "locator": "jobs.installed-browser.steps[9].uses",
+     "path": ".github/workflows/ci.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "949feb2413d6458794dcd2491c4babbbce0c15c1",
+   "resolved_version": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1#"
+   "to": "pkg:github/actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a#"
   },
   {
    "condition": null,
-   "constraint": "v7.1.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.check.steps[2].uses",
-     "path": ".github/workflows/x-bookmarks.yml"
+     "locator": "jobs.installed-browser.steps[12].uses",
+     "path": ".github/workflows/ci.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "949feb2413d6458794dcd2491c4babbbce0c15c1",
+   "resolved_version": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1#"
+   "to": "pkg:github/actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a#"
   },
   {
    "condition": null,
@@ -1101,42 +1185,6 @@
     {
      "locator": "jobs.installed-browser.steps[1].uses",
      "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "73e46992e05b19abd31f2f3c20e0e7370d762115",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115#"
-  },
-  {
-   "condition": null,
-   "constraint": "v6.1.1",
-   "evidence": [
-    {
-     "locator": "jobs.check.steps[1].uses",
-     "path": ".github/workflows/onefile.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "73e46992e05b19abd31f2f3c20e0e7370d762115",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115#"
-  },
-  {
-   "condition": null,
-   "constraint": "v6.1.1",
-   "evidence": [
-    {
-     "locator": "jobs.check.steps[1].uses",
-     "path": ".github/workflows/x-bookmarks.yml"
     }
    ],
    "from": ".:repo",
@@ -1369,137 +1417,65 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@vitest/coverage-v8@5.0.5(vitest@5.0.5)'].dependencies.'@bcoe/v8-coverage'",
+     "locator": "snapshots['@vitest/browser-playwright@5.0.5(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.'@vitest/browser'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(vitest@5.0.5)",
+   "from": "pkg:npm/%40vitest/browser-playwright@5.0.5#(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.2",
+   "resolved_version": "5.0.5",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/%40bcoe/v8-coverage@1.0.2#"
+   "to": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@vitest/coverage-v8@5.0.5(vitest@5.0.5)'].dependencies.'@vitest/istanbul-lib-coverage'",
+     "locator": "snapshots['@vitest/browser-playwright@5.0.5(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.'@vitest/mocker'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(vitest@5.0.5)",
+   "from": "pkg:npm/%40vitest/browser-playwright@5.0.5#(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.2",
+   "resolved_version": "5.0.5",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/%40vitest/istanbul-lib-coverage@1.0.2#"
+   "to": "pkg:npm/%40vitest/mocker@5.0.5#(vite@8.3.2(@types/node@26.6.2))"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@vitest/coverage-v8@5.0.5(vitest@5.0.5)'].dependencies.'@vitest/istanbul-lib-report'",
+     "locator": "snapshots['@vitest/browser-playwright@5.0.5(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.playwright",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(vitest@5.0.5)",
+   "from": "pkg:npm/%40vitest/browser-playwright@5.0.5#(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.2",
+   "resolved_version": "1.64.1",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/%40vitest/istanbul-lib-report@1.0.2#"
+   "to": "pkg:npm/playwright@1.64.1#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@vitest/coverage-v8@5.0.5(vitest@5.0.5)'].dependencies.ast-v8-to-istanbul",
+     "locator": "snapshots['@vitest/browser-playwright@5.0.5(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.tinyrainbow",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(vitest@5.0.5)",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.7",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/ast-v8-to-istanbul@1.0.7#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@vitest/coverage-v8@5.0.5(vitest@5.0.5)'].dependencies.magicast",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(vitest@5.0.5)",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.5.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/magicast@0.5.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@vitest/coverage-v8@5.0.5(vitest@5.0.5)'].dependencies.obug",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(vitest@5.0.5)",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/obug@3.0.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@vitest/coverage-v8@5.0.5(vitest@5.0.5)'].dependencies.std-env",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(vitest@5.0.5)",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "4.3.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/std-env@4.3.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@vitest/coverage-v8@5.0.5(vitest@5.0.5)'].dependencies.tinyrainbow",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(vitest@5.0.5)",
+   "from": "pkg:npm/%40vitest/browser-playwright@5.0.5#(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -1513,18 +1489,378 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@vitest/coverage-v8@5.0.5(vitest@5.0.5)'].dependencies.vitest",
+     "locator": "snapshots['@vitest/browser-playwright@5.0.5(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.vitest",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(vitest@5.0.5)",
+   "from": "pkg:npm/%40vitest/browser-playwright@5.0.5#(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "5.0.5",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))"
+   "to": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/browser@5.0.5(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.'@blazediff/core'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.10.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40blazediff/core@1.10.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/browser@5.0.5(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.'@vitest/mocker'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40vitest/mocker@5.0.5#(vite@8.3.2(@types/node@26.6.2))"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/browser@5.0.5(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.'@vitest/ui'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40vitest/ui@5.0.5#(vitest@5.0.5)"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/browser@5.0.5(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.'@vitest/utils'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40vitest/utils@5.0.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/browser@5.0.5(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.magic-string",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.4.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/magic-string@1.4.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/browser@5.0.5(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.pngjs",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "7.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/pngjs@7.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/browser@5.0.5(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.sirv",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/sirv@3.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/browser@5.0.5(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.tinyrainbow",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.2.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/tinyrainbow@3.2.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/browser@5.0.5(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.vitest",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/browser@5.0.5(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)'].dependencies.ws",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "8.23.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/ws@8.23.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/coverage-v8@5.0.5(@vitest/browser@5.0.5)(vitest@5.0.5)'].dependencies.'@bcoe/v8-coverage'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40bcoe/v8-coverage@1.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/coverage-v8@5.0.5(@vitest/browser@5.0.5)(vitest@5.0.5)'].optionalDependencies.'@vitest/browser'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.5",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/coverage-v8@5.0.5(@vitest/browser@5.0.5)(vitest@5.0.5)'].dependencies.'@vitest/istanbul-lib-coverage'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40vitest/istanbul-lib-coverage@1.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/coverage-v8@5.0.5(@vitest/browser@5.0.5)(vitest@5.0.5)'].dependencies.'@vitest/istanbul-lib-report'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40vitest/istanbul-lib-report@1.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/coverage-v8@5.0.5(@vitest/browser@5.0.5)(vitest@5.0.5)'].dependencies.ast-v8-to-istanbul",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/ast-v8-to-istanbul@1.0.7#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/coverage-v8@5.0.5(@vitest/browser@5.0.5)(vitest@5.0.5)'].dependencies.magicast",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.5.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/magicast@0.5.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/coverage-v8@5.0.5(@vitest/browser@5.0.5)(vitest@5.0.5)'].dependencies.obug",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/obug@3.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/coverage-v8@5.0.5(@vitest/browser@5.0.5)(vitest@5.0.5)'].dependencies.std-env",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "4.3.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/std-env@4.3.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/coverage-v8@5.0.5(@vitest/browser@5.0.5)(vitest@5.0.5)'].dependencies.tinyrainbow",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.2.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/tinyrainbow@3.2.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/coverage-v8@5.0.5(@vitest/browser@5.0.5)(vitest@5.0.5)'].dependencies.vitest",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))"
   },
   {
    "condition": null,
@@ -1633,6 +1969,204 @@
    "scope": "optional",
    "source_kind": "registry",
    "to": "pkg:npm/vite@8.3.2#(@types/node@26.6.2)"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/pretty-format@5.0.5'].dependencies.tinyrainbow",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/pretty-format@5.0.5#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.2.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/tinyrainbow@3.2.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/ui@5.0.5(vitest@5.0.5)'].dependencies.'@vitest/utils'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/ui@5.0.5#(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40vitest/utils@5.0.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/ui@5.0.5(vitest@5.0.5)'].dependencies.fflate",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/ui@5.0.5#(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.8.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/fflate@0.8.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/ui@5.0.5(vitest@5.0.5)'].dependencies.flatted",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/ui@5.0.5#(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.4.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/flatted@3.4.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/ui@5.0.5(vitest@5.0.5)'].dependencies.pathe",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/ui@5.0.5#(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/pathe@2.0.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/ui@5.0.5(vitest@5.0.5)'].dependencies.sirv",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/ui@5.0.5#(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/sirv@3.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/ui@5.0.5(vitest@5.0.5)'].dependencies.tinyrainbow",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/ui@5.0.5#(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.2.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/tinyrainbow@3.2.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/ui@5.0.5(vitest@5.0.5)'].dependencies.vitest",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/ui@5.0.5#(vitest@5.0.5)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/utils@5.0.5'].dependencies.'@vitest/pretty-format'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/utils@5.0.5#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40vitest/pretty-format@5.0.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/utils@5.0.5'].dependencies.convert-source-map",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/utils@5.0.5#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/convert-source-map@2.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@vitest/utils@5.0.5'].dependencies.tinyrainbow",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40vitest/utils@5.0.5#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.2.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/tinyrainbow@3.2.0#"
   },
   {
    "condition": null,
@@ -2737,6 +3271,60 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "snapshots[sirv@3.0.2].dependencies.'@polka/url'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/sirv@3.0.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.0-next.29",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40polka/url@1.0.0-next.29#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[sirv@3.0.2].dependencies.mrmime",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/sirv@3.0.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/mrmime@2.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[sirv@3.0.2].dependencies.totalist",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/sirv@3.0.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/totalist@3.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "snapshots[tinyglobby@0.2.17].dependencies.fdir",
      "path": "pnpm-lock.yaml"
     }
@@ -3043,11 +3631,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.'@types/chai'",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.'@types/chai'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3061,11 +3649,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].optionalDependencies.'@types/node'",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].optionalDependencies.'@types/node'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3079,29 +3667,47 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].optionalDependencies.'@vitest/coverage-v8'",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].optionalDependencies.'@vitest/browser-playwright'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "5.0.5",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:npm/%40vitest/coverage-v8@5.0.5#(vitest@5.0.5)"
+   "to": "pkg:npm/%40vitest/browser-playwright@5.0.5#(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.'@vitest/mocker'",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].optionalDependencies.'@vitest/coverage-v8'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.5",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.'@vitest/mocker'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3115,11 +3721,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.chai",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].optionalDependencies.'@vitest/ui'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.5",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40vitest/ui@5.0.5#(vitest@5.0.5)"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.chai",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3133,11 +3757,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.es-module-lexer",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.es-module-lexer",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3151,11 +3775,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.expect-type",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.expect-type",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3169,11 +3793,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.magic-string",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.magic-string",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3187,11 +3811,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.obug",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.obug",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3205,11 +3829,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.picomatch",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.picomatch",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3223,11 +3847,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.std-env",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.std-env",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3241,11 +3865,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.tinybench",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.tinybench",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3259,11 +3883,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.tinyexec",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.tinyexec",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3277,11 +3901,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.tinyglobby",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.tinyglobby",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3295,11 +3919,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.vite",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.vite",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3313,11 +3937,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.why-is-node-running",
+     "locator": "snapshots['vitest@5.0.5(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))'].dependencies.why-is-node-running",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "from": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3329,27 +3953,19 @@
  ],
  "inputs": [
   {
-   "blob": "9c769f1d19b025cab792ad3ff50eace3bb10ef05",
+   "blob": "53da67ec16c42119a556679e681009f2f3f2c419",
    "path": ".github/workflows/ci.yml"
-  },
-  {
-   "blob": "004879a81280b047e1021da6cb5df5dc8a9b060e",
-   "path": ".github/workflows/onefile.yml"
-  },
-  {
-   "blob": "330f21105ec8cbf71236ee6ca3f02fd3847e5f05",
-   "path": ".github/workflows/x-bookmarks.yml"
   },
   {
    "blob": "99fbea3b64acc70a2f5c0c2475e441b76e9e17f5",
    "path": "Makefile"
   },
   {
-   "blob": "c2a7fa82809be1a6cdea5a9ec31a9d95fc0585b8",
+   "blob": "29874a5bb534ffc55cd73a52c85d4b889af74a1a",
    "path": "package.json"
   },
   {
-   "blob": "679ccc128de3d8b5e4640b8b3bf051c980d6bc8f",
+   "blob": "e2c3b338964abe29512a11f19ac2ee1cc2fa4834",
    "path": "pnpm-lock.yaml"
   },
   {
@@ -3381,7 +3997,7 @@
    "path": "scripts/build-extensions.mjs"
   },
   {
-   "blob": "ae373e2de61368b283cda00f78b652551d83e572",
+   "blob": "1dfe0b4e199f30425eef76f8f712a23e25c7bfe0",
    "path": "scripts/generate-assets.mjs"
   },
   {
@@ -3409,11 +4025,11 @@
    "path": "scripts/workloads/onefile-assemble.mjs"
   },
   {
-   "blob": "e14bcc529ceddfe6e40eee38e38229b61fbb525d",
+   "blob": "dce39664d24327b567fbb35e41d69fc425daaed1",
    "path": "scripts/workloads/x-export.mjs"
   }
  ],
- "inputs_fingerprint": "12921434bd95f976e00ef09db279426b5620b40e0969cd245e3cbb841c9bcd82",
+ "inputs_fingerprint": "b2dbf3513d1ec09eb0f4eb9679a62dd556c2d926a8242eec59677dcfa16efb5e",
  "instances": [
   {
    "commit": null,
@@ -3585,6 +4201,19 @@
    "version": "949feb2413d6458794dcd2491c4babbbce0c15c1"
   },
   {
+   "commit": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+   "component": "pkg:github/actions/upload-artifact",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a#",
+   "purl": "pkg:github/actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/upload-artifact",
+   "version": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+  },
+  {
    "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
    "component": "pkg:github/pnpm/action-setup",
    "context": "",
@@ -3661,6 +4290,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40blazediff/core",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40blazediff/core@1.10.0#",
+   "purl": "pkg:npm/%40blazediff/core@1.10.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.10.0"
   },
   {
    "commit": null,
@@ -3960,6 +4602,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.93.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40polka/url",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40polka/url@1.0.0-next.29#",
+   "purl": "pkg:npm/%40polka/url@1.0.0-next.29",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.0-next.29"
   },
   {
    "commit": null,
@@ -4379,6 +5034,58 @@
   },
   {
    "commit": null,
+   "component": "pkg:npm/%40vitest/browser-playwright",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40vitest/browser-playwright@5.0.5#",
+   "purl": "pkg:npm/%40vitest/browser-playwright@5.0.5",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "5.0.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40vitest/browser-playwright",
+   "context": "(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "first_party": false,
+   "id": "pkg:npm/%40vitest/browser-playwright@5.0.5#(playwright@1.64.1)(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "purl": "pkg:npm/%40vitest/browser-playwright@5.0.5",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "5.0.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40vitest/browser",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40vitest/browser@5.0.5#",
+   "purl": "pkg:npm/%40vitest/browser@5.0.5",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "5.0.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40vitest/browser",
+   "context": "(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "first_party": false,
+   "id": "pkg:npm/%40vitest/browser@5.0.5#(vite@8.3.2(@types/node@26.6.2))(vitest@5.0.5)",
+   "purl": "pkg:npm/%40vitest/browser@5.0.5",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "5.0.5"
+  },
+  {
+   "commit": null,
    "component": "pkg:npm/%40vitest/coverage-v8",
    "context": "",
    "first_party": false,
@@ -4393,9 +5100,9 @@
   {
    "commit": null,
    "component": "pkg:npm/%40vitest/coverage-v8",
-   "context": "(vitest@5.0.5)",
+   "context": "(@vitest/browser@5.0.5)(vitest@5.0.5)",
    "first_party": false,
-   "id": "pkg:npm/%40vitest/coverage-v8@5.0.5#(vitest@5.0.5)",
+   "id": "pkg:npm/%40vitest/coverage-v8@5.0.5#(@vitest/browser@5.0.5)(vitest@5.0.5)",
    "purl": "pkg:npm/%40vitest/coverage-v8@5.0.5",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
@@ -4457,11 +5164,63 @@
   },
   {
    "commit": null,
+   "component": "pkg:npm/%40vitest/pretty-format",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40vitest/pretty-format@5.0.5#",
+   "purl": "pkg:npm/%40vitest/pretty-format@5.0.5",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "5.0.5"
+  },
+  {
+   "commit": null,
    "component": "pkg:npm/%40vitest/spy",
    "context": "",
    "first_party": false,
    "id": "pkg:npm/%40vitest/spy@5.0.5#",
    "purl": "pkg:npm/%40vitest/spy@5.0.5",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "5.0.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40vitest/ui",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40vitest/ui@5.0.5#",
+   "purl": "pkg:npm/%40vitest/ui@5.0.5",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "5.0.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40vitest/ui",
+   "context": "(vitest@5.0.5)",
+   "first_party": false,
+   "id": "pkg:npm/%40vitest/ui@5.0.5#(vitest@5.0.5)",
+   "purl": "pkg:npm/%40vitest/ui@5.0.5",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "5.0.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40vitest/utils",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40vitest/utils@5.0.5#",
+   "purl": "pkg:npm/%40vitest/utils@5.0.5",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
@@ -4506,6 +5265,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "6.3.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/convert-source-map",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/convert-source-map@2.0.0#",
+   "purl": "pkg:npm/convert-source-map@2.0.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.0.0"
   },
   {
    "commit": null,
@@ -4610,6 +5382,32 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "6.5.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/fflate",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/fflate@0.8.3#",
+   "purl": "pkg:npm/fflate@0.8.3",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.8.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/flatted",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/flatted@3.4.4#",
+   "purl": "pkg:npm/flatted@3.4.4",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.4.4"
   },
   {
    "commit": null,
@@ -4821,6 +5619,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:npm/mrmime",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/mrmime@2.0.1#",
+   "purl": "pkg:npm/mrmime@2.0.1",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.0.1"
+  },
+  {
+   "commit": null,
    "component": "pkg:npm/nanoid",
    "context": "",
    "first_party": false,
@@ -4857,6 +5668,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.93.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/pathe",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/pathe@2.0.3#",
+   "purl": "pkg:npm/pathe@2.0.3",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.0.3"
   },
   {
    "commit": null,
@@ -4912,6 +5736,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:npm/pngjs",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/pngjs@7.0.0#",
+   "purl": "pkg:npm/pngjs@7.0.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "7.0.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:npm/postcss",
    "context": "",
    "first_party": false,
@@ -4935,6 +5772,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.2.12"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/sirv",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/sirv@3.0.2#",
+   "purl": "pkg:npm/sirv@3.0.2",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.0.2"
   },
   {
    "commit": null,
@@ -5016,6 +5866,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:npm/totalist",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/totalist@3.0.1#",
+   "purl": "pkg:npm/totalist@3.0.1",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.0.1"
+  },
+  {
+   "commit": null,
    "component": "pkg:npm/tsrs",
    "context": "",
    "first_party": false,
@@ -5082,9 +5945,9 @@
   {
    "commit": null,
    "component": "pkg:npm/vitest",
-   "context": "(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "context": "(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "first_party": false,
-   "id": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
+   "id": "pkg:npm/vitest@5.0.5#(@types/node@26.6.2)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.2(@types/node@26.6.2))",
    "purl": "pkg:npm/vitest@5.0.5",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
@@ -5104,6 +5967,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "3.2.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/ws",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/ws@8.23.0#",
+   "purl": "pkg:npm/ws@8.23.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "8.23.0"
   },
   {
    "commit": null,

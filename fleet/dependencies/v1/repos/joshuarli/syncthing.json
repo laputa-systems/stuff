@@ -205,6 +205,12 @@
    "purl": "pkg:command/inspect"
   },
   {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
    "display_name": "load_rc_config",
    "ecosystem": "command",
    "name": "load_rc_config",
@@ -3473,8 +3479,12 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "6590be509e17bc8eaef640c4113eb9b8fc1fe364",
+   "blob": "f07db6ee2685518eff7432c8a678133bcf900ea7",
    "path": ".github/workflows/prerelease.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "106fc931bcc82b9a6ab7572e6b1ae5a36487a23d",
@@ -3597,7 +3607,7 @@
    "path": "test/folders.sh"
   }
  ],
- "inputs_fingerprint": "4b12e134dc40dc609c09190ca6eb5399d1dd0119dbd2a08bb81364a319d6869d",
+ "inputs_fingerprint": "56269053b8c1bd5ec5f5cd3a9ccdef5a2f4091b543e59432abf8eeb7544f6f86",
  "instances": [
   {
    "commit": null,
@@ -3979,6 +3989,19 @@
   {
    "commit": null,
    "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/gh#workflow",
@@ -4113,6 +4136,19 @@
    "first_party": false,
    "id": "pkg:command/inspect#workflow",
    "purl": "pkg:command/inspect",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

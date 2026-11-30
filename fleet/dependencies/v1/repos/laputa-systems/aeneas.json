@@ -1,0 +1,2712 @@
+{
+ "components": [
+  {
+   "display_name": "elan-init.sh",
+   "ecosystem": "artifact",
+   "name": "elan-init.sh",
+   "purl": "pkg:artifact/elan-init.sh?download_url=https%3A%2F%2Fraw.githubusercontent.com%2Fleanprover%2Felan%2Fmaster%2Felan-init.sh"
+  },
+  {
+   "display_name": "Holmake",
+   "ecosystem": "command",
+   "name": "Holmake",
+   "purl": "pkg:command/Holmake"
+  },
+  {
+   "display_name": "aeneas",
+   "ecosystem": "command",
+   "name": "aeneas",
+   "purl": "pkg:command/aeneas"
+  },
+  {
+   "display_name": "basename",
+   "ecosystem": "command",
+   "name": "basename",
+   "purl": "pkg:command/basename"
+  },
+  {
+   "display_name": "bash",
+   "ecosystem": "command",
+   "name": "bash",
+   "purl": "pkg:command/bash"
+  },
+  {
+   "display_name": "cargo",
+   "ecosystem": "command",
+   "name": "cargo",
+   "purl": "pkg:command/cargo"
+  },
+  {
+   "display_name": "cat",
+   "ecosystem": "command",
+   "name": "cat",
+   "purl": "pkg:command/cat"
+  },
+  {
+   "display_name": "check-charon-install.sh",
+   "ecosystem": "command",
+   "name": "check-charon-install.sh",
+   "purl": "pkg:command/check-charon-install.sh"
+  },
+  {
+   "display_name": "chmod",
+   "ecosystem": "command",
+   "name": "chmod",
+   "purl": "pkg:command/chmod"
+  },
+  {
+   "display_name": "coq_makefile",
+   "ecosystem": "command",
+   "name": "coq_makefile",
+   "purl": "pkg:command/coq_makefile"
+  },
+  {
+   "display_name": "cp",
+   "ecosystem": "command",
+   "name": "cp",
+   "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "command",
+   "name": "curl",
+   "purl": "pkg:command/curl"
+  },
+  {
+   "display_name": "cut",
+   "ecosystem": "command",
+   "name": "cut",
+   "purl": "pkg:command/cut"
+  },
+  {
+   "display_name": "date",
+   "ecosystem": "command",
+   "name": "date",
+   "purl": "pkg:command/date"
+  },
+  {
+   "display_name": "dune",
+   "ecosystem": "command",
+   "name": "dune",
+   "purl": "pkg:command/dune"
+  },
+  {
+   "display_name": "echo",
+   "ecosystem": "command",
+   "name": "echo",
+   "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "elan",
+   "ecosystem": "command",
+   "name": "elan",
+   "purl": "pkg:command/elan"
+  },
+  {
+   "display_name": "find",
+   "ecosystem": "command",
+   "name": "find",
+   "purl": "pkg:command/find"
+  },
+  {
+   "display_name": "gh",
+   "ecosystem": "command",
+   "name": "gh",
+   "purl": "pkg:command/gh"
+  },
+  {
+   "display_name": "git",
+   "ecosystem": "command",
+   "name": "git",
+   "purl": "pkg:command/git"
+  },
+  {
+   "display_name": "grep",
+   "ecosystem": "command",
+   "name": "grep",
+   "purl": "pkg:command/grep"
+  },
+  {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
+   "display_name": "lake",
+   "ecosystem": "command",
+   "name": "lake",
+   "purl": "pkg:command/lake"
+  },
+  {
+   "display_name": "ln",
+   "ecosystem": "command",
+   "name": "ln",
+   "purl": "pkg:command/ln"
+  },
+  {
+   "display_name": "make",
+   "ecosystem": "command",
+   "name": "make",
+   "purl": "pkg:command/make"
+  },
+  {
+   "display_name": "mkdir",
+   "ecosystem": "command",
+   "name": "mkdir",
+   "purl": "pkg:command/mkdir"
+  },
+  {
+   "display_name": "mktemp",
+   "ecosystem": "command",
+   "name": "mktemp",
+   "purl": "pkg:command/mktemp"
+  },
+  {
+   "display_name": "nix",
+   "ecosystem": "command",
+   "name": "nix",
+   "purl": "pkg:command/nix"
+  },
+  {
+   "display_name": "nix-hash",
+   "ecosystem": "command",
+   "name": "nix-hash",
+   "purl": "pkg:command/nix-hash"
+  },
+  {
+   "display_name": "notdir",
+   "ecosystem": "command",
+   "name": "notdir",
+   "purl": "pkg:command/notdir"
+  },
+  {
+   "display_name": "printf",
+   "ecosystem": "command",
+   "name": "printf",
+   "purl": "pkg:command/printf"
+  },
+  {
+   "display_name": "python3",
+   "ecosystem": "command",
+   "name": "python3",
+   "purl": "pkg:command/python3"
+  },
+  {
+   "display_name": "rm",
+   "ecosystem": "command",
+   "name": "rm",
+   "purl": "pkg:command/rm"
+  },
+  {
+   "display_name": "rustfmt",
+   "ecosystem": "command",
+   "name": "rustfmt",
+   "purl": "pkg:command/rustfmt"
+  },
+  {
+   "display_name": "sed",
+   "ecosystem": "command",
+   "name": "sed",
+   "purl": "pkg:command/sed"
+  },
+  {
+   "display_name": "seq",
+   "ecosystem": "command",
+   "name": "seq",
+   "purl": "pkg:command/seq"
+  },
+  {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
+  },
+  {
+   "display_name": "sha256sum",
+   "ecosystem": "command",
+   "name": "sha256sum",
+   "purl": "pkg:command/sha256sum"
+  },
+  {
+   "display_name": "sleep",
+   "ecosystem": "command",
+   "name": "sleep",
+   "purl": "pkg:command/sleep"
+  },
+  {
+   "display_name": "sort",
+   "ecosystem": "command",
+   "name": "sort",
+   "purl": "pkg:command/sort"
+  },
+  {
+   "display_name": "tail",
+   "ecosystem": "command",
+   "name": "tail",
+   "purl": "pkg:command/tail"
+  },
+  {
+   "display_name": "tar",
+   "ecosystem": "command",
+   "name": "tar",
+   "purl": "pkg:command/tar"
+  },
+  {
+   "display_name": "tee",
+   "ecosystem": "command",
+   "name": "tee",
+   "purl": "pkg:command/tee"
+  },
+  {
+   "display_name": "touch",
+   "ecosystem": "command",
+   "name": "touch",
+   "purl": "pkg:command/touch"
+  },
+  {
+   "display_name": "tr",
+   "ecosystem": "command",
+   "name": "tr",
+   "purl": "pkg:command/tr"
+  },
+  {
+   "display_name": "true",
+   "ecosystem": "command",
+   "name": "true",
+   "purl": "pkg:command/true"
+  },
+  {
+   "display_name": "update-charon-pin.sh",
+   "ecosystem": "command",
+   "name": "update-charon-pin.sh",
+   "purl": "pkg:command/update-charon-pin.sh"
+  },
+  {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
+  },
+  {
+   "display_name": "which",
+   "ecosystem": "command",
+   "name": "which",
+   "purl": "pkg:command/which"
+  },
+  {
+   "display_name": "xargs",
+   "ecosystem": "command",
+   "name": "xargs",
+   "purl": "pkg:command/xargs"
+  },
+  {
+   "display_name": "actions/cache",
+   "ecosystem": "github",
+   "name": "actions/cache",
+   "purl": "pkg:github/actions/cache"
+  },
+  {
+   "display_name": "actions/cache",
+   "ecosystem": "github",
+   "name": "actions/cache",
+   "purl": "pkg:github/actions/cache#restore"
+  },
+  {
+   "display_name": "actions/cache",
+   "ecosystem": "github",
+   "name": "actions/cache",
+   "purl": "pkg:github/actions/cache#save"
+  },
+  {
+   "display_name": "actions/checkout",
+   "ecosystem": "github",
+   "name": "actions/checkout",
+   "purl": "pkg:github/actions/checkout"
+  },
+  {
+   "display_name": "actions/deploy-pages",
+   "ecosystem": "github",
+   "name": "actions/deploy-pages",
+   "purl": "pkg:github/actions/deploy-pages"
+  },
+  {
+   "display_name": "actions/upload-pages-artifact",
+   "ecosystem": "github",
+   "name": "actions/upload-pages-artifact",
+   "purl": "pkg:github/actions/upload-pages-artifact"
+  },
+  {
+   "display_name": "cachix/cachix-action",
+   "ecosystem": "github",
+   "name": "cachix/cachix-action",
+   "purl": "pkg:github/cachix/cachix-action"
+  },
+  {
+   "display_name": "cachix/install-nix-action",
+   "ecosystem": "github",
+   "name": "cachix/install-nix-action",
+   "purl": "pkg:github/cachix/install-nix-action"
+  },
+  {
+   "display_name": "nix-community/cache-nix-action",
+   "ecosystem": "github",
+   "name": "nix-community/cache-nix-action",
+   "purl": "pkg:github/nix-community/cache-nix-action#restore"
+  },
+  {
+   "display_name": "nix-community/cache-nix-action",
+   "ecosystem": "github",
+   "name": "nix-community/cache-nix-action",
+   "purl": "pkg:github/nix-community/cache-nix-action#save"
+  },
+  {
+   "display_name": "nixbuild/nix-quick-install-action",
+   "ecosystem": "github",
+   "name": "nixbuild/nix-quick-install-action",
+   "purl": "pkg:github/nixbuild/nix-quick-install-action"
+  },
+  {
+   "display_name": "slackapi/slack-github-action",
+   "ecosystem": "github",
+   "name": "slackapi/slack-github-action",
+   "purl": "pkg:github/slackapi/slack-github-action"
+  },
+  {
+   "display_name": "softprops/action-gh-release",
+   "ecosystem": "github",
+   "name": "softprops/action-gh-release",
+   "purl": "pkg:github/softprops/action-gh-release"
+  },
+  {
+   "display_name": ".github/workflows/select-runner.yml",
+   "ecosystem": "local",
+   "name": ".github/workflows/select-runner.yml",
+   "purl": "pkg:local/.github/workflows/select-runner.yml"
+  },
+  {
+   "display_name": "avl",
+   "ecosystem": "local",
+   "name": "avl",
+   "purl": "pkg:local/avl"
+  },
+  {
+   "display_name": "bst",
+   "ecosystem": "local",
+   "name": "bst",
+   "purl": "pkg:local/bst"
+  },
+  {
+   "display_name": "tutorial",
+   "ecosystem": "local",
+   "name": "tutorial",
+   "purl": "pkg:local/tutorial"
+  },
+  {
+   "display_name": "brew/gmake",
+   "ecosystem": "system",
+   "name": "brew/gmake",
+   "purl": "pkg:system/brew/gmake"
+  },
+  {
+   "display_name": "brew/instead",
+   "ecosystem": "system",
+   "name": "brew/instead",
+   "purl": "pkg:system/brew/instead"
+  },
+  {
+   "display_name": "brew/invoke",
+   "ecosystem": "system",
+   "name": "brew/invoke",
+   "purl": "pkg:system/brew/invoke"
+  },
+  {
+   "display_name": "brew/make)",
+   "ecosystem": "system",
+   "name": "brew/make)",
+   "purl": "pkg:system/brew/make%29"
+  },
+  {
+   "display_name": "brew/make,",
+   "ecosystem": "system",
+   "name": "brew/make,",
+   "purl": "pkg:system/brew/make%2C"
+  },
+  {
+   "display_name": "brew/of",
+   "ecosystem": "system",
+   "name": "brew/of",
+   "purl": "pkg:system/brew/of"
+  },
+  {
+   "display_name": "brew/then",
+   "ecosystem": "system",
+   "name": "brew/then",
+   "purl": "pkg:system/brew/then"
+  }
+ ],
+ "edges": [
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[4].run",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "ci",
+   "source_kind": "url",
+   "to": "pkg:artifact/elan-init.sh?download_url=https%3A%2F%2Fraw.githubusercontent.com%2Fleanprover%2Felan%2Fmaster%2Felan-init.sh#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[6].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@v6#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6",
+   "evidence": [
+    {
+     "locator": "jobs.lean.steps[3].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@v6#restore#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6",
+   "evidence": [
+    {
+     "locator": "jobs.lean.steps[8].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@v6#save#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.nix.steps[2].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.diff_lean_files.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.lean.steps[2].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.charon-pin-is-forward.steps[2].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.charon-pin-is-merged.steps[2].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.userdocs.steps[2].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[1].uses",
+     "path": ".github/workflows/gh-pages.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.prepare.steps[0].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[0].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.notify.steps[0].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.deploy.steps[0].uses",
+     "path": ".github/workflows/gh-pages.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/deploy-pages@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v3",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[3].uses",
+     "path": ".github/workflows/gh-pages.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v3",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/upload-pages-artifact@v3#"
+  },
+  {
+   "condition": null,
+   "constraint": "v17",
+   "evidence": [
+    {
+     "locator": "jobs.nix.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v17",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/cachix/cachix-action@v17#"
+  },
+  {
+   "condition": null,
+   "constraint": "v17",
+   "evidence": [
+    {
+     "locator": "jobs.lean.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v17",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/cachix/cachix-action@v17#"
+  },
+  {
+   "condition": null,
+   "constraint": "v17",
+   "evidence": [
+    {
+     "locator": "jobs.charon-pin-is-forward.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v17",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/cachix/cachix-action@v17#"
+  },
+  {
+   "condition": null,
+   "constraint": "v17",
+   "evidence": [
+    {
+     "locator": "jobs.charon-pin-is-merged.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v17",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/cachix/cachix-action@v17#"
+  },
+  {
+   "condition": null,
+   "constraint": "v17",
+   "evidence": [
+    {
+     "locator": "jobs.userdocs.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v17",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/cachix/cachix-action@v17#"
+  },
+  {
+   "condition": null,
+   "constraint": "v31",
+   "evidence": [
+    {
+     "locator": "jobs.nix.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v31",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/cachix/install-nix-action@v31#"
+  },
+  {
+   "condition": null,
+   "constraint": "v31",
+   "evidence": [
+    {
+     "locator": "jobs.lean.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v31",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/cachix/install-nix-action@v31#"
+  },
+  {
+   "condition": null,
+   "constraint": "v31",
+   "evidence": [
+    {
+     "locator": "jobs.charon-pin-is-forward.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v31",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/cachix/install-nix-action@v31#"
+  },
+  {
+   "condition": null,
+   "constraint": "v31",
+   "evidence": [
+    {
+     "locator": "jobs.charon-pin-is-merged.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v31",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/cachix/install-nix-action@v31#"
+  },
+  {
+   "condition": null,
+   "constraint": "v31",
+   "evidence": [
+    {
+     "locator": "jobs.userdocs.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v31",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/cachix/install-nix-action@v31#"
+  },
+  {
+   "condition": null,
+   "constraint": "v31",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[0].uses",
+     "path": ".github/workflows/gh-pages.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v31",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/cachix/install-nix-action@v31#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[2].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/nix-community/cache-nix-action@v6#restore#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[12].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/nix-community/cache-nix-action@v6#save#"
+  },
+  {
+   "condition": null,
+   "constraint": "v30",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[1].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v30",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/nixbuild/nix-quick-install-action@v30#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1.25.0",
+   "evidence": [
+    {
+     "locator": "jobs.notify.steps[2].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v1.25.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/slackapi/slack-github-action@v1.25.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1.25.0",
+   "evidence": [
+    {
+     "locator": "jobs.notify.steps[3].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v1.25.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/slackapi/slack-github-action@v1.25.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v2",
+   "evidence": [
+    {
+     "locator": "jobs.prepare.steps[2].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/softprops/action-gh-release@v2#"
+  },
+  {
+   "condition": null,
+   "constraint": "v2",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[8].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/softprops/action-gh-release@v2#"
+  },
+  {
+   "condition": null,
+   "constraint": "v2",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[11].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/softprops/action-gh-release@v2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "jobs.select-runner.uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "ci",
+   "source_kind": "path",
+   "to": "pkg:local/.github/workflows/select-runner.yml#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "jobs.select-runner.uses",
+     "path": ".github/workflows/gh-pages.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "ci",
+   "source_kind": "path",
+   "to": "pkg:local/.github/workflows/select-runner.yml#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "jobs.select-runner.uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "ci",
+   "source_kind": "path",
+   "to": "pkg:local/.github/workflows/select-runner.yml#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "Makefile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/gmake#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "Makefile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/instead#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "Makefile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/invoke#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "Makefile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/make%29#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "Makefile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/make%2C#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "Makefile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/of#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "Makefile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/then#"
+  }
+ ],
+ "inputs": [
+  {
+   "blob": "9a27d464341fb92759b2aaaf94e930aeba34a368",
+   "path": ".github/workflows/ci.yml"
+  },
+  {
+   "blob": "c5c4ebc7da28097575c6dd2c61448fb47a0f3757",
+   "path": ".github/workflows/gh-pages.yml"
+  },
+  {
+   "blob": "321e8094a1d75bba70346cef47af736c35d3c476",
+   "path": ".github/workflows/release.yml"
+  },
+  {
+   "blob": "cf3a871a98a5df35c3b96f6a0d2243b9c129c4be",
+   "path": ".github/workflows/select-runner.yml"
+  },
+  {
+   "blob": "6fffed2d210577295a52cc8ace33131b4883d17d",
+   "path": "Makefile"
+  },
+  {
+   "blob": "a16b0edb02829eba3872b0c2242dcf11c99bed98",
+   "path": "backends/fstar/Makefile"
+  },
+  {
+   "blob": "be15761457cda0f78a10e2c29ce5e2c5ecb272d3",
+   "path": "docs/user/flake.nix"
+  },
+  {
+   "blob": "fed31440ac867d3eeed45672b6e44d079dc54489",
+   "path": "flake.nix"
+  },
+  {
+   "blob": "170a35809cd4a5623ae7006c0a826dc28e63be71",
+   "path": "scripts/check-charon-install.sh"
+  },
+  {
+   "blob": "1d3a7e17f1b7eca098633981afd81494ae6dd435",
+   "path": "scripts/ci-check-charon-pin-is-forward.sh"
+  },
+  {
+   "blob": "fe7ca35368904cce166eede9ca7d59a4fb2eb0ff",
+   "path": "scripts/ci-check-charon-pin-is-merged.sh"
+  },
+  {
+   "blob": "050304b6c197aed4d07bfefa0987a3fc870a13f6",
+   "path": "scripts/ci-precompile-lean.sh"
+  },
+  {
+   "blob": "4d2a86c8980ccdc62cfefaa550e319a40250287c",
+   "path": "scripts/ci-release-message.py"
+  },
+  {
+   "blob": "9c5a76a5d9e24a3875d5abfe71655da5183e03b9",
+   "path": "scripts/make-charon-companion-pr.sh"
+  },
+  {
+   "blob": "4dc4295c4e01f24607e2cbe115b1323b4ad7fb8a",
+   "path": "scripts/sync-skills.sh"
+  },
+  {
+   "blob": "dbe4f64dd157603da9bb1cbc3178b4b889bf74aa",
+   "path": "scripts/update-charon-pin.sh"
+  },
+  {
+   "blob": "ea179dd291b87952526876febe3ad3b308da1d6e",
+   "path": "src/Makefile"
+  },
+  {
+   "blob": "a911e037441a0693dc5aad5ce12326cbd849f161",
+   "path": "tests/Makefile"
+  },
+  {
+   "blob": "af4753ee6bf460bcc3dab3b9325278c1ea22bc75",
+   "path": "tests/coq/Makefile"
+  },
+  {
+   "blob": "1a5aee4a301e0a2cf796b64b5e222cce742c767e",
+   "path": "tests/coq/arrays/Makefile"
+  },
+  {
+   "blob": "1a5aee4a301e0a2cf796b64b5e222cce742c767e",
+   "path": "tests/coq/demo/Makefile"
+  },
+  {
+   "blob": "1a5aee4a301e0a2cf796b64b5e222cce742c767e",
+   "path": "tests/coq/misc/Makefile"
+  },
+  {
+   "blob": "6cf03386cea74c227e5c3530c24b06a134769314",
+   "path": "tests/fstar/Makefile"
+  },
+  {
+   "blob": "fa7d1f3656db2ad6bb574b315b351edbaf73c6d5",
+   "path": "tests/fstar/arrays/Makefile"
+  },
+  {
+   "blob": "fa7d1f3656db2ad6bb574b315b351edbaf73c6d5",
+   "path": "tests/fstar/demo/Makefile"
+  },
+  {
+   "blob": "fa7d1f3656db2ad6bb574b315b351edbaf73c6d5",
+   "path": "tests/fstar/misc/Makefile"
+  },
+  {
+   "blob": "cef04acaafdca7372c13cde126b6f77c12198d4f",
+   "path": "tests/hol4/Makefile"
+  },
+  {
+   "blob": "da0834a97eeb137fb0c44d3b077b10b73b1d47b7",
+   "path": "tests/lean/Makefile"
+  },
+  {
+   "blob": "40845808f328d9d1d4f08bfb8cd8f70610ee5937",
+   "path": "tests/lean/script.sh"
+  },
+  {
+   "blob": "37db529cf00cbf05767694667fca2b5c6ae92863",
+   "path": "tests/src/avl/Cargo.lock"
+  },
+  {
+   "blob": "8f918cbd7244d2395bb439c11844c83171812270",
+   "path": "tests/src/avl/Cargo.toml"
+  },
+  {
+   "blob": "cae9e684e9759108653d7cc437b5d2825751579c",
+   "path": "tests/src/bst/Cargo.lock"
+  },
+  {
+   "blob": "e808f2c2d01e0b0872ef19695455593391858a2a",
+   "path": "tests/src/bst/Cargo.toml"
+  },
+  {
+   "blob": "1e158b74d55e1110ea8cebcff5c1f16fc8218855",
+   "path": "tests/src/bst/Makefile"
+  },
+  {
+   "blob": "e4a4170ac1b5f1798001a5fe4174328e6dc5f7ef",
+   "path": "tests/src/tutorial/Cargo.lock"
+  },
+  {
+   "blob": "7a5a488634c568d5b85d1f788e96825ec3ec4894",
+   "path": "tests/src/tutorial/Cargo.toml"
+  }
+ ],
+ "inputs_fingerprint": "1b7f462a8d9d5ef2cc0176da6c8f226d3152ab1f016ff8fde47641795002f2c7",
+ "instances": [
+  {
+   "commit": null,
+   "component": "pkg:artifact/elan-init.sh?download_url=https%3A%2F%2Fraw.githubusercontent.com%2Fleanprover%2Felan%2Fmaster%2Felan-init.sh",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/elan-init.sh?download_url=https%3A%2F%2Fraw.githubusercontent.com%2Fleanprover%2Felan%2Fmaster%2Felan-init.sh#",
+   "purl": "pkg:artifact/elan-init.sh?download_url=https%3A%2F%2Fraw.githubusercontent.com%2Fleanprover%2Felan%2Fmaster%2Felan-init.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/Holmake",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/Holmake#makefile",
+   "purl": "pkg:command/Holmake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/aeneas",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/aeneas#workflow",
+   "purl": "pkg:command/aeneas",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/basename",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/basename#shell",
+   "purl": "pkg:command/basename",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/bash",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/bash#makefile",
+   "purl": "pkg:command/bash",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cargo",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cargo#makefile",
+   "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cat",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cat#makefile",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cat#shell",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/check-charon-install.sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/check-charon-install.sh#makefile",
+   "purl": "pkg:command/check-charon-install.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/chmod#workflow",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/coq_makefile",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/coq_makefile#makefile",
+   "purl": "pkg:command/coq_makefile",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cp#makefile",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cp#shell",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/cp#workflow",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/curl",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/curl#workflow",
+   "purl": "pkg:command/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cut",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/cut#workflow",
+   "purl": "pkg:command/cut",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/date",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/date#workflow",
+   "purl": "pkg:command/date",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dune",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/dune#makefile",
+   "purl": "pkg:command/dune",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/echo#makefile",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/echo#workflow",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/elan",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/elan#shell",
+   "purl": "pkg:command/elan",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/find",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/find#makefile",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/git#shell",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/git#workflow",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/grep#makefile",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/jq#workflow",
+   "purl": "pkg:command/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/lake",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/lake#makefile",
+   "purl": "pkg:command/lake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/lake",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/lake#shell",
+   "purl": "pkg:command/lake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ln",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ln#shell",
+   "purl": "pkg:command/ln",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/make#makefile",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/make#shell",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/mkdir#makefile",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkdir#shell",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/mkdir#workflow",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/mktemp#workflow",
+   "purl": "pkg:command/mktemp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nix",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/nix#makefile",
+   "purl": "pkg:command/nix",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nix",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/nix#shell",
+   "purl": "pkg:command/nix",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nix",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/nix#workflow",
+   "purl": "pkg:command/nix",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nix-hash",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/nix-hash#workflow",
+   "purl": "pkg:command/nix-hash",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/notdir",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/notdir#makefile",
+   "purl": "pkg:command/notdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python3",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/python3#workflow",
+   "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rm#makefile",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rm#shell",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/rm#workflow",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rustfmt",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rustfmt#makefile",
+   "purl": "pkg:command/rustfmt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sed",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/sed#makefile",
+   "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/seq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/seq#shell",
+   "purl": "pkg:command/seq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#workflow",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sleep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sleep#shell",
+   "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sort",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sort#shell",
+   "purl": "pkg:command/sort",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tail#shell",
+   "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tar",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/tar#workflow",
+   "purl": "pkg:command/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tee",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/tee#workflow",
+   "purl": "pkg:command/tee",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/touch",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/touch#makefile",
+   "purl": "pkg:command/touch",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tr#shell",
+   "purl": "pkg:command/tr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tr",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/tr#workflow",
+   "purl": "pkg:command/tr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/true",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/true#makefile",
+   "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/true",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/true#shell",
+   "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/update-charon-pin.sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/update-charon-pin.sh#makefile",
+   "purl": "pkg:command/update-charon-pin.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/which",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/which#shell",
+   "purl": "pkg:command/which",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xargs",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/xargs#makefile",
+   "purl": "pkg:command/xargs",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/cache",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/cache@v6#",
+   "purl": "pkg:github/actions/cache@v6",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/cache",
+   "version": "v6"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/cache#restore",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/cache@v6#restore#",
+   "purl": "pkg:github/actions/cache@v6#restore",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/cache",
+   "version": "v6"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/cache#save",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/cache@v6#save#",
+   "purl": "pkg:github/actions/cache@v6#save",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/cache",
+   "version": "v6"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@v4#",
+   "purl": "pkg:github/actions/checkout@v4",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "v4"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/deploy-pages",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/deploy-pages@v4#",
+   "purl": "pkg:github/actions/deploy-pages@v4",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/deploy-pages",
+   "version": "v4"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/upload-pages-artifact",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/upload-pages-artifact@v3#",
+   "purl": "pkg:github/actions/upload-pages-artifact@v3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/upload-pages-artifact",
+   "version": "v3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/cachix/cachix-action",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/cachix/cachix-action@v17#",
+   "purl": "pkg:github/cachix/cachix-action@v17",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/cachix/cachix-action",
+   "version": "v17"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/cachix/install-nix-action",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/cachix/install-nix-action@v31#",
+   "purl": "pkg:github/cachix/install-nix-action@v31",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/cachix/install-nix-action",
+   "version": "v31"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/nix-community/cache-nix-action#restore",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/nix-community/cache-nix-action@v6#restore#",
+   "purl": "pkg:github/nix-community/cache-nix-action@v6#restore",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/nix-community/cache-nix-action",
+   "version": "v6"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/nix-community/cache-nix-action#save",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/nix-community/cache-nix-action@v6#save#",
+   "purl": "pkg:github/nix-community/cache-nix-action@v6#save",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/nix-community/cache-nix-action",
+   "version": "v6"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/nixbuild/nix-quick-install-action",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/nixbuild/nix-quick-install-action@v30#",
+   "purl": "pkg:github/nixbuild/nix-quick-install-action@v30",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/nixbuild/nix-quick-install-action",
+   "version": "v30"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/slackapi/slack-github-action",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/slackapi/slack-github-action@v1.25.0#",
+   "purl": "pkg:github/slackapi/slack-github-action@v1.25.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/slackapi/slack-github-action",
+   "version": "v1.25.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/softprops/action-gh-release",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/softprops/action-gh-release@v2#",
+   "purl": "pkg:github/softprops/action-gh-release@v2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/softprops/action-gh-release",
+   "version": "v2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/.github/workflows/select-runner.yml",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/.github/workflows/select-runner.yml#",
+   "purl": "pkg:local/.github/workflows/select-runner.yml",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/avl",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/avl@0.1.0#",
+   "purl": "pkg:local/avl@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/bst",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/bst@0.1.0#",
+   "purl": "pkg:local/bst@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/tutorial",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/tutorial@0.1.0#",
+   "purl": "pkg:local/tutorial@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/gmake",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/gmake#",
+   "purl": "pkg:system/brew/gmake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/instead",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/instead#",
+   "purl": "pkg:system/brew/instead",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/invoke",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/invoke#",
+   "purl": "pkg:system/brew/invoke",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/make%29",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/make%29#",
+   "purl": "pkg:system/brew/make%29",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/make%2C",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/make%2C#",
+   "purl": "pkg:system/brew/make%2C",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/of",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/of#",
+   "purl": "pkg:system/brew/of",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/then",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/then#",
+   "purl": "pkg:system/brew/then",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  }
+ ],
+ "issues": [
+  {
+   "kind": "dynamic_value",
+   "locator": "jobs.select.steps[0].run",
+   "message": "artifact URL 'https://api.github.com/repos/${heartbeat_repository}' is not literal",
+   "path": ".github/workflows/select-runner.yml"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "jobs.select.steps[0].run",
+   "message": "artifact URL 'https://api.github.com/repos/${heartbeat_repository}/actions/workflows/runner-heartbeat.yml/runs' is not literal",
+   "path": ".github/workflows/select-runner.yml"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for flake.nix",
+   "path": "docs/user/flake.nix"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "tests/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "tests/coq/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "tests/coq/arrays/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "tests/coq/demo/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "tests/coq/misc/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "tests/fstar/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "tests/fstar/arrays/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "tests/fstar/demo/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "tests/fstar/misc/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "tests/hol4/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "tests/lean/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "tests/src/bst/Makefile"
+  }
+ ],
+ "projects": [
+  {
+   "directory": ".",
+   "ecosystem": "generic",
+   "id": ".:repo"
+  },
+  {
+   "directory": "tests/src/avl",
+   "ecosystem": "cargo",
+   "id": "tests/src/avl:cargo"
+  },
+  {
+   "directory": "tests/src/bst",
+   "ecosystem": "cargo",
+   "id": "tests/src/bst:cargo"
+  },
+  {
+   "directory": "tests/src/tutorial",
+   "ecosystem": "cargo",
+   "id": "tests/src/tutorial:cargo"
+  }
+ ],
+ "repository": "laputa-systems/aeneas",
+ "schema": 1,
+ "tags": [
+  "fork",
+  "tool"
+ ]
+}

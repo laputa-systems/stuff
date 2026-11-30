@@ -235,6 +235,12 @@
    "purl": "pkg:command/seq"
   },
   {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
+  },
+  {
    "display_name": "sleep",
    "ecosystem": "command",
    "name": "sleep",
@@ -257,6 +263,12 @@
    "ecosystem": "command",
    "name": "tee",
    "purl": "pkg:command/tee"
+  },
+  {
+   "display_name": "test",
+   "ecosystem": "command",
+   "name": "test",
+   "purl": "pkg:command/test"
   },
   {
    "display_name": "tr",
@@ -2729,8 +2741,12 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "f818d230e8602472aaee0c8fbc98a7145564249a",
+   "blob": "53e093b95be5d4098e0d885507590e46a87dcb3a",
    "path": ".github/workflows/prerelease.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "a582025e4f95f63a6d83c9ba960ed3afffb98153",
@@ -2785,7 +2801,7 @@
    "path": "script/sign"
   }
  ],
- "inputs_fingerprint": "111bf6e2d8a9cf19652db465a9f68c567b706df39e37fbdd57dc7654907a8777",
+ "inputs_fingerprint": "657f4cde9d10ccaab7f7447390469377f8d10bf2634e00cc016407a8b726fd4a",
  "instances": [
   {
    "commit": null,
@@ -3452,6 +3468,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sleep",
    "context": "shell",
    "first_party": false,
@@ -3496,6 +3525,19 @@
    "first_party": false,
    "id": "pkg:command/tee#shell",
    "purl": "pkg:command/tee",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

@@ -79,12 +79,6 @@
    "purl": "pkg:apk/gettext"
   },
   {
-   "display_name": "git",
-   "ecosystem": "apk",
-   "name": "git",
-   "purl": "pkg:apk/git"
-  },
-  {
    "display_name": "gperf",
    "ecosystem": "apk",
    "name": "gperf",
@@ -269,6 +263,36 @@
    "ecosystem": "apk",
    "name": "zip",
    "purl": "pkg:apk/zip"
+  },
+  {
+   "display_name": "dash_0.5.12.orig.tar.gz",
+   "ecosystem": "artifact",
+   "name": "dash_0.5.12.orig.tar.gz",
+   "purl": "pkg:artifact/dash_0.5.12.orig.tar.gz"
+  },
+  {
+   "display_name": "elvish-v0.21.0.tar.gz",
+   "ecosystem": "artifact",
+   "name": "elvish-v0.21.0.tar.gz",
+   "purl": "pkg:artifact/elvish-v0.21.0.tar.gz"
+  },
+  {
+   "display_name": "nu-0.107.0-aarch64-unknown-linux-musl.tar.gz",
+   "ecosystem": "artifact",
+   "name": "nu-0.107.0-aarch64-unknown-linux-musl.tar.gz",
+   "purl": "pkg:artifact/nu-0.107.0-aarch64-unknown-linux-musl.tar.gz"
+  },
+  {
+   "display_name": "nu-0.107.0-x86_64-unknown-linux-musl.tar.gz",
+   "ecosystem": "artifact",
+   "name": "nu-0.107.0-x86_64-unknown-linux-musl.tar.gz",
+   "purl": "pkg:artifact/nu-0.107.0-x86_64-unknown-linux-musl.tar.gz"
+  },
+  {
+   "display_name": "oils-for-unix-0.37.0.tar.gz",
+   "ecosystem": "artifact",
+   "name": "oils-for-unix-0.37.0.tar.gz",
+   "purl": "pkg:artifact/oils-for-unix-0.37.0.tar.gz"
   },
   {
    "display_name": "sh.rustup.rs",
@@ -533,6 +557,18 @@
    "ecosystem": "cargo",
    "name": "errno",
    "purl": "pkg:cargo/errno"
+  },
+  {
+   "display_name": "fallible-iterator",
+   "ecosystem": "cargo",
+   "name": "fallible-iterator",
+   "purl": "pkg:cargo/fallible-iterator"
+  },
+  {
+   "display_name": "fallible-streaming-iterator",
+   "ecosystem": "cargo",
+   "name": "fallible-streaming-iterator",
+   "purl": "pkg:cargo/fallible-streaming-iterator"
   },
   {
    "display_name": "fastrand",
@@ -997,6 +1033,12 @@
    "purl": "pkg:cargo/libredox"
   },
   {
+   "display_name": "libsqlite3-sys",
+   "ecosystem": "cargo",
+   "name": "libsqlite3-sys",
+   "purl": "pkg:cargo/libsqlite3-sys"
+  },
+  {
    "display_name": "linux-raw-sys",
    "ecosystem": "cargo",
    "name": "linux-raw-sys",
@@ -1151,6 +1193,12 @@
    "ecosystem": "cargo",
    "name": "ring",
    "purl": "pkg:cargo/ring"
+  },
+  {
+   "display_name": "rusqlite",
+   "ecosystem": "cargo",
+   "name": "rusqlite",
+   "purl": "pkg:cargo/rusqlite"
   },
   {
    "display_name": "rustc-hash",
@@ -1451,6 +1499,12 @@
    "ecosystem": "cargo",
    "name": "untrusted",
    "purl": "pkg:cargo/untrusted"
+  },
+  {
+   "display_name": "vcpkg",
+   "ecosystem": "cargo",
+   "name": "vcpkg",
+   "purl": "pkg:cargo/vcpkg"
   },
   {
    "display_name": "vt100",
@@ -1813,12 +1867,6 @@
    "purl": "pkg:command/find"
   },
   {
-   "display_name": "flock",
-   "ecosystem": "command",
-   "name": "flock",
-   "purl": "pkg:command/flock"
-  },
-  {
    "display_name": "gh",
    "ecosystem": "command",
    "name": "gh",
@@ -1859,6 +1907,12 @@
    "ecosystem": "command",
    "name": "jaq",
    "purl": "pkg:command/jaq"
+  },
+  {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
   },
   {
    "display_name": "kill",
@@ -2095,12 +2149,6 @@
    "purl": "pkg:command/ssh-keygen"
   },
   {
-   "display_name": "stat",
-   "ecosystem": "command",
-   "name": "stat",
-   "purl": "pkg:command/stat"
-  },
-  {
    "display_name": "stty",
    "ecosystem": "command",
    "name": "stty",
@@ -2135,6 +2183,12 @@
    "ecosystem": "command",
    "name": "test",
    "purl": "pkg:command/test"
+  },
+  {
+   "display_name": "timeout",
+   "ecosystem": "command",
+   "name": "timeout",
+   "purl": "pkg:command/timeout"
   },
   {
    "display_name": "touch",
@@ -2213,6 +2267,12 @@
    "ecosystem": "docker",
    "name": "node",
    "purl": "pkg:docker/node?digest=sha256%3A6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5"
+  },
+  {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "xsh-comparative-base",
@@ -2485,10 +2545,16 @@
    "purl": "pkg:npm/undici-types"
   },
   {
-   "display_name": "apt/build-essential",
+   "display_name": "apt/$@",
    "ecosystem": "system",
-   "name": "apt/build-essential",
-   "purl": "pkg:system/apt/build-essential"
+   "name": "apt/$@",
+   "purl": "pkg:system/apt/%24%40"
+  },
+  {
+   "display_name": "apt/\\\"\\$@\\",
+   "ecosystem": "system",
+   "name": "apt/\\\"\\$@\\",
+   "purl": "pkg:system/apt/%5C%22%5C%24%40%5C"
   },
   {
    "display_name": "apt/ca-certificates",
@@ -2503,70 +2569,16 @@
    "purl": "pkg:system/apt/curl"
   },
   {
-   "display_name": "apt/docker.io",
-   "ecosystem": "system",
-   "name": "apt/docker.io",
-   "purl": "pkg:system/apt/docker.io"
-  },
-  {
    "display_name": "apt/gcc",
    "ecosystem": "system",
    "name": "apt/gcc",
    "purl": "pkg:system/apt/gcc"
   },
   {
-   "display_name": "apt/git",
-   "ecosystem": "system",
-   "name": "apt/git",
-   "purl": "pkg:system/apt/git"
-  },
-  {
-   "display_name": "apt/git-lfs",
-   "ecosystem": "system",
-   "name": "apt/git-lfs",
-   "purl": "pkg:system/apt/git-lfs"
-  },
-  {
    "display_name": "apt/libc6-dev",
    "ecosystem": "system",
    "name": "apt/libc6-dev",
    "purl": "pkg:system/apt/libc6-dev"
-  },
-  {
-   "display_name": "apt/musl-tools",
-   "ecosystem": "system",
-   "name": "apt/musl-tools",
-   "purl": "pkg:system/apt/musl-tools"
-  },
-  {
-   "display_name": "apt/pkg-config",
-   "ecosystem": "system",
-   "name": "apt/pkg-config",
-   "purl": "pkg:system/apt/pkg-config"
-  },
-  {
-   "display_name": "apt/python3",
-   "ecosystem": "system",
-   "name": "apt/python3",
-   "purl": "pkg:system/apt/python3"
-  },
-  {
-   "display_name": "apt/ripgrep",
-   "ecosystem": "system",
-   "name": "apt/ripgrep",
-   "purl": "pkg:system/apt/ripgrep"
-  },
-  {
-   "display_name": "apt/sudo",
-   "ecosystem": "system",
-   "name": "apt/sudo",
-   "purl": "pkg:system/apt/sudo"
-  },
-  {
-   "display_name": "apt/zip",
-   "ecosystem": "system",
-   "name": "apt/zip",
-   "purl": "pkg:system/apt/zip"
   },
   {
    "display_name": "rust",
@@ -3194,6 +3206,28 @@
   },
   {
    "condition": null,
+   "constraint": "=0.43.0",
+   "evidence": [
+    {
+     "locator": "dependencies.rusqlite",
+     "path": "Cargo.toml"
+    },
+    {
+     "locator": "package[name=xsh,version=0.0.1].dependencies[32]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.43.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rusqlite@0.43.0#"
+  },
+  {
+   "condition": null,
    "constraint": "2.1.3",
    "evidence": [
     {
@@ -3201,7 +3235,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[32]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[33]",
      "path": "Cargo.lock"
     }
    ],
@@ -3223,7 +3257,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[34]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[35]",
      "path": "Cargo.lock"
     }
    ],
@@ -3245,7 +3279,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[33]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[34]",
      "path": "Cargo.lock"
     }
    ],
@@ -3267,7 +3301,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[35]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[36]",
      "path": "Cargo.lock"
     }
    ],
@@ -3289,7 +3323,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[36]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[37]",
      "path": "Cargo.lock"
     }
    ],
@@ -3311,7 +3345,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[37]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[38]",
      "path": "Cargo.lock"
     }
    ],
@@ -3333,7 +3367,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[38]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[39]",
      "path": "Cargo.lock"
     }
    ],
@@ -3355,7 +3389,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[39]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[40]",
      "path": "Cargo.lock"
     }
    ],
@@ -3377,7 +3411,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[40]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[41]",
      "path": "Cargo.lock"
     }
    ],
@@ -3399,7 +3433,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[41]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[42]",
      "path": "Cargo.lock"
     }
    ],
@@ -3421,7 +3455,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[42]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[43]",
      "path": "Cargo.lock"
     }
    ],
@@ -3443,7 +3477,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[43]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[44]",
      "path": "Cargo.lock"
     }
    ],
@@ -3465,7 +3499,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[44]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[45]",
      "path": "Cargo.lock"
     }
    ],
@@ -3575,7 +3609,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[45]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[46]",
      "path": "Cargo.lock"
     }
    ],
@@ -3597,7 +3631,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[46]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[47]",
      "path": "Cargo.lock"
     }
    ],
@@ -3619,7 +3653,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[47]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[48]",
      "path": "Cargo.lock"
     }
    ],
@@ -3641,7 +3675,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[47]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[48]",
      "path": "Cargo.lock"
     }
    ],
@@ -3663,7 +3697,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=xsh,version=0.0.1].dependencies[48]",
+     "locator": "package[name=xsh,version=0.0.1].dependencies[49]",
      "path": "Cargo.lock"
     }
    ],
@@ -3681,7 +3715,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3699,7 +3733,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3717,7 +3751,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3735,7 +3769,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3753,7 +3787,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3771,7 +3805,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3789,7 +3823,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L91",
+     "locator": "L93",
      "path": "Dockerfile.test"
     }
    ],
@@ -3807,7 +3841,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3825,7 +3859,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L94",
+     "locator": "L96",
      "path": "Dockerfile.test"
     }
    ],
@@ -3843,7 +3877,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L91",
+     "locator": "L93",
      "path": "Dockerfile.test"
     }
    ],
@@ -3861,7 +3895,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3879,7 +3913,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3897,7 +3931,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3915,25 +3949,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
-     "path": "Dockerfile.test"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3951,7 +3967,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3969,7 +3985,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -3987,7 +4003,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L82",
+     "locator": "L84",
      "path": "Dockerfile.test"
     }
    ],
@@ -4005,7 +4021,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4023,7 +4039,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4041,7 +4057,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4059,7 +4075,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4077,7 +4093,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4095,7 +4111,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4113,7 +4129,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4131,7 +4147,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4149,7 +4165,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4167,7 +4183,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4185,7 +4201,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4203,7 +4219,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L94",
+     "locator": "L96",
      "path": "Dockerfile.test"
     }
    ],
@@ -4221,7 +4237,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4239,7 +4255,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4257,7 +4273,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4275,7 +4291,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L83",
+     "locator": "L85",
      "path": "Dockerfile.test"
     }
    ],
@@ -4293,7 +4309,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4311,7 +4327,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4329,7 +4345,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4347,7 +4363,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L94",
+     "locator": "L96",
      "path": "Dockerfile.test"
     }
    ],
@@ -4365,7 +4381,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4383,7 +4399,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4401,7 +4417,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4419,7 +4435,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4437,7 +4453,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4455,7 +4471,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "Dockerfile.test"
     }
    ],
@@ -4488,6 +4504,24 @@
   },
   {
    "condition": null,
+   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "Dockerfile.test"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+  },
+  {
+   "condition": null,
    "constraint": "v7.0.1",
    "evidence": [
     {
@@ -4511,6 +4545,24 @@
     {
      "locator": "jobs.lint.steps[0].uses",
      "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.preflight.steps[0].uses",
+     "path": ".github/workflows/release.yml"
     }
    ],
    "from": ".:repo",
@@ -4581,7 +4633,7 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.package.steps[10].uses",
+     "locator": "jobs.package.steps[11].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -4683,6 +4735,114 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/node?digest=sha256%3A6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[0]",
+     "path": "bench/consolidation/sources.lock.json"
+    }
+   ],
+   "from": "bench/consolidation:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.5.12",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/dash_0.5.12.orig.tar.gz?checksum=sha256%3A6a474ac46e8b0b32916c4c60df694c82058d3297d8b385b74508030ca4a8f28a&download_url=https%3A%2F%2Fdeb.debian.org%2Fdebian%2Fpool%2Fmain%2Fd%2Fdash%2Fdash_0.5.12.orig.tar.gz#source"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[5]",
+     "path": "bench/consolidation/sources.lock.json"
+    }
+   ],
+   "from": "bench/consolidation:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.21.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/elvish-v0.21.0.tar.gz?checksum=sha256%3A5368c9dbdbcfe5565344ba73f0dbf87952b25a60d8e96de4347640c3a70437ee&download_url=https%3A%2F%2Fdl.elv.sh%2Flinux-arm64%2Felvish-v0.21.0.tar.gz#source"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[4]",
+     "path": "bench/consolidation/sources.lock.json"
+    }
+   ],
+   "from": "bench/consolidation:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.21.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/elvish-v0.21.0.tar.gz?checksum=sha256%3Ad78f961addda5d1d3bdd0c1a70ad23ca77a308c27008fb8b9ec83777b58f7572&download_url=https%3A%2F%2Fdl.elv.sh%2Flinux-amd64%2Felvish-v0.21.0.tar.gz#source"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[3]",
+     "path": "bench/consolidation/sources.lock.json"
+    }
+   ],
+   "from": "bench/consolidation:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.107.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/nu-0.107.0-aarch64-unknown-linux-musl.tar.gz?checksum=sha256%3A6b1699ca3eb6f762f5fe9c401dda6a03611631bb19d707b9c45fa621e3bf2f36&download_url=https%3A%2F%2Fgithub.com%2Fnushell%2Fnushell%2Freleases%2Fdownload%2F0.107.0%2Fnu-0.107.0-aarch64-unknown-linux-musl.tar.gz#source"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[2]",
+     "path": "bench/consolidation/sources.lock.json"
+    }
+   ],
+   "from": "bench/consolidation:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.107.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/nu-0.107.0-x86_64-unknown-linux-musl.tar.gz?checksum=sha256%3Add369b7fedeed3add745bce2dc50e3fe71a7cb48f529456e8887d66f2cde585f&download_url=https%3A%2F%2Fgithub.com%2Fnushell%2Fnushell%2Freleases%2Fdownload%2F0.107.0%2Fnu-0.107.0-x86_64-unknown-linux-musl.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[1]",
+     "path": "bench/consolidation/sources.lock.json"
+    }
+   ],
+   "from": "bench/consolidation:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.37.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/oils-for-unix-0.37.0.tar.gz?checksum=sha256%3Af4d41d20a0523dbcfbd4ba231f82edf25b08d4965d65bc71fcb56666d6743000&download_url=https%3A%2F%2Fwww.oils.pub%2Fdownload%2Foils-for-unix-0.37.0.tar.gz#source"
   },
   {
    "condition": null,
@@ -11695,6 +11855,60 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=libsqlite3-sys,version=0.40.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/libsqlite3-sys@0.40.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.2.66",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cc@1.2.66#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=libsqlite3-sys,version=0.40.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/libsqlite3-sys@0.40.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.34",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/pkg-config@0.3.34#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=libsqlite3-sys,version=0.40.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/libsqlite3-sys@0.40.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.15",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/vcpkg@0.2.15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=lzma-rust2,version=0.16.5].dependencies[0]",
      "path": "Cargo.lock"
     }
@@ -12301,6 +12515,96 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/windows-sys@0.52.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rusqlite,version=0.43.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rusqlite@0.43.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.13.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bitflags@2.13.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rusqlite,version=0.43.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rusqlite@0.43.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/fallible-iterator@0.3.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rusqlite,version=0.43.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rusqlite@0.43.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.9",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/fallible-streaming-iterator@0.1.9#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rusqlite,version=0.43.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rusqlite@0.43.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.40.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libsqlite3-sys@0.40.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rusqlite,version=0.43.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rusqlite@0.43.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.15.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/smallvec@1.15.2#"
   },
   {
    "condition": null,
@@ -15853,24 +16157,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L13",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/build-essential#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "L16",
      "path": "scripts/setup-dev"
     }
@@ -15882,14 +16168,14 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/build-essential#"
+   "to": "pkg:system/apt/%24%40#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "L20",
+     "locator": "L19",
      "path": "scripts/setup-dev"
     }
    ],
@@ -15900,14 +16186,14 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/build-essential#"
+   "to": "pkg:system/apt/%24%40#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L23",
      "path": "scripts/setup-dev"
     }
    ],
@@ -15918,583 +16204,7 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/ca-certificates#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/ca-certificates#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L20",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/ca-certificates#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/curl#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/curl#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L20",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/curl#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/docker.io#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/docker.io#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L20",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/docker.io#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L20",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/git-lfs#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/git-lfs#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L20",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/git-lfs#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/musl-tools#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/musl-tools#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L20",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/musl-tools#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/pkg-config#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/pkg-config#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L20",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/pkg-config#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/python3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/python3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L20",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/python3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/ripgrep#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/ripgrep#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L20",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/ripgrep#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/sudo#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/sudo#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L20",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/sudo#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/zip#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/zip#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L20",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/zip#"
+   "to": "pkg:system/apt/%5C%22%5C%24%40%5C#"
   }
  ],
  "inputs": [
@@ -16507,19 +16217,23 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "4d315180cfb94a5a5fc8528e671fb84d339ef97d",
+   "blob": "9eafb3df0f3d6626dcebebca786db313cec3ae1c",
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "310d3dc92bb9375814690eea1300ceb4df9c535a",
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
+  },
+  {
+   "blob": "f74285ec1520ae70ed619b726bc16e175d5a9f65",
    "path": "Cargo.lock"
   },
   {
-   "blob": "ddd8c031179120ab2369f645a405d03aee191f1e",
+   "blob": "b8a6b9556b0796b1dc8e2f2ac3d623a1c4994b0b",
    "path": "Cargo.toml"
   },
   {
-   "blob": "1785a6b4da95f908fe47492b01b0d4496e42e74a",
+   "blob": "db60795a6ebd3529d37612e30efc9c7298ec39e0",
    "path": "Dockerfile.test"
   },
   {
@@ -16565,6 +16279,10 @@
   {
    "blob": "51bd345def05854fc70ec0df72ed92c3f652380b",
    "path": "bench/consolidation/posix/startup.sh"
+  },
+  {
+   "blob": "f0f641dfb7c22c96cc8fcb5087ec49aa8596bd8b",
+   "path": "bench/consolidation/sources.lock.json"
   },
   {
    "blob": "f073317c8ed7644ad67976c8b5ffd021d581c864",
@@ -16647,11 +16365,11 @@
    "path": "crates/xsht/Cargo.toml"
   },
   {
-   "blob": "1ab31b61f08b7bedb31f92dc7ea83e00965d0844",
+   "blob": "1b89f0ef9e640546647378d765c38f9b4e1c4b7e",
    "path": "dev/campaign/dd-block-fixture.sh"
   },
   {
-   "blob": "536f09dcc2f28e277466bc4f3a40b20dc3fdd928",
+   "blob": "da741280b0517918f91544d44d575988b05886cf",
    "path": "dev/cargo_test_runner.sh"
   },
   {
@@ -16703,11 +16421,11 @@
    "path": "dev/verify/aeneas/extract.Dockerfile"
   },
   {
-   "blob": "9f1b797646bcdc14bffd6887fe4ac0d3b33af174",
+   "blob": "1775e076505e8f6b77e514f7b1c1ce4065496fa9",
    "path": "dev/verify/aeneas/extract.sh"
   },
   {
-   "blob": "b61460c81f283df2e6a16c0d06002442df9c4834",
+   "blob": "bd82ce32df511d2b0f5b733c624cc5c21a002293",
    "path": "dev/verify/aeneas/mutant.sh"
   },
   {
@@ -16759,7 +16477,7 @@
    "path": "formal/scripts/EffectPredicateCases.lean"
   },
   {
-   "blob": "f257de106d4dca6650444e1322a74d7aec9279bf",
+   "blob": "c15fd33aa7099a77bf4d78762dcfd0fe58bcdd4d",
    "path": "formal/scripts/MembershipCases.lean"
   },
   {
@@ -16803,11 +16521,15 @@
    "path": "scripts/check-ssh-crypto.sh"
   },
   {
+   "blob": "f7cd3c7c711c47357ceb31ead06e110a6a62c164",
+   "path": "scripts/extract-owned-tool.py"
+  },
+  {
    "blob": "0df3dffbd93e74c5c87a88019ab8aa08701c1b2e",
    "path": "scripts/ir-layout.py"
   },
   {
-   "blob": "13a99b3a527de0e516540d9ebe020d68b1ed1700",
+   "blob": "a6eae5f291b2be2d6cb45eee9df7484dcc9ab7a5",
    "path": "scripts/setup-dev"
   },
   {
@@ -16823,7 +16545,7 @@
    "path": "third_party/regex-lite/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "48c39fbcec7bbff31c011f8c4a7ce5a7495c5e7cafde507ae699aba9d3589336",
+ "inputs_fingerprint": "92032ef1d4dac2ee08356e7f5602cb8401ace0710ba527fdfab6891bbbea610c",
  "instances": [
   {
    "commit": null,
@@ -16988,19 +16710,6 @@
    "first_party": false,
    "id": "pkg:apk/gettext#",
    "purl": "pkg:apk/gettext",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/git",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/git#",
-   "purl": "pkg:apk/git",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -17409,6 +17118,84 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/dash_0.5.12.orig.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/dash_0.5.12.orig.tar.gz?checksum=sha256%3A6a474ac46e8b0b32916c4c60df694c82058d3297d8b385b74508030ca4a8f28a&download_url=https%3A%2F%2Fdeb.debian.org%2Fdebian%2Fpool%2Fmain%2Fd%2Fdash%2Fdash_0.5.12.orig.tar.gz#source",
+   "purl": "pkg:artifact/dash_0.5.12.orig.tar.gz?checksum=sha256%3A6a474ac46e8b0b32916c4c60df694c82058d3297d8b385b74508030ca4a8f28a&download_url=https%3A%2F%2Fdeb.debian.org%2Fdebian%2Fpool%2Fmain%2Fd%2Fdash%2Fdash_0.5.12.orig.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.5.12"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/elvish-v0.21.0.tar.gz",
+   "context": "role=source;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/elvish-v0.21.0.tar.gz?checksum=sha256%3A5368c9dbdbcfe5565344ba73f0dbf87952b25a60d8e96de4347640c3a70437ee&download_url=https%3A%2F%2Fdl.elv.sh%2Flinux-arm64%2Felvish-v0.21.0.tar.gz#source",
+   "purl": "pkg:artifact/elvish-v0.21.0.tar.gz?checksum=sha256%3A5368c9dbdbcfe5565344ba73f0dbf87952b25a60d8e96de4347640c3a70437ee&download_url=https%3A%2F%2Fdl.elv.sh%2Flinux-arm64%2Felvish-v0.21.0.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/elvish-v0.21.0.tar.gz",
+   "context": "role=source;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/elvish-v0.21.0.tar.gz?checksum=sha256%3Ad78f961addda5d1d3bdd0c1a70ad23ca77a308c27008fb8b9ec83777b58f7572&download_url=https%3A%2F%2Fdl.elv.sh%2Flinux-amd64%2Felvish-v0.21.0.tar.gz#source",
+   "purl": "pkg:artifact/elvish-v0.21.0.tar.gz?checksum=sha256%3Ad78f961addda5d1d3bdd0c1a70ad23ca77a308c27008fb8b9ec83777b58f7572&download_url=https%3A%2F%2Fdl.elv.sh%2Flinux-amd64%2Felvish-v0.21.0.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/nu-0.107.0-aarch64-unknown-linux-musl.tar.gz",
+   "context": "role=source;product=nu;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/nu-0.107.0-aarch64-unknown-linux-musl.tar.gz?checksum=sha256%3A6b1699ca3eb6f762f5fe9c401dda6a03611631bb19d707b9c45fa621e3bf2f36&download_url=https%3A%2F%2Fgithub.com%2Fnushell%2Fnushell%2Freleases%2Fdownload%2F0.107.0%2Fnu-0.107.0-aarch64-unknown-linux-musl.tar.gz#source",
+   "purl": "pkg:artifact/nu-0.107.0-aarch64-unknown-linux-musl.tar.gz?checksum=sha256%3A6b1699ca3eb6f762f5fe9c401dda6a03611631bb19d707b9c45fa621e3bf2f36&download_url=https%3A%2F%2Fgithub.com%2Fnushell%2Fnushell%2Freleases%2Fdownload%2F0.107.0%2Fnu-0.107.0-aarch64-unknown-linux-musl.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/nushell/nushell",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.107.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/nu-0.107.0-x86_64-unknown-linux-musl.tar.gz",
+   "context": "role=source;product=nu;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/nu-0.107.0-x86_64-unknown-linux-musl.tar.gz?checksum=sha256%3Add369b7fedeed3add745bce2dc50e3fe71a7cb48f529456e8887d66f2cde585f&download_url=https%3A%2F%2Fgithub.com%2Fnushell%2Fnushell%2Freleases%2Fdownload%2F0.107.0%2Fnu-0.107.0-x86_64-unknown-linux-musl.tar.gz#source",
+   "purl": "pkg:artifact/nu-0.107.0-x86_64-unknown-linux-musl.tar.gz?checksum=sha256%3Add369b7fedeed3add745bce2dc50e3fe71a7cb48f529456e8887d66f2cde585f&download_url=https%3A%2F%2Fgithub.com%2Fnushell%2Fnushell%2Freleases%2Fdownload%2F0.107.0%2Fnu-0.107.0-x86_64-unknown-linux-musl.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/nushell/nushell",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.107.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/oils-for-unix-0.37.0.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/oils-for-unix-0.37.0.tar.gz?checksum=sha256%3Af4d41d20a0523dbcfbd4ba231f82edf25b08d4965d65bc71fcb56666d6743000&download_url=https%3A%2F%2Fwww.oils.pub%2Fdownload%2Foils-for-unix-0.37.0.tar.gz#source",
+   "purl": "pkg:artifact/oils-for-unix-0.37.0.tar.gz?checksum=sha256%3Af4d41d20a0523dbcfbd4ba231f82edf25b08d4965d65bc71fcb56666d6743000&download_url=https%3A%2F%2Fwww.oils.pub%2Fdownload%2Foils-for-unix-0.37.0.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.37.0"
   },
   {
    "commit": null,
@@ -17981,6 +17768,32 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.3.14"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/fallible-iterator",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/fallible-iterator@0.3.0#",
+   "purl": "pkg:cargo/fallible-iterator@0.3.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.3.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/fallible-streaming-iterator",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/fallible-streaming-iterator@0.1.9#",
+   "purl": "pkg:cargo/fallible-streaming-iterator@0.1.9",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.9"
   },
   {
    "commit": null,
@@ -19024,6 +18837,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/libsqlite3-sys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/libsqlite3-sys@0.40.0#",
+   "purl": "pkg:cargo/libsqlite3-sys@0.40.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.40.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/linux-raw-sys",
    "context": "",
    "first_party": false,
@@ -19359,6 +19185,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.17.14"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/rusqlite",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/rusqlite@0.43.0#",
+   "purl": "pkg:cargo/rusqlite@0.43.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.43.0"
   },
   {
    "commit": null,
@@ -20035,6 +19874,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.9.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/vcpkg",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/vcpkg@0.2.15#",
+   "purl": "pkg:cargo/vcpkg@0.2.15",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.15"
   },
   {
    "commit": null,
@@ -20987,11 +20839,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/flock",
+   "component": "pkg:command/gh",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/flock#shell",
-   "purl": "pkg:command/flock",
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -21091,11 +20943,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/install",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/install#shell",
+   "purl": "pkg:command/install",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/jaq",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/jaq#shell",
    "purl": "pkg:command/jaq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -21481,6 +21359,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/python3",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/python3#workflow",
+   "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/readlink",
    "context": "shell",
    "first_party": false,
@@ -21702,6 +21593,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sha256sum",
    "context": "dockerfile",
    "first_party": false,
@@ -21772,19 +21676,6 @@
    "first_party": false,
    "id": "pkg:command/ssh-keygen#shell",
    "purl": "pkg:command/ssh-keygen",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/stat",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/stat#shell",
-   "purl": "pkg:command/stat",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -21928,6 +21819,19 @@
    "first_party": false,
    "id": "pkg:command/test#workflow",
    "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/timeout",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/timeout#shell",
+   "purl": "pkg:command/timeout",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -22110,6 +22014,19 @@
    "first_party": false,
    "id": "pkg:docker/node?digest=sha256%3A6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5#",
    "purl": "pkg:docker/node?digest=sha256%3A6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -22703,11 +22620,24 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/build-essential",
+   "component": "pkg:system/apt/%24%40",
    "context": "",
    "first_party": false,
-   "id": "pkg:system/apt/build-essential#",
-   "purl": "pkg:system/apt/build-essential",
+   "id": "pkg:system/apt/%24%40#",
+   "purl": "pkg:system/apt/%24%40",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/%5C%22%5C%24%40%5C",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/%5C%22%5C%24%40%5C#",
+   "purl": "pkg:system/apt/%5C%22%5C%24%40%5C",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -22742,19 +22672,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/docker.io",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/docker.io#",
-   "purl": "pkg:system/apt/docker.io",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/gcc",
    "context": "",
    "first_party": false,
@@ -22768,115 +22685,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/git",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/git#",
-   "purl": "pkg:system/apt/git",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/git-lfs",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/git-lfs#",
-   "purl": "pkg:system/apt/git-lfs",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/libc6-dev",
    "context": "",
    "first_party": false,
    "id": "pkg:system/apt/libc6-dev#",
    "purl": "pkg:system/apt/libc6-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/musl-tools",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/musl-tools#",
-   "purl": "pkg:system/apt/musl-tools",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/pkg-config",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/pkg-config#",
-   "purl": "pkg:system/apt/pkg-config",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/python3",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/python3#",
-   "purl": "pkg:system/apt/python3",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/ripgrep",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/ripgrep#",
-   "purl": "pkg:system/apt/ripgrep",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/sudo",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/sudo#",
-   "purl": "pkg:system/apt/sudo",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/zip",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/zip#",
-   "purl": "pkg:system/apt/zip",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -22954,7 +22767,7 @@
   },
   {
    "kind": "dynamic_value",
-   "locator": "L34",
+   "locator": "L36",
    "message": "artifact URL 'https://github.com/laputa-systems/llvm-prebuilt-musl/releases/download/llvm-musl-23.1.5-dc0d9b9/clang+llvm-23.1.5-$arch-linux-musl.tar.xz' is not literal",
    "path": "Dockerfile.test"
   },

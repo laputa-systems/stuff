@@ -1,6 +1,18 @@
 {
  "components": [
   {
+   "display_name": "OpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.0.2_1.tar.gz",
+   "ecosystem": "artifact",
+   "name": "OpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.0.2_1.tar.gz",
+   "purl": "pkg:artifact/OpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.0.2_1.tar.gz"
+  },
+  {
+   "display_name": "gradle-9.9.1-bin.zip",
+   "ecosystem": "artifact",
+   "name": "gradle-9.9.1-bin.zip",
+   "purl": "pkg:artifact/gradle-9.9.1-bin.zip"
+  },
+  {
    "display_name": "android_system_properties",
    "ecosystem": "cargo",
    "name": "android_system_properties",
@@ -85,6 +97,12 @@
    "purl": "pkg:cargo/bytes"
   },
   {
+   "display_name": "cc",
+   "ecosystem": "cargo",
+   "name": "cc",
+   "purl": "pkg:cargo/cc"
+  },
+  {
    "display_name": "cfg-if",
    "ecosystem": "cargo",
    "name": "cfg-if",
@@ -149,6 +167,12 @@
    "ecosystem": "cargo",
    "name": "equivalent",
    "purl": "pkg:cargo/equivalent"
+  },
+  {
+   "display_name": "find-msvc-tools",
+   "ecosystem": "cargo",
+   "name": "find-msvc-tools",
+   "purl": "pkg:cargo/find-msvc-tools"
   },
   {
    "display_name": "foldhash",
@@ -229,6 +253,12 @@
    "purl": "pkg:cargo/indexmap"
   },
   {
+   "display_name": "itoa",
+   "ecosystem": "cargo",
+   "name": "itoa",
+   "purl": "pkg:cargo/itoa"
+  },
+  {
    "display_name": "jni",
    "ecosystem": "cargo",
    "name": "jni",
@@ -281,6 +311,12 @@
    "ecosystem": "cargo",
    "name": "libm",
    "purl": "pkg:cargo/libm"
+  },
+  {
+   "display_name": "libusb1-sys",
+   "ecosystem": "cargo",
+   "name": "libusb1-sys",
+   "purl": "pkg:cargo/libusb1-sys"
   },
   {
    "display_name": "litrs",
@@ -361,6 +397,12 @@
    "purl": "pkg:cargo/pin-project-lite"
   },
   {
+   "display_name": "pkg-config",
+   "ecosystem": "cargo",
+   "name": "pkg-config",
+   "purl": "pkg:cargo/pkg-config"
+  },
+  {
    "display_name": "pollster",
    "ecosystem": "cargo",
    "name": "pollster",
@@ -415,6 +457,12 @@
    "purl": "pkg:cargo/renderdoc-sys"
   },
   {
+   "display_name": "rusb",
+   "ecosystem": "cargo",
+   "name": "rusb",
+   "purl": "pkg:cargo/rusb"
+  },
+  {
    "display_name": "rustc-hash",
    "ecosystem": "cargo",
    "name": "rustc-hash",
@@ -463,10 +511,40 @@
    "purl": "pkg:cargo/semver"
   },
   {
+   "display_name": "serde",
+   "ecosystem": "cargo",
+   "name": "serde",
+   "purl": "pkg:cargo/serde"
+  },
+  {
+   "display_name": "serde_core",
+   "ecosystem": "cargo",
+   "name": "serde_core",
+   "purl": "pkg:cargo/serde_core"
+  },
+  {
+   "display_name": "serde_derive",
+   "ecosystem": "cargo",
+   "name": "serde_derive",
+   "purl": "pkg:cargo/serde_derive"
+  },
+  {
+   "display_name": "serde_json",
+   "ecosystem": "cargo",
+   "name": "serde_json",
+   "purl": "pkg:cargo/serde_json"
+  },
+  {
    "display_name": "sha2",
    "ecosystem": "cargo",
    "name": "sha2",
    "purl": "pkg:cargo/sha2"
+  },
+  {
+   "display_name": "shlex",
+   "ecosystem": "cargo",
+   "name": "shlex",
+   "purl": "pkg:cargo/shlex"
   },
   {
    "display_name": "simd_cesu8",
@@ -539,6 +617,12 @@
    "ecosystem": "cargo",
    "name": "unicode-width",
    "purl": "pkg:cargo/unicode-width"
+  },
+  {
+   "display_name": "vcpkg",
+   "ecosystem": "cargo",
+   "name": "vcpkg",
+   "purl": "pkg:cargo/vcpkg"
   },
   {
    "display_name": "version_check",
@@ -745,16 +829,40 @@
    "purl": "pkg:cargo/zerocopy-derive"
   },
   {
+   "display_name": "zmij",
+   "ecosystem": "cargo",
+   "name": "zmij",
+   "purl": "pkg:cargo/zmij"
+  },
+  {
    "display_name": "cargo",
    "ecosystem": "command",
    "name": "cargo",
    "purl": "pkg:command/cargo"
   },
   {
+   "display_name": "cc",
+   "ecosystem": "command",
+   "name": "cc",
+   "purl": "pkg:command/cc"
+  },
+  {
+   "display_name": "cmake",
+   "ecosystem": "command",
+   "name": "cmake",
+   "purl": "pkg:command/cmake"
+  },
+  {
    "display_name": "cygpath",
    "ecosystem": "command",
    "name": "cygpath",
    "purl": "pkg:command/cygpath"
+  },
+  {
+   "display_name": "dirname",
+   "ecosystem": "command",
+   "name": "dirname",
+   "purl": "pkg:command/dirname"
   },
   {
    "display_name": "echo",
@@ -769,10 +877,22 @@
    "purl": "pkg:command/false"
   },
   {
+   "display_name": "git",
+   "ecosystem": "command",
+   "name": "git",
+   "purl": "pkg:command/git"
+  },
+  {
    "display_name": "ls",
    "ecosystem": "command",
    "name": "ls",
    "purl": "pkg:command/ls"
+  },
+  {
+   "display_name": "pkg-config",
+   "ecosystem": "command",
+   "name": "pkg-config",
+   "purl": "pkg:command/pkg-config"
   },
   {
    "display_name": "printf",
@@ -827,6 +947,12 @@
    "ecosystem": "command",
    "name": "xargs",
    "purl": "pkg:command/xargs"
+  },
+  {
+   "display_name": "fuji-ptp",
+   "ecosystem": "local",
+   "name": "fuji-ptp",
+   "purl": "pkg:local/fuji-ptp"
   },
   {
    "display_name": "obscura-android",
@@ -887,6 +1013,42 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:pypi/laputa-buildlib@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[1]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "27.0.1+1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/OpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.0.2_1.tar.gz?checksum=sha256%3Ac2619cb73ff1d296edd0644d92ae8ed94039bc1bdd43282398835b7f88134fb6&download_url=https%3A%2F%2Fgithub.com%2Fadoptium%2Ftemurin27-binaries%2Freleases%2Fdownload%2Fjdk-27.0.1.0.2%252B1%2FOpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.0.2_1.tar.gz#tool"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[0]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "9.9.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/gradle-9.9.1-bin.zip?checksum=sha256%3Ad8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228&download_url=https%3A%2F%2Fservices.gradle.org%2Fdistributions%2Fgradle-9.9.1-bin.zip#tool"
   },
   {
    "condition": null,
@@ -1267,6 +1429,42 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/syn@3.0.10#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=cc,version=1.12.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/cc@1.12.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.16",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/find-msvc-tools@0.1.16#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=cc,version=1.12.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/cc@1.12.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/shlex@2.0.1#"
   },
   {
    "condition": null,
@@ -2227,6 +2425,78 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=libusb1-sys,version=0.7.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/libusb1-sys@0.7.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.12.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cc@1.12.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=libusb1-sys,version=0.7.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/libusb1-sys@0.7.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=libusb1-sys,version=0.7.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/libusb1-sys@0.7.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.34",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/pkg-config@0.3.34#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=libusb1-sys,version=0.7.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/libusb1-sys@0.7.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.15",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/vcpkg@0.2.15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=lock_api,version=0.4.14].dependencies[0]",
      "path": "Cargo.lock"
     }
@@ -2911,6 +3181,42 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=rusb,version=0.9.4].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rusb@0.9.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rusb,version=0.9.4].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rusb@0.9.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.7.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libusb1-sys@0.7.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=rustc_version,version=0.4.1].dependencies[0]",
      "path": "Cargo.lock"
     }
@@ -2959,6 +3265,204 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/winapi-util@0.1.11#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde,version=1.0.229].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_core@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde,version=1.0.229].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_derive@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_core,version=1.0.229].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_core@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_derive@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_derive,version=1.0.229].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_derive@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_derive,version=1.0.229].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_derive@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_derive,version=1.0.229].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_derive@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.10",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@3.0.10#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.154].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.154#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.19",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/itoa@1.0.19#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.154].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.154#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.8.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/memchr@2.8.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.154].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.154#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.154].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.154#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_core@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.154].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.154#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.23",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zmij@1.0.23#"
   },
   {
    "condition": null,
@@ -5356,6 +5860,116 @@
   },
   {
    "condition": null,
+   "constraint": "0.2",
+   "evidence": [
+    {
+     "locator": "dependencies.libc",
+     "path": "tools/fuji-ptp/Cargo.toml"
+    },
+    {
+     "locator": "package[name=fuji-ptp,version=0.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "tools/fuji-ptp:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.9",
+   "evidence": [
+    {
+     "locator": "dependencies.rusb",
+     "path": "tools/fuji-ptp/Cargo.toml"
+    },
+    {
+     "locator": "package[name=fuji-ptp,version=0.1.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "tools/fuji-ptp:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.9.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rusb@0.9.4#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "tools/fuji-ptp/Cargo.toml"
+    },
+    {
+     "locator": "package[name=fuji-ptp,version=0.1.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "tools/fuji-ptp:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde_json",
+     "path": "tools/fuji-ptp/Cargo.toml"
+    },
+    {
+     "locator": "package[name=fuji-ptp,version=0.1.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "tools/fuji-ptp:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.154",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.154#"
+  },
+  {
+   "condition": null,
+   "constraint": "2",
+   "evidence": [
+    {
+     "locator": "dependencies.thiserror",
+     "path": "tools/fuji-ptp/Cargo.toml"
+    },
+    {
+     "locator": "package[name=fuji-ptp,version=0.1.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "tools/fuji-ptp:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.0.21",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/thiserror@2.0.21#"
+  },
+  {
+   "condition": null,
    "constraint": "1.25",
    "evidence": [
     {
@@ -5423,15 +6037,15 @@
  ],
  "inputs": [
   {
-   "blob": "3edeefec46830501be40db056455374d0f0f0ae4",
+   "blob": "fba9fb8af05abd50a37b3fb0934f3c6ff202ab48",
    "path": "Cargo.lock"
   },
   {
-   "blob": "4845f45f870c7191f5ad48192f48a13709a3ca4f",
+   "blob": "fdb1bc5d86ff550685400f4970ca7e81aec1465f",
    "path": "Cargo.toml"
   },
   {
-   "blob": "3169674e6a4a5bd8dad845bb26854c9f2183d18e",
+   "blob": "5d17137f34fe40521251b4b5cab52eea77069268",
    "path": "Makefile"
   },
   {
@@ -5467,7 +6081,19 @@
    "path": "settings.gradle.kts"
   },
   {
-   "blob": "49c94f1de69a3eb7eb64f5421d13ba87828e29f3",
+   "blob": "9f0913f23183e7eb9f531b5b67cc2a4c521cadf4",
+   "path": "sources.lock.json"
+  },
+  {
+   "blob": "2330a42795fb3d439e1930152f1f15c9deaf3b31",
+   "path": "tools/fuji-ptp/Cargo.toml"
+  },
+  {
+   "blob": "e74be36ae37ca6937f73d65fa3f7ce2d69e29f61",
+   "path": "tools/fuji/libfuji/setup.sh"
+  },
+  {
+   "blob": "69000181e3e8b3c8446daa031702f7adaf884444",
    "path": "tools/setup_android.sh"
   },
   {
@@ -5479,8 +6105,34 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "afd8ba1051f463bc32aaea696a09eea010314a3815aa98d29e53f0f2818d221d",
+ "inputs_fingerprint": "8faa19d01c7ebbeac307e3fca9c27d9b3c9cb94c0b541b7bed7be58342600fe3",
  "instances": [
+  {
+   "commit": null,
+   "component": "pkg:artifact/OpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.0.2_1.tar.gz",
+   "context": "role=tool;product=OpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.0.2_1.tar.gz",
+   "first_party": false,
+   "id": "pkg:artifact/OpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.0.2_1.tar.gz?checksum=sha256%3Ac2619cb73ff1d296edd0644d92ae8ed94039bc1bdd43282398835b7f88134fb6&download_url=https%3A%2F%2Fgithub.com%2Fadoptium%2Ftemurin27-binaries%2Freleases%2Fdownload%2Fjdk-27.0.1.0.2%252B1%2FOpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.0.2_1.tar.gz#tool",
+   "purl": "pkg:artifact/OpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.0.2_1.tar.gz?checksum=sha256%3Ac2619cb73ff1d296edd0644d92ae8ed94039bc1bdd43282398835b7f88134fb6&download_url=https%3A%2F%2Fgithub.com%2Fadoptium%2Ftemurin27-binaries%2Freleases%2Fdownload%2Fjdk-27.0.1.0.2%252B1%2FOpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.0.2_1.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/adoptium/temurin27-binaries",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "27.0.1+1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/gradle-9.9.1-bin.zip",
+   "context": "role=tool",
+   "first_party": false,
+   "id": "pkg:artifact/gradle-9.9.1-bin.zip?checksum=sha256%3Ad8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228&download_url=https%3A%2F%2Fservices.gradle.org%2Fdistributions%2Fgradle-9.9.1-bin.zip#tool",
+   "purl": "pkg:artifact/gradle-9.9.1-bin.zip?checksum=sha256%3Ad8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228&download_url=https%3A%2F%2Fservices.gradle.org%2Fdistributions%2Fgradle-9.9.1-bin.zip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "9.9.1"
+  },
   {
    "commit": null,
    "component": "pkg:cargo/android_system_properties",
@@ -5665,6 +6317,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/cc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/cc@1.12.0#",
+   "purl": "pkg:cargo/cc@1.12.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.12.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/cfg-if",
    "context": "",
    "first_party": false,
@@ -5805,6 +6470,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/find-msvc-tools",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/find-msvc-tools@0.1.16#",
+   "purl": "pkg:cargo/find-msvc-tools@0.1.16",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.16"
   },
   {
    "commit": null,
@@ -6016,6 +6694,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/itoa",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/itoa@1.0.19#",
+   "purl": "pkg:cargo/itoa@1.0.19",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.19"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/jni-macros",
    "context": "",
    "first_party": false,
@@ -6130,6 +6821,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.2.16"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/libusb1-sys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/libusb1-sys@0.7.0#",
+   "purl": "pkg:cargo/libusb1-sys@0.7.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.7.0"
   },
   {
    "commit": null,
@@ -6302,6 +7006,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/pkg-config",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/pkg-config@0.3.34#",
+   "purl": "pkg:cargo/pkg-config@0.3.34",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.3.34"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/pollster",
    "context": "",
    "first_party": false,
@@ -6419,6 +7136,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/rusb",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/rusb@0.9.4#",
+   "purl": "pkg:cargo/rusb@0.9.4",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.9.4"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/rustc-hash",
    "context": "",
    "first_party": false,
@@ -6523,6 +7253,58 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/serde",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde@1.0.229#",
+   "purl": "pkg:cargo/serde@1.0.229",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.229"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde_core",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde_core@1.0.229#",
+   "purl": "pkg:cargo/serde_core@1.0.229",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.229"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde_derive",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde_derive@1.0.229#",
+   "purl": "pkg:cargo/serde_derive@1.0.229",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.229"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde_json",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde_json@1.0.154#",
+   "purl": "pkg:cargo/serde_json@1.0.154",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.154"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/sha2",
    "context": "",
    "first_party": false,
@@ -6533,6 +7315,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.10.9"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/shlex",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/shlex@2.0.1#",
+   "purl": "pkg:cargo/shlex@2.0.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.0.1"
   },
   {
    "commit": null,
@@ -6702,6 +7497,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.2.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/vcpkg",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/vcpkg@0.2.15#",
+   "purl": "pkg:cargo/vcpkg@0.2.15",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.15"
   },
   {
    "commit": null,
@@ -7147,6 +7955,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/zmij",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/zmij@1.0.23#",
+   "purl": "pkg:cargo/zmij@1.0.23",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.23"
+  },
+  {
+   "commit": null,
    "component": "pkg:command/cargo",
    "context": "makefile",
    "first_party": false,
@@ -7160,11 +7981,50 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/cc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cc#shell",
+   "purl": "pkg:command/cc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmake",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmake#shell",
+   "purl": "pkg:command/cmake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/cygpath",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/cygpath#shell",
    "purl": "pkg:command/cygpath",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dirname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dirname#shell",
+   "purl": "pkg:command/dirname",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7212,11 +8072,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/git",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/git#shell",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/ls",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/ls#shell",
    "purl": "pkg:command/ls",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pkg-config",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/pkg-config#shell",
+   "purl": "pkg:command/pkg-config",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7355,6 +8241,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:local/fuji-ptp",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/fuji-ptp@0.1.0#",
+   "purl": "pkg:local/fuji-ptp@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:local/obscura-android",
    "context": "",
    "first_party": true,
@@ -7446,6 +8345,12 @@
    "path": "build.gradle.kts"
   },
   {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "docs/vendor"
+  },
+  {
    "kind": "unsupported_format",
    "locator": null,
    "message": "no parser for settings.gradle.kts",
@@ -7472,6 +8377,11 @@
    "directory": "engine/print",
    "ecosystem": "cargo",
    "id": "engine/print:cargo"
+  },
+  {
+   "directory": "tools/fuji-ptp",
+   "ecosystem": "cargo",
+   "id": "tools/fuji-ptp:cargo"
   },
   {
    "directory": "tools/vulkan-smoke",

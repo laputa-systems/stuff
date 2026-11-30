@@ -565,6 +565,12 @@
    "purl": "pkg:command/gh"
   },
   {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
    "display_name": "make",
    "ecosystem": "command",
    "name": "make",
@@ -601,6 +607,12 @@
    "purl": "pkg:command/seq"
   },
   {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
+  },
+  {
    "display_name": "sha256sum",
    "ecosystem": "command",
    "name": "sha256sum",
@@ -617,6 +629,12 @@
    "ecosystem": "command",
    "name": "tar",
    "purl": "pkg:command/tar"
+  },
+  {
+   "display_name": "test",
+   "ecosystem": "command",
+   "name": "test",
+   "purl": "pkg:command/test"
   },
   {
    "display_name": "actions/checkout",
@@ -4195,8 +4213,12 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "a39e7ae1bdec484adb2ebd70c558d5bd78a16824",
+   "blob": "472b3450b77e28871fb0c5448daf944c1543137e",
    "path": ".github/workflows/release.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "9d275ba5bb05720db6b64e231f5e5cb518c590fe",
@@ -4267,7 +4289,7 @@
    "path": "rust-toolchain.toml"
   }
  ],
- "inputs_fingerprint": "60284288ed8efa008d987e1384f399aa310ea5078fc2e1845e3c999321847cbd",
+ "inputs_fingerprint": "f09923663f069a5f822ba1e220ad2d52563638cb6bb08795fb321fd853df3c1a",
  "instances": [
   {
    "commit": null,
@@ -5507,10 +5529,36 @@
   {
    "commit": null,
    "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/gh#workflow",
    "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5623,6 +5671,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sha256sum",
    "context": "workflow",
    "first_party": false,
@@ -5654,6 +5715,19 @@
    "first_party": false,
    "id": "pkg:command/tar#workflow",
    "purl": "pkg:command/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

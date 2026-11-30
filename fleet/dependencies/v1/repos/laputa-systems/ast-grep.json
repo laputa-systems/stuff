@@ -1711,6 +1711,12 @@
    "purl": "pkg:command/gh"
   },
   {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
    "display_name": "make",
    "ecosystem": "command",
    "name": "make",
@@ -1739,6 +1745,12 @@
    "ecosystem": "command",
    "name": "rustup",
    "purl": "pkg:command/rustup"
+  },
+  {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
   },
   {
    "display_name": "sha256sum",
@@ -16225,8 +16237,12 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "f8a193373c0ff093300aa93c589a6626a4db9906",
+   "blob": "dc74585ead7df542bebfefd354dd70d1222be3f8",
    "path": ".github/workflows/prerelease.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "885882af46e6564c58cdce895caf962b8498d392",
@@ -16409,7 +16425,7 @@
    "path": "xtask/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "1d0d8e5be5b752ad2f668fd27834169b7e9fceb17f64e3e9e330f2a35e1885c1",
+ "inputs_fingerprint": "3f8d1bbd0c64ca1b1156723e1e47f2a5ca9f074b1823e288e5c156419fcf9622",
  "instances": [
   {
    "commit": null,
@@ -20223,10 +20239,36 @@
   {
    "commit": null,
    "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/gh#workflow",
    "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -20252,6 +20294,19 @@
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/printf#makefile",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/printf#shell",
    "purl": "pkg:command/printf",
    "registry_url": null,
    "repository_url": null,
@@ -20313,6 +20368,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sha256sum",
    "context": "workflow",
    "first_party": false,
@@ -20356,6 +20424,19 @@
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/test#makefile",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
    "purl": "pkg:command/test",
    "registry_url": null,
    "repository_url": null,

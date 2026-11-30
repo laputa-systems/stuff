@@ -841,11 +841,11 @@
  ],
  "inputs": [
   {
-   "blob": "5978ef97cbf75edc4c2a254404e145c9d4bd48b7",
+   "blob": "1dd7b15589be0f14f638273fb6dc52699fa44b32",
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "f1d5cc73cd1f3749594d76cc0f1cd017419dded3",
+   "blob": "3f4958e3ea8695a1418971350cd27529a7bef112",
    "path": ".github/workflows/lint.yml"
   },
   {
@@ -873,7 +873,7 @@
    "path": "xtask/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "09b17b7c3ffefab2f7198d1bf1b07c2a668c6f2a7c8b076733ce591ecbe91e9d",
+ "inputs_fingerprint": "3a17910306f6451958d27f4e15726bfcb62d68c82f22f70d58b420ccd6b36780",
  "instances": [
   {
    "commit": null,

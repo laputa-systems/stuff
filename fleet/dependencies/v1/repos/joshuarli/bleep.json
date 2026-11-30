@@ -5335,7 +5335,7 @@
    "path": ".github/workflows/test.yml"
   },
   {
-   "blob": "e0470096dbe19667ee3e6bb92683428b9f02ced4",
+   "blob": "6c287cc7af3d5f31473b04ef5a18b6d016868efa",
    "path": "Makefile"
   },
   {
@@ -5395,7 +5395,7 @@
    "path": "scripts/verify-live.ts"
   }
  ],
- "inputs_fingerprint": "55188fb7a512216ab6c00ab990324980c12cfb35a0a9cd0f8a39801ad174f9ab",
+ "inputs_fingerprint": "459268a452950b71e0e38eb981d511425fba4f690fd594b41d56f3d65b929a02",
  "instances": [
   {
    "commit": null,

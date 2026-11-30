@@ -5983,7 +5983,7 @@
    "path": "scripts/update-unicode-tables.mk"
   }
  ],
- "inputs_fingerprint": "3d6ddb34bd852c55c5e580b2caef204a7c47706a0d249450637f8ad1dd70ee2c",
+ "inputs_fingerprint": "9922ea2492406d9d84361f2d78c0d35c49062f41aa0f71fbcd2216091a3fe80a",
  "instances": [
   {
    "commit": null,

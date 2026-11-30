@@ -55,10 +55,130 @@
    "purl": "pkg:apk/tar"
   },
   {
+   "display_name": "Python-3.15.1.tar.xz",
+   "ecosystem": "artifact",
+   "name": "Python-3.15.1.tar.xz",
+   "purl": "pkg:artifact/Python-3.15.1.tar.xz"
+  },
+  {
+   "display_name": "bc563167d6c03d620367d8fb9832f43f247b06dd",
+   "ecosystem": "artifact",
+   "name": "bc563167d6c03d620367d8fb9832f43f247b06dd",
+   "purl": "pkg:artifact/bc563167d6c03d620367d8fb9832f43f247b06dd"
+  },
+  {
+   "display_name": "bzip2-1.0.8.tar.gz",
+   "ecosystem": "artifact",
+   "name": "bzip2-1.0.8.tar.gz",
+   "purl": "pkg:artifact/bzip2-1.0.8.tar.gz"
+  },
+  {
+   "display_name": "certifi-2026.10.23.tar.gz",
+   "ecosystem": "artifact",
+   "name": "certifi-2026.10.23.tar.gz",
+   "purl": "pkg:artifact/certifi-2026.10.23.tar.gz"
+  },
+  {
+   "display_name": "cpython-3.14.6+20260610-aarch64-apple-darwin-install_only.tar.gz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.14.6+20260610-aarch64-apple-darwin-install_only.tar.gz",
+   "purl": "pkg:artifact/cpython-3.14.6%2B20260610-aarch64-apple-darwin-install_only.tar.gz"
+  },
+  {
+   "display_name": "cpython-3.14.6+20260610-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.14.6+20260610-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
+   "purl": "pkg:artifact/cpython-3.14.6%2B20260610-x86_64-unknown-linux-musl-install_only_stripped.tar.gz"
+  },
+  {
+   "display_name": "db-6.0.19.tar.gz",
+   "ecosystem": "artifact",
+   "name": "db-6.0.19.tar.gz",
+   "purl": "pkg:artifact/db-6.0.19.tar.gz"
+  },
+  {
+   "display_name": "e891a9117985888df3e5d48145cf07ddda098335",
+   "ecosystem": "artifact",
+   "name": "e891a9117985888df3e5d48145cf07ddda098335",
+   "purl": "pkg:artifact/e891a9117985888df3e5d48145cf07ddda098335"
+  },
+  {
+   "display_name": "expat-2.8.1.tar.xz",
+   "ecosystem": "artifact",
+   "name": "expat-2.8.1.tar.xz",
+   "purl": "pkg:artifact/expat-2.8.1.tar.xz"
+  },
+  {
+   "display_name": "libedit-20240808-3.1.tar.gz",
+   "ecosystem": "artifact",
+   "name": "libedit-20240808-3.1.tar.gz",
+   "purl": "pkg:artifact/libedit-20240808-3.1.tar.gz"
+  },
+  {
+   "display_name": "libffi-3.8.0.tar.gz",
+   "ecosystem": "artifact",
+   "name": "libffi-3.8.0.tar.gz",
+   "purl": "pkg:artifact/libffi-3.8.0.tar.gz"
+  },
+  {
+   "display_name": "libuuid-1.0.3.tar.gz",
+   "ecosystem": "artifact",
+   "name": "libuuid-1.0.3.tar.gz",
+   "purl": "pkg:artifact/libuuid-1.0.3.tar.gz"
+  },
+  {
+   "display_name": "mpdecimal-4.0.0.tar.gz",
+   "ecosystem": "artifact",
+   "name": "mpdecimal-4.0.0.tar.gz",
+   "purl": "pkg:artifact/mpdecimal-4.0.0.tar.gz"
+  },
+  {
+   "display_name": "ncurses-6.5.tar.gz",
+   "ecosystem": "artifact",
+   "name": "ncurses-6.5.tar.gz",
+   "purl": "pkg:artifact/ncurses-6.5.tar.gz"
+  },
+  {
+   "display_name": "openssl-3.5.7.tar.gz",
+   "ecosystem": "artifact",
+   "name": "openssl-3.5.7.tar.gz",
+   "purl": "pkg:artifact/openssl-3.5.7.tar.gz"
+  },
+  {
+   "display_name": "rust-src-nightly.tar.xz",
+   "ecosystem": "artifact",
+   "name": "rust-src-nightly.tar.xz",
+   "purl": "pkg:artifact/rust-src-nightly.tar.xz"
+  },
+  {
    "display_name": "sh.rustup.rs",
    "ecosystem": "artifact",
    "name": "sh.rustup.rs",
    "purl": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs"
+  },
+  {
+   "display_name": "sqlite-autoconf-3530100.tar.gz",
+   "ecosystem": "artifact",
+   "name": "sqlite-autoconf-3530100.tar.gz",
+   "purl": "pkg:artifact/sqlite-autoconf-3530100.tar.gz"
+  },
+  {
+   "display_name": "xz-5.8.1.tar.gz",
+   "ecosystem": "artifact",
+   "name": "xz-5.8.1.tar.gz",
+   "purl": "pkg:artifact/xz-5.8.1.tar.gz"
+  },
+  {
+   "display_name": "zlib-1.3.1.tar.gz",
+   "ecosystem": "artifact",
+   "name": "zlib-1.3.1.tar.gz",
+   "purl": "pkg:artifact/zlib-1.3.1.tar.gz"
+  },
+  {
+   "display_name": "zstd-1.5.7.tar.gz",
+   "ecosystem": "artifact",
+   "name": "zstd-1.5.7.tar.gz",
+   "purl": "pkg:artifact/zstd-1.5.7.tar.gz"
   },
   {
    "display_name": "addr2line",
@@ -2107,6 +2227,12 @@
    "purl": "pkg:command/find"
   },
   {
+   "display_name": "getconf",
+   "ecosystem": "command",
+   "name": "getconf",
+   "purl": "pkg:command/getconf"
+  },
+  {
    "display_name": "gh",
    "ecosystem": "command",
    "name": "gh",
@@ -2261,12 +2387,6 @@
    "ecosystem": "command",
    "name": "name.stdout",
    "purl": "pkg:command/name.stdout"
-  },
-  {
-   "display_name": "nproc",
-   "ecosystem": "command",
-   "name": "nproc",
-   "purl": "pkg:command/nproc"
   },
   {
    "display_name": "open",
@@ -2431,12 +2551,6 @@
    "purl": "pkg:command/sys.exit"
   },
   {
-   "display_name": "sysctl",
-   "ecosystem": "command",
-   "name": "sysctl",
-   "purl": "pkg:command/sysctl"
-  },
-  {
    "display_name": "tail",
    "ecosystem": "command",
    "name": "tail",
@@ -2495,12 +2609,6 @@
    "ecosystem": "command",
    "name": "wc",
    "purl": "pkg:command/wc"
-  },
-  {
-   "display_name": "which",
-   "ecosystem": "command",
-   "name": "which",
-   "purl": "pkg:command/which"
   },
   {
    "display_name": "workload-1.annotate.txt",
@@ -3467,6 +3575,240 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "inputs[0]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.15.1",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/Python-3.15.1.tar.xz?checksum=sha256%3A673ae7232d84c894729882c8257d300ef2d26523911bfd3917ec8ce7f526f99b&download_url=https%3A%2F%2Fwww.python.org%2Fftp%2Fpython%2F3.15.1%2FPython-3.15.1.tar.xz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[6]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.8",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/bzip2-1.0.8.tar.gz?checksum=sha256%3Aab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269&download_url=https%3A%2F%2Fsourceware.org%2Fpub%2Fbzip2%2Fbzip2-1.0.8.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[1]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2026.10.23",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/certifi-2026.10.23.tar.gz?checksum=sha256%3Aa9895e6e2758b371e0545e321a3a8fd1fcfd9829ada8824a936dfb16aaaf36cd&download_url=https%3A%2F%2Ffiles.pythonhosted.org%2Fpackages%2Ffd%2F11%2Fb524cbd9bbdaca58608e4cf4053fd463417549e1959fa8d3aa18319f9555%2Fcertifi-2026.10.23.tar.gz#source"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[17]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "20260610",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.14.6%2B20260610-aarch64-apple-darwin-install_only.tar.gz?checksum=sha256%3A953db72ff2dea68b5112231b1ba77163ec9114f87c7ece530b3ea742a3b492c5&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fpython-build-standalone%2Freleases%2Fdownload%2F20260610%2Fcpython-3.14.6%2B20260610-aarch64-apple-darwin-install_only.tar.gz#reference"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[16]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "20260610",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.14.6%2B20260610-x86_64-unknown-linux-musl-install_only_stripped.tar.gz?checksum=sha256%3A54eca143d09ed3c596ecad5e3bfcb7724387818f8f984f44f3d8c0e9f36681d3&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fpython-build-standalone%2Freleases%2Fdownload%2F20260610%2Fcpython-3.14.6%2B20260610-x86_64-unknown-linux-musl-install_only_stripped.tar.gz#reference"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[14]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "6.0.19",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/db-6.0.19.tar.gz?checksum=sha256%3A2917c28f60903908c2ca4587ded1363b812c4e830a5326aaa77c9879d13ae18e&download_url=https%3A%2F%2Fftp.osuosl.org%2Fpub%2Fblfs%2Fconglomeration%2Fdb%2Fdb-6.0.19.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[4]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.8.1",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/expat-2.8.1.tar.xz?checksum=sha256%3A10b195ee78160a908388180a8fe3603d4e9a12f4755fbf5f3816b23a9d750da0&download_url=https%3A%2F%2Fgithub.com%2Flibexpat%2Flibexpat%2Freleases%2Fdownload%2FR_2_8_1%2Fexpat-2.8.1.tar.xz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[11]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "20240808-3.1",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/libedit-20240808-3.1.tar.gz?checksum=sha256%3A5f0573349d77c4a48967191cdd6634dd7aa5f6398c6a57fe037cc02696d6099f&download_url=https%3A%2F%2Fthrysoee.dk%2Feditline%2Flibedit-20240808-3.1.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[10]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.8.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/libffi-3.8.0.tar.gz?checksum=sha256%3A7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4&download_url=https%3A%2F%2Fgithub.com%2Flibffi%2Flibffi%2Freleases%2Fdownload%2Fv3.8.0%2Flibffi-3.8.0.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[13]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.3",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/libuuid-1.0.3.tar.gz?checksum=sha256%3A46af3275291091009ad7f1b899de3d0cea0252737550e7919d17237997db5644&download_url=https%3A%2F%2Fsourceforge.net%2Fprojects%2Flibuuid%2Ffiles%2Flibuuid-1.0.3.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[9]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.0.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/mpdecimal-4.0.0.tar.gz?checksum=sha256%3A942445c3245b22730fd41a67a7c5c231d11cb1b9936b9c0f76334fb7d0b4468c&download_url=https%3A%2F%2Fwww.bytereef.org%2Fsoftware%2Fmpdecimal%2Freleases%2Fmpdecimal-4.0.0.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[12]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "6.5",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/ncurses-6.5.tar.gz?checksum=sha256%3A136d91bc269a9a5785e5f9e980bc76ab57428f604ce3e5a5a90cebc767971cc6&download_url=https%3A%2F%2Fftp.gnu.org%2Fpub%2Fgnu%2Fncurses%2Fncurses-6.5.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[2]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.5.7",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/openssl-3.5.7.tar.gz?checksum=sha256%3Aa8c0d28a529ca480f9f36cf5792e2cd21984552a3c8e4aa11a24aa31aeac98e8&download_url=https%3A%2F%2Fgithub.com%2Fopenssl%2Fopenssl%2Freleases%2Fdownload%2Fopenssl-3.5.7%2Fopenssl-3.5.7.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "jobs.build-macos.steps[5].run",
      "path": ".github/workflows/release.yml"
     }
@@ -3479,6 +3821,78 @@
    "scope": "ci",
    "source_kind": "url",
    "to": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[3]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.53.1",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/sqlite-autoconf-3530100.tar.gz?checksum=sha256%3A83e6b2020a034e9a7ad4a72feea59e1ad52f162e09cbd26735a3ffb98359fc4f&download_url=https%3A%2F%2Fwww.sqlite.org%2F2026%2Fsqlite-autoconf-3530100.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[7]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "5.8.1",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/xz-5.8.1.tar.gz?checksum=sha256%3A507825b599356c10dca1cd720c9d0d0c9d5400b9de300af00e4d1ea150795543&download_url=https%3A%2F%2Fgithub.com%2Ftukaani-project%2Fxz%2Freleases%2Fdownload%2Fv5.8.1%2Fxz-5.8.1.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[5]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.3.1",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/zlib-1.3.1.tar.gz?checksum=sha256%3A9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23&download_url=https%3A%2F%2Fgithub.com%2Fmadler%2Fzlib%2Freleases%2Fdownload%2Fv1.3.1%2Fzlib-1.3.1.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[8]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.5.7",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/zstd-1.5.7.tar.gz?checksum=sha256%3Af24b52470d12f466e9fa4fcc94e6c530625ada51d7b36de7fdc6ed7e6f499c8e&download_url=https%3A%2F%2Fgithub.com%2Fpython%2Fcpython-source-deps%2Farchive%2Frefs%2Ftags%2Fzstd-1.5.7.tar.gz#source"
   },
   {
    "condition": null,
@@ -3577,6 +3991,24 @@
     {
      "locator": "jobs.lint.steps[0].uses",
      "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.preflight.steps[1].uses",
+     "path": ".github/workflows/release.yml"
     }
    ],
    "from": ".:repo",
@@ -4022,6 +4454,24 @@
   },
   {
    "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[15]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.2.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:pypi/laputa-buildlib@0.2.0?checksum=sha256%3Aaaee620f0478544b1d32075b44de48e69bbcbd8b974d5f599d037494d59f4b4a&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.2.0-py3-none-any.whl#build-source"
+  },
+  {
+   "condition": null,
    "constraint": "nightly-2026-11-09",
    "evidence": [
     {
@@ -4043,7 +4493,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L482",
+     "locator": "L492",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -4061,7 +4511,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L482",
+     "locator": "L492",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -4079,7 +4529,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L482",
+     "locator": "L492",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -25409,6 +25859,60 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:system/apt/xz-utils#"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[2]",
+     "path": "rust-cpython/sources.lock.json"
+    }
+   ],
+   "from": "rust-cpython:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.11",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/bc563167d6c03d620367d8fb9832f43f247b06dd?checksum=sha256%3A4db43e58bd6f3b7e46728f686c7482d4404b61fe5143371642e1940041d3e84b&download_url=https%3A%2F%2Fcodeload.github.com%2Fastral-experiments%2Fserc%2Ftar.gz%2Fbc563167d6c03d620367d8fb9832f43f247b06dd#build-source"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[0]",
+     "path": "rust-cpython/sources.lock.json"
+    }
+   ],
+   "from": "rust-cpython:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.16.0a1+dev",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/e891a9117985888df3e5d48145cf07ddda098335?checksum=sha256%3Aaf50f4ca750e1a28e6dc197a7f23bc1ae6ce5fe25cee6caf52eaa275065877fe&download_url=https%3A%2F%2Fcodeload.github.com%2Fpython%2Fcpython%2Ftar.gz%2Fe891a9117985888df3e5d48145cf07ddda098335#build-source"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[1]",
+     "path": "rust-cpython/sources.lock.json"
+    }
+   ],
+   "from": "rust-cpython:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.100.0-nightly (574ff7d98 2026-09-14)",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/rust-src-nightly.tar.xz?checksum=sha256%3Adee5c574fab79b4b45aa24f7260613977d820e62013a7923647c066c10bdaec5&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-09-15%2Frust-src-nightly.tar.xz#build-source"
   }
  ],
  "inputs": [
@@ -25433,11 +25937,15 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "bda62793e3dd82068beb34d5c8a4929edbaaa5fe",
+   "blob": "1248c095b128b6cae1f5f6f1112fd0838190d9b8",
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "5cfa40ebb96c5af955211651d691d4877e719c60",
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
+  },
+  {
+   "blob": "3d1fbbd24bc12dba5c504a747ea1531addbae5ee",
    "path": "Dockerfile"
   },
   {
@@ -25953,7 +26461,7 @@
    "path": "rust-cpython/overlay/Modules/makesetup"
   },
   {
-   "blob": "16b62b6bb72c4c44152f86827fbb0f3bc13ab7de",
+   "blob": "339ce9d0b4035d484e7036e4ac68d8ca37c6c9ca",
    "path": "rust-cpython/overlay/configure"
   },
   {
@@ -25977,6 +26485,10 @@
    "path": "rust-cpython/serc-overlay/crates/serc/scripts/generate_source_codec_interns.py"
   },
   {
+   "blob": "341a0610caf908786e7fddb110fd4665eb4a13d9",
+   "path": "rust-cpython/sources.lock.json"
+  },
+  {
    "blob": "116a1c787ce73976c7b06d93353eca750d2c280a",
    "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
   },
@@ -25993,11 +26505,15 @@
    "path": "rust-toolchain.toml"
   },
   {
+   "blob": "28f8270493ac39d5ed0826f3290ed50270c5e0fa",
+   "path": "sources.lock.json"
+  },
+  {
    "blob": "79b6ea915ba1bbaf4356227e51cef09226377c3a",
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "94a73d657e7796112139b66d13f5b4ec79893b064bd2b9093a4f31fb4730a528",
+ "inputs_fingerprint": "bee3b7137805ad69f8ca78079f0628e7ac95e8e62de4526e4cde1dfd78856905",
  "instances": [
   {
    "commit": null,
@@ -26144,6 +26660,214 @@
   },
   {
    "commit": null,
+   "component": "pkg:artifact/Python-3.15.1.tar.xz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/Python-3.15.1.tar.xz?checksum=sha256%3A673ae7232d84c894729882c8257d300ef2d26523911bfd3917ec8ce7f526f99b&download_url=https%3A%2F%2Fwww.python.org%2Fftp%2Fpython%2F3.15.1%2FPython-3.15.1.tar.xz#source",
+   "purl": "pkg:artifact/Python-3.15.1.tar.xz?checksum=sha256%3A673ae7232d84c894729882c8257d300ef2d26523911bfd3917ec8ce7f526f99b&download_url=https%3A%2F%2Fwww.python.org%2Fftp%2Fpython%2F3.15.1%2FPython-3.15.1.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.15.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/bc563167d6c03d620367d8fb9832f43f247b06dd",
+   "context": "role=build-source;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/bc563167d6c03d620367d8fb9832f43f247b06dd?checksum=sha256%3A4db43e58bd6f3b7e46728f686c7482d4404b61fe5143371642e1940041d3e84b&download_url=https%3A%2F%2Fcodeload.github.com%2Fastral-experiments%2Fserc%2Ftar.gz%2Fbc563167d6c03d620367d8fb9832f43f247b06dd#build-source",
+   "purl": "pkg:artifact/bc563167d6c03d620367d8fb9832f43f247b06dd?checksum=sha256%3A4db43e58bd6f3b7e46728f686c7482d4404b61fe5143371642e1940041d3e84b&download_url=https%3A%2F%2Fcodeload.github.com%2Fastral-experiments%2Fserc%2Ftar.gz%2Fbc563167d6c03d620367d8fb9832f43f247b06dd",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.1.11"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/bzip2-1.0.8.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/bzip2-1.0.8.tar.gz?checksum=sha256%3Aab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269&download_url=https%3A%2F%2Fsourceware.org%2Fpub%2Fbzip2%2Fbzip2-1.0.8.tar.gz#source",
+   "purl": "pkg:artifact/bzip2-1.0.8.tar.gz?checksum=sha256%3Aab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269&download_url=https%3A%2F%2Fsourceware.org%2Fpub%2Fbzip2%2Fbzip2-1.0.8.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.0.8"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/certifi-2026.10.23.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/certifi-2026.10.23.tar.gz?checksum=sha256%3Aa9895e6e2758b371e0545e321a3a8fd1fcfd9829ada8824a936dfb16aaaf36cd&download_url=https%3A%2F%2Ffiles.pythonhosted.org%2Fpackages%2Ffd%2F11%2Fb524cbd9bbdaca58608e4cf4053fd463417549e1959fa8d3aa18319f9555%2Fcertifi-2026.10.23.tar.gz#source",
+   "purl": "pkg:artifact/certifi-2026.10.23.tar.gz?checksum=sha256%3Aa9895e6e2758b371e0545e321a3a8fd1fcfd9829ada8824a936dfb16aaaf36cd&download_url=https%3A%2F%2Ffiles.pythonhosted.org%2Fpackages%2Ffd%2F11%2Fb524cbd9bbdaca58608e4cf4053fd463417549e1959fa8d3aa18319f9555%2Fcertifi-2026.10.23.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2026.10.23"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/cpython-3.14.6%2B20260610-aarch64-apple-darwin-install_only.tar.gz",
+   "context": "role=reference;product=cpython;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.14.6%2B20260610-aarch64-apple-darwin-install_only.tar.gz?checksum=sha256%3A953db72ff2dea68b5112231b1ba77163ec9114f87c7ece530b3ea742a3b492c5&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fpython-build-standalone%2Freleases%2Fdownload%2F20260610%2Fcpython-3.14.6%2B20260610-aarch64-apple-darwin-install_only.tar.gz#reference",
+   "purl": "pkg:artifact/cpython-3.14.6%2B20260610-aarch64-apple-darwin-install_only.tar.gz?checksum=sha256%3A953db72ff2dea68b5112231b1ba77163ec9114f87c7ece530b3ea742a3b492c5&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fpython-build-standalone%2Freleases%2Fdownload%2F20260610%2Fcpython-3.14.6%2B20260610-aarch64-apple-darwin-install_only.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/astral-sh/python-build-standalone",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "20260610"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/cpython-3.14.6%2B20260610-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
+   "context": "role=reference;product=cpython;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.14.6%2B20260610-x86_64-unknown-linux-musl-install_only_stripped.tar.gz?checksum=sha256%3A54eca143d09ed3c596ecad5e3bfcb7724387818f8f984f44f3d8c0e9f36681d3&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fpython-build-standalone%2Freleases%2Fdownload%2F20260610%2Fcpython-3.14.6%2B20260610-x86_64-unknown-linux-musl-install_only_stripped.tar.gz#reference",
+   "purl": "pkg:artifact/cpython-3.14.6%2B20260610-x86_64-unknown-linux-musl-install_only_stripped.tar.gz?checksum=sha256%3A54eca143d09ed3c596ecad5e3bfcb7724387818f8f984f44f3d8c0e9f36681d3&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fpython-build-standalone%2Freleases%2Fdownload%2F20260610%2Fcpython-3.14.6%2B20260610-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/astral-sh/python-build-standalone",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "20260610"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/db-6.0.19.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/db-6.0.19.tar.gz?checksum=sha256%3A2917c28f60903908c2ca4587ded1363b812c4e830a5326aaa77c9879d13ae18e&download_url=https%3A%2F%2Fftp.osuosl.org%2Fpub%2Fblfs%2Fconglomeration%2Fdb%2Fdb-6.0.19.tar.gz#source",
+   "purl": "pkg:artifact/db-6.0.19.tar.gz?checksum=sha256%3A2917c28f60903908c2ca4587ded1363b812c4e830a5326aaa77c9879d13ae18e&download_url=https%3A%2F%2Fftp.osuosl.org%2Fpub%2Fblfs%2Fconglomeration%2Fdb%2Fdb-6.0.19.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "6.0.19"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/e891a9117985888df3e5d48145cf07ddda098335",
+   "context": "role=build-source;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/e891a9117985888df3e5d48145cf07ddda098335?checksum=sha256%3Aaf50f4ca750e1a28e6dc197a7f23bc1ae6ce5fe25cee6caf52eaa275065877fe&download_url=https%3A%2F%2Fcodeload.github.com%2Fpython%2Fcpython%2Ftar.gz%2Fe891a9117985888df3e5d48145cf07ddda098335#build-source",
+   "purl": "pkg:artifact/e891a9117985888df3e5d48145cf07ddda098335?checksum=sha256%3Aaf50f4ca750e1a28e6dc197a7f23bc1ae6ce5fe25cee6caf52eaa275065877fe&download_url=https%3A%2F%2Fcodeload.github.com%2Fpython%2Fcpython%2Ftar.gz%2Fe891a9117985888df3e5d48145cf07ddda098335",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.16.0a1+dev"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/expat-2.8.1.tar.xz",
+   "context": "role=source;product=expat",
+   "first_party": false,
+   "id": "pkg:artifact/expat-2.8.1.tar.xz?checksum=sha256%3A10b195ee78160a908388180a8fe3603d4e9a12f4755fbf5f3816b23a9d750da0&download_url=https%3A%2F%2Fgithub.com%2Flibexpat%2Flibexpat%2Freleases%2Fdownload%2FR_2_8_1%2Fexpat-2.8.1.tar.xz#source",
+   "purl": "pkg:artifact/expat-2.8.1.tar.xz?checksum=sha256%3A10b195ee78160a908388180a8fe3603d4e9a12f4755fbf5f3816b23a9d750da0&download_url=https%3A%2F%2Fgithub.com%2Flibexpat%2Flibexpat%2Freleases%2Fdownload%2FR_2_8_1%2Fexpat-2.8.1.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/libexpat/libexpat",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.8.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/libedit-20240808-3.1.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/libedit-20240808-3.1.tar.gz?checksum=sha256%3A5f0573349d77c4a48967191cdd6634dd7aa5f6398c6a57fe037cc02696d6099f&download_url=https%3A%2F%2Fthrysoee.dk%2Feditline%2Flibedit-20240808-3.1.tar.gz#source",
+   "purl": "pkg:artifact/libedit-20240808-3.1.tar.gz?checksum=sha256%3A5f0573349d77c4a48967191cdd6634dd7aa5f6398c6a57fe037cc02696d6099f&download_url=https%3A%2F%2Fthrysoee.dk%2Feditline%2Flibedit-20240808-3.1.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "20240808-3.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/libffi-3.8.0.tar.gz",
+   "context": "role=source;product=libffi",
+   "first_party": false,
+   "id": "pkg:artifact/libffi-3.8.0.tar.gz?checksum=sha256%3A7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4&download_url=https%3A%2F%2Fgithub.com%2Flibffi%2Flibffi%2Freleases%2Fdownload%2Fv3.8.0%2Flibffi-3.8.0.tar.gz#source",
+   "purl": "pkg:artifact/libffi-3.8.0.tar.gz?checksum=sha256%3A7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4&download_url=https%3A%2F%2Fgithub.com%2Flibffi%2Flibffi%2Freleases%2Fdownload%2Fv3.8.0%2Flibffi-3.8.0.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/libffi/libffi",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.8.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/libuuid-1.0.3.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/libuuid-1.0.3.tar.gz?checksum=sha256%3A46af3275291091009ad7f1b899de3d0cea0252737550e7919d17237997db5644&download_url=https%3A%2F%2Fsourceforge.net%2Fprojects%2Flibuuid%2Ffiles%2Flibuuid-1.0.3.tar.gz#source",
+   "purl": "pkg:artifact/libuuid-1.0.3.tar.gz?checksum=sha256%3A46af3275291091009ad7f1b899de3d0cea0252737550e7919d17237997db5644&download_url=https%3A%2F%2Fsourceforge.net%2Fprojects%2Flibuuid%2Ffiles%2Flibuuid-1.0.3.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.0.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/mpdecimal-4.0.0.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/mpdecimal-4.0.0.tar.gz?checksum=sha256%3A942445c3245b22730fd41a67a7c5c231d11cb1b9936b9c0f76334fb7d0b4468c&download_url=https%3A%2F%2Fwww.bytereef.org%2Fsoftware%2Fmpdecimal%2Freleases%2Fmpdecimal-4.0.0.tar.gz#source",
+   "purl": "pkg:artifact/mpdecimal-4.0.0.tar.gz?checksum=sha256%3A942445c3245b22730fd41a67a7c5c231d11cb1b9936b9c0f76334fb7d0b4468c&download_url=https%3A%2F%2Fwww.bytereef.org%2Fsoftware%2Fmpdecimal%2Freleases%2Fmpdecimal-4.0.0.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "4.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/ncurses-6.5.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/ncurses-6.5.tar.gz?checksum=sha256%3A136d91bc269a9a5785e5f9e980bc76ab57428f604ce3e5a5a90cebc767971cc6&download_url=https%3A%2F%2Fftp.gnu.org%2Fpub%2Fgnu%2Fncurses%2Fncurses-6.5.tar.gz#source",
+   "purl": "pkg:artifact/ncurses-6.5.tar.gz?checksum=sha256%3A136d91bc269a9a5785e5f9e980bc76ab57428f604ce3e5a5a90cebc767971cc6&download_url=https%3A%2F%2Fftp.gnu.org%2Fpub%2Fgnu%2Fncurses%2Fncurses-6.5.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "6.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/openssl-3.5.7.tar.gz",
+   "context": "role=source;product=openssl",
+   "first_party": false,
+   "id": "pkg:artifact/openssl-3.5.7.tar.gz?checksum=sha256%3Aa8c0d28a529ca480f9f36cf5792e2cd21984552a3c8e4aa11a24aa31aeac98e8&download_url=https%3A%2F%2Fgithub.com%2Fopenssl%2Fopenssl%2Freleases%2Fdownload%2Fopenssl-3.5.7%2Fopenssl-3.5.7.tar.gz#source",
+   "purl": "pkg:artifact/openssl-3.5.7.tar.gz?checksum=sha256%3Aa8c0d28a529ca480f9f36cf5792e2cd21984552a3c8e4aa11a24aa31aeac98e8&download_url=https%3A%2F%2Fgithub.com%2Fopenssl%2Fopenssl%2Freleases%2Fdownload%2Fopenssl-3.5.7%2Fopenssl-3.5.7.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/openssl/openssl",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.5.7"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/rust-src-nightly.tar.xz",
+   "context": "role=build-source;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/rust-src-nightly.tar.xz?checksum=sha256%3Adee5c574fab79b4b45aa24f7260613977d820e62013a7923647c066c10bdaec5&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-09-15%2Frust-src-nightly.tar.xz#build-source",
+   "purl": "pkg:artifact/rust-src-nightly.tar.xz?checksum=sha256%3Adee5c574fab79b4b45aa24f7260613977d820e62013a7923647c066c10bdaec5&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-09-15%2Frust-src-nightly.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.100.0-nightly (574ff7d98 2026-09-14)"
+  },
+  {
+   "commit": null,
    "component": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs",
    "context": "",
    "first_party": false,
@@ -26154,6 +26878,58 @@
    "source_kind": "url",
    "vcs_url": null,
    "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/sqlite-autoconf-3530100.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/sqlite-autoconf-3530100.tar.gz?checksum=sha256%3A83e6b2020a034e9a7ad4a72feea59e1ad52f162e09cbd26735a3ffb98359fc4f&download_url=https%3A%2F%2Fwww.sqlite.org%2F2026%2Fsqlite-autoconf-3530100.tar.gz#source",
+   "purl": "pkg:artifact/sqlite-autoconf-3530100.tar.gz?checksum=sha256%3A83e6b2020a034e9a7ad4a72feea59e1ad52f162e09cbd26735a3ffb98359fc4f&download_url=https%3A%2F%2Fwww.sqlite.org%2F2026%2Fsqlite-autoconf-3530100.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.53.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/xz-5.8.1.tar.gz",
+   "context": "role=source;product=xz",
+   "first_party": false,
+   "id": "pkg:artifact/xz-5.8.1.tar.gz?checksum=sha256%3A507825b599356c10dca1cd720c9d0d0c9d5400b9de300af00e4d1ea150795543&download_url=https%3A%2F%2Fgithub.com%2Ftukaani-project%2Fxz%2Freleases%2Fdownload%2Fv5.8.1%2Fxz-5.8.1.tar.gz#source",
+   "purl": "pkg:artifact/xz-5.8.1.tar.gz?checksum=sha256%3A507825b599356c10dca1cd720c9d0d0c9d5400b9de300af00e4d1ea150795543&download_url=https%3A%2F%2Fgithub.com%2Ftukaani-project%2Fxz%2Freleases%2Fdownload%2Fv5.8.1%2Fxz-5.8.1.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/tukaani-project/xz",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "5.8.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/zlib-1.3.1.tar.gz",
+   "context": "role=source;product=zlib",
+   "first_party": false,
+   "id": "pkg:artifact/zlib-1.3.1.tar.gz?checksum=sha256%3A9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23&download_url=https%3A%2F%2Fgithub.com%2Fmadler%2Fzlib%2Freleases%2Fdownload%2Fv1.3.1%2Fzlib-1.3.1.tar.gz#source",
+   "purl": "pkg:artifact/zlib-1.3.1.tar.gz?checksum=sha256%3A9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23&download_url=https%3A%2F%2Fgithub.com%2Fmadler%2Fzlib%2Freleases%2Fdownload%2Fv1.3.1%2Fzlib-1.3.1.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/madler/zlib",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.3.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/zstd-1.5.7.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/zstd-1.5.7.tar.gz?checksum=sha256%3Af24b52470d12f466e9fa4fcc94e6c530625ada51d7b36de7fdc6ed7e6f499c8e&download_url=https%3A%2F%2Fgithub.com%2Fpython%2Fcpython-source-deps%2Farchive%2Frefs%2Ftags%2Fzstd-1.5.7.tar.gz#source",
+   "purl": "pkg:artifact/zstd-1.5.7.tar.gz?checksum=sha256%3Af24b52470d12f466e9fa4fcc94e6c530625ada51d7b36de7fdc6ed7e6f499c8e&download_url=https%3A%2F%2Fgithub.com%2Fpython%2Fcpython-source-deps%2Farchive%2Frefs%2Ftags%2Fzstd-1.5.7.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.5.7"
   },
   {
    "commit": null,
@@ -31461,6 +32237,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/getconf",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/getconf#workflow",
+   "purl": "pkg:command/getconf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/gh",
    "context": "workflow",
    "first_party": false,
@@ -31609,6 +32411,19 @@
    "first_party": false,
    "id": "pkg:command/install#workflow",
    "purl": "pkg:command/install",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -31908,19 +32723,6 @@
    "first_party": false,
    "id": "pkg:command/name.stdout#shell",
    "purl": "pkg:command/name.stdout",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/nproc",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/nproc#workflow",
-   "purl": "pkg:command/nproc",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -32449,19 +33251,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/sysctl",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/sysctl#workflow",
-   "purl": "pkg:command/sysctl",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/tail",
    "context": "shell",
    "first_party": false,
@@ -32662,19 +33451,6 @@
    "first_party": false,
    "id": "pkg:command/wc#shell",
    "purl": "pkg:command/wc",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/which",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/which#shell",
-   "purl": "pkg:command/which",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -34347,6 +35123,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:pypi/laputa-buildlib",
+   "context": "role=build-source",
+   "first_party": false,
+   "id": "pkg:pypi/laputa-buildlib@0.2.0?checksum=sha256%3Aaaee620f0478544b1d32075b44de48e69bbcbd8b974d5f599d037494d59f4b4a&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.2.0-py3-none-any.whl#build-source",
+   "purl": "pkg:pypi/laputa-buildlib@0.2.0?checksum=sha256%3Aaaee620f0478544b1d32075b44de48e69bbcbd8b974d5f599d037494d59f4b4a&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.2.0-py3-none-any.whl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.2.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:pypi/ruff",
    "context": "",
    "first_party": false,
@@ -35065,6 +35854,11 @@
    "directory": "rust-cpython/tools",
    "ecosystem": "generic",
    "id": "rust-cpython/tools:repo"
+  },
+  {
+   "directory": "rust-cpython",
+   "ecosystem": "generic",
+   "id": "rust-cpython:repo"
   }
  ],
  "repository": "laputa-systems/python-build",

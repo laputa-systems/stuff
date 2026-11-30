@@ -247,6 +247,12 @@
    "purl": "pkg:cargo/laputa-ptytest"
   },
   {
+   "display_name": "laputa-rustix",
+   "ecosystem": "cargo",
+   "name": "laputa-rustix",
+   "purl": "pkg:cargo/laputa-rustix?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F"
+  },
+  {
    "display_name": "lexopt",
    "ecosystem": "cargo",
    "name": "lexopt",
@@ -745,6 +751,12 @@
    "purl": "pkg:command/mktemp"
   },
   {
+   "display_name": "mv",
+   "ecosystem": "command",
+   "name": "mv",
+   "purl": "pkg:command/mv"
+  },
+  {
    "display_name": "nfpm_asset.tar.gz",
    "ecosystem": "command",
    "name": "nfpm_asset.tar.gz",
@@ -847,6 +859,12 @@
    "purl": "pkg:command/uname"
   },
   {
+   "display_name": "uv",
+   "ecosystem": "command",
+   "name": "uv",
+   "purl": "pkg:command/uv"
+  },
+  {
    "display_name": "actions/checkout",
    "ecosystem": "github",
    "name": "actions/checkout",
@@ -887,6 +905,72 @@
    "ecosystem": "local",
    "name": "slsk-lib",
    "purl": "pkg:local/slsk-lib"
+  },
+  {
+   "display_name": "slsk-music",
+   "ecosystem": "local",
+   "name": "slsk-music",
+   "purl": "pkg:local/slsk-music"
+  },
+  {
+   "display_name": "blessed",
+   "ecosystem": "pypi",
+   "name": "blessed",
+   "purl": "pkg:pypi/blessed"
+  },
+  {
+   "display_name": "iniconfig",
+   "ecosystem": "pypi",
+   "name": "iniconfig",
+   "purl": "pkg:pypi/iniconfig"
+  },
+  {
+   "display_name": "jinxed",
+   "ecosystem": "pypi",
+   "name": "jinxed",
+   "purl": "pkg:pypi/jinxed"
+  },
+  {
+   "display_name": "mutagen",
+   "ecosystem": "pypi",
+   "name": "mutagen",
+   "purl": "pkg:pypi/mutagen"
+  },
+  {
+   "display_name": "packaging",
+   "ecosystem": "pypi",
+   "name": "packaging",
+   "purl": "pkg:pypi/packaging"
+  },
+  {
+   "display_name": "pluggy",
+   "ecosystem": "pypi",
+   "name": "pluggy",
+   "purl": "pkg:pypi/pluggy"
+  },
+  {
+   "display_name": "pygments",
+   "ecosystem": "pypi",
+   "name": "pygments",
+   "purl": "pkg:pypi/pygments"
+  },
+  {
+   "display_name": "pytest",
+   "ecosystem": "pypi",
+   "name": "pytest",
+   "purl": "pkg:pypi/pytest"
+  },
+  {
+   "display_name": "ruff",
+   "ecosystem": "pypi",
+   "name": "ruff",
+   "purl": "pkg:pypi/ruff"
+  },
+  {
+   "display_name": "wcwidth",
+   "ecosystem": "pypi",
+   "name": "wcwidth",
+   "purl": "pkg:pypi/wcwidth"
   },
   {
    "display_name": "apt/dub",
@@ -1953,10 +2037,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.189",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.189#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -2025,10 +2109,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.189",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.189#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -2079,10 +2163,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.189",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.189#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -2133,10 +2217,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.189",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.189#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -2205,10 +2289,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.189",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.189#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -2727,10 +2811,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.189",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.189#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -2755,6 +2839,78 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=laputa-rustix,version=1.1.6].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.13.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bitflags@2.13.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.6].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.14",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/errno@0.3.14#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.6].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.6].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.12.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/linux-raw-sys@0.12.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=libredox,version=0.1.18].dependencies[0]",
      "path": "Cargo.lock"
     }
@@ -2763,10 +2919,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.189",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.189#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -2943,10 +3099,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.189",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.189#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -3465,10 +3621,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.189",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.189#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -4750,7 +4906,115 @@
   },
   {
    "condition": null,
-   "constraint": "0.2.189",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=blessed,version=1.50.0].dependencies[0]",
+     "path": "tools/music/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/blessed@1.50.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.1.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/jinxed@2.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=blessed,version=1.50.0].dependencies[1]",
+     "path": "tools/music/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/blessed@1.50.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.8.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/wcwidth@0.8.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=pytest,version=9.2.0].dependencies[0]",
+     "path": "tools/music/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/pytest@9.2.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.3.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/iniconfig@2.3.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=pytest,version=9.2.0].dependencies[1]",
+     "path": "tools/music/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/pytest@9.2.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "26.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/packaging@26.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=pytest,version=9.2.0].dependencies[2]",
+     "path": "tools/music/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/pytest@9.2.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.7.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pluggy@1.7.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=pytest,version=9.2.0].dependencies[3]",
+     "path": "tools/music/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/pytest@9.2.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.21.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pygments@2.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.2.191",
    "evidence": [
     {
      "locator": "dependencies.libc",
@@ -4765,10 +5029,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.2.189",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.189#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -4970,6 +5234,28 @@
   },
   {
    "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.rustix",
+     "path": "slsk/Cargo.toml"
+    },
+    {
+     "locator": "package[name=slsk,version=19.1.0].dependencies[9]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "slsk:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
    "constraint": "0.3",
    "evidence": [
     {
@@ -4977,7 +5263,7 @@
      "path": "slsk/Cargo.toml"
     },
     {
-     "locator": "package[name=slsk,version=19.1.0].dependencies[9]",
+     "locator": "package[name=slsk,version=19.1.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -4992,32 +5278,10 @@
   },
   {
    "condition": null,
-   "constraint": "0.2.189",
+   "constraint": "0.2.191",
    "evidence": [
     {
      "locator": "dependencies.libc",
-     "path": "slsk/Cargo.toml"
-    },
-    {
-     "locator": "package[name=slsk,version=19.1.0].dependencies[10]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "slsk:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.2.189",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.189#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.4",
-   "evidence": [
-    {
-     "locator": "dependencies.log",
      "path": "slsk/Cargo.toml"
     },
     {
@@ -5029,17 +5293,17 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.33",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/log@0.4.33#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
-   "constraint": "1.1",
+   "constraint": "0.4",
    "evidence": [
     {
-     "locator": "dependencies.rustix",
+     "locator": "dependencies.log",
      "path": "slsk/Cargo.toml"
     },
     {
@@ -5051,10 +5315,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.1.4",
+   "resolved_version": "0.4.33",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/rustix@1.1.4#"
+   "to": "pkg:cargo/log@0.4.33#"
   },
   {
    "condition": null,
@@ -5187,9 +5451,109 @@
    "scope": "runtime",
    "source_kind": "workspace",
    "to": "pkg:local/slsk-lib@19.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=1.20",
+   "evidence": [
+    {
+     "locator": "project.dependencies[0]",
+     "path": "tools/music/pyproject.toml"
+    },
+    {
+     "locator": "package[name=slsk-music,version=0.1.0].dependencies[0]",
+     "path": "tools/music/uv.lock"
+    }
+   ],
+   "from": "tools/music:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.50.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/blessed@1.50.0#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=1.48.1",
+   "evidence": [
+    {
+     "locator": "project.dependencies[1]",
+     "path": "tools/music/pyproject.toml"
+    },
+    {
+     "locator": "package[name=slsk-music,version=0.1.0].dependencies[1]",
+     "path": "tools/music/uv.lock"
+    }
+   ],
+   "from": "tools/music:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.48.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/mutagen@1.48.1#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": ">=9.1.1",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[0]",
+     "path": "tools/music/pyproject.toml"
+    },
+    {
+     "locator": "package[name=slsk-music,version=0.1.0].dev-dependencies.dev[0]",
+     "path": "tools/music/uv.lock"
+    }
+   ],
+   "from": "tools/music:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "9.2.0",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pytest@9.2.0#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": ">=0.17.5",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[1]",
+     "path": "tools/music/pyproject.toml"
+    },
+    {
+     "locator": "package[name=slsk-music,version=0.1.0].dev-dependencies.dev[1]",
+     "path": "tools/music/uv.lock"
+    }
+   ],
+   "from": "tools/music:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.17.5",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/ruff@0.17.5#"
   }
  ],
  "inputs": [
+  {
+   "blob": "4d077c394af73dd4f6542223318ec0483abe1d97",
+   "path": ".agents/skills/seek/scripts/copy_mp4_tags.py"
+  },
+  {
+   "blob": "95792155221d309f93ad571f663f516b1edaf4fc",
+   "path": ".agents/skills/seek/scripts/name_from_metadata.py"
+  },
+  {
+   "blob": "c549c8d3dc92d304cd65d37af6842a24da9582ab",
+   "path": ".agents/skills/seek/scripts/prepare_apple.sh"
+  },
   {
    "blob": "6b47849f09dc84f392082f5afbe53ac7f1ee8c27",
    "path": ".githooks/commit-msg"
@@ -5203,7 +5567,7 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "fdbf6da0b5906f37964817a9017997ba39bab202",
+   "blob": "a614269048187380a644dc15b7d377f674628981",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -5211,11 +5575,11 @@
    "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
-   "blob": "da565d62cb96c0c69766a85d737bba74a06772d6",
+   "blob": "4dba3ae7e3476cf1ddfa16a07b0a3aa09ab6352e",
    "path": "Cargo.lock"
   },
   {
-   "blob": "b0d7ca93837e56f141737796eeeb20546aa6073f",
+   "blob": "fe16d24ab7100737df2a192665a084f8effbdaec",
    "path": "Cargo.toml"
   },
   {
@@ -5247,15 +5611,23 @@
    "path": "scripts/stress.sh"
   },
   {
-   "blob": "e45c9e19308d433fcaa86c36f313c1942b7e81ef",
+   "blob": "ad1cf781db1f8cbde8ac1671b700fe69382d6ff4",
    "path": "slsk-lib/Cargo.toml"
   },
   {
-   "blob": "d2070ae3ed59cff4f0e022409b5d29f04b988012",
+   "blob": "f969c89186fa7e4f561c2e864af5a8b2f4861598",
    "path": "slsk/Cargo.toml"
+  },
+  {
+   "blob": "7183fe26e7e4b9d76a404f7cf974a12690a908e3",
+   "path": "tools/music/pyproject.toml"
+  },
+  {
+   "blob": "607d4a23ebe800ebc202d8c34bb4dc8410184267",
+   "path": "tools/music/uv.lock"
   }
  ],
- "inputs_fingerprint": "f1d193adbdd8144775dbfcd4a41545e660f7325bf50f9aca8aefa657a69e4dd7",
+ "inputs_fingerprint": "fbd463fa3968762fec07ae37a908c4c6904c0b230ae13f2bc523793e2b55f76d",
  "instances": [
   {
    "commit": null,
@@ -5844,6 +6216,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/laputa-rustix?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "purl": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "registry_url": "https://crates.17166969.xyz/current/registry/",
+   "repository_url": "https://crates.17166969.xyz/current/registry/",
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.1.6"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/lexopt",
    "context": "",
    "first_party": false,
@@ -5860,13 +6245,13 @@
    "component": "pkg:cargo/libc",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/libc@0.2.189#",
-   "purl": "pkg:cargo/libc@0.2.189",
+   "id": "pkg:cargo/libc@0.2.191#",
+   "purl": "pkg:cargo/libc@0.2.191",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.2.189"
+   "version": "0.2.191"
   },
   {
    "commit": null,
@@ -6729,6 +7114,19 @@
   {
    "commit": null,
    "component": "pkg:command/basename",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/basename#shell",
+   "purl": "pkg:command/basename",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/basename",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/basename#workflow",
@@ -6746,6 +7144,19 @@
    "first_party": false,
    "id": "pkg:command/cargo#makefile",
    "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chmod#shell",
+   "purl": "pkg:command/chmod",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7092,6 +7503,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/mv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mv#shell",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/nfpm_asset.tar.gz",
    "context": "shell",
    "first_party": false,
@@ -7390,6 +7814,19 @@
    "version": null
   },
   {
+   "commit": null,
+   "component": "pkg:command/uv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uv#shell",
+   "purl": "pkg:command/uv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
    "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
    "component": "pkg:github/actions/checkout",
    "context": "",
@@ -7469,6 +7906,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:local/slsk-music",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/slsk-music@0.1.0#",
+   "purl": "pkg:local/slsk-music@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:local/slsk",
    "context": "",
    "first_party": true,
@@ -7479,6 +7929,136 @@
    "source_kind": "workspace",
    "vcs_url": null,
    "version": "19.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/blessed",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/blessed@1.50.0#",
+   "purl": "pkg:pypi/blessed@1.50.0",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.50.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/iniconfig",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/iniconfig@2.3.1#",
+   "purl": "pkg:pypi/iniconfig@2.3.1",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.3.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/jinxed",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/jinxed@2.1.0#",
+   "purl": "pkg:pypi/jinxed@2.1.0",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/mutagen",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/mutagen@1.48.1#",
+   "purl": "pkg:pypi/mutagen@1.48.1",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.48.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/packaging",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/packaging@26.3#",
+   "purl": "pkg:pypi/packaging@26.3",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "26.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pluggy",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pluggy@1.7.0#",
+   "purl": "pkg:pypi/pluggy@1.7.0",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.7.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pygments",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pygments@2.21.0#",
+   "purl": "pkg:pypi/pygments@2.21.0",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pytest",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pytest@9.2.0#",
+   "purl": "pkg:pypi/pytest@9.2.0",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "9.2.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/ruff",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/ruff@0.17.5#",
+   "purl": "pkg:pypi/ruff@0.17.5",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.17.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/wcwidth",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/wcwidth@0.8.4#",
+   "purl": "pkg:pypi/wcwidth@0.8.4",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.8.4"
   },
   {
    "commit": null,
@@ -7533,7 +8113,14 @@
    "version": "nightly-2026-11-09"
   }
  ],
- "issues": [],
+ "issues": [
+  {
+   "kind": "dynamic_value",
+   "locator": "dependencies.rustix",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "slsk/Cargo.toml"
+  }
+ ],
  "projects": [
   {
    "directory": ".",
@@ -7554,6 +8141,11 @@
    "directory": "slsk",
    "ecosystem": "cargo",
    "id": "slsk:cargo"
+  },
+  {
+   "directory": "tools/music",
+   "ecosystem": "pypi",
+   "id": "tools/music:pypi"
   }
  ],
  "repository": "joshuarli/slsk",

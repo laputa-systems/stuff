@@ -19,12 +19,6 @@
    "purl": "pkg:apk/file"
   },
   {
-   "display_name": "git",
-   "ecosystem": "apk",
-   "name": "git",
-   "purl": "pkg:apk/git"
-  },
-  {
    "display_name": "musl-dev",
    "ecosystem": "apk",
    "name": "musl-dev",
@@ -1793,6 +1787,12 @@
    "ecosystem": "docker",
    "name": "alpine",
    "purl": "pkg:docker/alpine?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6"
+  },
+  {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "playwright",
@@ -4533,7 +4533,7 @@
    "constraint": "20261020-r0",
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L15",
      "path": "docker/rust-check.Dockerfile"
     }
    ],
@@ -4569,7 +4569,7 @@
    "constraint": "8.23.0-r0",
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L15",
      "path": "docker/rust-check.Dockerfile"
     }
    ],
@@ -4602,24 +4602,6 @@
   },
   {
    "condition": null,
-   "constraint": "2.54.1-r0",
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "docker/rust-check.Dockerfile"
-    }
-   ],
-   "from": "docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2.54.1-r0",
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/git@2.54.1-r0#"
-  },
-  {
-   "condition": null,
    "constraint": "1.2.6-r3",
    "evidence": [
     {
@@ -4641,7 +4623,7 @@
    "constraint": "1.2.6-r3",
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L15",
      "path": "docker/rust-check.Dockerfile"
     }
    ],
@@ -4677,7 +4659,7 @@
    "constraint": "3.5.9-r1",
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L15",
      "path": "docker/rust-check.Dockerfile"
     }
    ],
@@ -4731,7 +4713,7 @@
    "constraint": "1.35-r5",
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L15",
      "path": "docker/rust-check.Dockerfile"
     }
    ],
@@ -4767,7 +4749,7 @@
    "constraint": "5.8.4-r0",
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L15",
      "path": "docker/rust-check.Dockerfile"
     }
    ],
@@ -4815,6 +4797,24 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "docker/rust-check.Dockerfile"
+    }
+   ],
+   "from": "docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -18321,7 +18321,7 @@
    "path": "docker/linux-musl.Dockerfile"
   },
   {
-   "blob": "ac6eef6f8cb542d3f1f6cc1f8f06364a06846cfd",
+   "blob": "2477922eace77462dc02fc416fd692cc6f280654",
    "path": "docker/rust-check.Dockerfile"
   },
   {
@@ -18401,7 +18401,7 @@
    "path": "vendor/tantivy/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "c1a8a61013953ba6758431e19e06dcdac920eb20718548e8669cc60f76b74bdc",
+ "inputs_fingerprint": "553bf78b556ce9dbf3d72b4be15050dff97fe99ecd318354715e9f4874d12946",
  "instances": [
   {
    "commit": null,
@@ -18441,19 +18441,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "5.47-r2"
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/git",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/git@2.54.1-r0#",
-   "purl": "pkg:apk/git@2.54.1-r0",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "2.54.1-r0"
   },
   {
    "commit": null,
@@ -22474,6 +22461,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:docker/playwright?digest=sha256%3A9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe&repository_url=https%3A%2F%2Fmcr.microsoft.com%2F",
    "context": "",
    "first_party": false,
@@ -24501,13 +24501,13 @@
   },
   {
    "kind": "dynamic_value",
-   "locator": "L22",
+   "locator": "L23",
    "message": "artifact URL 'https://github.com/laputa-systems/llvm-prebuilt-musl/releases/download/llvm-musl-23.1.5-c4f9b08/${name}.tar.xz' is not literal",
    "path": "docker/rust-check.Dockerfile"
   },
   {
    "kind": "dynamic_value",
-   "locator": "L36",
+   "locator": "L37",
    "message": "artifact URL 'https://static.rust-lang.org/rustup/archive/1.29.1/${arch}-unknown-linux-musl/rustup-init' is not literal",
    "path": "docker/rust-check.Dockerfile"
   },

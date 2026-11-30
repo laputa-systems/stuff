@@ -13,12 +13,6 @@
    "purl": "pkg:apk/file"
   },
   {
-   "display_name": "git",
-   "ecosystem": "apk",
-   "name": "git",
-   "purl": "pkg:apk/git"
-  },
-  {
    "display_name": "libgcc",
    "ecosystem": "apk",
    "name": "libgcc",
@@ -325,6 +319,12 @@
    "purl": "pkg:docker/alpine?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6"
   },
   {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+  },
+  {
    "display_name": "actions/checkout",
    "ecosystem": "github",
    "name": "actions/checkout",
@@ -493,7 +493,7 @@
    "constraint": "2.45.1-r1",
    "evidence": [
     {
-     "locator": "L8",
+     "locator": "L10",
      "path": "Dockerfile"
     }
    ],
@@ -511,7 +511,7 @@
    "constraint": "5.47-r2",
    "evidence": [
     {
-     "locator": "L8",
+     "locator": "L10",
      "path": "Dockerfile"
     }
    ],
@@ -526,28 +526,10 @@
   },
   {
    "condition": null,
-   "constraint": "2.54.1-r0",
-   "evidence": [
-    {
-     "locator": "L8",
-     "path": "Dockerfile"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2.54.1-r0",
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/git@2.54.1-r0#"
-  },
-  {
-   "condition": null,
    "constraint": "15.2.0-r5",
    "evidence": [
     {
-     "locator": "L8",
+     "locator": "L10",
      "path": "Dockerfile"
     }
    ],
@@ -565,7 +547,7 @@
    "constraint": "4.4.1-r4",
    "evidence": [
     {
-     "locator": "L8",
+     "locator": "L10",
      "path": "Dockerfile"
     }
    ],
@@ -583,7 +565,7 @@
    "constraint": "1.2.6-r3",
    "evidence": [
     {
-     "locator": "L8",
+     "locator": "L10",
      "path": "Dockerfile"
     }
    ],
@@ -601,7 +583,7 @@
    "constraint": "6.19-r1",
    "evidence": [
     {
-     "locator": "L8",
+     "locator": "L10",
      "path": "Dockerfile"
     }
    ],
@@ -619,7 +601,7 @@
    "constraint": "2026f-r0",
    "evidence": [
     {
-     "locator": "L8",
+     "locator": "L10",
      "path": "Dockerfile"
     }
    ],
@@ -649,6 +631,24 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "Dockerfile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -1019,7 +1019,7 @@
    "path": "Cargo.toml"
   },
   {
-   "blob": "bafae9f2772c8b0944e6bfc6d589ade28e785516",
+   "blob": "7bb9e80224b0fd26fe053dec259b9970898dace2",
    "path": "Dockerfile"
   },
   {
@@ -1043,7 +1043,7 @@
    "path": "tools/test_bump_minor_release.sh"
   }
  ],
- "inputs_fingerprint": "9a9020087a78fa04c43d4a21a3b1eeff2591c32dbcb08805699c6e210faa0485",
+ "inputs_fingerprint": "8630b1fe3209c3611c5cb74b54a53b0dca4c79ee0fbe7cbab9775d986bf29b31",
  "instances": [
   {
    "commit": null,
@@ -1070,19 +1070,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "5.47-r2"
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/git",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/git@2.54.1-r0#",
-   "purl": "pkg:apk/git@2.54.1-r0",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "2.54.1-r0"
   },
   {
    "commit": null,
@@ -1863,6 +1850,19 @@
    "source_kind": "image",
    "vcs_url": null,
    "version": "3.24.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",

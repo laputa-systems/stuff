@@ -55,6 +55,12 @@
    "purl": "pkg:artifact/qemu-10.2.1.tar.xz?download_url=https%3A%2F%2Fdownload.qemu.org%2Fqemu-10.2.1.tar.xz"
   },
   {
+   "display_name": "rustsbi.git",
+   "ecosystem": "artifact",
+   "name": "rustsbi.git",
+   "purl": "pkg:artifact/rustsbi.git?download_url=https%3A%2F%2Fgithub.com%2Frustsbi%2Frustsbi.git"
+  },
+  {
    "display_name": "sh.rustup.rs",
    "ecosystem": "artifact",
    "name": "sh.rustup.rs",
@@ -1891,6 +1897,12 @@
    "purl": "pkg:command/arch_prctl"
   },
   {
+   "display_name": "archive",
+   "ecosystem": "command",
+   "name": "archive",
+   "purl": "pkg:command/archive"
+  },
+  {
    "display_name": "as",
    "ecosystem": "command",
    "name": "as",
@@ -2197,6 +2209,12 @@
    "purl": "pkg:command/close_pty"
   },
   {
+   "display_name": "close_wakeup",
+   "ecosystem": "command",
+   "name": "close_wakeup",
+   "purl": "pkg:command/close_wakeup"
+  },
+  {
    "display_name": "codex",
    "ecosystem": "command",
    "name": "codex",
@@ -2213,6 +2231,12 @@
    "ecosystem": "command",
    "name": "cp",
    "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "cpio",
+   "ecosystem": "command",
+   "name": "cpio",
+   "purl": "pkg:command/cpio"
   },
   {
    "display_name": "cpu_affinity",
@@ -2401,6 +2425,12 @@
    "purl": "pkg:command/epoll_err"
   },
   {
+   "display_name": "epoll_nested_drain",
+   "ecosystem": "command",
+   "name": "epoll_nested_drain",
+   "purl": "pkg:command/epoll_nested_drain"
+  },
+  {
    "display_name": "epoll_pwait",
    "ecosystem": "command",
    "name": "epoll_pwait",
@@ -2557,6 +2587,12 @@
    "purl": "pkg:command/file_io"
   },
   {
+   "display_name": "filter",
+   "ecosystem": "command",
+   "name": "filter",
+   "purl": "pkg:command/filter"
+  },
+  {
    "display_name": "filter-out",
    "ecosystem": "command",
    "name": "filter-out",
@@ -2641,10 +2677,22 @@
    "purl": "pkg:command/futex"
   },
   {
+   "display_name": "futex_cmp_requeue",
+   "ecosystem": "command",
+   "name": "futex_cmp_requeue",
+   "purl": "pkg:command/futex_cmp_requeue"
+  },
+  {
    "display_name": "futex_requeue",
    "ecosystem": "command",
    "name": "futex_requeue",
    "purl": "pkg:command/futex_requeue"
+  },
+  {
+   "display_name": "gcc",
+   "ecosystem": "command",
+   "name": "gcc",
+   "purl": "pkg:command/gcc"
   },
   {
    "display_name": "gem_create_dumb_buffer",
@@ -3475,6 +3523,18 @@
    "purl": "pkg:command/nvme"
   },
   {
+   "display_name": "objcopy",
+   "ecosystem": "command",
+   "name": "objcopy",
+   "purl": "pkg:command/objcopy"
+  },
+  {
+   "display_name": "objdump",
+   "ecosystem": "command",
+   "name": "objdump",
+   "purl": "pkg:command/objdump"
+  },
+  {
    "display_name": "od",
    "ecosystem": "command",
    "name": "od",
@@ -3593,6 +3653,12 @@
    "ecosystem": "command",
    "name": "pid_mem",
    "purl": "pkg:command/pid_mem"
+  },
+  {
+   "display_name": "pid_ns",
+   "ecosystem": "command",
+   "name": "pid_ns",
+   "purl": "pkg:command/pid_ns"
   },
   {
    "display_name": "pidfd",
@@ -3911,6 +3977,12 @@
    "ecosystem": "command",
    "name": "rmdir_lower_only_nonempty",
    "purl": "pkg:command/rmdir_lower_only_nonempty"
+  },
+  {
+   "display_name": "robust_futex",
+   "ecosystem": "command",
+   "name": "robust_futex",
+   "purl": "pkg:command/robust_futex"
   },
   {
    "display_name": "rt_sigpending",
@@ -4273,6 +4345,12 @@
    "purl": "pkg:command/sysbench"
   },
   {
+   "display_name": "syscall_restart",
+   "ecosystem": "command",
+   "name": "syscall_restart",
+   "purl": "pkg:command/syscall_restart"
+  },
+  {
    "display_name": "syslog",
    "ecosystem": "command",
    "name": "syslog",
@@ -4441,6 +4519,12 @@
    "purl": "pkg:command/tsm_mr.sh"
   },
   {
+   "display_name": "tsync",
+   "ecosystem": "command",
+   "name": "tsync",
+   "purl": "pkg:command/tsync"
+  },
+  {
    "display_name": "typos",
    "ecosystem": "command",
    "name": "typos",
@@ -4543,6 +4627,12 @@
    "purl": "pkg:command/unix_datagram_err"
   },
   {
+   "display_name": "unix_dontwait",
+   "ecosystem": "command",
+   "name": "unix_dontwait",
+   "purl": "pkg:command/unix_dontwait"
+  },
+  {
    "display_name": "unix_seqpacket_err",
    "ecosystem": "command",
    "name": "unix_seqpacket_err",
@@ -4579,6 +4669,12 @@
    "purl": "pkg:command/unshare_privilege"
   },
   {
+   "display_name": "user_ns",
+   "ecosystem": "command",
+   "name": "user_ns",
+   "purl": "pkg:command/user_ns"
+  },
+  {
    "display_name": "utimensat",
    "ecosystem": "command",
    "name": "utimensat",
@@ -4607,6 +4703,12 @@
    "ecosystem": "command",
    "name": "vt_ioctl",
    "purl": "pkg:command/vt_ioctl"
+  },
+  {
+   "display_name": "vt_waitactive",
+   "ecosystem": "command",
+   "name": "vt_waitactive",
+   "purl": "pkg:command/vt_waitactive"
   },
   {
    "display_name": "wait4",
@@ -4741,6 +4843,12 @@
    "purl": "pkg:local/aster-drm"
   },
   {
+   "display_name": "aster-ext4",
+   "ecosystem": "local",
+   "name": "aster-ext4",
+   "purl": "pkg:local/aster-ext4"
+  },
+  {
    "display_name": "aster-framebuffer",
    "ecosystem": "local",
    "name": "aster-framebuffer",
@@ -4847,6 +4955,12 @@
    "ecosystem": "local",
    "name": "aster-virtio",
    "purl": "pkg:local/aster-virtio"
+  },
+  {
+   "display_name": "aster-xfs",
+   "ecosystem": "local",
+   "name": "aster-xfs",
+   "purl": "pkg:local/aster-xfs"
   },
   {
    "display_name": "asterinas",
@@ -9603,7 +9717,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[20]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[22]",
      "path": "Cargo.lock"
     }
    ],
@@ -9625,7 +9739,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[21]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[23]",
      "path": "Cargo.lock"
     }
    ],
@@ -9647,7 +9761,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[23]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[25]",
      "path": "Cargo.lock"
     }
    ],
@@ -9669,7 +9783,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[26]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[28]",
      "path": "Cargo.lock"
     }
    ],
@@ -9691,7 +9805,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[27]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[29]",
      "path": "Cargo.lock"
     }
    ],
@@ -9713,7 +9827,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[29]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[31]",
      "path": "Cargo.lock"
     }
    ],
@@ -9735,7 +9849,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[31]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[33]",
      "path": "Cargo.lock"
     }
    ],
@@ -9757,7 +9871,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[32]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[34]",
      "path": "Cargo.lock"
     }
    ],
@@ -9779,7 +9893,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[36]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[38]",
      "path": "Cargo.lock"
     }
    ],
@@ -9801,7 +9915,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[38]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[40]",
      "path": "Cargo.lock"
     }
    ],
@@ -9823,7 +9937,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[39]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[41]",
      "path": "Cargo.lock"
     }
    ],
@@ -9845,7 +9959,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[40]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[42]",
      "path": "Cargo.lock"
     }
    ],
@@ -9867,7 +9981,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[45]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[47]",
      "path": "Cargo.lock"
     }
    ],
@@ -9889,7 +10003,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[46]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[48]",
      "path": "Cargo.lock"
     }
    ],
@@ -9911,7 +10025,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[48]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[50]",
      "path": "Cargo.lock"
     }
    ],
@@ -9933,7 +10047,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[50]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[52]",
      "path": "Cargo.lock"
     }
    ],
@@ -9955,7 +10069,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[52]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[54]",
      "path": "Cargo.lock"
     }
    ],
@@ -9977,7 +10091,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[53]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[55]",
      "path": "Cargo.lock"
     }
    ],
@@ -9999,7 +10113,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[54]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[56]",
      "path": "Cargo.lock"
     }
    ],
@@ -10021,7 +10135,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[55]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[57]",
      "path": "Cargo.lock"
     }
    ],
@@ -10043,7 +10157,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[58]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[60]",
      "path": "Cargo.lock"
     }
    ],
@@ -10065,7 +10179,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[60]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[62]",
      "path": "Cargo.lock"
     }
    ],
@@ -10087,7 +10201,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[61]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[63]",
      "path": "Cargo.lock"
     }
    ],
@@ -10237,11 +10351,33 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "dependencies.aster-framebuffer",
+     "locator": "dependencies.aster-ext4",
      "path": "kernel/core/Cargo.toml"
     },
     {
      "locator": "package[name=aster-core,version=0.1.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "kernel/core:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/aster-ext4@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.aster-framebuffer",
+     "path": "kernel/core/Cargo.toml"
+    },
+    {
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -10263,7 +10399,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[7]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -10285,7 +10421,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[8]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -10307,7 +10443,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[9]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -10329,7 +10465,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[10]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -10351,7 +10487,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[11]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -10373,7 +10509,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[13]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -10395,7 +10531,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[12]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -10417,7 +10553,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[14]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[15]",
      "path": "Cargo.lock"
     }
    ],
@@ -10439,7 +10575,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[15]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[16]",
      "path": "Cargo.lock"
     }
    ],
@@ -10461,7 +10597,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[16]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[17]",
      "path": "Cargo.lock"
     }
    ],
@@ -10483,7 +10619,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[17]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[18]",
      "path": "Cargo.lock"
     }
    ],
@@ -10505,7 +10641,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[18]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[19]",
      "path": "Cargo.lock"
     }
    ],
@@ -10523,11 +10659,33 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "dependencies.aster-xfs",
+     "path": "kernel/core/Cargo.toml"
+    },
+    {
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[20]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "kernel/core:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/aster-xfs@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "dependencies.atomic-integer-wrapper",
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[19]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[21]",
      "path": "Cargo.lock"
     }
    ],
@@ -10549,7 +10707,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[22]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[24]",
      "path": "Cargo.lock"
     }
    ],
@@ -10571,7 +10729,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[24]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[26]",
      "path": "Cargo.lock"
     }
    ],
@@ -10593,7 +10751,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[25]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[27]",
      "path": "Cargo.lock"
     }
    ],
@@ -10615,7 +10773,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[28]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[30]",
      "path": "Cargo.lock"
     }
    ],
@@ -10637,7 +10795,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[30]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[32]",
      "path": "Cargo.lock"
     }
    ],
@@ -10659,7 +10817,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[33]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[35]",
      "path": "Cargo.lock"
     }
    ],
@@ -10681,7 +10839,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[34]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[36]",
      "path": "Cargo.lock"
     }
    ],
@@ -10703,7 +10861,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[35]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[37]",
      "path": "Cargo.lock"
     }
    ],
@@ -10725,7 +10883,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[37]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[39]",
      "path": "Cargo.lock"
     }
    ],
@@ -10747,7 +10905,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[41]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[43]",
      "path": "Cargo.lock"
     }
    ],
@@ -10769,7 +10927,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[42]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[44]",
      "path": "Cargo.lock"
     }
    ],
@@ -10791,7 +10949,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[44]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[46]",
      "path": "Cargo.lock"
     }
    ],
@@ -10813,7 +10971,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[43]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[45]",
      "path": "Cargo.lock"
     }
    ],
@@ -10835,7 +10993,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[47]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[49]",
      "path": "Cargo.lock"
     }
    ],
@@ -10857,7 +11015,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[49]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[51]",
      "path": "Cargo.lock"
     }
    ],
@@ -10879,7 +11037,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[51]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[53]",
      "path": "Cargo.lock"
     }
    ],
@@ -10901,7 +11059,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[57]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[59]",
      "path": "Cargo.lock"
     }
    ],
@@ -10923,7 +11081,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[56]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[58]",
      "path": "Cargo.lock"
     }
    ],
@@ -10945,7 +11103,7 @@
      "path": "kernel/core/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-core,version=0.1.0].dependencies[59]",
+     "locator": "package[name=aster-core,version=0.1.0].dependencies[61]",
      "path": "Cargo.lock"
     }
    ],
@@ -11661,6 +11819,28 @@
    "scope": "runtime",
    "source_kind": "workspace",
    "to": "pkg:local/typeflags-util@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.aster-ext4",
+     "path": "kernel/libs/aster-xfs/Cargo.toml"
+    },
+    {
+     "locator": "package[name=aster-xfs,version=0.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "kernel/libs/aster-xfs:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/aster-ext4@0.1.0#"
   },
   {
    "condition": null,
@@ -13513,7 +13693,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L228",
+     "locator": "L249",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13543,6 +13723,24 @@
    "scope": "build",
    "source_kind": "url",
    "to": "pkg:artifact/qemu-10.2.1.tar.xz?download_url=https%3A%2F%2Fdownload.qemu.org%2Fqemu-10.2.1.tar.xz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L236",
+     "path": "osdk/tools/docker/Dockerfile"
+    }
+   ],
+   "from": "osdk/tools/docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/rustsbi.git?download_url=https%3A%2F%2Fgithub.com%2Frustsbi%2Frustsbi.git#"
   },
   {
    "condition": null,
@@ -29407,7 +29605,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L31",
+     "locator": "L34",
      "path": "tools/dev_env/docker/Dockerfile"
     }
    ],
@@ -29425,7 +29623,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L25",
+     "locator": "L29",
      "path": "tools/dev_env/docker/Dockerfile"
     }
    ],
@@ -29923,11 +30121,11 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "2227d5363f76522507c0aa655d7b8aacd129c6a8",
+   "blob": "510135949f33bcffdd42200f6c0bf0ca07c56891",
    "path": "Cargo.lock"
   },
   {
-   "blob": "3a544c975d46348ad8b1f7671c9ec79070e451b7",
+   "blob": "4e330af78560af04cc7824ced645cda076977d1d",
    "path": "Cargo.toml"
   },
   {
@@ -29955,11 +30153,11 @@
    "path": "distro/etc_nixos/modules/xfce/start_xfce.sh"
   },
   {
-   "blob": "8f2a4d3504210233f7c6b15aacdf4e712715e742",
+   "blob": "86338ede8a290d3056901340feed6daab88c02b5",
    "path": "flake.nix"
   },
   {
-   "blob": "0b09fed8dd3907a51e8ff7b1f9e446848af5ae83",
+   "blob": "b46cee2fff4a612072486c267affdb3902aec6fd",
    "path": "kernel/Cargo.toml"
   },
   {
@@ -29979,7 +30177,7 @@
    "path": "kernel/comps/uart/Cargo.toml"
   },
   {
-   "blob": "ccda2552afb7e5d9bdeeb7a2a1da27deed0bae35",
+   "blob": "fcc1aec3194a5f645f500779130670a3a795aac7",
    "path": "kernel/core/Cargo.toml"
   },
   {
@@ -30047,6 +30245,10 @@
    "path": "kernel/libs/aster-bigtcp/Cargo.toml"
   },
   {
+   "blob": "ede4f42b4f4f2714f95ca6917c696354c9260ce5",
+   "path": "kernel/libs/aster-ext4/Cargo.toml"
+  },
+  {
    "blob": "a8b9f5731219e2b63782f7bf889d8f06e7bbc6b3",
    "path": "kernel/libs/aster-fuse/Cargo.toml"
   },
@@ -30061,6 +30263,10 @@
   {
    "blob": "99e1b6b763caa0a6733b539271fe8f71c750a7f7",
    "path": "kernel/libs/aster-util/Cargo.toml"
+  },
+  {
+   "blob": "ab9dc5200c0f1f85fd8db9369261f33155494ce6",
+   "path": "kernel/libs/aster-xfs/Cargo.toml"
   },
   {
    "blob": "4cdb0c44b0364cc0a4e53fc59817b84a845b2ffe",
@@ -30267,7 +30473,7 @@
    "path": "osdk/tests/examples_in_book/write_a_hypervisor_in_100_lines_templates/Makefile"
   },
   {
-   "blob": "af3a866b9fefadfd1b1e5e1f23ae49e31bad945d",
+   "blob": "aeb2c4bf10daa849996509ec53c7cef2a8e18d02",
    "path": "osdk/tools/docker/Dockerfile"
   },
   {
@@ -30955,7 +31161,7 @@
    "path": "test/initramfs/src/regression/device/pty/Makefile"
   },
   {
-   "blob": "5be6a8a0e3889ee85f4c296745c0aa09f38ff035",
+   "blob": "a8685c204e30ef53244fb1d8c33dd2d865be9cf5",
    "path": "test/initramfs/src/regression/device/run_test.sh"
   },
   {
@@ -31159,7 +31365,7 @@
    "path": "test/initramfs/src/regression/io/file_io/Makefile"
   },
   {
-   "blob": "7300f1b6b7dd7f53bfd4a97968812ca5182e6925",
+   "blob": "a2455fb5cab47d88099d1e2e7ec346754754b645",
    "path": "test/initramfs/src/regression/io/run_test.sh"
   },
   {
@@ -31171,11 +31377,11 @@
    "path": "test/initramfs/src/regression/ipc/futex/Makefile"
   },
   {
-   "blob": "a1e0b19316623b87b85aaa3bfba6dec3c560b0b0",
+   "blob": "eebcf33181d8dfb3a28b6dafd4e23591d26cf2e9",
    "path": "test/initramfs/src/regression/ipc/pipe/Makefile"
   },
   {
-   "blob": "4e759d856e8e4d595ecec5a7e67ae272c5216948",
+   "blob": "8f34e5b0a30f0052fe7d248f75e3332439410f4f",
    "path": "test/initramfs/src/regression/ipc/run_test.sh"
   },
   {
@@ -31227,7 +31433,7 @@
    "path": "test/initramfs/src/regression/network/proc_net_identity/Makefile"
   },
   {
-   "blob": "94cb26816d92c1aec88085b3cfac463153abc68a",
+   "blob": "9ec72e13fb6497f64bc103992b0a279cd90b3cab",
    "path": "test/initramfs/src/regression/network/run_test.sh"
   },
   {
@@ -31307,7 +31513,7 @@
    "path": "test/initramfs/src/regression/process/pty/Makefile"
   },
   {
-   "blob": "aab8b68893597013c3ee58d6f110c2fd8e5c1e79",
+   "blob": "0cd4f7fd4b8993da6f55879e103e8326465252d2",
    "path": "test/initramfs/src/regression/process/run_test.sh"
   },
   {
@@ -31331,7 +31537,7 @@
    "path": "test/initramfs/src/regression/scripts/run_vsock_test.sh"
   },
   {
-   "blob": "2d3a1cb8ae78894d748d3cff90443be2c045f7e8",
+   "blob": "ca3656b9f14462f78884d7d4a02b57df00cac9ca",
    "path": "test/initramfs/src/regression/security/Makefile"
   },
   {
@@ -31347,8 +31553,16 @@
    "path": "test/initramfs/src/regression/security/namespace/Makefile"
   },
   {
-   "blob": "ae4ac27c21dc0b2615fd718630abb85c3d1bfe97",
+   "blob": "80c6a59c53e4a42798064d185f51ede823046f2f",
    "path": "test/initramfs/src/regression/security/run_test.sh"
+  },
+  {
+   "blob": "8bb74d3aa80ec488b773e35ffceea0230fd40d01",
+   "path": "test/initramfs/src/regression/security/seccomp/Makefile"
+  },
+  {
+   "blob": "2f5e50c7c9fd316d622711a4f7ef7dccce4dcc59",
+   "path": "test/initramfs/src/regression/security/seccomp/run_test.sh"
   },
   {
    "blob": "41c37def6a04abf197794657a1100ca9fdf96730",
@@ -31491,6 +31705,14 @@
    "path": "test/nixos/tests/web-servers-and-proxies/Cargo.toml"
   },
   {
+   "blob": "2a54694ff6475ae66119a1fa9ffe1e65d4e0216f",
+   "path": "test/qualification/ctrs-vz/build-platform.sh"
+  },
+  {
+   "blob": "03f3404262887b3658406f92f496c83a7a066a3d",
+   "path": "test/qualification/linux/Makefile"
+  },
+  {
    "blob": "bf910ec7f20f12d42ea6486d6a92c57376944a34",
    "path": "tools/atomic_wget.sh"
   },
@@ -31503,7 +31725,7 @@
    "path": "tools/clippy_check.sh"
   },
   {
-   "blob": "ced5a230eca63ca67d2058c3fcab4630c8463683",
+   "blob": "231e3579f3a82e567429042a48d95bdfcda9bc42",
    "path": "tools/dev_env/docker/Dockerfile"
   },
   {
@@ -31607,7 +31829,7 @@
    "path": "vendor/smoltcp/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "9b713b464567314d27df61d005b3982bdb62a47e6d439364a0a628987bbd73ec",
+ "inputs_fingerprint": "0f606f5b6ff78be496ffb02579ed61ff35e4c7f9e1400aab3b7d544d4a72ac53",
  "instances": [
   {
    "commit": null,
@@ -31720,6 +31942,19 @@
    "first_party": false,
    "id": "pkg:artifact/qemu-10.2.1.tar.xz?download_url=https%3A%2F%2Fdownload.qemu.org%2Fqemu-10.2.1.tar.xz#",
    "purl": "pkg:artifact/qemu-10.2.1.tar.xz?download_url=https%3A%2F%2Fdownload.qemu.org%2Fqemu-10.2.1.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/rustsbi.git?download_url=https%3A%2F%2Fgithub.com%2Frustsbi%2Frustsbi.git",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/rustsbi.git?download_url=https%3A%2F%2Fgithub.com%2Frustsbi%2Frustsbi.git#",
+   "purl": "pkg:artifact/rustsbi.git?download_url=https%3A%2F%2Fgithub.com%2Frustsbi%2Frustsbi.git",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -37188,6 +37423,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/archive",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/archive#shell",
+   "purl": "pkg:command/archive",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/as",
    "context": "makefile",
    "first_party": false,
@@ -37929,6 +38177,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/close_wakeup",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/close_wakeup#shell",
+   "purl": "pkg:command/close_wakeup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/codex",
    "context": "dockerfile",
    "first_party": false,
@@ -37973,6 +38234,19 @@
    "first_party": false,
    "id": "pkg:command/cp#shell",
    "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cpio",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cpio#shell",
+   "purl": "pkg:command/cpio",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -38423,6 +38697,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/epoll_nested_drain",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/epoll_nested_drain#shell",
+   "purl": "pkg:command/epoll_nested_drain",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/epoll_pwait",
    "context": "shell",
    "first_party": false,
@@ -38787,6 +39074,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/filter",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/filter#shell",
+   "purl": "pkg:command/filter",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/filter-out",
    "context": "makefile",
    "first_party": false,
@@ -38969,11 +39269,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/futex_cmp_requeue",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/futex_cmp_requeue#shell",
+   "purl": "pkg:command/futex_cmp_requeue",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/futex_requeue",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/futex_requeue#shell",
    "purl": "pkg:command/futex_requeue",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gcc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gcc#shell",
+   "purl": "pkg:command/gcc",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -40699,6 +41025,19 @@
   {
    "commit": null,
    "component": "pkg:command/mv",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/mv#makefile",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/mv#shell",
@@ -40950,6 +41289,32 @@
    "first_party": false,
    "id": "pkg:command/nvme#shell",
    "purl": "pkg:command/nvme",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/objcopy",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/objcopy#shell",
+   "purl": "pkg:command/objcopy",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/objdump",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/objdump#shell",
+   "purl": "pkg:command/objdump",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -41210,6 +41575,19 @@
    "first_party": false,
    "id": "pkg:command/pid_mem#shell",
    "purl": "pkg:command/pid_mem",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pid_ns",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/pid_ns#shell",
+   "purl": "pkg:command/pid_ns",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -41938,6 +42316,19 @@
    "first_party": false,
    "id": "pkg:command/rmdir_lower_only_nonempty#shell",
    "purl": "pkg:command/rmdir_lower_only_nonempty",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/robust_futex",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/robust_futex#shell",
+   "purl": "pkg:command/robust_futex",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -42765,6 +43156,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/syscall_restart",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/syscall_restart#shell",
+   "purl": "pkg:command/syscall_restart",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/syslog",
    "context": "shell",
    "first_party": false,
@@ -43181,6 +43585,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/tsync",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tsync#shell",
+   "purl": "pkg:command/tsync",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/typos",
    "context": "makefile",
    "first_party": false,
@@ -43402,6 +43819,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/unix_dontwait",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/unix_dontwait#shell",
+   "purl": "pkg:command/unix_dontwait",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/unix_seqpacket_err",
    "context": "shell",
    "first_party": false,
@@ -43480,6 +43910,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/user_ns",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/user_ns#shell",
+   "purl": "pkg:command/user_ns",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/utimensat",
    "context": "shell",
    "first_party": false,
@@ -43537,6 +43980,19 @@
    "first_party": false,
    "id": "pkg:command/vt_ioctl#shell",
    "purl": "pkg:command/vt_ioctl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/vt_waitactive",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/vt_waitactive#shell",
+   "purl": "pkg:command/vt_waitactive",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -43870,6 +44326,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:local/aster-ext4",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/aster-ext4@0.1.0#",
+   "purl": "pkg:local/aster-ext4@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:local/aster-framebuffer",
    "context": "",
    "first_party": true,
@@ -44096,6 +44565,19 @@
    "first_party": true,
    "id": "pkg:local/aster-virtio@0.1.0#",
    "purl": "pkg:local/aster-virtio@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/aster-xfs",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/aster-xfs@0.1.0#",
+   "purl": "pkg:local/aster-xfs@0.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
@@ -46322,7 +46804,7 @@
   },
   {
    "kind": "dynamic_value",
-   "locator": "L254",
+   "locator": "L278",
    "message": "artifact URL 'https://github.com/firecracker-microvm/firecracker/releases/download/v1.16.1/firecracker-v1.16.1-${ARCH}.tgz' is not literal",
    "path": "osdk/tools/docker/Dockerfile"
   },
@@ -46894,6 +47376,12 @@
    "kind": "unsupported_format",
    "locator": null,
    "message": "no parser for Makefile",
+   "path": "test/initramfs/src/regression/security/seccomp/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
    "path": "test/initramfs/src/regression/time/Makefile"
   },
   {
@@ -46943,6 +47431,12 @@
    "locator": null,
    "message": "test/nixos/Cargo.lock has no package entry for test-<test_name> 0.1.0",
    "path": "test/nixos/common/template/Cargo.toml"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "test/qualification/linux/Makefile"
   },
   {
    "kind": "dynamic_value",
@@ -47075,6 +47569,11 @@
    "id": "kernel/libs/aster-bigtcp:cargo"
   },
   {
+   "directory": "kernel/libs/aster-ext4",
+   "ecosystem": "cargo",
+   "id": "kernel/libs/aster-ext4:cargo"
+  },
+  {
    "directory": "kernel/libs/aster-fuse",
    "ecosystem": "cargo",
    "id": "kernel/libs/aster-fuse:cargo"
@@ -47093,6 +47592,11 @@
    "directory": "kernel/libs/aster-util",
    "ecosystem": "cargo",
    "id": "kernel/libs/aster-util:cargo"
+  },
+  {
+   "directory": "kernel/libs/aster-xfs",
+   "ecosystem": "cargo",
+   "id": "kernel/libs/aster-xfs:cargo"
   },
   {
    "directory": "kernel/libs/atomic-integer-wrapper",

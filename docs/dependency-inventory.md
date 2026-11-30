@@ -303,6 +303,14 @@ unregistered purl types that exist only inside this inventory:
   packages share one identity. The installs adapter and the `owned-tool-substitution` rule
   share one parser, `repomod/install_parse.py`, over the same surfaces; workflow `uses:`
   actions stay with the actions adapter and are not recorded twice.
+- Owned-artifact locks (`tools.lock.json`, `sources.lock.json`, bootstrap `python.lock`,
+  `setup-dev.lock`) become `artifact` instances, one per locked input and target. Each instance
+  has a `download_url` and `checksum` qualifier. When the input is a GitHub release asset, the
+  instance also records `repository_url` and the `release-<sha>` commit. Its context records
+  `role=`, `product=` and `target=`, and the edge condition is `target == <triple>`. Wheels
+  become `pypi` instances and `image` inputs become `docker` instances. `reference` inputs are
+  optional edges. [Upgrade planning](upgrades.md) reads these to order producers before
+  consumers.
 - `service` — a service binding from Wrangler or Orange configuration, or an OpenOrange app namespace, bucket, or host from tracked `deploy/openorange/apps.toml`. Orange runtime package closures use the existing JavaScript lockfile extraction; generated descriptors are not tracked source evidence.
 - `generic` — the residual bucket for components with no better identity. Anything new that
   adapters emit must land in one of these types or carry explicit qualifiers; `generic` carries

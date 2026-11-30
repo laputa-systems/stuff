@@ -517,28 +517,10 @@
    "purl": "pkg:command/basename"
   },
   {
-   "display_name": "bazel",
-   "ecosystem": "command",
-   "name": "bazel",
-   "purl": "pkg:command/bazel"
-  },
-  {
-   "display_name": "cat",
-   "ecosystem": "command",
-   "name": "cat",
-   "purl": "pkg:command/cat"
-  },
-  {
    "display_name": "codesign",
    "ecosystem": "command",
    "name": "codesign",
    "purl": "pkg:command/codesign"
-  },
-  {
-   "display_name": "cp",
-   "ecosystem": "command",
-   "name": "cp",
-   "purl": "pkg:command/cp"
   },
   {
    "display_name": "cut",
@@ -575,12 +557,6 @@
    "ecosystem": "command",
    "name": "gh",
    "purl": "pkg:command/gh"
-  },
-  {
-   "display_name": "grep",
-   "ecosystem": "command",
-   "name": "grep",
-   "purl": "pkg:command/grep"
   },
   {
    "display_name": "install",
@@ -625,28 +601,16 @@
    "purl": "pkg:command/mktemp"
   },
   {
-   "display_name": "mv",
-   "ecosystem": "command",
-   "name": "mv",
-   "purl": "pkg:command/mv"
-  },
-  {
    "display_name": "printf",
    "ecosystem": "command",
    "name": "printf",
    "purl": "pkg:command/printf"
   },
   {
-   "display_name": "rm",
+   "display_name": "sh",
    "ecosystem": "command",
-   "name": "rm",
-   "purl": "pkg:command/rm"
-  },
-  {
-   "display_name": "sed",
-   "ecosystem": "command",
-   "name": "sed",
-   "purl": "pkg:command/sed"
+   "name": "sh",
+   "purl": "pkg:command/sh"
   },
   {
    "display_name": "sha256sum",
@@ -691,12 +655,6 @@
    "purl": "pkg:command/tr"
   },
   {
-   "display_name": "true",
-   "ecosystem": "command",
-   "name": "true",
-   "purl": "pkg:command/true"
-  },
-  {
    "display_name": "uname",
    "ecosystem": "command",
    "name": "uname",
@@ -719,6 +677,12 @@
    "ecosystem": "github",
    "name": "actions/download-artifact",
    "purl": "pkg:github/actions/download-artifact"
+  },
+  {
+   "display_name": "actions/github-script",
+   "ecosystem": "github",
+   "name": "actions/github-script",
+   "purl": "pkg:github/actions/github-script"
   },
   {
    "display_name": "actions/upload-artifact",
@@ -2353,7 +2317,43 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
+     "locator": "jobs.preflight.steps[1].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
      "locator": "jobs.build.steps[0].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.release.steps[0].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2389,7 +2389,7 @@
    "constraint": "v8",
    "evidence": [
     {
-     "locator": "jobs.release.steps[0].uses",
+     "locator": "jobs.release.steps[1].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2401,6 +2401,24 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333#"
+  },
+  {
+   "condition": null,
+   "constraint": "v9.0.0",
+   "evidence": [
+    {
+     "locator": "jobs.release.steps[3].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3#"
   },
   {
    "condition": null,
@@ -13299,12 +13317,24 @@
  ],
  "inputs": [
   {
+   "blob": "4bd5fabf873b3dd454e815c1061b8a30260f9905",
+   "path": ".github/scripts/prepare-release.mts"
+  },
+  {
+   "blob": "b3a24db9aec6247e6ffbae012e05441113d888c5",
+   "path": ".github/scripts/prepare-release.test.mts"
+  },
+  {
    "blob": "0e02e289a25446e5c6c9c2e6370b466df1a533bb",
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "a10633cce3160ca6ecd7b0418267b949c8210db9",
+   "blob": "4fec726cf3f87ddbdd5895348bd85c248685ef0f",
    "path": ".github/workflows/release.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "4debe6ca7b8a3ff29bcfdb5ea75ef6d5492d18bc",
@@ -13335,7 +13365,7 @@
    "path": "Editors/Zed/Cargo.toml"
   },
   {
-   "blob": "c2bb5d77b1f5df1ac9ce989efc7f129dbb7120af",
+   "blob": "c92d220c1a219823697785af8ef0aab4fe27e294",
    "path": "Makefile"
   },
   {
@@ -13391,7 +13421,7 @@
    "path": "Tools/SwiftSyntaxArtifact/Package.swift"
   }
  ],
- "inputs_fingerprint": "e9d7544444ecd1c4a37a5b02c16aebab23c998eb54fa435999a40bcc186ccff6",
+ "inputs_fingerprint": "a2e91222c10a5973f7c6b36aa7ef5de4ae0f260134695eb5e354d00ca219a7b3",
  "instances": [
   {
    "commit": null,
@@ -14539,50 +14569,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/bazel",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/bazel#shell",
-   "purl": "pkg:command/bazel",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/cat",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/cat#shell",
-   "purl": "pkg:command/cat",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/codesign",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/codesign#workflow",
    "purl": "pkg:command/codesign",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/cp",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/cp#shell",
-   "purl": "pkg:command/cp",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -14609,19 +14600,6 @@
    "first_party": false,
    "id": "pkg:command/dirname#shell",
    "purl": "pkg:command/dirname",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/echo",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/echo#shell",
-   "purl": "pkg:command/echo",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -14670,9 +14648,9 @@
   {
    "commit": null,
    "component": "pkg:command/gh",
-   "context": "workflow",
+   "context": "shell",
    "first_party": false,
-   "id": "pkg:command/gh#workflow",
+   "id": "pkg:command/gh#shell",
    "purl": "pkg:command/gh",
    "registry_url": null,
    "repository_url": null,
@@ -14682,11 +14660,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/grep",
-   "context": "shell",
+   "component": "pkg:command/gh",
+   "context": "workflow",
    "first_party": false,
-   "id": "pkg:command/grep#shell",
-   "purl": "pkg:command/grep",
+   "id": "pkg:command/gh#workflow",
+   "purl": "pkg:command/gh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -14761,6 +14739,19 @@
   {
    "commit": null,
    "component": "pkg:command/mkdir",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/mkdir#makefile",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/mkdir#workflow",
@@ -14786,23 +14777,10 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/mv",
+   "component": "pkg:command/printf",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/mv#shell",
-   "purl": "pkg:command/mv",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/printf",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/printf#workflow",
+   "id": "pkg:command/printf#shell",
    "purl": "pkg:command/printf",
    "registry_url": null,
    "repository_url": null,
@@ -14812,50 +14790,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/rm",
-   "context": "makefile",
-   "first_party": false,
-   "id": "pkg:command/rm#makefile",
-   "purl": "pkg:command/rm",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/rm",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/rm#shell",
-   "purl": "pkg:command/rm",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/sed",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/sed#shell",
-   "purl": "pkg:command/sed",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/sed",
+   "component": "pkg:command/sh",
    "context": "workflow",
    "first_party": false,
-   "id": "pkg:command/sed#workflow",
-   "purl": "pkg:command/sed",
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -14930,9 +14869,9 @@
   {
    "commit": null,
    "component": "pkg:command/tar",
-   "context": "shell",
+   "context": "workflow",
    "first_party": false,
-   "id": "pkg:command/tar#shell",
+   "id": "pkg:command/tar#workflow",
    "purl": "pkg:command/tar",
    "registry_url": null,
    "repository_url": null,
@@ -14942,11 +14881,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/tar",
-   "context": "workflow",
+   "component": "pkg:command/test",
+   "context": "shell",
    "first_party": false,
-   "id": "pkg:command/tar#workflow",
-   "purl": "pkg:command/tar",
+   "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -14973,19 +14912,6 @@
    "first_party": false,
    "id": "pkg:command/tr#workflow",
    "purl": "pkg:command/tr",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/true",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/true#shell",
-   "purl": "pkg:command/true",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -15043,6 +14969,19 @@
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/download-artifact",
    "version": "9000827ccba6bdab643e8b6fd33ac0654aef8333"
+  },
+  {
+   "commit": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "component": "pkg:github/actions/github-script",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3#",
+   "purl": "pkg:github/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/github-script",
+   "version": "3a2844b7e9c422d3c10d287c895573f7108da1b3"
   },
   {
    "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",

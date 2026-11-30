@@ -67,6 +67,12 @@
    "purl": "pkg:command/install"
   },
   {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
    "display_name": "launchctl",
    "ecosystem": "command",
    "name": "launchctl",
@@ -107,6 +113,12 @@
    "ecosystem": "command",
    "name": "rm",
    "purl": "pkg:command/rm"
+  },
+  {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
   },
   {
    "display_name": "sha256sum",
@@ -331,8 +343,12 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "dad6cd035c8a50346fb9e55aaeae45be9a498dfb",
+   "blob": "11d218deaa59386757d23d080f331eda8b66f9cc",
    "path": ".github/workflows/release.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "7ea5569740422473282c9d663c7cb78eda2d6c5b",
@@ -343,7 +359,7 @@
    "path": "Package.swift"
   }
  ],
- "inputs_fingerprint": "95fa5b9e716322616e16d6a4e40e2b705b5fb8ef9e664771c5dce5671535b6f2",
+ "inputs_fingerprint": "c48c2597fcae60d76491419c3c137bcc790e90187c29cf8648d4248ca383d6d1",
  "instances": [
   {
    "commit": null,
@@ -452,6 +468,19 @@
   {
    "commit": null,
    "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/gh#workflow",
@@ -482,6 +511,19 @@
    "first_party": false,
    "id": "pkg:command/install#makefile",
    "purl": "pkg:command/install",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -582,6 +624,19 @@
   {
    "commit": null,
    "component": "pkg:command/printf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/printf#workflow",
@@ -599,6 +654,19 @@
    "first_party": false,
    "id": "pkg:command/rm#makefile",
    "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -702,6 +770,19 @@
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/test#makefile",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
    "purl": "pkg:command/test",
    "registry_url": null,
    "repository_url": null,

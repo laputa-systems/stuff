@@ -349,6 +349,12 @@
    "purl": "pkg:command/install"
   },
   {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
    "display_name": "make",
    "ecosystem": "command",
    "name": "make",
@@ -401,12 +407,6 @@
    "ecosystem": "command",
    "name": "sha256sum",
    "purl": "pkg:command/sha256sum"
-  },
-  {
-   "display_name": "shasum",
-   "ecosystem": "command",
-   "name": "shasum",
-   "purl": "pkg:command/shasum"
   },
   {
    "display_name": "sort",
@@ -937,6 +937,24 @@
     {
      "locator": "jobs.lint.steps[0].uses",
      "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.preflight.steps[1].uses",
+     "path": ".github/workflows/release.yml"
     }
    ],
    "from": ".:repo",
@@ -1583,6 +1601,24 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=objc2-app-kit,version=0.3.2].dependencies[13]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/objc2-app-kit@0.3.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/objc2-uniform-type-identifiers@0.3.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=objc2-app-kit,version=0.3.2].dependencies[3]",
      "path": "Cargo.lock"
     }
@@ -1619,7 +1655,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=objc2-av-foundation,version=0.3.2].dependencies[2]",
+     "locator": "package[name=objc2-av-foundation,version=0.3.2].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -1627,10 +1663,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.3.2",
+   "resolved_version": "0.6.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/objc2-foundation@0.3.2#"
+   "to": "pkg:cargo/block2@0.6.2#"
   },
   {
    "condition": null,
@@ -1648,6 +1684,60 @@
    "resolved_version": "0.3.2",
    "scope": "runtime",
    "source_kind": "registry",
+   "to": "pkg:cargo/objc2-core-foundation@0.3.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=objc2-av-foundation,version=0.3.2].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/objc2-av-foundation@0.3.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/objc2-core-graphics@0.3.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=objc2-av-foundation,version=0.3.2].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/objc2-av-foundation@0.3.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/objc2-foundation@0.3.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=objc2-av-foundation,version=0.3.2].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/objc2-av-foundation@0.3.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.2",
+   "scope": "runtime",
+   "source_kind": "registry",
    "to": "pkg:cargo/objc2-quartz-core@0.3.2#"
   },
   {
@@ -1655,7 +1745,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=objc2-av-foundation,version=0.3.2].dependencies[1]",
+     "locator": "package[name=objc2-av-foundation,version=0.3.2].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -1673,7 +1763,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=objc2-av-kit,version=0.3.2].dependencies[1]",
+     "locator": "package[name=objc2-av-kit,version=0.3.2].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1681,10 +1771,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.3.2",
+   "resolved_version": "0.6.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/objc2-app-kit@0.3.2#"
+   "to": "pkg:cargo/block2@0.6.2#"
   },
   {
    "condition": null,
@@ -1702,7 +1792,7 @@
    "resolved_version": "0.3.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/objc2-av-foundation@0.3.2#"
+   "to": "pkg:cargo/objc2-app-kit@0.3.2#"
   },
   {
    "condition": null,
@@ -1720,6 +1810,24 @@
    "resolved_version": "0.3.2",
    "scope": "runtime",
    "source_kind": "registry",
+   "to": "pkg:cargo/objc2-av-foundation@0.3.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=objc2-av-kit,version=0.3.2].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/objc2-av-kit@0.3.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.2",
+   "scope": "runtime",
+   "source_kind": "registry",
    "to": "pkg:cargo/objc2-foundation@0.3.2#"
   },
   {
@@ -1727,7 +1835,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=objc2-av-kit,version=0.3.2].dependencies[0]",
+     "locator": "package[name=objc2-av-kit,version=0.3.2].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -3151,19 +3259,23 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "464493a613ed537b32ac957c0c5fc72a458f4572",
+   "blob": "7f111f7711cf49e9c1ce57d6bde23db9ca96aba6",
    "path": ".github/workflows/release.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "fc7a81492e115aec82b31849f5988347f0d01d28",
    "path": ".github/workflows/test.yml"
   },
   {
-   "blob": "2c26549c872cd600844de25c5d0985b2895a90e3",
+   "blob": "9689bc48746b4cb258e906a62831a328178d6a33",
    "path": "Cargo.lock"
   },
   {
-   "blob": "271335cb8a217ec1dbb423d1000e1cdbd5ca8878",
+   "blob": "df96ac1615d7f672dc1821032cc2fa45d01d59e4",
    "path": "Cargo.toml"
   },
   {
@@ -3179,7 +3291,7 @@
    "path": "scripts/bench.sh"
   },
   {
-   "blob": "2d56b93be0c7077fb227c5233796b04a324c36f9",
+   "blob": "b964f66813c5858e32de5fb3a49a34e5ceb7e906",
    "path": "scripts/install-gluon.sh"
   },
   {
@@ -3187,7 +3299,7 @@
    "path": "scripts/package-app.sh"
   }
  ],
- "inputs_fingerprint": "de9ae5677cd95fc13fa491547c6f5dfd27953f315dc16f54761e5ff5ae306dde",
+ "inputs_fingerprint": "2132085953678aa54a84a2dcf30c412ed73f042da8a50b2f98cd12ac37ccdda9",
  "instances": [
   {
    "commit": null,
@@ -4036,6 +4148,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/make",
    "context": "workflow",
    "first_party": false,
@@ -4192,6 +4317,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sha256sum",
    "context": "shell",
    "first_party": false,
@@ -4210,19 +4348,6 @@
    "first_party": false,
    "id": "pkg:command/sha256sum#workflow",
    "purl": "pkg:command/sha256sum",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/shasum",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/shasum#shell",
-   "purl": "pkg:command/shasum",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

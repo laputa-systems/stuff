@@ -1573,6 +1573,12 @@
    "purl": "pkg:command/jaq"
   },
   {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
    "display_name": "ln",
    "ecosystem": "command",
    "name": "ln",
@@ -20021,8 +20027,12 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "21f4d135b8aa335346a42bec62d85d70e18cf66f",
+   "blob": "84ac207ceeff92d8b1d75ff853a7264848601558",
    "path": ".github/workflows/release.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "c9fd629507b5b8abc3a7b6a500f01197b5927d29",
@@ -20089,7 +20099,7 @@
    "path": "tools/test_publish_age_core.sh"
   }
  ],
- "inputs_fingerprint": "2e27c4430fd1c1cd6f2843aeae81256d6993f8a075c74fab5a359b9418e925cb",
+ "inputs_fingerprint": "9459a67a403adb0d754ca9e3c6c9b17a98421d0591e228153c321ef62aee49be",
  "instances": [
   {
    "commit": null,
@@ -23552,6 +23562,19 @@
   {
    "commit": null,
    "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/gh#workflow",
@@ -23621,6 +23644,19 @@
    "first_party": false,
    "id": "pkg:command/jaq#shell",
    "purl": "pkg:command/jaq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -23906,6 +23942,19 @@
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/sh#shell",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
    "purl": "pkg:command/sh",
    "registry_url": null,
    "repository_url": null,

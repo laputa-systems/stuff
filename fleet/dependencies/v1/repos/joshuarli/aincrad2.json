@@ -1171,10 +1171,22 @@
    "purl": "pkg:command/su-exec"
   },
   {
+   "display_name": "sudo",
+   "ecosystem": "command",
+   "name": "sudo",
+   "purl": "pkg:command/sudo"
+  },
+  {
    "display_name": "tail",
    "ecosystem": "command",
    "name": "tail",
    "purl": "pkg:command/tail"
+  },
+  {
+   "display_name": "tar",
+   "ecosystem": "command",
+   "name": "tar",
+   "purl": "pkg:command/tar"
   },
   {
    "display_name": "test",
@@ -26591,7 +26603,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L45",
+     "locator": "L76",
      "path": "scripts/setup-dev"
     }
    ],
@@ -26609,7 +26621,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L45",
+     "locator": "L76",
      "path": "scripts/setup-dev"
     }
    ],
@@ -26627,7 +26639,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L45",
+     "locator": "L76",
      "path": "scripts/setup-dev"
     }
    ],
@@ -26645,7 +26657,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L45",
+     "locator": "L76",
      "path": "scripts/setup-dev"
     }
    ],
@@ -26663,7 +26675,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L45",
+     "locator": "L76",
      "path": "scripts/setup-dev"
     }
    ],
@@ -26681,7 +26693,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L45",
+     "locator": "L76",
      "path": "scripts/setup-dev"
     }
    ],
@@ -27235,7 +27247,7 @@
    "path": "scripts/sample-run.sh"
   },
   {
-   "blob": "b5996b1bc8dc6efd8e9e41123fd91dfa192a0caa",
+   "blob": "11716c1ed815c79b57f1e7310970e3f41a101777",
    "path": "scripts/setup-dev"
   },
   {
@@ -27295,7 +27307,7 @@
    "path": "xtask/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "3232d09397092cf1bf9d22f42dce53da5ee349a18f58c02f6cc1ec1653973ba8",
+ "inputs_fingerprint": "e2303665d66220f9217e6e56d6602dbea3de5a938d99b61a096036eeaca6ae36",
  "instances": [
   {
    "commit": null,
@@ -30094,11 +30106,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sudo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sudo#shell",
+   "purl": "pkg:command/sudo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/tail",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/tail#shell",
    "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tar#shell",
+   "purl": "pkg:command/tar",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

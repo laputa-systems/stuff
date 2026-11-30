@@ -13,22 +13,10 @@
    "purl": "pkg:apk/boost-dev"
   },
   {
-   "display_name": "build-base",
-   "ecosystem": "apk",
-   "name": "build-base",
-   "purl": "pkg:apk/build-base"
-  },
-  {
    "display_name": "ca-certificates",
    "ecosystem": "apk",
    "name": "ca-certificates",
    "purl": "pkg:apk/ca-certificates"
-  },
-  {
-   "display_name": "cmake",
-   "ecosystem": "apk",
-   "name": "cmake",
-   "purl": "pkg:apk/cmake"
   },
   {
    "display_name": "curl",
@@ -43,22 +31,10 @@
    "purl": "pkg:apk/git"
   },
   {
-   "display_name": "gmock",
+   "display_name": "libgcc",
    "ecosystem": "apk",
-   "name": "gmock",
-   "purl": "pkg:apk/gmock"
-  },
-  {
-   "display_name": "gtest-dev",
-   "ecosystem": "apk",
-   "name": "gtest-dev",
-   "purl": "pkg:apk/gtest-dev"
-  },
-  {
-   "display_name": "mold",
-   "ecosystem": "apk",
-   "name": "mold",
-   "purl": "pkg:apk/mold"
+   "name": "libgcc",
+   "purl": "pkg:apk/libgcc"
   },
   {
    "display_name": "musl-dev",
@@ -71,12 +47,6 @@
    "ecosystem": "apk",
    "name": "pkgconf",
    "purl": "pkg:apk/pkgconf"
-  },
-  {
-   "display_name": "samurai",
-   "ecosystem": "apk",
-   "name": "samurai",
-   "purl": "pkg:apk/samurai"
   },
   {
    "display_name": "wayland-dev",
@@ -95,6 +65,12 @@
    "ecosystem": "apk",
    "name": "xkeyboard-config",
    "purl": "pkg:apk/xkeyboard-config"
+  },
+  {
+   "display_name": "googletest-1.17.0.tar.gz",
+   "ecosystem": "artifact",
+   "name": "googletest-1.17.0.tar.gz",
+   "purl": "pkg:artifact/googletest-1.17.0.tar.gz?download_url=https%3A%2F%2Fgithub.com%2Fgoogle%2Fgoogletest%2Freleases%2Fdownload%2Fv1.17.0%2Fgoogletest-1.17.0.tar.gz"
   },
   {
    "display_name": "sh.rustup.rs",
@@ -781,6 +757,12 @@
    "purl": "pkg:command/kill"
   },
   {
+   "display_name": "ln",
+   "ecosystem": "command",
+   "name": "ln",
+   "purl": "pkg:command/ln"
+  },
+  {
    "display_name": "ls",
    "ecosystem": "command",
    "name": "ls",
@@ -1003,6 +985,12 @@
    "purl": "pkg:docker/alpine?digest=sha256%3A49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f"
   },
   {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+  },
+  {
    "display_name": "actions/checkout",
    "ecosystem": "github",
    "name": "actions/checkout",
@@ -1051,25 +1039,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L2",
-     "path": "Dockerfile.test"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/build-base#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L2",
+     "locator": "L4",
      "path": "Dockerfile.test"
     }
    ],
@@ -1087,7 +1057,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L2",
+     "locator": "L4",
      "path": "Dockerfile.test"
     }
    ],
@@ -1105,7 +1075,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L2",
+     "locator": "L4",
      "path": "Dockerfile.test"
     }
    ],
@@ -1123,7 +1093,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L2",
+     "locator": "L4",
      "path": "Dockerfile.test"
     }
    ],
@@ -1134,14 +1104,32 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:apk/mold#"
+   "to": "pkg:apk/libgcc#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L4",
+     "path": "Dockerfile.test"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/musl-dev#"
   },
   {
    "condition": null,
    "constraint": "2.43-r0",
    "evidence": [
     {
-     "locator": "L2",
+     "locator": "L4",
      "path": "Dockerfile.test"
     }
    ],
@@ -1159,7 +1147,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L11",
      "path": "Dockerfile.test"
     }
    ],
@@ -1189,6 +1177,24 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/alpine@3.22?digest=sha256%3A49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "Dockerfile.test"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -7307,7 +7313,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L5",
+     "locator": "L7",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7325,7 +7331,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L5",
+     "locator": "L7",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7343,25 +7349,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L5",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/build-base#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L5",
+     "locator": "L7",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7379,25 +7367,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L5",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/cmake#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L5",
+     "locator": "L7",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7415,7 +7385,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L5",
+     "locator": "L7",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7433,7 +7403,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L5",
+     "locator": "L7",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7444,50 +7414,14 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:apk/gmock#"
+   "to": "pkg:apk/libgcc#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "L5",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/gtest-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L5",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/mold#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L5",
+     "locator": "L7",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7505,7 +7439,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L5",
+     "locator": "L7",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7523,25 +7457,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L5",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/samurai#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L5",
+     "locator": "L7",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7559,7 +7475,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L5",
+     "locator": "L7",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7577,7 +7493,25 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L20",
+     "locator": "L17",
+     "path": "tinyland/harness/wlcs/Dockerfile"
+    }
+   ],
+   "from": "tinyland/harness/wlcs:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/googletest-1.17.0.tar.gz?download_url=https%3A%2F%2Fgithub.com%2Fgoogle%2Fgoogletest%2Freleases%2Fdownload%2Fv1.17.0%2Fgoogletest-1.17.0.tar.gz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L36",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7595,7 +7529,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L25",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7625,6 +7559,24 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/alpine@3.22?digest=sha256%3A49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "tinyland/harness/wlcs/Dockerfile"
+    }
+   ],
+   "from": "tinyland/harness/wlcs:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -7945,7 +7897,7 @@
    "path": "Cargo.toml"
   },
   {
-   "blob": "5c80c93214e0e214dd3fda3cd11125354b49468e",
+   "blob": "c95714e5f19c373a0716baf78152b7563a47361f",
    "path": "Dockerfile.test"
   },
   {
@@ -8061,7 +8013,7 @@
    "path": "tinyland/harness/wayland-pixels.sh"
   },
   {
-   "blob": "fb7d06dd4fa6ec0e9ecd322f90e52868f64743a0",
+   "blob": "a64e07faea0418394dea2b8f520ff52b91a166c9",
    "path": "tinyland/harness/wlcs/Dockerfile"
   },
   {
@@ -8085,7 +8037,7 @@
    "path": "tinyland/rust-toolchain.toml"
   }
  ],
- "inputs_fingerprint": "7db6c0603884ed3f3ba15fb660420e11083a337ccf941fef6ef10d1567353f27",
+ "inputs_fingerprint": "5986503d17634c04f7268eeb86a21fa98973a9a0853b35ce6bff89eb2bebd7b0",
  "instances": [
   {
    "commit": null,
@@ -8115,37 +8067,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:apk/build-base",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/build-base#",
-   "purl": "pkg:apk/build-base",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:apk/ca-certificates",
    "context": "",
    "first_party": false,
    "id": "pkg:apk/ca-certificates#",
    "purl": "pkg:apk/ca-certificates",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/cmake",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/cmake#",
-   "purl": "pkg:apk/cmake",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -8180,37 +8106,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:apk/gmock",
+   "component": "pkg:apk/libgcc",
    "context": "",
    "first_party": false,
-   "id": "pkg:apk/gmock#",
-   "purl": "pkg:apk/gmock",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/gtest-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/gtest-dev#",
-   "purl": "pkg:apk/gtest-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/mold",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/mold#",
-   "purl": "pkg:apk/mold",
+   "id": "pkg:apk/libgcc#",
+   "purl": "pkg:apk/libgcc",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -8237,19 +8137,6 @@
    "first_party": false,
    "id": "pkg:apk/pkgconf#",
    "purl": "pkg:apk/pkgconf",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/samurai",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/samurai#",
-   "purl": "pkg:apk/samurai",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -8294,6 +8181,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "2.43-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/googletest-1.17.0.tar.gz?download_url=https%3A%2F%2Fgithub.com%2Fgoogle%2Fgoogletest%2Freleases%2Fdownload%2Fv1.17.0%2Fgoogletest-1.17.0.tar.gz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/googletest-1.17.0.tar.gz?download_url=https%3A%2F%2Fgithub.com%2Fgoogle%2Fgoogletest%2Freleases%2Fdownload%2Fv1.17.0%2Fgoogletest-1.17.0.tar.gz#",
+   "purl": "pkg:artifact/googletest-1.17.0.tar.gz?download_url=https%3A%2F%2Fgithub.com%2Fgoogle%2Fgoogletest%2Freleases%2Fdownload%2Fv1.17.0%2Fgoogletest-1.17.0.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -9935,6 +9835,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/ln",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/ln#dockerfile",
+   "purl": "pkg:command/ln",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/ls",
    "context": "shell",
    "first_party": false,
@@ -10365,6 +10278,19 @@
   {
    "commit": null,
    "component": "pkg:command/tar",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/tar#dockerfile",
+   "purl": "pkg:command/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tar",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/tar#shell",
@@ -10532,6 +10458,19 @@
    "version": "3.22"
   },
   {
+   "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
    "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
    "component": "pkg:github/actions/checkout",
    "context": "",
@@ -10626,7 +10565,7 @@
  "issues": [
   {
    "kind": "dynamic_value",
-   "locator": "L10",
+   "locator": "L15",
    "message": "artifact URL 'https://github.com/joshuarli/kache/releases/download/release-2343033e183f5b0d72f4c023400cbdbc099a8450/$asset' is not literal",
    "path": "Dockerfile.test"
   },

@@ -43,12 +43,6 @@
    "purl": "pkg:apk/diffutils"
   },
   {
-   "display_name": "ffmpeg",
-   "ecosystem": "apk",
-   "name": "ffmpeg",
-   "purl": "pkg:apk/ffmpeg"
-  },
-  {
    "display_name": "file",
    "ecosystem": "apk",
    "name": "file",
@@ -131,6 +125,138 @@
    "ecosystem": "apk",
    "name": "xz",
    "purl": "pkg:apk/xz"
+  },
+  {
+   "display_name": "2.23.0.tar.gz",
+   "ecosystem": "artifact",
+   "name": "2.23.0.tar.gz",
+   "purl": "pkg:artifact/2.23.0.tar.gz"
+  },
+  {
+   "display_name": "SVT-AV1-v4.2.0.tar.gz",
+   "ecosystem": "artifact",
+   "name": "SVT-AV1-v4.2.0.tar.gz",
+   "purl": "pkg:artifact/SVT-AV1-v4.2.0.tar.gz"
+  },
+  {
+   "display_name": "cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "dav1d-1.5.4.tar.bz2",
+   "ecosystem": "artifact",
+   "name": "dav1d-1.5.4.tar.bz2",
+   "purl": "pkg:artifact/dav1d-1.5.4.tar.bz2"
+  },
+  {
+   "display_name": "lame-4.0.tar.gz",
+   "ecosystem": "artifact",
+   "name": "lame-4.0.tar.gz",
+   "purl": "pkg:artifact/lame-4.0.tar.gz"
+  },
+  {
+   "display_name": "libaom-3.15.3.tar.gz",
+   "ecosystem": "artifact",
+   "name": "libaom-3.15.3.tar.gz",
+   "purl": "pkg:artifact/libaom-3.15.3.tar.gz"
+  },
+  {
+   "display_name": "libdrm-2.4.125.tar.xz",
+   "ecosystem": "artifact",
+   "name": "libdrm-2.4.125.tar.xz",
+   "purl": "pkg:artifact/libdrm-2.4.125.tar.xz"
+  },
+  {
+   "display_name": "libogg-1.3.6.tar.xz",
+   "ecosystem": "artifact",
+   "name": "libogg-1.3.6.tar.xz",
+   "purl": "pkg:artifact/libogg-1.3.6.tar.xz"
+  },
+  {
+   "display_name": "libtheora-1.2.0.tar.xz",
+   "ecosystem": "artifact",
+   "name": "libtheora-1.2.0.tar.xz",
+   "purl": "pkg:artifact/libtheora-1.2.0.tar.xz"
+  },
+  {
+   "display_name": "libvorbis-1.3.7.tar.xz",
+   "ecosystem": "artifact",
+   "name": "libvorbis-1.3.7.tar.xz",
+   "purl": "pkg:artifact/libvorbis-1.3.7.tar.xz"
+  },
+  {
+   "display_name": "libwebp-1.6.0.tar.gz",
+   "ecosystem": "artifact",
+   "name": "libwebp-1.6.0.tar.gz",
+   "purl": "pkg:artifact/libwebp-1.6.0.tar.gz"
+  },
+  {
+   "display_name": "n9.0.2.tar.gz",
+   "ecosystem": "artifact",
+   "name": "n9.0.2.tar.gz",
+   "purl": "pkg:artifact/n9.0.2.tar.gz"
+  },
+  {
+   "display_name": "opus-1.6.1.tar.gz",
+   "ecosystem": "artifact",
+   "name": "opus-1.6.1.tar.gz",
+   "purl": "pkg:artifact/opus-1.6.1.tar.gz"
+  },
+  {
+   "display_name": "uv-aarch64-apple-darwin.tar.gz",
+   "ecosystem": "artifact",
+   "name": "uv-aarch64-apple-darwin.tar.gz",
+   "purl": "pkg:artifact/uv-aarch64-apple-darwin.tar.gz"
+  },
+  {
+   "display_name": "uv-aarch64-unknown-linux-musl.tar.gz",
+   "ecosystem": "artifact",
+   "name": "uv-aarch64-unknown-linux-musl.tar.gz",
+   "purl": "pkg:artifact/uv-aarch64-unknown-linux-musl.tar.gz"
+  },
+  {
+   "display_name": "uv-x86_64-unknown-linux-musl.tar.gz",
+   "ecosystem": "artifact",
+   "name": "uv-x86_64-unknown-linux-musl.tar.gz",
+   "purl": "pkg:artifact/uv-x86_64-unknown-linux-musl.tar.gz"
+  },
+  {
+   "display_name": "v1.17.0.tar.gz",
+   "ecosystem": "artifact",
+   "name": "v1.17.0.tar.gz",
+   "purl": "pkg:artifact/v1.17.0.tar.gz"
+  },
+  {
+   "display_name": "x264-b35605a.tar.gz",
+   "ecosystem": "artifact",
+   "name": "x264-b35605a.tar.gz",
+   "purl": "pkg:artifact/x264-b35605a.tar.gz"
+  },
+  {
+   "display_name": "x265_4.3.tar.gz",
+   "ecosystem": "artifact",
+   "name": "x265_4.3.tar.gz",
+   "purl": "pkg:artifact/x265_4.3.tar.gz"
+  },
+  {
+   "display_name": "zlib-1.3.2.tar.xz",
+   "ecosystem": "artifact",
+   "name": "zlib-1.3.2.tar.xz",
+   "purl": "pkg:artifact/zlib-1.3.2.tar.xz"
   },
   {
    "display_name": "1.lock",
@@ -311,6 +437,12 @@
    "ecosystem": "command",
    "name": "install",
    "purl": "pkg:command/install"
+  },
+  {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
   },
   {
    "display_name": "linux-fixtures.sh",
@@ -728,7 +860,7 @@
   },
   {
    "condition": null,
-   "constraint": "==0.3.1",
+   "constraint": "==0.3.2",
    "evidence": [
     {
      "locator": "project.dependencies[0]",
@@ -743,10 +875,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.3.1",
+   "resolved_version": "0.3.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:pypi/laputa-buildlib@0.3.1#"
+   "to": "pkg:pypi/laputa-buildlib@0.3.2#"
   },
   {
    "condition": "group == 'dev'",
@@ -857,6 +989,294 @@
    "scope": "dev",
    "source_kind": "registry",
    "to": "pkg:pypi/uv@0.13.7#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[4]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.23.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/2.23.0.tar.gz?checksum=sha256%3Ab10aceb30e93ddf13b2030eb70079574ba437be9b3b76065caf28a72c07e23e7&download_url=https%3A%2F%2Fgithub.com%2Fintel%2Flibva%2Farchive%2Frefs%2Ftags%2F2.23.0.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[7]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.2.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/SVT-AV1-v4.2.0.tar.gz?checksum=sha256%3Ac7b13c4a84bd3751aa35fcc72be13e6875467e7c2216879251a486e5b1e4e740&download_url=https%3A%2F%2Fgitlab.com%2FAOMediaCodec%2FSVT-AV1%2F-%2Farchive%2Fv4.2.0%2FSVT-AV1-v4.2.0.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[1]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.5.4",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/dav1d-1.5.4.tar.bz2?checksum=sha256%3A2abfb0c89212e6e4733a54e0ae509ec00a5b845a6360946f918806e14aedb011&download_url=https%3A%2F%2Fcode.videolan.org%2Fvideolan%2Fdav1d%2F-%2Farchive%2F1.5.4%2Fdav1d-1.5.4.tar.bz2#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[9]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/lame-4.0.tar.gz?checksum=sha256%3A3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb&download_url=https%3A%2F%2Fdownloads.sourceforge.net%2Fproject%2Flame%2Flame%2F4.0%2Flame-4.0.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[11]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.15.3",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/libaom-3.15.3.tar.gz?checksum=sha256%3A12c01dc731ed7b5a999e28120b45bf58a002ba3435a4ba2cfbc1e084a27c9c04&download_url=https%3A%2F%2Fstorage.googleapis.com%2Faom-releases%2Flibaom-3.15.3.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[3]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.4.125",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/libdrm-2.4.125.tar.xz?checksum=sha256%3Ad4bae92797a50f81a93524762e0410a49cd84cfa0f997795bc0172ac8fb1d96a&download_url=https%3A%2F%2Fdri.freedesktop.org%2Flibdrm%2Flibdrm-2.4.125.tar.xz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[13]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.3.6",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/libogg-1.3.6.tar.xz?checksum=sha256%3A5c8253428e181840cd20d41f3ca16557a9cc04bad4a3d04cce84808677fa1061&download_url=https%3A%2F%2Fdownloads.xiph.org%2Freleases%2Fogg%2Flibogg-1.3.6.tar.xz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[15]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.2.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/libtheora-1.2.0.tar.xz?checksum=sha256%3Aebdf77a8f5c0a8f7a9e42323844fa09502b34eb1d1fece7b5f54da41fe2122ec&download_url=https%3A%2F%2Fdownloads.xiph.org%2Freleases%2Ftheora%2Flibtheora-1.2.0.tar.xz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[14]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.3.7",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/libvorbis-1.3.7.tar.xz?checksum=sha256%3Ab33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b&download_url=https%3A%2F%2Fdownloads.xiph.org%2Freleases%2Fvorbis%2Flibvorbis-1.3.7.tar.xz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[12]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.6.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/libwebp-1.6.0.tar.gz?checksum=sha256%3Ae4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564&download_url=https%3A%2F%2Fstorage.googleapis.com%2Fdownloads.webmproject.org%2Freleases%2Fwebp%2Flibwebp-1.6.0.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[0]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "9.0.2",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/n9.0.2.tar.gz?checksum=sha256%3A6e374ed621e48faa40639307dff48ba6fe574a509977956d2cce9669b7cc27e9&download_url=https%3A%2F%2Fgithub.com%2FFFmpeg%2FFFmpeg%2Farchive%2Frefs%2Ftags%2Fn9.0.2.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[10]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.6.1",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/opus-1.6.1.tar.gz?checksum=sha256%3A6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1&download_url=https%3A%2F%2Fdownloads.xiph.org%2Freleases%2Fopus%2Fopus-1.6.1.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[8]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.17.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/v1.17.0.tar.gz?checksum=sha256%3A1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a&download_url=https%3A%2F%2Fgithub.com%2Fwebmproject%2Flibvpx%2Farchive%2Frefs%2Ftags%2Fv1.17.0.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[5]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "b35605a",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/x264-b35605a.tar.gz?checksum=sha256%3A43b4b39d430d2bce1f726ffe253cdbee936305f03e6c3e5807bfeb970e434e08&download_url=https%3A%2F%2Fcode.videolan.org%2Fvideolan%2Fx264%2F-%2Farchive%2Fb35605a%2Fx264-b35605a.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[6]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.3",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/x265_4.3.tar.gz?checksum=sha256%3A83c53e4c8bbb8f1e33ed59e10a7d621d1d7801ca853910c3eb41f038b8ffb121&download_url=https%3A%2F%2Fgithub.com%2FMulticorewareinc%2Fx265%2Freleases%2Fdownload%2F4.3%2Fx265_4.3.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[2]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.3.2",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/zlib-1.3.2.tar.xz?checksum=sha256%3Ad7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3&download_url=https%3A%2F%2Fgithub.com%2Fmadler%2Fzlib%2Freleases%2Fdownload%2Fv1.3.2%2Fzlib-1.3.2.tar.xz#source"
   },
   {
    "condition": null,
@@ -1403,7 +1823,25 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L115",
+     "locator": "inputs[16]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.3.2",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#tool"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L121",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1421,7 +1859,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L115",
+     "locator": "L121",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1439,7 +1877,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L115",
+     "locator": "L121",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1457,7 +1895,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L210",
+     "locator": "L216",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1469,6 +1907,132 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:system/brew/pkgconf#"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.cpython.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.15.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.cpython.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.15.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.cpython.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.15.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L3",
+     "path": "bootstrap/python.lock"
+    }
+   ],
+   "from": "bootstrap:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A81b336d7f1813fac0803316c150b67de295880c4eebb22755fb1e186f5bd5ef2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#bootstrap-oracle"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L4",
+     "path": "bootstrap/python.lock"
+    }
+   ],
+   "from": "bootstrap:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A3baf1fbd660807b5b4c08c6c6ee5a7221ac82b2416f88239a4b61107f73fcfa5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#bootstrap-oracle"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "bootstrap/python.lock"
+    }
+   ],
+   "from": "bootstrap:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A9cb15d2b4f1d984063a0102e69e84cec29ee00007e801a4c04e57d144e9e03a2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#bootstrap-oracle"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "bootstrap/python.lock"
+    }
+   ],
+   "from": "bootstrap:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#library"
   },
   {
    "condition": null,
@@ -1631,24 +2195,6 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:apk/diffutils#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "docker/Dockerfile"
-    }
-   ],
-   "from": "docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ffmpeg#"
   },
   {
    "condition": null,
@@ -2405,6 +2951,60 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:pypi/typing-extensions@4.16.0#"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "scripts/setup-dev.lock"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "url",
+   "to": "pkg:artifact/uv-aarch64-apple-darwin.tar.gz?checksum=sha256%3A81b811b57e4624df7ed3aac148e0359100d9962f3d9dce00aec533dc2e086731&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fuv%2Freleases%2Fdownload%2F0.13.7%2Fuv-aarch64-apple-darwin.tar.gz#dev-tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L3",
+     "path": "scripts/setup-dev.lock"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "url",
+   "to": "pkg:artifact/uv-aarch64-unknown-linux-musl.tar.gz?checksum=sha256%3A2d3ec076a0c4c0e8250bb6418c44080828b544f1a3be0b6e46adf9fb6923de45&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fuv%2Freleases%2Fdownload%2F0.13.7%2Fuv-aarch64-unknown-linux-musl.tar.gz#dev-tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L4",
+     "path": "scripts/setup-dev.lock"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "url",
+   "to": "pkg:artifact/uv-x86_64-unknown-linux-musl.tar.gz?checksum=sha256%3A287491da03f2a785c70fa75b13e1f849918c2f2b5415fe84876b8214eeb792f9&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fuv%2Freleases%2Fdownload%2F0.13.7%2Fuv-x86_64-unknown-linux-musl.tar.gz#dev-tool"
   }
  ],
  "inputs": [
@@ -2421,6 +3021,10 @@
    "path": ".github/scripts/verify_mutation_scope.py"
   },
   {
+   "blob": "f1fbba8a7066bdfdad2d8ef2c3bb37a4c9c73959",
+   "path": ".github/tools.lock.json"
+  },
+  {
    "blob": "ec9b2559d06a0ec012d8533093e8350f64663a99",
    "path": ".github/workflows/ci.yml"
   },
@@ -2429,8 +3033,12 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "e97fea7daed4c5aec45d86fbb315daf48bf498e7",
+   "blob": "e69861ce07db44b2df6b319eebdcbc13000255c3",
    "path": ".github/workflows/release.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "96e81f55a63970d864a634140b61ec4bda0bdb8b",
@@ -2441,15 +3049,19 @@
    "path": "Makefile"
   },
   {
-   "blob": "e276a18ba935aad3f64afd72da40635e6355107f",
+   "blob": "3d102eb11ad9bdc108efa086f043a5c4d2dba420",
    "path": "bootstrap/buildlib-run"
   },
   {
-   "blob": "8eb3ce37148dbff5007a73925fcda76a1f8407f1",
+   "blob": "4bf2a3aadf1eeb28913d7dae5106c6adeb4d39ff",
+   "path": "bootstrap/python.lock"
+  },
+  {
+   "blob": "4c3c50bb955d787bd03abcdb763a0f396ee4a3f4",
    "path": "docker/Dockerfile"
   },
   {
-   "blob": "1d136a6d438d3d080236ec99fd2871204d1d67cc",
+   "blob": "f0e790d9dad4d90ff25473cb196f51bdcf572978",
    "path": "pyproject.toml"
   },
   {
@@ -2457,7 +3069,7 @@
    "path": "scripts/linux-build.sh"
   },
   {
-   "blob": "d0079c216352ccdd5f41ebe4430eadefca45f05b",
+   "blob": "9992c7b442c393e7e0bdc57af5067635ee9d8e9a",
    "path": "scripts/linux-container.sh"
   },
   {
@@ -2477,8 +3089,16 @@
    "path": "scripts/run-mutation-scope.sh"
   },
   {
-   "blob": "dfb6b38bfde5fd9b5ff19ff860fb3dc4bfa2e614",
+   "blob": "90145b55f1c7163b1ac85012508912526dab94d2",
    "path": "scripts/setup-dev"
+  },
+  {
+   "blob": "16b458b8686d693e5c2e46276a61dc11271ae970",
+   "path": "scripts/setup-dev.lock"
+  },
+  {
+   "blob": "4b901a9609661af557f634d32ecd60abffc6c34b",
+   "path": "sources.lock.json"
   },
   {
    "blob": "e13f6b12d16a5c932c4488e6e0913386164723db",
@@ -2509,15 +3129,15 @@
    "path": "tests/runtime-ubuntu.sh"
   },
   {
-   "blob": "21d9f3fea9234c99669f5b695140295a72a927c7",
+   "blob": "d67d374f5914a99e4017d88139da2b9720bbf927",
    "path": "tests/tools-workflows.sh"
   },
   {
-   "blob": "6bec6f14bc74d664f98c1f58b2052af01a7cb5a2",
+   "blob": "cbb32047234c909f6fa7c8fb2082c29b024d8059",
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "0fec0c76eee9ea34bdf49a37eaf6f7063ad71c6d74b3ef434b54043eb62b58e8",
+ "inputs_fingerprint": "3f14af4d16eec52cfd38690ca9e8171ba983e4108df20cebc85580aa5d9a78b4",
  "instances": [
   {
    "commit": null,
@@ -2604,19 +3224,6 @@
    "first_party": false,
    "id": "pkg:apk/diffutils#",
    "purl": "pkg:apk/diffutils",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/ffmpeg",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/ffmpeg#",
-   "purl": "pkg:apk/ffmpeg",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -2804,6 +3411,331 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/2.23.0.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/2.23.0.tar.gz?checksum=sha256%3Ab10aceb30e93ddf13b2030eb70079574ba437be9b3b76065caf28a72c07e23e7&download_url=https%3A%2F%2Fgithub.com%2Fintel%2Flibva%2Farchive%2Frefs%2Ftags%2F2.23.0.tar.gz#source",
+   "purl": "pkg:artifact/2.23.0.tar.gz?checksum=sha256%3Ab10aceb30e93ddf13b2030eb70079574ba437be9b3b76065caf28a72c07e23e7&download_url=https%3A%2F%2Fgithub.com%2Fintel%2Flibva%2Farchive%2Frefs%2Ftags%2F2.23.0.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.23.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/SVT-AV1-v4.2.0.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/SVT-AV1-v4.2.0.tar.gz?checksum=sha256%3Ac7b13c4a84bd3751aa35fcc72be13e6875467e7c2216879251a486e5b1e4e740&download_url=https%3A%2F%2Fgitlab.com%2FAOMediaCodec%2FSVT-AV1%2F-%2Farchive%2Fv4.2.0%2FSVT-AV1-v4.2.0.tar.gz#source",
+   "purl": "pkg:artifact/SVT-AV1-v4.2.0.tar.gz?checksum=sha256%3Ac7b13c4a84bd3751aa35fcc72be13e6875467e7c2216879251a486e5b1e4e740&download_url=https%3A%2F%2Fgitlab.com%2FAOMediaCodec%2FSVT-AV1%2F-%2Farchive%2Fv4.2.0%2FSVT-AV1-v4.2.0.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "4.2.0"
+  },
+  {
+   "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
+   "component": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=cpython;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.15.1"
+  },
+  {
+   "commit": "6f7c0d46e2eda7f66c705022f1950034045f74d0",
+   "component": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "context": "role=bootstrap-oracle;product=python;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A81b336d7f1813fac0803316c150b67de295880c4eebb22755fb1e186f5bd5ef2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#bootstrap-oracle",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A81b336d7f1813fac0803316c150b67de295880c4eebb22755fb1e186f5bd5ef2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-6f7c0d46e2eda7f66c705022f1950034045f74d0"
+  },
+  {
+   "commit": "6f7c0d46e2eda7f66c705022f1950034045f74d0",
+   "component": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=bootstrap-oracle;product=python;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A3baf1fbd660807b5b4c08c6c6ee5a7221ac82b2416f88239a4b61107f73fcfa5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#bootstrap-oracle",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A3baf1fbd660807b5b4c08c6c6ee5a7221ac82b2416f88239a4b61107f73fcfa5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-6f7c0d46e2eda7f66c705022f1950034045f74d0"
+  },
+  {
+   "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
+   "component": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=cpython;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.15.1"
+  },
+  {
+   "commit": "6f7c0d46e2eda7f66c705022f1950034045f74d0",
+   "component": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=bootstrap-oracle;product=python;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A9cb15d2b4f1d984063a0102e69e84cec29ee00007e801a4c04e57d144e9e03a2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#bootstrap-oracle",
+   "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A9cb15d2b4f1d984063a0102e69e84cec29ee00007e801a4c04e57d144e9e03a2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-6f7c0d46e2eda7f66c705022f1950034045f74d0%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-6f7c0d46e2eda7f66c705022f1950034045f74d0"
+  },
+  {
+   "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
+   "component": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=cpython;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.15.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/dav1d-1.5.4.tar.bz2",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/dav1d-1.5.4.tar.bz2?checksum=sha256%3A2abfb0c89212e6e4733a54e0ae509ec00a5b845a6360946f918806e14aedb011&download_url=https%3A%2F%2Fcode.videolan.org%2Fvideolan%2Fdav1d%2F-%2Farchive%2F1.5.4%2Fdav1d-1.5.4.tar.bz2#source",
+   "purl": "pkg:artifact/dav1d-1.5.4.tar.bz2?checksum=sha256%3A2abfb0c89212e6e4733a54e0ae509ec00a5b845a6360946f918806e14aedb011&download_url=https%3A%2F%2Fcode.videolan.org%2Fvideolan%2Fdav1d%2F-%2Farchive%2F1.5.4%2Fdav1d-1.5.4.tar.bz2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.5.4"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/lame-4.0.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/lame-4.0.tar.gz?checksum=sha256%3A3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb&download_url=https%3A%2F%2Fdownloads.sourceforge.net%2Fproject%2Flame%2Flame%2F4.0%2Flame-4.0.tar.gz#source",
+   "purl": "pkg:artifact/lame-4.0.tar.gz?checksum=sha256%3A3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb&download_url=https%3A%2F%2Fdownloads.sourceforge.net%2Fproject%2Flame%2Flame%2F4.0%2Flame-4.0.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "4.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/libaom-3.15.3.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/libaom-3.15.3.tar.gz?checksum=sha256%3A12c01dc731ed7b5a999e28120b45bf58a002ba3435a4ba2cfbc1e084a27c9c04&download_url=https%3A%2F%2Fstorage.googleapis.com%2Faom-releases%2Flibaom-3.15.3.tar.gz#source",
+   "purl": "pkg:artifact/libaom-3.15.3.tar.gz?checksum=sha256%3A12c01dc731ed7b5a999e28120b45bf58a002ba3435a4ba2cfbc1e084a27c9c04&download_url=https%3A%2F%2Fstorage.googleapis.com%2Faom-releases%2Flibaom-3.15.3.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.15.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/libdrm-2.4.125.tar.xz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/libdrm-2.4.125.tar.xz?checksum=sha256%3Ad4bae92797a50f81a93524762e0410a49cd84cfa0f997795bc0172ac8fb1d96a&download_url=https%3A%2F%2Fdri.freedesktop.org%2Flibdrm%2Flibdrm-2.4.125.tar.xz#source",
+   "purl": "pkg:artifact/libdrm-2.4.125.tar.xz?checksum=sha256%3Ad4bae92797a50f81a93524762e0410a49cd84cfa0f997795bc0172ac8fb1d96a&download_url=https%3A%2F%2Fdri.freedesktop.org%2Flibdrm%2Flibdrm-2.4.125.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.4.125"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/libogg-1.3.6.tar.xz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/libogg-1.3.6.tar.xz?checksum=sha256%3A5c8253428e181840cd20d41f3ca16557a9cc04bad4a3d04cce84808677fa1061&download_url=https%3A%2F%2Fdownloads.xiph.org%2Freleases%2Fogg%2Flibogg-1.3.6.tar.xz#source",
+   "purl": "pkg:artifact/libogg-1.3.6.tar.xz?checksum=sha256%3A5c8253428e181840cd20d41f3ca16557a9cc04bad4a3d04cce84808677fa1061&download_url=https%3A%2F%2Fdownloads.xiph.org%2Freleases%2Fogg%2Flibogg-1.3.6.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.3.6"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/libtheora-1.2.0.tar.xz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/libtheora-1.2.0.tar.xz?checksum=sha256%3Aebdf77a8f5c0a8f7a9e42323844fa09502b34eb1d1fece7b5f54da41fe2122ec&download_url=https%3A%2F%2Fdownloads.xiph.org%2Freleases%2Ftheora%2Flibtheora-1.2.0.tar.xz#source",
+   "purl": "pkg:artifact/libtheora-1.2.0.tar.xz?checksum=sha256%3Aebdf77a8f5c0a8f7a9e42323844fa09502b34eb1d1fece7b5f54da41fe2122ec&download_url=https%3A%2F%2Fdownloads.xiph.org%2Freleases%2Ftheora%2Flibtheora-1.2.0.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.2.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/libvorbis-1.3.7.tar.xz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/libvorbis-1.3.7.tar.xz?checksum=sha256%3Ab33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b&download_url=https%3A%2F%2Fdownloads.xiph.org%2Freleases%2Fvorbis%2Flibvorbis-1.3.7.tar.xz#source",
+   "purl": "pkg:artifact/libvorbis-1.3.7.tar.xz?checksum=sha256%3Ab33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b&download_url=https%3A%2F%2Fdownloads.xiph.org%2Freleases%2Fvorbis%2Flibvorbis-1.3.7.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.3.7"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/libwebp-1.6.0.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/libwebp-1.6.0.tar.gz?checksum=sha256%3Ae4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564&download_url=https%3A%2F%2Fstorage.googleapis.com%2Fdownloads.webmproject.org%2Freleases%2Fwebp%2Flibwebp-1.6.0.tar.gz#source",
+   "purl": "pkg:artifact/libwebp-1.6.0.tar.gz?checksum=sha256%3Ae4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564&download_url=https%3A%2F%2Fstorage.googleapis.com%2Fdownloads.webmproject.org%2Freleases%2Fwebp%2Flibwebp-1.6.0.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.6.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/n9.0.2.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/n9.0.2.tar.gz?checksum=sha256%3A6e374ed621e48faa40639307dff48ba6fe574a509977956d2cce9669b7cc27e9&download_url=https%3A%2F%2Fgithub.com%2FFFmpeg%2FFFmpeg%2Farchive%2Frefs%2Ftags%2Fn9.0.2.tar.gz#source",
+   "purl": "pkg:artifact/n9.0.2.tar.gz?checksum=sha256%3A6e374ed621e48faa40639307dff48ba6fe574a509977956d2cce9669b7cc27e9&download_url=https%3A%2F%2Fgithub.com%2FFFmpeg%2FFFmpeg%2Farchive%2Frefs%2Ftags%2Fn9.0.2.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "9.0.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/opus-1.6.1.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/opus-1.6.1.tar.gz?checksum=sha256%3A6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1&download_url=https%3A%2F%2Fdownloads.xiph.org%2Freleases%2Fopus%2Fopus-1.6.1.tar.gz#source",
+   "purl": "pkg:artifact/opus-1.6.1.tar.gz?checksum=sha256%3A6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1&download_url=https%3A%2F%2Fdownloads.xiph.org%2Freleases%2Fopus%2Fopus-1.6.1.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.6.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/uv-aarch64-apple-darwin.tar.gz",
+   "context": "role=dev-tool;product=uv;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/uv-aarch64-apple-darwin.tar.gz?checksum=sha256%3A81b811b57e4624df7ed3aac148e0359100d9962f3d9dce00aec533dc2e086731&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fuv%2Freleases%2Fdownload%2F0.13.7%2Fuv-aarch64-apple-darwin.tar.gz#dev-tool",
+   "purl": "pkg:artifact/uv-aarch64-apple-darwin.tar.gz?checksum=sha256%3A81b811b57e4624df7ed3aac148e0359100d9962f3d9dce00aec533dc2e086731&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fuv%2Freleases%2Fdownload%2F0.13.7%2Fuv-aarch64-apple-darwin.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/astral-sh/uv",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.13.7"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/uv-aarch64-unknown-linux-musl.tar.gz",
+   "context": "role=dev-tool;product=uv;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/uv-aarch64-unknown-linux-musl.tar.gz?checksum=sha256%3A2d3ec076a0c4c0e8250bb6418c44080828b544f1a3be0b6e46adf9fb6923de45&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fuv%2Freleases%2Fdownload%2F0.13.7%2Fuv-aarch64-unknown-linux-musl.tar.gz#dev-tool",
+   "purl": "pkg:artifact/uv-aarch64-unknown-linux-musl.tar.gz?checksum=sha256%3A2d3ec076a0c4c0e8250bb6418c44080828b544f1a3be0b6e46adf9fb6923de45&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fuv%2Freleases%2Fdownload%2F0.13.7%2Fuv-aarch64-unknown-linux-musl.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/astral-sh/uv",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.13.7"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/uv-x86_64-unknown-linux-musl.tar.gz",
+   "context": "role=dev-tool;product=uv;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/uv-x86_64-unknown-linux-musl.tar.gz?checksum=sha256%3A287491da03f2a785c70fa75b13e1f849918c2f2b5415fe84876b8214eeb792f9&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fuv%2Freleases%2Fdownload%2F0.13.7%2Fuv-x86_64-unknown-linux-musl.tar.gz#dev-tool",
+   "purl": "pkg:artifact/uv-x86_64-unknown-linux-musl.tar.gz?checksum=sha256%3A287491da03f2a785c70fa75b13e1f849918c2f2b5415fe84876b8214eeb792f9&download_url=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fuv%2Freleases%2Fdownload%2F0.13.7%2Fuv-x86_64-unknown-linux-musl.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/astral-sh/uv",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.13.7"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/v1.17.0.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/v1.17.0.tar.gz?checksum=sha256%3A1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a&download_url=https%3A%2F%2Fgithub.com%2Fwebmproject%2Flibvpx%2Farchive%2Frefs%2Ftags%2Fv1.17.0.tar.gz#source",
+   "purl": "pkg:artifact/v1.17.0.tar.gz?checksum=sha256%3A1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a&download_url=https%3A%2F%2Fgithub.com%2Fwebmproject%2Flibvpx%2Farchive%2Frefs%2Ftags%2Fv1.17.0.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.17.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/x264-b35605a.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/x264-b35605a.tar.gz?checksum=sha256%3A43b4b39d430d2bce1f726ffe253cdbee936305f03e6c3e5807bfeb970e434e08&download_url=https%3A%2F%2Fcode.videolan.org%2Fvideolan%2Fx264%2F-%2Farchive%2Fb35605a%2Fx264-b35605a.tar.gz#source",
+   "purl": "pkg:artifact/x264-b35605a.tar.gz?checksum=sha256%3A43b4b39d430d2bce1f726ffe253cdbee936305f03e6c3e5807bfeb970e434e08&download_url=https%3A%2F%2Fcode.videolan.org%2Fvideolan%2Fx264%2F-%2Farchive%2Fb35605a%2Fx264-b35605a.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "b35605a"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/x265_4.3.tar.gz",
+   "context": "role=source;product=x265_4.3.tar.gz",
+   "first_party": false,
+   "id": "pkg:artifact/x265_4.3.tar.gz?checksum=sha256%3A83c53e4c8bbb8f1e33ed59e10a7d621d1d7801ca853910c3eb41f038b8ffb121&download_url=https%3A%2F%2Fgithub.com%2FMulticorewareinc%2Fx265%2Freleases%2Fdownload%2F4.3%2Fx265_4.3.tar.gz#source",
+   "purl": "pkg:artifact/x265_4.3.tar.gz?checksum=sha256%3A83c53e4c8bbb8f1e33ed59e10a7d621d1d7801ca853910c3eb41f038b8ffb121&download_url=https%3A%2F%2Fgithub.com%2FMulticorewareinc%2Fx265%2Freleases%2Fdownload%2F4.3%2Fx265_4.3.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/Multicorewareinc/x265",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "4.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/zlib-1.3.2.tar.xz",
+   "context": "role=source;product=zlib",
+   "first_party": false,
+   "id": "pkg:artifact/zlib-1.3.2.tar.xz?checksum=sha256%3Ad7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3&download_url=https%3A%2F%2Fgithub.com%2Fmadler%2Fzlib%2Freleases%2Fdownload%2Fv1.3.2%2Fzlib-1.3.2.tar.xz#source",
+   "purl": "pkg:artifact/zlib-1.3.2.tar.xz?checksum=sha256%3Ad7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3&download_url=https%3A%2F%2Fgithub.com%2Fmadler%2Fzlib%2Freleases%2Fdownload%2Fv1.3.2%2Fzlib-1.3.2.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/madler/zlib",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.3.2"
   },
   {
    "commit": null,
@@ -3120,6 +4052,19 @@
   {
    "commit": null,
    "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/gh#workflow",
@@ -3202,6 +4147,19 @@
    "first_party": false,
    "id": "pkg:command/install#shell",
    "purl": "pkg:command/install",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -3509,6 +4467,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sha256sum",
    "context": "shell",
    "first_party": false,
@@ -3630,6 +4601,19 @@
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/test#makefile",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
    "purl": "pkg:command/test",
    "registry_url": null,
    "repository_url": null,
@@ -3941,13 +4925,39 @@
    "component": "pkg:pypi/laputa-buildlib",
    "context": "",
    "first_party": false,
-   "id": "pkg:pypi/laputa-buildlib@0.3.1#",
-   "purl": "pkg:pypi/laputa-buildlib@0.3.1",
+   "id": "pkg:pypi/laputa-buildlib@0.3.2#",
+   "purl": "pkg:pypi/laputa-buildlib@0.3.2",
    "registry_url": "https://pypi.17166969.xyz/current/simple/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.3.1"
+   "version": "0.3.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/laputa-buildlib",
+   "context": "role=library",
+   "first_party": false,
+   "id": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#library",
+   "purl": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.3.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/laputa-buildlib",
+   "context": "role=tool",
+   "first_party": false,
+   "id": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#tool",
+   "purl": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.3.2"
   },
   {
    "commit": null,
@@ -4273,9 +5283,24 @@
    "id": ".github/workflows:repo"
   },
   {
+   "directory": ".github",
+   "ecosystem": "generic",
+   "id": ".github:repo"
+  },
+  {
+   "directory": "bootstrap",
+   "ecosystem": "generic",
+   "id": "bootstrap:repo"
+  },
+  {
    "directory": "docker",
    "ecosystem": "generic",
    "id": "docker:repo"
+  },
+  {
+   "directory": "scripts",
+   "ecosystem": "generic",
+   "id": "scripts:repo"
   }
  ],
  "repository": "laputa-systems/ffmpeg-build",

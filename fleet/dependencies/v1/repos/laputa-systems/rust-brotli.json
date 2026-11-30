@@ -717,7 +717,7 @@
    "path": "rust-toolchain.toml"
   }
  ],
- "inputs_fingerprint": "16607aa4bcdadae0530296db0e9fca45c778781ac3ed168e097ed46aa5939c42",
+ "inputs_fingerprint": "c856b23791593b7308edc86e9466b39ad1f7725704b9f98d47fe3e1fd440e8f8",
  "instances": [
   {
    "commit": null,

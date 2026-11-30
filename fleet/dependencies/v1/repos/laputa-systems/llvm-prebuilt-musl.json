@@ -25,12 +25,6 @@
    "purl": "pkg:apk/clang22"
   },
   {
-   "display_name": "cmake",
-   "ecosystem": "apk",
-   "name": "cmake",
-   "purl": "pkg:apk/cmake"
-  },
-  {
    "display_name": "linux-headers",
    "ecosystem": "apk",
    "name": "linux-headers",
@@ -47,12 +41,6 @@
    "ecosystem": "apk",
    "name": "musl-dev",
    "purl": "pkg:apk/musl-dev"
-  },
-  {
-   "display_name": "ninja-build",
-   "ecosystem": "apk",
-   "name": "ninja-build",
-   "purl": "pkg:apk/ninja-build"
   },
   {
    "display_name": "ninja-is-really-ninja",
@@ -95,6 +83,42 @@
    "ecosystem": "apk",
    "name": "zlib-static",
    "purl": "pkg:apk/zlib-static"
+  },
+  {
+   "display_name": "cmake-4.4.5-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cmake-4.4.5-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/cmake-4.4.5-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "gluon-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "gluon-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "llvm-project-23.1.5.src.tar.xz",
+   "ecosystem": "artifact",
+   "name": "llvm-project-23.1.5.src.tar.xz",
+   "purl": "pkg:artifact/llvm-project-23.1.5.src.tar.xz"
+  },
+  {
+   "display_name": "musl-1.2.6.tar.gz",
+   "ecosystem": "artifact",
+   "name": "musl-1.2.6.tar.gz",
+   "purl": "pkg:artifact/musl-1.2.6.tar.gz"
+  },
+  {
+   "display_name": "v2.5.2.tar.gz",
+   "ecosystem": "artifact",
+   "name": "v2.5.2.tar.gz",
+   "purl": "pkg:artifact/v2.5.2.tar.gz"
+  },
+  {
+   "display_name": "zlib-1.3.2.tar.gz",
+   "ecosystem": "artifact",
+   "name": "zlib-1.3.2.tar.gz",
+   "purl": "pkg:artifact/zlib-1.3.2.tar.gz"
   },
   {
    "display_name": "apk",
@@ -217,10 +241,22 @@
    "purl": "pkg:command/echo"
   },
   {
+   "display_name": "file",
+   "ecosystem": "command",
+   "name": "file",
+   "purl": "pkg:command/file"
+  },
+  {
    "display_name": "find",
    "ecosystem": "command",
    "name": "find",
    "purl": "pkg:command/find"
+  },
+  {
+   "display_name": "getconf",
+   "ecosystem": "command",
+   "name": "getconf",
+   "purl": "pkg:command/getconf"
   },
   {
    "display_name": "gh",
@@ -257,6 +293,18 @@
    "ecosystem": "command",
    "name": "jaq",
    "purl": "pkg:command/jaq"
+  },
+  {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
+   "display_name": "kind.files",
+   "ecosystem": "command",
+   "name": "kind.files",
+   "purl": "pkg:command/kind.files"
   },
   {
    "display_name": "ln",
@@ -307,16 +355,22 @@
    "purl": "pkg:command/mv"
   },
   {
-   "display_name": "nproc",
+   "display_name": "name.manifest.json",
    "ecosystem": "command",
-   "name": "nproc",
-   "purl": "pkg:command/nproc"
+   "name": "name.manifest.json",
+   "purl": "pkg:command/name.manifest.json"
   },
   {
    "display_name": "od",
    "ecosystem": "command",
    "name": "od",
    "purl": "pkg:command/od"
+  },
+  {
+   "display_name": "otool",
+   "ecosystem": "command",
+   "name": "otool",
+   "purl": "pkg:command/otool"
   },
   {
    "display_name": "paste",
@@ -397,10 +451,10 @@
    "purl": "pkg:command/standard.manifest.json"
   },
   {
-   "display_name": "stat",
+   "display_name": "strings",
    "ecosystem": "command",
-   "name": "stat",
-   "purl": "pkg:command/stat"
+   "name": "strings",
+   "purl": "pkg:command/strings"
   },
   {
    "display_name": "suffix.tar.xz",
@@ -433,6 +487,12 @@
    "purl": "pkg:command/test"
   },
   {
+   "display_name": "tool.tar.xz",
+   "ecosystem": "command",
+   "name": "tool.tar.xz",
+   "purl": "pkg:command/tool.tar.xz"
+  },
+  {
    "display_name": "tr",
    "ecosystem": "command",
    "name": "tr",
@@ -463,6 +523,12 @@
    "purl": "pkg:command/xargs"
   },
   {
+   "display_name": "xcrun",
+   "ecosystem": "command",
+   "name": "xcrun",
+   "purl": "pkg:command/xcrun"
+  },
+  {
    "display_name": "xz",
    "ecosystem": "command",
    "name": "xz",
@@ -473,6 +539,12 @@
    "ecosystem": "docker",
    "name": "alpine",
    "purl": "pkg:docker/alpine?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6"
+  },
+  {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "actions/checkout",
@@ -491,15 +563,147 @@
    "ecosystem": "local",
    "name": ".github/actions/build",
    "purl": "pkg:local/.github/actions/build"
+  },
+  {
+   "display_name": ".github/actions/build-darwin",
+   "ecosystem": "local",
+   "name": ".github/actions/build-darwin",
+   "purl": "pkg:local/.github/actions/build-darwin"
   }
  ],
  "edges": [
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "darwin_tools.cmake",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cmake-4.4.5-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ad1257c242d33a12bca60e0c1ac7f39b51a7f9b2eddde39b3f4b682ebdfbabb7e&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fcmake-build%2Freleases%2Fdownload%2Frelease-973009dec3f690c9d41122d27c6e8f93ef7f7e70%2Fcmake-4.4.5-aarch64-apple-darwin.tar.xz#build-tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "darwin_tools.ninja",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0d6d1e75ff062415cc6446167675cea0512a9995d37b54953dbdeddaf23d5c9a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-2cb44faa2ff4a5c9d1be1780dc97c3398f54ef38%2Fgluon-aarch64-apple-darwin.tar.xz#build-tool"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[0]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "23.1.5",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/llvm-project-23.1.5.src.tar.xz?checksum=sha256%3Afb50b1eac93ddeb3aa8dab4cfe324dff74f4a9c2bdee6160c9e36188f8d06a6e&download_url=https%3A%2F%2Fgithub.com%2Fllvm%2Fllvm-project%2Freleases%2Fdownload%2Fllvmorg-23.1.5%2Fllvm-project-23.1.5.src.tar.xz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[1]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.2.6",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/musl-1.2.6.tar.gz?checksum=sha256%3Ad585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a&download_url=https%3A%2F%2Fmusl.libc.org%2Freleases%2Fmusl-1.2.6.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[3]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.5.2",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/v2.5.2.tar.gz?checksum=sha256%3A5cf9d2a10fae5551b764e888a623da411c6c6beb0221b847f83492ab1932bdab&download_url=https%3A%2F%2Fgithub.com%2Fmicrosoft%2Fmimalloc%2Farchive%2Frefs%2Ftags%2Fv2.5.2.tar.gz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[2]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.3.2",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/zlib-1.3.2.tar.gz?checksum=sha256%3Abb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16&download_url=https%3A%2F%2Fgithub.com%2Fmadler%2Fzlib%2Freleases%2Fdownload%2Fv1.3.2%2Fzlib-1.3.2.tar.gz#source"
+  },
   {
    "condition": null,
    "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.build.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.build-darwin.steps[0].uses",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -535,7 +739,43 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
+     "locator": "jobs.preflight.steps[1].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
      "locator": "jobs.build.steps[0].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.build-darwin.steps[0].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -622,10 +862,46 @@
   },
   {
    "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "jobs.build-darwin.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "ci",
+   "source_kind": "path",
+   "to": "pkg:local/.github/actions/build-darwin#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "jobs.build-darwin.steps[1].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "ci",
+   "source_kind": "path",
+   "to": "pkg:local/.github/actions/build-darwin#"
+  },
+  {
+   "condition": null,
    "constraint": "5.3.9-r1",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -661,7 +937,7 @@
    "constraint": "0.5-r4",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -679,7 +955,7 @@
    "constraint": "4.13.6-r0",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -697,7 +973,7 @@
    "constraint": "22.1.3-r2",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -712,28 +988,10 @@
   },
   {
    "condition": null,
-   "constraint": "4.2.3-r0",
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "docker/build.Dockerfile"
-    }
-   ],
-   "from": "docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "4.2.3-r0",
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/cmake@4.2.3-r0#"
-  },
-  {
-   "condition": null,
    "constraint": "7.0.0-r1",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -751,7 +1009,7 @@
    "constraint": "22.1.3-r0",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -787,25 +1045,7 @@
    "constraint": "1.13.2-r1",
    "evidence": [
     {
-     "locator": "L7",
-     "path": "docker/build.Dockerfile"
-    }
-   ],
-   "from": "docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "1.13.2-r1",
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ninja-build@1.13.2-r1#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.13.2-r1",
-   "evidence": [
-    {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -823,7 +1063,7 @@
    "constraint": "2.8.1-r0",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -838,10 +1078,10 @@
   },
   {
    "condition": null,
-   "constraint": "3.14.10-r1",
+   "constraint": "3.14.10-r2",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -849,17 +1089,17 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.14.10-r1",
+   "resolved_version": "3.14.10-r2",
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:apk/python3@3.14.10-r1#"
+   "to": "pkg:apk/python3@3.14.10-r2#"
   },
   {
    "condition": null,
    "constraint": "1.35-r5",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -895,7 +1135,7 @@
    "constraint": "5.8.4-r0",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -931,7 +1171,7 @@
    "constraint": "1.4-r0",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -949,7 +1189,7 @@
    "constraint": "1.4-r0",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L9",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -997,11 +1237,29 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "evidence": [
+    {
+     "locator": "L6",
+     "path": "docker/build.Dockerfile"
+    }
+   ],
+   "from": "docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   }
  ],
  "inputs": [
   {
-   "blob": "669dbdf370f0440a7518df23418393e11d48b497",
+   "blob": "6ee26477d42c6c4ac8843014345a0d9aa12563cd",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -1009,15 +1267,19 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "8d640b9988bdd33a351fbf10a5f22fbd027f0eb6",
+   "blob": "df3b3a5cacb8fffbe215815221de4b14052823c3",
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "e3d7efb93a42ef7b5f0985a9777a926cec65b255",
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
+  },
+  {
+   "blob": "3ca96fc5a60f61b91787e9154f18d19dd75f1363",
    "path": "Makefile"
   },
   {
-   "blob": "42dcb837e28699b102e5ab14c804952304262f65",
+   "blob": "3df1e9f24f1981d1113f4b8e1fb96a9eddbf9bb8",
    "path": "docker/build.Dockerfile"
   },
   {
@@ -1029,12 +1291,20 @@
    "path": "repros/gen-dse-domtree.sh"
   },
   {
-   "blob": "4afbd40f74d5b67915b34d80e8b2a1a0c045e371",
+   "blob": "90d898a783f9491d74f09a54e09b946f3aecd218",
    "path": "scripts/apply-patches.sh"
   },
   {
-   "blob": "e3ada773e765db4c0a5c999f93c4f3b163c7849e",
+   "blob": "90317ef70c2d4ecb8cf0d38bb891495e735be6c1",
+   "path": "scripts/build-darwin.sh"
+  },
+  {
+   "blob": "772a9091a821ff9d7b380e94fba234413e8419f7",
    "path": "scripts/build.sh"
+  },
+  {
+   "blob": "3f47fc7b64fabd2a0152f6918c395ec29c9d42f1",
+   "path": "scripts/check-dev-sdk.sh"
   },
   {
    "blob": "229c0f366b73dbc579c320967a2fe2d46cd160b4",
@@ -1045,7 +1315,7 @@
    "path": "scripts/fetch-sources.sh"
   },
   {
-   "blob": "2fe026da50eac9eebac08a335cd8f1308ebb2ccc",
+   "blob": "6a87829c4570067e0fa05d5b8097a40140e25960",
    "path": "scripts/install-jaq.sh"
   },
   {
@@ -1057,7 +1327,7 @@
    "path": "scripts/lock.sh"
   },
   {
-   "blob": "44147bed52e31dc6b3e0d0b4f05ef2811c181776",
+   "blob": "2a507425ca806bdd1369b558f55893de93f84d93",
    "path": "scripts/package.sh"
   },
   {
@@ -1065,16 +1335,20 @@
    "path": "scripts/run-optimizer-regressions.sh"
   },
   {
-   "blob": "f46a5ceb4609c07947039e9f0f1931dd0036a32b",
+   "blob": "14e91b9d7795b870752e354d490d6815e70abb80",
    "path": "scripts/sha256.sh"
   },
   {
-   "blob": "75fb213095caf492b83d91e0fd080f101d45758e",
+   "blob": "e6a778f5c41ca982c24b230cba57747bd70504ab",
    "path": "scripts/validate.sh"
   },
   {
-   "blob": "7e81963577259cb9fc9c957b9b6fef4d6f5180b4",
+   "blob": "6fe4f56ee16e60396c136ba1dccb8d31c27c70f8",
    "path": "scripts/verify-release.sh"
+  },
+  {
+   "blob": "f72eb3b5b08d3bc935fd08c6499bdb03b7270b3d",
+   "path": "sources.lock.json"
   },
   {
    "blob": "b7012bf6ac42a4bcc8c272a3d8992559a7427eba",
@@ -1085,11 +1359,19 @@
    "path": "tests/clang-help.sh"
   },
   {
-   "blob": "601043c0096e3ac99da005eae79b2fe50b2d3e23",
+   "blob": "1a7c1007e37eeaae389bb702ea47d5970edbf4e6",
+   "path": "tests/dev-sdk.sh"
+  },
+  {
+   "blob": "a13fa3f2150276dc0d99ac1f38511ade2d442b11",
    "path": "tests/release-assets.sh"
+  },
+  {
+   "blob": "3dc1a3955be74486d6ea46a8b53dfa95b4d27264",
+   "path": "tests/validate-darwin.sh"
   }
  ],
- "inputs_fingerprint": "df8758a5296d2031f456b56ef7e67a145c76304de884dc975782392ed44ecdfc",
+ "inputs_fingerprint": "99a6db0d11017354910e9729edce4809eca47acf382b48cf026a9d7cc0de8bb3",
  "instances": [
   {
    "commit": null,
@@ -1145,19 +1427,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:apk/cmake",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/cmake@4.2.3-r0#",
-   "purl": "pkg:apk/cmake@4.2.3-r0",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "4.2.3-r0"
-  },
-  {
-   "commit": null,
    "component": "pkg:apk/linux-headers",
    "context": "",
    "first_party": false,
@@ -1197,19 +1466,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:apk/ninja-build",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/ninja-build@1.13.2-r1#",
-   "purl": "pkg:apk/ninja-build@1.13.2-r1",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.13.2-r1"
-  },
-  {
-   "commit": null,
    "component": "pkg:apk/ninja-is-really-ninja",
    "context": "",
    "first_party": false,
@@ -1239,13 +1495,13 @@
    "component": "pkg:apk/python3",
    "context": "",
    "first_party": false,
-   "id": "pkg:apk/python3@3.14.10-r1#",
-   "purl": "pkg:apk/python3@3.14.10-r1",
+   "id": "pkg:apk/python3@3.14.10-r2#",
+   "purl": "pkg:apk/python3@3.14.10-r2",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "3.14.10-r1"
+   "version": "3.14.10-r2"
   },
   {
    "commit": null,
@@ -1298,6 +1554,84 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.4-r0"
+  },
+  {
+   "commit": "973009dec3f690c9d41122d27c6e8f93ef7f7e70",
+   "component": "pkg:artifact/cmake-4.4.5-aarch64-apple-darwin.tar.xz",
+   "context": "role=build-tool;product=cmake;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/cmake-4.4.5-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ad1257c242d33a12bca60e0c1ac7f39b51a7f9b2eddde39b3f4b682ebdfbabb7e&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fcmake-build%2Freleases%2Fdownload%2Frelease-973009dec3f690c9d41122d27c6e8f93ef7f7e70%2Fcmake-4.4.5-aarch64-apple-darwin.tar.xz#build-tool",
+   "purl": "pkg:artifact/cmake-4.4.5-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ad1257c242d33a12bca60e0c1ac7f39b51a7f9b2eddde39b3f4b682ebdfbabb7e&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fcmake-build%2Freleases%2Fdownload%2Frelease-973009dec3f690c9d41122d27c6e8f93ef7f7e70%2Fcmake-4.4.5-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/cmake-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-973009dec3f690c9d41122d27c6e8f93ef7f7e70"
+  },
+  {
+   "commit": "2cb44faa2ff4a5c9d1be1780dc97c3398f54ef38",
+   "component": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz",
+   "context": "role=build-tool;product=ninja;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0d6d1e75ff062415cc6446167675cea0512a9995d37b54953dbdeddaf23d5c9a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-2cb44faa2ff4a5c9d1be1780dc97c3398f54ef38%2Fgluon-aarch64-apple-darwin.tar.xz#build-tool",
+   "purl": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0d6d1e75ff062415cc6446167675cea0512a9995d37b54953dbdeddaf23d5c9a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-2cb44faa2ff4a5c9d1be1780dc97c3398f54ef38%2Fgluon-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/gluon",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-2cb44faa2ff4a5c9d1be1780dc97c3398f54ef38"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/llvm-project-23.1.5.src.tar.xz",
+   "context": "role=source;product=llvm-project",
+   "first_party": false,
+   "id": "pkg:artifact/llvm-project-23.1.5.src.tar.xz?checksum=sha256%3Afb50b1eac93ddeb3aa8dab4cfe324dff74f4a9c2bdee6160c9e36188f8d06a6e&download_url=https%3A%2F%2Fgithub.com%2Fllvm%2Fllvm-project%2Freleases%2Fdownload%2Fllvmorg-23.1.5%2Fllvm-project-23.1.5.src.tar.xz#source",
+   "purl": "pkg:artifact/llvm-project-23.1.5.src.tar.xz?checksum=sha256%3Afb50b1eac93ddeb3aa8dab4cfe324dff74f4a9c2bdee6160c9e36188f8d06a6e&download_url=https%3A%2F%2Fgithub.com%2Fllvm%2Fllvm-project%2Freleases%2Fdownload%2Fllvmorg-23.1.5%2Fllvm-project-23.1.5.src.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/llvm/llvm-project",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "23.1.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/musl-1.2.6.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/musl-1.2.6.tar.gz?checksum=sha256%3Ad585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a&download_url=https%3A%2F%2Fmusl.libc.org%2Freleases%2Fmusl-1.2.6.tar.gz#source",
+   "purl": "pkg:artifact/musl-1.2.6.tar.gz?checksum=sha256%3Ad585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a&download_url=https%3A%2F%2Fmusl.libc.org%2Freleases%2Fmusl-1.2.6.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.2.6"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/v2.5.2.tar.gz",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/v2.5.2.tar.gz?checksum=sha256%3A5cf9d2a10fae5551b764e888a623da411c6c6beb0221b847f83492ab1932bdab&download_url=https%3A%2F%2Fgithub.com%2Fmicrosoft%2Fmimalloc%2Farchive%2Frefs%2Ftags%2Fv2.5.2.tar.gz#source",
+   "purl": "pkg:artifact/v2.5.2.tar.gz?checksum=sha256%3A5cf9d2a10fae5551b764e888a623da411c6c6beb0221b847f83492ab1932bdab&download_url=https%3A%2F%2Fgithub.com%2Fmicrosoft%2Fmimalloc%2Farchive%2Frefs%2Ftags%2Fv2.5.2.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.5.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/zlib-1.3.2.tar.gz",
+   "context": "role=source;product=zlib",
+   "first_party": false,
+   "id": "pkg:artifact/zlib-1.3.2.tar.gz?checksum=sha256%3Abb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16&download_url=https%3A%2F%2Fgithub.com%2Fmadler%2Fzlib%2Freleases%2Fdownload%2Fv1.3.2%2Fzlib-1.3.2.tar.gz#source",
+   "purl": "pkg:artifact/zlib-1.3.2.tar.gz?checksum=sha256%3Abb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16&download_url=https%3A%2F%2Fgithub.com%2Fmadler%2Fzlib%2Freleases%2Fdownload%2Fv1.3.2%2Fzlib-1.3.2.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/madler/zlib",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.3.2"
   },
   {
    "commit": null,
@@ -1522,6 +1856,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/cut",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/cut#workflow",
+   "purl": "pkg:command/cut",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/date",
    "context": "shell",
    "first_party": false,
@@ -1613,6 +1960,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/file",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/file#shell",
+   "purl": "pkg:command/file",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/find",
    "context": "shell",
    "first_party": false,
@@ -1631,6 +1991,32 @@
    "first_party": false,
    "id": "pkg:command/find#workflow",
    "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/getconf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/getconf#shell",
+   "purl": "pkg:command/getconf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1735,6 +2121,32 @@
    "first_party": false,
    "id": "pkg:command/jaq#workflow",
    "purl": "pkg:command/jaq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kind.files",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/kind.files#shell",
+   "purl": "pkg:command/kind.files",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1873,11 +2285,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/nproc",
+   "component": "pkg:command/name.manifest.json",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/nproc#shell",
-   "purl": "pkg:command/nproc",
+   "id": "pkg:command/name.manifest.json#shell",
+   "purl": "pkg:command/name.manifest.json",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1891,6 +2303,19 @@
    "first_party": false,
    "id": "pkg:command/od#shell",
    "purl": "pkg:command/od",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/otool",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/otool#shell",
+   "purl": "pkg:command/otool",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2159,11 +2584,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/stat",
+   "component": "pkg:command/strings",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/stat#shell",
-   "purl": "pkg:command/stat",
+   "id": "pkg:command/strings#shell",
+   "purl": "pkg:command/strings",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2250,6 +2675,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/tool.tar.xz",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tool.tar.xz#shell",
+   "purl": "pkg:command/tool.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/tr",
    "context": "shell",
    "first_party": false,
@@ -2315,6 +2753,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/xcrun",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xcrun#shell",
+   "purl": "pkg:command/xcrun",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/xz",
    "context": "shell",
    "first_party": false,
@@ -2338,6 +2789,19 @@
    "source_kind": "image",
    "vcs_url": null,
    "version": "3.24.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
@@ -2372,6 +2836,19 @@
    "first_party": true,
    "id": "pkg:local/.github/actions/build#",
    "purl": "pkg:local/.github/actions/build",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/.github/actions/build-darwin",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/.github/actions/build-darwin#",
+   "purl": "pkg:local/.github/actions/build-darwin",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

@@ -13,12 +13,6 @@
    "purl": "pkg:apk/binutils"
   },
   {
-   "display_name": "cargo",
-   "ecosystem": "apk",
-   "name": "cargo",
-   "purl": "pkg:apk/cargo"
-  },
-  {
    "display_name": "clang",
    "ecosystem": "apk",
    "name": "clang",
@@ -31,22 +25,10 @@
    "purl": "pkg:apk/cmake"
   },
   {
-   "display_name": "curl",
-   "ecosystem": "apk",
-   "name": "curl",
-   "purl": "pkg:apk/curl"
-  },
-  {
    "display_name": "file",
    "ecosystem": "apk",
    "name": "file",
    "purl": "pkg:apk/file"
-  },
-  {
-   "display_name": "freetype-dev",
-   "ecosystem": "apk",
-   "name": "freetype-dev",
-   "purl": "pkg:apk/freetype-dev"
   },
   {
    "display_name": "git",
@@ -55,22 +37,10 @@
    "purl": "pkg:apk/git"
   },
   {
-   "display_name": "harfbuzz-dev",
-   "ecosystem": "apk",
-   "name": "harfbuzz-dev",
-   "purl": "pkg:apk/harfbuzz-dev"
-  },
-  {
    "display_name": "libffi-dev",
    "ecosystem": "apk",
    "name": "libffi-dev",
    "purl": "pkg:apk/libffi-dev"
-  },
-  {
-   "display_name": "libseat-dev",
-   "ecosystem": "apk",
-   "name": "libseat-dev",
-   "purl": "pkg:apk/libseat-dev"
   },
   {
    "display_name": "libxkbcommon-dev",
@@ -89,18 +59,6 @@
    "ecosystem": "apk",
    "name": "make",
    "purl": "pkg:apk/make"
-  },
-  {
-   "display_name": "mesa-dev",
-   "ecosystem": "apk",
-   "name": "mesa-dev",
-   "purl": "pkg:apk/mesa-dev"
-  },
-  {
-   "display_name": "mesa-egl",
-   "ecosystem": "apk",
-   "name": "mesa-egl",
-   "purl": "pkg:apk/mesa-egl"
   },
   {
    "display_name": "ncurses",
@@ -361,12 +319,6 @@
    "purl": "pkg:artifact/zf_vaxis_zigimg?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fzigimg-c701c9f99779d7ddf594dcc6da8f858fd277d61f.tar.gz"
   },
   {
-   "display_name": "zig-aarch64-linux-0.17.1.tar.xz",
-   "ecosystem": "artifact",
-   "name": "zig-aarch64-linux-0.17.1.tar.xz",
-   "purl": "pkg:artifact/zig-aarch64-linux-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-aarch64-linux-0.17.1.tar.xz"
-  },
-  {
    "display_name": "zig-aarch64-macos-0.17.1.tar.xz",
    "ecosystem": "artifact",
    "name": "zig-aarch64-macos-0.17.1.tar.xz",
@@ -445,10 +397,10 @@
    "purl": "pkg:command/basename"
   },
   {
-   "display_name": "build-rust-fontconfig.sh",
+   "display_name": "build-release.sh",
    "ecosystem": "command",
-   "name": "build-rust-fontconfig.sh",
-   "purl": "pkg:command/build-rust-fontconfig.sh"
+   "name": "build-release.sh",
+   "purl": "pkg:command/build-release.sh"
   },
   {
    "display_name": "cargo",
@@ -559,6 +511,12 @@
    "purl": "pkg:command/find"
   },
   {
+   "display_name": "gcc",
+   "ecosystem": "command",
+   "name": "gcc",
+   "purl": "pkg:command/gcc"
+  },
+  {
    "display_name": "gh",
    "ecosystem": "command",
    "name": "gh",
@@ -605,6 +563,12 @@
    "ecosystem": "command",
    "name": "install",
    "purl": "pkg:command/install"
+  },
+  {
+   "display_name": "install-build-deps.sh",
+   "ecosystem": "command",
+   "name": "install-build-deps.sh",
+   "purl": "pkg:command/install-build-deps.sh"
   },
   {
    "display_name": "jaq",
@@ -769,6 +733,12 @@
    "purl": "pkg:command/seq"
   },
   {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
+  },
+  {
    "display_name": "sha256sum",
    "ecosystem": "command",
    "name": "sha256sum",
@@ -791,6 +761,12 @@
    "ecosystem": "command",
    "name": "sleep",
    "purl": "pkg:command/sleep"
+  },
+  {
+   "display_name": "smoke-release.sh",
+   "ecosystem": "command",
+   "name": "smoke-release.sh",
+   "purl": "pkg:command/smoke-release.sh"
   },
   {
    "display_name": "sort",
@@ -1417,24 +1393,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "jobs.linux-arm64.steps[1].run",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "ci",
-   "source_kind": "url",
-   "to": "pkg:artifact/zig-aarch64-linux-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-aarch64-linux-0.17.1.tar.xz#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "jobs.lint.steps[1].run",
      "path": ".github/workflows/lint.yml"
     }
@@ -1576,11 +1534,47 @@
   },
   {
    "condition": null,
+   "constraint": "edge",
+   "evidence": [
+    {
+     "locator": "jobs.linux-x64-smoke.container",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "edge",
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/alpine@edge#"
+  },
+  {
+   "condition": null,
    "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.lint.steps[0].uses",
      "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.preflight.steps[0].uses",
+     "path": ".github/workflows/release.yml"
     }
    ],
    "from": ".:repo",
@@ -1669,6 +1663,24 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
+     "locator": "jobs.linux-x64-smoke.steps[0].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
      "locator": "jobs.test.steps[0].uses",
      "path": ".github/workflows/test.yml"
     }
@@ -1681,6 +1693,24 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v8.0.2",
+   "evidence": [
+    {
+     "locator": "jobs.linux-x64-smoke.steps[1].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333#"
   },
   {
    "condition": null,
@@ -1723,7 +1753,7 @@
    "constraint": "v7.0.2",
    "evidence": [
     {
-     "locator": "jobs.linux-x64.steps[8].uses",
+     "locator": "jobs.linux-x64.steps[4].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1759,7 +1789,7 @@
    "constraint": "v7.0.2",
    "evidence": [
     {
-     "locator": "jobs.linux-arm64.steps[2].uses",
+     "locator": "jobs.linux-arm64.steps[3].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1795,7 +1825,7 @@
    "constraint": "v2.2.1",
    "evidence": [
     {
-     "locator": "jobs.linux-x64.steps[3].uses",
+     "locator": "jobs.linux-x64.steps[2].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2191,7 +2221,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2209,43 +2239,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/bash#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/bash#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2263,79 +2257,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/binutils#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/binutils#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/cargo#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/cargo#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2353,43 +2275,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/clang#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/clang#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2407,79 +2293,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/cmake#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/cmake#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/curl#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/curl#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2497,79 +2311,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/file#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/file#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/freetype-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/freetype-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2587,79 +2329,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/harfbuzz-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/harfbuzz-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L146",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2677,43 +2347,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L88",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/libseat-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/libseat-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2731,43 +2365,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/libxkbcommon-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/libxkbcommon-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L146",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2785,7 +2383,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2803,115 +2401,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/make#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/make#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/mesa-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/mesa-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/mesa-egl#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/mesa-egl#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2929,43 +2419,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ncurses#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ncurses#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -2983,43 +2437,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ninja#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ninja#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -3037,43 +2455,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/pkgconfig#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/pkgconfig#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -3091,43 +2473,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/tar#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/tar#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -3145,43 +2491,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/wayland-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/wayland-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -3199,79 +2509,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/xz#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/xz#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L88",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/zstd#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L146",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/zstd#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L202",
+     "locator": "L136",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -5065,8 +4303,12 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "54e8d07c9f17ef08ea004f8892fb8cb4a6d9d85e",
+   "blob": "2bf37952b33c2e7675d6c1720c0e7df235208e0a",
    "path": ".github/workflows/release.yml"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
    "blob": "27f62745dbcaf8b36386bd3ac8ef48a5b6b85a04",
@@ -5089,8 +4331,24 @@
    "path": "build.zig.zon"
   },
   {
-   "blob": "fd99e7008106d621fe8e9ce12f98ef7493239dbd",
+   "blob": "fc48983e9797a7fde4e65f8b7f585f5822bd1bd1",
+   "path": "dist/linux/build-release-arm64.sh"
+  },
+  {
+   "blob": "c56a4ff673f6f2fdeaf5621f78a447e41542f781",
+   "path": "dist/linux/build-release.sh"
+  },
+  {
+   "blob": "633076a2d8236ba9c4383f942e747c964aae2c59",
    "path": "dist/linux/build-rust-fontconfig.sh"
+  },
+  {
+   "blob": "c719145cf2afff409fa1161e596c7949ff96b5c4",
+   "path": "dist/linux/install-build-deps.sh"
+  },
+  {
+   "blob": "4c778332c7164de822eb67f9f32e5f6423ddc95c",
+   "path": "dist/linux/smoke-release.sh"
   },
   {
    "blob": "7b10a69e2d60c2eb2e77328d48e5e1af66546eb7",
@@ -5401,7 +4659,7 @@
    "path": "test/ucs-detect.sh"
   }
  ],
- "inputs_fingerprint": "181c36628eca53d9e7053414098a2b4ddd9482b18ad44da4b9390c8972c1c786",
+ "inputs_fingerprint": "1b95ccb8a6ab6d3071adaf2b9fdf676ea51192250a42a4491f36bc8347ec30f5",
  "instances": [
   {
    "commit": null,
@@ -5423,19 +4681,6 @@
    "first_party": false,
    "id": "pkg:apk/binutils#",
    "purl": "pkg:apk/binutils",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/cargo",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/cargo#",
-   "purl": "pkg:apk/cargo",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -5470,37 +4715,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:apk/curl",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/curl#",
-   "purl": "pkg:apk/curl",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:apk/file",
    "context": "",
    "first_party": false,
    "id": "pkg:apk/file#",
    "purl": "pkg:apk/file",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/freetype-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/freetype-dev#",
-   "purl": "pkg:apk/freetype-dev",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -5522,37 +4741,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:apk/harfbuzz-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/harfbuzz-dev#",
-   "purl": "pkg:apk/harfbuzz-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:apk/libffi-dev",
    "context": "",
    "first_party": false,
    "id": "pkg:apk/libffi-dev#",
    "purl": "pkg:apk/libffi-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/libseat-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/libseat-dev#",
-   "purl": "pkg:apk/libseat-dev",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -5592,32 +4785,6 @@
    "first_party": false,
    "id": "pkg:apk/make#",
    "purl": "pkg:apk/make",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/mesa-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/mesa-dev#",
-   "purl": "pkg:apk/mesa-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/mesa-egl",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/mesa-egl#",
-   "purl": "pkg:apk/mesa-egl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -6185,19 +5352,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:artifact/zig-aarch64-linux-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-aarch64-linux-0.17.1.tar.xz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/zig-aarch64-linux-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-aarch64-linux-0.17.1.tar.xz#",
-   "purl": "pkg:artifact/zig-aarch64-linux-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-aarch64-linux-0.17.1.tar.xz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:artifact/zig-aarch64-macos-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-aarch64-macos-0.17.1.tar.xz",
    "context": "",
    "first_party": false,
@@ -6316,6 +5470,19 @@
   {
    "commit": null,
    "component": "pkg:command/apk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/apk#shell",
+   "purl": "pkg:command/apk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/apk",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/apk#workflow",
@@ -6354,19 +5521,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/awk",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/awk#workflow",
-   "purl": "pkg:command/awk",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/basename",
    "context": "shell",
    "first_party": false,
@@ -6380,11 +5534,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/build-rust-fontconfig.sh",
+   "component": "pkg:command/build-release.sh",
    "context": "workflow",
    "first_party": false,
-   "id": "pkg:command/build-rust-fontconfig.sh#workflow",
-   "purl": "pkg:command/build-rust-fontconfig.sh",
+   "id": "pkg:command/build-release.sh#workflow",
+   "purl": "pkg:command/build-release.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6706,6 +5860,19 @@
   {
    "commit": null,
    "component": "pkg:command/file",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/file#shell",
+   "purl": "pkg:command/file",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/file",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/file#workflow",
@@ -6736,6 +5903,32 @@
    "first_party": false,
    "id": "pkg:command/find#shell",
    "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gcc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gcc#shell",
+   "purl": "pkg:command/gcc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6879,6 +6072,19 @@
    "first_party": false,
    "id": "pkg:command/install#shell",
    "purl": "pkg:command/install",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/install-build-deps.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/install-build-deps.sh#workflow",
+   "purl": "pkg:command/install-build-deps.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7355,6 +6561,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sha256sum",
    "context": "shell",
    "first_party": false,
@@ -7412,6 +6631,19 @@
    "first_party": false,
    "id": "pkg:command/sleep#shell",
    "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/smoke-release.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/smoke-release.sh#workflow",
+   "purl": "pkg:command/smoke-release.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

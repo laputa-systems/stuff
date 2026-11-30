@@ -635,7 +635,7 @@
    "path": "test-crates/use-libc/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "b354e0ec2ae48649b905f6ff50f3ae370dad679527e0e1cab0beae2527c3e813",
+ "inputs_fingerprint": "311fba0456b1ec468a3d9d626c8b2fd02e4727c540357a92c58ebad26f8bbee4",
  "instances": [
   {
    "commit": null,

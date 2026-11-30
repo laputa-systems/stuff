@@ -1,0 +1,929 @@
+{
+ "components": [
+  {
+   "display_name": "clap",
+   "ecosystem": "cargo",
+   "name": "clap",
+   "purl": "pkg:cargo/clap"
+  },
+  {
+   "display_name": "color-eyre",
+   "ecosystem": "cargo",
+   "name": "color-eyre",
+   "purl": "pkg:cargo/color-eyre"
+  },
+  {
+   "display_name": "console",
+   "ecosystem": "cargo",
+   "name": "console",
+   "purl": "pkg:cargo/console"
+  },
+  {
+   "display_name": "criterion",
+   "ecosystem": "cargo",
+   "name": "criterion",
+   "purl": "pkg:cargo/criterion"
+  },
+  {
+   "display_name": "fastrand",
+   "ecosystem": "cargo",
+   "name": "fastrand",
+   "purl": "pkg:cargo/fastrand"
+  },
+  {
+   "display_name": "indicatif",
+   "ecosystem": "cargo",
+   "name": "indicatif",
+   "purl": "pkg:cargo/indicatif"
+  },
+  {
+   "display_name": "libfuzzer-sys",
+   "ecosystem": "cargo",
+   "name": "libfuzzer-sys",
+   "purl": "pkg:cargo/libfuzzer-sys?vcs_url=https%3A%2F%2Fgithub.com%2Frust-fuzz%2Flibfuzzer-sys.git"
+  },
+  {
+   "display_name": "rand",
+   "ecosystem": "cargo",
+   "name": "rand",
+   "purl": "pkg:cargo/rand"
+  },
+  {
+   "display_name": "rustc-std-workspace-alloc",
+   "ecosystem": "cargo",
+   "name": "rustc-std-workspace-alloc",
+   "purl": "pkg:cargo/rustc-std-workspace-alloc"
+  },
+  {
+   "display_name": "rustc-std-workspace-core",
+   "ecosystem": "cargo",
+   "name": "rustc-std-workspace-core",
+   "purl": "pkg:cargo/rustc-std-workspace-core"
+  },
+  {
+   "display_name": "tracing",
+   "ecosystem": "cargo",
+   "name": "tracing",
+   "purl": "pkg:cargo/tracing"
+  },
+  {
+   "display_name": "tracing-indicatif",
+   "ecosystem": "cargo",
+   "name": "tracing-indicatif",
+   "purl": "pkg:cargo/tracing-indicatif"
+  },
+  {
+   "display_name": "tracing-subscriber",
+   "ecosystem": "cargo",
+   "name": "tracing-subscriber",
+   "purl": "pkg:cargo/tracing-subscriber"
+  },
+  {
+   "display_name": "twox-hash",
+   "ecosystem": "cargo",
+   "name": "twox-hash",
+   "purl": "pkg:cargo/twox-hash"
+  },
+  {
+   "display_name": "zstd",
+   "ecosystem": "cargo",
+   "name": "zstd",
+   "purl": "pkg:cargo/zstd"
+  },
+  {
+   "display_name": "cargo",
+   "ecosystem": "command",
+   "name": "cargo",
+   "purl": "pkg:command/cargo"
+  },
+  {
+   "display_name": "actions/checkout",
+   "ecosystem": "github",
+   "name": "actions/checkout",
+   "purl": "pkg:github/actions/checkout"
+  },
+  {
+   "display_name": "dtolnay/rust-toolchain",
+   "ecosystem": "github",
+   "name": "dtolnay/rust-toolchain",
+   "purl": "pkg:github/dtolnay/rust-toolchain"
+  },
+  {
+   "display_name": "taiki-e/install-action",
+   "ecosystem": "github",
+   "name": "taiki-e/install-action",
+   "purl": "pkg:github/taiki-e/install-action"
+  },
+  {
+   "display_name": "ruzstd",
+   "ecosystem": "local",
+   "name": "ruzstd",
+   "purl": "pkg:local/ruzstd"
+  }
+ ],
+ "edges": [
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.tests.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4",
+   "evidence": [
+    {
+     "locator": "jobs.nightly-stuff.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v4",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "nightly",
+   "evidence": [
+    {
+     "locator": "jobs.nightly-stuff.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "nightly",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/dtolnay/rust-toolchain@nightly#"
+  },
+  {
+   "condition": null,
+   "constraint": "stable",
+   "evidence": [
+    {
+     "locator": "jobs.tests.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "stable",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/dtolnay/rust-toolchain@stable#"
+  },
+  {
+   "condition": null,
+   "constraint": "v2",
+   "evidence": [
+    {
+     "locator": "jobs.tests.steps[2].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/taiki-e/install-action@v2#"
+  },
+  {
+   "condition": null,
+   "constraint": "4.5.46",
+   "evidence": [
+    {
+     "locator": "dependencies.clap",
+     "path": "cli/Cargo.toml"
+    }
+   ],
+   "from": "cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/clap#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.6.5",
+   "evidence": [
+    {
+     "locator": "dependencies.color-eyre",
+     "path": "cli/Cargo.toml"
+    }
+   ],
+   "from": "cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/color-eyre#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.16.1",
+   "evidence": [
+    {
+     "locator": "dependencies.console",
+     "path": "cli/Cargo.toml"
+    }
+   ],
+   "from": "cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/console#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.5",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.criterion",
+     "path": "cli/Cargo.toml"
+    }
+   ],
+   "from": "cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/criterion#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.18.0",
+   "evidence": [
+    {
+     "locator": "dependencies.indicatif",
+     "path": "cli/Cargo.toml"
+    }
+   ],
+   "from": "cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/indicatif#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.8.5",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.rand",
+     "path": "cli/Cargo.toml"
+    }
+   ],
+   "from": "cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rand#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.1.41",
+   "evidence": [
+    {
+     "locator": "dependencies.tracing",
+     "path": "cli/Cargo.toml"
+    }
+   ],
+   "from": "cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/tracing#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.3.13",
+   "evidence": [
+    {
+     "locator": "dependencies.tracing-indicatif",
+     "path": "cli/Cargo.toml"
+    }
+   ],
+   "from": "cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/tracing-indicatif#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.3.20",
+   "evidence": [
+    {
+     "locator": "dependencies.tracing-subscriber",
+     "path": "cli/Cargo.toml"
+    }
+   ],
+   "from": "cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/tracing-subscriber#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.13.2",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.zstd",
+     "path": "cli/Cargo.toml"
+    }
+   ],
+   "from": "cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zstd#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.ruzstd",
+     "path": "cli/Cargo.toml"
+    }
+   ],
+   "from": "cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.9.2",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/ruzstd@0.9.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.libfuzzer-sys",
+     "path": "ruzstd/fuzz/Cargo.toml"
+    }
+   ],
+   "from": "ruzstd/fuzz:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "unknown",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "git",
+   "to": "pkg:cargo/libfuzzer-sys?vcs_url=https%3A%2F%2Fgithub.com%2Frust-fuzz%2Flibfuzzer-sys.git#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.5.1+zstd.1.4.4",
+   "evidence": [
+    {
+     "locator": "dependencies.zstd",
+     "path": "ruzstd/fuzz/Cargo.toml"
+    }
+   ],
+   "from": "ruzstd/fuzz:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zstd#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.ruzstd",
+     "path": "ruzstd/fuzz/Cargo.toml"
+    }
+   ],
+   "from": "ruzstd/fuzz:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.9.2",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/ruzstd@0.9.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.5",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.criterion",
+     "path": "ruzstd/Cargo.toml"
+    }
+   ],
+   "from": "ruzstd:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/criterion#"
+  },
+  {
+   "condition": "feature:dict_builder",
+   "constraint": "2.3.0",
+   "evidence": [
+    {
+     "locator": "dependencies.fastrand",
+     "path": "ruzstd/Cargo.toml"
+    }
+   ],
+   "from": "ruzstd:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/fastrand#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.8.5",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.rand",
+     "path": "ruzstd/Cargo.toml"
+    }
+   ],
+   "from": "ruzstd:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rand#"
+  },
+  {
+   "condition": "feature:rustc-dep-of-std",
+   "constraint": "1.0.0",
+   "evidence": [
+    {
+     "locator": "dependencies.alloc",
+     "path": "ruzstd/Cargo.toml"
+    }
+   ],
+   "from": "ruzstd:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rustc-std-workspace-alloc#"
+  },
+  {
+   "condition": "feature:rustc-dep-of-std",
+   "constraint": "1.0.0",
+   "evidence": [
+    {
+     "locator": "dependencies.core",
+     "path": "ruzstd/Cargo.toml"
+    }
+   ],
+   "from": "ruzstd:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rustc-std-workspace-core#"
+  },
+  {
+   "condition": "feature:hash",
+   "constraint": "2.0",
+   "evidence": [
+    {
+     "locator": "dependencies.twox-hash",
+     "path": "ruzstd/Cargo.toml"
+    }
+   ],
+   "from": "ruzstd:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/twox-hash#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.13.2",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.zstd",
+     "path": "ruzstd/Cargo.toml"
+    }
+   ],
+   "from": "ruzstd:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zstd#"
+  }
+ ],
+ "inputs": [
+  {
+   "blob": "6a7c6ef2bf0cd77e4d1dec9474bd66398ead10dd",
+   "path": ".github/workflows/ci.yml"
+  },
+  {
+   "blob": "db3f4c9263980c0965a613cec843c2c5d8434c0b",
+   "path": "Cargo.toml"
+  },
+  {
+   "blob": "cec296227366164a6cbb8e766fac923a547527b6",
+   "path": "cli/Cargo.toml"
+  },
+  {
+   "blob": "7af86131091680c10f6c2abaa400905bcc37e677",
+   "path": "ruzstd/Cargo.toml"
+  },
+  {
+   "blob": "43aff31d6a057687401b4f4098224a1e048d3d45",
+   "path": "ruzstd/fuzz/Cargo.toml"
+  }
+ ],
+ "inputs_fingerprint": "95c6719e0502a0366794536a90ccc001c0627138cc12b1e79620e4359efd3098",
+ "instances": [
+  {
+   "commit": null,
+   "component": "pkg:cargo/clap",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/clap#",
+   "purl": "pkg:cargo/clap",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/color-eyre",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/color-eyre#",
+   "purl": "pkg:cargo/color-eyre",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/console",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/console#",
+   "purl": "pkg:cargo/console",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/criterion",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/criterion#",
+   "purl": "pkg:cargo/criterion",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/fastrand",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/fastrand#",
+   "purl": "pkg:cargo/fastrand",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/indicatif",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/indicatif#",
+   "purl": "pkg:cargo/indicatif",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/libfuzzer-sys?vcs_url=https%3A%2F%2Fgithub.com%2Frust-fuzz%2Flibfuzzer-sys.git",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/libfuzzer-sys?vcs_url=https%3A%2F%2Fgithub.com%2Frust-fuzz%2Flibfuzzer-sys.git#",
+   "purl": "pkg:cargo/libfuzzer-sys?vcs_url=https%3A%2F%2Fgithub.com%2Frust-fuzz%2Flibfuzzer-sys.git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/rust-fuzz/libfuzzer-sys.git",
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/rand",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/rand#",
+   "purl": "pkg:cargo/rand",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/rustc-std-workspace-alloc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/rustc-std-workspace-alloc#",
+   "purl": "pkg:cargo/rustc-std-workspace-alloc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/rustc-std-workspace-core",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/rustc-std-workspace-core#",
+   "purl": "pkg:cargo/rustc-std-workspace-core",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/tracing",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/tracing#",
+   "purl": "pkg:cargo/tracing",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/tracing-indicatif",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/tracing-indicatif#",
+   "purl": "pkg:cargo/tracing-indicatif",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/tracing-subscriber",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/tracing-subscriber#",
+   "purl": "pkg:cargo/tracing-subscriber",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/twox-hash",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/twox-hash#",
+   "purl": "pkg:cargo/twox-hash",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/zstd",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/zstd#",
+   "purl": "pkg:cargo/zstd",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cargo",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/cargo#workflow",
+   "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@v4#",
+   "purl": "pkg:github/actions/checkout@v4",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "v4"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/dtolnay/rust-toolchain",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/dtolnay/rust-toolchain@nightly#",
+   "purl": "pkg:github/dtolnay/rust-toolchain@nightly",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/dtolnay/rust-toolchain",
+   "version": "nightly"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/dtolnay/rust-toolchain",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/dtolnay/rust-toolchain@stable#",
+   "purl": "pkg:github/dtolnay/rust-toolchain@stable",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/dtolnay/rust-toolchain",
+   "version": "stable"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/taiki-e/install-action",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/taiki-e/install-action@v2#",
+   "purl": "pkg:github/taiki-e/install-action@v2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/taiki-e/install-action",
+   "version": "v2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/ruzstd",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/ruzstd@0.9.2#",
+   "purl": "pkg:local/ruzstd@0.9.2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.9.2"
+  }
+ ],
+ "issues": [
+  {
+   "kind": "missing_lock",
+   "locator": null,
+   "message": "no lockfile at Cargo.lock",
+   "path": "Cargo.lock"
+  }
+ ],
+ "projects": [
+  {
+   "directory": ".",
+   "ecosystem": "generic",
+   "id": ".:repo"
+  },
+  {
+   "directory": "cli",
+   "ecosystem": "cargo",
+   "id": "cli:cargo"
+  },
+  {
+   "directory": "ruzstd/fuzz",
+   "ecosystem": "cargo",
+   "id": "ruzstd/fuzz:cargo"
+  },
+  {
+   "directory": "ruzstd",
+   "ecosystem": "cargo",
+   "id": "ruzstd:cargo"
+  }
+ ],
+ "repository": "laputa-systems/zstd-rs",
+ "schema": 1,
+ "tags": [
+  "fork",
+  "library",
+  "rust"
+ ]
+}

@@ -43,18 +43,6 @@
    "purl": "pkg:apk/file"
   },
   {
-   "display_name": "gcc",
-   "ecosystem": "apk",
-   "name": "gcc",
-   "purl": "pkg:apk/gcc"
-  },
-  {
-   "display_name": "git",
-   "ecosystem": "apk",
-   "name": "git",
-   "purl": "pkg:apk/git"
-  },
-  {
    "display_name": "libgcc",
    "ecosystem": "apk",
    "name": "libgcc",
@@ -2539,12 +2527,6 @@
    "purl": "pkg:command/find"
   },
   {
-   "display_name": "flock",
-   "ecosystem": "command",
-   "name": "flock",
-   "purl": "pkg:command/flock"
-  },
-  {
    "display_name": "foreach",
    "ecosystem": "command",
    "name": "foreach",
@@ -2935,12 +2917,6 @@
    "purl": "pkg:command/sha256sum"
   },
   {
-   "display_name": "shasum",
-   "ecosystem": "command",
-   "name": "shasum",
-   "purl": "pkg:command/shasum"
-  },
-  {
    "display_name": "sleep",
    "ecosystem": "command",
    "name": "sleep",
@@ -2957,12 +2933,6 @@
    "ecosystem": "command",
    "name": "ssh",
    "purl": "pkg:command/ssh"
-  },
-  {
-   "display_name": "stat",
-   "ecosystem": "command",
-   "name": "stat",
-   "purl": "pkg:command/stat"
   },
   {
    "display_name": "sync",
@@ -3095,6 +3065,12 @@
    "ecosystem": "docker",
    "name": "alpine",
    "purl": "pkg:docker/alpine?digest=sha256%3A48b0309ca019d89d40f670aa1bc06e426dc0931948452e8491e3d65087abc07d"
+  },
+  {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "laputa-systems/asterinas",
@@ -6911,7 +6887,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L15",
+     "locator": "L17",
      "path": "ntpd-rs/Dockerfile"
     }
    ],
@@ -6929,7 +6905,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L15",
+     "locator": "L17",
      "path": "ntpd-rs/Dockerfile"
     }
    ],
@@ -6947,7 +6923,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L15",
+     "locator": "L17",
      "path": "ntpd-rs/Dockerfile"
     }
    ],
@@ -6965,43 +6941,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L15",
-     "path": "ntpd-rs/Dockerfile"
-    }
-   ],
-   "from": "ntpd-rs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/gcc#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L15",
-     "path": "ntpd-rs/Dockerfile"
-    }
-   ],
-   "from": "ntpd-rs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L15",
+     "locator": "L17",
      "path": "ntpd-rs/Dockerfile"
     }
    ],
@@ -7019,7 +6959,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L15",
+     "locator": "L17",
      "path": "ntpd-rs/Dockerfile"
     }
    ],
@@ -7037,7 +6977,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L15",
+     "locator": "L17",
      "path": "ntpd-rs/Dockerfile"
     }
    ],
@@ -7055,7 +6995,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L15",
+     "locator": "L17",
      "path": "ntpd-rs/Dockerfile"
     }
    ],
@@ -7073,7 +7013,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L15",
+     "locator": "L17",
      "path": "ntpd-rs/Dockerfile"
     }
    ],
@@ -7091,7 +7031,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L15",
+     "locator": "L17",
      "path": "ntpd-rs/Dockerfile"
     }
    ],
@@ -7121,6 +7061,24 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/alpine@3.24.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "ntpd-rs/Dockerfile"
+    }
+   ],
+   "from": "ntpd-rs:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -31639,7 +31597,7 @@
    "path": "bench/capture.sh"
   },
   {
-   "blob": "42ecaad761ef0d4be197b5d375e89554e4b700d7",
+   "blob": "bf7f540012452f603451e24e7e1555c10b5f2c4c",
    "path": "bench/support.sh"
   },
   {
@@ -31699,7 +31657,7 @@
    "path": "gluon/tests/differential/references.sh"
   },
   {
-   "blob": "c059357572e0733816fe77c4fbcfe3325de2c086",
+   "blob": "ae0a144bcff626bbd21cf56933d024e5b7f5a91b",
    "path": "gluon/tests/differential/run-macos.sh"
   },
   {
@@ -31735,11 +31693,11 @@
    "path": "gluon/tests/install/fixture/meson.build"
   },
   {
-   "blob": "e4069ee3e413fa6277df807a1fda59a241ce74f2",
+   "blob": "a0e607b2127d1ba6ab4c670f869f706d70bb673b",
    "path": "gluon/tests/install/run.sh"
   },
   {
-   "blob": "7ef129d08c5ce16c6508c9f4a77cf80a1bdc4e9f",
+   "blob": "46ac3f80608d21663ec9470a2a4edb965c464522",
    "path": "gluon/tests/laputa/run.sh"
   },
   {
@@ -31827,7 +31785,7 @@
    "path": "infra/asterinas/qualify.sh"
   },
   {
-   "blob": "885b62d67a0ba0e8c4e1a7c0890fbdfaf5d372ae",
+   "blob": "c6abe8ac8eda9d88219cbf9a17be236c96505a81",
    "path": "infra/asterinas/resources.sh"
   },
   {
@@ -31851,7 +31809,7 @@
    "path": "infra/asterinas/run-witness.sh"
   },
   {
-   "blob": "d807a37d44ec0a4357a46eaf829dd796bc3aa35d",
+   "blob": "d05e35cf4fccafd2e80d9af0ee1988a22179cba9",
    "path": "infra/asterinas/select-xsh-target.sh"
   },
   {
@@ -31859,7 +31817,7 @@
    "path": "infra/asterinas/setup.sh"
   },
   {
-   "blob": "526bf55f34e8b2098a0da48aced7720e0da74804",
+   "blob": "e387a0baaa81c2dd511457e9f6165ca87097082b",
    "path": "infra/asterinas/stage-xsh-test.sh"
   },
   {
@@ -31871,7 +31829,7 @@
    "path": "infra/asterinas/test-xsh-target.sh"
   },
   {
-   "blob": "c178cb9e19586515c548709ab983908a47ff1fed",
+   "blob": "2fb45fed7df2ad1f0e42820b6336f6ddeecfa84b",
    "path": "infra/asterinas/viability.sh"
   },
   {
@@ -31883,11 +31841,11 @@
    "path": "infra/mirror/deploy.sh"
   },
   {
-   "blob": "2aba432ff438f3829254e927cad03c926cc0b4dd",
+   "blob": "44c8b8ef3e0ad3a95295a2df4d4f83210c06124a",
    "path": "infra/mirror/remote-apply.sh"
   },
   {
-   "blob": "7a5bfcfb6a84a105d397437ccabca8e4acf54a0f",
+   "blob": "aa8fb43e2ba10b2002d5d9026a91ce2163947df6",
    "path": "infra/mirror/test.sh"
   },
   {
@@ -31943,7 +31901,7 @@
    "path": "ntpd-rs/Cargo.toml"
   },
   {
-   "blob": "afba38c163f1d502adbe31723f339361ec54b6a7",
+   "blob": "b31c94f9c5b22b1ddbfb47cff4cb668e69890031",
    "path": "ntpd-rs/Dockerfile"
   },
   {
@@ -31995,7 +31953,7 @@
    "path": "ntpd-rs/pkg/deb/prerm"
   },
   {
-   "blob": "b51674149694fd79d8149598b0c1bb73f6d45c08",
+   "blob": "cf4d18757c929352d109587ba6cfc0a6391e4aac",
    "path": "ntpd-rs/pkg/test-scripts/test-ntpd-rs.sh"
   },
   {
@@ -32067,7 +32025,7 @@
    "path": "ntpd-rs/utils/release.sh"
   },
   {
-   "blob": "aca8c02ec918b80a1abcf5876b7931cb61aebaa2",
+   "blob": "839b52737ce156ca0e478eeab8b51cd54519b039",
    "path": "ntpd-rs/utils/update-version.sh"
   },
   {
@@ -32091,7 +32049,7 @@
    "path": "tests/docker/closed_build.Dockerfile"
   },
   {
-   "blob": "cc22d0fea81e2a71baa07e9140ab3951091cd692",
+   "blob": "ad30f2826f57626dc0fea53dab161eb4cfd6a548",
    "path": "tests/docker/closed_build.sh"
   },
   {
@@ -32115,7 +32073,7 @@
    "path": "tests/integration/self_hosting.sh"
   },
   {
-   "blob": "d4e6f89656923afeed3b2cf4dfb274ea5847fd5d",
+   "blob": "55e734daba128154ab269aef1172dbea6b0c2ab8",
    "path": "tests/integration/self_hosting_lock.sh"
   },
   {
@@ -32135,7 +32093,7 @@
    "path": "tests/system/asterinas_cpu_budget.sh"
   },
   {
-   "blob": "863c6e9c97bf9a5e3e9caa6a65d806f3c6adb6c2",
+   "blob": "0b38f43fd68f794cee60ac553ba95634f9fc50da",
    "path": "tests/system/asterinas_host.sh"
   },
   {
@@ -32155,11 +32113,11 @@
    "path": "tests/system/network_policy_docker.sh"
   },
   {
-   "blob": "33caab1f58fa44d95e192bf53fa8fa631fe6f8f8",
+   "blob": "f579a5e4622284319e0406f9f3cda5b0abbdc8d5",
    "path": "tests/system/network_policy_live_vm.sh"
   }
  ],
- "inputs_fingerprint": "57c546729b25acd10938b91f15bc51ee2d5ea61913dd4e4ab1a9d2b90a146c0c",
+ "inputs_fingerprint": "c24f81665a11de3fb61ec2b572bfbb0834376e99c8af9a0146ea88d4a62618a4",
  "instances": [
   {
    "commit": null,
@@ -32246,32 +32204,6 @@
    "first_party": false,
    "id": "pkg:apk/file#",
    "purl": "pkg:apk/file",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/gcc",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/gcc#",
-   "purl": "pkg:apk/gcc",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/git",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/git#",
-   "purl": "pkg:apk/git",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -38767,19 +38699,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/flock",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/flock#shell",
-   "purl": "pkg:command/flock",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/foreach",
    "context": "makefile",
    "first_party": false,
@@ -39820,19 +39739,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/shasum",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/shasum#shell",
-   "purl": "pkg:command/shasum",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/sleep",
    "context": "dockerfile",
    "first_party": false,
@@ -39877,19 +39783,6 @@
    "first_party": false,
    "id": "pkg:command/ssh#shell",
    "purl": "pkg:command/ssh",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/stat",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/stat#shell",
-   "purl": "pkg:command/stat",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -40233,6 +40126,19 @@
    "source_kind": "image",
    "vcs_url": null,
    "version": "3.24.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": "21c9e9fb40615debfb083606a8efc50488dfd19f",
@@ -41814,13 +41720,13 @@
   },
   {
    "kind": "dynamic_value",
-   "locator": "L36",
+   "locator": "L41",
    "message": "artifact URL 'https://github.com/laputa-systems/llvm-prebuilt-musl/releases/download/llvm-musl-23.1.5-dc0d9b9/clang+llvm-23.1.5-${arch}-linux-musl.tar.xz' is not literal",
    "path": "ntpd-rs/Dockerfile"
   },
   {
    "kind": "dynamic_value",
-   "locator": "L55",
+   "locator": "L60",
    "message": "artifact URL 'https://static.rust-lang.org/rustup/archive/1.29.2/${arch}-unknown-linux-musl/rustup-init' is not literal",
    "path": "ntpd-rs/Dockerfile"
   },
