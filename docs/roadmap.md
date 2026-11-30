@@ -488,9 +488,14 @@ libraries.
 - NM7: finish the post-cutover observation and resume GC. The native Node
   reader is the decision; operations, rollout and recovery are in
   [native host](native-host.md).
-- NM8: rename the live store path, container, network, cgroup, and remaining
-  edge units, then delete the old state. The cutover and rollback checklist is
-  STUF-147.
+- NM8: source rename is committed on the local `stuf-147` branch as
+  `482b2999c1c`; the guest cutover ran on 2026-11-30 19:57 UTC. The store now
+  uses `/var/lib/stuff-native`, `stuff-store`, `stuff-native`/`stuff0` and
+  `stuff.slice`; data (247,536 files), IAM and publisher state were verified
+  unchanged, and readers, publisher and replica sync are healthy. Remaining:
+  canary publish and replica copy, the 24-hour window, guest reboot, the
+  header/identity rename, and removal of the rollback set and old state.
+  The cutover and rollback checklist is STUF-147.
 
 ## Campaign: Platform floor
 
