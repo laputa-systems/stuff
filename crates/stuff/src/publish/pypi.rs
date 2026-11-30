@@ -481,6 +481,7 @@ mod tests {
     use super::*;
 
     #[test]
+    #[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
     fn project_settings_configure_all_platforms() {
         let Some(platform) = mypypi::validate::local_platform() else {
             return;

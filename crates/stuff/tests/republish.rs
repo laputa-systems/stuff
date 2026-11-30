@@ -553,6 +553,7 @@ fn republish_npm_rerenders_the_live_publication_and_promotes_conditionally() {
 }
 
 #[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
 fn republish_pypi_rerenders_the_live_publication_and_promotes_conditionally() {
     let fake = FakeS3::start_verified();
     let work = tempfile::tempdir().unwrap();
@@ -599,6 +600,7 @@ fn republish_pypi_rerenders_the_live_publication_and_promotes_conditionally() {
 }
 
 #[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
 fn republish_pypi_preserves_a_competing_publication_and_the_local_record() {
     let fake = FakeS3::start_retry();
     let work = tempfile::tempdir().unwrap();
@@ -754,7 +756,10 @@ fn make_deploy_checks_and_deploys_without_republishing_registries() {
         .expect("run make -n deploy");
     assert!(output.status.success(), "make -n deploy failed");
     let text = String::from_utf8_lossy(&output.stdout);
-    assert!(text.contains("test:runtime"), "deployment omitted runtime checks: {text}");
-    assert!(text.contains("crates/stuff-worker/orange/deploy.sh"), "deployment omitted OpenOrange: {text}");
+    assert!(
+        text.contains("node scripts/build-native.mjs --test"),
+        "deployment omitted the native runtime checks: {text}"
+    );
+    assert!(text.contains("deploy/native/deploy-worker.sh"), "deployment omitted the native host deploy: {text}");
     assert!(!text.contains("stuff republish"), "deployment rebuilt registry generations: {text}");
 }

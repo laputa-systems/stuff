@@ -296,6 +296,7 @@ fn object_snapshot(fake: &FakeS3) -> Vec<(String, String, u64, String)> {
 }
 
 #[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
 fn a_spec_absent_from_live_and_state_is_added_validated_and_published() {
     let work = Workspace::new();
     assert!(
@@ -330,6 +331,7 @@ fn a_spec_absent_from_live_and_state_is_added_validated_and_published() {
 }
 
 #[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
 fn cached_wheels_of_other_packages_do_not_block_an_unrelated_publish() {
     let work = Workspace::new();
     let cache = work.state_dir().join("wheels");
@@ -355,6 +357,7 @@ fn cached_wheels_of_other_packages_do_not_block_an_unrelated_publish() {
 }
 
 #[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
 fn a_live_wheel_for_another_platform_does_not_block_the_local_publish() {
     let Some(local) = mypypi::validate::local_platform() else {
         return;
@@ -414,6 +417,7 @@ fn a_live_wheel_for_another_platform_does_not_block_the_local_publish() {
 }
 
 #[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
 fn first_publish_matches_the_direct_mypypi_generation() {
     let work = Workspace::new();
     assert_success(&work.publish());
@@ -461,6 +465,7 @@ fn first_publish_matches_the_direct_mypypi_generation() {
 }
 
 #[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
 fn a_publish_from_the_pulled_generation_is_unchanged_and_promotes_nothing() {
     let work = Workspace::new();
     assert_success(&work.publish());
@@ -500,6 +505,7 @@ fn a_publish_from_the_pulled_generation_is_unchanged_and_promotes_nothing() {
 }
 
 #[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
 fn json_output_reports_the_requested_package() {
     let work = Workspace::new();
     let output = work.publish_args(&["publish", "pypi", "validation-fixture==1.0", "--json"]);
@@ -517,6 +523,7 @@ fn json_output_reports_the_requested_package() {
 }
 
 #[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
 fn a_fresh_cache_publish_reuses_stored_wheels_instead_of_downloading_them() {
     let work = Workspace::new();
     assert_success(&work.publish());
@@ -556,6 +563,7 @@ fn a_fresh_cache_publish_reuses_stored_wheels_instead_of_downloading_them() {
 }
 
 #[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
 fn a_pypi_dry_run_leaves_local_state_and_remote_unchanged() {
     let work = Workspace::new();
     assert_success(&work.publish());
@@ -583,6 +591,7 @@ fn a_pypi_dry_run_leaves_local_state_and_remote_unchanged() {
 }
 
 #[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
 fn publish_pypi_accepts_allow_sdist_flag() {
     let work = Workspace::new();
     let output = work.publish_args(&["publish", "pypi", "validation-fixture==1.0", "--allow-sdist"]);
