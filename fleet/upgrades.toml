@@ -178,6 +178,11 @@ promotion = "tools-lock"
 consumer = "laputa-systems/stuff#owned-tools-image"
 reason = "The image packages the FFmpeg runtime and smoke-tests it"
 
+[[repos."laputa-systems/ffmpeg-build".canaries]]
+consumer = "joshuarli/play"
+reason = "Play's ci.yml linux job downloads the release in ffmpeg-runtime.lock.json, verifies linkage to the pinned runtime, and runs the playback suite"
+platforms = ["x86_64-unknown-linux-musl"]
+
 [repos."laputa-systems/ssh-build".tracking]
 strategy = "release-source"
 upstream = "openssh/openssh-portable"

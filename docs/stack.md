@@ -462,8 +462,9 @@ policy gap. [Upgrade manifest](../fleet/upgrades.toml) [Owned stack integration]
    image build runs its packaged tools, and Kache's `linux-musl` job exercises the published image.
    A hosted canary for installing the published artifacts through `usr` is still open.
 4. **Toolchain.** Zig-build's `build` job uses the LLVM release selected by its producer revision.
-   The owned Zig release in TF and the owned FFmpeg release in Play still need hosted selection
-   evidence. Big-pile-of-zig still needs to adopt the owned Zig release.
+   Play's `linux` job downloads the pinned FFmpeg runtime, checks linkage, and runs playback tests.
+   TF still needs hosted selection evidence for the owned Zig release. Big-pile-of-zig still needs
+   to adopt the owned Zig release.
 5. **Fleet.** Stuff's `rust` job checks that Repomod's tests resolve the Git build from its tool lock
    on Linux and macOS. Repomod's tests exercise policy and repair behavior. The roadmap tracks the
    remaining producer-to-consumer checks.
