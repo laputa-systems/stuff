@@ -42,7 +42,7 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: read the uv pin
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01 # v0.3.2
+      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
         with:
           tools: cpython git
           lock: .github/tools.lock.json
@@ -90,7 +90,7 @@ jobs:
           run_install: false
       - name: read the uv pin
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01 # v0.3.2
+      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
         with:
           tools: cpython
           lock: .github/tools.lock.json
@@ -140,7 +140,7 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: read the uv pin
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01 # v0.3.2
+      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
         with:
           tools: cpython
           lock: .github/tools.lock.json
@@ -170,7 +170,7 @@ jobs:
           echo "2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489  $RUNNER_TEMP/binaryen.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/binaryen.tar.gz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/binaryen-version_133/bin" >> "$GITHUB_PATH"
-      - uses: laputa-systems/buildlib/setup@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01 # v0.3.2
+      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
         with:
           tools: node
           lock: .github/tools.lock.json

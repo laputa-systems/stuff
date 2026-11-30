@@ -50,6 +50,8 @@ TOOLS_LOCK_TOOLS = frozenset({
     "ffmpeg-fixtures",
     "mold",
     "zig",
+    "kache",
+    "kache-engine",
 })
 
 

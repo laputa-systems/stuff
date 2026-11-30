@@ -217,7 +217,7 @@ A consumer pins the owned tools it needs in a `tools.lock.json` and installs the
 target's asset name, size and SHA-256. In GitHub Actions, add one step:
 
 ```yaml
-- uses: laputa-systems/buildlib/setup@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01 # v0.3.2
+- uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
   with:
     tools: gluon cmake
 ```

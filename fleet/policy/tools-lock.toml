@@ -244,3 +244,48 @@ sha256 = "fd3546321a9d0d14fc947d1f88d3acab96ec557f30b809e3cee3e8209e8c475d"
 name = "node-26.13.1-x86_64-unknown-linux-musl.tar.xz"
 size = 28979528
 sha256 = "c695dc34a73b6918989250c6d8bf778c7e6b1f9a81badb29e7a64067e0db5e3b"
+
+
+[tools.kache]
+product = "kache"
+repository = "joshuarli/kache"
+tag = "release-a9c5a479f3a27426cf4ade018798a37217727829"
+version = ""
+
+
+[tools.kache.assets.aarch64-apple-darwin]
+name = "kache-aarch64-apple-darwin.tar.xz"
+sha256 = "cabc67be98ef7a5fdfd513f5e5bc3ce196f5e8cc4e3ce6856cde9d75a8897210"
+size = 304472
+
+[tools.kache.assets.aarch64-unknown-linux-musl]
+name = "kache-aarch64-unknown-linux-musl-static.tar.xz"
+sha256 = "c9874d455a3661c66340ece45e9aa3d18dc293a6c977a910fafab82701a491d8"
+size = 366620
+
+[tools.kache.assets.x86_64-unknown-linux-musl]
+name = "kache-x86_64-unknown-linux-musl-static.tar.xz"
+sha256 = "1528fa01bbd0f452e65eb1daab35d33e7f0d9f76f99c76929ce54a1790884d5a"
+size = 413200
+
+[tools.kache-engine]
+product = "kache-engine"
+repository = "joshuarli/kache"
+tag = "release-a9c5a479f3a27426cf4ade018798a37217727829"
+version = ""
+
+
+[tools.kache-engine.assets.aarch64-apple-darwin]
+name = "kache-engine-aarch64-apple-darwin.tar.xz"
+sha256 = "cf2014532a5e6d81d665b8d61aa6adaac579097fc7db0a5b1d7531d4215be43a"
+size = 2877448
+
+[tools.kache-engine.assets.aarch64-unknown-linux-musl]
+name = "kache-engine-aarch64-unknown-linux-musl-static.tar.xz"
+sha256 = "6ea5a2aefeda0ca2226a5bf4981b5440bcf206d102d47c6b127b591e8de616c7"
+size = 3127676
+
+[tools.kache-engine.assets.x86_64-unknown-linux-musl]
+name = "kache-engine-x86_64-unknown-linux-musl-static.tar.xz"
+sha256 = "29b38e916c5dbf679398c289e6f2d69db6645fd7bbc6b12414306fbb027cad53"
+size = 3673344
