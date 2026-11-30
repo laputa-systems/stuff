@@ -9,6 +9,7 @@ from repomod.rules.binary_release import binary_release_rules
 from repomod.rules.build_repos import build_repo_rules
 from repomod.rules.buildlib import buildlib_rules
 from repomod.rules.ci_workflow import ci_workflow_rules
+from repomod.rules.compile_cache import compile_cache_rules
 from repomod.rules.consistency import consistency_rules
 from repomod.rules.conventional_commits import conventional_commits_rules
 from repomod.rules.deslop import deslop_rules
@@ -57,6 +58,7 @@ def rules() -> tuple[Rule, ...]:
         *binary_release_rules(),
         *build_repo_rules(),
         *buildlib_rules(),
+        *compile_cache_rules(),
         *consistency_rules(),
         *conventional_commits_rules(),
         *formatter_rules(),

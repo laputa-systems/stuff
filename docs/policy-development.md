@@ -195,6 +195,11 @@ including repositories with local-only verification. A `.PHONY` entry alone
 does not satisfy it. Choose the native tests for each repository and verify
 that the target exercises its bounded Change suite.
 
+`compile-cache` reports Cargo jobs that lack buildlib's `kache-restore` before the first compile
+step or `kache-save` after the last one. It recognizes direct Cargo commands and root Makefile
+recipes, including their named prerequisites. It reports warnings during rollout. Commands hidden
+inside reusable workflows, separate scripts, and generated Make recipes need manual inspection.
+
 Catalog-backed fixes preserve action subpaths, refuse major changes and downgrades, and do not
 treat an unlabeled SHA as approval. The bounded checker is not a complete implementation of
 GitHub's workflow validator; dynamic and unsupported syntax remain outside its coverage claims.

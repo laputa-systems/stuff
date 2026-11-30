@@ -455,8 +455,8 @@ policy gap. [Upgrade manifest](../fleet/upgrades.toml) [Owned stack integration]
    image by digest. The LLVM-to-Bctl edge is declared. Kache selection in Chromium and Bctl and
    mold selection in its consumers still need hosted canaries.
 2. **Runtime.** The `test` job in python-build's `ci` workflow exercises the owned CPython build.
-   The manifest declares the rustls and webpki edges. Graviola still needs its own declared canary
-   with hosted evidence for the pinned revision. Stuff's `rust` job exercises the owned CPython
+   The manifest declares the rustls and webpki edges. Python-build still takes Graviola from crates.io.
+   The owned fork needs a pinned source and hosted runtime evidence. Stuff's `rust` job exercises the owned CPython
    release in Repomod's tests.
 3. **Distribution.** Stuff's `ecosystem-smoke` job exercises package acquisition. The owned-tools
    image build runs its packaged tools, and Kache's `linux-musl` job exercises the published image.
