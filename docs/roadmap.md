@@ -4,8 +4,12 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-- CI optimization (CI): opened 2026-11-30 by owner decision. It runs before the fleet-wide `upgrade-the-world` run, because every upgrade step waits on CI. CI1 is in progress. CI4 lanes, per the owner on 2026-11-30: kache is already improved in a separate session, ctrs (31% default-branch success rate) is being improved by another agent, so leave both alone here. img landed as joshuarli/img#24 (merge `7e7f76e85a`). The Linux container jobs now persist the kache store and the Cargo registry and git caches. The cache also had to become saveable: container-written files are handed back to the runner user, and buildx `mode=max` had filled the 10 GB quota. On run 46512851582 the warm x86_64 job fell from 927 s to 212 s and aarch64 from 660 s to 289 s. The critical path is now the unchanged macOS job, about 8.4 min, against the earlier 25.8 min Linux p90. Confirm on main's runs in the next `repomod ci rank`. ghostty's change is local branch `ci/speed-critical-path` at `d67649370f` in `~/repos/ghostty` for the owner to apply, since that repository takes no pull requests: it caches the Zig global and local caches per job, saved every run. It is unmeasured because ghostty's CI runs only on main and pull requests. Added on 2026-11-30 by owner decision: CI6 (a fleet kache setup action and rule; the img and ghostty fixes were one fleet-wide bug) is the largest lever and comes before more per-repository lanes, and CI7 (flake classification). kache's fleet-shared remote store is KACH-91 in that repository. ghostty's lint and test jobs still download upstream Zig although `laputa-systems/zig-build` is the owned producer; pending branch `lane/ot7-owned-tools` covers only release.yml. Resume from [Campaign: CI optimization](#campaign-ci-optimization).
-- Owned stack integration (OS): opened 2026-11-30 by owner decision. It extends dogfooding from single-producer tests to tested combinations of owned tools, and runs alongside CI optimization before the fleet-wide upgrade, because canaries only prove something when the stack they run on is the owned one. OS1 is in progress: git-build → `stuff#ci` landed in `53bd1e16268` and is proven on hosted CI (run 46493976227: the owned-git selection step and `make test` passed on ubuntu-26.04 and xcode-27). Next, find the remaining runtime pairs. Added on 2026-11-30 by owner decision: OS5 (owned-tools image as the Linux CI base), OS6 (canaries for every loop in docs/stack.md), OS7 (ctrs as a non-required CI job). Resume from [Campaign: Owned stack integration](#campaign-owned-stack-integration).
+- CI optimization (CI) and Owned stack integration (OS): opened 2026-11-30 by owner decision; both run before the fleet-wide `upgrade-the-world` run, because every upgrade step waits on CI. Paused 2026-11-30. **Resume from [the handoff](#handoff-ci-optimization-and-owned-stack-integration)**, step 1.
+  - Done: `repomod ci` (refresh, rank, steps, snapshot; 7-day default with a 30-day fallback; pull-request time-to-green, success rate, anonymous fleet totals) and the `optimize-ci` skill updates in `~/usr`.
+  - Done: joshuarli/img#24 (merge `7e7f76e85a`). Warm Linux x86_64 job 927 s → 212 s and aarch64 660 s → 289 s on run 46512851582; the critical path is now the macOS job, about 8.4 min, against a 25.8 min Linux p90.
+  - Done: OS1's first pair, git-build → `stuff#ci` (`53bd1e16268`, proven on run 46493976227).
+  - Applied, unmeasured: ghostty's per-job Zig caches, on ghostty `main` at `d67649370f`.
+  - Elsewhere: kache's CI was optimized in another session; ctrs is with another agent. kache's fleet-shared remote store is KACH-91 in that repository.
 - Upgrade planning (UP): UP1–UP7 landed on 2026-11-30, documented in [upgrade planning](upgrades.md). The real read-only plan is `1171eb0a910b336e`, recorded in the [campaign](#campaign-upgrade-planning) with its blockers. The fleet-wide upgrade is the next run of the rewritten `upgrade-the-world` skill. stuff's red CI was repaired on 2026-11-30: big-pile-of-zig lost its mistaken `tool` tag, and seven recently catalogued repositories gained owned-tool coverage entries. slsk and oxish gained tracking from their `upstream` remotes. stats stays blocked until its CI is green and `exempt-ci` comes off. Remaining blockers: STUF-142, STUF-143 and STUF-145.
 - The [2026-11-28 fleet release](#fleet-release-of-2026-11-28) is in progress. Stuff is installed from the verified release. Remaining work covers hosted releases, owned-tool pin qualification, and Chromium runner capacity.
 - Native host (NM): production Stuff reads and publication authority run on the [native host](native-host.md). The cutover landed on 2026-11-26 (reads at 04:49 UTC, authority at 05:14 UTC) and the previous writer's units and images were removed the same day. Open: NM7 (post-cutover observation, GC resume) and NM8 (retire the last host names and activate the native edge; STUF-147). Migration-induced failure windows are recorded in the campaign and halt any further reload-based change. Resume from [Campaign: Native host](#campaign-native-host).
@@ -25,6 +29,152 @@ Open:
 - Other campaigns: owned-tool maintenance (tm#28, STUF-89); dependency friction F2 (kache#104 release) and F5; release archives (ctrs unpushed, fastermod uncommitted, xsh broader changes). XSH-196/197 are with another session.
 - Pre-existing, not from this campaign: 10 stuff worktrees under .work/wt (some hold uncommitted changes) and about 114 unmerged stuff branches; triage before reuse.
 - Next: choose from the other campaigns above. Owned tools first needs no further local work.
+
+## Handoff: CI optimization and owned stack integration
+
+Written 2026-11-30 when the owner paused the session, for an agent taking over both campaigns. Do the steps in order. Each step names its commands, what "done" means, and what to record. When a step's outcome differs from what is written here, stop that step, record the evidence in Status, and continue with the next independent step.
+
+### Rules for this work
+
+- **Before every commit in this repository, run `git status -sb`.**
+  - The canonical checkout is shared with other sessions, and on 2026-11-30 one of them switched it to its branch `stuf-147`.
+  - If `HEAD` is not `main`, do not commit there. Create a worktree with `git worktree add .work/wt/<name> -b <branch> origin/main`, commit there, and push with `git push origin HEAD:main`.
+  - Never rebase, reset or switch another session's branch.
+- **Verification:** run `make repomod-lint` and `make repomod-test` before any repomod commit.
+  - Never run a formatter.
+  - Ruff's line limit is 120 characters. ty is strict: write `x is not None`, never a truthiness test, on an optional value.
+- **Commits:** Conventional Commits, ending with the `Co-Authored-By:` attribution line from your harness's instructions (the previous session used `Claude Opus 5.5 <noreply@anthropic.com>`). Integrate by fast-forward or merge commit, never squash.
+- **GitHub API budget:** 5,000 requests per hour, shared by every session on the account. It ran out on 2026-11-30.
+  - Check it with `gh api rate_limit -q .resources.core` (this call is free).
+  - Poll runs no faster than `--interval 120`.
+  - `repomod ci refresh` pauses on its own while 1,500 or fewer requests remain; let it pause.
+- **Hands off:**
+  - kache's own CI was optimized in another session; do not change kache's workflows.
+  - ctrs is being improved by another agent; do not touch it.
+- **Delegation:** follow the `orchestrate` skill. If the `pi-subagent-bridge` MCP tools report a stale server, use its CLI:
+  1. `pi-subagent-bridge model-check WORKTREE worker`.
+  2. `pi-subagent-bridge start WORKTREE TITLE worker SCOPE.json BRIEF.md`. In the scope JSON, `stop_on` is one string, not a list.
+  3. Run the printed `watch` command in the background.
+  4. Read the result with `pi-subagent-bridge status WORKTREE SESSION`.
+  5. Review the diff yourself. Workers cannot run docker on the owner's Mac, so a worker's CI change is unproven until a hosted run passes.
+- **How to measure a CI change:** the before numbers come from `uv run repomod ci rank`.
+  1. Push and let the run finish. This is the cold run; it must pass, because `actions/cache` saves only from a green job.
+  2. Confirm the cache entry exists at a plausible size: `gh api repos/OWNER/REPO/actions/caches --jq '.actions_caches[]|[.key,.size_in_bytes]'`.
+  3. Rerun the same run with `gh run rerun RUN -R OWNER/REPO`. This is the warm run.
+  4. Read each attempt's step times from `gh api repos/OWNER/REPO/actions/runs/RUN/attempts/N/jobs`.
+
+  The `optimize-ci` skill in `~/usr` lists the silent cache failures found so far; read it before any cache change.
+
+### Step 1: ghostty warm measurement (CI4)
+
+State:
+- `d67649370f01107ff90280cce41ff41a105a4964` is on ghostty `main`. The owner approved applying it, and it was fast-forwarded and pushed.
+- Its cold runs were in progress when the session paused: `lint` run 46521751194 and `test` run 46521751890, both at attempt 1.
+- Neither has been rerun.
+
+Do:
+1. Wait for both runs to finish: `gh run watch RUN -R joshuarli/ghostty --exit-status --interval 120`. If either failed, read `gh run view RUN -R joshuarli/ghostty --log-failed`. Fix the cause in a ghostty commit on `main`. ghostty takes no pull requests, and the owner approved direct pushes for this lane. Then go back to item 1.
+2. Confirm the cache entries `zig-test-…` and `zig-lint-…` exist with the cache command above. If they are missing, check the post-job "Restore and save Zig cache" log for the reason.
+3. Rerun both runs once: `gh run rerun 46521751194 -R joshuarli/ghostty` and `gh run rerun 46521751890 -R joshuarli/ghostty`.
+4. Compare attempt 1 with attempt 2 for the `test` and `lint` steps and jobs.
+5. Record the result. Replace the ghostty sentence in Status with the before and after numbers. The before numbers were: default-branch p90 38.2 min; critical job `test / test` p90 27.6 min; `make test` step 13.6 min in job 141505749580. If warm is not faster, record that, and open a ghostty `TODO.md` ticket with the measured step times.
+
+### Step 2: finish CI1 and commit the first snapshot
+
+State:
+- `repomod ci refresh` collects 7 days by default.
+- The collector also fetches the 30 days before the range, which serves the fallback for quiet repositories.
+- A partial dataset may exist under `.work/ci-report/data/`. `.work/` is disposable, so do not rely on it.
+
+Do:
+1. Run `uv run repomod ci refresh` from the canonical checkout, in the background. It can pause for close to an hour on the rate limit.
+   - Done when it prints `wrote .work/ci-report/data/fleet-SINCE-UNTIL`.
+   - If it reports a held lock and `pgrep -fl "cli.mts backfill"` shows nothing, delete the `.backfill.lock` file it names and rerun.
+2. Run `uv run repomod ci rank --limit 25` and keep the table for the commit body.
+3. Run `uv run repomod ci snapshot`. It writes `fleet/ci/v1/index.json` with public repositories and anonymous fleet totals.
+4. Check that no private repository name appears: every key under `repositories` must be public in the dataset manifest.
+5. Commit `fleet/ci/v1/index.json` alone as `feat(fleet): record the first fleet CI snapshot`. Put the top-10 rank table in the body.
+6. In Status, mark CI1 done with that commit and name the five slowest repositories.
+
+### Step 3: CI6, one fleet-wide kache cache (the largest lever)
+
+Why: on 2026-11-30, 38 of 62 Rust repositories with CI persisted no compile cache, and only 3 mentioned kache. img's fix cut its slowest Linux job from 927 s to 212 s warm. The design below is decided; follow it.
+
+Design:
+- **Home: buildlib.** It is the fleet's tool provisioning layer, and its action pin is already policed by `buildlib-usage`. Do not put this in the kache repository.
+- **Install kache through buildlib.** buildlib's tool table (`src/buildlib/tools.py`, the `ToolSpec` list) has no `kache` entry. img installs kache with a hand-written script, `scripts/install-ci-kache`.
+  - Add a `ToolSpec` for `joshuarli/kache`. The release has two binaries, `kache` and `kache-engine`, each a zip per target, for example `kache-aarch64-apple-darwin.zip`. Model the spec on an existing multi-binary or zip entry, or add the archive kind with a test.
+  - Then any consumer can lock it in `.github/tools.lock.json` and install it with `buildlib/setup` and `tools: kache`.
+- **Two composite actions next to `setup/`:**
+  - `kache-restore` sets `RUSTC_WRAPPER=kache` and `KACHE_CACHE_DIR`. It restores with `actions/cache/restore`:
+    - key `kache-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-TARGET-${{ hashFiles('Cargo.lock','rust-toolchain.toml') }}-${{ github.sha }}`;
+    - restore-keys: the same key without the SHA, then without the hash.
+  - `kache-save` runs `kache daemon stop` as the user that ran the builds, and fails if the store is empty. For a container job, it first runs `sudo chown -R "$(id -u):$(id -g)"` on the store. It then saves with `actions/cache/save`. Consumers call it as the last step.
+  - Composite actions have no post step, which is why save is a separate action.
+- **Container jobs** mount the store into the container and pass `-e KACHE_CACHE_DIR`. See img's `.github/workflows/ci.yml` and `scripts/ci-check` after joshuarli/img#24.
+- **Buildx image caches** in those jobs use `mode=min` unless intermediate layers are expensive. `mode=max` filled img's 10 GB quota.
+
+Do:
+1. In a worktree of `laputa-systems/buildlib`:
+   - Add the kache `ToolSpec` with a test that installs it from a lock fixture.
+   - Add both actions, a README section, and a test workflow job that builds a small crate twice and asserts the second build's kache hit count is above 0 (`kache stats` or its JSON equivalent; check `kache --help`).
+   - Release buildlib per its `docs/` release procedure. Add the new action SHA to `fleet/policy/actions.toml` in stuff.
+2. In stuff, add a repomod rule, `compile-cache`, under `repomod/rules/`, registered like the existing rules:
+   - It reports a workflow job in a repository with `Cargo.toml` that runs `cargo`, or a `make` target that runs it, without `buildlib/kache-restore` and `buildlib/kache-save`.
+   - Reuse the workflow parsing of an existing workflow rule such as the one behind `buildlib-usage`.
+   - Add tests with a passing and a failing workflow fixture.
+   - Then `uv run repomod lint --rule compile-cache` lists the fleet's findings. Record the count in Status.
+3. Add a fixer that inserts the two steps, following [policy development](policy-development.md) for validated file plans.
+4. Roll out with `uv run repomod fix --rule compile-cache --repo OWNER/REPO`, five repositories at a time, slowest first by `repomod ci rank`.
+   - Skip kache and ctrs.
+   - For each pull request, do the cold and warm measurement above, and paste the before and after table into the pull request body.
+   - If a repository's warm run is not faster, stop its rollout and diagnose before continuing.
+5. Done when `uv run repomod lint --rule compile-cache` has no unexempted findings and Status records the fleet's change in `repomod ci rank`.
+
+### Step 4: the other CI slices
+
+Do these after Step 3's rollout is under way; each is independent.
+- **CI3, more lint rules.** Read the CI3 row in Sequence and add one rule at a time, each with fixture tests:
+  1. A Python repository runs pytest without pytest-parallel.
+  2. A Python test makes a network call without `@pytest.mark.enable_network`. Start with a static check for the marker's absence around `socket`, `urllib`, `requests` and `httpx` imports in tests, and record what it cannot see.
+  3. A cache is read (`cache-from`, or `actions/cache/restore` alone) but never written.
+- **CI7, flake classification**, in `repomod/ci.py`.
+  - A commit is flaky when one workflow on it has a failed attempt and a later attempt on the same SHA that succeeded. The collector's run records carry `attempt`; check that every attempt is kept before relying on it.
+  - Count flaky commits per repository, show a flake rate column in `ci rank`, and add `flaky` to the snapshot under `default_branch`. Bump the snapshot schema to 3 with a breaking-change footer.
+- **CI5, regression gate.** Add `repomod ci check --baseline fleet/ci/v1/index.json`.
+  - It fails when a sufficient repository's default-branch time-to-green p90 rises by more than the larger of 20% or 2 minutes, and it is not explained by flakes (CI7).
+  - Ask the owner to confirm the threshold before wiring it into stuff CI.
+
+### Step 5: owned stack integration
+
+- **OS1, more runtime pairs.** The method that worked for git-build → `stuff#ci` (commit `53bd1e16268`):
+  1. Find a consumer whose code or tests execute the producer's command at runtime. grep for `subprocess`, `Command::new` and the like. Strings that only name paths do not count: kache's `"git"` strings are Cargo-home paths, so kache is not a git consumer.
+  2. Add the producer's entry to the consumer's `.github/tools.lock.json`. Copy it from `docker/owned-tools/tools.lock.json` or use `buildlib tools lock`. Add the tool to that job's `buildlib/setup` `tools:` list.
+  3. Add a step that fails unless `command -v TOOL` resolves under `$RUNNER_TEMP/laputa-tools/` and `TOOL --version` matches the lock. Copy the "prove the tests run on owned git" step in `.github/workflows/ci.yml`.
+  4. Add the canary to `fleet/upgrades.toml` with a reason, and run `uv run repomod upgrades validate`.
+  5. Prove it on a hosted run, and record the run ID in Status.
+  - Candidates come from Step 5's OS6 list and from the "How the loops close" section of `docs/stack.md`.
+  - git-build has no HTTPS, so owned git can only serve local operations, after checkout.
+- **OS2, selection rule.** Add a repomod rule that reports a workflow step running an owned producer's command (git, cmake, python3, node, clang, rg, fd, jaq and the like) when the job did not install it through `buildlib/setup`, because the runner's preinstalled copy then stands in. Take the producer list from `fleet/policy/owned-tools.toml`.
+- **OS3:** a documented buildlib command that installs a repository's `.github/tools.lock.json` locally. `buildlib tools install --lock .github/tools.lock.json TOOL...` already prints bin directories; a weaker form is to document that, plus a `scripts/setup-dev` example.
+- **OS4:** a smoke test in `docker/owned-tools/` that builds and tests a small real Rust crate through kache with owned git, LLVM and mold inside the image. Run it in the image publication path, so a failure blocks approval in `fleet/policy/owned-tools-image.toml`.
+- **OS5, OS6 and OS7:** follow their rows in Sequence. For OS6, the missing canaries found on 2026-11-30 are:
+  - kache → chromium-build and bctl;
+  - zig-build → tf;
+  - ffmpeg-build → play;
+  - graviola → python-build;
+  - mold → its consumers.
+
+### Needs the owner
+
+- **`docs/stack.md` corrections.** The owner wrote this document. These edits were offered and not yet approved, so ask before editing:
+  1. "No silent fallback" overclaims until OS2 lands.
+  2. The loops lack declared canaries (OS6).
+  3. Line 411 still says `--days 30` and default-branch-only ranking.
+  4. "Current state" duplicates this Status.
+  5. The hand-copied counts go stale.
+- **Duplicate commits on `stuf-147`.** The other session's branch carries three roadmap commits from this work that were also cherry-picked onto `main`: `2a901f5b6da`, `d6fc010d057` and `7a8739a6039`. Git drops identical patches when that branch rebases onto `main`. If they conflict instead, keep `main`'s text.
+- **ghostty owned Zig.** ghostty's lint and test jobs still download upstream Zig, though `laputa-systems/zig-build` is the owned producer. The pending branch `lane/ot7-owned-tools` covers only `release.yml`.
 
 ## Charter
 
