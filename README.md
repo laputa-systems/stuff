@@ -1,9 +1,52 @@
 # stuff
 
-Infrastructure for every repository I maintain:
+Infrastructure for a self-hosted, reproducible software stack.
+
+`stuff` is the distribution and fleet layer. It publishes the packages and images the stack
+consumes, manages the repositories that produce them, and runs the shared host stack. The rest of
+the stack runs from a musl Linux distribution and its libc, through owned C/C++, Rust, Python, and
+Node toolchains, up to Chromium and the applications built on it.
+
+## The stack
+
+The stack is one dependency graph, not a collection of repositories. Each layer is written, forked,
+mirrored, or pinned by the fleet, and the layer above consumes it through a locked, digest-verified
+artifact. "Owned" means the source, build, release, and pin are controlled in the fleet. An upstream
+project is replaced only when it cannot meet the contract, and then as a maintained fork with a
+tracked patch stack.
+
+| Layer | What it contains |
+| --- | --- |
+| Host and install | `~/usr`: dotfiles, macOS/Alpine provisioning, `sh sync`, pinned installers, harness switches, skills, worktree lifecycle |
+| OS and userland | Laputa, XSH, `crabc`, Tinyland, Asterinas, Millipede |
+| Virtualization and browsers | `ctrs`, `bctl`, `shadowdriver` |
+| Toolchain and build | `llvm-prebuilt-musl`, `kache`, `ccache`, `gluon`, `cmake-build`, `git-build`, `ssh-build`, `buildlib` |
+| Language runtimes | `python-build`, `node-build`, `ffmpeg-build`, `pi-build`, `zig-build` |
+| Libraries | `smolith`, `rustls`, `webpki`, `graviola`, compression, fonts, storage, verification, testing |
+| Distribution | these registries and the OpenOrange host stack |
+| Fleet automation | `repomod`, `fleet/` policy, `github-actions-report` |
+| Applications | Hosted products, browser/desktop/media tools, personal products |
+
+The dogfooding is deliberate:
+
+- `llvm-prebuilt-musl` builds Rust and C/C++; `kache` makes it fast; Chromium is the stress test;
+  `bctl` runs the result.
+- `rustls`, `graviola`, and `webpki` feed `python-build`'s TLS; `python-build` feeds `buildlib`,
+  `repomod`, CI, and every Python consumer.
+- `stuff` publishes the `buildlib` wheel, crates, npm packages, wheels, and OCI images; `usr`
+  installs them; the fleet consumes them.
+- `repomod` inventories the graph, plans upgrades in dependency order, and keeps the fleet green.
+
+The catalog holds 141 entries today: 43 tagged `IGNORE`, 98 active, including 35 fork entries
+(11 diverged), 10 build repositories, and 11 applications. The current work is about keeping that
+graph maintainable at critical mass: CI critical-path reduction, the musl/macOS platform floor,
+dependency-ordered upgrades, and the shared policy that keeps owned producers on the path. Read
+[the stack](docs/stack.md) for the full map.
+
+## What this repository owns
 
 - **Registries:** four package registries with one publisher, for Cargo, npm, Python wheels, and
-  OCI images. The rest of this README covers them.
+  OCI images, plus the static artifact mirror. The registries section below covers them.
 - **[repomod](docs/fleet.md):** manages the repository fleet in `fleet/catalog.toml`. It syncs
   checkouts, checks policy and opens pull requests for fixes, releases binaries, and keeps a
   dependency inventory with a dashboard (`make deps`) that shows what the fleet depends on, who
@@ -33,7 +76,7 @@ Publication prerequisites, configuration, credentials, and operations are in [do
 
 The aggregate catalog is at [stuff.17166969.xyz](https://stuff.17166969.xyz).
 Cargo downloads use `crates-blobs.17166969.xyz`; OCI blobs use `oci-blobs.17166969.xyz`.
-Each registry activates its own generation through `current`; publishing one does not republish another. The static artifact mirror re-hosts pinned upstream artifacts homogenized to zip; see [PUBLISHING.md](docs/PUBLISHING.md#publish-the-static-mirror).
+Each registry activates its own generation through `current`; publishing one does not republish another. The static artifact mirror re-hosts pinned upstream artifacts homogenized to tar.xz; see [PUBLISHING.md](docs/PUBLISHING.md#publish-the-static-mirror).
 
 ```sh
 stuff publish cargo -p my-crate

@@ -23,6 +23,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 
 | Topic | Owner |
 | --- | --- |
+| The stack map, its layers, and how they dogfood | [docs/stack.md](docs/stack.md) |
 | Publishing, credentials, state, deployment, recovery | [docs/PUBLISHING.md](docs/PUBLISHING.md); native implementation in `crates/stuff/src/publish/` |
 | Cargo archive and Python oracle | [crates/mycrates/AGENTS.md](crates/mycrates/AGENTS.md) |
 | Cargo formats and shared catalog schema | [docs/mycrates-contracts.md](docs/mycrates-contracts.md) |
