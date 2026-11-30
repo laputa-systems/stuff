@@ -160,6 +160,7 @@ bin = ["dotfiles/base/.local/bin", "dotfiles/darwin/.local/bin", "dotfiles/linux
 
 [producers."joshuarli/usr".commands]
 "agent-instructions.py" = { exempt = "SessionStart hook that must print only the selected contract" }
+agent-mail = { gap = "help has no owned-tool footer" }
 bash = { exempt = "shim that executes the real bash; its help belongs to bash" }
 claude-api = { exempt = "harness launcher; arguments, including --help, pass through to the launched harness" }
 claude-ds = { exempt = "harness launcher; arguments, including --help, pass through to the launched harness" }
@@ -169,6 +170,7 @@ claude-or = { exempt = "harness launcher; arguments, including --help, pass thro
 codex-or = { exempt = "harness launcher; arguments, including --help, pass through to the launched harness" }
 cpu-guard = { help = { source = "dotfiles/base/.local/bin/cpu-guard", test = "dotfiles/cpu-guard-test.py" } }
 decide = { help = { source = "tools/decide/src/decide.py", test = "tools/decide/tests/test_decide.py" } }
+docker = { exempt = "launcher for ctrs client; its help ends with joshuarli/ctrs's owned-tool footer, where docker gaps are filed (dotfiles/ctrs-docker-test.py)" }
 dsh = { exempt = "harness launcher; arguments, including --help, pass through to the launched harness" }
 ecount = { help = { source = "dotfiles/base/.local/bin/ecount", test = "dotfiles/owned-help-test.sh" } }
 encode = { exempt = "personal host or media helper, not an agent-facing tool" }
