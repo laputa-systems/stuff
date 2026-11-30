@@ -206,6 +206,11 @@ invoke Cargo directly. Existing caches, cross-compilation, matrices, and contain
 manual plan. Run a successful cold job and confirm that the store was saved before rerunning the
 same commit to measure a warm job.
 
+`owned-command-selection` reports a hosted job that invokes a declared owned command before
+an unconditional pinned `buildlib/setup` step selects the producer release from a repository lock.
+It checks literal command starts on shell lines. Commands inside scripts, evaluated shell syntax,
+and container jobs still need runtime canaries. The rule reports warnings while coverage grows.
+
 Catalog-backed fixes preserve action subpaths, refuse major changes and downgrades, and do not
 treat an unlabeled SHA as approval. The bounded checker is not a complete implementation of
 GitHub's workflow validator; dynamic and unsupported syntax remain outside its coverage claims.
