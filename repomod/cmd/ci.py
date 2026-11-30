@@ -1,0 +1,211 @@
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from repomod import paths
+
+from . import common
+
+if TYPE_CHECKING:
+    from repomod.ci import Dataset, RepositoryCI
+
+_RATE_RESERVE = 1500
+_COLLECTOR = "joshuarli/github-actions-report"
+
+
+def _data_root() -> Path:
+    return paths.WORK / "ci-report" / "data"
+
+
+def _collector() -> Path:
+    from repomod import catalog as catalog_module
+
+    override = os.environ.get("CI_REPORT_REPO")
+    if override is not None and override != "":
+        root = Path(override)
+    else:
+        catalog = common.default_catalog()
+        root = catalog_module.repository_path(catalog, catalog_module.find_repository(catalog, _COLLECTOR))
+    cli = root / "src" / "cli.mts"
+    if not cli.is_file():
+        raise ValueError(f"missing {cli}; run `uv run repomod sync --repo {_COLLECTOR}` or set CI_REPORT_REPO")
+    return cli
+
+
+def _refresh(args: argparse.Namespace) -> int:
+    if args.days < 1:
+        raise ValueError("--days must be positive")
+    cli = _collector()
+    catalog = common.default_catalog()
+    repositories = sorted(str(repository.id) for repository in catalog.repositories)
+    until = dt.datetime.now(dt.UTC).date() + dt.timedelta(days=1)
+    since = until - dt.timedelta(days=args.days)
+    work = paths.WORK / "ci-report"
+    work.mkdir(parents=True, exist_ok=True)
+    listing = work / "repos.txt"
+    listing.write_text("".join(f"{name}\n" for name in repositories), encoding="utf-8")
+    dataset = f"fleet-{since.isoformat()}-{until.isoformat()}"
+    data = _data_root()
+    subprocess.run(
+        [
+            "node", str(cli), "backfill", f"--dataset={dataset}", f"--repos-from={listing}",
+            f"--since={since.isoformat()}", f"--until={until.isoformat()}",
+            f"--rate-reserve={_RATE_RESERVE}", f"--data={data}",
+        ],
+        cwd=cli.parent.parent,
+        check=True,
+    )
+    if args.html:
+        subprocess.run(
+            ["node", str(cli), "build", f"--dataset={dataset}", f"--data={data}", f"--out={work / 'index.html'}"],
+            cwd=cli.parent.parent,
+            check=True,
+        )
+    print(f"wrote {data / dataset}")
+    return 0
+
+
+def _load(args: argparse.Namespace) -> tuple[Dataset, tuple[RepositoryCI, ...]]:
+    from repomod import ci
+
+    dataset = ci.load_dataset(args.data if args.data is not None else ci.latest_dataset(_data_root()))
+    return dataset, ci.rank(dataset, days=args.days)
+
+
+def _rank(args: argparse.Namespace) -> int:
+    dataset, ranked = _load(args)
+    rows = [item for item in ranked if item.commits > 0]
+    if args.limit is not None:
+        rows = rows[: args.limit]
+    if args.json:
+        common.print_json(
+            {
+                "dataset": str(dataset.path),
+                "until": dataset.until.isoformat(),
+                "repositories": {item.repository: item.to_json() for item in rows},
+            }
+        )
+        return 0
+    print(f"{'repository':40} {'commits':>7} {'p50':>7} {'p90':>7} {'queue90':>7} {'runner-min':>10}  critical job")
+    for item in rows:
+        critical = f"{item.critical.name} ({_minutes(item.critical.p90_seconds)})" if item.critical else "-"
+        print(
+            f"{item.repository:40} {item.commits:>7} {_minutes(item.time_to_green_p50):>7} "
+            f"{_minutes(item.time_to_green_p90):>7} {_minutes(item.queue_p90):>7} "
+            f"{item.runner_minutes:>10.0f}  {critical}"
+        )
+    return 0
+
+
+def _steps(args: argparse.Namespace) -> int:
+    from repomod import github
+    from repomod.types import RepoId
+
+    _dataset, ranked = _load(args)
+    entry = next((item for item in ranked if item.repository == args.repo), None)
+    if entry is None or entry.critical is None:
+        print(f"repomod: no default-branch CI for {args.repo} in the dataset", file=sys.stderr)
+        return 1
+    job = github.workflow_job(RepoId.parse(args.repo), entry.critical.job_id)
+    steps = []
+    for step in job.get("steps") or []:
+        if not isinstance(step, dict):
+            continue
+        started, completed = step.get("started_at"), step.get("completed_at")
+        seconds = None
+        if isinstance(started, str) and isinstance(completed, str):
+            seconds = (
+                dt.datetime.fromisoformat(completed) - dt.datetime.fromisoformat(started)
+            ).total_seconds()
+        steps.append({"number": step.get("number"), "name": step.get("name"), "seconds": seconds,
+                      "conclusion": step.get("conclusion")})
+    if args.json:
+        common.print_json({"repository": args.repo, "job": entry.critical.name, "url": job.get("html_url"),
+                           "steps": steps})
+        return 0
+    print(f"{args.repo}: {entry.critical.name} {job.get('html_url')}")
+    for step in sorted(steps, key=lambda item: -(item["seconds"] or 0)):
+        print(f"  {_minutes(step['seconds']):>7}  {step['name']}")
+    return 0
+
+
+def _snapshot(args: argparse.Namespace) -> int:
+    from repomod import ci
+
+    dataset, ranked = _load(args)
+    catalog = common.default_catalog()
+    visible = common.with_visibility(catalog.repositories)
+    public = [str(repository.id) for repository in visible if not repository.private]
+    since = dataset.since if args.days is None else max(dataset.since, dataset.until - dt.timedelta(days=args.days))
+    document = ci.snapshot(ranked, public, since, dataset.until)
+    target = paths.FLEET / "ci" / "v1" / "index.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"wrote {target.relative_to(paths.ROOT)}")
+    return 0
+
+
+def _minutes(seconds: float | None) -> str:
+    return "-" if seconds is None else f"{seconds / 60:.1f}m"
+
+
+def _ci(args: argparse.Namespace) -> int:
+    return {"refresh": _refresh, "rank": _rank, "steps": _steps, "snapshot": _snapshot}[args.operation](args)
+
+
+def register[P: argparse.ArgumentParser](commands: argparse._SubParsersAction[P]) -> None:
+    ci = commands.add_parser(
+        "ci",
+        epilog="Examples:\n  repomod ci refresh --days 30\n  repomod ci rank --limit 20",
+        help="collect, rank and snapshot fleet CI timings",
+    )
+    operations = ci.add_subparsers(dest="operation", required=True)
+    refresh = operations.add_parser(
+        "refresh",
+        epilog="Examples:\n  repomod ci refresh --days 30 --html",
+        help="backfill recent GitHub Actions timings for every catalogued repository",
+        description=(
+            "Run the owned github-actions-report collector into a new dataset under "
+            ".work/ci-report/data covering the last DAYS days through today."
+        ),
+    )
+    refresh.add_argument("--days", type=int, default=30, help="days of history to collect")
+    refresh.add_argument("--html", action="store_true", help="also build the offline HTML report")
+
+    def window(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--data", type=Path, metavar="PATH", help="dataset directory (default: newest)")
+        parser.add_argument("--days", type=int, help="rank only the last DAYS days of the dataset")
+
+    rank = operations.add_parser(
+        "rank",
+        epilog="Examples:\n  repomod ci rank --limit 20\n  repomod ci rank --json",
+        help="rank repositories by default-branch time-to-green from saved data, offline",
+        description=(
+            "Time-to-green is a default-branch push commit's earliest run creation to latest "
+            "completion; the critical job is the commit's slowest job."
+        ),
+    )
+    window(rank)
+    rank.add_argument("--limit", type=int, help="show only the slowest N repositories")
+    rank.add_argument("--json", action="store_true", help="write structured JSON to stdout")
+    steps = operations.add_parser(
+        "steps",
+        epilog="Examples:\n  repomod ci steps --repo joshuarli/kache",
+        help="fetch step timings of a repository's latest critical-path job",
+    )
+    window(steps)
+    steps.add_argument("--repo", required=True, metavar="OWNER/REPO", help="repository (required)")
+    steps.add_argument("--json", action="store_true", help="write structured JSON to stdout")
+    snapshot = operations.add_parser(
+        "snapshot",
+        epilog="Examples:\n  repomod ci snapshot --days 30",
+        help="write public repositories' CI aggregates to fleet/ci/v1/index.json",
+    )
+    window(snapshot)

@@ -446,15 +446,27 @@ dependency order, including maintained forks, from the plan described in
 
 ## CI timings
 
-`make ci-report` backfills GitHub Actions timings for every catalog repository with
-[github-actions-report](https://github.com/joshuarli/github-actions-report), then serves an offline
-report from `.work/ci-report`. Set `DAYS` for the first backfill; the default is 90. The collector
-pauses when 1,500 GitHub API requests remain. The report contains private repository names, so
-keep it local.
+`uv run repomod ci refresh --days 30` runs the owned
+[github-actions-report](https://github.com/joshuarli/github-actions-report) collector from its
+catalogued checkout, or from `CI_REPORT_REPO` when that is set. It writes a new dataset under
+`.work/ci-report/data/fleet-SINCE-UNTIL` covering the last 30 days through today for every
+catalogued repository. `--html` also builds the offline report, and `make ci-report` does both and
+serves the report. The collector pauses when 1,500 GitHub API requests remain. The datasets and
+the report contain private repository names, so keep them local.
 
-Later runs resume the saved date range and do not add newer days. To collect a new range, move
-`.work/ci-report/data` aside first. Rankings use default-branch runs for durations and all branches
-for runner minutes.
+These commands read the newest dataset offline:
+- `uv run repomod ci rank [--limit N] [--days N] [--json]` ranks repositories by default-branch
+  time-to-green.
+  - A commit's time-to-green runs from its earliest workflow run creation to its latest
+    completion, over successful and failed push runs.
+  - Its critical job is the commit's slowest job; the reported one is the job that is most often
+    slowest.
+  - Queue time (job creation to start) and runner minutes (all branches) are reported
+    separately.
+- `uv run repomod ci steps --repo OWNER/REPO` fetches step timings for the latest critical-path
+  job, one GitHub API call.
+- `uv run repomod ci snapshot` writes public repositories' aggregates to `fleet/ci/v1/index.json`.
+  Commit it, so `git diff` shows fleet CI progress.
 
 ## Push
 

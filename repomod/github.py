@@ -2552,3 +2552,10 @@ def workflow_run(repository: RepoId, run_id: int | str) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise GitHubError("GitHub returned invalid workflow run data")
     return data
+
+
+def workflow_job(repository: RepoId, job_id: int) -> dict[str, Any]:
+    data = _gh_json([f"repos/{repository.owner}/{repository.name}/actions/jobs/{job_id}"])
+    if not isinstance(data, dict):
+        raise GitHubError("GitHub returned invalid workflow job data")
+    return data

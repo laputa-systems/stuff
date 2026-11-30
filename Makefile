@@ -51,10 +51,10 @@ deps: ## Sync, snapshot, and serve the fleet dependency dashboard ([PORT=8765] [
 	@uv run repomod deps render --status $(if $(filter 1,$(PRIVATE)),--include-private)
 	@exec srv -p $(PORT) .work/dependencies/dashboard
 
-DAYS ?= 90
+DAYS ?= 30
 
-ci-report-build: ## Backfill fleet CI timings and build the offline report ([DAYS=90])
-	@uv run python tools/ci_report.py --days $(DAYS)
+ci-report-build: ## Backfill fleet CI timings and build the offline report ([DAYS=30])
+	@uv run repomod ci refresh --days $(DAYS) --html
 
 ci-report: ci-report-build ## Build and serve the fleet CI timing report ([DAYS=90] [PORT=8765])
 	@exec srv -p $(PORT) .work/ci-report

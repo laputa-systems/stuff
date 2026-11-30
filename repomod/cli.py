@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import override
 
 from repomod.catalog import CatalogError
+from repomod.cmd.ci import _ci
+from repomod.cmd.ci import register as register_ci
 from repomod.cmd.clean import _clean
 from repomod.cmd.deps import _deps
 from repomod.cmd.discover import _discover
@@ -421,6 +423,7 @@ def _parser() -> argparse.ArgumentParser:
     tool_substitute.add_argument("--json", action="store_true", help="write structured JSON to stdout")
 
     register_upgrades(commands)
+    register_ci(commands)
 
     topics = commands.add_parser(
         "topics",
@@ -487,6 +490,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "tools": _tools,
             "topics": _topics,
             "upgrades": _upgrades,
+            "ci": _ci,
         }
         return dispatch[args.command](args)
     except (CatalogError, PolicyError, GitError, GitHubError, OSError, ValueError) as error:
