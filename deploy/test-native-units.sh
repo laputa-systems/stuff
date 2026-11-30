@@ -50,6 +50,9 @@ rg -q 'after stuff-store' deploy/native/stuff-native.openrc || fail "native inst
 if rg -n '/var/lib/openorange|/run/openorange|network openorange|oo-store|oo\.slice|oo0' deploy/native docs/native-host.md deploy/replica-sync.sh; then
   fail "native definitions still use the retired host names"
 fi
+if rg -n 'X-OO-|OO_TAILSCALE_SOCKET|OO_IDENTITY_SOCKET|OO_WHOIS_TIMEOUT|oo-identity' deploy/native docs/native-host.md crates/stuff-worker/native; then
+  fail "native definitions still use the retired protocol names"
+fi
 if rg -n '/opt/openorange|oo-common|OO_BIN' "$guest"; then
   fail "guest Store still depends on the retired runtime"
 fi
