@@ -37,7 +37,7 @@ export STUFF_RELEASE="native-${stuff_release}"
 
 depend() {
 	need net
-	after oo-store
+	after stuff-store
 }
 
 start_pre() {

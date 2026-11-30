@@ -14,7 +14,7 @@
 #
 # Usage: replica-sync.sh [--interval SECONDS] [BUCKET...]
 #   Without --interval the buckets are synced once.
-#   With --interval the run repeats forever, which is how oo-replica-sync
+#   With --interval the run repeats forever, which is how stuff-replica-sync
 #   drives the 5-minute cadence.
 # Exit codes: 0 every bucket synced, 1 at least one bucket failed.
 set -eu
