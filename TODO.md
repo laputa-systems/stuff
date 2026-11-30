@@ -445,15 +445,6 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Fix with:** root-cause
 - **Effort:** S
 
-### STUF-141 · P2 · stuff CI fails on the owned-tools policy test for big-pile-of-zig
-
-- **Area:** fleet policy / owned tools
-- **Where:** `tests/repomod/test_owned_tools.py::test_repository_policy_is_valid_and_catalogued`; `fleet/catalog.toml` (`big-pile-of-zig` tagged `tool` in 1357b9222f); `fleet/policy/owned-tools.toml`
-- **Problem:** `big-pile-of-zig` carries the `tool` tag but has neither a producer entry nor a `not_applicable` reason, so the test fails and stuff's default-branch `ci` has been red since then (run 46462124764 at 0e377fdca6). The upgrade planner treats stuff as failing, which blocks every action whose canary is a stuff component, including the `fd`, `git-build`, `ffmpeg-build` and `python-build` upgrades.
-- **Recommendation:** Decide BPOZ's owned commands (its `./zig` launcher and app binaries) and add a producer entry with help integrations or gaps, or a `not_applicable` reason. Then rerun `make repomod-test`.
-- **Fix with:** owned-tools
-- **Effort:** S
-
 ### STUF-142 · P2 · Inventory extraction errors leave five repositories out of upgrade ordering
 
 - **Area:** dependency inventory
@@ -477,15 +468,6 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Fix with:** green
 - **Effort:** M
 
-### STUF-144 · P3 · slsk and oxish forks have no recorded upstream
-
-- **Area:** fleet/upgrades.toml tracking
-- **Where:** `joshuarli/slsk`, `laputa-systems/oxish`
-- **Problem:** Both are tagged `fork` and `fork-diverged`, but GitHub reports no parent and neither repository names its upstream. `upgrades graph` reports both as forks without a tracking policy, so upstream refreshes cannot be planned.
-- **Recommendation:** Record the upstream repository and sync strategy in each repository's AGENTS.md, then add a `[repos."OWNER/REPO".tracking]` entry.
-- **Fix with:** upgrade-the-world
-- **Effort:** S
-
 ### STUF-145 · P3 · big-pile-of-zig does not consume the owned Zig
 
 - **Area:** owned tools adoption
@@ -494,4 +476,3 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Recommendation:** Once zig-build publishes a qualified release, have BPOZ vendor it in place of the official archives. Record the producer revision in `qualified.lock.json`.
 - **Fix with:** owned-tools
 - **Effort:** M
-

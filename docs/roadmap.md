@@ -4,7 +4,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-- Upgrade planning (UP): UP1–UP7 landed on 2026-11-30, documented in [upgrade planning](upgrades.md). The real read-only plan is `1171eb0a910b336e`, recorded in the [campaign](#campaign-upgrade-planning) with its blockers. The fleet-wide upgrade is the next run of the rewritten `upgrade-the-world` skill. Its baseline blockers are filed as STUF-141 to STUF-145, led by stuff's own red CI (STUF-141).
+- Upgrade planning (UP): UP1–UP7 landed on 2026-11-30, documented in [upgrade planning](upgrades.md). The real read-only plan is `1171eb0a910b336e`, recorded in the [campaign](#campaign-upgrade-planning) with its blockers. The fleet-wide upgrade is the next run of the rewritten `upgrade-the-world` skill. stuff's red CI was repaired on 2026-11-30: big-pile-of-zig lost its mistaken `tool` tag, and seven recently catalogued repositories gained owned-tool coverage entries. slsk and oxish gained tracking from their `upstream` remotes. stats stays blocked until its CI is green and `exempt-ci` comes off. Remaining blockers: STUF-142, STUF-143 and STUF-145.
 - The [2026-11-28 fleet release](#fleet-release-of-2026-11-28) is in progress. Stuff is installed from the verified release. Remaining work covers hosted releases, owned-tool pin qualification, and Chromium runner capacity.
 - Native migration (NM): active since 2026-11-26. Production Stuff reads and publication authority run on the [native host](native-host.md) with no OpenOrange app, Rivet or Engine on their path (reads since 04:49 UTC, authority since the 05:14 handoff). The guest's `oo-engine`, old `oo-app.stuff` units and images and Lisa's 18491 forward were removed at 15:55 UTC on 2026-11-26 by owner decision, before the 24 h window ended. Open: NM7 (24 h observation, GC resume, Rust-serving decision). Migration-induced failure windows are recorded in the campaign and halt any further reload-based change. Resume from [Campaign: Native Stats and Stuff](#campaign-native-stats-and-stuff).
 - State: Owned tools first closed 2026-11-26. Acceptance passes: `uv run repomod lint --rule owned-tool-substitution --rule buildlib-usage` returns 0 findings fleet-wide, and `make repomod-lint` plus `make repomod-test` pass (1818 passed, 5 skipped). The principle and generated producer table stay in [docs/fleet.md](fleet.md#owned-tools-first); residual upstream installs are reasoned exemptions in `fleet/policy/owned-substitutes.toml`, each linked to an open producer ticket (STUF-117, STUF-123, STUF-126, STUF-127, STUF-128, STUF-129).
@@ -71,7 +71,7 @@ Upgrade the fleet in dependency order: foundations first, then their consumers, 
 The inventory and graph:
 - **Graph:** 146 nodes and 215 edges, of which 186 are observed, 1 is declared (zig-build's run-time LLVM revision) and 28 are canaries.
 - **Substitution and upstream:** 98 substitution opportunities are kept apart from consumption, and 96 upstream source inputs are recorded.
-- **Coverage:** 39 complete and 55 partial repositories; 42 excluded by the catalog IGNORE tag; 5 failed (STUF-142). slsk and oxish are forks without a recorded upstream (STUF-144).
+- **Coverage:** 39 complete and 55 partial repositories; 42 excluded by the catalog IGNORE tag; 5 failed (STUF-142). slsk and oxish were forks without a recorded upstream, since tracked as merges onto michel/soulseek-rs and djc/oxish.
 - **Cycles:** two, both explained as bootstraps:
   - **python:** buildlib's bootstrap and CI run python-build's CPython, and python-build builds with the buildlib wheel.
   - **llvm-image:** llvm-prebuilt-musl's `docker/build.Dockerfile` builds inside the owned-tools image, which packages LLVM and cmake. cmake-build's Linux builds use the owned clang, and llvm-prebuilt-musl's macOS build uses the owned cmake. Per target, the llvm and cmake edge disappears, but the image edge remains on Linux.
@@ -81,7 +81,7 @@ The plan:
 - **Actions:** 72, of which 16 are eligible, 1 is waiting and 55 are blocked.
 - **Eligible now:** 12 fork refreshes (gh, ghostty, syncthing, ast-grep, bbtree, harfrust, jaq, rage, rawzip, rust-brotli, rust-fontconfig and zlib-rs), the crabtables, graviola and ptytest upgrades, and buildlib's bootstrap stage.
 - **Blocker causes:**
-  - stuff's red CI (STUF-141). It blocks the canaries at `stuff#ci` and `stuff#owned-tools-image`, and through them the fd, git-build, ffmpeg-build and python-build actions.
+  - stuff's red CI, since repaired. It blocked the canaries at `stuff#ci` and `stuff#owned-tools-image`, and through them the fd, git-build, ffmpeg-build and python-build actions.
   - Missing default-branch CI on 13 forks, including rustls and webpki (STUF-143), which blocks python-build's bootstrap.
   - Conflicting PRs in mdevd-rs, pytest-parallel, stats and toolbox.
   - The five failed inventories.

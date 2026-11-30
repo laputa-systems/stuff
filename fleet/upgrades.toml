@@ -389,6 +389,16 @@ strategy = "merge"
 upstream = "sourcefrog/cargo-mutants"
 reason = "Two maintained commits"
 
+[repos."joshuarli/slsk".tracking]
+strategy = "merge"
+upstream = "michel/soulseek-rs"
+reason = "fork-diverged with 127 maintained commits over upstream develop; the checkout's upstream remote names it, GitHub records no parent"
+
+[repos."laputa-systems/oxish".tracking]
+strategy = "merge"
+upstream = "djc/oxish"
+reason = "fork-diverged with 12 maintained commits; the checkout's upstream remote names it, GitHub records no parent"
+
 [repos."laputa-systems/aeneas".tracking]
 strategy = "fast-forward"
 upstream = "AeneasVerif/aeneas"
