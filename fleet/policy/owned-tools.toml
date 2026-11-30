@@ -90,7 +90,7 @@ upstream = "rui314/mold"
 
 [producers."joshuarli/mold".commands]
 "ld.mold" = { exempt = "linker alias of mold; mold --help is its support route" }
-mold = { gap = "help is not migrated" }
+mold = { help = { source = "elf/cmdline.rs", test = "elf/cmdline.rs" } }
 
 [producers."joshuarli/nanoshop"]
 

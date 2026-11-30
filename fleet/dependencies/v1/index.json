@@ -102,8 +102,8 @@
    "state": "complete"
   },
   "joshuarli/mold": {
-   "commit": "be9f2c3bcc2426877da28133d388445df9fab62f",
-   "inputs_fingerprint": "895a55693f8a56fe6e61713e955f60039e0cb6dd217c93e6d7cd8d53aea3d9d7",
+   "commit": "88db2abc4e255b1b6cab178c43001ecad14b8100",
+   "inputs_fingerprint": "d28f615ea87e10c42dc993ae0337d1123f7ce73d92acc320927534c995c7793b",
    "state": "complete"
   },
   "joshuarli/nanoshop": {
