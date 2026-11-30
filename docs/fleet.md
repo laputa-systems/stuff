@@ -446,10 +446,10 @@ dependency order, including maintained forks, from the plan described in
 
 ## CI timings
 
-`uv run repomod ci refresh --days 30` runs the owned
+`uv run repomod ci refresh` runs the owned
 [github-actions-report](https://github.com/joshuarli/github-actions-report) collector from its
 catalogued checkout, or from `CI_REPORT_REPO` when that is set. It writes a new dataset under
-`.work/ci-report/data/fleet-SINCE-UNTIL` covering the last 30 days through today for every
+`.work/ci-report/data/fleet-SINCE-UNTIL` covering the last 7 days through today (`--days N` widens it) for every
 catalogued repository. `--html` also builds the offline report, and `make ci-report` does both and
 serves the report. The collector pauses when 1,500 GitHub API requests remain. The datasets and
 the report contain private repository names, so keep them local.

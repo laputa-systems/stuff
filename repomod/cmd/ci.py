@@ -163,20 +163,20 @@ def _ci(args: argparse.Namespace) -> int:
 def register[P: argparse.ArgumentParser](commands: argparse._SubParsersAction[P]) -> None:
     ci = commands.add_parser(
         "ci",
-        epilog="Examples:\n  repomod ci refresh --days 30\n  repomod ci rank --limit 20",
+        epilog="Examples:\n  repomod ci refresh\n  repomod ci rank --limit 20",
         help="collect, rank and snapshot fleet CI timings",
     )
     operations = ci.add_subparsers(dest="operation", required=True)
     refresh = operations.add_parser(
         "refresh",
-        epilog="Examples:\n  repomod ci refresh --days 30 --html",
+        epilog="Examples:\n  repomod ci refresh --html\n  repomod ci refresh --days 30",
         help="backfill recent GitHub Actions timings for every catalogued repository",
         description=(
             "Run the owned github-actions-report collector into a new dataset under "
             ".work/ci-report/data covering the last DAYS days through today."
         ),
     )
-    refresh.add_argument("--days", type=int, default=30, help="days of history to collect")
+    refresh.add_argument("--days", type=int, default=7, help="days of history to collect")
     refresh.add_argument("--html", action="store_true", help="also build the offline HTML report")
 
     def window(parser: argparse.ArgumentParser) -> None:
@@ -205,7 +205,7 @@ def register[P: argparse.ArgumentParser](commands: argparse._SubParsersAction[P]
     steps.add_argument("--json", action="store_true", help="write structured JSON to stdout")
     snapshot = operations.add_parser(
         "snapshot",
-        epilog="Examples:\n  repomod ci snapshot --days 30",
+        epilog="Examples:\n  repomod ci snapshot",
         help="write public repositories' CI aggregates to fleet/ci/v1/index.json",
     )
     window(snapshot)
