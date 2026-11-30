@@ -42626,9 +42626,9 @@
  "repository": "joshuarli/stats",
  "schema": 1,
  "tags": [
+  "app",
   "exempt-ci",
   "javascript",
-  "openorange",
   "rust",
   "typescript"
  ]
