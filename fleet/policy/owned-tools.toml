@@ -28,7 +28,7 @@ bctl = { help = { source = "crates/bctl/src/help.rs", test = "crates/bctl/tests/
 [producers."joshuarli/ctrs"]
 
 [producers."joshuarli/ctrs".commands]
-ctrs = { gap = "primary help does not print the owned-tool footer yet" }
+ctrs = { help = { source = "crates/ctrs/src/main.rs", test = "crates/ctrs/tests/help.rs" } }
 ctrs-init = { exempt = "runs as PID 1 inside containers; ctrs --help is its support route" }
 
 [producers."joshuarli/defuddle-rs"]
