@@ -4,7 +4,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-- Upgrade planning (UP): opened 2026-11-30 as immediate work. Nothing is implemented yet. Start with UP1. Resume from [Campaign: Upgrade planning](#campaign-upgrade-planning). This campaign delivers the tooling, the seeded manifest and a read-only fleet plan. The fleet-wide upgrade happens later, in a separate run of the rewritten `upgrade-the-world` skill.
+- Upgrade planning (UP): UP1–UP7 landed on 2026-11-30, documented in [upgrade planning](upgrades.md). The real read-only plan is `1171eb0a910b336e`, recorded in the [campaign](#campaign-upgrade-planning) with its blockers. The fleet-wide upgrade is the next run of the rewritten `upgrade-the-world` skill. Its baseline blockers are filed as STUF-141 to STUF-145, led by stuff's own red CI (STUF-141).
 - The [2026-11-28 fleet release](#fleet-release-of-2026-11-28) is in progress. Stuff is installed from the verified release. Remaining work covers hosted releases, owned-tool pin qualification, and Chromium runner capacity.
 - Native migration (NM): active since 2026-11-26. Production Stuff reads and publication authority run on the [native host](native-host.md) with no OpenOrange app, Rivet or Engine on their path (reads since 04:49 UTC, authority since the 05:14 handoff). The guest's `oo-engine`, old `oo-app.stuff` units and images and Lisa's 18491 forward were removed at 15:55 UTC on 2026-11-26 by owner decision, before the 24 h window ended. Open: NM7 (24 h observation, GC resume, Rust-serving decision). Migration-induced failure windows are recorded in the campaign and halt any further reload-based change. Resume from [Campaign: Native Stats and Stuff](#campaign-native-stats-and-stuff).
 - State: Owned tools first closed 2026-11-26. Acceptance passes: `uv run repomod lint --rule owned-tool-substitution --rule buildlib-usage` returns 0 findings fleet-wide, and `make repomod-lint` plus `make repomod-test` pass (1818 passed, 5 skipped). The principle and generated producer table stay in [docs/fleet.md](fleet.md#owned-tools-first); residual upstream installs are reasoned exemptions in `fleet/policy/owned-substitutes.toml`, each linked to an open producer ticket (STUF-117, STUF-123, STUF-126, STUF-127, STUF-128, STUF-129).
@@ -66,7 +66,29 @@ Use the [fleet-release skill](../.agents/skills/fleet-release/SKILL.md) to resum
 
 Upgrade the fleet in dependency order: foundations first, then their consumers, using our own outputs at every step. repomod should be able to explain and enforce why a particular consumer is ready to use a particular new foundation, based on identifiable source and artifact evidence. A hierarchy that looks plausible but lacks this evidence does not meet the goal. Maintained forks and upstream source refreshes are in scope.
 
-State at `9a32d69136` (verified 2026-11-30):
+**Result (2026-11-30).** All seven slices landed, and the commit messages carry the verification. The real plan ran from synced checkouts, a fresh inventory and a fresh `repomod status --refresh` baseline, and produced byte-identical output on repeated runs.
+
+The inventory and graph:
+- **Graph:** 146 nodes and 215 edges, of which 186 are observed, 1 is declared (zig-build's run-time LLVM revision) and 28 are canaries.
+- **Substitution and upstream:** 98 substitution opportunities are kept apart from consumption, and 96 upstream source inputs are recorded.
+- **Coverage:** 39 complete and 55 partial repositories; 42 excluded by the catalog IGNORE tag; 5 failed (STUF-142). slsk and oxish are forks without a recorded upstream (STUF-144).
+- **Cycles:** two, both explained as bootstraps:
+  - **python:** buildlib's bootstrap and CI run python-build's CPython, and python-build builds with the buildlib wheel.
+  - **llvm-image:** llvm-prebuilt-musl's `docker/build.Dockerfile` builds inside the owned-tools image, which packages LLVM and cmake. cmake-build's Linux builds use the owned clang, and llvm-prebuilt-musl's macOS build uses the owned cmake. Per target, the llvm and cmake edge disappears, but the image edge remains on Linux.
+
+The plan:
+- **Targets:** 37, of which 14 are producers ahead of their consumers' pins and 23 are upstream refreshes.
+- **Actions:** 72, of which 16 are eligible, 1 is waiting and 55 are blocked.
+- **Eligible now:** 12 fork refreshes (gh, ghostty, syncthing, ast-grep, bbtree, harfrust, jaq, rage, rawzip, rust-brotli, rust-fontconfig and zlib-rs), the crabtables, graviola and ptytest upgrades, and buildlib's bootstrap stage.
+- **Blocker causes:**
+  - stuff's red CI (STUF-141). It blocks the canaries at `stuff#ci` and `stuff#owned-tools-image`, and through them the fd, git-build, ffmpeg-build and python-build actions.
+  - Missing default-branch CI on 13 forks, including rustls and webpki (STUF-143), which blocks python-build's bootstrap.
+  - Conflicting PRs in mdevd-rs, pytest-parallel, stats and toolbox.
+  - The five failed inventories.
+  - stats' CI exemption, which has no declared alternative validation.
+- **Not consumption:** big-pile-of-zig does not consume zig-build. It is recorded as a candidate-lock canary and an adoption gap (STUF-145).
+
+State at `9a32d69136`, before the campaign (verified 2026-11-30):
 
 - **The inventory misses owned-artifact locks.** It has 14 adapters (`repomod/dependencies/adapters/__init__.py`, `PARSER_VERSION = 9`), and none of them reads `tools.lock.json`, `sources.lock.json`, `bootstrap/python.lock` or `scripts/setup-dev.lock`. Readers for these files exist only in rules: `repomod/rules/tools_lock.py` (the lock paths `tools.lock.json`, `.github/tools.lock.json` and `tools/sync/tools.lock.json`, plus approved entries), `repomod/buildlib_pins.py`, `repomod/owned_tools_image.py` and `repomod/rules/build_repos.py`.
 - **`fix` cannot open a PR without auto-merge.** It always calls `github.ensure_fix_pull_request`, which enables auto-merge (`repomod/cmd/fix.py:189-204`).
@@ -83,7 +105,7 @@ State at `9a32d69136` (verified 2026-11-30):
   - `fleet/upgrades.toml` owns only what those files cannot supply: upstream tracking strategy, components, supplemental edges with evidence, qualification requirements, bootstrap seeds, platform applicability, holds and promotion strategy. It references catalog and policy keys and never copies versions, hashes or producer mappings.
   - The plan is generated. Run evidence records results.
 - **Conflicts.** Source evidence outranks the manifest. An annotation that contradicts observed evidence is an error unless it is an override with a reason, an exact scope (consumer, component, input path, provider) and a staleness condition that the validator evaluates, such as an input blob digest or a policy key. A stale override fails validation.
-- **Edge direction.** Edges point from provider to consumer, and a plan wave places a provider before every consumer that needs its new output. Edge kinds: `build`, `runtime`, `test`, `distribution`, `bootstrap`, `canary`, `upstream`. Only `build`, `runtime`, `distribution` and `bootstrap` constrain ordering. A `canary` edge is a qualification requirement, so it cannot create a cycle. An `upstream` edge records provenance and never creates an execution lane for an external repository.
+- **Edge direction.** Edges point from provider to consumer, and a plan wave places a provider before every consumer that needs its new output. Edge kinds: `build`, `runtime`, `test`, `distribution`, `bootstrap`, `canary`, `upstream`. `build`, `runtime`, `test`, `distribution` and `bootstrap` constrain ordering, because even a test-only consumer can re-pin only after its provider publishes. A `canary` edge is a qualification requirement, so it cannot create a cycle. An `upstream` edge records provenance and never creates an execution lane for an external repository.
 - **Consumption vs. substitution.** A relationship is `observed` (backed by a lock or manifest blob), `declared` (backed by a manifest entry and its evidence) or `unresolved`. Two things are not observed consumption:
   - A match from the owned command name or `owned-substitutes.toml`. These are recorded separately as substitution opportunities.
   - A package mirrored in stuff, which is distribution availability, not source ownership.

@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 141
+Next: 146
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -444,3 +444,54 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Recommendation:** Parse each surfaced file separately (or attribute matches per file) so files cannot poison each other's scan; add a regression test that the img tree and the solo file agree on the shasum site. Re-audit recent shell-portability passes for other joint-parse misses once fixed.
 - **Fix with:** root-cause
 - **Effort:** S
+
+### STUF-141 · P2 · stuff CI fails on the owned-tools policy test for big-pile-of-zig
+
+- **Area:** fleet policy / owned tools
+- **Where:** `tests/repomod/test_owned_tools.py::test_repository_policy_is_valid_and_catalogued`; `fleet/catalog.toml` (`big-pile-of-zig` tagged `tool` in 1357b9222f); `fleet/policy/owned-tools.toml`
+- **Problem:** `big-pile-of-zig` carries the `tool` tag but has neither a producer entry nor a `not_applicable` reason, so the test fails and stuff's default-branch `ci` has been red since then (run 46462124764 at 0e377fdca6). The upgrade planner treats stuff as failing, which blocks every action whose canary is a stuff component, including the `fd`, `git-build`, `ffmpeg-build` and `python-build` upgrades.
+- **Recommendation:** Decide BPOZ's owned commands (its `./zig` launcher and app binaries) and add a producer entry with help integrations or gaps, or a `not_applicable` reason. Then rerun `make repomod-test`.
+- **Fix with:** owned-tools
+- **Effort:** S
+
+### STUF-142 · P2 · Inventory extraction errors leave five repositories out of upgrade ordering
+
+- **Area:** dependency inventory
+- **Where:** `fleet/dependencies/v1/index.json` `failed` states; `repomod/dependencies/adapters/python.py`, `cargo.py`, `javascript.py`
+- **Problem:** `repomod upgrades graph` marks big-pile-of-zig, aincrad2, laputa-systems/rg, laputa-systems/asterinas and laputa-systems/turso as `failed`, which blocks ordering through them. The causes:
+  - BPOZ: `libs/websocket/test/autobahn/requirements.txt` uses `--hash=` lines that the requirements parser rejects.
+  - rg: `fuzz/Cargo.toml` does not resolve in `fuzz/Cargo.lock`.
+  - asterinas: `test/nixos/common/template/Cargo.toml` has the same lock mismatch.
+  - turso: 77 parse errors, starting with `bindings/javascript/perf/package-lock.json`.
+  - aincrad2: `client/package-lock.json` does not parse.
+- **Recommendation:** Accept pip `--hash` options. Classify fuzz and template lock mismatches as coverage gaps rather than errors when the manifest is not a build input. Fix the package-lock parse failures.
+- **Fix with:** root-cause
+- **Effort:** M
+
+### STUF-143 · P2 · rustls and webpki forks have no default-branch CI
+
+- **Area:** fleet CI / owned TLS forks
+- **Where:** `laputa-systems/rustls`, `laputa-systems/webpki`, `laputa-systems/manganese`
+- **Problem:** The baseline classifies all three as `missing`: no CI result for the default branch. rustls and webpki are critical, with 44 transitive consumers through python-build's Rust CPython overlay. Their upstream refreshes (59 and 32 commits behind) and python-build's bootstrap therefore stay blocked, because pending or missing validation never qualifies.
+- **Recommendation:** Give the forks the fleet's fork CI standard (PR and push test and lint gates). Give manganese CI, or pick another webpki canary.
+- **Fix with:** green
+- **Effort:** M
+
+### STUF-144 · P3 · slsk and oxish forks have no recorded upstream
+
+- **Area:** fleet/upgrades.toml tracking
+- **Where:** `joshuarli/slsk`, `laputa-systems/oxish`
+- **Problem:** Both are tagged `fork` and `fork-diverged`, but GitHub reports no parent and neither repository names its upstream. `upgrades graph` reports both as forks without a tracking policy, so upstream refreshes cannot be planned.
+- **Recommendation:** Record the upstream repository and sync strategy in each repository's AGENTS.md, then add a `[repos."OWNER/REPO".tracking]` entry.
+- **Fix with:** upgrade-the-world
+- **Effort:** S
+
+### STUF-145 · P3 · big-pile-of-zig does not consume the owned Zig
+
+- **Area:** owned tools adoption
+- **Where:** `joshuarli/big-pile-of-zig` `zig` launcher and `toolchain/`; `laputa-systems/zig-build` `qualified.lock.json`
+- **Problem:** BPOZ's launcher runs only the bundled official Zig 0.17.1 archives and ignores `PATH` (docs/toolchain.md). zig-build therefore has no observed consumer, and its canary must substitute the candidate into BPOZ's `toolchain/SHA256SUMS` and `manifest.json`. zig-build's `qualified.lock.json` still records `producer_revision: null`.
+- **Recommendation:** Once zig-build publishes a qualified release, have BPOZ vendor it in place of the official archives. Record the producer revision in `qualified.lock.json`.
+- **Fix with:** owned-tools
+- **Effort:** M
+
