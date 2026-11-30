@@ -6,7 +6,8 @@ set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 eval "$(python3 - "$HERE" <<'PY'
 import json, shlex, sys
-d = json.load(open(sys.argv[1] + "/images.lock.json"))
+from pathlib import Path
+d = json.loads((Path(sys.argv[1]).parent / "images.lock.json").read_text())
 i, b = d["images"], d["local_builds"]
 ref = lambda k: f'{i[k]["repository"]}:{i[k]["tag"]}@{i[k]["index_digest"]}'
 for k, v in [("BUILDER", ref("caddy_builder")), ("RUNTIME", ref("caddy_runtime")), ("PYBASE", ref("identity_base")),
@@ -18,8 +19,8 @@ PY
 docker build --platform linux/amd64 -t "$CADDY_TAG" \
 	--build-arg "BUILDER=$BUILDER" --build-arg "RUNTIME=$RUNTIME" \
 	--build-arg "CADDY_VERSION=$CADDY_VERSION" --build-arg "CLOUDFLARE_MODULE=$CF_MODULE" \
-	"$HERE/ingress"
-docker build --platform linux/amd64 -t "$IDENT_TAG" --build-arg "BASE=$PYBASE" "$HERE/identity"
+	"$HERE/../native/edge/caddy"
+docker build --platform linux/amd64 -t "$IDENT_TAG" --build-arg "BASE=$PYBASE" "$HERE/../native/edge/identity"
 echo "--- caddy $(docker run --rm --entrypoint caddy "$CADDY_TAG" version)"
 docker run --rm --entrypoint caddy "$CADDY_TAG" list-modules | grep -x 'dns.providers.cloudflare'
 echo "--- binary sha256 $(docker run --rm --entrypoint sha256sum "$CADDY_TAG" /usr/bin/caddy)"

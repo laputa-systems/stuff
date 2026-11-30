@@ -14,7 +14,7 @@ loader.exec_module(sources)
 class SourceRegistryTest(unittest.TestCase):
     def setUp(self):
         self.data = sources.tomllib.loads((ROOT / 'sources/sources.toml').read_text())
-        self.lock = json.loads((ROOT / 'images.lock.json').read_text())
+        self.lock = json.loads((ROOT.parent / 'images.lock.json').read_text())
 
     def test_registry_and_patch_integrity(self):
         sources.verify(self.data, self.lock)

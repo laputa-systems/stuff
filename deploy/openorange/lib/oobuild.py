@@ -324,7 +324,7 @@ def build_engine_image(build, runner=run):
     binary = build / 'rivet-engine'
     if digest(binary) != record['binary']['sha256']:
         raise ValueError('Engine binary differs from its build record')
-    pin = json.loads((ROOT / 'images.lock.json').read_text())['images']['engine']
+    pin = json.loads((ROOT.parent / 'images.lock.json').read_text())['images']['engine']
     upstream = f"{pin['repository']}@{pin['index_digest']}"
     context = build / 'image-context'
     context.mkdir(exist_ok=False)

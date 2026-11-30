@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(os.path.realpath(__file__)).parent.parent
-LOCK = ROOT / "images.lock.json"
+LOCK = ROOT.parent / "images.lock.json"
 
 
 def sh(*a):
@@ -58,8 +58,8 @@ def main():
         return
     # Dockerfile ARG defaults must match the lock.
     want = {
-        "ingress/Dockerfile": {"BUILDER": "caddy_builder", "RUNTIME": "caddy_runtime"},
-        "identity/Dockerfile": {"BASE": "identity_base"},
+        "../native/edge/caddy/Dockerfile": {"BUILDER": "caddy_builder", "RUNTIME": "caddy_runtime"},
+        "../native/edge/identity/Dockerfile": {"BASE": "identity_base"},
         "rivet/Dockerfile": {"BASE": "identity_base"},
     }
     for f, args in want.items():

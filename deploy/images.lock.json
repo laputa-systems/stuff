@@ -59,14 +59,16 @@
     },
     "caddy": {
       "tag": "openorange/caddy:2.11.9-cf0.2.4",
-      "dockerfile": "ingress/Dockerfile",
+      "native_tag": "stuff-native/caddy:2.11.9-cf0.2.4",
+      "dockerfile": "../native/edge/caddy/Dockerfile",
       "modules": [
         "github.com/caddy-dns/cloudflare@v0.2.4"
       ]
     },
     "identity": {
       "tag": "openorange/identity:1",
-      "dockerfile": "identity/Dockerfile"
+      "native_tag": "stuff-native/identity:1",
+      "dockerfile": "../native/edge/identity/Dockerfile"
     }
   }
 }

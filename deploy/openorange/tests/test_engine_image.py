@@ -87,7 +87,7 @@ class EngineImageBuildTests(unittest.TestCase):
     def test_wraps_the_recorded_binary_in_the_pinned_upstream_image(self):
         self.assertEqual(oobuild.build_engine_image(self.build, self.runner), CANDIDATE)
         build = self.commands[0]
-        pin = json.loads((ROOT / "images.lock.json").read_text())["images"]["engine"]
+        pin = json.loads((ROOT.parent / "images.lock.json").read_text())["images"]["engine"]
         self.assertIn(f"UPSTREAM={pin['repository']}@{pin['index_digest']}", build)
         self.assertIn("BUILD_RECORD_SHA256=sha256:" + hashlib.sha256((self.build / "build-record.json").read_bytes()).hexdigest(), build)
         self.assertEqual(self.commands[-1][-1], "--version")

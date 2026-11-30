@@ -25,8 +25,8 @@ Locally built (never pulled): `openorange/caddy:2.11.9-cf0.2.4` is
 `xcaddy build v2.11.9 --with github.com/caddy-dns/cloudflare@v0.2.4` (module
 list contains `dns.providers.cloudflare`; binary sha256
 `d46ee78e53e3362c084968808c6868c6631ead385d626c0be61afeb88624c8e4`, file cap
-`cap_net_bind_service=ep`) and `openorange/identity:1` (`identity/identity.py`).
-`ingress/Dockerfile` and `identity/Dockerfile` carry the base digests as ARG
+`cap_net_bind_service=ep`) and `openorange/identity:1` (`deploy/native/edge/identity/identity.py`).
+`deploy/native/edge/caddy/Dockerfile` and `deploy/native/edge/identity/Dockerfile` carry the base digests as ARG
 defaults; `pin-verify` fails if they drift from the lock.
 
 **Engine version.** The apps pin open-orange 1.0.2 / rivetkit 3.1.2-rc.1. The

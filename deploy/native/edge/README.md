@@ -29,7 +29,13 @@ files with their mode intact; never put them in argv, a repository or a
 deployment log.
 
 The Caddy and identity units expect local images `stuff-native/caddy:2.11.9-cf0.2.4`
-and `stuff-native/identity:1`. Keep Caddy's TLS data and config in
+and `stuff-native/identity:1`. From the repository root, build them on Linux amd64:
+
+```sh
+sh deploy/native/edge/build-images.sh
+```
+
+Keep Caddy's TLS data and config in
 `/var/lib/stuff-native/caddy/` and the shared identity socket under
 `/run/stuff-native/identity/`. Registry rollouts use
 [`rollout-reader.sh`](../rollout-reader.sh) to withdraw, drain, restart and

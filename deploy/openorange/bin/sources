@@ -80,7 +80,7 @@ def main():
     args = parser.parse_args()
     try:
         data = tomllib.loads((ROOT / 'sources/sources.toml').read_text())
-        verify(data, json.loads((ROOT / 'images.lock.json').read_text()))
+        verify(data, json.loads((ROOT.parent / 'images.lock.json').read_text()))
         if args.command == 'list':
             print(json.dumps(data, indent=2))
         else:

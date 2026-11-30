@@ -536,7 +536,7 @@ def tunnel_config(cfg: Config) -> dict:
 
 # --- images ------------------------------------------------------------------
 def lock() -> dict:
-    return json.loads((ROOT / "images.lock.json").read_text())
+    return json.loads((ROOT.parent / "images.lock.json").read_text())
 
 
 def image_ref(key: str) -> str:

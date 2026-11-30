@@ -30,21 +30,20 @@ if rg -n '172\.29\.80\.|/rivet' deploy/native/edge/Caddyfile; then
   fail "native edge still refers to retired routes"
 fi
 
-digest=$(python3 -c 'import json; d=json.load(open("deploy/openorange/images.lock.json")); print(d["images"]["store"]["index_digest"])')
-grep -q "$digest" deploy/native/store.openrc || fail "store image pin drifted from images.lock.json"
+digest=$(jaq -er '.images.store.index_digest' deploy/images.lock.json)
+rg -qF "$digest" deploy/native/store.openrc || fail "store image pin drifted from images.lock.json"
 
-python3 - <<'PY' || fail "edge image pins drifted from images.lock.json"
-import json, pathlib
-lock = json.load(open("deploy/openorange/images.lock.json"))
-pins = lock["images"]
-expected = {
-    "deploy/native/edge/caddy.openrc": lock["local_builds"]["caddy"]["tag"].replace("openorange/", "stuff-native/"),
-    "deploy/native/edge/dns.openrc": "docker.io/coredns/coredns@" + pins["coredns"]["index_digest"],
-    "deploy/native/edge/tunnel.openrc": "docker.io/cloudflare/cloudflared@" + pins["cloudflared"]["index_digest"],
-}
-for path, value in expected.items():
-    assert value in pathlib.Path(path).read_text(), (path, value)
-PY
+pins=$(jaq -er '
+  ("deploy/native/edge/caddy.openrc " + .local_builds.caddy.native_tag),
+  ("deploy/native/edge/identity.openrc " + .local_builds.identity.native_tag),
+  ("deploy/native/edge/dns.openrc docker.io/coredns/coredns@" + .images.coredns.index_digest),
+  ("deploy/native/edge/tunnel.openrc docker.io/cloudflare/cloudflared@" + .images.cloudflared.index_digest)
+' deploy/images.lock.json)
+while read -r unit image; do
+  rg -qF "$image" "$unit" || fail "$unit image pin drifted from images.lock.json"
+done <<EOF
+$pins
+EOF
 
 for script in replica-sync.sh store-copy.py r2_common.py r2-multipart.py r2-put.py publication_service.py; do
   test -f "deploy/$script" || fail "missing replica-sync script $script"
