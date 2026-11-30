@@ -24,6 +24,7 @@ jobs:
   rust:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-26.04, xcode-27]
     steps:
