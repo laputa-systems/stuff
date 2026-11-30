@@ -33,13 +33,15 @@ stats.17166969.xyz {
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress tailnet
+		request_header X-Stuff-Ingress tailnet
 		forward_auth unix//run/identity/identity.sock {
 			uri /auth
-			header_up X-OO-Peer {http.request.remote}
+			header_up X-Stuff-Peer {http.request.remote}
 			copy_headers Stats-Tailnet-Identity
 		}
 		reverse_proxy 127.0.0.1:18489 {
@@ -72,13 +74,15 @@ stuff.17166969.xyz, stuff-publish.17166969.xyz, crates.17166969.xyz, crates-blob
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress tailnet
+		request_header X-Stuff-Ingress tailnet
 		forward_auth unix//run/identity/identity.sock {
 			uri /auth
-			header_up X-OO-Peer {http.request.remote}
+			header_up X-Stuff-Peer {http.request.remote}
 			copy_headers Stats-Tailnet-Identity
 		}
 		reverse_proxy 127.0.0.1:18493 127.0.0.1:18494 {
@@ -120,13 +124,15 @@ tansu.17166969.xyz {
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress tailnet
+		request_header X-Stuff-Ingress tailnet
 		forward_auth unix//run/identity/identity.sock {
 			uri /auth
-			header_up X-OO-Peer {http.request.remote}
+			header_up X-Stuff-Peer {http.request.remote}
 			copy_headers Stats-Tailnet-Identity
 		}
 		reverse_proxy 127.0.0.1:3001 {
@@ -159,13 +165,15 @@ hq.17166969.xyz, research.17166969.xyz, hq-admin.17166969.xyz {
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress tailnet
+		request_header X-Stuff-Ingress tailnet
 		forward_auth unix//run/identity/identity.sock {
 			uri /auth
-			header_up X-OO-Peer {http.request.remote}
+			header_up X-Stuff-Peer {http.request.remote}
 			copy_headers Stats-Tailnet-Identity
 		}
 		reverse_proxy 127.0.0.1:18462 {
@@ -198,13 +206,15 @@ hq-preview.17166969.xyz, research-preview.17166969.xyz, hq-preview-admin.1716696
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress tailnet
+		request_header X-Stuff-Ingress tailnet
 		forward_auth unix//run/identity/identity.sock {
 			uri /auth
-			header_up X-OO-Peer {http.request.remote}
+			header_up X-Stuff-Peer {http.request.remote}
 			copy_headers Stats-Tailnet-Identity
 		}
 		reverse_proxy 127.0.0.1:18461 {
@@ -237,13 +247,15 @@ shop.17166969.xyz, shop-admin.17166969.xyz {
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress tailnet
+		request_header X-Stuff-Ingress tailnet
 		forward_auth unix//run/identity/identity.sock {
 			uri /auth
-			header_up X-OO-Peer {http.request.remote}
+			header_up X-Stuff-Peer {http.request.remote}
 			copy_headers Stats-Tailnet-Identity
 		}
 		reverse_proxy 127.0.0.1:18464 {
@@ -276,13 +288,15 @@ agentctl.17166969.xyz {
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress tailnet
+		request_header X-Stuff-Ingress tailnet
 		forward_auth unix//run/identity/identity.sock {
 			uri /auth
-			header_up X-OO-Peer {http.request.remote}
+			header_up X-Stuff-Peer {http.request.remote}
 			copy_headers Stats-Tailnet-Identity
 		}
 		reverse_proxy 127.0.0.1:18465 {
@@ -315,13 +329,15 @@ stats-next.17166969.xyz {
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress tailnet
+		request_header X-Stuff-Ingress tailnet
 		forward_auth unix//run/identity/identity.sock {
 			uri /auth
-			header_up X-OO-Peer {http.request.remote}
+			header_up X-Stuff-Peer {http.request.remote}
 			copy_headers Stats-Tailnet-Identity
 		}
 		reverse_proxy 172.31.90.2:8787 {
@@ -354,13 +370,15 @@ wine.17166969.xyz, wine-research.17166969.xyz, wine-admin.17166969.xyz {
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress tailnet
+		request_header X-Stuff-Ingress tailnet
 		forward_auth unix//run/identity/identity.sock {
 			uri /auth
-			header_up X-OO-Peer {http.request.remote}
+			header_up X-Stuff-Peer {http.request.remote}
 			copy_headers Stats-Tailnet-Identity
 		}
 		reverse_proxy 127.0.0.1:18463 {
@@ -370,7 +388,7 @@ wine.17166969.xyz, wine-research.17166969.xyz, wine-admin.17166969.xyz {
 }
 
 # Public listener: plain HTTP on loopback only, reached by the outbound cloudflared tunnel.
-# No identity sidecar and no gateway secret: the app sees `X-OO-Ingress: public` and nothing else.
+# No identity sidecar and no gateway secret: the app sees `X-Stuff-Ingress: public` and nothing else.
 # Stuff registries (public)
 http://stuff.17166969.xyz:18480, http://crates.17166969.xyz:18480, http://crates-blobs.17166969.xyz:18480, http://npm.17166969.xyz:18480, http://pypi.17166969.xyz:18480, http://oci.17166969.xyz:18480, http://oci-blobs.17166969.xyz:18480, http://mirror.17166969.xyz:18480 {
 	bind 127.0.0.1
@@ -380,10 +398,12 @@ http://stuff.17166969.xyz:18480, http://crates.17166969.xyz:18480, http://crates
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress public
+		request_header X-Stuff-Ingress public
 		@deny0 path /_s3 /_s3/*
 		respond @deny0 404
 		@denyre0 path_regexp (?i)^/+(?:\.{1,2}/+)*_s3(?:[/;]|$)
@@ -423,10 +443,12 @@ http://hq.17166969.xyz:18480, http://research.17166969.xyz:18480 {
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress public
+		request_header X-Stuff-Ingress public
 		@deny0 path /admin /admin/*
 		respond @deny0 404
 		@denyre0 path_regexp (?i)^/+(?:\.{1,2}/+)*admin(?:[/;]|$)
@@ -446,10 +468,12 @@ http://hq-preview.17166969.xyz:18480, http://research-preview.17166969.xyz:18480
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress public
+		request_header X-Stuff-Ingress public
 		@deny0 path /admin /admin/*
 		respond @deny0 404
 		@denyre0 path_regexp (?i)^/+(?:\.{1,2}/+)*admin(?:[/;]|$)
@@ -469,10 +493,12 @@ http://shop.17166969.xyz:18480 {
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress public
+		request_header X-Stuff-Ingress public
 		@deny0 path /admin /admin/*
 		respond @deny0 404
 		@denyre0 path_regexp (?i)^/+(?:\.{1,2}/+)*admin(?:[/;]|$)
@@ -492,10 +518,12 @@ http://wine.17166969.xyz:18480, http://wine-research.17166969.xyz:18480 {
 		request_header -Stats-Tailnet-Identity
 		request_header -X-OO-Peer
 		request_header -X-OO-Ingress
+		request_header -X-Stuff-Peer
+		request_header -X-Stuff-Ingress
 		request_header -X-Forwarded-*
 		request_header -Forwarded
 		request_header -X-Real-Ip
-		request_header X-OO-Ingress public
+		request_header X-Stuff-Ingress public
 		@deny0 path /admin /admin/*
 		respond @deny0 404
 		@denyre0 path_regexp (?i)^/+(?:\.{1,2}/+)*admin(?:[/;]|$)

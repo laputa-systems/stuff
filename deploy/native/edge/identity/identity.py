@@ -3,7 +3,7 @@
 
 Caddy sends one subrequest per client request to a unix socket and puts the
 TCP peer address (`ip:port`, taken from the accepted connection, never from a
-client header) into `X-OO-Peer`. This program asks tailscaled's LocalAPI who
+client header) into `X-Stuff-Peer`. This program asks tailscaled's LocalAPI who
 owns that address:
 
   GET /localapi/v0/whois?addr=<ip:port>   over /var/run/tailscale/tailscaled.sock
@@ -30,11 +30,12 @@ import sys
 import time
 from http.server import BaseHTTPRequestHandler
 
-LOCALAPI_SOCKET = os.environ.get("OO_TAILSCALE_SOCKET", "/var/run/tailscale/tailscaled.sock")
-LISTEN_SOCKET = os.environ.get("OO_IDENTITY_SOCKET", "/run/identity/identity.sock")
-TIMEOUT = float(os.environ.get("OO_WHOIS_TIMEOUT", "3"))
+LOCALAPI_SOCKET = os.environ.get("STUFF_TAILSCALE_SOCKET", "/var/run/tailscale/tailscaled.sock")
+LISTEN_SOCKET = os.environ.get("STUFF_IDENTITY_SOCKET", "/run/identity/identity.sock")
+TIMEOUT = float(os.environ.get("STUFF_WHOIS_TIMEOUT", "3"))
 IDENT_HEADER = "Stats-Tailnet-Identity"
-PEER_HEADER = "X-OO-Peer"
+PEER_HEADER = "X-Stuff-Peer"
+LEGACY_PEER_HEADER = "X-OO-Peer"
 
 TAILNET_V4 = ipaddress.ip_network("100.64.0.0/10")
 TAILNET_V6 = ipaddress.ip_network("fd7a:115c:a1e0::/48")
@@ -117,7 +118,7 @@ def identity_of(doc) -> str | None:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "oo-identity"
+    server_version = "stuff-identity"
     sys_version = ""
     protocol_version = "HTTP/1.1"
 
@@ -125,7 +126,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def _decide(self):
-        peers = self.headers.get_all(PEER_HEADER) or []
+        peers = self.headers.get_all(PEER_HEADER) or self.headers.get_all(LEGACY_PEER_HEADER) or []
         if len(peers) != 1:
             return 403, None, "missing or repeated peer header"
         addr = parse_peer(peers[0])
