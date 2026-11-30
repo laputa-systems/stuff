@@ -167,6 +167,10 @@ reason = "The image's smoke checks run the packaged git"
 consumer = "joshuarli/usr"
 reason = "Host sync installs the release from tools/sync/tools.lock.json"
 
+[[repos."laputa-systems/git-build".canaries]]
+consumer = "laputa-systems/stuff#ci"
+reason = "repomod drives git for sync, worktrees, fix branches and rebases; stuff CI runs its suite on the git pinned in .github/tools.lock.json on Linux and macOS"
+
 [repos."laputa-systems/ffmpeg-build"]
 promotion = "tools-lock"
 

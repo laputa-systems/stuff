@@ -44,8 +44,16 @@ jobs:
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
       - uses: laputa-systems/buildlib/setup@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01 # v0.3.2
         with:
-          tools: cpython
+          tools: cpython git
           lock: .github/tools.lock.json
+      - name: prove the tests run on owned git
+        run: |
+          want="git version $(python3 -c 'import json; print(json.load(open(".github/tools.lock.json"))["tools"]["git"]["version"])')"
+          test "$(git --version)" = "$want" || { echo "::error::$(command -v git) is $(git --version), want $want"; exit 1; }
+          case "$(command -v git)" in
+            "$RUNNER_TEMP"/laputa-tools/*) ;;
+            *) echo "::error::git resolves to $(command -v git), not the buildlib-installed release"; exit 1 ;;
+          esac
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: ${{ env.UV_VERSION }}
