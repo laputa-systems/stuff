@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 146
+Next: 147
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -476,3 +476,13 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Recommendation:** Once zig-build publishes a qualified release, have BPOZ vendor it in place of the official archives. Record the producer revision in `qualified.lock.json`.
 - **Fix with:** owned-tools
 - **Effort:** M
+
+### STUF-146 · P2 · A stale local promoted-generation blocks every later publish
+
+- **Area:** stuff publish / coordinator state
+- **Where:** `crates/stuff/src/publish/` `sync_live_state`, `Pending::open`
+- **Problem:** `sync_live_state` never refreshes the local `promoted-generation` pointer. A publisher whose pointer falls behind live hits `remote current ... expected ...` conflicts on every attempt, even after a complete local sync. This held owned-tools v5 and v6 publication until the pointer was realigned by hand (`c0ed40fc` against live).
+- **Recommendation:** Reproduce by setting the pointer to an older generation and publishing. When the sync is complete, adopt the live marker as the base. Add a regression test for a publisher that resumes behind live.
+- **Fix with:** root-cause
+- **Effort:** S
+
