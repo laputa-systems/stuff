@@ -497,8 +497,14 @@ libraries.
   `482b2999c1c`; the guest cutover ran on 2026-11-30 19:57 UTC. The store now
   uses `/var/lib/stuff-native`, `stuff-store`, `stuff-native`/`stuff0` and
   `stuff.slice`; data (247,536 files), IAM and publisher state were verified
-  unchanged, and readers, publisher and replica sync are healthy. Remaining:
-  canary publish and replica copy, the 24-hour window, guest reboot, the
+  unchanged, and readers, publisher and replica sync are healthy. The
+  installed reader/publisher unit now depends on `stuff-store` instead of
+  `oo-store`. The canary `stuf147-canary:canary` published at 20:51:38 UTC as
+  generation `6ca93ff7dbb4aa6731e85f97` (manifest `sha256:82bf5f49…`); the
+  replica copy moved its pointer to that generation and copied 2 blobs.
+  Publishing took 26m36s for 29 objects/6.8 MB because the local state
+  rebuild fsyncs all 89k objects; record it as a performance defect, not a
+  migration blocker. Remaining: the 24-hour window, guest reboot, the
   header/identity rename, and removal of the rollback set and old state.
   The cutover and rollback checklist is STUF-147.
 
