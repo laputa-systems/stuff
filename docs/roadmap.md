@@ -4,11 +4,13 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-- CI optimization (CI) and Owned stack integration (OS): opened 2026-11-30 by owner decision; both run before the fleet-wide `upgrade-the-world` run, because every upgrade step waits on CI. Paused 2026-11-30. **Resume from [the handoff](#handoff-ci-optimization-and-owned-stack-integration)**, step 1.
+- CI optimization (CI) and Owned stack integration (OS): opened 2026-11-30 by owner decision; both run before the fleet-wide `upgrade-the-world` run, because every upgrade step waits on CI. **Resume from [the handoff](#handoff-ci-optimization-and-owned-stack-integration)**, step 1.
   - Done: `repomod ci` (refresh, rank, steps, snapshot; 7-day default with a 30-day fallback; pull-request time-to-green, success rate, anonymous fleet totals) and the `optimize-ci` skill updates in `~/usr`.
   - Done: joshuarli/img#24 (merge `7e7f76e85a`). Warm Linux x86_64 job 927 s → 212 s and aarch64 660 s → 289 s on run 46512851582; the critical path is now the macOS job, about 8.4 min, against a 25.8 min Linux p90.
   - Done: OS1's first pair, git-build → `stuff#ci` (`53bd1e16268`, proven on run 46493976227).
   - Applied, unmeasured: ghostty's per-job Zig caches, on ghostty `main` at `d67649370f`.
+  - In qualification: [buildlib#44](https://github.com/laputa-systems/buildlib/pull/44) adds the Kache restore and save actions. Local lint, 326 tests, Pinact, and a Cargo rebuild through the pinned macOS release passed. The hosted smoke job must prove GitHub cache persistence before the buildlib release and consumer rollout.
+  - Approved: the CI5 gate threshold is a p90 increase greater than both 20% and two minutes. The stack map now names declared canaries and remaining hosted proof.
   - Elsewhere: kache's CI was optimized in another session; ctrs is with another agent. kache's fleet-shared remote store is KACH-91 in that repository.
 - Upgrade planning (UP): UP1–UP7 landed on 2026-11-30, documented in [upgrade planning](upgrades.md). The real read-only plan is `1171eb0a910b336e`, recorded in the [campaign](#campaign-upgrade-planning) with its blockers. The fleet-wide upgrade is the next run of the rewritten `upgrade-the-world` skill. stuff's red CI was repaired on 2026-11-30: big-pile-of-zig lost its mistaken `tool` tag, and seven recently catalogued repositories gained owned-tool coverage entries. slsk and oxish gained tracking from their `upstream` remotes. stats stays blocked until its CI is green and `exempt-ci` comes off. Remaining blockers: STUF-142, STUF-143 and STUF-145.
 - The [2026-11-28 fleet release](#fleet-release-of-2026-11-28) is in progress. Stuff is installed from the verified release. Remaining work covers hosted releases, owned-tool pin qualification, and Chromium runner capacity.
@@ -102,9 +104,8 @@ Why: on 2026-11-30, 38 of 62 Rust repositories with CI persisted no compile cach
 
 Design:
 - **Home: buildlib.** It is the fleet's tool provisioning layer, and its action pin is already policed by `buildlib-usage`. Do not put this in the kache repository.
-- **Install kache through buildlib.** buildlib's tool table (`src/buildlib/tools.py`, the `ToolSpec` list) has no `kache` entry. img installs kache with a hand-written script, `scripts/install-ci-kache`.
-  - Add a `ToolSpec` for `joshuarli/kache`. The release has two binaries, `kache` and `kache-engine`, each a zip per target, for example `kache-aarch64-apple-darwin.zip`. Model the spec on an existing multi-binary or zip entry, or add the archive kind with a test.
-  - Then any consumer can lock it in `.github/tools.lock.json` and install it with `buildlib/setup` and `tools: kache`.
+- **Install kache through buildlib.** the release ships separate `kache` and `kache-engine` tar.xz assets for each target. The Linux package names end in `-static.tar.xz`.
+  - Lock both assets from the same release in `.github/tools.lock.json`. Selecting `tools: kache` in `buildlib/setup` installs both verified binaries side by side.
 - **Two composite actions next to `setup/`:**
   - `kache-restore` sets `RUSTC_WRAPPER=kache` and `KACHE_CACHE_DIR`. It restores with `actions/cache/restore`:
     - key `kache-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-TARGET-${{ hashFiles('Cargo.lock','rust-toolchain.toml') }}-${{ github.sha }}`;
@@ -143,7 +144,7 @@ Do these after Step 3's rollout is under way; each is independent.
   - Count flaky commits per repository, show a flake rate column in `ci rank`, and add `flaky` to the snapshot under `default_branch`. Bump the snapshot schema to 3 with a breaking-change footer.
 - **CI5, regression gate.** Add `repomod ci check --baseline fleet/ci/v1/index.json`.
   - It fails when a sufficient repository's default-branch time-to-green p90 rises by more than the larger of 20% or 2 minutes, and it is not explained by flakes (CI7).
-  - Ask the owner to confirm the threshold before wiring it into stuff CI.
+  - The owner approved this threshold on 2026-11-30. Wire the gate into Stuff CI after CI7 supplies flake evidence.
 
 ### Step 5: owned stack integration
 
@@ -167,12 +168,6 @@ Do these after Step 3's rollout is under way; each is independent.
 
 ### Needs the owner
 
-- **`docs/stack.md` corrections.** The owner wrote this document. These edits were offered and not yet approved, so ask before editing:
-  1. "No silent fallback" overclaims until OS2 lands.
-  2. The loops lack declared canaries (OS6).
-  3. Line 411 still says `--days 30` and default-branch-only ranking.
-  4. "Current state" duplicates this Status.
-  5. The hand-copied counts go stale.
 - **Duplicate commits on `stuf-147`.** The other session's branch carries three roadmap commits from this work that were also cherry-picked onto `main`: `2a901f5b6da`, `d6fc010d057` and `7a8739a6039`. Git drops identical patches when that branch rebases onto `main`. If they conflict instead, keep `main`'s text.
 - **ghostty owned Zig.** ghostty's lint and test jobs still download upstream Zig, though `laputa-systems/zig-build` is the owned producer. The pending branch `lane/ot7-owned-tools` covers only `release.yml`.
 

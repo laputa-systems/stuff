@@ -1,8 +1,7 @@
 # The stack
 
-This is a map of the software stack the fleet distributes and manages. It is an overview, not an
-operations manual: each section names the document that owns the details. The numbers below reflect
-the linked roadmaps on 2026-11-30.
+This map describes the software stack the fleet distributes and manages. Each section links to the
+document that owns the details.
 
 ## What it is
 
@@ -19,9 +18,8 @@ line was written from scratch. Upstream code is welcome when it can meet the con
 cannot, it becomes a maintained fork with a tracked patch stack. The result is reproducibility
 without isolationism, and a stack that can be maintained by a small agent fleet rather than by hand.
 
-The catalog currently holds 139 entries: 40 tagged `IGNORE` and 99 active, including 36 fork entries
-(11 diverged), 10 build repositories, and 12 applications. The platform-floor baseline covered 75
-repositories, and the upgrade graph has 144 nodes and 217 edges.
+The [fleet catalog](../fleet/catalog.toml) records managed repositories and their roles. The
+[roadmap](roadmap.md) records the platform-floor baseline and active work.
 
 ## Shape
 
@@ -137,9 +135,7 @@ socket, so the stock Docker CLI, Compose, and buildx work against it. On macOS a
 runs under Apple's Virtualization.framework; on Linux the agent runs directly on the host kernel. It
 has a native Docker-compatible client qualified against Docker as an external oracle.
 
-The compatibility work is deliberately narrow and measured. The engine matrix covers 140 rows — 131
-verified, 0 unqualified, 0 wrong, and 9 refused — with Kubernetes excluded. The native client's 604-case cell reads
-601/604, with two Docker oracle defects and one setup difference. Separate suites cover
+The engine and native client have separate compatibility matrices. The test suites cover
 semantics, buildx, Compose, and ecosystem behavior. The engine handles image resolution,
 content-addressed blobs, layers, networks, volumes, DNS relay, published ports, BuildKit
 provisioning, restart policies, resource accounting, and log rotation. OrbStack remains the fallback
@@ -151,9 +147,7 @@ automation. Hydrogen is its appliance browser: ungoogled Chromium with Chromium 
 supports headed and headless sessions, profile login, page navigation and snapshots, CDP URLs,
 private-network access, uploads and downloads, jobs from `bctl.toml`, WebMCP tools, and a doctor
 command. Under the hood it runs a protected multiprocess browser appliance, one per VM, with
-Chromium's sandbox enabled. The guest kernel is Reactor, which is being ported to Rust; the current
-campaign is Rust adoption, with 386 kernel tests passing and a remaining C-ownership inventory to
-port.
+Chromium's sandbox enabled. The guest kernel is Reactor, which is being ported to Rust.
 
 `shadowdriver` is headless Chromium automation for Rust, Python, and Node.js TypeScript callers. It
 drives Chromium directly through CDP; Selenium and a WebDriver server are not required.
@@ -383,35 +377,21 @@ fetching, and never executing managed code. Static uncertainty becomes a coverag
 guessed edge. `deps why` traces every path; `deps report` summarizes; `deps diff` shows changes;
 `make deps` serves the dashboard.
 
-The last recorded fleet run classifies the inventory as 36 owned, 800 mirrored through stuff, 26
-substitutable, and 1,896 upstream package names. The recorded command inventory parses workflow
-`run:` steps, Makefile recipes, shell scripts, and Dockerfile `RUN` lines with the pinned `ast-grep`
-and reports 37 owned, 9 substitutable, 82 baseline, and 1,105 external command names.
-
-`repomod upgrades` orders fleet upgrades from foundations to consumers and checks the evidence that
-lets a consumer adopt a new foundation. The graph has 144 nodes and 217 edges: 187 observed, 1
-declared, 29 canaries. It records 98 substitution opportunities and 96 upstream source inputs.
-Coverage records 39 complete repositories, 55 partial, 40 excluded by `IGNORE`, and 5 failed
-inventories. There are two bootstrap cycles, both explained: `python` (buildlib's bootstrap and CI run
-python-build's CPython, and python-build builds with the buildlib wheel) and `llvm-image`
-(llvm-prebuilt-musl builds inside the owned-tools image, which packages LLVM and CMake; cmake-build's
-Linux builds use owned clang, and llvm-prebuilt-musl's macOS build uses owned CMake — the image edge
-remains on Linux).
-
-The last recorded plan produced 37 targets and 72 actions: 16 eligible, 1 waiting, 55 blocked.
-Eligible actions include 12 fork refreshes, the crabtables, graviola, and ptytest upgrades, and
-buildlib's bootstrap stage. Blockers include missing default-branch CI on 13 forks, conflicting PRs, failed inventories,
-stats' CI exemption, and the now-repaired stuff CI.
+Run `repomod deps report` for the current inventory totals. Run
+`repomod upgrades graph` for dependency edges and canaries, and `repomod upgrades plan` for action
+counts and blockers. The manifest declares a Python bootstrap cycle between buildlib and
+python-build and a Linux bootstrap cycle between LLVM, CMake, and the owned-tools image.
 
 The evidence schema has nine milestones: target researched, source prepared, candidate built,
 producer validated, canaries passed, landed and default-branch green, published artifacts verified,
 pins promoted, consumers verified. Evidence is rejected when heads, upstream refs, policy, pins,
 digests, or graph inputs change, or when published bytes differ from the qualified candidate.
 
-`repomod ci refresh --days 30` runs the owned `github-actions-report` collector and writes a dataset;
-`ci rank` ranks repositories by default-branch time-to-green, with the critical job and queue time
-reported separately; `ci steps` fetches step timings for the latest critical-path job; `ci snapshot`
-writes the public repository aggregates.
+`repomod ci refresh` collects the last seven days and the history needed for a 30-day fallback.
+`ci rank` reports default-branch and pull-request time-to-green separately and widens the
+default-branch window for quiet repositories. It also reports the critical job, queue time, and
+runner minutes. `ci steps` fetches timings for the latest critical-path job. `ci snapshot` writes
+public repository aggregates and anonymous fleet totals. [CI timings](fleet.md#ci-timings)
 
 The quality standard applies to every managed repository: a Change test command (`make test`), CI
 that runs it, the adopted strict typing profile, shell-portability and platform-floor rules, and
@@ -467,35 +447,32 @@ exercises Zig/Metal. Obscura exercises the Rust renderer.
 
 ## How the loops close
 
-The important thing is not that the projects exist; it is that they form loops with no silent
-fallback.
+The fleet tests each loop where a consumer can prove which producer it used. The upgrade manifest
+declares qualification canaries. Workflow selection on preinstalled runner tools remains an open
+policy gap. [Upgrade manifest](../fleet/upgrades.toml) [Owned stack integration](roadmap.md#campaign-owned-stack-integration)
 
-1. **Build.** `llvm-prebuilt-musl` builds Rust and C/C++; `mold` links it; `kache` makes it fast;
-   Chromium is the stress test; `bctl` runs the result. If LLVM, mold, or kache regresses, Chromium
-   and bctl regress.
-2. **Runtime.** `rustls`, `graviola`, and `webpki` feed `python-build`'s TLS. If the crypto stack
-   regresses, Python's TLS regresses. `python-build` feeds `buildlib`, `repomod`, CI, and every
-   Python tool.
-3. **Distribution.** `stuff` publishes the `buildlib` wheel, crates, npm packages, wheels, and OCI
-   images; `usr` installs them through `buildlib.tools`; the fleet consumes them. If a registry
-   generation is wrong, installs fail.
-4. **Toolchain.** `llvm-prebuilt-musl` builds `zig-build`; `zig-build` builds `tf`; `big-pile-of-zig`
-   is the intended consumer and remains an adoption gap; `mold` and `kache` speed the builds; the
-   build repositories produce the releases that `usr` installs.
-5. **Fleet.** `repomod` syncs the catalog, lints policy, inventories dependencies, plans upgrades,
-   and releases producers; the producers publish to `stuff`; `usr` installs; the apps run; the
-   apps' failures become tickets; the tickets become fixes in the producer.
-6. **Browser.** `chromium-build` builds Chromium/Helium with Rust components; `manganese`
-   reimplements the reduced browser in Rust using `smolith`, `rustls`/`graviola`, `turso`, `leveldb`,
-   `zstd`/`brotli`, `harfrust`, and `rust-fontconfig`; `bctl` runs Hydrogen in a VM; `shadowdriver`
-   automates it; `extensions` extends it.
+1. **Build.** The `linux-musl` job in Kache's `ci` workflow builds and tests inside the owned-tools
+   image by digest. The LLVM-to-Bctl edge is declared. Kache selection in Chromium and Bctl and
+   mold selection in its consumers still need hosted canaries.
+2. **Runtime.** The `test` job in python-build's `ci` workflow exercises the owned CPython build.
+   The manifest declares the rustls and webpki edges. Graviola still needs its own declared canary
+   with hosted evidence for the pinned revision. Stuff's `rust` job exercises the owned CPython
+   release in Repomod's tests.
+3. **Distribution.** Stuff's `ecosystem-smoke` job exercises package acquisition. The owned-tools
+   image build runs its packaged tools, and Kache's `linux-musl` job exercises the published image.
+   A hosted canary for installing the published artifacts through `usr` is still open.
+4. **Toolchain.** Zig-build's `build` job uses the LLVM release selected by its producer revision.
+   The owned Zig release in TF and the owned FFmpeg release in Play still need hosted selection
+   evidence. Big-pile-of-zig still needs to adopt the owned Zig release.
+5. **Fleet.** Stuff's `rust` job checks that Repomod's tests resolve the Git build from its tool lock
+   on Linux and macOS. Repomod's tests exercise policy and repair behavior. The roadmap tracks the
+   remaining producer-to-consumer checks.
+6. **Browser.** Chromium-build produces the Chromium release for Bctl. Bctl runs Hydrogen in a
+   VM, shadowdriver automates it, and extensions extends it. A hosted canary that exercises the
+   built browser end to end through those consumers is still open.
 
-The owned-tools-first policy is what prevents the loops from quietly breaking. If a repository needs
-Meson, Ninja, CMake, Clang, Node, CPython, Git, OpenSSH, ripgrep, fd, jaq, mold, ShellCheck,
-ccache/sccache, pytest-xdist, or criterion/divan, it takes the owned producer's release. If the
-producer lacks something, the consumer files or fixes it in the producer, not by falling back to the
-upstream package. Each consumer is then a test of the producer, and a fix lands once for every
-repository.
+The [owned-tools-first policy](fleet.md#owned-tools-first) defines which release each consumer
+selects. When a producer lacks a capability, its repository owns the fix.
 
 ## Quality and automation
 
@@ -531,53 +508,12 @@ The answer to routine maintenance grinding to a halt is to move the maintenance 
 the software, make it deterministic and evidence-driven, and let the fleet manager do the
 bookkeeping.
 
-## Current state
-
-As of 2026-11-30:
-
-- **CI optimization (CI1–CI5)** is the active campaign, running before the fleet-wide
-  `upgrade-the-world` because every upgrade waits on CI. `ci rank` and `ci snapshot` exist; the
-  skill, CI rules, per-repository workflows, and regression gate remain.
-- **Upgrade planning (UP1–UP7)** landed on 2026-11-30. The real read-only plan is
-  `1171eb0a910b336e`; the fleet-wide upgrade is the next run of `upgrade-the-world`. Blockers
-  include STUF-142, STUF-143, STUF-145, stats' CI exemption, conflicting PRs, and missing
-  default-branch CI on 13 forks.
-- **Fleet release 2026-11-28** is in progress. Stuff was released and installed through `usr`;
-  CPython, LLVM, and Node are approved; 25 publications landed across 24 of 26 selected
-  repositories; 17 `usr` install tasks completed with smoke checks. Remaining: hosted releases,
-  owned-tool pin qualification, and Chromium runner capacity.
-- **Native migration** moved production Stuff reads and publication authority to the native host.
-  Stats moved to native Node/SQLite. Open: the 24-hour observation, GC resume, and the Rust-serving
-  decision (currently: keep the native Node reader).
-- **Platform floor** measured 3,741 findings in 58 of 75 checked repositories, 1,196 first-party.
-  PL7 dropped the glibc uv fallback and moved build repositories to musl CPython; PL5 added
-  acquisition filters for excluded wheel tags, npm platform packages, and OCI platforms. Remaining
-  work is per-repository source trimming and CI on the supported runner set.
-- **Owned tools first** closed on 2026-11-26 with zero `owned-tool-substitution` and
-  `buildlib-usage` findings fleet-wide; residual upstream installs are reasoned exemptions linked to
-  producer tickets.
-- **Mold** is an active catalog entry and owned producer; its first inventory is recorded, and its
-  help migration remains a producer gap.
-- **Docker replacement** is the primary `ctrs` milestone. The engine matrix is 131 verified, 0
-  unqualified, 0 wrong, and 9 refused across 140 rows; the native client's 604-case cell is 601/604;
-  ctrs is the default engine and client on macOS and Linux, with OrbStack as fallback until the
-  replacement milestone fully passes.
-- **Manganese** is the Rust browser campaign: R0 scope reconciliation done, R1 TLS integrated,
-  R1 A SOCKS egress integrated, R2 storage (SQLite/LevelDB) integrated, HTTP/2 on smolith's H2
-  engine next.
-- **Bctl** is in the Rust kernel adoption campaign; Reactor's 386 tests pass, and the phase ends
-  when every C-ownership row has a qualified Rust owner.
-- **Laputa** is in LAP-51, the owned desktop campaign: Tinyland, zlib-rs, Play text, and Venus
-  pilots; the next slice is `linux-dmabuf` import and a measured comparison.
-- **Chromium** needs an Apple Silicon runner with at least 80 GiB free after fetching inputs; the
-  release preflight failed on capacity, and the procedure is recorded.
-
-The details and the resume point are in the [roadmap](roadmap.md).
+The [roadmap](roadmap.md) records campaign status and the resume point.
 
 ## Boundaries and risks
 
-- **Maintenance surface.** 36 forks and 10 build repositories mean upstream drift, patch-stack
-  rebases, CVEs, and platform changes. The upgrade planner helps, but it is only as good as the
+- **Maintenance surface.** Maintained forks and build repositories require upstream tracking,
+  patch-stack rebases, CVE response, and platform updates. The upgrade planner helps, but it is only as good as the
   inventory and the CI baseline.
 - **Single-owner concentration.** Much of the stack encodes the owner's taste and authority. The
   policy files capture some of it, but not all. Bus factor is the biggest non-technical risk.
