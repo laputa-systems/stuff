@@ -96,8 +96,9 @@ uv run repomod upgrades check --plan PLAN.json --evidence EVIDENCE.json [--basel
 
 **Targets**
 - `--target` requires a commit SHA or exact version; `latest` and branch names are rejected.
-- `--discover` adds two kinds of target:
+- `--discover` adds three kinds of target:
   - Producers whose observed default-branch head differs from every revision their consumers pin.
+  - Image components whose consumers pin a digest other than the approved one in `fleet/policy/owned-tools-image.toml`; the target is that digest. Unpinned tags are not counted.
   - Forks with a `fast-forward`, `merge` or `rebase` policy that are behind upstream; the target is the upstream SHA.
 
 **Plan identity**

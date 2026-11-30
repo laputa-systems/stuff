@@ -99,7 +99,7 @@ def _repository(
     components = {component.purl: component for component in result.components}
     for instance in extra:
         ecosystem = Ecosystem(instance.purl.removeprefix("pkg:").split("/", 1)[0])
-        package = instance.component.split("/", 1)[1]
+        package = instance.component.split("/", 1)[1].partition("?")[0]
         components.setdefault(instance.component, Component(instance.component, ecosystem, package, package))
     return RepositoryData(
         repository=name,
@@ -553,12 +553,42 @@ def test_discovery_targets_producers_ahead_of_pins_and_forks_behind_upstream(tmp
         [_status("acme/base"), _status("acme/app"), _status("acme/fork", upstream=upstream)]
     )
 
-    targets = plan_module.discover_targets(graph, load_manifest(tmp_path / "upgrades.toml"), baseline)
+    targets = plan_module.discover_targets(graph, load_manifest(tmp_path / "upgrades.toml"), baseline, images={})
 
     assert [(item.node, item.revision, item.source) for item in targets] == [
         ("acme/base", _rev("d"), "producer-ahead"),
         ("acme/fork", _rev("f"), "upstream-refresh"),
     ]
+
+
+def test_discovery_targets_an_image_whose_consumers_pin_an_unapproved_digest(tmp_path: Path) -> None:
+    def pin(name: str, digest: str) -> RepositoryData:
+        purl = f"pkg:docker/tools?digest=sha256%3A{digest}&repository_url=https%3A%2F%2Foci.example%2F"
+        return _repository(name, {}, extra=(Instance(purl + "#", purl, purl, None, SourceKind.IMAGE),))
+
+    graph = _graph(
+        tmp_path,
+        [_repository("acme/stuff", {}), pin("acme/old", _sha("o")), pin("acme/new", _sha("n"))],
+        manifest=(
+            '[components."acme/stuff".image]\nsummary = "tools image"\npaths = ["docker/"]\n'
+            'images = ["oci.example/tools"]\n'
+        ),
+    )
+    baseline = baseline_module.from_status([_status("acme/stuff"), _status("acme/old"), _status("acme/new")])
+    manifest = load_manifest(tmp_path / "upgrades.toml")
+
+    def discover(seed: str) -> tuple[plan_module.Target, ...]:
+        approved = {"oci.example/tools": f"sha256:{_sha(seed)}"}
+        return plan_module.discover_targets(graph, manifest, baseline, images=approved)
+
+    targets, current = discover("n"), discover("o")
+
+    assert [(item.node, item.revision, item.source) for item in targets] == [
+        ("acme/stuff#image", f"sha256:{_sha('n')}", "image-repin")
+    ]
+    assert targets[0].reason.endswith("consumers pinning another: 1")
+    assert [item.consumer for item in graph.edges if item.provider == "acme/stuff#image"] == ["acme/new", "acme/old"]
+    assert [item.source for item in current] == ["image-repin"]
 
 
 def _qualification_setup(

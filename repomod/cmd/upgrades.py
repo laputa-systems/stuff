@@ -177,6 +177,16 @@ def _graph(args: argparse.Namespace) -> int:
     return 1 if graph.errors else 0
 
 
+def _approved_images() -> dict[str, str]:
+    from repomod import owned_tools_image
+
+    policy = owned_tools_image.image_policy()
+    reference, digest = policy.get("reference"), policy.get("digest")
+    if not isinstance(reference, str) or not isinstance(digest, str):
+        raise ValueError("fleet/policy/owned-tools-image.toml needs string reference and digest")
+    return {reference: digest}
+
+
 def _plan(args: argparse.Namespace) -> int:
     from repomod.upgrades import baseline as baseline_module
     from repomod.upgrades import plan as plan_module
@@ -191,7 +201,7 @@ def _plan(args: argparse.Namespace) -> int:
         if baseline is None:
             raise ValueError("--discover needs --baseline")
         explicit = {target.node for target in targets}
-        discovered = plan_module.discover_targets(graph, manifest, baseline)
+        discovered = plan_module.discover_targets(graph, manifest, baseline, images=_approved_images())
         targets.extend(target for target in discovered if target.node not in explicit)
     if args.repo:
         selected = {value.casefold() for value in args.repo}

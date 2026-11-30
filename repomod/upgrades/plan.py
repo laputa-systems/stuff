@@ -28,7 +28,7 @@ _SHA = re.compile(r"^[0-9a-f]{40}$")
 _MAX_PATH = 8
 
 type ActionKind = Literal["upgrade", "refresh", "rebuild", "bootstrap", "propagate"]
-type TargetSource = Literal["explicit", "producer-ahead", "upstream-refresh"]
+type TargetSource = Literal["explicit", "producer-ahead", "image-repin", "upstream-refresh"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -236,12 +236,28 @@ def descendants(start: Iterable[str], edges: Sequence[UpgradeEdge]) -> dict[str,
     return reached
 
 
-def discover_targets(graph: UpgradeGraph, manifest: Manifest, baseline: Baseline) -> tuple[Target, ...]:
+def discover_targets(
+    graph: UpgradeGraph, manifest: Manifest, baseline: Baseline, *, images: Mapping[str, str]
+) -> tuple[Target, ...]:
+    """`images` maps an image reference to its approved `sha256:` digest."""
     pinned: dict[str, set[str]] = {}
+    stale_images: dict[tuple[str, str], set[str]] = {}
     for edge in graph.edges:
-        if edge.status == "observed" and edge.revision is not None:
+        if edge.status != "observed":
+            continue
+        if edge.revision is not None:
             pinned.setdefault(edge.provider, set()).add(edge.revision)
+        approved = images.get(edge.product or "")
+        if approved is not None and edge.digests and approved.removeprefix("sha256:") not in edge.digests:
+            stale_images.setdefault((edge.provider, approved), set()).add(edge.consumer)
     targets: dict[str, Target] = {}
+    for (node, approved), consumers in sorted(stale_images.items()):
+        targets[node] = Target(
+            node,
+            approved,
+            "image-repin",
+            f"approved digest is {approved[:19]}; consumers pinning another: {len(consumers)}",
+        )
     for node, revisions in sorted(pinned.items()):
         observed = baseline.get(graph.repository_of(node))
         if observed is None or observed.default_sha is None or observed.default_sha in revisions:

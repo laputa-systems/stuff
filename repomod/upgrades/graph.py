@@ -339,7 +339,6 @@ class _Builder:
             provider = self._provider_node(provider_repo, product, instance)
             if provider == consumer:
                 continue
-            checksum = _qualifiers(instance.purl).get("checksum")
             yield UpgradeEdge(
                 provider=provider,
                 consumer=consumer,
@@ -350,7 +349,7 @@ class _Builder:
                 locator=locator if context.get("target") is None else locator.rsplit(".assets.", 1)[0],
                 resolved=instance.version,
                 revision=instance.commit,
-                digests=(checksum.removeprefix("sha256:"),) if checksum is not None else (),
+                digests=_digests(instance.purl),
                 conditions=(edge.condition,) if edge.condition is not None else (),
             )
 
@@ -653,6 +652,12 @@ def _context(value: str) -> dict[str, str]:
         if separator:
             result[key] = item
     return result
+
+
+def _digests(purl: str) -> tuple[str, ...]:
+    qualifiers = _qualifiers(purl)
+    found = {qualifiers[key].removeprefix("sha256:") for key in ("checksum", "digest") if key in qualifiers}
+    return tuple(sorted(found))
 
 
 def _qualifiers(value: str) -> dict[str, str]:
