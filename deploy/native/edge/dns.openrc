@@ -3,7 +3,7 @@
 
 description="Stuff edge CoreDNS"
 supervisor=supervise-daemon
-command=/usr/bin/docker
+command=/usr/local/bin/docker
 respawn_delay=3
 respawn_max=0
 respawn_period=60
@@ -12,14 +12,14 @@ error_log="/var/log/stuff-native/dns.log"
 retry="TERM/10/KILL/5"
 
 depend() {
-	need docker net
+	need ctrs net
 	after tailscale
 }
 
 start_pre() {
 	[ -r /etc/stuff-native/edge/Corefile ] || { eerror "missing Corefile"; return 1; }
 	/bin/mkdir -p /var/log/stuff-native || return 1
-	/usr/bin/docker rm -f stuff-dns >/dev/null 2>&1 || true
+	/usr/local/bin/docker rm -f stuff-dns >/dev/null 2>&1 || true
 	command_args="run --rm --log-driver none --security-opt no-new-privileges --cap-drop ALL --cap-add NET_BIND_SERVICE --name stuff-dns --network host --read-only --stop-timeout 10 --user 10001:10001 --memory 64m --cpus 0.25 --pids-limit 64 -v /etc/stuff-native/edge/Corefile:/Corefile:ro docker.io/coredns/coredns@sha256:0a9d8c8ddf34347eb59aad9a8784f0710de88d6d112726d11d271f9bc6daca26 -conf /Corefile"
 }
 
@@ -39,5 +39,5 @@ start_post() {
 }
 
 stop_post() {
-	/usr/bin/docker rm -f stuff-dns >/dev/null 2>&1 || true
+	/usr/local/bin/docker rm -f stuff-dns >/dev/null 2>&1 || true
 }

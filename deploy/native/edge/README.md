@@ -1,6 +1,6 @@
 # Independent edge definitions
 
-Lisa runs these edge services under OpenRC. `Caddyfile` forwards each app to
+Lisa runs these edge services under OpenRC on the ctrs engine: each unit needs the `ctrs` service and runs its container through `/usr/local/bin/docker`, which is `ctrs client` (usr's Alpine provisioning installs both). `Caddyfile` forwards each app to
 its local process. DNS still listens on Lisa's tailnet address. The public
 tunnel targets Caddy on port 18480 and exposes connector readiness locally
 at `http://127.0.0.1:18486/ready`.

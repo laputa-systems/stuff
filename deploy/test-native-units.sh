@@ -12,6 +12,12 @@ for unit in deploy/native/store.openrc deploy/native/replica-sync.openrc deploy/
   if grep -q 'checkpath' "$unit"; then
     fail "$unit uses checkpath, which is unavailable on the host"
   fi
+  if grep -Eq '/usr/bin/docker|need [^#]*\bdocker\b' "$unit"; then
+    fail "$unit uses Docker Engine; units run on the ctrs engine through /usr/local/bin/docker"
+  fi
+  if grep -q '/usr/local/bin/docker' "$unit" && ! grep -Eq 'need [^#]*\bctrs\b' "$unit"; then
+    fail "$unit runs containers but does not need the ctrs service"
+  fi
 done
 
 if rg -n 'eyJ|Bearer |[A-Fa-f0-9]{32,}' deploy/native/edge/Caddyfile deploy/native/edge/Corefile >/dev/null 2>&1; then
