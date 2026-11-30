@@ -8,19 +8,21 @@ metadata:
 
 # Fleet green
 
-Produce a decision-ready report on the fleet's red CI. Run from the canonical stuff checkout's main worktree. `sync` and `status --refresh` update checkouts and the CI cache; everything else is a read. No commits, pushes, pull requests, merges, tag edits, test skips, or tickets in this workflow. Disabling or ignoring a test is a proposal the owner must approve, never an action taken here.
+Produce a decision-ready report on the fleet's red CI and the structured baseline that `upgrade-the-world` requires. Run from the repository root of the canonical stuff checkout's main worktree. `sync` and `status --refresh` update checkouts and the CI cache; everything else is a read. No commits, pushes, pull requests, merges, tag edits, test skips, or tickets in this workflow. Disabling or ignoring a test is a proposal the owner must approve, never an action taken here.
 
-If `repomod/` has uncommitted changes, stop before syncing: `status` reads the working tree's catalog, so the report would describe a catalog that is not published.
+If `repomod/` or `fleet/` has uncommitted changes, stop before syncing: `status` reads the working tree's catalog, so the report would describe a catalog that is not published.
 
 ## 1. Survey
 
 ```sh
-cd /Users/josh/repos/laputa-systems/stuff/repomod
-git status --porcelain .
-mkdir -p ../.work/tmp/fleet-green
+git status --porcelain repomod fleet
+mkdir -p .work/tmp/fleet-green
 uv run repomod sync
-uv run repomod status --refresh --json > ../.work/tmp/fleet-green/status.json
+uv run repomod status --refresh --json > .work/tmp/fleet-green/status.json
+uv run repomod upgrades baseline --status .work/tmp/fleet-green/status.json > .work/tmp/fleet-green/baseline.json
 ```
+
+`baseline.json` is the structured handoff. Per repository it records the observed default-branch SHA, the SHA CI last ran on, each workflow's state and URL, conflicting pull requests, upstream divergence, and one state: `green`, `failing` (current tip), `historical-failure` (an older commit failed and the tip is unvalidated), `stale`, `pending`, `missing`, `unavailable` or `exempt`. Only `green`, and `exempt` with a declared alternative validation, qualify. Producing it is a read; it changes nothing.
 
 `status --json` reports every catalogued public repository. Keep the full JSON. Do not use `--failed` as the CI source: it also includes conflicting pull requests and forks behind upstream, and drops passing workflow entries that are needed to spot superseded red runs.
 
@@ -36,8 +38,8 @@ jaq -r '
      elif $red then "stale-workflow-red"
      else empty end) as $why
   | [$why, .repository, .ci_state, .ci_sha, .default_branch, (.ci_error // "")] | @tsv
-' ../.work/tmp/fleet-green/status.json | sort > ../.work/tmp/fleet-green/findings.tsv
-jaq -r '.[] | select(.ci_state == "pending") | .repository' ../.work/tmp/fleet-green/status.json | sort > ../.work/tmp/fleet-green/pending.txt
+' .work/tmp/fleet-green/status.json | sort > .work/tmp/fleet-green/findings.tsv
+jaq -r '.[] | select(.ci_state == "pending") | .repository' .work/tmp/fleet-green/status.json | sort > .work/tmp/fleet-green/pending.txt
 ```
 
 `tip-failed` is the rollup on the default branch's HEAD. `stale-workflow-red` is a red workflow run on an older commit while the rollup passes; it is a candidate for investigation, not a current failure until its head sha matches the tip. `unavailable` means CI data could not be read and needs its own row.
@@ -79,7 +81,7 @@ Leave a failure unclassified rather than force it into a bucket when the log doe
 
 ## 4. Report and execution plan
 
-Save the report to `../.work/tmp/fleet-green/report.md` and give the owner the same report in chat:
+Save the report to `.work/tmp/fleet-green/report.md` and give the owner the same report in chat:
 
 - Header: survey time, counts by reason, and a note that the report is scratch under `.work/`.
 - One table per bucket: repository, check and step, short evidence with run URL, proposed action or named decision, and narrowest verification.
@@ -89,4 +91,4 @@ Save the report to `../.work/tmp/fleet-green/report.md` and give the owner the s
 
 ## The test
 
-Every finding in `findings.tsv` has one row in a bucket, with a check or run URL and either a failing step, an explicit "could not fetch", or "superseded" plus its head sha. Trivial rows name a concrete action and a verification command; judgment rows name the decision. Nothing was committed, pushed, merged, or skipped, and pending or unavailable checks are not reported as green.
+`baseline.json` exists for the same survey and agrees with the report: every `failing`, `historical-failure`, `pending`, `missing` and `unavailable` repository appears in the report. Every finding in `findings.tsv` has one row in a bucket, with a check or run URL and either a failing step, an explicit "could not fetch", or "superseded" plus its head sha. Trivial rows name a concrete action and a verification command; judgment rows name the decision. Nothing was committed, pushed, merged, or skipped, and pending or unavailable checks are not reported as green.

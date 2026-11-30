@@ -137,7 +137,10 @@ validation must pass, the fixer must leave no fixable findings for its rule, and
 no policy errors. Every successful fixer gets its own commit on a new local
 `repomod/fix/<id>` branch; the canonical default branch remains untouched. `fix` pushes
 that branch and opens or reuses a pull request against the default branch. It enables GitHub
-auto-merge only when the repository allows it and the default branch requires status checks. The
+auto-merge only when the repository allows it and the default branch requires status checks.
+`fix --no-auto-merge` opens qualification pull requests for [upgrade planning](upgrades.md): it
+never enables auto-merge and disables it on a reused pull request, and a failed disable is a
+publication failure. The
 next fix run rebuilds its unmerged branch: when every commit on it is a fixer's (matched by the
 rule's commit message), repomod reruns those rules and the selected ones from the current default
 branch, so a fixer change can withdraw an earlier edit. The rebuilt commits replace the branch

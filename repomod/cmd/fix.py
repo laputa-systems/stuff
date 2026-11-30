@@ -192,6 +192,7 @@ def _fix(args: argparse.Namespace) -> int:
                 repository.id,
                 outcome.branch,
                 remote.default_branch,
+                auto_merge=not args.no_auto_merge,
             )
         except Exception as error:
             return "pr-failed", str(error)
@@ -200,6 +201,9 @@ def _fix(args: argparse.Namespace) -> int:
                 return "pushed", f"{pull_request.url}; auto-merge enabled"
             case github.AutoMergeSkipped(reason):
                 return "pushed", f"{pull_request.url}; auto-merge skipped: {reason}"
+            case github.AutoMergeHeld(disabled_existing):
+                held = "auto-merge held; disabled the existing request" if disabled_existing else "auto-merge held"
+                return "pushed", f"{pull_request.url}; {held}"
             case github.AutoMergeFailed(error):
                 return "pr-automerge-failed", f"{pull_request.url}; auto-merge failed: {error}"
 

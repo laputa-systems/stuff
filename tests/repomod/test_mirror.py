@@ -428,7 +428,9 @@ def test_fix_mirrors_before_upgrading_unless_told_not_to(
         return mirror.Report(failures=["cargo acme-demo: integrity: checksum mismatch"])
 
     monkeypatch.setattr(mirror, "mirror", fake_mirror)
-    args = argparse.Namespace(repo=["acme/demo"], tag=[], rule=rules, workers=1, no_mirror=no_mirror)
+    args = argparse.Namespace(
+        repo=["acme/demo"], tag=[], rule=rules, workers=1, no_mirror=no_mirror, no_auto_merge=False
+    )
     status = fix_command._fix(args)
     assert calls == ([("acme/demo",)] if mirrored else [])
     assert status == (1 if mirrored else 0)

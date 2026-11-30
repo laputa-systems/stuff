@@ -1,119 +1,191 @@
 ---
 name: upgrade-the-world
-description: "Use for /upgrade-the-world: upgrade every public, non-fork catalogued repository to the latest versions of the dependencies and tool pins it already uses, loop until CI is green, and file hard blockers as deferred TODO.md tickets."
+description: "Use for /upgrade-the-world: upgrade the fleet in dependency order, from qualified foundations and upstream refreshes through every affected consumer, including maintained forks; loop until each planned action is completed, blocked or held, and file hard blockers as deferred TODO.md tickets."
 disable-model-invocation: true
 ---
 
 # Upgrade the world
 
-Invoking this skill approves the whole run. Open pull requests, merge green ones, refresh pins, and publish mirror updates without asking. Stop before starting only if `repomod/` has uncommitted changes, because `fix` runs the working tree's rules against the live catalog.
+Invoking this skill approves the run. Without asking, you may:
+- open qualification and consumer pull requests
+- land pull requests whose plan gates pass
+- release through `fleet-release`
+- approve qualified pins
+- publish mirror updates
+
+It does not approve the following, which still need the owner:
+- a history rewrite outside an explicit `history = "rewrite"` tracking policy
+- a change to the pinned Rust nightly
+- catalog tag edits
+- skipping a test
+
+Run every command from the repository root of the canonical stuff checkout's main worktree. Stop before starting if `repomod/` or `fleet/` has uncommitted changes: `fix` runs the working tree's rules against the live catalog, and planning reads the working tree's policy. Read [upgrade planning](../../../docs/upgrades.md) first; it defines the manifest, the plan, the milestones and the evidence rules this procedure follows.
 
 ## Scope
 
-Upgrade what each repository already depends on:
+**In scope:**
+- **Dependency upgrades:** what each repository already depends on, including major versions, lockfiles, vulnerabilities an upgrade clears, and approved pins in `fleet/policy/`.
+- **Owned foundations:** toolchains, build tools, libraries and images, and propagation of their new outputs to every affected consumer.
+- **Upstream refreshes:** for maintained forks and release-source build repositories, following each repository's `tracking` policy in `fleet/upgrades.toml`. The catalog's `fork` tag does not decide this.
 
-- Direct dependencies, including major versions, and the lockfiles behind them.
-- Known vulnerabilities that an upgrade of an existing dependency clears.
-- Approved pins in `fleet/policy/actions.toml`, `fleet/policy/python-tools.toml`, `fleet/policy/typescript-tools.toml`, and `fleet/policy/musl-toolchain.toml`.
-- Red CI on the default branch, whatever caused it.
+**Out of scope:**
+- **Private repositories,** unless named with `--repo`.
+- **Porting:** replacing or adding a dependency, and acting on `audit-banned`, `audit-registry` or the dashboard's Choices page. Adopting an owned producer is a separate owned-tools change, not an upgrade.
+- **Held inputs:** the planner reports `[[holds]]` from the manifest, including the Rust nightly. Do not run the `rust-toolchain` fixer.
+- **Catalog data:** catalog tags, `ignore` entries and `fleet/dependency-roles.toml`.
 
-Leave these alone, and do not file tickets for them:
+Read each repository's `AGENTS.md` and the code around a dependency before moving it. Skip an upgrade with a named reason when the repository has a real reason to stay put. Examples: a commented pin, an MSRV or platform floor, a version a sibling must match, or a major release that removes something the repository relies on.
 
-- Private repositories.
-- Dependency upgrades in repositories tagged `fork`, which keep upstream's choices. Repair red CI in a fork only when the fix stays out of upstream's code.
-- Porting. Do not replace a dependency, add one, or act on `audit-banned`, `audit-registry`, or the dashboard's Choices page.
-- The pinned Rust nightly. Do not run the `rust-toolchain` fixer.
-- Catalog tags, `ignore` entries, and `fleet/dependency-roles.toml`.
+## 1. Baseline
 
-## Use judgment in each repository
+Run the `fleet-green` skill. Its survey writes `.work/tmp/fleet-green/status.json` and `.work/tmp/fleet-green/baseline.json`, and its report separates current-tip failures from historical failures, pending, missing and unavailable validation, conflicting pull requests and exemptions. None of pending, missing, unavailable or unreported counts as green.
 
-Repositories differ, and "latest" is the goal rather than a command. Read the repository's `AGENTS.md` and the code around a dependency before moving it.
+Baseline repair is its own phase. When a failure blocks a prerequisite or required canary you need:
+1. Repair it through the `green` skill as an ordinary red-CI fix, not as part of an upgrade.
+2. Report it separately.
+3. Rerun the survey.
 
-Skip an upgrade when the repository has a real reason to stay put. Examples are a commented pin, an MSRV or platform floor, a version a sibling repository must match, or a major release that drops something the repository relies on. Name the reason in the report. A skip needs no ticket and is not retried in this run.
+Never describe the starting baseline as green when repairs were needed. Leave unrelated failures alone; the plan lists them under unrelated baseline failures, and they do not block independent work.
 
-## Run the loop
-
-Repeat these steps until the exit condition holds. Run them from `repomod/` in the stuff checkout.
-
-### 1. Survey
-
-```sh
-mkdir -p .work/tmp
-uv run repomod sync
-uv run repomod status --refresh --json > .work/tmp/status.json
-jaq --from toml -r '.repos | to_entries[] | .key as $owner | .value | to_entries[] | select(.value | index("fork")) | "\($owner)/\(.key)"' catalog.toml | sort > .work/tmp/forks.txt
-jaq -r '.[].repository' .work/tmp/status.json | sort | comm -23 - .work/tmp/forks.txt > .work/tmp/lanes.txt
-uv run repomod lint --rule audit-upgrades --rule audit-vuln --json $(sed 's/^/--repo /' .work/tmp/lanes.txt) > .work/tmp/upgrades.json
-```
-
-`.work/tmp/lanes.txt` is the upgrade set. `fix` and `merge` include private repositories and forks unless you pass `--repo`, so always pass this list. Read each lane's open pull requests with `gh pr list` and its `TODO.md`. Do not rework an item that already has a ticket from this run.
-
-### 2. Refresh pins
-
-Skip this step after the first round.
-
-1. Run `uv run repomod pins refresh`.
-2. If a pinned version is missing from a registry that repositories use, publish it with the `stuff-registries` skill and verify the index carries it.
-3. If a pin file changed, run `make test` in `repomod/`, then commit and push the change before running `fix`.
-
-### 3. Run the fixers
+## 2. Plan
 
 ```sh
-uv run repomod fix --rule audit-upgrades --rule python-standard --rule typescript-stack --rule linux-musl-toolchain --rule gha-syntax $(sed 's/^/--repo /' .work/tmp/lanes.txt)
+mkdir -p .work/tmp/upgrades
+uv run repomod deps snapshot
+uv run repomod upgrades validate
+uv run repomod upgrades plan --baseline .work/tmp/fleet-green/baseline.json --discover --json > .work/tmp/upgrades/plan.json
+uv run repomod upgrades plan --baseline .work/tmp/fleet-green/baseline.json --discover
+uv run repomod lint --rule audit-upgrades --rule audit-vuln --json > .work/tmp/upgrades/leaf.json
 ```
 
-`fix` opens one pull request per repository and enables auto-merge where the repository allows it. Treat a `failed` or `skipped` line as work for a lane, and do not rerun `fix` blindly.
+Commit and push a changed inventory as `chore(deps): ...` before planning against it. A validation error stops the run until the manifest or the evidence it names is corrected. Use `--repo OWNER/REPO` to scope the run and `upgrades explain --producer P --consumer C` to justify any ordering you act on.
 
-### 4. Send a lane to each remaining repository
+Read the plan:
+- **Targets** are concrete revisions. Do not substitute "latest" during the run.
+- **Eligible actions** run now.
+- **Waiting actions** wait on named prerequisites.
+- **Blocked and held actions** carry their reasons.
 
-Start one subagent per repository that has manual upgrades, a failed fixer, or red CI, and route it through `orchestrate`. Do not batch repositories. Give each subagent a self-contained brief with these rules:
+Pins are not refreshed and approved up front. `uv run repomod pins refresh --check` only discovers candidate pin targets; a pin is approved after its candidate qualifies.
 
-- Name the repository path, default branch, target packages and versions, and failing checks with log excerpts.
-- Apply "Scope" and "Use judgment in each repository" from this skill, copied into the brief.
-- Read the release notes of every major version crossed. Fix breakage at its cause.
-- Work in a detached worktree under the repository's `.work/wt/`, on a new `upgrade-the-world/<short-name>` branch from the default tip. Add `.work/` to `.git/info/exclude` first.
-- Never reset, stash, clean, switch, or discard changes in the canonical checkout. A dirty checkout does not block a worktree.
-- Never use a `repomod/fix/*` branch.
-- Do not weaken or delete a test unless the test is wrong, and say so when it is.
-- Verify with the commands CI runs, then push and open or update a pull request with `gh`.
-- From the lane worktree, follow the `green` skill (`~/.agents/skills/green/SKILL.md`) on that pull request. It owns conflicts, bot review comments, and watching, fixing, and rerunning required checks. Its no-merge rule holds: report the pull request as ready, and the parent merges.
-- Do not write `TODO.md`. Report each blocker to the parent with its evidence.
-- Stop after three rounds without progress, and report what was tried.
+## 3. Research
 
-If the same workflow failure appears in several lanes, run the matching `fix --rule` once. If the cure needs a repomod rule change, file a ticket in the stuff root `TODO.md` and do not change repomod during the run.
+Every `refresh`, `bootstrap` and foundational `upgrade` needs an assessment before broad propagation. Ordinary leaf updates get a concise one. Read the official release notes, migration guides, advisories and upstream changes across the whole version interval, including minor and patch releases of compilers, libc, runtimes, crypto and widely used build tools. Then cover:
+- API and ABI changes, defaults, platform requirements, compiler and runtime changes, deprecations, and known regressions.
+- Effects on local patches and consumers, and the migrations required.
+- Improvements relevant to this fleet, and workarounds the upstream change makes obsolete.
+- The tests or measurements that prove correct adoption.
 
-### 5. Merge and wait
+Give each change a disposition: `migrated`, `adopted`, `already-covered`, `not-applicable` with a reason, or `deferred` with a blocker. Record the assessment as the action's `researched` evidence. Passing old tests does not replace a required migration. Adopt improvements only where they serve the upgrade, not as unrelated rewrites.
 
-1. Merge lane pull requests that `green` reported ready with `gh pr merge --auto --rebase`. If the repository refuses auto-merge, confirm required checks are green and run `gh pr merge --rebase`. For `fix` pull requests, wait on `gh pr checks <number> --watch` in the background first.
-2. Never merge a red pull request. Send a red `fix` pull request to a lane. Do not use `repomod merge`, which does not check CI itself.
-3. Wait for default-branch CI after each merge, because a pull request can pass and the push build can still fail. Send a red push build back to a lane as a new pull request, not a direct push.
+## 4. Execute eligible actions
 
-### Exit condition
+Run at most `concurrency` actions from the plan at a time, in separate lanes routed through `orchestrate`. A lane gets:
+- a self-contained brief with the action JSON
+- the scope and judgment rules above
+- the repository's `AGENTS.md` pointers
+- a detached worktree under that repository's `.work/wt/`, on an `upgrade-the-world/<short-name>` branch from the default tip; add `.work/` to `.git/info/exclude` first
 
-Stop looping when all of these hold for every repository in `.work/tmp/lanes.txt`:
+Lanes never touch the canonical checkout, never use a `repomod/fix/*` branch, never weaken a test that is not wrong, and never write `TODO.md`. They report each milestone's evidence to the parent, which records it in `.work/tmp/upgrades/evidence.json`.
 
-- `status --refresh --json` shows no failed or pending CI on the default branch.
-- No pull request from this run is open.
-- Every remaining `audit-upgrades` and `audit-vuln` finding is either a reasoned skip or a ticket.
+### Refresh (upstream sync)
 
-An item that makes no progress for three rounds is a hard blocker. Every round must merge something, clear a finding, or file a ticket. If a round does none of these, stop looping.
+Follow the action's `tracking` strategy:
+1. **Prepare.** Fetch the upstream, verify it is the recorded `upstream`, and record the old merge base, the target upstream SHA, the original maintained tip and the candidate.
+   - `fast-forward`: only when the fork has no maintained commits.
+   - `merge`: merge the target upstream SHA and preserve history.
+   - `rebase`: replay the patch stack.
+   - `release-source`: update the locked source input and adapt the local patches.
+2. **Compare.** Run `git range-diff` between the old and new patch series. Account for each local patch as retained, adapted, upstreamed or obsolete, with evidence.
+3. **Test.** Run the relevant upstream tests and the fork's own regression tests. A conflict-free rebase proves nothing about behavior.
+4. **Publish.**
+   - `rebase` with `history = "rewrite"`: create the recovery ref at the old tip first, then push with `--force-with-lease=<branch>:<old tip>`.
+   - Without rewrite permission: publish through an upstream merge.
+   - A PR "rebase merge" does not install a rebased history.
+   - Repositories whose instructions forbid pull requests, such as ghostty, get a prepared branch for the owner to apply.
+5. **Leave upstream code alone.** Do not apply fleet formatting or dependency rewrites to it.
+
+### Upgrade, rebuild and bootstrap
+
+1. **Prepare the source.** Make the code and configuration migrations from the assessment.
+2. **Build the candidate** with explicit inputs: the prerequisites' qualified artifacts, recorded by digest. Record per-target artifact digests. For a `bootstrap` action, follow its stages: build with the retained seed, then self-host or qualify, and only then replace the seed.
+3. **Validate the producer** at the candidate revision.
+4. **Run the canaries.** Run every required canary in an isolated consumer worktree with a temporary candidate lock or a scoped policy overlay, never a global approval. Record:
+   - the consumer revision and temporary pin
+   - the command and execution mode
+   - the selection proof: an install receipt, provenance, or resolved path plus executable hash, whose `artifact_sha256` is the candidate's
+
+   Putting a directory on `PATH` is not proof. A launcher that ignores `PATH`, such as big-pile-of-zig's `./zig`, needs the candidate substituted into its own lock. Choose canaries that cover the producer's supported platforms; completion still accounts for every affected consumer.
+5. **Open the qualification pull request** with `fix --no-auto-merge` or `gh pr create` without auto-merge. Inspect a reused pull request and do not adopt unrelated work.
+6. **Land the change.** Before landing, regenerate the baseline and run the evidence check:
+
+   ```sh
+   uv run repomod status --refresh --json > .work/tmp/fleet-green/status.json
+   uv run repomod upgrades baseline --status .work/tmp/fleet-green/status.json > .work/tmp/fleet-green/baseline.json
+   uv run repomod upgrades check --plan .work/tmp/upgrades/plan.json --evidence .work/tmp/upgrades/evidence.json --baseline .work/tmp/fleet-green/baseline.json
+   ```
+
+   Merge only at the checked PR head, with a rebase or merge commit. Wait for default-branch CI.
+7. **Publish** through the `fleet-release` skill's release step; this skill keeps no second release procedure.
+8. **Verify the publication:** required assets, checksums, manifests, target coverage and visibility. A green workflow, a tag or a version string is not publication. If the published bytes differ from the qualified candidate, rerun every required canary against the published digest and record it under `published-verified`.
+9. **Promote** by the repository's `promotion` policy:
+   - `tools-lock`: approve in `fleet/policy/tools-lock.toml`, then `fix --rule tools-lock --no-auto-merge` for the affected consumers.
+   - `buildlib`: `fleet/policy/buildlib.toml` and the `buildlib-usage` flow.
+   - `owned-tools-image`: `uv run python -m repomod.owned_tools_image --write` and the image publication in the fleet docs.
+   - `git-pin`: consumer pull requests.
+   - `registry`: `stuff publish`.
+
+   Keep the previous approved pins and artifacts for recovery.
+
+### Propagate
+
+When every prerequisite has reached `published-verified`:
+1. Update the consumer's pins together with its own leaf upgrades from `.work/tmp/upgrades/leaf.json`.
+2. Validate with the commands CI runs and check that the consumer selects the new artifact.
+3. Land at the exact PR head and wait for default-branch CI.
+4. Verify releases and `~/usr` installs where the consumer ships them.
+
+## 5. Failures, resume and rollback
+
+**When a foundation fails**
+- Its descendants are blocked. Keep running the independent eligible actions.
+- Repair a failing owned tool in its producer and requalify; never add an upstream fallback to make a consumer green.
+
+**Revalidation**
+- Revalidate the baseline and run `upgrades check` before every merge, publication or pin approval.
+- A moved head, a changed upstream ref, a changed policy or inventory fingerprint, a changed pin or a changed digest invalidates the affected qualification. When the check reports stale inputs, replan.
+
+**Resume**
+- Treat the evidence file as a cache: reconcile each record with its GitHub run, commit or release before trusting it.
+- Never repeat a publication that `published-verified` already records.
+- Never merge a pull request whose head differs from the qualified head.
+
+**Rollback**
+- Restoring the previous approved pin rolls back a tool.
+- Name any consumer where it does not: a data or schema migration, a published package version, or a service whose state the new binary already changed.
+
+## Exit condition
+
+Stop when every plan action is `completed`, `blocked` with evidence, `held`, or `skipped` with a reason, and no pull request from this run is open. A round that completes no milestone, clears no blocker and files no ticket ends the run. An item without progress after three rounds is a hard blocker.
 
 ## File hard blockers as deferred tickets
 
 A hard blocker is in-scope work that cannot finish in this run:
+- an unpublished, yanked or broken target
+- a vulnerability without a clean upgrade
+- missing credentials or settings
+- a product decision
+- a qualification that keeps failing
+- three rounds without progress
 
-- The target version is unpublished, yanked, or broken upstream.
-- A vulnerability has no clean upgrade, so the fix needs an override or an owner decision.
-- The work needs credentials, repository settings, or branch protection changes that are out of reach.
-- The red check is a product bug that needs a design decision.
-- Three rounds passed without progress.
-
-Only the parent files tickets, after the lanes report. Follow the `todo` skill for IDs, priorities, and format, in the affected repository's root `TODO.md`. Extend a matching ticket instead of adding another. Name the blocked package and version, the evidence, and the condition that unblocks the work. Set `Fix with` to `upgrade-the-world`.
-
-Commit tickets on an `upgrade-the-world/todos` branch in a worktree, open a pull request, and merge it when green. At the start of a new run, retry each open `upgrade-the-world` ticket once. Delete a ticket when its blocker clears, and end that commit's body with `Closes ABC-123`.
+Only the parent files tickets, after the lanes report:
+- Follow the `todo` skill, in the affected repository's root `TODO.md`, extending a matching ticket rather than adding another.
+- Name the blocked action, the evidence, and the condition that unblocks it. Set `Fix with` to `upgrade-the-world`.
+- Commit tickets on an `upgrade-the-world/todos` branch in a worktree, open a pull request and merge it when green.
+- At the start of a run, retry each open `upgrade-the-world` ticket once. Delete a ticket when its blocker clears, and end that commit's body with `Closes ABC-123`.
 
 ## Finish
 
 1. Run `uv run repomod deps snapshot`, then commit and push the inventory.
 2. Run `uv run repomod deps enrich --refresh` so `make deps` shows the result.
-3. Report per repository: merged, skipped with the reason, and tickets filed. List anything published to a registry. List what is still outdated and why.
+3. Report per action: its status, the evidence links, and the reason for each blocked, held or skipped action. Report baseline repairs separately, and list registry publications, promoted pins and anything still outdated.

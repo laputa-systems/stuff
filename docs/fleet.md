@@ -440,8 +440,9 @@ Install the dashboard's pinned CSS package once with `pnpm install --frozen-lock
 See [dependency inventory](dependency-inventory.md) for the data layout, coverage kinds,
 update flow, and limits. Open `.work/dependencies/dashboard/index.html` in your browser;
 see [dependency dashboard](dependency-dashboard.md). The repo-local
-[`upgrade-the-world`](../.agents/skills/upgrade-the-world/SKILL.md) skill upgrades every public,
-non-fork repository and loops until CI is green.
+[`upgrade-the-world`](../.agents/skills/upgrade-the-world/SKILL.md) skill upgrades the fleet in
+dependency order, including maintained forks, from the plan described in
+[upgrade planning](upgrades.md).
 
 ## CI timings
 

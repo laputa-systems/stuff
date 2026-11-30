@@ -7,7 +7,7 @@ import pytest
 from fix_helpers import file_rule, git, initialize_repository
 
 from repomod.cmd import fix as command
-from repomod.github import AutoMergeSkipped, FixPullRequest
+from repomod.github import AutoMergeHeld, AutoMergeSkipped, FixPullRequest
 from repomod.types import RemoteRepository, Repository
 
 
@@ -42,12 +42,14 @@ def test_fix_publishes_only_from_unchanged_canonical_checkout(
     )
     published: list[str] = []
 
-    def create_pr(repo: object, branch: str, base_branch: str) -> FixPullRequest:
+    def create_pr(repo: object, branch: str, base_branch: str, *, auto_merge: bool) -> FixPullRequest:
         published.append(branch)
         return FixPullRequest("https://example.invalid/pr/1", AutoMergeSkipped("fixture"))
 
     monkeypatch.setattr(command.github, "ensure_fix_pull_request", create_pr)
-    args = argparse.Namespace(workers=1, repo=["acme/demo"], tag=[], rule=["witness"], no_mirror=True)
+    args = argparse.Namespace(
+        workers=1, repo=["acme/demo"], tag=[], rule=["witness"], no_mirror=True, no_auto_merge=False
+    )
 
     assert command._fix(args) == int(change_during_fix)
 
@@ -71,3 +73,42 @@ def test_fix_publishes_only_from_unchanged_canonical_checkout(
         assert published == branches
         assert remote_branches == branches
         assert "pushed; PR https://example.invalid/pr/1" in output.out
+
+
+@pytest.mark.parametrize("no_auto_merge", [False, True])
+def test_fix_forwards_the_auto_merge_hold_to_pull_request_publication(
+    tmp_path: Path,
+    git_environment: None,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    no_auto_merge: bool,
+) -> None:
+    catalog, repository, _path, base = initialize_repository(tmp_path)
+    rule = file_rule("witness", "fix.txt", "fixed\n")
+    remote = RemoteRepository(str(repository.id), "main", base, False)
+    monkeypatch.setattr(command.common, "default_catalog", lambda: catalog)
+    monkeypatch.setattr(command.common, "with_visibility", lambda repos: repos)
+    monkeypatch.setattr(command.policy, "validate_ignored_rules", lambda repos: None)
+    monkeypatch.setattr(command.policy, "selected_rules", lambda **kwargs: (rule,))
+    monkeypatch.setattr(command.github, "remote_metadata", lambda repos: {str(repository.id): remote})
+    monkeypatch.setattr(command, "sync_repositories", lambda *args, **kwargs: [])
+    monkeypatch.setattr(
+        command.fix_engine, "_policy_findings", lambda root, repo, extra: tuple(extra.check(root, repo))
+    )
+    requested: list[bool] = []
+
+    def create_pr(repo: object, branch: str, base_branch: str, *, auto_merge: bool) -> FixPullRequest:
+        requested.append(auto_merge)
+        outcome = AutoMergeHeld(disabled_existing=False) if not auto_merge else AutoMergeSkipped("fixture")
+        return FixPullRequest("https://example.invalid/pr/1", outcome)
+
+    monkeypatch.setattr(command.github, "ensure_fix_pull_request", create_pr)
+    args = argparse.Namespace(
+        workers=1, repo=["acme/demo"], tag=[], rule=["witness"], no_mirror=True, no_auto_merge=no_auto_merge
+    )
+
+    assert command._fix(args) == 0
+
+    assert requested == [not no_auto_merge]
+    if no_auto_merge:
+        assert "auto-merge held" in capsys.readouterr().out

@@ -253,7 +253,7 @@ def test_ensure_fix_pull_request_reuses_an_existing_auto_merge_request(monkeypat
     )
 
     result = github.ensure_fix_pull_request(
-        RepoId("acme", "demo"), "repomod/fix/" + "a" * 32, "main"
+        RepoId("acme", "demo"), "repomod/fix/" + "a" * 32, "main", auto_merge=True
     )
 
     assert result == github.FixPullRequest(
@@ -943,7 +943,7 @@ def test_fix_cli_reports_failed_outcomes_as_nonzero(
             )
         },
     )
-    args = argparse.Namespace(repo=[], tag=[], rule=[], workers=1, no_mirror=True)
+    args = argparse.Namespace(repo=[], tag=[], rule=[], workers=1, no_mirror=True, no_auto_merge=False)
 
     monkeypatch.setattr(
         "repomod.fix.fix_repository",
@@ -1571,7 +1571,7 @@ def test_fix_groups_outcome_lines_by_repository(
             branch="repomod/fix/abc",
         ),
     )
-    args = argparse.Namespace(repo=[], tag=[], rule=[], workers=1, push=False, no_mirror=True)
+    args = argparse.Namespace(repo=[], tag=[], rule=[], workers=1, push=False, no_mirror=True, no_auto_merge=False)
 
     assert _fix(args) == 1
     captured = capsys.readouterr()
@@ -1629,7 +1629,7 @@ def test_fix_syncs_selected_repositories_before_fixing(
     )
     monkeypatch.setattr("repomod.fix.fix_repository", fake_fix)
 
-    assert _fix(argparse.Namespace(repo=[], tag=[], rule=[], workers=1, no_mirror=True)) == 0
+    assert _fix(argparse.Namespace(repo=[], tag=[], rule=[], workers=1, no_mirror=True, no_auto_merge=False)) == 0
     assert observed["head"] == remote_head
     assert "sync updated" in capsys.readouterr().err
 
@@ -2488,3 +2488,68 @@ def test_workflow_settings_preserve_inline_run_fields(tmp_path: Path, defaults: 
     assert document["defaults"]["run"]["shell"] == "bash -euo pipefail {0}"
     assert _workflow_settings(tmp_path, repo()) == []
     assert _fix_workflow_settings(tmp_path, repo()) == {}
+
+
+def test_qualification_pull_request_disables_a_reused_auto_merge_request(monkeypatch) -> None:
+    monkeypatch.setattr(
+        github,
+        "_gh_json",
+        lambda _arguments: [
+            {
+                "html_url": "https://github.invalid/acme/demo/pull/1",
+                "node_id": "pull-request-node-id",
+                "auto_merge": {"merge_method": "rebase"},
+            }
+        ],
+    )
+    queries: list[str] = []
+
+    def graphql(query: str) -> dict[str, object]:
+        queries.append(query)
+        return {"data": {"disablePullRequestAutoMerge": {"pullRequest": {"url": "u"}}}}
+
+    monkeypatch.setattr(github, "_graphql", graphql)
+
+    result = github.ensure_fix_pull_request(
+        RepoId("acme", "demo"), "repomod/fix/" + "a" * 32, "main", auto_merge=False
+    )
+
+    assert result.auto_merge == github.AutoMergeHeld(disabled_existing=True)
+    assert len(queries) == 1
+    assert "disablePullRequestAutoMerge" in queries[0]
+    assert "enablePullRequestAutoMerge" not in queries[0]
+
+
+def test_qualification_pull_request_never_enables_auto_merge(monkeypatch) -> None:
+    def gh_json(arguments: list[str]) -> object:
+        if "GET" in arguments:
+            return []
+        return {"html_url": "https://github.invalid/acme/demo/pull/2", "node_id": "node"}
+
+    monkeypatch.setattr(github, "_gh_json", gh_json)
+    monkeypatch.setattr(github, "_graphql", lambda query: pytest.fail(f"unexpected GraphQL call: {query}"))
+
+    result = github.ensure_fix_pull_request(
+        RepoId("acme", "demo"), "repomod/fix/" + "b" * 32, "main", auto_merge=False
+    )
+
+    assert result == github.FixPullRequest(
+        "https://github.invalid/acme/demo/pull/2", github.AutoMergeHeld(disabled_existing=False)
+    )
+
+
+def test_failed_auto_merge_disable_is_a_publication_failure(monkeypatch) -> None:
+    monkeypatch.setattr(
+        github,
+        "_gh_json",
+        lambda _arguments: [
+            {"html_url": "https://github.invalid/acme/demo/pull/1", "node_id": "n", "auto_merge": {}}
+        ],
+    )
+    monkeypatch.setattr(github, "_graphql", lambda query: {"errors": [{"message": "no"}], "data": {}})
+
+    result = github.ensure_fix_pull_request(
+        RepoId("acme", "demo"), "repomod/fix/" + "c" * 32, "main", auto_merge=False
+    )
+
+    assert isinstance(result.auto_merge, github.AutoMergeFailed)

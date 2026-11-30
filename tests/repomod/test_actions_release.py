@@ -440,7 +440,7 @@ def test_pinact_rule_uses_real_launcher_for_security_and_fixing(
     monkeypatch.setattr("repomod.fix.push_fix_branch", push_fix)
     monkeypatch.setattr(
         "repomod.github.ensure_fix_pull_request",
-        lambda *_: FixPullRequest(
+        lambda *_, **__: FixPullRequest(
             "https://example.invalid/1", AutoMergeSkipped("integration test")
         ),
     )

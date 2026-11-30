@@ -61,7 +61,12 @@ class AutoMergeFailed:
     error: str
 
 
-type AutoMergeOutcome = AutoMergeEnabled | AutoMergeSkipped | AutoMergeFailed
+@dataclass(frozen=True, slots=True)
+class AutoMergeHeld:
+    disabled_existing: bool
+
+
+type AutoMergeOutcome = AutoMergeEnabled | AutoMergeSkipped | AutoMergeFailed | AutoMergeHeld
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,6 +162,33 @@ def _has_required_status_checks(repository: RepoId, base_branch: str) -> tuple[b
     return False, "the default branch has no required status checks"
 
 
+def _auto_merge_outcome(
+    repository: RepoId,
+    pull_request_id: str,
+    base_branch: str,
+    *,
+    already_enabled: bool,
+    auto_merge: bool,
+) -> AutoMergeOutcome:
+    if auto_merge:
+        return _enable_fix_pull_request_auto_merge(
+            repository, pull_request_id, base_branch, already_enabled=already_enabled
+        )
+    if not already_enabled:
+        return AutoMergeHeld(disabled_existing=False)
+    query = (
+        "mutation { disablePullRequestAutoMerge(input: { pullRequestId: "
+        f"{json.dumps(pull_request_id)} }}) {{ pullRequest {{ url }} }} }}"
+    )
+    try:
+        response = _graphql(query)
+    except GitHubError as error:
+        return AutoMergeFailed(f"cannot disable the existing auto-merge request: {error}")
+    if response.get("errors"):
+        return AutoMergeFailed("GitHub refused to disable the existing auto-merge request")
+    return AutoMergeHeld(disabled_existing=True)
+
+
 def _enable_fix_pull_request_auto_merge(
     repository: RepoId,
     pull_request_id: str,
@@ -230,7 +262,9 @@ def fix_branch_was_merged(repository: RepoId, branch: str) -> bool:
     return False
 
 
-def ensure_fix_pull_request(repository: RepoId, branch: str, base_branch: str) -> FixPullRequest:
+def ensure_fix_pull_request(
+    repository: RepoId, branch: str, base_branch: str, *, auto_merge: bool
+) -> FixPullRequest:
     if _FIX_BRANCH.fullmatch(branch) is None:
         raise GitHubError("fix branch name is invalid")
     endpoint = f"repos/{repository.owner}/{repository.name}/pulls"
@@ -269,8 +303,8 @@ def ensure_fix_pull_request(repository: RepoId, branch: str, base_branch: str) -
         url, node_id, already_enabled = existing
         return FixPullRequest(
             url,
-            _enable_fix_pull_request_auto_merge(
-                repository, node_id, base_branch, already_enabled=already_enabled
+            _auto_merge_outcome(
+                repository, node_id, base_branch, already_enabled=already_enabled, auto_merge=auto_merge
             ),
         )
     try:
@@ -296,8 +330,8 @@ def ensure_fix_pull_request(repository: RepoId, branch: str, base_branch: str) -
             url, node_id, already_enabled = existing
             return FixPullRequest(
                 url,
-                _enable_fix_pull_request_auto_merge(
-                    repository, node_id, base_branch, already_enabled=already_enabled
+                _auto_merge_outcome(
+                    repository, node_id, base_branch, already_enabled=already_enabled, auto_merge=auto_merge
                 ),
             )
         raise
@@ -307,7 +341,7 @@ def ensure_fix_pull_request(repository: RepoId, branch: str, base_branch: str) -
         raise GitHubError("GitHub created a pull request without its URL or ID")
     return FixPullRequest(
         url,
-        _enable_fix_pull_request_auto_merge(repository, node_id, base_branch, already_enabled=False),
+        _auto_merge_outcome(repository, node_id, base_branch, already_enabled=False, auto_merge=auto_merge),
     )
 
 

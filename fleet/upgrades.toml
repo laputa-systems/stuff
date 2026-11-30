@@ -1,0 +1,450 @@
+version = 1
+
+[defaults]
+concurrency = 1
+foundational_consumers = 5
+
+[components."laputa-systems/stuff".ci]
+summary = "CI and lint workflows; .github/tools.lock.json pins the owned CPython and Node that run them"
+paths = [".github/"]
+
+[components."laputa-systems/stuff".owned-tools-image]
+summary = "Multi-arch OCI image assembled from owned-tool releases and pulled by digest from oci.17166969.xyz/owned-tools"
+paths = ["docker/owned-tools/"]
+images = ["oci.17166969.xyz/owned-tools"]
+
+[components."laputa-systems/stuff".musl-image]
+summary = "Canonical musl Rust toolchain image built by repomod musl build"
+paths = ["docker/musl/"]
+
+[components."laputa-systems/stuff".registries]
+summary = "Native registry services, Worker and publisher"
+paths = ["crates/", "deploy/", "Cargo.lock", "Cargo.toml"]
+
+[components."laputa-systems/stuff".repomod]
+summary = "Fleet manager and its policy data"
+paths = ["repomod/", "fleet/", "pyproject.toml", "uv.lock"]
+
+[repos."laputa-systems/python-build"]
+critical = true
+promotion = "tools-lock"
+
+[repos."laputa-systems/python-build".tracking]
+strategy = "release-source"
+upstream = "python/cpython"
+lock = "sources.lock.json"
+input = "cpython"
+reason = "Builds CPython from the python.org release tarball plus locked library sources and local patches"
+
+[[repos."laputa-systems/python-build".canaries]]
+consumer = "laputa-systems/buildlib"
+reason = "buildlib's bootstrap runs the CPython archive from bootstrap/python.lock; it closes the python bootstrap loop"
+
+[[repos."laputa-systems/python-build".canaries]]
+consumer = "laputa-systems/stuff#ci"
+reason = "stuff CI runs repomod and the registries on the CPython pinned in .github/tools.lock.json on all three runners"
+
+[[repos."laputa-systems/python-build".canaries]]
+consumer = "joshuarli/loc"
+reason = "loc's hosted qualification exercises CPython on every supported platform, including its mutation check"
+
+[repos."laputa-systems/node-build"]
+critical = true
+promotion = "tools-lock"
+
+[repos."laputa-systems/node-build".tracking]
+strategy = "release-source"
+upstream = "nodejs/node"
+lock = "sources.lock.json"
+input = "node"
+reason = "Builds Node from the nodejs.org release tarball"
+
+[[repos."laputa-systems/node-build".canaries]]
+consumer = "laputa-systems/stuff#ci"
+reason = "stuff CI builds the Worker, catalog and dashboard assets with the Node pinned in .github/tools.lock.json"
+
+[[repos."laputa-systems/node-build".canaries]]
+consumer = "joshuarli/ctrs"
+reason = "ctrs runs its JavaScript fixture tests on the owned Node archives in sources.lock.json"
+
+[repos."laputa-systems/buildlib"]
+critical = true
+promotion = "buildlib"
+
+[[repos."laputa-systems/buildlib".canaries]]
+consumer = "laputa-systems/node-build"
+reason = "Build repository whose controller imports the verified buildlib wheel and vendors the bootstrap"
+
+[[repos."laputa-systems/buildlib".canaries]]
+consumer = "joshuarli/img"
+reason = "Application consumer whose packaging reads the buildlib pin from bootstrap/python.lock"
+
+[repos."laputa-systems/llvm-prebuilt-musl"]
+critical = true
+promotion = "tools-lock"
+
+[repos."laputa-systems/llvm-prebuilt-musl".tracking]
+strategy = "release-source"
+upstream = "llvm/llvm-project"
+lock = "sources.lock.json"
+input = "llvm-project"
+reason = "Builds LLVM, Clang and LLD from the llvm-project release tarball against musl"
+
+[[repos."laputa-systems/llvm-prebuilt-musl".canaries]]
+consumer = "laputa-systems/cmake-build"
+reason = "cmake-build's Linux builds compile with the owned clang from sources.lock.json"
+platforms = ["aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl"]
+
+[[repos."laputa-systems/llvm-prebuilt-musl".canaries]]
+consumer = "joshuarli/bctl"
+reason = "Application built with the owned LLVM toolchain through its tools lock"
+
+[repos."laputa-systems/cmake-build"]
+critical = true
+promotion = "tools-lock"
+
+[repos."laputa-systems/cmake-build".tracking]
+strategy = "release-source"
+upstream = "Kitware/CMake"
+lock = "sources.lock.json"
+input = "cmake-source"
+reason = "Builds CMake from the Kitware release tarball with musl and rustls-ffi"
+
+[[repos."laputa-systems/cmake-build".canaries]]
+consumer = "laputa-systems/llvm-prebuilt-musl"
+reason = "llvm-prebuilt-musl's macOS build runs the owned cmake from darwin_tools"
+platforms = ["aarch64-apple-darwin"]
+
+[[repos."laputa-systems/cmake-build".canaries]]
+consumer = "joshuarli/kache"
+reason = "kache's native build configures with the owned cmake"
+
+[repos."laputa-systems/gluon"]
+promotion = "tools-lock"
+
+[[repos."laputa-systems/gluon".canaries]]
+consumer = "laputa-systems/llvm-prebuilt-musl"
+reason = "The LLVM build drives ninja through gluon on macOS"
+
+[[repos."laputa-systems/gluon".canaries]]
+consumer = "laputa-systems/kbvm"
+reason = "Meson and ninja consumer outside the build repositories"
+
+[repos."laputa-systems/zig-build"]
+critical = true
+promotion = "tools-lock"
+
+[repos."laputa-systems/zig-build".tracking]
+strategy = "release-source"
+upstream = "ziglang/zig"
+lock = "sources.lock.json"
+input = "zig"
+reason = "Builds Zig from the ziglang.org source tarball against the owned LLVM; official binaries are the bootstrap oracle"
+
+[[repos."laputa-systems/zig-build".canaries]]
+consumer = "joshuarli/big-pile-of-zig"
+reason = "Adoption gap, not consumption: ./zig runs only the bundled official archives in toolchain/ and ignores PATH, so the canary must substitute the candidate into toolchain/SHA256SUMS and manifest.json in an isolated worktree"
+
+[repos."laputa-systems/fd"]
+promotion = "tools-lock"
+
+[[repos."laputa-systems/fd".canaries]]
+consumer = "laputa-systems/stuff#owned-tools-image"
+reason = "The image's smoke checks run every packaged tool on both Linux architectures"
+
+[[repos."laputa-systems/fd".canaries]]
+consumer = "joshuarli/usr"
+reason = "Host sync installs the release from tools/sync/tools.lock.json on macOS"
+
+[repos."laputa-systems/git-build"]
+promotion = "tools-lock"
+
+[[repos."laputa-systems/git-build".canaries]]
+consumer = "laputa-systems/stuff#owned-tools-image"
+reason = "The image's smoke checks run the packaged git"
+
+[[repos."laputa-systems/git-build".canaries]]
+consumer = "joshuarli/usr"
+reason = "Host sync installs the release from tools/sync/tools.lock.json"
+
+[repos."laputa-systems/ffmpeg-build"]
+promotion = "tools-lock"
+
+[[repos."laputa-systems/ffmpeg-build".canaries]]
+consumer = "laputa-systems/stuff#owned-tools-image"
+reason = "The image packages the FFmpeg runtime and smoke-tests it"
+
+[repos."laputa-systems/ssh-build".tracking]
+strategy = "release-source"
+upstream = "openssh/openssh-portable"
+lock = "sources.lock.json"
+input = "openssh"
+reason = "Builds OpenSSH portable from the release tarball"
+
+[repos."laputa-systems/git-build".tracking]
+strategy = "release-source"
+upstream = "git/git"
+lock = "sources.lock.json"
+input = "git"
+reason = "Builds Git from the kernel.org release tarball without HTTPS by product decision"
+
+[repos."laputa-systems/ffmpeg-build".tracking]
+strategy = "release-source"
+upstream = "FFmpeg/FFmpeg"
+lock = "sources.lock.json"
+input = "ffmpeg"
+reason = "Builds the FFmpeg runtime from the release tag archive and locked codec sources"
+
+[repos."laputa-systems/chromium-build".tracking]
+strategy = "release-source"
+upstream = "chromium/chromium"
+lock = "sources.lock.json"
+input = "helium/chromium"
+reason = "Builds Helium's Chromium from locked source archives"
+
+[repos."laputa-systems/stuff"]
+promotion = "owned-tools-image"
+
+[[repos."laputa-systems/stuff".canaries]]
+consumer = "joshuarli/kache"
+reason = "kache builds inside the owned-tools image by digest on both Linux architectures"
+platforms = ["aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl"]
+
+[[repos."laputa-systems/stuff".canaries]]
+consumer = "joshuarli/play"
+reason = "play's owned-clang build copies LLVM out of the owned-tools image"
+platforms = ["aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl"]
+
+[repos."laputa-systems/jaq"]
+promotion = "tools-lock"
+
+[repos."laputa-systems/jaq".tracking]
+strategy = "merge"
+upstream = "01mf02/jaq"
+reason = "fork-diverged with 50 maintained commits; merging upstream preserves the published history"
+
+[[repos."laputa-systems/jaq".canaries]]
+consumer = "laputa-systems/cmake-build"
+reason = "cmake-build's lock tooling runs the owned jaq"
+
+[[repos."laputa-systems/jaq".canaries]]
+consumer = "joshuarli/ctrs"
+reason = "ctrs tests run the owned jaq"
+
+[repos."laputa-systems/rg"]
+promotion = "tools-lock"
+
+[repos."laputa-systems/rg".tracking]
+strategy = "merge"
+upstream = "BurntSushi/ripgrep"
+reason = "41 maintained commits; merging upstream preserves the published history"
+
+[[repos."laputa-systems/rg".canaries]]
+consumer = "joshuarli/play"
+reason = "play's build and tests run the owned rg"
+
+[[repos."laputa-systems/rg".canaries]]
+consumer = "laputa-systems/mdevd-rs"
+reason = "Small Rust consumer of the owned rg in CI"
+
+[repos."laputa-systems/rustls"]
+critical = true
+promotion = "git-pin"
+
+[repos."laputa-systems/rustls".tracking]
+strategy = "merge"
+upstream = "rustls/rustls"
+reason = "Nine maintained commits on the TLS stack; merging upstream preserves the history git pins resolve"
+
+[[repos."laputa-systems/rustls".canaries]]
+consumer = "laputa-systems/python-build"
+reason = "The Rust CPython overlay pins this fork by git revision for its TLS module"
+
+[repos."laputa-systems/webpki"]
+critical = true
+promotion = "git-pin"
+
+[repos."laputa-systems/webpki".tracking]
+strategy = "merge"
+upstream = "rustls/webpki"
+reason = "Seven maintained commits; merging upstream preserves the history git pins resolve"
+
+[[repos."laputa-systems/webpki".canaries]]
+consumer = "laputa-systems/python-build"
+reason = "The Rust CPython overlay pins this fork by git revision"
+
+[[repos."laputa-systems/webpki".canaries]]
+consumer = "laputa-systems/manganese"
+reason = "Second git-pin consumer with its own certificate validation tests"
+
+[repos."joshuarli/gh".tracking]
+strategy = "rebase"
+upstream = "cli/cli"
+history = "rewrite"
+recovery_ref = "refs/heads/backup/pre-rebase-<old-tip>"
+reason = "AGENTS.md: rebase on cli/cli trunk and keep the listed removals; push the rebased branch only with an expected-old-SHA lease"
+
+[repos."joshuarli/ghostty".tracking]
+strategy = "merge"
+upstream = "ghostty-org/ghostty"
+reason = "104 maintained commits; AGENTS.md forbids pull requests, so the owner applies the prepared merge"
+
+[repos."joshuarli/syncthing".tracking]
+strategy = "merge"
+upstream = "syncthing/syncthing"
+reason = "34 maintained commits; merging upstream preserves the published history"
+
+[repos."joshuarli/swift-bylaws".tracking]
+strategy = "merge"
+upstream = "theblixguy/swift-bylaws"
+reason = "14 maintained commits"
+
+[repos."laputa-systems/ast-grep".tracking]
+strategy = "merge"
+upstream = "ast-grep/ast-grep"
+reason = "12 maintained commits for the owned help footer, Makefile and CI"
+
+[repos."laputa-systems/bbtree".tracking]
+strategy = "merge"
+upstream = "XiangpengHao/bbtree"
+reason = "Five maintained commits"
+
+[repos."laputa-systems/deser".tracking]
+strategy = "merge"
+upstream = "mitsuhiko/deser"
+reason = "39 maintained commits"
+
+[repos."laputa-systems/fd".tracking]
+strategy = "merge"
+upstream = "sharkdp/fd"
+reason = "fork-diverged with 57 maintained commits"
+
+[repos."laputa-systems/rawzip".tracking]
+strategy = "merge"
+upstream = "nickbabcock/rawzip"
+reason = "21 maintained commits"
+
+[repos."laputa-systems/rust-brotli".tracking]
+strategy = "merge"
+upstream = "dropbox/rust-brotli"
+reason = "fork-diverged with seven maintained commits"
+
+[repos."laputa-systems/lexopt".tracking]
+strategy = "merge"
+upstream = "blyxxyz/lexopt"
+reason = "Nine maintained commits"
+
+[repos."laputa-systems/rage".tracking]
+strategy = "merge"
+upstream = "str4d/rage"
+reason = "fork-diverged with 41 maintained commits"
+
+[repos."laputa-systems/zlib-rs".tracking]
+strategy = "merge"
+upstream = "trifectatechfoundation/zlib-rs"
+reason = "13 maintained commits"
+
+[repos."laputa-systems/miniserde".tracking]
+strategy = "merge"
+upstream = "garden-of-tokens/miniserde"
+reason = "Four maintained commits"
+
+[repos."laputa-systems/harfrust".tracking]
+strategy = "merge"
+upstream = "harfbuzz/harfrust"
+reason = "Three maintained commits, 277 behind"
+
+[repos."laputa-systems/kbvm".tracking]
+strategy = "merge"
+upstream = "mahkoh/kbvm"
+reason = "fork-diverged with 15 maintained commits"
+
+[repos."laputa-systems/rust-fontconfig".tracking]
+strategy = "merge"
+upstream = "fschutt/rust-fontconfig"
+reason = "fork-diverged with 12 maintained commits"
+
+[repos."laputa-systems/rustix".tracking]
+strategy = "merge"
+upstream = "bytecodealliance/rustix"
+reason = "fork-diverged with 15 maintained commits"
+
+[repos."laputa-systems/crabtables".tracking]
+strategy = "merge"
+upstream = "finnbear/crabtables"
+reason = "fork-diverged with 37 maintained commits"
+
+[repos."laputa-systems/asterinas".tracking]
+strategy = "merge"
+upstream = "asterinas/asterinas"
+reason = "fork-diverged with 471 maintained commits"
+
+[repos."laputa-systems/graviola".tracking]
+strategy = "merge"
+upstream = "ctz/graviola"
+reason = "AGENTS.md: main differs from upstream only in CI, the Makefile, the pinned toolchain and docs"
+
+[repos."laputa-systems/cargo-mutants".tracking]
+strategy = "merge"
+upstream = "sourcefrog/cargo-mutants"
+reason = "Two maintained commits"
+
+[repos."laputa-systems/aeneas".tracking]
+strategy = "fast-forward"
+upstream = "AeneasVerif/aeneas"
+reason = "No maintained commits ahead of upstream"
+
+[repos."laputa-systems/voxl".tracking]
+strategy = "fast-forward"
+upstream = "tembo/voxl"
+reason = "No maintained commits ahead of upstream"
+
+[repos."laputa-systems/ccache".tracking]
+strategy = "fast-forward"
+upstream = "ccache/ccache"
+reason = "No maintained commits ahead of upstream"
+
+[repos."laputa-systems/leveldb-rs".tracking]
+strategy = "fast-forward"
+upstream = "dermesser/leveldb-rs"
+reason = "Identical to upstream"
+
+[repos."laputa-systems/millipede".tracking]
+strategy = "fast-forward"
+upstream = "graydon/millipede"
+reason = "No maintained commits ahead of upstream"
+
+[repos."laputa-systems/turso".tracking]
+strategy = "fast-forward"
+upstream = "tursodatabase/turso"
+reason = "No maintained commits ahead of upstream"
+
+[repos."laputa-systems/zstd-rs".tracking]
+strategy = "fast-forward"
+upstream = "KillingSpark/zstd-rs"
+reason = "Identical to upstream"
+
+[[edges]]
+provider = "laputa-systems/llvm-prebuilt-musl"
+consumer = "laputa-systems/zig-build"
+kind = "build"
+reason = "scripts/build.py downloads the LLVM SDK release named by LLVM_PRODUCER_REVISION at run time, so no lock records the revision"
+evidence = { path = "scripts/build.py", contains = 'LLVM_REPOSITORY = "laputa-systems/llvm-prebuilt-musl"' }
+
+[[bootstrap]]
+name = "python"
+nodes = ["laputa-systems/buildlib", "laputa-systems/python-build"]
+seed = "the python-build release approved in fleet/policy/buildlib-bootstrap and the buildlib wheel approved in fleet/policy/buildlib.toml"
+qualification = "build the python-build candidate with the retained buildlib wheel, run buildlib's bootstrap on the candidate CPython, then rebuild python-build with the qualified buildlib before replacing either seed"
+
+[[bootstrap]]
+name = "llvm-image"
+nodes = ["laputa-systems/cmake-build", "laputa-systems/llvm-prebuilt-musl", "laputa-systems/stuff#owned-tools-image"]
+seed = "the owned-tools image digest approved in fleet/policy/owned-tools-image.toml, which is llvm-prebuilt-musl's build container, plus the approved cmake-build macOS and llvm-prebuilt-musl Linux archives"
+qualification = "build LLVM in the retained image with the retained cmake, build cmake with the LLVM candidate, assemble an image candidate from both, then rebuild LLVM in that image and compare before replacing any seed"
+
+[[holds]]
+repository = "laputa-systems/stuff"
+input = "rust"
+reason = "The pinned Rust nightly changes only by owner decision; the rust-toolchain fixer stays off"
+reassess = "The owner approves a new nightly"

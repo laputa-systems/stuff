@@ -23,6 +23,8 @@ from repomod.cmd.status import _status
 from repomod.cmd.sync import _sync
 from repomod.cmd.tools import _tools
 from repomod.cmd.topics import _topics
+from repomod.cmd.upgrades import _upgrades
+from repomod.cmd.upgrades import register as register_upgrades
 from repomod.git import GitError
 from repomod.github import RELEASE_STALE_COMMITS, GitHubError
 from repomod.policy import PolicyError
@@ -140,6 +142,11 @@ def _parser() -> argparse.ArgumentParser:
         "--no-mirror",
         action="store_true",
         help="skip publishing missing upgrade targets to stuff before audit-upgrades and python-standard",
+    )
+    fix.add_argument(
+        "--no-auto-merge",
+        action="store_true",
+        help="open or update pull requests without auto-merge, disabling it on a reused pull request",
     )
 
     sync = commands.add_parser(
@@ -413,6 +420,8 @@ def _parser() -> argparse.ArgumentParser:
     )
     tool_substitute.add_argument("--json", action="store_true", help="write structured JSON to stdout")
 
+    register_upgrades(commands)
+
     topics = commands.add_parser(
         "topics",
         epilog="Examples:\n  repomod topics diff --repo laputa-systems/stuff",
@@ -477,6 +486,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "loc": _loc,
             "tools": _tools,
             "topics": _topics,
+            "upgrades": _upgrades,
         }
         return dispatch[args.command](args)
     except (CatalogError, PolicyError, GitError, GitHubError, OSError, ValueError) as error:
