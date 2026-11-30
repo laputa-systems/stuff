@@ -33,6 +33,18 @@ brew = ["cmake"]
 dnf = ["cmake"]
 pacman = ["cmake"]
 
+[producers."laputa-systems/zig-build"]
+label = "Zig toolchain"
+urls = ["ziglang.org/download", "ziglang.org/builds"]
+actions = ["mlugg/setup-zig", "goto-bus-stop/setup-zig", "korandoru/setup-zig"]
+
+[producers."laputa-systems/zig-build".packages]
+apk = ["zig"]
+apt = ["zig"]
+brew = ["zig"]
+dnf = ["zig"]
+pacman = ["zig"]
+
 [producers."laputa-systems/llvm-prebuilt-musl"]
 label = "Clang and LLVM toolchains"
 urls = ["apt.llvm.org"]

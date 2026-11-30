@@ -164,6 +164,7 @@ repository.
 | Meson, Ninja | `laputa-systems/gluon` |
 | FFmpeg runtime and libraries | `laputa-systems/ffmpeg-build` |
 | CMake | `laputa-systems/cmake-build` |
+| Zig toolchain | `laputa-systems/zig-build` |
 | Clang and LLVM toolchains | `laputa-systems/llvm-prebuilt-musl` |
 | Node.js | `laputa-systems/node-build` |
 | CPython | `laputa-systems/python-build` |
