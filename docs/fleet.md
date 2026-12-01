@@ -464,8 +464,7 @@ These commands read the newest dataset offline:
   - A commit is green when every workflow's latest successful or failed attempt on it succeeded.
     Cancelled runs are ignored.
   - A commit is flaky when one workflow on it failed an attempt and a later attempt on the same
-    SHA succeeded. The collector's run listing keeps only the latest attempt of each run, so only
-    recorded attempts can be compared.
+    SHA succeeded. The collector reads prior attempts when GitHub reports a rerun.
   - The success rate is green commits over measured commits, and the flake rate is flaky commits
     over measured commits.
   - Time-to-green covers green commits only. It runs from the commit's earliest workflow run
@@ -493,8 +492,10 @@ These commands read the newest dataset offline:
       commits.
   - Visibility comes from the collector's dataset; a repository without a recorded `public`
     visibility is treated as private.
-- `uv run repomod ci check --baseline PATH [--data PATH]` compares a committed snapshot (schema 3)
-  with the newest dataset, or `--data`, and exits non-zero when a sufficient repository's
+- `uv run repomod ci check --baseline PATH` compares a committed snapshot (schema 3)
+  with the newest dataset. Use `--data PATH` to select a saved dataset or
+  `--current-snapshot PATH` to compare two public snapshots without access to the dataset.
+  The check exits non-zero when a sufficient repository's
   default-branch time-to-green p90 rises by more than the larger of 20% or 2 minutes. Exactly 20%
   or 2 minutes is allowed.
   - It prints baseline, current and delta per repository. Repositories absent from the baseline or

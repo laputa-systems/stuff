@@ -120,6 +120,16 @@ def _check(baseline: Path, dataset: Path) -> int:
     return main(["ci", "check", "--baseline", str(baseline), "--data", str(dataset)])
 
 
+def test_check_compares_public_snapshots_without_a_dataset(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    base = _baseline(tmp_path / "before.json", {"acme/app": (True, 600, 0), "acme/flake": (True, 900, 0)})
+    current = _baseline(tmp_path / "after.json", {"acme/app": (True, 800, 0), "acme/flake": (True, 1200, 0.5)})
+
+    assert main(["ci", "check", "--baseline", str(base), "--current-snapshot", str(current)]) == 1
+    output = capsys.readouterr().out
+    assert "regressed" in output
+    assert "flake regression" in output
+
+
 def test_time_to_green_spans_every_workflow_of_a_commit_per_event(tmp_path: Path) -> None:
     runs = [
         _run(1, "a", "10:00:00", "10:05:00"),

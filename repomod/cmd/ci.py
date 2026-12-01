@@ -163,8 +163,12 @@ def _snapshot(args: argparse.Namespace) -> int:
 def _check(args: argparse.Namespace) -> int:
     from repomod import ci
 
-    data = args.data if args.data is not None else ci.latest_dataset(_data_root())
-    rows = ci.check(ci.load_snapshot(args.baseline), ci.rank(ci.load_dataset(data)))
+    baseline = ci.load_snapshot(args.baseline)
+    if args.current_snapshot is not None:
+        rows = ci.check_snapshots(baseline, ci.load_snapshot(args.current_snapshot))
+    else:
+        data = args.data if args.data is not None else ci.latest_dataset(_data_root())
+        rows = ci.check(baseline, ci.rank(ci.load_dataset(data)))
     print(f"{'repository':40} {'baseline':>9} {'current':>9} {'delta':>9}  verdict")
     for row in rows:
         print(
@@ -273,12 +277,14 @@ def register[P: argparse.ArgumentParser](commands: argparse._SubParsersAction[P]
         epilog="Examples:\n  repomod ci check --baseline fleet/ci/v1/index.json",
         help="fail when a repository's default-branch time-to-green p90 regresses beyond the threshold",
         description=(
-            "Compare the newest dataset with a committed snapshot. A sufficient repository fails when its "
-            "default-branch time-to-green p90 rises by more than the larger of 20% or 2 minutes. A rise is "
+            "Compare a dataset or public snapshot with a committed baseline. A sufficient repository fails "
+            "when its default-branch time-to-green p90 rises by more than the larger of 20% or 2 minutes. A rise is "
             "reported as a flake regression instead when it is no larger than the increase in flake rate "
             "applied to the baseline p90, because added rerun wait explains it. Repositories absent from "
             "either side, or without a sufficient default-branch sample or p90, are skipped with a reason."
         ),
     )
     check.add_argument("--baseline", required=True, type=Path, metavar="PATH", help="committed CI snapshot (required)")
-    check.add_argument("--data", type=Path, metavar="PATH", help="dataset directory (default: newest)")
+    current = check.add_mutually_exclusive_group()
+    current.add_argument("--data", type=Path, metavar="PATH", help="dataset directory (default: newest)")
+    current.add_argument("--current-snapshot", type=Path, metavar="PATH", help="current public CI snapshot")
