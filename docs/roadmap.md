@@ -63,8 +63,9 @@ This is the single plan for this repository: all current and future work, and th
   The revised qualifier probes inner isolation before running tests and scopes the AppArmor
   exception to the qualification container. The admission timeout reproduced with two CPUs under
   `taskset`; concurrent dispatch passed that assertion 10 times and the 49 native Linux ARM net
-  tests. The pull request landed at `bbf3554d`, and hosted AMD64 passed its isolation, JSON, and
-  network gates. ARM64 qualification is still running. macOS qualification is opt-in.
+  tests. The pull request landed at `bbf3554d`. Both hosted Linux targets passed isolation and
+  the full suite, with the same Git tree `379bc40dc6af` as the landed revision. This closes STUF-145.
+  macOS qualification is opt-in. [Hosted Linux qualification](https://github.com/joshuarli/big-pile-of-zig/actions/runs/46712932160)
   [Zig-build #3](https://github.com/laputa-systems/zig-build/pull/3) merged at `48e156f9b7f5`
   after all three native packaging jobs passed. The extracted macOS package passes the ARM NEON
   compiler and translator fixtures. Ghostty adoption needs the qualified replacement release.
@@ -90,8 +91,9 @@ This is the single plan for this repository: all current and future work, and th
   timestamps. The final head compares the exact capped deadline with a fixed clock. It restored
   and saved the compiler store and passed hosted lint and tests before merge.
 - [XSH #29](https://github.com/laputa-systems/xsh/pull/29) landed at `3b22d0a44` after merging
-  current master and clearing six additional lint findings. Hosted lint reported zero findings and
-  saved the compiler store. The warm lint run and the Linux test job are still in verification.
+  current master and clearing six additional lint findings. Hosted lint passed both attempts with
+  zero findings. The cold attempt saved the compiler store and the warm attempt restored its exact
+  key. The hosted Linux test job is still running.
   [XSH #29](https://github.com/laputa-systems/xsh/pull/29) clears lint and adds Kache to both Linux jobs.
   A local pinned-container probe recorded a hit across two offline Cargo builds.
 - Refresh the fleet data with `uv run repomod ci refresh` using the attempt-aware collector
@@ -105,7 +107,7 @@ This is the single plan for this repository: all current and future work, and th
   `/var/lib/openorange` paths (STUF-147 in [TODO.md](../TODO.md)).
 - Needs owner: ghostty `lane/ot7-owned-tools` (then drop the ghostty exemption in
   `fleet/policy/buildlib.toml`), play#31, zig-build#1, LAP-94. Other open work: OS2's 167
-  warnings, PL2/PL4, the fleet release, UP blockers STUF-142/143/145.
+  warnings, PL2/PL4, the fleet release, UP blockers STUF-142/143.
 
 ## Charter
 

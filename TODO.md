@@ -440,15 +440,6 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Fix with:** green
 - **Effort:** M
 
-### STUF-145 · P3 · Finish hosted ARM64 qualification for the owned Zig rollout
-
-- **Area:** owned tools adoption
-- **Where:** `joshuarli/big-pile-of-zig` `zig` launcher and `toolchain/`; `laputa-systems/zig-build` `qualified.lock.json`
-- **Progress:** [BPOZ #1](https://github.com/joshuarli/big-pile-of-zig/pull/1) makes the offline launcher use the vendored `zig-build` release `9572e4f3f443`. The producer lock records the archived LLVM revision. Local macOS and hosted AMD64 qualification passed. Hosted ARM64 is still running.
-- **Acceptance:** The native ARM64 job passes isolation and the full qualification suite at the landed revision.
-- **Fix with:** owned-tools
-- **Effort:** M
-
 ### STUF-146 · P2 · A stale local promoted-generation blocks every later publish
 
 - **Area:** stuff publish / coordinator state
