@@ -4,20 +4,30 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-- Paused 2026-11-30. Active: CI optimization at CI1: after `git fetch origin && git switch main`,
-  run `uv run repomod ci refresh` in the background (it pauses at the reserved 1,500 GitHub
-  requests), then `uv run repomod ci rank --limit 25` and `uv run repomod ci snapshot`, and commit
-  `fleet/ci/v1/index.json`; next is CI6's first consumer batch ([steps](#campaign-ci-optimization)).
-- CI3 network audit: `uv run repomod lint --rule python-network-tests` reported 9 unmarked
-  network tests in 2 repositories (pytest-parallel and shadowdriver) on 2026-11-30. The rule
-  reports warnings and cannot tell loopback from remote access, so the guard's own tests are
-  included.
-- Last accepted revision `85e9167c73a` merged STUF-147: native headers are `X-Stuff-*` and the
-  guest Store uses Stuff names. `make repomod-lint`, `make repomod-test`, the native unit and
-  identity tests pass; the known failure is the missing `iac` owned-tool entry.
-- `.work/` was deleted 2026-11-30; rebuild with `scripts/setup-dev`, `make worker-build` and
-  `uv sync`, and `uv run repomod ci refresh` recreates collector data. No lane is parked: retired
-  branch tips and reasons are on `archive/stuff-2026-11-30`.
+- Resumed 2026-12-01. Active: CI optimization. CI1's dataset is
+  `.work/ci-report/data/fleet-2026-11-25-2026-12-02`: 49 of 100 repositories were collected before
+  the collector paused at its 1,500-request reserve. When it finishes, run
+  `uv run repomod ci rank --limit 25`, `uv run repomod ci snapshot`, verify that no private name
+  appears, and commit `fleet/ci/v1/index.json` alone with the top-10 table. The collector collapses
+  rerun attempts, so this snapshot's flake columns stay zero until
+  `joshuarli/github-actions-report#2` lands.
+- CI6 rollout: 14 opened repositories are merged and measured faster (`rg`, `rustix`,
+  `defuddle-rs`, `slsk`, `bbtree`, `crabtables`, `srv`, `rust-fontconfig`, `zlib-rs`, `rage`,
+  `vault`, `rust-brotli`, `smolith`, `tm`). Open: `rustls#5` and `webpki#4` after the owner
+  re-enabled fork Actions, `harfrust#1`, and `gluon#74`, which needs older buildlib `setup` pins
+  bumped; the `ci6/buildlib-pin-bump` lane fixes that in the fixer. The 27 buildlib exemptions for
+  the auto-fixable repositories were removed in `f667bff0fe0`.
+- CI3 complete: `cache-read-without-write` (6 findings), `pytest-parallel` (2), and
+  `python-network-tests` (9) landed with fixture tests. CI7 landed with snapshot schema 3 and
+  flake-rate columns; the collector attempt fix is `joshuarli/github-actions-report#2`.
+- CI4: `play#32` (cache the rust-fontconfig and ffmpeg-runtime prefixes), `tansu#47` (container
+  kache store), and `swift-bylaws#1` (wire the existing `swift-cache` action) are open and
+  measuring. ish's change is analyzed but waits for the container-cache plan.
+- Last accepted revision `0f626c2d602` adds the CI3 network rule; `make repomod-lint` and
+  `make repomod-test` pass (1952 passed, 5 skipped). The iac owned-tool failure is fixed in
+  `7916f4d8901`.
+- `.work/` was rebuilt and the collector data is live; `scripts/setup-dev`, `make worker-build`
+  and `uv sync` are not needed again unless the environment is lost.
 - NM8 stays open: 24-hour window, guest reboot, then remove the rollback set and old
   `/var/lib/openorange` paths (STUF-147 in [TODO.md](../TODO.md)).
 - Needs owner: ghostty `lane/ot7-owned-tools` (then drop the ghostty exemption in
