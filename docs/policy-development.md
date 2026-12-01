@@ -209,6 +209,17 @@ identity: the `scope` for `type=gha` (default `buildkit`), the `ref` and other p
 conditions are not evaluated, and composite actions, reusable workflows and cache flags assembled
 at runtime are outside the static check. Findings are warnings.
 
+`pytest-parallel` reports a Python repository's test entrypoint that runs pytest without the owned
+`joshuarli-pytest-parallel` runner, or that runs it with `--serial`, `-j 0`, `-p no:parallel`, or a
+pytest-xdist `-n`, because a serial run does not install the runner's socket network guard. A serial
+`PYTEST_ADDOPTS` or `tool.pytest.ini_options.addopts` is reported the same way. The rule reads
+workflow `run` steps with their `working-directory` and `PYTEST_ADDOPTS`, the root Makefile `test`
+and `test-ci` recipes with their literal prerequisites, and shell scripts those commands invoke.
+The producer's own repository is skipped. Dynamic working directories and environment, Make
+includes or `eval`, invalid `pyproject.toml`, and unreadable scripts are operational findings.
+Commands hidden in container images, tox or nox, shell functions and variables, and reusable
+workflows are outside the static view and need manual inspection.
+
 During the cache rollout, run `repomod fix --rule compile-cache --repo OWNER/REPO --no-auto-merge`
 for a selected consumer. The fixer handles native Cargo jobs and simple root Make recipes that
 invoke Cargo directly. Existing caches, cross-compilation, matrices, and container jobs need a
