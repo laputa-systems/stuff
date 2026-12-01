@@ -1,14 +1,69 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
 from repomod.rules import rules
-from repomod.types import Finding, RepoId, Repository
+from repomod.types import Finding, FixPlan, RepoId, Repository
 
 _RESTORE = "      - uses: laputa-systems/buildlib/kache-restore@pin\n"
 _SAVE = "      - uses: laputa-systems/buildlib/kache-save@pin\n"
+_PIN_SHA = "b" * 40
+_OLD_SHA = "c" * 40
+_CHECKOUT_SHA = "d" * 40
+_CHECKOUT = f"actions/checkout@{_CHECKOUT_SHA}"
+_LOCK = ".github/tools.lock.json"
+_PINS = {
+    "kache": {"repository": "joshuarli/kache", "tag": "release-pair", "product": "kache"},
+    "kache-engine": {"repository": "joshuarli/kache", "tag": "release-pair", "product": "kache-engine"},
+}
+
+
+def _pin_fixer(monkeypatch: pytest.MonkeyPatch) -> Callable[[Path, Repository], FixPlan]:
+    from repomod.rules import compile_cache
+    from repomod.rules.actions import Pin
+
+    pin = Pin("v0", "v0.5.0", _PIN_SHA)
+    monkeypatch.setattr(compile_cache, "load_pins", lambda: {"laputa-systems/buildlib": pin})
+    monkeypatch.setattr(compile_cache, "_approved_tools", lambda: _PINS)
+    fix = next(rule for rule in rules() if rule.id == "compile-cache").fix
+    assert fix is not None
+    return fix
+
+
+def _write_workflows(root: Path, workflows: dict[str, str]) -> None:
+    (root / "Cargo.toml").touch()
+    for name, source in workflows.items():
+        path = root / ".github" / "workflows" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source, encoding="utf-8")
+
+
+def _compile_workflow() -> str:
+    return (
+        "on: pull_request\n"
+        "jobs:\n"
+        "  compile:\n"
+        "    runs-on: ubuntu-26.04\n"
+        "    steps:\n"
+        f"      - uses: {_CHECKOUT}\n"
+        "      - run: cargo test --locked\n"
+    )
+
+
+def _setup_workflow(setup: str) -> str:
+    return (
+        "on: pull_request\n"
+        "jobs:\n"
+        "  build:\n"
+        "    runs-on: ubuntu-26.04\n"
+        "    steps:\n"
+        f"{setup}"
+        f"      - uses: {_CHECKOUT}\n"
+        "      - run: cargo test --locked\n"
+    )
 
 
 def _findings(root: Path, steps: str, *, makefile: str = "") -> list[Finding]:
@@ -91,3 +146,71 @@ def test_compile_cache_fixer_pins_actions_and_tools_and_preserves_order(
     cross_target = "      - run: cargo test --target x86_64-unknown-linux-musl\n"
     assert not _findings(tmp_path, checkout + cross_target)[0].fixable
     assert rule.fix(tmp_path, repo) == {}
+
+
+def test_compile_cache_fixer_bumps_a_stale_setup_pin_when_it_writes_the_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fix = _pin_fixer(monkeypatch)
+    pinned = _setup_workflow(f"      - uses: laputa-systems/buildlib/setup@{_OLD_SHA} # v0.3.2\n")
+    _write_workflows(tmp_path, {"ci.yml": _compile_workflow(), "pinned.yml": pinned})
+    plan = fix(tmp_path, Repository(RepoId("owner", "repo"), ("tool", "rust")))
+    updated = plan[".github/workflows/pinned.yml"]
+
+    assert set(plan) == {".github/workflows/ci.yml", ".github/workflows/pinned.yml", _LOCK}
+    assert f"      - uses: laputa-systems/buildlib/setup@{_PIN_SHA} # v0.5.0\n" in updated
+    assert _OLD_SHA not in updated
+
+
+def test_compile_cache_fixer_leaves_setup_pins_alone_without_a_lock_plan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fix = _pin_fixer(monkeypatch)
+    _write_workflows(
+        tmp_path,
+        {"pinned.yml": _setup_workflow(f"      - uses: laputa-systems/buildlib/setup@{_OLD_SHA} # v0.3.2\n")},
+    )
+    assert fix(tmp_path, Repository(RepoId("owner", "repo"), ("tool", "rust"))) == {}
+
+
+def test_compile_cache_fixer_bumps_only_the_setup_action(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fix = _pin_fixer(monkeypatch)
+    setup = "      - uses: laputa-systems/buildlib/setup@" + _OLD_SHA + " # v0.3.2\n"
+    restore = "      - uses: laputa-systems/buildlib/kache-restore@" + _OLD_SHA + " # v0.3.2\n"
+    other = (
+        "on: pull_request\n"
+        "jobs:\n"
+        "  manual:\n"
+        "    runs-on: ubuntu-26.04\n"
+        "    steps:\n"
+        "      # keep this comment\n"
+        "      - run: cargo test --target x86_64-unknown-linux-musl\n"
+    )
+    _write_workflows(
+        tmp_path,
+        {"ci.yml": _compile_workflow(), "pinned.yml": _setup_workflow(setup + restore), "other.yml": other},
+    )
+    plan = fix(tmp_path, Repository(RepoId("owner", "repo"), ("tool", "rust")))
+    updated = plan[".github/workflows/pinned.yml"]
+
+    assert set(plan) == {".github/workflows/ci.yml", ".github/workflows/pinned.yml", _LOCK}
+    assert f"laputa-systems/buildlib/setup@{_PIN_SHA} # v0.5.0" in updated
+    assert f"laputa-systems/buildlib/kache-restore@{_OLD_SHA} # v0.3.2" in updated
+    assert f"      - uses: {_CHECKOUT}\n" in updated
+
+
+def test_compile_cache_fixer_changes_only_the_setup_sha_without_a_version_comment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fix = _pin_fixer(monkeypatch)
+    bare = f"      - uses: laputa-systems/buildlib/setup@{_OLD_SHA}\n"
+    _write_workflows(tmp_path, {"ci.yml": _compile_workflow(), "pinned.yml": _setup_workflow(bare)})
+    updated = fix(tmp_path, Repository(RepoId("owner", "repo"), ("tool", "rust")))[
+        ".github/workflows/pinned.yml"
+    ]
+
+    assert f"      - uses: laputa-systems/buildlib/setup@{_PIN_SHA}\n" in updated
+    assert f"setup@{_PIN_SHA} #" not in updated
+    assert _OLD_SHA not in updated

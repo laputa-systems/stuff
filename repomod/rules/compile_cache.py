@@ -18,6 +18,7 @@ from repomod.types import Finding, Repository, Rule, TagPredicate, operational, 
 
 _RULE = "compile-cache"
 _RESTORE = "laputa-systems/buildlib/kache-restore"
+_SETUP = "laputa-systems/buildlib/setup"
 _SAVE = "laputa-systems/buildlib/kache-save"
 _LOCK = ".github/tools.lock.json"
 _CACHE_ID = "repomod-kache"
@@ -32,6 +33,12 @@ _CUSTOM_CARGO = re.compile(r"(?:^|\s)--(?:target|config)(?:\s|=|$)")
 _MAKE_INDIRECTION = re.compile(r"(?m)^\s*(?:-?include|sinclude)\s|\$\(eval\b|\b(?:RUSTC_WRAPPER|KACHE_CACHE_DIR)\b")
 _PLAIN_MAKE = re.compile(r"make ([A-Za-z0-9_-]+)")
 _YAML_ALIAS = re.compile(r"(?:^|\s)[&*][A-Za-z0-9_-]+")
+_SETUP_USES = re.compile(
+    r"^(?P<prefix>[ \t]*(?:-[ \t]+)?uses:[ \t]+"
+    rf"{re.escape(_SETUP)}@)(?P<sha>[0-9a-f]{{40}})(?P<tail>[^\r\n]*)$",
+    re.IGNORECASE | re.MULTILINE,
+)
+_SETUP_VERSION = re.compile(r"(?P<head>[ \t]+#[ \t]*)v[0-9]+\.[0-9]+\.[0-9]+(?P<trailing>[ \t]*)$")
 _CARGO = re.compile(
     r"(?:^|[;&|])\s*[@+-]?(?:[A-Za-z_][A-Za-z_0-9]*=\S+\s+)*"
     r"(?:cargo|musl-cargo|\$\(CARGO\))\s+(?:\+\S+\s+)?"
@@ -202,6 +209,17 @@ def _rewrite_workflow(source: str, pin: Pin, make_targets: set[str]) -> tuple[st
     return (_yaml_text(yaml, document), repaired) if repaired else (source, repaired)
 
 
+def _rewrite_setup_pins(source: str, pin: Pin) -> str:
+    def replace(match: re.Match[str]) -> str:
+        tail = match["tail"]
+        version = _SETUP_VERSION.search(tail)
+        if version is not None:
+            tail = f"{tail[:version.start()]}{version['head']}{pin.version}{version['trailing']}"
+        return f"{match['prefix']}{pin.sha}{tail}"
+
+    return _SETUP_USES.sub(replace, source)
+
+
 def _repair_config(root: Path, repository: Repository) -> tuple[Pin, str] | None:
     if str(repository.id) in _MANUAL_REPOS or (root / ".github").is_symlink():
         return None
@@ -241,6 +259,11 @@ def _fix(root: Path, repository: Repository) -> dict[str, str]:
         if repaired:
             plan[path] = updated
     if plan:
+        for path, source in sources:
+            current = plan.get(path, source)
+            rewritten = _rewrite_setup_pins(current, pin)
+            if rewritten != current:
+                plan[path] = rewritten
         plan[_LOCK] = lock
     return plan
 
