@@ -96,7 +96,7 @@ def _rank(args: argparse.Namespace) -> int:
         )
         return 0
     print(
-        f"{'repository':40} {'days':>4} {'commits':>7} {'green':>5} {'p50':>7} {'p90':>7} "
+        f"{'repository':40} {'days':>4} {'commits':>7} {'green':>5} {'flaky':>5} {'flake':>5} {'p50':>7} {'p90':>7} "
         f"{'prs':>4} {'pr-p90':>7} {'queue90':>7} {'runner-min':>10}  critical job"
     )
     for item in rows:
@@ -105,6 +105,7 @@ def _rank(args: argparse.Namespace) -> int:
         marker = "" if item.sufficient else "*"
         print(
             f"{item.repository + marker:40} {item.window_days:>4} {main.count:>7} {_percent(main.success_rate):>5} "
+            f"{main.flaky:>5} {_percent(main.flake_rate):>5} "
             f"{_minutes(main.time_to_green_p50):>7} {_minutes(main.time_to_green_p90):>7} "
             f"{pulls.count:>4} {_minutes(pulls.time_to_green_p90):>7} {_minutes(item.queue_p90):>7} "
             f"{item.runner_minutes:>10.0f}  {critical}"
@@ -201,9 +202,10 @@ def register[P: argparse.ArgumentParser](commands: argparse._SubParsersAction[P]
         description=(
             "Time-to-green is a green commit's earliest run creation to latest completion, for "
             "default-branch pushes and separately for pull-request heads; a commit is green when every "
-            "workflow's latest run succeeded. A repository with fewer than 5 default-branch commits in "
-            "the window is measured over the last 30 days of collected runs. The critical job is the "
-            "slowest job of a default-branch commit."
+            "workflow's latest attempt succeeded. A commit is flaky when a workflow failed an attempt and "
+            "a later attempt on the same SHA succeeded; flake rate is reported and breaks time-to-green ties. "
+            "A repository with fewer than 5 default-branch commits in the window is measured over the last "
+            "30 days of collected runs. The critical job is the slowest job of a default-branch commit."
         ),
     )
     window(rank)

@@ -459,11 +459,15 @@ them local.
 
 These commands read the newest dataset offline:
 - `uv run repomod ci rank [--limit N] [--days N] [--json]` ranks repositories by the 90th
-  percentile of default-branch time-to-green.
+  percentile of default-branch time-to-green, with flake rate breaking ties.
   - Default-branch pushes and pull-request head commits are measured separately.
-  - A commit is green when every workflow's latest successful or failed run on it succeeded.
+  - A commit is green when every workflow's latest successful or failed attempt on it succeeded.
     Cancelled runs are ignored.
-  - The success rate is green commits over measured commits.
+  - A commit is flaky when one workflow on it failed an attempt and a later attempt on the same
+    SHA succeeded. The collector's run listing keeps only the latest attempt of each run, so only
+    recorded attempts can be compared.
+  - The success rate is green commits over measured commits, and the flake rate is flaky commits
+    over measured commits.
   - Time-to-green covers green commits only. It runs from the commit's earliest workflow run
     creation to its latest completion.
   - A repository with fewer than 5 default-branch commits in the window is measured over the last
@@ -478,7 +482,8 @@ These commands read the newest dataset offline:
 - `uv run repomod ci snapshot` writes `fleet/ci/v1/index.json`. Commit it, so `git diff` shows
   fleet CI progress.
   - It names every public repository in the dataset, including those with too few commits
-    (`"sufficient": false`).
+    (`"sufficient": false`). Each repository's `default_branch` carries its flaky commit count and
+    flake rate.
   - Its `fleet` totals cover every repository, private ones included, without naming them:
     - Repository count, and how many have enough commits.
     - Runner minutes.

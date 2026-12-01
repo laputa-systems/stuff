@@ -45,6 +45,7 @@ def _run(identifier: int, sha: str, created: str, completed: str, **extra: objec
     day = extra.pop("day", "2026-11-10")
     return {
         "id": identifier,
+        "attempt": extra.pop("attempt", 1),
         "name": extra.pop("name", "ci"),
         "event": extra.pop("event", "push"),
         "branch": extra.pop("branch", "main"),
@@ -119,6 +120,85 @@ def test_failed_commits_lower_the_success_rate_but_not_time_to_green(tmp_path: P
     assert result.default_branch.time_to_green_p90 == 30 * 60
 
 
+def test_a_failed_attempt_that_passed_on_a_rerun_is_flaky(tmp_path: Path) -> None:
+    runs = [
+        _run(1, "a", "10:00:00", "10:05:00", conclusion="failure", attempt=1),
+        _run(1, "a", "10:10:00", "10:15:00", conclusion="success", attempt=2),
+    ]
+    dataset = ci.load_dataset(_write(tmp_path, "fleet", "2026-12-01", {"acme/app": (runs, [])}))
+
+    (result,) = ci.rank(dataset)
+
+    assert (result.default_branch.count, result.default_branch.green) == (1, 1)
+    assert (result.default_branch.flaky, result.default_branch.flake_rate) == (1, 1.0)
+    assert result.default_branch.to_json()["flaky"] == 1
+    assert result.default_branch.to_json()["flake_rate"] == 1.0
+
+
+def test_a_pass_that_failed_on_a_rerun_is_not_flaky(tmp_path: Path) -> None:
+    runs = [
+        _run(1, "a", "10:00:00", "10:05:00", conclusion="success", attempt=1),
+        _run(1, "a", "10:10:00", "10:15:00", conclusion="failure", attempt=2),
+    ]
+    dataset = ci.load_dataset(_write(tmp_path, "fleet", "2026-12-01", {"acme/app": (runs, [])}))
+
+    (result,) = ci.rank(dataset)
+
+    assert (result.default_branch.count, result.default_branch.green) == (1, 0)
+    assert (result.default_branch.flaky, result.default_branch.flake_rate) == (0, 0.0)
+
+
+def test_a_rerun_of_a_different_sha_is_not_flaky(tmp_path: Path) -> None:
+    runs = [
+        _run(1, "a", "10:00:00", "10:05:00", conclusion="failure", attempt=1),
+        _run(2, "b", "11:00:00", "11:05:00", conclusion="success", attempt=2),
+    ]
+    dataset = ci.load_dataset(_write(tmp_path, "fleet", "2026-12-01", {"acme/app": (runs, [])}))
+
+    (result,) = ci.rank(dataset)
+
+    assert (result.default_branch.count, result.default_branch.green) == (2, 1)
+    assert (result.default_branch.flaky, result.default_branch.flake_rate) == (0, 0.0)
+
+
+def test_a_run_without_an_attempt_is_not_flaky(tmp_path: Path) -> None:
+    earlier = _run(1, "a", "10:00:00", "10:05:00", conclusion="failure")
+    later = _run(2, "a", "10:10:00", "10:15:00", conclusion="success")
+    del earlier["attempt"], later["attempt"]
+    dataset = ci.load_dataset(_write(tmp_path, "fleet", "2026-12-01", {"acme/app": ([earlier, later], [])}))
+
+    (result,) = ci.rank(dataset)
+
+    assert (result.default_branch.count, result.default_branch.green) == (1, 1)
+    assert (result.default_branch.flaky, result.default_branch.flake_rate) == (0, 0.0)
+
+
+def test_time_to_green_outranks_flake_rate_and_flake_rate_breaks_ties(tmp_path: Path) -> None:
+    def clean(prefix: str, minutes: int, first_id: int) -> Records:
+        return [
+            _run(first_id + index, f"{prefix}{index}", "10:00:00", f"10:{minutes:02}:00")
+            for index in range(5)
+        ]
+
+    flaky = clean("f", 2, 100)
+    flaky.append(_run(200, "rerun", "10:00:00", "10:01:00", conclusion="failure", attempt=1))
+    flaky.append(_run(200, "rerun", "10:00:00", "10:02:00", conclusion="success", attempt=2))
+    dataset = ci.load_dataset(
+        _write(
+            tmp_path,
+            "fleet",
+            "2026-12-01",
+            {
+                "acme/flaky-fast": (flaky, []),
+                "acme/fast": (clean("c", 2, 300), []),
+                "acme/slow": (clean("s", 30, 400), []),
+            },
+        )
+    )
+
+    assert [item.repository for item in ci.rank(dataset)] == ["acme/slow", "acme/fast", "acme/flaky-fast"]
+
+
 def test_a_quiet_repository_is_measured_over_the_wider_collected_window(tmp_path: Path) -> None:
     quiet = _commits("q", 2, day="2026-11-27", first_id=1) + _commits("o", 4, day="2026-11-05", first_id=10)
     sparse = _commits("s", 1, day="2026-11-27", first_id=20)
@@ -169,9 +249,12 @@ def test_snapshot_names_every_public_repository_and_totals_private_ones_anonymou
     document = ci.snapshot(ci.rank(dataset), public, dataset.since, dataset.until)
 
     repositories = document["repositories"]
+    assert document["schema"] == 3
     assert isinstance(repositories, dict)
     assert set(repositories) == {"acme/fast", "acme/slow", "acme/idle"}
     assert json.loads(json.dumps(document))["repositories"]["acme/idle"]["sufficient"] is False
+    serialized = json.loads(json.dumps(document))["repositories"]["acme/fast"]["default_branch"]
+    assert (serialized["flaky"], serialized["flake_rate"]) == (0, 0.0)
     assert document["fleet"] == {
         "repositories": 4,
         "sufficient": 3,

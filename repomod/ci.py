@@ -9,7 +9,7 @@ from pathlib import Path
 
 from repomod.upgrades.values import items, table, text
 
-SNAPSHOT_SCHEMA = 2
+SNAPSHOT_SCHEMA = 3
 MIN_COMMITS = 5
 FALLBACK_DAYS = 30
 _COUNTED = frozenset({"success", "failure"})
@@ -18,6 +18,7 @@ _COUNTED = frozenset({"success", "failure"})
 @dataclass(frozen=True, slots=True)
 class Run:
     id: int
+    attempt: int
     workflow: str
     event: str
     branch: str
@@ -31,6 +32,7 @@ class Run:
 class Job:
     id: int
     run_id: int
+    attempt: int
     workflow: str
     name: str
     labels: tuple[str, ...]
@@ -75,10 +77,11 @@ class CriticalJob:
 
 @dataclass(frozen=True, slots=True)
 class Commits:
-    """CI outcomes of one event's commits: a commit is green when every workflow's latest run succeeded."""
+    """CI outcomes of one event's commits: a commit is green when every workflow's latest attempt succeeded."""
 
     count: int
     green: int
+    flaky: int
     time_to_green_p50: float | None
     time_to_green_p90: float | None
 
@@ -86,11 +89,17 @@ class Commits:
     def success_rate(self) -> float | None:
         return None if self.count == 0 else self.green / self.count
 
+    @property
+    def flake_rate(self) -> float | None:
+        return None if self.count == 0 else self.flaky / self.count
+
     def to_json(self) -> dict[str, object]:
         return {
             "commits": self.count,
             "green": self.green,
             "success_rate": None if self.success_rate is None else round(self.success_rate, 3),
+            "flaky": self.flaky,
+            "flake_rate": None if self.flake_rate is None else round(self.flake_rate, 3),
             "time_to_green_p50_seconds": _round(self.time_to_green_p50),
             "time_to_green_p90_seconds": _round(self.time_to_green_p90),
         }
@@ -175,19 +184,21 @@ def measure(data: RepositoryData, since: dt.date, until: dt.date) -> RepositoryC
         run for run in in_window if run.event == "push" and run.branch == data.default_branch
     )
     pull_commits = _by_commit(run for run in in_window if run.event == "pull_request")
-    jobs_by_run: dict[int, list[Job]] = {}
+    jobs_by_run: dict[tuple[int, int], list[Job]] = {}
     for job in data.jobs:
-        jobs_by_run.setdefault(job.run_id, []).append(job)
+        jobs_by_run.setdefault((job.run_id, job.attempt), []).append(job)
     slowest: list[Job] = []
     queues: list[float] = []
     for runs in default_commits.values():
-        commit_jobs = [job for run in runs for job in jobs_by_run.get(run.id, []) if job.seconds is not None]
+        commit_jobs = [
+            job for run in runs for job in jobs_by_run.get((run.id, run.attempt), []) if job.seconds is not None
+        ]
         if commit_jobs:
             slowest.append(max(commit_jobs, key=lambda job: (job.seconds or 0.0, job.id)))
         queues.extend(
             (job.started - job.created).total_seconds()
             for run in runs
-            for job in jobs_by_run.get(run.id, [])
+            for job in jobs_by_run.get((run.id, run.attempt), [])
             if job.started is not None
         )
     window_run_ids = {run.id for run in data.runs if start <= run.created < end}
@@ -220,6 +231,7 @@ def rank(dataset: Dataset, *, days: int | None = None) -> tuple[RepositoryCI, ..
             key=lambda item: (
                 not item.sufficient,
                 -(item.default_branch.time_to_green_p90 or -1.0),
+                item.default_branch.flake_rate or 0.0,
                 item.repository,
             ),
         )
@@ -295,14 +307,30 @@ def _by_commit(runs: Iterable[Run]) -> dict[str, list[Run]]:
 
 def _commits(grouped: Mapping[str, Sequence[Run]]) -> Commits:
     durations: list[float] = []
+    flaky = 0
     for runs in grouped.values():
         latest: dict[str, Run] = {}
-        for run in sorted(runs, key=lambda item: (item.created, item.id)):
+        for run in sorted(runs, key=lambda item: (item.attempt, item.created, item.id)):
             latest[run.workflow] = run
+        if _is_flaky(runs):
+            flaky += 1
         if all(run.conclusion == "success" for run in latest.values()):
             completed = max(run.completed for run in runs if run.completed is not None)
             durations.append((completed - min(run.created for run in runs)).total_seconds())
-    return Commits(len(grouped), len(durations), percentile(durations, 50), percentile(durations, 90))
+    return Commits(len(grouped), len(durations), flaky, percentile(durations, 50), percentile(durations, 90))
+
+
+def _is_flaky(runs: Sequence[Run]) -> bool:
+    by_workflow: dict[str, list[Run]] = {}
+    for run in runs:
+        by_workflow.setdefault(run.workflow, []).append(run)
+    for workflow_runs in by_workflow.values():
+        failed = min((run.attempt for run in workflow_runs if run.conclusion == "failure"), default=None)
+        if failed is not None and any(
+            run.conclusion == "success" and run.attempt > failed for run in workflow_runs
+        ):
+            return True
+    return False
 
 
 def _critical(slowest: Sequence[Job]) -> CriticalJob | None:
@@ -318,17 +346,17 @@ def _critical(slowest: Sequence[Job]) -> CriticalJob | None:
 
 
 def _latest_runs(runs: Iterable[Run]) -> tuple[Run, ...]:
-    unique: dict[int, Run] = {}
+    unique: dict[tuple[int, int], Run] = {}
     for run in runs:
-        unique[run.id] = run
-    return tuple(sorted(unique.values(), key=lambda run: run.id))
+        unique[(run.id, run.attempt)] = run
+    return tuple(sorted(unique.values(), key=lambda run: (run.id, run.attempt)))
 
 
 def _latest_jobs(jobs: Iterable[Job]) -> tuple[Job, ...]:
-    unique: dict[int, Job] = {}
+    unique: dict[tuple[int, int], Job] = {}
     for job in jobs:
-        unique[job.id] = job
-    return tuple(sorted(unique.values(), key=lambda job: job.id))
+        unique[(job.id, job.attempt)] = job
+    return tuple(sorted(unique.values(), key=lambda job: (job.id, job.attempt)))
 
 
 def _run(raw: object) -> Run | None:
@@ -338,6 +366,7 @@ def _run(raw: object) -> Run | None:
         return None
     return Run(
         id=identifier,
+        attempt=_attempt(entry.get("attempt")),
         workflow=text(entry.get("name")) or "",
         event=text(entry.get("event")) or "",
         branch=text(entry.get("branch")) or "",
@@ -356,6 +385,7 @@ def _job(raw: object) -> Job | None:
     return Job(
         id=identifier,
         run_id=run_id,
+        attempt=_attempt(entry.get("attempt")),
         workflow=text(entry.get("workflow")) or "",
         name=text(entry.get("name")) or "",
         labels=tuple(label for label in items(entry.get("labels")) if isinstance(label, str)),
@@ -371,6 +401,10 @@ def _time(value: object) -> dt.datetime | None:
     if raw is None:
         return None
     return dt.datetime.fromisoformat(raw)
+
+
+def _attempt(value: object) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 1 else 1
 
 
 def _round(value: float | None) -> float | None:
