@@ -425,8 +425,10 @@ damaged utility from that repository. To exercise signature rejection and offlin
 disposable container, run `docker run --rm -i --network none IMAGE sh < tests/musl/package-repair.sh`.
 Rustup downloads toolchains with Rustls. Its deprecated curl and native-TLS backend selections return
 an error. Rebuild the image to update Rustup itself.
-The pinned upstream Cargo binary has its own TLS dependencies.
-Run `cargo -Vv` inside the full image to inspect the backend compiled into Cargo.
+Cargo is rebuilt from the commit shipped in the pinned nightly. It uses the image’s mbedTLS libcurl
+for HTTP and AWS-LC for the cryptography used by its bundled Git and SSH libraries. Alpine’s
+`aws-lc` package owns `/usr/lib/libssl.so` and `/usr/lib/libcrypto.so`. Run `cargo -Vv` to
+inspect the release, source revision and libcurl backend.
 
 ## Dependency inventory
 

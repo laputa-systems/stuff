@@ -207,23 +207,52 @@ RUN host_libdir="$(rustc --print target-libdir)" \
     && ln -sf /usr/lib/libgcc_s.so.1 "$host_libdir/libgcc_s.so.1" \
     && ln -sf /usr/lib/libc.so "$host_libdir/libc.so"
 
-FROM bootstrap-rust AS build-rustup
+FROM bootstrap-rust AS rust-build
 ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
 ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
-ADD --checksum=sha256:00f79a02275fd0252be6928d7a44f96bfba706a0cc47a0c85557aa4a875d1181 https://codeload.github.com/rust-lang/rustup/tar.gz/refs/tags/${RUSTUP_VERSION} /rustup.tar.gz
-WORKDIR /build
 RUN mkdir /buildlib \
     && tar -xf /buildlib.tar.gz -C /buildlib --strip-components=1 \
-    && tar -xf /rustup.tar.gz --strip-components=1 \
     && target="$(rustc --print host-tuple)" \
     && bindir="$(PYTHONPATH=/buildlib/src python3 -m buildlib tools install kache --lock /tools.lock.json --cache /tools --target "$target")" \
-    && RUSTC_WRAPPER="$bindir/kache" RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold" \
-       cargo build --locked --release --bin rustup-init --target "$target" \
+    && ln -s "$bindir" /opt/kache
+ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold"
+WORKDIR /build
+
+FROM rust-build AS build-rustup
+ADD --checksum=sha256:00f79a02275fd0252be6928d7a44f96bfba706a0cc47a0c85557aa4a875d1181 https://codeload.github.com/rust-lang/rustup/tar.gz/refs/tags/${RUSTUP_VERSION} /rustup.tar.gz
+RUN tar -xf /rustup.tar.gz --strip-components=1 \
+    && target="$(rustc --print host-tuple)" \
+    && cargo build --locked --release --bin rustup-init --target "$target" \
            --no-default-features --features reqwest-rustls-tls,no-self-update \
     && install -Dm755 "target/$target/release/rustup-init" /out/rustup-init
 
+FROM rust-build AS build-cargo
+ARG CARGO_COMMIT=c07ac2c4d12237effc4b94f4543769b421790045
+ADD --checksum=sha256:3d44903b4663b6e908cce764796b13414d09d57b51353d3cf66ff955e59afdb4 https://codeload.github.com/rust-lang/cargo/tar.gz/${CARGO_COMMIT} /cargo.tar.gz
+RUN apk add --no-cache aws-lc=5.0.0-r3 \
+    aws-lc-dev=5.0.0-r3 \
+    brotli-dev=1.2.1-r0 \
+    c-ares-dev=1.34.9-r0 \
+    libidn2-dev=2.3.8-r0 \
+    libpsl-dev=0.21.5-r3 \
+    nghttp2-dev=1.70.0-r0 \
+    pkgconf=2.5.1-r0 \
+    rust-bindgen=0.72.1-r1 \
+    zlib-dev=1.4-r0 \
+    zstd-dev=1.6.0-r1
+COPY --from=build-curl /install/usr/include/curl /usr/include/curl
+COPY --from=build-curl /install/usr/lib/pkgconfig/libcurl.pc /usr/lib/pkgconfig/libcurl.pc
+COPY --from=build-curl /install/usr/bin/curl-config /usr/bin/curl-config
+COPY build-cargo.sh /build-cargo.sh
+RUN sh /build-cargo.sh
+
+FROM bootstrap-rust AS release-toolchain
+RUN --mount=from=build-cargo,source=/out/cargo,target=/new-cargo \
+    destination="$(rustup which cargo)" && install -m755 /new-cargo "$destination"
+
 FROM native-toolchain
-COPY --from=bootstrap-rust /root/.rustup /root/.rustup
+RUN apk add --no-cache aws-lc=5.0.0-r3
+COPY --from=release-toolchain /root/.rustup /root/.rustup
 RUN --mount=from=build-rustup,source=/out/rustup-init,target=/tmp/rustup-init \
     /tmp/rustup-init -y --no-modify-path --default-toolchain none \
     && rustc -V
