@@ -627,6 +627,21 @@ Block-style workflow version lists remain manual findings. When a repository has
 `0.0.0`, no runtime dependencies, repository name as project name, approved dev pins) and its
 `uv.lock`; it never replaces or merges an existing file.
 
+`python-network-tests` reports a Python test function that calls `socket`, `urllib`, `requests`, or
+`httpx` without `@pytest.mark.enable_network` and a reason. The reason is a non-empty comment on
+the marker line or on the contiguous comment lines directly above it. Module-level `pytestmark`,
+class markers, `from pytest import mark`, and the usual import aliases are recognized. Findings
+are warnings at the first call's location, and the rule has no fixer. It scans files under `test`
+and `tests` directories plus root-level `test_*.py` and `*_test.py`, skipping hidden, vendored,
+and generated trees and an embedded Python standard library's tests. The scan is static: it sees
+imports and call paths written in the test file, so dynamic imports (`importlib`, `__import__`),
+imports inside `if`, `try`, or `TYPE_CHECKING` blocks, aliases made by assignment rather than an
+import statement, names shadowed by a test parameter, `getattr` dispatch, helpers that a test
+calls, fixtures and `conftest.py`, and network access inside subprocesses, native extensions, or
+the code under test are outside its coverage.
+It cannot distinguish loopback from remote addresses, so a test that binds or connects locally
+needs the marker too. Non-network APIs such as `urllib.parse` are not reported.
+
 `typescript-stack` applies to TypeScript repositories. `fleet/policy/typescript-tools.toml` records the latest
 stable Node.js and the newest stable pnpm release in the approved major (including `next-12`
 when it leads `latest`); `pins refresh` updates those approvals. The rule checks

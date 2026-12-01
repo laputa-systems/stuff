@@ -8,6 +8,10 @@ This is the single plan for this repository: all current and future work, and th
   run `uv run repomod ci refresh` in the background (it pauses at the reserved 1,500 GitHub
   requests), then `uv run repomod ci rank --limit 25` and `uv run repomod ci snapshot`, and commit
   `fleet/ci/v1/index.json`; next is CI6's first consumer batch ([steps](#campaign-ci-optimization)).
+- CI3 network audit: `uv run repomod lint --rule python-network-tests` reported 9 unmarked
+  network tests in 2 repositories (pytest-parallel and shadowdriver) on 2026-11-30. The rule
+  reports warnings and cannot tell loopback from remote access, so the guard's own tests are
+  included.
 - Last accepted revision `85e9167c73a` merged STUF-147: native headers are `X-Stuff-*` and the
   guest Store uses Stuff names. `make repomod-lint`, `make repomod-test`, the native unit and
   identity tests pass; the known failure is the missing `iac` owned-tool entry.

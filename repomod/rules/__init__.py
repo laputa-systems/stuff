@@ -26,6 +26,7 @@ from repomod.rules.owned_substitution import owned_substitution_rules
 from repomod.rules.owned_tools import owned_tool_rules
 from repomod.rules.platform_support import platform_rules
 from repomod.rules.pytest_parallel import pytest_parallel_rules
+from repomod.rules.python_network import python_network_rules
 from repomod.rules.python_standard import python_standard_rules
 from repomod.rules.registry_sources import registry_sources_rules
 from repomod.rules.release import release_rules
@@ -80,6 +81,7 @@ def rules() -> tuple[Rule, ...]:
         *owned_substitution_rules(),
         *python_standard_rules(),
         *pytest_parallel_rules(),
+        *python_network_rules(),
         *template_rules(),
         *tools_lock_rules(),
         *typescript_standard_rules(),
