@@ -5,37 +5,38 @@ This is the single plan for this repository: all current and future work, and th
 ## Status
 
 - Resumed 2026-12-01. Active: CI optimization. CI1's dataset is
-  `.work/ci-report/data/fleet-2026-11-25-2026-12-02`: 73 of 100 repositories were collected before
-  the collector paused at its 1,500-request reserve. When it finishes, run
-  `uv run repomod ci rank --limit 25`, `uv run repomod ci snapshot`, verify that no private name
-  appears, and commit `fleet/ci/v1/index.json` alone with the top-10 table. The collector collapses
-  rerun attempts, so this snapshot's flake columns stay zero until
-  `joshuarli/github-actions-report#2` lands.
+  `.work/ci-report/data/fleet-2026-11-25-2026-12-02`: 88 of 100 repositories are collected. The
+  collector paused at its 1,500-request reserve until about 05:35 UTC; when it writes the final
+  dataset, run `uv run repomod ci rank --limit 25`, `uv run repomod ci snapshot`, verify that no
+  private name appears, and commit `fleet/ci/v1/index.json` alone with the top-10 table. The first
+  snapshot's flake columns stay zero because this dataset predates
+  `joshuarli/github-actions-report#2` (merged in `1d14104c6ceed`).
 - CI6 complete: all 30 auto-fixable repositories are merged with measured cold/warm caches.
   `ptytest`, `diff-pretty`, and `fastermod` needed `.github/workflows/lint.yml` added to their
-  mutation gate's `irrelevant` list before merging; 27 other repositories still vendored the same
-  gate template and will hit that failure the next time a PR edits a non-gate workflow, which needs
-  one fleet-wide fix. The 27 buildlib exemptions were removed in `f667bff0fe0`.
-- CI4: `play#32` merged (critical job 9m53s→7m47s). `swift-bylaws#1` was closed: the 527 MiB cache
-  restored exactly but the warm job was 34 s slower because llbuild recompiles first-party targets
-  against the fresh checkout. `tansu#47`'s container store restored 143.8 MiB but its warm
-  `cargo test` failed at `libsqlite3-sys` (`could not find native static library sqlite3`); a
-  diagnostic workflow dispatch on branch `diag/kache-warm` prints the replayed build-script output
-  to settle whether the native search path, the image's static library, or the kache replay is at
-  fault. The container repositories (`ish`, `loc`, `lz`, `xsh`, `asterinas`, `doas-rs`) wait on that
-  answer.
+  mutation gate's `irrelevant` list; 27 other repositories still vendor the same gate template and
+  need one fleet-wide fix the next time a PR edits a non-gate workflow. The 27 buildlib exemptions
+  were removed in `f667bff0fe0`.
+- CI4: `play#32` merged (critical job 9m53s→7m47s). `swift-bylaws#1` was closed (527 MiB restored,
+  warm 34 s slower because llbuild recompiles first-party targets against the fresh checkout). The
+  `tansu#47` container warm failure is diagnosed: the pinned kache recorded a declared
+  `SQLITE3_LIB_DIR` as the literal `${KACHE_ENV}` in the replayed build-script link search, so rustc
+  received `-L '${KACHE_ENV}'` and could not find `libsqlite3.a`. `joshuarli/kache#200` stores the
+  real bytes and adds a regression test that fails on the old path; all 95 `build_script::tests`
+  pass. Until the fix is released, `tansu#47` sets `KACHE_BUILD_SCRIPT_CACHE=0` for the container
+  and is measuring.
+- Manual compile-cache rollout: merged and measured are `ast-grep#4`, `kbvm#4`, `view#2`, `jaq#20`,
+  `ish#58` (lint), `deser#13`, and `tansu#48` (lint). Open and measuring are `loc#41` (lint),
+  `mdevd-rs#35` (runner moved to ubuntu-26.04 after buildlib v0.5.0 rejected 24.04's musl),
+  `oxish#6`, `zstd-rs#4`, and `shadowdriver#12`; `lz` (lint) and `stats` are in implementation. The
+  remaining work is the container halves of ish/loc/lz/xsh/asterinas/doas-rs plus `tansu#47`, and
+  the untouched `img`, `shck`, `voxl`, `stuff`, and `cargo-mutants` (no pull-request workflow).
+  `ctrs` and `kache` stay manual by policy.
 - CI3 complete: `cache-read-without-write` (6 findings), `pytest-parallel` (2), and
   `python-network-tests` (9) landed with fixture tests. CI7 landed with snapshot schema 3 and
   flake-rate columns; the collector attempt fix is `joshuarli/github-actions-report#2`. CI5's
   `repomod ci check --baseline` landed in `df2842bda17` but is not wired into Stuff CI until the
   collector supplies flake evidence.
-- Manual compile-cache work remains in 19 repositories after `kbvm`, `deser`, and `ast-grep`:
-  container jobs (ish, loc, lz, xsh, asterinas, doas-rs, tansu), existing swatinem/actions caches
-  (img, view, shck, jaq, voxl), matrices/cross-targets (cargo-mutants, oxish, stuff, zstd-rs), Make
-  indirection (stats, mdevd-rs), and unsupported runners (shadowdriver). `img`, `view`, `shck`,
-  `stats`, and `shadowdriver` are not checked out under `~/repos` yet; clone them before opening
-  lanes. `ctrs` and `kache` stay manual by policy.
-- Last accepted stuff revision `df2842bda17`; `make repomod-lint` and `make repomod-test` pass
+- Last accepted repomod revision `df2842bda17`; `make repomod-lint` and `make repomod-test` pass
   (1967 passed, 5 skipped). The iac owned-tool failure is fixed in `7916f4d8901`.
 - `.work/` was rebuilt and the collector data is live; `scripts/setup-dev`, `make worker-build`
   and `uv sync` are not needed again unless the environment is lost.
