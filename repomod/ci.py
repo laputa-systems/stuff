@@ -334,20 +334,31 @@ def load_snapshot(path: Path) -> Mapping[str, SnapshotRepository]:
 
 
 def check(baseline: Mapping[str, SnapshotRepository], current: Iterable[RepositoryCI]) -> tuple[CheckRow, ...]:
-    measured = {item.repository: item for item in current}
+    measured = {
+        item.repository: SnapshotRepository(
+            item.repository, item.sufficient, item.default_branch.time_to_green_p90, item.default_branch.flake_rate,
+        )
+        for item in current
+    }
+    return check_snapshots(baseline, measured)
+
+
+def check_snapshots(
+    baseline: Mapping[str, SnapshotRepository], current: Mapping[str, SnapshotRepository],
+) -> tuple[CheckRow, ...]:
     return tuple(
-        _check_repository(name, baseline.get(name), measured.get(name))
-        for name in sorted(set(baseline) | set(measured))
+        _check_repository(name, baseline.get(name), current.get(name))
+        for name in sorted(set(baseline) | set(current))
     )
 
 
 def _check_repository(
-    name: str, baseline: SnapshotRepository | None, current: RepositoryCI | None
+    name: str, baseline: SnapshotRepository | None, current: SnapshotRepository | None
 ) -> CheckRow:
     baseline_p90 = baseline.time_to_green_p90 if baseline is not None else None
     baseline_flake = baseline.flake_rate if baseline is not None else None
-    current_p90 = current.default_branch.time_to_green_p90 if current is not None else None
-    current_flake = current.default_branch.flake_rate if current is not None else None
+    current_p90 = current.time_to_green_p90 if current is not None else None
+    current_flake = current.flake_rate if current is not None else None
     skip = _skip_reason(baseline, current)
     flake = False
     if skip is None and baseline is not None and baseline_p90 is not None and current_p90 is not None:
@@ -357,7 +368,7 @@ def _check_repository(
     return CheckRow(name, baseline_p90, current_p90, baseline_flake, current_flake, skip, flake)
 
 
-def _skip_reason(baseline: SnapshotRepository | None, current: RepositoryCI | None) -> str | None:
+def _skip_reason(baseline: SnapshotRepository | None, current: SnapshotRepository | None) -> str | None:
     if baseline is None:
         return "absent from baseline"
     if current is None:
@@ -368,7 +379,7 @@ def _skip_reason(baseline: SnapshotRepository | None, current: RepositoryCI | No
         return "no baseline p90"
     if not current.sufficient:
         return "insufficient current window"
-    if current.default_branch.time_to_green_p90 is None:
+    if current.time_to_green_p90 is None:
         return "no current p90"
     return None
 
