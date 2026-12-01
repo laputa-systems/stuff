@@ -5,27 +5,35 @@ This is the single plan for this repository: all current and future work, and th
 ## Status
 
 - Resumed 2026-12-01. Active: CI optimization. CI1's dataset is
-  `.work/ci-report/data/fleet-2026-11-25-2026-12-02`: 49 of 100 repositories were collected before
+  `.work/ci-report/data/fleet-2026-11-25-2026-12-02`: 73 of 100 repositories were collected before
   the collector paused at its 1,500-request reserve. When it finishes, run
   `uv run repomod ci rank --limit 25`, `uv run repomod ci snapshot`, verify that no private name
   appears, and commit `fleet/ci/v1/index.json` alone with the top-10 table. The collector collapses
   rerun attempts, so this snapshot's flake columns stay zero until
   `joshuarli/github-actions-report#2` lands.
-- CI6 rollout: 14 opened repositories are merged and measured faster (`rg`, `rustix`,
-  `defuddle-rs`, `slsk`, `bbtree`, `crabtables`, `srv`, `rust-fontconfig`, `zlib-rs`, `rage`,
-  `vault`, `rust-brotli`, `smolith`, `tm`). Open: `rustls#5` and `webpki#4` after the owner
-  re-enabled fork Actions, `harfrust#1`, and `gluon#74`, which needs older buildlib `setup` pins
-  bumped; the `ci6/buildlib-pin-bump` lane fixes that in the fixer. The 27 buildlib exemptions for
-  the auto-fixable repositories were removed in `f667bff0fe0`.
+- CI6: all 30 auto-fixable repositories have PRs; 28 are merged and measured faster. `diff-pretty`
+  and `fastermod` are green after classifying `.github/workflows/lint.yml` as mutation-gate
+  irrelevant; merge when their new mutation runs pass. The same gate template rejects CI config in
+  other repositories and needs one fleet-wide fix. `tansu#47`'s container store restored 143.8 MiB
+  but its warm `cargo test` failed at `libsqlite3-sys` (`could not find native static library
+  sqlite3`), so the container prototype is stopped pending diagnosis. The 27 buildlib exemptions
+  were removed in `f667bff0fe0`.
 - CI3 complete: `cache-read-without-write` (6 findings), `pytest-parallel` (2), and
   `python-network-tests` (9) landed with fixture tests. CI7 landed with snapshot schema 3 and
-  flake-rate columns; the collector attempt fix is `joshuarli/github-actions-report#2`.
-- CI4: `play#32` (cache the rust-fontconfig and ffmpeg-runtime prefixes), `tansu#47` (container
-  kache store), and `swift-bylaws#1` (wire the existing `swift-cache` action) are open and
-  measuring. ish's change is analyzed but waits for the container-cache plan.
-- Last accepted revision `0f626c2d602` adds the CI3 network rule; `make repomod-lint` and
-  `make repomod-test` pass (1952 passed, 5 skipped). The iac owned-tool failure is fixed in
-  `7916f4d8901`.
+  flake-rate columns; the collector attempt fix is `joshuarli/github-actions-report#2`. CI5's
+  `repomod ci check --baseline` landed in `df2842bda17` but is not wired into Stuff CI until the
+  collector supplies flake evidence.
+- CI4: `play#32` merged (critical job 9m53s→7m47s). `swift-bylaws#1` (the existing `swift-cache`
+  action) is open and measuring. `ish`'s cache-to/clippy analysis is ready; the container
+  repositories (`ish`, `loc`, `lz`, `xsh`, `asterinas`, `doas-rs`) wait on the tansu diagnosis.
+- Manual compile-cache work remains in 23 repositories: container jobs (ish, loc, lz, xsh,
+  asterinas, doas-rs, tansu), existing swatinem/actions caches (img, view, loc, lz, shck, jaq,
+  voxl), matrices/cross-targets (ast-grep, cargo-mutants, jaq, oxish, stuff, xsh, zstd-rs), Make
+  indirection (deser, doas-rs, stats, kbvm, mdevd-rs, voxl), and unsupported runners
+  (cargo-mutants, mdevd-rs, shadowdriver, voxl). The two scout maps classify each job; no rule
+  false positives were found.
+- Last accepted stuff revision `df2842bda17`; `make repomod-lint` and `make repomod-test` pass
+  (1967 passed, 5 skipped). The iac owned-tool failure is fixed in `7916f4d8901`.
 - `.work/` was rebuilt and the collector data is live; `scripts/setup-dev`, `make worker-build`
   and `uv sync` are not needed again unless the environment is lost.
 - NM8 stays open: 24-hour window, guest reboot, then remove the rollback set and old
