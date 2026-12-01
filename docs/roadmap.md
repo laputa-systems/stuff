@@ -4,6 +4,10 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
+- Immediate work starts with [STUF-148 in the backlog](../TODO.md#stuf-148--p1--remove-openssl-from-fleet-products-images-and-ordinary-ci).
+  Qualify an independent rustls test peer in Big-pile-of-zig before rolling the OpenSSL removal
+  through shared images and their consumers. `node-build` and the OpenSSL bundled in its Node
+  artifact have a temporary exception. Keep reference comparisons in explicit workflows.
 - Resumed 2026-12-01. Active: CI optimization. CI1 is done: the collector wrote all 100
   repositories under `.work/ci-report/data/fleet-2026-11-25-2026-12-02`, `repomod ci rank --limit 25`
   and `repomod ci snapshot` ran, and `fleet/ci/v1/index.json` is committed alone in `e16f8246fab`

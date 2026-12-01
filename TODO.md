@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 148
+Next: 149
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -40,22 +40,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** fleet-release
 - **Effort:** M
 
-### STUF-147 · P2 · Retire the last OpenOrange names from the live native host
+### STUF-148 · P1 · Remove OpenSSL from fleet products, images, and ordinary CI
 
-- **Area:** Native host · naming
-- **Where:** `deploy/native/guest-store.openrc`, `deploy/native/stuff-native.openrc`, `deploy/native/edge/`, `deploy/replica-sync.sh`, `deploy/test-native-units.sh`, `docs/native-host.md`; Threadripper guest `stuff-primary` (`/var/lib/openorange`, `/run/openorange`, `/etc/openorange`, OpenRC `oo-store`, Docker network `openorange`, container `oo-store`, bridge `oo0`, cgroup `/oo.slice`); Lisa (`/etc/init.d/oo-*`, `/etc/openorange`, edge and tunnel units)
-- **Problem:** The deployment tree is gone, but the live host still carries retired names. `deploy/native/guest-store.openrc` is the source of the live store and hardcodes `/var/lib/openorange`, `/run/openorange/store-admin`, container `oo-store`, network `openorange`, and `/oo.slice/oo-store.slice`; `stuff-native.openrc` starts `after oo-store`; `docs/native-host.md` documents those names. Lisa may still run OpenOrange-era edge, tunnel, or replica-sync units because activating `deploy/native/edge/` was never confirmed. A host-only rename would drift the only source of the service, and a source-only rename would break the live store, so the change needs one coordinated cutover with a rollback.
-- **Recommendation:** Use these target names: data `/var/lib/stuff-native`, admin `/run/stuff-native/store-admin`, service and container `stuff-store`, network `stuff-native` with bridge `stuff0` and the same `172.29.80.0/24` subnet and store address, cgroup `stuff.slice`, and edge units `stuff-caddy`, `stuff-dns`, `stuff-identity`, `stuff-tunnel`. Then:
-  1. Audit read-only before changing anything. On the guest: `rc-service --list`, `rc-update show`, `docker ps -a`, `docker network inspect openorange` (including its containers), `findmnt /var/lib/openorange`, `ls -la /etc/openorange /var/lib/openorange /run/openorange /var/log/openorange /opt/openorange`, and the store's `data`, `versions`, `iam`, and `engine` trees. On Lisa: `rc-service --list`, `rc-update show`, `ls -la /etc/openorange /etc/init.d/oo-*`, the active Caddy/DNS/identity/tunnel units, and listeners on 18480 and 18492–18494. Record the mount source and options, store file counts and sizes, active unit list, and every container on the `openorange` network. If the native edge units are not already active, do step 4 before deleting anything under `/etc/openorange`.
-  2. Change the repository first: rename the guest unit fields and container/network/cgroup names, change `stuff-native.openrc` to `after stuff-store`, update `docs/native-host.md` and the `oo-replica-sync` wording in `deploy/replica-sync.sh`, and extend `deploy/test-native-units.sh` to reject `/var/lib/openorange`, `/run/openorange`, `network openorange`, `oo-store`, `oo.slice`, and `oo0` in the native units and docs. Run `sh deploy/test-native-units.sh`; commit but do not deploy yet.
-  3. Cut over the guest in a quiet window. Stop `stuff-native.reader-a`, `reader-b`, and `publisher`, then `oo-store`; confirm no container remains. Remount the data disk at `/var/lib/stuff-native` by updating `/etc/fstab` (or move the three store directories and the Engine archive if it is not a separate mount), and verify counts, sizes, IAM users, and extended attributes. Move the replica-sync ledger and recreate `/run/stuff-native/store-admin`. Recreate the Docker network as `stuff-native` after no container uses it. Install the renamed unit as `/etc/init.d/stuff-store`, remove `oo-store` from the default runlevel, and start `stuff-store`; verify health on `172.29.80.10:7070` and that `docker ps` names `stuff-store`. Start `publisher`, then the two readers. Keep the old unit file and fstab line in `/root/native-rename-rollback/` until acceptance.
-  4. Cut over Lisa if any `oo-*` edge, tunnel, or replica-sync unit is active. Install the `deploy/native/edge/` units and env files per its README, build the local Caddy and identity images, and diff the new `Caddyfile` against the live route set before stopping `oo-ingress`, `oo-dns`, `oo-identity`, `oo-tunnel`, and `oo-replica-sync` one at a time. Move the replica-sync env to `/etc/stuff-native/replica-sync.env`, keep the native reader and store tunnels on 18493, 18494, and 18492, and test every hostname through the public and tailnet listeners. Leave the old units disabled, not deleted, for 24 hours.
-  5. Rename the protocol and code identifiers in a separate release: `X-OO-Ingress` to `X-Stuff-Ingress` across the Caddyfile, `native/main.mjs`, `handoff.mjs`, `parity.mjs`, and tests, accepting both headers for one release before dropping the old one; `OO_TAILSCALE_SOCKET` and `OO_IDENTITY_SOCKET` to `STUFF_*`; and `server_version` `oo-identity` to `stuff-identity`.
-  6. After a 24-hour clean read window, a canary publication that replicates to R2, and a guest reboot that starts `stuff-store` before `stuff-native.*`, delete `/var/lib/openorange`, `/run/openorange`, `/etc/openorange`, `/var/log/openorange`, and `/opt/openorange` if present. Decide explicitly whether to retain the Engine depot archive at its new path; never rebuild the old writer from it. On Lisa, remove the disabled `oo-*` units and `/etc/openorange` only after the same window.
-- **Acceptance:** `rg -n 'openorange|oo-store|oo0|oo\.slice|X-OO-Ingress' deploy/native docs/native-host.md deploy/replica-sync.sh` is empty except deliberate archive notes; `sh deploy/test-native-units.sh` fails on the old names and passes on the new; `/healthz` is ok; a public read and a tailnet publish succeed; a canary `stuff publish oci --layout` round-trips and replica sync copies it within ten minutes; a guest reboot brings the store up before the readers and publisher with data and IAM intact; no `oo-` unit, container, network, mount, or cgroup remains.
-- **Rollback:** Before the new store starts, restore the old fstab line and mount, reinstall `oo-store`, recreate `openorange`, and restart the old units from `/root/native-rename-rollback/`. After the first canary publish, roll back only by repeating the rename in reverse; do not rebuild the old writer from the Engine depot. On Lisa, keep the old units disabled until acceptance so rollback is stop the `stuff-*` units and start the `oo-*` units.
-- **Out of scope:** the `crates/stuff-worker/orange` local test runtime (`open-orange`/`rivetkit`), Stats' current `@rivet-dev/*` package dependencies, and historical audit records.
-- **Fix with:** none
+- **Area:** Fleet dependencies / TLS
+- **Where:** docker/musl/Dockerfile; fleet/dependency-roles.toml; fleet/dependencies/; big-pile-of-zig .github/workflows/scripts/select-openssl.sh and tests/gates/linux/container-inner.sh; python-build product targets; cmake-build qualification
+- **Problem:** The shared musl image and ordinary qualification still install OpenSSL, and Alpine has already retired pinned OpenSSL packages and broken fleet builds (STUF-119). The owner has queued this migration for immediate work.
+- **Recommendation:** In Big-pile-of-zig, replace the ordinary OpenSSL CLI peers with an independent rustls peer and preserve TLS 1.2, mutual TLS, ALPN, and alert assertions before removing the installs. Then audit actual target and feature graphs, image package closure, and shipped binaries for dynamic and static OpenSSL, and migrate shared producers before their consumers using python-build and CMake-build as precedents. Keep OpenSSL comparisons isolated in explicit reference workflows. Temporarily exempt node-build and the OpenSSL bundled in its Node artifact. Finish when in-scope releases, owned images, and ordinary CI are free of OpenSSL and retain their interoperability coverage.
+- **Fix with:** upgrade-the-world
 - **Effort:** L
 
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
@@ -72,11 +63,12 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** OCI blobs · Edge caching
 - **Where:** oci-blobs.17166969.xyz `/sha256/*` (Cloudflare Cache Rule in front of the Lisa origin); docs/PUBLISHING.md:209-212
 - **Problem:** A GET or HEAD for a blob that is not yet uploaded returns `404 not found` with `cache-control: public, max-age=31536000`, and Cloudflare caches it (`cf-cache-status: HIT`). Reproduction 2026-11-21: a crabc build fetched 153 locked inputs from `https://oci-blobs.17166969.xyz/sha256/<hex>` minutes before `stuff publish oci --layout ... --repository crabc/image-inputs --tag x86_64` (generation 4b124444500568dec2362721) uploaded them. Afterwards every exact URL still answers 404 from cache (`age: 464`) while `?nocache=1` returns 200 with the right bytes, and the registry's own `/v2/crabc/image-inputs/blobs/sha256:<hex>` 307s to the poisoned URL. Any read that races a publish, or probes a digest before it exists, makes that content-addressed URL unusable at that edge for a year.
+- **Recommendation:** Remaining, on the native host:
 - **Fix with:** root-cause
 - **Effort:** S
-- **Recommendation:** Remaining, on the native host:
-  1. Deploy an artifact that contains the origin fix below. The Threadripper guest has it (`stuff:5020a6f70e24`; a miss answers `no-store`).
-  2. Accept live with a HEAD for an absent digest, its upload, and a second HEAD that must return 200, while existing 200 responses keep `public, max-age=31536000, immutable`.
+
+1. Deploy an artifact that contains the origin fix below. The Threadripper guest has it (`stuff:5020a6f70e24`; a miss answers `no-store`).
+2. Accept live with a HEAD for an absent digest, its upload, and a second HEAD that must return 200, while existing 200 responses keep `public, max-age=31536000, immutable`.
 
 Landed 2026-11-21: blob-host misses (an absent object or a malformed `/sha256/` path) now return `cache-control: no-store` instead of `public, max-age=60`. Present blobs keep the immutable header on GET, HEAD and 206. The runtime test `an oci blob read before its upload is not cached, and the uploaded blob is immutable` performs absent HEAD and GET, the upload, then HEAD, GET and range; it fails on the previous Worker with `public, max-age=60`.
 
@@ -164,6 +156,70 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Recommendation:** Run one tunnel instance per reader. Moving a forward means restarting the current tunnel or reloading Caddy onto new ports, and either closes live connections, so stage it: start a second tunnel on new local ports, add them as further standby upstreams in one planned reload window, then drop the shared tunnel.
 - **Fix with:** none
 - **Effort:** S
+
+### STUF-140 · P2 · shell-portability misses violations through the joint ast-grep parse
+
+- **Area:** repomod shell-portability / dependency command inventory
+- **Where:** `repomod/dependencies/commands.py` `assemble` + `call_sites`; rule `repomod/rules/shell_portability.py`
+- **Problem:** `assemble` concatenates every surfaced file into one blob for a single ast-grep scan, so one file's syntax can shift another file's matches. The approved `bootstrap/buildlib-run` (shasum at line 38) yields zero call sites inside joshuarli/img's tree but one when parsed alone — a false negative that let img#21 pass the fixer gate while the byte-identical content correctly fails it in shck, play, node-build, cmake-build, ffmpeg-build and zig-build.
+- **Recommendation:** Parse each surfaced file separately (or attribute matches per file) so files cannot poison each other's scan; add a regression test that the img tree and the solo file agree on the shasum site. Re-audit recent shell-portability passes for other joint-parse misses once fixed.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### STUF-142 · P2 · Inventory extraction errors leave five repositories out of upgrade ordering
+
+- **Area:** dependency inventory
+- **Where:** `fleet/dependencies/v1/index.json` `failed` states; `repomod/dependencies/adapters/python.py`, `cargo.py`, `javascript.py`
+- **Problem:** `repomod upgrades graph` marks big-pile-of-zig, aincrad2, laputa-systems/rg, laputa-systems/asterinas and laputa-systems/turso as `failed`, which blocks ordering through them. The causes:
+- **Recommendation:** Accept pip `--hash` options. Classify fuzz and template lock mismatches as coverage gaps rather than errors when the manifest is not a build input. Fix the package-lock parse failures.
+- **Fix with:** root-cause
+- **Effort:** M
+
+- BPOZ: `libs/websocket/test/autobahn/requirements.txt` uses `--hash=` lines that the requirements parser rejects.
+- rg: `fuzz/Cargo.toml` does not resolve in `fuzz/Cargo.lock`.
+- asterinas: `test/nixos/common/template/Cargo.toml` has the same lock mismatch.
+- turso: 77 parse errors, starting with `bindings/javascript/perf/package-lock.json`.
+- aincrad2: `client/package-lock.json` does not parse.
+
+### STUF-143 · P2 · rustls and webpki forks have no default-branch CI
+
+- **Area:** fleet CI / owned TLS forks
+- **Where:** `laputa-systems/rustls`, `laputa-systems/webpki`, `laputa-systems/manganese`
+- **Problem:** The baseline classifies all three as `missing`: no CI result for the default branch. rustls and webpki are critical, with 44 transitive consumers through python-build's Rust CPython overlay. Their upstream refreshes (59 and 32 commits behind) and python-build's bootstrap therefore stay blocked, because pending or missing validation never qualifies.
+- **Recommendation:** Give the forks the fleet's fork CI standard (PR and push test and lint gates). Give manganese CI, or pick another webpki canary.
+- **Fix with:** green
+- **Effort:** M
+
+### STUF-146 · P2 · A stale local promoted-generation blocks every later publish
+
+- **Area:** stuff publish / coordinator state
+- **Where:** `crates/stuff/src/publish/` `sync_live_state`, `Pending::open`
+- **Problem:** `sync_live_state` never refreshes the local `promoted-generation` pointer. A publisher whose pointer falls behind live hits `remote current ... expected ...` conflicts on every attempt, even after a complete local sync. This held owned-tools v5 and v6 publication until the pointer was realigned by hand (`c0ed40fc` against live).
+- **Recommendation:** Reproduce by setting the pointer to an older generation and publishing. When the sync is complete, adopt the live marker as the base. Add a regression test for a publisher that resumes behind live.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### STUF-147 · P2 · Retire the last OpenOrange names from the live native host
+
+- **Area:** Native host · naming
+- **Where:** `deploy/native/guest-store.openrc`, `deploy/native/stuff-native.openrc`, `deploy/native/edge/`, `deploy/replica-sync.sh`, `deploy/test-native-units.sh`, `docs/native-host.md`; Threadripper guest `stuff-primary` (`/var/lib/openorange`, `/run/openorange`, `/etc/openorange`, OpenRC `oo-store`, Docker network `openorange`, container `oo-store`, bridge `oo0`, cgroup `/oo.slice`); Lisa (`/etc/init.d/oo-*`, `/etc/openorange`, edge and tunnel units)
+- **Problem:** The deployment tree is gone, but the live host still carries retired names. `deploy/native/guest-store.openrc` is the source of the live store and hardcodes `/var/lib/openorange`, `/run/openorange/store-admin`, container `oo-store`, network `openorange`, and `/oo.slice/oo-store.slice`; `stuff-native.openrc` starts `after oo-store`; `docs/native-host.md` documents those names. Lisa may still run OpenOrange-era edge, tunnel, or replica-sync units because activating `deploy/native/edge/` was never confirmed. A host-only rename would drift the only source of the service, and a source-only rename would break the live store, so the change needs one coordinated cutover with a rollback.
+- **Recommendation:** Use these target names: data `/var/lib/stuff-native`, admin `/run/stuff-native/store-admin`, service and container `stuff-store`, network `stuff-native` with bridge `stuff0` and the same `172.29.80.0/24` subnet and store address, cgroup `stuff.slice`, and edge units `stuff-caddy`, `stuff-dns`, `stuff-identity`, `stuff-tunnel`. Then:
+- **Fix with:** none
+- **Effort:** L
+
+Steps
+
+1. Audit read-only before changing anything. On the guest: `rc-service --list`, `rc-update show`, `docker ps -a`, `docker network inspect openorange` (including its containers), `findmnt /var/lib/openorange`, `ls -la /etc/openorange /var/lib/openorange /run/openorange /var/log/openorange /opt/openorange`, and the store's `data`, `versions`, `iam`, and `engine` trees. On Lisa: `rc-service --list`, `rc-update show`, `ls -la /etc/openorange /etc/init.d/oo-*`, the active Caddy/DNS/identity/tunnel units, and listeners on 18480 and 18492–18494. Record the mount source and options, store file counts and sizes, active unit list, and every container on the `openorange` network. If the native edge units are not already active, do step 4 before deleting anything under `/etc/openorange`.
+2. Change the repository first: rename the guest unit fields and container/network/cgroup names, change `stuff-native.openrc` to `after stuff-store`, update `docs/native-host.md` and the `oo-replica-sync` wording in `deploy/replica-sync.sh`, and extend `deploy/test-native-units.sh` to reject `/var/lib/openorange`, `/run/openorange`, `network openorange`, `oo-store`, `oo.slice`, and `oo0` in the native units and docs. Run `sh deploy/test-native-units.sh`; commit but do not deploy yet.
+3. Cut over the guest in a quiet window. Stop `stuff-native.reader-a`, `reader-b`, and `publisher`, then `oo-store`; confirm no container remains. Remount the data disk at `/var/lib/stuff-native` by updating `/etc/fstab` (or move the three store directories and the Engine archive if it is not a separate mount), and verify counts, sizes, IAM users, and extended attributes. Move the replica-sync ledger and recreate `/run/stuff-native/store-admin`. Recreate the Docker network as `stuff-native` after no container uses it. Install the renamed unit as `/etc/init.d/stuff-store`, remove `oo-store` from the default runlevel, and start `stuff-store`; verify health on `172.29.80.10:7070` and that `docker ps` names `stuff-store`. Start `publisher`, then the two readers. Keep the old unit file and fstab line in `/root/native-rename-rollback/` until acceptance.
+4. Cut over Lisa if any `oo-*` edge, tunnel, or replica-sync unit is active. Install the `deploy/native/edge/` units and env files per its README, build the local Caddy and identity images, and diff the new `Caddyfile` against the live route set before stopping `oo-ingress`, `oo-dns`, `oo-identity`, `oo-tunnel`, and `oo-replica-sync` one at a time. Move the replica-sync env to `/etc/stuff-native/replica-sync.env`, keep the native reader and store tunnels on 18493, 18494, and 18492, and test every hostname through the public and tailnet listeners. Leave the old units disabled, not deleted, for 24 hours.
+5. Rename the protocol and code identifiers in a separate release: `X-OO-Ingress` to `X-Stuff-Ingress` across the Caddyfile, `native/main.mjs`, `handoff.mjs`, `parity.mjs`, and tests, accepting both headers for one release before dropping the old one; `OO_TAILSCALE_SOCKET` and `OO_IDENTITY_SOCKET` to `STUFF_*`; and `server_version` `oo-identity` to `stuff-identity`.
+6. After a 24-hour clean read window, a canary publication that replicates to R2, and a guest reboot that starts `stuff-store` before `stuff-native.*`, delete `/var/lib/openorange`, `/run/openorange`, `/etc/openorange`, `/var/log/openorange`, and `/opt/openorange` if present. Decide explicitly whether to retain the Engine depot archive at its new path; never rebuild the old writer from it. On Lisa, remove the disabled `oo-*` units and `/etc/openorange` only after the same window.
+
+- **Acceptance:** `rg -n 'openorange|oo-store|oo0|oo\.slice|X-OO-Ingress' deploy/native docs/native-host.md deploy/replica-sync.sh` is empty except deliberate archive notes; `sh deploy/test-native-units.sh` fails on the old names and passes on the new; `/healthz` is ok; a public read and a tailnet publish succeed; a canary `stuff publish oci --layout` round-trips and replica sync copies it within ten minutes; a guest reboot brings the store up before the readers and publisher with data and IAM intact; no `oo-` unit, container, network, mount, or cgroup remains.
+- **Rollback:** Before the new store starts, restore the old fstab line and mount, reinstall `oo-store`, recreate `openorange`, and restart the old units from `/root/native-rename-rollback/`. After the first canary publish, roll back only by repeating the rename in reverse; do not rebuild the old writer from the Engine depot. On Lisa, keep the old units disabled until acceptance so rollback is stop the `stuff-*` units and start the `oo-*` units.
+- **Out of scope:** the `crates/stuff-worker/orange` local test runtime (`open-orange`/`rivetkit`), Stats' current `@rivet-dev/*` package dependencies, and historical audit records.
 
 ### STUF-89 · P3 · Owned tools lack the design-cli help reference, examples, and footer
 
@@ -407,45 +463,3 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Recommendation:** Use the encoded byte length, or omit the header and let the runtime set it. Assert the header against the byte length in the existing worker harness case.
 - **Fix with:** root-cause
 - **Effort:** S
-
-### STUF-140 · P2 · shell-portability misses violations through the joint ast-grep parse
-
-- **Area:** repomod shell-portability / dependency command inventory
-- **Where:** `repomod/dependencies/commands.py` `assemble` + `call_sites`; rule `repomod/rules/shell_portability.py`
-- **Problem:** `assemble` concatenates every surfaced file into one blob for a single ast-grep scan, so one file's syntax can shift another file's matches. The approved `bootstrap/buildlib-run` (shasum at line 38) yields zero call sites inside joshuarli/img's tree but one when parsed alone — a false negative that let img#21 pass the fixer gate while the byte-identical content correctly fails it in shck, play, node-build, cmake-build, ffmpeg-build and zig-build.
-- **Recommendation:** Parse each surfaced file separately (or attribute matches per file) so files cannot poison each other's scan; add a regression test that the img tree and the solo file agree on the shasum site. Re-audit recent shell-portability passes for other joint-parse misses once fixed.
-- **Fix with:** root-cause
-- **Effort:** S
-
-### STUF-142 · P2 · Inventory extraction errors leave five repositories out of upgrade ordering
-
-- **Area:** dependency inventory
-- **Where:** `fleet/dependencies/v1/index.json` `failed` states; `repomod/dependencies/adapters/python.py`, `cargo.py`, `javascript.py`
-- **Problem:** `repomod upgrades graph` marks big-pile-of-zig, aincrad2, laputa-systems/rg, laputa-systems/asterinas and laputa-systems/turso as `failed`, which blocks ordering through them. The causes:
-  - BPOZ: `libs/websocket/test/autobahn/requirements.txt` uses `--hash=` lines that the requirements parser rejects.
-  - rg: `fuzz/Cargo.toml` does not resolve in `fuzz/Cargo.lock`.
-  - asterinas: `test/nixos/common/template/Cargo.toml` has the same lock mismatch.
-  - turso: 77 parse errors, starting with `bindings/javascript/perf/package-lock.json`.
-  - aincrad2: `client/package-lock.json` does not parse.
-- **Recommendation:** Accept pip `--hash` options. Classify fuzz and template lock mismatches as coverage gaps rather than errors when the manifest is not a build input. Fix the package-lock parse failures.
-- **Fix with:** root-cause
-- **Effort:** M
-
-### STUF-143 · P2 · rustls and webpki forks have no default-branch CI
-
-- **Area:** fleet CI / owned TLS forks
-- **Where:** `laputa-systems/rustls`, `laputa-systems/webpki`, `laputa-systems/manganese`
-- **Problem:** The baseline classifies all three as `missing`: no CI result for the default branch. rustls and webpki are critical, with 44 transitive consumers through python-build's Rust CPython overlay. Their upstream refreshes (59 and 32 commits behind) and python-build's bootstrap therefore stay blocked, because pending or missing validation never qualifies.
-- **Recommendation:** Give the forks the fleet's fork CI standard (PR and push test and lint gates). Give manganese CI, or pick another webpki canary.
-- **Fix with:** green
-- **Effort:** M
-
-### STUF-146 · P2 · A stale local promoted-generation blocks every later publish
-
-- **Area:** stuff publish / coordinator state
-- **Where:** `crates/stuff/src/publish/` `sync_live_state`, `Pending::open`
-- **Problem:** `sync_live_state` never refreshes the local `promoted-generation` pointer. A publisher whose pointer falls behind live hits `remote current ... expected ...` conflicts on every attempt, even after a complete local sync. This held owned-tools v5 and v6 publication until the pointer was realigned by hand (`c0ed40fc` against live).
-- **Recommendation:** Reproduce by setting the pointer to an older generation and publishing. When the sync is complete, adopt the live marker as the base. Add a regression test for a publisher that resumes behind live.
-- **Fix with:** root-cause
-- **Effort:** S
-
