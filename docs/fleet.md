@@ -532,6 +532,12 @@ uv run repomod merge
 
 ## Release
 
+Ordinary pull-request and push CI must not wait for `xcode-27`. macOS checks are opt-in before
+release and required before release publication, on the exact commit being released. Stuff's CI
+workflow can be dispatched for the macOS checks; its release workflow runs them as a required gate.
+`repomod release` currently includes manually dispatched check runs in its commit-wide CI rollup,
+so a pending or failed opt-in run can still block dispatch even when ordinary CI passed.
+
 `repomod release` dispatches a recognized release or prerelease workflow on each selected
 repository's default branch and polls its run. With no `--repo`/`--tag`, it targets only
 repositories whose latest release is at least 10 commits behind the default branch, including
@@ -540,8 +546,9 @@ diverged releases — the release age `status` reports — and prints the select
 released on demand. It reuses a matching existing run and skips repositories without a dispatchable
 workflow that uses a `release-<sha>` tag. Before dispatch it requires freshly fetched CI on the default branch tip to be green;
 a failed, pending, absent, or stale result is reported as `blocked` and the command exits nonzero.
-The release workflow itself does not run CI. A published `release-<sha>` already at the observed
-head is reported as present. This command writes to GitHub and may publish release artifacts:
+The release workflow may run required platform checks before publishing. A published `release-<sha>`
+already at the observed head is reported as present. This command writes to GitHub and may publish
+release artifacts:
 
 ```sh
 uv run repomod release

@@ -51,6 +51,14 @@ jobs:
           SHA: ${{ github.sha }}
           WORKFLOW: ${{ github.workflow }}
         run: sh .github/workflows/scripts/require-green-ci.sh
+  macos-checks:
+    needs: preflight
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      mac_only: true
+
   build:
     name: Build (${{ matrix.target }})
     needs: preflight
@@ -134,7 +142,7 @@ jobs:
 
   release:
     name: Create pre-release
-    needs: [preflight, build]
+    needs: [preflight, build, macos-checks]
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 5
     permissions:
