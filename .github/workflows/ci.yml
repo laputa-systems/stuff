@@ -27,6 +27,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04, xcode-27]
+    env:
+      KACHE_BUILD_SCRIPT_CACHE: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,14 +40,18 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - name: clippy
-        run: cargo clippy --locked --all-targets -- -D warnings
       - name: read the uv pin
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
       - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
         with:
-          tools: cpython git
+          tools: cpython git kache
           lock: .github/tools.lock.json
+      - id: repomod-kache
+        uses: laputa-systems/buildlib/kache-restore@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
+        with:
+          target: native-${{ matrix.os }}
+      - name: clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
       - name: prove the tests run on owned git
         run: |
           want="git version $(python3 -c 'import json; print(json.load(open(".github/tools.lock.json"))["tools"]["git"]["version"])')"
@@ -61,6 +67,10 @@ jobs:
         run: make test
       - name: mirror seed and fixture contracts (offline)
         run: cargo test --locked -p myoci --test mirror
+      - uses: laputa-systems/buildlib/kache-save@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
+        with:
+          key: ${{ steps.repomod-kache.outputs.key }}
+          cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
 
   ecosystem-smoke:
     strategy:
@@ -155,6 +165,8 @@ jobs:
   worker-runtime:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    env:
+      KACHE_BUILD_SCRIPT_CACHE: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -162,6 +174,14 @@ jobs:
       - name: setup rust
         run: rustup show
       - run: rustup target add wasm32-unknown-unknown
+      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
+        with:
+          tools: kache node
+          lock: .github/tools.lock.json
+      - id: repomod-kache
+        uses: laputa-systems/buildlib/kache-restore@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
+        with:
+          target: native-worker
       - name: install wasm-bindgen
         run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - name: install binaryen
@@ -170,10 +190,6 @@ jobs:
           echo "2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489  $RUNNER_TEMP/binaryen.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/binaryen.tar.gz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/binaryen-version_133/bin" >> "$GITHUB_PATH"
-      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
-        with:
-          tools: node
-          lock: .github/tools.lock.json
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12.20.0
@@ -186,6 +202,10 @@ jobs:
       - name: build the actual worker bundle
         run: pnpm run build
         working-directory: crates/stuff-worker
+      - uses: laputa-systems/buildlib/kache-save@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
+        with:
+          key: ${{ steps.repomod-kache.outputs.key }}
+          cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
       - name: exercise the worker runtime
         run: pnpm run test:runtime
         working-directory: crates/stuff-worker
