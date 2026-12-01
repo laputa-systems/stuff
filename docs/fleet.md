@@ -415,6 +415,17 @@ manifest digest and has no push path. Publishing uses Docker Buildx separately; 
 uv run repomod musl build --platform linux/amd64 --output .work/oci/musl
 ```
 
+The `alpine` build stage retains the pinned Alpine package database and trusted distribution keys.
+It builds apk and libcurl with mbedTLS, GNU Wget with GnuTLS, and GNU coreutils with its own
+digest implementations. The builder uses `ca-certificates-bundle` for public roots.
+Each architecture carries a signed APK index and its four locally built packages under
+`/usr/share/apk/fleet`. Each image build generates its signing key in an intermediate step.
+Only the public key enters the image. `apk fix --no-network laputa-coreutils` can restore a
+damaged utility from that repository. To exercise signature rejection and offline repair on a
+disposable container, run `docker run --rm -i --network none IMAGE sh < tests/musl/package-repair.sh`.
+The Rust toolchain has its own TLS dependencies.
+Run `cargo -Vv` inside the full image to inspect the backend compiled into Cargo.
+
 ## Dependency inventory
 
 `repomod deps` keeps a deterministic, Git-tracked inventory of every catalogued repository's

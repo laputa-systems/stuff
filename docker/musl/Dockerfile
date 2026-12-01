@@ -1,5 +1,71 @@
 ARG BASE_IMAGE=alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
-FROM ${BASE_IMAGE}
+FROM oci.17166969.xyz/owned-tools@sha256:1a023331b62335ec0929d75f884501d4dd67c6a5f50e75dc731acfdacd75cdfe AS tools
+FROM ${BASE_IMAGE} AS upstream
+FROM upstream AS package-build
+COPY --from=tools /opt/laputa /opt/laputa
+ENV PATH="/opt/laputa/bin:$PATH" CC=clang LD=/opt/laputa/bin/ld.lld AR=llvm-ar RANLIB=llvm-ranlib NM=llvm-nm LDFLAGS=-fuse-ld=lld
+RUN apk add --no-cache acl-dev=2.3.2-r1 \
+    attr-dev=2.5.2-r2 \
+    bash=5.3.9-r1 \
+    brotli-dev=1.2.1-r0 \
+    c-ares-dev=1.34.9-r0 \
+    coreutils=9.11-r0 \
+    gnutls-dev=3.8.14-r0 \
+    libidn2-dev=2.3.8-r0 \
+    libpsl-dev=0.21.5-r3 \
+    linux-headers=7.0.0-r1 \
+    lua5.3=5.3.6-r6 \
+    make=4.4.1-r4 \
+    mbedtls3-dev=3.6.8-r0 \
+    mbedtls3-utils=3.6.8-r0 \
+    musl-dev=1.2.6-r3 \
+    nghttp2-dev=1.70.0-r0 \
+    patch=2.8.1-r0 \
+    pcre2-dev=10.49-r0 \
+    perl=5.42.3-r0 \
+    pkgconf=2.5.1-r0 \
+    utmps-dev=0.1.3.3-r0 \
+    xz=5.8.4-r0 \
+    zlib-dev=1.4-r0 \
+    zstd-dev=1.6.0-r1
+WORKDIR /src
+
+FROM package-build AS build-apk
+ADD --checksum=sha256:e211db985c45514e61cead682b15fe0f5a4e274024d54cdf5eb5c890c975c8fd https://codeload.github.com/laputa-systems/apk-tools/tar.gz/38400c372a41a3529ed6729e9e2a3882c17bfecf /source.tar
+COPY build-apk.sh /build.sh
+RUN sh /build.sh
+
+FROM package-build AS build-curl
+ADD --checksum=sha256:8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5 https://curl.se/download/curl-8.23.0.tar.xz /source.tar
+COPY build-curl.sh /build.sh
+RUN sh /build.sh
+
+FROM package-build AS build-coreutils
+ADD --checksum=sha256:394024eda0a5955217ceda9cd1201e65dc8fa3aa29c2951135a49521d57c3cc3 https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz /source.tar
+ADD --checksum=sha256:234e616a26d549978b93a3b1f52b265cb2361181d889572445ad3ae7d99ee9fd https://raw.githubusercontent.com/alpinelinux/aports/cfb6d6707229d0229667025f983ba271d3c02bec/main/coreutils/renameat2-fakeroot.patch /renameat2-fakeroot.patch
+ADD --checksum=sha256:acfc2734f78c29b614bbb462ba5f0a2cd84c5cb4e3d65ff680a24aec0b0af0ae https://raw.githubusercontent.com/alpinelinux/aports/cfb6d6707229d0229667025f983ba271d3c02bec/main/coreutils/coreutils-9.10-dash-tests.patch /coreutils-9.10-dash-tests.patch
+COPY build-coreutils.sh /build.sh
+RUN sh /build.sh
+
+FROM package-build AS build-wget
+ADD --checksum=sha256:766e48423e79359ea31e41db9e5c289675947a7fcf2efdcedb726ac9d0da3784 https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz /source.tar
+COPY build-wget.sh /build.sh
+RUN sh /build.sh
+
+FROM package-build AS assemble
+COPY --from=upstream / /target/
+COPY --from=build-apk /out /packages/apk
+COPY --from=build-curl /out /packages/libcurl
+COPY --from=build-coreutils /out /packages/coreutils
+COPY --from=build-wget /out /packages/wget
+COPY assemble-root.sh /assemble-root.sh
+RUN sh /assemble-root.sh
+
+FROM scratch AS alpine
+COPY --from=assemble /target/ /
+CMD ["/bin/sh"]
+
+FROM alpine
 
 ARG TARGETARCH
 ARG MUSL_VERSION=1.2.6
@@ -19,8 +85,7 @@ ARG RUSTUP_AARCH64_SHA256=1ddf36182ac5d1782dbeefcb9bea7f5f9412d88f4a0d5047b1564a
 RUN apk add --no-cache \
     bash=5.3.9-r1 \
     binutils=2.45.1-r1 \
-    ca-certificates=20261020-r0 \
-    coreutils=9.11-r0 \
+    ca-certificates-bundle=20261020-r0 \
     curl=8.23.0-r0 \
     file=5.47-r2 \
     git=2.54.1-r0 \
@@ -32,7 +97,7 @@ RUN apk add --no-cache \
     tzdata=2026f-r0 \
     xz=5.8.4-r0
 
-COPY --from=oci.17166969.xyz/owned-tools@sha256:1a023331b62335ec0929d75f884501d4dd67c6a5f50e75dc731acfdacd75cdfe /opt/laputa/cpython /opt/laputa/cpython
+COPY --from=tools /opt/laputa/cpython /opt/laputa/cpython
 RUN ln -s /opt/laputa/cpython/bin/python3 /usr/bin/python3
 
 RUN ar rcs /usr/lib/libutil.a
