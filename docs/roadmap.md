@@ -4,33 +4,35 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-- Resumed 2026-12-01. Active: CI optimization. CI1's dataset is
-  `.work/ci-report/data/fleet-2026-11-25-2026-12-02`: 88 of 100 repositories are collected. The
-  collector paused at its 1,500-request reserve until about 05:35 UTC; when it writes the final
-  dataset, run `uv run repomod ci rank --limit 25`, `uv run repomod ci snapshot`, verify that no
-  private name appears, and commit `fleet/ci/v1/index.json` alone with the top-10 table. The first
-  snapshot's flake columns stay zero because this dataset predates
-  `joshuarli/github-actions-report#2` (merged in `1d14104c6ceed`).
+- Resumed 2026-12-01. Active: CI optimization. CI1 is done: the collector wrote all 100
+  repositories under `.work/ci-report/data/fleet-2026-11-25-2026-12-02`, `repomod ci rank --limit 25`
+  and `repomod ci snapshot` ran, and `fleet/ci/v1/index.json` is committed alone in `e16f8246fab`
+  (91 public repositories, 71 with enough data, fleet default-branch time to green p50 123 s and p90
+  350 s, pull-request p90 498 s, 94,590 runner-minutes). The five slowest are `joshuarli/kache`
+  (104.2m), `laputa-systems/xsh` (55.3m), `laputa-systems/rawzip` (43.6m), `joshuarli/swift-bylaws`
+  (42.9m), and `laputa-systems/rust-fontconfig` (42.9m). This snapshot's flake columns are zero
+  (the dataset predates `joshuarli/github-actions-report#2`, merged in `1d14104c6ceed`); the next
+  snapshot gets flake data.
 - CI6 complete: all 30 auto-fixable repositories are merged with measured cold/warm caches.
   `ptytest`, `diff-pretty`, and `fastermod` needed `.github/workflows/lint.yml` added to their
   mutation gate's `irrelevant` list; 27 other repositories still vendor the same gate template and
   need one fleet-wide fix the next time a PR edits a non-gate workflow. The 27 buildlib exemptions
   were removed in `f667bff0fe0`.
-- CI4: `play#32` merged (critical job 9m53s→7m47s). `swift-bylaws#1` was closed (527 MiB restored,
-  warm 34 s slower because llbuild recompiles first-party targets against the fresh checkout). The
-  `tansu#47` container warm failure is diagnosed: the pinned kache recorded a declared
-  `SQLITE3_LIB_DIR` as the literal `${KACHE_ENV}` in the replayed build-script link search, so rustc
-  received `-L '${KACHE_ENV}'` and could not find `libsqlite3.a`. `joshuarli/kache#200` stores the
-  real bytes and adds a regression test that fails on the old path; all 95 `build_script::tests`
-  pass. Until the fix is released, `tansu#47` sets `KACHE_BUILD_SCRIPT_CACHE=0` for the container
-  and is measuring.
+- CI4: `play#32`, `tansu#47`, `lz#24`, `loc#42`, and `doas-rs#26` are merged. `swift-bylaws#1`
+  was closed (527 MiB restored, warm 34 s slower because llbuild recompiles first-party targets).
+  The `tansu#47` warm failure was a kache build-script bug: a declared `SQLITE3_LIB_DIR` was recorded
+  as the literal `${KACHE_ENV}` in the replayed link search, so rustc got `-L '${KACHE_ENV}'` and
+  could not find `libsqlite3.a`. `joshuarli/kache#200` is merged (`046f358287e`) with a regression
+  test; until a release ships, the container jobs set `KACHE_BUILD_SCRIPT_CACHE=0`. The next CI4
+  step is a kache release and a fleet tools-lock bump in `fleet/policy/tools-lock.toml` so the
+  workaround can go away. `ish#59` is blocked by the pre-existing `ls::tests` directory-age
+  failures on master.
 - Manual compile-cache rollout: merged and measured are `ast-grep#4`, `kbvm#4`, `view#2`, `jaq#20`,
-  `ish#58` (lint), `deser#13`, and `tansu#48` (lint). Open and measuring are `loc#41` (lint),
-  `mdevd-rs#35` (runner moved to ubuntu-26.04 after buildlib v0.5.0 rejected 24.04's musl),
-  `oxish#6`, `zstd-rs#4`, and `shadowdriver#12`; `lz` (lint) and `stats` are in implementation. The
-  remaining work is the container halves of ish/loc/lz/xsh/asterinas/doas-rs plus `tansu#47`, and
-  the untouched `img`, `shck`, `voxl`, `stuff`, and `cargo-mutants` (no pull-request workflow).
-  `ctrs` and `kache` stay manual by policy.
+  `ish#58` (lint), `deser#13`, `tansu#48` (lint), `lz#23` (lint), `loc#41` (lint), `mdevd-rs#35`,
+  `oxish#6`, `zstd-rs#4`, and `doas-rs#26`. `stats#54` and `shadowdriver#12` stay open: their cold
+  runs are red for pre-existing TypeScript lint/test and Chromium failures on main, not for the
+  cache wiring. Untouched: `img`, `shck`, `voxl`, `stuff`, `xsh`, `asterinas`; `cargo-mutants` has
+  no pull-request workflow. `ctrs` and `kache` stay manual by policy.
 - CI3 complete: `cache-read-without-write` (6 findings), `pytest-parallel` (2), and
   `python-network-tests` (9) landed with fixture tests. CI7 landed with snapshot schema 3 and
   flake-rate columns; the collector attempt fix is `joshuarli/github-actions-report#2`. CI5's
