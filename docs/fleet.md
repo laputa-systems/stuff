@@ -407,7 +407,7 @@ uv run repomod pins refresh --only musl
 
 `docker/musl/Dockerfile` builds the shared musl toolchain image. `repomod musl build`
 validates its build arguments and package pins against `fleet/policy/musl-toolchain.toml`, builds one
-platform with the lock's values, and writes a local OCI layout. It prints the layout's
+platform with the lock's values, and allows up to an hour to produce its local OCI layout. It prints the layout's
 manifest digest and has no push path. Publishing uses Docker Buildx separately; see
 [publication and migration](policy-development.md#publication-and-migration).
 
@@ -425,8 +425,10 @@ damaged utility from that repository. To exercise signature rejection and offlin
 disposable container, run `docker run --rm -i --network none IMAGE sh < tests/musl/package-repair.sh`.
 Rustup downloads toolchains with Rustls. Its deprecated curl and native-TLS backend selections return
 an error. Rebuild the image to update Rustup itself.
-The pinned upstream Cargo binary has its own TLS dependencies.
-Run `cargo -Vv` inside the full image to inspect the backend compiled into Cargo.
+Cargo is rebuilt from the commit shipped in the pinned nightly. It uses the image’s mbedTLS libcurl
+for HTTP and AWS-LC for the cryptography used by its bundled Git and SSH libraries. Alpine’s
+`aws-lc` package owns `/usr/lib/libssl.so` and `/usr/lib/libcrypto.so`. Run `cargo -Vv` to
+inspect the release, source revision and libcurl backend.
 
 ## Dependency inventory
 
