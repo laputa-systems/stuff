@@ -423,7 +423,9 @@ Each architecture carries a signed APK index and its four locally built packages
 Only the public key enters the image. `apk fix --no-network laputa-coreutils` can restore a
 damaged utility from that repository. To exercise signature rejection and offline repair on a
 disposable container, run `docker run --rm -i --network none IMAGE sh < tests/musl/package-repair.sh`.
-The Rust toolchain has its own TLS dependencies.
+Rustup downloads toolchains with Rustls. Its deprecated curl and native-TLS backend selections return
+an error. Rebuild the image to update Rustup itself.
+The pinned upstream Cargo binary has its own TLS dependencies.
 Run `cargo -Vv` inside the full image to inspect the backend compiled into Cargo.
 
 ## Dependency inventory
