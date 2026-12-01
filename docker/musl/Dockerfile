@@ -65,7 +65,7 @@ FROM scratch AS alpine
 COPY --from=assemble /target/ /
 CMD ["/bin/sh"]
 
-FROM alpine
+FROM alpine AS native-toolchain
 
 ARG TARGETARCH
 ARG MUSL_VERSION=1.2.6
@@ -162,6 +162,16 @@ RUN case "$TARGETARCH" in \
     && /opt/mold/bin/mold --version \
     && rm /tmp/mold.tar.gz
 
+ENV PATH="/opt/llvm-musl/bin:/opt/mold/bin:/root/.cargo/bin:$PATH" \
+    CC="/opt/llvm-musl/bin/clang" \
+    AR="/opt/llvm-musl/bin/llvm-ar" \
+    RANLIB="/opt/llvm-musl/bin/llvm-ranlib" \
+    LIBRARY_PATH="/opt/llvm-musl/lib" \
+    LIBCLANG_PATH="/opt/llvm-musl/lib" \
+    CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER="/opt/llvm-musl/bin/clang" \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="/opt/llvm-musl/bin/clang"
+
+FROM native-toolchain AS bootstrap-rust
 RUN case "$TARGETARCH" in \
         amd64) arch=x86_64; sum="$RUSTUP_X86_64_SHA256" ;; \
         arm64) arch=aarch64; sum="$RUSTUP_AARCH64_SHA256" ;; \
@@ -172,15 +182,6 @@ RUN case "$TARGETARCH" in \
     && chmod +x /tmp/rustup-init \
     && /tmp/rustup-init -y --default-toolchain none \
     && rm /tmp/rustup-init
-
-ENV PATH="/opt/llvm-musl/bin:/opt/mold/bin:/root/.cargo/bin:$PATH" \
-    CC="/opt/llvm-musl/bin/clang" \
-    AR="/opt/llvm-musl/bin/llvm-ar" \
-    RANLIB="/opt/llvm-musl/bin/llvm-ranlib" \
-    LIBRARY_PATH="/opt/llvm-musl/lib" \
-    LIBCLANG_PATH="/opt/llvm-musl/lib" \
-    CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER="/opt/llvm-musl/bin/clang" \
-    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="/opt/llvm-musl/bin/clang"
 
 COPY rust-toolchain.toml /tmp/rust-toolchain.toml
 RUN channel="$(awk -F'"' '/^channel/ {print $2}' /tmp/rust-toolchain.toml)" \
@@ -205,6 +206,27 @@ RUN host_libdir="$(rustc --print target-libdir)" \
     && ln -sf /usr/lib/libgcc_s.so.1 "$host_libdir/libgcc_s.so" \
     && ln -sf /usr/lib/libgcc_s.so.1 "$host_libdir/libgcc_s.so.1" \
     && ln -sf /usr/lib/libc.so "$host_libdir/libc.so"
+
+FROM bootstrap-rust AS build-rustup
+ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
+ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
+ADD --checksum=sha256:00f79a02275fd0252be6928d7a44f96bfba706a0cc47a0c85557aa4a875d1181 https://codeload.github.com/rust-lang/rustup/tar.gz/refs/tags/${RUSTUP_VERSION} /rustup.tar.gz
+WORKDIR /build
+RUN mkdir /buildlib \
+    && tar -xf /buildlib.tar.gz -C /buildlib --strip-components=1 \
+    && tar -xf /rustup.tar.gz --strip-components=1 \
+    && target="$(rustc --print host-tuple)" \
+    && bindir="$(PYTHONPATH=/buildlib/src python3 -m buildlib tools install kache --lock /tools.lock.json --cache /tools --target "$target")" \
+    && RUSTC_WRAPPER="$bindir/kache" RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold" \
+       cargo build --locked --release --bin rustup-init --target "$target" \
+           --no-default-features --features reqwest-rustls-tls,no-self-update \
+    && install -Dm755 "target/$target/release/rustup-init" /out/rustup-init
+
+FROM native-toolchain
+COPY --from=bootstrap-rust /root/.rustup /root/.rustup
+RUN --mount=from=build-rustup,source=/out/rustup-init,target=/tmp/rustup-init \
+    /tmp/rustup-init -y --no-modify-path --default-toolchain none \
+    && rustc -V
 
 RUN cat > /usr/local/bin/musl-cargo <<'EOF' \
     && chmod +x /usr/local/bin/musl-cargo
