@@ -33,20 +33,17 @@ This is the single plan for this repository: all current and future work, and th
   `-L '${KACHE_ENV}'` and could not find `libsqlite3.a`. `joshuarli/kache#200` is merged
   (`046f358287e`) and released in `release-1a57ddd857c`; `98127dce260` approves it in
   `fleet/policy/tools-lock.toml`, and `repomod fix --rule tools-lock` opened 46 consumer bumps.
-  44 are merged; `smolith#39` and `shadowdriver#11` stay open on pre-existing red main, and their
-  lock is the only change. `tansu#50` pins Alpine openssl `3.5.9-r2` after `-r1` disappeared and
+  The Smolith bump merged with the HTTP/2 fixture and ledger fixes. Shadowdriver's remaining
+  automatic fixes in `shadowdriver#11` now concern its Python package. `tansu#50` pins Alpine
+  openssl `3.5.9-r2` after `-r1` disappeared and
   blocked the tansu bump. The temporary `KACHE_BUILD_SCRIPT_CACHE=0` workaround is removed in
   `ish#61`, `lz#26`, `loc#44`, `doas-rs#28`, `shck#46`, `stuff#205`, and `tansu#51`; `tansu#51`'s
   green container check is the release verification for the replay path.
 - Manual compile-cache rollout: merged and measured are `ast-grep#4`, `kbvm#4`, `view#2`, `jaq#20`,
   `ish#58` (lint), `deser#13`, `tansu#48` (lint), `lz#23` (lint), `loc#41` (lint), `mdevd-rs#35`,
-  `oxish#6`, `zstd-rs#4`, `doas-rs#26`, `shck#44`, `ish#59`, and `stuff#203`. `stats#54` and
-  `shadowdriver#12` stay open on TypeScript lint and deployment-signal tests and Chromium
-  DevTools startup timeouts, respectively. Stats master `62065ad0c` reproduces the
-  native-series lint error and deployment-signal fixture failures. `img#25` is parked with its
-  measurement. Untouched: `voxl` (upstream Nix CI,
-  no fleet toolchain), `xsh` (its `xsht lint` fails on `empty-sentinel` notes before a cache
-  measurement can run), and `asterinas` (exempt upstream dev image). `cargo-mutants` has no
+  `oxish#6`, `zstd-rs#4`, `doas-rs#26`, `shck#44`, `ish#59`, and `stuff#203`.
+  `img#25` is parked with its measurement. Untouched: `voxl` (upstream Nix CI,
+  no fleet toolchain) and `asterinas` (exempt upstream dev image). `cargo-mutants` has no
   pull-request workflow; `ctrs` and `kache` stay manual by policy.
 - The host kache is installed at `release-1a57ddd857c` (`setup-kache --version <tag> --force`
   needs the full 40-character tag; the abbreviated tag 404s). `~/usr` sync does not find that on
@@ -67,12 +64,18 @@ This is the single plan for this repository: all current and future work, and th
   [Zig-build #3](https://github.com/laputa-systems/zig-build/pull/3) merged at `48e156f9b7f5`
   after all three native packaging jobs passed. The extracted macOS package passes the ARM NEON
   compiler and translator fixtures. Ghostty adoption needs the qualified replacement release.
-- The remaining cache lanes are in hosted verification. [Stats #54](https://github.com/joshuarli/stats/pull/54)
-  passes test and lint with the baseline fixes. Its dashboard retry needs an available `xcode-27` runner.
-  [Smolith #39](https://github.com/laputa-systems/smolith/pull/39) passes protocol parity with the
-  corrected HTTP/2 fixtures and test ledger. Shadowdriver's hosted Chromium refused to start without
-  a usable sandbox. The [follow-up run](https://github.com/joshuarli/shadowdriver/actions/runs/46706823082)
-  tests a profile scoped to the runner's Chromium executable.
+- [Stuff #207](https://github.com/laputa-systems/stuff/pull/207) applies the fleet's opt-in
+  macOS policy. Ordinary CI runs its Linux jobs and the release workflow requires macOS
+  qualification of the release commit. [TensorFold #3](https://github.com/joshuarli/tf/pull/3)
+  makes its macOS checks available through a pull request label, manual dispatch, and reusable workflows.
+- [Stats #54](https://github.com/joshuarli/stats/pull/54) merged after hosted test, lint, and
+  dashboard checks passed. The native test job restored and saved its compiler store. macOS dashboard
+  snapshots run on demand and gate publication. [Smolith #39](https://github.com/laputa-systems/smolith/pull/39)
+  merged with green Linux CI and protocol parity. Its workspace tests on macOS run on demand and
+  are required by the release runbook.
+- [Shadowdriver #12](https://github.com/joshuarli/shadowdriver/pull/12) restores hosted Chromium
+  startup with an AppArmor profile scoped to the verified runner executable. Hosted tests and lint
+  passed, the compiler store was saved, and a warm run is pending.
   [XSH #29](https://github.com/laputa-systems/xsh/pull/29) clears lint and adds Kache to both Linux jobs.
   A local pinned-container probe recorded a hit across two offline Cargo builds.
 - Refresh the fleet data with `uv run repomod ci refresh` using the attempt-aware collector
