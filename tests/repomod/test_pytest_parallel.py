@@ -62,7 +62,7 @@ def test_missing_runner_is_reported_from_workflow_and_makefile(tmp_path: Path) -
 
     assert [(finding.file, finding.severity) for finding in findings] == [
         (".github/workflows/ci.yml", "warning"),
-        ("makefile", "warning"),
+        ("Makefile", "warning"),
     ]
     assert all("joshuarli-pytest-parallel" in finding.message for finding in findings)
 
@@ -108,7 +108,7 @@ def test_a_make_recipe_continuation_keeps_its_flags(tmp_path: Path) -> None:
     _pyproject(tmp_path)
     _makefile(tmp_path, "\t@uv run pytest \\\n\t\t--serial")
 
-    assert [finding.file for finding in _findings(tmp_path)] == ["makefile"]
+    assert [finding.file for finding in _findings(tmp_path)] == ["Makefile"]
 
 
 def test_a_serial_pytest_addopts_environment_is_reported(tmp_path: Path) -> None:
@@ -145,7 +145,7 @@ def test_a_subproject_uses_its_own_pyproject(tmp_path: Path) -> None:
 
     findings = _findings(tmp_path)
 
-    assert [(finding.file, finding.severity) for finding in findings] == [("makefile", "warning")]
+    assert [(finding.file, finding.severity) for finding in findings] == [("Makefile", "warning")]
     assert "py/pyproject.toml" in findings[0].message
 
     (nested / "pyproject.toml").write_text(
@@ -160,7 +160,7 @@ def test_makefile_indirection_is_operational(tmp_path: Path) -> None:
 
     findings = _findings(tmp_path)
 
-    assert [(finding.file, finding.kind) for finding in findings] == [("makefile", "operational")]
+    assert [(finding.file, finding.kind) for finding in findings] == [("Makefile", "operational")]
 
 
 def test_an_unresolved_working_directory_is_operational(tmp_path: Path) -> None:

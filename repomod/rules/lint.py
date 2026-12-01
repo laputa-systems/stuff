@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 from functools import partial
 from pathlib import Path
@@ -220,10 +221,15 @@ def _lint_workflow_fix(root: Path, repository: Repository) -> dict[str, str]:
 
 
 def _root_makefile(root: Path) -> Path | None:
+    try:
+        names = {entry.name for entry in os.scandir(root)}
+    except OSError:
+        return None
     for name in _MAKEFILE_NAMES:
-        candidate = root / name
-        if candidate.is_symlink() or candidate.exists():
-            return candidate
+        if name in names:
+            candidate = root / name
+            if candidate.is_symlink() or candidate.exists():
+                return candidate
     return None
 
 
