@@ -58,9 +58,12 @@ This is the single plan for this repository: all current and future work, and th
 - Owned Zig rollout uses the approved `zig-build` release `9572e4f3f443`. TensorFold and zzz
   passed hosted CI with the pinned toolchain and merged. Big-pile-of-zig's offline launcher,
   Makefile gates, and CI migration are in [big-pile-of-zig #1](https://github.com/joshuarli/big-pile-of-zig/pull/1).
-  Local macOS tests, lint, and offline verification passed. Both hosted Linux containers
-  failed mount propagation and timed out in the network admission test. AMD64 also crashed in
-  the JSON suite. Diagnose those failures with the original qualifier and retain its isolation checks.
+  Local macOS tests, lint, and offline verification passed. The initial hosted Linux runs failed
+  mount propagation and timed out in network admission. AMD64 also crashed in the JSON suite.
+  The revised qualifier probes inner isolation before running tests and scopes the AppArmor
+  exception to the qualification container. The admission timeout reproduced with two CPUs under
+  `taskset`; concurrent dispatch passed that assertion 10 times and the 49 native Linux ARM net
+  tests. The updated pull request requires both Linux targets. macOS qualification is opt-in.
   [Zig-build #3](https://github.com/laputa-systems/zig-build/pull/3) merged at `48e156f9b7f5`
   after all three native packaging jobs passed. The extracted macOS package passes the ARM NEON
   compiler and translator fixtures. Ghostty adoption needs the qualified replacement release.
@@ -68,6 +71,11 @@ This is the single plan for this repository: all current and future work, and th
   macOS policy. Ordinary CI runs its Linux jobs and the release workflow requires macOS
   qualification of the release commit. [TensorFold #3](https://github.com/joshuarli/tf/pull/3)
   makes its macOS checks available through a pull request label, manual dispatch, and reusable workflows.
+  [TensorFold #4](https://github.com/joshuarli/tf/pull/4) lets both reusable checks run in the same
+  release workflow. [Ghostty `1ddd2b9245`](https://github.com/joshuarli/ghostty/commit/1ddd2b9245)
+  makes lint and tests manual and requires both on the publication commit. [Zig-build #4](https://github.com/laputa-systems/zig-build/pull/4)
+  keeps both Linux packaging checks in regular CI and moves the macOS check to manual dispatch.
+  Release still rebuilds all three native archives and verifies their locked digests.
 - [Stats #54](https://github.com/joshuarli/stats/pull/54) merged after hosted test, lint, and
   dashboard checks passed. The native test job restored and saved its compiler store. macOS dashboard
   snapshots run on demand and gate publication. [Smolith #39](https://github.com/laputa-systems/smolith/pull/39)
@@ -75,7 +83,9 @@ This is the single plan for this repository: all current and future work, and th
   are required by the release runbook.
 - [Shadowdriver #12](https://github.com/joshuarli/shadowdriver/pull/12) restores hosted Chromium
   startup with an AppArmor profile scoped to the verified runner executable. Hosted tests and lint
-  passed, the compiler store was saved, and a warm run is pending.
+  passed on the cold run, which saved the compiler store. Two warm attempts restored it and then
+  failed during a Python test's Chromium startup. The latest pull request head reports Chromium's
+  log on failure.
   [XSH #29](https://github.com/laputa-systems/xsh/pull/29) clears lint and adds Kache to both Linux jobs.
   A local pinned-container probe recorded a hit across two offline Cargo builds.
 - Refresh the fleet data with `uv run repomod ci refresh` using the attempt-aware collector
@@ -177,8 +187,10 @@ Carry out Steps 1–4 in order; each names its commands, done condition, and wha
 ### First snapshot dispositions
 
 The ten repositories selected by default-branch time-to-green p90 in the committed first
-snapshot all have a change or a hold. Kache's CI was handled separately. XSH is held on the
-empty-sentinel lint failure. Swift-bylaws and img are held on their recorded cold and warm
+snapshot all have a change or a hold. Kache's CI was handled separately.
+[XSH #29](https://github.com/laputa-systems/xsh/pull/29) fixes the lint findings and uses Kache for
+both Linux jobs. A local native container probe recorded a hit across two offline Cargo builds.
+Swift-bylaws and img are held on their recorded cold and warm
 comparisons. Ghostty, Tansu, and Ish have the merged changes listed in Status. Rawzip,
 rust-fontconfig, and View have merged cache changes with job-level evidence.
 [Rawzip #10](https://github.com/laputa-systems/rawzip/pull/10)
