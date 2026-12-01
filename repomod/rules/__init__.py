@@ -8,6 +8,7 @@ from repomod.rules.audit_upgrades import audit_upgrade_rules
 from repomod.rules.binary_release import binary_release_rules
 from repomod.rules.build_repos import build_repo_rules
 from repomod.rules.buildlib import buildlib_rules
+from repomod.rules.cache_write import cache_write_rules
 from repomod.rules.ci_workflow import ci_workflow_rules
 from repomod.rules.compile_cache import compile_cache_rules
 from repomod.rules.consistency import consistency_rules
@@ -59,6 +60,7 @@ def rules() -> tuple[Rule, ...]:
         *binary_release_rules(),
         *build_repo_rules(),
         *buildlib_rules(),
+        *cache_write_rules(),
         *compile_cache_rules(),
         *consistency_rules(),
         *conventional_commits_rules(),

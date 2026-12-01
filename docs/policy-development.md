@@ -200,6 +200,15 @@ step or `kache-save` after the last one. It recognizes direct Cargo commands and
 recipes, including their named prerequisites. It reports warnings during rollout. Commands hidden
 inside reusable workflows, separate scripts, and generated Make recipes need manual inspection.
 
+`cache-read-without-write` reports a workflow job that reads a cache without writing it. A buildx
+`cache-from` input or `--cache-from` flag needs a `cache-to` in the same job with the same backend
+identity: the `scope` for `type=gha` (default `buildkit`), the `ref` and other parameters for
+`type=registry`, and the remaining parameters for other backends, where `local` differs only in
+`src` and `dest` and `mode` is ignored. An `actions/cache/restore` step needs an
+`actions/cache/save` in the same job. A read and a write in different jobs do not match. Step
+conditions are not evaluated, and composite actions, reusable workflows and cache flags assembled
+at runtime are outside the static check. Findings are warnings.
+
 During the cache rollout, run `repomod fix --rule compile-cache --repo OWNER/REPO --no-auto-merge`
 for a selected consumer. The fixer handles native Cargo jobs and simple root Make recipes that
 invoke Cargo directly. Existing caches, cross-compilation, matrices, and container jobs need a
