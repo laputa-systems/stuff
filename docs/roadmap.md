@@ -11,27 +11,30 @@ This is the single plan for this repository: all current and future work, and th
   appears, and commit `fleet/ci/v1/index.json` alone with the top-10 table. The collector collapses
   rerun attempts, so this snapshot's flake columns stay zero until
   `joshuarli/github-actions-report#2` lands.
-- CI6: all 30 auto-fixable repositories have PRs; 28 are merged and measured faster. `diff-pretty`
-  and `fastermod` are green after classifying `.github/workflows/lint.yml` as mutation-gate
-  irrelevant; merge when their new mutation runs pass. The same gate template rejects CI config in
-  other repositories and needs one fleet-wide fix. `tansu#47`'s container store restored 143.8 MiB
-  but its warm `cargo test` failed at `libsqlite3-sys` (`could not find native static library
-  sqlite3`), so the container prototype is stopped pending diagnosis. The 27 buildlib exemptions
-  were removed in `f667bff0fe0`.
+- CI6 complete: all 30 auto-fixable repositories are merged with measured cold/warm caches.
+  `ptytest`, `diff-pretty`, and `fastermod` needed `.github/workflows/lint.yml` added to their
+  mutation gate's `irrelevant` list before merging; 27 other repositories still vendored the same
+  gate template and will hit that failure the next time a PR edits a non-gate workflow, which needs
+  one fleet-wide fix. The 27 buildlib exemptions were removed in `f667bff0fe0`.
+- CI4: `play#32` merged (critical job 9m53s→7m47s). `swift-bylaws#1` was closed: the 527 MiB cache
+  restored exactly but the warm job was 34 s slower because llbuild recompiles first-party targets
+  against the fresh checkout. `tansu#47`'s container store restored 143.8 MiB but its warm
+  `cargo test` failed at `libsqlite3-sys` (`could not find native static library sqlite3`); a
+  diagnostic workflow dispatch on branch `diag/kache-warm` prints the replayed build-script output
+  to settle whether the native search path, the image's static library, or the kache replay is at
+  fault. The container repositories (`ish`, `loc`, `lz`, `xsh`, `asterinas`, `doas-rs`) wait on that
+  answer.
 - CI3 complete: `cache-read-without-write` (6 findings), `pytest-parallel` (2), and
   `python-network-tests` (9) landed with fixture tests. CI7 landed with snapshot schema 3 and
   flake-rate columns; the collector attempt fix is `joshuarli/github-actions-report#2`. CI5's
   `repomod ci check --baseline` landed in `df2842bda17` but is not wired into Stuff CI until the
   collector supplies flake evidence.
-- CI4: `play#32` merged (critical job 9m53s→7m47s). `swift-bylaws#1` (the existing `swift-cache`
-  action) is open and measuring. `ish`'s cache-to/clippy analysis is ready; the container
-  repositories (`ish`, `loc`, `lz`, `xsh`, `asterinas`, `doas-rs`) wait on the tansu diagnosis.
-- Manual compile-cache work remains in 23 repositories: container jobs (ish, loc, lz, xsh,
-  asterinas, doas-rs, tansu), existing swatinem/actions caches (img, view, loc, lz, shck, jaq,
-  voxl), matrices/cross-targets (ast-grep, cargo-mutants, jaq, oxish, stuff, xsh, zstd-rs), Make
-  indirection (deser, doas-rs, stats, kbvm, mdevd-rs, voxl), and unsupported runners
-  (cargo-mutants, mdevd-rs, shadowdriver, voxl). The two scout maps classify each job; no rule
-  false positives were found.
+- Manual compile-cache work remains in 19 repositories after `kbvm`, `deser`, and `ast-grep`:
+  container jobs (ish, loc, lz, xsh, asterinas, doas-rs, tansu), existing swatinem/actions caches
+  (img, view, shck, jaq, voxl), matrices/cross-targets (cargo-mutants, oxish, stuff, zstd-rs), Make
+  indirection (stats, mdevd-rs), and unsupported runners (shadowdriver). `img`, `view`, `shck`,
+  `stats`, and `shadowdriver` are not checked out under `~/repos` yet; clone them before opening
+  lanes. `ctrs` and `kache` stay manual by policy.
 - Last accepted stuff revision `df2842bda17`; `make repomod-lint` and `make repomod-test` pass
   (1967 passed, 5 skipped). The iac owned-tool failure is fixed in `7916f4d8901`.
 - `.work/` was rebuilt and the collector data is live; `scripts/setup-dev`, `make worker-build`
