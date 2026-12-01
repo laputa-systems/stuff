@@ -1,0 +1,2763 @@
+{
+  "fleet": {
+    "median_default_branch_success_rate": 1.0,
+    "median_default_branch_time_to_green_p50_seconds": 123.0,
+    "median_default_branch_time_to_green_p90_seconds": 350.0,
+    "median_pull_request_time_to_green_p90_seconds": 498.0,
+    "repositories": 100,
+    "runner_minutes": 94590.4,
+    "sufficient": 71
+  },
+  "min_commits": 5,
+  "repositories": {
+    "joshuarli/bleep": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "test / test",
+        "p90_seconds": 18.0
+      },
+      "default_branch": {
+        "commits": 3,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 1,
+        "success_rate": 0.333,
+        "time_to_green_p50_seconds": 474.0,
+        "time_to_green_p90_seconds": 474.0
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": 455.0,
+      "runner_minutes": 1.7,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "joshuarli/crabc": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "test / test",
+        "p90_seconds": 190.0
+      },
+      "default_branch": {
+        "commits": 64,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 63,
+        "success_rate": 0.984,
+        "time_to_green_p50_seconds": 178.0,
+        "time_to_green_p90_seconds": 348.0
+      },
+      "pull_requests": {
+        "commits": 4,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 4,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 167.0,
+        "time_to_green_p90_seconds": 184.0
+      },
+      "queue_p90_seconds": 168.0,
+      "runner_minutes": 357.2,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/ctrs": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "ci / ARM64 qualification (AMD64 to ARM64)",
+        "p90_seconds": 567.0
+      },
+      "default_branch": {
+        "commits": 144,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 44,
+        "success_rate": 0.306,
+        "time_to_green_p50_seconds": 485.0,
+        "time_to_green_p90_seconds": 926.0
+      },
+      "pull_requests": {
+        "commits": 10,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 8,
+        "success_rate": 0.8,
+        "time_to_green_p50_seconds": 534.0,
+        "time_to_green_p90_seconds": 1473.0
+      },
+      "queue_p90_seconds": 1311.0,
+      "runner_minutes": 2800.7,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/defuddle-rs": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "CI / WASM",
+        "p90_seconds": 165.0
+      },
+      "default_branch": {
+        "commits": 8,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 8,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 152.0,
+        "time_to_green_p90_seconds": 250.0
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": 104.0,
+      "runner_minutes": 29.8,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/extensions": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "ci / Installed Chromium extension",
+        "p90_seconds": 308.0
+      },
+      "default_branch": {
+        "commits": 42,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 29,
+        "success_rate": 0.69,
+        "time_to_green_p50_seconds": 294.0,
+        "time_to_green_p90_seconds": 1162.0
+      },
+      "pull_requests": {
+        "commits": 4,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": 0.0,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": 134.0,
+      "runner_minutes": 218.6,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/gh": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "lint / lint",
+        "p90_seconds": 85.0
+      },
+      "default_branch": {
+        "commits": 16,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 16,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 52.0,
+        "time_to_green_p90_seconds": 242.0
+      },
+      "pull_requests": {
+        "commits": 9,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 9,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 89.0,
+        "time_to_green_p90_seconds": 2005.0
+      },
+      "queue_p90_seconds": 137.0,
+      "runner_minutes": 67.2,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "joshuarli/ghostty": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "test / test",
+        "p90_seconds": 1412.0
+      },
+      "default_branch": {
+        "commits": 10,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 10,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 1413.0,
+        "time_to_green_p90_seconds": 2290.0
+      },
+      "pull_requests": {
+        "commits": 2,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 2,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 1192.0,
+        "time_to_green_p90_seconds": 1342.0
+      },
+      "queue_p90_seconds": 184.0,
+      "runner_minutes": 440.2,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/img": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "ci / Check and test (Linux x86_64-unknown-linux-musl)",
+        "p90_seconds": 1550.0
+      },
+      "default_branch": {
+        "commits": 202,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 170,
+        "success_rate": 0.842,
+        "time_to_green_p50_seconds": 1253.0,
+        "time_to_green_p90_seconds": 1943.0
+      },
+      "pull_requests": {
+        "commits": 14,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 6,
+        "success_rate": 0.429,
+        "time_to_green_p50_seconds": 1179.0,
+        "time_to_green_p90_seconds": 2176.0
+      },
+      "queue_p90_seconds": 427.0,
+      "runner_minutes": 8822.6,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/iphone": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 0.0,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "joshuarli/ish": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "ci / Lint and test (Linux x86_64 musl)",
+        "p90_seconds": 418.0
+      },
+      "default_branch": {
+        "commits": 18,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 16,
+        "success_rate": 0.889,
+        "time_to_green_p50_seconds": 387.0,
+        "time_to_green_p90_seconds": 1369.0
+      },
+      "pull_requests": {
+        "commits": 9,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 8,
+        "success_rate": 0.889,
+        "time_to_green_p50_seconds": 371.0,
+        "time_to_green_p90_seconds": 1458.0
+      },
+      "queue_p90_seconds": 709.0,
+      "runner_minutes": 581.6,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/kache": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / test (Linux ARM64 musl)",
+        "p90_seconds": 3919.0
+      },
+      "default_branch": {
+        "commits": 63,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 54,
+        "success_rate": 0.857,
+        "time_to_green_p50_seconds": 4010.0,
+        "time_to_green_p90_seconds": 6251.0
+      },
+      "pull_requests": {
+        "commits": 50,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 38,
+        "success_rate": 0.76,
+        "time_to_green_p50_seconds": 3732.0,
+        "time_to_green_p90_seconds": 4534.0
+      },
+      "queue_p90_seconds": 932.0,
+      "runner_minutes": 24070.4,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/loc": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "ci / Lint and test (Linux x86_64 musl)",
+        "p90_seconds": 380.0
+      },
+      "default_branch": {
+        "commits": 12,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 12,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 365.0,
+        "time_to_green_p90_seconds": 536.0
+      },
+      "pull_requests": {
+        "commits": 17,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 3,
+        "success_rate": 0.176,
+        "time_to_green_p50_seconds": 492.0,
+        "time_to_green_p90_seconds": 545.0
+      },
+      "queue_p90_seconds": 330.0,
+      "runner_minutes": 696.2,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/lz": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "ci / Lint and test (Linux x86_64 musl)",
+        "p90_seconds": 242.0
+      },
+      "default_branch": {
+        "commits": 7,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 7,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 535.0,
+        "time_to_green_p90_seconds": 1025.0
+      },
+      "pull_requests": {
+        "commits": 5,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 2,
+        "success_rate": 0.4,
+        "time_to_green_p50_seconds": 354.0,
+        "time_to_green_p90_seconds": 402.0
+      },
+      "queue_p90_seconds": 610.0,
+      "runner_minutes": 102.4,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/mactop": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "lint / lint",
+        "p90_seconds": 90.0
+      },
+      "default_branch": {
+        "commits": 14,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 14,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 77.0,
+        "time_to_green_p90_seconds": 298.0
+      },
+      "pull_requests": {
+        "commits": 7,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 7,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 106.0,
+        "time_to_green_p90_seconds": 327.0
+      },
+      "queue_p90_seconds": 207.0,
+      "runner_minutes": 35.9,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "joshuarli/mold": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 16.2,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "joshuarli/pi-build": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / test",
+        "p90_seconds": 41.0
+      },
+      "default_branch": {
+        "commits": 16,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 16,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 36.0,
+        "time_to_green_p90_seconds": 312.0
+      },
+      "pull_requests": {
+        "commits": 15,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 10,
+        "success_rate": 0.667,
+        "time_to_green_p50_seconds": 152.0,
+        "time_to_green_p90_seconds": 400.0
+      },
+      "queue_p90_seconds": 243.0,
+      "runner_minutes": 158.8,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/play": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "Linux / Linux x86-64 musl",
+        "p90_seconds": 606.0
+      },
+      "default_branch": {
+        "commits": 10,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 10,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 574.0,
+        "time_to_green_p90_seconds": 708.0
+      },
+      "pull_requests": {
+        "commits": 13,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 12,
+        "success_rate": 0.923,
+        "time_to_green_p50_seconds": 596.0,
+        "time_to_green_p90_seconds": 962.0
+      },
+      "queue_p90_seconds": 107.0,
+      "runner_minutes": 467.1,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/pytest-parallel": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "CI / test (xcode-27, 3.15)",
+        "p90_seconds": 178.0
+      },
+      "default_branch": {
+        "commits": 7,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 7,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 183.0,
+        "time_to_green_p90_seconds": 1066.0
+      },
+      "pull_requests": {
+        "commits": 5,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 4,
+        "success_rate": 0.8,
+        "time_to_green_p50_seconds": 241.0,
+        "time_to_green_p90_seconds": 843.0
+      },
+      "queue_p90_seconds": 815.0,
+      "runner_minutes": 34.1,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/shadowdriver": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "name": "lint / lint",
+        "p90_seconds": 3.0
+      },
+      "default_branch": {
+        "commits": 64,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": 0.0,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 5,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": 0.0,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": 0.0,
+      "runner_minutes": 36.9,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "joshuarli/shck": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "name": "test / test",
+        "p90_seconds": 83.0
+      },
+      "default_branch": {
+        "commits": 12,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 12,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 89.0,
+        "time_to_green_p90_seconds": 130.0
+      },
+      "pull_requests": {
+        "commits": 7,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 7,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 84.0,
+        "time_to_green_p90_seconds": 220.0
+      },
+      "queue_p90_seconds": 69.0,
+      "runner_minutes": 34.8,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/slsk": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / server integration",
+        "p90_seconds": 1015.0
+      },
+      "default_branch": {
+        "commits": 29,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 26,
+        "success_rate": 0.897,
+        "time_to_green_p50_seconds": 1014.0,
+        "time_to_green_p90_seconds": 1164.0
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": 177.0,
+      "runner_minutes": 520.8,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/stats": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "ci / dashboard",
+        "p90_seconds": 360.0
+      },
+      "default_branch": {
+        "commits": 106,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 10,
+        "success_rate": 0.094,
+        "time_to_green_p50_seconds": 303.0,
+        "time_to_green_p90_seconds": 371.0
+      },
+      "pull_requests": {
+        "commits": 5,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 4,
+        "success_rate": 0.8,
+        "time_to_green_p50_seconds": 285.0,
+        "time_to_green_p90_seconds": 412.0
+      },
+      "queue_p90_seconds": 165.0,
+      "runner_minutes": 1036.3,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/swift-bylaws": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "test / test",
+        "p90_seconds": 1216.0
+      },
+      "default_branch": {
+        "commits": 9,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 8,
+        "success_rate": 0.889,
+        "time_to_green_p50_seconds": 1083.0,
+        "time_to_green_p90_seconds": 2571.0
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": 1184.0,
+      "runner_minutes": 184.6,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/syncthing": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / test",
+        "p90_seconds": 107.0
+      },
+      "default_branch": {
+        "commits": 10,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 10,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 112.0,
+        "time_to_green_p90_seconds": 346.0
+      },
+      "pull_requests": {
+        "commits": 8,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 7,
+        "success_rate": 0.875,
+        "time_to_green_p50_seconds": 62.0,
+        "time_to_green_p90_seconds": 140.0
+      },
+      "queue_p90_seconds": 548.0,
+      "runner_minutes": 51.5,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "joshuarli/tansu": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "check / check",
+        "p90_seconds": 1464.0
+      },
+      "default_branch": {
+        "commits": 5,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 5,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 1162.0,
+        "time_to_green_p90_seconds": 1467.0
+      },
+      "pull_requests": {
+        "commits": 3,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 3,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 1502.0,
+        "time_to_green_p90_seconds": 1558.0
+      },
+      "queue_p90_seconds": 4.0,
+      "runner_minutes": 181.0,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/tf": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 43,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": 0.0,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 0.0,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/toolbox": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "CI / Python 3.15 / xcode-27",
+        "p90_seconds": 119.0
+      },
+      "default_branch": {
+        "commits": 7,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 3,
+        "success_rate": 0.429,
+        "time_to_green_p50_seconds": 123.0,
+        "time_to_green_p90_seconds": 302.0
+      },
+      "pull_requests": {
+        "commits": 13,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 2,
+        "success_rate": 0.154,
+        "time_to_green_p50_seconds": 94.0,
+        "time_to_green_p90_seconds": 151.0
+      },
+      "queue_p90_seconds": 79.0,
+      "runner_minutes": 59.0,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/usr": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "Check generated model policy / policy",
+        "p90_seconds": 27.0
+      },
+      "default_branch": {
+        "commits": 159,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 114,
+        "success_rate": 0.717,
+        "time_to_green_p50_seconds": 24.0,
+        "time_to_green_p90_seconds": 350.0
+      },
+      "pull_requests": {
+        "commits": 12,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 7,
+        "success_rate": 0.583,
+        "time_to_green_p50_seconds": 207.0,
+        "time_to_green_p90_seconds": 627.0
+      },
+      "queue_p90_seconds": 54.0,
+      "runner_minutes": 609.3,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/view": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "test / test",
+        "p90_seconds": 162.0
+      },
+      "default_branch": {
+        "commits": 8,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 5,
+        "success_rate": 0.625,
+        "time_to_green_p50_seconds": 338.0,
+        "time_to_green_p90_seconds": 1320.0
+      },
+      "pull_requests": {
+        "commits": 1,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 1,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 395.0,
+        "time_to_green_p90_seconds": 395.0
+      },
+      "queue_p90_seconds": 960.0,
+      "runner_minutes": 33.4,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "joshuarli/vpn": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "ci / Test (macOS)",
+        "p90_seconds": 52.0
+      },
+      "default_branch": {
+        "commits": 1,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 1,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 1144.0,
+        "time_to_green_p90_seconds": 1144.0
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": 1091.0,
+      "runner_minutes": 2.0,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/aeneas": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 0.0,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/ast-grep": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / ci",
+        "p90_seconds": 95.0
+      },
+      "default_branch": {
+        "commits": 4,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 4,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 92.0,
+        "time_to_green_p90_seconds": 117.0
+      },
+      "pull_requests": {
+        "commits": 2,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 2,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 91.0,
+        "time_to_green_p90_seconds": 92.0
+      },
+      "queue_p90_seconds": 22.0,
+      "runner_minutes": 38.8,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/asterinas": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "lint / lint",
+        "p90_seconds": 458.0
+      },
+      "default_branch": {
+        "commits": 9,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 9,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 394.0,
+        "time_to_green_p90_seconds": 463.0
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": 3.0,
+      "runner_minutes": 107.8,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/bbtree": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "test / test",
+        "p90_seconds": 186.0
+      },
+      "default_branch": {
+        "commits": 1,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 1,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 193.0,
+        "time_to_green_p90_seconds": 193.0
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": 5.0,
+      "runner_minutes": 4323.6,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/buildlib": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "test / test",
+        "p90_seconds": 38.0
+      },
+      "default_branch": {
+        "commits": 15,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 15,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 50.0,
+        "time_to_green_p90_seconds": 187.0
+      },
+      "pull_requests": {
+        "commits": 18,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 15,
+        "success_rate": 0.833,
+        "time_to_green_p50_seconds": 412.0,
+        "time_to_green_p90_seconds": 1191.0
+      },
+      "queue_p90_seconds": 21.0,
+      "runner_minutes": 476.9,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/cargo-mutants": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 12.3,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/ccache": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 0.0,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/chromium-build": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / linux-builder-tests (ubuntu-26.04-arm, arm64, helium)",
+        "p90_seconds": 178.0
+      },
+      "default_branch": {
+        "commits": 11,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 11,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 184.0,
+        "time_to_green_p90_seconds": 299.0
+      },
+      "pull_requests": {
+        "commits": 7,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 6,
+        "success_rate": 0.857,
+        "time_to_green_p50_seconds": 172.0,
+        "time_to_green_p90_seconds": 370.0
+      },
+      "queue_p90_seconds": 91.0,
+      "runner_minutes": 149.8,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/cmake-build": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "ci / controller",
+        "p90_seconds": 871.0
+      },
+      "default_branch": {
+        "commits": 14,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 14,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 129.0,
+        "time_to_green_p90_seconds": 875.0
+      },
+      "pull_requests": {
+        "commits": 17,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 12,
+        "success_rate": 0.706,
+        "time_to_green_p50_seconds": 510.0,
+        "time_to_green_p90_seconds": 874.0
+      },
+      "queue_p90_seconds": 44.0,
+      "runner_minutes": 370.9,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/crabtables": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "ci / ci",
+        "p90_seconds": 733.0
+      },
+      "default_branch": {
+        "commits": 7,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 7,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 737.0,
+        "time_to_green_p90_seconds": 805.0
+      },
+      "pull_requests": {
+        "commits": 7,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 4,
+        "success_rate": 0.571,
+        "time_to_green_p50_seconds": 802.0,
+        "time_to_green_p90_seconds": 941.0
+      },
+      "queue_p90_seconds": 5.0,
+      "runner_minutes": 636.6,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/deser": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "Tests / Miri Test (deser-json)",
+        "p90_seconds": 451.0
+      },
+      "default_branch": {
+        "commits": 14,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 10,
+        "success_rate": 0.714,
+        "time_to_green_p50_seconds": 450.0,
+        "time_to_green_p90_seconds": 676.0
+      },
+      "pull_requests": {
+        "commits": 17,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 14,
+        "success_rate": 0.824,
+        "time_to_green_p50_seconds": 410.0,
+        "time_to_green_p90_seconds": 498.0
+      },
+      "queue_p90_seconds": 190.0,
+      "runner_minutes": 853.3,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/diff-pretty": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "CI / test (xcode-27)",
+        "p90_seconds": 127.0
+      },
+      "default_branch": {
+        "commits": 12,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 12,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 120.0,
+        "time_to_green_p90_seconds": 353.0
+      },
+      "pull_requests": {
+        "commits": 9,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 6,
+        "success_rate": 0.667,
+        "time_to_green_p50_seconds": 801.0,
+        "time_to_green_p90_seconds": 1218.0
+      },
+      "queue_p90_seconds": 92.0,
+      "runner_minutes": 270.7,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/doas-rs": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / alpine",
+        "p90_seconds": 83.0
+      },
+      "default_branch": {
+        "commits": 27,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 27,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 74.0,
+        "time_to_green_p90_seconds": 93.0
+      },
+      "pull_requests": {
+        "commits": 31,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 28,
+        "success_rate": 0.903,
+        "time_to_green_p50_seconds": 73.0,
+        "time_to_green_p90_seconds": 139.0
+      },
+      "queue_p90_seconds": 8.0,
+      "runner_minutes": 80.6,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/e": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "CI / xcode-27",
+        "p90_seconds": 65.0
+      },
+      "default_branch": {
+        "commits": 10,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 6,
+        "success_rate": 0.6,
+        "time_to_green_p50_seconds": 58.0,
+        "time_to_green_p90_seconds": 141.0
+      },
+      "pull_requests": {
+        "commits": 4,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 4,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 102.0,
+        "time_to_green_p90_seconds": 211.0
+      },
+      "queue_p90_seconds": 59.0,
+      "runner_minutes": 39.2,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/fastermod": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "lint / lint",
+        "p90_seconds": 59.0
+      },
+      "default_branch": {
+        "commits": 10,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 10,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 58.0,
+        "time_to_green_p90_seconds": 67.0
+      },
+      "pull_requests": {
+        "commits": 6,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 3,
+        "success_rate": 0.5,
+        "time_to_green_p50_seconds": 421.0,
+        "time_to_green_p90_seconds": 462.0
+      },
+      "queue_p90_seconds": 16.0,
+      "runner_minutes": 83.5,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/fd": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "test / test",
+        "p90_seconds": 77.0
+      },
+      "default_branch": {
+        "commits": 13,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 13,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 85.0,
+        "time_to_green_p90_seconds": 343.0
+      },
+      "pull_requests": {
+        "commits": 14,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 14,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 77.0,
+        "time_to_green_p90_seconds": 355.0
+      },
+      "queue_p90_seconds": 278.0,
+      "runner_minutes": 71.3,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/ffmpeg-build": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "lint / lint",
+        "p90_seconds": 32.0
+      },
+      "default_branch": {
+        "commits": 19,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 18,
+        "success_rate": 0.947,
+        "time_to_green_p50_seconds": 34.0,
+        "time_to_green_p90_seconds": 47.0
+      },
+      "pull_requests": {
+        "commits": 15,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 8,
+        "success_rate": 0.533,
+        "time_to_green_p50_seconds": 613.0,
+        "time_to_green_p90_seconds": 878.0
+      },
+      "queue_p90_seconds": 6.0,
+      "runner_minutes": 1592.8,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/fz": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "CI / CI (xcode-27)",
+        "p90_seconds": 66.0
+      },
+      "default_branch": {
+        "commits": 11,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 11,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 70.0,
+        "time_to_green_p90_seconds": 122.0
+      },
+      "pull_requests": {
+        "commits": 5,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 5,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 470.0,
+        "time_to_green_p90_seconds": 516.0
+      },
+      "queue_p90_seconds": 53.0,
+      "runner_minutes": 121.5,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/git-build": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / pinned inputs",
+        "p90_seconds": 6.0
+      },
+      "default_branch": {
+        "commits": 13,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 13,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 12.0,
+        "time_to_green_p90_seconds": 46.0
+      },
+      "pull_requests": {
+        "commits": 6,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 6,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 13.0,
+        "time_to_green_p90_seconds": 86.0
+      },
+      "queue_p90_seconds": 17.0,
+      "runner_minutes": 18.4,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/gluon": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "CI / CI",
+        "p90_seconds": 529.0
+      },
+      "default_branch": {
+        "commits": 14,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 13,
+        "success_rate": 0.929,
+        "time_to_green_p50_seconds": 447.0,
+        "time_to_green_p90_seconds": 533.0
+      },
+      "pull_requests": {
+        "commits": 12,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 8,
+        "success_rate": 0.667,
+        "time_to_green_p50_seconds": 453.0,
+        "time_to_green_p90_seconds": 758.0
+      },
+      "queue_p90_seconds": 74.0,
+      "runner_minutes": 224.4,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/graviola": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "test / test (ubuntu-26.04)",
+        "p90_seconds": 92.0
+      },
+      "default_branch": {
+        "commits": 4,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 4,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 82.0,
+        "time_to_green_p90_seconds": 117.0
+      },
+      "pull_requests": {
+        "commits": 1,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 1,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 243.0,
+        "time_to_green_p90_seconds": 243.0
+      },
+      "queue_p90_seconds": 5.0,
+      "runner_minutes": 17.0,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/harfrust": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "test / test",
+        "p90_seconds": 137.0
+      },
+      "default_branch": {
+        "commits": 3,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 2,
+        "success_rate": 0.667,
+        "time_to_green_p50_seconds": 92.0,
+        "time_to_green_p90_seconds": 140.0
+      },
+      "pull_requests": {
+        "commits": 1,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 1,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 1063.0,
+        "time_to_green_p90_seconds": 1063.0
+      },
+      "queue_p90_seconds": 5.0,
+      "runner_minutes": 12.7,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/hi-lite": {
+      "critical_job": {
+        "labels": [
+          "macos-latest"
+        ],
+        "name": "CI / macos-latest",
+        "p90_seconds": 45.0
+      },
+      "default_branch": {
+        "commits": 29,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 28,
+        "success_rate": 0.966,
+        "time_to_green_p50_seconds": 47.0,
+        "time_to_green_p90_seconds": 320.0
+      },
+      "pull_requests": {
+        "commits": 46,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 41,
+        "success_rate": 0.891,
+        "time_to_green_p50_seconds": 86.0,
+        "time_to_green_p90_seconds": 626.0
+      },
+      "queue_p90_seconds": 52.0,
+      "runner_minutes": 193.9,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/jaq": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "test / test",
+        "p90_seconds": 58.0
+      },
+      "default_branch": {
+        "commits": 18,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 18,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 60.0,
+        "time_to_green_p90_seconds": 148.0
+      },
+      "pull_requests": {
+        "commits": 15,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 14,
+        "success_rate": 0.933,
+        "time_to_green_p50_seconds": 63.0,
+        "time_to_green_p90_seconds": 458.0
+      },
+      "queue_p90_seconds": 63.0,
+      "runner_minutes": 103.6,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/kbvm": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "test / test",
+        "p90_seconds": 115.0
+      },
+      "default_branch": {
+        "commits": 4,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 4,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 118.0,
+        "time_to_green_p90_seconds": 248.0
+      },
+      "pull_requests": {
+        "commits": 7,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 3,
+        "success_rate": 0.429,
+        "time_to_green_p50_seconds": 102.0,
+        "time_to_green_p90_seconds": 242.0
+      },
+      "queue_p90_seconds": 158.0,
+      "runner_minutes": 27.0,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/laputa": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 1,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": 0.0,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 3.4,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/laputa-ui-dashboard": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / check",
+        "p90_seconds": 19.0
+      },
+      "default_branch": {
+        "commits": 20,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 20,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 20.0,
+        "time_to_green_p90_seconds": 25.0
+      },
+      "pull_requests": {
+        "commits": 17,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 17,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 23.0,
+        "time_to_green_p90_seconds": 43.0
+      },
+      "queue_p90_seconds": 6.0,
+      "runner_minutes": 9.3,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/leveldb-rs": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 0.0,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/lexopt": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "CI / Fuzz",
+        "p90_seconds": 186.0
+      },
+      "default_branch": {
+        "commits": 5,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 5,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 186.0,
+        "time_to_green_p90_seconds": 324.0
+      },
+      "pull_requests": {
+        "commits": 7,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 5,
+        "success_rate": 0.714,
+        "time_to_green_p50_seconds": 183.0,
+        "time_to_green_p90_seconds": 252.0
+      },
+      "queue_p90_seconds": 115.0,
+      "runner_minutes": 70.4,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/llvm-prebuilt-musl": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "lint / lint",
+        "p90_seconds": 7.0
+      },
+      "default_branch": {
+        "commits": 16,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 16,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 13.0,
+        "time_to_green_p90_seconds": 24.0
+      },
+      "pull_requests": {
+        "commits": 10,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 8,
+        "success_rate": 0.8,
+        "time_to_green_p50_seconds": 6348.0,
+        "time_to_green_p90_seconds": 8774.0
+      },
+      "queue_p90_seconds": 17.0,
+      "runner_minutes": 1923.6,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/manganese": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 0.0,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/mdevd-rs": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "name": "ci / build",
+        "p90_seconds": 290.0
+      },
+      "default_branch": {
+        "commits": 31,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 27,
+        "success_rate": 0.871,
+        "time_to_green_p50_seconds": 73.0,
+        "time_to_green_p90_seconds": 312.0
+      },
+      "pull_requests": {
+        "commits": 51,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 31,
+        "success_rate": 0.608,
+        "time_to_green_p50_seconds": 95.0,
+        "time_to_green_p90_seconds": 295.0
+      },
+      "queue_p90_seconds": 4.0,
+      "runner_minutes": 273.4,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/millipede": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 0.0,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/miniserde": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "test / test",
+        "p90_seconds": 31.0
+      },
+      "default_branch": {
+        "commits": 2,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 2,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 34.0,
+        "time_to_green_p90_seconds": 41.0
+      },
+      "pull_requests": {
+        "commits": 1,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 1,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 296.0,
+        "time_to_green_p90_seconds": 296.0
+      },
+      "queue_p90_seconds": 9.0,
+      "runner_minutes": 2.7,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/node-build": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / controller-test",
+        "p90_seconds": 28.0
+      },
+      "default_branch": {
+        "commits": 19,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 18,
+        "success_rate": 0.947,
+        "time_to_green_p50_seconds": 34.0,
+        "time_to_green_p90_seconds": 93.0
+      },
+      "pull_requests": {
+        "commits": 17,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 14,
+        "success_rate": 0.824,
+        "time_to_green_p50_seconds": 33.0,
+        "time_to_green_p90_seconds": 130.0
+      },
+      "queue_p90_seconds": 41.0,
+      "runner_minutes": 1568.5,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/oxish": {
+      "critical_job": {
+        "labels": [
+          "macos-latest"
+        ],
+        "name": "CI / test (macos-latest, stable)",
+        "p90_seconds": 148.0
+      },
+      "default_branch": {
+        "commits": 4,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 3,
+        "success_rate": 0.75,
+        "time_to_green_p50_seconds": 126.0,
+        "time_to_green_p90_seconds": 162.0
+      },
+      "pull_requests": {
+        "commits": 6,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 3,
+        "success_rate": 0.5,
+        "time_to_green_p50_seconds": 109.0,
+        "time_to_green_p90_seconds": 433.0
+      },
+      "queue_p90_seconds": 150.0,
+      "runner_minutes": 67.8,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/ptytest": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "CI / xcode-27 PTY acceptance",
+        "p90_seconds": 66.0
+      },
+      "default_branch": {
+        "commits": 30,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 28,
+        "success_rate": 0.933,
+        "time_to_green_p50_seconds": 54.0,
+        "time_to_green_p90_seconds": 249.0
+      },
+      "pull_requests": {
+        "commits": 41,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 33,
+        "success_rate": 0.805,
+        "time_to_green_p50_seconds": 95.0,
+        "time_to_green_p90_seconds": 1083.0
+      },
+      "queue_p90_seconds": 30.0,
+      "runner_minutes": 247.6,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/python-build": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / test",
+        "p90_seconds": 45.0
+      },
+      "default_branch": {
+        "commits": 8,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 5,
+        "success_rate": 0.625,
+        "time_to_green_p50_seconds": 61.0,
+        "time_to_green_p90_seconds": 79.0
+      },
+      "pull_requests": {
+        "commits": 3,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": 0.0,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": 34.0,
+      "runner_minutes": 135.5,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/rage": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / test",
+        "p90_seconds": 68.0
+      },
+      "default_branch": {
+        "commits": 16,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 16,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 64.0,
+        "time_to_green_p90_seconds": 103.0
+      },
+      "pull_requests": {
+        "commits": 12,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 10,
+        "success_rate": 0.833,
+        "time_to_green_p50_seconds": 72.0,
+        "time_to_green_p90_seconds": 417.0
+      },
+      "queue_p90_seconds": 67.0,
+      "runner_minutes": 121.0,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/rawzip": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "name": "ci / testbench",
+        "p90_seconds": 152.0
+      },
+      "default_branch": {
+        "commits": 6,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 5,
+        "success_rate": 0.833,
+        "time_to_green_p50_seconds": 149.0,
+        "time_to_green_p90_seconds": 2616.0
+      },
+      "pull_requests": {
+        "commits": 9,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 6,
+        "success_rate": 0.667,
+        "time_to_green_p50_seconds": 174.0,
+        "time_to_green_p90_seconds": 1731.0
+      },
+      "queue_p90_seconds": 1843.0,
+      "runner_minutes": 722.5,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/rg": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / test",
+        "p90_seconds": 64.0
+      },
+      "default_branch": {
+        "commits": 14,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 14,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 47.0,
+        "time_to_green_p90_seconds": 79.0
+      },
+      "pull_requests": {
+        "commits": 14,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 12,
+        "success_rate": 0.857,
+        "time_to_green_p50_seconds": 52.0,
+        "time_to_green_p90_seconds": 212.0
+      },
+      "queue_p90_seconds": 11.0,
+      "runner_minutes": 49.0,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/rust-brotli": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "test / test",
+        "p90_seconds": 42.0
+      },
+      "default_branch": {
+        "commits": 3,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 3,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 36.0,
+        "time_to_green_p90_seconds": 48.0
+      },
+      "pull_requests": {
+        "commits": 1,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 1,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 220.0,
+        "time_to_green_p90_seconds": 220.0
+      },
+      "queue_p90_seconds": 5.0,
+      "runner_minutes": 3.6,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/rust-fontconfig": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / ci",
+        "p90_seconds": 81.0
+      },
+      "default_branch": {
+        "commits": 6,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 6,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 87.0,
+        "time_to_green_p90_seconds": 2571.0
+      },
+      "pull_requests": {
+        "commits": 7,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 5,
+        "success_rate": 0.714,
+        "time_to_green_p50_seconds": 269.0,
+        "time_to_green_p90_seconds": 1161.0
+      },
+      "queue_p90_seconds": 707.0,
+      "runner_minutes": 206.8,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/rustix": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "ci / ci",
+        "p90_seconds": 50.0
+      },
+      "default_branch": {
+        "commits": 8,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 8,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 55.0,
+        "time_to_green_p90_seconds": 1058.0
+      },
+      "pull_requests": {
+        "commits": 10,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 6,
+        "success_rate": 0.6,
+        "time_to_green_p50_seconds": 460.0,
+        "time_to_green_p90_seconds": 957.0
+      },
+      "queue_p90_seconds": 759.0,
+      "runner_minutes": 1029.0,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/rustls": {
+      "critical_job": {
+        "labels": [
+          "windows-latest"
+        ],
+        "name": "rustls / Build+test (windows-latest)",
+        "p90_seconds": 676.0
+      },
+      "default_branch": {
+        "commits": 3,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 1,
+        "success_rate": 0.333,
+        "time_to_green_p50_seconds": 228.0,
+        "time_to_green_p90_seconds": 228.0
+      },
+      "pull_requests": {
+        "commits": 4,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 4,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 451.0,
+        "time_to_green_p90_seconds": 874.0
+      },
+      "queue_p90_seconds": 433.0,
+      "runner_minutes": 1681.7,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/rustybench": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "CI / xcode-27",
+        "p90_seconds": 88.0
+      },
+      "default_branch": {
+        "commits": 37,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 33,
+        "success_rate": 0.892,
+        "time_to_green_p50_seconds": 79.0,
+        "time_to_green_p90_seconds": 367.0
+      },
+      "pull_requests": {
+        "commits": 37,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 31,
+        "success_rate": 0.838,
+        "time_to_green_p50_seconds": 87.0,
+        "time_to_green_p90_seconds": 378.0
+      },
+      "queue_p90_seconds": 86.0,
+      "runner_minutes": 154.1,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/smolith": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "ci / macos test",
+        "p90_seconds": 409.0
+      },
+      "default_branch": {
+        "commits": 14,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 10,
+        "success_rate": 0.714,
+        "time_to_green_p50_seconds": 362.0,
+        "time_to_green_p90_seconds": 424.0
+      },
+      "pull_requests": {
+        "commits": 8,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 7,
+        "success_rate": 0.875,
+        "time_to_green_p50_seconds": 393.0,
+        "time_to_green_p90_seconds": 476.0
+      },
+      "queue_p90_seconds": 6.0,
+      "runner_minutes": 488.9,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/srv": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "lint / lint",
+        "p90_seconds": 35.0
+      },
+      "default_branch": {
+        "commits": 6,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 6,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 31.0,
+        "time_to_green_p90_seconds": 52.0
+      },
+      "pull_requests": {
+        "commits": 1,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 1,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 356.0,
+        "time_to_green_p90_seconds": 356.0
+      },
+      "queue_p90_seconds": 35.0,
+      "runner_minutes": 18.3,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/ssh-build": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "fuzz / fuzz",
+        "p90_seconds": 476.0
+      },
+      "default_branch": {
+        "commits": 7,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 7,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 480.0,
+        "time_to_green_p90_seconds": 506.0
+      },
+      "pull_requests": {
+        "commits": 3,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 3,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 478.0,
+        "time_to_green_p90_seconds": 483.0
+      },
+      "queue_p90_seconds": 47.0,
+      "runner_minutes": 176.7,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/stuff": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "ci / rust (xcode-27)",
+        "p90_seconds": 477.0
+      },
+      "default_branch": {
+        "commits": 235,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 167,
+        "success_rate": 0.711,
+        "time_to_green_p50_seconds": 420.0,
+        "time_to_green_p90_seconds": 613.0
+      },
+      "pull_requests": {
+        "commits": 6,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 6,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 581.0,
+        "time_to_green_p90_seconds": 1231.0
+      },
+      "queue_p90_seconds": 34.0,
+      "runner_minutes": 6660.6,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/tinyland": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "ci / test",
+        "p90_seconds": 169.0
+      },
+      "default_branch": {
+        "commits": 40,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 37,
+        "success_rate": 0.925,
+        "time_to_green_p50_seconds": 142.0,
+        "time_to_green_p90_seconds": 201.0
+      },
+      "pull_requests": {
+        "commits": 22,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 20,
+        "success_rate": 0.909,
+        "time_to_green_p50_seconds": 146.0,
+        "time_to_green_p90_seconds": 162.0
+      },
+      "queue_p90_seconds": 6.0,
+      "runner_minutes": 141.9,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/tm": {
+      "critical_job": {
+        "labels": [
+          "xcode-27"
+        ],
+        "name": "CI / CI (xcode-27)",
+        "p90_seconds": 617.0
+      },
+      "default_branch": {
+        "commits": 6,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 6,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 618.0,
+        "time_to_green_p90_seconds": 712.0
+      },
+      "pull_requests": {
+        "commits": 4,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 2,
+        "success_rate": 0.5,
+        "time_to_green_p50_seconds": 596.0,
+        "time_to_green_p90_seconds": 785.0
+      },
+      "queue_p90_seconds": 109.0,
+      "runner_minutes": 166.8,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/turso": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 0.0,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/vault": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "lint / lint",
+        "p90_seconds": 49.0
+      },
+      "default_branch": {
+        "commits": 9,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 9,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 35.0,
+        "time_to_green_p90_seconds": 66.0
+      },
+      "pull_requests": {
+        "commits": 5,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 5,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 374.0,
+        "time_to_green_p90_seconds": 444.0
+      },
+      "queue_p90_seconds": 20.0,
+      "runner_minutes": 97.6,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/voxl": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 0.0,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/webpki": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "ci / ci",
+        "p90_seconds": 208.0
+      },
+      "default_branch": {
+        "commits": 2,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 2,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 215.0,
+        "time_to_green_p90_seconds": 782.0
+      },
+      "pull_requests": {
+        "commits": 3,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 2,
+        "success_rate": 0.667,
+        "time_to_green_p50_seconds": 497.0,
+        "time_to_green_p90_seconds": 847.0
+      },
+      "queue_p90_seconds": 519.0,
+      "runner_minutes": 192.6,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/xsh": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "name": "Test / Test on Ubuntu",
+        "p90_seconds": 3315.0
+      },
+      "default_branch": {
+        "commits": 103,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 40,
+        "success_rate": 0.388,
+        "time_to_green_p50_seconds": 3160.0,
+        "time_to_green_p90_seconds": 3320.0
+      },
+      "pull_requests": {
+        "commits": 9,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 2,
+        "success_rate": 0.222,
+        "time_to_green_p50_seconds": 3265.0,
+        "time_to_green_p90_seconds": 3351.0
+      },
+      "queue_p90_seconds": 6.0,
+      "runner_minutes": 6901.2,
+      "sufficient": true,
+      "window_days": 7
+    },
+    "laputa-systems/zig-build": {
+      "critical_job": null,
+      "default_branch": {
+        "commits": 0,
+        "flake_rate": null,
+        "flaky": 0,
+        "green": 0,
+        "success_rate": null,
+        "time_to_green_p50_seconds": null,
+        "time_to_green_p90_seconds": null
+      },
+      "pull_requests": {
+        "commits": 4,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 2,
+        "success_rate": 0.5,
+        "time_to_green_p50_seconds": 40.0,
+        "time_to_green_p90_seconds": 1850.0
+      },
+      "queue_p90_seconds": null,
+      "runner_minutes": 355.6,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/zlib-rs": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "checks / Build and test (s390x-unknown-linux-gnu, ubuntu-26.04, false, gcc-s390x-linux-gnu g++-s390x-linux...",
+        "p90_seconds": 269.0
+      },
+      "default_branch": {
+        "commits": 6,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 5,
+        "success_rate": 0.833,
+        "time_to_green_p50_seconds": 809.0,
+        "time_to_green_p90_seconds": 1137.0
+      },
+      "pull_requests": {
+        "commits": 10,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 6,
+        "success_rate": 0.6,
+        "time_to_green_p50_seconds": 408.0,
+        "time_to_green_p90_seconds": 1299.0
+      },
+      "queue_p90_seconds": 594.0,
+      "runner_minutes": 18806.5,
+      "sufficient": true,
+      "window_days": 30
+    },
+    "laputa-systems/zstd-rs": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "name": "CI / stable lint, test, build",
+        "p90_seconds": 178.0
+      },
+      "default_branch": {
+        "commits": 1,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 1,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 181.0,
+        "time_to_green_p90_seconds": 181.0
+      },
+      "pull_requests": {
+        "commits": 1,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 1,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 538.0,
+        "time_to_green_p90_seconds": 538.0
+      },
+      "queue_p90_seconds": 3.0,
+      "runner_minutes": 11.5,
+      "sufficient": false,
+      "window_days": 30
+    },
+    "laputa-systems/zzz": {
+      "critical_job": {
+        "labels": [
+          "ubuntu-26.04"
+        ],
+        "name": "lint / lint",
+        "p90_seconds": 769.0
+      },
+      "default_branch": {
+        "commits": 11,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 11,
+        "success_rate": 1.0,
+        "time_to_green_p50_seconds": 22.0,
+        "time_to_green_p90_seconds": 776.0
+      },
+      "pull_requests": {
+        "commits": 9,
+        "flake_rate": 0.0,
+        "flaky": 0,
+        "green": 7,
+        "success_rate": 0.778,
+        "time_to_green_p50_seconds": 24.0,
+        "time_to_green_p90_seconds": 772.0
+      },
+      "queue_p90_seconds": 22.0,
+      "runner_minutes": 66.6,
+      "sufficient": true,
+      "window_days": 30
+    }
+  },
+  "schema": 3,
+  "window": {
+    "fallback_days": 30,
+    "since": "2026-11-25",
+    "until": "2026-12-02"
+  }
+}
