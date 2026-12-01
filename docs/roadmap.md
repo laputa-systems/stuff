@@ -4,43 +4,104 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-- CI optimization (CI) and Owned stack integration (OS): opened 2026-11-30 by owner decision; both run before the fleet-wide `upgrade-the-world` run, because every upgrade step waits on CI. **Resume from [the handoff](#handoff-ci-optimization-and-owned-stack-integration)**, step 2.
-  - Done: `repomod ci` (refresh, rank, steps, snapshot; 7-day default with a 30-day fallback; pull-request time-to-green, success rate, anonymous fleet totals) and the `optimize-ci` skill updates in `~/usr`.
-  - Done: joshuarli/img#24 (merge `7e7f76e85a`). Warm Linux x86_64 job 927 s → 212 s and aarch64 660 s → 289 s on run 46512851582; the critical path is now the macOS job, about 8.4 min, against a 25.8 min Linux p90.
-  - Done: OS1's first pair, git-build → `stuff#ci` (`53bd1e16268`, proven on run 46493976227).
-  - OS2 audit: `uv run repomod lint --rule owned-command-selection --include-private --json` found 167 command-selection warnings across 54 repositories. The audit checks literal invocations and setup order. Runtime selection canaries still cover scripts and container jobs.
-  - Done: OS1 adds ffmpeg-build → Play for Linux x86-64 musl. Play's [Linux run 46342496464](https://github.com/joshuarli/play/actions/runs/46342496464) downloaded the release in `ffmpeg-runtime.lock.json`, verified linkage to the shared runtime, and passed 464 checks.
-  - Done: Ghostty's per-job Zig cache measurement. In one paired run on `xcode-27`, lint was 12m39s cold and 8m14s warm, and test was 24m43s cold and 23m01s warm. Both reruns restored the exact cache key and passed.
-  - CI1 backfill reached 87 of the 99 repositories in its starting catalog. The incomplete Stuff window contains 2,179 workflow runs. The collector is waiting for the next GitHub quota reset at 00:30 UTC on 2026-12-01. Keep the 1,500-request reserve and commit the snapshot after the collector finishes. The [collector retry fix](https://github.com/joshuarli/github-actions-report/pull/1) covers TCP timeouts and peer resets. Its hosted checks are blocked by GitHub billing.
-  - Verification: the Kache pin update passes Pinact and Repomod lint. The only failure in the full suite is the missing `iac` owned-tool entry, reproduced separately on main at `73511f5d5e3`.
-  - CI7 precondition: the collector currently reads only the latest attempt per run ID, and Repomod's loader deduplicates attempts. Collect earlier outcomes from the attempt endpoint before enabling flake classification or the CI5 gate.
-  - CI6 producer released: [buildlib 0.5.0](https://github.com/laputa-systems/buildlib/releases/tag/v0.5.0) at `e17359d523dc`. Hosted smoke saved and restored the store and recorded two cache hits after cleaning Cargo outputs. The wheel passed public SHA-256 verification from PyPI generation `03067e3e85ad`. An isolated publisher state recovered the stale promotion pointer conflict tracked by STUF-146.
-  - CI6 audit: `uv run repomod lint --rule compile-cache --include-private --json` reported 125 Cargo jobs in 55 repositories. The explicitly selected fixer handles native Cargo and simple Make jobs. The first consumer batch waits for CI1 ranking. Existing caches, matrices, cross-target jobs, and container jobs need manual plans.
-  - Approved: the CI5 gate threshold is a p90 increase greater than both 20% and two minutes. The stack map now names declared canaries and remaining hosted proof.
-  - Elsewhere: kache's CI was optimized in another session; ctrs is with another agent. kache's fleet-shared remote store is KACH-91 in that repository.
-- Upgrade planning (UP): UP1–UP7 landed on 2026-11-30, documented in [upgrade planning](upgrades.md). The real read-only plan is `1171eb0a910b336e`, recorded in the [campaign](#campaign-upgrade-planning) with its blockers. The fleet-wide upgrade is the next run of the rewritten `upgrade-the-world` skill. stuff's red CI was repaired on 2026-11-30: big-pile-of-zig lost its mistaken `tool` tag, and seven recently catalogued repositories gained owned-tool coverage entries. slsk and oxish gained tracking from their `upstream` remotes. stats stays blocked until its CI is green and `exempt-ci` comes off. Remaining blockers: STUF-142, STUF-143 and STUF-145.
-- The [2026-11-28 fleet release](#fleet-release-of-2026-11-28) is in progress. Stuff is installed from the verified release. Remaining work covers hosted releases, owned-tool pin qualification, and Chromium runner capacity.
-- Native host (NM): production Stuff reads and publication authority run on the [native host](native-host.md). The cutover landed on 2026-11-26 (reads at 04:49 UTC, authority at 05:14 UTC) and the previous writer's units and images were removed the same day. Open: NM7 (post-cutover observation, GC resume) and NM8 (retire the last host names and activate the native edge; STUF-147). Migration-induced failure windows are recorded in the campaign and halt any further reload-based change. Resume from [Campaign: Native host](#campaign-native-host).
-- State: Owned tools first closed 2026-11-26. Acceptance passes: `uv run repomod lint --rule owned-tool-substitution --rule buildlib-usage` returns 0 findings fleet-wide, and `make repomod-lint` plus `make repomod-test` pass (1818 passed, 5 skipped). The principle and generated producer table stay in [docs/fleet.md](fleet.md#owned-tools-first); residual upstream installs are reasoned exemptions in `fleet/policy/owned-substitutes.toml`, each linked to an open producer ticket (STUF-117, STUF-123, STUF-126, STUF-127, STUF-128, STUF-129).
-- Last accepted Stuff revision: `a92d66cc9d` on `main`, after kache#170 merged and its stale exemptions were removed; repomod tests, ruff and ty pass there. Owned-tools image v4 `sha256:aaec19e7…` and node 26.13.1 are approved.
-- Needs owner: ghostty branch `lane/ot7-owned-tools` at `ae86acd0f` (no PR by that repo's rule — owner applies it, then removes `[exempt."joshuarli/ghostty"]` from `fleet/policy/buildlib.toml`); NODE-6 decided Alpine-only; laputa seed work deferred to LAP-94 with image publishing approved.
-- Needs environment: cmake-build coverage needs a python-build 3.15.2 release. llvm-prebuilt-musl#12 was closed as superseded by master's LLVM-1 fix and #13, which adds the missing native compiler-rt builtins prefix map and checks every runtime archive for build paths; #13's CI built and validated both arches (255 passed each). Next for it: merge, release, bump the image and rerun play's `build/owned-clang`. ffmpeg-build#91 regenerates FFB-9's receipts and is green on all three runners (73 checks). llvm-prebuilt-musl#13, ffmpeg-build#91 and loc#40 and #33 are merged; llvm `release-074de1d` is published and approved in `fleet/policy/tools-lock.toml`, and `docker/owned-tools/tools.lock.json` is regenerated for it. Owned-tools v6 is published and approved (policy pin `9a32d69136`). The registry serves index `sha256:1a023331…` with amd64 `ff90e1d1…`, built natively on lisa, and arm64 `ce1c183c…`, built natively on macOS; both passed the in-Dockerfile smoke checks. The v5 tag is an amd64-only orphan, because the importer tags the first root without a `ref.name` annotation. Nothing references it.
+- Paused 2026-11-30. Active: CI optimization at CI1: after `git fetch origin && git switch main`,
+  run `uv run repomod ci refresh` in the background (it pauses at the reserved 1,500 GitHub
+  requests), then `uv run repomod ci rank --limit 25` and `uv run repomod ci snapshot`, and commit
+  `fleet/ci/v1/index.json`; next is CI6's first consumer batch ([steps](#campaign-ci-optimization)).
+- Last accepted revision `85e9167c73a` merged STUF-147: native headers are `X-Stuff-*` and the
+  guest Store uses Stuff names. `make repomod-lint`, `make repomod-test`, the native unit and
+  identity tests pass; the known failure is the missing `iac` owned-tool entry.
+- `.work/` was deleted 2026-11-30; rebuild with `scripts/setup-dev`, `make worker-build` and
+  `uv sync`, and `uv run repomod ci refresh` recreates collector data. No lane is parked: retired
+  branch tips and reasons are on `archive/stuff-2026-11-30`.
+- NM8 stays open: 24-hour window, guest reboot, then remove the rollback set and old
+  `/var/lib/openorange` paths (STUF-147 in [TODO.md](../TODO.md)).
+- Needs owner: ghostty `lane/ot7-owned-tools` (then drop the ghostty exemption in
+  `fleet/policy/buildlib.toml`), play#31, zig-build#1, LAP-94. Other open work: OS2's 167
+  warnings, PL2/PL4, the fleet release, UP blockers STUF-142/143/145.
 
-The coordinator "stuck lease" was a stale local `promoted-generation` pointer, which `sync_live_state` never refreshes (STUF-146).
+## Charter
 
-Open:
-- play#31 bumps main to v6. Lint and both macOS jobs are green, and Linux is pending; merge on green.
-- play's `build/owned-clang` v6 bump (`82764581`) survives only in `~/repos/play/.work/wt/owned-clang`, because that branch was rewound to `a08fbeb04`. Confirm with the branch owner before re-applying it.
-- shadowdriver#11 (pin updates) waits on repository CI health. Its Python package needs a cargo-registry or release-archive publication route; the toolbox registry move and bctl's VM-capable runner decision follow.
-- zig-build#1 is for the owner. toolbox#31 and #33 are merged: toolbox is public, its CI checks out at the workspace root without the private shadowdriver, runs its macOS job on xcode-27 (python-build's CPython targets macOS 27 and segfaulted in `pipe2` on the macOS 26 `macos-latest` image), and takes ruff, ty and coverage versions the mirror carries as musllinux wheels.
-- Platform floor (PL): opened 2026-11-29. The supported set is the `~/usr` `platform` standard (usr `c8129e81`). PL1 accepted: `fleet/policy/platforms.toml` and the `platform-support` rule (stuff `62b7529833`) measured the campaign Baseline: 3,741 findings in 58 of 75 checked repositories, 1,196 of them first-party. PL7 landed: buildlib#42 dropped the glibc uv fallback, stuff `1d1902c717` approved bootstrap `7e22e038`, and its re-vendoring merged in shck#42, play#29, node-build#104, cmake-build#145 and ffmpeg-build#92. Those three build repos' `scripts/setup-dev` now pin musl uv in `scripts/setup-dev.lock`; cmake-build's `native-setup` installs the musl loader; ffmpeg-build#92 also refreshed the configure receipt that 8a1c188ac left stale. Open for PL7: buildlib main gained 9964123 (shasum fallback for stock macOS), approved in stuff `1cb147f729` with path-scoped shell-portability exemptions for the six re-vendoring consumers (`a0b937363b`; img needs none — the joint-parse false negative in STUF-140 hides its finding). The fixer re-ran: img#21 plus shck#43, play#30, node-build#105, cmake-build#145's successor #146 and ffmpeg-build#93 carry only the shasum hunk, and zig-build#1 is rebased onto master (`fea3b37`, approved content, MERGEABLE) after its conflict. img's canonical checkout was reconciled by reset to origin/master (all 355 local commits duplicated upstream; the 4 patch-id differences were rebase artifacts, bench re-captures, and the gif decoder without its committed target/ dir). zig-build#1's CI fails before the shim on all three runners: qualified.lock.json on master has `producer_revision: null`, a pre-existing gap in the release-workflow lane, so that session decides when it lands. PL5 publisher half landed (stuff `d813808347`, no glibc Linux wheels); an independent re-scan of the 55 mirror-sourced pins (42 packages) found 0 missing and 0 lacking musllinux wheels, and the ty 0.0.99 / coverage 7.16.1 negative controls behave as reported, so no republish is needed. Next: PL2 (uv and pnpm resolution restrictions, 31 projects) and PL4 per repository, starting with kache. Resume from [Campaign: Platform floor](#campaign-platform-floor).
-- Other campaigns: owned-tool maintenance (tm#28, STUF-89); dependency friction F2 (kache#104 release) and F5; release archives (ctrs unpushed, fastermod uncommitted, xsh broader changes). XSH-196/197 are with another session.
-- Pre-existing, not from this campaign: 10 stuff worktrees under .work/wt (some hold uncommitted changes) and about 114 unmerged stuff branches; triage before reuse.
-- Next: choose from the other campaigns above. Owned tools first needs no further local work.
+Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fleet work. Sync first and preserve canonical checkouts and user data. Use each repository's current instructions, existing checks and tiered setup. Record local and hosted evidence separately. Do not treat unavailable runners or declarations as passing runtime proof. [TODO.md](../TODO.md) owns deferred tickets.
 
-## Handoff: CI optimization and owned stack integration
+## Sequence
 
-Written 2026-11-30 when the owner paused the session, for an agent taking over both campaigns. Do the steps in order. Each step names its commands, what "done" means, and what to record. When a step's outcome differs from what is written here, stop that step, record the evidence in Status, and continue with the next independent step.
+| ID | Campaign | Owned files | Prerequisites | Acceptance command or evidence |
+| --- | --- | --- | --- | --- |
+| CI1 | CI optimization | `repomod/ci.py`, `repomod/cmd/ci.py`, `tools/ci_report.py`, `fleet/ci/v1/` | None | `uv run repomod ci rank --json` ranks every catalogued repository from saved data offline. `repomod ci snapshot` writes public-repository aggregates whose `git diff` shows fleet progress |
+| CI2 | CI optimization | `~/usr` `optimize-ci` skill | CI1 | The skill names the fleet ranking, the language standards, owned-tools-first and the before/after report, and every command in it runs |
+| CI3 | CI optimization | `repomod/rules/` CI rules, `fleet/policy/` | CI2 | `uv run repomod lint --rule <ci rules>` reports Python test suites without pytest-parallel or its network guard, unmarked network tests, test jobs with network access, and caches that are read but never written |
+| CI4 | CI optimization | Per-repository workflows, one repository per lane, slowest first | CI1, CI2 | That repository's critical path drops in `repomod ci rank`, every required check still runs and can fail, and the before/after step, job and runner-minute report is in the PR |
+| CI5 | CI optimization | `repomod/ci.py`, stuff CI | CI1 | A repository whose critical-path p90 regresses beyond the agreed threshold fails `repomod ci check` |
+| OS1 | Owned stack integration | `fleet/upgrades.toml` canaries, consumer workflows | None | Every runtime pair in the upgrade graph has a canary whose consumer CI proves it selected the owned release. First pair: git-build → `stuff#ci`, whose `rust` job runs repomod's suite on git from `.github/tools.lock.json` and fails unless `git` resolves to that release |
+| OS2 | Owned stack integration | `laputa-systems/buildlib` `setup`, `repomod/rules/`, `fleet/policy/` | None | buildlib `setup` puts locked tools ahead of runner-preinstalled ones and records the selected path; a repomod rule reports a workflow that runs an owned-producer tool (git, cmake, python, node, clang and the like) without locking it, and the fleet's existing findings are listed or fixed |
+| OS3 | Owned stack integration | `laputa-systems/buildlib` CLI and docs | OS2 | One documented buildlib command materializes a repository's `.github/tools.lock.json` locally on macOS and Linux, so `make test` runs on the same tool versions as CI; a consumer's `scripts/setup-dev` uses it |
+| OS4 | Owned stack integration | `docker/owned-tools/`, stuff CI | OS1 | Publishing the owned-tools image runs a whole-stack smoke test: a real Rust project builds and tests through kache with owned git, LLVM and mold inside the image, and a failure blocks the image's approval |
+| CI6 | CI optimization | `joshuarli/kache` setup action (or buildlib `setup` with `tools: kache`), `repomod/rules/`, consumer workflows through `repomod fix` | CI3 | One reusable action restores and saves a kache store keyed by `Cargo.lock`, `rust-toolchain.toml` and target, and proves it was written; a CI3 rule reports a job that compiles Rust or C/C++ without a persisted compile cache; the fleet's findings (38 of 62 Rust repositories had none on 2026-11-30) reach zero through `fix`, each change measured in `repomod ci rank` |
+| CI7 | CI optimization | `repomod/ci.py`, `repomod/cmd/ci.py` | CI1 | `repomod ci rank` separates flaky commits (a failed run that passed on rerun of the same SHA) from real failures and ranks repositories by flake rate as well as speed; CI5's gate uses it so a flaky regression is not reported as a slow one |
+| OS5 | Owned stack integration | `docker/owned-tools/`, consumer Linux CI workflows | OS4 | Linux CI jobs that build their own toolchain image start from the owned-tools image pulled by digest; a consumer's image build step shrinks to its own layers, and an image change is qualified by those consumers' CI |
+| OS6 | Owned stack integration | `fleet/upgrades.toml` canaries, `docs/stack.md` | OS1 | Every loop in [the stack](stack.md#how-the-loops-close) names its canary and the CI job that closes it; the missing ones are declared or recorded as gaps: kache → Chromium/bctl, zig-build → tf, ffmpeg-build → play, graviola → python-build, and mold's consumers |
+| OS7 | Owned stack integration | A non-required job in a container-heavy consumer's CI | None | One consumer's container tests run through ctrs as a non-blocking CI job, and its failures are filed in ctrs, so CI exercises the engine the owner's hosts default to without risking required checks |
+| UP1 | Upgrade planning | `fleet/upgrades.toml`, `repomod/upgrades/manifest.py`, `repomod/cmd/upgrades.py` | None | `uv run repomod upgrades validate` exits 0 on the seed and rejects each malformed-manifest fixture with a located diagnostic |
+| UP2 | Upgrade planning | `repomod/dependencies/adapters/`, `repomod/dependencies/snapshot.py`, `fleet/dependencies/` | None (parallel with UP1) | `make repomod-test`; a fresh `uv run repomod deps snapshot` records owned-lock provider edges and lists each catalog repository without inventory as a coverage gap |
+| UP3 | Upgrade planning | `repomod/upgrades/graph.py`, `repomod/upgrades/plan.py` | UP1, UP2 | `upgrades graph --json` and `upgrades plan --json` produce byte-identical output on repeated offline runs; the chain, diamond, cycle and condition fixtures pass |
+| UP4 | Upgrade planning | `repomod/upgrades/baseline.py`, `.agents/skills/fleet-green/SKILL.md` | UP3 | `upgrades plan --baseline` marks a pending, missing or current-tip-failed prerequisite as blocked and leaves independent actions eligible |
+| UP5 | Upgrade planning | `repomod/upgrades/evidence.py`, `repomod/github.py`, `repomod/cmd/fix.py` | UP3 | `upgrades check` rejects stale, wrong-artifact and PATH-only evidence; `fix --no-auto-merge` opens a PR with auto-merge off |
+| UP6 | Upgrade planning | `.agents/skills/upgrade-the-world/SKILL.md`, `docs/upgrades.md`, `docs/fleet.md`, `AGENTS.md` topic map | UP4, UP5 | Every command in the skill and doc runs as written from the repository root |
+| UP7 | Upgrade planning | `fleet/upgrades.toml` seed, read-only plan run | UP1–UP6 | Every in-scope catalog entry is covered, held or unresolved; the real plan's waves, cycles and blockers are recorded in the closing commit body and in `docs/upgrades.md` |
+| V1 | Fleet verification | Selected repository's tests, benchmarks, typing and cleanup | Inspect current source and applicable evidence; use its supported runner | Repository's Change test, named benchmark, configured type checker and cleanup probe below |
+| F4 | Dependency friction | `repomod/`, `fleet/`, producer and consumer release inputs | Inventory each release hand-off; preserve registry holds | One documented release command reaches consumer lockfiles; `uv run repomod lint --include-private --rule audit-upgrades` |
+| STUF-89 | Owned-tool maintenance | `fleet/policy/owned-tools.toml`, affected owned tools and [TODO.md](../TODO.md) | Recheck pending PRs and each source checkout | `uv run repomod tools coverage` has no ordinary gaps; built help tests pass |
+| A1 | Release archives | Producer release definitions and consumer installer pins | Consumers accept tar.xz before producers switch; verify held checkouts and current release state | `uv run repomod lint --rule release-archive-format --rule binary-release-standard`; verify downloaded archive and checksums per release |
+| NM | Native host | `crates/stuff-worker/native/`, `deploy/native/` | Stats native parity (Stats roadmap NS); independent observer evidence | Per-stage acceptance in the campaign below |
+| STUF-104 | Stuff primary | `deploy/native/`, `crates/stuff-worker/` | Native host serving | Complete the live acceptance in [TODO.md](../TODO.md) |
+| F5 | Dependency friction | usr sync, affected macOS fixtures | Identify supported pinned tools and fixture dependencies | macOS component slices record coverage and mutation; PLAY-55 closes |
+| F6 | Dependency friction | Affected repository workflows | Inspect each job's actual runner needs and hosted access | Verify runner choice per workflow and compare standard-job queue times |
+| PL2 | Platform floor | Affected repositories' `pyproject.toml`, `.npmrc` or `pnpm-workspace.yaml`, OCI build platform lists | PL1 | `platform-support` reports no unrestricted resolution or excluded OCI platform; each repository's tests pass |
+| PL3 | Platform floor | Workflow and release matrices, `fleet/policy/musl-toolchain.toml`, build repositories' target and CPU-floor flags | PL1 | `platform-support` reports no excluded runner, target or glibc triple; `uv run repomod lint --rule release-archive-format --rule binary-release-standard` stays clean |
+| PL4 | Platform floor | Per-repository source trimming, one repository per slice | PL1 | That repository's `platform-support` findings are zero and its CI passes on `ubuntu-26.04`, `ubuntu-26.04-arm` and `xcode-27` |
+| PL5 | Platform floor | `crates/mypypi/`, `crates/mynpm/`, `crates/myoci/` acquisition filters | PL1 | Each registry's acquisition rejects excluded wheel tags, npm platform packages and OCI platforms, with a regression test per ecosystem; publication parity holds |
+| PL6 | Platform floor | Committed trees fleet-wide | PL1 | `platform-support` reports no committed symlink, case collision, exfat-invalid name or executable-bit-only script invocation |
+| PL7 | Platform floor | `laputa-systems/buildlib` `bootstrap/`, each consumer's vendored `bootstrap/python.lock`, `~/usr` `tools/sync/installer.py` | buildlib release | buildlib's shim runs only python-build's musl CPython: the glibc uv and upstream CPython fallback for hosts without musl 1.2.5 and the `uv` entries in every `python.lock` are gone, and the fleet's vendored shims match buildlib's release |
+
+## Fleet release of 2026-11-28
+
+Use the [fleet-release skill](../.agents/skills/fleet-release/SKILL.md) to resume. Stuff release `c994575c4924` passed all three targets and was installed through `~/usr`. Gluon was qualified in `usr`, Kbvm and Kache. CPython, LLVM and Node are approved in fleet policy after verifying the new archives through buildlib. Stuff and `usr` passed CI with the updated Node pin. The generated owned-tools image built and passed its smoke checks locally on Linux ARM64. [Stuff](https://github.com/laputa-systems/stuff/releases/tag/release-c994575c49248c7d1aaecea830c7d18f1ff8b9f9) · [CPython](https://github.com/laputa-systems/python-build/releases/tag/release-fdb098969e501918275485685ef4298b4c9fb8e3) · [LLVM](https://github.com/laputa-systems/llvm-prebuilt-musl/releases/tag/release-0f53cf4d70cd763315fac18edadff298453c0542) · [Node](https://github.com/laputa-systems/node-build/releases/tag/release-ff57bab5e5c90bf9012c4516b781b07c2d34b790)
+
+- Verified 25 publications across 24 of the 26 selected repositories, including both Pi profiles. Seventeen `~/usr` install tasks completed with smoke checks: Stuff, diff-pretty, e, srv, fastermod, fz, View, Soulseek, Lz, Vault, Ish, Tm, Gluon, CPython, headless Pi, Bylaws and Img.
+- Bylaws 0.7.0 is installed through `~/usr` after verifying its published archive. [Bylaws release](https://github.com/joshuarli/swift-bylaws/actions/runs/46227106669)
+- Xsh `600f4b1ed563` fixes the signed device-number output found by the macOS release job. The exact high-bit device ID reproduced the bug locally and the fix passed 293 focused tests. Release revision `804bd06c969b` includes the fix, passed CI, and passed its Linux ARM64 release. macOS reported the expected device IDs and failed one test after writes to the shared `/dev/null` changed timestamps between samples. Linux x86-64 failed a timing-sensitive profiler comparison that passed on the prior x86-64 run and in default-branch CI. Both jobs are retrying at the same revision. `9fbe430f9b4a` also replaces the shared character device with a private pseudo-terminal. Continuous writes reproduced the macOS fixture failure before the change and the fixed case passed on macOS and pinned Linux ARM64. [Release retry](https://github.com/laputa-systems/xsh/actions/runs/46276492878) · [Device-number fix](https://github.com/laputa-systems/xsh/commit/600f4b1ed56337c6996b39cfe65b4a158f5c78e1) · [Fixture fix](https://github.com/laputa-systems/xsh/commit/9fbe430f9b4a85b7ebb23575e1597fb253ca48a4)
+- Img `8bdde4e2ec0f` published after a same-revision retry of the x86-64 release job that hit its timeout during compilation. The revision includes the package fix that reads the buildlib pin from `bootstrap/python.lock`. The published checksums matched the GitHub artifact digests, `sh sync tools img --json` installed the exact macOS binary, and the release verifier passed linkage and lossless image identity checks. [Img release run](https://github.com/joshuarli/img/actions/runs/46266182699) · [Published assets](https://github.com/joshuarli/img/releases/tag/release-8bdde4e2ec0f1665e9abe0406aa77224060c07d5)
+- Kache `274cd4812985` passed CI and published for all three targets. The published client and engine archives matched their checksums and reported `2.0.0-rc.2` in a macOS staging directory. The host sync Kache task repairs a missing or invalid installation and has no explicit targeted upgrade operation. [Kache release](https://github.com/joshuarli/kache/releases/tag/release-274cd48129859a47a5fabb5a9d8c23dca4e900ee)
+- The new CPython and headless Pi 1.5.0 releases are installed through `~/usr`. The Pi install passed 33 local tests and the host PR checks. The refreshed Node pin serves CI. [CPython and Node host pins](https://github.com/joshuarli/usr/pull/57) · [Pi host pin](https://github.com/joshuarli/usr/pull/58)
+- Three CPython consumers still need hosted qualification. Loc's full mutation check exceeds its budget on all three hosted targets. Toolbox's fresh macOS run passed locally and hosted jobs need account billing restored. FFmpeg's native mutation receipts need regeneration under FFB-9. [Loc](https://github.com/joshuarli/loc/pull/40) · [Toolbox](https://github.com/joshuarli/toolbox/pull/33) · [FFmpeg](https://github.com/laputa-systems/ffmpeg-build/pull/91)
+- Chromium needs an eligible Apple Silicon runner with at least 80 GiB free after fetching inputs. CHB-38 records the failed preflight and repeat procedure. [Chromium release run](https://github.com/laputa-systems/chromium-build/actions/runs/46216129122)
+
+## Campaign: CI optimization
+
+### Goal and state
+
+Cut fleet time-to-green before the fleet-wide upgrade run, without dropping coverage or required checks, and make progress measurable. The owner opened the campaign on 2026-11-30.
+
+State before CI1:
+- `make ci-report` (`tools/ci_report.py`) drives the owned github-actions-report collector through `node` from `~/repos/github-actions-report`. It writes an offline HTML report to `.work/ci-report`.
+- There is no machine-readable ranking and no durable record. Later runs resume the saved date range and never add newer days; the saved data ends on 2026-11-23.
+- Job records carry timestamps and runner labels but no steps.
+
+### Decisions
+
+- **Ranking metric.** Fleet ranking uses default-branch push runs. A commit is green only when every workflow's latest run on it succeeded. Time-to-green covers green commits only and runs from the earliest run creation to the latest completion; the success rate is reported beside it. Pull-request head commits are measured the same way and reported separately, because the upgrade run lands through pull requests. A repository with fewer than 5 commits in the 7-day window falls back to 30 days of already-collected runs and ranks last if still short. The critical path is a default-branch commit's slowest job. Queue time (job creation to start) and runner minutes (job durations across all branches) are reported separately. The snapshot names public repositories and totals private ones anonymously.
+- **Durable record.** The committed snapshot holds aggregates for public repositories only. Private names stay in `.work/`.
+- **Step timings.** Steps come from the jobs API for the critical-path job only, which costs one call per repository.
+- **Python standard.** Python test suites run through pytest-parallel with its network guard. A test that really needs the network carries `@pytest.mark.enable_network` with a reason; everything else uses mocked response fixtures. The guard only intercepts Python's `socket` API, so test jobs also run without network at the OS level where the runner allows it.
+- **Owned tools.** Speed never comes from replacing an owned tool with an upstream one.
+- **Skill improvements** go into the `~/usr` `optimize-ci` skill as the campaign learns them.
+
+### Acceptance
+
+The CI rows in Sequence. The campaign closes when the ten slowest public repositories each have a merged optimization or a recorded reason none applies, and the regression gate runs in stuff CI.
+
+Carry out Steps 1–4 in order; each names its commands, done condition, and what to record.
 
 ### Rules for this work
 
@@ -158,112 +219,6 @@ Do these after Step 3's rollout is under way; each is independent.
   - It fails when a sufficient repository's default-branch time-to-green p90 rises by more than the larger of 20% or 2 minutes, and it is not explained by flakes (CI7).
   - The owner approved this threshold on 2026-11-30. Wire the gate into Stuff CI after CI7 supplies flake evidence.
 
-### Step 5: owned stack integration
-
-- **OS1, more runtime pairs.** The method that worked for git-build → `stuff#ci` (commit `53bd1e16268`):
-  1. Find a consumer whose code or tests execute the producer's command at runtime. grep for `subprocess`, `Command::new` and the like. Strings that only name paths do not count: kache's `"git"` strings are Cargo-home paths, so kache is not a git consumer.
-  2. Add the producer's entry to the consumer's `.github/tools.lock.json`. Copy it from `docker/owned-tools/tools.lock.json` or use `buildlib tools lock`. Add the tool to that job's `buildlib/setup` `tools:` list.
-  3. Add a step that fails unless `command -v TOOL` resolves under `$RUNNER_TEMP/laputa-tools/` and `TOOL --version` matches the lock. Copy the "prove the tests run on owned git" step in `.github/workflows/ci.yml`.
-  4. Add the canary to `fleet/upgrades.toml` with a reason, and run `uv run repomod upgrades validate`.
-  5. Prove it on a hosted run, and record the run ID in Status.
-  - Candidates come from Step 5's OS6 list and from the "How the loops close" section of `docs/stack.md`.
-  - git-build has no HTTPS, so owned git can only serve local operations, after checkout.
-- **OS2, selection rule.** Add a repomod rule that reports a workflow step running an owned producer's command (git, cmake, python3, node, clang, rg, fd, jaq and the like) when the job did not install it through `buildlib/setup`, because the runner's preinstalled copy then stands in. Take the producer list from `fleet/policy/owned-tools.toml`.
-- **OS3:** a documented buildlib command that installs a repository's `.github/tools.lock.json` locally. `buildlib tools install --lock .github/tools.lock.json TOOL...` already prints bin directories; a weaker form is to document that, plus a `scripts/setup-dev` example.
-- **OS4:** a smoke test in `docker/owned-tools/` that builds and tests a small real Rust crate through kache with owned git, LLVM and mold inside the image. Run it in the image publication path, so a failure blocks approval in `fleet/policy/owned-tools-image.toml`.
-- **OS5, OS6 and OS7:** follow their rows in Sequence. For OS6, the missing canaries found on 2026-11-30 are:
-  - kache → chromium-build and bctl;
-  - zig-build → tf;
-  - ffmpeg-build → play;
-  - graviola → python-build;
-  - mold → its consumers.
-
-### Needs the owner
-
-- **Duplicate commits on `stuf-147`.** The other session's branch carries three roadmap commits from this work that were also cherry-picked onto `main`: `2a901f5b6da`, `d6fc010d057` and `7a8739a6039`. Git drops identical patches when that branch rebases onto `main`. If they conflict instead, keep `main`'s text.
-- **ghostty owned Zig.** ghostty's lint and test jobs still download upstream Zig, though `laputa-systems/zig-build` is the owned producer. The pending branch `lane/ot7-owned-tools` covers only `release.yml`.
-
-## Charter
-
-Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fleet work. Sync first and preserve canonical checkouts and user data. Use each repository's current instructions, existing checks and tiered setup. Record local and hosted evidence separately. Do not treat unavailable runners or declarations as passing runtime proof. [TODO.md](../TODO.md) owns deferred tickets.
-
-## Sequence
-
-| ID | Campaign | Owned files | Prerequisites | Acceptance command or evidence |
-| --- | --- | --- | --- | --- |
-| CI1 | CI optimization | `repomod/ci.py`, `repomod/cmd/ci.py`, `tools/ci_report.py`, `fleet/ci/v1/` | None | `uv run repomod ci rank --json` ranks every catalogued repository from saved data offline. `repomod ci snapshot` writes public-repository aggregates whose `git diff` shows fleet progress |
-| CI2 | CI optimization | `~/usr` `optimize-ci` skill | CI1 | The skill names the fleet ranking, the language standards, owned-tools-first and the before/after report, and every command in it runs |
-| CI3 | CI optimization | `repomod/rules/` CI rules, `fleet/policy/` | CI2 | `uv run repomod lint --rule <ci rules>` reports Python test suites without pytest-parallel or its network guard, unmarked network tests, test jobs with network access, and caches that are read but never written |
-| CI4 | CI optimization | Per-repository workflows, one repository per lane, slowest first | CI1, CI2 | That repository's critical path drops in `repomod ci rank`, every required check still runs and can fail, and the before/after step, job and runner-minute report is in the PR |
-| CI5 | CI optimization | `repomod/ci.py`, stuff CI | CI1 | A repository whose critical-path p90 regresses beyond the agreed threshold fails `repomod ci check` |
-| OS1 | Owned stack integration | `fleet/upgrades.toml` canaries, consumer workflows | None | Every runtime pair in the upgrade graph has a canary whose consumer CI proves it selected the owned release. First pair: git-build → `stuff#ci`, whose `rust` job runs repomod's suite on git from `.github/tools.lock.json` and fails unless `git` resolves to that release |
-| OS2 | Owned stack integration | `laputa-systems/buildlib` `setup`, `repomod/rules/`, `fleet/policy/` | None | buildlib `setup` puts locked tools ahead of runner-preinstalled ones and records the selected path; a repomod rule reports a workflow that runs an owned-producer tool (git, cmake, python, node, clang and the like) without locking it, and the fleet's existing findings are listed or fixed |
-| OS3 | Owned stack integration | `laputa-systems/buildlib` CLI and docs | OS2 | One documented buildlib command materializes a repository's `.github/tools.lock.json` locally on macOS and Linux, so `make test` runs on the same tool versions as CI; a consumer's `scripts/setup-dev` uses it |
-| OS4 | Owned stack integration | `docker/owned-tools/`, stuff CI | OS1 | Publishing the owned-tools image runs a whole-stack smoke test: a real Rust project builds and tests through kache with owned git, LLVM and mold inside the image, and a failure blocks the image's approval |
-| CI6 | CI optimization | `joshuarli/kache` setup action (or buildlib `setup` with `tools: kache`), `repomod/rules/`, consumer workflows through `repomod fix` | CI3 | One reusable action restores and saves a kache store keyed by `Cargo.lock`, `rust-toolchain.toml` and target, and proves it was written; a CI3 rule reports a job that compiles Rust or C/C++ without a persisted compile cache; the fleet's findings (38 of 62 Rust repositories had none on 2026-11-30) reach zero through `fix`, each change measured in `repomod ci rank` |
-| CI7 | CI optimization | `repomod/ci.py`, `repomod/cmd/ci.py` | CI1 | `repomod ci rank` separates flaky commits (a failed run that passed on rerun of the same SHA) from real failures and ranks repositories by flake rate as well as speed; CI5's gate uses it so a flaky regression is not reported as a slow one |
-| OS5 | Owned stack integration | `docker/owned-tools/`, consumer Linux CI workflows | OS4 | Linux CI jobs that build their own toolchain image start from the owned-tools image pulled by digest; a consumer's image build step shrinks to its own layers, and an image change is qualified by those consumers' CI |
-| OS6 | Owned stack integration | `fleet/upgrades.toml` canaries, `docs/stack.md` | OS1 | Every loop in [the stack](stack.md#how-the-loops-close) names its canary and the CI job that closes it; the missing ones are declared or recorded as gaps: kache → Chromium/bctl, zig-build → tf, ffmpeg-build → play, graviola → python-build, and mold's consumers |
-| OS7 | Owned stack integration | A non-required job in a container-heavy consumer's CI | None | One consumer's container tests run through ctrs as a non-blocking CI job, and its failures are filed in ctrs, so CI exercises the engine the owner's hosts default to without risking required checks |
-| UP1 | Upgrade planning | `fleet/upgrades.toml`, `repomod/upgrades/manifest.py`, `repomod/cmd/upgrades.py` | None | `uv run repomod upgrades validate` exits 0 on the seed and rejects each malformed-manifest fixture with a located diagnostic |
-| UP2 | Upgrade planning | `repomod/dependencies/adapters/`, `repomod/dependencies/snapshot.py`, `fleet/dependencies/` | None (parallel with UP1) | `make repomod-test`; a fresh `uv run repomod deps snapshot` records owned-lock provider edges and lists each catalog repository without inventory as a coverage gap |
-| UP3 | Upgrade planning | `repomod/upgrades/graph.py`, `repomod/upgrades/plan.py` | UP1, UP2 | `upgrades graph --json` and `upgrades plan --json` produce byte-identical output on repeated offline runs; the chain, diamond, cycle and condition fixtures pass |
-| UP4 | Upgrade planning | `repomod/upgrades/baseline.py`, `.agents/skills/fleet-green/SKILL.md` | UP3 | `upgrades plan --baseline` marks a pending, missing or current-tip-failed prerequisite as blocked and leaves independent actions eligible |
-| UP5 | Upgrade planning | `repomod/upgrades/evidence.py`, `repomod/github.py`, `repomod/cmd/fix.py` | UP3 | `upgrades check` rejects stale, wrong-artifact and PATH-only evidence; `fix --no-auto-merge` opens a PR with auto-merge off |
-| UP6 | Upgrade planning | `.agents/skills/upgrade-the-world/SKILL.md`, `docs/upgrades.md`, `docs/fleet.md`, `AGENTS.md` topic map | UP4, UP5 | Every command in the skill and doc runs as written from the repository root |
-| UP7 | Upgrade planning | `fleet/upgrades.toml` seed, read-only plan run | UP1–UP6 | Every in-scope catalog entry is covered, held or unresolved; the real plan's waves, cycles and blockers are recorded in the closing commit body and in `docs/upgrades.md` |
-| V1 | Fleet verification | Selected repository's tests, benchmarks, typing and cleanup | Inspect current source and applicable evidence; use its supported runner | Repository's Change test, named benchmark, configured type checker and cleanup probe below |
-| F4 | Dependency friction | `repomod/`, `fleet/`, producer and consumer release inputs | Inventory each release hand-off; preserve registry holds | One documented release command reaches consumer lockfiles; `uv run repomod lint --include-private --rule audit-upgrades` |
-| STUF-89 | Owned-tool maintenance | `fleet/policy/owned-tools.toml`, affected owned tools and [TODO.md](../TODO.md) | Recheck pending PRs and each source checkout | `uv run repomod tools coverage` has no ordinary gaps; built help tests pass |
-| A1 | Release archives | Producer release definitions and consumer installer pins | Consumers accept tar.xz before producers switch; verify held checkouts and current release state | `uv run repomod lint --rule release-archive-format --rule binary-release-standard`; verify downloaded archive and checksums per release |
-| NM | Native host | `crates/stuff-worker/native/`, `deploy/native/` | Stats native parity (Stats roadmap NS); independent observer evidence | Per-stage acceptance in the campaign below |
-| STUF-104 | Stuff primary | `deploy/native/`, `crates/stuff-worker/` | Native host serving | Complete the live acceptance in [TODO.md](../TODO.md) |
-| F5 | Dependency friction | usr sync, affected macOS fixtures | Identify supported pinned tools and fixture dependencies | macOS component slices record coverage and mutation; PLAY-55 closes |
-| F6 | Dependency friction | Affected repository workflows | Inspect each job's actual runner needs and hosted access | Verify runner choice per workflow and compare standard-job queue times |
-| PL2 | Platform floor | Affected repositories' `pyproject.toml`, `.npmrc` or `pnpm-workspace.yaml`, OCI build platform lists | PL1 | `platform-support` reports no unrestricted resolution or excluded OCI platform; each repository's tests pass |
-| PL3 | Platform floor | Workflow and release matrices, `fleet/policy/musl-toolchain.toml`, build repositories' target and CPU-floor flags | PL1 | `platform-support` reports no excluded runner, target or glibc triple; `uv run repomod lint --rule release-archive-format --rule binary-release-standard` stays clean |
-| PL4 | Platform floor | Per-repository source trimming, one repository per slice | PL1 | That repository's `platform-support` findings are zero and its CI passes on `ubuntu-26.04`, `ubuntu-26.04-arm` and `xcode-27` |
-| PL5 | Platform floor | `crates/mypypi/`, `crates/mynpm/`, `crates/myoci/` acquisition filters | PL1 | Each registry's acquisition rejects excluded wheel tags, npm platform packages and OCI platforms, with a regression test per ecosystem; publication parity holds |
-| PL6 | Platform floor | Committed trees fleet-wide | PL1 | `platform-support` reports no committed symlink, case collision, exfat-invalid name or executable-bit-only script invocation |
-| PL7 | Platform floor | `laputa-systems/buildlib` `bootstrap/`, each consumer's vendored `bootstrap/python.lock`, `~/usr` `tools/sync/installer.py` | buildlib release | buildlib's shim runs only python-build's musl CPython: the glibc uv and upstream CPython fallback for hosts without musl 1.2.5 and the `uv` entries in every `python.lock` are gone, and the fleet's vendored shims match buildlib's release |
-
-## Fleet release of 2026-11-28
-
-Use the [fleet-release skill](../.agents/skills/fleet-release/SKILL.md) to resume. Stuff release `c994575c4924` passed all three targets and was installed through `~/usr`. Gluon was qualified in `usr`, Kbvm and Kache. CPython, LLVM and Node are approved in fleet policy after verifying the new archives through buildlib. Stuff and `usr` passed CI with the updated Node pin. The generated owned-tools image built and passed its smoke checks locally on Linux ARM64. [Stuff](https://github.com/laputa-systems/stuff/releases/tag/release-c994575c49248c7d1aaecea830c7d18f1ff8b9f9) · [CPython](https://github.com/laputa-systems/python-build/releases/tag/release-fdb098969e501918275485685ef4298b4c9fb8e3) · [LLVM](https://github.com/laputa-systems/llvm-prebuilt-musl/releases/tag/release-0f53cf4d70cd763315fac18edadff298453c0542) · [Node](https://github.com/laputa-systems/node-build/releases/tag/release-ff57bab5e5c90bf9012c4516b781b07c2d34b790)
-
-- Verified 25 publications across 24 of the 26 selected repositories, including both Pi profiles. Seventeen `~/usr` install tasks completed with smoke checks: Stuff, diff-pretty, e, srv, fastermod, fz, View, Soulseek, Lz, Vault, Ish, Tm, Gluon, CPython, headless Pi, Bylaws and Img.
-- Bylaws 0.7.0 is installed through `~/usr` after verifying its published archive. [Bylaws release](https://github.com/joshuarli/swift-bylaws/actions/runs/46227106669)
-- Xsh `600f4b1ed563` fixes the signed device-number output found by the macOS release job. The exact high-bit device ID reproduced the bug locally and the fix passed 293 focused tests. Release revision `804bd06c969b` includes the fix, passed CI, and passed its Linux ARM64 release. macOS reported the expected device IDs and failed one test after writes to the shared `/dev/null` changed timestamps between samples. Linux x86-64 failed a timing-sensitive profiler comparison that passed on the prior x86-64 run and in default-branch CI. Both jobs are retrying at the same revision. `9fbe430f9b4a` also replaces the shared character device with a private pseudo-terminal. Continuous writes reproduced the macOS fixture failure before the change and the fixed case passed on macOS and pinned Linux ARM64. [Release retry](https://github.com/laputa-systems/xsh/actions/runs/46276492878) · [Device-number fix](https://github.com/laputa-systems/xsh/commit/600f4b1ed56337c6996b39cfe65b4a158f5c78e1) · [Fixture fix](https://github.com/laputa-systems/xsh/commit/9fbe430f9b4a85b7ebb23575e1597fb253ca48a4)
-- Img `8bdde4e2ec0f` published after a same-revision retry of the x86-64 release job that hit its timeout during compilation. The revision includes the package fix that reads the buildlib pin from `bootstrap/python.lock`. The published checksums matched the GitHub artifact digests, `sh sync tools img --json` installed the exact macOS binary, and the release verifier passed linkage and lossless image identity checks. [Img release run](https://github.com/joshuarli/img/actions/runs/46266182699) · [Published assets](https://github.com/joshuarli/img/releases/tag/release-8bdde4e2ec0f1665e9abe0406aa77224060c07d5)
-- Kache `274cd4812985` passed CI and published for all three targets. The published client and engine archives matched their checksums and reported `2.0.0-rc.2` in a macOS staging directory. The host sync Kache task repairs a missing or invalid installation and has no explicit targeted upgrade operation. [Kache release](https://github.com/joshuarli/kache/releases/tag/release-274cd48129859a47a5fabb5a9d8c23dca4e900ee)
-- The new CPython and headless Pi 1.5.0 releases are installed through `~/usr`. The Pi install passed 33 local tests and the host PR checks. The refreshed Node pin serves CI. [CPython and Node host pins](https://github.com/joshuarli/usr/pull/57) · [Pi host pin](https://github.com/joshuarli/usr/pull/58)
-- Three CPython consumers still need hosted qualification. Loc's full mutation check exceeds its budget on all three hosted targets. Toolbox's fresh macOS run passed locally and hosted jobs need account billing restored. FFmpeg's native mutation receipts need regeneration under FFB-9. [Loc](https://github.com/joshuarli/loc/pull/40) · [Toolbox](https://github.com/joshuarli/toolbox/pull/33) · [FFmpeg](https://github.com/laputa-systems/ffmpeg-build/pull/91)
-- Chromium needs an eligible Apple Silicon runner with at least 80 GiB free after fetching inputs. CHB-38 records the failed preflight and repeat procedure. [Chromium release run](https://github.com/laputa-systems/chromium-build/actions/runs/46216129122)
-
-## Campaign: CI optimization
-
-### Goal and state
-
-Cut fleet time-to-green before the fleet-wide upgrade run, without dropping coverage or required checks, and make progress measurable. The owner opened the campaign on 2026-11-30.
-
-State before CI1:
-- `make ci-report` (`tools/ci_report.py`) drives the owned github-actions-report collector through `node` from `~/repos/github-actions-report`. It writes an offline HTML report to `.work/ci-report`.
-- There is no machine-readable ranking and no durable record. Later runs resume the saved date range and never add newer days; the saved data ends on 2026-11-23.
-- Job records carry timestamps and runner labels but no steps.
-
-### Decisions
-
-- **Ranking metric.** Fleet ranking uses default-branch push runs. A commit is green only when every workflow's latest run on it succeeded. Time-to-green covers green commits only and runs from the earliest run creation to the latest completion; the success rate is reported beside it. Pull-request head commits are measured the same way and reported separately, because the upgrade run lands through pull requests. A repository with fewer than 5 commits in the 7-day window falls back to 30 days of already-collected runs and ranks last if still short. The critical path is a default-branch commit's slowest job. Queue time (job creation to start) and runner minutes (job durations across all branches) are reported separately. The snapshot names public repositories and totals private ones anonymously.
-- **Durable record.** The committed snapshot holds aggregates for public repositories only. Private names stay in `.work/`.
-- **Step timings.** Steps come from the jobs API for the critical-path job only, which costs one call per repository.
-- **Python standard.** Python test suites run through pytest-parallel with its network guard. A test that really needs the network carries `@pytest.mark.enable_network` with a reason; everything else uses mocked response fixtures. The guard only intercepts Python's `socket` API, so test jobs also run without network at the OS level where the runner allows it.
-- **Owned tools.** Speed never comes from replacing an owned tool with an upstream one.
-- **Skill improvements** go into the `~/usr` `optimize-ci` skill as the campaign learns them.
-
-### Acceptance
-
-The CI rows in Sequence. The campaign closes when the ten slowest public repositories each have a merged optimization or a recorded reason none applies, and the regression gate runs in stuff CI.
-
 ## Campaign: Owned stack integration
 
 ### Goal and state
@@ -288,6 +243,28 @@ State on 2026-11-30:
 ### Acceptance
 
 The OS rows in Sequence. The campaign closes when every runtime pair in the upgrade graph has a canary or a recorded reason it needs none, the unlocked-tool rule reports no unexempted findings fleet-wide, and the image smoke test gates image approval.
+
+### Plan
+
+Carry out OS1–OS7 in order; each names its commands, done condition, and what to record.
+
+- **OS1, more runtime pairs.** The method that worked for git-build → `stuff#ci` (commit `53bd1e16268`):
+  1. Find a consumer whose code or tests execute the producer's command at runtime. grep for `subprocess`, `Command::new` and the like. Strings that only name paths do not count: kache's `"git"` strings are Cargo-home paths, so kache is not a git consumer.
+  2. Add the producer's entry to the consumer's `.github/tools.lock.json`. Copy it from `docker/owned-tools/tools.lock.json` or use `buildlib tools lock`. Add the tool to that job's `buildlib/setup` `tools:` list.
+  3. Add a step that fails unless `command -v TOOL` resolves under `$RUNNER_TEMP/laputa-tools/` and `TOOL --version` matches the lock. Copy the "prove the tests run on owned git" step in `.github/workflows/ci.yml`.
+  4. Add the canary to `fleet/upgrades.toml` with a reason, and run `uv run repomod upgrades validate`.
+  5. Prove it on a hosted run, and record the run ID in Status.
+  - Candidates come from the OS6 list and from the "How the loops close" section of `docs/stack.md`.
+  - git-build has no HTTPS, so owned git can only serve local operations, after checkout.
+- **OS2, selection rule.** Add a repomod rule that reports a workflow step running an owned producer's command (git, cmake, python3, node, clang, rg, fd, jaq and the like) when the job did not install it through `buildlib/setup`, because the runner's preinstalled copy then stands in. Take the producer list from `fleet/policy/owned-tools.toml`.
+- **OS3:** a documented buildlib command that installs a repository's `.github/tools.lock.json` locally. `buildlib tools install --lock .github/tools.lock.json TOOL...` already prints bin directories; a weaker form is to document that, plus a `scripts/setup-dev` example.
+- **OS4:** a smoke test in `docker/owned-tools/` that builds and tests a small real Rust crate through kache with owned git, LLVM and mold inside the image. Run it in the image publication path, so a failure blocks approval in `fleet/policy/owned-tools-image.toml`.
+- **OS5, OS6 and OS7:** follow their rows in Sequence. For OS6, the missing canaries found on 2026-11-30 are:
+  - kache → chromium-build and bctl;
+  - zig-build → tf;
+  - ffmpeg-build → play;
+  - graviola → python-build;
+  - mold → its consumers.
 
 ## Campaign: Upgrade planning
 
