@@ -14,7 +14,7 @@ from repomod import paths
 from . import common
 
 if TYPE_CHECKING:
-    from repomod.ci import Dataset, RepositoryCI
+    from repomod.ci import CheckRow, Dataset, RepositoryCI
 
 _RATE_RESERVE = 1500
 _COLLECTOR = "joshuarli/github-actions-report"
@@ -160,6 +160,39 @@ def _snapshot(args: argparse.Namespace) -> int:
     return 0
 
 
+def _check(args: argparse.Namespace) -> int:
+    from repomod import ci
+
+    data = args.data if args.data is not None else ci.latest_dataset(_data_root())
+    rows = ci.check(ci.load_snapshot(args.baseline), ci.rank(ci.load_dataset(data)))
+    print(f"{'repository':40} {'baseline':>9} {'current':>9} {'delta':>9}  verdict")
+    for row in rows:
+        print(
+            f"{row.repository:40} {_minutes(row.baseline_p90):>9} {_minutes(row.current_p90):>9} "
+            f"{_signed_minutes(row.delta):>9}  {_verdict(row)}"
+        )
+    failed = [row for row in rows if row.failed]
+    if failed:
+        print(f"repomod: {len(failed)} CI regression(s) beyond the threshold", file=sys.stderr)
+    return 1 if failed else 0
+
+
+def _verdict(row: CheckRow) -> str:
+    if row.skip is not None:
+        return f"skip ({row.skip})"
+    if row.flake:
+        flake = f"{_percent(row.baseline_flake_rate)} -> {_percent(row.current_flake_rate)} flake"
+        return f"flake regression ({flake})"
+    if row.failed:
+        return "regressed"
+    delta = row.delta or 0.0
+    if delta < 0:
+        return "improved"
+    if delta == 0:
+        return "stable"
+    return "within threshold"
+
+
 def _percent(rate: float | None) -> str:
     return "-" if rate is None else f"{rate:.0%}"
 
@@ -168,8 +201,18 @@ def _minutes(seconds: float | None) -> str:
     return "-" if seconds is None else f"{seconds / 60:.1f}m"
 
 
+def _signed_minutes(seconds: float | None) -> str:
+    return "-" if seconds is None else f"{seconds / 60:+.1f}m"
+
+
 def _ci(args: argparse.Namespace) -> int:
-    return {"refresh": _refresh, "rank": _rank, "steps": _steps, "snapshot": _snapshot}[args.operation](args)
+    return {
+        "refresh": _refresh,
+        "rank": _rank,
+        "steps": _steps,
+        "snapshot": _snapshot,
+        "check": _check,
+    }[args.operation](args)
 
 
 def register[P: argparse.ArgumentParser](commands: argparse._SubParsersAction[P]) -> None:
@@ -225,3 +268,17 @@ def register[P: argparse.ArgumentParser](commands: argparse._SubParsersAction[P]
         help="write public repositories' CI aggregates and fleet-wide totals to fleet/ci/v1/index.json",
     )
     window(snapshot)
+    check = operations.add_parser(
+        "check",
+        epilog="Examples:\n  repomod ci check --baseline fleet/ci/v1/index.json",
+        help="fail when a repository's default-branch time-to-green p90 regresses beyond the threshold",
+        description=(
+            "Compare the newest dataset with a committed snapshot. A sufficient repository fails when its "
+            "default-branch time-to-green p90 rises by more than the larger of 20% or 2 minutes. A rise is "
+            "reported as a flake regression instead when it is no larger than the increase in flake rate "
+            "applied to the baseline p90, because added rerun wait explains it. Repositories absent from "
+            "either side, or without a sufficient default-branch sample or p90, are skipped with a reason."
+        ),
+    )
+    check.add_argument("--baseline", required=True, type=Path, metavar="PATH", help="committed CI snapshot (required)")
+    check.add_argument("--data", type=Path, metavar="PATH", help="dataset directory (default: newest)")

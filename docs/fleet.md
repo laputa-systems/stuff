@@ -493,6 +493,16 @@ These commands read the newest dataset offline:
       commits.
   - Visibility comes from the collector's dataset; a repository without a recorded `public`
     visibility is treated as private.
+- `uv run repomod ci check --baseline PATH [--data PATH]` compares a committed snapshot (schema 3)
+  with the newest dataset, or `--data`, and exits non-zero when a sufficient repository's
+  default-branch time-to-green p90 rises by more than the larger of 20% or 2 minutes. Exactly 20%
+  or 2 minutes is allowed.
+  - It prints baseline, current and delta per repository. Repositories absent from the baseline or
+    the dataset, insufficient on either side, or without a p90 are skipped with a reason.
+  - A rise beyond the threshold is reported as a flake regression, not a failure, when it is no
+    larger than `(current flake rate - baseline flake rate) * baseline p90`: the added flaky share
+    at the baseline tail cost is enough to explain it, so the repository needs a flake fix rather
+    than a speed fix. A larger rise still fails, even when the flake rate also rose.
 
 ## Push
 

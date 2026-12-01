@@ -7,11 +7,13 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from repomod.upgrades.values import items, table, text
+from repomod.upgrades.values import integer, items, table, text
 
 SNAPSHOT_SCHEMA = 3
 MIN_COMMITS = 5
 FALLBACK_DAYS = 30
+REGRESSION_RATIO = 0.20
+REGRESSION_FLOOR_SECONDS = 120.0
 _COUNTED = frozenset({"success", "failure"})
 
 
@@ -139,6 +141,44 @@ class RepositoryCI:
             "runner_minutes": _round(self.runner_minutes),
             "critical_job": critical,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class SnapshotRepository:
+    repository: str
+    sufficient: bool
+    time_to_green_p90: float | None
+    flake_rate: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class CheckRow:
+    repository: str
+    baseline_p90: float | None
+    current_p90: float | None
+    baseline_flake_rate: float | None
+    current_flake_rate: float | None
+    skip: str | None = None
+    flake: bool = False
+
+    @property
+    def delta(self) -> float | None:
+        if self.baseline_p90 is None or self.current_p90 is None:
+            return None
+        return self.current_p90 - self.baseline_p90
+
+    @property
+    def threshold(self) -> float | None:
+        if self.baseline_p90 is None:
+            return None
+        return max(self.baseline_p90 * REGRESSION_RATIO, REGRESSION_FLOOR_SECONDS)
+
+    @property
+    def failed(self) -> bool:
+        delta, threshold = self.delta, self.threshold
+        if self.skip is not None or self.flake or delta is None or threshold is None:
+            return False
+        return delta > threshold
 
 
 def load_dataset(path: Path) -> Dataset:
@@ -276,6 +316,90 @@ def snapshot(
             entry.repository: entry.to_json(with_urls=False) for entry in entries if entry.repository in visible
         },
     }
+
+
+def load_snapshot(path: Path) -> Mapping[str, SnapshotRepository]:
+    document = table(json.loads(path.read_text(encoding="utf-8")))
+    if document.get("schema") != SNAPSHOT_SCHEMA:
+        raise ValueError(f"{path}: not a CI snapshot (expected schema {SNAPSHOT_SCHEMA})")
+    raw = document.get("repositories")
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path}: CI snapshot has no repositories table")
+    repositories: dict[str, SnapshotRepository] = {}
+    for name, entry in raw.items():
+        if not isinstance(name, str):
+            raise ValueError(f"{path}: malformed CI snapshot entry {name!r}")
+        repositories[name] = _snapshot_repository(path, name, entry)
+    return repositories
+
+
+def check(baseline: Mapping[str, SnapshotRepository], current: Iterable[RepositoryCI]) -> tuple[CheckRow, ...]:
+    measured = {item.repository: item for item in current}
+    return tuple(
+        _check_repository(name, baseline.get(name), measured.get(name))
+        for name in sorted(set(baseline) | set(measured))
+    )
+
+
+def _check_repository(
+    name: str, baseline: SnapshotRepository | None, current: RepositoryCI | None
+) -> CheckRow:
+    baseline_p90 = baseline.time_to_green_p90 if baseline is not None else None
+    baseline_flake = baseline.flake_rate if baseline is not None else None
+    current_p90 = current.default_branch.time_to_green_p90 if current is not None else None
+    current_flake = current.default_branch.flake_rate if current is not None else None
+    skip = _skip_reason(baseline, current)
+    flake = False
+    if skip is None and baseline is not None and baseline_p90 is not None and current_p90 is not None:
+        delta = current_p90 - baseline_p90
+        if delta > max(baseline_p90 * REGRESSION_RATIO, REGRESSION_FLOOR_SECONDS):
+            flake = _flake_explained(baseline_flake, current_flake, baseline_p90, delta)
+    return CheckRow(name, baseline_p90, current_p90, baseline_flake, current_flake, skip, flake)
+
+
+def _skip_reason(baseline: SnapshotRepository | None, current: RepositoryCI | None) -> str | None:
+    if baseline is None:
+        return "absent from baseline"
+    if current is None:
+        return "absent from dataset"
+    if not baseline.sufficient:
+        return "insufficient baseline"
+    if baseline.time_to_green_p90 is None:
+        return "no baseline p90"
+    if not current.sufficient:
+        return "insufficient current window"
+    if current.default_branch.time_to_green_p90 is None:
+        return "no current p90"
+    return None
+
+
+def _flake_explained(
+    baseline_flake_rate: float | None, current_flake_rate: float | None, baseline_p90: float, delta: float
+) -> bool:
+    added = (current_flake_rate or 0.0) - (baseline_flake_rate or 0.0)
+    return delta <= added * baseline_p90
+
+
+def _snapshot_repository(path: Path, name: str, raw: object) -> SnapshotRepository:
+    entry = table(raw)
+    default = entry.get("default_branch")
+    sufficient = entry.get("sufficient")
+    if not isinstance(default, dict) or not isinstance(sufficient, bool) or integer(default.get("flaky")) is None:
+        raise ValueError(f"{path}: malformed CI snapshot entry {name}")
+    return SnapshotRepository(
+        name,
+        sufficient,
+        _optional_seconds(path, name, default.get("time_to_green_p90_seconds")),
+        _optional_seconds(path, name, default.get("flake_rate")),
+    )
+
+
+def _optional_seconds(path: Path, name: str, value: object) -> float | None:
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{path}: malformed CI snapshot entry {name}")
+    return float(value)
 
 
 def percentile(values: Sequence[float], rank_percent: int) -> float | None:

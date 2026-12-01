@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import datetime as dt
 import json
 from collections.abc import Mapping
 from pathlib import Path
 
+import pytest
+
 from repomod import ci
+from repomod.cli import main
 
 type Records = list[dict[str, object]]
 
@@ -72,6 +76,48 @@ def _job(identifier: int, run_id: int, name: str, created: str, started: str, co
 
 def _commits(prefix: str, count: int, *, day: str, first_id: int) -> Records:
     return [_run(first_id + index, f"{prefix}{index}", "10:00:00", "10:10:00", day=day) for index in range(count)]
+
+
+def _green_commits(prefix: str, seconds: int, *, first_id: int = 1) -> Records:
+    start = dt.datetime(2026, 11, 10, 10, 0)
+    created = start.strftime("%H:%M:%S")
+    completed = (start + dt.timedelta(seconds=seconds)).strftime("%H:%M:%S")
+    return [_run(first_id + index, f"{prefix}{index}", created, completed) for index in range(ci.MIN_COMMITS)]
+
+
+def _flaky_commit(identifier: int, sha: str) -> Records:
+    return [
+        _run(identifier, sha, "10:00:00", "10:00:01", conclusion="failure", attempt=1),
+        _run(identifier + 1, sha, "10:00:00", "10:00:02", conclusion="success", attempt=2),
+    ]
+
+
+def _baseline(
+    path: Path,
+    repositories: Mapping[str, tuple[bool, float | None, float | None]],
+    *,
+    schema: object = ci.SNAPSHOT_SCHEMA,
+) -> Path:
+    document = {
+        "schema": schema,
+        "repositories": {
+            name: {
+                "sufficient": sufficient,
+                "default_branch": {
+                    "time_to_green_p90_seconds": p90,
+                    "flaky": 0 if flake_rate is None else round(flake_rate * ci.MIN_COMMITS),
+                    "flake_rate": flake_rate,
+                },
+            }
+            for name, (sufficient, p90, flake_rate) in repositories.items()
+        },
+    }
+    path.write_text(json.dumps(document), encoding="utf-8")
+    return path
+
+
+def _check(baseline: Path, dataset: Path) -> int:
+    return main(["ci", "check", "--baseline", str(baseline), "--data", str(dataset)])
 
 
 def test_time_to_green_spans_every_workflow_of_a_commit_per_event(tmp_path: Path) -> None:
@@ -290,3 +336,164 @@ def test_days_narrows_the_window(tmp_path: Path) -> None:
 
     assert (whole.default_branch.count, whole.window_days) == (8, 30)
     assert (recent.default_branch.count, recent.window_days) == (5, 7)
+
+
+def test_check_passes_a_stable_repository(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    baseline = _baseline(tmp_path / "baseline.json", {"acme/app": (True, 600.0, 0.0)})
+    dataset = _write(tmp_path, "fleet", "2026-12-01", {"acme/app": (_green_commits("a", 600), [])})
+
+    assert _check(baseline, dataset) == 0
+
+    output = capsys.readouterr().out
+    assert "acme/app" in output
+    assert "stable" in output
+
+
+def test_check_passes_an_improvement(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    baseline = _baseline(tmp_path / "baseline.json", {"acme/app": (True, 1200.0, 0.0)})
+    dataset = _write(tmp_path, "fleet", "2026-12-01", {"acme/app": (_green_commits("a", 600), [])})
+
+    assert _check(baseline, dataset) == 0
+
+    assert "improved" in capsys.readouterr().out
+
+
+def test_check_fails_a_rise_beyond_the_threshold(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    baseline = _baseline(tmp_path / "baseline.json", {"acme/app": (True, 600.0, 0.0)})
+    dataset = _write(tmp_path, "fleet", "2026-12-01", {"acme/app": (_green_commits("a", 780), [])})
+
+    assert _check(baseline, dataset) == 1
+
+    captured = capsys.readouterr()
+    assert "regressed" in captured.out
+    assert "+3.0m" in captured.out
+    assert "1 CI regression(s)" in captured.err
+
+
+def test_check_passes_a_rise_under_both_thresholds(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    baseline = _baseline(tmp_path / "baseline.json", {"acme/app": (True, 600.0, 0.0)})
+    dataset = _write(tmp_path, "fleet", "2026-12-01", {"acme/app": (_green_commits("a", 660), [])})
+
+    assert _check(baseline, dataset) == 0
+
+    assert "within threshold" in capsys.readouterr().out
+
+
+def test_check_allows_a_rise_of_exactly_two_minutes(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    baseline = _baseline(tmp_path / "baseline.json", {"acme/app": (True, 600.0, 0.0)})
+    dataset = _write(tmp_path, "fleet", "2026-12-01", {"acme/app": (_green_commits("a", 720), [])})
+
+    assert _check(baseline, dataset) == 0
+
+    assert "within threshold" in capsys.readouterr().out
+
+
+def test_check_reports_a_flake_explained_rise(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    baseline = _baseline(tmp_path / "baseline.json", {"acme/app": (True, 600.0, 0.0)})
+    runs = (
+        _green_commits("g", 840)[:2] + _flaky_commit(10, "c") + _flaky_commit(20, "d") + _flaky_commit(30, "e")
+    )
+    dataset = _write(tmp_path, "fleet", "2026-12-01", {"acme/app": (runs, [])})
+
+    assert _check(baseline, dataset) == 0
+
+    output = capsys.readouterr().out
+    assert "flake regression" in output
+    assert "0% -> 60% flake" in output
+
+
+def test_check_fails_a_large_rise_with_only_a_small_flake_increase(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    baseline = _baseline(tmp_path / "baseline.json", {"acme/app": (True, 600.0, 0.0)})
+    runs = _green_commits("g", 1800)[:4] + _flaky_commit(10, "c")
+    dataset = _write(tmp_path, "fleet", "2026-12-01", {"acme/app": (runs, [])})
+
+    assert _check(baseline, dataset) == 1
+
+    output = capsys.readouterr().out
+    assert "regressed" in output
+    assert "flake regression" not in output
+
+
+def test_check_skips_repositories_missing_from_either_side(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    baseline = _baseline(tmp_path / "baseline.json", {"acme/old": (True, 600.0, 0.0)})
+    dataset = _write(tmp_path, "fleet", "2026-12-01", {"acme/new": (_green_commits("n", 600), [])})
+
+    assert _check(baseline, dataset) == 0
+
+    output = capsys.readouterr().out
+    assert "skip (absent from baseline)" in output
+    assert "skip (absent from dataset)" in output
+
+
+def test_check_skips_insufficient_repositories(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    baseline = _baseline(
+        tmp_path / "baseline.json",
+        {"acme/quiet": (True, 600.0, 0.0), "acme/thin-baseline": (False, 600.0, None)},
+    )
+    dataset = _write(
+        tmp_path,
+        "fleet",
+        "2026-12-01",
+        {
+            "acme/quiet": (_green_commits("q", 600)[:2], []),
+            "acme/thin-baseline": (_green_commits("t", 600), []),
+        },
+    )
+
+    assert _check(baseline, dataset) == 0
+
+    output = capsys.readouterr().out
+    assert "skip (insufficient current window)" in output
+    assert "skip (insufficient baseline)" in output
+
+
+def test_check_rejects_a_mismatched_schema(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    baseline = _baseline(tmp_path / "baseline.json", {"acme/app": (True, 600.0, 0.0)}, schema=2)
+    dataset = _write(tmp_path, "fleet", "2026-12-01", {"acme/app": (_green_commits("a", 600), [])})
+
+    assert _check(baseline, dataset) == 2
+
+    assert "expected schema 3" in capsys.readouterr().err
+
+
+def test_check_rejects_a_malformed_snapshot_entry(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    baseline = tmp_path / "baseline.json"
+    baseline.write_text(
+        json.dumps(
+            {
+                "schema": 3,
+                "repositories": {
+                    "acme/app": {
+                        "sufficient": True,
+                        "default_branch": {
+                            "time_to_green_p90_seconds": "slow",
+                            "flaky": 0,
+                            "flake_rate": 0.0,
+                        },
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    dataset = _write(tmp_path, "fleet", "2026-12-01", {"acme/app": (_green_commits("a", 600), [])})
+
+    assert _check(baseline, dataset) == 2
+
+    assert "malformed CI snapshot entry acme/app" in capsys.readouterr().err
