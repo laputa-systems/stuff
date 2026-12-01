@@ -447,5 +447,6 @@ voxl = { gap = "unmodified upstream fork; help has no owned-tool footer" }
 "joshuarli/discover" = "web application; its support link belongs in the app, not a command"
 "joshuarli/bleep" = "browser-based latency monitor deployed to Cloudflare and Vercel; it installs no command"
 "joshuarli/extensions" = "browser extensions without a command-line interface"
+"joshuarli/iac" = "deployed-infrastructure repository whose iac command runs from its checkout; usr installs no iac launcher"
 "joshuarli/niceforge" = "self-hosted forge and CI services run from a checkout; no installed command"
 "laputa-systems/laputa" = "operating-system image; the commands it ships belong to their own producers"
