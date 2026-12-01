@@ -9,8 +9,8 @@ or limits on language features such as `@ptrCast`. Each repository keeps its own
 | ID | Area | Requirement |
 | --- | --- | --- |
 | Z1 | Toolchain | `.zig-version` is exactly `0.17.1`, and `minimum_zig_version` in `build.zig.zon` matches it. A single-file project without `build.zig` needs only `.zig-version`. |
-| Z1a | CI toolchain | Each `mlugg/setup-zig` step omits `version:` or sets it to the pinned version. Any other Zig install uses the pinned version and verifies a checksum. |
-| Z1b | CI caches | A Zig cache key contains the pinned version or `hashFiles('build.zig.zon')`. |
+| Z1a | CI toolchain | Pin the approved `laputa-systems/zig-build` release in `tools.lock.json` and install it with the pinned `laputa-systems/buildlib/setup` action. Offline consumers may bundle the pinned release archives and verify their digests at launch. |
+| Z1b | CI caches | A Zig cache key includes the compiler release pin and, for dependency caches, `hashFiles('build.zig.zon')`. |
 | Z2 | Dependencies | Each remote dependency has an immutable URL and a `.hash`. `build.zig.zon` declares `.fingerprint` and explicit `.paths`. A build step fetches outside the Zig package manager only with a verified checksum. |
 | Z3 | Formatting | No workflow, Makefile, or hook runs `zig fmt`, including `zig fmt --check`. The fleet `no-formatters` rule applies without a Zig exception. |
 | Z4 | Entry points | The root Makefile defines `make test` and `make lint` as thin wrappers over the repository's `zig build` gates. `make lint` runs a compile or static check, never a formatter. |
@@ -19,12 +19,12 @@ or limits on language features such as `@ptrCast`. Each repository keeps its own
 
 ## Toolchain resolution
 
-`mlugg/setup-zig` reads `minimum_zig_version` from `build.zig.zon` when `version:` is empty. If it
-cannot read that value, it falls back to the latest tagged release, so a job that omits `version:`
-must run with `build.zig.zon` in its working directory.
-
-The action defines no version output. A cache key therefore cannot read the resolved version from
-the setup step. Use `hashFiles('build.zig.zon')` when the workflow does not state the version.
+The version in `.zig-version` is the language and standard library version.
+The tools lock identifies the compiler build by producer, release tag and
+archive digest. The [owned tool setup](fleet.md#acquiring-owned-tools)
+installs the matching archive and adds its `bin` directory to `PATH`.
+When caching compilation, include the tools lock hash in the cache key and
+restore prefixes so recompiling the same Zig version uses a separate cache.
 
 ## Repository-owned gates
 
