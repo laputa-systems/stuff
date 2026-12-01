@@ -41,8 +41,10 @@ This is the single plan for this repository: all current and future work, and th
 - Manual compile-cache rollout: merged and measured are `ast-grep#4`, `kbvm#4`, `view#2`, `jaq#20`,
   `ish#58` (lint), `deser#13`, `tansu#48` (lint), `lz#23` (lint), `loc#41` (lint), `mdevd-rs#35`,
   `oxish#6`, `zstd-rs#4`, `doas-rs#26`, `shck#44`, `ish#59`, and `stuff#203`. `stats#54` and
-  `shadowdriver#12` stay open on pre-existing TypeScript lint/test and Chromium failures on main,
-  not the cache wiring; `img#25` is parked with its measurement. Untouched: `voxl` (upstream Nix CI,
+  `shadowdriver#12` stay open on TypeScript lint and deployment-signal tests and Chromium
+  DevTools startup timeouts, respectively. Stats master `62065ad0c` reproduces the
+  native-series lint error and deployment-signal fixture failures. `img#25` is parked with its
+  measurement. Untouched: `voxl` (upstream Nix CI,
   no fleet toolchain), `xsh` (its `xsht lint` fails on `empty-sentinel` notes before a cache
   measurement can run), and `asterinas` (exempt upstream dev image). `cargo-mutants` has no
   pull-request workflow; `ctrs` and `kache` stay manual by policy.
@@ -53,20 +55,22 @@ This is the single plan for this repository: all current and future work, and th
   only by an explicit `setup-kache` run. Filed in `joshuarli/usr` as `USR-170`.
 - CI3 complete: `cache-read-without-write` (6 findings), `pytest-parallel` (2), and
   `python-network-tests` (9) landed with fixture tests. CI7 landed with snapshot schema 3 and
-  flake-rate columns; the collector attempt fix is `joshuarli/github-actions-report#2`. CI5's
-  `repomod ci check --baseline` landed in `df2842bda17` but is not wired into Stuff CI until the
-  collector supplies flake evidence.
+  flake-rate columns. [Stuff #206](https://github.com/laputa-systems/stuff/pull/206) landed
+  CI5's public snapshot check. The workflow compares proposed snapshots with the pull request base
+  and passed its first hosted run.
 - Owned Zig rollout uses the approved `zig-build` release `9572e4f3f443`. TensorFold and zzz
   passed hosted CI with the pinned toolchain and merged. Big-pile-of-zig's offline launcher,
   Makefile gates, and CI migration are in [big-pile-of-zig #1](https://github.com/joshuarli/big-pile-of-zig/pull/1).
-  Local macOS tests and lint passed with OpenSSL and the owned Python. Hosted native qualification remains open.
+  Local macOS tests, lint, and the relocated consumer gate passed. Hosted x86-64 refused the
+  isolation gate's UID map on the bare runner. The next run uses the native container harness
+  on both Linux architectures and keeps the pinned Python on the macOS offline gate's path.
   Ghostty needs the ARM NEON resource header fix in [zig-build #3](https://github.com/laputa-systems/zig-build/pull/3)
   and its qualified replacement release. A local Ghostty lint build passed with the candidate headers.
-- The public snapshot comparison gate is in [Stuff #206](https://github.com/laputa-systems/stuff/pull/206).
-  Refresh the fleet data with `uv run repomod ci refresh` using the attempt-aware collector
-  (`github-actions-report@1d14104`). The collector pauses at the reserved API quota.
-- Last accepted repomod revision `df2842bda17`; `make repomod-lint` and `make repomod-test` pass
-  (1967 passed, 5 skipped). The iac owned-tool failure is fixed in `7916f4d8901`.
+- Refresh the fleet data with `uv run repomod ci refresh` using the attempt-aware collector
+  (`github-actions-report@1d14104`). The refresh paused at the reserved API quota. The new
+  windows retain failed attempts and successful reruns for the same workflow run.
+- Last accepted repomod revision `c929924bf72`. `make repomod-lint` and `make repomod-test` passed
+  with 1,968 tests and 5 skips. The iac owned-tool failure is fixed in `7916f4d8901`.
 - `.work/` was rebuilt and the collector data is live; `scripts/setup-dev`, `make worker-build`
   and `uv sync` are not needed again unless the environment is lost.
 - NM8 stays open: 24-hour window, guest reboot, then remove the rollback set and old
@@ -157,6 +161,17 @@ State before CI1:
 The CI rows in Sequence. The campaign closes when the ten slowest public repositories each have a merged optimization or a recorded reason none applies, and the regression gate runs in stuff CI.
 
 Carry out Steps 1–4 in order; each names its commands, done condition, and what to record.
+
+### First snapshot dispositions
+
+The ten repositories selected by default-branch time-to-green p90 in the committed first
+snapshot all have a change or a hold. Kache's CI was handled separately. XSH is held on the
+empty-sentinel lint failure. Swift-bylaws and img are held on their recorded cold and warm
+comparisons. Ghostty, Tansu, and Ish have the merged changes listed in Status. Rawzip,
+rust-fontconfig, and View have merged cache changes with job-level evidence.
+[Rawzip #10](https://github.com/laputa-systems/rawzip/pull/10)
+[Fontconfig #5](https://github.com/laputa-systems/rust-fontconfig/pull/5)
+[View #2](https://github.com/joshuarli/view/pull/2)
 
 ### Rules for this work
 
