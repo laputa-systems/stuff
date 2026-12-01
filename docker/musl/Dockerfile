@@ -27,12 +27,13 @@ RUN apk add --no-cache \
     libgcc=15.2.0-r5 \
     make=4.4.1-r4 \
     musl-dev=1.2.6-r3 \
-    openssl=3.5.9-r1 \
     pax-utils=1.3.9-r1 \
-    python3=3.14.10-r2 \
     tar=1.35-r5 \
     tzdata=2026f-r0 \
     xz=5.8.4-r0
+
+COPY --from=oci.17166969.xyz/owned-tools@sha256:1a023331b62335ec0929d75f884501d4dd67c6a5f50e75dc731acfdacd75cdfe /opt/laputa/cpython /opt/laputa/cpython
+RUN ln -s /opt/laputa/cpython/bin/python3 /usr/bin/python3
 
 RUN ar rcs /usr/lib/libutil.a
 
