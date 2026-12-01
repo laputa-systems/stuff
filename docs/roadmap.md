@@ -63,7 +63,8 @@ This is the single plan for this repository: all current and future work, and th
   The revised qualifier probes inner isolation before running tests and scopes the AppArmor
   exception to the qualification container. The admission timeout reproduced with two CPUs under
   `taskset`; concurrent dispatch passed that assertion 10 times and the 49 native Linux ARM net
-  tests. The updated pull request requires both Linux targets. macOS qualification is opt-in.
+  tests. The pull request landed at `bbf3554d` with both hosted Linux targets still running.
+  macOS qualification is opt-in.
   [Zig-build #3](https://github.com/laputa-systems/zig-build/pull/3) merged at `48e156f9b7f5`
   after all three native packaging jobs passed. The extracted macOS package passes the ARM NEON
   compiler and translator fixtures. Ghostty adoption needs the qualified replacement release.
@@ -82,10 +83,15 @@ This is the single plan for this repository: all current and future work, and th
   merged with green Linux CI and protocol parity. Its workspace tests on macOS run on demand and
   are required by the release runbook.
 - [Shadowdriver #12](https://github.com/joshuarli/shadowdriver/pull/12) restores hosted Chromium
-  startup with an AppArmor profile scoped to the verified runner executable. Hosted tests and lint
-  passed on the cold run, which saved the compiler store. Two warm attempts restored it and then
-  failed during a Python test's Chromium startup. The latest pull request head reports Chromium's
-  log on failure.
+  startup with an AppArmor profile scoped to the verified runner executable. The cold run passed
+  and saved the compiler store. Two warm attempts restored it and then
+  failed during a Python test's Chromium startup. A warm run with failure-only browser logging passed.
+  The next run reached a separate backoff assertion affected by rounding when subtracting two clock
+  timestamps. The final head compares the exact capped deadline with a fixed clock. It restored
+  and saved the compiler store and passed hosted lint and tests before merge.
+- [XSH #29](https://github.com/laputa-systems/xsh/pull/29) landed at `3b22d0a44` after merging
+  current master and clearing six additional lint findings. Full local lint reported zero findings.
+  The hosted Linux jobs and their cache save are still in verification.
   [XSH #29](https://github.com/laputa-systems/xsh/pull/29) clears lint and adds Kache to both Linux jobs.
   A local pinned-container probe recorded a hit across two offline Cargo builds.
 - Refresh the fleet data with `uv run repomod ci refresh` using the attempt-aware collector
