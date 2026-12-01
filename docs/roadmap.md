@@ -46,10 +46,11 @@ This is the single plan for this repository: all current and future work, and th
   no fleet toolchain), `xsh` (its `xsht lint` fails on `empty-sentinel` notes before a cache
   measurement can run), and `asterinas` (exempt upstream dev image). `cargo-mutants` has no
   pull-request workflow; `ctrs` and `kache` stay manual by policy.
-- `~/usr` sync treats the installed kache as current from its `.kache-release` record, so
-  `release-1a57ddd857c` is not installed on the host; consumers take it from buildlib. The host
-  installation stays a gap until the sync task compares its record with the newest release; an
-  explicit `setup-kache --version release-1a57ddd857c` bypasses the sync ownership lease.
+- The host kache is installed at `release-1a57ddd857c` (`setup-kache --version <tag> --force`
+  needs the full 40-character tag; the abbreviated tag 404s). `~/usr` sync does not find that on
+  its own: it treats an installed kache as current when `.kache-release` matches the installed
+  digests, without comparing the record against the newest release, so a new release is installed
+  only by an explicit `setup-kache` run. Filed in `joshuarli/usr` as `USR-170`.
 - CI3 complete: `cache-read-without-write` (6 findings), `pytest-parallel` (2), and
   `python-network-tests` (9) landed with fixture tests. CI7 landed with snapshot schema 3 and
   flake-rate columns; the collector attempt fix is `joshuarli/github-actions-report#2`. CI5's
