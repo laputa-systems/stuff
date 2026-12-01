@@ -4,115 +4,17 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-- Winding down STUF-148. Preserve in-flight work and stop launching migration slices.
-- Immediate work starts with [STUF-148 in the backlog](../TODO.md#stuf-148--p1--remove-openssl-from-fleet-products-images-and-ordinary-ci).
-  Qualify an independent rustls test peer in Big-pile-of-zig before rolling the OpenSSL removal
-  through shared images and their consumers. `node-build` and the OpenSSL bundled in its Node
-  artifact have a temporary exception. Keep reference comparisons in explicit workflows.
-- Resumed 2026-12-01. Active: CI optimization. CI1 is done: the collector wrote all 100
-  repositories under `.work/ci-report/data/fleet-2026-11-25-2026-12-02`, `repomod ci rank --limit 25`
-  and `repomod ci snapshot` ran, and `fleet/ci/v1/index.json` is committed alone in `e16f8246fab`
-  (91 public repositories, 71 with enough data, fleet default-branch time to green p50 123 s and p90
-  350 s, pull-request p90 498 s, 94,590 runner-minutes). The five slowest are `joshuarli/kache`
-  (104.2m), `laputa-systems/xsh` (55.3m), `laputa-systems/rawzip` (43.6m), `joshuarli/swift-bylaws`
-  (42.9m), and `laputa-systems/rust-fontconfig` (42.9m). This snapshot's flake columns are zero
-  (the dataset predates `joshuarli/github-actions-report#2`, merged in `1d14104c6ceed`); the next
-  snapshot gets flake data.
-- CI6 complete: all 30 auto-fixable repositories are merged with measured cold/warm caches.
-  `ptytest`, `diff-pretty`, and `fastermod` needed `.github/workflows/lint.yml` added to their
-  mutation gate's `irrelevant` list; 27 other repositories still vendor the same gate template and
-  need one fleet-wide fix the next time a PR edits a non-gate workflow. The 27 buildlib exemptions
-  were removed in `f667bff0fe0`.
-- CI4 rollout: `play#32`, `tansu#47`, `lz#24`, `loc#42`, `doas-rs#26`, and `ish#59` are merged with
-  measured cold/warm caches. `ish#59` first needed `e7ab968c01`, which stopped the fdu-scan
-  newest-mtime walk from treating `.` and `..` as children; the two `ls::tests` directory-age
-  failures were a real Linux bug, not flakiness. `shck#44` (`ccae74919c3`) and `stuff#203`
-  (`c6e2c21d53b`) are also merged; `stuff#203` needed `e9ab6b0741f`, which made the lint rule report
-  the real `Makefile` entry name instead of the lowercase spelling (four tests were red on Linux
-  only). `img#25` is parked: the store restores and compilation is faster, but the macOS job total
-  was slower in both warm samples because of the `benchmark_verify` runtime, so it stays open with
-  the three-sample measurement. `swift-bylaws#1` was closed (527 MiB restored, warm 34 s slower
-  because llbuild recompiles first-party targets).
-- The `tansu#47` warm failure was a kache build-script bug: a declared `SQLITE3_LIB_DIR` was
-  recorded as the literal `${KACHE_ENV}` in the replayed link search, so rustc got
-  `-L '${KACHE_ENV}'` and could not find `libsqlite3.a`. `joshuarli/kache#200` is merged
-  (`046f358287e`) and released in `release-1a57ddd857c`; `98127dce260` approves it in
-  `fleet/policy/tools-lock.toml`, and `repomod fix --rule tools-lock` opened 46 consumer bumps.
-  The Smolith bump merged with the HTTP/2 fixture and ledger fixes. Shadowdriver's remaining
-  automatic fixes in `shadowdriver#11` now concern its Python package. `tansu#50` pins Alpine
-  openssl `3.5.9-r2` after `-r1` disappeared and
-  blocked the tansu bump. The temporary `KACHE_BUILD_SCRIPT_CACHE=0` workaround is removed in
-  `ish#61`, `lz#26`, `loc#44`, `doas-rs#28`, `shck#46`, `stuff#205`, and `tansu#51`; `tansu#51`'s
-  green container check is the release verification for the replay path.
-- Manual compile-cache rollout: merged and measured are `ast-grep#4`, `kbvm#4`, `view#2`, `jaq#20`,
-  `ish#58` (lint), `deser#13`, `tansu#48` (lint), `lz#23` (lint), `loc#41` (lint), `mdevd-rs#35`,
-  `oxish#6`, `zstd-rs#4`, `doas-rs#26`, `shck#44`, `ish#59`, and `stuff#203`.
-  `img#25` is parked with its measurement. Untouched: `voxl` (upstream Nix CI,
-  no fleet toolchain) and `asterinas` (exempt upstream dev image). `cargo-mutants` has no
-  pull-request workflow; `ctrs` and `kache` stay manual by policy.
-- The host kache is installed at `release-1a57ddd857c` (`setup-kache --version <tag> --force`
-  needs the full 40-character tag; the abbreviated tag 404s). `~/usr` sync does not find that on
-  its own: it treats an installed kache as current when `.kache-release` matches the installed
-  digests, without comparing the record against the newest release, so a new release is installed
-  only by an explicit `setup-kache` run. Filed in `joshuarli/usr` as `USR-170`.
-- CI3 complete: `cache-read-without-write` (6 findings), `pytest-parallel` (2), and
-  `python-network-tests` (9) landed with fixture tests. CI7 landed with snapshot schema 3 and
-  flake-rate columns. [Stuff #206](https://github.com/laputa-systems/stuff/pull/206) landed
-  CI5's public snapshot check. The workflow compares proposed snapshots with the pull request base
-  and passed its first hosted run.
-- Owned Zig rollout uses the approved `zig-build` release `9572e4f3f443`. TensorFold and zzz
-  passed hosted CI with the pinned toolchain and merged. Big-pile-of-zig's offline launcher,
-  Makefile gates, and CI migration are in [big-pile-of-zig #1](https://github.com/joshuarli/big-pile-of-zig/pull/1).
-  Local macOS tests, lint, and offline verification passed. The initial hosted Linux runs failed
-  mount propagation and timed out in network admission. AMD64 also crashed in the JSON suite.
-  The revised qualifier probes inner isolation before running tests and scopes the AppArmor
-  exception to the qualification container. The admission timeout reproduced with two CPUs under
-  `taskset`; concurrent dispatch passed that assertion 10 times and the 49 native Linux ARM net
-  tests. The pull request landed at `bbf3554d`. Both hosted Linux targets passed isolation and
-  the full suite, with the same Git tree `379bc40dc6af` as the landed revision. This closes STUF-145.
-  macOS qualification is opt-in. [Hosted Linux qualification](https://github.com/joshuarli/big-pile-of-zig/actions/runs/46712932160)
-  [Zig-build #3](https://github.com/laputa-systems/zig-build/pull/3) merged at `48e156f9b7f5`
-  after all three native packaging jobs passed. The extracted macOS package passes the ARM NEON
-  compiler and translator fixtures. Ghostty adoption needs the qualified replacement release.
-- [Stuff #207](https://github.com/laputa-systems/stuff/pull/207) applies the fleet's opt-in
-  macOS policy. Ordinary CI runs its Linux jobs and the release workflow requires macOS
-  qualification of the release commit. [TensorFold #3](https://github.com/joshuarli/tf/pull/3)
-  makes its macOS checks available through a pull request label, manual dispatch, and reusable workflows.
-  [TensorFold #4](https://github.com/joshuarli/tf/pull/4) lets both reusable checks run in the same
-  release workflow. [Ghostty `1ddd2b9245`](https://github.com/joshuarli/ghostty/commit/1ddd2b9245)
-  makes lint and tests manual and requires both on the publication commit. [Zig-build #4](https://github.com/laputa-systems/zig-build/pull/4)
-  merged after both Linux packaging checks passed. Its macOS check runs on manual dispatch.
-  Release still rebuilds all three native archives and verifies their locked digests.
-- [Stats #54](https://github.com/joshuarli/stats/pull/54) merged after hosted test, lint, and
-  dashboard checks passed. The native test job restored and saved its compiler store. macOS dashboard
-  snapshots run on demand and gate publication. [Smolith #39](https://github.com/laputa-systems/smolith/pull/39)
-  merged with green Linux CI and protocol parity. Its workspace tests on macOS run on demand and
-  are required by the release runbook.
-- [Shadowdriver #12](https://github.com/joshuarli/shadowdriver/pull/12) restores hosted Chromium
-  startup with an AppArmor profile scoped to the verified runner executable. The cold run passed
-  and saved the compiler store. Two warm attempts restored it and then
-  failed during a Python test's Chromium startup. A warm run with failure-only browser logging passed.
-  The next run reached a separate backoff assertion affected by rounding when subtracting two clock
-  timestamps. The final head compares the exact capped deadline with a fixed clock. It restored
-  and saved the compiler store and passed hosted lint and tests before merge.
-- [XSH #29](https://github.com/laputa-systems/xsh/pull/29) landed at `3b22d0a44` after merging
-  current master and clearing six additional lint findings. Hosted lint passed both attempts with
-  zero findings. The cold attempt saved the compiler store and the warm attempt restored its exact
-  key. The hosted Linux test job is still running.
-  [XSH #29](https://github.com/laputa-systems/xsh/pull/29) clears lint and adds Kache to both Linux jobs.
-  A local pinned-container probe recorded a hit across two offline Cargo builds.
-- Refresh the fleet data with `uv run repomod ci refresh` using the attempt-aware collector
-  (`github-actions-report@1d14104`). The refresh paused at the reserved API quota. The new
-  windows retain failed attempts and successful reruns for the same workflow run.
-- Last accepted repomod revision `c929924bf72`. `make repomod-lint` and `make repomod-test` passed
-  with 1,968 tests and 5 skips. The iac owned-tool failure is fixed in `7916f4d8901`.
-- `.work/` was rebuilt and the collector data is live; `scripts/setup-dev`, `make worker-build`
-  and `uv sync` are not needed again unless the environment is lost.
-- NM8 stays open: 24-hour window, guest reboot, then remove the rollback set and old
-  `/var/lib/openorange` paths (STUF-147 in [TODO.md](../TODO.md)).
-- Needs owner: ghostty `lane/ot7-owned-tools` (then drop the ghostty exemption in
-  `fleet/policy/buildlib.toml`), play#31, zig-build#1, LAP-94. Other open work: OS2's 167
-  warnings, PL2/PL4, the fleet release, UP blockers STUF-142/143.
+- Paused 2026-12-01 during [STUF-148](../TODO.md#stuf-148--p1--remove-openssl-from-fleet-products-images-and-ordinary-ci). The temporary `node-build` exception still covers its bundled OpenSSL. Explicit reference workflows may retain OpenSSL comparisons.
+- Resume with “resume the roadmap.” From the Big-pile-of-zig primary checkout, run `git worktree add .work/wt/stuf148-tls-peer stuf148/tls-peer`, then review the parked entropy fix and rerun its native TLS checks.
+- Stuff's last hosted green revision is `12f195cfd15`. This local handoff has no hosted run. Earlier roadmap status is available with `git show 12f195cfd15:docs/roadmap.md`. The pre-existing Stuff archive branch `archive/stuff-2026-11-30` is outside this migration.
+- **Big-pile-of-zig** `stuf148/tls-peer` is parked at local `e0a745d6`; [PR #2](https://github.com/joshuarli/big-pile-of-zig/pull/2) is at `abfcc534`. Exact pinned Python passed all three macOS TLS 1.2 cases. Hosted lint passed and both Linux jobs were running at pause.
+  The focused Linux build failed before executing the peer on missing libc linkage. The parked fix passed the reduced `./zig test libs/tls/src/entropy.zig -target aarch64-linux-musl -fno-emit-bin` check. Review it and verify native Linux, linked-libc, and macOS cases before updating the PR.
+  From `libs/tls`, build with `../../zig build test-bin -Dcrypto=native`, then run `./zig-out/bin/test --filter='TLS 1.2 client completes,TLS 1.2 client rejects unprotected'` with `TLS_INTEROP_PYTHON` set to the verified interpreter from the target's asset in `.github/tools.lock.json`. Use Alpine 3.23 for the native Linux check. Other OpenSSL peers and installs remain.
+- **Tansu** `stuf148/no-openssl` is parked at `0aa6405ca`, published as [PR #52](https://github.com/joshuarli/tansu/pull/52). Valid and invalid SQLite archives passed local acceptance with owned Python, and hosted lint and Rust tests passed. Hosted check failed the browser note-switching test in `web/ts/e2e/server.test.ts`. Reproduce or retry that check before merge. The browser auth fixture still invokes OpenSSL.
+- **XSH** `stuf148/http-peers` is parked locally at `8c237b8bc0`. The focused `cargo dev gate core/tests/test-curl.xsh core/tests/test-wget.xsh` passed 60 tests with no skips on macOS. Linux and the final standards gate remain open.
+  Fix the new fixture import ordering under Ruff, account for baseline driver lint findings, and integrate current master before publication. The explicit `openssl` and `openssl-dev` test image installs remain.
+- **Musl image** The pinned Alpine base contains `libcrypto3` and `libssl3`. An ARM64 scratch prototype installed signed `tzdata` over HTTPS without those libraries in its final root. It used apk-tools `v3.0.8` with `-Dcrypto_backend=mbedtls -Durl_backend=wget`, Alpine `mbedtls3-dev`, and a downloader using the approved image's Python/Rustls and Alpine CA roots.
+  Reproduce by copying the apk and libapk binaries, musl loader, mbedcrypto, zlib, zstd, CA bundle and Alpine keys into scratch with BusyBox and the owned Python. Verify absence of OpenSSL libraries before `apk --initdb add tzdata`. The default libfetch URL backend requires OpenSSL headers. The fleet CI image still needs its Git, curl and other tool behavior and full dependency closure qualified.
 
 ## Charter
 
