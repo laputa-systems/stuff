@@ -18,21 +18,38 @@ This is the single plan for this repository: all current and future work, and th
   mutation gate's `irrelevant` list; 27 other repositories still vendor the same gate template and
   need one fleet-wide fix the next time a PR edits a non-gate workflow. The 27 buildlib exemptions
   were removed in `f667bff0fe0`.
-- CI4: `play#32`, `tansu#47`, `lz#24`, `loc#42`, and `doas-rs#26` are merged. `swift-bylaws#1`
-  was closed (527 MiB restored, warm 34 s slower because llbuild recompiles first-party targets).
-  The `tansu#47` warm failure was a kache build-script bug: a declared `SQLITE3_LIB_DIR` was recorded
-  as the literal `${KACHE_ENV}` in the replayed link search, so rustc got `-L '${KACHE_ENV}'` and
-  could not find `libsqlite3.a`. `joshuarli/kache#200` is merged (`046f358287e`) with a regression
-  test; until a release ships, the container jobs set `KACHE_BUILD_SCRIPT_CACHE=0`. The next CI4
-  step is a kache release and a fleet tools-lock bump in `fleet/policy/tools-lock.toml` so the
-  workaround can go away. `ish#59` is blocked by the pre-existing `ls::tests` directory-age
-  failures on master.
+- CI4 rollout: `play#32`, `tansu#47`, `lz#24`, `loc#42`, `doas-rs#26`, and `ish#59` are merged with
+  measured cold/warm caches. `ish#59` first needed `e7ab968c01`, which stopped the fdu-scan
+  newest-mtime walk from treating `.` and `..` as children; the two `ls::tests` directory-age
+  failures were a real Linux bug, not flakiness. `shck#44` (`ccae74919c3`) and `stuff#203`
+  (`c6e2c21d53b`) are also merged; `stuff#203` needed `e9ab6b0741f`, which made the lint rule report
+  the real `Makefile` entry name instead of the lowercase spelling (four tests were red on Linux
+  only). `img#25` is parked: the store restores and compilation is faster, but the macOS job total
+  was slower in both warm samples because of the `benchmark_verify` runtime, so it stays open with
+  the three-sample measurement. `swift-bylaws#1` was closed (527 MiB restored, warm 34 s slower
+  because llbuild recompiles first-party targets).
+- The `tansu#47` warm failure was a kache build-script bug: a declared `SQLITE3_LIB_DIR` was
+  recorded as the literal `${KACHE_ENV}` in the replayed link search, so rustc got
+  `-L '${KACHE_ENV}'` and could not find `libsqlite3.a`. `joshuarli/kache#200` is merged
+  (`046f358287e`) and released in `release-1a57ddd857c`; `98127dce260` approves it in
+  `fleet/policy/tools-lock.toml`, and `repomod fix --rule tools-lock` opened 46 consumer bumps.
+  44 are merged; `smolith#39` and `shadowdriver#11` stay open on pre-existing red main, and their
+  lock is the only change. `tansu#50` pins Alpine openssl `3.5.9-r2` after `-r1` disappeared and
+  blocked the tansu bump. The temporary `KACHE_BUILD_SCRIPT_CACHE=0` workaround is removed in
+  `ish#61`, `lz#26`, `loc#44`, `doas-rs#28`, `shck#46`, `stuff#205`, and `tansu#51`; `tansu#51`'s
+  green container check is the release verification for the replay path.
 - Manual compile-cache rollout: merged and measured are `ast-grep#4`, `kbvm#4`, `view#2`, `jaq#20`,
   `ish#58` (lint), `deser#13`, `tansu#48` (lint), `lz#23` (lint), `loc#41` (lint), `mdevd-rs#35`,
-  `oxish#6`, `zstd-rs#4`, and `doas-rs#26`. `stats#54` and `shadowdriver#12` stay open: their cold
-  runs are red for pre-existing TypeScript lint/test and Chromium failures on main, not for the
-  cache wiring. Untouched: `img`, `shck`, `voxl`, `stuff`, `xsh`, `asterinas`; `cargo-mutants` has
-  no pull-request workflow. `ctrs` and `kache` stay manual by policy.
+  `oxish#6`, `zstd-rs#4`, `doas-rs#26`, `shck#44`, `ish#59`, and `stuff#203`. `stats#54` and
+  `shadowdriver#12` stay open on pre-existing TypeScript lint/test and Chromium failures on main,
+  not the cache wiring; `img#25` is parked with its measurement. Untouched: `voxl` (upstream Nix CI,
+  no fleet toolchain), `xsh` (its `xsht lint` fails on `empty-sentinel` notes before a cache
+  measurement can run), and `asterinas` (exempt upstream dev image). `cargo-mutants` has no
+  pull-request workflow; `ctrs` and `kache` stay manual by policy.
+- `~/usr` sync treats the installed kache as current from its `.kache-release` record, so
+  `release-1a57ddd857c` is not installed on the host; consumers take it from buildlib. The host
+  installation stays a gap until the sync task compares its record with the newest release; an
+  explicit `setup-kache --version release-1a57ddd857c` bypasses the sync ownership lease.
 - CI3 complete: `cache-read-without-write` (6 findings), `pytest-parallel` (2), and
   `python-network-tests` (9) landed with fixture tests. CI7 landed with snapshot schema 3 and
   flake-rate columns; the collector attempt fix is `joshuarli/github-actions-report#2`. CI5's
