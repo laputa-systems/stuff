@@ -463,8 +463,9 @@ policy gap. [Upgrade manifest](../fleet/upgrades.toml) [Owned stack integration]
    A hosted canary for installing the published artifacts through `usr` is still open.
 4. **Toolchain.** Zig-build's `build` job uses the LLVM release selected by its producer revision.
    Play's `linux` job downloads the pinned FFmpeg runtime, checks linkage, and runs playback tests.
-   TF still needs hosted selection evidence for the owned Zig release. Big-pile-of-zig still needs
-   to adopt the owned Zig release.
+   TensorFold's `ci` and `lint` jobs install the pinned Zig release through buildlib before
+   running host tests and Metal compile checks. Big-pile-of-zig's offline adoption is tracked in
+   the fleet roadmap.
 5. **Fleet.** Stuff's `rust` job checks that Repomod's tests resolve the Git build from its tool lock
    on Linux and macOS. Repomod's tests exercise policy and repair behavior. The roadmap tracks the
    remaining producer-to-consumer checks.

@@ -145,6 +145,10 @@ reason = "Builds Zig from the ziglang.org source tarball against the owned LLVM;
 consumer = "joshuarli/big-pile-of-zig"
 reason = "Adoption gap, not consumption: ./zig runs only the bundled official archives in toolchain/ and ignores PATH, so the canary must substitute the candidate into toolchain/SHA256SUMS and manifest.json in an isolated worktree"
 
+[[repos."laputa-systems/zig-build".canaries]]
+consumer = "joshuarli/tf"
+reason = "TensorFold's macOS ci and lint jobs install Zig from .github/tools.lock.json through buildlib setup before running the host tests and Metal compile checks"
+
 [repos."laputa-systems/fd"]
 promotion = "tools-lock"
 

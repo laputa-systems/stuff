@@ -56,6 +56,15 @@ This is the single plan for this repository: all current and future work, and th
   flake-rate columns; the collector attempt fix is `joshuarli/github-actions-report#2`. CI5's
   `repomod ci check --baseline` landed in `df2842bda17` but is not wired into Stuff CI until the
   collector supplies flake evidence.
+- Owned Zig rollout uses the approved `zig-build` release `9572e4f3f443`. TensorFold and zzz
+  passed hosted CI with the pinned toolchain and merged. Big-pile-of-zig's offline launcher,
+  Makefile gates, and CI migration are in [big-pile-of-zig #1](https://github.com/joshuarli/big-pile-of-zig/pull/1).
+  Local macOS tests and lint passed with OpenSSL and the owned Python. Hosted native qualification remains open.
+  Ghostty needs the ARM NEON resource header fix in [zig-build #3](https://github.com/laputa-systems/zig-build/pull/3)
+  and its qualified replacement release. A local Ghostty lint build passed with the candidate headers.
+- The public snapshot comparison gate is in [Stuff #206](https://github.com/laputa-systems/stuff/pull/206).
+  Refresh the fleet data with `uv run repomod ci refresh` using the attempt-aware collector
+  (`github-actions-report@1d14104`). The collector pauses at the reserved API quota.
 - Last accepted repomod revision `df2842bda17`; `make repomod-lint` and `make repomod-test` pass
   (1967 passed, 5 skipped). The iac owned-tool failure is fixed in `7916f4d8901`.
 - `.work/` was rebuilt and the collector data is live; `scripts/setup-dev`, `make worker-build`
