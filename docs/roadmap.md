@@ -4,6 +4,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
+- Winding down STUF-148. Preserve in-flight work and stop launching migration slices.
 - Immediate work starts with [STUF-148 in the backlog](../TODO.md#stuf-148--p1--remove-openssl-from-fleet-products-images-and-ordinary-ci).
   Qualify an independent rustls test peer in Big-pile-of-zig before rolling the OpenSSL removal
   through shared images and their consumers. `node-build` and the OpenSSL bundled in its Node
