@@ -61,11 +61,20 @@ This is the single plan for this repository: all current and future work, and th
 - Owned Zig rollout uses the approved `zig-build` release `9572e4f3f443`. TensorFold and zzz
   passed hosted CI with the pinned toolchain and merged. Big-pile-of-zig's offline launcher,
   Makefile gates, and CI migration are in [big-pile-of-zig #1](https://github.com/joshuarli/big-pile-of-zig/pull/1).
-  Local macOS tests, lint, and the relocated consumer gate passed. Hosted x86-64 refused the
-  isolation gate's UID map on the bare runner. The next run uses the native container harness
-  on both Linux architectures and keeps the pinned Python on the macOS offline gate's path.
-  Ghostty needs the ARM NEON resource header fix in [zig-build #3](https://github.com/laputa-systems/zig-build/pull/3)
-  and its qualified replacement release. A local Ghostty lint build passed with the candidate headers.
+  Local macOS tests, lint, and offline verification passed. Both hosted Linux containers
+  failed mount propagation and timed out in the network admission test. AMD64 also crashed in
+  the JSON suite. Diagnose those failures with the original qualifier and retain its isolation checks.
+  [Zig-build #3](https://github.com/laputa-systems/zig-build/pull/3) merged at `48e156f9b7f5`
+  after all three native packaging jobs passed. The extracted macOS package passes the ARM NEON
+  compiler and translator fixtures. Ghostty adoption needs the qualified replacement release.
+- The remaining cache lanes are in hosted verification. [Stats #54](https://github.com/joshuarli/stats/pull/54)
+  passes test and lint with the baseline fixes. Its dashboard retry needs an available `xcode-27` runner.
+  [Smolith #39](https://github.com/laputa-systems/smolith/pull/39) passes protocol parity with the
+  corrected HTTP/2 fixtures and test ledger. Shadowdriver's hosted Chromium refused to start without
+  a usable sandbox. The [follow-up run](https://github.com/joshuarli/shadowdriver/actions/runs/46706823082)
+  tests a profile scoped to the runner's Chromium executable.
+  [XSH #29](https://github.com/laputa-systems/xsh/pull/29) clears lint and adds Kache to both Linux jobs.
+  A local pinned-container probe recorded a hit across two offline Cargo builds.
 - Refresh the fleet data with `uv run repomod ci refresh` using the attempt-aware collector
   (`github-actions-report@1d14104`). The refresh paused at the reserved API quota. The new
   windows retain failed attempts and successful reruns for the same workflow run.
@@ -190,12 +199,8 @@ rust-fontconfig, and View have merged cache changes with job-level evidence.
 - **Hands off:**
   - kache's own CI was optimized in another session; do not change kache's workflows.
   - ctrs is being improved by another agent; do not touch it.
-- **Delegation:** follow the `orchestrate` skill. If the `pi-subagent-bridge` MCP tools report a stale server, use its CLI:
-  1. `pi-subagent-bridge model-check WORKTREE worker`.
-  2. `pi-subagent-bridge start WORKTREE TITLE worker SCOPE.json BRIEF.md`. In the scope JSON, `stop_on` is one string, not a list.
-  3. Run the printed `watch` command in the background.
-  4. Read the result with `pi-subagent-bridge status WORKTREE SESSION`.
-  5. Review the diff yourself. Workers cannot run docker on the owner's Mac, so a worker's CI change is unproven until a hosted run passes.
+- **Delegation:** use native subagents in isolated worktrees. Review each diff, verify its exact head,
+  and check the actual hosted run before accepting a CI change.
 - **How to measure a CI change:** the before numbers come from `uv run repomod ci rank`.
   1. Push and let the run finish. This is the cold run; it must pass, because `actions/cache` saves only from a green job.
   2. Confirm the cache entry exists at a plausible size: `gh api repos/OWNER/REPO/actions/caches --jq '.actions_caches[]|[.key,.size_in_bytes]'`.
