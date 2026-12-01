@@ -16,6 +16,7 @@ from repomod.rules.musl_toolchain import (
     validate_image_definition,
 )
 
+_BUILD_TIMEOUT_MINUTES = 60
 _DIGEST = re.compile(r"sha256:[0-9a-f]{64}\Z")
 
 
@@ -120,11 +121,11 @@ def _musl(args: argparse.Namespace) -> int:
                 command,
                 capture_output=True,
                 text=True,
-                timeout=600,
+                timeout=60 * _BUILD_TIMEOUT_MINUTES,
                 check=False,
             )
         except subprocess.TimeoutExpired as error:
-            raise ValueError("docker build timed out after ten minutes") from error
+            raise ValueError(f"docker build timed out after {_BUILD_TIMEOUT_MINUTES} minutes") from error
         except OSError as error:
             raise ValueError(f"cannot run docker build: {error}") from error
         if result.returncode != 0:

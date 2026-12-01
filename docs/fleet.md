@@ -407,7 +407,7 @@ uv run repomod pins refresh --only musl
 
 `docker/musl/Dockerfile` builds the shared musl toolchain image. `repomod musl build`
 validates its build arguments and package pins against `fleet/policy/musl-toolchain.toml`, builds one
-platform with the lock's values, and writes a local OCI layout. It prints the layout's
+platform with the lock's values, and allows up to an hour to produce its local OCI layout. It prints the layout's
 manifest digest and has no push path. Publishing uses Docker Buildx separately; see
 [publication and migration](policy-development.md#publication-and-migration).
 
