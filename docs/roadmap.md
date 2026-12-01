@@ -63,8 +63,8 @@ This is the single plan for this repository: all current and future work, and th
   The revised qualifier probes inner isolation before running tests and scopes the AppArmor
   exception to the qualification container. The admission timeout reproduced with two CPUs under
   `taskset`; concurrent dispatch passed that assertion 10 times and the 49 native Linux ARM net
-  tests. The pull request landed at `bbf3554d` with both hosted Linux targets still running.
-  macOS qualification is opt-in.
+  tests. The pull request landed at `bbf3554d`, and hosted AMD64 passed its isolation, JSON, and
+  network gates. ARM64 qualification is still running. macOS qualification is opt-in.
   [Zig-build #3](https://github.com/laputa-systems/zig-build/pull/3) merged at `48e156f9b7f5`
   after all three native packaging jobs passed. The extracted macOS package passes the ARM NEON
   compiler and translator fixtures. Ghostty adoption needs the qualified replacement release.
@@ -75,7 +75,7 @@ This is the single plan for this repository: all current and future work, and th
   [TensorFold #4](https://github.com/joshuarli/tf/pull/4) lets both reusable checks run in the same
   release workflow. [Ghostty `1ddd2b9245`](https://github.com/joshuarli/ghostty/commit/1ddd2b9245)
   makes lint and tests manual and requires both on the publication commit. [Zig-build #4](https://github.com/laputa-systems/zig-build/pull/4)
-  keeps both Linux packaging checks in regular CI and moves the macOS check to manual dispatch.
+  merged after both Linux packaging checks passed. Its macOS check runs on manual dispatch.
   Release still rebuilds all three native archives and verifies their locked digests.
 - [Stats #54](https://github.com/joshuarli/stats/pull/54) merged after hosted test, lint, and
   dashboard checks passed. The native test job restored and saved its compiler store. macOS dashboard
@@ -90,8 +90,8 @@ This is the single plan for this repository: all current and future work, and th
   timestamps. The final head compares the exact capped deadline with a fixed clock. It restored
   and saved the compiler store and passed hosted lint and tests before merge.
 - [XSH #29](https://github.com/laputa-systems/xsh/pull/29) landed at `3b22d0a44` after merging
-  current master and clearing six additional lint findings. Full local lint reported zero findings.
-  The hosted Linux jobs and their cache save are still in verification.
+  current master and clearing six additional lint findings. Hosted lint reported zero findings and
+  saved the compiler store. The warm lint run and the Linux test job are still in verification.
   [XSH #29](https://github.com/laputa-systems/xsh/pull/29) clears lint and adds Kache to both Linux jobs.
   A local pinned-container probe recorded a hit across two offline Cargo builds.
 - Refresh the fleet data with `uv run repomod ci refresh` using the attempt-aware collector
@@ -388,7 +388,8 @@ The plan:
   - Conflicting PRs in mdevd-rs, pytest-parallel, stats and toolbox.
   - The five failed inventories.
   - stats' CI exemption, which has no declared alternative validation.
-- **Not consumption:** big-pile-of-zig does not consume zig-build. It is recorded as a candidate-lock canary and an adoption gap (STUF-145).
+- Big-pile-of-zig was a candidate-lock canary at the time of this inventory. It now vendors the
+  qualified Zig-build release through its offline launcher. See the hosted qualification in Status.
 
 State at `9a32d69136`, before the campaign (verified 2026-11-30):
 

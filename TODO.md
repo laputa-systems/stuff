@@ -440,12 +440,12 @@ The `crates-blobs.17166969.xyz` `/blobs/*` rule had the same flaw: a HEAD for an
 - **Fix with:** green
 - **Effort:** M
 
-### STUF-145 · P3 · big-pile-of-zig does not consume the owned Zig
+### STUF-145 · P3 · Finish hosted ARM64 qualification for the owned Zig rollout
 
 - **Area:** owned tools adoption
 - **Where:** `joshuarli/big-pile-of-zig` `zig` launcher and `toolchain/`; `laputa-systems/zig-build` `qualified.lock.json`
-- **Problem:** BPOZ's launcher runs only the bundled official Zig 0.17.1 archives and ignores `PATH` (docs/toolchain.md). zig-build therefore has no observed consumer, and its canary must substitute the candidate into BPOZ's `toolchain/SHA256SUMS` and `manifest.json`. zig-build's `qualified.lock.json` still records `producer_revision: null`.
-- **Recommendation:** Once zig-build publishes a qualified release, have BPOZ vendor it in place of the official archives. Record the producer revision in `qualified.lock.json`.
+- **Progress:** [BPOZ #1](https://github.com/joshuarli/big-pile-of-zig/pull/1) makes the offline launcher use the vendored `zig-build` release `9572e4f3f443`. The producer lock records the archived LLVM revision. Local macOS and hosted AMD64 qualification passed. Hosted ARM64 is still running.
+- **Acceptance:** The native ARM64 job passes isolation and the full qualification suite at the landed revision.
 - **Fix with:** owned-tools
 - **Effort:** M
 
