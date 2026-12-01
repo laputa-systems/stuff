@@ -362,7 +362,9 @@ def _quoted(value: str) -> str:
 
 def _table(lines: list[str], header: str, fields: tuple[tuple[str, str], ...]) -> None:
     lines.append(f"[{header}]")
-    lines.extend(f"{name} = {_quoted(value)}" for name, value in fields)
+    for name, value in fields:
+        key = name if re.fullmatch(r"[A-Za-z0-9_-]+", name) else _quoted(name)
+        lines.append(f"{key} = {_quoted(value)}")
     lines.append("")
 
 
