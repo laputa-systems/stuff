@@ -4,6 +4,10 @@ set -eu
 curl=/install/usr/bin/curl
 "$curl" --version | grep -F 'rustls-ffi/0.15.7/rustls/0.23.46/graviola'
 test "$(/install/usr/bin/curl-config --ssl-backends)" = Rustls
+(
+    cd /tls-fixtures
+    sha256sum -c SHA256SUMS
+)
 
 protocols=$(/install/usr/bin/curl-config --protocols)
 for protocol in DICT FILE FTP FTPS GOPHER GOPHERS HTTP HTTPS IMAP IMAPS IPFS IPNS MQTT MQTTS POP3 POP3S RTSP SMTP SMTPS TELNET TFTP WS WSS; do
@@ -33,6 +37,9 @@ ldd "$git_https" | grep -F '/install/usr/lib/libcurl.so.4'
 git ls-remote https://github.com/laputa-systems/graviola.git refs/heads/laputa/main \
     | grep -F bbb6286c5bd312411a79feb165232b0b3a6b19fa >/dev/null
 
+python=/opt/laputa/cpython/bin/python3.15
+test "$("$python" -c 'import ssl; print(ssl.OPENSSL_VERSION.split()[0])')" = Rustls
+
 tmp=$(mktemp -d)
 server_pid=
 cleanup() {
@@ -44,54 +51,33 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-mkdir -p "$tmp/pem" "$tmp/der" "$tmp/r-entry" "$tmp/empty" "$tmp/crl-only/newcerts"
-openssl req -x509 -newkey rsa:2048 -nodes -keyout "$tmp/ca.key" \
-    -out "$tmp/ca.pem" -days 1 -subj '/CN=Laputa private test CA' \
-    -addext 'basicConstraints=critical,CA:TRUE' \
-    -addext 'keyUsage=critical,keyCertSign,cRLSign'
-openssl req -newkey rsa:2048 -nodes -keyout "$tmp/server.key" \
-    -out "$tmp/server.csr" -subj '/CN=localhost'
-cat > "$tmp/server.ext" <<'EOF'
-subjectAltName=DNS:localhost,IP:127.0.0.1
-extendedKeyUsage=serverAuth
-basicConstraints=CA:FALSE
-keyUsage=digitalSignature,keyEncipherment
-EOF
-openssl x509 -req -in "$tmp/server.csr" -CA "$tmp/ca.pem" \
-    -CAkey "$tmp/ca.key" -CAcreateserial -out "$tmp/server.pem" \
-    -days 1 -extfile "$tmp/server.ext"
-cp "$tmp/ca.pem" "$tmp/pem/private-ca.pem"
-openssl x509 -in "$tmp/ca.pem" -outform DER -out "$tmp/der/private-ca.der"
-cp "$tmp/ca.pem" "$tmp/r-entry/ffffffff.r0"
+mkdir -p "$tmp/pem" "$tmp/der" "$tmp/r-entry" "$tmp/empty" "$tmp/crl-only"
+cp /tls-fixtures/private-root.pem "$tmp/pem/private-root.pem"
+sed -n '/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/{/-----/d;p}' \
+    /tls-fixtures/private-root.pem | base64 -d > "$tmp/der/private-root.der"
+cp /tls-fixtures/private-root.pem "$tmp/r-entry/ffffffff.r0"
+cp /tls-fixtures/revocation.crl "$tmp/crl-only/revocation.crl"
 printf 'not a certificate\n' > "$tmp/pem/ffffffff.999"
 printf '-----BEGIN CERTIFICATE-----\n!!!!\n-----END CERTIFICATE-----\n' \
     > "$tmp/pem/ffffffff.998"
-cat > "$tmp/ca.cnf" <<EOF
-[ ca ]
-default_ca = test_ca
-[ test_ca ]
-database = $tmp/index.txt
-new_certs_dir = $tmp/crl-only/newcerts
-certificate = $tmp/ca.pem
-private_key = $tmp/ca.key
-serial = $tmp/serial
-crlnumber = $tmp/crlnumber
-default_md = sha256
-default_crl_days = 1
-policy = policy
-[ policy ]
-commonName = supplied
-EOF
-: > "$tmp/index.txt"
-printf '1000\n' > "$tmp/serial"
-printf '1000\n' > "$tmp/crlnumber"
-openssl ca -config "$tmp/ca.cnf" -gencrl -out "$tmp/crl-only/revocation-list.crl"
 
 port=18443
-openssl s_server -quiet -www -accept "127.0.0.1:$port" \
-    -cert "$tmp/server.pem" -key "$tmp/server.key" > "$tmp/server.log" 2>&1 &
+"$python" -u /verify-curl-server.py "$tmp/server-ready" > "$tmp/server.log" 2>&1 &
 server_pid=$!
-sleep 1
+attempt=0
+while [ ! -e "$tmp/server-ready" ]; do
+    if ! kill -0 "$server_pid" 2>/dev/null; then
+        cat "$tmp/server.log" >&2
+        exit 1
+    fi
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 50 ]; then
+        echo 'Graviola TLS peer did not become ready' >&2
+        cat "$tmp/server.log" >&2
+        exit 1
+    fi
+    sleep 0.1
+done
 
 check_private_ca() {
     for capath in "$tmp/pem" "$tmp/der" "$tmp/r-entry"; do
@@ -119,3 +105,5 @@ check_private_ca() {
 }
 
 check_private_ca
+cat "$tmp/server.log"
+echo PRIVATE_TLS_VERIFY_OK
