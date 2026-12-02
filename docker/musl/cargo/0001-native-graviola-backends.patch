@@ -1,0 +1,49 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -48,2 +48,3 @@
+-curl = "0.4.49"
+-curl-sys = "0.4.88"
++# TLS is supplied by the pkg-config system libcurl, not curl-rust's Rust backend.
++curl = { version = "0.4.49", default-features = false, features = ["http2"] }
++curl-sys = { version = "0.4.88", default-features = false }
+@@ -54 +55,2 @@
+-git2 = { version = "0.21.0", features = ["https", "ssh"] }
++# The system libgit2 provides Rustls HTTPS; enabling git2/https selects OpenSSL.
++git2 = { version = "0.21.0", default-features = false, features = ["ssh"] }
+@@ -301,0 +304,6 @@
++
++
++[patch.crates-io]
++git2-curl = { path = "cargo-patches/git2-curl" }
++libgit2-sys = { path = "cargo-patches/libgit2-sys" }
++libssh2-sys = { path = "cargo-patches/ssh2-rs/libssh2-sys" }
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -963,2 +962,0 @@
+- "openssl-probe",
+- "openssl-sys",
+@@ -980 +977,0 @@
+- "openssl-sys",
+@@ -1465,2 +1461,0 @@
+- "openssl-probe",
+- "openssl-sys",
+@@ -1473,2 +1467,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1f1f6fe01327a2f7a1d6ee519c14651f79530aa4d64e870f4cf672efe697bea5"
+@@ -2938,2 +2930,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "23c7391e4b9f4ffab1a624223cc1d7385ff9a678f490768add717de7ea2f4d89"
+@@ -2945 +2935,0 @@
+- "openssl-sys",
+@@ -2983,2 +2972,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "fce5a0b125f6aeac93b304b35f7f1e9f054aad29ddac57091928e41df3ccd233"
+@@ -2989 +2976,0 @@
+- "openssl-sys",
+@@ -3416,6 +3402,0 @@
+-
+-[[package]]
+-name = "openssl-probe"
+-version = "0.1.6"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d05e27ee213611ffe7d6348b942e8f942b37114c00cc03cec254295a4a17852e"

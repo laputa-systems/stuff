@@ -277,20 +277,25 @@ FROM rust-build AS build-cargo
 ARG CARGO_COMMIT=c07ac2c4d12237effc4b94f4543769b421790045
 ARG CARGO_SOURCE_SHA256=3d44903b4663b6e908cce764796b13414d09d57b51353d3cf66ff955e59afdb4
 ADD --checksum=sha256:${CARGO_SOURCE_SHA256} https://codeload.github.com/rust-lang/cargo/tar.gz/${CARGO_COMMIT} /cargo.tar.gz
-RUN apk add --no-cache aws-lc=5.0.0-r3 \
-    aws-lc-dev=5.0.0-r3 \
-    brotli-dev=1.2.1-r0 \
+RUN apk add --no-cache brotli-dev=1.2.1-r0 \
     c-ares-dev=1.34.9-r0 \
     libidn2-dev=2.3.8-r0 \
     libpsl-dev=0.21.5-r3 \
     nghttp2-dev=1.70.0-r0 \
+    patch=2.8.1-r0 \
     pkgconf=2.5.1-r0 \
     rust-bindgen=0.72.1-r1 \
     zlib-dev=1.4-r0 \
     zstd-dev=1.6.0-r1
+RUN mkdir -p /cargo-source
+ADD --checksum=sha256:1f1f6fe01327a2f7a1d6ee519c14651f79530aa4d64e870f4cf672efe697bea5 https://static.crates.io/crates/git2-curl/git2-curl-0.22.0.crate /cargo-source/git2-curl.crate
+ADD --checksum=sha256:23c7391e4b9f4ffab1a624223cc1d7385ff9a678f490768add717de7ea2f4d89 https://static.crates.io/crates/libgit2-sys/libgit2-sys-0.18.7%2B1.9.6.crate /cargo-source/libgit2-sys.crate
+ADD --checksum=sha256:94fa81ffb1fc35af08b31f0c65f2f68123f517acb234192b1ce23b92747fa0ce https://codeload.github.com/laputa-systems/ssh2-rs/tar.gz/a28a636341453f76fec15439a3fd4af887998899 /cargo-source/ssh2-rs.tar.gz
 COPY --from=build-curl /install/usr/include/curl /usr/include/curl
 COPY --from=build-curl /install/usr/lib/pkgconfig/libcurl.pc /usr/lib/pkgconfig/libcurl.pc
 COPY --from=build-curl /install/usr/bin/curl-config /usr/bin/curl-config
+COPY cargo/patches /cargo-manifest-patches
+COPY cargo/0001-native-graviola-backends.patch /cargo-manifest-patches/0001-native-graviola-backends.patch
 COPY build-cargo.sh /build-cargo.sh
 RUN sh /build-cargo.sh
 
@@ -299,7 +304,6 @@ RUN --mount=from=build-cargo,source=/out/cargo,target=/new-cargo \
     destination="$(rustup which cargo)" && install -m755 /new-cargo "$destination"
 
 FROM native-toolchain
-RUN apk add --no-cache aws-lc=5.0.0-r3
 COPY --from=release-toolchain /root/.rustup /root/.rustup
 RUN --mount=from=build-rustup,source=/out/rustup-init,target=/tmp/rustup-init \
     /tmp/rustup-init -y --no-modify-path --default-toolchain none \
