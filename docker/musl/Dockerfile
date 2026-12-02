@@ -49,6 +49,12 @@ ADD --checksum=sha256:8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f22
 COPY build-curl.sh /build.sh
 RUN sh /build.sh
 
+FROM build-curl AS verify-curl-tls
+RUN apk add --no-cache ca-certificates-bundle=20261020-r0 git=2.54.1-r0
+ENV LD_LIBRARY_PATH=/install/usr/lib
+COPY verify-curl.sh /verify-curl.sh
+RUN sh /verify-curl.sh
+
 FROM package-build AS build-coreutils
 ADD --checksum=sha256:394024eda0a5955217ceda9cd1201e65dc8fa3aa29c2951135a49521d57c3cc3 https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz /source.tar
 ADD --checksum=sha256:234e616a26d549978b93a3b1f52b265cb2361181d889572445ad3ae7d99ee9fd https://raw.githubusercontent.com/alpinelinux/aports/cfb6d6707229d0229667025f983ba271d3c02bec/main/coreutils/renameat2-fakeroot.patch /renameat2-fakeroot.patch
