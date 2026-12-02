@@ -26,6 +26,10 @@ class FakeTransport:
     def name(self) -> str:
         return "fake"
 
+    @property
+    def api_url(self) -> str:
+        return ghapi.API_URL
+
     def send(self, method: str, path: str, body: bytes | None) -> ghapi.Response:
         self.calls.append((method, path, None if body is None else json.loads(body)))
         found = self.replies.pop(0)
@@ -383,6 +387,26 @@ def test_http_transport_sends_the_token_and_returns_error_responses(
     assert missing.status == 404
     assert missing.message() == "Not Found"
     assert target_seen == [("/user", "Bearer secret"), ("/repos/acme/missing", "Bearer secret")]
+
+
+def test_http_transport_reads_the_actions_api_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GITHUB_API_URL", "https://ghe.example/api/v3")
+    monkeypatch.setenv("GH_TOKEN", "secret")
+    transport = ghapi.HttpTransport.from_environment()
+    pages = FakeTransport(
+        [
+            reply(200, [], {"link": '<https://ghe.example/api/v3/repositories/1/rules?page=2>; rel="next"'}),
+            reply(200, []),
+        ]
+    )
+    pages_api = ghapi.Client(pages)
+    monkeypatch.setattr(FakeTransport, "api_url", property(lambda _: transport.api_url))
+
+    pages_api.pages("repos/acme/widgets/rules/branches/main")
+
+    assert transport.api_url == "https://ghe.example/api/v3"
+    assert transport.token == "secret"
+    assert pages.calls[1][1] == "repositories/1/rules?page=2"
 
 
 def test_http_transport_drops_the_token_on_cross_host_redirects(

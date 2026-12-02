@@ -75,6 +75,9 @@ class Transport(Protocol):
     @property
     def name(self) -> str: ...
 
+    @property
+    def api_url(self) -> str: ...
+
     def send(self, method: str, path: str, body: bytes | None) -> Response: ...
 
 
@@ -112,6 +115,10 @@ class GhTransport:
     def name(self) -> str:
         return "gh"
 
+    @property
+    def api_url(self) -> str:
+        return API_URL
+
     def send(self, method: str, path: str, body: bytes | None) -> Response:
         command = [self.executable, "api", "--include", "--method", method, path]
         if body is not None:
@@ -140,17 +147,21 @@ class GhTransport:
 class HttpTransport:
     def __init__(self, token: str | None, api_url: str = API_URL, timeout: float = TIMEOUT_SECONDS) -> None:
         self.token = token
-        self.api_url = api_url.rstrip("/")
+        self._api_url = api_url.rstrip("/")
         self.timeout = timeout
 
     @classmethod
     def from_environment(cls) -> typing.Self:
         token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-        return cls(token or None)
+        return cls(token or None, os.environ.get("GITHUB_API_URL") or API_URL)
 
     @property
     def name(self) -> str:
         return "http"
+
+    @property
+    def api_url(self) -> str:
+        return self._api_url
 
     def send(self, method: str, path: str, body: bytes | None) -> Response:
         headers = {
@@ -163,7 +174,7 @@ class HttpTransport:
         if body is not None:
             headers["Content-Type"] = "application/json"
         request = urllib.request.Request(
-            self.api_url + "/" + path.lstrip("/"), data=body, headers=headers, method=method
+            self._api_url + "/" + path.lstrip("/"), data=body, headers=headers, method=method
         )
         try:
             with _OPENER.open(request, timeout=self.timeout) as reply:
@@ -270,7 +281,7 @@ class Client:
                 raise GitHubError(f"GitHub {path}: pagination exceeded {MAX_REST_PAGES} pages")
             response = self.call("GET", current)
             responses.append(response)
-            current = _next_path(response.headers.get("link", ""))
+            current = _next_path(response.headers.get("link", ""), self.transport.api_url)
         return responses
 
     def graphql(self, query: str, variables: Mapping[str, object] | None = None) -> GraphQLResult:
@@ -284,14 +295,16 @@ class Client:
         return GraphQLResult(data, tuple(errors))
 
 
-def _next_path(link: str) -> str | None:
+def _next_path(link: str, api_url: str) -> str | None:
     match = _LINK_NEXT.search(link)
     if match is None:
         return None
-    parts = urlsplit(match.group(1))
-    if parts.scheme != "https" or parts.netloc != urlsplit(API_URL).netloc:
+    target = urlsplit(match.group(1))
+    base = urlsplit(api_url)
+    prefix = base.path.rstrip("/") + "/"
+    if (target.scheme, target.netloc) != (base.scheme, base.netloc) or not target.path.startswith(prefix):
         raise GitHubError("GitHub returned a pagination link outside the API host")
-    return parts.path.lstrip("/") + ("?" + parts.query if parts.query else "")
+    return target.path.removeprefix(prefix) + ("?" + target.query if target.query else "")
 
 
 def default_client() -> Client:
