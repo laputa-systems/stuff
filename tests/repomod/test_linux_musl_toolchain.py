@@ -379,6 +379,35 @@ def test_rust_builder_without_contract_skips_toolchain_requirements(
     assert check(monkeypatch, root) == []
 
 
+@pytest.mark.parametrize(
+    ("source", "accepted"),
+    [
+        (f"FROM ghcr.io/acme/musl-toolchain@{CANONICAL_DIGEST} AS rust\n"
+         "FROM alpine\nCOPY --from=rust /root/.rustup /root/.rustup\n", True),
+        ("FROM ghcr.io/acme/musl-toolchain:latest AS rust\n"
+         "FROM alpine\nCOPY --from=rust /root/.rustup /root/.rustup\n", False),
+        (f"FROM example.org/unknown@{CANONICAL_DIGEST} AS rust\n"
+         "FROM alpine\nCOPY --from=rust /root/.rustup /root/.rustup\n", False),
+        (f"FROM ghcr.io/acme/musl-toolchain@{CANONICAL_DIGEST} AS rust\n"
+         "FROM alpine\nCOPY --from=rust /root/.rustup/toolchains /root/.rustup\n", False),
+        (f"FROM ghcr.io/acme/musl-toolchain@{CANONICAL_DIGEST} AS rust\n"
+         "FROM alpine\nCOPY --from=rust /root/.rustup /somewhere-else\n", False),
+        (f"FROM ghcr.io/acme/musl-toolchain@{CANONICAL_DIGEST} AS rust\n"
+         "FROM alpine\nCOPY --from=rust /root/.RUSTUP /root/.rustup\n", False),
+        (f"FROM ghcr.io/acme/musl-toolchain@{CANONICAL_DIGEST} AS rust\n"
+         "RUN rm -rf /root/.rustup/toolchains\n"
+         "FROM alpine\nCOPY --from=rust /root/.rustup /root/.rustup\n", False),
+        (f"FROM ghcr.io/acme/musl-toolchain@{CANONICAL_DIGEST} AS rust\n"
+         "FROM alpine AS intermediate\nCOPY --from=rust /root/.rustup /root/.rustup\nFROM alpine\n", False),
+    ],
+)
+def test_rust_src_copied_from_locked_toolchain(tmp_path: Path, source: str, accepted: bool) -> None:
+    root = bare_repo(tmp_path, source)
+    findings = musl._rust_contract_findings(root, repository(), approved_lock(image=True), root / "Dockerfile")
+    assert ("Rust builder must include the rust-src component" not in messages(findings)) is accepted
+    assert "Rust builder must provide the musl-cargo linker wrapper" in messages(findings)
+
+
 def test_fixer_rewrites_base_and_packages(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     root = bare_repo(
         tmp_path,
