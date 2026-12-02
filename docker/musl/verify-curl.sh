@@ -25,7 +25,7 @@ for feature in alt-svc AsynchDNS brotli HSTS HTTP2 HTTPS-proxy IDN IPv6 Largefil
 done
 
 ldd "$curl" | grep -F '/install/usr/lib/libcurl.so.4'
-git_https="$(git --exec-path)/git-remote-https"
+git_https="$(/usr/bin/git --exec-path)/git-remote-https"
 ldd "$git_https" | grep -F '/install/usr/lib/libcurl.so.4'
 
 python=/opt/laputa/cpython/bin/python3.15
@@ -104,10 +104,10 @@ check_private_ca() {
 
 check_private_ca
 remote="https://localhost:$port/fixture.git"
-git -c http.sslVerify=true -c http.sslCAInfo=/tls-fixtures/private-root.pem \
+/usr/bin/git -c http.sslVerify=true -c http.sslCAInfo=/tls-fixtures/private-root.pem \
     ls-remote --exit-code "$remote" refs/tags/fixture > "$tmp/refs"
 test "$(cat "$tmp/refs")" = "$(printf '%s\trefs/tags/fixture' "$object")"
-if git -c http.sslVerify=true ls-remote --exit-code "$remote" refs/tags/fixture 2>"$tmp/git-error"; then
+if /usr/bin/git -c http.sslVerify=true ls-remote --exit-code "$remote" refs/tags/fixture 2>"$tmp/git-error"; then
     echo 'Git accepted a private TLS peer without its CA' >&2
     exit 1
 fi
