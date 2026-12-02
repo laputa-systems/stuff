@@ -73,7 +73,8 @@ fi
 archive="$rustls_source/target/$target/release/librustls_ffi.a"
 test -s "$archive"
 mkdir -p /out/include /out/lib/pkgconfig
-install -m644 "$rustls_source/src/rustls.h" /out/include/rustls.h
+cat "$rustls_source/src/rustls.h" "$rustls_source/src/rustls_graviola.h" > /out/include/rustls.h
+chmod 644 /out/include/rustls.h
 install -m644 "$archive" /out/lib/librustls.a
 cat > /out/lib/pkgconfig/rustls.pc <<'EOF'
 prefix=/usr
