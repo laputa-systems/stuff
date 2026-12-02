@@ -234,6 +234,33 @@ def _retry_delay(response: Response, attempt: int) -> float | None:
     return delay if delay <= MAX_RETRY_DELAY_SECONDS else None
 
 
+class GraphQLError(TypedDict):
+    message: str
+    path: NotRequired[list[str | int] | None]
+    type: NotRequired[str | None]
+
+
+class GraphQLResponse(TypedDict):
+    data: NotRequired[dict[str, object] | None]
+    errors: NotRequired[list[GraphQLError] | None]
+
+
+@dataclass(frozen=True, slots=True)
+class GraphQLResult:
+    data: dict[str, object]
+    errors: tuple[GraphQLError, ...]
+
+    def errors_by_root(self, roots: set[str]) -> dict[str, str]:
+        messages: dict[str, list[str]] = {root: [] for root in roots}
+        for error in self.errors:
+            path = error.get("path")
+            root = path[0] if path is not None and len(path) > 0 else None
+            affected = {root} if isinstance(root, str) and root in roots else roots
+            for name in affected:
+                messages[name].append(error["message"])
+        return {root: "; ".join(dict.fromkeys(found)) for root, found in messages.items() if found}
+
+
 class Client:
     def __init__(
         self,
@@ -309,33 +336,6 @@ def _next_path(link: str, api_url: str) -> str | None:
 
 def default_client() -> Client:
     return Client(default_transport())
-
-
-class GraphQLError(TypedDict):
-    message: str
-    path: NotRequired[list[str | int] | None]
-    type: NotRequired[str | None]
-
-
-class GraphQLResponse(TypedDict):
-    data: NotRequired[dict[str, object] | None]
-    errors: NotRequired[list[GraphQLError] | None]
-
-
-@dataclass(frozen=True, slots=True)
-class GraphQLResult:
-    data: dict[str, object]
-    errors: tuple[GraphQLError, ...]
-
-    def errors_by_root(self, roots: set[str]) -> dict[str, str]:
-        messages: dict[str, list[str]] = {root: [] for root in roots}
-        for error in self.errors:
-            path = error.get("path")
-            root = path[0] if path is not None and len(path) > 0 else None
-            affected = {root} if isinstance(root, str) and root in roots else roots
-            for name in affected:
-                messages[name].append(error["message"])
-        return {root: "; ".join(dict.fromkeys(found)) for root, found in messages.items() if found}
 
 
 def parse[T](value: object, schema: type[T], where: str) -> T:
