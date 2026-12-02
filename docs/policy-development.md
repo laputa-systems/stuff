@@ -367,6 +367,13 @@ For an Alpine root without the compiler or Rust toolchain, use the
 `sha256:18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793`.
 The root retains apk package signature verification and uses mbedTLS libcurl.
 
+For a consumer pinned to a different nightly, build the same Dockerfile with
+`RUST_CHANNEL`, `CARGO_COMMIT` and `CARGO_SOURCE_SHA256` as build arguments.
+Use the full commit reported by that nightly's `cargo -Vv` and the SHA-256 of its
+Cargo source archive. The build compares the rebuilt Cargo's release, commit,
+date and host with the distributed Cargo before installing it. Publish this
+variant under a separate tag and pin the consumer to its index digest.
+
 When `[image]` records a published reference and digest, a conventional builder may start from
 that image by digest; the rule accepts the stage and exempts it from package and toolchain
 checks because the image owns them. A different digest is a finding. Until `[image]` is
