@@ -67,14 +67,19 @@ RUN sh /build.sh
 
 FROM oci.17166969.xyz/owned-tools@sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021 AS graviola-python
 
-FROM build-curl AS verify-curl-tls
+FROM build-curl AS verify-curl-private
 COPY --from=graviola-python /opt/laputa/cpython /opt/laputa/cpython
 RUN apk add --no-cache ca-certificates-bundle=20261020-r0 git=2.54.1-r0
 ENV LD_LIBRARY_PATH=/install/usr/lib
 COPY verify-curl.sh /verify-curl.sh
 COPY verify-curl-server.py /verify-curl-server.py
 COPY tls-fixtures/ /tls-fixtures/
-RUN sh /verify-curl.sh
+RUN --network=none sh /verify-curl.sh
+
+FROM verify-curl-private AS verify-curl-tls
+RUN /install/usr/bin/curl --fail --silent --show-error --proto '=https' --tlsv1.2 https://github.com/laputa-systems/graviola >/dev/null \
+    && git ls-remote --exit-code https://github.com/laputa-systems/graviola.git refs/heads/laputa/main >/dev/null \
+    && { status=0; /install/usr/bin/curl --silent --show-error https://self-signed.badssl.com/ >/dev/null || status=$?; test "$status" -eq 60; }
 
 FROM package-build AS build-coreutils
 ADD --checksum=sha256:394024eda0a5955217ceda9cd1201e65dc8fa3aa29c2951135a49521d57c3cc3 https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz /source.tar
@@ -91,7 +96,7 @@ RUN sh /build.sh
 FROM package-build AS assemble
 COPY --from=upstream / /target/
 COPY --from=build-apk /out /packages/apk
-COPY --from=build-curl /out /packages/libcurl
+COPY --from=verify-curl-private /out /packages/libcurl
 COPY --from=build-coreutils /out /packages/coreutils
 COPY --from=build-wget /out /packages/wget
 COPY assemble-root.sh /assemble-root.sh

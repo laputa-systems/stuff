@@ -25,17 +25,8 @@ for feature in alt-svc AsynchDNS brotli HSTS HTTP2 HTTPS-proxy IDN IPv6 Largefil
 done
 
 ldd "$curl" | grep -F '/install/usr/lib/libcurl.so.4'
-"$curl" --fail --silent --show-error --proto '=https' --tlsv1.2 \
-    https://github.com/laputa-systems/graviola >/dev/null
-if "$curl" --fail --silent --show-error --proto '=https' --tlsv1.2 \
-    https://self-signed.badssl.com/ >/dev/null 2>&1; then
-    echo 'Rustls curl accepted a self-signed HTTPS certificate' >&2
-    exit 1
-fi
 git_https="$(git --exec-path)/git-remote-https"
 ldd "$git_https" | grep -F '/install/usr/lib/libcurl.so.4'
-git ls-remote https://github.com/laputa-systems/graviola.git refs/heads/laputa/main \
-    | grep -F bbb6286c5bd312411a79feb165232b0b3a6b19fa >/dev/null
 
 python=/opt/laputa/cpython/bin/python3.15
 test "$("$python" -c 'import ssl; print(ssl.OPENSSL_VERSION.split()[0])')" = Rustls
@@ -58,11 +49,18 @@ sed -n '/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/{/-----/d;p}' \
 cp /tls-fixtures/private-root.pem "$tmp/r-entry/ffffffff.r0"
 cp /tls-fixtures/revocation.crl "$tmp/crl-only/revocation.crl"
 printf 'not a certificate\n' > "$tmp/pem/ffffffff.999"
-printf '-----BEGIN CERTIFICATE-----\n!!!!\n-----END CERTIFICATE-----\n' \
+printf '%s\n' '-----BEGIN CERTIFICATE-----' '!!!!' '-----END CERTIFICATE-----' \
     > "$tmp/pem/ffffffff.998"
 
+mkdir "$tmp/www"
+repo="$tmp/www/fixture.git"
+git init --quiet --bare "$repo"
+object=$(printf 'curl TLS qualification\n' | git -C "$repo" hash-object -w --stdin)
+git -C "$repo" update-ref refs/tags/fixture "$object"
+git -C "$repo" update-server-info
+
 port=18443
-"$python" -u /verify-curl-server.py "$tmp/server-ready" > "$tmp/server.log" 2>&1 &
+"$python" -u /verify-curl-server.py "$tmp/server-ready" "$tmp/www" > "$tmp/server.log" 2>&1 &
 server_pid=$!
 attempt=0
 while [ ! -e "$tmp/server-ready" ]; do
@@ -105,5 +103,14 @@ check_private_ca() {
 }
 
 check_private_ca
+remote="https://localhost:$port/fixture.git"
+git -c http.sslVerify=true -c http.sslCAInfo=/tls-fixtures/private-root.pem \
+    ls-remote --exit-code "$remote" refs/tags/fixture > "$tmp/refs"
+test "$(cat "$tmp/refs")" = "$(printf '%s\trefs/tags/fixture' "$object")"
+if git -c http.sslVerify=true ls-remote --exit-code "$remote" refs/tags/fixture 2>"$tmp/git-error"; then
+    echo 'Git accepted a private TLS peer without its CA' >&2
+    exit 1
+fi
+grep -F UnknownIssuer "$tmp/git-error" >/dev/null
 cat "$tmp/server.log"
 echo PRIVATE_TLS_VERIFY_OK
