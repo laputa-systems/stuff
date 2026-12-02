@@ -220,11 +220,21 @@ ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin
 WORKDIR /build
 
 FROM rust-build AS build-rustup
-ADD --checksum=sha256:00f79a02275fd0252be6928d7a44f96bfba706a0cc47a0c85557aa4a875d1181 https://codeload.github.com/rust-lang/rustup/tar.gz/refs/tags/${RUSTUP_VERSION} /rustup.tar.gz
+ARG RUSTUP_SOURCE_REV=c162cc6c769c10a16ecd1d803de378bc614a1acf
+ADD --checksum=sha256:19e2a5c89601ca0b4ebecbfbef1f102015ef42f9ad727943d670f9d887709ff8 https://codeload.github.com/laputa-systems/rustup/tar.gz/${RUSTUP_SOURCE_REV} /rustup.tar.gz
 RUN tar -xf /rustup.tar.gz --strip-components=1 \
+    && git init -q \
+    && git fetch --depth 2 https://github.com/laputa-systems/rustup.git "$RUSTUP_SOURCE_REV" "refs/tags/$RUSTUP_VERSION:refs/tags/$RUSTUP_VERSION" \
+    && git reset --mixed FETCH_HEAD \
+    && actual_rev="$(git rev-parse HEAD)" \
+    && test "$actual_rev" = "$RUSTUP_SOURCE_REV" \
+    && git merge-base --is-ancestor "$RUSTUP_VERSION" HEAD \
+    && git diff --quiet \
+    && untracked="$(git ls-files --others)" \
+    && test -z "$untracked" \
     && target="$(rustc --print host-tuple)" \
     && cargo build --locked --release --bin rustup-init --target "$target" \
-           --no-default-features --features reqwest-rustls-tls,no-self-update \
+           --no-default-features --features reqwest-rustls-graviola,no-self-update \
     && install -Dm755 "target/$target/release/rustup-init" /out/rustup-init
 
 FROM rust-build AS build-cargo
