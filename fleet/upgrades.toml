@@ -273,6 +273,14 @@ reason = "Nine maintained commits on the TLS stack; merging upstream preserves t
 consumer = "laputa-systems/python-build"
 reason = "The Rust CPython overlay pins this fork by git revision for its TLS module"
 
+[repos."laputa-systems/hickory-dns"]
+promotion = "git-pin"
+
+[repos."laputa-systems/hickory-dns".tracking]
+strategy = "merge"
+upstream = "hickory-dns/hickory-dns"
+reason = "Fleet-owned runtime and Graviola feature work stays on upstream history"
+
 [repos."laputa-systems/webpki"]
 critical = true
 promotion = "git-pin"
