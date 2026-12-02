@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import ssl
 import subprocess
 import time
 import types
@@ -24,7 +25,7 @@ MAX_GRAPHQL_PAGES = 20
 GITHUB_ACTIONS_APP_ID = 15368
 ANY_APP_ID = -1
 RETRYABLE_STATUSES = frozenset((429, 500, 502, 503, 504))
-_TRANSIENT_MARKERS = ("http 429", "http 500", "http 502", "http 503", "http 504", "rate limit", "timed out", "timeout")
+GH_AUTH_REQUIRED_EXIT = 4
 _LINK_NEXT = re.compile(r'<([^>]+)>\s*;\s*rel="next"')
 
 
@@ -138,14 +139,13 @@ class GhTransport:
         if result.stdout.startswith(b"HTTP/"):
             return parse_http_response(result.stdout)
         detail = result.stderr.decode("utf-8", "replace").strip() or f"gh exited {result.returncode}"
-        lowered = detail.casefold()
-        raise TransportError(
-            f"gh api {path}: {detail}", transient=any(marker in lowered for marker in _TRANSIENT_MARKERS)
-        )
+        raise TransportError(f"gh api {path}: {detail}", transient=result.returncode != GH_AUTH_REQUIRED_EXIT)
 
 
 class HttpTransport:
     def __init__(self, token: str | None, api_url: str = API_URL, timeout: float = TIMEOUT_SECONDS) -> None:
+        if token is not None and not _carries_credentials(api_url):
+            raise GitHubError(f"refusing to send a GitHub token to {api_url}; the API URL must use https")
         self.token = token
         self._api_url = api_url.rstrip("/")
         self.timeout = timeout
@@ -183,8 +183,16 @@ class HttpTransport:
             payload = error.read()
             error.close()
             return Response(error.code, _lower_headers(error.headers.items()), payload)
-        except (urllib.error.URLError, TimeoutError, OSError) as error:
+        except urllib.error.URLError as error:
+            certificate = isinstance(error.reason, ssl.SSLCertVerificationError)
+            raise TransportError(f"GitHub {method} {path}: {error}", transient=not certificate) from error
+        except (TimeoutError, OSError) as error:
             raise TransportError(f"GitHub {method} {path}: {error}", transient=True) from error
+
+
+def _carries_credentials(url: str) -> bool:
+    parts = urlsplit(url)
+    return parts.scheme == "https" or (parts.scheme == "http" and parts.hostname in ("127.0.0.1", "::1", "localhost"))
 
 
 class _SameHostCredentials(urllib.request.HTTPRedirectHandler):
@@ -199,7 +207,9 @@ class _SameHostCredentials(urllib.request.HTTPRedirectHandler):
         newurl: str,
     ) -> urllib.request.Request | None:
         redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
-        if redirected is not None and urlsplit(newurl).netloc != urlsplit(req.full_url).netloc:
+        if redirected is not None and (
+            urlsplit(newurl).netloc != urlsplit(req.full_url).netloc or not _carries_credentials(newurl)
+        ):
             redirected.remove_header("Authorization")
         return redirected
 
@@ -223,9 +233,7 @@ def default_transport() -> Transport:
 
 def _retry_delay(response: Response, attempt: int) -> float | None:
     secondary = response.status == 403 and (
-        "retry-after" in response.headers
-        or response.headers.get("x-ratelimit-remaining") == "0"
-        or "rate limit" in response.message().casefold()
+        "retry-after" in response.headers or response.headers.get("x-ratelimit-remaining") == "0"
     )
     if response.status not in RETRYABLE_STATUSES and not secondary:
         return None

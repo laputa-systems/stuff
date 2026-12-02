@@ -1,5 +1,10 @@
+import http.client
+import io
 import json
+import ssl
 import threading
+import urllib.error
+import urllib.request
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -419,3 +424,54 @@ def test_http_transport_drops_the_token_on_cross_host_redirects(
     assert response.status == 200
     assert origin_seen == [("/user", "Bearer secret")]
     assert target_seen == [("/user", None)]
+
+
+def test_gh_auth_failure_is_not_retried(tmp_path: Path) -> None:
+    executable = write_fake_gh(tmp_path, b"", "To get started with GitHub CLI, please run: gh auth login", 4)
+
+    with pytest.raises(ghapi.TransportError) as caught:
+        ghapi.GhTransport(executable).send("GET", "user", None)
+
+    assert not caught.value.transient
+
+
+def test_forbidden_without_rate_limit_headers_is_not_retried() -> None:
+    api, transport, sleeps = client([reply(403, {"message": "rate limit words in an ordinary refusal"})])
+
+    with pytest.raises(ghapi.GitHubError) as caught:
+        api.get("repos/acme/widgets")
+
+    assert caught.value.status == 403
+    assert len(transport.calls) == 1
+    assert sleeps == []
+
+
+def test_http_transport_refuses_to_send_a_token_in_cleartext() -> None:
+    with pytest.raises(ghapi.GitHubError, match="must use https"):
+        ghapi.HttpTransport("secret", api_url="http://ghe.example/api/v3")
+
+    assert ghapi.HttpTransport(None, api_url="http://ghe.example/api/v3").token is None
+
+
+def test_https_redirect_to_cleartext_drops_the_token() -> None:
+    handler = ghapi._SameHostCredentials()
+    request = urllib.request.Request("https://api.github.com/user", headers={"Authorization": "Bearer secret"})
+
+    redirected = handler.redirect_request(
+        request, io.BytesIO(), 301, "Moved", http.client.HTTPMessage(), "http://api.github.com/user"
+    )
+
+    assert redirected is not None
+    assert not redirected.has_header("Authorization")
+
+
+def test_certificate_failures_are_not_transient(monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse(*_: object, **__: object) -> object:
+        raise urllib.error.URLError(ssl.SSLCertVerificationError("certificate verify failed"))
+
+    monkeypatch.setattr(ghapi._OPENER, "open", refuse)
+
+    with pytest.raises(ghapi.TransportError) as caught:
+        ghapi.HttpTransport("secret").send("GET", "user", None)
+
+    assert not caught.value.transient
