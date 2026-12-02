@@ -1,0 +1,134 @@
+diff --git a/src/graviola_hash.rs b/src/graviola_hash.rs
+index 746fe1c..802e063 100644
+--- a/src/graviola_hash.rs
++++ b/src/graviola_hash.rs
+@@ -1,5 +1,9 @@
+-use graviola::hashing::{Hash, Sha256};
++use graviola::hashing::{Hash, HashContext, Sha256};
+ 
++use crate::ffi::{
++    Castable, OwnershipBox, free_box, to_boxed_mut_ptr, try_mut_from_ptr, try_ref_from_ptr,
++    try_slice, try_slice_mut,
++};
+ use crate::panic::ffi_panic_boundary;
+ use crate::rustls_result;
+ 
+@@ -34,3 +38,89 @@ pub extern "C" fn rustls_graviola_sha256(
+         rustls_result::Ok
+     }
+ }
++
++pub struct rustls_graviola_sha256_ctx {
++    _private: [u8; 0],
++}
++
++impl Castable for rustls_graviola_sha256_ctx {
++    type Ownership = OwnershipBox;
++    type RustType = <Sha256 as Hash>::Context;
++}
++
++#[no_mangle]
++pub extern "C" fn rustls_graviola_sha256_new() -> *mut rustls_graviola_sha256_ctx {
++    ffi_panic_boundary! { to_boxed_mut_ptr(Sha256::new()) }
++}
++
++#[no_mangle]
++pub extern "C" fn rustls_graviola_sha256_update(
++    ctx: *mut rustls_graviola_sha256_ctx,
++    input: *const u8,
++    len: usize,
++) -> rustls_result {
++    ffi_panic_boundary! {
++        let ctx = try_mut_from_ptr!(ctx);
++        if len > isize::MAX as usize {
++            return rustls_result::InvalidParameter;
++        }
++        if len != 0 {
++            ctx.update(try_slice!(input, len));
++        }
++        rustls_result::Ok
++    }
++}
++
++#[no_mangle]
++pub extern "C" fn rustls_graviola_sha256_digest(
++    ctx: *const rustls_graviola_sha256_ctx,
++    output: *mut u8,
++    len: usize,
++) -> rustls_result {
++    ffi_panic_boundary! {
++        let ctx = try_ref_from_ptr!(ctx);
++        if len < 32 {
++            return rustls_result::InsufficientSize;
++        }
++        try_slice_mut!(output, 32).copy_from_slice(ctx.clone().finish().as_ref());
++        rustls_result::Ok
++    }
++}
++
++#[no_mangle]
++pub extern "C" fn rustls_graviola_sha256_free(ctx: *mut rustls_graviola_sha256_ctx) {
++    ffi_panic_boundary! { free_box(ctx); }
++}
++
++#[cfg(test)]
++mod streaming_tests {
++    use super::*;
++
++    #[test]
++    fn segmented_digest_can_be_read_without_consuming_the_context() {
++        let ctx = rustls_graviola_sha256_new();
++        assert!(!ctx.is_null());
++        let mut digest = [0xa5; 33];
++        let message = [b'x'; 129];
++        assert_eq!(rustls_graviola_sha256_update(ctx, std::ptr::null(), 0), rustls_result::Ok);
++        for (start, end) in [(0, 63), (63, 64), (64, 129)] {
++            assert_eq!(
++                rustls_graviola_sha256_update(ctx, message[start..end].as_ptr(), end - start),
++                rustls_result::Ok
++            );
++            let previous = digest;
++            assert_eq!(
++                rustls_graviola_sha256_digest(ctx, digest.as_mut_ptr(), 31),
++                rustls_result::InsufficientSize
++            );
++            assert_eq!(digest, previous);
++            assert_eq!(
++                rustls_graviola_sha256_digest(ctx, digest.as_mut_ptr(), digest.len()),
++                rustls_result::Ok
++            );
++            assert_eq!(&digest[..32], Sha256::hash(&message[..end]).as_ref());
++            assert_eq!(digest[32], 0xa5);
++        }
++        rustls_graviola_sha256_free(ctx);
++    }
++}
+diff --git a/src/rustls_graviola.h b/src/rustls_graviola.h
+index 50969bd..3760329 100644
+--- a/src/rustls_graviola.h
++++ b/src/rustls_graviola.h
+@@ -15,6 +15,24 @@ extern "C" {
+ rustls_result rustls_graviola_sha256(const uint8_t *input, size_t input_len,
+                                      uint8_t *output, size_t output_len);
+ 
++typedef struct rustls_graviola_sha256_ctx rustls_graviola_sha256_ctx;
++
++/* The caller owns the returned context and must free it once. */
++rustls_graviola_sha256_ctx *rustls_graviola_sha256_new(void);
++
++/* Update a live context under exclusive access. Input must be readable for
++ * len bytes and may be NULL when len is zero. Free the context if update fails. */
++rustls_result rustls_graviola_sha256_update(rustls_graviola_sha256_ctx *ctx,
++                                            const uint8_t *input, size_t len);
++
++/* Write the current digest without consuming the context. The output must
++ * have at least 32 writable bytes. An error leaves the output unchanged. */
++rustls_result rustls_graviola_sha256_digest(const rustls_graviola_sha256_ctx *ctx,
++                                            uint8_t *output, size_t len);
++
++/* Release the context. NULL is accepted. */
++void rustls_graviola_sha256_free(rustls_graviola_sha256_ctx *ctx);
++
+ #ifdef __cplusplus
+ }
+ #endif
