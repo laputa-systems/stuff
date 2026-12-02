@@ -271,9 +271,22 @@ the Laputa fork of the age encryption tool. `oxish` is an SSH server in Rust wit
 post-quantum key exchange and optional FIPS-validated cryptography. `vpn` is a standalone Rust
 point-to-point VPN tunnel using HiAE.
 
-`rust-brotli`, `zlib-rs`, `zstd-rs`, and `rawzip` replace C compression and archive libraries with
-pure-Rust implementations. `rawzip` is a low-level, composable Zip reader and writer with Zip64,
-zero dependencies, zero unsafe, zero-allocation streaming reads, and fan-out compression.
+`rust-brotli`, `zlib-rs`, `zstd-rs` (ruzstd), and `rawzip` supply Rust compression and archive
+implementations. Ruzstd is distinct from the C-backed `zstd` crate still used by some consumers;
+owning a codec does not establish fleet adoption. `rawzip` is a low-level, composable Zip reader
+and writer with Zip64, zero dependencies, zero unsafe, zero-allocation streaming reads, and
+fan-out compression.
+
+The owner-approved [shared foundation campaign](roadmap.md#campaign-shared-in-process-foundations)
+converges Rust archive/compression consumers on XSH's existing library machinery, beginning with
+ctrs's external decoder paths. Shared mechanisms retain consumer-specific extraction and format
+policy. This is planned adoption; existing in-process C codec bindings can support migration
+where permitted, while Manganese retains its Rust-only graph.
+
+The same campaign promotes Unicode/Intl around ICU4X into a shared producer for owned Node/V8
+and Manganese. Native Rust and C/C++ adapters share qualified implementations and reproducible
+data-generation machinery, with separately pinned profiles where consumer versions differ.
+Node/V8 integration and Manganese's required ICU4C compatibility remain work to qualify.
 
 `harfrust` is a Rust port of HarfBuzz shaping. `rust-fontconfig` is a pure-Rust rewrite of Linux
 fontconfig with no system dependencies. `kbvm` is a Rust implementation of the XKB specification and
@@ -281,8 +294,9 @@ associated protocols. These are the text stack for Manganese, Play, Laputa's des
 font-discovery work.
 
 `leveldb-rs` is a fully compatible LevelDB implementation in Rust. `turso` is an in-process SQL
-database compatible with SQLite, with a Postgres frontend. `bbtree` is a high-performance B-tree
-with Verus verification. `crabtables` is a pure-Rust nftables/NFLOG/NFQUEUE interface replacing
+database with SQLite compatibility and a Postgres frontend. The owner keeps Turso contained
+within Manganese; fleet SQLite replacement and Node/Python Turso adoption are out of scope for
+now. `bbtree` is a high-performance B-tree with Verus verification. `crabtables` is a pure-Rust nftables/NFLOG/NFQUEUE interface replacing
 libnftnl and libmnl. `deser`, `miniserde`, and `lexopt` are serialization and argument-parsing
 libraries.
 
@@ -480,6 +494,9 @@ selects. When a producer lacks a capability, its repository owns the fix.
 
 The quality regime is:
 
+- **In-process foundations.** Reuse owned library implementations for ordinary library operations
+  and retain external processes only for justified boundaries. Rust archive/compression converges
+  on XSH's libraries. [Fleet principle and scope](fleet.md#shared-in-process-foundations)
 - **Provenance everywhere.** `sources.lock.json`, `tools.lock.json`, `bootstrap/python.lock`,
   per-repository `setup-dev` locks, release manifests, `SHA256SUMS`, installer pins,
   content-addressed caches, and policy approvals. `latest` is not an input.
@@ -514,6 +531,9 @@ The [roadmap](roadmap.md) records campaign status and the resume point.
 
 ## Boundaries and risks
 
+- **Foundation scope.** Rust Git engines, including Cargo/gitoxide migration, are explicitly out
+  of scope. Turso stays within Manganese. Crabc remains separate from the shared-foundation
+  campaign. These decisions require owner direction to change.
 - **Maintenance surface.** Maintained forks and build repositories require upstream tracking,
   patch-stack rebases, CVE response, and platform updates. The upgrade planner helps, but it is only as good as the
   inventory and the CI baseline.

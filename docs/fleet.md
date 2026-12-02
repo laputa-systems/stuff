@@ -149,6 +149,53 @@ nonportable commands and options (and the GNU regex escapes in `sed`/`grep`) in 
 platform-named path exemptions, and names the portable replacement in each finding. See
 [policy development](policy-development.md#shell-portability).
 
+## Shared in-process foundations
+
+Owner direction, 2026-12-02: reduce dependence on external processes and consolidate reusable
+functionality into owned, in-process libraries. Compression, archive handling, parsing, checksums
+and similar library operations should use the existing shared implementation where it meets the
+consumer's contract. Fix a shared gap in its producer. Replacing a shell command with a direct
+process spawn still leaves an external-process dependency.
+
+Process boundaries remain appropriate for executing a requested program or compiler, security or
+privilege isolation, independent compatibility oracles, and documented bootstrap requirements.
+Record a retained helper's purpose and the condition for replacing it in the consumer's existing
+roadmap or dependency evidence. An executable already being on PATH is not a justification.
+When a command is required, [owned tools first](#owned-tools-first) still applies.
+
+For Rust archive and compression operations, converge on XSH's existing `xsh-archive` and
+`xsh-root` machinery and codec choices. Reuse narrow libraries with thin consumer adapters; do not
+pull in the XSH interpreter or launch its CLI. Keep codecs and extraction mechanics separable so
+consumers only acquire what they need. Preserve streaming, resource limits, error behavior and
+cancellation. Archive format, link, overwrite, ownership and OCI-layer policies remain with the
+consumer. Existing in-process C codec bindings can support the first migrations; actual native
+backends must be recorded, and a consumer's stricter Rust-only contract still applies.
+
+The other accepted foundation is shared Unicode/Intl work around ICU4X, qualified through owned
+Node/V8 and Manganese. Use native libraries and explicit adapters, preserve each consumer's
+observable behavior, and pin its Unicode/CLDR/timezone data. Shared generation machinery may
+produce different data profiles for different frozen consumers. ICU4X is not an ICU4C ABI drop-in.
+
+Scope decisions are binding until the owner changes them:
+
+- No Rust Git engine, including a Cargo/gitoxide migration. Existing Git tooling remains in scope
+  for its own maintenance; this principle does not authorize rewriting it.
+- No fleet SQLite replacement or Node/Python Turso adoption. Turso stays contained within
+  Manganese, whose accepted storage scope and existing roadmap remain authoritative.
+- Crabc is a separate campaign and is outside this work.
+
+Qualify a migration through a real consumer, prove which implementation it selected, and remove
+the replaced backend or helper. Test relevant operations without the retired executable and
+observe process creation where it establishes the claim. Compare wall time, output/storage size
+and peak memory on that workload. A facade retaining every old implementation is not closure.
+Keep buildlib's standard-library-only Python boundary, Stuff's independent bootstrap and each
+consumer's supported platforms intact.
+
+This is an architecture and review requirement. Existing repomod rules enforce their documented
+scopes; there is no automatic library-substitution or subprocess ban introduced here. The
+[shared foundation campaign](roadmap.md#campaign-shared-in-process-foundations) owns the rollout
+and its acceptance evidence.
+
 ## Owned tools first
 
 The fleet is one system. When a repository needs a tool that an owned producer supplies, it uses

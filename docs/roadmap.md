@@ -4,7 +4,8 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-- Active since 2026-12-01 on [STUF-148](../TODO.md#stuf-148--p1--remove-openssl-from-fleet-products-images-and-ordinary-ci). Use the owner’s `laputa-systems/graviola` fork for cryptography in fleet products, images and ordinary CI. Start with the shared libcurl producer and verify its resolved Graviola source, TLS behavior and downstream Git and Cargo consumers before publishing. The entries below record historical changes. LibreSSL, AWS-LC, mbedTLS, GnuTLS and Rustls builds using other crypto providers still require migration. Reopen the Asterinas GNU tools, published fleet Alpine and Cargo images and their consumers, plus APK signing, Wget, OpenSSH, nginx and kmod. Hold new substitute-provider image pins. Pin the library from the owned [laputa/main branch](https://github.com/laputa-systems/graviola/tree/bbb6286c5bd312411a79feb165232b0b3a6b19fa). It carries the SSH AEAD and register-wiping fixes. The default branch omits those library changes. For APK’s legacy package identities, the [SHA-1 producer branch](https://github.com/laputa-systems/graviola/commit/ebd83354a) passed upstream digest vectors and incremental inputs from zero through 1,023 bytes on native x86-64 musl. [Graviola #7](https://github.com/laputa-systems/graviola/pull/7) adds RSA verification for existing v2 APKs. Native x86-64 musl verified the original Alpine v3.12 alpine-keys package signature and rejected a changed digest. The APK backend integration remains open. [Rustup #1](https://github.com/laputa-systems/rustup/pull/1) selects the owned fork on both musl target graphs. The x86-64 candidate fetched and parsed a checksummed HTTPS manifest and rejected an unrelated CA and a wrong hostname. ARM64 execution and builder rollout remain open. The temporary `node-build` exception covers its bundled OpenSSL. Tansu’s pinned WebKit r2388 and its OpenSSL dependency are also exempt. Explicit reference comparisons may retain OpenSSL.
+- Active since 2026-12-01 on [STUF-148](../TODO.md#stuf-148--p1--remove-openssl-from-fleet-products-images-and-ordinary-ci). Use the owner’s `laputa-systems/graviola` fork for cryptography in fleet products, images and ordinary CI. Start with the shared libcurl producer and verify its resolved Graviola source, TLS behavior and downstream Git and Cargo consumers before publishing. The migration entries below record historical changes. LibreSSL, AWS-LC, mbedTLS, GnuTLS and Rustls builds using other crypto providers still require migration. Reopen the Asterinas GNU tools, published fleet Alpine and Cargo images and their consumers, plus APK signing, Wget, OpenSSH, nginx and kmod. Hold new substitute-provider image pins. Pin the library from the owned [laputa/main branch](https://github.com/laputa-systems/graviola/tree/bbb6286c5bd312411a79feb165232b0b3a6b19fa). It carries the SSH AEAD and register-wiping fixes. The default branch omits those library changes. For APK’s legacy package identities, the [SHA-1 producer branch](https://github.com/laputa-systems/graviola/commit/ebd83354a) passed upstream digest vectors and incremental inputs from zero through 1,023 bytes on native x86-64 musl. [Graviola #7](https://github.com/laputa-systems/graviola/pull/7) adds RSA verification for existing v2 APKs. Native x86-64 musl verified the original Alpine v3.12 alpine-keys package signature and rejected a changed digest. The APK backend integration remains open. [Rustup #1](https://github.com/laputa-systems/rustup/pull/1) selects the owned fork on both musl target graphs. The x86-64 candidate fetched and parsed a checksummed HTTPS manifest and rejected an unrelated CA and a wrong hostname. ARM64 execution and builder rollout remain open. The temporary `node-build` exception covers its bundled OpenSSL. Tansu’s pinned WebKit r2388 and its OpenSSL dependency are also exempt. Explicit reference comparisons may retain OpenSSL.
+- **Queued owner direction, 2026-12-02:** [Shared in-process foundations](#campaign-shared-in-process-foundations), FND1–FND5. Rust archive/compression converges on XSH's existing libraries, starting by removing ctrs's external codec processes; shared ICU4X work serves Node/V8 and Manganese. Rust Git engines and Cargo/gitoxide migration are out of scope. Turso stays contained within Manganese; fleet SQLite replacement is out of scope for now. Crabc remains separate. STUF-148 above remains the active resume point; none of the new consumer migrations is claimed complete.
 - On native x86-64 the [Graviola APK binary](https://github.com/laputa-systems/apk-tools/pull/2) verified fleet-signed RSA, P-256 and P-384 packages plus Alpine’s original v3.12 RSA/SHA-1 fixture. Fleet and stock APK each verified Graviola signatures for all three key types. With the [Graviola key generator](https://github.com/laputa-systems/stuff/pull/219), the released September x86-64 builder signed a package and index, installed the package offline into an empty root and read back its contents. The existing APK accepts P-521 signatures, which the fork still needs to support before replacing the package verifier. For Cargo SSH, the shipped September x86-64 binary embeds libssh2 1.11.1_DEV with Curve25519, ECDSA including P-521, Ed25519 and RSA. Qualify negotiated SSH sessions, including host-key checks, before replacing that backend. [CMake #151](https://github.com/laputa-systems/cmake-build/pull/151) and [Python-build #35](https://github.com/laputa-systems/python-build/pull/35) pin the owned fork. The Python RTLS change pins its provider and passed the notice checks. The separate production hashing extension still used RustCrypto. [Python-build #36](https://github.com/laputa-systems/python-build/pull/36) switches HMAC-SHA-256/384/512 to Graviola. Its x86-64 musl extension matched the shipped implementation in 18 cases covering one-shot calls, split updates and copied state. Remaining hashes, KDFs and RTLS’s Ring-backed legacy root check still need migration. The released x86-64 curl 8.23.0 accepts private CA directories containing PEM or DER with arbitrary filenames, including a valid certificate named like a hashed CRL. A malformed PEM alongside a valid root was tolerated. An empty directory failed verification with curl error 60. Native x86-64 curl and Git HTTPS with the Graviola candidate passed the public and private trust checks, including rejection of an untrusted peer and a CRL-only trust directory. This used the cached rustls-ffi archive. The full image and ARM64 checks are pending.
 - **Big-pile-of-zig.** [PR #2](https://github.com/joshuarli/big-pile-of-zig/pull/2) replaced the ordinary OpenSSL CLI peer with Rustls and passed TLS 1.2 qualification. [PR #3](https://github.com/joshuarli/big-pile-of-zig/pull/3) merged at `1fd7f52e` after both native Linux suites passed with owned Rustls Python. [PR #4](https://github.com/joshuarli/big-pile-of-zig/pull/4) switched the OpenSSH peer to LibreSSL and merged after both native Linux checks passed. [PR #5](https://github.com/joshuarli/big-pile-of-zig/pull/5) removed OpenSSL from the standalone peer image layers and merged at `427c1219` after both native Linux suites passed. [PR #6](https://github.com/joshuarli/big-pile-of-zig/pull/6) switches ordinary Linux qualification to the fleet Alpine base and owned SSH client with the same LibreSSL server. Native x86-64 generated and loaded an Ed25519 host key. Both hosted native suites and lint passed. PR #6 merged at `2d10245a`.
 - **Tansu.** [PR #52](https://github.com/joshuarli/tansu/pull/52) at `36aea0bc3` verifies SQLite archives with owned Python and uses a committed loopback certificate in the Chromium auth test. Local checks passed for valid and invalid archives, the auth and note-switching browser cases, and TypeScript. Hosted lint and the full check, including Chromium and WebKit, passed on that head. The PR merged at `2efb5484`.
@@ -55,6 +56,11 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | OS5 | Owned stack integration | `docker/owned-tools/`, consumer Linux CI workflows | OS4 | Linux CI jobs that build their own toolchain image start from the owned-tools image pulled by digest; a consumer's image build step shrinks to its own layers, and an image change is qualified by those consumers' CI |
 | OS6 | Owned stack integration | `fleet/upgrades.toml` canaries, `docs/stack.md` | OS1 | Every loop in [the stack](stack.md#how-the-loops-close) names its canary and the CI job that closes it; the missing ones are declared or recorded as gaps: kache → Chromium/bctl, zig-build → tf, ffmpeg-build → play, graviola → python-build, and mold's consumers |
 | OS7 | Owned stack integration | A non-required job in a container-heavy consumer's CI | None | One consumer's container tests run through ctrs as a non-blocking CI job, and its failures are filed in ctrs, so CI exercises the engine the owner's hosts default to without risking required checks |
+| FND1 | Shared in-process foundations | XSH archive/root libraries and release inputs | Inspect current library and first consumer contracts | A versioned, independently consumable library serves ctrs's streaming requirements without the XSH interpreter; native backends, budgets and bootstrap inputs are explicit |
+| FND2 | Shared in-process foundations | ctrs archive decoder and its consumer tests | FND1 | Real import/copy paths pass with no bzip2, xz or zstd executable available; process evidence confirms no codec child; the superseded decoder-process machinery is removed |
+| FND3 | Shared in-process foundations | Stuff and Kache codec/archive consumers | FND2; preserve each consumer's contracts | Each migrated consumer selects the qualified shared implementation and removes its replaced path; archive/cache compatibility and workload measurements pass |
+| FND4 | Shared in-process foundations | Owned ICU4X integration and node-build | Pin the current Node behavior, required APIs and data | A real Node/V8 Intl capability uses the in-process Rust implementation and passes differential qualification; source, data and adapter provenance identify the selected implementation |
+| FND5 | Shared in-process foundations | Manganese Intl consumer and shared producer | FND4; Manganese's existing dependency order | The matching H07 capability consumes the qualified producer with its frozen data profile and Rust-only closure; acceptance remains limited to the implemented capability |
 | UP1 | Upgrade planning | `fleet/upgrades.toml`, `repomod/upgrades/manifest.py`, `repomod/cmd/upgrades.py` | None | `uv run repomod upgrades validate` exits 0 on the seed and rejects each malformed-manifest fixture with a located diagnostic |
 | UP2 | Upgrade planning | `repomod/dependencies/adapters/`, `repomod/dependencies/snapshot.py`, `fleet/dependencies/` | None (parallel with UP1) | `make repomod-test`; a fresh `uv run repomod deps snapshot` records owned-lock provider edges and lists each catalog repository without inventory as a coverage gap |
 | UP3 | Upgrade planning | `repomod/upgrades/graph.py`, `repomod/upgrades/plan.py` | UP1, UP2 | `upgrades graph --json` and `upgrades plan --json` produce byte-identical output on repeated offline runs; the chain, diamond, cycle and condition fixtures pass |
@@ -287,6 +293,104 @@ Carry out OS1–OS7 in order; each names its commands, done condition, and what 
   - ffmpeg-build → play;
   - graviola → python-build;
   - mold → its consumers.
+
+## Campaign: Shared in-process foundations
+
+### Goal and state
+
+Reduce external-process dependencies and duplicated implementations by making existing foundations
+serve real fleet consumers. Owner-approved on 2026-12-02; queued, with STUF-148 still active.
+The durable rule and scope exclusions are in [fleet operations](fleet.md#shared-in-process-foundations).
+This campaign covers XSH archive/compression consolidation and shared Unicode/Intl through ICU4X.
+It does not authorize a Rust Git engine, Cargo/gitoxide migration, fleet SQLite replacement,
+Node/Python Turso adoption or crabc work. Turso stays contained within Manganese.
+
+### Baseline
+
+- XSH already separates `xsh-archive` and `xsh-root` from its interpreter. Both are currently
+  unpublished packages. The archive layer has streaming codec adapters, budgets and rooted
+  extraction; start from this implementation rather than another archive facade.
+- [ctrs's archive decoder](https://github.com/joshuarli/ctrs/blob/main/crates/ctrs/src/archive_decode.rs)
+  runs bzip2, xz and zstd from PATH. Gzip is already in process. This shared import/copy decoder
+  is the first adoption target; do not infer that every container path uses a subprocess.
+- XSH uses zlib-rs for DEFLATE, libbz2-rs-sys for bzip2, lzma-rust2 for XZ encoding, and
+  in-process liblzma/zstd bindings for XZ decoding and Zstandard. The owned zstd-rs repository
+  supplies ruzstd; it is distinct from the C-backed zstd crate. Qualifying a stronger Rust engine
+  is later work behind the shared interface, not a prerequisite for eliminating codec processes.
+- Stuff and buildlib have different deterministic tar.xz output profiles. Kache already uses
+  in-process zstd/tar. Preserve these consumers' formats and tuning while consolidating mechanics.
+- [Manganese H07](https://github.com/laputa-systems/manganese/blob/main/docs/requirements.md)
+  already requires ICU4X where it matches the frozen ICU4C behavior and ports for required
+  differences. Node-build ships small ICU, and Node/V8 call ICU4C directly. Shared adoption is
+  planned; neither an ICU4C ABI replacement nor complete Intl parity is established.
+
+### Decisions
+
+- **In-process first.** Call shared libraries directly. Do not use an XSH command, helper service
+  or another codec CLI as the integration boundary. Keep legitimate process and bootstrap
+  boundaries described in fleet operations.
+- **One implementation owner.** Keep XSH's reusable archive machinery with its producer. Use
+  narrow, versioned interfaces and feature selection; consumers keep their ecosystem policy.
+  Improve the owning codec project when a backend gap is demonstrated.
+- **Preserve stronger contracts.** Initial in-process C bindings are acceptable where already
+  allowed. Manganese retains its Rust-only implementation graph, frozen persona and Linux
+  x86-64 scope. Do not require the full XSH dependency graph for a consumer needing one codec.
+- **Keep bootstrap viable.** Stuff must build while its own registries are unavailable. Its
+  shared dependencies need an independently available pinned source or vendored route, including
+  xsh-root's owned Rustix dependency. Keep buildlib standard-library-only; it must not spawn
+  XSH or acquire a new native dependency merely to join the campaign.
+- **Keep artifact contracts.** Retain the release-archive campaign's tar.xz policy and required
+  ecosystem formats. Preserve cache readability and explicit canonicalization profiles.
+- **Unicode data is part of behavior.** Share implementation and data-generation ownership,
+  with reproducible profiles for each consumer's required Unicode, CLDR and timezone versions.
+  Node and frozen Hydrogen need not use the same versions. Embed data where the product requires
+  it and retain supported locale/data-loading behavior.
+- **Use existing qualification machinery.** Record actual source/feature selection and artifact
+  provenance in consumer evidence. Add producer/canary declarations when the integration exists;
+  do not turn a planned dependency into an observed edge or pre-approve an unreleased producer.
+
+### Plan
+
+1. **FND1, qualify the XSH library boundary.** Make the existing packages consumable through a
+   versioned source/release contract. Resolve ctrs's borrowed-reader needs without buffering the
+   entire input. Preserve codec workspace and output limits, stream finalization and error
+   propagation. Cancellation must also unblock a stalled transport read where the consumer
+   promises that behavior. Run producer tests and the first consumer's integration cases.
+2. **FND2, remove ctrs's codec subprocesses.** Migrate the actual shared archive decoder using
+   XSH's existing engines. Preserve Docker-facing behavior for truncated/corrupt input,
+   concatenated streams, cancellation and cleanup. Run the paths without codec executables,
+   observe child creation, and remove the superseded pipe/feeder/reaping implementation.
+3. **FND3, consolidate further Rust consumers.** Move Stuff and Kache one consumer at a time,
+   preserving package, extraction and cache semantics. Keep output profiles explicit and compare
+   operation wall time, stored/output bytes and peak memory. Bring suitable Manganese codec
+   fixes through their producer without replacing its accepted specialized adapters or adding
+   prohibited native backends. Complete additional Rust codec capabilities only against a named
+   consumer need and its existing compatibility/performance baseline.
+4. **FND4, prove ICU4X through Node/V8.** Select and record the owned producer and adapter boundary
+   from the existing ICU4X project. Capture the exact current Node behavior and data. Begin with
+   one demanded capability; Intl.Segmenter is the first candidate because V8's break-iterator
+   boundary corresponds to ICU4X's segmenters. Qualify the real Node API, including UTF-16
+   indices, locale resolution, iterator behavior and surrogate edge cases, using the relevant
+   Node/V8 tests and differential cases. The existing currency/weekday smoke is insufficient for
+   implementation replacement. Remove the old path for the qualified capability; full ICU4C
+   removal requires all retained capabilities to pass.
+5. **FND5, reuse in Manganese.** When its existing roadmap reaches the corresponding Intl work,
+   consume the shared producer through native Rust APIs with the frozen Hydrogen data profile.
+   Preserve H07's exact observable output and port necessary differences in the producer.
+   Keep useful encoding_rs/idna implementations where they meet the contract. Do not reorder
+   the browser campaign, reopen accepted unrelated boxes, or equate one capability with complete
+   Intl closure.
+
+### Acceptance
+
+Use the FND rows in [Sequence](#sequence) as the done conditions. Each slice names a real consumer, its selected implementation, the
+replaced code or executable, and the evidence that the existing contract still holds. For process
+removal, verify behavior without the helper present and observe the relevant execution path.
+Static searches identify candidates but do not prove absence of child processes. Record remaining
+external helpers with their purpose and migration condition in existing consumer evidence.
+The first three slices close the initial archive consolidation scope; the final two establish shared Intl adoption
+for their declared capabilities. Further Intl capabilities stay explicitly open until qualified.
+No new blanket subprocess lint or automatic library migration is claimed by this planning change.
 
 ## Campaign: Upgrade planning
 

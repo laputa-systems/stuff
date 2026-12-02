@@ -41,6 +41,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | URL and Cargo shard parsing | `crates/stuff-url/src/lib.rs`, `crates/stuff-cargo-shard/src/lib.rs` |
 | Maintenance helpers and offline fakes | `deploy/`; commands in [development](docs/development.md#command-reference) |
 | Using repomod: catalog, sync, lint, fix, release | [docs/fleet.md](docs/fleet.md) |
+| Shared libraries, subprocess boundaries and foundation scope | [docs/fleet.md#shared-in-process-foundations](docs/fleet.md#shared-in-process-foundations); [foundation campaign](docs/roadmap.md#campaign-shared-in-process-foundations) |
 | repomod architecture, sync, repair, and state ownership | [docs/fleet-design.md](docs/fleet-design.md) |
 | Catalog tags and visibility | [docs/tagging.md](docs/tagging.md) |
 | Rules, fixers, and musl publication | [docs/policy-development.md](docs/policy-development.md) |
@@ -71,6 +72,8 @@ and future work; its Status is the resume point.
 - repomod reads the catalogs the registries publish (`<origin>/current/catalog.json`); change the catalog schema and its reader together. Run fleet commands from the canonical checkout's main worktree and keep it clean; `fix` publishes only from an unchanged checkout.
 - Stuff files use Apache-2.0; imported crates retain their license fields.
 - The fleet uses its own tools. Where an owned producer in `fleet/policy/owned-tools.toml` supplies a tool, consumers take that producer's release instead of the upstream package, and a gap in it is fixed in its repository rather than worked around with the upstream build. See [owned tools first](docs/fleet.md#owned-tools-first).
+- Prefer in-process libraries for reusable functionality. Rust archive/compression consumers converge on XSH's existing library machinery, without depending on its interpreter or invoking its CLI. Preserve justified execution, isolation and bootstrap boundaries; see [shared in-process foundations](docs/fleet.md#shared-in-process-foundations).
+- Foundation scope is explicit: Rust Git engines, including Cargo/gitoxide migration, are out of scope. Turso stays contained within Manganese; fleet SQLite replacement and Node/Python Turso adoption are out of scope for now. Crabc remains a separate campaign.
 
 ## Fleet constraints
 
