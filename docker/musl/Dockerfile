@@ -32,19 +32,33 @@ WORKDIR /src
 FROM ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd AS build-keygen
 ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
 ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
-ADD --checksum=sha256:6866e8f8801fd794e0ca93904b022288cb804ce46c0a4caf463e9a0a397bb86d https://codeload.github.com/laputa-systems/apk-tools/tar.gz/59b6e526ffa6ce4ddac502e97f960663ef703767 /apk-tools.tar.gz
+ADD --checksum=sha256:793342e8239a26e62447728fbc47e1abdf6e2d94818a576c21a2f8267a67a20e https://codeload.github.com/laputa-systems/apk-tools/tar.gz/7b0d38a411f50a88bfbda76811760f70bfabd462 /apk-tools.tar.gz
 WORKDIR /src
 RUN mkdir /buildlib \
     && tar -xf /buildlib.tar.gz -C /buildlib --strip-components=1 \
     && tar -xf /apk-tools.tar.gz --strip-components=1 \
     && target="$(rustc --print host-tuple)" \
     && bindir="$(PYTHONPATH=/buildlib/src python3 -m buildlib tools install kache --lock /tools.lock.json --cache /tools --target "$target")" \
+    && ln -s "$bindir" /opt/kache \
     && cd graviola-bridge \
-    && RUSTC_WRAPPER="$bindir/kache" RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold" cargo build --locked --release --target "$target" --bin apk-graviola-keygen -j1 \
+    && RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold" cargo build --locked --release --target "$target" --bin apk-graviola-keygen -j1 \
     && install -m755 "target/$target/release/apk-graviola-keygen" /apk-graviola-keygen
 
-FROM package-build AS build-apk
-ADD --checksum=sha256:e211db985c45514e61cead682b15fe0f5a4e274024d54cdf5eb5c890c975c8fd https://codeload.github.com/laputa-systems/apk-tools/tar.gz/38400c372a41a3529ed6729e9e2a3882c17bfecf /source.tar
+FROM build-keygen AS build-apk
+ARG TARGETARCH
+RUN apk add --no-cache linux-headers=7.0.0-r1 lua5.3=5.3.6-r6 pkgconf=2.5.1-r0 zlib-dev=1.4-r0 zstd-dev=1.6.0-r1
+RUN case "$TARGETARCH" in \
+        amd64) target=x86_64-unknown-linux-musl; sum=b6e6dd2d31f360d5776211a1fe78fc8ca8b3ca1d720d438d7b2cbd14a39b539f ;; \
+        arm64) target=aarch64-unknown-linux-musl; sum=62b14031f6c4be4a03535cb9d01c6727b31407ba0c3a5697b043ea965f90dba4 ;; \
+        *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL -o /gluon.tar.xz "https://github.com/laputa-systems/gluon/releases/download/release-963a77c211ac118fb8ba75ba58fc66db94153b27/gluon-$target.tar.xz" \
+    && echo "$sum  /gluon.tar.xz" | sha256sum -c - \
+    && tar -xJf /gluon.tar.xz -C /usr/local/bin meson ninja \
+    && rm /gluon.tar.xz
+ENV PATH="/usr/local/bin:$PATH" RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold"
+WORKDIR /apk-src
+COPY --from=build-keygen /apk-tools.tar.gz /source.tar
 COPY build-apk.sh /build.sh
 RUN sh /build.sh
 
