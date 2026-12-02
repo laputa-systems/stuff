@@ -490,17 +490,20 @@ def test_cmake_build_adapter_checks_offline_stable_closure(
     install = "RUN apk add --no-cache --no-scripts --repositories-file /dev/null /tmp/apks/*.apk\n"
     dockerfile.write_text(source + install)
     base_url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main"
+    community = base_url.removesuffix("/main") + "/community"
     document = {
         "alpine": {
             "release": "3.24.2",
             "image_index_digest": STABLE_INDEX,
-            "repositories": {f"{arch}-unknown-linux-musl": [base_url] for arch in ("x86_64", "aarch64")},
+            "repositories": {f"{arch}-unknown-linux-musl": [base_url, community] for arch in ("x86_64", "aarch64")},
         },
         "targets": {
             f"{arch}-unknown-linux-musl": {
                 "packages": [
                     {"name": "musl", "version": "1.2.6-r3", "sha256": "a" * 64, "size": 50,
                      "url": f"{base_url}/{arch}/musl-1.2.6-r3.apk"},
+                    {"name": "aws-lc", "version": "5.0.0-r3", "sha256": "b" * 64, "size": 50,
+                     "url": f"{community}/{arch}/aws-lc-5.0.0-r3.apk"},
                 ],
             }
             for arch in ("x86_64", "aarch64")
@@ -513,6 +516,10 @@ def test_cmake_build_adapter_checks_offline_stable_closure(
     name = repository(("build", "python"), "laputa-systems/cmake-build")
     install_lock(monkeypatch, approved_lock())
     assert musl._linux_musl_toolchain_findings(tmp_path, name) == []
+    bootstrap.write_text(json.dumps(document).replace(json.dumps([base_url, community]), json.dumps([base_url])))
+    undeclared = messages(musl._linux_musl_toolchain_findings(tmp_path, name))
+    assert any("APK aws-lc must use its stable repository URL" in message for message in undeclared)
+    bootstrap.write_text(json.dumps(document))
 
     dockerfile.write_text("FROM alpine:edge\n" + install.replace("/dev/null", "/etc/apk/repositories"))
     section = document["targets"]["aarch64-unknown-linux-musl"]

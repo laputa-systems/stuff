@@ -1936,6 +1936,7 @@ def _cmake_bootstrap_findings(
             or alpine.get("image_index_digest") != expected[reference]):
         return [_failure(repository, path, "bootstrap lock must pin the approved stable Alpine image")]
     repository_url = f"{_ALPINE_CDN}/v{channel.branch}/main"
+    community_url = f"{_ALPINE_CDN}/v{channel.branch}/community"
     repositories = alpine.get("repositories")
     targets = document.get("targets")
     if not isinstance(repositories, dict) or not isinstance(targets, dict):
@@ -1943,8 +1944,10 @@ def _cmake_bootstrap_findings(
     findings: list[Finding] = []
     for arch in _ARCHES:
         target = f"{arch}-unknown-linux-musl"
-        if repositories.get(target) != [repository_url]:
+        declared = repositories.get(target)
+        if declared not in ([repository_url], [repository_url, community_url]):
             findings.append(_failure(repository, path, f"{target} must use {repository_url}"))
+        approved = [repository_url, community_url] if declared == [repository_url, community_url] else [repository_url]
         section = targets.get(target)
         packages = section.get("packages") if isinstance(section, dict) else None
         if not isinstance(packages, list) or not packages:
@@ -1966,7 +1969,7 @@ def _cmake_bootstrap_findings(
                     _failure(repository, path, f"{target} has an APK without a valid version, SHA-256 or size")
                 )
                 continue
-            if entry.get("url") != f"{repository_url}/{arch}/{name}-{version}.apk":
+            if entry.get("url") not in {f"{url}/{arch}/{name}-{version}.apk" for url in approved}:
                 findings.append(_failure(repository, path, f"{target} APK {name} must use its stable repository URL"))
             versions[name] = version
         for name, expected in channel.packages[arch].items():
