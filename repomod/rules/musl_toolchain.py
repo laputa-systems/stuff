@@ -1500,6 +1500,34 @@ def _release_recipe(root: Path) -> str | None:
     return None
 
 
+def _copies_locked_rustup(lines: list[_LogicalLine], image: Image | None) -> bool:
+    if image is None:
+        return False
+    stages: list[tuple[str | None, str, list[str]]] = []
+    for line in lines:
+        match = _FROM.fullmatch(line.text)
+        if match is not None:
+            alias = match.group("alias")
+            stages.append((alias.casefold() if alias else None, match.group("image"), []))
+        elif stages:
+            stages[-1][2].append(line.text)
+    if len(stages) < 2:
+        return False
+    approved = {
+        alias
+        for alias, source, instructions in stages[:-1]
+        if alias is not None and source == f"{image.reference}@{image.digest}" and not instructions
+    }
+    for instruction in stages[-1][2]:
+        match = re.fullmatch(
+            r"\s*(?i:COPY)\s+--from=(\S+)\s+/root/\.rustup/?\s+/root/\.rustup/?\s*",
+            instruction,
+        )
+        if match is not None and match.group(1).casefold() in approved:
+            return True
+    return False
+
+
 def _rust_contract_findings(
     root: Path,
     repository: Repository,
@@ -1513,7 +1541,8 @@ def _rust_contract_findings(
         source = container.read_text(encoding="utf-8")
     except (OSError, UnicodeError) as error:
         return [operational(repository, _RULE_ID, relative, f"cannot read Dockerfile: {error}")]
-    arguments = _arg_values(_logical_lines(source))
+    lines = _logical_lines(source)
+    arguments = _arg_values(lines)
     expanded = _expand(source, arguments)
     findings: list[Finding] = []
     checksum_verified = any(marker in source.casefold() for marker in _CHECKSUM_VERIFIED)
@@ -1574,10 +1603,11 @@ def _rust_contract_findings(
         for target in ("x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl")
         if target not in source
     )
+    if "rust-src" not in source and not _copies_locked_rustup(lines, lock.image):
+        findings.append(_failure(repository, relative, "Rust builder must include the rust-src component"))
     findings.extend(
         _failure(repository, relative, message)
         for marker, message in (
-            ("rust-src", "Rust builder must include the rust-src component"),
             ("musl-cargo", "Rust builder must provide the musl-cargo linker wrapper"),
             ("crtbegin", "Rust builder must provide musl CRT startup stubs"),
             ("libutil.a", "Rust builder must stub libutil.a from musl libc"),
