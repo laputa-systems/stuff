@@ -126,9 +126,16 @@ COPY build-coreutils.sh /build.sh
 RUN sh /build.sh
 
 FROM package-build AS build-wget
+RUN apk add --no-cache autoconf=2.73-r0 autoconf-archive=2024.10.16-r1 automake=1.18.1-r1 gettext-dev=1.0-r0 gpgme-dev=2.3.1-r0
+COPY --from=build-rustls /out /usr
+COPY --from=build-curl /install/usr /usr
+COPY --from=graviola-python /opt/laputa/cpython /opt/laputa/cpython
+ENV PATH="/opt/laputa/cpython/bin:$PATH"
 ADD --checksum=sha256:766e48423e79359ea31e41db9e5c289675947a7fcf2efdcedb726ac9d0da3784 https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz /source.tar
+COPY wget/0001-graviola-transport.patch /wget.patch
+COPY wget/patches.sha256 /patches.sha256
 COPY build-wget.sh /build.sh
-RUN sh /build.sh
+RUN --network=none sh /build.sh
 
 FROM package-build AS assemble
 COPY --from=build-keygen /apk-graviola-keygen /usr/local/bin/apk-graviola-keygen
