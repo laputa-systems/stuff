@@ -403,6 +403,15 @@ run the shared ELF verifier, and execute each repository's runtime smoke command
 Current verifier defects are tracked in [TODO.md](../TODO.md); a green directory scan alone is
 not sufficient qualification while that defect is open.
 
+Consumers that install Rust distribution components can use the rebuilt Cargo with the same
+installer. Run `docker/musl/package-cargo-component.sh ARCHIVE SHA256 CARGO OUTPUT` in a fleet
+musl builder on the matching architecture. Supply the original Cargo distribution archive, its
+locked SHA-256, the physical rebuilt executable and an output path. Set `TMPDIR` to a writable
+scratch directory. Packaging checks the release, commit and host against the distribution binary
+and verifies the mbedTLS transport. The component preserves the distribution's documentation and
+licenses. Its executable uses the builder's AWS-LC and mbedTLS libcurl runtime libraries, which the
+consumer must supply.
+
 Migrate a conventional Rust builder to `[image].reference@[image].digest`, remove duplicated
 toolchain setup, and have its release workflow supply the required linker trace. Recheck the
 canaries before broader migration. Bespoke Python, Chromium, Node, Git, and Zig adapters retain
