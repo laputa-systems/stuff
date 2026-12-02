@@ -25,6 +25,11 @@ worldlab = { gap = "simulation command help has no owned-tool footer" }
 [producers."joshuarli/bctl".commands]
 bctl = { help = { source = "crates/bctl/src/help.rs", test = "crates/bctl/tests/help.rs" } }
 
+[producers."joshuarli/bt"]
+
+[producers."joshuarli/bt".commands]
+bt = { help = { source = "src/bin/bt/cli/help.rs", test = "src/bin/bt/cli/mod.rs" } }
+
 [producers."joshuarli/ctrs"]
 
 [producers."joshuarli/ctrs".commands]
