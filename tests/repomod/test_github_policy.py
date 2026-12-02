@@ -10,9 +10,21 @@ from threading import Barrier, Lock
 
 import pytest
 from fix_helpers import initialize_repository
+from github_fakes import (
+    Call,
+    UseGitHub,
+    check_run_node,
+    failure,
+    pull_request_json,
+    reply,
+    repository_json,
+    rollup_page,
+    status_context_node,
+    workflow_run_json,
+)
 from ruamel.yaml import YAML
 
-from repomod import github
+from repomod import ghapi, github
 from repomod.catalog import load_catalog
 from repomod.cmd import common as cmd_common
 from repomod.cmd.fix import _fix
@@ -175,54 +187,46 @@ def test_ci_check_states_aggregate_across_attempts_suites_and_creators(
     "scenario",
     ["required-checks", "no-checks", "rulesets", "disabled"],
 )
-def test_fix_pull_request_auto_merge_decisions(monkeypatch, scenario: str) -> None:
-    def gh_json(arguments: list[str], input_text: str | None = None):
-        endpoint = arguments[0]
-        if endpoint == "repos/acme/demo":
-            return {"allow_auto_merge": scenario != "disabled"}
+def test_fix_pull_request_auto_merge_decisions(github_api: UseGitHub, scenario: str) -> None:
+    def respond(call: Call) -> object:
+        if call.path == "repos/acme/demo":
+            return repository_json(allow_auto_merge=scenario != "disabled")
         if scenario == "disabled":
-            raise AssertionError(f"auto-merge must short-circuit before {endpoint}")
-        if endpoint == "repos/acme/demo/branches/main/protection":
+            raise AssertionError(f"auto-merge must short-circuit before {call.path}")
+        if call.path == "repos/acme/demo/branches/main/protection":
             if scenario == "no-checks":
-                return {"required_status_checks": None}
+                return {}
             if scenario == "rulesets":
-                raise github.GitHubError("HTTP 404 Branch not protected")
+                return reply(404, {"message": "Branch not protected"})
             return {"required_status_checks": {"contexts": ["CI"], "checks": []}}
-        if endpoint == "repos/acme/demo/rules/branches/main":
+        if call.path == "repos/acme/demo/rules/branches/main?per_page=100":
             if scenario == "rulesets":
                 return [
                     {
                         "type": "required_status_checks",
-                        "parameters": {"required_status_checks": [{"context": "CI"}]},
+                        "parameters": {
+                            "required_status_checks": [{"context": "CI"}],
+                            "strict_required_status_checks_policy": False,
+                        },
                     }
                 ]
             return []
-        raise AssertionError(endpoint)
-
-    queries: list[str] = []
-
-    def graphql(query: str):
-        queries.append(query)
-        return {
-            "data": {
-                "enablePullRequestAutoMerge": {
-                    "pullRequest": {
-                        "url": "https://github.invalid/acme/demo/pull/1",
-                        "autoMergeRequest": {"enabledAt": "2026-10-23T00:00:00Z"},
+        if call.path == "graphql":
+            if scenario == "no-checks":
+                raise AssertionError("must not enable auto-merge")
+            return {
+                "data": {
+                    "enablePullRequestAutoMerge": {
+                        "pullRequest": {
+                            "url": "https://github.invalid/acme/demo/pull/1",
+                            "autoMergeRequest": {"enabledAt": "2026-10-23T00:00:00Z"},
+                        }
                     }
                 }
             }
-        }
+        raise AssertionError(call.path)
 
-    monkeypatch.setattr(github, "_gh_json", gh_json)
-    if scenario in {"no-checks", "disabled"}:
-        monkeypatch.setattr(
-            github,
-            "_graphql",
-            lambda _query: (_ for _ in ()).throw(AssertionError("must not enable auto-merge")),
-        )
-    else:
-        monkeypatch.setattr(github, "_graphql", graphql)
+    transport = github_api(respond)
 
     result = github._enable_fix_pull_request_auto_merge(
         RepoId("acme", "demo"), "pull-request-node-id", "main", already_enabled=False
@@ -234,174 +238,86 @@ def test_fix_pull_request_auto_merge_decisions(monkeypatch, scenario: str) -> No
         assert result == github.AutoMergeSkipped("repository setting is disabled")
     else:
         assert isinstance(result, github.AutoMergeEnabled)
-        assert len(queries) == 1
-        assert 'pullRequestId: "pull-request-node-id"' in queries[0]
-        assert "mergeMethod: REBASE" in queries[0]
+        mutations = [call for call in transport.calls if call.path == "graphql"]
+        assert len(mutations) == 1
+        assert mutations[0].variables == {"pullRequestId": "pull-request-node-id"}
+        assert "mergeMethod: REBASE" in mutations[0].query
 
 
-def test_ensure_fix_pull_request_reuses_an_existing_auto_merge_request(monkeypatch) -> None:
-    monkeypatch.setattr(
-        github,
-        "_gh_json",
-        lambda _arguments: [
-            {
-                "html_url": "https://github.invalid/acme/demo/pull/1",
-                "node_id": "pull-request-node-id",
-                "auto_merge": {"merge_method": "rebase"},
-            }
-        ],
+def test_ensure_fix_pull_request_reuses_an_existing_auto_merge_request(github_api: UseGitHub) -> None:
+    branch = "repomod/fix/" + "a" * 32
+    github_api(
+        [
+            [
+                pull_request_json(
+                    1, branch, node_id="pull-request-node-id", auto_merge={"merge_method": "rebase"}
+                )
+            ]
+        ]
     )
 
-    result = github.ensure_fix_pull_request(
-        RepoId("acme", "demo"), "repomod/fix/" + "a" * 32, "main", auto_merge=True
-    )
+    result = github.ensure_fix_pull_request(RepoId("acme", "demo"), branch, "main", auto_merge=True)
 
     assert result == github.FixPullRequest(
         "https://github.invalid/acme/demo/pull/1", github.AutoMergeEnabled()
     )
 
 
-def test_fix_branch_was_merged_checks_the_matching_closed_pull_request(monkeypatch) -> None:
+def test_fix_branch_was_merged_checks_the_matching_closed_pull_request(github_api: UseGitHub) -> None:
     branch = "repomod/fix/" + "a" * 32
-    calls = []
-
-    def gh_json(arguments: list[str], input_text: str | None = None):
-        calls.append(arguments)
-        return [
-            {
-                "head": {"ref": branch},
-                "merged_at": "2026-10-23T17:00:00Z",
-            }
-        ]
-
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    transport = github_api([[pull_request_json(1, branch, merged_at="2026-10-23T17:00:00Z")]])
 
     assert github.fix_branch_was_merged(RepoId("acme", "demo"), branch)
-    assert calls == [
-        [
-            "repos/acme/demo/pulls",
-            "--method",
+    assert transport.calls == [
+        (
             "GET",
-            "-F",
-            "state=closed",
-            "-F",
-            f"head=acme:{branch}",
-            "-F",
-            "per_page=100",
-        ]
+            "repos/acme/demo/pulls?state=closed&head=acme%3Arepomod%2Ffix%2F" + "a" * 32 + "&per_page=100",
+            None,
+        )
     ]
 
 
 def test_ci_check_contexts_are_paginated_and_include_external_statuses(
-    monkeypatch,
+    github_api: UseGitHub,
 ) -> None:
-    pages = iter(
+    build = check_run_node(
+        "build",
+        detailsUrl="https://github.invalid/old",
+        checkSuite={
+            "databaseId": 10,
+            "app": {"databaseId": ghapi.GITHUB_ACTIONS_APP_ID, "slug": "github-actions", "name": "GitHub Actions"},
+            "workflowRun": {"databaseId": 100, "runNumber": 1, "runAttempt": 2, "workflow": {"name": "ci"}},
+        },
+    )
+    deploy = status_context_node(
+        "deploy preview", "FAILURE", "deploy-app", targetUrl="https://github.invalid/new"
+    )
+    transport = github_api(
         [
-            {
-                "data": {
-                    "r0": {
-                        "object": {
-                            "statusCheckRollup": {
-                                "contexts": {
-                                    "nodes": [
-                                        {
-                                            "__typename": "CheckRun",
-                                            "name": "build",
-                                            "status": "COMPLETED",
-                                            "conclusion": "SUCCESS",
-                                            "detailsUrl": "https://github.invalid/old",
-                                            "startedAt": "2026-10-20T12:00:00Z",
-                                            "completedAt": "2026-10-20T12:01:00Z",
-                                            "app": {"name": "GitHub Actions"},
-                                            "checkSuite": {
-                                                "id": "suite-a",
-                                                "workflowRun": {
-                                                    "runAttempt": 2,
-                                                },
-                                            },
-                                        }
-                                    ],
-                                    "pageInfo": {
-                                        "hasNextPage": True,
-                                        "endCursor": "next",
-                                    },
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            {
-                "data": {
-                    "r0": {
-                        "object": {
-                            "statusCheckRollup": {
-                                "contexts": {
-                                    "nodes": [
-                                        {
-                                            "__typename": "StatusContext",
-                                            "context": "deploy preview",
-                                            "state": "FAILURE",
-                                            "targetUrl": "https://github.invalid/new",
-                                            "createdAt": "2026-10-21T12:00:00Z",
-                                                "updatedAt": "2026-10-21T12:00:01Z",
-                                                "creator": {"login": "deploy-app"},
-                                        }
-                                    ],
-                                    "pageInfo": {
-                                        "hasNextPage": False,
-                                        "endCursor": "next",
-                                    },
-                                }
-                            }
-                        }
-                    }
-                }
-            },
+            {"data": {"r0": rollup_page([build], cursor="next")}},
+            {"data": {"r0": rollup_page([deploy])}},
         ]
     )
-    queries: list[str] = []
-
-    def graphql(query: str):
-        queries.append(query)
-        return next(pages)
-
-    monkeypatch.setattr(github, "_graphql", graphql)
     checks, errors = github._status_check_pages(
         {"r0": (RepoId("acme", "tool"), "a" * 40)}
     )
 
     assert not errors
-    assert len(queries) == 2
-    assert 'after: "next"' in queries[1]
-    assert "workflowRun { id runAttempt workflow { name } }" in queries[0]
+    assert len(transport.calls) == 2
+    assert transport.calls[0].variables["r0_after"] is None
+    assert transport.calls[1].variables["r0_after"] == "next"
+    assert ghapi.ROLLUP_CONTEXT_FIELDS in transport.calls[0].query
     assert len(checks["r0"][0]) == 2
     assert github._state_for_checks(*checks["r0"]) == "failed"
 
 
-def test_ci_check_queries_are_batched_for_a_large_fleet(monkeypatch) -> None:
-    queries: list[str] = []
+def _empty_rollups(call: Call) -> object:
+    aliases = re.findall(r"(r\d+): repository", call.query)
+    return {"data": {alias: rollup_page([]) for alias in aliases}}
 
-    def graphql(query: str):
-        queries.append(query)
-        aliases = re.findall(r"(r\d+): repository", query)
-        return {
-            "data": {
-                alias: {
-                    "object": {
-                        "statusCheckRollup": {
-                            "contexts": {
-                                "nodes": [],
-                                "pageInfo": {"hasNextPage": False},
-                            }
-                        }
-                    }
-                }
-                for alias in aliases
-            }
-        }
 
-    monkeypatch.setattr(github, "_graphql", graphql)
+def test_ci_check_queries_are_batched_for_a_large_fleet(github_api: UseGitHub) -> None:
+    transport = github_api(_empty_rollups)
     pending = {
         f"r{index}": (RepoId("acme", f"tool-{index}"), "a" * 40)
         for index in range(45)
@@ -411,12 +327,12 @@ def test_ci_check_queries_are_batched_for_a_large_fleet(monkeypatch) -> None:
 
     assert not errors
     assert set(checks) == set(pending)
-    assert len(queries) == 3
-    assert all(len(re.findall(r"r\d+: repository", query)) <= 20 for query in queries)
+    assert len(transport.calls) == 3
+    assert all(len(re.findall(r"r\d+: repository", query)) <= 20 for query in transport.queries)
 
 
 def test_partial_graphql_check_errors_are_unknown_and_not_cached(
-    tmp_path: Path, monkeypatch
+    tmp_path: Path, github_api: UseGitHub
 ) -> None:
     repositories = (repo("tool"), repo("other"))
     remotes = {
@@ -424,13 +340,11 @@ def test_partial_graphql_check_errors_are_unknown_and_not_cached(
         "acme/other": RemoteRepository("acme/other", "main", "2" * 40, False),
     }
 
-    def graphql(_query: str):
-        contexts = {"nodes": [], "pageInfo": {"hasNextPage": False}}
+    def respond(call: Call) -> object:
+        if call.path.endswith("/actions/runs?per_page=100"):
+            return {"total_count": 0, "workflow_runs": []}
         return {
-            "data": {
-                "r0": {"object": {"statusCheckRollup": {"contexts": contexts}}},
-                "r1": {"object": {"statusCheckRollup": {"contexts": contexts}}},
-            },
+            "data": {"r0": rollup_page([]), "r1": rollup_page([])},
             "errors": [
                 {
                     "message": "query resource limit exceeded",
@@ -439,7 +353,7 @@ def test_partial_graphql_check_errors_are_unknown_and_not_cached(
             ],
         }
 
-    monkeypatch.setattr(github, "_graphql", graphql)
+    github_api(respond)
 
     results = github.ci_status(
         repositories, remotes, cache_path=tmp_path / "ci.json", now=1000
@@ -453,14 +367,14 @@ def test_partial_graphql_check_errors_are_unknown_and_not_cached(
     assert set(cache) == {"acme/other@" + "2" * 40}
 
 
-def test_ci_check_batches_run_concurrently(monkeypatch) -> None:
+def test_ci_check_batches_run_concurrently(github_api: UseGitHub) -> None:
     barrier = Barrier(4, timeout=2)
     lock = Lock()
     active = 0
     maximum_active = 0
     calls = 0
 
-    def graphql(query: str):
+    def respond(call: Call) -> object:
         nonlocal active, maximum_active, calls
         with lock:
             calls += 1
@@ -470,27 +384,12 @@ def test_ci_check_batches_run_concurrently(monkeypatch) -> None:
         try:
             if call_number <= 4:
                 barrier.wait()
-            aliases = re.findall(r"(r\d+): repository", query)
-            return {
-                "data": {
-                    alias: {
-                        "object": {
-                            "statusCheckRollup": {
-                                "contexts": {
-                                    "nodes": [],
-                                    "pageInfo": {"hasNextPage": False},
-                                }
-                            }
-                        }
-                    }
-                    for alias in aliases
-                }
-            }
+            return _empty_rollups(call)
         finally:
             with lock:
                 active -= 1
 
-    monkeypatch.setattr(github, "_graphql", graphql)
+    github_api(respond)
     pending = {
         f"r{index}": (RepoId("acme", f"tool-{index}"), "a" * 40)
         for index in range(125)
@@ -504,13 +403,10 @@ def test_ci_check_batches_run_concurrently(monkeypatch) -> None:
     assert maximum_active == 4
 
 
-def test_action_tag_queries_batch_and_follow_each_cursor(monkeypatch) -> None:
-    queries: list[str] = []
-
-    def graphql(query: str):
-        queries.append(query)
-        aliases = re.findall(r"(a\d+): repository", query)
-        page = len(queries)
+def test_action_tag_queries_batch_and_follow_each_cursor(github_api: UseGitHub) -> None:
+    def respond(call: Call) -> object:
+        aliases = re.findall(r"(a\d+): repository", call.query)
+        page = len(transport.calls)
         return {
             "data": {
                 alias: {
@@ -526,7 +422,7 @@ def test_action_tag_queries_batch_and_follow_each_cursor(monkeypatch) -> None:
             }
         }
 
-    monkeypatch.setattr(github, "_graphql", graphql)
+    transport = github_api(respond)
     actions = ("actions/checkout", "actions/setup-python")
 
     tags = github.action_tags_many(actions, "v")
@@ -535,64 +431,64 @@ def test_action_tag_queries_batch_and_follow_each_cursor(monkeypatch) -> None:
         "actions/checkout": ("v4.1.0", "v4.2.0"),
         "actions/setup-python": ("v4.1.0", "v4.2.0"),
     }
-    assert len(queries) == 2
-    assert all("refs(first: 100" in query for query in queries)
-    assert 'after: "cursor-a0"' in queries[1]
-    assert 'after: "cursor-a1"' in queries[1]
+    assert len(transport.calls) == 2
+    assert all("refs(first: 100" in query for query in transport.queries)
+    assert transport.calls[1].variables["a0_after"] == "cursor-a0"
+    assert transport.calls[1].variables["a1_after"] == "cursor-a1"
 
 
-def test_resolve_action_tags_batches_and_peels_annotated_tags(monkeypatch) -> None:
-    queries: list[str] = []
+def test_resolve_action_tags_batches_and_peels_annotated_tags(github_api: UseGitHub) -> None:
     commit_sha = "c" * 40
-
-    def graphql(query: str):
-        queries.append(query)
-        return {
-            "data": {
-                "a0": {
-                    "ref": {
-                        "target": {
-                            "__typename": "Tag",
-                            "oid": "1" * 40,
+    transport = github_api(
+        [
+            {
+                "data": {
+                    "a0": {
+                        "ref": {
                             "target": {
                                 "__typename": "Tag",
-                                "oid": "2" * 40,
-                                "target": {"__typename": "Commit", "oid": commit_sha},
-                            },
+                                "oid": "1" * 40,
+                                "target": {
+                                    "__typename": "Tag",
+                                    "oid": "2" * 40,
+                                    "target": {"__typename": "Commit", "oid": commit_sha},
+                                },
+                            }
                         }
-                    }
-                },
-                "a1": {
-                    "ref": {"target": {"__typename": "Commit", "oid": "d" * 40}}
-                },
+                    },
+                    "a1": {
+                        "ref": {"target": {"__typename": "Commit", "oid": "d" * 40}}
+                    },
+                }
             }
-        }
-
-    monkeypatch.setattr(github, "_graphql", graphql)
+        ]
+    )
 
     resolved = github.resolve_tags_many(
         {"actions/checkout": "v4.5.0", "actions/setup-python": "v6.3.0"}
     )
 
     assert resolved == {"actions/checkout": commit_sha, "actions/setup-python": "d" * 40}
-    assert len(queries) == 1
-    assert 'ref(qualifiedName: "refs/tags/v4.5.0")' in queries[0]
-    assert '... on Tag { target { __typename oid' in queries[0]
+    assert len(transport.calls) == 1
+    assert "ref(qualifiedName: $a0_ref)" in transport.calls[0].query
+    assert transport.calls[0].variables["a0_ref"] == "refs/tags/v4.5.0"
+    assert '... on Tag { target { __typename oid' in transport.calls[0].query
 
 
-def test_action_tag_batch_reports_partial_graphql_errors(monkeypatch) -> None:
-    def graphql(_query: str):
-        return {
-            "data": {"a0": {"refs": {"nodes": [], "pageInfo": {"hasNextPage": False}}}},
-            "errors": [
-                {
-                    "message": "repository access denied",
-                    "path": ["a1", "repository", "refs"],
-                }
-            ],
-        }
-
-    monkeypatch.setattr(github, "_graphql", graphql)
+def test_action_tag_batch_reports_partial_graphql_errors(github_api: UseGitHub) -> None:
+    github_api(
+        [
+            {
+                "data": {"a0": {"refs": {"nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}}},
+                "errors": [
+                    {
+                        "message": "repository access denied",
+                        "path": ["a1", "repository", "refs"],
+                    }
+                ],
+            }
+        ]
+    )
 
     with pytest.raises(github.GitHubError, match=r"actions/setup-python.*access denied"):
         github.action_tags_many(("actions/checkout", "actions/setup-python"), "v")
@@ -650,13 +546,19 @@ def test_offline_ci_uses_cache_without_any_network_calls(
 
 
 def test_ci_cache_is_keyed_to_current_remote_default_head(
-    tmp_path: Path, monkeypatch
+    tmp_path: Path, monkeypatch, github_api: UseGitHub
 ) -> None:
     repository = repo()
     current_sha = "1" * 40
     next_sha = "2" * 40
     remote = RemoteRepository("acme/tool", "trunk", current_sha, False)
     queried: list[str] = []
+
+    def runs(call: Call) -> object:
+        assert call.path == "repos/acme/tool/actions/runs?per_page=100"
+        return {"total_count": 0, "workflow_runs": []}
+
+    github_api(runs)
 
     def checks(pending):
         queried.extend(value[1] for value in pending.values())
@@ -727,9 +629,9 @@ def test_stale_cached_ci_is_never_reported_as_passed_when_remote_is_unavailable(
 
 
 def test_remote_metadata_uses_the_repository_default_branch_and_exact_sha(
-    monkeypatch,
+    github_api: UseGitHub,
 ) -> None:
-    def graphql(query: str):
+    def graphql(query: str) -> object:
         assert "defaultBranchRef" in query
         return {
             "data": {
@@ -740,7 +642,7 @@ def test_remote_metadata_uses_the_repository_default_branch_and_exact_sha(
             }
         }
 
-    monkeypatch.setattr(github, "_graphql", graphql)
+    github_api(lambda call: graphql(call.query))
 
     result = github.remote_metadata((repo(),))["acme/tool"]
 
@@ -749,10 +651,10 @@ def test_remote_metadata_uses_the_repository_default_branch_and_exact_sha(
     assert result.archived is False
 
 
-def test_remote_metadata_batches_run_concurrently(monkeypatch) -> None:
+def test_remote_metadata_batches_run_concurrently(github_api: UseGitHub) -> None:
     barrier = Barrier(3, timeout=2)
 
-    def graphql(query: str):
+    def graphql(query: str) -> object:
         barrier.wait()
         aliases = re.findall(r"(r\d+): repository", query)
         return {
@@ -768,7 +670,7 @@ def test_remote_metadata_batches_run_concurrently(monkeypatch) -> None:
             }
         }
 
-    monkeypatch.setattr(github, "_graphql", graphql)
+    github_api(lambda call: graphql(call.query))
     repositories = tuple(
         Repository(RepoId("acme", f"tool-{index}"), ()) for index in range(45)
     )
@@ -783,39 +685,32 @@ def test_remote_metadata_batches_run_concurrently(monkeypatch) -> None:
     assert sorted(progress) == [(1, 3), (2, 3), (3, 3)]
 
 
-def test_topics_apply_replaces_the_full_set_and_skips_noop(monkeypatch) -> None:
+def test_topics_apply_replaces_the_full_set_and_skips_noop(github_api: UseGitHub) -> None:
     repo_value = Repository(RepoId("laputa-systems", "srv"), ("tool",))
-    calls: list[tuple[list[str], str | None]] = []
-
-    def gh_json(arguments: list[str], input_text: str | None = None):
-        calls.append((arguments, input_text))
-        if "--method" in arguments:
-            return {"names": ["tool"]}
-        return {"names": ["file-browser", "file-server", "http-server"]}
-
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    transport = github_api(
+        [{"names": ["file-browser", "file-server", "http-server"]}, {"names": ["tool"]}]
+    )
 
     changed, additions, removals = github.topics_apply(repo_value)
 
     assert changed
     assert additions == ("tool",)
     assert removals == ("file-browser", "file-server", "http-server")
-    assert calls[1][1] == '{"names":["tool"]}'
-    assert calls[1][0][1:3] == ["--method", "PUT"]
+    assert transport.calls[1] == ("PUT", "repos/laputa-systems/srv/topics", {"names": ["tool"]})
 
 
 def test_topics_noop_and_permission_errors_are_reported_without_stopping_others(
-    monkeypatch,
+    github_api: UseGitHub,
 ) -> None:
     first = repo()
     second = Repository(RepoId("acme", "other"), ("tool",))
 
-    def get_topics(arguments: list[str], input_text: str | None = None):
-        if "other" in arguments[0]:
-            raise github.GitHubError("HTTP 403 Resource not accessible")
+    def get_topics(call: Call) -> object:
+        if "other" in call.path:
+            return reply(403, {"message": "Resource not accessible by integration"})
         return {"names": ["tool"]}
 
-    monkeypatch.setattr(github, "_gh_json", get_topics)
+    github_api(get_topics)
 
     results = github.topics_many((first, second), apply=True)
 
@@ -1119,35 +1014,37 @@ def test_gha_settings_fixer_repairs_values_and_scalar_blocks(tmp_path: Path) -> 
     assert _fix_workflow_settings(tmp_path, repository) == {}
 
 
-def test_protection_reviews_reports_counts_and_skips_unprotected(monkeypatch) -> None:
-    def gh_json(arguments: list[str], input_text: str | None = None):
-        endpoint = arguments[0]
-        name = endpoint.split("/")[2]
-        if "protection" not in endpoint:
-            return {"default_branch": "main"}
-        if endpoint.endswith("/required_status_checks"):
+def test_protection_reviews_reports_counts_and_skips_unprotected(github_api: UseGitHub) -> None:
+    def respond(call: Call) -> object:
+        name = call.path.split("/")[2]
+        if "protection" not in call.path:
+            return repository_json(f"acme/{name}")
+        if call.path.endswith("/required_status_checks"):
             if name == "full":
                 return {
+                    "contexts": ["test (3.13)", "any", "codecov/patch"],
                     "checks": [
                         {"context": "test (3.13)", "app_id": 15368},
                         {"context": "any", "app_id": -1},
                         {"context": "codecov/patch", "app_id": 254},
-                    ]
+                    ],
                 }
-            raise github.GitHubError("Required status checks not enabled (HTTP 404)")
+            return reply(404, {"message": "Required status checks not enabled"})
         if name == "full":
             return {"required_approving_review_count": 2}
         if name == "clean":
             return {"required_approving_review_count": 0}
         if name == "unprotected":
-            raise github.GitHubError("Branch not protected (HTTP 404)")
+            return reply(404, {"message": "Branch not protected"})
         if name == "private":
-            raise github.GitHubError("Upgrade to GitHub Pro (HTTP 403)")
+            return reply(
+                403, {"message": "Upgrade to GitHub Pro or make this repository public to enable this feature."}
+            )
         if name == "badcount":
             return {"required_approving_review_count": "many"}
-        raise github.GitHubError("boom")
+        return failure("boom")
 
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    github_api(respond)
     repositories = tuple(
         repo(name) for name in ("full", "clean", "unprotected", "private", "badcount", "broken")
     )
@@ -1700,8 +1597,8 @@ def test_status_failed_only_matches_ci_failures(
     assert "lint" not in row
 
 
-def test_open_pull_requests_reports_merge_state_and_invalid_data(monkeypatch) -> None:
-    def graphql(query: str):
+def test_open_pull_requests_reports_merge_state_and_invalid_data(github_api: UseGitHub) -> None:
+    def graphql(query: str) -> object:
         assert "pullRequests(states: OPEN" in query
         return {
             "data": {
@@ -1713,12 +1610,16 @@ def test_open_pull_requests_reports_merge_state_and_invalid_data(monkeypatch) ->
                                 "url": "https://github.invalid/acme/demo/pull/3",
                                 "mergeable": "CONFLICTING",
                                 "mergeStateStatus": "BLOCKED",
+                                "title": "fix: three",
+                                "isDraft": False,
                             },
                             {
                                 "number": 4,
                                 "url": "https://github.invalid/acme/demo/pull/4",
                                 "mergeable": "MERGEABLE",
                                 "mergeStateStatus": "CLEAN",
+                                "title": "fix: four",
+                                "isDraft": False,
                             },
                         ]
                     }
@@ -1733,7 +1634,7 @@ def test_open_pull_requests_reports_merge_state_and_invalid_data(monkeypatch) ->
             }
         }
 
-    monkeypatch.setattr(github, "_graphql", graphql)
+    github_api(lambda call: graphql(call.query))
     first, second = repo("demo"), repo("other")
 
     results = github.open_pull_requests((first, second))
@@ -1745,11 +1646,8 @@ def test_open_pull_requests_reports_merge_state_and_invalid_data(monkeypatch) ->
     assert results["acme/other"] == ([], "GitHub returned invalid pull request data")
 
 
-def test_open_pull_requests_batch_errors_are_reported_per_repository(monkeypatch) -> None:
-    def graphql(query: str):
-        raise github.GitHubError("boom")
-
-    monkeypatch.setattr(github, "_graphql", graphql)
+def test_open_pull_requests_batch_errors_are_reported_per_repository(github_api: UseGitHub) -> None:
+    github_api([failure("boom")])
 
     assert github.open_pull_requests((repo("demo"),)) == {"acme/demo": ([], "boom")}
     assert github.open_pull_requests(()) == {}
@@ -1915,8 +1813,8 @@ def _fork_remote(name: str = "acme/demo") -> RemoteRepository:
     )
 
 
-def test_remote_metadata_reports_fork_parents(monkeypatch) -> None:
-    def graphql(query: str):
+def test_remote_metadata_reports_fork_parents(github_api: UseGitHub) -> None:
+    def graphql(query: str) -> object:
         assert "parent" in query
         return {
             "data": {
@@ -1931,15 +1829,15 @@ def test_remote_metadata_reports_fork_parents(monkeypatch) -> None:
             }
         }
 
-    monkeypatch.setattr(github, "_graphql", graphql)
+    github_api(lambda call: graphql(call.query))
     remote = github.remote_metadata((repo("demo"),))["acme/demo"]
     assert remote.parent == "cli/cli"
     assert remote.parent_branch == "trunk"
     assert remote.parent_sha == "b" * 40
 
 
-def test_remote_metadata_tolerates_missing_parents(monkeypatch) -> None:
-    def graphql(query: str):
+def test_remote_metadata_tolerates_missing_parents(github_api: UseGitHub) -> None:
+    def graphql(query: str) -> object:
         return {
             "data": {
                 "r0": {
@@ -1950,25 +1848,24 @@ def test_remote_metadata_tolerates_missing_parents(monkeypatch) -> None:
             }
         }
 
-    monkeypatch.setattr(github, "_graphql", graphql)
+    github_api(lambda call: graphql(call.query))
     remote = github.remote_metadata((repo("demo"),))["acme/demo"]
     assert remote.parent is None
     assert remote.parent_branch is None
     assert remote.parent_sha is None
 
 
-def test_upstream_status_reports_behind_and_ahead(tmp_path: Path, monkeypatch) -> None:
+def test_upstream_status_reports_behind_and_ahead(tmp_path: Path, github_api: UseGitHub) -> None:
     repository = repo("demo")
     remotes = {"acme/demo": _fork_remote()}
-    calls: list[list[str]] = []
 
-    def gh_json(arguments: list[str]):
-        calls.append(arguments)
-        assert arguments[0].startswith("repos/cli/cli/compare/")
-        assert "..." in arguments[0]
+    def compare(call: Call) -> object:
+        assert call.method == "GET"
+        assert call.path.startswith("repos/cli/cli/compare/")
+        assert "..." in call.path
         return {"status": "diverged", "ahead_by": 2, "behind_by": 12, "total_commits": 14}
 
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    calls = github_api(compare).calls
     cache = tmp_path / "upstream.json"
     first = github.upstream_status((repository,), remotes, cache_path=cache, now=1000.0)
     status = first["acme/demo"]
@@ -2024,30 +1921,24 @@ def test_upstream_status_offline_reads_cache(tmp_path: Path) -> None:
     assert status.age_seconds == 3600
 
 
-def test_upstream_status_skips_repositories_without_parents(tmp_path: Path, monkeypatch) -> None:
+def test_upstream_status_skips_repositories_without_parents(tmp_path: Path) -> None:
     remotes = {"acme/demo": RemoteRepository("acme/demo", "main", "a" * 40, False)}
-
-    def gh_json(arguments: list[str]):
-        raise AssertionError("no compare expected without a parent")
-
-    monkeypatch.setattr(github, "_gh_json", gh_json)
     assert github.upstream_status((repo("demo"),), remotes, cache_path=tmp_path / "u.json") == {}
 
 
 def test_upstream_status_compare_errors_are_unknown_and_uncached(
-    tmp_path: Path, monkeypatch
+    tmp_path: Path, github_api: UseGitHub
 ) -> None:
     remotes = {"acme/demo": _fork_remote()}
-
-    def gh_json(arguments: list[str]):
-        raise github.GitHubError("no common ancestor")
-
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    github_api([reply(404, {"message": "No common ancestor between trunk and acme:trunk."})])
     cache = tmp_path / "upstream.json"
     result = github.upstream_status((repo("demo"),), remotes, cache_path=cache, now=1000.0)
     status = result["acme/demo"]
     assert status.state == "unknown"
-    assert status.error == "no common ancestor"
+    assert status.error == (
+        "GitHub GET repos/cli/cli/compare/trunk...acme:trunk: HTTP 404: "
+        "No common ancestor between trunk and acme:trunk."
+    )
     assert status.parent == "cli/cli"
     assert status.behind_by is None
     assert not cache.exists()
@@ -2057,13 +1948,11 @@ def _remote(name: str = "acme/demo", branch: str = "main", sha: str = "a" * 40) 
     return RemoteRepository(name, branch, sha, False)
 
 
-def test_release_status_reports_commits_since(tmp_path: Path, monkeypatch) -> None:
+def test_release_status_reports_commits_since(tmp_path: Path, github_api: UseGitHub) -> None:
     remotes = {"acme/demo": _remote()}
-    calls: list[list[str]] = []
 
-    def gh_json(arguments: list[str]):
-        calls.append(arguments)
-        endpoint = arguments[0]
+    def rest(call: Call) -> object:
+        endpoint = call.path
         if "/releases?" in endpoint:
             return [
                 {
@@ -2078,7 +1967,7 @@ def test_release_status_reports_commits_since(tmp_path: Path, monkeypatch) -> No
         assert "/compare/" in endpoint
         return {"status": "ahead", "ahead_by": 7, "behind_by": 0, "total_commits": 7}
 
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    calls = github_api(rest).calls
     cache = tmp_path / "releases.json"
     first = github.release_status((repo("demo"),), remotes, cache_path=cache, now=1000.0)
     status = first["acme/demo"]
@@ -2102,11 +1991,8 @@ def test_release_status_reports_commits_since(tmp_path: Path, monkeypatch) -> No
     assert refreshed["acme/demo"].cached is False
 
 
-def test_release_status_no_releases(tmp_path: Path, monkeypatch) -> None:
-    def gh_json(arguments: list[str]):
-        return []
-
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+def test_release_status_no_releases(tmp_path: Path, github_api: UseGitHub) -> None:
+    github_api(lambda call: [])
     result = github.release_status(
         (repo("demo"),), {"acme/demo": _remote()}, cache_path=tmp_path / "r.json", now=1000.0
     )
@@ -2114,9 +2000,9 @@ def test_release_status_no_releases(tmp_path: Path, monkeypatch) -> None:
     assert result["acme/demo"].commits_since is None
 
 
-def test_release_status_uses_prerelease_release(tmp_path: Path, monkeypatch) -> None:
-    def gh_json(arguments: list[str]):
-        endpoint = arguments[0]
+def test_release_status_uses_prerelease_release(tmp_path: Path, github_api: UseGitHub) -> None:
+    def rest(call: Call) -> object:
+        endpoint = call.path
         if "/releases?" in endpoint:
             return [
                 {
@@ -2129,11 +2015,11 @@ def test_release_status_uses_prerelease_release(tmp_path: Path, monkeypatch) -> 
                 }
             ]
         if "/commits/" in endpoint:
-            raise github.GitHubError("HTTP 404")
+            return reply(404, {"message": "No commit found for SHA: release-c3c6ac09"})
         assert "/compare/" in endpoint
         return {"status": "ahead", "ahead_by": 2, "behind_by": 0, "total_commits": 2}
 
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    github_api(rest)
     result = github.release_status(
         (repo("demo"),), {"acme/demo": _remote()}, cache_path=tmp_path / "r.json", now=1000.0
     )
@@ -2142,19 +2028,19 @@ def test_release_status_uses_prerelease_release(tmp_path: Path, monkeypatch) -> 
     assert result["acme/demo"].commits_since == 2
 
 
-def test_release_status_falls_back_to_version_tag(tmp_path: Path, monkeypatch) -> None:
-    def gh_json(arguments: list[str]):
-        endpoint = arguments[0]
+def test_release_status_falls_back_to_version_tag(tmp_path: Path, github_api: UseGitHub) -> None:
+    def rest(call: Call) -> object:
+        endpoint = call.path
         if "/releases?" in endpoint:
             return []
         if "/tags?" in endpoint:
             return [{"name": "h12tiny-web-v0.8.0"}]
         if "/commits/" in endpoint:
-            raise github.GitHubError("HTTP 404")
+            return reply(404, {"message": "No commit found for SHA: h12tiny-web-v0.8.0"})
         assert "/compare/" in endpoint
         return {"status": "ahead", "ahead_by": 4, "behind_by": 0, "total_commits": 4}
 
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    github_api(rest)
     result = github.release_status(
         (repo("demo"),), {"acme/demo": _remote()}, cache_path=tmp_path / "r.json", now=1000.0
     )
@@ -2193,44 +2079,27 @@ def test_release_status_offline_reads_cache(tmp_path: Path) -> None:
     assert result["acme/other"].state == "unknown"
 
 
-def test_workflow_runs_filter_to_default_branch(monkeypatch) -> None:
-    def gh_json(arguments: list[str]):
-        return {
-            "workflow_runs": [
-                {
-                    "name": "ci",
-                    "path": ".github/workflows/ci.yml",
-                    "workflow_id": 1,
-                    "run_number": 3,
-                    "run_attempt": 1,
-                    "created_at": "2026-02-01T00:00:00Z",
-                    "id": 3,
-                    "status": "completed",
-                    "conclusion": "success",
-                    "head_branch": "main",
-                    "html_url": "https://github.invalid/acme/demo/runs/3",
-                },
-                {
-                    "name": "ci",
-                    "path": ".github/workflows/ci.yml",
-                    "workflow_id": 1,
-                    "run_number": 2,
-                    "run_attempt": 1,
-                    "created_at": "2026-01-01T00:00:00Z",
-                    "id": 2,
-                    "status": "completed",
-                    "conclusion": "failure",
-                    "head_branch": "fix",
-                    "html_url": "https://github.invalid/acme/demo/runs/2",
-                },
-            ]
-        }
-
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+def test_workflow_runs_filter_to_default_branch(github_api: UseGitHub) -> None:
+    runs = {
+        "total_count": 2,
+        "workflow_runs": [
+            workflow_run_json(
+                3, run_number=3, created_at="2026-02-01T00:00:00Z", conclusion="success", head_branch="main"
+            ),
+            workflow_run_json(
+                2, run_number=2, created_at="2026-01-01T00:00:00Z", conclusion="failure", head_branch="fix"
+            ),
+        ]
+    }
+    transport = github_api(lambda call: runs)
     filtered = github._workflow_runs(repo("demo"), "main")
     assert [(w.name, w.state) for w in filtered] == [("ci", "passed")]
     unfiltered = github._workflow_runs(repo("demo"))
     assert [(w.name, w.state) for w in unfiltered] == [("ci", "passed")]
+    assert [(call.method, call.path) for call in transport.calls] == [
+        ("GET", "repos/acme/demo/actions/runs?per_page=100"),
+        ("GET", "repos/acme/demo/actions/runs?per_page=100"),
+    ]
 
 
 def test_status_text_hides_passing_repositories_and_workflows(capsys) -> None:
@@ -2409,11 +2278,9 @@ def test_failed_visibility_lookup_keeps_the_last_known_answer(
 
 
 def test_repository_github_cannot_show_stays_visible_so_its_error_is_reported(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, github_api: UseGitHub
 ) -> None:
-    monkeypatch.setattr(
-        "repomod.github._graphql", lambda query: {"data": {"r0": None}}
-    )
+    github_api([{"data": {"r0": None}}])
     assert repository_visibility((repo("gone"),), cache_path=tmp_path / "visibility.json") == {
         "acme/gone": False
     }
@@ -2490,44 +2357,40 @@ def test_workflow_settings_preserve_inline_run_fields(tmp_path: Path, defaults: 
     assert _fix_workflow_settings(tmp_path, repo()) == {}
 
 
-def test_qualification_pull_request_disables_a_reused_auto_merge_request(monkeypatch) -> None:
-    monkeypatch.setattr(
-        github,
-        "_gh_json",
-        lambda _arguments: [
-            {
-                "html_url": "https://github.invalid/acme/demo/pull/1",
-                "node_id": "pull-request-node-id",
-                "auto_merge": {"merge_method": "rebase"},
-            }
+def test_qualification_pull_request_disables_a_reused_auto_merge_request(github_api: UseGitHub) -> None:
+    transport = github_api([
+        [
+            pull_request_json(
+                1,
+                "repomod/fix/" + "a" * 32,
+                node_id="pull-request-node-id",
+                auto_merge={"merge_method": "rebase"},
+            )
         ],
-    )
-    queries: list[str] = []
-
-    def graphql(query: str) -> dict[str, object]:
-        queries.append(query)
-        return {"data": {"disablePullRequestAutoMerge": {"pullRequest": {"url": "u"}}}}
-
-    monkeypatch.setattr(github, "_graphql", graphql)
+        {"data": {"disablePullRequestAutoMerge": {"pullRequest": {"url": "u"}}}},
+    ])
 
     result = github.ensure_fix_pull_request(
         RepoId("acme", "demo"), "repomod/fix/" + "a" * 32, "main", auto_merge=False
     )
 
     assert result.auto_merge == github.AutoMergeHeld(disabled_existing=True)
+    queries = [call for call in transport.calls if call.path == "graphql"]
     assert len(queries) == 1
-    assert "disablePullRequestAutoMerge" in queries[0]
-    assert "enablePullRequestAutoMerge" not in queries[0]
+    assert "disablePullRequestAutoMerge" in queries[0].query
+    assert "enablePullRequestAutoMerge" not in queries[0].query
+    assert queries[0].variables == {"pullRequestId": "pull-request-node-id"}
 
 
-def test_qualification_pull_request_never_enables_auto_merge(monkeypatch) -> None:
-    def gh_json(arguments: list[str]) -> object:
-        if "GET" in arguments:
+def test_qualification_pull_request_never_enables_auto_merge(github_api: UseGitHub) -> None:
+    def rest(call: Call) -> object:
+        if call.path == "graphql":
+            pytest.fail(f"unexpected GraphQL call: {call.query}")
+        if call.method == "GET":
             return []
-        return {"html_url": "https://github.invalid/acme/demo/pull/2", "node_id": "node"}
+        return reply(201, pull_request_json(2, "repomod/fix/" + "b" * 32, node_id="node"))
 
-    monkeypatch.setattr(github, "_gh_json", gh_json)
-    monkeypatch.setattr(github, "_graphql", lambda query: pytest.fail(f"unexpected GraphQL call: {query}"))
+    transport = github_api(rest)
 
     result = github.ensure_fix_pull_request(
         RepoId("acme", "demo"), "repomod/fix/" + "b" * 32, "main", auto_merge=False
@@ -2536,17 +2399,14 @@ def test_qualification_pull_request_never_enables_auto_merge(monkeypatch) -> Non
     assert result == github.FixPullRequest(
         "https://github.invalid/acme/demo/pull/2", github.AutoMergeHeld(disabled_existing=False)
     )
+    assert [call.method for call in transport.calls] == ["GET", "POST"]
 
 
-def test_failed_auto_merge_disable_is_a_publication_failure(monkeypatch) -> None:
-    monkeypatch.setattr(
-        github,
-        "_gh_json",
-        lambda _arguments: [
-            {"html_url": "https://github.invalid/acme/demo/pull/1", "node_id": "n", "auto_merge": {}}
-        ],
-    )
-    monkeypatch.setattr(github, "_graphql", lambda query: {"errors": [{"message": "no"}], "data": {}})
+def test_failed_auto_merge_disable_is_a_publication_failure(github_api: UseGitHub) -> None:
+    github_api([
+        [pull_request_json(1, "repomod/fix/" + "c" * 32, node_id="n", auto_merge={})],
+        {"errors": [{"message": "no"}], "data": {}},
+    ])
 
     result = github.ensure_fix_pull_request(
         RepoId("acme", "demo"), "repomod/fix/" + "c" * 32, "main", auto_merge=False

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from github_fakes import UseGitHub
+
 from repomod import github
 from repomod.catalog import load_catalog
 from repomod.policy import lint_repositories, selected_rules
@@ -68,8 +70,8 @@ def test_drafts_are_skipped_and_errors_are_operational(tmp_path: Path) -> None:
     assert findings[0].kind == "operational"
 
 
-def test_open_pull_requests_read_titles_and_draft_flags(monkeypatch) -> None:
-    def graphql(query: str):
+def test_open_pull_requests_read_titles_and_draft_flags(github_api: UseGitHub) -> None:
+    def graphql(query: str) -> object:
         assert "title" in query
         assert "isDraft" in query
         return {
@@ -91,7 +93,7 @@ def test_open_pull_requests_read_titles_and_draft_flags(monkeypatch) -> None:
             }
         }
 
-    monkeypatch.setattr(github, "_graphql", graphql)
+    github_api(lambda call: graphql(call.query))
     requests, error = github.open_pull_requests((repository("tool"),))["acme/demo"]
     assert error is None
     assert [(request.title, request.draft) for request in requests] == [("fix: tidy", True)]

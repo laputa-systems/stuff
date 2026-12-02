@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
+from github_fakes import Call, UseGitHub, account_json
 
 import repomod.cli as cli_module
 from repomod import github
@@ -25,65 +26,62 @@ def catalog(path: Path, text: str) -> Path:
     return path
 
 
-def test_discover_owner_lists_only_active_owned_repositories(monkeypatch) -> None:
-    def gh_json(arguments: list[str], input_text: str | None = None):
-        if arguments == ["users/acme"]:
-            return {"type": "User"}
-        if arguments == ["user"]:
-            return {"login": "someone-else"}
-        assert arguments == ["--paginate", "--slurp", "users/acme/repos?type=all&per_page=100"]
+def test_discover_owner_lists_only_active_owned_repositories(github_api: UseGitHub) -> None:
+    def rest(call: Call) -> object:
+        assert call.method == "GET"
+        if call.path == "users/acme":
+            return account_json("acme")
+        if call.path == "user":
+            return account_json("someone-else")
+        assert call.path == "users/acme/repos?type=all&per_page=100"
         return [
-            [
-                {"full_name": "acme/keep", "archived": False, "owner": {"login": "acme"}},
-                {"full_name": "acme/old", "archived": True, "owner": {"login": "acme"}},
-                {"full_name": "other/fork", "archived": False, "owner": {"login": "other"}},
-                {"full_name": "acme/broken", "archived": False, "owner": {}},
-                {"archived": False, "owner": {"login": "acme"}},
-            ]
+            {"full_name": "acme/keep", "archived": False, "owner": {"login": "acme"}},
+            {"full_name": "acme/old", "archived": True, "owner": {"login": "acme"}},
+            {"full_name": "other/fork", "archived": False, "owner": {"login": "other"}},
+            {"full_name": "acme/broken", "archived": False, "owner": {}},
+            {"archived": False, "owner": {"login": "acme"}},
         ]
 
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    github_api(rest)
 
     assert github.discover(("acme",)) == ["acme/keep"]
 
 
 def test_discover_owner_includes_private_repositories_for_authenticated_user(
-    monkeypatch,
+    github_api: UseGitHub,
 ) -> None:
-    def gh_json(arguments: list[str], input_text: str | None = None):
-        if arguments == ["users/acme"]:
-            return {"type": "User"}
-        if arguments == ["user"]:
-            return {"login": "acme"}
-        if arguments == ["--paginate", "--slurp", "users/acme/repos?type=all&per_page=100"]:
-            return [[{"full_name": "acme/public", "archived": False, "owner": {"login": "acme"}}]]
-        assert arguments == ["--paginate", "--slurp", "user/repos?type=all&per_page=100"]
+    def rest(call: Call) -> object:
+        assert call.method == "GET"
+        if call.path == "users/acme":
+            return account_json("acme")
+        if call.path == "user":
+            return account_json("acme")
+        if call.path == "users/acme/repos?type=all&per_page=100":
+            return [{"full_name": "acme/public", "archived": False, "owner": {"login": "acme"}}]
+        assert call.path == "user/repos?type=all&per_page=100"
         return [
-            [
-                {"full_name": "acme/public", "archived": False, "owner": {"login": "acme"}},
-                {"full_name": "acme/private", "archived": False, "owner": {"login": "acme"}},
-                {"full_name": "acme/old", "archived": True, "owner": {"login": "acme"}},
-            ]
+            {"full_name": "acme/public", "archived": False, "owner": {"login": "acme"}},
+            {"full_name": "acme/private", "archived": False, "owner": {"login": "acme"}},
+            {"full_name": "acme/old", "archived": True, "owner": {"login": "acme"}},
         ]
 
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    github_api(rest)
 
     assert github.discover(("acme",)) == ["acme/private", "acme/public"]
 
 
-def test_discover_sorts_and_deduplicates_across_owners(monkeypatch) -> None:
-    def gh_json(arguments: list[str], input_text: str | None = None):
-        if arguments == ["user"]:
-            return {"login": "nobody"}
-        if len(arguments) == 1 and arguments[0].startswith("users/"):
-            return {"type": "User"}
-        endpoint = arguments[-1]
-        owner = endpoint.split("/")[1]
+def test_discover_sorts_and_deduplicates_across_owners(github_api: UseGitHub) -> None:
+    def rest(call: Call) -> object:
+        if call.path == "user":
+            return account_json("nobody")
+        if call.path.count("/") == 1 and call.path.startswith("users/"):
+            return account_json(call.path.removeprefix("users/"))
+        owner = call.path.split("/")[1]
         if owner == "beta":
-            return [[{"full_name": "beta/tool", "archived": False, "owner": {"login": "beta"}}]]
-        return [[{"full_name": "ACME/tool", "archived": False, "owner": {"login": "acme"}}]]
+            return [{"full_name": "beta/tool", "archived": False, "owner": {"login": "beta"}}]
+        return [{"full_name": "ACME/tool", "archived": False, "owner": {"login": "acme"}}]
 
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    github_api(rest)
 
     assert github.discover(("acme", "beta")) == ["ACME/tool", "beta/tool"]
 

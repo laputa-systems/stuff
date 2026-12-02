@@ -116,7 +116,7 @@ def _rank(args: argparse.Namespace) -> int:
 
 
 def _steps(args: argparse.Namespace) -> int:
-    from repomod import github
+    from repomod import ghapi, github
     from repomod.types import RepoId
 
     _dataset, ranked = _load(args)
@@ -125,25 +125,26 @@ def _steps(args: argparse.Namespace) -> int:
         print(f"repomod: no default-branch CI for {args.repo} in the dataset", file=sys.stderr)
         return 1
     job = github.workflow_job(RepoId.parse(args.repo), entry.critical.job_id)
-    steps = []
-    for step in job.get("steps") or []:
-        if not isinstance(step, dict):
-            continue
+    timed: list[tuple[ghapi.WorkflowStep, float | None]] = []
+    for step in job.get("steps", []):
         started, completed = step.get("started_at"), step.get("completed_at")
         seconds = None
-        if isinstance(started, str) and isinstance(completed, str):
+        if started is not None and completed is not None:
             seconds = (
                 dt.datetime.fromisoformat(completed) - dt.datetime.fromisoformat(started)
             ).total_seconds()
-        steps.append({"number": step.get("number"), "name": step.get("name"), "seconds": seconds,
-                      "conclusion": step.get("conclusion")})
+        timed.append((step, seconds))
     if args.json:
-        common.print_json({"repository": args.repo, "job": entry.critical.name, "url": job.get("html_url"),
+        steps = [
+            {"number": step["number"], "name": step["name"], "seconds": seconds, "conclusion": step["conclusion"]}
+            for step, seconds in timed
+        ]
+        common.print_json({"repository": args.repo, "job": entry.critical.name, "url": job["html_url"],
                            "steps": steps})
         return 0
-    print(f"{args.repo}: {entry.critical.name} {job.get('html_url')}")
-    for step in sorted(steps, key=lambda item: -(item["seconds"] or 0)):
-        print(f"  {_minutes(step['seconds']):>7}  {step['name']}")
+    print(f"{args.repo}: {entry.critical.name} {job['html_url']}")
+    for step, seconds in sorted(timed, key=lambda item: -(item[1] or 0)):
+        print(f"  {_minutes(seconds):>7}  {step['name']}")
     return 0
 
 

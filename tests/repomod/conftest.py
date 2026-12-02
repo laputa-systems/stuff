@@ -3,6 +3,25 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from github_fakes import Call, FakeTransport, Replies, UseGitHub, install
+
+
+@pytest.fixture
+def github_api(monkeypatch: pytest.MonkeyPatch) -> UseGitHub:
+    def use(replies: Replies) -> FakeTransport:
+        client, transport = install(replies)
+        monkeypatch.setattr("repomod.github._client", lambda: client)
+        return transport
+
+    return use
+
+
+@pytest.fixture(autouse=True)
+def offline_github(github_api: UseGitHub) -> None:
+    def refuse(call: Call) -> object:
+        raise AssertionError(f"unexpected GitHub request: {call.method} {call.path}")
+
+    github_api(refuse)
 
 
 @pytest.fixture(autouse=True)

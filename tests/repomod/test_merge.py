@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 
 import pytest
+from github_fakes import UseGitHub, failure, pull_request_json, reply
 
 from repomod import cli as cli_module
 from repomod import github
@@ -46,52 +47,18 @@ def pull_request(number: int, branch: str, sha: str, *, draft: bool = False) -> 
     )
 
 
-def test_repomod_pull_requests_selects_fix_branches_from_the_same_repository(monkeypatch) -> None:
+def test_repomod_pull_requests_selects_fix_branches_from_the_same_repository(github_api: UseGitHub) -> None:
     branch = "repomod/fix/" + "a" * 32
     draft_branch = "repomod/fix/" + "b" * 32
     sha = "c" * 40
-    calls: list[list[str]] = []
-
-    def gh_json(arguments: list[str]) -> object:
-        calls.append(arguments)
-        return [
-            [
-                {
-                    "number": 7,
-                    "html_url": "https://github.invalid/acme/demo/pull/7",
-                    "title": "chore(repomod): apply automatic fixes",
-                    "draft": False,
-                    "head": {
-                        "ref": branch,
-                        "sha": sha.upper(),
-                        "repo": {"full_name": "acme/demo"},
-                    },
-                },
-                {
-                    "number": 8,
-                    "html_url": "https://github.invalid/acme/demo/pull/8",
-                    "title": "manual branch",
-                    "draft": False,
-                    "head": {"ref": "feature/manual", "sha": sha, "repo": {"full_name": "acme/demo"}},
-                },
-                {
-                    "number": 9,
-                    "html_url": "https://github.invalid/acme/demo/pull/9",
-                    "title": "fork branch",
-                    "draft": False,
-                    "head": {"ref": draft_branch, "sha": sha, "repo": {"full_name": "acme/fork"}},
-                },
-                {
-                    "number": 10,
-                    "html_url": "https://github.invalid/acme/demo/pull/10",
-                    "title": "draft work",
-                    "draft": True,
-                    "head": {"ref": draft_branch, "sha": sha, "repo": {"full_name": "acme/demo"}},
-                },
-            ]
+    transport = github_api([
+        [
+            pull_request_json(7, branch, sha=sha.upper(), title="chore(repomod): apply automatic fixes"),
+            pull_request_json(8, "feature/manual", sha=sha, title="manual branch"),
+            pull_request_json(9, draft_branch, sha=sha, repository="acme/fork", title="fork branch"),
+            pull_request_json(10, draft_branch, sha=sha, title="draft work", draft=True),
         ]
-
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    ])
 
     requests, error = github.repomod_pull_requests((repo(),))["acme/demo"]
 
@@ -100,13 +67,29 @@ def test_repomod_pull_requests_selects_fix_branches_from_the_same_repository(mon
         (7, branch, sha, False),
         (10, draft_branch, sha, True),
     ]
-    assert calls == [
-        ["--paginate", "--slurp", "repos/acme/demo/pulls?state=open&per_page=100"]
+    assert transport.calls == [("GET", "repos/acme/demo/pulls?state=open&per_page=100", None)]
+
+
+def test_repomod_pull_requests_follows_every_page(github_api: UseGitHub) -> None:
+    first, second = "repomod/fix/" + "a" * 32, "repomod/fix/" + "b" * 32
+    next_page = '<https://api.github.com/repositories/1/pulls?state=open&per_page=100&page=2>; rel="next"'
+    transport = github_api([
+        reply(200, [pull_request_json(7, first)], {"link": next_page}),
+        [pull_request_json(8, second)],
+    ])
+
+    requests, error = github.repomod_pull_requests((repo(),))["acme/demo"]
+
+    assert error is None
+    assert [request.number for request in requests] == [7, 8]
+    assert [call.path for call in transport.calls] == [
+        "repos/acme/demo/pulls?state=open&per_page=100",
+        "repositories/1/pulls?state=open&per_page=100&page=2",
     ]
 
 
-def test_repomod_pull_requests_reports_listing_progress(monkeypatch) -> None:
-    monkeypatch.setattr(github, "_gh_json", lambda _: [[]])
+def test_repomod_pull_requests_reports_listing_progress(github_api: UseGitHub) -> None:
+    github_api(lambda call: [])
     progress: list[tuple[int, int]] = []
 
     github.repomod_pull_requests(
@@ -118,50 +101,28 @@ def test_repomod_pull_requests_reports_listing_progress(monkeypatch) -> None:
     assert sorted(progress) == [(1, 2), (2, 2)]
 
 
-def test_repomod_pull_requests_reports_listing_errors(monkeypatch) -> None:
-    monkeypatch.setattr(github, "_gh_json", lambda _: {"not": "a list"})
-    assert github.repomod_pull_requests((repo(),)) == {
-        "acme/demo": ([], "GitHub returned an invalid pull request list")
-    }
-
-    monkeypatch.setattr(github, "_gh_json", lambda _: [{"not": "a page"}])
+def test_repomod_pull_requests_reports_listing_errors(github_api: UseGitHub) -> None:
+    github_api([{"not": "a page"}])
     assert github.repomod_pull_requests((repo(),)) == {
         "acme/demo": ([], "GitHub returned an invalid pull request page")
     }
 
-    def fail(_arguments: list[str]) -> object:
-        raise github.GitHubError("boom")
-
-    monkeypatch.setattr(github, "_gh_json", fail)
+    github_api([failure("boom")])
     assert github.repomod_pull_requests((repo(),)) == {"acme/demo": ([], "boom")}
     assert github.repomod_pull_requests(()) == {}
 
 
-def test_merge_repomod_pull_request_pins_the_listed_head(monkeypatch) -> None:
+def test_merge_repomod_pull_request_pins_the_listed_head(github_api: UseGitHub) -> None:
     head = "c" * 40
     merged = "d" * 40
-    calls: list[list[str]] = []
-
-    def gh_json(arguments: list[str]) -> object:
-        calls.append(arguments)
-        return {"merged": True, "sha": merged}
-
-    monkeypatch.setattr(github, "_gh_json", gh_json)
+    transport = github_api([{"merged": True, "sha": merged, "message": "Pull Request successfully merged"}])
 
     assert github.merge_repomod_pull_request(RepoId("acme", "demo"), 7, head) == merged
-    assert calls == [
-        [
-            "repos/acme/demo/pulls/7/merge",
-            "--method",
-            "PUT",
-            "-f",
-            "merge_method=rebase",
-            "-f",
-            f"sha={head}",
-        ]
+    assert transport.calls == [
+        ("PUT", "repos/acme/demo/pulls/7/merge", {"merge_method": "rebase", "sha": head})
     ]
 
-    monkeypatch.setattr(github, "_gh_json", lambda _: {"merged": False})
+    github_api([{"merged": False, "message": "not merged"}])
     with pytest.raises(github.GitHubError, match="did not confirm the merge"):
         github.merge_repomod_pull_request(RepoId("acme", "demo"), 7, head)
 

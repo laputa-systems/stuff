@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from github_fakes import UseGitHub
 
 from repomod import cli, github
 from repomod.cmd import common as cmd_common
@@ -636,13 +637,11 @@ def test_pin_refresh_accepts_stable_major_minor_tags(tmp_path: Path, monkeypatch
     assert actions.load_pins(pins_path)["dtolnay/rust-toolchain"].version == "v1"
 
 
-def test_pin_refresh_batches_tag_and_commit_reads(tmp_path: Path, monkeypatch) -> None:
+def test_pin_refresh_batches_tag_and_commit_reads(tmp_path: Path, github_api: UseGitHub) -> None:
     pins_path = tmp_path / "actions.toml"
     write_pins(pins_path)
-    queries: list[str] = []
 
-    def graphql(query: str):
-        queries.append(query)
+    def graphql(query: str) -> object:
         if "refs(first:" in query:
             return {
                 "data": {
@@ -667,21 +666,18 @@ def test_pin_refresh_batches_tag_and_commit_reads(tmp_path: Path, monkeypatch) -
             }
         }
 
-    monkeypatch.setattr(github, "_graphql", graphql)
+    transport = github_api(lambda call: graphql(call.query))
 
     assert actions.refresh_pins(pins_path)
-    assert len(queries) == 2
+    assert len(transport.queries) == 2
     pins = actions.load_pins(pins_path)
     assert pins["actions/checkout"].sha == "c" * 40
     assert pins["actions/setup-python"].sha == "d" * 40
 
 
-def test_action_tag_lookup_filters_names_after_querying_tag_namespace(monkeypatch) -> None:
-    queries: list[str] = []
-
-    def graphql(query: str):
-        queries.append(query)
-        return {
+def test_action_tag_lookup_filters_names_after_querying_tag_namespace(github_api: UseGitHub) -> None:
+    transport = github_api([
+        {
             "data": {
                 "a0": {
                     "refs": {
@@ -695,13 +691,12 @@ def test_action_tag_lookup_filters_names_after_querying_tag_namespace(monkeypatc
                 }
             }
         }
-
-    monkeypatch.setattr(github, "_graphql", graphql)
+    ])
 
     tags = github.action_tags_many(("actions/checkout",), "v")
 
     assert tags == {"actions/checkout": ("v4.5.0", "v5.0.0-rc.1")}
-    assert 'refPrefix: "refs/tags/"' in queries[0]
+    assert 'refPrefix: "refs/tags/"' in transport.queries[0]
 
 
 def test_pin_refresh_refuses_to_downgrade_when_upstream_tags_are_incomplete(

@@ -5,14 +5,17 @@ import math
 import re
 import subprocess
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+from functools import cache
 from pathlib import Path
 from typing import Any, cast, get_args
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
+from repomod import ghapi
 from repomod.catalog import atomic_write
+from repomod.ghapi import GitHubError
 from repomod.io import cache_file
 from repomod.types import (
     CheckResult,
@@ -38,12 +41,15 @@ ACTION_TAG_RESOLUTION_DEPTH = 6
 _WORKFLOW_CACHE_SOURCE = "actions-runs-v4"
 _FORK_CHECK_CACHE_SOURCE = "fork-workflows-v2"
 _FIX_BRANCH = re.compile(r"repomod/fix/[0-9a-f]{32}\Z")
-_TRANSIENT = ("http 429", "http 500", "http 502", "http 503", "http 504", "rate limit", "timed out")
 _COMMIT_SHA = re.compile(r"[0-9a-f]{40}\Z", re.IGNORECASE)
-
-
-class GitHubError(RuntimeError):
-    pass
+_ENABLE_AUTO_MERGE = (
+    "mutation($pullRequestId: ID!) { enablePullRequestAutoMerge(input: "
+    "{ pullRequestId: $pullRequestId, mergeMethod: REBASE }) { pullRequest { url autoMergeRequest { enabledAt } } } }"
+)
+_DISABLE_AUTO_MERGE = (
+    "mutation($pullRequestId: ID!) { disablePullRequestAutoMerge(input: { pullRequestId: $pullRequestId }) "
+    "{ pullRequest { url } } }"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,90 +81,78 @@ class FixPullRequest:
     auto_merge: AutoMergeOutcome
 
 
-def _gh(arguments: list[str], input_text: str | None = None) -> subprocess.CompletedProcess[str]:
-    command = ["gh", "api", *arguments]
-    last_error = "GitHub request failed"
-    for attempt in range(3):
-        try:
-            result = subprocess.run(
-                command,
-                input=input_text,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=API_TIMEOUT,
-                check=False,
-            )
-        except (OSError, subprocess.TimeoutExpired) as error:
-            last_error = str(error)
-            if attempt < 2:
-                time.sleep(0.25 * (2**attempt))
-                continue
-            raise GitHubError(last_error) from error
-        if result.returncode == 0:
-            return result
-        last_error = result.stderr.strip() or result.stdout.strip() or f"gh exited {result.returncode}"
-        lowered = last_error.casefold()
-        if attempt < 2 and any(marker in lowered for marker in _TRANSIENT):
-            time.sleep(0.25 * (2**attempt))
-            continue
-        raise GitHubError(_safe_error(last_error))
-    raise GitHubError(_safe_error(last_error))
+@cache
+def _client() -> ghapi.Client:
+    return ghapi.default_client()
 
 
-def _safe_error(value: str) -> str:
-    return re.sub(r"(https?://)[^/@\s]+@", r"\1[redacted]@", value)
+def _repo_path(repository: RepoId) -> str:
+    return ghapi.repo_path(str(repository))
 
 
-def _gh_json(arguments: list[str], input_text: str | None = None) -> Any:
-    result = _gh(arguments, input_text)
-    try:
-        return json.loads(result.stdout)
-    except json.JSONDecodeError as error:
-        raise GitHubError("GitHub returned malformed JSON") from error
+@dataclass(slots=True)
+class _Query:
+    declarations: list[str] = field(default_factory=list)
+    fields: list[str] = field(default_factory=list)
+    variables: dict[str, object] = field(default_factory=dict)
+
+    def variable(self, name: str, kind: str, value: object) -> str:
+        self.declarations.append(f"${name}: {kind}")
+        self.variables[name] = value
+        return f"${name}"
+
+    def repository(self, alias: str, owner: str, name: str, selection: str) -> None:
+        owner_variable = self.variable(f"{alias}_owner", "String!", owner)
+        name_variable = self.variable(f"{alias}_name", "String!", name)
+        self.fields.append(f"{alias}: repository(owner: {owner_variable}, name: {name_variable}) {{ {selection} }}")
+
+    def send(self) -> ghapi.GraphQLResult:
+        query = f"query({', '.join(self.declarations)}) {{ {' '.join(self.fields)} }}"
+        return _client().graphql(query, self.variables)
+
+
+def _graphql_errors(
+    result: ghapi.GraphQLResult, aliases: Collection[str]
+) -> tuple[dict[str, list[str]], list[str]]:
+    by_alias: dict[str, list[str]] = {}
+    unrooted: list[str] = []
+    for error in result.errors:
+        path = error.get("path")
+        root = path[0] if path is not None and len(path) > 0 else None
+        message = ghapi.redact(error["message"])
+        if isinstance(root, str) and root in aliases:
+            by_alias.setdefault(root, []).append(message)
+        else:
+            unrooted.append(message)
+    return by_alias, unrooted
 
 
 def _has_required_status_checks(repository: RepoId, base_branch: str) -> tuple[bool, str | None]:
-    branch = quote(base_branch, safe="")
-    endpoint = f"repos/{repository.owner}/{repository.name}"
-    protection: dict[str, Any] | None = None
+    api = _client()
+    endpoint = f"{_repo_path(repository)}/branches/{quote(base_branch, safe='')}/protection"
+    protection: ghapi.BranchProtection | None = None
     protection_error: GitHubError | None = None
     try:
-        value = _gh_json([f"{endpoint}/branches/{branch}/protection"])
-        protection = value if isinstance(value, dict) else None
+        protection = ghapi.parse(api.get(endpoint), ghapi.BranchProtection, "branch protection")
     except GitHubError as error:
         protection_error = error
     required = protection.get("required_status_checks") if protection is not None else None
-    if isinstance(required, dict):
-        contexts = required.get("contexts")
-        checks = required.get("checks")
-        if (
-            isinstance(contexts, list)
-            and any(isinstance(context, str) and context for context in contexts)
-        ) or (
-            isinstance(checks, list)
-            and any(isinstance(check, dict) and isinstance(check.get("context"), str) for check in checks)
-        ):
-            return True, None
+    if required is not None and (any(required["contexts"]) or required["checks"]):
+        return True, None
     try:
-        rules = _gh_json([f"{endpoint}/rules/branches/{branch}"])
+        rules = ghapi.branch_rules(api, str(repository), base_branch)
+        checked = [
+            ghapi.parse(rule, ghapi.RequiredStatusChecksRule, f"branch rules[{index}]")
+            for index, rule in enumerate(rules)
+            if rule["type"] == "required_status_checks"
+        ]
     except GitHubError as error:
         details = "; ".join(
             str(problem) for problem in (protection_error, error) if problem is not None
         )
         return False, f"cannot verify required status checks: {details}"
-    if isinstance(rules, list):
-        for rule in rules:
-            parameters = rule.get("parameters") if isinstance(rule, dict) else None
-            checks = parameters.get("required_status_checks") if isinstance(parameters, dict) else None
-            if (
-                isinstance(rule, dict)
-                and rule.get("type") == "required_status_checks"
-                and isinstance(checks, list)
-                and any(isinstance(check, dict) and isinstance(check.get("context"), str) for check in checks)
-            ):
-                return True, None
+    if any(rule["parameters"]["required_status_checks"] for rule in checked):
+        return True, None
     return False, "the default branch has no required status checks"
 
 
@@ -176,15 +170,11 @@ def _auto_merge_outcome(
         )
     if not already_enabled:
         return AutoMergeHeld(disabled_existing=False)
-    query = (
-        "mutation { disablePullRequestAutoMerge(input: { pullRequestId: "
-        f"{json.dumps(pull_request_id)} }}) {{ pullRequest {{ url }} }} }}"
-    )
     try:
-        response = _graphql(query)
+        result = _client().graphql(_DISABLE_AUTO_MERGE, {"pullRequestId": pull_request_id})
     except GitHubError as error:
         return AutoMergeFailed(f"cannot disable the existing auto-merge request: {error}")
-    if response.get("errors"):
+    if result.errors:
         return AutoMergeFailed("GitHub refused to disable the existing auto-merge request")
     return AutoMergeHeld(disabled_existing=True)
 
@@ -198,36 +188,22 @@ def _enable_fix_pull_request_auto_merge(
 ) -> AutoMergeOutcome:
     if already_enabled:
         return AutoMergeEnabled()
-    endpoint = f"repos/{repository.owner}/{repository.name}"
+    api = _client()
     try:
-        metadata = _gh_json([endpoint])
-        if not isinstance(metadata, dict):
-            raise GitHubError("GitHub returned invalid repository settings")
-        if metadata.get("allow_auto_merge") is not True:
+        metadata = ghapi.repository(api, str(repository))
+        if not metadata.get("allow_auto_merge", False):
             return AutoMergeSkipped("repository setting is disabled")
         has_checks, reason = _has_required_status_checks(repository, base_branch)
         if not has_checks:
             return AutoMergeSkipped(reason or "required status checks could not be confirmed")
-        query = (
-            "mutation { enablePullRequestAutoMerge(input: { pullRequestId: "
-            f"{json.dumps(pull_request_id)}, mergeMethod: REBASE }}) "
-            "{ pullRequest { url autoMergeRequest { enabledAt } } } }"
-        )
-        response = _graphql(query)
+        result = api.graphql(_ENABLE_AUTO_MERGE, {"pullRequestId": pull_request_id})
     except GitHubError as error:
         return AutoMergeFailed(str(error))
-    errors = response.get("errors")
-    if errors:
-        detail = (
-            errors[0].get("message", "GitHub rejected auto-merge")
-            if isinstance(errors, list) and errors and isinstance(errors[0], dict)
-            else "GitHub rejected auto-merge"
-        )
-        return AutoMergeFailed(str(detail))
-    data = response.get("data")
-    result = data.get("enablePullRequestAutoMerge") if isinstance(data, dict) else None
-    pull_request = result.get("pullRequest") if isinstance(result, dict) else None
-    if not isinstance(pull_request, dict) or not isinstance(pull_request.get("url"), str):
+    if result.errors:
+        return AutoMergeFailed(ghapi.redact(result.errors[0]["message"]))
+    try:
+        ghapi.parse(result.data, ghapi.EnablePullRequestAutoMerge, "auto-merge response")
+    except GitHubError:
         return AutoMergeFailed("GitHub returned an invalid auto-merge response")
     return AutoMergeEnabled()
 
@@ -235,31 +211,11 @@ def _enable_fix_pull_request_auto_merge(
 def fix_branch_was_merged(repository: RepoId, branch: str) -> bool:
     if _FIX_BRANCH.fullmatch(branch) is None:
         raise GitHubError("fix branch name is invalid")
-    endpoint = f"repos/{repository.owner}/{repository.name}/pulls"
-    response = _gh_json(
-        [
-            endpoint,
-            "--method",
-            "GET",
-            "-F",
-            "state=closed",
-            "-F",
-            f"head={repository.owner}:{branch}",
-            "-F",
-            "per_page=100",
-        ]
+    query = urlencode({"state": "closed", "head": f"{repository.owner}:{branch}", "per_page": 100})
+    pulls = ghapi.parse_list(
+        _client().get(f"{_repo_path(repository)}/pulls?{query}"), ghapi.PullRequest, "pull request list"
     )
-    if not isinstance(response, list):
-        raise GitHubError("GitHub returned an invalid pull request list")
-    for item in response:
-        if not isinstance(item, dict):
-            raise GitHubError("GitHub returned an invalid pull request record")
-        head = item.get("head")
-        reference = head.get("ref") if isinstance(head, dict) else None
-        merged_at = item.get("merged_at")
-        if reference == branch and merged_at is not None:
-            return True
-    return False
+    return any(item["head"]["ref"] == branch and item["merged_at"] is not None for item in pulls)
 
 
 def ensure_fix_pull_request(
@@ -267,36 +223,19 @@ def ensure_fix_pull_request(
 ) -> FixPullRequest:
     if _FIX_BRANCH.fullmatch(branch) is None:
         raise GitHubError("fix branch name is invalid")
-    endpoint = f"repos/{repository.owner}/{repository.name}/pulls"
+    api = _client()
+    endpoint = f"{_repo_path(repository)}/pulls"
+    head = f"{repository.owner}:{branch}"
 
     def existing_pull_request() -> tuple[str, str, bool] | None:
-        response = _gh_json(
-            [
-                endpoint,
-                "--method",
-                "GET",
-                "-F",
-                "state=open",
-                "-F",
-                f"head={repository.owner}:{branch}",
-                "-F",
-                f"base={base_branch}",
-                "-F",
-                "per_page=100",
-            ]
-        )
-        if not isinstance(response, list):
-            raise GitHubError("GitHub returned an invalid pull request list")
-        if len(response) > 1:
+        query = urlencode({"state": "open", "head": head, "base": base_branch, "per_page": 100})
+        pulls = ghapi.parse_list(api.get(f"{endpoint}?{query}"), ghapi.PullRequest, "pull request list")
+        if len(pulls) > 1:
             raise GitHubError("GitHub returned multiple open pull requests for one fix branch")
-        if not response:
+        if not pulls:
             return None
-        item = response[0]
-        url = item.get("html_url") if isinstance(item, dict) else None
-        node_id = item.get("node_id") if isinstance(item, dict) else None
-        if not isinstance(url, str) or not isinstance(node_id, str):
-            raise GitHubError("GitHub returned a pull request without its URL or ID")
-        return url, node_id, isinstance(item.get("auto_merge"), dict)
+        item = pulls[0]
+        return item["html_url"], item["node_id"], item["auto_merge"] is not None
 
     existing = existing_pull_request()
     if existing is not None:
@@ -307,23 +246,15 @@ def ensure_fix_pull_request(
                 repository, node_id, base_branch, already_enabled=already_enabled, auto_merge=auto_merge
             ),
         )
+    body = {
+        "title": "chore(repomod): apply automatic fixes",
+        "head": head,
+        "base": base_branch,
+        "body": "repomod applied automatic fixes on this branch. "
+        "Each successful fixer has its own commit. Review the changes before merging.",
+    }
     try:
-        created = _gh_json(
-            [
-                endpoint,
-                "--method",
-                "POST",
-                "-F",
-                "title=chore(repomod): apply automatic fixes",
-                "-F",
-                f"head={repository.owner}:{branch}",
-                "-F",
-                f"base={base_branch}",
-                "-F",
-                "body=repomod applied automatic fixes on this branch. "
-                "Each successful fixer has its own commit. Review the changes before merging.",
-            ]
-        )
+        response = api.call("POST", endpoint, body)
     except GitHubError:
         existing = existing_pull_request()
         if existing is not None:
@@ -335,50 +266,34 @@ def ensure_fix_pull_request(
                 ),
             )
         raise
-    url = created.get("html_url") if isinstance(created, dict) else None
-    node_id = created.get("node_id") if isinstance(created, dict) else None
-    if not isinstance(url, str) or not isinstance(node_id, str):
-        raise GitHubError("GitHub created a pull request without its URL or ID")
+    created = ghapi.parse(response.json(), ghapi.PullRequest, "created pull request")
     return FixPullRequest(
-        url,
-        _auto_merge_outcome(repository, node_id, base_branch, already_enabled=False, auto_merge=auto_merge),
+        created["html_url"],
+        _auto_merge_outcome(
+            repository, created["node_id"], base_branch, already_enabled=False, auto_merge=auto_merge
+        ),
     )
-
-
-def _graphql(query: str) -> dict[str, Any]:
-    result = _gh_json(["graphql", "-f", f"query={query}"])
-    if not isinstance(result, dict):
-        raise GitHubError("GitHub GraphQL returned an invalid response")
-    errors = result.get("errors")
-    if errors and not isinstance(result.get("data"), dict):
-        message = (
-            errors[0].get("message", "GraphQL request failed")
-            if isinstance(errors, list)
-            else "GraphQL request failed"
-        )
-        raise GitHubError(str(message))
-    return result
 
 
 def _batches(items: tuple[Repository, ...], size: int = GRAPHQL_BATCH_SIZE) -> list[tuple[Repository, ...]]:
     return [items[offset : offset + size] for offset in range(0, len(items), size)]
 
 
-def _repository_query(repositories: tuple[Repository, ...]) -> tuple[str, dict[str, str]]:
+_BRANCH_TARGET = "name target { ... on Commit { oid } }"
+_REPOSITORY_METADATA = (
+    f"isArchived isPrivate defaultBranchRef {{ {_BRANCH_TARGET} }} "
+    f"parent {{ nameWithOwner defaultBranchRef {{ {_BRANCH_TARGET} }} }}"
+)
+
+
+def _repository_query(repositories: tuple[Repository, ...]) -> tuple[_Query, dict[str, str]]:
     aliases: dict[str, str] = {}
-    fields: list[str] = []
+    query = _Query()
     for index, repo in enumerate(repositories):
         alias = f"r{index}"
         aliases[alias] = str(repo.id)
-        owner = json.dumps(repo.id.owner)
-        name = json.dumps(repo.id.name)
-        target = "target { ... on Commit { oid } }"
-        fields.append(
-            f'{alias}: repository(owner: {owner}, name: {name}) '
-            f"{{ isArchived isPrivate defaultBranchRef {{ name {target} }} "
-            f"parent {{ nameWithOwner defaultBranchRef {{ name {target} }} }} }}"
-        )
-    return "query { " + " ".join(fields) + " }", aliases
+        query.repository(alias, repo.id.owner, repo.id.name, _REPOSITORY_METADATA)
+    return query, aliases
 
 
 def remote_metadata(
@@ -416,23 +331,28 @@ def _remote_metadata_batch(batch: tuple[Repository, ...]) -> dict[str, RemoteRep
     query, aliases = _repository_query(batch)
     found: dict[str, RemoteRepository] = {}
     try:
-        data = _graphql(query).get("data", {})
+        data = query.send().data
     except GitHubError as error:
         return {
             name: RemoteRepository(name, None, None, None, str(error))
             for name in aliases.values()
         }
     for alias, name in aliases.items():
-        repository = data.get(alias) if isinstance(data, dict) else None
-        if not isinstance(repository, dict):
+        value = data.get(alias)
+        if value is None:
             found[name] = RemoteRepository(
                 name, None, None, None, _REPOSITORY_INACCESSIBLE
             )
             continue
+        try:
+            repository = ghapi.parse(value, ghapi.RepositoryMetadata, f"repository {name}")
+        except GitHubError as error:
+            found[name] = RemoteRepository(name, None, None, None, str(error))
+            continue
         parent, parent_branch, parent_sha = _parent_reference(repository.get("parent"))
-        branch = repository.get("defaultBranchRef")
-        private = repository.get("isPrivate") if isinstance(repository.get("isPrivate"), bool) else None
-        if not isinstance(branch, dict):
+        branch = repository["defaultBranchRef"]
+        private = repository.get("isPrivate")
+        if branch is None:
             found[name] = RemoteRepository(
                 name,
                 None,
@@ -445,19 +365,23 @@ def _remote_metadata_batch(batch: tuple[Repository, ...]) -> dict[str, RemoteRep
                 private,
             )
             continue
-        target = branch.get("target")
-        sha = target.get("oid") if isinstance(target, dict) else None
         found[name] = RemoteRepository(
             name,
-            branch.get("name") if isinstance(branch.get("name"), str) else None,
-            sha if isinstance(sha, str) and _COMMIT_SHA.fullmatch(sha) else None,
-            repository.get("isArchived") if isinstance(repository.get("isArchived"), bool) else None,
+            branch["name"],
+            _commit_oid(branch),
+            repository.get("isArchived"),
             parent=parent,
             parent_branch=parent_branch,
             parent_sha=parent_sha,
             private=private,
         )
     return found
+
+
+def _commit_oid(branch: ghapi.DefaultBranchRef) -> str | None:
+    target = branch["target"]
+    oid = target.get("oid") if target is not None else None
+    return oid if oid is not None and _COMMIT_SHA.fullmatch(oid) else None
 
 
 def repository_visibility(
@@ -520,66 +444,48 @@ def _cached_visibility(entries: dict[str, dict[str, Any]], name: str) -> tuple[b
     return private, float(fetched)
 
 
-def _parent_reference(value: Any) -> tuple[str | None, str | None, str | None]:
-    if not isinstance(value, dict):
+def _parent_reference(value: ghapi.ParentRepository | None) -> tuple[str | None, str | None, str | None]:
+    if value is None:
         return None, None, None
-    parent = value.get("nameWithOwner")
-    branch = value.get("defaultBranchRef")
-    if not isinstance(parent, str) or not parent or not isinstance(branch, dict):
+    parent = value["nameWithOwner"]
+    branch = value["defaultBranchRef"]
+    if not parent or branch is None or not branch["name"]:
         return None, None, None
-    name = branch.get("name")
-    target = branch.get("target")
-    sha = target.get("oid") if isinstance(target, dict) else None
-    if not isinstance(name, str) or not name:
-        return None, None, None
-    if not isinstance(sha, str) or _COMMIT_SHA.fullmatch(sha) is None:
-        return parent, name, None
-    return parent, name, sha
+    return parent, branch["name"], _commit_oid(branch)
 
 
-def _collect_discover_items(pages: object, owners: set[str], owner_name: str) -> list[str]:
-    if not isinstance(pages, list):
-        raise GitHubError(f"GitHub returned an invalid repository list for {owner_name}")
+def _collect_discover_items(path: str, owners: set[str], owner_name: str) -> list[str]:
     repositories: list[str] = []
-    for page in pages:
-        if not isinstance(page, list):
-            raise GitHubError(f"GitHub returned an invalid repository page for {owner_name}")
-        for item in page:
-            if not isinstance(item, dict):
-                continue
+    for page in _client().pages(path):
+        for item in ghapi.parse_list(page.json(), ghapi.ListedRepository, f"repository page for {owner_name}"):
             full_name = item.get("full_name")
-            archived = item.get("archived")
-            owner = item.get("owner")
-            login = owner.get("login") if isinstance(owner, dict) else None
+            login = item["owner"].get("login")
             if (
-                isinstance(full_name, str)
-                and isinstance(login, str)
+                full_name is not None
+                and login is not None
                 and login.casefold() in owners
-                and archived is False
+                and not item["archived"]
             ):
                 repositories.append(full_name)
     return repositories
 
 
 def discover_owner(owner_name: str, owners: set[str]) -> list[str]:
-    owner_metadata = _gh_json([f"users/{owner_name}"])
-    owner_type = owner_metadata.get("type") if isinstance(owner_metadata, dict) else None
-    endpoint = "orgs" if owner_type == "Organization" else "users"
-    pages = _gh_json(
-        ["--paginate", "--slurp", f"{endpoint}/{owner_name}/repos?type=all&per_page=100"]
+    api = _client()
+    account = ghapi.parse(api.get(f"users/{owner_name}"), ghapi.Account, f"account {owner_name}")
+    endpoint = "orgs" if account["type"] == "Organization" else "users"
+    repositories = _collect_discover_items(
+        f"{endpoint}/{owner_name}/repos?type=all&per_page=100", owners, owner_name
     )
-    repositories = _collect_discover_items(pages, owners, owner_name)
     if endpoint == "users":
         try:
-            viewer = _gh_json(["user"])
+            viewer = ghapi.parse(api.get("user"), ghapi.Account, "authenticated user")
         except GitHubError:
             return repositories
-        login = viewer.get("login") if isinstance(viewer, dict) else None
-        if isinstance(login, str) and login.casefold() == owner_name.casefold():
-            private_pages = _gh_json(
-                ["--paginate", "--slurp", "user/repos?type=all&per_page=100"]
+        if viewer["login"].casefold() == owner_name.casefold():
+            repositories.extend(
+                _collect_discover_items("user/repos?type=all&per_page=100", owners, owner_name)
             )
-            repositories.extend(_collect_discover_items(private_pages, owners, owner_name))
     return repositories
 
 
@@ -674,83 +580,36 @@ def _state_for_checks(checks: tuple[CheckResult, ...], complete: bool) -> CiStat
     return "unknown"
 
 
-def _check_result(node: dict[str, Any]) -> CheckResult | None:
-    kind = node.get("__typename")
-    check_suite_id = None
-    workflow_run_id = None
-    run_attempt = None
-    workflow_name = None
-    if kind == "CheckRun":
-        name = node.get("name")
-        status_value = node.get("status")
-        conclusion = node.get("conclusion")
-        state = conclusion if isinstance(conclusion, str) else status_value
-        url = node.get("detailsUrl")
-        updated_at = node.get("completedAt") or node.get("startedAt")
-        suite = node.get("checkSuite")
-        check_suite_id = suite.get("id") if isinstance(suite, dict) else None
-        app = suite.get("app") if isinstance(suite, dict) else None
-        source = app.get("name") if isinstance(app, dict) else None
-        workflow_run = suite.get("workflowRun") if isinstance(suite, dict) else None
-        workflow_run_id = workflow_run.get("id") if isinstance(workflow_run, dict) else None
-        run_attempt = workflow_run.get("runAttempt") if isinstance(workflow_run, dict) else None
-        workflow = workflow_run.get("workflow") if isinstance(workflow_run, dict) else None
-        workflow_name = workflow.get("name") if isinstance(workflow, dict) else None
-    elif kind == "StatusContext":
-        name = node.get("context")
-        state = node.get("state")
-        url = node.get("targetUrl")
-        creator = node.get("creator")
-        creator_name = creator.get("login") if isinstance(creator, dict) else None
-        source = f"status:{creator_name}" if isinstance(creator_name, str) else "status:unknown"
-        updated_at = node.get("updatedAt") or node.get("createdAt")
-    else:
-        return None
-    if not isinstance(name, str) or not isinstance(state, str):
-        return None
+def _check_result(node: ghapi.RollupContext) -> CheckResult:
+    if node["__typename"] == "CheckRun":
+        suite = node["checkSuite"]
+        app = suite["app"] if suite is not None else None
+        workflow_run = suite["workflowRun"] if suite is not None else None
+        conclusion = node["conclusion"]
+        return CheckResult(
+            node["name"],
+            (conclusion if conclusion is not None else node["status"]).casefold(),
+            node["detailsUrl"],
+            app["name"] if app is not None else None,
+            node["completedAt"] or node["startedAt"],
+            _database_id(suite),
+            _database_id(workflow_run),
+            workflow_run["runAttempt"] if workflow_run is not None else None,
+            workflow_run["workflow"]["name"] if workflow_run is not None else None,
+        )
+    creator = node["creator"]
     return CheckResult(
-        name,
-        state.casefold(),
-        url if isinstance(url, str) else None,
-        source if isinstance(source, str) else None,
-        updated_at if isinstance(updated_at, str) else None,
-        check_suite_id if isinstance(check_suite_id, str) else None,
-        workflow_run_id if isinstance(workflow_run_id, str) else None,
-        run_attempt if isinstance(run_attempt, int) else None,
-        workflow_name if isinstance(workflow_name, str) else None,
+        node["context"],
+        node["state"].casefold(),
+        node["targetUrl"],
+        f"status:{creator['login']}" if creator is not None else "status:unknown",
+        node["updatedAt"] or node["createdAt"],
     )
 
 
-def _graphql_errors_by_alias(
-    response: dict[str, Any], aliases: set[str]
-) -> dict[str, str]:
-    errors = response.get("errors")
-    if not errors:
-        return {}
-    messages: dict[str, list[str]] = {alias: [] for alias in aliases}
-    if not isinstance(errors, list):
-        return dict.fromkeys(aliases, "GitHub returned invalid GraphQL errors")
-    for error in errors:
-        if not isinstance(error, dict):
-            affected = aliases
-            message = "GitHub returned invalid GraphQL errors"
-        else:
-            raw_message = error.get("message")
-            message = (
-                _safe_error(raw_message)
-                if isinstance(raw_message, str)
-                else "GraphQL request failed"
-            )
-            path = error.get("path")
-            alias = path[0] if isinstance(path, list) and path else None
-            affected = {alias} if isinstance(alias, str) and alias in aliases else aliases
-        for alias in affected:
-            messages[alias].append(message)
-    return {
-        alias: "; ".join(dict.fromkeys(alias_messages))
-        for alias, alias_messages in messages.items()
-        if alias_messages
-    }
+def _database_id(node: ghapi.RollupCheckSuite | ghapi.RollupWorkflowRun | None) -> str | None:
+    identity = node["databaseId"] if node is not None else None
+    return str(identity) if identity is not None else None
 
 
 def _status_check_page(
@@ -764,65 +623,59 @@ def _status_check_page(
     while any(
         not complete[alias] and alias not in errors for alias in pending
     ) and page < 20:
-        fields: list[str] = []
-        active: dict[str, str] = {}
+        query = _Query()
+        active: set[str] = set()
         for alias, (repo_id, sha) in pending.items():
             if complete[alias] or alias in errors:
                 continue
-            owner = json.dumps(repo_id.owner)
-            name = json.dumps(repo_id.name)
-            cursor = cursors[alias]
-            after = f', after: {json.dumps(cursor)}' if cursor is not None else ""
-            fields.append(
-                f'{alias}: repository(owner: {owner}, name: {name}) '
-                f'{{ object(oid: "{sha}") {{ ... on Commit {{ statusCheckRollup '
-                f'{{ contexts(first: 100{after}) {{ nodes {{ __typename '
-                f'... on CheckRun {{ name status conclusion '
-                f'detailsUrl startedAt completedAt checkSuite {{ id app {{ name }} workflowRun '
-                f'{{ id runAttempt workflow {{ name }} }} }} }} '
-                f'... on StatusContext {{ context state targetUrl createdAt updatedAt '
-                f'creator {{ login }} }} }} '
-                f'pageInfo {{ hasNextPage endCursor }} }} }} }} }} }}'
+            oid = query.variable(f"{alias}_oid", "GitObjectID!", sha)
+            after = query.variable(f"{alias}_after", "String", cursors[alias])
+            query.repository(
+                alias,
+                repo_id.owner,
+                repo_id.name,
+                f"object(oid: {oid}) {{ ... on Commit {{ statusCheckRollup "
+                f"{{ contexts(first: 100, after: {after}) {{ {ghapi.ROLLUP_CONTEXT_FIELDS} }} }} }} }}",
             )
-            active[alias] = alias
-        if not fields:
+            active.add(alias)
+        if not active:
             break
         try:
-            response = _graphql("query { " + " ".join(fields) + " }")
-            data = response.get("data", {})
-            page_errors = _graphql_errors_by_alias(response, set(active))
-            errors.update(page_errors)
+            result = query.send()
         except GitHubError as error:
             errors.update({alias: str(error) for alias in active})
             break
+        page_errors = {
+            alias: ghapi.redact(message) for alias, message in result.errors_by_root(active).items()
+        }
+        errors.update(page_errors)
         for alias in active:
             if alias in page_errors:
                 continue
-            repository = data.get(alias) if isinstance(data, dict) else None
-            obj = repository.get("object") if isinstance(repository, dict) else None
-            rollup = obj.get("statusCheckRollup") if isinstance(obj, dict) else None
-            if not isinstance(obj, dict):
+            value = result.data.get(alias)
+            try:
+                repository = (
+                    None
+                    if value is None
+                    else ghapi.parse(value, ghapi.RollupRepository, f"status checks for {pending[alias][0]}")
+                )
+            except GitHubError as error:
+                errors[alias] = str(error)
+                continue
+            commit = repository["object"] if repository is not None else None
+            if commit is None:
                 errors[alias] = "GitHub did not return the requested commit"
                 continue
+            rollup = commit["statusCheckRollup"]
             if rollup is None:
                 complete[alias] = True
                 continue
-            connection = rollup.get("contexts") if isinstance(rollup, dict) else None
-            if not isinstance(connection, dict):
-                errors[alias] = "GitHub did not return check contexts"
-                continue
-            for node in connection.get("nodes", []):
-                if isinstance(node, dict):
-                    check = _check_result(node)
-                    if check is not None:
-                        collected[alias].append(check)
-            page_info = connection.get("pageInfo")
-            if not isinstance(page_info, dict):
-                errors[alias] = "GitHub omitted check pagination metadata"
-                continue
-            if page_info.get("hasNextPage") is True:
-                cursor = page_info.get("endCursor")
-                if not isinstance(cursor, str) or not cursor:
+            connection = rollup["contexts"]
+            collected[alias].extend(_check_result(node) for node in connection["nodes"])
+            page_info = connection["pageInfo"]
+            if page_info["hasNextPage"]:
+                cursor = page_info["endCursor"]
+                if cursor is None or cursor == "":
                     errors[alias] = "GitHub returned an invalid check pagination cursor"
                 else:
                     cursors[alias] = cursor
@@ -882,10 +735,10 @@ def _status_check_pages(
     return results, errors
 
 
-def _workflow_run_state(run: dict[str, Any]) -> CiState:
-    status_value = run.get("status")
-    conclusion = run.get("conclusion")
-    if isinstance(status_value, str) and status_value.casefold() != "completed":
+def _workflow_run_state(run: ghapi.WorkflowRun) -> CiState:
+    status_value = run["status"]
+    conclusion = run["conclusion"]
+    if status_value is not None and status_value.casefold() != "completed":
         states: dict[str, CiState] = {
             "queued": "pending",
             "requested": "pending",
@@ -894,7 +747,7 @@ def _workflow_run_state(run: dict[str, Any]) -> CiState:
             "in_progress": "pending",
         }
         return states.get(status_value.casefold(), "unknown")
-    if not isinstance(conclusion, str):
+    if conclusion is None:
         return "unknown"
     states: dict[str, CiState] = {
         "success": "passed",
@@ -913,51 +766,24 @@ def _workflow_run_state(run: dict[str, Any]) -> CiState:
 def _workflow_runs(
     repository: Repository, default_branch: str | None = None
 ) -> tuple[WorkflowStatus, ...]:
-    data = _gh_json(
-        [f"repos/{repository.id.owner}/{repository.id.name}/actions/runs?per_page=100"]
+    runs = ghapi.parse(
+        _client().get(f"{_repo_path(repository.id)}/actions/runs?per_page=100"),
+        ghapi.WorkflowRuns,
+        f"workflow runs for {repository.id}",
     )
-    raw_runs = data.get("workflow_runs") if isinstance(data, dict) else None
-    if not isinstance(raw_runs, list):
-        raise GitHubError(f"GitHub returned invalid workflow runs for {repository.id}")
     latest: dict[str, tuple[tuple[int, int, str, str], WorkflowStatus]] = {}
-    for run in raw_runs:
-        if not isinstance(run, dict):
-            raise GitHubError(f"GitHub returned an invalid workflow run for {repository.id}")
-        if default_branch is not None:
-            head_branch = run.get("head_branch")
-            if head_branch != default_branch:
-                continue
-        name = run.get("name")
-        if not isinstance(name, str) or not name:
+    for run in runs["workflow_runs"]:
+        if default_branch is not None and run["head_branch"] != default_branch:
             continue
-        path = run.get("path")
-        path = path if isinstance(path, str) else None
+        name = run["name"]
+        if name is None or name == "":
+            continue
+        path = run["path"]
         if "fork" in repository.tags and not is_fork_workflow(path or name):
             continue
-        workflow_id = run.get("workflow_id")
-        identity = (
-            str(workflow_id)
-            if isinstance(workflow_id, (str, int)) and not isinstance(workflow_id, bool)
-            else name.casefold()
-        )
-        run_number = run.get("run_number")
-        attempt = run.get("run_attempt")
-        created_at = run.get("created_at")
-        run_id = run.get("id")
-        order = (
-            run_number if isinstance(run_number, int) and not isinstance(run_number, bool) else -1,
-            attempt if isinstance(attempt, int) and not isinstance(attempt, bool) else -1,
-            created_at if isinstance(created_at, str) else "",
-            str(run_id) if run_id is not None else "",
-        )
-        url = run.get("html_url")
-        path = run.get("path")
-        status = WorkflowStatus(
-            name,
-            _workflow_run_state(run),
-            url if isinstance(url, str) else None,
-            path if isinstance(path, str) else None,
-        )
+        identity = str(run["workflow_id"])
+        order = (run["run_number"], run["run_attempt"], run["created_at"], str(run["id"]))
+        status = WorkflowStatus(name, _workflow_run_state(run), run["html_url"], path)
         previous = latest.get(identity)
         if previous is None or order > previous[0]:
             latest[identity] = (order, status)
@@ -1393,26 +1219,14 @@ def _upstream_entry_fresh(entry: dict[str, Any], fork_sha: str, parent_sha: str,
 def _compare_fork_with_upstream(
     parent: str, parent_branch: str, fork_owner: str, fork_branch: str
 ) -> tuple[str, int, int]:
-    owner, _, name = parent.partition("/")
     base = quote(parent_branch, safe="")
     head = f"{quote(fork_owner, safe='')}:{quote(fork_branch, safe='')}"
-    data = _gh_json([f"repos/{quote(owner, safe='')}/{quote(name, safe='')}/compare/{base}...{head}"])
-    if not isinstance(data, dict):
-        raise GitHubError(f"GitHub returned invalid comparison for {parent}")
-    state = data.get("status")
-    ahead = data.get("ahead_by")
-    behind = data.get("behind_by")
-    if state not in ("identical", "ahead", "behind", "diverged"):
-        raise GitHubError(f"GitHub returned an invalid comparison status for {parent}")
-    assert isinstance(state, str)
-    if (
-        not isinstance(ahead, int)
-        or isinstance(ahead, bool)
-        or not isinstance(behind, int)
-        or isinstance(behind, bool)
-    ):
-        raise GitHubError(f"GitHub returned invalid comparison counts for {parent}")
-    return state, ahead, behind
+    comparison = ghapi.parse(
+        _client().get(f"{ghapi.repo_path(parent)}/compare/{base}...{head}"),
+        ghapi.Comparison,
+        f"comparison for {parent}",
+    )
+    return comparison["status"], comparison["ahead_by"], comparison["behind_by"]
 
 
 def _compare_many(
@@ -1604,52 +1418,45 @@ def _release_entry_fresh(entry: dict[str, Any], head_sha: str, now: float) -> bo
 _VERSION_TAG = re.compile(r"v?\d+\.\d+\.\d+")
 
 
-def _latest_release(repository: Repository) -> dict[str, Any] | None:
-    data = _gh_json(
-        [f"repos/{repository.id.owner}/{repository.id.name}/releases?per_page=20"]
+def _latest_release(repository: Repository) -> ghapi.Release | None:
+    releases = ghapi.parse_list(
+        _client().get(f"{_repo_path(repository.id)}/releases?per_page=20"),
+        ghapi.Release,
+        f"releases for {repository.id}",
     )
-    if not isinstance(data, list):
-        raise GitHubError(f"GitHub returned invalid release data for {repository.id}")
-    for item in data:
-        if not isinstance(item, dict):
-            raise GitHubError(f"GitHub returned invalid release data for {repository.id}")
-        if item.get("draft") is True:
+    for item in releases:
+        if item["draft"]:
             continue
-        tag = item.get("tag_name")
-        if not isinstance(tag, str) or not tag:
+        if not item["tag_name"]:
             raise GitHubError(f"GitHub returned invalid release data for {repository.id}")
         return item
     return None
 
 
 def _latest_version_tag(repository: Repository) -> str | None:
-    data = _gh_json(
-        [f"repos/{repository.id.owner}/{repository.id.name}/tags?per_page=30"]
+    tags = ghapi.parse_list(
+        _client().get(f"{_repo_path(repository.id)}/tags?per_page=30"), ghapi.Tag, f"tags for {repository.id}"
     )
-    if not isinstance(data, list):
-        raise GitHubError(f"GitHub returned invalid tag data for {repository.id}")
-    for item in data:
-        if not isinstance(item, dict):
-            continue
-        name = item.get("name")
-        if isinstance(name, str) and name and _VERSION_TAG.search(name) is not None:
+    for item in tags:
+        name = item["name"]
+        if name and _VERSION_TAG.search(name) is not None:
             return name
     return None
 
 
-def _release_commit_sha(repository: Repository, tag: str, target: Any) -> str | None:
-    if isinstance(target, str) and _COMMIT_SHA.fullmatch(target) is not None:
+def _release_commit_sha(repository: Repository, tag: str, target: str | None) -> str | None:
+    if target is not None and _COMMIT_SHA.fullmatch(target) is not None:
         return target
     try:
-        data = _gh_json(
-            [f"repos/{repository.id.owner}/{repository.id.name}/commits/{quote(tag, safe='')}"]
+        commit = ghapi.parse(
+            _client().get(f"{_repo_path(repository.id)}/commits/{quote(tag, safe='')}"),
+            ghapi.Commit,
+            f"commit {tag}",
         )
     except GitHubError:
         return None
-    sha = data.get("sha") if isinstance(data, dict) else None
-    if isinstance(sha, str) and _COMMIT_SHA.fullmatch(sha) is not None:
-        return sha
-    return None
+    sha = commit["sha"]
+    return sha if _COMMIT_SHA.fullmatch(sha) is not None else None
 
 
 def _compare_release_with_head(
@@ -1657,18 +1464,13 @@ def _compare_release_with_head(
 ) -> tuple[str, int, int]:
     base = quote(release_ref, safe="")
     head = quote(head_sha, safe="")
-    data = _gh_json([f"repos/{owner}/{name}/compare/{base}...{head}"])
-    if not isinstance(data, dict):
-        raise GitHubError(f"GitHub returned invalid comparison for {owner}/{name}")
-    ahead = data.get("ahead_by")
-    behind = data.get("behind_by")
-    if (
-        not isinstance(ahead, int)
-        or isinstance(ahead, bool)
-        or not isinstance(behind, int)
-        or isinstance(behind, bool)
-    ):
-        raise GitHubError(f"GitHub returned invalid comparison counts for {owner}/{name}")
+    comparison = ghapi.parse(
+        _client().get(f"{ghapi.repo_path(f'{owner}/{name}')}/compare/{base}...{head}"),
+        ghapi.Comparison,
+        f"comparison for {owner}/{name}",
+    )
+    ahead = comparison["ahead_by"]
+    behind = comparison["behind_by"]
     if ahead == 0 and behind == 0:
         state = "up-to-date"
     elif behind == 0:
@@ -1700,13 +1502,14 @@ def _release_status_for(
             "prerelease": False,
         }
         return status, entry
+    url: str | None
+    published_at: str | None
     if release is not None:
-        tag = str(release["tag_name"])
-        target = release.get("target_commitish")
-        release_sha = _release_commit_sha(repository, tag, target)
-        url = release.get("html_url")
-        published_at = release.get("published_at")
-        prerelease = release.get("prerelease") is True
+        tag = release["tag_name"]
+        release_sha = _release_commit_sha(repository, tag, release["target_commitish"])
+        url = release["html_url"]
+        published_at = release["published_at"]
+        prerelease = release["prerelease"]
     else:
         assert tag_fallback is not None
         tag = tag_fallback
@@ -1722,8 +1525,8 @@ def _release_status_for(
         name,
         tag,
         release_sha,
-        url if isinstance(url, str) else None,
-        published_at if isinstance(published_at, str) else None,
+        url,
+        published_at,
         head_sha,
         ahead,
         state,
@@ -1732,8 +1535,8 @@ def _release_status_for(
     entry = {
         "tag": tag,
         "release_sha": release_sha,
-        "url": url if isinstance(url, str) else None,
-        "published_at": published_at if isinstance(published_at, str) else None,
+        "url": url,
+        "published_at": published_at,
         "head_sha": head_sha,
         "commits_since": ahead,
         "state": state,
@@ -1863,12 +1666,8 @@ def _filter_fork_workflows(
 
 
 def _topics_get(repo: RepoId) -> tuple[str, ...]:
-    data = _gh_json([f"repos/{repo.owner}/{repo.name}/topics"])
-    names = data.get("names") if isinstance(data, dict) else None
-    if not isinstance(names, list) or any(not isinstance(name, str) for name in names):
-        raise GitHubError(f"GitHub returned invalid topics for {repo}")
-    valid_names = [name for name in names if isinstance(name, str)]
-    return tuple(sorted(set(valid_names), key=str.casefold))
+    topics = ghapi.parse(_client().get(f"{_repo_path(repo)}/topics"), ghapi.Topics, f"topics for {repo}")
+    return tuple(sorted(set(topics["names"]), key=str.casefold))
 
 
 def topics_diff(repo: Repository) -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -1881,36 +1680,23 @@ def topics_apply(repo: Repository) -> tuple[bool, tuple[str, ...], tuple[str, ..
     additions, removals = topics_diff(repo)
     if not additions and not removals:
         return False, additions, removals
-    body = json.dumps({"names": list(repo.tags)}, separators=(",", ":"))
-    _gh_json(
-        [
-            f"repos/{repo.id.owner}/{repo.id.name}/topics",
-            "--method",
-            "PUT",
-            "--input",
-            "-",
-        ],
-        body,
-    )
+    _client().call("PUT", f"{_repo_path(repo.id)}/topics", {"names": list(repo.tags)})
     return True, additions, removals
 
 
 type TopicResult = tuple[str, bool, tuple[str, ...], tuple[str, ...], str | None]
 
 
-def _topics_query(repositories: tuple[Repository, ...]) -> tuple[str, dict[str, Repository]]:
+def _topics_query(repositories: tuple[Repository, ...]) -> tuple[_Query, dict[str, Repository]]:
     aliases: dict[str, Repository] = {}
-    fields: list[str] = []
+    query = _Query()
     for index, repository in enumerate(repositories):
         alias = f"r{index}"
         aliases[alias] = repository
-        owner = json.dumps(repository.id.owner)
-        name = json.dumps(repository.id.name)
-        fields.append(
-            f'{alias}: repository(owner: {owner}, name: {name}) '
-            "{ repositoryTopics(first: 20) { nodes { topic { name } } } }"
+        query.repository(
+            alias, repository.id.owner, repository.id.name, "repositoryTopics(first: 20) { nodes { topic { name } } }"
         )
-    return "query { " + " ".join(fields) + " }", aliases
+    return query, aliases
 
 
 def _topics_diff_batch(repositories: tuple[Repository, ...]) -> list[TopicResult]:
@@ -1920,32 +1706,10 @@ def _topics_diff_batch(repositories: tuple[Repository, ...]) -> list[TopicResult
         return [(str(repository.id), False, (), (), message) for repository in repositories]
 
     try:
-        response = _graphql(query)
+        result = query.send()
     except GitHubError as error:
         return failed(str(error))
-    data = response.get("data")
-    if not isinstance(data, dict):
-        return failed("GitHub returned invalid topic data")
-
-    errors = response.get("errors")
-    alias_errors: dict[str, list[str]] = {}
-    global_errors: list[str] = []
-    if errors:
-        if not isinstance(errors, list):
-            global_errors.append("GitHub returned invalid GraphQL topic errors")
-        else:
-            for error in errors:
-                if not isinstance(error, dict):
-                    global_errors.append("GitHub returned invalid GraphQL topic errors")
-                    continue
-                message = error.get("message")
-                detail = _safe_error(message) if isinstance(message, str) else "GraphQL topic query failed"
-                path = error.get("path")
-                alias = path[0] if isinstance(path, list) and path else None
-                if isinstance(alias, str) and alias in aliases:
-                    alias_errors.setdefault(alias, []).append(detail)
-                else:
-                    global_errors.append(detail)
+    alias_errors, global_errors = _graphql_errors(result, aliases)
     if global_errors:
         return failed("; ".join(dict.fromkeys(global_errors)))
 
@@ -1956,29 +1720,18 @@ def _topics_diff_batch(repositories: tuple[Repository, ...]) -> list[TopicResult
                 (str(repository.id), False, (), (), "; ".join(dict.fromkeys(alias_errors[alias])))
             )
             continue
-        value = data.get(alias)
-        if not isinstance(value, dict):
+        value = result.data.get(alias)
+        if value is None:
             results.append(
                 (str(repository.id), False, (), (), "repository not found or not accessible")
             )
             continue
-        topic_data = value.get("repositoryTopics")
-        nodes = topic_data.get("nodes") if isinstance(topic_data, dict) else None
-        if not isinstance(nodes, list):
+        try:
+            topics = ghapi.parse(value, ghapi.TopicsRepository, f"topics for {repository.id}")
+        except GitHubError:
             results.append((str(repository.id), False, (), (), "GitHub returned invalid topics"))
             continue
-        names: list[str] | None = []
-        for node in nodes:
-            topic = node.get("topic") if isinstance(node, dict) else None
-            name = topic.get("name") if isinstance(topic, dict) else None
-            if not isinstance(name, str):
-                names = None
-                break
-            names.append(name)
-        if names is None:
-            results.append((str(repository.id), False, (), (), "GitHub returned invalid topics"))
-            continue
-        actual = set(names)
+        actual = {node["topic"]["name"] for node in topics["repositoryTopics"]["nodes"]}
         desired = set(repository.tags)
         additions = tuple(sorted(desired - actual, key=str.casefold))
         removals = tuple(sorted(actual - desired, key=str.casefold))
@@ -2026,54 +1779,67 @@ def topics_many(
 
 type ProtectionResult = tuple[str, bool, int, tuple[str, ...], str | None]
 
-_GITHUB_ACTIONS_APP_ID = 15368
-_ANY_APP_ID = -1
-
-_SKIP_PROTECTION_MARKERS = (
-    "http 404",
+_PROTECTION_UNAVAILABLE = (
     "branch not protected",
     "protection has been disabled",
     "upgrade to github pro",
 )
 
 
-def _required_actions_contexts(endpoint: str) -> tuple[str, ...]:
+class _ProtectionUnavailableError(Exception):
+    pass
+
+
+def _protection_get(api: ghapi.Client, path: str) -> object | None:
+    response = api.request("GET", path)
+    if response.status == 404:
+        return None
+    if response.ok:
+        return response.json()
+    message = response.message().casefold()
+    if any(marker in message for marker in _PROTECTION_UNAVAILABLE):
+        raise _ProtectionUnavailableError
+    raise ghapi.status_error("GET", path, response)
+
+
+def _required_actions_contexts(api: ghapi.Client, endpoint: str) -> tuple[str, ...]:
+    value = _protection_get(api, f"{endpoint}/required_status_checks")
+    if value is None:
+        return ()
     try:
-        value = _gh_json([f"{endpoint}/required_status_checks"])
+        checks = ghapi.parse(value, ghapi.ProtectionStatusChecks, "status check protection")["checks"]
     except GitHubError as error:
-        if "http 404" in str(error).casefold():
-            return ()
-        raise
-    checks = value.get("checks") if isinstance(value, dict) else None
-    if not isinstance(checks, list):
+        raise GitHubError("GitHub returned invalid status check protection") from error
+    if any(not check["context"] for check in checks):
         raise GitHubError("GitHub returned invalid status check protection")
-    contexts: list[str] = []
-    for check in checks:
-        context = check.get("context") if isinstance(check, dict) else None
-        app_id = check.get("app_id") if isinstance(check, dict) else None
-        if not isinstance(context, str) or not context:
-            raise GitHubError("GitHub returned invalid status check protection")
-        if app_id in (_GITHUB_ACTIONS_APP_ID, _ANY_APP_ID):
-            contexts.append(context)
-    return tuple(contexts)
+    return tuple(
+        check["context"] for check in checks if check["app_id"] in (ghapi.GITHUB_ACTIONS_APP_ID, ghapi.ANY_APP_ID)
+    )
 
 
 def _protection_reviews_one(repository: Repository) -> ProtectionResult:
     name = str(repository.id)
+    unprotected: ProtectionResult = (name, False, 0, (), None)
+    api = _client()
     try:
-        metadata = _gh_json([f"repos/{repository.id.owner}/{repository.id.name}"])
-        branch = metadata.get("default_branch") if isinstance(metadata, dict) else None
-        if not isinstance(branch, str) or not branch:
+        branch = ghapi.repository(api, name)["default_branch"]
+        if not branch:
             raise GitHubError("GitHub returned invalid repository metadata")
-        endpoint = f"repos/{repository.id.owner}/{repository.id.name}/branches/{branch}/protection"
-        reviews = _gh_json([f"{endpoint}/required_pull_request_reviews"])
-        contexts = _required_actions_contexts(endpoint)
+        endpoint = f"{ghapi.repo_path(name)}/branches/{quote(branch, safe='')}/protection"
+        reviews = _protection_get(api, f"{endpoint}/required_pull_request_reviews")
+        if reviews is None:
+            return unprotected
+        contexts = _required_actions_contexts(api, endpoint)
+    except _ProtectionUnavailableError:
+        return unprotected
     except GitHubError as error:
-        if any(marker in str(error).casefold() for marker in _SKIP_PROTECTION_MARKERS):
-            return name, False, 0, (), None
-        return name, False, 0, (), str(error)
-    count = reviews.get("required_approving_review_count") if isinstance(reviews, dict) else None
-    if not isinstance(count, int) or count < 0:
+        return unprotected if error.status == 404 else (name, False, 0, (), str(error))
+    try:
+        protection = ghapi.parse(reviews, ghapi.ReviewProtection, "review protection")
+    except GitHubError:
+        return name, False, 0, (), "GitHub returned invalid review protection"
+    count = protection["required_approving_review_count"]
+    if count < 0:
         return name, False, 0, (), "GitHub returned invalid review protection"
     return name, True, count, contexts, None
 
@@ -2098,51 +1864,41 @@ def _open_pull_requests_batch(
 ) -> dict[str, tuple[list[OpenPullRequest], str | None]]:
     aliases = {f"r{index}": str(repository.id) for index, repository in enumerate(batch)}
     by_alias = {f"r{index}": repository for index, repository in enumerate(batch)}
-    fields = []
-    for alias in aliases:
-        owner = json.dumps(by_alias[alias].id.owner)
-        repo_name = json.dumps(by_alias[alias].id.name)
-        fields.append(
-            f"{alias}: repository(owner: {owner}, name: {repo_name}) "
-            "{ pullRequests(states: OPEN, first: 20, orderBy: {field: CREATED_AT, direction: ASC}) "
-            "{ nodes { number url mergeable mergeStateStatus title isDraft } } }"
+    query = _Query()
+    for alias, repository in by_alias.items():
+        query.repository(
+            alias,
+            repository.id.owner,
+            repository.id.name,
+            "pullRequests(states: OPEN, first: 20, orderBy: {field: CREATED_AT, direction: ASC}) "
+            "{ nodes { number url mergeable mergeStateStatus title isDraft } }",
         )
     try:
-        data = _graphql_batch_data(_graphql("query { " + " ".join(fields) + " }"), aliases)
+        data = _graphql_batch_data(query.send(), aliases)
     except GitHubError as error:
         return {str(repository.id): ([], str(error)) for repository in batch }
     found: dict[str, tuple[list[OpenPullRequest], str | None]] = {}
     for alias, repository in by_alias.items():
         name = str(repository.id)
-        value = data.get(alias)
-        pulls = value.get("pullRequests") if isinstance(value, dict) else None
-        nodes = pulls.get("nodes") if isinstance(pulls, dict) else None
-        if not isinstance(nodes, list):
+        try:
+            value = ghapi.parse(data.get(alias), ghapi.OpenPullRequestsRepository, f"pull requests for {name}")
+        except GitHubError:
             found[name] = ([], "GitHub returned invalid pull request data")
             continue
-        requests: list[OpenPullRequest] = []
-        valid = True
-        for node in nodes:
-            number = node.get("number") if isinstance(node, dict) else None
-            url = node.get("url") if isinstance(node, dict) else None
-            mergeable = node.get("mergeable") if isinstance(node, dict) else None
-            merge_state = node.get("mergeStateStatus") if isinstance(node, dict) else None
-            title = node.get("title") if isinstance(node, dict) else None
-            draft = node.get("isDraft") if isinstance(node, dict) else None
-            if not isinstance(number, int) or not isinstance(url, str):
-                valid = False
-                break
-            requests.append(
+        found[name] = (
+            [
                 OpenPullRequest(
-                    number,
-                    url,
-                    mergeable if mergeable in {"MERGEABLE", "CONFLICTING"} else "UNKNOWN",
-                    merge_state if isinstance(merge_state, str) and merge_state else "UNKNOWN",
-                    title if isinstance(title, str) else "",
-                    draft is True,
+                    node["number"],
+                    node["url"],
+                    node["mergeable"] if node["mergeable"] in {"MERGEABLE", "CONFLICTING"} else "UNKNOWN",
+                    node["mergeStateStatus"] or "UNKNOWN",
+                    node["title"],
+                    node["isDraft"],
                 )
-            )
-        found[name] = ([], "GitHub returned invalid pull request data") if not valid else (requests, None)
+                for node in value["pullRequests"]["nodes"]
+            ],
+            None,
+        )
     return found
 
 
@@ -2168,51 +1924,33 @@ def _repomod_pull_requests_one(
     repository: Repository,
 ) -> tuple[list[RepomodPullRequest], str | None]:
     name = str(repository.id)
-    endpoint = f"repos/{repository.id.owner}/{repository.id.name}/pulls?state=open&per_page=100"
+    pulls: list[ghapi.PullRequest] = []
     try:
-        pages = _gh_json(["--paginate", "--slurp", endpoint])
+        for page in _client().pages(f"{_repo_path(repository.id)}/pulls?state=open&per_page=100"):
+            value = page.json()
+            if not isinstance(value, list):
+                return [], "GitHub returned an invalid pull request page"
+            pulls.extend(ghapi.parse_list(value, ghapi.PullRequest, "pull request page"))
     except GitHubError as error:
         return [], str(error)
-    if not isinstance(pages, list):
-        return [], "GitHub returned an invalid pull request list"
     requests: list[RepomodPullRequest] = []
-    for page in pages:
-        if not isinstance(page, list):
-            return [], "GitHub returned an invalid pull request page"
-        for item in page:
-            if not isinstance(item, dict):
-                return [], "GitHub returned an invalid pull request record"
-            head = item.get("head")
-            reference = head.get("ref") if isinstance(head, dict) else None
-            if not isinstance(reference, str) or _FIX_BRANCH.fullmatch(reference) is None:
-                continue
-            head_repository = head.get("repo") if isinstance(head, dict) else None
-            full_name = (
-                head_repository.get("full_name") if isinstance(head_repository, dict) else None
+    for item in pulls:
+        head = item["head"]
+        if _FIX_BRANCH.fullmatch(head["ref"]) is None:
+            continue
+        if head["repo"] is None or head["repo"]["full_name"].casefold() != name.casefold():
+            continue
+        if item["number"] < 1 or _COMMIT_SHA.fullmatch(head["sha"]) is None:
+            return [], "GitHub returned an invalid repomod pull request"
+        requests.append(
+            RepomodPullRequest(
+                item["number"],
+                item["html_url"],
+                head["ref"],
+                head["sha"].lower(),
+                item.get("draft", False),
             )
-            if not isinstance(full_name, str) or full_name.casefold() != name.casefold():
-                continue
-            number = item.get("number")
-            url = item.get("html_url")
-            sha = head.get("sha") if isinstance(head, dict) else None
-            if (
-                not isinstance(number, int)
-                or isinstance(number, bool)
-                or number < 1
-                or not isinstance(url, str)
-                or not isinstance(sha, str)
-                or _COMMIT_SHA.fullmatch(sha) is None
-            ):
-                return [], "GitHub returned an invalid repomod pull request"
-            requests.append(
-                RepomodPullRequest(
-                    number,
-                    url,
-                    reference,
-                    sha.lower(),
-                    item.get("draft") is True,
-                )
-            )
+        )
     return sorted(requests, key=lambda request: request.number), None
 
 
@@ -2248,62 +1986,32 @@ def merge_repomod_pull_request(repository: RepoId, number: int, head_sha: str) -
         raise GitHubError("pull request number is invalid")
     if _COMMIT_SHA.fullmatch(head_sha) is None:
         raise GitHubError("pull request head SHA is invalid")
-    response = _gh_json(
-        [
-            f"repos/{repository.owner}/{repository.name}/pulls/{number}/merge",
-            "--method",
-            "PUT",
-            "-f",
-            "merge_method=rebase",
-            "-f",
-            f"sha={head_sha}",
-        ]
+    response = _client().call(
+        "PUT",
+        f"{_repo_path(repository)}/pulls/{number}/merge",
+        {"merge_method": "rebase", "sha": head_sha},
     )
-    merged = response.get("merged") if isinstance(response, dict) else None
-    if merged is not True:
+    merge = ghapi.parse(response.json(), ghapi.PullRequestMerge, "pull request merge")
+    if not merge["merged"]:
         raise GitHubError("GitHub did not confirm the merge")
-    sha = response.get("sha") if isinstance(response, dict) else None
-    if not isinstance(sha, str) or _COMMIT_SHA.fullmatch(sha) is None:
+    sha = merge.get("sha")
+    if sha is None or _COMMIT_SHA.fullmatch(sha) is None:
         raise GitHubError("GitHub merged the pull request without a commit SHA")
     return sha
 
 
-def _graphql_batch_data(response: dict[str, Any], aliases: dict[str, str]) -> dict[str, Any]:
-    errors = response.get("errors")
-    if errors:
-        alias_errors: dict[str, list[str]] = {}
-        global_errors: list[str] = []
-        if not isinstance(errors, list):
-            global_errors.append("GitHub returned invalid GraphQL errors")
-        else:
-            for error in errors:
-                if not isinstance(error, dict):
-                    global_errors.append("GitHub returned invalid GraphQL errors")
-                    continue
-                message = error.get("message")
-                detail = (
-                    _safe_error(message)
-                    if isinstance(message, str)
-                    else "GraphQL request failed"
-                )
-                path = error.get("path")
-                alias = path[0] if isinstance(path, list) and path else None
-                if isinstance(alias, str) and alias in aliases:
-                    alias_errors.setdefault(alias, []).append(detail)
-                else:
-                    global_errors.append(detail)
-        if global_errors:
-            raise GitHubError("; ".join(dict.fromkeys(global_errors)))
+def _graphql_batch_data(result: ghapi.GraphQLResult, aliases: dict[str, str]) -> dict[str, object]:
+    alias_errors, global_errors = _graphql_errors(result, aliases)
+    if global_errors:
+        raise GitHubError("; ".join(dict.fromkeys(global_errors)))
+    if alias_errors:
         raise GitHubError(
             "; ".join(
                 f"{aliases[alias]}: {'; '.join(dict.fromkeys(messages))}"
                 for alias, messages in alias_errors.items()
             )
         )
-    data = response.get("data")
-    if not isinstance(data, dict):
-        raise GitHubError("GitHub returned invalid GraphQL data")
-    return data
+    return result.data
 
 
 def _action_repository_parts(repository: str) -> tuple[str, str]:
@@ -2320,46 +2028,30 @@ def _action_tags_batch(repositories: tuple[str, ...], prefix: str) -> dict[str, 
     complete = dict.fromkeys(aliases, False)
     tags: dict[str, list[str]] = {alias: [] for alias in aliases}
     while any(not complete[alias] for alias in aliases):
-        fields: list[str] = []
+        query = _Query()
         for alias, repository in aliases.items():
             if complete[alias]:
                 continue
             owner, name = _action_repository_parts(repository)
-            owner_value = json.dumps(owner)
-            name_value = json.dumps(name)
-            prefix_value = json.dumps("refs/tags/")
-            cursor = cursors[alias]
-            after = f", after: {json.dumps(cursor)}" if cursor is not None else ""
-            fields.append(
-                f'{alias}: repository(owner: {owner_value}, name: {name_value}) '
-                f'{{ refs(first: {ACTION_TAG_PAGE_SIZE}, refPrefix: {prefix_value}{after}) '
-                "{ nodes { name } pageInfo { hasNextPage endCursor } } }"
+            after = query.variable(f"{alias}_after", "String", cursors[alias])
+            query.repository(
+                alias,
+                owner,
+                name,
+                f'refs(first: {ACTION_TAG_PAGE_SIZE}, refPrefix: "refs/tags/", after: {after}) '
+                "{ nodes { name } pageInfo { hasNextPage endCursor } }",
             )
-        data = _graphql_batch_data(
-            _graphql("query { " + " ".join(fields) + " }"), aliases
-        )
+        data = _graphql_batch_data(query.send(), aliases)
         for alias, repository in aliases.items():
             if complete[alias]:
                 continue
-            value = data.get(alias)
-            refs = value.get("refs") if isinstance(value, dict) else None
-            nodes = refs.get("nodes") if isinstance(refs, dict) else None
-            page_info = refs.get("pageInfo") if isinstance(refs, dict) else None
-            if not isinstance(nodes, list) or not isinstance(page_info, dict):
-                raise GitHubError(f"GitHub returned invalid tag refs for {repository}")
-            for node in nodes:
-                tag = node.get("name") if isinstance(node, dict) else None
-                if not isinstance(tag, str):
-                    raise GitHubError(f"GitHub returned an invalid tag name for {repository}")
-                tags[alias].append(tag)
-            has_next_page = page_info.get("hasNextPage")
-            if not isinstance(has_next_page, bool):
-                raise GitHubError(f"GitHub omitted tag pagination state for {repository}")
-            if not has_next_page:
+            refs = ghapi.parse(data.get(alias), ghapi.RefsRepository, f"tag refs for {repository}")["refs"]
+            tags[alias].extend(node["name"] for node in refs["nodes"])
+            if not refs["pageInfo"]["hasNextPage"]:
                 complete[alias] = True
                 continue
-            cursor = page_info.get("endCursor")
-            if not isinstance(cursor, str) or not cursor or cursor in seen_cursors[alias]:
+            cursor = refs["pageInfo"]["endCursor"]
+            if cursor is None or cursor == "" or cursor in seen_cursors[alias]:
                 raise GitHubError(f"GitHub returned an invalid tag pagination cursor for {repository}")
             seen_cursors[alias].add(cursor)
             cursors[alias] = cursor
@@ -2399,40 +2091,37 @@ def _tag_target_selection(depth: int) -> str:
     return selection
 
 
-def _tag_commit_sha(target: Any) -> str | None:
+def _tag_commit_sha(target: object, where: str) -> str | None:
     for _ in range(ACTION_TAG_RESOLUTION_DEPTH):
-        if not isinstance(target, dict):
+        if target is None:
             return None
-        kind = target.get("__typename")
-        oid = target.get("oid")
-        if kind == "Commit":
-            return oid if isinstance(oid, str) and re.fullmatch(r"[0-9a-f]{40}", oid) else None
-        if kind != "Tag":
+        node = ghapi.parse(target, ghapi.RefTarget, where)
+        if node["__typename"] == "Commit":
+            return node["oid"] if re.fullmatch(r"[0-9a-f]{40}", node["oid"]) else None
+        if node["__typename"] != "Tag":
             return None
-        target = target.get("target")
+        target = node.get("target")
     return None
 
 
 def _resolve_tags_batch(tags: tuple[tuple[str, str], ...]) -> dict[str, str]:
     aliases = {f"a{index}": action for index, (action, _) in enumerate(tags)}
-    fields: list[str] = []
+    query = _Query()
     for alias, (action, tag) in zip(aliases, tags, strict=True):
         owner, name = _action_repository_parts(action)
-        owner_value = json.dumps(owner)
-        name_value = json.dumps(name)
-        ref_name = json.dumps(f"refs/tags/{tag}")
-        fields.append(
-            f'{alias}: repository(owner: {owner_value}, name: {name_value}) '
-            f'{{ ref(qualifiedName: {ref_name}) '
-            f'{{ target {{ {_tag_target_selection(ACTION_TAG_RESOLUTION_DEPTH)} }} }} }}'
+        ref = query.variable(f"{alias}_ref", "String!", f"refs/tags/{tag}")
+        query.repository(
+            alias,
+            owner,
+            name,
+            f"ref(qualifiedName: {ref}) {{ target {{ {_tag_target_selection(ACTION_TAG_RESOLUTION_DEPTH)} }} }}",
         )
-    data = _graphql_batch_data(_graphql("query { " + " ".join(fields) + " }"), aliases)
+    data = _graphql_batch_data(query.send(), aliases)
     resolved: dict[str, str] = {}
     for alias, (action, tag) in zip(aliases, tags, strict=True):
-        value = data.get(alias)
-        ref = value.get("ref") if isinstance(value, dict) else None
-        target = ref.get("target") if isinstance(ref, dict) else None
-        sha = _tag_commit_sha(target)
+        where = f"tag {action}@{tag}"
+        ref = ghapi.parse(data.get(alias), ghapi.TagRefRepository, where)["ref"]
+        sha = _tag_commit_sha(ref["target"] if ref is not None else None, where)
         if sha is None:
             raise GitHubError(f"GitHub tag {action}@{tag} did not resolve to a commit")
         resolved[action] = sha
@@ -2476,23 +2165,21 @@ def _gh_cli(arguments: list[str]) -> subprocess.CompletedProcess[str]:
             check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as error:
-        raise GitHubError(_safe_error(str(error))) from error
+        raise GitHubError(ghapi.redact(str(error))) from error
     if result.returncode != 0:
         last_error = result.stderr.strip() or result.stdout.strip() or f"gh exited {result.returncode}"
-        raise GitHubError(_safe_error(last_error))
+        raise GitHubError(ghapi.redact(last_error))
     return result
 
 
 def release_tag_exists(repository: RepoId, tag: str) -> bool:
-    endpoint = f"repos/{repository.owner}/{repository.name}/releases/tags/{quote(tag, safe='')}"
     try:
-        _gh_json([endpoint])
-        return True
+        _client().call("GET", f"{_repo_path(repository)}/releases/tags/{quote(tag, safe='')}")
     except GitHubError as error:
-        lowered = str(error).casefold()
-        if "not found" in lowered or "404" in lowered:
+        if error.status == 404:
             return False
         raise
+    return True
 
 
 def dispatch_workflow(repository: RepoId, workflow: str, ref: str) -> None:
@@ -2554,8 +2241,7 @@ def workflow_run(repository: RepoId, run_id: int | str) -> dict[str, Any]:
     return data
 
 
-def workflow_job(repository: RepoId, job_id: int) -> dict[str, Any]:
-    data = _gh_json([f"repos/{repository.owner}/{repository.name}/actions/jobs/{job_id}"])
-    if not isinstance(data, dict):
-        raise GitHubError("GitHub returned invalid workflow job data")
-    return data
+def workflow_job(repository: RepoId, job_id: int) -> ghapi.WorkflowJob:
+    return ghapi.parse(
+        _client().get(f"{_repo_path(repository)}/actions/jobs/{job_id}"), ghapi.WorkflowJob, "workflow job"
+    )
