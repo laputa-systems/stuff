@@ -80,6 +80,7 @@ ADD --checksum=sha256:5caaf00113ba0819fba5a07cb6d68dee02c836f55a99789500939239c9
 COPY rustls/0001-graviola-provider.patch /graviola-provider.patch
 COPY rustls/0002-rustls-delegated-verifier.patch /delegated-verifier.patch
 COPY rustls/0003-client-config-clone.patch /client-config-clone.patch
+COPY rustls/0004-graviola-streaming-sha256.patch /streaming-sha256.patch
 COPY build-rustls.sh /build-rustls.sh
 RUN sh /build-rustls.sh
 
