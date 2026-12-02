@@ -1,0 +1,176 @@
+diff --git a/src/client.rs b/src/client.rs
+index afd801e..81c7200 100644
+--- a/src/client.rs
++++ b/src/client.rs
+@@ -238,6 +238,36 @@ impl rustls_client_config_builder {
+         }
+     }
+ 
++    /// Configure a verifier that delegates certificate validation to a supplied verifier,
++    /// then calls an observer with the delegated result. The observer must decide whether
++    /// the connection may proceed before any application data is sent. Returning `Ok` from
++    /// the observer permits the TLS handshake to finish even when delegated validation
++    /// failed; signature verification remains mandatory. This is intended for protocols
++    /// that expose a post-handshake certificate callback and gate application data on it.
++    ///
++    /// `userdata` is set with `rustls_connection_set_userdata`. The observer may be called
++    /// concurrently from multiple threads and must not retain any pointer from `params`.
++    /// Mutations through `userdata` must be synchronized by the caller. On any observer
++    /// error, the handshake fails. On `Ok`, the caller must inspect its recorded validation
++    /// result before using the connection to send application data.
++    #[no_mangle]
++    pub extern "C" fn rustls_client_config_builder_dangerous_set_delegated_certificate_verifier(
++        builder: *mut rustls_client_config_builder,
++        verifier: *const rustls_server_cert_verifier,
++        callback: rustls_observe_server_cert_callback,
++    ) -> rustls_result {
++        ffi_panic_boundary! {
++            let builder = try_mut_from_ptr!(builder);
++            let verifier = try_ref_from_ptr!(verifier).clone();
++            let callback = match callback {
++                Some(cb) => cb,
++                None => return rustls_result::InvalidParameter,
++            };
++            builder.verifier = Some(Arc::new(DelegatedVerifier { verifier, callback }));
++            rustls_result::Ok
++        }
++    }
++
+     /// Configure the server certificate verifier.
+     ///
+     /// For the usual case of verifying servers against a custom set of root
+@@ -700,6 +730,90 @@ pub type rustls_verify_server_cert_callback = Option<
+     ) -> u32,
+ >;
+ 
++#[expect(non_camel_case_types)]
++pub type rustls_observe_server_cert_callback = Option<
++    unsafe extern "C" fn(
++        userdata: rustls_verify_server_cert_user_data,
++        params: *const rustls_verify_server_cert_params,
++        valid: bool,
++    ) -> u32,
++>;
++
++type ObserveCallback = unsafe extern "C" fn(
++    userdata: rustls_verify_server_cert_user_data,
++    params: *const rustls_verify_server_cert_params,
++    valid: bool,
++) -> u32;
++
++#[derive(Debug)]
++struct DelegatedVerifier {
++    verifier: Arc<dyn ServerCertVerifier>,
++    callback: ObserveCallback,
++}
++
++impl ServerCertVerifier for DelegatedVerifier {
++    fn verify_server_cert(
++        &self,
++        end_entity: &CertificateDer,
++        intermediates: &[CertificateDer],
++        server_name: &ServerName<'_>,
++        ocsp_response: &[u8],
++        now: UnixTime,
++    ) -> Result<ServerCertVerified, Error> {
++        let delegated = self.verifier.verify_server_cert(
++            end_entity,
++            intermediates,
++            server_name,
++            ocsp_response,
++            now,
++        );
++        let server_name = server_name.to_str();
++        let server_name = server_name
++            .as_ref()
++            .try_into()
++            .map_err(|NulByte {}| Error::General("NUL byte in SNI".to_string()))?;
++        let intermediates: Vec<_> = intermediates.iter().map(|cert| cert.as_ref()).collect();
++        let intermediates = rustls_slice_slice_bytes { inner: &intermediates };
++        let params = rustls_verify_server_cert_params {
++            end_entity_cert_der: end_entity.as_ref().into(),
++            intermediate_certs_der: &intermediates,
++            server_name,
++            ocsp_response: ocsp_response.into(),
++        };
++        let userdata = userdata_get()
++            .map_err(|_| Error::General("internal error with thread-local storage".to_string()))?;
++        // SAFETY: The callback receives borrowed Rustls certificate slices only for this call.
++        // The API contract requires it to be thread-safe and not retain pointers from params.
++        let result = unsafe { (self.callback)(userdata, &params, delegated.is_ok()) };
++        match rustls_result::from(result) {
++            rustls_result::Ok => Ok(ServerCertVerified::assertion()),
++            r => Err(error::cert_result_to_error(r)),
++        }
++    }
++
++    fn verify_tls12_signature(
++        &self,
++        message: &[u8],
++        cert: &CertificateDer,
++        dss: &DigitallySignedStruct,
++    ) -> Result<HandshakeSignatureValid, Error> {
++        self.verifier.verify_tls12_signature(message, cert, dss)
++    }
++
++    fn verify_tls13_signature(
++        &self,
++        message: &[u8],
++        cert: &CertificateDer,
++        dss: &DigitallySignedStruct,
++    ) -> Result<HandshakeSignatureValid, Error> {
++        self.verifier.verify_tls13_signature(message, cert, dss)
++    }
++
++    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
++        self.verifier.supported_verify_schemes()
++    }
++}
++
+ // This is the same as a rustls_verify_server_cert_callback after unwrapping
+ // the Option (which is equivalent to checking for null).
+ type VerifyCallback = unsafe extern "C" fn(
+diff --git a/src/rustls.h b/src/rustls.h
+index 6e68067..23f0196 100644
+--- a/src/rustls.h
++++ b/src/rustls.h
+@@ -629,6 +629,20 @@ typedef struct rustls_verify_server_cert_params {
+ typedef uint32_t (*rustls_verify_server_cert_callback)(rustls_verify_server_cert_user_data userdata,
+                                                        const struct rustls_verify_server_cert_params *params);
+ 
++/**
++ * A callback for observing delegated server certificate validation.
++ * `valid` reports the result from the configured Rustls verifier. The callback
++ * may retain copies of certificate data, but must not retain pointers from
++ * `params`. Returning `RUSTLS_RESULT_OK` allows the handshake to continue even
++ * when `valid` is false. Callers must check the observed result before sending
++ * application data. TLS handshake signature verification remains enforced.
++ * The callback must be thread-safe and synchronize any mutation through
++ * `userdata` because it may run concurrently on multiple connections.
++ */
++typedef uint32_t (*rustls_observe_server_cert_callback)(rustls_verify_server_cert_user_data userdata,
++                                                        const struct rustls_verify_server_cert_params *params,
++                                                        bool valid);
++
+ /**
+  * An optional callback for logging key material.
+  *
+@@ -1513,6 +1527,18 @@ rustls_result rustls_client_config_builder_new_custom(const struct rustls_crypto
+ rustls_result rustls_client_config_builder_dangerous_set_certificate_verifier(struct rustls_client_config_builder *config_builder,
+                                                                               rustls_verify_server_cert_callback callback);
+ 
++/**
++ * Configure a verifier that delegates validation to `verifier` and reports its
++ * result to `callback`. Returning OK from the callback allows a rejected
++ * certificate to finish the handshake, so the caller must gate all application
++ * data on the recorded result. Signature verification is still performed by
++ * the delegated verifier.
++ */
++rustls_result rustls_client_config_builder_dangerous_set_delegated_certificate_verifier(
++    struct rustls_client_config_builder *builder,
++    const struct rustls_server_cert_verifier *verifier,
++    rustls_observe_server_cert_callback callback);
++
+ /**
+  * Configure the server certificate verifier.
+  *
