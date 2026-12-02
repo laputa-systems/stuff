@@ -21,8 +21,9 @@ Personal-owner checkouts live directly under the root. Other owners use `OWNER/R
 rejects symlink path components. repomod checks that a checkout's origin matches its GitHub
 repository. New clones are staged beside their destination and moved into place after validation.
 
-`git.py` owns Git subprocesses and repository locks. `github.py` owns GitHub reads, CI cache,
-topics, and approved Action tag resolution. `sync.py` coordinates clones, fetches, safe
+`git.py` owns Git subprocesses and repository locks. `ghapi.py` owns GitHub transport, retries,
+pagination, and response schemas. `github.py` owns GitHub reads, CI cache, topics, and approved
+Action tag resolution, and sends every request through one `ghapi.Client`. `sync.py` coordinates clones, fetches, safe
 fast-forwards, and archived-repository untracking. `clean.py` owns checkout removal guards and
 unreferenced-checkout collection. `catalog.py` owns catalog reads and edits. Command handlers live
 under `cmd/`, one module per subcommand; `cli.py` only parses arguments and dispatches.

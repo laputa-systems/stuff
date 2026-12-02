@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import math
 import re
-import subprocess
 import time
 from collections.abc import Callable, Collection
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -30,7 +29,6 @@ from repomod.types import (
 )
 from repomod.workflow_policy import FORK_WORKFLOW_NAMES, is_fork_workflow
 
-API_TIMEOUT = 30
 CACHE_TTL_SECONDS = 300
 VISIBILITY_CACHE_TTL_SECONDS = 3600
 _REPOSITORY_INACCESSIBLE = "repository not found or not accessible"
@@ -2152,26 +2150,6 @@ def resolve_tags_many(tags: dict[str, str]) -> dict[str, str]:
     return found
 
 
-def _gh_cli(arguments: list[str]) -> subprocess.CompletedProcess[str]:
-    command = ["gh", *arguments]
-    try:
-        result = subprocess.run(
-            command,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=API_TIMEOUT,
-            check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired) as error:
-        raise GitHubError(ghapi.redact(str(error))) from error
-    if result.returncode != 0:
-        last_error = result.stderr.strip() or result.stdout.strip() or f"gh exited {result.returncode}"
-        raise GitHubError(ghapi.redact(last_error))
-    return result
-
-
 def release_tag_exists(repository: RepoId, tag: str) -> bool:
     try:
         _client().call("GET", f"{_repo_path(repository)}/releases/tags/{quote(tag, safe='')}")
@@ -2182,8 +2160,13 @@ def release_tag_exists(repository: RepoId, tag: str) -> bool:
     return True
 
 
+def _workflow_path(repository: RepoId, workflow: str) -> str:
+    return f"{_repo_path(repository)}/actions/workflows/{quote(workflow, safe='')}"
+
+
 def dispatch_workflow(repository: RepoId, workflow: str, ref: str) -> None:
-    _gh_cli(["workflow", "run", workflow, "--repo", f"{repository.owner}/{repository.name}", "--ref", ref])
+    once = ghapi.Client(_client().transport, attempts=1)
+    once.call("POST", f"{_workflow_path(repository, workflow)}/dispatches", {"ref": ref})
 
 
 def workflow_runs(
@@ -2193,52 +2176,24 @@ def workflow_runs(
     branch: str | None = None,
     event: str | None = None,
     limit: int = 20,
-) -> list[dict[str, Any]]:
-    args = [
-        "run",
-        "list",
-        "--workflow",
-        workflow,
-        "--repo",
-        f"{repository.owner}/{repository.name}",
-        "--limit",
-        str(limit),
-        "--json",
-        "databaseId,headSha,status,conclusion,url,createdAt,event,workflowName,headBranch,displayTitle",
-    ]
+) -> list[ghapi.WorkflowRun]:
+    if not 1 <= limit <= 100:
+        raise ValueError("limit must be between 1 and 100")
+    parameters: dict[str, str | int] = {"per_page": limit}
     if branch is not None:
-        args.extend(["--branch", branch])
+        parameters["branch"] = branch
     if event is not None:
-        args.extend(["--event", event])
-    result = _gh_cli(args)
-    try:
-        data = json.loads(result.stdout)
-    except json.JSONDecodeError as error:
-        raise GitHubError("GitHub returned malformed workflow run data") from error
-    if not isinstance(data, list):
-        raise GitHubError("GitHub returned invalid workflow run data")
-    return [item for item in data if isinstance(item, dict)]
-
-
-def workflow_run(repository: RepoId, run_id: int | str) -> dict[str, Any]:
-    result = _gh_cli(
-        [
-            "run",
-            "view",
-            str(run_id),
-            "--repo",
-            f"{repository.owner}/{repository.name}",
-            "--json",
-            "databaseId,headSha,status,conclusion,url,createdAt,event,workflowName,headBranch,displayTitle",
-        ]
+        parameters["event"] = event
+    runs = ghapi.parse(
+        _client().get(f"{_workflow_path(repository, workflow)}/runs?{urlencode(parameters)}"),
+        ghapi.WorkflowRuns,
+        f"{workflow} runs for {repository}",
     )
-    try:
-        data = json.loads(result.stdout)
-    except json.JSONDecodeError as error:
-        raise GitHubError("GitHub returned malformed workflow run data") from error
-    if not isinstance(data, dict):
-        raise GitHubError("GitHub returned invalid workflow run data")
-    return data
+    return runs["workflow_runs"]
+
+
+def workflow_run(repository: RepoId, run_id: int) -> ghapi.WorkflowRun:
+    return ghapi.workflow_run(_client(), str(repository), run_id)
 
 
 def workflow_job(repository: RepoId, job_id: int) -> ghapi.WorkflowJob:

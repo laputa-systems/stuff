@@ -4,9 +4,10 @@ repomod checks repository policy across the `fleet/catalog.toml` fleet and opens
 
 ## Get started
 
-Use Python 3.15, [`uv`](https://docs.astral.sh/uv/), and Git. Install `gh` and authenticate with
-`gh auth login`. Keep `pinact` on `PATH` for GitHub Actions checks and fixes, and provide the
-read-only documentation auditor at `~/.local/bin/mdtool`.
+Use Python 3.15, [`uv`](https://docs.astral.sh/uv/), and Git. repomod calls GitHub through `gh api`
+when `gh` is on `PATH`, so authenticate it with `gh auth login`. Without `gh`, it calls the API
+directly with the token in `GH_TOKEN` or `GITHUB_TOKEN`. Keep `pinact` on `PATH` for GitHub Actions
+checks and fixes, and provide the read-only documentation auditor at `~/.local/bin/mdtool`.
 
 From the stuff checkout:
 

@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 import pytest
+from github_fakes import UseGitHub, workflow_run_json
 
 from repomod import github
 from repomod.catalog import load_catalog
@@ -181,3 +182,36 @@ def test_release_with_explicit_repo_bypasses_release_age_filter(
 
     assert release_cmd._release(argparse.Namespace(repo=["acme/fresh"], tag=[])) == 0
     assert dispatched == ["acme/fresh"]
+
+
+def test_release_attaches_the_run_for_the_tip_and_polls_it(github_api: UseGitHub) -> None:
+    tip = "a" * 40
+    target = release_cmd.ReleaseTarget(
+        repository=repository("old"),
+        workflow="release.yml",
+        remote=RemoteRepository("acme/old", "main", tip, False),
+        tag=f"release-{tip}",
+        state=release_cmd._STATE_SKIPPED,
+        detail="pending",
+    )
+    transport = github_api([
+        {
+            "total_count": 2,
+            "workflow_runs": [
+                workflow_run_json(8, head_sha="b" * 40),
+                workflow_run_json(7, head_sha=tip, status="in_progress", conclusion=None),
+            ],
+        },
+        workflow_run_json(7, head_sha=tip, conclusion="failure"),
+    ])
+
+    assert release_cmd._attach_run(target)
+    assert (target.state, target.detail) == (release_cmd._STATE_RUNNING, f"release-{tip} in_progress")
+    assert (target.run_id, target.run_url) == (7, "https://github.invalid/acme/demo/actions/runs/7")
+
+    assert release_cmd._poll_run(target)
+    assert (target.state, target.detail) == (release_cmd._STATE_FAILED, f"release-{tip} failure")
+    assert [call.path for call in transport.calls] == [
+        "repos/acme/old/actions/workflows/release.yml/runs?per_page=15&branch=main&event=workflow_dispatch",
+        "repos/acme/old/actions/runs/7",
+    ]

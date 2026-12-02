@@ -5,9 +5,8 @@ import os
 import sys
 import time
 from dataclasses import dataclass
-from typing import Any
 
-from repomod import github
+from repomod import ghapi, github
 from repomod.catalog import repository_path
 from repomod.types import RemoteRepository, Repository
 from repomod.workflow_policy import has_sha_release_tag
@@ -144,17 +143,15 @@ def _attach_run(target: ReleaseTarget) -> bool:
         return False
     if run is None:
         return False
-    status = run.get("status")
-    conclusion = run.get("conclusion")
-    run_id = run.get("databaseId")
-    target.run_id = int(run_id) if isinstance(run_id, int) and not isinstance(run_id, bool) else None
-    run_url = run.get("url")
-    target.run_url = run_url if isinstance(run_url, str) else None
+    status = run["status"]
+    conclusion = run["conclusion"]
+    target.run_id = run["id"]
+    target.run_url = run["html_url"]
     if status != "completed":
         target.state = _STATE_RUNNING
         target.detail = f"{target.tag} {status}"
         return True
-    lowered = conclusion.casefold() if isinstance(conclusion, str) else ""
+    lowered = "" if conclusion is None else conclusion.casefold()
     if lowered == "success":
         target.state = _STATE_RUNNING
         target.detail = f"{target.tag} run completed"
@@ -223,7 +220,7 @@ def _dispatch_target(catalog, target: ReleaseTarget) -> None:
     target.detail = f"{target.tag} on {remote.default_branch}"
 
 
-def _find_run(target: ReleaseTarget) -> dict[str, Any] | None:
+def _find_run(target: ReleaseTarget) -> ghapi.WorkflowRun | None:
     if target.workflow is None or target.remote is None or target.remote.sha is None:
         return None
     runs = github.workflow_runs(
@@ -234,7 +231,7 @@ def _find_run(target: ReleaseTarget) -> dict[str, Any] | None:
         limit=15,
     )
     for run in runs:
-        if run.get("headSha") == target.remote.sha:
+        if run["head_sha"] == target.remote.sha:
             return run
     return None
 
@@ -247,12 +244,10 @@ def _check_for_run(target: ReleaseTarget, deadline: float) -> bool:
         target.detail = str(error)
         return True
     if run is not None:
-        run_id = run.get("databaseId")
-        target.run_id = int(run_id) if isinstance(run_id, int) and not isinstance(run_id, bool) else None
-        run_url = run.get("url")
-        target.run_url = run_url if isinstance(run_url, str) else None
+        target.run_id = run["id"]
+        target.run_url = run["html_url"]
         target.state = _STATE_RUNNING
-        target.detail = f"{target.tag} run {target.run_id or '?'}"
+        target.detail = f"{target.tag} run {target.run_id}"
         return True
     if time.time() >= deadline:
         target.state = _STATE_ERROR
@@ -272,17 +267,16 @@ def _poll_run(target: ReleaseTarget) -> bool:
         target.state = _STATE_ERROR
         target.detail = str(error)
         return True
-    status = run.get("status")
-    conclusion = run.get("conclusion")
-    run_url = run.get("url")
-    target.run_url = run_url if isinstance(run_url, str) else target.run_url
+    status = run["status"]
+    conclusion = run["conclusion"]
+    target.run_url = run["html_url"]
     if status != "completed":
         detail = f"{target.tag} {status}"
         changed = detail != target.detail or target.state != _STATE_RUNNING
         target.state = _STATE_RUNNING
         target.detail = detail
         return changed
-    lowered = conclusion.casefold() if isinstance(conclusion, str) else "unknown"
+    lowered = "unknown" if conclusion is None else conclusion.casefold()
     if lowered == "success":
         target.state = _STATE_PASSED
         target.detail = str(target.tag)

@@ -2102,6 +2102,81 @@ def test_workflow_runs_filter_to_default_branch(github_api: UseGitHub) -> None:
     ]
 
 
+def test_dispatch_workflow_posts_the_ref_to_the_workflow_file(github_api: UseGitHub) -> None:
+    transport = github_api([reply(204)])
+
+    github.dispatch_workflow(RepoId("acme", "demo"), "release.yml", "main")
+
+    assert transport.calls == [
+        ("POST", "repos/acme/demo/actions/workflows/release.yml/dispatches", {"ref": "main"})
+    ]
+
+
+def test_dispatch_workflow_is_not_retried_after_an_ambiguous_failure(github_api: UseGitHub) -> None:
+    transport = github_api([reply(502, {"message": "Server Error"}), reply(204)])
+
+    with pytest.raises(github.GitHubError, match="HTTP 502") as raised:
+        github.dispatch_workflow(RepoId("acme", "demo"), "release.yml", "main")
+
+    assert raised.value.status == 502
+    assert len(transport.calls) == 1
+
+
+def test_workflow_runs_lists_one_workflow_with_filters(github_api: UseGitHub) -> None:
+    transport = github_api([
+        {"total_count": 1, "workflow_runs": [workflow_run_json(5, head_sha="b" * 40)]},
+        {"total_count": 0},
+    ])
+
+    runs = github.workflow_runs(
+        RepoId("acme", "demo"), "release.yml", branch="main", event="workflow_dispatch", limit=15
+    )
+
+    assert [(run["id"], run["head_sha"], run["html_url"]) for run in runs] == [
+        (5, "b" * 40, "https://github.invalid/acme/demo/actions/runs/5")
+    ]
+    assert transport.calls == [
+        (
+            "GET",
+            "repos/acme/demo/actions/workflows/release.yml/runs?per_page=15&branch=main&event=workflow_dispatch",
+            None,
+        )
+    ]
+    with pytest.raises(github.GitHubError, match="workflow_runs"):
+        github.workflow_runs(RepoId("acme", "demo"), "release.yml")
+    assert transport.calls[-1].path == "repos/acme/demo/actions/workflows/release.yml/runs?per_page=20"
+    with pytest.raises(ValueError, match="between 1 and 100"):
+        github.workflow_runs(RepoId("acme", "demo"), "release.yml", limit=101)
+
+
+def test_workflow_run_reads_one_run(github_api: UseGitHub) -> None:
+    transport = github_api([workflow_run_json(5, status="in_progress", conclusion=None)])
+
+    run = github.workflow_run(RepoId("acme", "demo"), 5)
+
+    assert (run["id"], run["status"], run["conclusion"]) == (5, "in_progress", None)
+    assert transport.calls == [("GET", "repos/acme/demo/actions/runs/5", None)]
+
+
+def test_release_tag_exists_treats_only_not_found_as_missing(github_api: UseGitHub) -> None:
+    transport = github_api([
+        {"tag_name": "release-1"},
+        reply(404, {"message": "Not Found"}),
+        reply(401, {"message": "Bad credentials"}),
+    ])
+
+    assert github.release_tag_exists(RepoId("acme", "demo"), "release-1")
+    assert not github.release_tag_exists(RepoId("acme", "demo"), "release-2")
+    with pytest.raises(github.GitHubError, match="HTTP 401: Bad credentials") as raised:
+        github.release_tag_exists(RepoId("acme", "demo"), "release-3")
+    assert raised.value.status == 401
+    assert [call.path for call in transport.calls] == [
+        "repos/acme/demo/releases/tags/release-1",
+        "repos/acme/demo/releases/tags/release-2",
+        "repos/acme/demo/releases/tags/release-3",
+    ]
+
+
 def test_status_text_hides_passing_repositories_and_workflows(capsys) -> None:
     rows: list[dict[str, object]] = [
         {
