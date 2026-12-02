@@ -110,9 +110,15 @@ wrong_pin='sha256//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
 status=0
 "$curl" --silent --show-error --insecure --pinnedpubkey "$wrong_pin" \
     "https://localhost:$port/rejected-pin" >/dev/null || status=$?
-if [ "$status" -ne 90 ] || grep -F 'GET /rejected-pin' "$tmp/server.log" >/dev/null; then
+if [ "$status" -ne 90 ]; then
     echo "curl failed to enforce the peer public-key pin (exit $status)" >&2
     exit 1
+fi
+if grep -F 'GET /rejected-pin' "$tmp/server.log" >/dev/null; then
+    echo 'curl sent HTTP to the peer with a mismatched public-key pin' >&2
+    exit 1
+else
+    test "$?" -eq 1
 fi
 remote="https://localhost:$port/fixture.git"
 /usr/bin/git -c http.sslVerify=true -c http.sslCAInfo=/tls-fixtures/private-root.pem \
