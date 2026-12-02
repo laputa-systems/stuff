@@ -66,7 +66,7 @@ COPY build-curl.sh /build.sh
 RUN sh /build.sh
 
 FROM build-curl AS verify-curl-tls
-RUN apk add --no-cache ca-certificates-bundle=20261020-r0 git=2.54.1-r0 openssl=3.5.10-r0
+RUN apk add --no-cache ca-certificates-bundle=20261020-r0 git=2.54.1-r0 openssl=3.5.9-r1
 ENV LD_LIBRARY_PATH=/install/usr/lib
 COPY verify-curl.sh /verify-curl.sh
 RUN sh /verify-curl.sh
