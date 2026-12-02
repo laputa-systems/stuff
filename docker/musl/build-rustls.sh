@@ -37,6 +37,6 @@ includedir=${prefix}/include
 Name: rustls
 Description: rustls-ffi built with laputa-systems/graviola
 Version: 0.15.7
-Libs: -L${libdir} -lrustls -lpthread -ldl -lm
+Libs: -L${libdir} -lrustls -lgcc_s -lutil -lrt -lpthread -lm -ldl -lc
 Cflags: -I${includedir}
 EOF

@@ -13,6 +13,7 @@ RUN apk add --no-cache acl-dev=2.3.2-r1 \
     coreutils=9.11-r0 \
     gnutls-dev=3.8.14-r0 \
     libidn2-dev=2.3.8-r0 \
+    libgcc=15.2.0-r5 \
     libpsl-dev=0.21.5-r3 \
     linux-headers=7.0.0-r1 \
     lua5.3=5.3.6-r6 \
@@ -29,6 +30,7 @@ RUN apk add --no-cache acl-dev=2.3.2-r1 \
     xz=5.8.4-r0 \
     zlib-dev=1.4-r0 \
     zstd-dev=1.6.0-r1
+RUN llvm-ar rcs /usr/lib/libutil.a
 WORKDIR /src
 
 FROM package-build AS build-apk
