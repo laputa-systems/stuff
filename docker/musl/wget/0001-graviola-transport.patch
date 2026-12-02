@@ -1,0 +1,1257 @@
+diff --git a/configure.ac b/configure.ac
+index 996c70d..0df0645 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -76,7 +76,7 @@ AC_ARG_WITH([libpsl],
+ 
+ dnl SSL: Configure SSL backend to use
+ AC_ARG_WITH([ssl],
+-  [AS_HELP_STRING([--with-ssl={gnutls,openssl,no}], [specify SSL backend. GNU TLS is the default.])])
++  [AS_HELP_STRING([--with-ssl={gnutls,openssl,libcurl,no}], [specify SSL backend. GNU TLS is the default.])])
+ 
+ dnl Zlib: Configure use of zlib for compression
+ AC_ARG_WITH([zlib],
+@@ -518,7 +518,16 @@ AS_IF([test x"$with_zlib" != xno], [
+   ])
+ ])
+ 
+-AS_IF([test x"$with_ssl" = xopenssl], [
++AS_IF([test x"$with_ssl" = xlibcurl], [
++  PKG_CHECK_MODULES([CURL], [libcurl >= 7.62.0], [
++    AC_MSG_NOTICE([compiling in support for SSL via libcurl (Rustls required at runtime)])
++    ssl_library="curl"
++    LIBS="$CURL_LIBS $LIBS"
++    CFLAGS="$CURL_CFLAGS -DHAVE_LIBCURL $CFLAGS"
++    AC_DEFINE([HAVE_LIBCURL], [1], [Define if using libcurl for SSL.])
++    ssl_found=yes
++  ], [AC_MSG_ERROR([--with-ssl=libcurl was given, but libcurl >= 7.62.0 was not found.])])
++], [test x"$with_ssl" = xopenssl], [
+   if [test x"$with_libssl_prefix" = x]; then
+     PKG_CHECK_MODULES([OPENSSL], [openssl], [
+       AC_MSG_NOTICE([compiling in support for SSL via OpenSSL])
+@@ -1003,6 +1012,7 @@ AM_CONDITIONAL([WITH_NTLM], [test "X$ENABLE_NTLM" = "Xyes"])
+ AM_CONDITIONAL([WITH_OPIE], [test x"$ENABLE_OPIE" = x"yes"])
+ AM_CONDITIONAL([WITH_OPENSSL], [test x"$ssl_library" = x"openssl"])
+ AM_CONDITIONAL([WITH_GNUTLS], [test x"$ssl_library" = x"gnutls"])
++AM_CONDITIONAL([WITH_CURL], [test x"$ssl_library" = x"curl"])
+ 
+ dnl
+ dnl Create output
+diff --git a/doc/wget.texi b/doc/wget.texi
+index d46da37..d6a9922 100644
+--- a/doc/wget.texi
++++ b/doc/wget.texi
+@@ -1794,6 +1794,10 @@ and only if you know what you are doing.
+ @cindex SSL
+ To support encrypted HTTP (HTTPS) downloads, Wget must be compiled
+ with an external SSL library. The current default is GnuTLS.
++An experimental transport using libcurl can be selected at configure time
++with @samp{--with-ssl=libcurl}; it requires libcurl built with the Rustls
++backend. The GnuTLS backend remains the default. The libcurl transport
++rejects TLS settings it cannot represent rather than silently weakening them.
+ In addition, Wget also supports HSTS (HTTP Strict Transport Security).
+ If Wget is compiled without SSL support, none of these options are available.
+ 
+diff --git a/src/Makefile.am b/src/Makefile.am
+index 86be533..52b350a 100644
+--- a/src/Makefile.am
++++ b/src/Makefile.am
+@@ -82,6 +82,10 @@ if WITH_GNUTLS
+ wget_SOURCES += gnutls.c
+ endif
+ 
++if WITH_CURL
++wget_SOURCES += curl.c
++endif
++
+ nodist_wget_SOURCES = version.c
+ EXTRA_wget_SOURCES = iri.c metalink.c xattr.c
+ LDADD = $(CODE_COVERAGE_LIBS) $(LIBOBJS) ../lib/libgnu.a \
+@@ -106,6 +110,10 @@ LDADD = $(CODE_COVERAGE_LIBS) $(LIBOBJS) ../lib/libgnu.a \
+  $(SERVENT_LIB) \
+  $(SETLOCALE_NULL_LIB)
+ 
++if WITH_CURL
++LDADD += $(CURL_LIBS)
++endif
++
+ AM_CPPFLAGS = -I$(top_builddir)/lib -I$(top_srcdir)/lib $(CODE_COVERAGE_CPPFLAGS)
+ AM_CFLAGS = $(WERROR_CFLAGS) $(WARN_CFLAGS) $(CODE_COVERAGE_CFLAGS)
+ 
+diff --git a/src/build_info.c.in b/src/build_info.c.in
+index c7493e9..dd7c3a6 100644
+--- a/src/build_info.c.in
++++ b/src/build_info.c.in
+@@ -16,3 +16,4 @@ gpgme           defined HAVE_GPGME
+ ssl choice:
+     openssl     defined HAVE_LIBSSL || defined HAVE_LIBSSL32
+     gnutls      defined HAVE_LIBGNUTLS
++    libcurl      defined HAVE_LIBCURL
+diff --git a/src/curl.c b/src/curl.c
+new file mode 100644
+index 0000000..c8c0c51
+--- /dev/null
++++ b/src/curl.c
+@@ -0,0 +1,794 @@
++/* SSL support via libcurl's Rustls backend.
++   Copyright (C) 2026 Free Software Foundation, Inc.
++
++This file is part of GNU Wget.
++
++GNU Wget is free software; you can redistribute it and/or modify
++it under the terms of the GNU General Public License as published by
++the Free Software Foundation; either version 3 of the License, or
++(at your option) any later version.
++
++GNU Wget is distributed in the hope that it will be useful,
++but WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++GNU General Public License for more details.
++
++You should have received a copy of the GNU General Public License along
++with Wget.  If not, see <http://www.gnu.org/licenses/>.  */
++
++#include "wget.h"
++
++#include <curl/curl.h>
++#include <curl/urlapi.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <limits.h>
++#include <netdb.h>
++#include <poll.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/socket.h>
++#include <unistd.h>
++
++#include "connect.h"
++#include "host.h"
++#include "ptimer.h"
++#include "ssl.h"
++#include "utils.h"
++
++struct curl_transport_context
++{
++  CURL *easy;
++  CURLSH *session_share;
++  bool owns_session_share;
++  CURLU *url_handle;
++  struct curl_slist *resolve;
++  char *url;
++  char *hostname;
++  int port;
++  int fd;
++  curl_socket_t curl_fd;
++  unsigned int open_count;
++  int verify_failed;
++  CURLcode last_error;
++  int last_errno;
++  char peekbuf[512];
++  size_t peeklen;
++};
++
++static bool curl_initialized;
++static struct transport_implementation curl_transport;
++
++static CURLSH *
++curl_session_share_new (void)
++{
++  CURLSH *share = curl_share_init ();
++  CURLSHcode code;
++
++  if (!share)
++    return NULL;
++  code = curl_share_setopt (share, CURLSHOPT_SHARE, CURL_LOCK_DATA_SSL_SESSION);
++  if (code != CURLSHE_OK)
++    {
++      logprintf (LOG_NOTQUIET, _("libcurl cannot create TLS session cache: %s\n"),
++                 curl_share_strerror (code));
++      curl_share_cleanup (share);
++      return NULL;
++    }
++  return share;
++}
++
++static void
++curl_transport_context_cleanup (struct curl_transport_context *ctx)
++{
++  if (ctx->easy)
++    curl_easy_cleanup (ctx->easy);
++  if (ctx->owns_session_share && ctx->session_share)
++    curl_share_cleanup (ctx->session_share);
++  if (ctx->resolve)
++    curl_slist_free_all (ctx->resolve);
++  if (ctx->url_handle)
++    curl_url_cleanup (ctx->url_handle);
++  if (ctx->url)
++    curl_free (ctx->url);
++  xfree (ctx->hostname);
++  xfree (ctx);
++}
++
++static bool
++curl_setopt (struct curl_transport_context *ctx, CURLoption option,
++             long value, const char *name)
++{
++  CURLcode code = curl_easy_setopt (ctx->easy, option, value);
++  if (code == CURLE_OK)
++    return true;
++
++  logprintf (LOG_NOTQUIET, _("libcurl: cannot set %s: %s\n"),
++             name, curl_easy_strerror (code));
++  ctx->last_error = code;
++  return false;
++}
++
++static bool
++curl_setopt_string (struct curl_transport_context *ctx, CURLoption option,
++                    const char *value, const char *name)
++{
++  CURLcode code = curl_easy_setopt (ctx->easy, option, value);
++  if (code == CURLE_OK)
++    return true;
++
++  logprintf (LOG_NOTQUIET, _("libcurl: cannot set %s: %s\n"),
++             name, curl_easy_strerror (code));
++  ctx->last_error = code;
++  return false;
++}
++
++static curl_socket_t
++curl_open_connected_socket (void *opaque, curlsocktype purpose,
++                            struct curl_sockaddr *address)
++{
++  struct curl_transport_context *ctx = opaque;
++  struct sockaddr_storage peer;
++  socklen_t peer_len = sizeof peer;
++
++  if (purpose != CURLSOCKTYPE_IPCXN || ctx->open_count++ != 0
++      || getpeername (ctx->fd, (struct sockaddr *) &peer, &peer_len) < 0
++      || address->family != peer.ss_family)
++    return CURL_SOCKET_BAD;
++
++  ctx->curl_fd = dup (ctx->fd);
++  if (ctx->curl_fd != CURL_SOCKET_BAD
++      && fcntl (ctx->curl_fd, F_SETFD, FD_CLOEXEC) < 0)
++    {
++      close (ctx->curl_fd);
++      ctx->curl_fd = CURL_SOCKET_BAD;
++    }
++  return ctx->curl_fd;
++}
++
++static int
++curl_mark_connected_socket (void *opaque, curl_socket_t sockfd,
++                            curlsocktype purpose)
++{
++  struct curl_transport_context *ctx = opaque;
++
++  if (purpose != CURLSOCKTYPE_IPCXN || sockfd != ctx->curl_fd)
++    return CURL_SOCKOPT_ERROR;
++
++  return CURL_SOCKOPT_ALREADY_CONNECTED;
++}
++
++static bool
++curl_build_url_and_resolve (struct curl_transport_context *ctx,
++                            const char *hostname, int port)
++{
++  struct sockaddr_storage peer;
++  socklen_t peer_len = sizeof peer;
++  char numeric_host[NI_MAXHOST];
++  char port_text[16];
++  char *resolve_entry;
++  size_t resolve_size;
++  CURLUcode url_code;
++
++  ctx->url_handle = curl_url ();
++  if (!ctx->url_handle)
++    {
++      logputs (LOG_NOTQUIET, _("libcurl: cannot allocate a URL handle.\n"));
++      return false;
++    }
++
++  snprintf (port_text, sizeof port_text, "%d", port);
++  url_code = curl_url_set (ctx->url_handle, CURLUPART_SCHEME, "https", 0);
++  if (url_code == CURLUE_OK)
++    url_code = curl_url_set (ctx->url_handle, CURLUPART_HOST, hostname, 0);
++  if (url_code == CURLUE_OK)
++    url_code = curl_url_set (ctx->url_handle, CURLUPART_PORT, port_text, 0);
++  if (url_code == CURLUE_OK)
++    url_code = curl_url_set (ctx->url_handle, CURLUPART_PATH, "/", 0);
++  if (url_code == CURLUE_OK)
++    url_code = curl_url_get (ctx->url_handle, CURLUPART_URL, &ctx->url, 0);
++  if (url_code != CURLUE_OK)
++    {
++      logprintf (LOG_NOTQUIET, _("libcurl: cannot construct TLS URL for %s: %s\n"),
++                 hostname, curl_url_strerror (url_code));
++      return false;
++    }
++
++  /* Keep libcurl away from resolver, proxy environment, and credentials.
++     The Wget socket is already connected, including any completed proxy
++     tunnel. This resolve entry only supplies libcurl's URL bookkeeping. */
++  if (is_valid_ip_address (hostname))
++    return true;
++
++  if (getpeername (ctx->fd, (struct sockaddr *) &peer, &peer_len) < 0
++      || getnameinfo ((struct sockaddr *) &peer, peer_len, numeric_host,
++                      sizeof numeric_host, NULL, 0, NI_NUMERICHOST) != 0)
++    {
++      logprintf (LOG_NOTQUIET,
++                 _("libcurl: cannot identify the connected peer for %s.\n"),
++                 hostname);
++      return false;
++    }
++
++  resolve_size = strlen (hostname) + strlen (numeric_host) + 64;
++  resolve_entry = xmalloc (resolve_size);
++  if (peer.ss_family == AF_INET6)
++    snprintf (resolve_entry, resolve_size, "%s:%d:[%s]",
++              hostname, port, numeric_host);
++  else if (peer.ss_family == AF_INET)
++    snprintf (resolve_entry, resolve_size, "%s:%d:%s",
++              hostname, port, numeric_host);
++  else
++    {
++      xfree (resolve_entry);
++      logprintf (LOG_NOTQUIET,
++                 _("libcurl: unsupported connected address family for %s.\n"),
++                 hostname);
++      return false;
++    }
++
++  ctx->resolve = curl_slist_append (NULL, resolve_entry);
++  xfree (resolve_entry);
++  if (!ctx->resolve)
++    {
++      logputs (LOG_NOTQUIET, _("libcurl: cannot allocate resolver override.\n"));
++      return false;
++    }
++
++  return true;
++}
++
++static bool
++curl_configure_tls (struct curl_transport_context *ctx)
++{
++  long ssl_version = CURL_SSLVERSION_DEFAULT;
++  const char *certificate = opt.cert_file;
++  const char *private_key = opt.private_key;
++  enum keyfile_type certificate_type = opt.cert_type;
++  enum keyfile_type private_key_type = opt.private_key_type;
++
++  if (opt.tls_ciphers_string)
++    {
++      logputs (LOG_NOTQUIET,
++               _("libcurl's Rustls backend cannot represent Wget's TLS priority string; refusing to ignore --ciphers.\n"));
++      return false;
++    }
++
++  switch (opt.secure_protocol)
++    {
++    case secure_protocol_auto:
++      ssl_version = CURL_SSLVERSION_DEFAULT;
++      break;
++    case secure_protocol_tlsv1:
++      ssl_version = CURL_SSLVERSION_TLSv1_0;
++      break;
++    case secure_protocol_tlsv1_1:
++      ssl_version = CURL_SSLVERSION_TLSv1_1;
++      break;
++    case secure_protocol_tlsv1_2:
++      ssl_version = CURL_SSLVERSION_TLSv1_2;
++      break;
++    case secure_protocol_tlsv1_3:
++      ssl_version = CURL_SSLVERSION_TLSv1_3 | CURL_SSLVERSION_MAX_TLSv1_3;
++      break;
++    case secure_protocol_sslv2:
++    case secure_protocol_sslv3:
++      logputs (LOG_NOTQUIET,
++               _("libcurl's Rustls backend does not support SSLv2 or SSLv3.\n"));
++      return false;
++    case secure_protocol_pfs:
++      logputs (LOG_NOTQUIET,
++               _("libcurl's Rustls backend cannot represent Wget's PFS priority; refusing to weaken the requested TLS policy.\n"));
++      return false;
++    default:
++      logputs (LOG_NOTQUIET, _("libcurl: unsupported TLS protocol selection.\n"));
++      return false;
++    }
++
++  if (!curl_setopt (ctx, CURLOPT_SSLVERSION, ssl_version, "TLS version")
++      || !curl_setopt (ctx, CURLOPT_SSL_VERIFYPEER,
++                       opt.check_cert == CHECK_CERT_ON ? 1L : 0L,
++                       "peer verification")
++      || !curl_setopt (ctx, CURLOPT_SSL_VERIFYHOST,
++                       opt.check_cert == CHECK_CERT_ON ? 2L : 0L,
++                       "hostname verification")
++      || !curl_setopt (ctx, CURLOPT_SSL_SESSIONID_CACHE, 1L,
++                       "TLS session cache")
++      || !curl_setopt (ctx, CURLOPT_CONNECT_ONLY, 1L, "connect-only mode")
++      || !curl_setopt (ctx, CURLOPT_NOSIGNAL, 1L, "signal handling")
++      || !curl_setopt (ctx, CURLOPT_NETRC, (long) CURL_NETRC_IGNORED,
++                       "netrc handling")
++      || !curl_setopt (ctx, CURLOPT_FOLLOWLOCATION, 0L, "redirect handling")
++      || !curl_setopt_string (ctx, CURLOPT_PROXY, "", "proxy")
++      || !curl_setopt_string (ctx, CURLOPT_NOPROXY, "*", "proxy bypass"))
++    return false;
++
++  /* The callback options are function and pointer types, not long/string
++     options. Keep these separate so their types remain checked by curl.h. */
++  {
++    CURLcode code;
++    code = curl_easy_setopt (ctx->easy, CURLOPT_OPENSOCKETFUNCTION,
++                             curl_open_connected_socket);
++    if (code == CURLE_OK)
++      code = curl_easy_setopt (ctx->easy, CURLOPT_OPENSOCKETDATA, ctx);
++    if (code == CURLE_OK)
++      code = curl_easy_setopt (ctx->easy, CURLOPT_SOCKOPTFUNCTION,
++                               curl_mark_connected_socket);
++    if (code == CURLE_OK)
++      code = curl_easy_setopt (ctx->easy, CURLOPT_SOCKOPTDATA, ctx);
++    if (code != CURLE_OK)
++      {
++        logprintf (LOG_NOTQUIET, _("libcurl: cannot configure connected socket callbacks: %s\n"),
++                   curl_easy_strerror (code));
++        ctx->last_error = code;
++        return false;
++      }
++  }
++
++  if (opt.read_timeout > 0)
++    {
++      double timeout_ms = opt.read_timeout * 1000.0;
++      long timeout = timeout_ms > (double) LONG_MAX ? LONG_MAX : (long) timeout_ms;
++      if (!curl_setopt (ctx, CURLOPT_TIMEOUT_MS, timeout, "TLS handshake timeout"))
++        return false;
++    }
++
++  if (!curl_setopt_string (ctx, CURLOPT_URL, ctx->url, "TLS URL"))
++    return false;
++  if (ctx->resolve)
++    {
++      CURLcode code = curl_easy_setopt (ctx->easy, CURLOPT_RESOLVE,
++                                        ctx->resolve);
++      if (code != CURLE_OK)
++        {
++          logprintf (LOG_NOTQUIET,
++                     _("libcurl: cannot set resolver override: %s\n"),
++                     curl_easy_strerror (code));
++          ctx->last_error = code;
++          return false;
++        }
++    }
++
++  if (opt.ca_cert
++      && !curl_setopt_string (ctx, CURLOPT_CAINFO, opt.ca_cert, "CA file"))
++    return false;
++  if (opt.ca_directory
++      && !curl_setopt_string (ctx, CURLOPT_CAPATH, opt.ca_directory, "CA directory"))
++    return false;
++  if (opt.crl_file
++      && !curl_setopt_string (ctx, CURLOPT_CRLFILE, opt.crl_file, "CRL file"))
++    return false;
++  if (opt.pinnedpubkey
++      && !curl_setopt_string (ctx, CURLOPT_PINNEDPUBLICKEY, opt.pinnedpubkey,
++                              "pinned public key"))
++    return false;
++
++  /* Match GnuTLS's default of using the supplied file for both halves when
++     only a client certificate or private key was specified. */
++  if (!certificate && private_key)
++    {
++      certificate = private_key;
++      certificate_type = private_key_type;
++    }
++  if (certificate && !private_key)
++    {
++      private_key = certificate;
++      private_key_type = certificate_type;
++    }
++  if (certificate
++      && (!curl_setopt_string (ctx, CURLOPT_SSLCERT, certificate,
++                               "client certificate")
++          || !curl_setopt_string (ctx, CURLOPT_SSLCERTTYPE,
++                                  certificate_type == keyfile_asn1 ? "DER" : "PEM",
++                                  "client certificate type")))
++    return false;
++  if (private_key
++      && (!curl_setopt_string (ctx, CURLOPT_SSLKEY, private_key, "client key")
++          || !curl_setopt_string (ctx, CURLOPT_SSLKEYTYPE,
++                                  private_key_type == keyfile_asn1 ? "DER" : "PEM",
++                                  "client key type")))
++    return false;
++  if (opt.passwd
++      && !curl_setopt_string (ctx, CURLOPT_KEYPASSWD, opt.passwd,
++                              "client key password"))
++    return false;
++
++  if (ctx->session_share)
++    {
++      CURLcode code = curl_easy_setopt (ctx->easy, CURLOPT_SHARE,
++                                        ctx->session_share);
++      if (code != CURLE_OK)
++        {
++          logprintf (LOG_NOTQUIET, _("libcurl: cannot attach TLS session cache: %s\n"),
++                     curl_easy_strerror (code));
++          ctx->last_error = code;
++          return false;
++        }
++    }
++  return true;
++}
++
++bool
++ssl_init (void)
++{
++  const curl_version_info_data *version;
++
++  if (curl_initialized)
++    return true;
++
++  if (opt.tls_ciphers_string)
++    {
++      logputs (LOG_NOTQUIET,
++               _("libcurl's Rustls backend cannot represent Wget's TLS priority string; refusing to ignore --ciphers.\n"));
++      return false;
++    }
++  if (opt.secure_protocol == secure_protocol_sslv2
++      || opt.secure_protocol == secure_protocol_sslv3
++      || opt.secure_protocol == secure_protocol_pfs)
++    {
++      logputs (LOG_NOTQUIET,
++               _("The selected secure protocol cannot be represented by libcurl's Rustls backend.\n"));
++      return false;
++    }
++
++  if (curl_global_init (CURL_GLOBAL_DEFAULT) != CURLE_OK)
++    {
++      logputs (LOG_NOTQUIET, _("libcurl global initialization failed.\n"));
++      return false;
++    }
++
++  version = curl_version_info (CURLVERSION_NOW);
++  if (!version || !version->ssl_version
++      || !strstr (version->ssl_version, "rustls-ffi/")
++      || !strstr (version->ssl_version, "graviola"))
++    {
++      logprintf (LOG_NOTQUIET,
++                 _("The libcurl TLS backend is not the qualified Graviola Rustls backend (reported: %s).\n"),
++                 version && version->ssl_version ? version->ssl_version : "none");
++      curl_global_cleanup ();
++      return false;
++    }
++
++  curl_initialized = true;
++  return true;
++}
++
++void
++ssl_cleanup (void)
++{
++  if (!curl_initialized)
++    return;
++
++  curl_global_cleanup ();
++  curl_initialized = false;
++}
++
++bool
++ssl_connect_wget (int fd, const char *hostname, int port,
++                  int *continue_session, bool create_session_share)
++{
++  struct curl_transport_context *ctx;
++  struct curl_transport_context *control_ctx = NULL;
++  CURLcode code;
++  long verify_result = 0;
++
++  if (!curl_initialized && !ssl_init ())
++    return false;
++
++  if (continue_session && *continue_session >= 0
++      && (!(control_ctx = fd_transport_context (*continue_session))
++          || !control_ctx->session_share
++          || strcmp (control_ctx->hostname, hostname) != 0
++          || control_ctx->port != port))
++    {
++      logputs (LOG_NOTQUIET,
++               _("libcurl cannot resume FTPS without the original control-channel session.\n"));
++      return false;
++    }
++
++  ctx = xnew0 (struct curl_transport_context);
++  ctx->fd = fd;
++  ctx->curl_fd = CURL_SOCKET_BAD;
++  ctx->last_error = CURLE_OK;
++  ctx->hostname = xstrdup (hostname);
++  ctx->port = port;
++  if (control_ctx)
++    ctx->session_share = control_ctx->session_share;
++  else if (create_session_share)
++    {
++      ctx->session_share = curl_session_share_new ();
++      ctx->owns_session_share = true;
++    }
++  ctx->easy = curl_easy_init ();
++  if ((create_session_share && !ctx->session_share) || !ctx->easy
++      || !curl_build_url_and_resolve (ctx, hostname, port)
++      || !curl_configure_tls (ctx))
++    goto err;
++
++  code = curl_easy_perform (ctx->easy);
++  if (code != CURLE_OK)
++    {
++      curl_easy_getinfo (ctx->easy, CURLINFO_SSL_VERIFYRESULT, &verify_result);
++      if (code == CURLE_PEER_FAILED_VERIFICATION
++          || code == CURLE_SSL_PINNEDPUBKEYNOTMATCH
++          || (opt.check_cert == CHECK_CERT_ON && verify_result != 0))
++        {
++          ctx->verify_failed = 1;
++          ctx->last_error = code;
++        }
++      else
++        {
++          logprintf (LOG_NOTQUIET, _("libcurl TLS handshake failed: %s\n"),
++                     curl_easy_strerror (code));
++          ctx->last_error = code;
++          goto err;
++        }
++    }
++
++  if (ctx->open_count != 1 || ctx->curl_fd == CURL_SOCKET_BAD)
++    {
++      logputs (LOG_NOTQUIET,
++               _("libcurl did not use exactly one duplicate of Wget's connected socket.\n"));
++      goto err;
++    }
++
++  fd_register_transport (fd, &curl_transport, ctx);
++  return true;
++
++err:
++  curl_transport_context_cleanup (ctx);
++  return false;
++}
++
++bool
++ssl_check_certificate (int fd, const char *hostname _GL_UNUSED)
++{
++  struct curl_transport_context *ctx = fd_transport_context (fd);
++
++  if (ctx && ctx->verify_failed)
++    {
++      logprintf (LOG_NOTQUIET, _("libcurl certificate verification failed: %s\n"),
++                 curl_easy_strerror (ctx->last_error));
++      return false;
++    }
++  return true;
++}
++
++static int
++curl_wait (int fd, double timeout, int wait_for)
++{
++  int result;
++  double remaining;
++  struct ptimer *timer = NULL;
++
++  if (timeout == -1)
++    timeout = opt.read_timeout;
++  if (timeout == 0)
++    {
++      struct pollfd pfd;
++      int events = 0;
++      pfd.fd = fd;
++      pfd.revents = 0;
++      if (wait_for & WAIT_FOR_READ)
++        events |= POLLIN;
++      if (wait_for & WAIT_FOR_WRITE)
++        events |= POLLOUT;
++      pfd.events = events;
++      do
++        result = poll (&pfd, 1, -1);
++      while (result < 0 && errno == EINTR);
++      return result;
++    }
++
++  timer = ptimer_new ();
++  if (!timer)
++    return -1;
++  remaining = timeout;
++  do
++    {
++      result = select_fd (fd, remaining, wait_for);
++      if (result != 0)
++        break;
++      remaining = timeout - ptimer_measure (timer);
++    }
++  while (remaining > 0);
++  ptimer_destroy (timer);
++  if (result == 0)
++    errno = ETIMEDOUT;
++  return result;
++}
++
++static int
++curl_recv_into (struct curl_transport_context *ctx, char *buffer,
++                size_t capacity, double timeout)
++{
++  struct ptimer *timer = NULL;
++  double total_timeout = timeout == -1 ? opt.read_timeout : timeout;
++  double remaining = total_timeout;
++  size_t received = 0;
++  CURLcode code;
++
++  if (total_timeout > 0)
++    {
++      timer = ptimer_new ();
++      if (!timer)
++        return -1;
++    }
++  for (;;)
++    {
++      code = curl_easy_recv (ctx->easy, buffer, capacity, &received);
++      if (code != CURLE_AGAIN)
++        break;
++      if (total_timeout > 0 && timer)
++        remaining = total_timeout - ptimer_measure (timer);
++      if (total_timeout > 0 && remaining <= 0)
++        {
++          errno = ETIMEDOUT;
++          ctx->last_errno = errno;
++          ctx->last_error = CURLE_AGAIN;
++          received = (size_t) -1;
++          break;
++        }
++      if (curl_wait (ctx->fd, total_timeout > 0 ? remaining : 0,
++                     WAIT_FOR_READ) <= 0)
++        {
++          if (errno != ETIMEDOUT)
++            errno = EIO;
++          ctx->last_errno = errno;
++          ctx->last_error = CURLE_AGAIN;
++          received = (size_t) -1;
++          break;
++        }
++    }
++  if (timer)
++    ptimer_destroy (timer);
++  if (received == (size_t) -1)
++    return -1;
++  if (code != CURLE_OK)
++    {
++      ctx->last_error = code;
++      errno = EIO;
++      return -1;
++    }
++  ctx->last_error = CURLE_OK;
++  ctx->last_errno = 0;
++  return (int) received;
++}
++
++static int
++curl_read (int fd _GL_UNUSED, char *buffer, int capacity, void *opaque,
++           double timeout)
++{
++  struct curl_transport_context *ctx = opaque;
++  size_t copied;
++
++  if (ctx->peeklen)
++    {
++      copied = MIN ((size_t) capacity, ctx->peeklen);
++      memcpy (buffer, ctx->peekbuf, copied);
++      ctx->peeklen -= copied;
++      if (ctx->peeklen)
++        memmove (ctx->peekbuf, ctx->peekbuf + copied, ctx->peeklen);
++      return (int) copied;
++    }
++
++  return curl_recv_into (ctx, buffer, (size_t) capacity, timeout);
++}
++
++static int
++curl_write (int fd, char *buffer, int length, void *opaque)
++{
++  struct curl_transport_context *ctx = opaque;
++  struct ptimer *timer = NULL;
++  double timeout = opt.read_timeout;
++  double remaining = timeout;
++  size_t written = 0;
++  CURLcode code;
++  bool failed = false;
++
++  if (timeout > 0)
++    {
++      timer = ptimer_new ();
++      if (!timer)
++        return -1;
++    }
++  for (;;)
++    {
++      code = curl_easy_send (ctx->easy, buffer, (size_t) length, &written);
++      if (code != CURLE_AGAIN)
++        break;
++      if (timer)
++        remaining = timeout - ptimer_measure (timer);
++      if (timer && remaining <= 0)
++        {
++          errno = ETIMEDOUT;
++          ctx->last_errno = errno;
++          ctx->last_error = CURLE_AGAIN;
++          written = 0;
++          failed = true;
++          break;
++        }
++      if (curl_wait (fd, timer ? remaining : 0, WAIT_FOR_WRITE) <= 0)
++        {
++          if (errno != ETIMEDOUT)
++            errno = EIO;
++          ctx->last_errno = errno;
++          ctx->last_error = CURLE_AGAIN;
++          written = 0;
++          failed = true;
++          break;
++        }
++    }
++  if (timer)
++    ptimer_destroy (timer);
++  if (failed)
++    return -1;
++  if (code != CURLE_OK && code != CURLE_AGAIN)
++    {
++      ctx->last_error = code;
++      errno = EIO;
++      return -1;
++    }
++  if (code == CURLE_OK)
++    {
++      ctx->last_error = CURLE_OK;
++      ctx->last_errno = 0;
++    }
++  return (int) written;
++}
++
++static int
++curl_poll (int fd, double timeout, int wait_for, void *opaque)
++{
++  struct curl_transport_context *ctx = opaque;
++
++  if ((wait_for & WAIT_FOR_READ) && ctx->peeklen)
++    return 1;
++  return curl_wait (fd, timeout, wait_for);
++}
++
++static int
++curl_peek (int fd _GL_UNUSED, char *buffer, int capacity, void *opaque,
++           double timeout)
++{
++  struct curl_transport_context *ctx = opaque;
++  int received;
++
++  if (!ctx->peeklen)
++    {
++      size_t limit = MIN ((size_t) capacity, sizeof ctx->peekbuf);
++      received = curl_recv_into (ctx, ctx->peekbuf, limit, timeout);
++      if (received < 0)
++        return received;
++      ctx->peeklen = (size_t) received;
++    }
++  received = (int) MIN ((size_t) capacity, ctx->peeklen);
++  memcpy (buffer, ctx->peekbuf, (size_t) received);
++  return received;
++}
++
++static const char *
++curl_errstr (int fd _GL_UNUSED, void *opaque)
++{
++  struct curl_transport_context *ctx = opaque;
++
++  if (ctx->last_errno == ETIMEDOUT || ctx->last_error == CURLE_OK)
++    return NULL;
++  return curl_easy_strerror (ctx->last_error);
++}
++
++static void
++curl_close (int fd, void *opaque)
++{
++  struct curl_transport_context *ctx = opaque;
++
++  curl_transport_context_cleanup (ctx);
++  close (fd);
++}
++
++static struct transport_implementation curl_transport =
++{
++  curl_read, curl_write, curl_poll, curl_peek, curl_errstr, curl_close
++};
+diff --git a/src/ftp.c b/src/ftp.c
+index 3ffbb2d..f80bacf 100644
+--- a/src/ftp.c
++++ b/src/ftp.c
+@@ -272,7 +272,8 @@ init_control_ssl_connection (int csock, struct url *u, bool *using_control_secur
+     logputs (LOG_VERBOSE, "==> AUTH TLS ... ");
+   if (opt.ftps_implicit || ftp_auth (csock, SCHEME_FTPS) == FTPOK)
+     {
+-      if (!ssl_connect_wget (csock, u->host, NULL))
++      if (!ssl_connect_wget (csock, u->host, u->port, NULL,
++                             opt.ftps_resume_ssl))
+         {
+           fd_close (csock);
+           return CONSSLERR;
+@@ -1546,11 +1547,12 @@ Error in server response, closing control connection.\n"));
+       /* We should try to restore the existing SSL session in the data connection
+        * and fall back to establishing a new session if the server doesn't want to restore it.
+        */
+-      if (!opt.ftps_resume_ssl || !ssl_connect_wget (dtsock, u->host, &csock))
++      if (!opt.ftps_resume_ssl
++          || !ssl_connect_wget (dtsock, u->host, u->port, &csock, false))
+         {
+           if (opt.ftps_resume_ssl)
+             logputs (LOG_NOTQUIET, "Server does not want to resume the SSL session. Trying with a new one.\n");
+-          if (!ssl_connect_wget (dtsock, u->host, NULL))
++          if (!ssl_connect_wget (dtsock, u->host, u->port, NULL, false))
+             {
+               fd_close (csock);
+               fd_close (dtsock);
+@@ -1564,9 +1566,10 @@ Error in server response, closing control connection.\n"));
+ 
+       if (!ssl_check_certificate (dtsock, u->host))
+         {
+-          fd_close (csock);
+           fd_close (dtsock);
+-          err = CONERROR;
++          fd_close (csock);
++          con->csock = -1;
++          err = VERIFCERTERR;
+           goto exit_error;
+         }
+     }
+@@ -1600,9 +1603,9 @@ Error in server response, closing control connection.\n"));
+     {
+       logprintf (LOG_NOTQUIET, _("%s: %s, closing control connection.\n"),
+                  con->target, strerror (errno));
++      fd_close (dtsock);
+       fd_close (csock);
+       con->csock = -1;
+-      fd_close (dtsock);
+       if (res == -2)
+         return FWRITEERR;
+       else if (res == -3)
+diff --git a/src/gnutls.c b/src/gnutls.c
+index cfcdf67..a9cb570 100644
+--- a/src/gnutls.c
++++ b/src/gnutls.c
+@@ -853,7 +853,8 @@ set_prio_default (gnutls_session_t session)
+ }
+ 
+ bool
+-ssl_connect_wget (int fd, const char *hostname, int *continue_session)
++ssl_connect_wget (int fd, const char *hostname, int port _GL_UNUSED,
++                  int *continue_session, bool create_session_share _GL_UNUSED)
+ {
+   struct wgnutls_transport_context *ctx;
+   gnutls_session_t session;
+diff --git a/src/http.c b/src/http.c
+index 07af186..7cd400f 100644
+--- a/src/http.c
++++ b/src/http.c
+@@ -2208,7 +2208,7 @@ establish_connection (const struct url *u, const struct url **conn_ref,
+ 
+       if (conn->scheme == SCHEME_HTTPS)
+         {
+-          if (!ssl_connect_wget (sock, u->host, NULL))
++          if (!ssl_connect_wget (sock, u->host, u->port, NULL, false))
+             {
+               CLOSE_INVALIDATE (sock);
+               return CONSSLERR;
+diff --git a/src/openssl.c b/src/openssl.c
+index a970875..ce8e7ff 100644
+--- a/src/openssl.c
++++ b/src/openssl.c
+@@ -800,7 +800,8 @@ _sni_hostname(const char *hostname)
+    Returns true on success, false on failure.  */
+ 
+ bool
+-ssl_connect_wget (int fd, const char *hostname, int *continue_session)
++ssl_connect_wget (int fd, const char *hostname, int port _GL_UNUSED,
++                  int *continue_session, bool create_session_share _GL_UNUSED)
+ {
+   SSL *conn;
+   struct openssl_transport_context *ctx;
+diff --git a/src/ssl.h b/src/ssl.h
+index c2d760a..0c1d303 100644
+--- a/src/ssl.h
++++ b/src/ssl.h
+@@ -34,7 +34,7 @@ as that of the covered work.  */
+ 
+ bool ssl_init (void);
+ void ssl_cleanup (void);
+-bool ssl_connect_wget (int, const char *, int *);
++bool ssl_connect_wget (int, const char *, int, int *, bool);
+ bool ssl_check_certificate (int, const char *);
+ 
+ #endif /* GEN_SSLFUNC_H */
+diff --git a/src/wget.h b/src/wget.h
+index 47fcb6d..57d36bd 100644
+--- a/src/wget.h
++++ b/src/wget.h
+@@ -53,7 +53,7 @@ as that of the covered work.  */
+ #endif
+ 
+ /* Is OpenSSL or GNUTLS available? */
+-#if defined HAVE_LIBSSL || defined HAVE_LIBSSL32 || defined HAVE_LIBGNUTLS
++#if defined HAVE_LIBSSL || defined HAVE_LIBSSL32 || defined HAVE_LIBGNUTLS || defined HAVE_LIBCURL
+ # define HAVE_SSL
+ # define HAVE_HSTS /* There's no sense in enabling HSTS without SSL */
+ #endif
+diff --git a/tests/Makefile.am b/tests/Makefile.am
+index f9ee54e..c4bd4ed 100644
+--- a/tests/Makefile.am
++++ b/tests/Makefile.am
+@@ -133,6 +133,7 @@ PX_TESTS = \
+              Test-https-badcerts.px
+ 
+ EXTRA_DIST = FTPServer.pm FTPTest.pm HTTPServer.pm HTTPTest.pm \
++             ftps-session-reuse.py \
+              SSLTest.pm SSLServer.pm \
+              WgetTests.pm WgetFeature.pm $(PX_TESTS) \
+              certs valgrind-suppressions valgrind-suppressions-ssl
+@@ -173,3 +174,8 @@ PX_LOG_COMPILER = $(PERL)
+ AM_PX_LOG_FLAGS = -I$(srcdir)
+ AM_TESTS_ENVIRONMENT = export WGETRC=; export SYSTEM_WGETRC=;\
+  export VALGRIND_TESTS="@VALGRIND_TESTS@";
++
++WGET ?= ../src/wget$(EXEEXT)
++.PHONY: check-ftps-session-reuse
++check-ftps-session-reuse: ../src/wget$(EXEEXT)
++	WGET="$(WGET)" python3 $(srcdir)/ftps-session-reuse.py
+diff --git a/tests/ftps-session-reuse.py b/tests/ftps-session-reuse.py
+new file mode 100755
+index 0000000..ee28c12
+--- /dev/null
++++ b/tests/ftps-session-reuse.py
+@@ -0,0 +1,221 @@
++#!/usr/bin/env python3
++# Copyright (C) 2026 Laputa Systems
++#
++# This file is part of GNU Wget.
++#
++# GNU Wget is free software; you can redistribute it and/or modify it under
++# the terms of the GNU General Public License as published by the Free
++# Software Foundation; either version 3 of the License, or (at your option)
++# any later version.
++
++"""Loopback regression for FTPS TLS session reuse and client credentials.
++
++Run with WGET set to the built executable. The script requires only Python's
++standard library and the test certificates shipped in tests/certs and
++testenv/certs.
++"""
++
++import os
++import pathlib
++import shutil
++import socket
++import ssl
++import subprocess
++import threading
++
++
++SOURCE_ROOT = (pathlib.Path(os.environ["WGET_TEST_SOURCE"])
++               if "WGET_TEST_SOURCE" in os.environ
++               else pathlib.Path(__file__).resolve().parents[1])
++WGET = os.environ.get("WGET", str(SOURCE_ROOT / "src" / "wget"))
++CERTS = SOURCE_ROOT / "testenv" / "certs"
++CLIENT_CERTS = SOURCE_ROOT / "tests" / "certs"
++CA_FILE = pathlib.Path(os.environ.get(
++    "WGET_FTPS_CA_FILE", f"/tmp/wget-ftps-ca-{os.getpid()}.pem"))
++PAYLOAD = b"inherited FTPS session\n"
++
++
++class OneShotFtps(threading.Thread):
++    def __init__(self, rotate_ca=False, require_client_cert=False):
++        super().__init__(daemon=True)
++        self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
++        self.context.maximum_version = ssl.TLSVersion.TLSv1_2
++        self.context.load_cert_chain(CERTS / "server-cert.pem", CERTS / "server-key.pem")
++        if require_client_cert:
++            self.context.load_verify_locations(CLIENT_CERTS / "test-ca-cert.pem")
++            self.context.verify_mode = ssl.CERT_REQUIRED
++        self.listener = socket.socket()
++        self.listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
++        self.listener.bind(("127.0.0.1", 0))
++        self.listener.listen(1)
++        self.listener.settimeout(12)
++        self.port = self.listener.getsockname()[1]
++        self.data_reused = None
++        self.commands = []
++        self.error = None
++        self.rotate_ca = rotate_ca
++        self.client_cert = None
++
++    def reply(self, stream, text):
++        stream.write((text + "\r\n").encode())
++        stream.flush()
++
++    def run(self):
++        control = None
++        data_listener = None
++        try:
++            raw, _ = self.listener.accept()
++            raw.settimeout(10)
++            self.reply(raw.makefile("rwb", buffering=0), "220 local FTPS ready")
++            clear_stream = raw.makefile("rwb", buffering=0)
++            control_stream = clear_stream
++            secure = False
++            while True:
++                line = control_stream.readline()
++                if not line:
++                    break
++                command = line.decode("ascii", "replace").strip()
++                self.commands.append(command)
++                verb, _, arg = command.partition(" ")
++                verb = verb.upper()
++                if verb == "AUTH":
++                    self.reply(control_stream, "234 AUTH TLS successful")
++                    control = self.context.wrap_socket(raw, server_side=True)
++                    control.settimeout(10)
++                    self.client_cert = control.getpeercert()
++                    control_stream = control.makefile("rwb", buffering=0)
++                    secure = True
++                elif verb == "USER":
++                    self.reply(control_stream, "331 password required")
++                elif verb == "PASS":
++                    self.reply(control_stream, "230 logged in")
++                elif verb == "PBSZ":
++                    self.reply(control_stream, "200 PBSZ=0")
++                elif verb == "PROT":
++                    self.reply(control_stream, "200 data protection enabled")
++                elif verb == "FEAT":
++                    control_stream.write(b"211-Features\r\n211 End\r\n")
++                    control_stream.flush()
++                elif verb == "TYPE":
++                    self.reply(control_stream, "200 type set")
++                elif verb == "EPSV":
++                    data_listener = socket.socket()
++                    data_listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
++                    data_listener.bind(("127.0.0.1", 0))
++                    data_listener.listen(1)
++                    data_listener.settimeout(10)
++                    data_port = data_listener.getsockname()[1]
++                    self.reply(control_stream, f"229 Entering Extended Passive Mode (|||{data_port}|)")
++                elif verb == "PASV":
++                    data_listener = socket.socket()
++                    data_listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
++                    data_listener.bind(("127.0.0.1", 0))
++                    data_listener.listen(1)
++                    data_listener.settimeout(10)
++                    data_port = data_listener.getsockname()[1]
++                    self.reply(control_stream,
++                               f"227 Entering Passive Mode (127,0,0,1,{data_port // 256},{data_port % 256})")
++                elif verb == "SIZE":
++                    self.reply(control_stream, f"213 {len(PAYLOAD)}")
++                elif verb == "MDTM":
++                    self.reply(control_stream, "213 20261202180000")
++                elif verb == "RETR":
++                    if not data_listener:
++                        self.reply(control_stream, "425 no passive data socket")
++                        continue
++                    if self.rotate_ca:
++                        shutil.copyfile(CERTS / "server-cert.pem", CA_FILE)
++                    self.reply(control_stream, "150 opening protected data connection")
++                    data_raw, _ = data_listener.accept()
++                    data_raw.settimeout(10)
++                    data_tls = self.context.wrap_socket(data_raw, server_side=True)
++                    self.data_reused = data_tls.session_reused
++                    data_tls.sendall(PAYLOAD)
++                    try:
++                        data_raw = data_tls.unwrap()
++                        data_raw.close()
++                    except ssl.SSLEOFError:
++                        # Wget may close after consuming the known Content-Length
++                        # without waiting for the peer close_notify.
++                        data_tls.close()
++                    data_listener.close()
++                    data_listener = None
++                    self.reply(control_stream, "226 transfer complete")
++                elif verb == "QUIT":
++                    self.reply(control_stream, "221 goodbye")
++                    break
++                else:
++                    self.reply(control_stream, "200 command accepted")
++            if control:
++                control.close()
++            elif raw:
++                raw.close()
++        except Exception as exc:  # surfaced to the parent after the client exits
++            self.error = repr(exc)
++        finally:
++            if data_listener:
++                data_listener.close()
++            self.listener.close()
++
++
++def main():
++    rotate_ca = os.environ.get("WGET_FTPS_ROTATE_CA") == "1"
++    mtls = os.environ.get("WGET_FTPS_MTLS") == "1"
++    mtls_missing = os.environ.get("WGET_FTPS_MTLS_MISSING") == "1"
++    require_client_cert = mtls or mtls_missing
++    shutil.copyfile(CERTS / "ca-cert.pem", CA_FILE)
++    server = OneShotFtps(rotate_ca=rotate_ca,
++                         require_client_cert=require_client_cert)
++    server.start()
++    url = f"ftps://user:pass@localhost:{server.port}/file.txt"
++    args = [WGET, "--no-config", "--no-proxy", "--timeout=8",
++            "--secure-protocol=TLSv1_2", "--ftps-resume-ssl",
++            f"--ca-certificate={CA_FILE}", "-O", "/dev/null", url]
++    if mtls:
++        args[-1:-1] = [f"--certificate={CLIENT_CERTS / 'client-cert.pem'}",
++                       f"--private-key={CLIENT_CERTS / 'client-key.pem'}"]
++    result = subprocess.run(
++        args,
++        env={"HOME": "/tmp/wget-ftps-home",
++             "LD_LIBRARY_PATH": os.environ.get("LD_LIBRARY_PATH", "")},
++        text=True, capture_output=True, timeout=12, check=False,
++    )
++    server.join(timeout=2)
++    print(f"Wget exit: {result.returncode}")
++    print(f"data TLS session reused: {server.data_reused}")
++    print(f"FTP commands: {server.commands}")
++    print(f"server error: {server.error}")
++    print(f"client certificate presented: {bool(server.client_cert)}")
++    if rotate_ca:
++        print(f"Wget stdout: {result.stdout}")
++        print(f"Wget stderr: {result.stderr}")
++        if result.returncode != 5 or server.data_reused is True:
++            raise SystemExit("CA rotation did not produce Wget's certificate-failure exit 5")
++        if "certificate" not in result.stderr.lower():
++            raise SystemExit("Wget's certificate-failure diagnostic is missing")
++        print("WGET_FTPS_ROTATION_REJECTED")
++        return
++    if mtls_missing:
++        if result.returncode <= 0 or server.client_cert:
++            print(result.stdout)
++            print(result.stderr)
++            raise SystemExit("FTPS server did not reject the missing client certificate")
++        print("WGET_FTPS_MTLS_REQUIRED")
++        return
++    if mtls:
++        if (result.returncode != 0 or not server.client_cert
++                or server.data_reused is not True or server.error):
++            print(result.stdout)
++            print(result.stderr)
++            raise SystemExit("FTPS mutual TLS failed or failed to resume the client session")
++        print("WGET_FTPS_MTLS_OK")
++        return
++    if result.returncode != 0 or server.data_reused is not True or server.error:
++        print(result.stdout)
++        print(result.stderr)
++        raise SystemExit(1)
++    print("WGET_FTPS_RESUME_OK")
++
++
++if __name__ == "__main__":
++    main()
