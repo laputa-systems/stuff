@@ -361,6 +361,12 @@ defaults and the image's `rust-toolchain.toml`, builds with the lock's build arg
 writes a local OCI layout. It prints the layout's manifest digest and has no push path. A
 failed build or a Dockerfile/lock mismatch exits nonzero without replacing the output.
 
+For an Alpine root without the compiler or Rust toolchain, use the
+`alpine` target in the same Dockerfile. Its published multi-platform image is
+`oci.17166969.xyz/fleet/alpine:3.24.2-be2c6347`. Pin consumers to the index digest
+`sha256:18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793`.
+The root retains apk package signature verification and uses mbedTLS libcurl.
+
 When `[image]` records a published reference and digest, a conventional builder may start from
 that image by digest; the rule accepts the stage and exempts it from package and toolchain
 checks because the image owns them. A different digest is a finding. Until `[image]` is
