@@ -5,9 +5,10 @@ set -eu
     sha256sum -c patches.sha256
 )
 test "$(awk 'NR == 1 { print $2 }' /curl/0001-rustls-capath.patch)" = 467e4801794902a14ffc14bc7ea26710d2022e93
-test "$(awk 'NR == 1 { print $2 }' /curl/0002-rustls-capath-parse-errors.patch)" = "$CURL_COMMIT"
+test "$(awk 'NR == 1 { print $2 }' /curl/0002-rustls-capath-parse-errors.patch)" = ab5fbcb30d5124c14279c6fe8a5f49adbc318e84
+test "$(awk 'NR == 1 { print $2 }' /curl/0003-rustls-public-key-pins.patch)" = "$CURL_COMMIT"
 tar xJf /source.tar --strip-components=1
-for patch_file in /curl/0001-rustls-capath.patch /curl/0002-rustls-capath-parse-errors.patch; do
+for patch_file in /curl/0001-rustls-capath.patch /curl/0002-rustls-capath-parse-errors.patch /curl/0003-rustls-public-key-pins.patch; do
     patch --batch -p1 -i "$patch_file"
 done
 if ! ./configure --prefix=/usr --with-rustls=/usr --enable-ares --with-libidn2 --with-nghttp2 \

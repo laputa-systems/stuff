@@ -103,8 +103,20 @@ check_private_ca() {
 }
 
 check_private_ca
+pin='sha256//ntrxSjQozlz25HV4qpft2ITXNSS0j6A25Y75hX++suU='
+wrong_pin='sha256//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+"$curl" --silent --show-error --fail --cacert /tls-fixtures/private-root.pem \
+    --pinnedpubkey "$pin" "https://localhost:$port/" >/dev/null
+status=0
+"$curl" --silent --show-error --insecure --pinnedpubkey "$wrong_pin" \
+    "https://localhost:$port/rejected-pin" >/dev/null || status=$?
+if [ "$status" -ne 90 ] || grep -F 'GET /rejected-pin' "$tmp/server.log" >/dev/null; then
+    echo "curl failed to enforce the peer public-key pin (exit $status)" >&2
+    exit 1
+fi
 remote="https://localhost:$port/fixture.git"
 /usr/bin/git -c http.sslVerify=true -c http.sslCAInfo=/tls-fixtures/private-root.pem \
+    -c http.pinnedPubkey="$pin" \
     ls-remote --exit-code "$remote" refs/tags/fixture > "$tmp/refs"
 test "$(cat "$tmp/refs")" = "$(printf '%s\trefs/tags/fixture' "$object")"
 if /usr/bin/git -c http.sslVerify=true ls-remote --exit-code "$remote" refs/tags/fixture 2>"$tmp/git-error"; then
