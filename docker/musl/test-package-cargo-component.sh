@@ -22,7 +22,8 @@ int main(void) {
 EOF_C
 clang cargo.c -o "$component/cargo/bin/cargo"
 tar -cJf original.tar.xz "$component"
-checksum=$(sha256sum original.tar.xz | cut -d' ' -f1)
+checksum=$(sha256sum original.tar.xz)
+checksum=${checksum%% *}
 sh "$packager" original.tar.xz "$checksum" "$component/cargo/bin/cargo" packaged.tar.xz
 tar -xJOf packaged.tar.xz "$component/cargo/bin/cargo" > packaged
 cmp packaged "$component/cargo/bin/cargo"
