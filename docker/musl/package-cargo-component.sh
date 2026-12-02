@@ -30,7 +30,7 @@ fields='/^(cargo |release:|commit-hash:|commit-date:|host:)/'
 awk "$fields" "$scratch/version" > "$scratch/rebuilt-id"
 awk "$fields" "$scratch/distribution" > "$scratch/distribution-id"
 diff -u "$scratch/distribution-id" "$scratch/rebuilt-id"
-awk '/^libcurl:.*system ssl:mbedTLS\// {ok=1} END {exit !ok}' "$scratch/version"
+awk '/^libcurl:.*rustls-ffi\/0\.15\.7\/rustls\/0\.23\.46\/graviola/ {ok=1} END {exit !ok}' "$scratch/version"
 install -m755 "$candidate" "$binary"
 tar --sort=name --format=gnu --owner=0 --group=0 --numeric-owner --mtime=@0 \
     -cf "$scratch/component.tar" -C "$scratch" "$component"

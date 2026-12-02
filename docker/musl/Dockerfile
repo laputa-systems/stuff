@@ -1,4 +1,5 @@
 ARG BASE_IMAGE=alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
+ARG MUSL_TOOLCHAIN_IMAGE=ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd
 FROM oci.17166969.xyz/owned-tools@sha256:1a023331b62335ec0929d75f884501d4dd67c6a5f50e75dc731acfdacd75cdfe AS tools
 FROM ${BASE_IMAGE} AS upstream
 FROM upstream AS package-build
@@ -35,7 +36,15 @@ ADD --checksum=sha256:e211db985c45514e61cead682b15fe0f5a4e274024d54cdf5eb5c890c9
 COPY build-apk.sh /build.sh
 RUN sh /build.sh
 
+FROM ${MUSL_TOOLCHAIN_IMAGE} AS build-rustls
+RUN apk add --no-cache patch=2.8.1-r0
+ADD --checksum=sha256:5caaf00113ba0819fba5a07cb6d68dee02c836f55a99789500939239c9953e5d https://static.crates.io/crates/rustls-ffi/rustls-ffi-0.15.7.crate /rustls-ffi.crate
+COPY rustls/0001-graviola-provider.patch /graviola-provider.patch
+COPY build-rustls.sh /build-rustls.sh
+RUN sh /build-rustls.sh
+
 FROM package-build AS build-curl
+COPY --from=build-rustls /out /usr
 ADD --checksum=sha256:8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5 https://curl.se/download/curl-8.23.0.tar.xz /source.tar
 COPY build-curl.sh /build.sh
 RUN sh /build.sh
