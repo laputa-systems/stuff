@@ -183,8 +183,9 @@ RUN case "$TARGETARCH" in \
     && /tmp/rustup-init -y --default-toolchain none \
     && rm /tmp/rustup-init
 
+ARG RUST_CHANNEL
 COPY rust-toolchain.toml /tmp/rust-toolchain.toml
-RUN channel="$(awk -F'"' '/^channel/ {print $2}' /tmp/rust-toolchain.toml)" \
+RUN channel="${RUST_CHANNEL:-$(awk -F'"' '/^channel/ {print $2}' /tmp/rust-toolchain.toml)}" \
     && test -n "$channel" \
     && rustup toolchain install "$channel" \
         --target x86_64-unknown-linux-musl \
@@ -228,7 +229,8 @@ RUN tar -xf /rustup.tar.gz --strip-components=1 \
 
 FROM rust-build AS build-cargo
 ARG CARGO_COMMIT=c07ac2c4d12237effc4b94f4543769b421790045
-ADD --checksum=sha256:3d44903b4663b6e908cce764796b13414d09d57b51353d3cf66ff955e59afdb4 https://codeload.github.com/rust-lang/cargo/tar.gz/${CARGO_COMMIT} /cargo.tar.gz
+ARG CARGO_SOURCE_SHA256=3d44903b4663b6e908cce764796b13414d09d57b51353d3cf66ff955e59afdb4
+ADD --checksum=sha256:${CARGO_SOURCE_SHA256} https://codeload.github.com/rust-lang/cargo/tar.gz/${CARGO_COMMIT} /cargo.tar.gz
 RUN apk add --no-cache aws-lc=5.0.0-r3 \
     aws-lc-dev=5.0.0-r3 \
     brotli-dev=1.2.1-r0 \
