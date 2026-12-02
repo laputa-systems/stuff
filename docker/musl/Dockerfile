@@ -7,8 +7,6 @@ COPY --from=tools /opt/laputa /opt/laputa
 ENV PATH="/opt/laputa/bin:$PATH" CC=clang LD=/opt/laputa/bin/ld.lld AR=llvm-ar RANLIB=llvm-ranlib NM=llvm-nm LDFLAGS=-fuse-ld=lld
 RUN apk add --no-cache acl-dev=2.3.2-r1 \
     attr-dev=2.5.2-r2 \
-    autoconf=2.73-r0 \
-    automake=1.18.1-r1 \
     bash=5.3.9-r1 \
     brotli-dev=1.2.1-r0 \
     c-ares-dev=1.34.9-r0 \
@@ -17,10 +15,8 @@ RUN apk add --no-cache acl-dev=2.3.2-r1 \
     libidn2-dev=2.3.8-r0 \
     libgcc=15.2.0-r5 \
     libpsl-dev=0.21.5-r3 \
-    libtool=2.6.0-r1 \
     linux-headers=7.0.0-r1 \
     lua5.3=5.3.6-r6 \
-    m4=1.4.20-r1 \
     make=4.4.1-r4 \
     mbedtls3-dev=3.6.8-r0 \
     mbedtls3-utils=3.6.8-r0 \
@@ -61,7 +57,10 @@ RUN sh /build-rustls.sh
 FROM package-build AS build-curl
 COPY --from=build-rustls /out /usr
 ARG CURL_COMMIT=ab5fbcb30d5124c14279c6fe8a5f49adbc318e84
-ADD --keep-git-dir=true https://github.com/laputa-systems/curl.git#${CURL_COMMIT} /curl-source
+ADD --checksum=sha256:8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5 https://curl.se/download/curl-8.23.0.tar.xz /source.tar
+COPY curl/patches.sha256 /curl/patches.sha256
+COPY curl/0001-rustls-capath.patch /curl/0001-rustls-capath.patch
+COPY curl/0002-rustls-capath-parse-errors.patch /curl/0002-rustls-capath-parse-errors.patch
 ENV CURL_COMMIT=${CURL_COMMIT}
 COPY build-curl.sh /build.sh
 RUN sh /build.sh

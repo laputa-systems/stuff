@@ -1,8 +1,15 @@
 #!/bin/sh
 set -eu
-test "$(cat /curl-source/.git/HEAD)" = "$CURL_COMMIT"
-cd /curl-source
-autoreconf -fi
+(
+    cd /curl
+    sha256sum -c patches.sha256
+)
+test "$(awk 'NR == 1 { print $2 }' /curl/0001-rustls-capath.patch)" = 467e4801794902a14ffc14bc7ea26710d2022e93
+test "$(awk 'NR == 1 { print $2 }' /curl/0002-rustls-capath-parse-errors.patch)" = "$CURL_COMMIT"
+tar xJf /source.tar --strip-components=1
+for patch_file in /curl/0001-rustls-capath.patch /curl/0002-rustls-capath-parse-errors.patch; do
+    patch --batch -p1 -i "$patch_file"
+done
 if ! ./configure --prefix=/usr --with-rustls=/usr --enable-ares --with-libidn2 --with-nghttp2 \
     --with-zlib --with-zstd --with-brotli --with-libpsl --disable-ldap --enable-websockets \
     --without-libssh2 --with-ca-bundle=/etc/ssl/certs/ca-certificates.crt --with-ca-path=/etc/ssl/certs; then
