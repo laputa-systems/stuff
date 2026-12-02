@@ -6,6 +6,8 @@ mkdir -p "$rustls_source"
 tar -xzf /rustls-ffi.crate -C "$rustls_source" --strip-components=1
 test "$(awk -F'"' '/^name = / {print $2; exit}' "$rustls_source/Cargo.toml")" = rustls-ffi
 patch --batch -p1 -d "$rustls_source" -i /graviola-provider.patch
+patch --batch -p1 -d "$rustls_source" -i /delegated-verifier.patch
+patch --batch -p1 -d "$rustls_source" -i /client-config-clone.patch
 cd "$rustls_source"
 
 target=$(rustc --print host-tuple)
