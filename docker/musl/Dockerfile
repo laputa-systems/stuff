@@ -51,6 +51,7 @@ RUN mkdir /buildlib \
 ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold"
 ADD --checksum=sha256:5caaf00113ba0819fba5a07cb6d68dee02c836f55a99789500939239c9953e5d https://static.crates.io/crates/rustls-ffi/rustls-ffi-0.15.7.crate /rustls-ffi.crate
 COPY rustls/0001-graviola-provider.patch /graviola-provider.patch
+COPY rustls/0002-rustls-delegated-verifier.patch /delegated-verifier.patch
 COPY build-rustls.sh /build-rustls.sh
 RUN sh /build-rustls.sh
 
