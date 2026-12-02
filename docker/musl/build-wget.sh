@@ -23,4 +23,4 @@ make -C src -j4
 make -C tests check-ftps-session-reuse
 make -C src install DESTDIR=/install
 install -Dm755 /install/usr/bin/wget /out/usr/bin/wget
-install -Dm644 /install/etc/wgetrc /out/etc/wgetrc
+install -Dm644 doc/sample.wgetrc /out/etc/wgetrc
