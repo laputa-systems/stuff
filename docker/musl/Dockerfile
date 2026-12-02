@@ -90,12 +90,14 @@ COPY rustls/test-graviola-sha256.c /test-graviola-sha256.c
 RUN pkg-config --libs rustls > /rustls-link-flags \
     && xargs clang /test-graviola-sha256.c -o /test-graviola-sha256 < /rustls-link-flags \
     && /test-graviola-sha256
-ARG CURL_COMMIT=1cbfbad214d3f11dcd0eec46bc612460639e9c2e
+ARG CURL_COMMIT=97b0ea35e8c5b88702a62d343b3569a30193f350
 ADD --checksum=sha256:8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5 https://curl.se/download/curl-8.23.0.tar.xz /source.tar
 COPY curl/patches.sha256 /curl/patches.sha256
 COPY curl/0001-rustls-capath.patch /curl/0001-rustls-capath.patch
 COPY curl/0002-rustls-capath-parse-errors.patch /curl/0002-rustls-capath-parse-errors.patch
 COPY curl/0003-rustls-public-key-pins.patch /curl/0003-rustls-public-key-pins.patch
+COPY curl/0004-rustls-session-cache.patch /curl/0004-rustls-session-cache.patch
+COPY curl/0005-rustls-graviola-streaming-sha256.patch /curl/0005-rustls-graviola-streaming-sha256.patch
 ENV CURL_COMMIT=${CURL_COMMIT}
 COPY build-curl.sh /build.sh
 RUN sh /build.sh

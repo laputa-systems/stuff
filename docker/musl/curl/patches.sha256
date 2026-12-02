@@ -1,3 +1,5 @@
 bc0930aa464cdc98679252a21e7162b2fb1ed41a0baff45fa0b20f0d11229920  0001-rustls-capath.patch
 6af0346c2ca580e6c5c9bfe1c12b3048b90faa9de325949ec1d8717edf3a827d  0002-rustls-capath-parse-errors.patch
 2b710d4f63d6b49e40d8e1c2df0f5c1b0c8b7120a82393fe070279cf96b1e1ee  0003-rustls-public-key-pins.patch
+dc046fe58cbb0f9831c165a3c0004cde2985fbf58dbf974bd9b49823ed51627e  0004-rustls-session-cache.patch
+242f350701c494e1cd1028647cf33be61627bef89622c812f5acf3633ed5aa7d  0005-rustls-graviola-streaming-sha256.patch

@@ -1,0 +1,434 @@
+From d8238d5ea3cb334aa43180af6532b86957820622 Mon Sep 17 00:00:00 2001
+From: Joshua Li <joshuarli98@gmail.com>
+Date: Wed, 2 Dec 2026 14:03:02 -0800
+Subject: [PATCH] Cache Rustls client configs for shared sessions
+
+---
+ lib/vtls/rustls.c | 363 +++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 362 insertions(+), 1 deletion(-)
+
+diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
+index 852b8713b..2fe661b63 100644
+--- a/lib/vtls/rustls.c
++++ b/lib/vtls/rustls.c
+@@ -28,22 +28,31 @@
+ #ifdef USE_RUSTLS
+ 
+ #include <rustls.h>
++#include <limits.h>
++#include <stdint.h>
++
++#include <sys/stat.h>
+ 
+ #ifdef HAVE_DIRENT_H
+ #include <dirent.h>
+ #include <errno.h>
+-#include <sys/stat.h>
+ #endif
+ 
+ #include "curlx/win32-fopen.h"
+ #include "curlx/strerr.h"
+ #include "curlx/base64.h"
++#include "curl_hmac.h"
++#include "curl_sha256.h"
++#include "curlx/timeval.h"
++#include "curl_share.h"
+ #include "urldata.h"
+ #include "curl_trc.h"
++#include "progress.h"
+ #include "vdns/cf-dns.h"
+ #include "vdns/httpsrr.h"
+ #include "vtls/vtls.h"
+ #include "vtls/vtls_int.h"
++#include "vtls/vtls_scache.h"
+ #include "vtls/rustls.h"
+ #include "vtls/keylog.h"
+ #include "vtls/cipher_suite.h"
+@@ -63,6 +72,12 @@ struct rustls_ssl_backend_data {
+   BIT(sent_shutdown);
+ };
+ 
++struct rustls_config_cache_entry {
++  const struct rustls_client_config *config;
++  struct curltime created;
++  unsigned char fingerprint[CURL_SHA256_DIGEST_LENGTH];
++};
++
+ /* For a given rustls_result error code, return the best-matching CURLcode. */
+ static CURLcode map_error(const rustls_result r)
+ {
+@@ -133,6 +148,340 @@ static void rustls_failf(struct Curl_easy *data, const rustls_result rr,
+   failf(data, "%s: %.*s", msg, (int)errorlen, errorbuf);
+ }
+ 
++static void cr_hash_update(struct HMAC_context *hmac,
++                           const void *bytes, size_t len)
++{
++  const unsigned char *p = bytes;
++  while(len) {
++    unsigned int n = len > UINT_MAX ? UINT_MAX : (unsigned int)len;
++    Curl_HMAC_update(hmac, p, n);
++    p += n;
++    len -= n;
++  }
++}
++
++static void cr_hash_u64(struct HMAC_context *hmac, uint64_t value)
++{
++  unsigned char bytes[8];
++  size_t i;
++
++  for(i = 0; i < sizeof(bytes); ++i)
++    bytes[sizeof(bytes) - i - 1] = (unsigned char)(value >> (i * 8));
++  cr_hash_update(hmac, bytes, sizeof(bytes));
++}
++
++static bool cr_hash_file(struct HMAC_context *hmac, const char *path)
++{
++  FILE *file = curlx_fopen(path, FOPEN_READTEXT);
++  unsigned char buf[8192];
++  struct stat st;
++  uint64_t total = 0;
++  bool ok = TRUE;
++
++  if(!file)
++    return FALSE;
++  if(curlx_fstat(fileno(file), &st) || st.st_size < 0) {
++    curlx_fclose(file);
++    return FALSE;
++  }
++  cr_hash_update(hmac, "file\0", 5);
++  cr_hash_u64(hmac, (uint64_t)st.st_size);
++  for(;;) {
++    size_t n = fread(buf, 1, sizeof(buf), file);
++    if(n) {
++      cr_hash_update(hmac, buf, n);
++      total += n;
++    }
++    if(n < sizeof(buf)) {
++      if(ferror(file))
++        ok = FALSE;
++      break;
++    }
++  }
++  if(curlx_fclose(file))
++    ok = FALSE;
++  if(total != (uint64_t)st.st_size)
++    ok = FALSE;
++  return ok;
++}
++
++static bool cr_hash_optional_file(struct HMAC_context *hmac,
++                                  const char *path)
++{
++  if(path)
++    return cr_hash_file(hmac, path);
++  cr_hash_update(hmac, "absent-file\0", 12);
++  return TRUE;
++}
++
++static bool cr_hash_directory(struct HMAC_context *hmac, const char *path);
++
++static bool cr_hash_optional_directory(struct HMAC_context *hmac,
++                                       const char *path)
++{
++  if(path)
++    return cr_hash_directory(hmac, path);
++  cr_hash_update(hmac, "absent-directory\0", 17);
++  return TRUE;
++}
++
++static bool cr_hash_directory(struct HMAC_context *hmac, const char *path)
++{
++#ifdef HAVE_DIRENT_H
++  DIR *dir = opendir(path);
++  struct dirent *entry;
++  bool ok = TRUE;
++
++  if(!dir)
++    return FALSE;
++  while((entry = readdir(dir))) {
++    char *filename;
++    struct stat st;
++
++    if(curl_strequal(entry->d_name, ".") ||
++       curl_strequal(entry->d_name, ".."))
++      continue;
++    filename = curl_maprintf("%s/%s", path, entry->d_name);
++    if(!filename) {
++      ok = FALSE;
++      break;
++    }
++    if(stat(filename, &st)) {
++      int err = errno;
++      curl_free(filename);
++      if(err == ENOENT)
++        continue;
++      ok = FALSE;
++      break;
++    }
++    if(!S_ISREG(st.st_mode)) {
++      curl_free(filename);
++      continue;
++    }
++    cr_hash_update(hmac, entry->d_name, strlen(entry->d_name) + 1);
++    if(!cr_hash_file(hmac, filename))
++      ok = FALSE;
++    curl_free(filename);
++    if(!ok)
++      break;
++  }
++  if(closedir(dir))
++    ok = FALSE;
++  cr_hash_update(hmac, "directory-end\0", 15);
++  return ok;
++#else
++  (void)hmac;
++  (void)path;
++  return FALSE;
++#endif
++}
++
++static bool cr_config_fingerprint(struct Curl_cfilter *cf,
++                                  struct Curl_easy *data,
++                                  unsigned char fingerprint[CURL_SHA256_DIGEST_LENGTH])
++{
++  const struct ssl_connect_data *connssl = cf->ctx;
++  const struct ssl_filter_config *config =
++    Curl_ssl_cf_get_filter_config(cf);
++  struct HMAC_context *hmac;
++  static const unsigned char empty_key = 0;
++  static const char version[] = "curl-rustls-client-config-cache-v2";
++  bool ok;
++
++  /* The platform verifier's backing trust store can change independently of
++     the explicit paths in the peer key, so do not cache that config here. */
++  Curl_tls_keylog_open();
++  if(!config || config->native_ca_store || Curl_tls_keylog_file_name())
++    return FALSE;
++
++  hmac = Curl_HMAC_init(&Curl_HMAC_SHA256, &empty_key, 0);
++  if(!hmac)
++    return FALSE;
++  cr_hash_update(hmac, version, sizeof(version));
++  ok = cr_hash_optional_file(hmac, config->CAfile)
++    && cr_hash_optional_directory(hmac, config->CApath)
++    && cr_hash_optional_file(hmac, config->CRLfile)
++    && cr_hash_optional_file(hmac, config->issuercert)
++    && cr_hash_optional_file(hmac, config->clientcert)
++    && cr_hash_optional_file(hmac, config->key);
++  if(connssl->alpn) {
++    size_t i;
++    cr_hash_update(hmac, "alpn\0", 5);
++    cr_hash_u64(hmac, (uint64_t)connssl->alpn->count);
++    for(i = 0; i < connssl->alpn->count; ++i)
++    {
++      size_t len = strlen(connssl->alpn->entries[i]);
++      cr_hash_u64(hmac, (uint64_t)len);
++      cr_hash_update(hmac, connssl->alpn->entries[i], len);
++    }
++  }
++  else
++    cr_hash_update(hmac, "no-alpn\0", 8);
++
++#ifdef USE_ECH
++  cr_hash_update(hmac, &config->ech, sizeof(config->ech));
++  if(Curl_ssl_ech_enabled(cf)) {
++    if(config->ech_config) {
++      size_t len = strlen(config->ech_config);
++      cr_hash_update(hmac, "explicit-ech\0", 13);
++      cr_hash_u64(hmac, (uint64_t)len);
++      cr_hash_update(hmac, config->ech_config,
++                     len);
++    }
++    else {
++      const struct Curl_https_rrinfo *rinfo =
++        Curl_conn_dns_get_https(data, cf->sockindex, connssl->peer.origin);
++      if(!Curl_httpsrr_is_for_peer(connssl->peer.origin, rinfo) ||
++         !rinfo->echconfiglist) {
++        (void)Curl_HMAC_final(hmac, NULL);
++        return FALSE;
++      }
++      cr_hash_update(hmac, "dns-ech\0", 8);
++      cr_hash_u64(hmac, (uint64_t)rinfo->echconfiglist_len);
++      cr_hash_update(hmac, rinfo->echconfiglist,
++                     rinfo->echconfiglist_len);
++    }
++  }
++  else
++#endif
++    cr_hash_update(hmac, "\0no-ech\0", 8);
++  if(!ok) {
++    (void)Curl_HMAC_final(hmac, NULL);
++    return FALSE;
++  }
++  (void)Curl_HMAC_final(hmac, fingerprint);
++  return TRUE;
++}
++
++static bool cr_config_cache_expired(struct Curl_easy *data,
++                                    const struct rustls_config_cache_entry *entry)
++{
++  int seconds = data->set.ssl_ca_cache_timeout;
++  timediff_t elapsed = curlx_ptimediff_ms(Curl_pgrs_now(data), &entry->created);
++  timediff_t lifetime;
++
++  if(seconds == 0 || elapsed < 0)
++    return TRUE;
++  /* Keep cached client keys and trust snapshots bounded even when the caller
++     requests an unlimited or unusually long CA cache timeout. */
++  if(seconds < 0 || seconds > 24 * 60 * 60)
++    seconds = 24 * 60 * 60;
++  lifetime = (timediff_t)seconds * 1000;
++  return elapsed >= lifetime;
++}
++
++static void cr_free_config(void *opaque)
++{
++  struct rustls_config_cache_entry *entry = opaque;
++  rustls_client_config_free(entry->config);
++  curlx_free(entry);
++}
++
++static CURLcode cr_get_cached_config(struct Curl_cfilter *cf,
++                                     struct Curl_easy *data,
++                                     struct rustls_ssl_backend_data *backend,
++                                     bool *found,
++                                     unsigned char fingerprint[CURL_SHA256_DIGEST_LENGTH],
++                                     bool *can_cache)
++{
++  const struct ssl_connect_data *connssl = cf->ctx;
++  const char *peer_key = connssl->peer.scache_key;
++  const struct rustls_config_cache_entry *cached;
++  CURLcode result = CURLE_OK;
++
++  *found = FALSE;
++  *can_cache = FALSE;
++  /* Multi handles also have an internal cache. Keep the expensive file
++     fingerprinting to explicitly shared caches used across easy handles. */
++  if(!CURL_SHARE_ssl_scache(data) || !Curl_ssl_scache_use(cf, data))
++    return CURLE_OK;
++  if(!peer_key) {
++    failf(data, "rustls: missing TLS session cache peer key");
++    return CURLE_FAILED_INIT;
++  }
++  if(data->set.ssl_ca_cache_timeout == 0 ||
++     !cr_config_fingerprint(cf, data, fingerprint)) {
++    /* A missing fingerprint means the trust source could not be read or is
++       platform-managed; never reuse a previous snapshot for this peer. */
++    Curl_ssl_scache_remove_all(cf, data, peer_key);
++    return CURLE_OK;
++  }
++  *can_cache = TRUE;
++
++  /* Curl's peer key separates origin and proxy connections and includes the
++     trust, client identity, and TLS settings that govern session reuse. */
++  Curl_ssl_scache_lock(data);
++  cached = Curl_ssl_scache_get_obj(cf, data, peer_key);
++  if(cached && !cr_config_cache_expired(data, cached) &&
++     !memcmp(cached->fingerprint, fingerprint, CURL_SHA256_DIGEST_LENGTH)) {
++    backend->config = rustls_client_config_clone(cached->config);
++    if(!backend->config) {
++      failf(data, "rustls: failed to retain cached TLS client config");
++      result = CURLE_OUT_OF_MEMORY;
++    }
++    else
++      *found = TRUE;
++  }
++
++  Curl_ssl_scache_unlock(data);
++  return result;
++}
++
++static void cr_cache_config(struct Curl_cfilter *cf,
++                            struct Curl_easy *data,
++                            struct rustls_ssl_backend_data *backend,
++                            const unsigned char fingerprint[CURL_SHA256_DIGEST_LENGTH],
++                            bool can_cache)
++{
++  const struct ssl_connect_data *connssl = cf->ctx;
++  const char *peer_key = connssl->peer.scache_key;
++  const struct rustls_config_cache_entry *cached;
++  const rustls_client_config *copy;
++  unsigned char current_fingerprint[CURL_SHA256_DIGEST_LENGTH];
++  struct rustls_config_cache_entry *entry;
++
++  if(!CURL_SHARE_ssl_scache(data) || !Curl_ssl_scache_use(cf, data) ||
++     !peer_key)
++    return;
++  if(!can_cache || data->set.ssl_ca_cache_timeout == 0 ||
++     !cr_config_fingerprint(cf, data, current_fingerprint) ||
++     memcmp(fingerprint, current_fingerprint, CURL_SHA256_DIGEST_LENGTH)) {
++    Curl_ssl_scache_remove_all(cf, data, peer_key);
++    return;
++  }
++
++  entry = curlx_calloc(1, sizeof(*entry));
++  if(!entry)
++    return;
++  copy = rustls_client_config_clone(backend->config);
++  if(!copy) {
++    curlx_free(entry);
++    return;
++  }
++  entry->config = copy;
++  entry->created = *Curl_pgrs_now(data);
++  memcpy(entry->fingerprint, fingerprint, CURL_SHA256_DIGEST_LENGTH);
++
++  Curl_ssl_scache_lock(data);
++  cached = Curl_ssl_scache_get_obj(cf, data, peer_key);
++  if(cached && !cr_config_cache_expired(data, cached) &&
++     !memcmp(cached->fingerprint, fingerprint, CURL_SHA256_DIGEST_LENGTH)) {
++    /* A concurrent connection may have populated the same peer key. Use its
++       config so Rustls sees the same verifier and client-auth Arc identities. */
++    copy = rustls_client_config_clone(cached->config);
++    if(copy) {
++      rustls_client_config_free(backend->config);
++      backend->config = copy;
++    }
++    cr_free_config(entry);
++  }
++  else {
++    (void)Curl_ssl_scache_add_obj(cf, data, peer_key, entry,
++                                  cr_free_config);
++  }
++  Curl_ssl_scache_unlock(data);
++}
++
+ static bool cr_data_pending(struct Curl_cfilter *cf,
+                             const struct Curl_easy *data)
+ {
+@@ -1236,10 +1585,20 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
+     (ca_info_blob ? NULL : conn_config->CAfile);
+   CURLcode result = CURLE_OK;
+   rustls_result rr;
++  bool config_found;
++  bool can_cache;
++  unsigned char fingerprint[CURL_SHA256_DIGEST_LENGTH];
+ 
+   DEBUGASSERT(backend);
+   rconn = backend->conn;
+ 
++  result = cr_get_cached_config(cf, data, backend, &config_found,
++                                fingerprint, &can_cache);
++  if(result != CURLE_OK)
++    return result;
++  if(config_found)
++    goto create_connection;
++
+   result = init_config_builder(cf, data, conn_config, &config_builder);
+   if(result != CURLE_OK) {
+     return result;
+@@ -1310,7 +1669,9 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
+     rustls_failf(data, rr, "failed to build client config");
+     return CURLE_SSL_CONNECT_ERROR;
+   }
++  cr_cache_config(cf, data, backend, fingerprint, can_cache);
+ 
++create_connection:
+   DEBUGASSERT(!rconn);
+   rr = rustls_client_connection_new(backend->config,
+                                     connssl->peer.origin->hostname,
+-- 
+2.54.0 (Apple Git-157)
+

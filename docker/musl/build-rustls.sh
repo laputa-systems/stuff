@@ -90,4 +90,4 @@ Description: rustls-ffi built with laputa-systems/graviola
 Version: 0.15.7
 Cflags: -I${includedir}
 EOF
-printf 'Libs: -L${libdir} -lrustls %s\n' "$native_libs" >> /out/lib/pkgconfig/rustls.pc
+printf 'Libs: -L%s -lrustls %s\n' "\${libdir}" "$native_libs" >> /out/lib/pkgconfig/rustls.pc
