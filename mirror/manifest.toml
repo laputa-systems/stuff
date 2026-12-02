@@ -12,18 +12,18 @@ schema_version = 1
 # release notes are not mirrored.
 
 [[artifact]]
-id = "node-v26.13.1-darwin-arm64"
-version = "26.13.1"
-url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-darwin-arm64.tar.xz"
-sha256 = "af6202f5370a3a5209e85dc543758dfd9f44c8726626a236730cd603a67a8559"
+id = "node-v26.14.0-darwin-arm64"
+version = "26.14.0"
+url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-darwin-arm64.tar.xz"
+sha256 = "57b68150e469154b550b3c7cc37311c53daeeb8517641d601e40c53e4c8ce26a"
 strip_components = 1
 keep = ["LICENSE", "bin/**", "lib/**"]
 
 [[artifact]]
-id = "node-v26.13.1-linux-arm64"
-version = "26.13.1"
-url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-arm64.tar.xz"
-sha256 = "89e1853138db51e8b82d3e98ba9c0d3f2956a28e5e55ea1b7e12d25aae92d5dd"
+id = "node-v26.14.0-linux-arm64"
+version = "26.14.0"
+url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-arm64.tar.xz"
+sha256 = "99064162db575e6a4cf77a6c34ea278b41d535808078766ec6ebd833915e872b"
 strip_components = 1
 keep = ["LICENSE", "bin/**", "lib/**"]
 
@@ -36,18 +36,18 @@ strip_components = 1
 keep = ["LICENSE", "bin/**", "lib/**"]
 
 [[artifact]]
-id = "node-v26.13.1-linux-x64"
-version = "26.13.1"
-url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64.tar.xz"
-sha256 = "5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864"
+id = "node-v26.14.0-linux-x64"
+version = "26.14.0"
+url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.xz"
+sha256 = "9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1"
 strip_components = 1
 keep = ["LICENSE", "bin/**", "lib/**"]
 
 [[artifact]]
-id = "node-v26.13.1-linux-x64-musl"
-version = "26.13.1"
-url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64-musl.tar.xz"
-sha256 = "c2ade3fc8a670f0b110eb68c020026daf1ac57b4fceed1ca471106fc144d8720"
+id = "node-v26.14.0-linux-x64-musl"
+version = "26.14.0"
+url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64-musl.tar.xz"
+sha256 = "bf0d3614640c66279d881f47345887d1d6c7be7b9d540e6d4406fa29e8e5ad2f"
 strip_components = 1
 keep = ["LICENSE", "bin/**", "lib/**"]
 
