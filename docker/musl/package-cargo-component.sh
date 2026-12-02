@@ -14,6 +14,12 @@ trap 'interrupt HUP' HUP
 trap 'interrupt INT' INT
 trap 'interrupt TERM' TERM
 
+LC_ALL=C readelf --dynamic --wide "$candidate" > "$scratch/dynamic"
+awk '/\(NEEDED\)/ && /\[lib(ssl|crypto)\.so(\.[^]]+)?\]/ {
+    print "Cargo links an OpenSSL library: " $NF > "/dev/stderr"
+    rejected = 1
+} END {exit rejected}' "$scratch/dynamic"
+
 printf '%s  %s\n' "$checksum" "$archive" > "$scratch/checksum"
 sha256sum -c "$scratch/checksum"
 tar -xJf "$archive" -C "$scratch"
