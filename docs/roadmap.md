@@ -5,7 +5,7 @@ This is the single plan for this repository: all current and future work, and th
 ## Status
 
 - Active since 2026-12-01 on [STUF-148](../TODO.md#stuf-148--p1--remove-openssl-from-fleet-products-images-and-ordinary-ci). Use the owner’s `laputa-systems/graviola` fork for cryptography in fleet products, images and ordinary CI. Start with the shared libcurl producer and verify its resolved Graviola source, TLS behavior and downstream Git and Cargo consumers before publishing. The migration entries below record historical changes. LibreSSL, AWS-LC, mbedTLS, GnuTLS and Rustls builds using other crypto providers still require migration. Reopen the Asterinas GNU tools, published fleet Alpine and Cargo images and their consumers, plus APK signing, Wget, OpenSSH, nginx and kmod. Hold new substitute-provider image pins. Pin the library from the owned [laputa/main branch](https://github.com/laputa-systems/graviola/tree/bbb6286c5bd312411a79feb165232b0b3a6b19fa). It carries the SSH AEAD and register-wiping fixes. The default branch omits those library changes. For APK’s legacy package identities, the [SHA-1 producer branch](https://github.com/laputa-systems/graviola/commit/ebd83354a) passed upstream digest vectors and incremental inputs from zero through 1,023 bytes on native x86-64 musl. [Graviola #7](https://github.com/laputa-systems/graviola/pull/7) adds RSA verification for existing v2 APKs. Native x86-64 musl verified the original Alpine v3.12 alpine-keys package signature and rejected a changed digest. The APK backend integration remains open. [Rustup #1](https://github.com/laputa-systems/rustup/pull/1) selects the owned fork on both musl target graphs. The x86-64 candidate fetched and parsed a checksummed HTTPS manifest and rejected an unrelated CA and a wrong hostname. ARM64 execution and builder rollout remain open. The temporary `node-build` exception covers its bundled OpenSSL. Tansu’s pinned WebKit r2388 and its OpenSSL dependency are also exempt. Explicit reference comparisons may retain OpenSSL.
-- **Queued owner direction, 2026-12-02:** [Shared in-process foundations](#campaign-shared-in-process-foundations), FND1–FND5. Rust archive/compression converges on XSH's existing libraries, starting by removing ctrs's external codec processes; shared ICU4X work serves Node/V8 and Manganese. Rust Git engines and Cargo/gitoxide migration are out of scope. Turso stays contained within Manganese; fleet SQLite replacement is out of scope for now. Crabc remains separate. STUF-148 above remains the active resume point; none of the new consumer migrations is claimed complete.
+- **Queued owner direction, 2026-12-02:** [Shared in-process foundations](#campaign-shared-in-process-foundations), FND1–FND11. Rust archive/compression converges on XSH's existing libraries, starting by removing ctrs's external codec processes; shared ICU4X work serves Node/V8 and Manganese. Add an owned, fleet-compliant Hickory DNS fork for XSH, ctrs and explicit Smolith integration, plus Rust Expat through owned Python and CMake. Prefer Rust regex-lite where suitable and leave ripgrep's regex choices alone; no PCRE2 replacement campaign. Rust Git engines and Cargo/gitoxide migration are out of scope. Turso stays contained within Manganese; fleet SQLite replacement is out of scope for now. Crabc remains separate. STUF-148 above remains the active resume point; none of the new producer or consumer migrations is claimed complete.
 - On native x86-64 the [Graviola APK binary](https://github.com/laputa-systems/apk-tools/pull/2) verified fleet-signed RSA, P-256 and P-384 packages plus Alpine’s original v3.12 RSA/SHA-1 fixture. Fleet and stock APK each verified Graviola signatures for all three key types. With the [Graviola key generator](https://github.com/laputa-systems/stuff/pull/219), the released September x86-64 builder signed a package and index, installed the package offline into an empty root and read back its contents. The existing APK accepts P-521 signatures, which the fork still needs to support before replacing the package verifier. For Cargo SSH, the shipped September x86-64 binary embeds libssh2 1.11.1_DEV with Curve25519, ECDSA including P-521, Ed25519 and RSA. Qualify negotiated SSH sessions, including host-key checks, before replacing that backend. [CMake #151](https://github.com/laputa-systems/cmake-build/pull/151) and [Python-build #35](https://github.com/laputa-systems/python-build/pull/35) pin the owned fork. The Python RTLS change pins its provider and passed the notice checks. The separate production hashing extension still used RustCrypto. [Python-build #36](https://github.com/laputa-systems/python-build/pull/36) routes SHA-1 and SHA-256/384/512 digests through Graviola, including SHA-2 HMAC and PBKDF2-HMAC. On x86-64 musl the candidate passed 72 SHA-2 digest cases and 90 SHA-2 PBKDF2 cases. Installed in the shipped CPython 3.15.1 interpreter, it passed the upstream hashlib and hmac suites (240 tests, 13 skips) and three create/destroy cycles with two concurrent subinterpreters. The combined notice collector lists both RTLS and hashing under the pinned Graviola revision. Other digest and KDF providers, native ARM64, full packaging and RTLS trust-anchor behavior remain open. The released x86-64 curl 8.23.0 accepts private CA directories containing PEM or DER with arbitrary filenames, including a valid certificate named like a hashed CRL. A malformed PEM alongside a valid root was tolerated. An empty directory failed verification with curl error 60. Native x86-64 curl and Git HTTPS with the Graviola candidate passed the public and private trust checks, including rejection of an untrusted peer and a CRL-only trust directory. This used the cached rustls-ffi archive. The full image and ARM64 checks are pending.
 - **Big-pile-of-zig.** [PR #2](https://github.com/joshuarli/big-pile-of-zig/pull/2) replaced the ordinary OpenSSL CLI peer with Rustls and passed TLS 1.2 qualification. [PR #3](https://github.com/joshuarli/big-pile-of-zig/pull/3) merged at `1fd7f52e` after both native Linux suites passed with owned Rustls Python. [PR #4](https://github.com/joshuarli/big-pile-of-zig/pull/4) switched the OpenSSH peer to LibreSSL and merged after both native Linux checks passed. [PR #5](https://github.com/joshuarli/big-pile-of-zig/pull/5) removed OpenSSL from the standalone peer image layers and merged at `427c1219` after both native Linux suites passed. [PR #6](https://github.com/joshuarli/big-pile-of-zig/pull/6) switches ordinary Linux qualification to the fleet Alpine base and owned SSH client with the same LibreSSL server. Native x86-64 generated and loaded an Ed25519 host key. Both hosted native suites and lint passed. PR #6 merged at `2d10245a`.
 - **Tansu.** [PR #52](https://github.com/joshuarli/tansu/pull/52) at `36aea0bc3` verifies SQLite archives with owned Python and uses a committed loopback certificate in the Chromium auth test. Local checks passed for valid and invalid archives, the auth and note-switching browser cases, and TypeScript. Hosted lint and the full check, including Chromium and WebKit, passed on that head. The PR merged at `2efb5484`.
@@ -61,6 +61,12 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | FND3 | Shared in-process foundations | Stuff and Kache codec/archive consumers | FND2; preserve each consumer's contracts | Each migrated consumer selects the qualified shared implementation and removes its replaced path; archive/cache compatibility and workload measurements pass |
 | FND4 | Shared in-process foundations | Owned ICU4X integration and node-build | Pin the current Node behavior, required APIs and data | A real Node/V8 Intl capability uses the in-process Rust implementation and passes differential qualification; source, data and adapter provenance identify the selected implementation |
 | FND5 | Shared in-process foundations | Manganese Intl consumer and shared producer | FND4; Manganese's existing dependency order | The matching H07 capability consumes the qualified producer with its frozen data profile and Rust-only closure; acceptance remains limited to the implemented capability |
+| FND6 | Shared in-process foundations | Owned Hickory DNS fork, runtime adapter and fleet onboarding | Inspect upstream and actual XSH/ctrs contracts | Before promotion, the selected library graph passes fork-owned gates and native qualification on all three supported targets under the existing release policy; source, features, Smolith integration, enabled crypto and upstream tracking are recorded |
+| FND7 | Shared in-process foundations | XSH and ctrs DNS consumers | FND6 | Both consumers use the shared protocol implementation and remove replaced packet code; container overrides, host/VPN routing, malformed packets and bounded work pass real consumer tests |
+| FND8 | Shared in-process foundations | Hickory/Smolith adapter and h12tiny Resolver integration | FND7 | An explicit resolver integration proves cancellation, deadlines and any required TTL/negative caching through a real HTTP consumer, without changing system-resolution policy or creating a bootstrap cycle |
+| FND9 | Shared in-process foundations | Owned Rust Expat producer and C API | Pin Python and CMake's required ABI/behavior | One donor is selected and owned; required ABI, static musl linkage and parser behavior pass qualification with source and feature provenance on supported targets |
+| FND10 | Shared in-process foundations | python-build XML modules | FND9 | The shipped Python selects Rust Expat and passes its XML consumers, streaming/callback/resource-limit cases and native target execution; the replaced C implementation is absent from the product |
+| FND11 | Shared in-process foundations | cmake-build Expat integration | FND10 | CMake, CPack and CTest select the same owned producer through qualified linkage and pass their XML operations; bundled/private symbol behavior and the removed C implementation are verified |
 | UP1 | Upgrade planning | `fleet/upgrades.toml`, `repomod/upgrades/manifest.py`, `repomod/cmd/upgrades.py` | None | `uv run repomod upgrades validate` exits 0 on the seed and rejects each malformed-manifest fixture with a located diagnostic |
 | UP2 | Upgrade planning | `repomod/dependencies/adapters/`, `repomod/dependencies/snapshot.py`, `fleet/dependencies/` | None (parallel with UP1) | `make repomod-test`; a fresh `uv run repomod deps snapshot` records owned-lock provider edges and lists each catalog repository without inventory as a coverage gap |
 | UP3 | Upgrade planning | `repomod/upgrades/graph.py`, `repomod/upgrades/plan.py` | UP1, UP2 | `upgrades graph --json` and `upgrades plan --json` produce byte-identical output on repeated offline runs; the chain, diamond, cycle and condition fixtures pass |
@@ -301,9 +307,12 @@ Carry out OS1–OS7 in order; each names its commands, done condition, and what 
 Reduce external-process dependencies and duplicated implementations by making existing foundations
 serve real fleet consumers. Owner-approved on 2026-12-02; queued, with STUF-148 still active.
 The durable rule and scope exclusions are in [fleet operations](fleet.md#shared-in-process-foundations).
-This campaign covers XSH archive/compression consolidation and shared Unicode/Intl through ICU4X.
+This campaign covers XSH archive/compression consolidation, shared Unicode/Intl through ICU4X,
+an owned Hickory DNS fork and Rust Expat adoption. The owner selected Hickory rather than a
+competing DNS producer, and approved Python then CMake as Expat's first consumers.
 It does not authorize a Rust Git engine, Cargo/gitoxide migration, fleet SQLite replacement,
-Node/Python Turso adoption or crabc work. Turso stays contained within Manganese.
+Node/Python Turso adoption or crabc work. Turso stays contained within Manganese. Prefer Rust
+regex-lite where suitable; leave ripgrep's regex choices alone and exclude PCRE2 replacement.
 
 ### Baseline
 
@@ -323,6 +332,21 @@ Node/Python Turso adoption or crabc work. Turso stays contained within Manganese
   already requires ICU4X where it matches the frozen ICU4C behavior and ports for required
   differences. Node-build ships small ICU, and Node/V8 call ICU4C directly. Shared adoption is
   planned; neither an ICU4C ABI replacement nor complete Intl parity is established.
+- [XSH's DNS client](https://github.com/laputa-systems/xsh/blob/master/crates/xsh-net/src/lib.rs)
+  and ctrs's [guest DNS](https://github.com/joshuarli/ctrs/blob/main/crates/ctrs-init/src/linux/dns.rs)
+  and [host relay](https://github.com/joshuarli/ctrs/blob/main/crates/ctrs/src/daemon/dns.rs) maintain
+  separate packet logic. These paths are already in process; this work consolidates mechanisms
+  and controls outstanding work. [Smolith's Resolver seam](https://github.com/laputa-systems/smolith/blob/main/crates/h12tiny-client/src/connect.rs)
+  permits an explicit integration; its platform resolver cannot cancel a lookup already started.
+- [Hickory's resolver](https://github.com/hickory-dns/hickory-dns/blob/main/crates/resolver/Cargo.toml)
+  defaults to Tokio and exposes crypto-provider features requiring fleet adaptation. Manganese
+  already names Hickory conditionally for host DNS; it does not require a guest resolver.
+- [Python's source lock](https://github.com/laputa-systems/python-build/blob/main/sources.lock.json)
+  includes Expat 2.8.1; [CMake's dependency inventory](https://github.com/laputa-systems/cmake-build/blob/main/docs/dependencies.md)
+  records cmexpat 2.7.3 in its tool graph. Rust donor candidates
+  [expat-parity](https://github.com/chemicalpeace/expat-parity/blob/main/README.md) and
+  [expat-rs](https://github.com/Gordion-Solutions/expat-rs/blob/main/expat-capi/README.md) report
+  different compatibility coverage and remaining gaps. Neither is qualified for this fleet.
 
 ### Decisions
 
@@ -345,6 +369,29 @@ Node/Python Turso adoption or crabc work. Turso stays contained within Manganese
   with reproducible profiles for each consumer's required Unicode, CLDR and timezone versions.
   Node and frozen Hydrogen need not use the same versions. Embed data where the product requires
   it and retain supported locale/data-loading behavior.
+- **Hickory is the DNS producer.** Fork Hickory into Laputa and fix reusable gaps there. Keep
+  the protocol core runtime-independent and the Smolith adapter narrow. Consumers own host
+  resolver selection, container aliases/overrides, isolation, forwarding and cache policy.
+  Preserve platform resolution where required; no libc replacement or mandatory DNS daemon.
+  Manganese keeps host resolution through its existing egress boundary and no guest DNS.
+- **Fleet compliance precedes promotion.** Hickory's selected graph uses the owned toolchains
+  and three supported targets: aarch64-apple-darwin, x86_64-unknown-linux-musl and
+  aarch64-unknown-linux-musl. Preserve fork-owned test/lint Actions and required job names,
+  pin build inputs, and declare upstream tracking before dependency-ordered upgrades. Use
+  Smolith I/O/scheduling without a mandatory Tokio runtime. Any enabled TLS/DNSSEC path must
+  use the owned Graviola stack; fix required producer gaps instead of retaining another provider.
+  Follow the existing [fork CI standard](fleet.md#quality-standard) and [release policy](fleet.md#release):
+  macOS checks may be opt-in before release but must pass on the exact promoted revision.
+  Version and qualify library/source packages; do not invent CLI release products. Do not expand
+  protocol or server scope solely to cover upstream optional features.
+- **One Rust Expat producer.** Select and qualify a donor against the exact consumer API,
+  headers and behavior; own the resulting implementation and C adapter. Start evaluation with
+  expat-parity and use expat-rs's consumer experience as comparison evidence. Keep one shipped
+  implementation, with C Expat available only as an explicit qualification oracle after migration.
+  Manganese's existing XML choices are not reopened.
+- **Keep regex proportional.** Prefer Rust regex-lite when it meets the application's semantics.
+  Leave ripgrep's engine selection, PCRE2 integration and release features alone. There is no
+  PCRE2 port, replacement or fleet-wide regex-engine unification in this campaign.
 - **Use existing qualification machinery.** Record actual source/feature selection and artifact
   provenance in consumer evidence. Add producer/canary declarations when the integration exists;
   do not turn a planned dependency into an observed edge or pre-approve an unreleased producer.
@@ -380,6 +427,46 @@ Node/Python Turso adoption or crabc work. Turso stays contained within Manganese
    Keep useful encoding_rs/idna implementations where they meet the contract. Do not reorder
    the browser campaign, reopen accepted unrelated boxes, or equate one capability with complete
    Intl closure.
+6. **FND6, fork and qualify Hickory.** Create the owned fork from a pinned upstream revision,
+   onboard it under the existing catalog/fork policies, and establish tracking and release inputs.
+   Apply the fleet's owned toolchain, platform and Actions requirements to the selected library
+   surfaces, with fork-owned test/lint workflow names. Build the Smolith runtime/I/O adapter and
+   inspect resolved target, feature, provider and ordinary-test graphs. Execute producer tests
+   natively on all three supported targets under the release policy. Record which optional DNS
+   capabilities are enabled and prove Graviola selection wherever crypto is used. Qualify the
+   packaged library inputs consumed downstream, not only an unpublished checkout.
+7. **FND7, adopt through XSH and ctrs.** Replace their duplicated packet handling with the fork's
+   core. Preserve each caller's API, explicit-server and per-container settings, names/aliases,
+   host/VPN resolver routing and network-change behavior. Qualify compressed-name loops,
+   malformed/truncated replies, response matching, timeouts and bounded pending work. Preserve
+   unknown-record and EDNS forwarding where consumed; scope any cache to the resolver selection
+   and container/host policy. Add TCP fallback only at a required consumer seam. Delete the
+   replaced implementations after the real consumer paths pass; client and embedded-server
+   policies remain distinct.
+8. **FND8, integrate explicitly with Smolith.** Wire the owned resolver through h12tiny's existing
+   Resolver seam in a real consumer. Qualify deadlines, cancellation, concurrent lookups and any
+   required TTL/negative caching; cancellation must stop the DNS work being claimed, not merely
+   stop waiting. Preserve the system-resolver default unless that consumer requires a change.
+   Keep adapter dependencies on the needed runtime crates and model actual component edges so
+   the integration does not introduce a bootstrap cycle between Hickory and Smolith. Node's
+   c-ares boundary is follow-on work requiring its own event-loop, callback, error and API
+   qualification; preserve the distinction between dns.lookup and dns.resolve/reverse.
+9. **FND9, qualify the Rust Expat producer.** Pin the actual Python/CMake Expat contracts and
+   evaluate the donor against them. Establish one owned producer, its required C API and static
+   musl integration. Verify symbols, headers, allocation/error handling and callback boundaries;
+   no panic may unwind through the C ABI. Run producer and differential tests on supported
+   targets. A donor's upstream suite or different CPython version is supporting evidence only.
+10. **FND10, prove owned Python.** Select the candidate in the actual python-build product and
+    prove its linked implementation. Run unchanged pyexpat, ElementTree, SAX, plist and XML-RPC
+    suites plus targeted chunk-boundary, encoding, namespace, reentrant-callback, stop/resume,
+    reset, error-position and resource-limit cases. Preserve caller control over external-entity
+    I/O. Execute the shipped interpreter on its supported targets, compare workload time and
+    peak memory, and remove C Expat from the migrated product.
+11. **FND11, reuse through CMake.** Integrate the same producer through CMake's external Expat
+    build option, accounting for bundled/private symbols and the exact linked artifacts. Qualify
+    actual CMake, CPack and CTest XML operations on supported targets, including streaming and
+    error diagnostics. Remove the replaced C implementation and record producer/canary selection
+    in the existing upgrade machinery once the integration exists.
 
 ### Acceptance
 
@@ -388,8 +475,12 @@ replaced code or executable, and the evidence that the existing contract still h
 removal, verify behavior without the helper present and observe the relevant execution path.
 Static searches identify candidates but do not prove absence of child processes. Record remaining
 external helpers with their purpose and migration condition in existing consumer evidence.
-The first three slices close the initial archive consolidation scope; the final two establish shared Intl adoption
-for their declared capabilities. Further Intl capabilities stay explicitly open until qualified.
+FND1–FND3 close the initial archive consolidation scope; FND4–FND5 establish shared Intl adoption
+for their declared capabilities. FND6–FND8 qualify the owned Hickory producer and its first DNS
+consumers; FND9–FND11 qualify Rust Expat through Python and CMake. Further Intl and Node DNS
+capabilities stay explicitly open until qualified. Fork creation, donor test claims and a clean
+feature graph alone do not establish consumer adoption. Add catalog, tracking and canary records
+as the real repositories and integrations are created; this plan creates no observed dependency.
 No new blanket subprocess lint or automatic library migration is claimed by this planning change.
 
 ## Campaign: Upgrade planning

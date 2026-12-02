@@ -171,10 +171,24 @@ cancellation. Archive format, link, overwrite, ownership and OCI-layer policies 
 consumer. Existing in-process C codec bindings can support the first migrations; actual native
 backends must be recorded, and a consumer's stricter Rust-only contract still applies.
 
-The other accepted foundation is shared Unicode/Intl work around ICU4X, qualified through owned
-Node/V8 and Manganese. Use native libraries and explicit adapters, preserve each consumer's
+Qualify shared Unicode/Intl work around ICU4X through owned Node/V8 and Manganese.
+Use native libraries and explicit adapters, preserve each consumer's
 observable behavior, and pin its Unicode/CLDR/timezone data. Shared generation machinery may
 produce different data profiles for different frozen consumers. ICU4X is not an ICU4C ABI drop-in.
+
+Shared DNS uses an owned fork of Hickory DNS, made fleet-compliant before consumer promotion.
+Keep the protocol core independent of its runtime adapter; use Smolith for fleet asynchronous
+I/O and scheduling, with no mandatory Tokio runtime. Apply the supported platform set, pinned
+owned toolchain, fork-owned test/lint workflows and upstream tracking policy. Enabled TLS and
+DNSSEC paths must use the owned Graviola stack; enable only capabilities a consumer needs.
+XSH and ctrs are the first consumers, followed by an explicit Smolith resolver integration.
+Share protocol mechanisms while preserving container, host and application resolution policy.
+This does not authorize a new mandatory daemon, libc resolver replacement or guest DNS in Manganese.
+
+Rust Expat is the selected XML replacement direction for owned Python and then CMake. Qualify
+one owned implementation behind the required Expat C API, including static musl integration,
+incremental parsing, callbacks, error positions and resource limits. Upstream donor test claims
+do not establish fleet compatibility. Keep Manganese's existing XML choices and scope intact.
 
 Scope decisions are binding until the owner changes them:
 
@@ -183,6 +197,8 @@ Scope decisions are binding until the owner changes them:
 - No fleet SQLite replacement or Node/Python Turso adoption. Turso stays contained within
   Manganese, whose accepted storage scope and existing roadmap remain authoritative.
 - Crabc is a separate campaign and is outside this work.
+- Prefer Rust `regex-lite` for matching where its semantics suffice. Leave ripgrep's engine
+  choices and release features alone; this campaign does not fork or replace PCRE2.
 
 Qualify a migration through a real consumer, prove which implementation it selected, and remove
 the replaced backend or helper. Test relevant operations without the retired executable and

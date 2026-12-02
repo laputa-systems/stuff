@@ -288,6 +288,17 @@ and Manganese. Native Rust and C/C++ adapters share qualified implementations an
 data-generation machinery, with separately pinned profiles where consumer versions differ.
 Node/V8 integration and Manganese's required ICU4C compatibility remain work to qualify.
 
+The campaign also selects an owned Hickory DNS fork as the shared DNS producer. Fleet compliance
+includes the supported targets, owned toolchains and Actions, Smolith runtime integration and
+Graviola for enabled crypto. XSH and ctrs provide the first protocol consumers, followed by an
+explicit Smolith resolver integration. Host, container and application resolution policy stays
+with each consumer. This is queued fork/adoption work, not an existing shipped substitution.
+
+Rust Expat is the planned XML replacement beneath owned Python and then CMake, through the
+required Expat C API and qualified static musl linkage. One donor will become the owned producer;
+consumer qualification precedes promotion, and upstream test reports alone do not establish fleet compatibility.
+Manganese keeps its existing XML scope and implementation choices.
+
 `harfrust` is a Rust port of HarfBuzz shaping. `rust-fontconfig` is a pure-Rust rewrite of Linux
 fontconfig with no system dependencies. `kbvm` is a Rust implementation of the XKB specification and
 associated protocols. These are the text stack for Manganese, Play, Laputa's desktop, and the
@@ -313,6 +324,9 @@ static HTML.
 `fd`, `rg`, `jaq`, `ast-grep`, `gh`, `syncthing`, `ghostty`, `mold`, and `ccache` are maintained
 forks. The reasons vary: remove telemetry, remove Windows/extension/attestation surfaces, add musl
 builds, tighten behavior, or make the tool usable as a library in the fleet.
+
+Prefer Rust `regex-lite` for application matching where its semantics fit. The owner leaves
+ripgrep's regex engines and release features to `rg`; there is no PCRE2 replacement campaign.
 
 ## Distribution
 
@@ -533,7 +547,8 @@ The [roadmap](roadmap.md) records campaign status and the resume point.
 
 - **Foundation scope.** Rust Git engines, including Cargo/gitoxide migration, are explicitly out
   of scope. Turso stays within Manganese. Crabc remains separate from the shared-foundation
-  campaign. These decisions require owner direction to change.
+  campaign. PCRE2 replacement is excluded and ripgrep's regex choices stay intact. These
+  decisions require owner direction to change.
 - **Maintenance surface.** Maintained forks and build repositories require upstream tracking,
   patch-stack rebases, CVE response, and platform updates. The upgrade planner helps, but it is only as good as the
   inventory and the CI baseline.

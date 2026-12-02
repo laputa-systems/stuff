@@ -73,7 +73,9 @@ and future work; its Status is the resume point.
 - Stuff files use Apache-2.0; imported crates retain their license fields.
 - The fleet uses its own tools. Where an owned producer in `fleet/policy/owned-tools.toml` supplies a tool, consumers take that producer's release instead of the upstream package, and a gap in it is fixed in its repository rather than worked around with the upstream build. See [owned tools first](docs/fleet.md#owned-tools-first).
 - Prefer in-process libraries for reusable functionality. Rust archive/compression consumers converge on XSH's existing library machinery, without depending on its interpreter or invoking its CLI. Preserve justified execution, isolation and bootstrap boundaries; see [shared in-process foundations](docs/fleet.md#shared-in-process-foundations).
+- Shared DNS uses an owned, fleet-compliant Hickory DNS fork, first through XSH and ctrs, with explicit Smolith integration. Rust Expat adoption is qualified through owned Python and CMake. These are planned producer/consumer migrations, not completed substitutions.
 - Foundation scope is explicit: Rust Git engines, including Cargo/gitoxide migration, are out of scope. Turso stays contained within Manganese; fleet SQLite replacement and Node/Python Turso adoption are out of scope for now. Crabc remains a separate campaign.
+- Prefer Rust `regex-lite` where its semantics meet the consumer's needs. Leave ripgrep's regex engines and release features to the owned `rg` project; no PCRE2 replacement campaign.
 
 ## Fleet constraints
 
