@@ -76,7 +76,7 @@ def check_run_node(identity: int, name: str) -> dict[str, object]:
         "detailsUrl": None,
         "checkSuite": {
             "databaseId": 3,
-            "app": {"databaseId": ghapi.GITHUB_ACTIONS_APP_ID, "slug": "github-actions"},
+            "app": {"databaseId": ghapi.GITHUB_ACTIONS_APP_ID, "slug": "github-actions", "name": "GitHub Actions"},
             "workflowRun": {"databaseId": 7, "runNumber": 1, "runAttempt": 1, "workflow": {"name": "ci"}},
         },
     }

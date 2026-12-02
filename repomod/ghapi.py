@@ -234,6 +234,10 @@ def _retry_delay(response: Response, attempt: int) -> float | None:
     return delay if delay <= MAX_RETRY_DELAY_SECONDS else None
 
 
+def status_error(method: str, path: str, response: Response) -> GitHubError:
+    return GitHubError(f"GitHub {method} {path}: HTTP {response.status}: {response.message()}", response.status)
+
+
 class GraphQLError(TypedDict):
     message: str
     path: NotRequired[list[str | int] | None]
@@ -293,7 +297,7 @@ class Client:
     def call(self, method: str, path: str, body: object = None) -> Response:
         response = self.request(method, path, body)
         if not response.ok:
-            raise GitHubError(f"GitHub {method} {path}: HTTP {response.status}: {response.message()}", response.status)
+            raise status_error(method, path, response)
         return response
 
     def get(self, path: str) -> object:
@@ -450,6 +454,74 @@ class Repository(TypedDict):
     archived: bool
     fork: bool
     html_url: str
+    allow_auto_merge: NotRequired[bool]
+
+
+class Account(TypedDict):
+    login: str
+    type: str
+
+
+class ListedRepositoryOwner(TypedDict):
+    login: NotRequired[str]
+
+
+class ListedRepository(TypedDict):
+    full_name: NotRequired[str]
+    archived: bool
+    owner: ListedRepositoryOwner
+
+
+class Topics(TypedDict):
+    names: list[str]
+
+
+class Release(TypedDict):
+    tag_name: str
+    target_commitish: str
+    html_url: str
+    published_at: str | None
+    draft: bool
+    prerelease: bool
+
+
+class Tag(TypedDict):
+    name: str
+
+
+class Commit(TypedDict):
+    sha: str
+
+
+class Comparison(TypedDict):
+    status: Literal["identical", "ahead", "behind", "diverged"]
+    ahead_by: int
+    behind_by: int
+
+
+class PullRequestHeadRepository(TypedDict):
+    full_name: str
+
+
+class PullRequestHead(TypedDict):
+    ref: str
+    sha: str
+    repo: PullRequestHeadRepository | None
+
+
+class PullRequest(TypedDict):
+    number: int
+    node_id: str
+    html_url: str
+    draft: NotRequired[bool]
+    merged_at: str | None
+    auto_merge: dict[str, object] | None
+    head: PullRequestHead
+
+
+class PullRequestMerge(TypedDict):
+    merged: bool
+    sha: NotRequired[str]
 
 
 class PullRequestBranch(TypedDict):
@@ -532,6 +604,14 @@ class ProtectionStatusChecks(TypedDict):
     checks: list[RequiredStatusCheck]
 
 
+class BranchProtection(TypedDict):
+    required_status_checks: NotRequired[ProtectionStatusChecks]
+
+
+class ReviewProtection(TypedDict):
+    required_approving_review_count: int
+
+
 class BranchProtectionSummary(TypedDict):
     enabled: bool
     required_status_checks: NotRequired[ProtectionStatusChecks]
@@ -566,9 +646,15 @@ class BranchRule(TypedDict):
     ruleset_id: NotRequired[int]
 
 
+class PageInfo(TypedDict):
+    hasNextPage: bool
+    endCursor: str | None
+
+
 class RollupApp(TypedDict):
     databaseId: int | None
     slug: str
+    name: str
 
 
 class RollupWorkflow(TypedDict):
@@ -618,21 +704,118 @@ RollupStatusContext = TypedDict(
 type RollupContext = RollupCheckRun | RollupStatusContext
 
 
-class RollupPageInfo(TypedDict):
-    hasNextPage: bool
-    endCursor: str | None
-
-
 class RollupContexts(TypedDict):
     totalCount: int
-    pageInfo: RollupPageInfo
+    pageInfo: PageInfo
     nodes: list[RollupContext]
+
+
+class RollupStatus(TypedDict):
+    contexts: RollupContexts
+
+
+class RollupCommit(TypedDict):
+    statusCheckRollup: RollupStatus | None
+
+
+class RollupRepository(TypedDict):
+    object: RollupCommit | None
+
+
+class CommitOid(TypedDict):
+    oid: NotRequired[str]
+
+
+class DefaultBranchRef(TypedDict):
+    name: str
+    target: CommitOid | None
+
+
+class ParentRepository(TypedDict):
+    nameWithOwner: str
+    defaultBranchRef: DefaultBranchRef | None
+
+
+class RepositoryMetadata(TypedDict):
+    isArchived: NotRequired[bool]
+    isPrivate: NotRequired[bool]
+    defaultBranchRef: DefaultBranchRef | None
+    parent: NotRequired[ParentRepository | None]
+
+
+class RepositoryTopicName(TypedDict):
+    name: str
+
+
+class RepositoryTopic(TypedDict):
+    topic: RepositoryTopicName
+
+
+class RepositoryTopicConnection(TypedDict):
+    nodes: list[RepositoryTopic]
+
+
+class TopicsRepository(TypedDict):
+    repositoryTopics: RepositoryTopicConnection
+
+
+class OpenPullRequestNode(TypedDict):
+    number: int
+    url: str
+    mergeable: str
+    mergeStateStatus: str
+    title: str
+    isDraft: bool
+
+
+class OpenPullRequestConnection(TypedDict):
+    nodes: list[OpenPullRequestNode]
+
+
+class OpenPullRequestsRepository(TypedDict):
+    pullRequests: OpenPullRequestConnection
+
+
+class RefName(TypedDict):
+    name: str
+
+
+class RefConnection(TypedDict):
+    nodes: list[RefName]
+    pageInfo: PageInfo
+
+
+class RefsRepository(TypedDict):
+    refs: RefConnection
+
+
+RefTarget = TypedDict("RefTarget", {"__typename": str, "oid": str, "target": NotRequired[object]})
+
+
+class TagRef(TypedDict):
+    target: RefTarget | None
+
+
+class TagRefRepository(TypedDict):
+    ref: TagRef | None
+
+
+class AutoMergePullRequest(TypedDict):
+    url: str
+
+
+class EnablePullRequestAutoMergePayload(TypedDict):
+    pullRequest: AutoMergePullRequest
+
+
+class EnablePullRequestAutoMerge(TypedDict):
+    enablePullRequestAutoMerge: EnablePullRequestAutoMergePayload
 
 
 ROLLUP_CONTEXT_FIELDS = (
     "totalCount pageInfo { hasNextPage endCursor } nodes { __typename "
     "... on CheckRun { databaseId name status conclusion startedAt completedAt detailsUrl "
-    "checkSuite { databaseId app { databaseId slug } "
+    "checkSuite { databaseId app { databaseId slug name } "
     "workflowRun { databaseId runNumber runAttempt workflow { name } } } } "
     "... on StatusContext { context state targetUrl createdAt updatedAt creator { __typename login } } }"
 )
