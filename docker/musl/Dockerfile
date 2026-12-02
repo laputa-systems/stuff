@@ -17,7 +17,6 @@ RUN apk add --no-cache acl-dev=2.3.2-r1 \
     lua5.3=5.3.6-r6 \
     make=4.4.1-r4 \
     mbedtls3-dev=3.6.8-r0 \
-    mbedtls3-utils=3.6.8-r0 \
     musl-dev=1.2.6-r3 \
     nghttp2-dev=1.70.0-r0 \
     patch=2.8.1-r0 \
@@ -29,6 +28,20 @@ RUN apk add --no-cache acl-dev=2.3.2-r1 \
     zlib-dev=1.4-r0 \
     zstd-dev=1.6.0-r1
 WORKDIR /src
+
+FROM ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd AS build-keygen
+ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
+ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
+ADD --checksum=sha256:5d4f68a80b37e8b7ce9f1b1eeb495ea6b0423f62b43006379941fd8073d2d758 https://codeload.github.com/laputa-systems/apk-tools/tar.gz/0d194da6774d1ceb070ef64167f45ec58c6b1c36 /apk-tools.tar.gz
+WORKDIR /src
+RUN mkdir /buildlib \
+    && tar -xf /buildlib.tar.gz -C /buildlib --strip-components=1 \
+    && tar -xf /apk-tools.tar.gz --strip-components=1 \
+    && target="$(rustc --print host-tuple)" \
+    && bindir="$(PYTHONPATH=/buildlib/src python3 -m buildlib tools install kache --lock /tools.lock.json --cache /tools --target "$target")" \
+    && cd graviola-bridge \
+    && RUSTC_WRAPPER="$bindir/kache" RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold" cargo build --locked --release --target "$target" --bin apk-graviola-keygen -j1 \
+    && install -m755 "target/$target/release/apk-graviola-keygen" /apk-graviola-keygen
 
 FROM package-build AS build-apk
 ADD --checksum=sha256:e211db985c45514e61cead682b15fe0f5a4e274024d54cdf5eb5c890c975c8fd https://codeload.github.com/laputa-systems/apk-tools/tar.gz/38400c372a41a3529ed6729e9e2a3882c17bfecf /source.tar
@@ -53,6 +66,7 @@ COPY build-wget.sh /build.sh
 RUN sh /build.sh
 
 FROM package-build AS assemble
+COPY --from=build-keygen /apk-graviola-keygen /usr/local/bin/apk-graviola-keygen
 COPY --from=upstream / /target/
 COPY --from=build-apk /out /packages/apk
 COPY --from=build-curl /out /packages/libcurl

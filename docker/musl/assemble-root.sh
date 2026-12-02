@@ -7,8 +7,8 @@ keys=$root/etc/apk/keys
 signing=$(mktemp -d)
 trap 'rm -rf "$signing"' EXIT
 mkdir -p "$keys" "$repo"
-gen_key type=rsa rsa_keysize=3072 filename="$signing/key" >/dev/null 2>&1
-key_app_writer mode=private filename="$signing/key" output_mode=public output_file="$keys/fleet-build.pub" >/dev/null 2>&1
+(umask 077 && apk-graviola-keygen generate > "$signing/key")
+apk-graviola-keygen public < "$signing/key" > "$keys/fleet-build.pub"
 
 apk_mbedtls() {
     LD_LIBRARY_PATH=/packages/apk/usr/lib PATH="/packages/wget/usr/bin:$PATH" /packages/apk/sbin/apk "$@"
