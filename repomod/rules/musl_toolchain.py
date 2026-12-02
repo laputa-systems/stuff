@@ -17,7 +17,7 @@ from typing import Any, cast
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
-from repomod import fs_index, paths
+from repomod import fs_index, owned_tools_image, paths
 from repomod.io import read_json_object
 from repomod.rules.binary_release import _release_kind, has_binary_release_contract
 from repomod.rules.workflows import read_workflow_sources
@@ -103,6 +103,7 @@ class MuslToolchain:
     toolchain: Toolchain
     adapters: dict[str, Adapter]
     image: Image | None
+    alpine_image: Image | None
 
     def channel(self, name: str) -> Channel:
         try:
@@ -294,11 +295,14 @@ def _adapters(value: dict[str, Any]) -> dict[str, Adapter]:
     return parsed
 
 
-def _image(value: dict[str, Any]) -> Image:
-    _exact_keys(value, {"reference", "digest"}, "image")
+def _optional_image(document: dict[str, Any], key: str) -> Image | None:
+    if key not in document:
+        return None
+    value = _object(document[key], key)
+    _exact_keys(value, {"reference", "digest"}, key)
     return Image(
-        reference=_string(value["reference"], "image.reference"),
-        digest=_sha256_pin(value["digest"], "image.digest"),
+        reference=_string(value["reference"], f"{key}.reference"),
+        digest=_sha256_pin(value["digest"], f"{key}.digest"),
     )
 
 
@@ -310,7 +314,7 @@ def _parse_musl_toolchain(source: str) -> MuslToolchain:
     _schema_keys(
         document,
         {"version", "upstream", "channels", "toolchain", "adapters"},
-        {"image"},
+        {"image", "alpine_image"},
         "musl-toolchain.toml",
     )
     if type(document["version"]) is not int or document["version"] != 1:
@@ -329,15 +333,14 @@ def _parse_musl_toolchain(source: str) -> MuslToolchain:
     }
     toolchain = _toolchain(_object(document["toolchain"], "toolchain"))
     adapters = _adapters(_object(document["adapters"], "adapters"))
-    image_value = document.get("image")
-    image = None if image_value is None else _image(_object(image_value, "image"))
     return MuslToolchain(
         upstream_version=upstream_version,
         upstream_released=upstream_released,
         channels=channels,
         toolchain=toolchain,
         adapters=adapters,
-        image=image,
+        image=_optional_image(document, "image"),
+        alpine_image=_optional_image(document, "alpine_image"),
     )
 
 
@@ -431,8 +434,9 @@ def render_musl_toolchain(lock: MuslToolchain) -> str:
         _table(lines, f"adapters.{_quoted(name)}", fields)
     if not lock.adapters:
         lines.extend(["[adapters]", ""])
-    if lock.image is not None:
-        _table(lines, "image", (("reference", lock.image.reference), ("digest", lock.image.digest)))
+    for key, image in (("image", lock.image), ("alpine_image", lock.alpine_image)):
+        if image is not None:
+            _table(lines, key, (("reference", image.reference), ("digest", image.digest)))
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
@@ -1059,6 +1063,19 @@ def _stage_check(
             if image_span is not None:
                 edits.append((image_span[0], image_span[1], f"{lock.image.reference}@{lock.image.digest}"))
         return _Stage(image, tag, digest, platform, None, True), findings, edits
+    tools = cached(("owned-tools-image-policy",), owned_tools_image.image_policy)
+    if repo == tools["reference"] and digest == tools["digest"]:
+        return _Stage(image, tag, digest, platform, None, True), findings, edits
+    fleet_base = lock.alpine_image
+    if fleet_base is not None and repo.casefold() == fleet_base.reference.casefold():
+        if digest != fleet_base.digest:
+            findings.append(_failure(
+                repository, path, f"fleet Alpine base must use the approved digest {fleet_base.digest}",
+                line.line, fixable=image_span is not None,
+            ))
+            if image_span is not None:
+                edits.append((*image_span, f"{fleet_base.reference}@{fleet_base.digest}"))
+        return _Stage(image, tag, digest, platform, "stable", False), findings, edits
     name = _repository_name(repo)
     if name != "alpine":
         if name in {"debian", "ubuntu"} and (digest is None or _SHA256.fullmatch(digest) is None):
@@ -1215,15 +1232,22 @@ def _analyze_dockerfile(
     edits: list[tuple[int, int, str]] = []
     package_edits: list[tuple[int, int, str]] = []
     stage: _Stage | None = None
+    named_stages: dict[str, _Stage] = {}
     packages: list[tuple[_Stage | None, _Package, _LogicalLine, int]] = []
     for line in lines:
         from_match = _FROM.fullmatch(line.text)
         if from_match is not None:
-            stage, stage_findings, stage_edits = _stage_check(
-                repository, lock, relative, line, from_match, arguments, adapter
-            )
-            findings.extend(stage_findings)
-            edits.extend(stage_edits)
+            parent = _expand(from_match.group("image"), arguments).casefold()
+            if parent in named_stages:
+                stage = named_stages[parent]
+            else:
+                stage, stage_findings, stage_edits = _stage_check(
+                    repository, lock, relative, line, from_match, arguments, adapter
+                )
+                findings.extend(stage_findings)
+                edits.extend(stage_edits)
+            if alias := from_match.group("alias"):
+                named_stages[alias.casefold()] = stage
             continue
         run_match = _RUN.match(line.text)
         if run_match is None:
@@ -1608,8 +1632,8 @@ def _adapter_with_lock_findings(
     channel = lock.channel("stable")
     findings: list[Finding] = []
     if adapter.kind == "cmake-build":
-        findings.extend(_cmake_bootstrap_findings(repository, adapter.lock, channel, document))
-        findings.extend(_cmake_qualification_apk_findings(root, repository, channel))
+        findings.extend(_cmake_bootstrap_findings(repository, adapter.lock, lock, document))
+        findings.extend(_cmake_qualification_apk_findings(root, repository))
         return findings
     if adapter.kind == "python-build":
         linux = document.get("linux_toolchain")
@@ -1868,12 +1892,18 @@ def _adapter_workflow_findings(
 
 
 def _cmake_bootstrap_findings(
-    repository: Repository, path: str, channel: Channel, document: dict[str, object]
+    repository: Repository, path: str, lock: MuslToolchain, document: dict[str, object]
 ) -> list[Finding]:
+    channel = lock.channel("stable")
     alpine = document.get("alpine")
     if not isinstance(alpine, dict):
         return [_failure(repository, path, "bootstrap lock has no alpine object")]
-    if alpine.get("release") != channel.release or alpine.get("image_index_digest") != channel.index_digest:
+    expected = {"alpine": channel.index_digest}
+    if lock.alpine_image is not None:
+        expected[lock.alpine_image.reference] = lock.alpine_image.digest
+    reference = alpine.get("image", "alpine")
+    if (not isinstance(reference, str) or reference not in expected or alpine.get("release") != channel.release
+            or alpine.get("image_index_digest") != expected[reference]):
         return [_failure(repository, path, "bootstrap lock must pin the approved stable Alpine image")]
     repository_url = f"{_ALPINE_CDN}/v{channel.branch}/main"
     repositories = alpine.get("repositories")
@@ -1915,7 +1945,7 @@ def _cmake_bootstrap_findings(
     return findings
 
 
-def _cmake_qualification_apk_findings(root: Path, repository: Repository, channel: Channel) -> list[Finding]:
+def _cmake_qualification_apk_findings(root: Path, repository: Repository) -> list[Finding]:
     path = "sources.lock.json"
     document, error = read_json_object(root / path)
     if document is None:
@@ -1923,21 +1953,12 @@ def _cmake_qualification_apk_findings(root: Path, repository: Repository, channe
     entries = document.get("inputs")
     if not isinstance(entries, list):
         return [_failure(repository, path, "CMake source lock must record its inputs")]
-    findings: list[Finding] = []
-    for arch in _ARCHES:
-        name = f"openssl-test-{arch}"
-        version = channel.packages[arch].get("openssl")
-        url = f"{_ALPINE_CDN}/v{channel.branch}/main/{arch}/openssl-{version}.apk"
-        if version is None or not any(
-            isinstance(entry, dict)
-            and entry.get("name") == name
-            and entry.get("version") == version
-            and entry.get("url") == url
-            and "urls" not in entry
-            for entry in entries
-        ):
-            findings.append(_failure(repository, path, f"{name} must use the approved stable OpenSSL APK"))
-    return findings
+    retired = {f"openssl-test-{arch}" for arch in _ARCHES}
+    return [
+        _failure(repository, path, f"remove {entry['name']} from ordinary CMake qualification")
+        for entry in entries
+        if isinstance(entry, dict) and isinstance(entry.get("name"), str) and entry["name"] in retired
+    ]
 
 
 def _host_musl_build_findings(
