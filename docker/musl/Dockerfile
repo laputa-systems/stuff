@@ -32,7 +32,7 @@ WORKDIR /src
 FROM ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd AS build-keygen
 ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
 ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
-ADD --checksum=sha256:5d4f68a80b37e8b7ce9f1b1eeb495ea6b0423f62b43006379941fd8073d2d758 https://codeload.github.com/laputa-systems/apk-tools/tar.gz/0d194da6774d1ceb070ef64167f45ec58c6b1c36 /apk-tools.tar.gz
+ADD --checksum=sha256:6866e8f8801fd794e0ca93904b022288cb804ce46c0a4caf463e9a0a397bb86d https://codeload.github.com/laputa-systems/apk-tools/tar.gz/59b6e526ffa6ce4ddac502e97f960663ef703767 /apk-tools.tar.gz
 WORKDIR /src
 RUN mkdir /buildlib \
     && tar -xf /buildlib.tar.gz -C /buildlib --strip-components=1 \
