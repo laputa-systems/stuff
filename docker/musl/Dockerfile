@@ -7,6 +7,8 @@ COPY --from=tools /opt/laputa /opt/laputa
 ENV PATH="/opt/laputa/bin:$PATH" CC=clang LD=/opt/laputa/bin/ld.lld AR=llvm-ar RANLIB=llvm-ranlib NM=llvm-nm LDFLAGS=-fuse-ld=lld
 RUN apk add --no-cache acl-dev=2.3.2-r1 \
     attr-dev=2.5.2-r2 \
+    autoconf=2.73-r0 \
+    automake=1.18.1-r1 \
     bash=5.3.9-r1 \
     brotli-dev=1.2.1-r0 \
     c-ares-dev=1.34.9-r0 \
@@ -15,8 +17,10 @@ RUN apk add --no-cache acl-dev=2.3.2-r1 \
     libidn2-dev=2.3.8-r0 \
     libgcc=15.2.0-r5 \
     libpsl-dev=0.21.5-r3 \
+    libtool=2.6.0-r1 \
     linux-headers=7.0.0-r1 \
     lua5.3=5.3.6-r6 \
+    m4=1.4.20-r1 \
     make=4.4.1-r4 \
     mbedtls3-dev=3.6.8-r0 \
     mbedtls3-utils=3.6.8-r0 \
@@ -30,7 +34,8 @@ RUN apk add --no-cache acl-dev=2.3.2-r1 \
     xz=5.8.4-r0 \
     zlib-dev=1.4-r0 \
     zstd-dev=1.6.0-r1
-RUN llvm-ar rcs /usr/lib/libutil.a
+RUN ln -s libgcc_s.so.1 /usr/lib/libgcc_s.so \
+    && llvm-ar rcs /usr/lib/libutil.a
 WORKDIR /src
 
 FROM package-build AS build-apk
@@ -40,6 +45,14 @@ RUN sh /build.sh
 
 FROM ${MUSL_TOOLCHAIN_IMAGE} AS build-rustls
 RUN apk add --no-cache patch=2.8.1-r0
+ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
+ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
+RUN mkdir /buildlib \
+    && tar -xf /buildlib.tar.gz -C /buildlib --strip-components=1 \
+    && target="$(rustc --print host-tuple)" \
+    && bindir="$(PYTHONPATH=/buildlib/src python3 -m buildlib tools install kache --lock /tools.lock.json --cache /tools --target "$target")" \
+    && ln -s "$bindir" /opt/kache
+ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold"
 ADD --checksum=sha256:5caaf00113ba0819fba5a07cb6d68dee02c836f55a99789500939239c9953e5d https://static.crates.io/crates/rustls-ffi/rustls-ffi-0.15.7.crate /rustls-ffi.crate
 COPY rustls/0001-graviola-provider.patch /graviola-provider.patch
 COPY build-rustls.sh /build-rustls.sh
@@ -47,12 +60,14 @@ RUN sh /build-rustls.sh
 
 FROM package-build AS build-curl
 COPY --from=build-rustls /out /usr
-ADD --checksum=sha256:8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5 https://curl.se/download/curl-8.23.0.tar.xz /source.tar
+ARG CURL_COMMIT=ab5fbcb30d5124c14279c6fe8a5f49adbc318e84
+ADD --keep-git-dir=true https://github.com/laputa-systems/curl.git#${CURL_COMMIT} /curl-source
+ENV CURL_COMMIT=${CURL_COMMIT}
 COPY build-curl.sh /build.sh
 RUN sh /build.sh
 
 FROM build-curl AS verify-curl-tls
-RUN apk add --no-cache ca-certificates-bundle=20261020-r0 git=2.54.1-r0
+RUN apk add --no-cache ca-certificates-bundle=20261020-r0 git=2.54.1-r0 openssl=3.5.10-r0
 ENV LD_LIBRARY_PATH=/install/usr/lib
 COPY verify-curl.sh /verify-curl.sh
 RUN sh /verify-curl.sh
