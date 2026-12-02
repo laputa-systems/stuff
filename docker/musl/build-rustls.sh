@@ -12,7 +12,7 @@ target=$(rustc --print host-tuple)
 test -n "$target"
 unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_BUILD_RUSTFLAGS RUSTC_WRAPPER
 cargo tree --locked --no-default-features --features graviola --target "$target" \
-    -e normal --prefix none --format '{p} {s}' > /build/rustls-tree
+    -e normal --prefix none --format '{p}' > /build/rustls-tree
 for package in graviola rustls-graviola; do
     grep -A4 "^name = \"$package\"$" "$rustls_source/Cargo.lock" \
         | grep -F 'source = "git+https://github.com/laputa-systems/graviola?rev=bbb6286c5bd312411a79feb165232b0b3a6b19fa#bbb6286c5bd312411a79feb165232b0b3a6b19fa"' >/dev/null
