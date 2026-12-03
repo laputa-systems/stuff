@@ -595,32 +595,10 @@ fn run_validation(
     target: &Target,
     policy: &ValidationPolicy,
 ) -> Result<()> {
-    // interpreter gate: this port runs under the host CPython; enforce version match
-    let probed = probe_running_python();
-    let release = target.python_version.release();
-    if release.len() >= 2 {
-        match probed {
-            Some((impl_name, major, minor)) => {
-                if impl_name != "cpython" || major != release[0] || minor != release[1] {
-                    return Err(failure(
-                        Some(&metadata.identity.package),
-                        target,
-                        format!(
-                            "validation requires CPython {}.{}; current interpreter is {impl_name} {major}.{minor}",
-                            release[0], release[1]
-                        ),
-                    ));
-                }
-            }
-            None => {
-                return Err(failure(
-                    Some(&metadata.identity.package),
-                    target,
-                    "validation requires a local CPython interpreter on PATH",
-                ));
-            }
-        }
-    }
+    let python_exe = crate::platforms::python_binary();
+    let env = crate::process_policy::uv_environment(None);
+    verify_python_identity(&python_exe, &env, &target.python_version)
+        .map_err(|error| error.with_package(&metadata.identity.package).with_target(&target.python_version.to_string(), &target.platform))?;
     let local = local_platform();
     if local.as_deref() != Some(target.platform.as_str()) {
         return Err(failure(
@@ -633,7 +611,6 @@ fn run_validation(
             ),
         ));
     }
-    let python_exe = crate::platforms::python_binary();
     let scratch_path = crate::process_policy::make_temp_dir("mypypi-validate-").map_err(|e| failure(Some(&metadata.identity.package), target, format!("validation process failed: {e}")))?;
     let scratch = TempDirGuard { path: scratch_path };
     let neutral = scratch.path.canonicalize().unwrap_or_else(|_| scratch.path.clone());
@@ -706,18 +683,38 @@ fn run_validation(
     Ok(())
 }
 
-fn probe_running_python() -> Option<(String, u64, u64)> {
-    let python = crate::platforms::python_binary();
-    let out = std::process::Command::new(python)
-        .args(["-c", "import sys; print(sys.implementation.name, sys.version_info.major, sys.version_info.minor)"])
-        .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
+/// Checks that an interpreter is CPython with the target major and minor version.
+///
+/// # Errors
+/// Returns a validation error if the bounded probe fails or the identity differs.
+pub fn verify_python_identity(
+    python: &str,
+    env: &rustc_hash::FxHashMap<String, String>,
+    version: &pep440_rs::Version,
+) -> Result<()> {
+    let fail = |detail: String| Error::validation(detail, Stage::Validation);
+    let release = version.release();
+    if release.len() < 2 {
+        return Err(fail("target Python version has no minor release".to_string()));
     }
-    let text = String::from_utf8_lossy(&out.stdout);
-    let mut parts = text.split_whitespace();
-    Some((parts.next()?.to_string(), parts.next()?.parse().ok()?, parts.next()?.parse().ok()?))
+    let required = format!("CPython {}.{}", release[0], release[1]);
+    let command = vec![
+        python.to_string(), "-I".to_string(), "-c".to_string(),
+        "import sys; print(sys.implementation.name, sys.version_info.major, sys.version_info.minor)".to_string(),
+    ];
+    let output = crate::process_policy::run_capture(&command, None, env, None, 10)
+        .map_err(|_| fail(format!("validation requires {required}; could not probe interpreter")))?;
+    if !output.success() {
+        return Err(fail(format!("validation requires {required}; could not probe interpreter")));
+    }
+    let parts: Vec<_> = output.stdout.split_whitespace().collect();
+    match parts.as_slice() {
+        [implementation, major, minor] if *implementation == "cpython"
+            && major.parse::<u64>().ok() == Some(release[0])
+            && minor.parse::<u64>().ok() == Some(release[1]) => Ok(()),
+        [implementation, major, minor] => Err(fail(format!("validation requires {required}; current interpreter is {implementation} {major}.{minor}"))),
+        _ => Err(fail(format!("validation requires {required}; could not probe interpreter"))),
+    }
 }
 
 pub fn validate_wheel(
@@ -822,11 +819,17 @@ mod tests {
     }
 
     fn host_target() -> Option<Target> {
-        let (implementation, major, minor) = probe_running_python()?;
-        if implementation != "cpython" {
-            return None;
-        }
-        Target::new(&format!("{major}.{minor}"), &local_platform()?).ok()
+        let python = crate::platforms::python_binary();
+        let env = crate::process_policy::uv_environment(None);
+        let command = vec![python.clone(), "-I".to_string(), "-c".to_string(), "import sys; print(sys.version_info.major, sys.version_info.minor)".to_string()];
+        let out = crate::process_policy::run_capture(&command, None, &env, None, 10).ok()?;
+        if !out.success() { return None; }
+        let text = out.stdout;
+        let mut parts = text.split_whitespace();
+        let version = format!("{}.{}", parts.next()?, parts.next()?);
+        let target = Target::new(&version, &local_platform()?).ok()?;
+        verify_python_identity(&python, &crate::process_policy::uv_environment(None), &target.python_version).ok()?;
+        Some(target)
     }
 
     fn uv_available() -> bool {

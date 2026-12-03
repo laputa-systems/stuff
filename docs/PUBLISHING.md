@@ -586,7 +586,7 @@ coordinator check is skipped for maintenance credentials, so that mode cannot pa
 `stuff preflight registry-read --json` fetches and validates the Cargo, npm, PyPI and OCI
 public catalogs at their configured registry origins. It reports `evidence.public_read`; all four
 catalogs must identify the expected registry for the command to pass. The `STUFF_*_BASE` environment variables select remote origins; local files are never used.
-The mirror operation also verifies pinned `uv`, the native execution boundary and the native
+The mirror operation also verifies the configured CPython minor version, pinned `uv`, the native execution boundary and the native
 repair tool using the same checks as the publisher. These host checks do not validate a particular
 package or ensure its acquisition and publication will succeed.
 

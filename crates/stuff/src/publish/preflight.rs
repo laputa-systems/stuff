@@ -168,9 +168,14 @@ pub fn run(operation: Operation, environment: &Environment) -> Report {
     };
     report.add("platform", if platform_ok { "pass" } else { "fail" }, operation.name(), platform_hint);
     if matches!(operation, Operation::PypiMirror) {
-        let python = mypypi::platforms::python_binary();
-        let ok = tool_version(&python, environment).is_some();
-        report.add("python", if ok { "pass" } else { "fail" }, "python", if ok { "Python executable is available" } else { "install the Python executable used by mypypi" });
+        let python = environment.get("PYTHON").unwrap_or("python3");
+        let source = environment.variables().map(|(key, value)| (key.to_string(), value.to_string())).collect();
+        let variables = mypypi::process_policy::uv_environment(Some(&source));
+        let ok = config.as_ref().ok().and_then(|config| {
+            let settings = super::pypi::project_settings(&config.pypi.public_base_url).ok()?;
+            mypypi::validate::verify_python_identity(python, &variables, &settings.python_version).ok()
+        }).is_some();
+        report.add("python", if ok { "pass" } else { "fail" }, "python", if ok { "configured CPython version is available" } else { "install the configured CPython version used by mypypi" });
         if mypypi::process_policy::preflight_interrupted() { return report; }
         let uv = tool_version("uv", environment);
         let uv_ok = uv.as_deref().is_some_and(uv_version_matches);
@@ -320,6 +325,32 @@ mod tests {
         assert!(uv_version_matches(&output));
         assert!(!uv_version_matches("uv 0.0.0"));
         assert!(tool_version("/does/not/exist", &env).is_none());
+    }
+
+    #[test]
+    fn mirror_preflight_requires_configured_cpython_but_wheel_does_not() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let python = dir.path().join("python");
+        let expected = super::super::pypi::project_settings("https://pypi.example.test").unwrap().python_version;
+        let release = expected.release();
+        for (identity, status) in [
+            (format!("cpython {} {}", release[0], release[1]), "pass"),
+            (format!("pypy {} {}", release[0], release[1]), "fail"),
+            (format!("cpython {} {}", release[0], release[1] + 1), "fail"),
+        ] {
+            std::fs::write(&python, format!("#!/bin/sh\nif [ \"$1\" = --version ]; then echo Python; else echo '{identity}'; fi\n")).unwrap();
+            std::fs::set_permissions(&python, std::fs::Permissions::from_mode(0o700)).unwrap();
+            let env = Environment::from_pairs([
+                ("STUFF_CONFIG_HOME", dir.path().to_str().unwrap()),
+                ("PYTHON", python.to_str().unwrap()),
+                ("PATH", "/usr/bin:/bin"),
+            ]);
+            let report = run(Operation::PypiMirror, &env);
+            assert!(report.checks.iter().any(|check| check.name == "python" && check.status == status), "{identity}");
+            let wheel = run(Operation::PypiWheel, &env);
+            assert!(!wheel.checks.iter().any(|check| check.name == "python"));
+        }
     }
 
     #[test]
