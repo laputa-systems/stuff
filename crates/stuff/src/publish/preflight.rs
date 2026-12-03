@@ -155,6 +155,7 @@ pub fn run(operation: Operation, environment: &Environment) -> Report {
         (Ok(config), _) => super::pypi::project_settings(&config.pypi.public_base_url).is_ok(),
         (Err(_), _) => false,
     };
+    if mypypi::process_policy::preflight_interrupted() { return report; }
     let platform_hint = if platform_ok {
         "host prerequisite check succeeded"
     } else {
@@ -168,11 +169,14 @@ pub fn run(operation: Operation, environment: &Environment) -> Report {
         let python = mypypi::platforms::python_binary();
         let ok = tool_version(&python, environment).is_some();
         report.add("python", if ok { "pass" } else { "fail" }, "python", if ok { "Python executable is available" } else { "install the Python executable used by mypypi" });
+        if mypypi::process_policy::preflight_interrupted() { return report; }
         let uv = tool_version("uv", environment);
         let uv_ok = uv.as_deref().is_some_and(uv_version_matches);
         report.add("uv", if uv_ok { "pass" } else { "fail" }, "uv", if uv_ok { "pinned uv version is available" } else { "install the uv version pinned by mypypi" });
+        if mypypi::process_policy::preflight_interrupted() { return report; }
         let sandbox = mypypi::sandbox::require_working_boundary().is_ok();
         report.add("sandbox", if sandbox { "pass" } else { "fail" }, "native validation", if sandbox { "native execution boundary is available" } else { "enable the mypypi execution boundary on this host" });
+        if mypypi::process_policy::preflight_interrupted() { return report; }
         let repair = config.as_ref().ok().and_then(|config| {
             let settings = super::pypi::project_settings(&config.pypi.public_base_url).ok()?;
             let platform = mypypi::validate::local_platform()?;
@@ -183,6 +187,7 @@ pub fn run(operation: Operation, environment: &Environment) -> Report {
         }).is_some();
         report.add("repair", if repair { "pass" } else { "fail" }, "native wheel repair", if repair { "native repair tool is available" } else { "provision the mypypi repair tool and its prerequisites" });
     }
+    if mypypi::process_policy::preflight_interrupted() { return report; }
     if let Some(bucket) = &report.bucket {
         if let Ok(credentials) = super::r2::credentials::resolve(environment, bucket) {
             report.origin = safe_origin(&credentials.endpoint);
@@ -201,6 +206,7 @@ pub fn run(operation: Operation, environment: &Environment) -> Report {
         Ok(None) => report.add("coordinator", "skipped", registry.as_str(), "configure the publishing service to verify the coordinator"),
         Err(_) => report.add("coordinator", "fail", registry.as_str(), "repair publishing service credentials"),
     }
+    if mypypi::process_policy::preflight_interrupted() { return report; }
     if let Some(bucket) = report.bucket.clone() {
         let (status, hint) = match super::r2::credentials::resolve(environment, &bucket) {
             Err(_) => ("fail", "publishing credentials are missing or invalid; configure the publishing service"),
@@ -240,6 +246,7 @@ fn registry_read(environment: &Environment) -> Report {
         ("pypi", "STUFF_PYPI_BASE", DEFAULT_PYPI_ORIGIN, stuff_catalog::Registry::Pypi),
         ("oci", "STUFF_OCI_BASE", DEFAULT_OCI_ORIGIN, stuff_catalog::Registry::Oci),
     ] {
+        if mypypi::process_policy::preflight_interrupted() { return report; }
         let origin = environment.get(variable).unwrap_or(default);
         let target = safe_origin(origin).unwrap_or_else(|| "invalid origin".to_string());
         let ok = safe_origin(origin).is_some()

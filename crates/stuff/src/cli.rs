@@ -838,7 +838,7 @@ const HELP_COMMANDS: &[HelpCommand] = &[
     HelpCommand { command: Command::Ls, registry: None, arguments: "[OPTIONS]", description: "List registry packages.", example: "stuff ls --registry npm --versions" },
     HelpCommand { command: Command::Search, registry: None, arguments: "QUERY [OPTIONS]", description: "Search package names; QUERY is required.", example: "stuff search example --registry npm" },
     HelpCommand { command: Command::Diff, registry: None, arguments: "BEFORE AFTER [OPTIONS]", description: "Compare two required catalog paths.", example: "stuff diff before.json after.json" },
-    HelpCommand { command: Command::Preflight, registry: None, arguments: "OPERATION [--json]", description: "Check authenticated publishing prerequisites without writes.", example: "stuff preflight publish-cargo --json" },
+    HelpCommand { command: Command::Preflight, registry: None, arguments: "OPERATION [--json]", description: "Check publishing prerequisites without writes. Ctrl-C stops after the current bounded operation; a second forces exit. Exit preserves the signal.", example: "stuff preflight publish-cargo --json" },
     HelpCommand { command: Command::Doctor, registry: None, arguments: "[OPTIONS]", description: "Check registry health.", example: "stuff doctor --registry npm --sample-artifacts" },
     HelpCommand { command: Command::Render, registry: None, arguments: "[OPTIONS]", description: "Render the catalog; an output path is required.", example: "stuff render --output catalog.html" },
     HelpCommand { command: Command::Publish, registry: None, arguments: "REGISTRY [OPTIONS]", description: "Publish to a registry using one of the modes below.", example: "stuff publish mirror" },

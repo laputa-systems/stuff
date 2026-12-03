@@ -588,3 +588,7 @@ catalogs must identify the expected registry for the command to pass. The `STUFF
 The mirror operation also verifies pinned `uv`, the native execution boundary and the native
 repair tool using the same checks as the publisher. These host checks do not validate a particular
 package or ensure its acquisition and publication will succeed.
+
+Preflight stops on interrupt or termination after its current bounded operation and terminates
+the active prerequisite probe. Probe children inherit the caller's process group so an outer
+deadline can terminate the whole group. Publication subprocesses retain their existing groups.
