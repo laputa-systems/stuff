@@ -397,6 +397,29 @@ COPY --from=build-cargo-april /out/cargo /cargo
 COPY --from=build-cargo-april /out/rebuilt-version /rebuilt-version
 COPY --from=build-cargo-april /out/cargo-runtime-libraries /cargo-runtime-libraries
 
+FROM build-rustls AS build-curl-notices
+ADD --checksum=sha256:8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5 https://curl.se/download/curl-8.23.0.tar.xz /curl-source.tar.xz
+ADD --checksum=sha256:6bff80327c89ecd68990c34150dbcb388afaa2191938e18be0e2d5eddf0bae1f https://codeload.github.com/laputa-systems/libssh2/tar.gz/891fed4e00b47940f63b9703dc715cab315aa3f4 /ssh-source.tar.gz
+ADD --checksum=sha256:5dcb3b9604cf326ae46f395ec4f5fa2b7dafaa3eddcdff896fa63344a778fb01 https://codeload.github.com/laputa-systems/libgit2/tar.gz/2d3712b1645f20bf50ea5bb03b4f07679bc5ef05 /git-source.tar.gz
+COPY collect-curl-notices.py /collect-curl-notices.py
+RUN tar -xJf /curl-source.tar.xz -C /build curl-8.23.0/COPYING \
+    && mkdir /bridge /git \
+    && tar -xzf /ssh-source.tar.gz -C /bridge --strip-components=1 \
+    && tar -xzf /git-source.tar.gz -C /git --strip-components=1 \
+    && cd /build/rustls-ffi \
+    && target="$(rustc --print host-tuple)" \
+    && cargo metadata --locked --format-version 1 --no-default-features --features graviola \
+        --filter-platform "$target" > /build/rustls-metadata.json \
+    && cd /bridge/graviola-bridge \
+    && cargo tree --locked --target "$target" -e normal --prefix none --format '{p}' > /build/ssh-tree \
+    && cargo metadata --locked --format-version 1 --filter-platform "$target" > /build/ssh-metadata.json \
+    && python3 /collect-curl-notices.py /build/rustls-metadata.json /build/rustls-tree \
+        /build/rustls-ffi/Cargo.lock /build/ssh-metadata.json /build/ssh-tree \
+        /bridge/graviola-bridge/Cargo.lock /build/curl-8.23.0/COPYING /bridge/COPYING /git/COPYING /out-notices
+
+FROM scratch AS curl-notice-artifacts
+COPY --from=build-curl-notices /out-notices /
+
 FROM bootstrap-rust AS release-toolchain
 RUN --mount=from=build-cargo,source=/out/cargo,target=/new-cargo \
     destination="$(rustup which cargo)" && install -m755 /new-cargo "$destination"
