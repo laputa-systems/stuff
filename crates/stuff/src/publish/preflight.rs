@@ -59,26 +59,52 @@ pub struct Report {
 }
 
 impl Report {
-    pub fn ready(&self) -> bool { self.checks.iter().all(|check| check.status == "pass") }
+    pub fn ready(&self) -> bool {
+        self.checks.iter().all(|check| check.status == "pass")
+    }
+
     fn add(&mut self, name: &'static str, status: &'static str, target: impl Into<String>, hint: &'static str) {
         self.checks.push(Check { name, status, target: target.into(), hint });
     }
+
     pub fn json(&self) -> String {
         let bucket = self.bucket.as_deref().map(quote).unwrap_or_else(|| "null".into());
         let origin = self.origin.as_deref().map(quote).unwrap_or_else(|| "null".into());
-        let checks = self.checks.iter().map(|c| format!("{{\"name\":{},\"status\":{},\"target\":{},\"hint\":{}}}", quote(c.name), quote(c.status), quote(&c.target), quote(c.hint))).collect::<Vec<_>>().join(",");
-        let observed_at = SystemTime::now().duration_since(UNIX_EPOCH).map(|duration| duration.as_secs().to_string()).unwrap_or_else(|_| "null".into());
-        let authenticated = self.checks.iter().filter(|check| ["config", "coordinator", "gateway"].contains(&check.name)).all(|check| check.status == "pass");
+        let checks = self.checks.iter().map(|check| {
+            format!(
+                "{{\"name\":{},\"status\":{},\"target\":{},\"hint\":{}}}",
+                quote(check.name), quote(check.status), quote(&check.target), quote(check.hint),
+            )
+        }).collect::<Vec<_>>().join(",");
+        let observed_at = SystemTime::now().duration_since(UNIX_EPOCH)
+            .map(|duration| duration.as_secs().to_string())
+            .unwrap_or_else(|_| "null".into());
+        let authenticated = self.checks.iter()
+            .filter(|check| ["config", "coordinator", "gateway"].contains(&check.name))
+            .all(|check| check.status == "pass");
         let (registry, evidence, passed) = if self.operation == Operation::RegistryRead {
             ("all", "public_read", self.ready())
         } else {
             (self.operation.registry().as_str(), "authenticated_read", authenticated)
         };
-        format!("{{\"operation\":{},\"target\":{{\"registry\":{},\"bucket\":{},\"origin\":{}}},\"ready\":{},\"observed_at\":{},\"checks\":[{}],\"evidence\":{{{}:\"{}\",\"planning\":\"unverified\",\"write\":\"unverified\",\"roundtrip\":\"unverified\"}}}}", quote(self.operation.name()), quote(registry), bucket, origin, self.ready(), observed_at, checks, quote(evidence), if passed { "pass" } else { "fail" })
+        format!(
+            concat!(
+                "{{\"operation\":{},\"target\":{{\"registry\":{},\"bucket\":{},\"origin\":{}}},",
+                "\"ready\":{},\"observed_at\":{},\"checks\":[{}],",
+                "\"evidence\":{{{}:\"{}\",\"planning\":\"unverified\",",
+                "\"write\":\"unverified\",\"roundtrip\":\"unverified\"}}}}"
+            ),
+            quote(self.operation.name()), quote(registry), bucket, origin, self.ready(),
+            observed_at, checks, quote(evidence), if passed { "pass" } else { "fail" },
+        )
     }
+
     pub fn human(&self) -> String {
-        let mut text = format!("{}: {}\n", self.operation.name(), if self.ready() { "prerequisite checks passed" } else { "prerequisite checks failed" });
-        for c in &self.checks { text.push_str(&format!("  {} {} ({}): {}\n", c.status, c.name, c.target, c.hint)); }
+        let state = if self.ready() { "prerequisite checks passed" } else { "prerequisite checks failed" };
+        let mut text = format!("{}: {state}\n", self.operation.name());
+        for check in &self.checks {
+            text.push_str(&format!("  {} {} ({}): {}\n", check.status, check.name, check.target, check.hint));
+        }
         text.push_str("  planning: unverified\n  write: unverified\n  roundtrip: unverified\n");
         text
     }
