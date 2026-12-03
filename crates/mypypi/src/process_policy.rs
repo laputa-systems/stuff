@@ -373,6 +373,32 @@ fn decode(captured: &[u8]) -> String {
     String::from_utf8_lossy(captured).into_owned()
 }
 
+struct PreflightGroup {
+    guard: std::process::Child,
+}
+
+impl PreflightGroup {
+    fn start() -> std::result::Result<Self, RunError> {
+        use std::os::unix::process::CommandExt as _;
+        let guard = Command::new("/bin/sh")
+            .args(["-c", "IFS= read -r unused; kill -KILL 0"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .process_group(0)
+            .spawn()
+            .map_err(|error| RunError::Spawn(error.to_string()))?;
+        Ok(Self { guard })
+    }
+}
+
+impl Drop for PreflightGroup {
+    fn drop(&mut self) {
+        drop(self.guard.stdin.take());
+        let _ = self.guard.wait();
+    }
+}
+
 pub fn run_capture(
     command: &[String],
     cwd: Option<&Path>,
@@ -395,7 +421,12 @@ pub fn run_capture(
     use std::os::unix::process::CommandExt as _;
     let preflight = PREFLIGHT_CANCELLATION.get().is_some();
     if preflight_interrupted() { return Err(RunError::Interrupted); }
-    if !preflight { cmd.process_group(0); }
+    let mut group = if preflight { Some(PreflightGroup::start()?) } else { None };
+    if let Some(guard) = &group {
+        cmd.process_group(guard.guard.id() as i32);
+    } else {
+        cmd.process_group(0);
+    }
     cmd.stdin(if input.is_some() { Stdio::piped() } else { Stdio::null() });
     cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());
@@ -420,6 +451,7 @@ pub fn run_capture(
         drain_available(&rx_out, &mut stdout);
         drain_available(&rx_err, &mut stderr);
         if preflight_interrupted() {
+            drop(group.take());
             let _ = child.kill();
             let _ = child.wait();
             finish_readers(&rx_out, &rx_err, &mut stdout, &mut stderr);
@@ -427,7 +459,7 @@ pub fn run_capture(
         }
         match child.try_wait().map_err(|e| RunError::Spawn(e.to_string()))? {
             Some(status) => {
-                if !preflight { terminate_group(child.id()); }
+                if preflight { drop(group.take()); } else { terminate_group(child.id()); }
                 finish_readers(&rx_out, &rx_err, &mut stdout, &mut stderr);
                 return Ok(Captured {
                     status_code: status.code().unwrap_or(-1),
@@ -438,6 +470,7 @@ pub fn run_capture(
             None => {
                 if Instant::now() >= deadline {
                     if preflight {
+                        drop(group.take());
                         let _ = child.kill();
                         let _ = child.wait();
                     } else {
@@ -484,6 +517,26 @@ mod tests {
 
     fn test_env() -> FxHashMap<String, String> {
         [("PATH".to_string(), "/usr/bin:/bin".to_string())].into_iter().collect()
+    }
+
+    #[test]
+    fn failed_preflight_probe_launch_reaps_its_guard() {
+        use std::os::unix::process::CommandExt as _;
+        let guard = PreflightGroup::start().unwrap();
+        let pid = guard.guard.id();
+        let result = Command::new("/no-such-preflight-probe")
+            .process_group(pid as i32)
+            .spawn();
+        assert!(result.is_err());
+        drop(guard);
+        let alive = Command::new("/bin/kill")
+            .args(["-0", &pid.to_string()])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .unwrap()
+            .success();
+        assert!(!alive);
     }
 
     #[test]
