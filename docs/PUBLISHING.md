@@ -516,8 +516,9 @@ use this authority. Immutable uploads stream through the authenticated S3 gatewa
 including multipart requests, under the renewable writer lease. The gateway
 refuses direct `current` writes, immutable replacement and arbitrary deletion.
 GC retires exact object versions before deletion, so a delayed deletion cannot
-remove a later upload of the same content. The store's root and application
-backend keys remain on the runtime host.
+remove a later upload of the same content. For a single-part immutable upload,
+a create-only conflict is accepted only after the existing object matches every
+local byte; different or unreadable content stops publication. The store's root and application backend keys remain on the runtime host.
 
 ## Coordinated publishing service
 

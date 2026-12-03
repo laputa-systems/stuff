@@ -265,6 +265,62 @@ impl R2Client {
         Ok(etag)
     }
 
+    pub(crate) fn put_immutable_object(
+        &self,
+        bucket: &str,
+        key: &str,
+        body: &[u8],
+        content_type: &str,
+        condition: Precondition,
+    ) -> Result<(), PublishError> {
+        match self.put_object(bucket, key, body, content_type, condition) {
+            Ok(_) => Ok(()),
+            Err(PublishError::Conflict(_)) => self.verify_existing_object(bucket, key, body),
+            Err(error) => Err(error),
+        }
+    }
+
+    fn verify_existing_object(&self, bucket: &str, key: &str, expected: &[u8]) -> Result<(), PublishError> {
+        let request = RawRequest {
+            method: "GET",
+            bucket,
+            key,
+            query: Vec::new(),
+            body: &[],
+            content_type: None,
+            extra_headers: Vec::new(),
+        };
+        let (url, http_request) = self.build_http_request(&request)?;
+        let mut response = self.http.request_with_timeout(http_request, Some(self.request_timeout))
+            .map_err(|error| PublishError::Transport(format!("GET {url}: {error}")))?;
+        let status = response.status().as_u16();
+        if status != 200 {
+            self.check_status(&RawResponse { status, headers: Vec::new(), body: Vec::new() }, &format!("GET {bucket}/{key}"))?;
+            return Err(PublishError::Integrity(format!("GET {bucket}/{key}: expected HTTP 200, got {status}")));
+        }
+        response.body_mut().set_read_timeout(Some(self.request_timeout))
+            .map_err(|error| PublishError::Transport(format!("GET {url}: {error}")))?;
+        let conflict = || PublishError::Conflict(format!("immutable object differs: {bucket}/{key}"));
+        let mut offset = 0_usize;
+        let mut buffer = [0_u8; 65536];
+        loop {
+            let count = response.body_mut().read(&mut buffer)
+                .map_err(|error| PublishError::Transport(format!("GET {url}: {error}")))?;
+            if count == 0 {
+                break;
+            }
+            let end = offset.checked_add(count).ok_or_else(conflict)?;
+            if expected.get(offset..end) != Some(&buffer[..count]) {
+                return Err(conflict());
+            }
+            offset = end;
+        }
+        if offset != expected.len() {
+            return Err(conflict());
+        }
+        Ok(())
+    }
+
     pub fn list_objects_v2(&self, bucket: &str) -> Result<Vec<ListedObject>, PublishError> {
         let mut objects = Vec::new();
         let mut token: Option<String> = None;

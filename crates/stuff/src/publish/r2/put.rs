@@ -161,7 +161,7 @@ pub fn sync(
             PutAction::Skip => report.skipped.push(entry.key.clone()),
             PutAction::Conflict => unreachable!("conflicts were rejected before upload"),
             PutAction::Put => {
-                upload_single(client, site, bucket, &entry.key)?;
+                upload_single(client, site, bucket, &entry.key, options.repair)?;
                 report.uploaded.push(entry.key.clone());
             }
             PutAction::Multipart => {
@@ -215,7 +215,7 @@ fn upload_key(
         upload_multipart(client, site, bucket, key, options)?;
         report.multipart.push(key.to_string());
     } else {
-        upload_single(client, site, bucket, key)?;
+        upload_single(client, site, bucket, key, options.repair)?;
     }
     report.uploaded.push(key.to_string());
     Ok(())
@@ -226,12 +226,14 @@ fn upload_single(
     site: &Path,
     bucket: &str,
     key: &str,
+    repair: bool,
 ) -> Result<(), PublishError> {
     let path = site_path(site, key)?;
     let body = std::fs::read(&path).map_err(|error| {
         PublishError::Integrity(format!("could not read {}: {error}", path.display()))
     })?;
-    client.put_object(bucket, key, &body, content_type(key), Precondition::None)?;
+    let condition = if repair { Precondition::None } else { Precondition::IfNoneMatchAny };
+    client.put_immutable_object(bucket, key, &body, content_type(key), condition)?;
     Ok(())
 }
 

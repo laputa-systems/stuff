@@ -375,7 +375,7 @@ pub fn execute_with_concurrency(
             UploadPhaseKind::Objects => concurrency,
         };
         map_bounded(phase.entries, limit, |entry| match entry.action {
-            PutAction::Put => upload_single(client, site, bucket, entry),
+            PutAction::Put => upload_single(client, site, bucket, entry, options.repair),
             PutAction::Multipart => upload_multipart(client, site, bucket, entry, options.part_size),
             PutAction::Skip | PutAction::Conflict => Ok(()),
         })?;
@@ -637,18 +637,20 @@ fn upload_single(
     site: &Path,
     bucket: &str,
     entry: &PlanEntry,
+    repair: bool,
 ) -> Result<(), PublishError> {
     let kind = put::content_type(&entry.key);
+    let condition = if repair { Precondition::None } else { Precondition::IfNoneMatchAny };
     match &entry.payload {
         Payload::File(relative) => {
             let path = site.join(relative);
             let body = std::fs::read(&path).map_err(|error| {
                 PublishError::Integrity(format!("could not read {}: {error}", path.display()))
             })?;
-            client.put_object(bucket, &entry.key, &body, kind, Precondition::None)?;
+            client.put_immutable_object(bucket, &entry.key, &body, kind, condition)?;
         }
         Payload::Memory(body) => {
-            client.put_object(bucket, &entry.key, body, kind, Precondition::None)?;
+            client.put_immutable_object(bucket, &entry.key, body, kind, condition)?;
         }
     }
     Ok(())

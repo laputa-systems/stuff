@@ -260,3 +260,65 @@ fn conflicting_immutable_bytes_are_refused_unless_repair() {
     assert_eq!(report.uploaded, keys);
     assert_eq!(state_body(&fake, "catalog.json"), b"local");
 }
+
+#[test]
+fn immutable_single_put_recovers_from_412_only_for_identical_bytes() {
+    use stuff::publish::r2::sync::{self, Payload, PlanEntry, SitePlan};
+
+    for (stored, succeeds) in [(b"same bytes".as_slice(), true), (b"other data".as_slice(), false)] {
+        let fake = FakeS3::start_verified();
+        let client = client(&fake);
+        let site = tempfile::tempdir().unwrap();
+        let key = "generations/g1/crates-io/pr/im/primal-check";
+        let body = b"same bytes";
+        let plan = SitePlan {
+            generation: "g1".to_string(),
+            entries: vec![PlanEntry {
+                key: key.to_string(),
+                size: body.len() as u64,
+                action: PutAction::Put,
+                payload: Payload::Memory(body.to_vec()),
+            }],
+            aliases: Vec::new(),
+        };
+        fake.seed("bucket", key, stored, "application/octet-stream");
+        fake.inject_failures(1, 412, "0");
+        let result = sync::execute_with_concurrency(&client, site.path(), "bucket", &plan, &UploadOptions::default(), 1);
+        assert_eq!(result.is_ok(), succeeds, "{result:?}");
+        assert_eq!(state_body(&fake, key), stored);
+        if !succeeds {
+            assert_eq!(result.unwrap_err().exit_code(), 3);
+        }
+    }
+}
+
+#[test]
+fn immutable_single_put_never_overwrites_a_concurrent_object() {
+    use stuff::publish::r2::sync::{self, Payload, PlanEntry, SitePlan};
+
+    for (stored, succeeds) in [(b"same bytes".as_slice(), true), (b"other data".as_slice(), false)] {
+        let fake = FakeS3::start_verified();
+        let client = client(&fake);
+        let site = tempfile::tempdir().unwrap();
+        let key = "generations/g1/concurrent";
+        let body = b"same bytes";
+        let plan = SitePlan {
+            generation: "g1".to_string(),
+            entries: vec![PlanEntry {
+                key: key.to_string(),
+                size: body.len() as u64,
+                action: PutAction::Put,
+                payload: Payload::Memory(body.to_vec()),
+            }],
+            aliases: Vec::new(),
+        };
+        fake.seed("bucket", key, stored, "application/octet-stream");
+        let result = sync::execute_with_concurrency(&client, site.path(), "bucket", &plan, &UploadOptions::default(), 1);
+        assert_eq!(result.is_ok(), succeeds, "{result:?}");
+        assert_eq!(state_body(&fake, key), stored);
+        assert!(fake.requests().iter().any(|request| request.method == "GET" && request.path == format!("/bucket/{key}")));
+        if !succeeds {
+            assert_eq!(result.unwrap_err().exit_code(), 3);
+        }
+    }
+}
