@@ -1,0 +1,8 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -56,3 +56,5 @@
+ [dependencies.libssh2-sys]
+ version = "0.3.0"
++default-features = false
++features = ["graviola"]
+ optional = true

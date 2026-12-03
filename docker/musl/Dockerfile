@@ -326,6 +326,77 @@ COPY --from=build-cargo /out/cargo /cargo
 COPY --from=build-cargo /out/rebuilt-version /rebuilt-version
 COPY --from=build-cargo /out/cargo-runtime-libraries /cargo-runtime-libraries
 
+FROM build-graviola-native AS build-april-providers
+RUN rustup toolchain install nightly-2026-04-20 --profile minimal \
+    && rustup default nightly-2026-04-20
+RUN host_libdir="$(rustc --print target-libdir)" \
+    && ln -sf /usr/lib/libgcc_s.so.1 "$host_libdir/libgcc_s.so" \
+    && ln -sf /usr/lib/libgcc_s.so.1 "$host_libdir/libgcc_s.so.1" \
+    && ln -sf /usr/lib/libc.so "$host_libdir/libc.so" \
+    && printf 'extern crate proc_macro;\n' > /tmp/april-probe.rs \
+    && rustc /tmp/april-probe.rs --crate-type proc-macro -C linker=/opt/llvm-musl/bin/clang \
+        -C link-arg=--ld-path=/opt/mold/bin/mold -C target-feature=-crt-static -o /tmp/april-probe.so \
+    && rm /tmp/april-probe.rs /tmp/april-probe.so
+RUN rm -rf /build/rustls-ffi \
+    && sh /build-rustls.sh \
+    && target="$(rustc --print host-tuple)" \
+    && CARGO_BUILD_JOBS=1 cargo build --locked --release --target "$target" -j1 \
+        --manifest-path /build/libssh2-source/graviola-bridge/Cargo.toml \
+        --target-dir /build/libssh2-april-target \
+    && install -m644 "/build/libssh2-april-target/$target/release/libgraviola_ssh2_bridge.a" \
+        /out/usr/local/lib/libgraviola_ssh2_bridge.a
+
+FROM scratch AS april-provider-artifacts
+COPY --from=build-april-providers /out/lib/librustls.a /librustls.a
+COPY --from=build-april-providers /out/usr/local/lib/libgraviola_ssh2_bridge.a /libgraviola_ssh2_bridge.a
+
+FROM build-april-providers AS build-cargo-april
+ARG CARGO_COMMIT=7ecf0285ebb408d596e4a8ac76a0980d8edb7005
+ARG CARGO_SOURCE_SHA256=0bb69e173435a071588e1a8a9ff157459130b2a88993501b1598a6e5c806a524
+ADD --checksum=sha256:${CARGO_SOURCE_SHA256} https://codeload.github.com/rust-lang/cargo/tar.gz/${CARGO_COMMIT} /cargo.tar.gz
+RUN apk add --no-cache brotli-dev=1.2.1-r0 \
+    c-ares-dev=1.34.9-r0 \
+    libidn2-dev=2.3.8-r0 \
+    libpsl-dev=0.21.5-r3 \
+    nghttp2-dev=1.70.0-r0 \
+    patch=2.8.1-r0 \
+    pkgconf=2.5.1-r0 \
+    rust-bindgen=0.72.1-r1 \
+    zlib-dev=1.4-r0 \
+    zstd-dev=1.6.0-r1
+RUN mkdir -p /cargo-source
+ADD --checksum=sha256:be8dcabbc09ece4d30a9aa983d5804203b7e2f8054a171f792deff59b56d31fa https://static.crates.io/crates/git2-curl/git2-curl-0.21.0.crate /cargo-source/git2-curl.crate
+ADD --checksum=sha256:c9b3acc4b91781bb0b3386669d325163746af5f6e4f73e6d2d630e09a35f3487 https://static.crates.io/crates/libgit2-sys/libgit2-sys-0.18.3%2B1.9.2.crate /cargo-source/libgit2-sys.crate
+ADD --checksum=sha256:94fa81ffb1fc35af08b31f0c65f2f68123f517acb234192b1ce23b92747fa0ce https://codeload.github.com/laputa-systems/ssh2-rs/tar.gz/a28a636341453f76fec15439a3fd4af887998899 /cargo-source/ssh2-rs.tar.gz
+COPY --from=build-curl /install/usr/include/curl /usr/include/curl
+COPY --from=build-curl /install/usr/lib/pkgconfig/libcurl.pc /usr/lib/pkgconfig/libcurl.pc
+COPY --from=build-curl /install/usr/bin/curl-config /usr/bin/curl-config
+COPY --from=build-curl /out/usr/lib /usr/lib
+COPY --from=build-rustls /out /usr
+COPY --from=build-graviola-native /out/usr /usr
+COPY --from=build-graviola-native /out/usr/local /usr/local
+COPY --from=build-april-providers /out/lib /usr/lib
+COPY --from=build-april-providers /out/include /usr/include
+COPY --from=build-april-providers /out/usr/local/lib/libgraviola_ssh2_bridge.a /usr/local/lib/libgraviola_ssh2_bridge.a
+RUN printf 'fn main() {}\n' > /tmp/april-provider-link.rs \
+    && rustc /tmp/april-provider-link.rs -C target-feature=-crt-static \
+        -C linker=/opt/llvm-musl/bin/clang -C link-arg=--ld-path=/opt/mold/bin/mold \
+        -C link-arg=-Wl,-u,rustls_version -L native=/usr/lib -l static=rustls \
+        -C link-arg=-Wl,-u,libssh2_graviola_aes256ctr_apply \
+        -L native=/usr/local/lib -l static=graviola_ssh2_bridge -o /tmp/april-provider-link \
+    && rm /tmp/april-provider-link.rs /tmp/april-provider-link
+COPY cargo/april/patches /cargo-manifest-patches
+COPY cargo/april/0001-native-graviola-backends.patch /cargo-manifest-patches/0001-native-graviola-backends.patch
+COPY build-cargo.sh /build-cargo.sh
+RUN --mount=type=cache,id=stuf148-april-cargo-target,target=/work/target \
+    --mount=type=cache,id=stuf148-april-cargo-registry,target=/root/.cargo/registry \
+    sh /build-cargo.sh
+
+FROM scratch AS cargo-april-artifacts
+COPY --from=build-cargo-april /out/cargo /cargo
+COPY --from=build-cargo-april /out/rebuilt-version /rebuilt-version
+COPY --from=build-cargo-april /out/cargo-runtime-libraries /cargo-runtime-libraries
+
 FROM bootstrap-rust AS release-toolchain
 RUN --mount=from=build-cargo,source=/out/cargo,target=/new-cargo \
     destination="$(rustup which cargo)" && install -m755 /new-cargo "$destination"
