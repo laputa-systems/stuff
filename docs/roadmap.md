@@ -21,7 +21,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Campaign: Project execution and publication readiness
 
-[STUF-151](../TODO.md#stuf-151--p1--gate-project-operations-on-positive-readiness-evidence) runs at P1 alongside the Graviola migration. The first milestone is an agent observing that local development is ready while a PyPI publication is blocked, with the attempted publisher never started.
+**STUF-151 completed on 2026-12-03.** The four stages below shipped alongside the Graviola migration. The isolated acceptance run covered both Cargo and PyPI.
 
 | Stage | Owner and deliverable | Acceptance |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Buildlib main at `bcc7ea3` supplies the scheduler, project environment and comma
 
 On native x86 musl with Python 3.15 and a credential-free home, `python -m buildlib check dev --json` and `check registry-read --json` passed. The four read probes used loopback servers serving the repository’s catalog fixtures. In the same environment, wheel publication reported an unavailable coordinator and failed gateway credentials. Running `exec --require publish-pypi-wheel -- touch <marker>` exited 1 and left the marker absent. Selecting a missing `UV_PROJECT_ENVIRONMENT` blocked development and left that directory absent. With valid credentials, a Cargo authenticated-read check authorized a harmless command in the project directory.
 
-The [round-trip workflow](development.md#command-reference) verified unique Cargo and wheel publications on native x86 musl. It recorded each successful lease, gateway upload, activation and public generation, ran a fresh Cargo consumer, installed and imported the wheel with a fresh uv cache, and checked both artifact digests before disposing of the isolated registry. To repeat, build `stuff` and the native Worker as described in the command reference, then run `node --test crates/stuff-worker/test/publication-roundtrip.test.mjs` with `STUFF_BIN` pointing to the built binary.
+The [round-trip workflow](development.md#command-reference) verified unique Cargo and wheel publications on native x86 musl. It recorded each successful lease, gateway upload, activation and public generation, ran a fresh Cargo consumer, installed and imported the wheel with a fresh uv cache, and checked both artifact digests before disposing of the isolated registry. Linux tests also verified that probe descendants stop after success, timeout, interrupt, termination or an outer process-group kill. All 11 process-policy tests passed with a supervisor reaping orphaned processes in the container. To repeat, build `stuff` and the native Worker as described in the command reference, then run `node --test crates/stuff-worker/test/publication-roundtrip.test.mjs` with `STUFF_BIN` pointing to the built binary.
 
 Buildlib owns scheduling and process execution. Stuff owns registry protocol and transaction semantics. Usr owns workstation reconciliation. Keep build systems and the existing Stuff publication entrypoint authoritative. The owner selected the isolated local gateway and coordinator as the acceptance target for both ecosystems. Results identify that target explicitly.
 

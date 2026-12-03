@@ -49,15 +49,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
-### STUF-151 · P1 · Gate project operations on positive readiness evidence
-
-- **Area:** Fleet development and registry publishing
-- **Where:** docs/roadmap.md#campaign-project-execution-and-publication-readiness, crates/stuff/src/doctor.rs, crates/stuff/src/publish/service.rs, laputa-systems/buildlib and joshuarli/usr tools/sync/dag.py
-- **Problem:** Public registry health can succeed when publication authority is unavailable. Environment checks and the command currently have no shared execution context or enforceable dependency contract.
-- **Recommendation:** Deliver the four roadmap stages. Prove local development works offline, required publishing checks block without authenticated evidence, and isolated Cargo and PyPI round trips use the gateway, coordinator and fresh clients.
-- **Fix with:** architect
-- **Effort:** L
-
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
 - **Area:** Fleet · frontend dependencies
