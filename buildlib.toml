@@ -1,0 +1,60 @@
+[project]
+tools = []
+jobs = 2
+
+[profiles.dev]
+checks = ["cargo-workspace", "fleet-catalog"]
+
+[checks.cargo-workspace]
+command = ["cargo", "metadata", "--locked", "--offline", "--no-deps", "--format-version", "1"]
+hint = "Use the pinned Rust toolchain and check the workspace manifests."
+level = "configuration"
+
+[checks.fleet-catalog]
+command = ["uv", "run", "--offline", "--no-sync", "repomod", "tools", "substitute", "git"]
+hint = "Prepare the repository's Python 3.15 environment with uv sync, then check the fleet tool catalog."
+level = "configuration"
+
+[profiles.registry-read]
+checks = ["registry-read"]
+
+[profiles.publish-cargo]
+checks = ["publish-cargo"]
+
+[profiles.publish-pypi-wheel]
+checks = ["publish-pypi-wheel"]
+
+[profiles.publish-pypi-mirror]
+checks = ["publish-pypi-mirror"]
+
+[checks.registry-read]
+kind = "native"
+native_operation = "registry-read"
+command = ["stuff", "preflight", "registry-read", "--json"]
+level = "public_read"
+timeout = 60
+hint = "Check the public registry origins and their active catalogs."
+
+[checks.publish-cargo]
+kind = "native"
+native_operation = "publish-cargo"
+command = ["stuff", "preflight", "publish-cargo", "--json"]
+level = "authenticated_read"
+timeout = 60
+hint = "Inspect Cargo publishing configuration, credentials and access to the publishing service."
+
+[checks.publish-pypi-wheel]
+kind = "native"
+native_operation = "publish-pypi-wheel"
+command = ["stuff", "preflight", "publish-pypi-wheel", "--json"]
+level = "authenticated_read"
+timeout = 60
+hint = "Inspect PyPI publishing configuration, credentials and access to the publishing service."
+
+[checks.publish-pypi-mirror]
+kind = "native"
+native_operation = "publish-pypi-mirror"
+command = ["stuff", "preflight", "publish-pypi-mirror", "--json"]
+level = "authenticated_read"
+timeout = 60
+hint = "Inspect PyPI publishing access and the mirror toolchain for this environment."
