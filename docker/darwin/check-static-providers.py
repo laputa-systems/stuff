@@ -23,8 +23,7 @@ def command(args: list[str], env: dict[str, str] | None = None) -> str:
 
 
 def symbols(archive: Path, undefined: bool) -> set[str]:
-    args = ["nm", "-u" if undefined else "-g", str(archive)]
-    output = command(args)
+    output = command(["nm", "-arch", "arm64", "-g", str(archive)])
     kind = "U" if undefined else "[TDBS]"
     pattern = re.compile(rf"(?:^|\s){kind}\s+_?([A-Za-z][A-Za-z0-9_]*)$")
     return {match.group(1) for line in output.splitlines() if (match := pattern.search(line))}
