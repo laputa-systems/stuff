@@ -19,6 +19,19 @@ This is the single plan for this repository: all current and future work, and th
 - **Other consumers and foundations.** Hold substitute-provider pins and leave Nanoshop #1 open for baseline repairs. Keep Crabc #14 source-only until native ARM VM work resumes. After the shared producers, resume the [foundation queue](#foundation-work-queue) and preserve the remaining fleet consumer gates in STUF-148 and the previous accepted record.
 - **Checkout audit.** Foreign Stuff worktrees `ci-snapshot-regression`, `iac-13-stuff` and `optional-xcode-ci`, and unrelated branches `archive/stuff-2026-11-30` and `feat/ghapi`, belong to other work. They were preserved outside this closeout. The December 2 closeout retired the Stuff campaign worktrees.
 
+## Campaign: Project execution and publication readiness
+
+[STUF-151](../TODO.md#stuf-151--p1--gate-project-operations-on-positive-readiness-evidence) runs at P1 alongside the Graviola migration. The first milestone is an agent observing that local development is ready while a PyPI publication is blocked, with the attempted publisher never started.
+
+| Stage | Owner and deliverable | Acceptance |
+| --- | --- | --- |
+| 1 | Stuff exposes native read-only publication preflight for Cargo, prepared wheels and PyPI mirroring. It uses the publisher’s credential loader, gateway and coordinator. | Missing or invalid credentials, an unreachable authority or a skipped required check block the operation. Authenticated inspection, proposal validation, writes and client consumption each have distinct evidence. The command runs during independent registry recovery. |
+| 2 | Buildlib shares a standard-library scheduler with usr. Readiness respects prerequisite completion, bounded workers, resource exclusion and subprocess deadlines. Usr keeps its existing reconciliation semantics and an offline bootstrap copy with traceable provenance. | Failed prerequisites block descendants and identify the root cause. Independent checks can overlap. A timeout terminates and reaps the subprocess group. Fresh usr checkouts can run plan, doctor and links offline. |
+| 3 | Buildlib resolves the working directory, environment and locked tool paths once per invocation. Its check command reports machine-readable results. Its exec command requires a named profile before launching the supplied argument vector. Stuff supplies dev, registry-read and the three publication profiles. | Check and command observe the same context. Empty, unsupported and skipped requirements cannot authorize execution. Reports identify operation, target, evidence level, time, duration and remediation without disclosing secrets. A second invocation rechecks remote state. |
+| 4 | Stuff drives normal publication of unique Cargo and prepared-wheel fixtures to a designated test target, then verifies the payload through native clients with fresh caches. | Record the target, lease, upload, activation, client retrieval and artifact verification. Exercise supported cleanup or retention. Live production acceptance requires evidence from the corresponding target and operation. |
+
+Buildlib owns scheduling and process execution. Stuff owns registry protocol and transaction semantics. Usr owns workstation reconciliation. Keep build systems and the existing Stuff publication entrypoint authoritative. A loopback service can qualify the workflow while a separately designated target is required to establish live permissions.
+
 ## Charter
 
 Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fleet work. Sync first and preserve canonical checkouts and user data. Use each repository's current instructions, existing checks and tiered setup. Record local and hosted evidence separately. Do not treat unavailable runners or declarations as passing runtime proof. [TODO.md](../TODO.md) owns deferred tickets.

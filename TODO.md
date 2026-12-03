@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 151
+Next: 152
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -47,6 +47,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The shared musl image and ordinary qualification still install OpenSSL, and Alpine has already retired pinned OpenSSL packages and broken fleet builds (STUF-119). The owner has queued this migration for immediate work.
 - **Recommendation:** In Big-pile-of-zig, replace the ordinary OpenSSL CLI peers with an independent rustls peer and preserve TLS 1.2, mutual TLS, ALPN, and alert assertions before removing the installs. Then audit actual target and feature graphs, image package closure, and shipped binaries for dynamic and static OpenSSL, and migrate shared producers before their consumers using python-build and CMake-build as precedents. Keep OpenSSL comparisons isolated in explicit reference workflows. Temporarily exempt node-build and the OpenSSL bundled in its Node artifact. Tansu’s pinned WebKit r2388 and the OpenSSL it requires are also exempt. Finish when in-scope releases, owned images and ordinary CI use the owner’s `laputa-systems/graviola` fork and retain their interoperability coverage. Verify the resolved fork revision and the provider used at runtime for TLS, SSH, signing, hashing and other cryptographic operations. LibreSSL, AWS-LC, mbedTLS and GnuTLS substitutions remain open work.
 - **Fix with:** upgrade-the-world
+- **Effort:** L
+
+### STUF-151 · P1 · Gate project operations on positive readiness evidence
+
+- **Area:** Fleet development and registry publishing
+- **Where:** docs/roadmap.md#campaign-project-execution-and-publication-readiness, crates/stuff/src/doctor.rs, crates/stuff/src/publish/service.rs, laputa-systems/buildlib and joshuarli/usr tools/sync/dag.py
+- **Problem:** Public registry health can succeed when publication authority is unavailable. Environment checks and the command currently have no shared execution context or enforceable dependency contract.
+- **Recommendation:** Deliver the four roadmap stages. Prove local development works offline, required publishing checks block without authenticated evidence, and isolated Cargo and PyPI round trips use the gateway, coordinator and fresh clients.
+- **Fix with:** architect
 - **Effort:** L
 
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
