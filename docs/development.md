@@ -50,6 +50,18 @@ The server follows `current` to a generation, serves immutable `generations/` pa
 
 The native server and Worker support shared wheel/tarball aliases and npm's standard `current/<name>/-/<basename>-<version>.tgz` lookup. Metadata-only npm versions support lockfile checks for excluded platforms without hosting their artifacts; see [mynpm](../crates/mynpm/README.md#metadata-only-versions).
 
+## Check an operation before running it
+
+From the repository root, use a Python environment containing Buildlib’s project commands. The `dev` profile reads the Rust workspace manifests and exercises the fleet catalog CLI using the prepared Python environment. These checks run offline. Registry reads, Cargo publishing, prepared-wheel publishing and PyPI mirroring each have a separate profile in [buildlib.toml](../buildlib.toml).
+
+```sh
+python -m buildlib check dev --json
+python -m buildlib check publish-pypi-wheel --json
+python -m buildlib exec --require publish-pypi-wheel -- stuff publish pypi --wheel dist/example-0.1.0-py3-none-any.whl
+```
+
+The last command publishes the specified wheel once its prerequisites pass. Use the check command to inspect readiness without publishing. Each publishing profile calls the native Stuff preflight in the same working directory and environment as the requested command. Check the target and evidence in its report. Proposal validation, lease acquisition, activation and fresh-client verification occur in their respective publication steps. For registry recovery, invoke the native command directly with `stuff preflight publish-pypi-wheel --json`.
+
 ## Command reference
 
 Run these from the repository root. The main targets are `make build`, `make test`
