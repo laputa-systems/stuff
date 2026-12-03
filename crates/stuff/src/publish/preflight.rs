@@ -350,6 +350,7 @@ mod tests {
                         Err(error) => panic!("listener: {error}"),
                     }
                 };
+                socket.set_nonblocking(false).unwrap();
                 socket.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
                 let mut reader = BufReader::new(socket.try_clone().unwrap());
                 let mut request = String::new();
@@ -407,6 +408,7 @@ mod tests {
                         Err(error) => panic!("listener: {error}"),
                     }
                 };
+                socket.set_nonblocking(false).unwrap();
                 socket.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
                 let mut reader = BufReader::new(socket.try_clone().unwrap());
                 loop {
