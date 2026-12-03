@@ -155,16 +155,24 @@ pub fn run(operation: Operation, environment: &Environment) -> Report {
         (Ok(config), _) => super::pypi::project_settings(&config.pypi.public_base_url).is_ok(),
         (Err(_), _) => false,
     };
-    report.add("platform", if platform_ok { "pass" } else { "fail" }, operation.name(), match operation { Operation::Cargo | Operation::RegistryRead => "install a working cargo executable", _ => "use a supported PyPI validation host and configuration" });
+    let platform_hint = if platform_ok {
+        "host prerequisite check succeeded"
+    } else {
+        match operation {
+            Operation::Cargo | Operation::RegistryRead => "install a working cargo executable",
+            _ => "use a supported PyPI validation host and configuration",
+        }
+    };
+    report.add("platform", if platform_ok { "pass" } else { "fail" }, operation.name(), platform_hint);
     if matches!(operation, Operation::PypiMirror) {
         let python = mypypi::platforms::python_binary();
         let ok = tool_version(&python, environment).is_some();
-        report.add("python", if ok { "pass" } else { "fail" }, "python", "install the Python executable used by mypypi");
+        report.add("python", if ok { "pass" } else { "fail" }, "python", if ok { "Python executable is available" } else { "install the Python executable used by mypypi" });
         let uv = tool_version("uv", environment);
         let uv_ok = uv.as_deref().is_some_and(uv_version_matches);
-        report.add("uv", if uv_ok { "pass" } else { "fail" }, "uv", "install the uv version pinned by mypypi");
+        report.add("uv", if uv_ok { "pass" } else { "fail" }, "uv", if uv_ok { "pinned uv version is available" } else { "install the uv version pinned by mypypi" });
         let sandbox = mypypi::sandbox::require_working_boundary().is_ok();
-        report.add("sandbox", if sandbox { "pass" } else { "fail" }, "native validation", "enable the mypypi execution boundary on this host");
+        report.add("sandbox", if sandbox { "pass" } else { "fail" }, "native validation", if sandbox { "native execution boundary is available" } else { "enable the mypypi execution boundary on this host" });
         let repair = config.as_ref().ok().and_then(|config| {
             let settings = super::pypi::project_settings(&config.pypi.public_base_url).ok()?;
             let platform = mypypi::validate::local_platform()?;
@@ -173,7 +181,7 @@ pub fn run(operation: Operation, environment: &Environment) -> Report {
             let variables = mypypi::process_policy::uv_environment(Some(&source));
             mypypi::platforms::verify_repair_tool(&target, &variables).ok()
         }).is_some();
-        report.add("repair", if repair { "pass" } else { "fail" }, "native wheel repair", "provision the mypypi repair tool and its prerequisites");
+        report.add("repair", if repair { "pass" } else { "fail" }, "native wheel repair", if repair { "native repair tool is available" } else { "provision the mypypi repair tool and its prerequisites" });
     }
     if let Some(bucket) = &report.bucket {
         if let Ok(credentials) = super::r2::credentials::resolve(environment, bucket) {
@@ -236,7 +244,7 @@ fn registry_read(environment: &Environment) -> Report {
         let target = safe_origin(origin).unwrap_or_else(|| "invalid origin".to_string());
         let ok = safe_origin(origin).is_some()
             && crate::source::fetch_catalog(origin).is_ok_and(|catalog| catalog.registry == expected);
-        report.add(name, if ok { "pass" } else { "fail" }, target, "check configured remote catalog availability and identity");
+        report.add(name, if ok { "pass" } else { "fail" }, target, if ok { "remote catalog identity verified" } else { "check configured remote catalog availability and identity" });
     }
     report
 }
