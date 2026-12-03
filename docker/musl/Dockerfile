@@ -127,7 +127,7 @@ RUN case "$TARGETARCH" in \
         arm64) arch=aarch64 ;; \
         *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
     esac \
-    && curl -fsSL -o /tmp/musl.tar.gz "https://musl.libc.org/releases/musl-${MUSL_VERSION}.tar.gz" \
+    && curl -fsSL -o /tmp/musl.tar.gz "https://distfiles.alpinelinux.org/distfiles/v3.24/musl-${MUSL_VERSION}.tar.gz" \
     && echo "$MUSL_SHA256  /tmp/musl.tar.gz" | sha256sum -c - \
     && mkdir /tmp/musl-src \
     && tar -xzf /tmp/musl.tar.gz -C /tmp/musl-src --strip-components=1 \
