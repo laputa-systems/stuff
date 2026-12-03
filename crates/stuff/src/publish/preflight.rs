@@ -123,11 +123,12 @@ fn tool_version_with_timeout(program: &str, environment: &Environment, timeout_s
     let command = vec![program.to_string(), "--version".to_string()];
     let source = environment.variables().map(|(key, value)| (key.to_string(), value.to_string())).collect();
     let mut variables = mypypi::process_policy::uv_environment(Some(&source));
-    for name in ["HOME", "CARGO_HOME", "RUSTUP_HOME"] {
+    for name in ["HOME", "CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN"] {
         if let Some(value) = environment.get(name) {
             variables.insert(name.to_string(), value.to_string());
         }
     }
+    variables.insert("RUSTUP_AUTO_INSTALL".to_string(), "0".to_string());
     let result = mypypi::process_policy::run_capture(&command, None, &variables, None, timeout_secs).ok()?;
     result.success().then_some(result.stdout)
 }
@@ -312,7 +313,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().unwrap();
         let tool = dir.path().join("uv");
-        std::fs::write(&tool, format!("#!/bin/sh\n[ -z \"$STUFF_COORDINATOR_TOKEN\" ] || exit 1\nprintf 'uv {}\\n'\n", mypypi::build::UV_VERSION)).unwrap();
+        std::fs::write(&tool, format!("#!/bin/sh\n[ -z \"$STUFF_COORDINATOR_TOKEN\" ] || exit 1\n[ \"$RUSTUP_AUTO_INSTALL\" = 0 ] || exit 1\nprintf 'uv {}\\n'\n", mypypi::build::UV_VERSION)).unwrap();
         std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o700)).unwrap();
         let env = Environment::from_pairs([("PATH", "/usr/bin:/bin"), ("STUFF_COORDINATOR_TOKEN", "private")]);
         let output = tool_version(tool.to_str().unwrap(), &env).unwrap();
