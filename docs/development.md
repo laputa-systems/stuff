@@ -35,7 +35,8 @@ Optional workflows need more than this: `make smoke` (pinned npm and repair tool
 ([PUBLISHING.md](PUBLISHING.md)).
 
 The default branch's `release` workflow builds the `stuff` CLI and attaches the
-standalone executables and `SHA256SUMS` to a `release-<sha>` prerelease.
+standalone executables and `SHA256SUMS` to a `release-<sha>` prerelease. Before publication,
+it runs the isolated publication round trip with the x86-64 Linux release artifact.
 
 ## Serve a local site
 
