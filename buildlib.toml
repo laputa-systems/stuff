@@ -2,6 +2,9 @@
 tools = []
 jobs = 2
 
+[project.env]
+RUSTUP_AUTO_INSTALL = "0"
+
 [profiles.dev]
 checks = ["cargo-workspace", "fleet-catalog"]
 
@@ -10,8 +13,14 @@ command = ["cargo", "metadata", "--locked", "--offline", "--no-deps", "--format-
 hint = "Use the pinned Rust toolchain and check the workspace manifests."
 level = "configuration"
 
+[checks.uv]
+command = ["uv", "--version"]
+hint = "Install the uv version used by the repository."
+level = "configuration"
+
 [checks.fleet-catalog]
-command = ["uv", "run", "--offline", "--no-sync", "repomod", "tools", "substitute", "git"]
+needs = ["uv"]
+command = ["scripts/check-fleet-catalog"]
 hint = "Prepare the repository's Python 3.15 environment with uv sync, then check the fleet tool catalog."
 level = "configuration"
 

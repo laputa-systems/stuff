@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "${UV_PROJECT_ENVIRONMENT:-.venv}/bin/repomod" tools substitute git
