@@ -5,8 +5,10 @@ This is the single plan for this repository: all current and future work, and th
 ## Status
 
 **Resumed 2026-12-03.** On a fresh session run `uv run repomod sync --workers 2` from canonical Stuff main, then check for existing work. STUF-151 shipped. STUF-148 and FND1–FND11 remain open. The last combined qualification record used Stuff main `4ce05a4e286`; the combined fleet integration is not green. Recover the previous detailed qualification record with `git show 4ce05a4e286:docs/roadmap.md`.
-- **Docs refresh in progress.** Fleet sync completed for all 100 selected repositories. Use the [coverage table](#fleet-docs-refresh) to resume. Buildlib at `4e37d6e` is the first evaluation pilot. A clean archive with a fresh seed commit removed original history, but the control could still read the source checkout. Until a fresh solver session can demonstrate enforced isolation and audited exposure, record evaluation as blocked and retain unresolved constraints. Freeze the baseline and skill/helper revision before the nine-run single-task matrix.
-- **Readiness follow-through.** Keep STUF-151 closed. Verify the locked executable, live reporter overflow and mirror CPython identity regressions. Gate the exact Linux candidate on the isolated publication driver. Exercise a real locked-tool consumer on macOS and Linux with artifact digests and executable paths before advancing its approved wheel or action. The released wheel, approved wheel, and approved setup action begin at 0.6.0, 0.3.2 and 0.5.0 respectively.
+- **Docs refresh in progress.** Sync completed for all 100 selected repositories. The [fleet coverage table](#fleet-docs-refresh) records inventory and link-check results. Buildlib, git-build and llvm-prebuilt-musl have maintenance evidence. The Buildlib evaluation pilot has a verified writable snapshot isolated from the original checkout. Fresh solver exposure records and blinded grading remain open.
+- **Readiness hardening.** [Buildlib](https://github.com/laputa-systems/buildlib/commit/594616d3676d3598ac950769e4a29268a9b8fe7d) checks the required cached executables and kills live reporters on output overflow. Ruff, ty and 360 tests passed on macOS ARM64 with Python 3.15.1 and x86-64 musl Linux with 3.15.2. The [lifetime regression](https://github.com/laputa-systems/buildlib/commit/f2e5a99f6579c4595d241cd714ebc4bd4e0effb6) also detects a reporter that survives until timeout while returning the right diagnostic. [Stuff mirror preflight](https://github.com/laputa-systems/stuff/commit/99d88cb244263bae60a8ee44106ced78a1488e57) shares the native CPython check. Its regression passed on both targets. On macOS, Stuff passed 195 unit tests and mypypi passed 88 with three ignored. Usr’s cold-offline plan, doctor and links test passed.
+- **Publication gate.** The [release workflow](../.github/workflows/release.yml) requires the uploaded x86-64 musl candidate to pass the isolated Cargo and wheel round trip before release. A native dist build of `dec7ee02fec`, SHA-256 `c806ac46731ccbf9f76aa3350037d6a862f54dd203cdb033e44356dd22a778e4`, passed authenticated preflight, publication and fresh-client consumption. The gateway reused the verified bundle from `85e9167` with matching Worker sources. Check the [nonpublishing hosted run](https://github.com/laputa-systems/stuff/actions/runs/47231077276) for evidence on the release-built artifact.
+- **Adoption pilot.** [Stuff PR 229](https://github.com/laputa-systems/stuff/pull/229) pins Buildlib source `594616d` for the Worker. Its render-cache test and pnpm child selected the lock’s Node 26.13.1 on macOS ARM64 and x86-64 musl. Removing the isolated Linux cache executable blocked readiness with a working host Node on PATH. Check the hosted Worker job before recording CI adoption. The pilot consumes a source revision, so the released 0.6.0 wheel, approved 0.3.2 wheel and approved 0.5.0 setup action can retain their separate pins.
 - **After the docs refresh.** Qualify the packaged Python TLS fix, then rerun CMake with that exact runtime. Preserve the node-build and Tansu WebKit r2388 exceptions. No builds on the rebooted Mac or Crabc native ARM VM. Use m1-max for bounded native checks.
 - **Python and CMake.** Graviola `fix/rsa-service-compat` at `af681b3c6` and python-build `fix/graviola-rsa-service` at `0e98cc3448` passed ten ordinary HTTPS suites with rebuilt extensions. Python main’s local `385e099927` records the interrupted reference build and SHAKE checks. CMake `fix/graviola-cargo-lock` at local `23bfcba489` preserves the ARM package receipt and runner. Full x86 passed conditionally with the overlay; ARM basic, 11 network cases, size and four projects passed. Resume ARM upstream and parity, then both locked-package gates. The current owned-tools image `be78618c` carries Python release `fdb098969e`. To produce the repaired x86 package, use an isolated checkout at `0e98cc34485c44292e27b0be7e3cb4c7efc97b95` and run `python3 backend/docker-linux.py --phase all --target x86_64-unknown-linux-musl --run-dir "$PWD/.work/python-package" --jobs 1 --source-revision "$(git rev-parse HEAD)"` with a fresh run directory. Record the archive digest and the selected Python inside the CMake builder before running `python3 build.py qualify --target x86_64-unknown-linux-musl` on the matching CMake candidate.
 - **April Cargo.** Stuff `feat/cargo-graviola-april` at `21ede1c0c2b` has the recipe, exact hashes and successful isolated OCI acceptance. Laputa #8 passed five installed-guest boots. Await approval for production tag `fleet/cargo:nightly-2026-04-20-x86_64-unknown-linux-musl-paired-v1` and both mirror pins. The verified OCI layout is preserved under `~/.local/share/laputa/campaign-artifacts/stuf148/b134dcc8e5af5b66346a3ece89e5d7b4e85d76d56a94ae9e2db80b9be4a4aa04`. Verify both public blobs before pinning.
@@ -34,103 +36,109 @@ This is the single plan for this repository: all current and future work, and th
 - **Public excluded by `IGNORE`:** `joshuarli/alembic-ornaments`, `joshuarli/gdrive-fuse`, `joshuarli/genesis`, `joshuarli/goose`, `joshuarli/htmd`, `joshuarli/hypeman`, `joshuarli/iss`, `joshuarli/mc`, `joshuarli/neko`, `joshuarli/obsidian-webp-paste`, `joshuarli/smolrunners`, `joshuarli/sx`, `joshuarli/urlx`, `joshuarli/vhost-device`, `laputa-systems/libudev-zero`, `laputa-systems/llvm-clang-crabc`, `laputa-systems/musl`, `laputa-systems/swash`, `laputa-systems/wayland-rs`.
 - **Public pending tags; classify before inclusion:** `joshuarli/jstack`, `laputa-systems/apk-tools`, `laputa-systems/bun-build`, `laputa-systems/cli`, `laputa-systems/crypto`, `laputa-systems/curl`, `laputa-systems/gyp-next`, `laputa-systems/libgit2`, `laputa-systems/libkrun`, `laputa-systems/libssh2`, `laputa-systems/napi-rs`, `laputa-systems/open-orange`, `laputa-systems/password-hashes`, `laputa-systems/rivet`, `laputa-systems/rolldown`, `laputa-systems/rustup`, `laputa-systems/ssh2-rs`, `laputa-systems/wget`, `laputa-systems/ziglint`.
 
-The following 93 active public managed entries were clean when checked and passed the docs-refresh candidate inventory helper. The source revision is the checked-out HEAD, which can be a non-default branch or ahead of origin; it is not a claim of current default-branch coverage. The helper was run with Python 3.15 and the installed docs-refresh source from `~/usr` at `0a5eb29b3269`; its output is regenerable with `python3.15 ~/.agents/skills/docs-refresh/scripts/docs-refresh-audit.py inventory --root REPO`. File counts include tracked candidate documents and are discovery only: submodules, unusual paths and inline instructions still require review. No repository below is marked maintenance complete or evaluation complete by this inventory. Refresh each checkout and rerun the helper before applying the claim ledger, enforcement, link checks and blinded ablation. Buildlib has a separate pilot in progress; check its branch and evidence before doing overlapping work.
+The following 93 active public managed entries were clean when checked and passed the docs-refresh candidate inventory helper. The source revision is the checked-out HEAD, which can be a non-default branch or ahead of origin; it is not a claim of current default-branch coverage. The helper was run with Python 3.15 and the installed docs-refresh source from `~/usr` at `0a5eb29b3269`; its output is regenerable with `python3.15 ~/.agents/skills/docs-refresh/scripts/docs-refresh-audit.py inventory --root REPO`. File counts include tracked candidate documents and are discovery only: submodules, unusual paths and inline instructions still require review. No repository below is marked maintenance complete or evaluation complete by this inventory. Refresh each checkout and rerun the helper before applying the claim ledger, enforcement, link checks and blinded ablation. Buildlib’s pilot used the current default branch, as recorded below.
 
-| Public managed repository | Source HEAD | Candidate files |
-| --- | --- | ---: |
-| `joshuarli/big-pile-of-zig` | `4b5eee5a1a4d` | 5465 |
-| `joshuarli/bleep` | `0aada08ceee2` | 19 |
-| `joshuarli/crabc` | `a7ecc956454a` | 242 |
-| `joshuarli/ctrs` | `22c6795271a9` | 98 |
-| `joshuarli/defuddle-rs` | `835dbbee5510` | 359 |
-| `joshuarli/extensions` | `753900e3b8a4` | 69 |
-| `joshuarli/gh` | `ce4c629beacc` | 38 |
-| `joshuarli/ghostty` | `c40681cd36aa` | 366 |
-| `joshuarli/img` | `e8d4295826bf` | 109 |
-| `joshuarli/iphone` | `f31fafec9782` | 14 |
-| `joshuarli/ish` | `777ac4a4866e` | 89 |
-| `joshuarli/kache` | `1757c99e3ca8` | 113 |
-| `joshuarli/loc` | `0a840f0666db` | 7 |
-| `joshuarli/lz` | `2f646cb5d50d` | 9 |
-| `joshuarli/mactop` | `74fd1b380151` | 10 |
-| `joshuarli/mold` | `764c5cebae7f` | 5 |
-| `joshuarli/pi-build` | `0d971dda1e60` | 43 |
-| `joshuarli/play` | `e74609cc61b2` | 55 |
-| `joshuarli/pytest-parallel` | `e978e89242aa` | 6 |
-| `joshuarli/shadowdriver` | `e8a7efcb6682` | 155 |
-| `joshuarli/shck` | `e3a1d7741bad` | 371 |
-| `joshuarli/slsk` | `8a966e82f44c` | 18 |
-| `joshuarli/stats` | `10847138c37e` | 80 |
-| `joshuarli/swift-bylaws` | `947d498f9632` | 40 |
-| `joshuarli/syncthing` | `082e9071e93a` | 72 |
-| `joshuarli/tansu` | `0853a4b2765e` | 51 |
-| `joshuarli/tf` | `edcdc3639495` | 147 |
-| `joshuarli/toolbox` | `1d6ed2e65542` | 9 |
-| `joshuarli/usr` | `8b87f14a2326` | 292 |
-| `joshuarli/view` | `da4413be788c` | 7 |
-| `joshuarli/vpn` | `02da4c2187cf` | 4 |
-| `laputa-systems/aeneas` | `0f1789a50bde` | 59 |
-| `laputa-systems/ast-grep` | `99a41e500371` | 31 |
-| `laputa-systems/asterinas` | `fa31208da79f` | 215 |
-| `laputa-systems/bbtree` | `d1aa27e100d0` | 34 |
-| `laputa-systems/buildlib` | `0ae595af8140` | 7 |
-| `laputa-systems/cargo-mutants` | `39e346782414` | 80 |
-| `laputa-systems/ccache` | `14cda36b68ca` | 39 |
-| `laputa-systems/chromium-build` | `9a30a4003ebd` | 32 |
-| `laputa-systems/cmake-build` | `b46be2ab40ee` | 53 |
-| `laputa-systems/crabtables` | `e350a5d771d4` | 9 |
-| `laputa-systems/deser` | `b96851ba7436` | 135 |
-| `laputa-systems/diff-pretty` | `93bb28a03fab` | 13 |
-| `laputa-systems/doas-rs` | `e0a4c4c878fe` | 6 |
-| `laputa-systems/e` | `07498d6fbe2d` | 13 |
-| `laputa-systems/fastermod` | `1d915fa2cc7b` | 53 |
-| `laputa-systems/fd` | `69f5bb44689b` | 11 |
-| `laputa-systems/ffmpeg-build` | `0a69a21b0718` | 13 |
-| `laputa-systems/fz` | `c368efa426ba` | 9 |
-| `laputa-systems/git-build` | `d67bfd295908` | 3 |
-| `laputa-systems/gluon` | `bc2cf227381d` | 42 |
-| `laputa-systems/graviola` | `b48dc02fb059` | 10 |
-| `laputa-systems/harfrust` | `e5cea27a2bd9` | 28 |
-| `laputa-systems/hi-lite` | `16c7ec56dc9c` | 8 |
-| `laputa-systems/hickory-dns` | `6a39fbd49a05` | 25 |
-| `laputa-systems/jaq` | `c7062b4af600` | 12 |
-| `laputa-systems/kbvm` | `0660aac1d4d7` | 401 |
-| `laputa-systems/laputa` | `caabb6706ebb` | 136 |
-| `laputa-systems/laputa-ui-dashboard` | `282902fedc10` | 88 |
-| `laputa-systems/leveldb-rs` | `458e7ac95714` | 3 |
-| `laputa-systems/lexopt` | `e4fc4dec2879` | 3 |
-| `laputa-systems/llvm-prebuilt-musl` | `79a87118ebaa` | 8 |
-| `laputa-systems/manganese` | `e3a4d825bd89` | 289 |
-| `laputa-systems/mdevd-rs` | `c1e7d108c907` | 10 |
-| `laputa-systems/millipede` | `967e9ac23502` | 39 |
-| `laputa-systems/miniserde` | `ce856cc4f2c1` | 1 |
-| `laputa-systems/node-build` | `90fbd6655b87` | 12 |
-| `laputa-systems/oxish` | `36197cf5db21` | 5 |
-| `laputa-systems/ptytest` | `9d4a9725d224` | 14 |
-| `laputa-systems/python-build` | `385e099927d7` | 547 |
-| `laputa-systems/rage` | `8d32c3353bc3` | 36 |
-| `laputa-systems/rawzip` | `3504cf545ce6` | 10 |
-| `laputa-systems/rg` | `f812a8ec611d` | 27 |
-| `laputa-systems/rust-brotli` | `83a625f20452` | 4 |
-| `laputa-systems/rust-fontconfig` | `7e669c943598` | 4 |
-| `laputa-systems/rustix` | `7646fd4b0a47` | 8 |
-| `laputa-systems/rustls` | `2da6fd13528c` | 40 |
-| `laputa-systems/rustybench` | `0d17b0f35b4e` | 10 |
-| `laputa-systems/smolith` | `9c07f4a7e029` | 95 |
-| `laputa-systems/srv` | `04543c177d63` | 6 |
-| `laputa-systems/ssh-build` | `9aef85023dfb` | 14 |
-| `laputa-systems/stuff` | `c6c193175429` | 61 |
-| `laputa-systems/tinyland` | `3515ad8438bd` | 18 |
-| `laputa-systems/tm` | `6ba6e3273e8d` | 19 |
-| `laputa-systems/turso` | `02fa3a9c7918` | 272 |
-| `laputa-systems/vault` | `49ecb5dd50f0` | 7 |
-| `laputa-systems/voxl` | `21f194f9e446` | 8 |
-| `laputa-systems/webpki` | `7f36e1dba6a0` | 15 |
-| `laputa-systems/xsh` | `55cb5bc86efb` | 905 |
-| `laputa-systems/zig-build` | `032599f04022` | 20 |
-| `laputa-systems/zlib-rs` | `f871614bb84e` | 13 |
-| `laputa-systems/zstd-rs` | `41182f781df7` | 5 |
-| `laputa-systems/zzz` | `4926e4fde163` | 3 |
+**Pilot and repairs.** The [Buildlib audit](https://github.com/laputa-systems/buildlib/commit/98e97c1) reviewed eight Markdown files at `4e37d6e` with docs-refresh tree `af123b60`. Source-verifiable maintenance removed 334 bytes and one line. Historical mutation and external artifact claims remain provisional. [Git installation](https://github.com/laputa-systems/git-build/commit/e5d7d24) and [LLVM packaging](https://github.com/laputa-systems/llvm-prebuilt-musl/commit/46d21a2) corrections include verification evidence in their commit bodies. Git-build’s full historical claim review remains open.
+
+The Buildlib pilot exported the source with `git archive` and seeded a new repository with one commit. A negative control could still read the original checkout on the host. On Threadripper, the seed was mounted read-only in image `334e2a27ea1a` with networking disabled, no capabilities, a read-only root and a writable private tmpfs. An unprivileged process could edit its snapshot but could not read the original checkout, global usr tree or Docker socket. This verifies the filesystem control. Evaluation remains blocked until a fresh solver can run there with an auditable record of injected instructions and tool access. No A/B/C slots were scored. Retain the residual instructions and preregister the nine-slot matrix before starting solvers.
+
+The final column records `mdtool links --root REPO --json` errors across the 93 checkouts. Of these, 62 returned success and 31 need triage. The first scan reported 1,164 errors. Fixing [multiline inline-code parsing](https://github.com/joshuarli/usr/commit/de44f5d14c9abdd888bc18ea4d8f2cb6b65196a2) removed one spurious link in Asterinas. The next correction [distinguishes footnotes from reference links](https://github.com/joshuarli/usr/commit/a90e01bd66173f09c19d423e4d0486d000641a70). Both failures have regressions, and 88 embedded tests plus CLI checks passed. A fresh scan across all 93 reported 741 errors, 36 warnings and nine notes. The inventory HEAD and file count are from initial discovery; link counts are from the later replay on the canonical checkouts. Review fixtures and generated-site routes against their consumers before changing source documents.
+
+| Public managed repository | Source HEAD | Candidate files | Link errors |
+| --- | --- | ---: | ---: |
+| `joshuarli/big-pile-of-zig` | `4b5eee5a1a4d` | 5465 | 203 |
+| `joshuarli/bleep` | `0aada08ceee2` | 19 | 0 |
+| `joshuarli/crabc` | `a7ecc956454a` | 242 | 0 |
+| `joshuarli/ctrs` | `22c6795271a9` | 98 | 11 |
+| `joshuarli/defuddle-rs` | `835dbbee5510` | 359 | 4 |
+| `joshuarli/extensions` | `753900e3b8a4` | 69 | 0 |
+| `joshuarli/gh` | `ce4c629beacc` | 38 | 98 |
+| `joshuarli/ghostty` | `c40681cd36aa` | 366 | 0 |
+| `joshuarli/img` | `e8d4295826bf` | 109 | 19 |
+| `joshuarli/iphone` | `f31fafec9782` | 14 | 1 |
+| `joshuarli/ish` | `777ac4a4866e` | 89 | 2 |
+| `joshuarli/kache` | `1757c99e3ca8` | 113 | 0 |
+| `joshuarli/loc` | `0a840f0666db` | 7 | 0 |
+| `joshuarli/lz` | `2f646cb5d50d` | 9 | 0 |
+| `joshuarli/mactop` | `74fd1b380151` | 10 | 1 |
+| `joshuarli/mold` | `764c5cebae7f` | 5 | 0 |
+| `joshuarli/pi-build` | `0d971dda1e60` | 43 | 4 |
+| `joshuarli/play` | `e74609cc61b2` | 55 | 1 |
+| `joshuarli/pytest-parallel` | `e978e89242aa` | 6 | 0 |
+| `joshuarli/shadowdriver` | `e8a7efcb6682` | 155 | 1 |
+| `joshuarli/shck` | `e3a1d7741bad` | 371 | 0 |
+| `joshuarli/slsk` | `8a966e82f44c` | 18 | 1 |
+| `joshuarli/stats` | `10847138c37e` | 80 | 0 |
+| `joshuarli/swift-bylaws` | `947d498f9632` | 40 | 0 |
+| `joshuarli/syncthing` | `082e9071e93a` | 72 | 0 |
+| `joshuarli/tansu` | `0853a4b2765e` | 51 | 0 |
+| `joshuarli/tf` | `edcdc3639495` | 147 | 9 |
+| `joshuarli/toolbox` | `1d6ed2e65542` | 9 | 7 |
+| `joshuarli/usr` | `8b87f14a2326` | 292 | 0 |
+| `joshuarli/view` | `da4413be788c` | 7 | 0 |
+| `joshuarli/vpn` | `02da4c2187cf` | 4 | 0 |
+| `laputa-systems/aeneas` | `0f1789a50bde` | 59 | 1 |
+| `laputa-systems/ast-grep` | `99a41e500371` | 31 | 0 |
+| `laputa-systems/asterinas` | `fa31208da79f` | 215 | 216 |
+| `laputa-systems/bbtree` | `d1aa27e100d0` | 34 | 3 |
+| `laputa-systems/buildlib` | `0ae595af8140` | 7 | 0 |
+| `laputa-systems/cargo-mutants` | `39e346782414` | 80 | 0 |
+| `laputa-systems/ccache` | `14cda36b68ca` | 39 | 0 |
+| `laputa-systems/chromium-build` | `9a30a4003ebd` | 32 | 0 |
+| `laputa-systems/cmake-build` | `b46be2ab40ee` | 53 | 0 |
+| `laputa-systems/crabtables` | `e350a5d771d4` | 9 | 1 |
+| `laputa-systems/deser` | `b96851ba7436` | 135 | 0 |
+| `laputa-systems/diff-pretty` | `93bb28a03fab` | 13 | 0 |
+| `laputa-systems/doas-rs` | `e0a4c4c878fe` | 6 | 0 |
+| `laputa-systems/e` | `07498d6fbe2d` | 13 | 0 |
+| `laputa-systems/fastermod` | `1d915fa2cc7b` | 53 | 0 |
+| `laputa-systems/fd` | `69f5bb44689b` | 11 | 0 |
+| `laputa-systems/ffmpeg-build` | `0a69a21b0718` | 13 | 0 |
+| `laputa-systems/fz` | `c368efa426ba` | 9 | 0 |
+| `laputa-systems/git-build` | `d67bfd295908` | 3 | 0 |
+| `laputa-systems/gluon` | `bc2cf227381d` | 42 | 0 |
+| `laputa-systems/graviola` | `b48dc02fb059` | 10 | 0 |
+| `laputa-systems/harfrust` | `e5cea27a2bd9` | 28 | 1 |
+| `laputa-systems/hi-lite` | `16c7ec56dc9c` | 8 | 0 |
+| `laputa-systems/hickory-dns` | `6a39fbd49a05` | 25 | 1 |
+| `laputa-systems/jaq` | `c7062b4af600` | 12 | 0 |
+| `laputa-systems/kbvm` | `0660aac1d4d7` | 401 | 0 |
+| `laputa-systems/laputa` | `caabb6706ebb` | 136 | 3 |
+| `laputa-systems/laputa-ui-dashboard` | `282902fedc10` | 88 | 1 |
+| `laputa-systems/leveldb-rs` | `458e7ac95714` | 3 | 0 |
+| `laputa-systems/lexopt` | `e4fc4dec2879` | 3 | 0 |
+| `laputa-systems/llvm-prebuilt-musl` | `79a87118ebaa` | 8 | 0 |
+| `laputa-systems/manganese` | `e3a4d825bd89` | 289 | 47 |
+| `laputa-systems/mdevd-rs` | `c1e7d108c907` | 10 | 0 |
+| `laputa-systems/millipede` | `967e9ac23502` | 39 | 0 |
+| `laputa-systems/miniserde` | `ce856cc4f2c1` | 1 | 0 |
+| `laputa-systems/node-build` | `90fbd6655b87` | 12 | 0 |
+| `laputa-systems/oxish` | `36197cf5db21` | 5 | 0 |
+| `laputa-systems/ptytest` | `9d4a9725d224` | 14 | 0 |
+| `laputa-systems/python-build` | `385e099927d7` | 547 | 0 |
+| `laputa-systems/rage` | `8d32c3353bc3` | 36 | 0 |
+| `laputa-systems/rawzip` | `3504cf545ce6` | 10 | 29 |
+| `laputa-systems/rg` | `f812a8ec611d` | 27 | 26 |
+| `laputa-systems/rust-brotli` | `83a625f20452` | 4 | 0 |
+| `laputa-systems/rust-fontconfig` | `7e669c943598` | 4 | 0 |
+| `laputa-systems/rustix` | `7646fd4b0a47` | 8 | 0 |
+| `laputa-systems/rustls` | `2da6fd13528c` | 40 | 18 |
+| `laputa-systems/rustybench` | `0d17b0f35b4e` | 10 | 0 |
+| `laputa-systems/smolith` | `9c07f4a7e029` | 95 | 2 |
+| `laputa-systems/srv` | `04543c177d63` | 6 | 0 |
+| `laputa-systems/ssh-build` | `9aef85023dfb` | 14 | 0 |
+| `laputa-systems/stuff` | `c6c193175429` | 61 | 7 |
+| `laputa-systems/tinyland` | `3515ad8438bd` | 18 | 0 |
+| `laputa-systems/tm` | `6ba6e3273e8d` | 19 | 0 |
+| `laputa-systems/turso` | `02fa3a9c7918` | 272 | 4 |
+| `laputa-systems/vault` | `49ecb5dd50f0` | 7 | 0 |
+| `laputa-systems/voxl` | `21f194f9e446` | 8 | 0 |
+| `laputa-systems/webpki` | `7f36e1dba6a0` | 15 | 0 |
+| `laputa-systems/xsh` | `55cb5bc86efb` | 905 | 18 |
+| `laputa-systems/zig-build` | `032599f04022` | 20 | 1 |
+| `laputa-systems/zlib-rs` | `f871614bb84e` | 13 | 0 |
+| `laputa-systems/zstd-rs` | `41182f781df7` | 5 | 0 |
+| `laputa-systems/zzz` | `4926e4fde163` | 3 | 0 |
 
 
 ## Campaign: Project execution and publication readiness
