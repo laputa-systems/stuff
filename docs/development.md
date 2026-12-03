@@ -52,7 +52,7 @@ The native server and Worker support shared wheel/tarball aliases and npm's stan
 
 ## Check an operation before running it
 
-Run these commands from the repository root with Python 3.15. To use a sibling Buildlib source checkout, set `PYTHONPATH="../buildlib/src"`. Put the built Stuff binary on `PATH` for registry checks. The `dev` profile reads the Rust workspace manifests and exercises the fleet catalog CLI using the prepared Python environment. These checks run offline using the existing `UV_PROJECT_ENVIRONMENT` or `.venv`. An absent environment or Rust toolchain blocks development until it is prepared. Registry reads, Cargo publishing, prepared-wheel publishing and PyPI mirroring each have a separate profile in [buildlib.toml](../buildlib.toml).
+Run these commands from the repository root in a Python 3.15 environment. Install Buildlib with `uv pip install --index-url https://pypi.17166969.xyz/simple/ laputa-buildlib==0.6.0`. For offline use with a source checkout, set `PYTHONPATH` to the absolute path of its `src` directory at tag `v0.6.0`. Put the built Stuff binary on `PATH` for registry checks. The `dev` profile reads the Rust workspace manifests and exercises the fleet catalog CLI using the prepared Python environment. These checks run offline using the existing `UV_PROJECT_ENVIRONMENT` or `.venv`. An absent environment or Rust toolchain blocks development until it is prepared. Registry reads, Cargo publishing, prepared-wheel publishing and PyPI mirroring each have a separate profile in [buildlib.toml](../buildlib.toml).
 
 ```sh
 python -m buildlib check dev --json
