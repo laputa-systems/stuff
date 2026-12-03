@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-# Apply laputa-systems/wget@df64d7af142819150512c4d2eea7608ea292d5bb,
+# Apply laputa-systems/wget@aa6a864ab238ad9c1dd54cf7d44083be6140d193,
 # generated from GNU Wget v1.25.0 commit abb989138731341e5cfd285d272b24afb60fd1a9.
 # The release archive supplies generated configure files; this patch changes
 # configure inputs, so regenerate the build system afterward.
@@ -20,7 +20,7 @@ test "$curl_version" = 8.23.0
     --with-ssl=libcurl --disable-nls
 make -C lib -j4
 make -C src -j4
-make -C tests check-ftps-session-reuse
+make -C tests check-ftps-session-reuse check-https-alpn
 make -C src install DESTDIR=/install
 install -Dm755 /install/usr/bin/wget /out/usr/bin/wget
 install -Dm644 doc/sample.wgetrc /out/etc/wgetrc

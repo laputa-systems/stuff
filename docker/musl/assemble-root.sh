@@ -11,7 +11,7 @@ mkdir -p "$keys" "$repo"
 apk-graviola-keygen public < "$signing/key" > "$keys/fleet-build.pub"
 
 fleet_apk() {
-    LD_LIBRARY_PATH=/packages/apk/usr/lib PATH="/packages/wget/usr/bin:$PATH" /packages/apk/sbin/apk "$@"
+    LD_LIBRARY_PATH=/packages/apk/usr/lib:/packages/libcurl/usr/lib PATH="/packages/wget/usr/bin:$PATH" /packages/apk/sbin/apk "$@"
 }
 
 arch=$(fleet_apk --print-arch)

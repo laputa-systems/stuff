@@ -89,10 +89,10 @@ index c7493e9..dd7c3a6 100644
 +    libcurl      defined HAVE_LIBCURL
 diff --git a/src/curl.c b/src/curl.c
 new file mode 100644
-index 0000000..c8c0c51
+index 0000000..e99f348
 --- /dev/null
 +++ b/src/curl.c
-@@ -0,0 +1,794 @@
+@@ -0,0 +1,795 @@
 +/* SSL support via libcurl's Rustls backend.
 +   Copyright (C) 2026 Free Software Foundation, Inc.
 +
@@ -391,6 +391,7 @@ index 0000000..c8c0c51
 +                       "hostname verification")
 +      || !curl_setopt (ctx, CURLOPT_SSL_SESSIONID_CACHE, 1L,
 +                       "TLS session cache")
++      || !curl_setopt (ctx, CURLOPT_SSL_ENABLE_ALPN, 0L, "raw TLS transport")
 +      || !curl_setopt (ctx, CURLOPT_CONNECT_ONLY, 1L, "connect-only mode")
 +      || !curl_setopt (ctx, CURLOPT_NOSIGNAL, 1L, "signal handling")
 +      || !curl_setopt (ctx, CURLOPT_NETRC, (long) CURL_NETRC_IGNORED,
@@ -1008,18 +1009,18 @@ index 47fcb6d..57d36bd 100644
  # define HAVE_HSTS /* There's no sense in enabling HSTS without SSL */
  #endif
 diff --git a/tests/Makefile.am b/tests/Makefile.am
-index f9ee54e..c4bd4ed 100644
+index f9ee54e..5236ee7 100644
 --- a/tests/Makefile.am
 +++ b/tests/Makefile.am
 @@ -133,6 +133,7 @@ PX_TESTS = \
               Test-https-badcerts.px
  
  EXTRA_DIST = FTPServer.pm FTPTest.pm HTTPServer.pm HTTPTest.pm \
-+             ftps-session-reuse.py \
++             https-alpn.py ftps-session-reuse.py \
               SSLTest.pm SSLServer.pm \
               WgetTests.pm WgetFeature.pm $(PX_TESTS) \
               certs valgrind-suppressions valgrind-suppressions-ssl
-@@ -173,3 +174,8 @@ PX_LOG_COMPILER = $(PERL)
+@@ -173,3 +174,12 @@ PX_LOG_COMPILER = $(PERL)
  AM_PX_LOG_FLAGS = -I$(srcdir)
  AM_TESTS_ENVIRONMENT = export WGETRC=; export SYSTEM_WGETRC=;\
   export VALGRIND_TESTS="@VALGRIND_TESTS@";
@@ -1028,6 +1029,10 @@ index f9ee54e..c4bd4ed 100644
 +.PHONY: check-ftps-session-reuse
 +check-ftps-session-reuse: ../src/wget$(EXEEXT)
 +	WGET="$(WGET)" python3 $(srcdir)/ftps-session-reuse.py
++
++.PHONY: check-https-alpn
++check-https-alpn: ../src/wget$(EXEEXT)
++	WGET="$(WGET)" python3 $(srcdir)/https-alpn.py
 diff --git a/tests/ftps-session-reuse.py b/tests/ftps-session-reuse.py
 new file mode 100755
 index 0000000..ee28c12
@@ -1255,3 +1260,54 @@ index 0000000..ee28c12
 +
 +if __name__ == "__main__":
 +    main()
+diff --git a/tests/https-alpn.py b/tests/https-alpn.py
+new file mode 100644
+index 0000000..4d6fcb2
+--- /dev/null
++++ b/tests/https-alpn.py
+@@ -0,0 +1,45 @@
++"""Check that a peer offering HTTP/2 receives Wget's HTTP/1.1 request."""
++
++import os
++import socket
++import ssl
++import subprocess
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++
++certs = Path(__file__).resolve().parents[1] / "testenv" / "certs"
++context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
++context.load_cert_chain(certs / "server-cert.pem", certs / "server-key.pem")
++context.set_alpn_protocols(["h2", "http/1.1"])
++
++
++def serve(listener: socket.socket) -> None:
++    connection, _ = listener.accept()
++    connection.settimeout(5)
++    with context.wrap_socket(connection, server_side=True) as stream:
++        if stream.selected_alpn_protocol() == "h2":
++            raise RuntimeError("Wget negotiated HTTP/2")
++        with stream.makefile("rb") as request:
++            if request.readline() != b"GET / HTTP/1.1\r\n":
++                raise RuntimeError("Expected an HTTP/1.1 GET")
++            for header in request:
++                if header == b"\r\n":
++                    break
++        stream.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok")
++
++
++with socket.socket() as listener, ThreadPoolExecutor(1) as pool:
++    listener.bind(("127.0.0.1", 0))
++    listener.settimeout(5)
++    listener.listen()
++    peer = pool.submit(serve, listener)
++    result = subprocess.run(
++        [os.environ["WGET"], "--no-config", "--no-proxy", "--tries=1",
++         f"--ca-certificate={certs / 'ca-cert.pem'}", "-O", "-",
++         f"https://localhost:{listener.getsockname()[1]}/"],
++        stdout=subprocess.PIPE, timeout=10,
++    )
++    peer.result()
++    result.check_returncode()
++    if result.stdout != b"ok":
++        raise RuntimeError("Incomplete HTTP response")
