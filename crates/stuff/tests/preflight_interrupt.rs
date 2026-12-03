@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+use rustix::process::{Pid, Signal, kill_process, kill_process_group};
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::Path;
@@ -11,8 +12,7 @@ struct Process(Child);
 
 impl Drop for Process {
     fn drop(&mut self) {
-        let group = format!("-{}", self.0.id());
-        let _ = Command::new("/bin/kill").args(["-s", "KILL", &group]).status();
+        let _ = kill_process_group(Pid::from_child(&self.0), Signal::KILL);
         let _ = self.0.wait();
     }
 }
@@ -41,7 +41,7 @@ fn wait_for_pid(path: &Path) -> u32 {
     }
 }
 
-fn check_signal(signal: &str, expected: i32, group: bool) {
+fn check_signal(signal: Signal, group: bool) {
     let dir = tempfile::tempdir().unwrap();
     let bin = dir.path().join("bin");
     std::fs::create_dir(&bin).unwrap();
@@ -61,10 +61,14 @@ fn check_signal(signal: &str, expected: i32, group: bool) {
     let mut child = Process(child);
     let probe = wait_for_pid(&pid_file);
     let descendant = wait_for_pid(&descendant_file);
-    let target = if group { format!("-{}", child.0.id()) } else { child.0.id().to_string() };
-    assert!(Command::new("/bin/kill").args(["-s", signal, &target]).status().unwrap().success());
+    let pid = Pid::from_child(&child.0);
+    if group {
+        kill_process_group(pid, signal).unwrap();
+    } else {
+        kill_process(pid, signal).unwrap();
+    }
     let status = child.0.wait().unwrap();
-    assert_eq!(status.signal(), Some(expected));
+    assert_eq!(status.signal(), Some(signal.as_raw()));
     let deadline = Instant::now() + Duration::from_secs(10);
     while (alive(probe) || alive(descendant)) && Instant::now() < deadline {
         thread::sleep(Duration::from_millis(10));
@@ -75,9 +79,9 @@ fn check_signal(signal: &str, expected: i32, group: bool) {
 
 #[test]
 fn preflight_stops_probe_on_interrupt_and_outer_group_kill() {
-    check_signal("INT", 2, false);
-    check_signal("TERM", 15, false);
-    check_signal("KILL", 9, true);
+    check_signal(Signal::INT, false);
+    check_signal(Signal::TERM, false);
+    check_signal(Signal::KILL, true);
 }
 
 fn check_probe_completion(waits: bool) {

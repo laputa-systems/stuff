@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 use rustc_hash::FxHashMap;
+use rustix::process::{Pid, Signal, kill_process_group, test_kill_process_group};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -250,39 +251,26 @@ impl std::fmt::Display for RunError {
 
 impl std::error::Error for RunError {}
 
-/// Sends `signal` to every member of process group `pgid` through
-/// `/bin/kill` (first-party code forbids `unsafe`, so no `killpg`). Returns
-/// whether any member received it.
-fn signal_group(pgid: u32, signal: &str) -> bool {
-    Command::new("/bin/kill")
-        .args(["-s", signal, &format!("-{pgid}")])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .is_ok_and(|status| status.success())
-}
-
 /// Terminates every remaining member of the child's process group: TERM,
 /// then KILL after `KILL_GRACE`. Runs after the direct child exits too,
 /// because descendants that outlive it still own its pipes.
-fn terminate_group(pgid: u32) {
-    if !signal_group(pgid, "TERM") {
+fn terminate_group(pgid: Pid) {
+    if kill_process_group(pgid, Signal::TERM).is_err() {
         return;
     }
     let deadline = Instant::now() + KILL_GRACE;
     while Instant::now() < deadline {
-        if !signal_group(pgid, "0") {
+        if test_kill_process_group(pgid).is_err() {
             return;
         }
         std::thread::sleep(WAIT_POLL);
     }
-    signal_group(pgid, "KILL");
+    let _ = kill_process_group(pgid, Signal::KILL);
 }
 
 fn stop_process_group(child: &mut std::process::Child) {
-    let pgid = child.id();
-    signal_group(pgid, "TERM");
+    let pgid = Pid::from_child(child);
+    let _ = kill_process_group(pgid, Signal::TERM);
     let deadline = Instant::now() + KILL_GRACE;
     while Instant::now() < deadline {
         if let Ok(Some(_)) = child.try_wait() {
@@ -290,7 +278,7 @@ fn stop_process_group(child: &mut std::process::Child) {
         }
         std::thread::sleep(WAIT_POLL);
     }
-    signal_group(pgid, "KILL");
+    let _ = kill_process_group(pgid, Signal::KILL);
     let _ = child.kill();
     let _ = child.wait();
 }
@@ -462,7 +450,7 @@ pub fn run_capture(
         }
         match child.try_wait().map_err(|e| RunError::Spawn(e.to_string()))? {
             Some(status) => {
-                if preflight { drop(group.take()); } else { terminate_group(child.id()); }
+                if preflight { drop(group.take()); } else { terminate_group(Pid::from_child(&child)); }
                 finish_readers(&rx_out, &rx_err, &mut stdout, &mut stderr);
                 return Ok(Captured {
                     status_code: status.code().unwrap_or(-1),
@@ -478,7 +466,7 @@ pub fn run_capture(
                         let _ = child.wait();
                     } else {
                         stop_process_group(&mut child);
-                        terminate_group(child.id());
+                        terminate_group(Pid::from_child(&child));
                     }
                     finish_readers(&rx_out, &rx_err, &mut stdout, &mut stderr);
                     return Err(RunError::Timeout {
