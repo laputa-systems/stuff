@@ -58,15 +58,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
-### STUF-104 · P2 · Verify OCI blob miss-to-hit behavior on the live edge
-
-- **Area:** OCI blobs · Edge caching
-- **Where:** oci-blobs.17166969.xyz /sha256/*; docs/PUBLISHING.md; crates/stuff-worker/test/runtime.test.mjs
-- **Problem:** The origin fix landed in 290d8a425d5 and the cache rule now gives the immutable edge lifetime to 200 and 206. The regression test covers upload after a miss. Live checks showed absent responses bypass cache and existing blobs retain the immutable header. The same-digest miss, upload, and hit sequence still needs live verification.
-- **Recommendation:** In an authorized publication window, HEAD an absent digest at the public blob host, publish that blob, and repeat HEAD on the exact URL. Require 404 and no-store before upload, then 200 with public, max-age=31536000, immutable after upload.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-116 · P2 · Owned-tool lookup cannot verify usr's gluon install
 
 - **Area:** Owned tools
