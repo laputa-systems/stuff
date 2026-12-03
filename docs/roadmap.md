@@ -5,7 +5,8 @@ This is the single plan for this repository: all current and future work, and th
 ## Status
 
 **Paused 2026-12-03.** Say “resume the roadmap”. First run `uv run repomod sync --workers 2` from canonical Stuff main, then check for existing work. STUF-151 shipped. STUF-148 and FND1–FND11 remain open. Last accepted Stuff main was `4ce05a4e286`; the combined fleet integration is not green. Recover the previous detailed qualification record with `git show 4ce05a4e286:docs/roadmap.md`.
-- **Resume first.** Qualify the packaged Python TLS fix, then rerun CMake with that exact runtime. Preserve the node-build and Tansu WebKit r2388 exceptions. No builds on the rebooted Mac or Crabc native ARM VM. Use m1-max for bounded native checks.
+- **Resume first.** Run the [fleet docs refresh](#fleet-docs-refresh) with the updated skill in `~/usr`.
+- **After the docs refresh.** Qualify the packaged Python TLS fix, then rerun CMake with that exact runtime. Preserve the node-build and Tansu WebKit r2388 exceptions. No builds on the rebooted Mac or Crabc native ARM VM. Use m1-max for bounded native checks.
 - **Python and CMake.** Graviola `fix/rsa-service-compat` at `af681b3c6` and python-build `fix/graviola-rsa-service` at `0e98cc3448` passed ten ordinary HTTPS suites with rebuilt extensions. Python main’s local `385e099927` records the interrupted reference build and SHAKE checks. CMake `fix/graviola-cargo-lock` at local `23bfcba489` preserves the ARM package receipt and runner. Full x86 passed conditionally with the overlay; ARM basic, 11 network cases, size and four projects passed. Resume ARM upstream and parity, then both locked-package gates.
 - **April Cargo.** Stuff `feat/cargo-graviola-april` at `21ede1c0c2b` has the recipe, exact hashes and successful isolated OCI acceptance. Laputa #8 passed five installed-guest boots. Await approval for production tag `fleet/cargo:nightly-2026-04-20-x86_64-unknown-linux-musl-paired-v1` and both mirror pins. The verified OCI layout is preserved under `~/.local/share/laputa/campaign-artifacts/stuf148/b134dcc8e5af5b66346a3ece89e5d7b4e85d76d56a94ae9e2db80b9be4a4aa04`. Verify both public blobs before pinning.
 - **Fleet image.** `feat/graviola-alpine-transport`, `feat/graviola-apk-image`, `feat/graviola-curl-pin-image`, `feat/wget-graviola-recipe`, `fix/graviola-apk-keygen` and `fix/stuf148-graviola-libcurl` retain the Alpine candidates. Settle Wget’s NTLM/Nettle policy, then repeat native image linkage, signature and transport checks on both Linux architectures.
@@ -17,6 +18,13 @@ This is the single plan for this repository: all current and future work, and th
 - **XML.** python-build `proof/expat-rs-buffer` at `da25b677` records allocator and pyexpat evidence. cmake-build `fnd9/expat-cmake-proof` at local `2ebc049486` records the combined Rustls/Expat recipe. Resume its tracked qualification runner for split and aggregate links, XML CTest, CPack and ARM64.
 - **XSH kmod.** #45 `feat/kmod-signature-metadata` at `791af0086996` passed 3,205 library tests and the first 301 integration cases. Winddown interrupted the xsht corpus suite with zero OOM kills. Repeat `cargo dev test linux` under one CPU, 6 GiB and no extra swap before qualifying ARM and downstream pins.
 - **Recovery and unrelated work.** `test/r2-on-readiness` preserves the earlier immutable-write recovery qualification; consult the accepted record before reusing. Independent branches `archive/stuff-2026-11-30` and `feat/ghapi` and worktrees `ci-snapshot-regression` (fleet CI), `iac-13-stuff` (IaC catalogue) and `optional-xcode-ci` (Xcode CI) stay with their existing owners.
+
+## Fleet docs refresh
+
+1. After sync, [check for existing work](fleet.md#check-for-existing-work). Use `fleet/catalog.toml` as the coverage list, including private repositories and maintained forks. Record a disposition for each entry, including archived repositories and blocked checkouts. Keep private repository evidence in its owning repository.
+2. Apply the whole-repository workflow in `~/usr/dotfiles/base/.agents/skills/docs-refresh/SKILL.md` to each maintained repository. Inventory human docs, agent instructions and their consumers. Verify commands and links, prove enforceable constraints with passing and violating cases, and evaluate residual agent text with the skill’s blinded ablation procedure.
+3. When a repository exposes a gap in the skill or its helpers, reproduce it on that input, repair the owning source in `~/usr`, and rerun the case. Revisit earlier results if the defect could have changed them.
+4. Keep progress resumable here. For each repository, record the source revision, docs-refresh revision, maintenance and evaluation outcomes, and where to find the commit or PR evidence. For blocked work, record the missing prerequisite and the next check. Close the pass when every maintained repository has verified results and all remaining blockers are explicit.
 
 ## Campaign: Project execution and publication readiness
 
@@ -51,6 +59,7 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 
 | ID | Campaign | Owned files | Prerequisites | Acceptance command or evidence |
 | --- | --- | --- | --- | --- |
+| DR1 | [Fleet docs refresh](#fleet-docs-refresh) | Catalogued repositories and the docs-refresh skill and helpers in `~/usr` | Fleet sync and existing-work check | Per-repository outcomes and verified tooling repairs as specified above |
 | CI1 | CI optimization | `repomod/ci.py`, `repomod/cmd/ci.py`, `fleet/ci/v1/` | None | `uv run repomod ci rank --json` ranks every catalogued repository from saved data offline. `repomod ci snapshot` writes public-repository aggregates whose `git diff` shows fleet progress |
 | CI2 | CI optimization | `~/usr` `optimize-ci` skill | CI1 | The skill names the fleet ranking, the language standards, owned-tools-first and the before/after report, and every command in it runs |
 | CI3 | CI optimization | `repomod/rules/` CI rules, `fleet/policy/` | CI2 | `uv run repomod lint --rule <ci rules>` reports Python test suites without pytest-parallel or its network guard, unmarked network tests, test jobs with network access, and caches that are read but never written |
