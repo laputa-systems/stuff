@@ -420,6 +420,13 @@ dependencies directly name libssl or libcrypto. Consumers must also qualify the 
 transport and supply the matching libcurl runtime. The component preserves the distribution's
 documentation and licenses.
 
+On native arm64 macOS, pass the static provider prefix as a fifth argument and set `NM` to the
+LLVM symbol tool matching the Rust archives. The packager checks the provider prefix, macOS 11
+compatibility, Cargo identity, Graviola runtime and Mach-O dependencies before replacing only
+`cargo/bin/cargo`. It verifies static provider markers when symbols are present; stripped binaries
+use the provider-prefix and runtime checks. Darwin output is reproducible and installed with the
+same component installer.
+
 Migrate a conventional Rust builder to `[image].reference@[image].digest`, remove duplicated
 toolchain setup, and have its release workflow supply the required linker trace. Recheck the
 canaries before broader migration. Bespoke Python, Chromium, Node, Git, and Zig adapters retain
