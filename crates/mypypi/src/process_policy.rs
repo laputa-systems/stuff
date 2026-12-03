@@ -11,10 +11,13 @@ use std::time::{Duration, Instant};
 
 static PREFLIGHT_CANCELLATION: OnceLock<Arc<AtomicUsize>> = OnceLock::new();
 
+/// Enables inherited process groups and supplies the preflight interruption flag.
+/// The flag stores zero until a signal number is recorded by the caller.
 pub fn preflight_cancellation() -> Arc<AtomicUsize> {
     Arc::clone(PREFLIGHT_CANCELLATION.get_or_init(|| Arc::new(AtomicUsize::new(0))))
 }
 
+/// Reports whether the enabled preflight interruption flag contains a signal.
 pub fn preflight_interrupted() -> bool {
     PREFLIGHT_CANCELLATION.get().is_some_and(|flag| flag.load(Ordering::SeqCst) != 0)
 }
