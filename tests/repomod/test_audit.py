@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import threading
 from pathlib import Path
 
 import pytest
@@ -17,6 +19,7 @@ from repomod.audit import (
     _pnpm_locked_versions,
     _policy_findings,
     _version_key,
+    audit_cache,
     resolve_latest,
 )
 from repomod.rules.audit_findings import audit_finding_rules
@@ -459,6 +462,62 @@ def test_resolve_latest_reuses_stale_cache_offline(tmp_path: Path) -> None:
     resolved = resolve_latest(locked, offline=True, refresh=False, cache=cache, now=1_000_000.0)
 
     assert resolved == {("pypi", "requests"): "9.9.9"}
+
+
+def test_audit_cache_allows_overlapping_lookup_work(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("repomod.audit._audit_cache_path", lambda: tmp_path / "audit.json")
+    entered = threading.Event()
+    release = threading.Event()
+    acquired = threading.Event()
+
+    def hold_cache() -> None:
+        with audit_cache():
+            entered.set()
+            assert release.wait(1)
+
+    def enter_cache() -> None:
+        with audit_cache():
+            acquired.set()
+
+    holder = threading.Thread(target=hold_cache)
+    holder.start()
+    assert entered.wait(1)
+    waiter = threading.Thread(target=enter_cache)
+    waiter.start()
+    overlapping = acquired.wait(0.2)
+    release.set()
+    holder.join(1)
+    waiter.join(1)
+    assert not holder.is_alive()
+    assert not waiter.is_alive()
+    assert overlapping
+
+
+def test_audit_cache_merges_overlapping_updates(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    cache_path = tmp_path / "audit.json"
+    monkeypatch.setattr("repomod.audit._audit_cache_path", lambda: cache_path)
+    entered: list[threading.Event] = [threading.Event(), threading.Event()]
+    finish = threading.Event()
+
+    def write_entry(index: int, key: str) -> None:
+        with audit_cache() as cache:
+            entered[index].set()
+            assert finish.wait(1)
+            cache["latest"][key] = {"version": "1.0.0", "fetched_at": 1.0}
+
+    threads = [
+        threading.Thread(target=write_entry, args=(index, key))
+        for index, key in enumerate(("pypi:first:1.0.0", "pypi:second:1.0.0"))
+    ]
+    for thread in threads:
+        thread.start()
+    assert all(event.wait(1) for event in entered)
+    finish.set()
+    for thread in threads:
+        thread.join(1)
+    assert all(not thread.is_alive() for thread in threads)
+    data = json.loads(cache_path.read_text(encoding="utf-8"))
+    assert set(data["latest"]) == {"pypi:first:1.0.0", "pypi:second:1.0.0"}
 
 
 def test_go_replace_is_banned(tmp_path: Path) -> None:

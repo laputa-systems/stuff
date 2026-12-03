@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import copy
 import email.utils
 import fnmatch
 import json
@@ -987,17 +988,60 @@ def _write_cache(path: Path, data: dict[str, Any]) -> None:
 _AUDIT_CACHE_LOCK = threading.Lock()
 
 
+def _merge_cache_section(
+    current: Any,
+    original: Any,
+    working: Any,
+) -> Any:
+    if working == original:
+        return current
+    if isinstance(current, dict) and isinstance(working, dict) and original is None:
+        original = {}
+    if not isinstance(current, dict) or not isinstance(original, dict) or not isinstance(working, dict):
+        return copy.deepcopy(working)
+    original_map = cast(dict[Any, Any], original)
+    working_map = cast(dict[Any, Any], working)
+    merged = copy.deepcopy(cast(dict[Any, Any], current))
+    for key in original_map.keys() - working_map.keys():
+        merged.pop(key, None)
+    for key, value in working_map.items():
+        if key not in original_map or original_map[key] != value:
+            merged[key] = copy.deepcopy(value)
+    return merged
+
+
+def _merge_cache(
+    current: dict[str, Any],
+    original: dict[str, Any],
+    working: dict[str, Any],
+) -> dict[str, Any]:
+    merged = copy.deepcopy(current)
+    for key in original.keys() - working.keys():
+        merged.pop(key, None)
+    for key, value in working.items():
+        merged[key] = _merge_cache_section(
+            merged.get(key),
+            original.get(key),
+            value,
+        )
+    return merged
+
+
 @contextlib.contextmanager
 def audit_cache() -> Generator[dict[str, Any]]:
     with _AUDIT_CACHE_LOCK:
-        cache = _read_cache(_audit_cache_path())
-        if not isinstance(cache.get("latest"), dict):
-            cache["latest"] = {}
-        if not isinstance(cache.get("osv"), dict):
-            cache["osv"] = {}
-        yield cache
+        original = _read_cache(_audit_cache_path())
+        cache = copy.deepcopy(original)
+    if not isinstance(cache.get("latest"), dict):
+        cache["latest"] = {}
+    if not isinstance(cache.get("osv"), dict):
+        cache["osv"] = {}
+    yield cache
+    with _AUDIT_CACHE_LOCK:
+        current = _read_cache(_audit_cache_path())
+        merged = _merge_cache(current, original, cache)
         with contextlib.suppress(OSError):
-            _write_cache(_audit_cache_path(), cache)
+            _write_cache(_audit_cache_path(), merged)
 
 
 def _cache_fresh(fetched_at: Any, now: float) -> bool:
