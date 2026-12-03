@@ -429,6 +429,7 @@ pub fn run_capture(
     } else {
         cmd.process_group(0);
     }
+    if preflight_interrupted() { return Err(RunError::Interrupted); }
     cmd.stdin(if input.is_some() { Stdio::piped() } else { Stdio::null() });
     cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());
