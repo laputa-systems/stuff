@@ -9,7 +9,12 @@ use super::r2::client::{R2Client, RawRequest};
 use super::{Environment, Registry};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Operation { Cargo, PypiWheel, PypiMirror, RegistryRead }
+pub enum Operation {
+    Cargo,
+    PypiWheel,
+    PypiMirror,
+    RegistryRead,
+}
 
 impl Operation {
     pub fn parse(value: &str) -> Option<Self> {
@@ -22,18 +27,36 @@ impl Operation {
         }
     }
     fn name(self) -> &'static str {
-        match self { Self::RegistryRead => "registry-read", Self::Cargo => "publish-cargo", Self::PypiWheel => "publish-pypi-wheel", Self::PypiMirror => "publish-pypi-mirror" }
+        match self {
+            Self::RegistryRead => "registry-read",
+            Self::Cargo => "publish-cargo",
+            Self::PypiWheel => "publish-pypi-wheel",
+            Self::PypiMirror => "publish-pypi-mirror",
+        }
     }
     fn registry(self) -> Registry {
-        match self { Self::RegistryRead | Self::Cargo => Registry::Cargo, Self::PypiWheel | Self::PypiMirror => Registry::Pypi }
+        match self {
+            Self::RegistryRead | Self::Cargo => Registry::Cargo,
+            Self::PypiWheel | Self::PypiMirror => Registry::Pypi,
+        }
     }
 }
 
 #[derive(Debug)]
-struct Check { name: &'static str, status: &'static str, target: String, hint: &'static str }
+struct Check {
+    name: &'static str,
+    status: &'static str,
+    target: String,
+    hint: &'static str,
+}
 
 #[derive(Debug)]
-pub struct Report { operation: Operation, bucket: Option<String>, origin: Option<String>, checks: Vec<Check> }
+pub struct Report {
+    operation: Operation,
+    bucket: Option<String>,
+    origin: Option<String>,
+    checks: Vec<Check>,
+}
 
 impl Report {
     pub fn ready(&self) -> bool { self.checks.iter().all(|check| check.status == "pass") }
@@ -62,17 +85,19 @@ impl Report {
 }
 
 fn quote(value: &str) -> String {
-    let mut out = String::from("\"");
-    for c in value.chars() {
-        match c { '"' => out.push_str("\\\""), '\\' => out.push_str("\\\\"), c if c < ' ' => out.push_str(&format!("\\u{:04x}", c as u32)), c => out.push(c) }
-    }
-    out.push('"');
-    out
+    format!("\"{}\"", super::output::escape(value))
+}
+
+fn tool_version(program: &str, environment: &Environment) -> Option<String> {
+    let command = vec![program.to_string(), "--version".to_string()];
+    let variables = environment.variables().map(|(key, value)| (key.to_string(), value.to_string())).collect();
+    let result = mypypi::process_policy::run_capture(&command, None, &variables, None, 10).ok()?;
+    result.success().then_some(result.stdout)
 }
 
 pub fn run(operation: Operation, environment: &Environment) -> Report {
     if operation == Operation::RegistryRead {
-        return registry_read();
+        return registry_read(environment);
     }
     let registry = operation.registry();
     let paths = Paths::from_environment(environment);
@@ -86,15 +111,19 @@ pub fn run(operation: Operation, environment: &Environment) -> Report {
         Err(_) => report.add("config", "fail", paths.config_file().display().to_string(), "repair the publishing configuration"),
     }
     let platform_ok = match (&config, operation) {
-        (_, Operation::Cargo | Operation::RegistryRead) => std::process::Command::new("cargo").arg("--version").output().is_ok_and(|output| output.status.success()),
+        (_, Operation::Cargo | Operation::RegistryRead) => tool_version("cargo", environment).is_some(),
         (Ok(config), _) => super::pypi::project_settings(&config.pypi.public_base_url).is_ok(),
         (Err(_), _) => false,
     };
     report.add("platform", if platform_ok { "pass" } else { "fail" }, operation.name(), match operation { Operation::Cargo | Operation::RegistryRead => "install a working cargo executable", _ => "use a supported PyPI validation host and configuration" });
     if matches!(operation, Operation::PypiMirror) {
         let python = mypypi::platforms::python_binary();
-        let ok = std::process::Command::new(&python).arg("--version").output().is_ok_and(|output| output.status.success());
+        let ok = tool_version(&python, environment).is_some();
         report.add("python", if ok { "pass" } else { "fail" }, "python", "install the Python executable used by mypypi");
+        let uv = tool_version("uv", environment);
+        let uv_ok = uv.as_deref().and_then(|text| text.split_whitespace().nth(1)) == Some(mypypi::build::UV_VERSION);
+        report.add("uv", if uv_ok { "pass" } else { "fail" }, "uv", "install the uv version pinned by mypypi");
+        report.add("artifact_requirements", "skipped", "publish-pypi-mirror", "a proposal is required to determine native validation and repair prerequisites");
     }
     if let Some(bucket) = &report.bucket {
         if let Ok(credentials) = super::r2::credentials::resolve(environment, bucket) {
@@ -144,17 +173,20 @@ fn safe_origin(endpoint: &str) -> Option<String> {
     Some(format!("{scheme}://{authority}"))
 }
 
-fn registry_read() -> Report {
+fn registry_read(environment: &Environment) -> Report {
     use stuff_catalog::{DEFAULT_CARGO_ORIGIN, DEFAULT_NPM_ORIGIN, DEFAULT_PYPI_ORIGIN, DEFAULT_OCI_ORIGIN};
     let mut report = Report { operation: Operation::RegistryRead, bucket: None, origin: None, checks: Vec::new() };
-    for (name, origin, expected) in [
-        ("cargo", DEFAULT_CARGO_ORIGIN, stuff_catalog::Registry::Cargo),
-        ("npm", DEFAULT_NPM_ORIGIN, stuff_catalog::Registry::Npm),
-        ("pypi", DEFAULT_PYPI_ORIGIN, stuff_catalog::Registry::Pypi),
-        ("oci", DEFAULT_OCI_ORIGIN, stuff_catalog::Registry::Oci),
+    for (name, variable, default, expected) in [
+        ("cargo", "STUFF_CARGO_BASE", DEFAULT_CARGO_ORIGIN, stuff_catalog::Registry::Cargo),
+        ("npm", "STUFF_NPM_BASE", DEFAULT_NPM_ORIGIN, stuff_catalog::Registry::Npm),
+        ("pypi", "STUFF_PYPI_BASE", DEFAULT_PYPI_ORIGIN, stuff_catalog::Registry::Pypi),
+        ("oci", "STUFF_OCI_BASE", DEFAULT_OCI_ORIGIN, stuff_catalog::Registry::Oci),
     ] {
-        let ok = crate::source::fetch_catalog(origin).is_ok_and(|catalog| catalog.registry == expected);
-        report.add(name, if ok { "pass" } else { "fail" }, format!("{origin}/current/catalog.json"), "check public registry catalog availability and identity");
+        let origin = environment.get(variable).unwrap_or(default);
+        let target = safe_origin(origin).unwrap_or_else(|| "invalid origin".to_string());
+        let ok = safe_origin(origin).is_some()
+            && crate::source::fetch_catalog(origin).is_ok_and(|catalog| catalog.registry == expected);
+        report.add(name, if ok { "pass" } else { "fail" }, target, "check configured remote catalog availability and identity");
     }
     report
 }
@@ -164,15 +196,42 @@ mod tests {
     use super::*;
     use std::io::{BufRead, BufReader, Write};
     use std::net::TcpListener;
-    use std::thread;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+    use std::thread::{self, JoinHandle};
+
+    struct TestServer {
+        stop: Arc<AtomicBool>,
+        thread: Option<JoinHandle<()>>,
+    }
+
+    impl Drop for TestServer {
+        fn drop(&mut self) {
+            self.stop.store(true, Ordering::Release);
+            if let Some(thread) = self.thread.take() {
+                thread.join().unwrap();
+            }
+        }
+    }
 
     #[test]
     fn authenticated_reads_do_not_claim_publication_evidence() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let endpoint = format!("http://{}", listener.local_addr().unwrap());
-        let server = thread::spawn(move || {
+        listener.set_nonblocking(true).unwrap();
+        let stop = Arc::new(AtomicBool::new(false));
+        let signal = Arc::clone(&stop);
+        let thread = thread::spawn(move || {
             for index in 0..2 {
-                let (mut socket, _) = listener.accept().unwrap();
+                let (mut socket, _) = loop {
+                    if signal.load(Ordering::Acquire) { return; }
+                    match listener.accept() {
+                        Ok(connection) => break connection,
+                        Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => thread::sleep(Duration::from_millis(10)),
+                        Err(error) => panic!("listener: {error}"),
+                    }
+                };
+                socket.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
                 let mut reader = BufReader::new(socket.try_clone().unwrap());
                 let mut request = String::new();
                 loop {
@@ -194,6 +253,7 @@ mod tests {
                 write!(socket, "HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}", body.len(), body).unwrap();
             }
         });
+        let server = TestServer { stop, thread: Some(thread) };
         let dir = tempfile::tempdir().unwrap();
         let env = Environment::from_pairs([
             ("STUFF_CONFIG_HOME", dir.path().to_str().unwrap()),
@@ -203,7 +263,7 @@ mod tests {
             ("STUFF_S3_SECRET_ACCESS_KEY", "gateway-secret"),
         ]);
         let report = run(Operation::PypiWheel, &env);
-        server.join().unwrap();
+        drop(server);
         let json = report.json();
         assert!(!json.contains("coordinator-secret"));
         assert!(!json.contains("gateway-secret"));

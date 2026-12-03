@@ -583,6 +583,11 @@ coordinator check is skipped for maintenance credentials, so that mode cannot pa
 `stuff doctor` separately checks public registry health.
 
 `stuff preflight registry-read --json` fetches and validates the Cargo, npm, PyPI and OCI
-public catalogs at the built-in registry origins. It reports `evidence.public_read`; all four
-catalogs must identify the expected registry for the command to pass. Source overrides and
-local files do not affect this check.
+public catalogs at their configured registry origins. It reports `evidence.public_read`; all four
+catalogs must identify the expected registry for the command to pass. The `STUFF_*_BASE` environment variables select remote origins; local files are never used.
+The mirror operation also verifies the pinned `uv` executable. Artifact-dependent native import
+sandbox and sdist repair tools are checked during publication when those paths are needed.
+
+Without a specific proposal, `publish-pypi-mirror` preflight cannot establish which native
+validation and repair paths apply. It therefore reports `artifact_requirements` as skipped and
+fails readiness even if its other checks pass.
