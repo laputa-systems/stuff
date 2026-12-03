@@ -363,6 +363,8 @@ fn wrap(
     Ok(argv)
 }
 
+/// Returns the host sandbox executable after verifying that it can create a boundary.
+/// The result is cached for the lifetime of the process.
 pub fn require_working_boundary() -> Result<PathBuf> {
     static PROBE: OnceLock<std::result::Result<PathBuf, String>> = OnceLock::new();
     let probed = PROBE.get_or_init(|| {

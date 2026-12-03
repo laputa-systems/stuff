@@ -147,6 +147,7 @@ impl R2Client {
         self.execute(&request)
     }
 
+    /// Sends one signed request and rejects a response body larger than `limit` bytes.
     pub fn request_bounded(&self, request: RawRequest<'_>, limit: u64) -> Result<RawResponse, PublishError> {
         self.send_once_bounded(&request, Some(limit))
     }
