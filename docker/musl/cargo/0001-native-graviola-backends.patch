@@ -47,3 +47,14 @@
 -version = "0.1.6"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
 -checksum = "d05e27ee213611ffe7d6348b942e8f942b37114c00cc03cec254295a4a17852e"
+--- a/src/sources/git/utils.rs
++++ b/src/sources/git/utils.rs
+@@ -1118,7 +1118,7 @@
+     let result = if gctx
+         .net_config()?
+         .git_fetch_with_cli
+-        .unwrap_or_else(|| git_version().is_some())
++        .unwrap_or(false)
+     {
+         fetch_with_cli(repo, remote_url, &refspecs, tags, shallow, gctx)
+     } else {
