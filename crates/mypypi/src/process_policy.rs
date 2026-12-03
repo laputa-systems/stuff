@@ -255,7 +255,7 @@ impl std::error::Error for RunError {}
 /// whether any member received it.
 fn signal_group(pgid: u32, signal: &str) -> bool {
     Command::new("/bin/kill")
-        .args(["-s", signal, "--", &format!("-{pgid}")])
+        .args(["-s", signal, &format!("-{pgid}")])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
