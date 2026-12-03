@@ -19,10 +19,10 @@ impl Drop for Process {
 
 fn alive(pid: u32) -> bool {
     #[cfg(target_os = "linux")]
-    if let Ok(stat) = std::fs::read_to_string(format!("/proc/{pid}/stat")) {
-        if stat.rsplit_once(") ").is_some_and(|(_, rest)| rest.starts_with('Z')) {
-            return false;
-        }
+    if let Ok(stat) = std::fs::read_to_string(format!("/proc/{pid}/stat"))
+        && stat.rsplit_once(") ").is_some_and(|(_, rest)| rest.starts_with('Z'))
+    {
+        return false;
     }
     Command::new("/bin/kill").args(["-0", &pid.to_string()])
         .stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|status| status.success())
@@ -31,8 +31,10 @@ fn alive(pid: u32) -> bool {
 fn wait_for_pid(path: &Path) -> u32 {
     let deadline = Instant::now() + Duration::from_secs(10);
     loop {
-        if let Ok(text) = std::fs::read_to_string(path) {
-            if let Ok(pid) = text.trim().parse() { return pid; }
+        if let Ok(text) = std::fs::read_to_string(path)
+            && let Ok(pid) = text.trim().parse()
+        {
+            return pid;
         }
         assert!(Instant::now() < deadline, "probe did not start");
         thread::sleep(Duration::from_millis(10));
