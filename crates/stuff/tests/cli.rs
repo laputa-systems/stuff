@@ -198,7 +198,12 @@ fn built_help_is_complete_offline_and_examples_parse() {
     let footer = stuff::cli::OWNED_TOOL_FOOTER;
     assert_eq!(top.stdout.matches(footer).count(), 1);
     assert!(top.stdout.ends_with(footer));
-    for command in ["ls", "search", "diff", "doctor", "render", "publish", "publish cargo", "publish npm", "publish pypi", "publish oci", "publish mirror", "republish", "rollback", "credentials", "lock-path"] {
+    let commands = [
+        "ls", "search", "diff", "doctor", "preflight", "render", "publish", "publish cargo",
+        "publish npm", "publish pypi", "publish oci", "publish mirror", "republish", "rollback",
+        "credentials", "lock-path",
+    ];
+    for command in commands {
         assert!(top.stdout.contains(&format!("  stuff {command} ")), "missing {command}");
         let words: Vec<&str> = command.split_whitespace().collect();
         for flag in ["-h", "--help"] {
@@ -223,5 +228,6 @@ fn built_help_is_complete_offline_and_examples_parse() {
         stuff::cli::parse_args(&args).unwrap_or_else(|error| panic!("{line}: {error}"));
         count += 1;
     }
-    assert_eq!(count, 15);
+    assert_eq!(count, commands.len());
+    assert!(examples.lines().any(|line| line.trim() == "stuff preflight publish-cargo --json"));
 }
