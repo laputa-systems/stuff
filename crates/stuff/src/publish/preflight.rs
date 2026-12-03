@@ -89,6 +89,10 @@ fn quote(value: &str) -> String {
 }
 
 fn tool_version(program: &str, environment: &Environment) -> Option<String> {
+    tool_version_with_timeout(program, environment, 10)
+}
+
+fn tool_version_with_timeout(program: &str, environment: &Environment, timeout_secs: u64) -> Option<String> {
     let command = vec![program.to_string(), "--version".to_string()];
     let source = environment.variables().map(|(key, value)| (key.to_string(), value.to_string())).collect();
     let mut variables = mypypi::process_policy::uv_environment(Some(&source));
@@ -97,7 +101,7 @@ fn tool_version(program: &str, environment: &Environment) -> Option<String> {
             variables.insert(name.to_string(), value.to_string());
         }
     }
-    let result = mypypi::process_policy::run_capture(&command, None, &variables, None, 10).ok()?;
+    let result = mypypi::process_policy::run_capture(&command, None, &variables, None, timeout_secs).ok()?;
     result.success().then_some(result.stdout)
 }
 
@@ -249,6 +253,17 @@ mod tests {
         assert!(uv_version_matches(&output));
         assert!(!uv_version_matches("uv 0.0.0"));
         assert!(tool_version("/does/not/exist", &env).is_none());
+    }
+
+    #[test]
+    fn stalled_tool_probe_fails_at_its_deadline() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let tool = dir.path().join("stalled");
+        std::fs::write(&tool, "#!/bin/sh\nexec sleep 30\n").unwrap();
+        std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let env = Environment::from_pairs([("PATH", "/usr/bin:/bin")]);
+        assert!(tool_version_with_timeout(tool.to_str().unwrap(), &env, 1).is_none());
     }
 
     #[test]
