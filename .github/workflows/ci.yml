@@ -175,12 +175,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: laputa-systems/buildlib
+          ref: 594616d3676d3598ac950769e4a29268a9b8fe7d
+          path: .work/buildlib-candidate
+          persist-credentials: false
       - name: setup rust
         run: rustup show
       - run: rustup target add wasm32-unknown-unknown
       - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
         with:
-          tools: kache node
+          tools: cpython kache node
           lock: .github/tools.lock.json
       - id: repomod-kache
         uses: laputa-systems/buildlib/kache-restore@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
@@ -203,6 +209,12 @@ jobs:
       - name: install worker dependencies
         run: pnpm install --frozen-lockfile
         working-directory: crates/stuff-worker
+      - name: check Worker development with locked node
+        working-directory: crates/stuff-worker
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.work/buildlib-candidate/src
+          XDG_CACHE_HOME: ${{ runner.temp }}
+        run: python3 ../../scripts/check-worker-readiness.py
       - name: build the actual worker bundle
         run: pnpm run build
         working-directory: crates/stuff-worker

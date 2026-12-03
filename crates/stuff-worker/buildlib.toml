@@ -1,0 +1,12 @@
+[project]
+tools = ["node"]
+lock = "../../.github/tools.lock.json"
+
+[profiles.dev]
+checks = ["render-cache"]
+
+[checks.render-cache]
+command = ["pnpm", "exec", "node", "--test", "test/render-cache.test.mjs"]
+hint = "Install pnpm and the Worker dependencies with pnpm install --frozen-lockfile."
+level = "configuration"
+timeout = 120
