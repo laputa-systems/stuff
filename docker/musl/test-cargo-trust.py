@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import pwd
 import shlex
+import shutil
 import signal
 import socket
 import ssl
@@ -33,6 +34,20 @@ def main():
     base = Path(tempfile.mkdtemp(prefix="cargo-trust-"))
     env = {k: v for k, v in os.environ.items() if not (k.lower() in {"http_proxy", "https_proxy", "all_proxy", "ssh_auth_sock", "ssh_agent_pid"} or k.startswith(("CARGO_", "GIT_", "SSH_")) or k in {"SSL_CERT_FILE", "SSL_CERT_DIR", "XDG_CONFIG_HOME"})}
     env.update(HOME=str(base), GIT_CONFIG_NOSYSTEM="1", CARGO_NET_RETRY="0", CARGO_HTTP_TIMEOUT="8", NO_PROXY="*", no_proxy="*")
+    git = shutil.which("git", path=env.get("PATH"))
+    if git is None:
+        raise RuntimeError("git is required for the fixture")
+    wrapper_dir = base / "bin"
+    wrapper_dir.mkdir()
+    git_fetch = base / "git-fetch-invoked"
+    wrapper = wrapper_dir / "git"
+    wrapper.write_text(
+        "#!/bin/sh\n"
+        f"for arg do if [ \"$arg\" = fetch ]; then : > {shlex.quote(str(git_fetch))}; fi; done\n"
+        f"exec {shlex.quote(git)} \"$@\"\n"
+    )
+    wrapper.chmod(0o755)
+    env["PATH"] = str(wrapper_dir) + os.pathsep + env.get("PATH", os.defpath)
     if args.git_backend == "libgit2":
         env["CARGO_NET_GIT_FETCH_WITH_CLI"] = "false"
     elif args.git_backend == "cli":
@@ -66,7 +81,12 @@ def main():
     def fetch(path, extra, trusted, network_observer=None, stop_peer=None):
         case_env = {"CARGO_HOME": str(path / "cargo-home"), **extra}
         before = len(network_observer) if network_observer is not None else None
+        git_fetch.unlink(missing_ok=True)
         result = run([cargo, "fetch"], cwd=path, extra=case_env, check=False)
+        if path.name.startswith("git-"):
+            expected_cli = args.git_backend == "cli"
+            if git_fetch.exists() != expected_cli:
+                raise RuntimeError(f"{path.name}: unexpected Git CLI selection; output: {result.stdout}")
         if trusted:
             if result.returncode:
                 raise RuntimeError(result.stdout)
