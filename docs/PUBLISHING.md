@@ -575,7 +575,7 @@ The publishing service signing region is `auto`. Both credential-file `region` a
 `stuff preflight publish-cargo --json`, `stuff preflight publish-pypi-wheel --json`, and
 `stuff preflight publish-pypi-mirror --json` check the selected publishing configuration,
 host prerequisites, authenticated coordinator current state, and authenticated bucket listing.
-These checks do not acquire a lease or write objects. Exit status 0 means all planning checks
+These checks do not acquire a lease or write objects. Exit status 0 means all prerequisite checks
 passed; a failed or skipped check returns 1. The JSON report identifies the operation, registry,
 bucket, checks and remediation hints. Its `evidence.planning`, `evidence.write`, and `evidence.roundtrip` fields remain
 `unverified`: authenticated reads do not prove that a publication can write or complete. The
