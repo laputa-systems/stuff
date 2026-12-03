@@ -380,8 +380,10 @@ struct PreflightGroup {
 impl PreflightGroup {
     fn start() -> std::result::Result<Self, RunError> {
         use std::os::unix::process::CommandExt as _;
+        // The private pipe closes even when an outer SIGKILL kills the publisher.
         let guard = Command::new("/bin/sh")
             .args(["-c", "IFS= read -r unused; kill -KILL 0"])
+            .env_clear()
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
