@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 150
+Next: 151
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -192,6 +192,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Inventory active units, old paths, containers and listeners on both hosts. Verify Lisa uses the checked-in edge units and ingress header with the deployed native artifact before disabling old units. After a clean 24-hour window and an authorized reboot, confirm stuff-store starts ahead of both readers and the publisher. Check public reads, tailnet publishing and R2 replica sync. Keep rollback units, old data paths and the Engine depot archive until acceptance. Retire only confirmed obsolete paths and units, and get an explicit decision on the archive. The original cutover and rollback plan is in TODO.md at 92d7845b240.
 - **Fix with:** none
 - **Effort:** L
+
+### STUF-150 · P2 · Decide catalog policy for remaining fork workflow actions
+
+- **Area:** Fleet policy / GitHub Actions
+- **Where:** fleet/policy/actions.toml; laputa-systems/hickory-dns, leveldb-rs, rg, buildlib
+- **Problem:** The deterministic workflow-pin sweep cannot finish several fork repositories because their workflows use actions with no approved catalog entry or require cross-major replacements: hickory-dns uses baptiste0928/cargo-install and codecov/codecov-action; leveldb-rs uses deprecated actions-rs/toolchain and actions-rs/cargo with actions/checkout v2; rg uses azure/login, azure/trusted-signing-action, actions/attest-build-provenance, and older artifact action majors; buildlib uses cachix, nix, and Slack actions. Repomod correctly refuses to invent pins or perform unapproved major migrations, and coexistence of those manual findings currently prevents a partial pin PR.
+- **Recommendation:** Decide each action's owner-approved disposition: approve exact pins, replace the action with an already approved owned/approved alternative, or record an exemption. After the policy exists, rerun the deterministic fixer; consider separately whether repomod should publish partial pin fixes when only manual unpinned actions remain.
+- **Fix with:** gardening
+- **Effort:** M
 
 ### STUF-89 · P3 · Owned tools lack the design-cli help reference, examples, and footer
 
@@ -426,3 +435,4 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Use the encoded byte length, or omit the header and let the runtime set it. Assert the header against the byte length in the existing worker harness case.
 - **Fix with:** root-cause
 - **Effort:** S
+
