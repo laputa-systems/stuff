@@ -13,15 +13,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **npm mirror 500s**: recurring HTTP 500s (outages ~16:26-01:00 UTC and ~02:14 UTC on 2026-11-14); mirror packages (pnpm 12.20/12.21, playwright-core 1.65.1, vitest 5.0.3, ws 8.23.0, vite 8.3.6) still absent. Snapshots of deps/loc must wait for merges and a healthy mirror.
 ## Tickets
 
-### STUF-149 · P2 · Preserve dtolnay toolchain channels when pinning actions
-
-- **Area:** Fleet policy / workflow pins
-- **Where:** usr `tools/pinact`; repomod `gha-syntax`; laputa-systems/zstd-rs#6
-- **Problem:** Pinning `dtolnay/rust-toolchain@stable` or `@nightly` to the approved immutable revision drops the channel encoded in the original ref. The replacement action then runs without its required `toolchain` input and fails before installing Rust; zstd-rs#6 demonstrated this on all four jobs. A manual commit added `toolchain: stable` and `toolchain: nightly` to that PR, but the fixer will produce the same broken shape again.
-- **Recommendation:** Add a failing pinact regression for both channel refs, teach the rewrite to carry the original channel into `with.toolchain` when pinning this action (or decline the rewrite), then re-run the affected workflow audit.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
 - **Area:** Native host durability
