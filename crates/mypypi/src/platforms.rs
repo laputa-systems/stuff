@@ -622,18 +622,18 @@ pub fn verify_repair_tool(target: &Target, env: &FxHashMap<String, String>) -> R
 }
 
 fn installed_distribution(name: &str) -> Option<String> {
-    let out = std::process::Command::new(python_binary())
-        .args([
-            "-c",
-            &format!("import importlib.metadata as m; print(m.version({name:?}))"),
-        ])
-        .output()
-        .ok()?;
-    if !out.status.success() {
+    let command = vec![
+        python_binary(),
+        "-c".to_string(),
+        format!("import importlib.metadata as m; print(m.version({name:?}))"),
+    ];
+    let environment = crate::process_policy::uv_environment(None);
+    let output = crate::process_policy::run_capture(&command, None, &environment, None, 10).ok()?;
+    if !output.success() {
         return None;
     }
-    let v = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if v.is_empty() { None } else { Some(v) }
+    let version = output.stdout.trim().to_string();
+    if version.is_empty() { None } else { Some(version) }
 }
 
 pub fn path_lookup(exe: &str) -> Option<std::path::PathBuf> {

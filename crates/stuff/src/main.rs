@@ -32,6 +32,22 @@ fn main() {
             std::process::exit(e.exit_code());
         }
     };
+    let cancellation = if parsed.command == Command::Preflight {
+        let flag = mypypi::process_policy::preflight_cancellation();
+        let interrupted = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        for signal in [signal_hook::consts::SIGINT, signal_hook::consts::SIGTERM] {
+            let installed = signal_hook::flag::register_conditional_default(signal, std::sync::Arc::clone(&interrupted))
+                .and_then(|_| signal_hook::flag::register_usize(signal, std::sync::Arc::clone(&flag), signal as usize))
+                .and_then(|_| signal_hook::flag::register(signal, std::sync::Arc::clone(&interrupted)));
+            if installed.is_err() {
+                eprintln!("stuff: could not install preflight signal handler");
+                std::process::exit(1);
+            }
+        }
+        Some(flag)
+    } else {
+        None
+    };
     let code = match run(&parsed, &Environment::from_pairs(std::env::vars())) {
         Ok(code) => code,
         Err(e) => {
@@ -39,6 +55,14 @@ fn main() {
             e.exit_code()
         }
     };
+    if let Some(flag) = cancellation {
+        let signal = flag.load(std::sync::atomic::Ordering::SeqCst) as i32;
+        if signal != 0 {
+            eprintln!("stuff: preflight interrupted");
+            let _ = signal_hook::low_level::emulate_default_handler(signal);
+            std::process::exit(1);
+        }
+    }
     std::process::exit(code);
 }
 
@@ -65,6 +89,13 @@ fn run(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
         Command::Search => run_search(parsed, environment).map(|()| 0),
         Command::Diff => run_diff(parsed).map(|()| 0),
         Command::Doctor => Ok(if run_doctor(parsed, environment)? { 0 } else { 1 }),
+        Command::Preflight => {
+            let operation = stuff::publish::preflight::Operation::parse(&parsed.positionals[0]).expect("validated operation");
+            let report = stuff::publish::preflight::run(operation, environment);
+            if mypypi::process_policy::preflight_interrupted() { return Ok(1); }
+            if parsed.json { println!("{}", report.json()); } else { print!("{}", report.human()); }
+            Ok(if report.ready() { 0 } else { 1 })
+        }
         Command::Render => run_render(parsed, environment).map(|()| 0),
         Command::Publish | Command::Republish | Command::Rollback => {
             run_publish(parsed, environment)

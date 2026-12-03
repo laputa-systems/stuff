@@ -571,3 +571,24 @@ or publication when Stats is unavailable.
 
 The publishing service signing region is `auto`. Both credential-file `region` and
 `STUFF_S3_REGION` reject other values before any network request, matching the gateway.
+
+`stuff preflight publish-cargo --json`, `stuff preflight publish-pypi-wheel --json`, and
+`stuff preflight publish-pypi-mirror --json` check the selected publishing configuration,
+host prerequisites, authenticated coordinator current state, and authenticated bucket listing.
+These checks do not acquire a lease or write objects. Exit status 0 means all prerequisite checks
+passed; a failed or skipped check returns 1. The JSON report identifies the operation, registry,
+bucket, checks and remediation hints. Its `evidence.planning`, `evidence.write`, and `evidence.roundtrip` fields remain
+`unverified`: authenticated reads do not prove that a publication can write or complete. The
+coordinator check is skipped for maintenance credentials, so that mode cannot pass this preflight.
+`stuff doctor` separately checks public registry health.
+
+`stuff preflight registry-read --json` fetches and validates the Cargo, npm, PyPI and OCI
+public catalogs at their configured registry origins. It reports `evidence.public_read`; all four
+catalogs must identify the expected registry for the command to pass. The `STUFF_*_BASE` environment variables select remote origins; local files are never used.
+The mirror operation also verifies pinned `uv`, the native execution boundary and the native
+repair tool using the same checks as the publisher. These host checks do not validate a particular
+package or ensure its acquisition and publication will succeed.
+
+Preflight stops on interrupt or termination after its current bounded operation and terminates
+the active prerequisite probe. Probe children inherit the caller's process group so an outer
+deadline can terminate the whole group. Publication subprocesses retain their existing groups.

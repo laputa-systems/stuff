@@ -5,7 +5,22 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
+use std::sync::{Arc, OnceLock};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
+
+static PREFLIGHT_CANCELLATION: OnceLock<Arc<AtomicUsize>> = OnceLock::new();
+
+/// Enables inherited process groups and supplies the preflight interruption flag.
+/// The flag stores zero until a signal number is recorded by the caller.
+pub fn preflight_cancellation() -> Arc<AtomicUsize> {
+    Arc::clone(PREFLIGHT_CANCELLATION.get_or_init(|| Arc::new(AtomicUsize::new(0))))
+}
+
+/// Reports whether the enabled preflight interruption flag contains a signal.
+pub fn preflight_interrupted() -> bool {
+    PREFLIGHT_CANCELLATION.get().is_some_and(|flag| flag.load(Ordering::SeqCst) != 0)
+}
 
 const CAPTURE_LIMIT: usize = 1024 * 1024;
 const READ_CHUNK: usize = 16 * 1024;
@@ -377,10 +392,10 @@ pub fn run_capture(
     for (k, v) in env {
         cmd.env(k, v);
     }
-    // Detach into a fresh process group so a timeout can terminate the whole
-    // tree (equivalent of start_new_session + killpg, without libc).
     use std::os::unix::process::CommandExt as _;
-    cmd.process_group(0);
+    let preflight = PREFLIGHT_CANCELLATION.get().is_some();
+    if preflight_interrupted() { return Err(RunError::Interrupted); }
+    if !preflight { cmd.process_group(0); }
     cmd.stdin(if input.is_some() { Stdio::piped() } else { Stdio::null() });
     cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());
@@ -404,9 +419,15 @@ pub fn run_capture(
     loop {
         drain_available(&rx_out, &mut stdout);
         drain_available(&rx_err, &mut stderr);
+        if preflight_interrupted() {
+            let _ = child.kill();
+            let _ = child.wait();
+            finish_readers(&rx_out, &rx_err, &mut stdout, &mut stderr);
+            return Err(RunError::Interrupted);
+        }
         match child.try_wait().map_err(|e| RunError::Spawn(e.to_string()))? {
             Some(status) => {
-                terminate_group(child.id());
+                if !preflight { terminate_group(child.id()); }
                 finish_readers(&rx_out, &rx_err, &mut stdout, &mut stderr);
                 return Ok(Captured {
                     status_code: status.code().unwrap_or(-1),
@@ -416,8 +437,13 @@ pub fn run_capture(
             }
             None => {
                 if Instant::now() >= deadline {
-                    stop_process_group(&mut child);
-                    terminate_group(child.id());
+                    if preflight {
+                        let _ = child.kill();
+                        let _ = child.wait();
+                    } else {
+                        stop_process_group(&mut child);
+                        terminate_group(child.id());
+                    }
                     finish_readers(&rx_out, &rx_err, &mut stdout, &mut stderr);
                     return Err(RunError::Timeout {
                         stdout: decode(&stdout),

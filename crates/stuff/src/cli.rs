@@ -79,6 +79,7 @@ pub enum Command {
     Search,
     Diff,
     Doctor,
+    Preflight,
     Render,
     Publish,
     Republish,
@@ -94,6 +95,7 @@ impl Command {
             Command::Search => "search",
             Command::Diff => "diff",
             Command::Doctor => "doctor",
+            Command::Preflight => "preflight",
             Command::Render => "render",
             Command::Publish => "publish",
             Command::Republish => "republish",
@@ -104,7 +106,7 @@ impl Command {
     }
 
     fn parse(name: &str) -> Option<Self> {
-        [Self::Ls, Self::Search, Self::Diff, Self::Doctor, Self::Render, Self::Publish,
+        [Self::Ls, Self::Search, Self::Diff, Self::Doctor, Self::Preflight, Self::Render, Self::Publish,
          Self::Republish, Self::Rollback, Self::Credentials, Self::LockPath]
             .into_iter().find(|command| command.name() == name)
     }
@@ -126,7 +128,7 @@ impl Command {
                 local_dirs: true,
                 ..AllowedFlags::default()
             },
-            Command::Diff => AllowedFlags { json: true, ..AllowedFlags::default() },
+            Command::Diff | Command::Preflight => AllowedFlags { json: true, ..AllowedFlags::default() },
             Command::Doctor => AllowedFlags {
                 registry: true,
                 sample_artifacts: true,
@@ -317,6 +319,11 @@ fn parse_read_only(argv: &[String]) -> Result<Parsed> {
                     "{} does not take positional arguments",
                     parsed.command.name()
                 )));
+            }
+        }
+        Command::Preflight => {
+            if parsed.positionals.len() != 1 || crate::publish::preflight::Operation::parse(&parsed.positionals[0]).is_none() {
+                return Err(usage_error("preflight requires registry-read, publish-cargo, publish-pypi-wheel, or publish-pypi-mirror"));
             }
         }
         Command::Search => {
@@ -831,6 +838,7 @@ const HELP_COMMANDS: &[HelpCommand] = &[
     HelpCommand { command: Command::Ls, registry: None, arguments: "[OPTIONS]", description: "List registry packages.", example: "stuff ls --registry npm --versions" },
     HelpCommand { command: Command::Search, registry: None, arguments: "QUERY [OPTIONS]", description: "Search package names; QUERY is required.", example: "stuff search example --registry npm" },
     HelpCommand { command: Command::Diff, registry: None, arguments: "BEFORE AFTER [OPTIONS]", description: "Compare two required catalog paths.", example: "stuff diff before.json after.json" },
+    HelpCommand { command: Command::Preflight, registry: None, arguments: "OPERATION [--json]", description: "Check publishing prerequisites without writes. Ctrl-C stops after the current bounded operation; a second forces exit. Exit preserves the signal.", example: "stuff preflight publish-cargo --json" },
     HelpCommand { command: Command::Doctor, registry: None, arguments: "[OPTIONS]", description: "Check registry health.", example: "stuff doctor --registry npm --sample-artifacts" },
     HelpCommand { command: Command::Render, registry: None, arguments: "[OPTIONS]", description: "Render the catalog; an output path is required.", example: "stuff render --output catalog.html" },
     HelpCommand { command: Command::Publish, registry: None, arguments: "REGISTRY [OPTIONS]", description: "Publish to a registry using one of the modes below.", example: "stuff publish mirror" },
@@ -1063,6 +1071,18 @@ mod tests {
         "--expected-generation",
         "--remote",
     ];
+
+    #[test]
+    fn preflight_requires_a_supported_operation() {
+        for operation in ["registry-read", "publish-cargo", "publish-pypi-wheel", "publish-pypi-mirror"] {
+            let parsed = parse_args(&args(&["preflight", operation, "--json"])).unwrap();
+            assert_eq!(parsed.command, Command::Preflight);
+            assert!(parsed.json);
+        }
+        assert!(parse_args(&args(&["preflight"])).is_err());
+        assert!(parse_args(&args(&["preflight", "publish-oci"])).is_err());
+        assert!(parse_args(&args(&["preflight", "publish-cargo", "extra"])).is_err());
+    }
 
     fn args(v: &[&str]) -> Vec<String> {
         v.iter().map(|s| s.to_string()).collect()
