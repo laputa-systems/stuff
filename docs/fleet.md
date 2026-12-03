@@ -113,6 +113,24 @@ uv run repomod clean --dry-run
 uv run repomod clean --tag rust
 ```
 
+## Check for existing work
+
+After syncing, check live GitHub issues and pull requests before starting or resuming a fleet task.
+Search the repositories you plan to change and any producer or upstream repository that owns the
+same problem. Start with the ticket ID, dependency, or affected component and check the target
+repository's `TODO.md` and any active campaign notes for related work.
+
+```sh
+gh issue list --repo OWNER/REPO --state open --search 'KEYWORDS'
+gh pr list --repo OWNER/REPO --state open --search 'KEYWORDS'
+```
+
+Include draft PRs. Open matching records to confirm their scope and status. If the handoff links a
+specific issue or PR, view it directly to catch closures and merges since the handoff. Reuse the
+existing record and continue its branch when it is yours to update. If someone else is working on
+the same change, coordinate through the existing record. Recheck for overlap before filing an issue
+or opening a PR. If GitHub is unavailable, record the check as unverified.
+
 ## Status and lint
 
 `repomod status` shows only what needs attention: repositories with local Git work, CI or workflow
