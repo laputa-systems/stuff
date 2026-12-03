@@ -53,8 +53,8 @@ def test_universal_archives_check_only_arm64_and_keep_prefix_boundary(tmp_path: 
         subprocess.run(["lipo", "-create", *archives, "-output", str(lib / name)], check=True, timeout=30)
 
     curl = (
-        "extern void rustls_client_config_builder_new(void); extern void rustls_graviola_sha256(void); "
-        "void curl_ref(void) { rustls_client_config_builder_new(); rustls_graviola_sha256(); }"
+        "extern void rustls_client_config_builder_new_custom(void); extern void rustls_graviola_sha256(void); "
+        "void curl_ref(void) { rustls_client_config_builder_new_custom(); rustls_graviola_sha256(); }"
     )
     git = (
         "extern void rustls_client_config_builder_new(void); extern void rustls_graviola_sha256_new(void); "

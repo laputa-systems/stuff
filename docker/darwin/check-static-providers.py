@@ -23,7 +23,7 @@ def command(args: list[str], env: dict[str, str] | None = None) -> str:
 
 
 def symbols(archive: Path, undefined: bool) -> set[str]:
-    output = command(["nm", "-arch", "arm64", "-g", str(archive)])
+    output = command([os.environ.get("NM", "nm"), "-arch", "arm64", "-g", str(archive)])
     kind = "U" if undefined else "[TDBS]"
     pattern = re.compile(rf"(?:^|\s){kind}\s+_?([A-Za-z][A-Za-z0-9_]*)$")
     return {match.group(1) for line in output.splitlines() if (match := pattern.search(line))}
@@ -69,7 +69,7 @@ def check(prefix: Path) -> None:
                 raise ProviderError(f"{package} selects an external library directory: {flag}")
 
     requirements = {
-        "libcurl.a": (True, {"rustls_client_config_builder_new", "rustls_graviola_sha256"}),
+        "libcurl.a": (True, {"rustls_client_config_builder_new_custom", "rustls_graviola_sha256"}),
         "libgit2.a": (True, {"rustls_client_config_builder_new", "rustls_graviola_sha256_new"}),
         "libssh2.a": (False, {"libssh2_graviola_backend"}),
         "librustls.a": (False, {"rustls_graviola_sha256", "rustls_graviola_sha256_new"}),
