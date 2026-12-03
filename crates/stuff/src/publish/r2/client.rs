@@ -73,6 +73,12 @@ pub enum Precondition {
     IfNoneMatchAny,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ImmutablePut {
+    Uploaded,
+    VerifiedExisting,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RawResponse {
     pub status: u16,
@@ -272,10 +278,13 @@ impl R2Client {
         body: &[u8],
         content_type: &str,
         condition: Precondition,
-    ) -> Result<(), PublishError> {
+    ) -> Result<ImmutablePut, PublishError> {
         match self.put_object(bucket, key, body, content_type, condition) {
-            Ok(_) => Ok(()),
-            Err(PublishError::Conflict(_)) => self.verify_existing_object(bucket, key, body),
+            Ok(_) => Ok(ImmutablePut::Uploaded),
+            Err(PublishError::Conflict(_)) => {
+                self.verify_existing_object(bucket, key, body)?;
+                Ok(ImmutablePut::VerifiedExisting)
+            }
             Err(error) => Err(error),
         }
     }

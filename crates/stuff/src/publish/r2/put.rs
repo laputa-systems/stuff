@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use crate::publish::PublishError;
 
-use super::client::{ObjectMeta, Precondition, R2Client};
+use super::client::{ImmutablePut, ObjectMeta, Precondition, R2Client};
 use super::multipart;
 
 pub fn content_type(key: &str) -> &'static str {
@@ -161,8 +161,10 @@ pub fn sync(
             PutAction::Skip => report.skipped.push(entry.key.clone()),
             PutAction::Conflict => unreachable!("conflicts were rejected before upload"),
             PutAction::Put => {
-                upload_single(client, site, bucket, &entry.key, options.repair)?;
-                report.uploaded.push(entry.key.clone());
+                match upload_single(client, site, bucket, &entry.key, options.repair)? {
+                    ImmutablePut::Uploaded => report.uploaded.push(entry.key.clone()),
+                    ImmutablePut::VerifiedExisting => report.skipped.push(entry.key.clone()),
+                }
             }
             PutAction::Multipart => {
                 upload_multipart(client, site, bucket, &entry.key, options)?;
@@ -215,7 +217,11 @@ fn upload_key(
         upload_multipart(client, site, bucket, key, options)?;
         report.multipart.push(key.to_string());
     } else {
-        upload_single(client, site, bucket, key, options.repair)?;
+        match upload_single(client, site, bucket, key, options.repair)? {
+            ImmutablePut::Uploaded => report.uploaded.push(key.to_string()),
+            ImmutablePut::VerifiedExisting => report.skipped.push(key.to_string()),
+        }
+        return Ok(());
     }
     report.uploaded.push(key.to_string());
     Ok(())
@@ -227,14 +233,13 @@ fn upload_single(
     bucket: &str,
     key: &str,
     repair: bool,
-) -> Result<(), PublishError> {
+) -> Result<ImmutablePut, PublishError> {
     let path = site_path(site, key)?;
     let body = std::fs::read(&path).map_err(|error| {
         PublishError::Integrity(format!("could not read {}: {error}", path.display()))
     })?;
     let condition = if repair { Precondition::None } else { Precondition::IfNoneMatchAny };
-    client.put_immutable_object(bucket, key, &body, content_type(key), condition)?;
-    Ok(())
+    client.put_immutable_object(bucket, key, &body, content_type(key), condition)
 }
 
 fn upload_multipart(
