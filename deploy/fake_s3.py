@@ -383,6 +383,9 @@ class FakeS3Handler(http.server.BaseHTTPRequestHandler):
             self._log_put(bucket, key)
             self._reply(200, b"", {"ETag": etag})
             return
+        if self.headers.get("if-none-match") == "*" and (bucket, key) in server.objects:
+            self._reply(412)
+            return
         etag = md5_etag(body)
         server.part_sizes.pop((bucket, key), None)
         server.objects[(bucket, key)] = (body, self.headers.get("Content-Type", ""))

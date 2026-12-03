@@ -7,7 +7,7 @@ use md5::{Digest as _, Md5};
 
 use crate::publish::PublishError;
 
-use super::client::{ObjectMeta, Precondition, R2Client};
+use super::client::{ImmutablePut, ObjectMeta, Precondition, R2Client};
 use super::manifest;
 use super::multipart;
 use super::pull::is_generation_id;
@@ -374,24 +374,25 @@ pub fn execute_with_concurrency(
             UploadPhaseKind::Manifests => 1,
             UploadPhaseKind::Objects => concurrency,
         };
-        map_bounded(phase.entries, limit, |entry| match entry.action {
-            PutAction::Put => upload_single(client, site, bucket, entry),
-            PutAction::Multipart => upload_multipart(client, site, bucket, entry, options.part_size),
-            PutAction::Skip | PutAction::Conflict => Ok(()),
-        })?;
-    }
-    for entry in ordered {
-        match entry.action {
-            PutAction::Put => {
-                report.uploaded.push(entry.key.clone());
-                report.uploaded_bytes += entry.size;
-            }
+        let outcomes = map_bounded(phase.entries, limit, |entry| match entry.action {
+            PutAction::Put => upload_single(client, site, bucket, entry, options.repair),
             PutAction::Multipart => {
-                report.multipart.push(entry.key.clone());
-                report.uploaded.push(entry.key.clone());
-                report.uploaded_bytes += entry.size;
+                upload_multipart(client, site, bucket, entry, options.part_size)?;
+                Ok(ImmutablePut::Uploaded)
             }
-            PutAction::Skip | PutAction::Conflict => {}
+            PutAction::Skip | PutAction::Conflict => unreachable!("upload order excludes these actions"),
+        })?;
+        for (entry, outcome) in phase.entries.iter().zip(outcomes) {
+            match outcome {
+                ImmutablePut::VerifiedExisting => report.skipped.push(entry.key.clone()),
+                ImmutablePut::Uploaded => {
+                    report.uploaded.push(entry.key.clone());
+                    report.uploaded_bytes += entry.size;
+                    if entry.action == PutAction::Multipart {
+                        report.multipart.push(entry.key.clone());
+                    }
+                }
+            }
         }
     }
     Ok(report)
@@ -637,21 +638,20 @@ fn upload_single(
     site: &Path,
     bucket: &str,
     entry: &PlanEntry,
-) -> Result<(), PublishError> {
+    repair: bool,
+) -> Result<ImmutablePut, PublishError> {
     let kind = put::content_type(&entry.key);
+    let condition = if repair { Precondition::None } else { Precondition::IfNoneMatchAny };
     match &entry.payload {
         Payload::File(relative) => {
             let path = site.join(relative);
             let body = std::fs::read(&path).map_err(|error| {
                 PublishError::Integrity(format!("could not read {}: {error}", path.display()))
             })?;
-            client.put_object(bucket, &entry.key, &body, kind, Precondition::None)?;
+            client.put_immutable_object(bucket, &entry.key, &body, kind, condition)
         }
-        Payload::Memory(body) => {
-            client.put_object(bucket, &entry.key, body, kind, Precondition::None)?;
-        }
+        Payload::Memory(body) => client.put_immutable_object(bucket, &entry.key, body, kind, condition),
     }
-    Ok(())
 }
 
 fn upload_multipart(
