@@ -7,6 +7,9 @@ description: Run and supervise the repomod fleet release, repair failures, insta
 
 Use the canonical main checkout of `~/repos/laputa-systems/stuff`. Read `AGENTS.md`, `docs/fleet.md` (Release, Fix, Merge and Acquiring owned tools), and `docs/fleet-design.md`. Keep the checkout clean and preserve work in other checkouts. Run `uv run repomod sync` first and account for its errors before using an affected checkout.
 
+Before starting or resuming work on a selected repository, follow
+[check for existing work](../../../docs/fleet.md#check-for-existing-work).
+
 ## Release and recover
 
 1. Run `uv run repomod release` and retain its output throughout the run. Without selectors it uses the release-age threshold. Keep a ledger of selected repositories, expected default-branch SHAs, run URLs and terminal outcomes. If supervising several repositories, check failed and blocked rows while independent releases run.

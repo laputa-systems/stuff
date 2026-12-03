@@ -80,6 +80,8 @@ Give each change a disposition: `migrated`, `adopted`, `already-covered`, `not-a
 
 ## 4. Execute eligible actions
 
+Before starting or resuming an action, follow [check for existing work](../../../docs/fleet.md#check-for-existing-work) in the affected repositories.
+
 Run at most `concurrency` actions from the plan at a time, in separate lanes routed through `orchestrate`. A lane gets:
 - a self-contained brief with the action JSON
 - the scope and judgment rules above

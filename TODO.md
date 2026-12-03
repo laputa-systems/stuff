@@ -394,7 +394,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-139 · P3 · Confirm bctl's terminal version entry point and footer
 
 - **Area:** Owned-tool CLI
-- **Where:** joshuarli/bctl `crates/bctl/src/help.rs`, `crates/bctl/tests/help.rs`, and `TODO.md` BCTL-44
+- **Where:** [bctl help source](https://github.com/joshuarli/bctl/blob/main/crates/bctl/src/help.rs), [help tests](https://github.com/joshuarli/bctl/blob/main/crates/bctl/tests/help.rs), and BCTL-44 in [bctl's backlog](https://github.com/joshuarli/bctl/blob/main/TODO.md)
 - **Problem:** The provenance-verified macOS installation exited 2 for bctl --version in a pseudoterminal and under capture. The producer's backlog tool rejects the existing Status field in BCTL-44, so this finding is recorded here.
 - **Recommendation:** Implement both `--version` and the `version` subcommand. Show the same maintainer footer once in both terminal responses. Preserve the existing redirected and structured version formats. Keep `-v` as an alias only where it already means version, and preserve verbose or other meanings elsewhere. Test both required forms on a PTY and under capture. Move the record to the producer backlog when it validates.
 - **Fix with:** none

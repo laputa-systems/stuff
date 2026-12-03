@@ -335,9 +335,9 @@ are in the [README](../README.md#registries).
 
 `stuff publish cargo|npm|pypi|oci|mirror` is the only publication entry point. Each registry
 activates its own generation through a `current` pointer; publishing one does not republish another.
-Generations are immutable, the catalog is searchable, and rollback to a retained generation is
-supported. Every generation includes `catalog.json`, an HTML landing page, and an LLM-readable
-`llms.txt`. The static mirror re-hosts pinned upstream artifacts as deterministic `.tar.xz`.
+Generations are immutable, and you can roll back to a retained generation. Each package registry
+includes a catalog, landing page, and `llms.txt`. The static mirror publishes a catalog, checksums,
+and deterministic `.tar.xz` archives.
 
 The implementation crates under `crates/` are `mycrates` (Cargo sparse registry and legacy oracle),
 `mynpm` (npm lockfile import, fetch, verify, publish), `mypypi` (wheel resolution, build, validation,
@@ -347,11 +347,8 @@ artifact mirror). The serving stack is `stuff-store`, `stuff-http`, `stuff-serve
 layouts and static mirror through R2-compatible bindings; URL routing and response planning are Rust
 compiled to wasm, with no Worker SDK and no async runtime.
 
-Public registry reads fail over to an R2 replica through a route-attached Cloudflare Worker. Only
-`GET` and `HEAD` are eligible; any origin status below 500 is returned unchanged; an origin 5xx,
-network error, or 8-second header timeout is served from the replica. A replica 404 becomes a 503
-with `Retry-After` because the replica lags the origin. Publishing, OCI pushes, and every mutation
-stay on the origin and are unavailable during failover.
+[Public read failover](registry-failover.md) uses an R2 replica behind a route-attached
+Cloudflare Worker. The origin owns publishing and uploads.
 
 Production Stuff runs on the native host: the existing Worker entry, its wasm planner, and the
 publication coordinator under plain Node, with `node:http` serving requests and `node:sqlite`
@@ -415,11 +412,8 @@ producer validated, canaries passed, landed and default-branch green, published 
 pins promoted, consumers verified. Evidence is rejected when heads, upstream refs, policy, pins,
 digests, or graph inputs change, or when published bytes differ from the qualified candidate.
 
-`repomod ci refresh` collects the last seven days and the history needed for a 30-day fallback.
-`ci rank` reports default-branch and pull-request time-to-green separately and widens the
-default-branch window for quiet repositories. It also reports the critical job, queue time, and
-runner minutes. `ci steps` fetches timings for the latest critical-path job. `ci snapshot` writes
-public repository aggregates and anonymous fleet totals. [CI timings](fleet.md#ci-timings)
+The [CI timing commands](fleet.md#ci-timings) rank repositories by time-to-green, inspect the
+critical job, and record public aggregates.
 
 The quality standard applies to every managed repository: a Change test command (`make test`), CI
 that runs it, the adopted strict typing profile, shell-portability and platform-floor rules, and

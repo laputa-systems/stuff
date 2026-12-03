@@ -114,12 +114,10 @@ pnpm run build:native      # build/native/app with native/artifact.json (file di
 pnpm run test:native       # native tests and the runtime suite on the native host
 ```
 
-From the repository root, `make deploy` tests and stages the artifact,
-verifies the digest in the guest, rolls the two readers one at a time and
-restarts the publisher. It rolls back changed instance selections if an
-activation fails. The guest staging path contains the previous instance
-configs if an interrupted deployment requires manual repair. To verify a
-built artifact and current service readiness without restarting anything,
+Follow [the deployment procedure](PUBLISHING.md#deploy-the-serving-application).
+The guest staging path contains the previous instance configs if an interrupted
+deployment requires manual repair. To verify a built artifact and current service
+readiness without restarting anything,
 run `sh deploy/native/deploy-worker.sh --check`.
 
 For a manual release or recovery, copy `build/native/app` to `/opt/stuff-native/releases/<first 12 of the

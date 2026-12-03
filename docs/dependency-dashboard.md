@@ -313,11 +313,9 @@ degrading to ~85–110 ms interaction frames at ~50k edges, far beyond any real 
 
 ## Measuring the render
 
-`make deps` is `uv run repomod sync`, `uv run repomod deps snapshot` and
-`uv run repomod loc snapshot` (committing any tracked data changes), then
-`uv run repomod deps render --status` followed by `srv`. The render is the part
-that varies: it reads the tracked inventory, collects live repository status, and writes the
-dashboard. `bench/deps_perf.py` separates warm-cache behavior from an isolated cold run.
+The [`make deps` recipe](../Makefile#L42) updates and commits the tracked snapshots, then renders
+and serves the dashboard. The render reads the tracked inventory and collects live repository
+status. `bench/deps_perf.py` measures warm-cache behavior and an isolated cold run.
 
 ```sh
 make bench              # live phase breakdown, cold and warm, 3 runs each
