@@ -309,6 +309,52 @@ mod tests {
         assert!(json.contains("\"write\":\"unverified\""));
     }
     #[test]
+    fn unauthorized_reads_fail_without_exposing_credentials() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let endpoint = format!("http://{}", listener.local_addr().unwrap());
+        let stop = Arc::new(AtomicBool::new(false));
+        let signal = Arc::clone(&stop);
+        let thread = thread::spawn(move || {
+            for _ in 0..2 {
+                let (mut socket, _) = loop {
+                    if signal.load(Ordering::Acquire) { return; }
+                    match listener.accept() {
+                        Ok(connection) => break connection,
+                        Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => thread::sleep(Duration::from_millis(10)),
+                        Err(error) => panic!("listener: {error}"),
+                    }
+                };
+                socket.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
+                let mut reader = BufReader::new(socket.try_clone().unwrap());
+                loop {
+                    let mut line = String::new();
+                    reader.read_line(&mut line).unwrap();
+                    if line == "\r\n" || line.is_empty() { break; }
+                }
+                socket.write_all(b"HTTP/1.1 403 Forbidden\r\ncontent-length: 0\r\nconnection: close\r\n\r\n").unwrap();
+            }
+        });
+        let server = TestServer { stop, thread: Some(thread) };
+        let dir = tempfile::tempdir().unwrap();
+        let env = Environment::from_pairs([
+            ("STUFF_CONFIG_HOME", dir.path().to_str().unwrap()),
+            ("STUFF_COORDINATOR_URL", endpoint.as_str()),
+            ("STUFF_COORDINATOR_TOKEN", "coordinator-secret"),
+            ("STUFF_S3_ACCESS_KEY_ID", "access"),
+            ("STUFF_S3_SECRET_ACCESS_KEY", "gateway-secret"),
+        ]);
+        let report = run(Operation::PypiWheel, &env);
+        drop(server);
+        assert!(!report.ready());
+        assert!(report.checks.iter().any(|check| check.name == "coordinator" && check.status == "fail" && check.hint.contains("denied")));
+        assert!(report.checks.iter().any(|check| check.name == "gateway" && check.status == "fail" && check.hint.contains("denied")));
+        let json = report.json();
+        assert!(!json.contains("coordinator-secret"));
+        assert!(!json.contains("gateway-secret"));
+    }
+
+    #[test]
     fn missing_credentials_fail_without_claiming_write_or_roundtrip() {
         let dir = tempfile::tempdir().unwrap();
         let env = Environment::from_pairs([("STUFF_CONFIG_HOME", dir.path().to_str().unwrap())]);
