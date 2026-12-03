@@ -90,9 +90,19 @@ fn quote(value: &str) -> String {
 
 fn tool_version(program: &str, environment: &Environment) -> Option<String> {
     let command = vec![program.to_string(), "--version".to_string()];
-    let variables = environment.variables().map(|(key, value)| (key.to_string(), value.to_string())).collect();
+    let source = environment.variables().map(|(key, value)| (key.to_string(), value.to_string())).collect();
+    let mut variables = mypypi::process_policy::uv_environment(Some(&source));
+    for name in ["HOME", "CARGO_HOME", "RUSTUP_HOME"] {
+        if let Some(value) = environment.get(name) {
+            variables.insert(name.to_string(), value.to_string());
+        }
+    }
     let result = mypypi::process_policy::run_capture(&command, None, &variables, None, 10).ok()?;
     result.success().then_some(result.stdout)
+}
+
+fn uv_version_matches(output: &str) -> bool {
+    output.split_whitespace().nth(1) == Some(mypypi::build::UV_VERSION)
 }
 
 pub fn run(operation: Operation, environment: &Environment) -> Report {
@@ -121,9 +131,19 @@ pub fn run(operation: Operation, environment: &Environment) -> Report {
         let ok = tool_version(&python, environment).is_some();
         report.add("python", if ok { "pass" } else { "fail" }, "python", "install the Python executable used by mypypi");
         let uv = tool_version("uv", environment);
-        let uv_ok = uv.as_deref().and_then(|text| text.split_whitespace().nth(1)) == Some(mypypi::build::UV_VERSION);
+        let uv_ok = uv.as_deref().is_some_and(uv_version_matches);
         report.add("uv", if uv_ok { "pass" } else { "fail" }, "uv", "install the uv version pinned by mypypi");
-        report.add("artifact_requirements", "skipped", "publish-pypi-mirror", "a proposal is required to determine native validation and repair prerequisites");
+        let sandbox = mypypi::sandbox::require_working_boundary().is_ok();
+        report.add("sandbox", if sandbox { "pass" } else { "fail" }, "native validation", "enable the mypypi execution boundary on this host");
+        let repair = config.as_ref().ok().and_then(|config| {
+            let settings = super::pypi::project_settings(&config.pypi.public_base_url).ok()?;
+            let platform = mypypi::validate::local_platform()?;
+            let target = settings.targets().into_iter().find(|target| target.platform == platform)?;
+            let source = environment.variables().map(|(key, value)| (key.to_string(), value.to_string())).collect();
+            let variables = mypypi::process_policy::uv_environment(Some(&source));
+            mypypi::platforms::verify_repair_tool(&target, &variables).ok()
+        }).is_some();
+        report.add("repair", if repair { "pass" } else { "fail" }, "native wheel repair", "provision the mypypi repair tool and its prerequisites");
     }
     if let Some(bucket) = &report.bucket {
         if let Ok(credentials) = super::r2::credentials::resolve(environment, bucket) {
@@ -209,9 +229,26 @@ mod tests {
         fn drop(&mut self) {
             self.stop.store(true, Ordering::Release);
             if let Some(thread) = self.thread.take() {
-                thread.join().unwrap();
+                let result = thread.join();
+                if !thread::panicking() {
+                    result.unwrap();
+                }
             }
         }
+    }
+
+    #[test]
+    fn tool_probe_checks_the_pinned_uv_and_does_not_pass_credentials() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let tool = dir.path().join("uv");
+        std::fs::write(&tool, format!("#!/bin/sh\n[ -z \"$STUFF_COORDINATOR_TOKEN\" ] || exit 1\nprintf 'uv {}\\n'\n", mypypi::build::UV_VERSION)).unwrap();
+        std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let env = Environment::from_pairs([("PATH", "/usr/bin:/bin"), ("STUFF_COORDINATOR_TOKEN", "private")]);
+        let output = tool_version(tool.to_str().unwrap(), &env).unwrap();
+        assert!(uv_version_matches(&output));
+        assert!(!uv_version_matches("uv 0.0.0"));
+        assert!(tool_version("/does/not/exist", &env).is_none());
     }
 
     #[test]

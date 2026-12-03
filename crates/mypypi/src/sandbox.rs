@@ -363,7 +363,7 @@ fn wrap(
     Ok(argv)
 }
 
-fn require_working_boundary() -> Result<PathBuf> {
+pub fn require_working_boundary() -> Result<PathBuf> {
     static PROBE: OnceLock<std::result::Result<PathBuf, String>> = OnceLock::new();
     let probed = PROBE.get_or_init(|| {
         let tool = tool().map_err(|error| error.detail)?;
@@ -374,18 +374,16 @@ fn require_working_boundary() -> Result<PathBuf> {
         let empty = Boundary { writable: Vec::new(), readable: Vec::new(), network: Network::Offline };
         let mut argv = wrap(&tool, &empty, &FxHashMap::default(), None).map_err(|e| e.detail)?;
         argv.push(truth.to_string());
-        let output = Command::new(&argv[0])
-            .args(&argv[1..])
-            .stdin(Stdio::null())
-            .output()
+        let environment = crate::process_policy::uv_environment(None);
+        let output = crate::process_policy::run_capture(&argv, None, &environment, None, 10)
             .map_err(|error| format!("could not start {}: {error}", tool.display()))?;
-        if output.status.success() {
+        if output.success() {
             Ok(tool)
         } else {
             Err(format!(
                 "{} cannot create a sandbox here: {}",
                 tool.display(),
-                String::from_utf8_lossy(&output.stderr).trim()
+                output.stderr.trim()
             ))
         }
     });
