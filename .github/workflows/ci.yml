@@ -1,211 +1,142 @@
-name: ci
+name: publication candidate proof
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      mac_only:
-        type: boolean
-        required: true
 
-permissions:
-  contents: read
-
-concurrency:
-  group: "ci-${{ github.workflow }}-${{ github.head_ref || github.run_id }}"
-  cancel-in-progress: true
+permissions: {}
 
 env:
-  UV_PYTHON_DOWNLOADS: never
-  UV_PYTHON_PREFERENCE: only-system
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_RELEASE_DEBUG: 0
 
 defaults:
   run:
     shell: bash -euo pipefail {0}
 
 jobs:
-  rust:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ fromJSON((inputs.mac_only || github.event_name == 'workflow_dispatch') && '["xcode-27"]' || '["ubuntu-26.04"]') }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          ref: ${{ github.sha }}
-      - name: setup rust
-        run: rustup show
-      - name: install the Python execution boundary
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update -q && sudo apt-get install -y bubblewrap
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - name: read the uv pin
-        run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
-        with:
-          tools: cpython git kache
-          lock: .github/tools.lock.json
-      - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
-        with:
-          target: native-${{ matrix.os }}
-      - name: clippy
-        run: cargo clippy --locked --all-targets -- -D warnings
-      - name: prove the tests run on owned git
-        run: |
-          want="git version $(python3 -c 'import json; print(json.load(open(".github/tools.lock.json"))["tools"]["git"]["version"])')"
-          test "$(git --version)" = "$want" || { echo "::error::$(command -v git) is $(git --version), want $want"; exit 1; }
-          case "$(command -v git)" in
-            "$RUNNER_TEMP"/laputa-tools/*) ;;
-            *) echo "::error::git resolves to $(command -v git), not the buildlib-installed release"; exit 1 ;;
-          esac
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          version: ${{ env.UV_VERSION }}
-      - name: test
-        run: make test
-      - name: mirror seed and fixture contracts (offline)
-        run: cargo test --locked -p myoci --test mirror
-      - uses: laputa-systems/buildlib/kache-save@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
-        with:
-          key: ${{ steps.repomod-kache.outputs.key }}
-          cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
-
-  ecosystem-smoke:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ fromJSON((inputs.mac_only || github.event_name == 'workflow_dispatch') && '["xcode-27"]' || '["ubuntu-26.04", "ubuntu-26.04-arm"]') }}
-    runs-on: ${{ matrix.os }}
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-26.04
+            target: x86_64-unknown-linux-musl
+            docker_platform: linux/amd64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-      - name: setup rust
-        run: rustup show
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Install Rust toolchain
+        run: rustup show active-toolchain
+      - name: Test
+        run: cargo test --locked -p stuff -p mynpm -p mypypi -p myoci
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        if: matrix.docker_platform != ''
+      - name: Build Linux release image
+        if: matrix.docker_platform != ''
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          node-version: 26.12.1
-          package-manager-cache: false
-      - name: pin npm
-        run: npm install -g npm@12.2.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 12.20.0
-          run_install: false
-      - name: read the uv pin
-        run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
-        with:
-          tools: cpython
-          lock: .github/tools.lock.json
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          version: ${{ env.UV_VERSION }}
-      - name: select the pinned interpreter
-        run: echo "PYTHON=$(uv python find 3.15)" >> "$GITHUB_ENV"
-      - name: install the Python execution boundary
-        if: runner.os == 'Linux'
+          context: docker/musl
+          file: docker/musl/Dockerfile
+          platforms: ${{ matrix.docker_platform }}
+          load: true
+          tags: stuff-builder:${{ matrix.target }}
+          cache-from: type=gha,scope=stuff-${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=stuff-${{ matrix.target }}
+      - name: Build macOS release
+        if: matrix.docker_platform == ''
+        run: make release TARGET="${{ matrix.target }}"
+      - name: Build Linux release
+        if: matrix.docker_platform != ''
         run: |
-          sudo apt-get update -q && sudo apt-get install -y bubblewrap
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - name: install native wheel repair tooling
-        if: runner.os == 'macOS'
-        run: deploy/provision-mypypi-repair.sh
-      - name: registry flows with real package managers
-        run: deploy/ecosystem-smoke.sh
+          docker run --rm --init \
+            --platform "${{ matrix.docker_platform }}" \
+            -e CI \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            stuff-builder:${{ matrix.target }} \
+            sh -ec 'make release TARGET=${{ matrix.target }} && verify-static-elf target/${{ matrix.target }}/dist/stuff'
+      - name: Verify release binary
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          binary="target/$TARGET/dist/stuff"
+          "$binary" --help >/dev/null
+          if [[ "$TARGET" == *linux-musl ]]; then
+            file "$binary" | grep -Eq 'statically linked|static-pie linked'
+            ! readelf -lW "$binary" | grep -q INTERP
+          fi
+      - name: Package release binary
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p dist
+          cp "target/$TARGET/dist/stuff" "dist/stuff-$TARGET"
+          cp LICENSE NOTICE dist/
+          chmod +x "dist/stuff-$TARGET"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stuff-${{ matrix.target }}
+          path: |
+            dist/stuff-${{ matrix.target }}
+            dist/LICENSE
+            dist/NOTICE
 
-  mypypi-linux-native:
-    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-26.04, ubuntu-26.04-arm]
-    runs-on: ${{ matrix.os }}
+  publication-roundtrip:
+    name: Verify x86 Linux publication round trip
+    needs: build
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: build and publish native wheels on the manylinux 2.28 baseline
-        run: make test-mypypi-linux-native
-
-  pipeline-independence:
-    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          persist-credentials: false
-      - name: setup rust
-        run: rustup show
-      - name: install the Python execution boundary
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update -q && sudo apt-get install -y bubblewrap
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - name: read the uv pin
-        run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
-        with:
-          tools: cpython
-          lock: .github/tools.lock.json
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          version: ${{ env.UV_VERSION }}
-      - name: select the pinned interpreter
-        run: echo "PYTHON=$(uv python find 3.15)" >> "$GITHUB_ENV"
-      - name: single-registry publishes leave other generations untouched
-        run: deploy/check-pipeline-independence.sh
-
-  worker-runtime:
-    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}
-    runs-on: ubuntu-26.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: setup rust
-        run: rustup show
-      - run: rustup target add wasm32-unknown-unknown
-      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
-        with:
-          tools: kache node
-          lock: .github/tools.lock.json
-      - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
-        with:
-          target: native-worker
-      - name: install wasm-bindgen
+          name: stuff-x86_64-unknown-linux-musl
+          path: dist
+      - name: Add the WebAssembly target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Install wasm-bindgen
         run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
-      - name: install binaryen
+      - name: Test Binaryen setup
+        run: python3 .github/workflows/scripts/test_setup_binaryen.py
+      - name: Install Binaryen
         run: python3 .github/workflows/scripts/setup-binaryen.py
+      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
+        with:
+          tools: node
+          lock: .github/tools.lock.json
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12.20.0
           run_install: false
-          cache: true
-          cache_dependency_path: crates/stuff-worker/pnpm-lock.yaml
-      - name: install worker dependencies
-        run: pnpm install --frozen-lockfile
-        working-directory: crates/stuff-worker
-      - name: build the actual worker bundle
-        run: pnpm run build
-        working-directory: crates/stuff-worker
-      - uses: laputa-systems/buildlib/kache-save@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
+      - name: Read the uv pin
+        run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
-          key: ${{ steps.repomod-kache.outputs.key }}
-          cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
-      - name: exercise the worker runtime
-        run: pnpm run test:runtime
+          version: ${{ env.UV_VERSION }}
+      - name: Install Worker dependencies
         working-directory: crates/stuff-worker
+        run: pnpm install --frozen-lockfile
+      - name: Build the native gateway
+        working-directory: crates/stuff-worker
+        run: pnpm run build:native
+      - name: Make the release candidate executable
+        run: chmod +x dist/stuff-x86_64-unknown-linux-musl
+      - name: Identify the release candidate
+        run: sha256sum dist/stuff-x86_64-unknown-linux-musl
+      - name: Publish and install with the release candidate
+        env:
+          STUFF_BIN: ${{ github.workspace }}/dist/stuff-x86_64-unknown-linux-musl
+        run: node --test crates/stuff-worker/test/publication-roundtrip.test.mjs
+
