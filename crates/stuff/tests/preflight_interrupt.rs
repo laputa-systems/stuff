@@ -12,7 +12,7 @@ struct Process(Child);
 impl Drop for Process {
     fn drop(&mut self) {
         let group = format!("-{}", self.0.id());
-        let _ = Command::new("/bin/kill").args(["-s", "KILL", "--", &group]).status();
+        let _ = Command::new("/bin/kill").args(["-s", "KILL", &group]).status();
         let _ = self.0.wait();
     }
 }
@@ -60,7 +60,7 @@ fn check_signal(signal: &str, expected: i32, group: bool) {
     let probe = wait_for_pid(&pid_file);
     let descendant = wait_for_pid(&descendant_file);
     let target = if group { format!("-{}", child.0.id()) } else { child.0.id().to_string() };
-    assert!(Command::new("/bin/kill").args(["-s", signal, "--", &target]).status().unwrap().success());
+    assert!(Command::new("/bin/kill").args(["-s", signal, &target]).status().unwrap().success());
     let status = child.0.wait().unwrap();
     assert_eq!(status.signal(), Some(expected));
     let deadline = Instant::now() + Duration::from_secs(10);
