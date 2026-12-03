@@ -62,6 +62,14 @@ python -m buildlib exec --require publish-pypi-wheel -- stuff publish pypi --whe
 
 The last command publishes the specified wheel once its prerequisites pass. Use the check command to inspect readiness without publishing. Each publishing profile calls the native Stuff preflight in the same working directory and environment as the requested command. Check the target and evidence in its report. Proposal validation, lease acquisition, activation and fresh-client verification occur in their respective publication steps. For registry recovery, invoke the native command directly with `stuff preflight publish-pypi-wheel --json`.
 
+If `publish-pypi-mirror` passes its gateway and coordinator checks but fails `uv` or `repair`, prepare those tools in an activated project virtual environment. On macOS, the repair check also needs Xcode’s `otool` and `install_name_tool`. Run from the repository root with Buildlib installed in that environment.
+
+```sh
+uv pip install --python "$VIRTUAL_ENV/bin/python" --index-url https://pypi.org/simple/ "uv==$(cat deploy/uv-version)"
+PATH="$VIRTUAL_ENV/bin:$PATH" PYTHON="$VIRTUAL_ENV/bin/python" sh deploy/provision-mypypi-repair.sh
+PATH="$VIRTUAL_ENV/bin:$PATH" PYTHON="$VIRTUAL_ENV/bin/python" "$VIRTUAL_ENV/bin/python" -m buildlib check publish-pypi-mirror --json
+```
+
 ## Command reference
 
 Run these from the repository root. The main targets are `make build`, `make test`
