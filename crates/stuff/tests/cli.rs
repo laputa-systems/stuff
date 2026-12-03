@@ -182,6 +182,7 @@ fn primary_help_names_the_maintained_repository_and_other_output_does_not() {
     assert!(!diff.contains("Maintained by"));
     let error = stuff(&["unknown-command"]);
     assert_ne!(error.code, 0);
+    assert!(error.stderr.contains("|preflight|"));
     assert!(!error.stderr.contains("Maintained by"));
 }
 

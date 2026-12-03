@@ -26,7 +26,7 @@ fn main() {
             eprintln!("stuff: {e}");
             if !is_publishing(&argv) {
                 eprintln!(
-                    "usage: stuff <ls|search|diff|doctor|render|publish|republish|rollback|credentials|lock-path> [options]"
+                    "usage: stuff <ls|search|diff|doctor|preflight|render|publish|republish|rollback|credentials|lock-path> [options]"
                 );
             }
             std::process::exit(e.exit_code());
