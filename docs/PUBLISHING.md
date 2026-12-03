@@ -370,7 +370,6 @@ stuff republish npm
 stuff republish pypi
 ```
 
-`make deploy` builds and tests the native Worker artifact, then stages it on the Stuff primary guest. It preserves publication state and credentials. Publish each registry separately with the native commands; a deployment does not republish packages.
 ## Shared stores
 
 Generation-scoped aliases (`wheels/`, `tarballs/`, `-/tarballs/`, listed in `deploy/shared-store-paths.txt`) are not uploaded. The Worker resolves them to the shared store, including direct `generations/<id>/...` requests. Files over the 300 MB single-PUT cap upload through S3 multipart and are skipped when the remote multipart ETag already matches.

@@ -100,10 +100,9 @@ writes it, rejects unmapped fields, derives the S3 bucket binding map and sets
 `STUFF_RELEASE`. `make worker-orange-test` runs the built Worker under the
 pinned local runtime with seeded storage for every registry hostname.
 
-From the repository root, `make deploy` tests the committed native artifact and
-stages it on the Stuff primary guest; it rolls the readers and restarts the
-publisher. The [native host runbook](../../docs/native-host.md) owns ingress,
-storage, credentials, rollout and recovery. The checked-in app configuration
+See [deploy the serving application](../../docs/PUBLISHING.md#deploy-the-serving-application)
+for the deployment command and the [native host runbook](../../docs/native-host.md)
+for ingress, storage, credentials, rollout, and recovery. The checked-in app configuration
 enables the coordinator and private publishing host, with anonymous public
 registry reads. Optional OCI HTTP pushes require separate configuration.
 

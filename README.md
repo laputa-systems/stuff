@@ -61,6 +61,8 @@ stuff render --output llms.txt
 
 Commands read the live registries by default without credentials. Use `--cargo-dir`, `--npm-dir`, `--pypi-dir`, `--oci-dir`, or `--mirror-dir` to inspect a local site, generation, or catalog. `--json` emits inventory as JSON; `--versions` includes every published version.
 
+`stuff render` requires every selected catalog to load.
+
 With any local directory supplied, `doctor` skips omitted registries. It refuses `--expected-generation` unless every selected registry is checked. An explicitly selected registry needs its local directory or an explicit base URL when another registry is local. Artifact sampling checks hashes as well as availability.
 
 Catalog pages link packages to their dependencies and dependents, grouped by dependency kind. Search matches package name, registry, and source, and remains hidden when scripts are disabled. The [catalog format](docs/mycrates-contracts.md#catalogjson-schema-4) describes schema compatibility and ecosystem-specific dependency data.
