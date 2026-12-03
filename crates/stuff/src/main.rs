@@ -65,6 +65,12 @@ fn run(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
         Command::Search => run_search(parsed, environment).map(|()| 0),
         Command::Diff => run_diff(parsed).map(|()| 0),
         Command::Doctor => Ok(if run_doctor(parsed, environment)? { 0 } else { 1 }),
+        Command::Preflight => {
+            let operation = stuff::publish::preflight::Operation::parse(&parsed.positionals[0]).expect("validated operation");
+            let report = stuff::publish::preflight::run(operation, environment);
+            if parsed.json { println!("{}", report.json()); } else { print!("{}", report.human()); }
+            Ok(if report.ready() { 0 } else { 1 })
+        }
         Command::Render => run_render(parsed, environment).map(|()| 0),
         Command::Publish | Command::Republish | Command::Rollback => {
             run_publish(parsed, environment)

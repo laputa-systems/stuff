@@ -12,6 +12,7 @@ pub mod npm_first_party;
 pub mod oci;
 pub mod output;
 pub mod paths;
+pub mod preflight;
 pub mod pypi;
 pub mod pypi_first_party;
 pub mod r2;

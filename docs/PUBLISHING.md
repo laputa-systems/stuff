@@ -571,3 +571,18 @@ or publication when Stats is unavailable.
 
 The publishing service signing region is `auto`. Both credential-file `region` and
 `STUFF_S3_REGION` reject other values before any network request, matching the gateway.
+
+`stuff preflight publish-cargo --json`, `stuff preflight publish-pypi-wheel --json`, and
+`stuff preflight publish-pypi-mirror --json` check the selected publishing configuration,
+host prerequisites, authenticated coordinator current state, and authenticated bucket listing.
+These checks do not acquire a lease or write objects. Exit status 0 means all planning checks
+passed; a failed or skipped check returns 1. The JSON report identifies the operation, registry,
+bucket, checks and remediation hints. Its `evidence.planning`, `evidence.write`, and `evidence.roundtrip` fields remain
+`unverified`: authenticated reads do not prove that a publication can write or complete. The
+coordinator check is skipped for maintenance credentials, so that mode cannot pass this preflight.
+`stuff doctor` separately checks public registry health.
+
+`stuff preflight registry-read --json` fetches and validates the Cargo, npm, PyPI and OCI
+public catalogs at the built-in registry origins. It reports `evidence.public_read`; all four
+catalogs must identify the expected registry for the command to pass. Source overrides and
+local files do not affect this check.

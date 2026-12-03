@@ -147,6 +147,10 @@ impl R2Client {
         self.execute(&request)
     }
 
+    pub fn request_bounded(&self, request: RawRequest<'_>, limit: u64) -> Result<RawResponse, PublishError> {
+        self.send_once_bounded(&request, Some(limit))
+    }
+
     pub fn get_object(&self, bucket: &str, key: &str) -> Result<Vec<u8>, PublishError> {
         let response = self.execute(&RawRequest {
             method: "GET",
@@ -385,6 +389,10 @@ impl R2Client {
     }
 
     fn send_once(&self, request: &RawRequest<'_>) -> Result<RawResponse, PublishError> {
+        self.send_once_bounded(request, None)
+    }
+
+    fn send_once_bounded(&self, request: &RawRequest<'_>, limit: Option<u64>) -> Result<RawResponse, PublishError> {
         let (url, http_request) = self.build_http_request(request)?;
         let timeout = upload_timeout(self.request_timeout, request.body.len());
         let mut response = self
@@ -411,9 +419,18 @@ impl R2Client {
             .map_err(|error| {
                 PublishError::Transport(format!("{} {url}: {error}", request.method))
             })?;
-        response.body_mut().read_to_end(&mut body).map_err(|error| {
-            PublishError::Transport(format!("{} {url}: {error}", request.method))
-        })?;
+        if let Some(limit) = limit {
+            response.body_mut().take(limit.saturating_add(1)).read_to_end(&mut body).map_err(|error| {
+                PublishError::Transport(format!("{} {url}: {error}", request.method))
+            })?;
+            if body.len() as u64 > limit {
+                return Err(PublishError::Integrity("response exceeds size limit".into()));
+            }
+        } else {
+            response.body_mut().read_to_end(&mut body).map_err(|error| {
+                PublishError::Transport(format!("{} {url}: {error}", request.method))
+            })?;
+        }
         Ok(RawResponse { status, headers, body })
     }
 
