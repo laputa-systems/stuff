@@ -107,6 +107,12 @@ storage, credentials, rollout and recovery. The checked-in app configuration
 enables the coordinator and private publishing host, with anonymous public
 registry reads. Optional OCI HTTP pushes require separate configuration.
 
+The aggregate catalog and `/llms.txt` read all five generation catalogs. The Worker caches
+up to 64 rendered pages and 16 MiB, evicting the least recently used pages. Responses use
+`Cache-Control: public, max-age=60`. A missing or invalid generation pointer, or a missing
+catalog on a cache miss, returns 404. If some catalogs fail to parse, the renderer serves the
+compatible catalogs and reports the failures. It fails when none can be parsed.
+
 ### Read replica
 
 `cloudflare.ts` is a separate Cloudflare entrypoint for a route-attached Worker

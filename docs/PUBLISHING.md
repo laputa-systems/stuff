@@ -424,6 +424,9 @@ instance selections. The [native host runbook](native-host.md#build-release-and-
 covers manual release and recovery. Runtime configuration and service
 credentials stay on the host; a deployment does not publish registry content.
 
+`make deploy` and `make worker-deploy` require the `stuff` scope from `iac`. Put `iac` on
+PATH or point `IAC_ROOT` to its checkout. This repository owns the build, activation, and rollback.
+
 ## Registry access
 
 Registry and blob hostnames accept anonymous GET and HEAD through the public

@@ -570,7 +570,7 @@ The target check reads literal Make rules. It also accepts conditionals whose
 branches contain only simple variable assignments. Conditional rules or
 recipes, included Makefiles, and dynamic rules require separate inspection.
 
-Python-only repositories retain a pull-request `make mutants-diff` job with
+Python-only repositories retain a pull-request job that runs the consumer's `mutants-diff` target with
 full checkout history, pinned setup-uv, and a matching exact mutmut development
 pin in `pyproject.toml` and `uv.lock`.
 
@@ -587,7 +587,7 @@ excluded unless they are tagged `fork-diverged`. `mutants-diff-lane`
 additionally requires the pull-request workflow job to pin cargo-mutants at the approved
 release, to check out with full history, and to pass `BASE_REF` through `env`
 (`github.base_ref`). Its fixer writes the reference gate
-(`scripts/mutants_gate.py` and its test, vendored byte-identically from `repomod/fixers/`),
+([script](../repomod/fixers/mutants_gate.py) and [test](../repomod/fixers/test_mutants_gate.py)),
 the `BASE ?= origin/main`, `mutants-selftest`, and `mutants-diff` Makefile block, and the srv job
 inserted as the first job after the workflow's `jobs:` key; a repository without a
 pull_request workflow keeps the tooling but needs a test workflow first (`gha-test-workflow`).
@@ -747,8 +747,7 @@ at a `path` or `git` source, and fixtures, snapshots, vendored trees, and the
 `laputa-rustix`. The fixer rewrites the manifest and refreshes each affected
 `Cargo.lock` with `cargo metadata` in a disposable copy; it fails rather than writing a
 lockfile that does not resolve. `stuff` itself is exempt (it builds against crates.io),
-and the fork is published from the `laputa-systems/rustix` repository with
-`make publish`.
+and publication runs in the [rustix fork](https://github.com/laputa-systems/rustix).
 
 The fixer adds the missing configuration and leaves every other finding manual. It writes
 `.cargo/config.toml` at the repository root (Cargo merges parent configuration), `registry=` into

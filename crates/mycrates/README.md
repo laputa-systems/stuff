@@ -6,26 +6,20 @@ see [publishing operations](../../docs/PUBLISHING.md). The Python publish,
 `serve-publish`, and yank walkthroughs below document the retained oracle and
 maintenance interface, including executable test examples.
 
-## Architecture
-
-`mycrates` serves two sparse indexes over a content-addressed blob store:
+The archive serves two sparse indexes:
 `current/registry/` for privately published crates and `current/crates-io/`
-for byte-exact locked upstream releases. Generations are immutable and selected
-by `current`; the read path is static HTTP, and the trust chain is lockfile
-checksum = upstream index `cksum` = downloaded archive SHA-256. Wire and on-disk
-formats are in [mycrates contracts](../../docs/mycrates-contracts.md), and
-publication is through `stuff publish cargo`
-([PUBLISHING.md](../../docs/PUBLISHING.md)).
+for byte-exact locked upstream releases. See the [format reference](../../docs/mycrates-contracts.md).
 
 ## Installation
 
-Nothing to build. Python 3.11 or newer runs it from a checkout; `cargo` is needed only for the `cargo publish` step of publishing and for `validate`:
+Put Python 3.11 or newer on PATH as `python3`. The legacy publish and `validate`
+commands also require Cargo.
 
 ```sh
 ln -s "$PWD/crates/mycrates/bin/mycrates" ~/.local/bin/mycrates
 ```
 
-or `PYTHONPATH=crates/mycrates python3 -m mycrates ...`. Formats are specified in [docs/mycrates-contracts.md](../../docs/mycrates-contracts.md); `make test-mycrates` runs the tests.
+To select a particular interpreter, run `PYTHONPATH=crates/mycrates python3.11 -m mycrates --help`.
 
 ### Upgrading a state directory from the Rust tool
 

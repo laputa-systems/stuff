@@ -25,7 +25,7 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 
 | ID | Campaign | Owned files | Prerequisites | Acceptance command or evidence |
 | --- | --- | --- | --- | --- |
-| CI1 | CI optimization | `repomod/ci.py`, `repomod/cmd/ci.py`, `tools/ci_report.py`, `fleet/ci/v1/` | None | `uv run repomod ci rank --json` ranks every catalogued repository from saved data offline. `repomod ci snapshot` writes public-repository aggregates whose `git diff` shows fleet progress |
+| CI1 | CI optimization | `repomod/ci.py`, `repomod/cmd/ci.py`, `fleet/ci/v1/` | None | `uv run repomod ci rank --json` ranks every catalogued repository from saved data offline. `repomod ci snapshot` writes public-repository aggregates whose `git diff` shows fleet progress |
 | CI2 | CI optimization | `~/usr` `optimize-ci` skill | CI1 | The skill names the fleet ranking, the language standards, owned-tools-first and the before/after report, and every command in it runs |
 | CI3 | CI optimization | `repomod/rules/` CI rules, `fleet/policy/` | CI2 | `uv run repomod lint --rule <ci rules>` reports Python test suites without pytest-parallel or its network guard, unmarked network tests, test jobs with network access, and caches that are read but never written |
 | CI4 | CI optimization | Per-repository workflows, one repository per lane, slowest first | CI1, CI2 | That repository's critical path drops in `repomod ci rank`, every required check still runs and can fail, and the before/after step, job and runner-minute report is in the PR |
@@ -50,13 +50,6 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | FND9 | Shared in-process foundations | Owned Rust Expat producer and C API | Pin Python and CMake's required ABI/behavior | One donor is selected and owned; required ABI, static musl linkage and parser behavior pass qualification with source and feature provenance on supported targets |
 | FND10 | Shared in-process foundations | python-build XML modules | FND9 | The shipped Python selects Rust Expat and passes its XML consumers, streaming/callback/resource-limit cases and native target execution; the replaced C implementation is absent from the product |
 | FND11 | Shared in-process foundations | cmake-build Expat integration | FND10 | CMake, CPack and CTest select the same owned producer through qualified linkage and pass their XML operations; bundled/private symbol behavior and the removed C implementation are verified |
-| UP1 | Upgrade planning | `fleet/upgrades.toml`, `repomod/upgrades/manifest.py`, `repomod/cmd/upgrades.py` | None | `uv run repomod upgrades validate` exits 0 on the seed and rejects each malformed-manifest fixture with a located diagnostic |
-| UP2 | Upgrade planning | `repomod/dependencies/adapters/`, `repomod/dependencies/snapshot.py`, `fleet/dependencies/` | None (parallel with UP1) | `make repomod-test`; a fresh `uv run repomod deps snapshot` records owned-lock provider edges and lists each catalog repository without inventory as a coverage gap |
-| UP3 | Upgrade planning | `repomod/upgrades/graph.py`, `repomod/upgrades/plan.py` | UP1, UP2 | `upgrades graph --json` and `upgrades plan --json` produce byte-identical output on repeated offline runs; the chain, diamond, cycle and condition fixtures pass |
-| UP4 | Upgrade planning | `repomod/upgrades/baseline.py`, `.agents/skills/fleet-green/SKILL.md` | UP3 | `upgrades plan --baseline` marks a pending, missing or current-tip-failed prerequisite as blocked and leaves independent actions eligible |
-| UP5 | Upgrade planning | `repomod/upgrades/evidence.py`, `repomod/github.py`, `repomod/cmd/fix.py` | UP3 | `upgrades check` rejects stale, wrong-artifact and PATH-only evidence; `fix --no-auto-merge` opens a PR with auto-merge off |
-| UP6 | Upgrade planning | `.agents/skills/upgrade-the-world/SKILL.md`, `docs/upgrades.md`, `docs/fleet.md`, `AGENTS.md` topic map | UP4, UP5 | Every command in the skill and doc runs as written from the repository root |
-| UP7 | Upgrade planning | `fleet/upgrades.toml` seed, read-only plan run | UP1–UP6 | Every in-scope catalog entry is covered, held or unresolved; the real plan's waves, cycles and blockers are recorded in the closing commit body and in `docs/upgrades.md` |
 | V1 | Fleet verification | Selected repository's tests, benchmarks, typing and cleanup | Inspect current source and applicable evidence; use its supported runner | Repository's Change test, named benchmark, configured type checker and cleanup probe below |
 | F4 | Dependency friction | `repomod/`, `fleet/`, producer and consumer release inputs | Inventory each release hand-off; preserve registry holds | One documented release command reaches consumer lockfiles; `uv run repomod lint --include-private --rule audit-upgrades` |
 | STUF-89 | Owned-tool maintenance | `fleet/policy/owned-tools.toml`, affected owned tools and [TODO.md](../TODO.md) | Recheck pending PRs and each source checkout | `uv run repomod tools coverage` has no ordinary gaps; built help tests pass |
@@ -70,7 +63,7 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | PL4 | Platform floor | Per-repository source trimming, one repository per slice | PL1 | That repository's `platform-support` findings are zero and its CI passes on `ubuntu-26.04`, `ubuntu-26.04-arm` and `xcode-27` |
 | PL5 | Platform floor | `crates/mypypi/`, `crates/mynpm/`, `crates/myoci/` acquisition filters | PL1 | Each registry's acquisition rejects excluded wheel tags, npm platform packages and OCI platforms, with a regression test per ecosystem; publication parity holds |
 | PL6 | Platform floor | Committed trees fleet-wide | PL1 | `platform-support` reports no committed symlink, case collision, exfat-invalid name or executable-bit-only script invocation |
-| PL7 | Platform floor | `laputa-systems/buildlib` `bootstrap/`, each consumer's vendored `bootstrap/python.lock`, `~/usr` `tools/sync/installer.py` | buildlib release | buildlib's shim runs only python-build's musl CPython: the glibc uv and upstream CPython fallback for hosts without musl 1.2.5 and the `uv` entries in every `python.lock` are gone, and the fleet's vendored shims match buildlib's release |
+| PL7 | Platform floor | `laputa-systems/buildlib` bootstrap, consumers' vendored `bootstrap/python.lock`, usr's [installer](https://github.com/joshuarli/usr/blob/main/tools/sync/installer.py) | buildlib release | buildlib's shim runs only python-build's musl CPython. Remove the glibc uv and upstream CPython fallback for hosts without musl 1.2.5 and the `uv` entries in every `python.lock`. Preserve matching vendored shims. |
 
 ## Fleet release of 2026-11-28
 
@@ -91,10 +84,7 @@ Use the [fleet-release skill](../.agents/skills/fleet-release/SKILL.md) to resum
 
 Cut fleet time-to-green before the fleet-wide upgrade run, without dropping coverage or required checks, and make progress measurable. The owner opened the campaign on 2026-11-30.
 
-State before CI1:
-- `make ci-report` (`tools/ci_report.py`) drives the owned github-actions-report collector through `node` from `~/repos/github-actions-report`. It writes an offline HTML report to `.work/ci-report`.
-- There is no machine-readable ranking and no durable record. Later runs resume the saved date range and never add newer days; the saved data ends on 2026-11-23.
-- Job records carry timestamps and runner labels but no steps.
+The [CI commands](fleet.md#ci-timings) collect, rank, and snapshot timings. Fleet-wide measurement and rollout remain open.
 
 ### Decisions
 
@@ -202,7 +192,7 @@ Design:
     - restore-keys: the same key without the SHA, then without the hash.
   - `kache-save` runs `kache daemon stop` as the user that ran the builds, and fails if the store is empty. For a container job, it first runs `sudo chown -R "$(id -u):$(id -g)"` on the store. It then saves with `actions/cache/save`. Consumers call it as the last step.
   - Composite actions have no post step, which is why save is a separate action.
-- **Container jobs** mount the store into the container and pass `-e KACHE_CACHE_DIR`. See img's `.github/workflows/ci.yml` and `scripts/ci-check` after joshuarli/img#24.
+- **Container jobs** mount the store into the container and pass `-e KACHE_CACHE_DIR`. See [img #24](https://github.com/joshuarli/img/pull/24).
 - **Buildx image caches** in those jobs use `mode=min` unless intermediate layers are expensive. `mode=max` filled img's 10 GB quota.
 
 Do:
@@ -485,182 +475,6 @@ feature graph alone do not establish consumer adoption. Add catalog, tracking an
 as the real repositories and integrations are created; this plan creates no observed dependency.
 No new blanket subprocess lint or automatic library migration is claimed by this planning change.
 
-## Campaign: Upgrade planning
-
-### Goal and state
-
-Upgrade the fleet in dependency order: foundations first, then their consumers, using our own outputs at every step. repomod should be able to explain and enforce why a particular consumer is ready to use a particular new foundation, based on identifiable source and artifact evidence. A hierarchy that looks plausible but lacks this evidence does not meet the goal. Maintained forks and upstream source refreshes are in scope.
-
-**Result (2026-11-30).** All seven slices landed, and the commit messages carry the verification. The real plan ran from synced checkouts, a fresh inventory and a fresh `repomod status --refresh` baseline, and produced byte-identical output on repeated runs.
-
-The inventory and graph:
-- **Graph:** 146 nodes and 215 edges, of which 186 are observed, 1 is declared (zig-build's run-time LLVM revision) and 28 are canaries.
-- **Substitution and upstream:** 98 substitution opportunities are kept apart from consumption, and 96 upstream source inputs are recorded.
-- **Coverage:** 39 complete and 55 partial repositories; 42 excluded by the catalog IGNORE tag; 5 failed (STUF-142). slsk and oxish were forks without a recorded upstream, since tracked as merges onto michel/soulseek-rs and djc/oxish.
-- **Cycles:** two, both explained as bootstraps:
-  - **python:** buildlib's bootstrap and CI run python-build's CPython, and python-build builds with the buildlib wheel.
-  - **llvm-image:** llvm-prebuilt-musl's `docker/build.Dockerfile` builds inside the owned-tools image, which packages LLVM and cmake. cmake-build's Linux builds use the owned clang, and llvm-prebuilt-musl's macOS build uses the owned cmake. Per target, the llvm and cmake edge disappears, but the image edge remains on Linux.
-
-The plan:
-- **Targets:** 37, of which 14 are producers ahead of their consumers' pins and 23 are upstream refreshes.
-- **Actions:** 72, of which 16 are eligible, 1 is waiting and 55 are blocked.
-- **Eligible now:** 12 fork refreshes (gh, ghostty, syncthing, ast-grep, bbtree, harfrust, jaq, rage, rawzip, rust-brotli, rust-fontconfig and zlib-rs), the crabtables, graviola and ptytest upgrades, and buildlib's bootstrap stage.
-- **Blocker causes:**
-  - stuff's red CI, since repaired. It blocked the canaries at `stuff#ci` and `stuff#owned-tools-image`, and through them the fd, git-build, ffmpeg-build and python-build actions.
-  - Missing default-branch CI on 13 forks, including rustls and webpki (STUF-143), which blocks python-build's bootstrap.
-  - Conflicting PRs in mdevd-rs, pytest-parallel, stats and toolbox.
-  - The five failed inventories.
-  - stats' CI exemption, which has no declared alternative validation.
-- Big-pile-of-zig was a candidate-lock canary at the time of this inventory. It now vendors the
-  qualified Zig-build release through its offline launcher. See the hosted qualification in Status.
-
-State at `9a32d69136`, before the campaign (verified 2026-11-30):
-
-- **The inventory misses owned-artifact locks.** It has 14 adapters (`repomod/dependencies/adapters/__init__.py`, `PARSER_VERSION = 9`), and none of them reads `tools.lock.json`, `sources.lock.json`, `bootstrap/python.lock` or `scripts/setup-dev.lock`. Readers for these files exist only in rules: `repomod/rules/tools_lock.py` (the lock paths `tools.lock.json`, `.github/tools.lock.json` and `tools/sync/tools.lock.json`, plus approved entries), `repomod/buildlib_pins.py`, `repomod/owned_tools_image.py` and `repomod/rules/build_repos.py`.
-- **`fix` cannot open a PR without auto-merge.** It always calls `github.ensure_fix_pull_request`, which enables auto-merge (`repomod/cmd/fix.py:189-204`).
-- **The current skill runs in the wrong order and is out of date.** `upgrade-the-world` refreshes and approves shared pins before running fixers, fans out one lane per repository, excludes the `fork` tag, and says to run from `repomod/` against a `catalog.toml` that now lives at `fleet/catalog.toml`. `fleet-green` also hard-codes `cd /Users/josh/...`.
-- **Forks are only partly visible.** The catalog tags 28 entries `fork`. Build repositories that track upstream releases through source locks and patches do not carry the tag.
-
-### Decisions
-
-- **Placement.** All of this lives in repomod under `repomod/upgrades/`, with lazy imports in the CLI. There is no daemon, database, workflow framework or dashboard. Fix, release, green and orchestration keep execution; the planner only computes and checks.
-- **Authority.** Each kind of information has one owner:
-  - The catalog owns identity and scope.
-  - Manifests, locks and the inventory own observed dependencies and artifact identities.
-  - `owned-tools.toml`, `tools-lock.toml`, `buildlib.toml` and `owned-tools-image.toml` own producers and approvals.
-  - `fleet/upgrades.toml` owns only what those files cannot supply: upstream tracking strategy, components, supplemental edges with evidence, qualification requirements, bootstrap seeds, platform applicability, holds and promotion strategy. It references catalog and policy keys and never copies versions, hashes or producer mappings.
-  - The plan is generated. Run evidence records results.
-- **Conflicts.** Source evidence outranks the manifest. An annotation that contradicts observed evidence is an error unless it is an override with a reason, an exact scope (consumer, component, input path, provider) and a staleness condition that the validator evaluates, such as an input blob digest or a policy key. A stale override fails validation.
-- **Edge direction.** Edges point from provider to consumer, and a plan wave places a provider before every consumer that needs its new output. Edge kinds: `build`, `runtime`, `test`, `distribution`, `bootstrap`, `canary`, `upstream`. `build`, `runtime`, `test`, `distribution` and `bootstrap` constrain ordering, because even a test-only consumer can re-pin only after its provider publishes. A `canary` edge is a qualification requirement, so it cannot create a cycle. An `upstream` edge records provenance and never creates an execution lane for an external repository.
-- **Consumption vs. substitution.** A relationship is `observed` (backed by a lock or manifest blob), `declared` (backed by a manifest entry and its evidence) or `unresolved`. Two things are not observed consumption:
-  - A match from the owned command name or `owned-substitutes.toml`. These are recorded separately as substitution opportunities.
-  - A package mirrored in stuff, which is distribution availability, not source ownership.
-- **Nodes.** A node is a repository unless the manifest defines components by path, such as stuff's registries, the owned-tools image and repomod. A component edge within one repository is not a self-cycle.
-- **Cycles.** The planner detects strongly connected components and reports the edges that form each one. A cycle the manifest names as bootstrap runs as staged steps:
-  1. Retain the seed.
-  2. Build the candidate with the seed.
-  3. Self-host or qualify consumers with the candidate.
-  4. Replace the seed only after qualification passes.
-
-  Any other cycle blocks the plan for its affected nodes. The planner never breaks a cycle alphabetically or by dropping an edge.
-- **Targets.** Each run resolves targets to concrete versions or SHAs and records them. The planner never chases "latest" during a run.
-- **Planning is offline.** Planning reads captured inputs (the inventory, policy, catalog and baseline JSON). It never fetches, executes managed code, publishes, merges or touches checkouts. Its fingerprint covers graph, policy and input digests and excludes volatile run metadata.
-- **Where evidence lives.** The working contract makes `.work/` disposable. Run evidence therefore lives in `.work/tmp/upgrades/` as a cache only. GitHub runs, commits, releases, artifact digests and approved policy are the record. On resume, the skill reconciles the cache against those facts before it publishes or merges anything, and keeps durable conclusions in PR bodies and commit messages.
-- **Pin restrictions.** Existing pin restrictions such as the Rust nightly stay in force unless a manifest entry explicitly releases them. Holds appear in the plan output.
-
-### Slices
-
-- **UP1: manifest and `upgrades validate`.**
-  - Define a versioned schema with strict validation. Reject unknown fields, unsupported versions, unknown catalog or policy references, ambiguous producers, malformed holds and stale overrides. Each diagnostic names the file, the key path and a fix.
-  - Holds carry a rationale and a reassessment condition.
-  - Fork strategy is one of: fast-forward, merge, patch-stack rebase, vendored or release-source refresh, or hold/diverge. A permitted history rewrite requires a recovery ref and an expected-old-SHA lease.
-- **UP2: extraction gaps.**
-  - Audit inventory coverage for each input format named in the request: package manifests and lockfiles, Git dependencies, submodules, vendored and patch sources, every `tools.lock.json`, `sources.lock.json`, `bootstrap/python.lock`, `scripts/setup-dev.lock`, buildlib wheel and bootstrap acquisition, owned-tool release downloads, OCI and builder images, and usr installer inputs.
-  - Add semantic adapters for the missing owned-lock formats. Reuse the existing rule readers rather than writing second parsers.
-  - Each edge records consumer and component, provider product, declaring path and blob, resolved revision or artifact, conditions (build/host/target/feature) and status.
-  - Extraction stays static, preserves redaction and fixture exclusion, and records dynamic inputs as coverage gaps.
-  - Bump `PARSER_VERSION` and regenerate `fleet/dependencies/` in the same commit.
-  - Report the difference between catalog coverage and inventory coverage.
-- **UP3: graph and plan.**
-  - Build the edge model, component projection, condition handling (unknown conditions are kept conservatively, and the plan explains them), SCC detection with bootstrap staging, deterministic topological waves, and direct and transitive impact.
-  - Commands:
-    - `upgrades graph [--json]`
-    - `upgrades plan [--repo R] [--target T] [--baseline PATH] [--json]`
-    - `upgrades explain --producer --consumer`
-  - Exit codes: 0 means a plan was produced, 1 means blocked or invalid inputs, 2 means a usage error.
-  - A prerequisite already satisfied by an approved release does not become an action.
-  - The plan keeps source/build order separate from service rollout order. A compatibility-specific rollout sequence is an explicit manifest requirement.
-- **UP4: the baseline is a prerequisite.**
-  - `fleet-green` stays report-only. It adds a structured handoff (`.work/tmp/fleet-green/baseline.json`) that records, for each repository:
-    - the observed default-branch SHA
-    - required checks, with one of the states: current-tip failure, superseded failure, pending, missing/unavailable, PR conflict, or exempt with its alternative validation
-  - Pending, missing and unavailable count as not green.
-  - The plan blocks only actions whose prerequisites or required consumers lack a qualified baseline, and reports unrelated failures separately.
-  - Inventory freshness is checked against dependency-input fingerprints, and CI freshness against current heads, independently. The two recorded SHAs may differ.
-  - Before any consequential action, the skill revalidates the heads.
-- **UP5: qualification evidence and gates.**
-  - Define the evidence schema for the nine milestones: target researched, source prepared, candidate built, producer validated, canaries passed, landed and default-branch green, published artifacts verified, pins promoted, consumers verified.
-  - Each record carries the producer revision and input identities, the artifact digest and target, the consumer revision and temporary pin, the selected executable and the proof of selection (resolved path plus hash, an install receipt or provenance; PATH alone is rejected), the command, the execution mode, the result, and the run URL.
-  - `upgrades check --plan --evidence` invalidates evidence when heads, upstream refs, policy, pins, digests or graph inputs change. It also rejects published bytes that differ from the qualified candidate.
-  - Upgrade assessments for foundational changes and upstream refreshes have a validated structure: identities, a source list, and a disposition for each change (migrated, adopted, already covered, not applicable with a reason, or deferred with a blocker). The coding agent judges the content.
-  - Add `fix --no-auto-merge` through `github.ensure_fix_pull_request`. A test proves a qualification PR cannot auto-merge.
-  - Candidate qualification uses isolated consumer worktrees and a temporary candidate lock or a scoped policy overlay. Normal enforcement outside that context does not change.
-- **UP6: rewrite the skill and docs.**
-  - `upgrade-the-world` runs these steps in order:
-    1. Require `fleet-green` and its baseline.
-    2. Plan.
-    3. Research the foundations.
-    4. Sync forks on isolated branches, compare the patch series with `git range-diff`, and account for each patch.
-    5. Qualify candidates against canaries.
-    6. Release through `fleet-release`.
-    7. Verify publication: assets, checksums, manifests, target coverage and visibility.
-    8. Promote pins.
-    9. Propagate to consumers.
-  - Lanes come from the plan's eligible set, with configured concurrency (default 1). A failed foundation blocks only its descendants. Blocked, skipped, held and completed outcomes stay distinct.
-  - The skill keeps exact PR-head validation, default-branch CI after landing, previous pins and artifacts for rollback, and the TODO conventions.
-  - Remove the blanket fork exclusion. Correct the paths in both skills to use repository-root commands and `fleet/catalog.toml`, with no home directories.
-  - New topic doc `docs/upgrades.md` and a row in the AGENTS.md topic map.
-- **UP7: seed and demonstrate.**
-  - Seed the manifest from current evidence across the catalog.
-  - Demonstrate:
-    - the Python and Node producers in stuff's `.github/tools.lock.json`
-    - the producers feeding `docker/owned-tools/tools.lock.json`
-    - buildlib wheel and bootstrap consumers
-    - one maintained fork's sync and qualification policy
-    - a real bootstrap or cross-target case, or an explicit unresolved blocker
-  - Investigate LLVM → Zig → big-pile-of-zig from actual pins only. If BPOZ still bundles official Zig archives and its launcher ignores PATH, record an adoption gap or a proposed canary rather than consumption.
-  - Run the real read-only plan and record its waves, explanations, cycles, coverage gaps and baseline blockers, and the next eligible actions.
-
-### Tests
-
-Use synthetic or public fixtures with the existing fake Git and GitHub helpers. Cover:
-
-- Ordering:
-  - chain and diamond ordering is deterministic
-  - multiple components in one repository do not form a self-cycle
-  - conditions prevent false edges
-  - an explained bootstrap cycle is staged and an unexplained one is rejected
-- Extraction and inputs:
-  - owned-lock provider and product edges
-  - a lock change invalidates its fingerprint
-  - substitution is kept separate from consumption
-  - missing repositories, malformed locks, ambiguous providers and unknown inputs stay visible
-- Baseline:
-  - a historical failure is distinguished from a current-tip failure
-  - pending or unavailable checks block readiness
-- Qualification:
-  - a producer can pass while its canary fails
-  - a consumer that used the previous tool or the system tool is caught
-  - published bytes that differ from the candidate are rejected
-  - moved heads, upstream refs or policy invalidate evidence
-- Execution:
-  - a failed provider blocks its descendants while an independent action stays eligible
-  - an interrupted run resumes without duplicate publication or a stale merge
-  - a qualification PR cannot auto-merge
-  - planning leaves checkouts unchanged and executes no repository code
-
-### Acceptance
-
-- `make repomod-test` and `make repomod-lint` pass.
-- The UP rows in Sequence pass.
-- A real read-only fleet plan runs from current checkouts and a fresh `fleet-green` baseline, and accounts for every in-scope catalog entry.
-- The closing report covers:
-  - files and CLI
-  - manifest authority and maintenance rules
-  - the computed waves and representative explanations
-  - gaps, cycles and blockers
-  - how fork sync and qualification work
-  - verification performed and what remains unverified
-  - the next eligible actions
-
-### Execution boundary and non-goals
-
-- This campaign does not upgrade the fleet, publish, merge consumer PRs or promote pins.
-- Do not run `fix` against the live catalog while repomod rules are changing.
-- Do not add an LLM call inside repomod.
-- Do not add an upstream fallback to turn a consumer green. Owned-tool failures are repaired in their producer.
-- Do not apply fleet formatting or dependency rewrites to upstream code in forks.
-
 ## Campaign: Fleet verification
 
 ### Goal and state
@@ -847,20 +661,9 @@ libraries.
 - NM7: finish the post-cutover observation and resume GC. The native Node
   reader is the decision; operations, rollout and recovery are in
   [native host](native-host.md).
-- NM8: source rename is committed on the local `stuf-147` branch as
-  `482b2999c1c`; the guest cutover ran on 2026-11-30 19:57 UTC. The store now
-  uses `/var/lib/stuff-native`, `stuff-store`, `stuff-native`/`stuff0` and
-  `stuff.slice`; data (247,536 files), IAM and publisher state were verified
-  unchanged, and readers, publisher and replica sync are healthy. The
-  installed reader/publisher unit now depends on `stuff-store` instead of
-  `oo-store`. The canary `stuf147-canary:canary` published at 20:51:38 UTC as
-  generation `6ca93ff7dbb4aa6731e85f97` (manifest `sha256:82bf5f49…`); the
-  replica copy moved its pointer to that generation and copied 2 blobs.
-  Publishing took 26m36s for 29 objects/6.8 MB because the local state
-  rebuild fsyncs all 89k objects; record it as a performance defect, not a
-  migration blocker. Remaining: the 24-hour window, guest reboot, the
-  header/identity rename, and removal of the rollback set and old state.
-  The cutover and rollback checklist is STUF-147.
+- NM8: the guest rename landed in `d1dadbccf53`. The cutover and replica-copy
+  receipts are `5edb1a088ab` and `ed3d84ea3c1`. The remaining live checks and
+  cleanup are in [STUF-147](../TODO.md#stuf-147--p2--finish-the-live-native-host-naming-cutover).
 
 ## Campaign: Platform floor
 

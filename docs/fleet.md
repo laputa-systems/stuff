@@ -357,9 +357,8 @@ line as a fixable finding and the fixer rewrites it to the appended form. apt-ba
 stay manual findings.
 
 `fleet/policy/tools-lock.toml` approves one release per tool, in the same shape as a
-`tools.lock.json` entry. The `tools-lock` rule reports a consumer's `tools.lock.json`,
-`.github/tools.lock.json` or `tools/sync/tools.lock.json` (usr's dev-host installer lock) entry that differs from its approval, and an unknown tool name; tools
-the policy does not list are not compared. After a producer release, approve it there and run
+`tools.lock.json` entry. The [`tools-lock` rule](../repomod/rules/tools_lock.py) checks consumer
+locks, including the dev-host installer lock in usr. After a producer release, approve it and run
 `uv run repomod fix --rule tools-lock` to open the bump pull requests. The buildlib wheel itself
 is approved in `fleet/policy/buildlib.toml` and moved by
 [`buildlib-usage`'s fixer](build-repos.md#enforcement).
@@ -554,7 +553,7 @@ report, and `make ci-report` does both and serves the report. The collector paus
 GitHub API requests remain. The datasets and the report contain private repository names, so keep
 them local.
 
-These commands read the newest dataset offline:
+Use the saved dataset to rank CI or write a snapshot. Step timings need a live GitHub request.
 - `uv run repomod ci rank [--limit N] [--days N] [--json]` ranks repositories by the 90th
   percentile of default-branch time-to-green, with flake rate breaking ties.
   - Default-branch pushes and pull-request head commits are measured separately.

@@ -1,8 +1,4 @@
 #!/bin/sh
-# Benchmark the OCI read API and rewrite docs/oci-benchmarks.md.
-# With no --base-url, build a loopback fixture with 1 MiB, 64 MiB, 256 MiB,
-# and 1 GiB layers and serve it with myoci serve.
-# usage: deploy/oci-bench.sh [--base-url URL] [--repo NAME] [--tag TAG] [--runs N]
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=${OCI_BENCH_WORK:-"$ROOT/.work/oci-bench"}

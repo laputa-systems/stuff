@@ -8,7 +8,7 @@ Thirty-nine repositories advertise a root benchmark target. The remaining 33 inc
 
 The configured strict-typing rule and fork workflow naming rule yielded no findings. That policy result covers configured checks. The typing column records substantive gaps such as unchecked boundary payloads or missing execution on the supported runner. The [existing workflow gap list](fleet-verification-results.md) covers 16 first-party defaults. Private repositories remain part of local policy and dependency inventory regardless of hosted runner availability.
 
-The [settlement and cleanup record](fleet-settlement.md) tracks the Stuff branches integrated or retained during this audit.
+The [archived settlement record](https://github.com/laputa-systems/stuff/blob/d78e5c85f33340fc6908d9a7f4cb8da72bd06bd3/docs/campaigns/fleet-settlement.md) tracks the Stuff branches integrated or retained during this audit.
 
 ## Reproduce the review
 

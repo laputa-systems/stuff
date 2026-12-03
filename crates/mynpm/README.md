@@ -54,8 +54,8 @@ reject a manifest that contains one.
 
 ## Adopting a pulled publication
 
-`mynpm publish` extends the `mirror/current` generation of its site directory, so a
-site without it would drop everything live. `deploy/r2-pull.py BUCKET SITE/mirror`
+`mynpm publish` extends `SITE/mirror/current`. Publishing with an empty site would
+drop everything live. `deploy/r2-pull.py BUCKET SITE/mirror`
 fetches the live generation and tarball store, and `mynpm adopt --site-dir SITE` makes
 it publishable:
 

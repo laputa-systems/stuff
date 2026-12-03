@@ -6,14 +6,8 @@ publishing, OCI pushes and every mutation stay on the origin and are
 unavailable during a failover. Registry access and the replica's purpose are
 described in [PUBLISHING.md](PUBLISHING.md#registry-access).
 
-**Current state (2026-11-26):** the origin is the [native registry host](native-host.md)
-in the Stuff primary VM on Threadripper. `oo-replica-sync` runs on Lisa again, with its source pointed at
-the primary's store through the `stuff-store-tunnel` forward
-(`STUFF_COPY_SOURCE_S3_ENDPOINT=http://127.0.0.1:18492`, the stuff app's store
-credentials) instead of Lisa's retired local store, so the replica follows the
-primary every five minutes ([cutover record](roadmap.md#campaign-stuff-primary-on-threadripper)).
-While it was stopped the Worker's fallback served stale data, and objects
-published after the cutover answered 404 whenever a request failed over.
+The [native registry host](native-host.md) is the origin. The replica sync on Lisa reads
+the primary's store through the `stuff-store-tunnel` forward at `127.0.0.1:18492`.
 
 ## Shape
 
@@ -86,7 +80,7 @@ Never forwarded to the replica, so it fails when the origin is down:
 
 Best-effort, because they depend on what the last sync copied:
 
-- **Replica lag.** `oo-replica-sync` copies every five minutes, so the replica
+- **Replica lag.** The sync service copies every five minutes, so the replica
   trails the origin by up to that cadence plus the copy time. A generation
   published inside the window is not on the replica yet: the current pointer's
   previous target still answers, while a
@@ -126,11 +120,13 @@ hostname from the tunnel and the origin subrequest no longer resolves.
 
 Delete the Worker's routes (the deploy steps linked above, reversed) and the
 Worker. With the routes gone, the eight hostnames resolve to the tunnel again
-and the origin serves every request. Then stop and remove the sync:
+and the origin serves every request. Check the installed replica sync service
+name on Lisa before removing it. For an installation using `stuff-replica-sync`,
+run the following commands.
 
 ```sh
-doas /sbin/rc-service oo-replica-sync stop
-doas rc-update del oo-replica-sync
+doas /sbin/rc-service stuff-replica-sync stop
+doas rc-update del stuff-replica-sync
 ```
 
 The R2 replica buckets can be deleted once nothing reads them.

@@ -60,8 +60,9 @@ other registries' `packages` shape, so a version bump requires `--allow-drops`,
 exactly like bumping a package in npm or PyPI.
 
 Upstream hard links are rejected; extended attributes, ACLs and ownership are not
-preserved. Tar timestamps are pinned to zero for reproducibility. The decompressor
-is pure Rust and capped at 1 GiB per artifact (raw upstream cap 2 GiB).
+preserved. Tar timestamps are pinned to zero for reproducibility. Archives are
+subject to a 1 GiB decompressed size limit. Gzip tar extraction checks that limit
+after buffering each member. The upstream download limit is 2 GiB.
 
 ## Local behavior
 

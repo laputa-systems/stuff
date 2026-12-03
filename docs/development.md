@@ -21,21 +21,21 @@ verifies every download against a pinned SHA-256. Other distributions are refuse
 | uv | `deploy/uv-version` | repomod and mycrates (`uv run`) |
 | CPython 3.15 | `pyproject.toml` | repomod, installed by uv |
 | Rust nightly | `rust-toolchain.toml` | the workspace; also set as rustup's default when none exists, because mycrates tests run cargo outside the repository |
-| Node 26.13.1, pnpm | `crates/stuff-worker/package.json` | `make ts-lint` and Node subprocesses in the tests |
+| Node, pnpm | [setup-dev](../scripts/setup-dev) and [Worker package.json](../crates/stuff-worker/package.json) | `make ts-lint` and test subprocesses |
 
 CPython comes from uv's pinned release and uv's upstream CPython metadata. That is the trust path of buildlib's
 uv fallback, not its python-build path. stuff does not vendor buildlib's bootstrap: its builds
 must stay independent of its own registries, so the [buildlib policy](build-repos.md#dispositions)
 exempts it.
 
-The first cold run on `ubuntu:24.04` arm64, on a 17-core host, took 28 s for setup, 6 s for
-`make lint` and 57 s for `make test`.
-
 Optional workflows need more than this: `make smoke` (pinned npm and repair tools, network),
 `make test-mypypi-linux-native` and `deploy/test-linux.sh` (Docker), the Worker
 (`wasm32-unknown-unknown` and `wasm-bindgen-cli`, see
 [the Worker README](../crates/stuff-worker/README.md)), and publication credentials
 ([PUBLISHING.md](PUBLISHING.md)).
+
+The default branch's `release` workflow builds the `stuff` CLI and attaches the
+standalone executables and `SHA256SUMS` to a `release-<sha>` prerelease.
 
 ## Serve a local site
 

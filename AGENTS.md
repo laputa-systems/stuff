@@ -56,12 +56,9 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | Dependency dashboard, owners, mirror coverage, browser checks, benchmarks | [docs/dependency-dashboard.md](docs/dependency-dashboard.md) |
 | Repository layout used by repomod | `repomod/paths.py` |
 | Checkout removal contract | [docs/fleet-design.md#checkout-removal](docs/fleet-design.md#checkout-removal) |
+| Past fleet audits and verification | [docs/evidence/](docs/evidence/) |
 | Deferred fixes and owner decisions | [TODO.md](TODO.md) |
-
-The deslop campaign closed on 2026-11-21; its lasting rules are the fleet quality standard in
-[fleet](docs/fleet.md#quality-standard) and the build-repo contracts in
-[build-repos](docs/build-repos.md). Roadmap: [docs/roadmap.md](docs/roadmap.md) holds all current
-and future work; its Status is the resume point.
+| Active work and resumption | [Roadmap status](docs/roadmap.md#status) |
 
 ## Invariants
 
@@ -72,15 +69,12 @@ and future work; its Status is the resume point.
 - repomod reads the catalogs the registries publish (`<origin>/current/catalog.json`); change the catalog schema and its reader together. Run fleet commands from the canonical checkout's main worktree and keep it clean; `fix` publishes only from an unchanged checkout.
 - Stuff files use Apache-2.0; imported crates retain their license fields.
 - The fleet uses its own tools. Where an owned producer in `fleet/policy/owned-tools.toml` supplies a tool, consumers take that producer's release instead of the upstream package, and a gap in it is fixed in its repository rather than worked around with the upstream build. See [owned tools first](docs/fleet.md#owned-tools-first).
-- Prefer in-process libraries for reusable functionality. Rust archive/compression consumers converge on XSH's existing library machinery, without depending on its interpreter or invoking its CLI. Preserve justified execution, isolation and bootstrap boundaries; see [shared in-process foundations](docs/fleet.md#shared-in-process-foundations).
-- Shared DNS uses an owned, fleet-compliant Hickory DNS fork, first through XSH and ctrs, with explicit Smolith integration. Rust Expat adoption is qualified through owned Python and CMake. These are planned producer/consumer migrations, not completed substitutions.
-- Foundation scope is explicit: Rust Git engines, including Cargo/gitoxide migration, are out of scope. Turso stays contained within Manganese; fleet SQLite replacement and Node/Python Turso adoption are out of scope for now. Crabc remains a separate campaign.
-- Prefer Rust `regex-lite` where its semantics meet the consumer's needs. Leave ripgrep's regex engines and release features to the owned `rg` project; no PCRE2 replacement campaign.
+- Preserve the library and execution boundaries in [shared in-process foundations](docs/fleet.md#shared-in-process-foundations).
 
 ## Fleet constraints
 
-Read the rules in [fleet](docs/fleet.md) and [fleet design](docs/fleet-design.md) before fleet work.
-In short: run `uv run repomod sync` first; treat `fleet/catalog.toml` and canonical checkouts as
-user data; never run `fix` against the live catalog while changing repomod; keep Git, GitHub,
-sync and policy checks in their owning modules under `repomod/`; keep rules read-only and fixers
-as validated file plans; keep pull-request publication in the fix flow.
+Read [fleet operations](docs/fleet.md) and [fleet design](docs/fleet-design.md) before fleet work.
+Run `uv run repomod sync` first, then [check for existing work](docs/fleet.md#check-for-existing-work).
+Treat the catalog and canonical checkouts as user data. Never run `fix` against the live catalog
+while changing repomod.
+Keep rules read-only, fixers as validated file plans, and PR publication in the fix flow.
