@@ -190,10 +190,10 @@ pub fn run(operation: Operation, environment: &Environment) -> Report {
         report.add("repair", if repair { "pass" } else { "fail" }, "native wheel repair", if repair { "native repair tool is available" } else { "provision the mypypi repair tool and its prerequisites" });
     }
     if mypypi::process_policy::preflight_interrupted() { return report; }
-    if let Some(bucket) = &report.bucket {
-        if let Ok(credentials) = super::r2::credentials::resolve(environment, bucket) {
-            report.origin = safe_origin(&credentials.endpoint);
-        }
+    if let Some(bucket) = &report.bucket
+        && let Ok(credentials) = super::r2::credentials::resolve(environment, bucket)
+    {
+        report.origin = safe_origin(&credentials.endpoint);
     }
     match Coordinator::configured(environment, registry) {
         Ok(Some(coordinator)) => {
