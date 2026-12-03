@@ -56,11 +56,12 @@ pub struct Report {
     bucket: Option<String>,
     origin: Option<String>,
     checks: Vec<Check>,
+    complete: bool,
 }
 
 impl Report {
     pub fn ready(&self) -> bool {
-        self.checks.iter().all(|check| check.status == "pass")
+        self.complete && self.checks.iter().all(|check| check.status == "pass")
     }
 
     fn add(&mut self, name: &'static str, status: &'static str, target: impl Into<String>, hint: &'static str) {
@@ -79,9 +80,9 @@ impl Report {
         let observed_at = SystemTime::now().duration_since(UNIX_EPOCH)
             .map(|duration| duration.as_secs().to_string())
             .unwrap_or_else(|_| "null".into());
-        let authenticated = self.checks.iter()
-            .filter(|check| ["config", "coordinator", "gateway"].contains(&check.name))
-            .all(|check| check.status == "pass");
+        let authenticated = self.complete && ["config", "coordinator", "gateway"].iter().all(|name| {
+            self.checks.iter().any(|check| check.name == *name && check.status == "pass")
+        });
         let (registry, evidence, passed) = if self.operation == Operation::RegistryRead {
             ("all", "public_read", self.ready())
         } else {
@@ -141,7 +142,7 @@ pub fn run(operation: Operation, environment: &Environment) -> Report {
     }
     let registry = operation.registry();
     let paths = Paths::from_environment(environment);
-    let mut report = Report { operation, bucket: None, origin: None, checks: Vec::new() };
+    let mut report = Report { operation, bucket: None, origin: None, checks: Vec::new(), complete: false };
     let config = Config::load(&paths.config_file());
     match &config {
         Ok(config) => {
@@ -226,6 +227,7 @@ pub fn run(operation: Operation, environment: &Environment) -> Report {
     } else {
         report.add("gateway", "skipped", registry.as_str(), "repair publishing configuration before checking the bucket");
     }
+    report.complete = true;
     report
 }
 
@@ -239,7 +241,7 @@ fn safe_origin(endpoint: &str) -> Option<String> {
 
 fn registry_read(environment: &Environment) -> Report {
     use stuff_catalog::{DEFAULT_CARGO_ORIGIN, DEFAULT_NPM_ORIGIN, DEFAULT_PYPI_ORIGIN, DEFAULT_OCI_ORIGIN};
-    let mut report = Report { operation: Operation::RegistryRead, bucket: None, origin: None, checks: Vec::new() };
+    let mut report = Report { operation: Operation::RegistryRead, bucket: None, origin: None, checks: Vec::new(), complete: false };
     for (name, variable, default, expected) in [
         ("cargo", "STUFF_CARGO_BASE", DEFAULT_CARGO_ORIGIN, stuff_catalog::Registry::Cargo),
         ("npm", "STUFF_NPM_BASE", DEFAULT_NPM_ORIGIN, stuff_catalog::Registry::Npm),
@@ -253,6 +255,7 @@ fn registry_read(environment: &Environment) -> Report {
             && crate::source::fetch_catalog(origin).is_ok_and(|catalog| catalog.registry == expected);
         report.add(name, if ok { "pass" } else { "fail" }, target, if ok { "remote catalog identity verified" } else { "check configured remote catalog availability and identity" });
     }
+    report.complete = true;
     report
 }
 
@@ -280,6 +283,28 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn incomplete_report_cannot_claim_readiness_or_authenticated_reads() {
+        let mut report = Report {
+            operation: Operation::PypiWheel,
+            bucket: None,
+            origin: None,
+            checks: Vec::new(),
+            complete: false,
+        };
+        assert!(!report.ready());
+        assert!(report.json().contains("\"authenticated_read\":\"fail\""));
+        report.add("config", "pass", "config", "loaded");
+        report.add("coordinator", "pass", "coordinator", "read");
+        assert!(!report.ready());
+        assert!(report.json().contains("\"authenticated_read\":\"fail\""));
+        report.complete = true;
+        assert!(report.json().contains("\"authenticated_read\":\"fail\""));
+        report.add("gateway", "pass", "gateway", "read");
+        assert!(report.ready());
+        assert!(report.json().contains("\"authenticated_read\":\"pass\""));
     }
 
     #[test]
