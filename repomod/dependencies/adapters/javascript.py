@@ -760,7 +760,7 @@ def _parse_npm(
         )
     )
     for name, entry in sorted(entries.items()):
-        if name == "" or "node_modules" in name.split("/"):
+        if name == "" or "node_modules" in name.split("/") or not _inside(name):
             continue
         if _npm_name(name, entry) is None:
             continue

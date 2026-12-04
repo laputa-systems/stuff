@@ -466,6 +466,55 @@ def test_npm_workspace_projects() -> None:
     assert linked.first_party is True
 
 
+def test_npm_independently_locked_local_link_owns_its_dependencies() -> None:
+    result = _extract(
+        {
+            "consumer/package-lock.json": _npm(
+                {
+                    "": {
+                        "name": "consumer",
+                        "version": "1.0.0",
+                        "dependencies": {"sdk": "file:../sdk"},
+                    },
+                    "node_modules/sdk": {"resolved": "../sdk", "link": True},
+                    "../sdk": {
+                        "name": "sdk",
+                        "version": "1.0.0",
+                        "devDependencies": {"typescript": "^5.0.0"},
+                    },
+                }
+            ),
+            "sdk/package-lock.json": _npm(
+                {
+                    "": {
+                        "name": "sdk",
+                        "version": "1.0.0",
+                        "devDependencies": {"typescript": "^5.0.0"},
+                    },
+                    "node_modules/typescript": {
+                        "version": "5.0.0",
+                        "resolved": "https://registry.npmjs.org/typescript/-/typescript-5.0.0.tgz",
+                    },
+                }
+            ),
+        }
+    )
+
+    assert result.issues == ()
+    sdk = _instances(result, "sdk", Ecosystem.LOCAL)[0]
+    consumer_edge = [
+        edge for edge in _direct(result, "sdk", Ecosystem.LOCAL) if edge.from_id == "consumer:npm"
+    ]
+    assert len(consumer_edge) == 1
+    assert consumer_edge[0].to_id == sdk.id
+    typescript_edges = [
+        edge for edge in _direct(result, "typescript") if edge.from_id == "sdk:npm"
+    ]
+    assert len(typescript_edges) == 1
+    assert typescript_edges[0].scope is Scope.DEV
+    assert typescript_edges[0].resolution is Resolution.RESOLVED
+
+
 def test_npm_peer_dependency_without_a_target_is_declared_only() -> None:
     result = _extract(
         {
