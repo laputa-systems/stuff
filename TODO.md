@@ -89,10 +89,10 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** producers · owned-tools image
 - **Where:** stuff `docker/owned-tools/Dockerfile`, `fleet/policy/owned-tools-image.toml`
-- **Problem:** The image ships cmake, cpython, fd, ffmpeg-runtime, git, gluon, jaq, llvm, mold and rg. Stages that need kache/ccache, an SSH server, pip or venv, or another minor of Python cannot drop their distribution packages, so they carry owned-tool-substitution exemptions.
-- **Recommendation:** Add the missing owned tools to the image and the package map (with release pins and smoke checks) — notably a pip/venv-capable cpython and ssh-build's server binaries — then drop the affected exemptions.
+- **Problem:** The image now ships cmake, cpython, fd, ffmpeg-runtime, git, gluon, jaq, llvm, mold, oxish, rg and ssh. ssh (client suite) and oxish (oxish-server, oxish-session and friends) were added with smoke checks and built on arm64, but the published digest in fleet/policy/owned-tools-image.toml predates them, so they reach consumers only after an amd64 rebuild, `stuff publish oci` and a digest repin. Still missing: (1) kache and kache-engine, which joshuarli/kache releases for musl and tools-lock.toml approves, but the approved buildlib wheel 0.3.2 has no kache tool spec (buildlib 0.8.0 does), so the image cannot install them until fleet/policy/buildlib.toml approves a newer wheel and the bootstrap copies move; (2) ccache, which has no owned release (laputa-systems/ccache is an unmodified upstream fork) and which kache replaces; (3) a pip/venv-capable cpython, which python-build excludes by product decision (its docs/product-targets.md); (4) any Python minor besides 3.15.1, which python-build does not release; (5) sshd: oxish-server is a pre-production server, not an OpenSSH sshd replacement, so xsh's interop fixture and asterinas's kernel-dev image keep openssh-server.
+- **Recommendation:** After the next buildlib wheel approval, add kache and kache-engine to the image and map sccache and ccache to kache, then drop the laputa-systems/llvm-prebuilt-musl kache exemption. Republish the image and repin its digest to deliver ssh and oxish. Track pip/venv cpython and other Python minors in python-build and drop the python-build exemptions only when it releases them. Drop the ssh-build exemptions (xsh, asterinas) only when an owned OpenSSH sshd exists.
 - **Fix with:** none
-- **Effort:** L
+- **Effort:** M
 
 ### STUF-129 · P2 · Owned cmake and gluon assets are not wired into every runner stage
 

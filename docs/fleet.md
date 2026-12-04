@@ -338,7 +338,7 @@ The `owned-tool-substitution` fixer performs this rewrite for the uniform `setup
 `uv python install` shape and writes `.github/tools.lock.json`. For Dockerfiles it rewrites
 Alpine stages instead: `fleet/policy/owned-tools-image.toml` carries a `[packages.apk]`
 map from each upstream apk package the image replaces to the image tool that provides it
-(`ripgrep`→`rg`, `meson`/`ninja`/`ninja-build`/`samurai`→`gluon`,
+(`ripgrep`→`rg`, `openssh-client`/`openssh-keygen`→`ssh`, `meson`/`ninja`/`ninja-build`/`samurai`→`gluon`,
 `clang`/`lld`/`llvm` and versioned `clangNN`/`lldNN`/`llvmNN`→`llvm`, `ffmpeg`→`ffmpeg-runtime`,
 and so on). python3/py3-*, `build-base`, `gcc`, `g++`, `musl-dev` and anything with a `-dev`
 or `-doc` suffix are deliberately unmapped, because the image's cpython ships no venv or pip
@@ -366,13 +366,18 @@ is approved in `fleet/policy/buildlib.toml` and moved by
 #### The owned-tools image
 
 `docker/owned-tools/` builds a tools-only image that any fleet Dockerfile can copy from instead
-of `apk add`/`apt install`ing upstream git, Python, CMake, Meson/Ninja, LLVM, mold, FFmpeg, fd, ripgrep or
-jaq. Its fetch stage runs on the pinned musl Alpine base and installs the tools listed in
+of `apk add`/`apt install`ing upstream git, Python, CMake, Meson/Ninja, LLVM, mold, FFmpeg, fd, ripgrep,
+jaq, the OpenSSH client suite (`ssh`) or the oxish server binaries (`oxish`). Its fetch stage runs on the pinned musl Alpine base and installs the tools listed in
 `fleet/policy/owned-tools-image.toml`, at the releases `fleet/policy/tools-lock.toml` approves,
 through the vendored `buildlib-run` shim and `docker/owned-tools/tools.lock.json`; the published
 stage is `scratch` plus `/opt/laputa` only. `uv run python -m repomod.owned_tools_image --write`
 regenerates the lock and the `bootstrap/` copies from fleet policy, and its check mode fails when
 either drifts. A listed tool's musl asset must need nothing beyond musl libc and the libraries it bundles.
+The image does not yet carry kache (the approved buildlib wheel, 0.3.2, predates its `kache` tool
+spec), ccache (no owned release; kache replaces it), a pip/venv-capable cpython (python-build excludes
+them by product decision) or any Python minor besides 3.15; STUF-128 tracks these. oxish-server is a
+pre-production SSH server, so `openssh-server` stays unmapped. `ssh` and `oxish` reach consumers when
+the image is rebuilt on an amd64 host, published and its digest repinned (below).
 
 A consumer Dockerfile copies the tree and puts its bin directory on `PATH`. The
 `[packages.apk]` table in `fleet/policy/owned-tools-image.toml` names which upstream apk
