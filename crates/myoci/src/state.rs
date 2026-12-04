@@ -17,11 +17,36 @@ pub const MIRROR_MARKER: &str = "committed";
 #[derive(Debug, Clone)]
 pub struct State {
     root: PathBuf,
+    remote_blobs: std::sync::Arc<FxHashMap<Digest, u64>>,
 }
 
 impl State {
     pub fn new(root: PathBuf) -> Self {
-        Self { root }
+        Self {
+            root,
+            remote_blobs: std::sync::Arc::default(),
+        }
+    }
+
+    /// Declares blobs that the caller has already verified exist, with their
+    /// size, in the registry's blob store. The state may list them in
+    /// `blobs.json` without holding their bytes, so a publication that only
+    /// adds a layer need not download the registry's existing ones.
+    #[must_use]
+    pub fn with_remote_blobs(mut self, remote: FxHashMap<Digest, u64>) -> Self {
+        self.remote_blobs = std::sync::Arc::new(remote);
+        self
+    }
+
+    /// The verified size of a blob held only remotely, if it is declared so.
+    pub fn remote_blob_size(&self, digest: &Digest) -> Option<u64> {
+        self.remote_blobs.get(digest).copied()
+    }
+
+    /// True when the blob's bytes are absent locally and it is declared
+    /// remote-held; a blob with local bytes is always verified from them.
+    pub fn is_remote_only(&self, digest: &Digest) -> bool {
+        self.remote_blobs.contains_key(digest) && !self.blob_path(digest).exists()
     }
 
     pub fn root(&self) -> &Path {

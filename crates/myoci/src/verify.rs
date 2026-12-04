@@ -138,6 +138,9 @@ pub(crate) fn verify_state_locked(state: &State) -> Result<VerifySummary> {
     let mut referenced: Vec<&Digest> = referenced_blobs.iter().collect();
     referenced.sort_unstable();
     for digest in referenced {
+        if state.is_remote_only(digest) {
+            continue;
+        }
         let path = state.blob_path(digest);
         let hash = stuff_store::stream_file_hash(&path, HashAlg::Sha256).map_err(|_| {
             Error::Integrity(format!("blob {digest} is missing at {}", path.display()))
