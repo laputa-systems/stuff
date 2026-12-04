@@ -409,15 +409,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-112 · P4 · Range parsing accepts plus-signed positions
-
-- **Area:** stuff-http · conditional requests
-- **Where:** crates/stuff-http/src/condition.rs `parse_range`
-- **Problem:** Reproduced on `d51b2786`. `parse_range("bytes=+0-+1", 10)` returns `Ok([0..=1])` because `str::parse::<u64>` accepts a leading `+`. RFC 9110 positions are `1*DIGIT`, and an invalid range should be ignored rather than served as a 206.
-- **Recommendation:** Require ASCII digits before parsing each position, and add `+` cases to the invalid-range tests.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-113 · P4 · Worker OCI error responses set content-length from UTF-16 length
 
 - **Area:** stuff-worker · OCI errors

@@ -83,6 +83,13 @@ pub enum RangeError {
     Unsatisfiable,
 }
 
+fn parse_position(text: &str) -> Result<u64, RangeError> {
+    if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(RangeError::Invalid);
+    }
+    text.parse().map_err(|_| RangeError::Invalid)
+}
+
 pub fn parse_range(header: &str, size: u64) -> Result<Vec<RangeRequest>, RangeError> {
     let spec = header.strip_prefix("bytes=").ok_or(RangeError::Invalid)?;
     if size == 0 {
@@ -93,7 +100,7 @@ pub fn parse_range(header: &str, size: u64) -> Result<Vec<RangeRequest>, RangeEr
         let part = part.trim();
         let (first, last) = part.split_once('-').ok_or(RangeError::Invalid)?;
         let range = if first.is_empty() {
-            let suffix: u64 = last.parse().map_err(|_| RangeError::Invalid)?;
+            let suffix = parse_position(last)?;
             if suffix == 0 {
                 return Err(RangeError::Invalid);
             }
@@ -103,14 +110,14 @@ pub fn parse_range(header: &str, size: u64) -> Result<Vec<RangeRequest>, RangeEr
                 end_inclusive: size - 1,
             }
         } else {
-            let start: u64 = first.parse().map_err(|_| RangeError::Invalid)?;
+            let start = parse_position(first)?;
             if start >= size {
                 return Err(RangeError::Unsatisfiable);
             }
             let end = if last.is_empty() {
                 size - 1
             } else {
-                let end: u64 = last.parse().map_err(|_| RangeError::Invalid)?;
+                let end = parse_position(last)?;
                 end.min(size - 1)
             };
             if end < start {
@@ -221,6 +228,9 @@ mod tests {
         assert_eq!(parse_range("bytes=1000-", 1000).unwrap_err(), RangeError::Unsatisfiable);
         assert_eq!(parse_range("items=0-1", 1000).unwrap_err(), RangeError::Invalid);
         assert_eq!(parse_range("bytes=5-2", 1000).unwrap_err(), RangeError::Invalid);
+        for header in ["bytes=+0-+1", "bytes=+0-1", "bytes=0-+1", "bytes=-+2"] {
+            assert_eq!(parse_range(header, 1000).unwrap_err(), RangeError::Invalid, "{header}");
+        }
         assert_eq!(parse_range("bytes=0-99", 0).unwrap_err(), RangeError::Unsatisfiable);
     }
 }
