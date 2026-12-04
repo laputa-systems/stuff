@@ -494,6 +494,52 @@ uv run repomod pins refresh --check
 uv run repomod pins refresh --only musl
 ```
 
+## Pinned Alpine packages
+
+Alpine v3.24 keeps only the newest revision of each package, so an `apk add name=version` pin
+breaks when Alpine rebuilds the package. Fleet builds install pinned packages from the signed stuff
+Alpine repository, which keeps every version it has served. Its packages are listed in
+`mirror/alpine.toml`, and `stuff publish mirror` publishes them
+([publication](PUBLISHING.md#publish-the-alpine-repository)).
+
+A Dockerfile stage installs the stuff public key, then names both repositories on each pinned
+`apk add`:
+
+```dockerfile
+FROM alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
+ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    make=4.4.1-r4
+```
+
+The `--repository` flags add the stuff repository to Alpine's own for that command, so unpinned
+packages still come from Alpine. apk verifies the stuff index with the installed key and each
+package against the index. The `alpine-apk-repository` rule reports pins the repository does not
+serve, and its fixer applies this pattern to Dockerfiles. Shell scripts and workflows are migrated
+by hand ([rule](policy-development.md#alpine-package-repository)).
+
+`repomod deps apks` collects the pins. Exact-byte pins in tracked JSON locks become verbatim
+entries in `mirror/manifest.toml`. Versioned `apk add` pins in the non-fork checkouts' tracked
+Dockerfiles, shell scripts, Makefiles, and workflows, together with the musl lock's package table,
+become `mirror/alpine.toml` entries for both architectures. For each pin and architecture that is
+not yet served, `--write` runs `apk add --simulate` into an empty root in the approved Alpine image
+through Docker, against upstream Alpine and the published repository. The resulting plan is the
+pin's dependency closure. The fill runs apk out of process because the closure must be the plan
+apk computes for consumers; an in-process resolver can replace it only once it reproduces apk's
+plans, including providers, `install_if` and conflicts, for every pin. New packages are downloaded from upstream Alpine and pinned by SHA-256.
+Entries are never removed. When Alpine retires an entry's version, `--write` points the entry at
+the repository's own copy. A pin that upstream Alpine no longer serves and the repository never
+captured is reported as lost, with the files that pin it; that build is already broken and must be
+repinned. Publish after writing:
+
+```sh
+uv run repomod deps apks
+uv run repomod deps apks --write
+stuff publish mirror
+```
+
 ## Canonical musl image
 
 `docker/musl/Dockerfile` builds the shared musl toolchain image. `repomod musl build`

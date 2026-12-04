@@ -406,7 +406,8 @@ repositories and install the stuff public key, `mirror/keys/stuff-078fd572.rsa.p
 `/etc/apk/keys/stuff-078fd572.rsa.pub`. The generation publishes the same key at
 `current/alpine/keys/stuff-078fd572.rsa.pub`; consumers pin its SHA-256 rather than trusting the
 download. apk then verifies each index signature and each package against its index entry, with no
-`--allow-untrusted` and no Alpine key required.
+`--allow-untrusted` and no Alpine key required. [Pinned Alpine packages](fleet.md#pinned-alpine-packages)
+shows the consumer pattern and how `repomod deps apks --write` fills `mirror/alpine.toml`.
 
 The private key is a publishing secret like the service credentials. `stuff publish mirror` reads it
 from `alpine-signing-key.pem` in the configuration directory (`${STUFF_CONFIG_HOME:-$XDG_CONFIG_HOME/stuff}`)

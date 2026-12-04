@@ -309,8 +309,8 @@ argument that controls a base image or package version must carry an approved de
 Every `apk add` package must be an exact `name=version`; `musl` and `musl-dev` must equal the
 channel, other packages must equal the lock when it records them, and an unrecorded package
 requires an exact pin plus a manual finding to add it to the table. Architecture-specific
-versions require an architecture-conditional argument. A non-approved `--repository` or a
-direct `.apk` URL is a finding. CMake's controller supplies local, hash-verified APKs to
+versions require an architecture-conditional argument. A `--repository` other than the stuff
+Alpine repository's `main` and `community` URLs, or a direct `.apk` URL, is a finding. CMake's controller supplies local, hash-verified APKs to
 an offline Docker build. Its adapter checks the Dockerfile's base and requires stable
 repository URLs, sizes, and SHA-256 digests for the locked APKs on both architectures.
 The OpenSSL CLI used by qualification must also come from the approved stable branch.
@@ -350,6 +350,31 @@ tansu, preserving formatting, comments, and multi-stage structure. It only edits
 every package in the file has an approved version. It may rewrite the `node-build` workflow's
 `apk add` line when every package there is approved, and it adds the approved checksum to the
 `zzz` download. Bespoke lock mismatches stay manual.
+
+## Alpine package repository
+
+`alpine-apk-repository` keeps pinned Alpine packages installable after Alpine deletes the revision
+they pin. It reads `mirror/alpine.toml` and the approved `[artifacts] alpine` URL in
+`fleet/registries.toml`, applies to every repository, and skips forks. It scans tracked
+Dockerfiles, shell scripts, Makefiles, and workflow and composite-action YAML outside fixture,
+vendor, and `testdata` trees. Each `apk add name=version` is resolved with the file's build-argument
+defaults and shell assignments; a token that still holds a variable is not checked.
+
+A pin the repository does not serve on both `x86_64` and `aarch64` is a manual finding. The repair
+is `repomod deps apks --write` and a mirror publication in stuff, or a repin when Alpine no longer
+serves the version. In a Dockerfile, every pinned `apk add` must pass `--repository=` with both the
+`main` and `community` URLs, and its stage, or a named stage it inherits, must install the stuff
+public key with
+`ADD --checksum=sha256:<key digest> <alpine>keys/<key> /etc/apk/keys/<key>` before the install.
+An `apk add` that uses `--repositories-file` is a bespoke offline install and is skipped. A stage whose
+`alpine:<major>.<minor>` base names another Alpine branch is a manual finding, because the repository
+serves one branch. A pinned `apk add` in a shell script, Makefile, or workflow is a manual finding:
+the container it runs in must receive the key first.
+
+The fixer edits Dockerfiles only. It inserts the missing `--repository=` flags after the last
+option before the first package and adds the key instruction after the stage's `FROM`. It replaces
+an `ADD` or `COPY` that installs the key under its name with a different source or digest.
+`linux-musl-toolchain` approves both repository URLs.
 
 ## Canonical musl image
 
@@ -720,7 +745,8 @@ Explicit pins, ranges, conflicting pins and incompatible Rust versions stay manu
 `registry-sources` requires non-fork repositories to resolve Cargo, npm/pnpm, and Python
 dependencies from the private `stuff` registry. `fleet/registries.toml` also allows the Sentry work npm
 proxy. The catalog exempts `stuff` itself so it can be rebuilt when its registry is unavailable.
-`fleet/registries.toml` owns the approved URLs
+`fleet/registries.toml` owns the approved URLs, including the artifact mirror and the
+[Alpine package repository](#alpine-package-repository) under it,
 and the `enforce` switch; the fleet is migrated, so `enforce = true` and the rule checks, per project directory holding a
 lockfile (and the root `package.json` or `pyproject.toml`), that the configuration is present in that
 directory or an ancestor: `.cargo/config.toml` replacing `crates-io` with the approved sparse
