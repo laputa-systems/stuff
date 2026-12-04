@@ -72,7 +72,17 @@ fn enforce_cap(artifact: &Artifact, bytes: u64) -> Result<()> {
     Ok(())
 }
 
+fn read_capped(reader: impl Read, limit: u64) -> std::io::Result<Vec<u8>> {
+    let mut data = Vec::new();
+    reader.take(limit.saturating_add(1)).read_to_end(&mut data)?;
+    Ok(data)
+}
+
 fn tar_members(reader: impl Read, artifact: &Artifact) -> Result<Vec<Member>> {
+    tar_members_with_cap(reader, artifact, MAX_DECOMPRESSED)
+}
+
+fn tar_members_with_cap(reader: impl Read, artifact: &Artifact, cap: u64) -> Result<Vec<Member>> {
     let mut archive = tar::Archive::new(reader);
     let mut members = Vec::new();
     let mut total = 0u64;
@@ -80,7 +90,7 @@ fn tar_members(reader: impl Read, artifact: &Artifact) -> Result<Vec<Member>> {
         .entries()
         .map_err(|error| Error::archive(format!("{}: could not read tar archive: {error}", artifact.id)))?;
     for entry in entries {
-        let mut entry = entry
+        let entry = entry
             .map_err(|error| Error::archive(format!("{}: could not read tar entry: {error}", artifact.id)))?;
         if members.len() >= MAX_MEMBERS {
             return Err(Error::archive(format!("{}: archive exceeds {MAX_MEMBERS} members", artifact.id)));
@@ -94,12 +104,16 @@ fn tar_members(reader: impl Read, artifact: &Artifact) -> Result<Vec<Member>> {
             tar::EntryType::GNULongName | tar::EntryType::GNULongLink | tar::EntryType::XHeader | tar::EntryType::XGlobalHeader => continue,
             tar::EntryType::Regular | tar::EntryType::Continuous => {
                 let mode = 0o100000 | (header.mode().unwrap_or(0o644) & 0o777);
-                let mut data = Vec::new();
-                entry
-                    .read_to_end(&mut data)
+                let remaining = cap - total;
+                let data = read_capped(entry, remaining)
                     .map_err(|error| Error::archive(format!("{}: could not read member {raw_name}: {error}", artifact.id)))?;
+                if data.len() as u64 > remaining {
+                    return Err(Error::archive(format!(
+                        "{}: decompressed content exceeds {cap} bytes",
+                        artifact.id
+                    )));
+                }
                 total += data.len() as u64;
-                enforce_cap(artifact, total)?;
                 members.push(Member {
                     path: raw_name,
                     kind: MemberKind::File,
@@ -329,4 +343,58 @@ fn validate_symlink_target(member: &str, target: &str) -> Result<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+
+    fn artifact() -> Artifact {
+        Artifact {
+            id: "app".to_string(),
+            version: "1".to_string(),
+            url: "https://example.test/app.tar.gz".to_string(),
+            sha256: "0".repeat(64),
+            strip_components: 0,
+            keep: None,
+        }
+    }
+
+    fn tar_gz_member(name: &str, data: &[u8]) -> Vec<u8> {
+        let mut builder = tar::Builder::new(Vec::new());
+        let mut header = tar::Header::new_gnu();
+        header.set_mode(0o644);
+        header.set_entry_type(tar::EntryType::file());
+        header.set_size(data.len() as u64);
+        header.set_cksum();
+        builder.append_data(&mut header, name, data).unwrap();
+        let tar_bytes = builder.into_inner().unwrap();
+        let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+        encoder.write_all(&tar_bytes).unwrap();
+        encoder.finish().unwrap()
+    }
+
+    #[test]
+    fn capped_reads_stop_after_one_overflow_byte() {
+        let mut reader = std::io::Cursor::new(b"0123456789");
+        let data = read_capped(&mut reader, 4).unwrap();
+        assert_eq!(data, b"01234");
+        assert_eq!(reader.position(), 5);
+    }
+
+    #[test]
+    fn tar_gz_member_larger_than_the_cap_is_rejected() {
+        let archive = tar_gz_member("root/file.txt", b"0123456789");
+        let error = tar_members_with_cap(flate2::read::GzDecoder::new(archive.as_slice()), &artifact(), 4).unwrap_err();
+        assert!(error.to_string().contains("decompressed content exceeds 4 bytes"), "{error}");
+    }
+
+    #[test]
+    fn tar_gz_member_at_the_cap_is_accepted() {
+        let archive = tar_gz_member("root/file.txt", b"0123");
+        let members = tar_members_with_cap(flate2::read::GzDecoder::new(archive.as_slice()), &artifact(), 4).unwrap();
+        assert_eq!(members.len(), 1);
+        assert_eq!(members[0].data, b"0123");
+    }
 }

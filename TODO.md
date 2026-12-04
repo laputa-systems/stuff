@@ -283,15 +283,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** deslop
 - **Effort:** S
 
-### STUF-105 · P3 · A tar.gz mirror artifact buffers a whole member before the decompression cap
-
-- **Area:** mymirror · archive
-- **Where:** crates/mymirror/src/archive.rs `extract` (TarGzip arm) and `tar_members`
-- **Problem:** Reproduced on `d51b2786`. `TarXz` and `Zip` bound decompression with `.take(MAX_DECOMPRESSED + 1)`, but `TarGzip` hands an unbounded `GzDecoder` to `tar_members`, whose `entry.read_to_end` buffers a whole member before `enforce_cap` runs. A 7.3 MB `.tar.gz` holding a single 1.5 GiB member took 10.3 s and peaked at 1.09 GB RSS (debug build, macOS) before it was rejected. macOS compresses zero pages, so that RSS figure understates the buffer. The artifact must first match its manifest SHA-256 pin, so exposure requires a pinned hostile or faulty archive. Reproduction is in docs/evidence/retired-p3-reconciliation-20261121.md.
-- **Recommendation:** Bound each member read by the remaining cap plus one (or wrap the gzip decoder in `.take(MAX_DECOMPRESSED + 1)`, as for xz). Add a regression that a gzip member larger than a lowered test cap fails without reading past it.
-- **Fix with:** os-boundaries
-- **Effort:** S
-
 ### STUF-106 · P3 · myoci push reads chunk-size and trailer lines without a byte cap
 
 - **Area:** myoci · push
