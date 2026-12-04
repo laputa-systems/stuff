@@ -94,15 +94,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-129 · P2 · Owned cmake and gluon assets are not wired into every runner stage
-
-- **Area:** producers · cmake-build, gluon
-- **Where:** Wired and merged in joshuarli/kache (#208), joshuarli/img (#33, #36), joshuarli/crabc (#15, #16), laputa-systems/asterinas (#4) and joshuarli/ghostty main (every Linux job, including `dist/linux/install-build-deps.sh`). Open: laputa-systems/ffmpeg-build#96.
-- **Problem:** Only laputa-systems/ffmpeg-build still acquires cmake and gluon from the distribution under its two exemptions in `fleet/policy/owned-substitutes.toml`. PR #96 moves its Linux build stage and macOS release job to the owned releases and passes lint, test, plan and 69 of 72 mutation checks; its three macOS `xcode-27` mutation jobs waited about two hours for a runner, were cancelled and were re-run.
-- **Recommendation:** Merge laputa-systems/ffmpeg-build#96 once the re-run `native (*, xcode-27)` mutation jobs pass, delete the two `laputa-systems/ffmpeg-build` cmake-build and gluon exemptions, run `repomod lint --rule owned-tool-substitution --repo laputa-systems/ffmpeg-build`, then close this ticket. The release workflow is dispatch-only, so its first run after the merge is the end-to-end test.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-134 · P2 · Give each native reader its own Lisa tunnel
 
 - **Area:** Operations · Ingress

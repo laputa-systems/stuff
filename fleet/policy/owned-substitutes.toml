@@ -316,14 +316,6 @@ reassess = "When python-build publishes the pinned minor with pip/venv and a loa
 reason = "laputa-systems/crabtables's remaining Python install in .github/workflows/ci.yml needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
 reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
 
-[exempt."laputa-systems/ffmpeg-build".producers."laputa-systems/cmake-build"]
-reason = "CMake in docker/Dockerfile is acquired from the distribution on this runner; cmake-build publishes musl and darwin assets but the stage is not yet wired through buildlib.setup with a verified lock (STUF-129)."
-reassess = "When the stage acquires cmake through buildlib.setup with a verified lock (STUF-129)."
-
-[exempt."laputa-systems/ffmpeg-build".producers."laputa-systems/gluon"]
-reason = "The Meson/Ninja install in .github/workflows/release.yml, docker/Dockerfile runs on a runner or baseline where the owned gluon asset cannot be acquired without changing pinned build inputs (STUF-129)."
-reassess = "When a matching gluon asset is wired through buildlib.setup for that runner (STUF-129)."
-
 [exempt."laputa-systems/ffmpeg-build".producers."laputa-systems/llvm-prebuilt-musl"]
 reason = "The Alpine build stage keeps build-base as the native substrate for the FFmpeg C build with libva and libdrm; the owned clang replacement is not yet wired into that Dockerfile. Reassess when docker/Dockerfile acquires the owned toolchain and its full runtime build is verified."
 reassess = "When a glibc-targeted owned clang is published (STUF-126)."
