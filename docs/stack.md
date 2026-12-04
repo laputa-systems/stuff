@@ -182,8 +182,8 @@ macOS Chromium builds.
 
 `gluon` is a Meson-compatible build system and a Ninja-compatible executor. `cmake-build` is
 relocatable CMake 4.4.5 for native x86-64 and aarch64 Linux using musl. `git-build` is minimal Git
-for macOS arm64 and static Linux musl; it deliberately omits HTTPS by product decision, so
-HTTPS-cloning stages keep the distribution Git under an exemption. `ssh-build` provides OpenSSH
+for macOS arm64 and static Linux musl; its HTTPS transport uses curl on rustls-ffi with the
+Graviola provider, without OpenSSL, and trusts the platform certificate store. `ssh-build` provides OpenSSH
 built without OpenSSL.
 
 `buildlib` is the standard-library-only Python 3.15 helper library for the build repositories. It

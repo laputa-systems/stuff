@@ -343,9 +343,9 @@ map from each upstream apk package the image replaces to the image tool that pro
 and so on). python3/py3-*, `build-base`, `gcc`, `g++`, `musl-dev` and anything with a `-dev`
 or `-doc` suffix are deliberately unmapped, because the image's cpython ships no venv or pip
 and the compiler packages carry headers and libc dev files the image does not publish. `git`
-is unmapped as well: git-build omits HTTPS by product decision, so replacing the distribution
-git would break a stage that clones or fetches over HTTPS (lz and tinyland fetch cargo git
-dependencies that way and carry exemptions). On an Alpine-based stage the fixer removes the mapped packages from `apk add` lines (keeping the
+is unmapped as well until the image is rebuilt at the approved git-build release: the published
+image carries a git that predates HTTPS, so replacing the distribution git would break a stage
+that clones or fetches over HTTPS (STUF-127). On an Alpine-based stage the fixer removes the mapped packages from `apk add` lines (keeping the
 other arguments and version pins), drops a RUN instruction or `&&`/`;`-chained apk command
 that becomes empty, and inserts the image `COPY --from=<reference>@<digest>` and
 `ENV PATH=$PATH:/opt/laputa/bin` lines once per touched stage. A COPY from the image at any

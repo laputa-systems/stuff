@@ -76,14 +76,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-127 · P2 · git-build HTTPS is merged but unreleased, so HTTPS stages keep distribution git
+### STUF-127 · P2 · owned-tools image carries git without HTTPS, so apk git stays unmapped
 
 - **Area:** producers · git-build
-- **Where:** laputa-systems/git-build release feature set; consumers that clone or fetch over HTTPS
-- **Problem:** laputa-systems/git-build#21 (merge 3211f58) ships git-remote-http on curl with rustls-ffi and the Graviola provider, no OpenSSL, with a release smoke test (tests/https-remote.sh) that clones the public https://github.com/laputa-systems/git-build.git; CI has no credentials for a private repository. No git-build release contains it yet (latest release-de7a318, 2026-12-01), so 13 owned-substitutes exemptions still keep distribution git: joshuarli/lz, laputa-systems/tinyland, joshuarli/crabc, joshuarli/ctrs, joshuarli/ghostty, joshuarli/img, joshuarli/syncthing, joshuarli/vpn, laputa-systems/asterinas, laputa-systems/ffmpeg-build, laputa-systems/node-build, laputa-systems/python-build, laputa-systems/stuff.
-- **Recommendation:** Cut a git-build release from master, confirm the release job's HTTPS smoke test passed on every target, then drop the git-build exemptions in fleet/policy/owned-substitutes.toml and the git note in fleet/policy/owned-tools-image.toml.
+- **Where:** fleet/policy/owned-tools-image.toml (digest, [packages.apk]); docker/owned-tools/
+- **Problem:** git-build release-3211f58 ships HTTPS on curl and rustls-ffi without OpenSSL; its release smoke test cloned https://github.com/laputa-systems/git-build.git on all three targets (run 47364584696), and fleet policy approves it. The git-build exemptions are gone, so consumers now report manual owned-tool-substitution findings for distribution git. The published owned-tools image (be78618c) still carries git release-de7a318, which has no HTTPS, so `git` stays out of [packages.apk] and the fixer cannot move apk git onto the image.
+- **Recommendation:** Rebuild and publish the owned-tools image from docker/owned-tools/tools.lock.json, repin its digest in fleet/policy/owned-tools-image.toml, map apk `git` to the image's git, and run the owned-tool-substitution fixer.
 - **Fix with:** none
-- **Effort:** M
+- **Effort:** S
 
 ### STUF-128 · P2 · The owned-tools image does not provide every substituted command
 

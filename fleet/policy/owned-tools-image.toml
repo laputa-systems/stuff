@@ -10,8 +10,8 @@ tools = ["cmake", "cpython", "fd", "ffmpeg-runtime", "git", "gluon", "jaq", "llv
 # openssh-server and openssh-sftp-server are unmapped as well: oxish-server is a
 # different, pre-production SSH server, not an sshd replacement, so only the client
 # suite maps to ssh. kache, ccache and sccache are unmapped until the approved buildlib
-# wheel can install kache (STUF-128). git is unmapped too: git-build omits HTTPS by product decision, so removing the
-# distribution git would break any stage that clones or fetches over HTTPS.
+# wheel can install kache (STUF-128). git stays unmapped until the image is rebuilt at the approved
+# git-build release: the published digest carries release-de7a318, which predates HTTPS (STUF-127).
 [packages.apk]
 cmake = "cmake"
 ripgrep = "rg"
