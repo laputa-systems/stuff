@@ -105,7 +105,7 @@ nanoshop = { gap = "shop operator CLI help has no owned-tool footer" }
 [producers."joshuarli/obscura"]
 
 [producers."joshuarli/obscura".commands]
-obscura-print = { gap = "image rendering CLI help has no owned-tool footer" }
+obscura-print = { help = { source = "engine/print/src/help.txt", test = "engine/print/tests/cli_help.rs" } }
 
 [producers."joshuarli/pi-build"]
 
