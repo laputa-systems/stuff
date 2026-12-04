@@ -192,7 +192,27 @@ fn resolved_catalog(
     let text = std::fs::read_to_string(&path).map_err(|error| {
         PublishError::Config(format!("could not read {}: {error}", path.display()))
     })?;
-    parse_catalog(&text).map_err(map_mypypi)
+    let mut catalog = parse_catalog(&text).map_err(map_mypypi)?;
+    with_undeclared_imports(&mut catalog);
+    Ok(catalog)
+}
+
+/// Upstream wheels that import a distribution their metadata does not declare, with the reason.
+/// Validation installs the named distribution beside the wheel so its import check can pass.
+const UNDECLARED_IMPORT_DEPENDENCIES: &[(&str, &str, &str)] = &[(
+    "soupsieve",
+    "beautifulsoup4",
+    "soupsieve 4 imports bs4 at import time without declaring beautifulsoup4",
+)];
+
+fn with_undeclared_imports(catalog: &mut Catalog) {
+    for entry in &mut catalog.entries {
+        for (package, dependency, reason) in UNDECLARED_IMPORT_DEPENDENCIES {
+            if entry.package.name == *package {
+                entry.validation.validate_incorrect_missing_deps.push(((*dependency).to_string(), (*reason).to_string()));
+            }
+        }
+    }
 }
 
 /// Links the cached wheels of the packages this invocation's catalog names
@@ -504,6 +524,20 @@ mod tests {
         assert_eq!(settings.python_version.to_string(), "3.15");
         assert_eq!(settings.public_base_url, "https://pypi.example.test");
         assert_eq!(settings.linux_repair_policy, LINUX_REPAIR_POLICY);
+    }
+
+    #[test]
+    fn validation_installs_a_dependency_soupsieve_imports_without_declaring() {
+        let specs = [("soupsieve", "4.1.4"), ("beautifulsoup4", "4.15.0")]
+            .map(|(name, version)| PypiSpec { name: name.to_string(), version: version.to_string() });
+        let mut catalog = package_catalog(&specs).unwrap();
+        with_undeclared_imports(&mut catalog);
+        let missing = |name: &str| {
+            let entry = catalog.entries.iter().find(|entry| entry.package.name == name).unwrap();
+            entry.validation.validate_incorrect_missing_deps.iter().map(|(dependency, _)| dependency.clone()).collect::<Vec<_>>()
+        };
+        assert_eq!(missing("soupsieve"), ["beautifulsoup4"]);
+        assert!(missing("beautifulsoup4").is_empty());
     }
 
     #[test]
