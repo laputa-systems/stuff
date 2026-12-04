@@ -28,7 +28,7 @@ def other():
 
 
 @pytest.fixture
-def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git_environment: None) -> Path:
     git("init", "-q", "-b", "main", cwd=tmp_path)
     (tmp_path / "repomod").mkdir()
     (tmp_path / "repomod" / "shared.py").write_text(SOURCE, encoding="utf-8")
