@@ -14,6 +14,7 @@ import threading
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
+from types import ModuleType
 
 PART_SIZE = 64 * 1024 * 1024
 DEFAULT_LIST_PAGE = 1000
@@ -25,7 +26,7 @@ def fail(msg):
     sys.exit(1)
 
 
-def load_sibling(name, filename):
+def load_sibling(name: str, filename: str) -> ModuleType:
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), filename)
     spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
