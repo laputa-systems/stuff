@@ -427,3 +427,23 @@ reassess = "When ffmpeg-build ships zscale and tonemap in the tools profile (FFB
 [exempt."joshuarli/big-pile-of-zig".producers."laputa-systems/zig-build"]
 reason = "support/gh-actions is the imported baskingspot shared-CI tree: its setup-zig installs arbitrary upstream zig versions, including development builds, on glibc Linux and the other platforms those repositories test on. zig-build publishes only zig 0.17.1 for aarch64-apple-darwin and the two linux-musl targets, no release for the platforms or versions the installer covers; the test file is the installer's own fixture and installs nothing."
 reassess = "When zig-build publishes the versions and platforms the imported installer covers, or the vendored tree is retired."
+
+[exempt."joshuarli/big-pile-of-zig".producers."laputa-systems/rustybench"]
+reason = "libs/walk/rust is a vendored snapshot of upstream zlob (50335fe) and tools/qualification/graviola is the vendored graviola oracle crate, both kept close to upstream under the resync procedure in provenance.json; their criterion benchmarks are upstream's own harnesses, and porting them to rustybench would diverge the snapshots from upstream without a fleet consumer."
+reassess = "When the snapshots are forked for the port or upstream adopts rustybench."
+
+[exempt."laputa-systems/manganese".producers."laputa-systems/python-build"]
+reason = "laputa-systems/manganese's remaining Python install in scripts/setup-dev, oracle/launch/probe.Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage: the frozen build driver and frozen verifier run on the host python3, which the pinned Alpine base carries as 3.14, and python-build ships only 3.15 (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
+
+[exempt."laputa-systems/manganese".producers."laputa-systems/llvm-prebuilt-musl"]
+reason = "oracle/workloads/clients/shadowdriver/Dockerfile is inside the byte-frozen oracle/workloads tree, which make check verifies against SHA256SUMS, so it changes only with an owner decision and a regenerated manifest. scripts/setup-dev installs build-base for GCC's static libgcc_eh.a, the unwinder the T05 musl-dynamic PIE link contract uses through the libgcc_s.a alias; the owned clang ships no gcc unwinder runtime, and requalifying that contract is campaign-host work."
+reassess = "When the frozen oracle tree is revised by owner decision, or the T05 link contract is requalified on the owned toolchain's unwind runtime."
+
+[exempt."laputa-systems/manganese".producers."joshuarli/mold"]
+reason = "scripts/setup-dev installs mold as the linker of the T05 musl-dynamic PIE contract (.cargo/config.toml -fuse-ld=mold), validated as one system with the gcc static unwinder alias; swapping the linker binary is part of the same campaign-host requalification as the unwinder."
+reassess = "When the T05 link contract is requalified on owned inputs."
+
+[exempt."laputa-systems/manganese".producers."joshuarli/shck"]
+reason = "shuck is a clean-room ShellCheck reimplementation with its own rule codes, not a drop-in binary, and it has no fleet-approved release in fleet/policy/tools-lock.toml, so there is no approved acquisition path; moving make lint to it is a lint migration that revalidates the script corpus, not a package substitution."
+reassess = "When shuck is approved in the fleet tools lock and make lint is revalidated against it."
