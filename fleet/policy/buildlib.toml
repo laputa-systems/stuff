@@ -1,15 +1,15 @@
 version = 1
 
 [artifact]
-wheel_version = "0.3.2"
-wheel_filename = "laputa_buildlib-0.3.2-py3-none-any.whl"
-wheel_sha256 = "fb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024"
-wheel_size = 33576
-bootstrap_revision = "99641237e6cc109c87b0838d7a9db552b25892f0"
+wheel_version = "0.9.0"
+wheel_filename = "laputa_buildlib-0.9.0-py3-none-any.whl"
+wheel_sha256 = "e5fe20d55d867b87eb21272ea2a51527d3d1b5b233dc1813ccb1f3aaa75e20f0"
+wheel_size = 45151
+bootstrap_revision = "232ff3c587ba7561129c22dbec21348ec315a534"
 
 [artifact.bootstrap_sha256]
-"buildlib-run" = ["9603be347338234b2c43e677001c4bf4a74b5fcc071d4d5ea7d9be0db88034d6"]
-"python.lock" = "6cd240e467b68eacb875ff35f466f44a8cb9d68d1f2204a42039dea8f1fbced3"
+"buildlib-run" = ["ceae4ad3d7cd7b4657b2f29e4b24eb5448549ab7074c4f9b5c05ec234088b23f"]
+"python.lock" = "a2fac30a8548e7c3ab3ca90955561af2a255847936c586ff68089ffc887eb3e9"
 
 [enrolled."joshuarli/pi-build"]
 entrypoints = ["tools/release.py", "tools/toolchain.sh"]
