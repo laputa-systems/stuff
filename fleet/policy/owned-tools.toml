@@ -439,7 +439,7 @@ ccache = { help = { source = "src/ccache/core/mainoptions.cpp", test = "test/sui
 upstream = "tembo/voxl"
 
 [producers."laputa-systems/voxl".commands]
-voxl = { gap = "unmodified upstream fork; help has no owned-tool footer" }
+voxl = { help = { source = "src/owned.footer", test = "tests/owned_help.rs" } }
 
 [not_applicable]
 "laputa-systems/manganese" = "browser binary shipped inside its appliance archive; it installs no command"
