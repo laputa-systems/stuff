@@ -14,8 +14,10 @@ use crate::publish::config::Config;
 use crate::publish::paths::Paths;
 use crate::publish::r2::client::{Credentials, R2Client};
 use crate::publish::r2::credentials;
+use crate::publish::r2::parallel::{map_bounded, REQUEST_CONCURRENCY};
 use crate::publish::r2::promote;
 use crate::publish::r2::pull::{self, PART_SIZE};
+use crate::publish::r2::xml::ListedObject;
 use crate::publish::staging::Staging;
 use crate::publish::transaction::{Staged, Transaction, TransactionOptions};
 use crate::publish::{Environment, Options, Outcome, PublishError, PypiPublish, PypiSpec, Registry};
@@ -348,12 +350,13 @@ pub(crate) fn pull_live(
     let generation = marker.generation;
     let objects = pull::list_all(client, bucket)?;
     let prefix = format!("generations/{generation}/");
-    for object in objects
+    let generation_objects: Vec<&ListedObject> = objects
         .iter()
         .filter(|object| object.key.starts_with(&prefix))
-    {
-        pull::download(client, bucket, site, object, PART_SIZE)?;
-    }
+        .collect();
+    map_bounded(&generation_objects, REQUEST_CONCURRENCY, |object| {
+        pull::download(client, bucket, site, object, PART_SIZE)
+    })?;
     let generation_dir = site.join("generations").join(&generation);
     if !generation_dir.is_dir() {
         return Err(PublishError::Integrity(format!(
@@ -376,14 +379,15 @@ pub(crate) fn pull_live(
             PublishError::Config(format!("could not link {}: {error}", alias.display()))
         })?;
     }
-    for (filename, sha256) in published_filenames(&generation_dir)? {
-        let local = state_dir.join("wheels").join(&filename);
+    let published = published_filenames(&generation_dir)?;
+    map_bounded(&published, REQUEST_CONCURRENCY, |(filename, sha256)| {
+        let local = state_dir.join("wheels").join(filename);
         let matches = local.is_file()
             && stream_file_hash(&local, HashAlg::Sha256)
-                .map(|actual| actual == sha256)
+                .map(|actual| &actual == sha256)
                 .unwrap_or(false);
         if matches {
-            link_or_copy(&local, &wheels.join(&filename))?;
+            link_or_copy(&local, &wheels.join(filename))?;
         } else {
             let key = format!("wheels/{filename}");
             let object = objects.iter().find(|object| object.key == key).ok_or_else(|| {
@@ -402,8 +406,8 @@ pub(crate) fn pull_live(
                     "live generation {generation} references missing {metadata_key}"
                 ))
             })?;
-        pull::download(client, bucket, site, object, PART_SIZE)?;
-    }
+        pull::download(client, bucket, site, object, PART_SIZE)
+    })?;
     Ok(())
 }
 
