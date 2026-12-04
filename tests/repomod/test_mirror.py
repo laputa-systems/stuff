@@ -289,6 +289,61 @@ def test_dry_run_lists_missing_versions_without_publishing(tmp_path: Path, monke
     ]
 
 
+def test_held_versions_are_reported_with_their_reason_and_never_published(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _checkout(tmp_path)
+    repository = _repository()
+    _upstream_relock(monkeypatch, [])
+    holds = tmp_path / "mirror-holds.toml"
+    holds.write_text(
+        '[[pypi]]\nname = "Requests"\nversion = "2.33.0"\nreason = "no cp315 wheel upstream (TICKET-1)"\n',
+        encoding="utf-8",
+    )
+    stuff = Stuff(_served())
+    plans: list[mirror.Plan] = []
+    report = mirror.mirror(
+        _catalog(tmp_path, repository),
+        [repository],
+        dry_run=False,
+        runner=stuff.run,
+        policy=POLICY,
+        read=stuff.read,
+        wait=_no_wait,
+        on_plan=plans.append,
+        holds=mirror.load_mirror_holds(holds),
+    )
+    assert mirror.summary(plans[0]) == [
+        "cargo: 1 missing on stuff",
+        "  rustybench 0.5.0",
+        "pypi: 1 held, not published",
+        "  requests 2.33.0: no cp315 wheel upstream (TICKET-1)",
+    ]
+    assert [call[2] for call in stuff.calls] == ["cargo"]
+    assert (report.unserved, report.failures) == (set(), [])
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        '[[pypi]]\nname = "a"\nversion = "1.0"\n',
+        '[[pypi]]\nname = "a"\nversion = "1.0"\nreason = " "\n',
+        '[[pypi]]\nname = "a"\nversion = "1.0"\nreason = "r"\nticket = "T-1"\n',
+        '[[golang]]\nname = "a"\nversion = "1.0"\nreason = "r"\n',
+        '[[pypi]]\nname = "A_b"\nversion = "1.0"\nreason = "r"\n\n[[pypi]]\nname = "a-b"\nversion = "1.0"\nreason = "s"\n',
+    ],
+)
+def test_a_hold_without_exactly_a_name_version_and_reason_is_refused(tmp_path: Path, source: str) -> None:
+    holds = tmp_path / "mirror-holds.toml"
+    holds.write_text(source, encoding="utf-8")
+    with pytest.raises(ValueError):
+        mirror.load_mirror_holds(holds)
+
+
+def test_the_fleet_mirror_holds_load() -> None:
+    assert all(ecosystem is Ecosystem.PYPI for ecosystem, _, _ in mirror.load_mirror_holds())
+
+
 def test_failed_batch_is_retried_per_lockfile_to_name_the_broken_one(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

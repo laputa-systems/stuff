@@ -682,7 +682,13 @@ the upstream relock, since pnpm rejects URLs npm's metadata does not publish; th
 never changed. A repository whose `package.json` pins `packageManager: pnpm@X` also gets
 `@pnpm/exe@X` and its platform packages mirrored, because an older pnpm switches to the pin by
 fetching `@pnpm/exe` and no lockfile records it. Private repositories, forks, and repositories
-that ignore `audit-upgrades` are skipped. `--dry-run` lists what is missing without publishing. The command writes to the stuff
+that ignore `audit-upgrades` are skipped. A version that no publish can serve, such as a PyPI
+release with neither an sdist nor a wheel for the fleet's CPython, is held in
+`fleet/policy/mirror-holds.toml` (`[[cargo]]`, `[[npm]]` or `[[pypi]]` with `name`, `version` and
+`reason`): the mirror never tries to publish it and lists it under `held, not published` with its
+reason instead of counting it as missing. A hold names one exact version, so a newer locked
+release is tried again; delete the hold once its reason no longer applies.
+`--dry-run` lists what is missing without publishing. The command writes to the stuff
 R2 buckets, so the `stuff` CLI on `PATH` must be able to publish
 (see [publishing](PUBLISHING.md)).
 

@@ -25,7 +25,7 @@ from packaging.version import InvalidVersion, Version
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
-from repomod import audit
+from repomod import audit, paths
 from repomod import catalog as catalog_module
 from repomod.dependencies.model import Ecosystem
 from repomod.rules import audit_upgrades
@@ -48,6 +48,7 @@ _SERVED_POLL_SECONDS = 15.0
 
 type Runner = Callable[[Sequence[str]], subprocess.CompletedProcess[str]]
 type Served = Mapping[Ecosystem, Mapping[str, frozenset[str]]]
+type Holds = Mapping[tuple[Ecosystem, str, str], str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +75,7 @@ class Lockfile:
 class Plan:
     lockfiles: list[Lockfile] = field(default_factory=list)
     missing: set[Package] = field(default_factory=set)
+    held: dict[Package, str] = field(default_factory=dict)
     failures: list[str] = field(default_factory=list)
 
     def lockfiles_for(self, ecosystem: Ecosystem) -> list[Lockfile]:
@@ -87,6 +89,12 @@ class Plan:
         return sorted(
             (package for package in self.missing if package.ecosystem is ecosystem),
             key=lambda package: (package.name, package.version),
+        )
+
+    def held_in(self, ecosystem: Ecosystem) -> list[tuple[Package, str]]:
+        return sorted(
+            ((package, reason) for package, reason in self.held.items() if package.ecosystem is ecosystem),
+            key=lambda item: (item[0].name, item[0].version),
         )
 
 
@@ -182,6 +190,37 @@ def _key(package: Package) -> tuple[str, str]:
     if package.ecosystem is Ecosystem.CARGO:
         return package.name.replace("_", "-").casefold(), package.version
     return package.name.casefold(), package.version
+
+
+def mirror_holds_file() -> Path:
+    return paths.POLICY / "mirror-holds.toml"
+
+
+def load_mirror_holds(path: Path | None = None) -> dict[tuple[Ecosystem, str, str], str]:
+    """Read the versions the mirror must not try to publish, each with the reason it cannot."""
+    target = mirror_holds_file() if path is None else path
+    try:
+        document = tomllib.loads(target.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError) as error:
+        raise ValueError(f"cannot read mirror holds at {target}: {error}") from error
+    mirrored = set(_LOCKFILE_ECOSYSTEM.values())
+    holds: dict[tuple[Ecosystem, str, str], str] = {}
+    for section, entries in document.items():
+        ecosystem = next((item for item in mirrored if item.value == section), None)
+        if ecosystem is None or not isinstance(entries, list):
+            raise ValueError(f"{target}: [[{section}]] is not a list of holds for a mirrored ecosystem")
+        for entry in entries:
+            if (
+                not isinstance(entry, dict)
+                or set(entry) != {"name", "version", "reason"}
+                or not all(isinstance(value, str) and value.strip() for value in entry.values())
+            ):
+                raise ValueError(f"{target}: each [[{section}]] hold needs exactly a name, a version and a reason")
+            key = (ecosystem, *_key(Package(ecosystem, entry["name"], entry["version"])))
+            if key in holds:
+                raise ValueError(f"{target}: {section} {entry['name']} {entry['version']} is held twice")
+            holds[key] = entry["reason"]
+    return holds
 
 
 def is_served(package: Package, served: Served) -> bool:
@@ -345,6 +384,7 @@ def plan(
     scratch: Path,
     *,
     workers: int = 8,
+    holds: Holds | None = None,
 ) -> Plan:
     result = Plan()
     pnpm_pins: dict[str, list[str]] = {}
@@ -377,7 +417,12 @@ def plan(
         wanted.update(
             Package(Ecosystem.PYPI, name, version) for name, version in load_approved_python_tool_versions().items()
         )
-    result.missing = {package for package in wanted if not is_served(package, served)}
+    unserved = {package for package in wanted if not is_served(package, served)}
+    for package in unserved:
+        reason = (holds or {}).get((package.ecosystem, *_key(package)))
+        if reason is not None:
+            result.held[package] = reason
+    result.missing = unserved - result.held.keys()
     return result
 
 
@@ -484,11 +529,15 @@ def mirror(
     wait: Callable[[Iterable[Package], Callable[[], Served]], set[Package]] = wait_until_served,
     on_plan: Callable[[Plan], None] | None = None,
     on_failure: Callable[[str], None] = _ignore,
+    holds: Holds | None = None,
 ) -> Report:
     policy = policy or load_registry_policy()
+    holds = load_mirror_holds() if holds is None else holds
     report = Report()
     with tempfile.TemporaryDirectory(prefix="repomod-mirror-") as temporary:
-        selected = plan(catalog, eligible(repositories), policy, read(policy), Path(temporary), workers=workers)
+        selected = plan(
+            catalog, eligible(repositories), policy, read(policy), Path(temporary), workers=workers, holds=holds
+        )
         if on_plan is not None:
             on_plan(selected)
         report.failures.extend(selected.failures)
@@ -511,4 +560,8 @@ def summary(selected: Plan) -> list[str]:
         if missing:
             lines.append(f"{ecosystem.value}: {len(missing)} missing on stuff")
             lines.extend(f"  {package.name} {package.version}" for package in missing)
+        held = selected.held_in(ecosystem)
+        if held:
+            lines.append(f"{ecosystem.value}: {len(held)} held, not published")
+            lines.extend(f"  {package.name} {package.version}: {reason}" for package, reason in held)
     return lines or ["stuff already serves every locked and upgradable version"]
