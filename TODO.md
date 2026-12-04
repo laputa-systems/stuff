@@ -97,9 +97,9 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-129 · P2 · Owned cmake and gluon assets are not wired into every runner stage
 
 - **Area:** producers · cmake-build, gluon
-- **Where:** brew and apt stages in joshuarli/crabc, joshuarli/ghostty, joshuarli/img, joshuarli/kache, laputa-systems/asterinas and laputa-systems/ffmpeg-build
-- **Problem:** cmake-build and gluon publish musl and darwin assets, but those stages acquire CMake and Meson/Ninja from the distribution because no verified `.github/tools.lock.json` and `buildlib/setup` step exists for them yet. They carry reasoned owned-tool-substitution exemptions in the meantime.
-- **Recommendation:** For each stage, add a buildlib setup step with producer-verified pins, verify the tool runs on that runner, and remove the corresponding exemption.
+- **Where:** Wiring is done in joshuarli/kache (merged, #208) and open in joshuarli/crabc#15, joshuarli/img#33, laputa-systems/ffmpeg-build#96, laputa-systems/asterinas#4 and joshuarli/ghostty branch `lane/owned-cmake-gluon` (that repo forbids PRs, so the owner applies the branch). Remaining: joshuarli/ghostty `dist/linux/install-build-deps.sh`.
+- **Problem:** Each stage now acquires cmake or gluon from an owned release (buildlib setup with the fleet-approved lock pins on runners; the owned-tools image in Dockerfiles). The exemptions are still in `fleet/policy/owned-substitutes.toml` until the changes reach default branches; the stuff branch `lane/owned-cmake-gluon` removes all seven and passes lint against each change's checkout. ghostty's `dist/linux/install-build-deps.sh` (shared by the Linux x86_64 job and the aarch64 `docker run` build) still installs cmake and ninja with apk; the lint rule does not scan `dist/`.
+- **Recommendation:** Merge the four PRs and apply the ghostty branch, then fast-forward the stuff branch `lane/owned-cmake-gluon` (exemption removals) to main and re-run `repomod lint --rule owned-tool-substitution`. Move ghostty's `dist/linux/install-build-deps.sh` to the owned tools, then close this ticket.
 - **Fix with:** none
 - **Effort:** M
 
@@ -184,12 +184,12 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** deslop
 - **Effort:** S
 
-### STUF-115 · P3 · Verify repomod mutation scope beyond the six protected decisions
+### STUF-115 · P3 · Verify repomod mutation scope beyond the eight protected decisions
 
 - **Area:** Fleet tests
 - **Where:** tests/repomod/mutation_gate.py; .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects checkout refusal, upstream fetch, workflow matrix, snapshot entry, fixer publication and checkout path decisions (the last added with a negative control); the snapshot beyond entries, the rest of the catalog, and policy decisions and whole-file scope are unverified, so the hosted workflow runs only on its trial branch and is not registered for retention.
-- **Recommendation:** Choose the next bounded decision set (snapshot or policy; catalog loading and `_validate_checkout_collisions` remain), add its witness tests and shard, prove it with a negative control, and only then decide whether to register the workflow in fleet/policy/retention.toml.
+- **Problem:** The mutation check protects checkout refusal, upstream fetch, workflow matrix, snapshot entry, fixer publication, checkout path, catalog loading and policy selection decisions (each of the last three added with negative controls); the snapshot beyond entries, the catalog writers, the ignored-rule filtering in lint and fix, and whole-file scope are unverified, so the hosted workflow runs only on its trial branch, its two new shards have not run on a hosted runner, and it is not registered for retention.
+- **Recommendation:** Choose the next bounded decision set (the snapshot beyond entries, the catalog writers, or the ignored-rule filtering in `lint_repositories` and fix), add its witness tests and shard, prove it with a negative control, run the shards on the hosted runners, and only then decide whether to register the workflow in fleet/policy/retention.toml.
 - **Fix with:** test-audit
 - **Effort:** M
 
