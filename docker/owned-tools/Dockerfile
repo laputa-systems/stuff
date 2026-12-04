@@ -23,7 +23,7 @@ RUN set -eu; \
     esac; \
     export BUILDLIB_CACHE=/cache; \
     mkdir -p /cache /opt/laputa/bin; \
-    for tool in cmake cpython fd ffmpeg-runtime git gluon jaq llvm mold rg; do \
+    for tool in cmake cpython fd ffmpeg-runtime git gluon jaq llvm mold oxish rg ssh; do \
         bindir=$(sh /src/bootstrap/buildlib-run -- -m buildlib tools install "$tool" \
             --lock /src/tools.lock.json --cache /cache --target "$triple"); \
         case "$(basename "$bindir")" in \
@@ -50,7 +50,13 @@ RUN set -eu; \
     /opt/laputa/bin/ninja --version; \
     /opt/laputa/bin/clang --version; \
     /opt/laputa/bin/rg --version; \
-    /opt/laputa/bin/jaq --version
+    /opt/laputa/bin/jaq --version; \
+    /opt/laputa/bin/ssh -V; \
+    /opt/laputa/bin/ssh-keygen -q -t ed25519 -N '' -f /tmp/ssh-smoke-key; \
+    [ -s /tmp/ssh-smoke-key.pub ]; \
+    rm -f /tmp/ssh-smoke-key /tmp/ssh-smoke-key.pub; \
+    /opt/laputa/bin/oxish-server --help; \
+    /opt/laputa/bin/oxish-keygen --help
 
 FROM scratch
 COPY --from=fetch /opt/laputa /opt/laputa

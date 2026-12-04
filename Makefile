@@ -245,6 +245,7 @@ test-r2: ## Check S3 uploads, multipart SigV4, pull, gc, and pagination without 
 	@mkdir -p .work/tmp
 	cargo build -q -p stuff
 	TMPDIR="$${TMPDIR:-.work/tmp}" deploy/test-r2-pull.sh
+	python3 deploy/test-r2-common.py
 	python3 deploy/test-r2-pull.py
 	deploy/test-prune-generations.sh
 	python3 deploy/test-r2-pull-listing.py

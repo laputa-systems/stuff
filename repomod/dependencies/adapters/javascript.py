@@ -240,7 +240,7 @@ def _split_key(value: str) -> tuple[str, str | None, str]:
 
 
 def _inside(directory: str) -> bool:
-    return directory == "." or not directory.startswith(("../", "/"))
+    return directory == "." or not (directory == ".." or directory.startswith(("../", "/")))
 
 
 def _normalize(base: str, value: str) -> str:
@@ -854,7 +854,7 @@ def _npm_edges(
                 continue
             target = _resolve_npm(entries, refs_by_path, base, name)
             if target is None:
-                if scope is Scope.PEER:
+                if scope is Scope.PEER or optional:
                     target = _ref(
                         name,
                         None,

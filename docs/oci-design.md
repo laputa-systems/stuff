@@ -129,6 +129,11 @@ path.
 
 ## Sync, GC, and rollback
 
+`stuff publish oci` does not read existing blobs back: it verifies each blob
+it does not hold by the blob bucket's listing (key and manifest-stated size)
+and lists it in the new `blobs.json` unchanged, so inventory checks at commit
+see the same digests. Blobs it adds are hashed before upload.
+
 Each generation carries `manifests/<id>.json`; `stuff publish oci` writes it,
 and the Worker writes it during push from the ETags it
 receives. Blob GC is separate: `deploy/r2-gc-blobs.py` unions `blobs.json`

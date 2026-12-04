@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import hashlib
-import importlib.util
 import os
 import pathlib
 import sys
@@ -13,9 +12,7 @@ sys.path.insert(0, str(HERE))
 import fake_s3
 import r2_common
 
-spec = importlib.util.spec_from_file_location("r2_put", HERE / "r2-put.py")
-r2 = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(r2)
+r2 = r2_common.load_sibling("r2_put", "r2-put.py")
 
 ENV_NAMES = (
     "PATH",

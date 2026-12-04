@@ -7,7 +7,8 @@ mirrored copy has the pinned bytes and its URL follows from the pin alone.
 
 Each entry is fetched from the first source that serves it: the artifact mirror itself, then the
 fleet's digest-named input stores (the OCI blob origin and the python-build and crabc input
-releases), then the pinned CDN URL. Preferring the mirror keeps a published entry stable even
+releases), then chromium-build's v3.24 builder-APK release (named `<arch>-<file>`), then the
+pinned CDN URL. Preferring the mirror keeps a published entry stable even
 though Alpine's CDN edges serve a retired revision intermittently after it is deleted. A pin no
 source serves is reported as lost: the lock that holds it is already unbuildable and must be
 relocked.
@@ -36,6 +37,8 @@ _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _APK_VERSION = re.compile(r"-([0-9][^/-]*-r[0-9]+)\.apk$")
 _APK_URL = re.compile(r"^https://[a-z.-]+/alpine/[A-Za-z0-9._+~/-]+\.apk$")
 _LOCK_PATHSPECS = ("*.json", "*.lock")
+_ALPINE_RELEASE_PATH = re.compile(r"/alpine/v3\.24/[a-z]+/([a-z0-9_]+)/([A-Za-z0-9._+~-]+\.apk)$")
+_CHROMIUM_APK_RELEASE = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/"
 _DIGEST_STORES = (
     "https://oci-blobs.17166969.xyz/sha256/",
     "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/",
@@ -120,8 +123,18 @@ def collect(roots: Iterable[Path]) -> list[ApkPin]:
     return sorted(by_digest.values())
 
 
+def _named_stores(pin: ApkPin) -> tuple[str, ...]:
+    match = _ALPINE_RELEASE_PATH.search(pin.url)
+    return () if match is None else (f"{_CHROMIUM_APK_RELEASE}{match.group(1)}-{match.group(2)}",)
+
+
 def sources(pin: ApkPin, mirror: str) -> tuple[str, ...]:
-    return (pin.mirror_url(mirror), *(f"{store}{pin.sha256}" for store in _DIGEST_STORES), pin.url)
+    return (
+        pin.mirror_url(mirror),
+        *(f"{store}{pin.sha256}" for store in _DIGEST_STORES),
+        *_named_stores(pin),
+        pin.url,
+    )
 
 
 def serves(url: str, *, attempts: int = 4, pause: Callable[[float], None] = time.sleep) -> bool:

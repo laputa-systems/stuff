@@ -21,7 +21,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 from publication_service import PublicationError, upload_session
-from r2_common import PART_SIZE, fail, load_sibling, object_url, quote
+from r2_common import PART_SIZE, S3_CREDENTIALS, fail, load_sibling, object_url, quote
 
 EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
 
@@ -162,7 +162,7 @@ def upload(lease=None):
     if len(sys.argv) != 5:
         fail("usage: r2-multipart.py FILE BUCKET KEY CONTENT_TYPE")
     path, bucket, key, content_type = sys.argv[1:5]
-    for var in ("R2_S3_ENDPOINT", "R2_S3_ACCESS_KEY_ID", "R2_S3_SECRET_ACCESS_KEY"):
+    for var in S3_CREDENTIALS:
         if not os.environ.get(var):
             fail(f"{var} is not set")
     endpoint = os.environ["R2_S3_ENDPOINT"].rstrip("/")

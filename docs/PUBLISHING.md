@@ -41,7 +41,7 @@ stuff publish pypi six==1.16.0
 stuff publish pypi --wheel dist/laputa_buildlib-0.1.0-py3-none-any.whl
 ```
 
-`stuff publish cargo` publishes the `-p` crates in the order given. Each crate's verification resolves a dependency on an earlier crate of the same run from the registry being published to, so list dependencies before their dependents; the mirror need not hold the new versions. A crate version already in that registry's index, including one a failed earlier run recorded locally but did not promote, is skipped, so rerunning the same command completes the remaining crates.
+`stuff publish cargo` publishes the `-p` crates in the order given. Each crate's verification resolves a dependency on an earlier crate of the same run from the registry being published to, so list dependencies before their dependents; the mirror need not hold the new versions. Cargo records that resolution in the dependent's packaged `Cargo.lock`; the publisher stores those entries with the crates.io source the packaged manifest declares, never the run's loopback index, so the archive is the same on every run. A crate version already in that registry's index, including one a failed earlier run recorded locally but did not promote, is skipped, so rerunning the same command completes the remaining crates.
 
 `--dry-run` stages the requested change without uploading or promoting. `stuff` prepares against the live generation rather than replacing it with a local subset. Validation and drop checks precede uploads; an upload failure can leave unactivated objects. Keep one publishing machine per registry, as described under conditional promotion below. PyPI acquisition can currently populate persistent wheel state during a dry run.
 
@@ -299,7 +299,14 @@ generation carries a deterministic `provenance.json` sidecar. The publishing
 machine first reconciles its local state with the live generation by adopting
 into a fresh directory and swapping it in, so a concurrent command never
 observes a half-rebuilt state; the previous directory is removed only after
-the swap. A failure before promotion leaves
+the swap. Reconciling never downloads the live generation's blobs: a blob
+the machine lacks is checked against one listing of `stuff-oci-blobs` for its
+key and for the size its manifest descriptor states, and the new generation
+still lists it in `blobs.json`. The publication uploads only blobs it adds;
+bytes it has locally keep full digest verification. A blob missing from the
+bucket is uploaded again from the local blob cache when a valid copy exists;
+otherwise, or when the stored size differs, the publication fails (exit 4)
+before anything is promoted. A failure before promotion leaves
 the previously promoted generation untouched; the report separates local
 preparation from remote promotion. The `stuff-oci-layout` and `--image`
 modes stay mutually exclusive with this one.

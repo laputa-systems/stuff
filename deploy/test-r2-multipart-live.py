@@ -17,14 +17,14 @@ import sys
 import tempfile
 import uuid
 
-from r2_common import fail, load_sibling, object_url
+from r2_common import S3_CREDENTIALS, fail, load_sibling, object_url
 
 
 def main():
     bucket = os.environ.get("R2_ACCEPTANCE_BUCKET")
     if not bucket:
         fail("R2_ACCEPTANCE_BUCKET is not set")
-    for var in ("R2_S3_ENDPOINT", "R2_S3_ACCESS_KEY_ID", "R2_S3_SECRET_ACCESS_KEY"):
+    for var in S3_CREDENTIALS:
         if not os.environ.get(var):
             fail(f"{var} is not set")
     prefix = os.environ.get("R2_ACCEPTANCE_PREFIX", "_stuff-acceptance").strip("/") or "_stuff-acceptance"

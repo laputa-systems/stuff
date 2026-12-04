@@ -4,7 +4,6 @@ import datetime
 import fcntl
 import hashlib
 import http.server
-import importlib.util
 import io
 import json
 import os
@@ -17,9 +16,9 @@ import xml.sax.saxutils
 
 SCRIPT = pathlib.Path(__file__).with_name("r2-gc.py")
 STUFF = os.environ.get("STUFF") or str(SCRIPT.parents[1] / "target" / "debug" / "stuff")
-spec = importlib.util.spec_from_file_location("r2_gc", SCRIPT)
-gc = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(gc)
+from r2_common import load_sibling
+
+gc = load_sibling("r2_gc", "r2-gc.py")
 
 ENDPOINT_KEYS = {
     "R2_S3_ENDPOINT": "http://127.0.0.1",
@@ -43,7 +42,7 @@ def md5(body):
 class FakeR2(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
-    def log_message(self, *_args):
+    def log_message(self, format, *args):
         pass
 
     def _reply(self, status, body=b"", headers=None):
