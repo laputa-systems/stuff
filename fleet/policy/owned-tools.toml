@@ -126,7 +126,7 @@ ig = { gap = "archive CLI help has no owned-tool footer" }
 [producers."joshuarli/stonks"]
 
 [producers."joshuarli/stonks".commands]
-stonks = { gap = "primary help does not print the owned-tool footer yet" }
+stonks = { help = { source = "src/cli/command.rs", test = "tests/cli.rs" } }
 
 [producers."joshuarli/shck"]
 
@@ -434,7 +434,7 @@ cargo-mutants = { gap = "unmodified upstream fork; help has no owned-tool footer
 upstream = "ccache/ccache"
 
 [producers."laputa-systems/ccache".commands]
-ccache = { gap = "unmodified upstream fork; help has no owned-tool footer" }
+ccache = { help = { source = "src/ccache/core/mainoptions.cpp", test = "test/suites/owned_help.bash" } }
 
 [producers."laputa-systems/voxl"]
 upstream = "tembo/voxl"

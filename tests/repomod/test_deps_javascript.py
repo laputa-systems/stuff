@@ -515,6 +515,60 @@ def test_npm_independently_locked_local_link_owns_its_dependencies() -> None:
     assert typescript_edges[0].resolution is Resolution.RESOLVED
 
 
+def test_npm_link_to_the_parent_directory_is_outside_the_lock() -> None:
+    result = _extract(
+        {
+            "app/example/package-lock.json": _npm(
+                {
+                    "": {
+                        "name": "example",
+                        "version": "1.0.0",
+                        "dependencies": {"app": "file:.."},
+                    },
+                    "..": {
+                        "name": "app",
+                        "version": "2.0.0",
+                        "devDependencies": {"typescript": "^5.0.0"},
+                    },
+                    "node_modules/app": {"resolved": "..", "link": True},
+                }
+            ),
+        }
+    )
+
+    assert result.issues == ()
+    assert [project.id for project in result.projects] == ["app/example:npm"]
+    linked = _instances(result, "app", Ecosystem.LOCAL)[0]
+    assert linked.version == "2.0.0"
+    assert _direct(result, "typescript") == []
+
+
+def test_npm_optional_dependency_missing_from_the_lock_is_declared_only() -> None:
+    result = _extract(
+        {
+            "package-lock.json": _npm(
+                {
+                    "": {"name": "app", "dependencies": {"native": "^1.0.0"}},
+                    "node_modules/native": {
+                        "version": "1.0.0",
+                        "resolved": "https://registry.npmjs.org/native/-/native-1.0.0.tgz",
+                        "optionalDependencies": {"native-win32": "1.0.0"},
+                    },
+                }
+            ),
+        }
+    )
+
+    assert result.issues == ()
+    [edge] = [
+        edge
+        for edge in result.edges
+        if edge.relation is Relation.TRANSITIVE and edge.scope is Scope.OPTIONAL
+    ]
+    assert edge.resolution is Resolution.DECLARED_ONLY
+    assert edge.constraint == "1.0.0"
+
+
 def test_npm_peer_dependency_without_a_target_is_declared_only() -> None:
     result = _extract(
         {
