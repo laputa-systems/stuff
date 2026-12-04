@@ -10,6 +10,7 @@ For the complete publication command reference and examples, run `stuff --help` 
 | Requirement | Use | Check |
 | --- | --- | --- |
 | Owner-only publishing service credentials | Authenticate the gateway and coordinator | `~/.config/stuff/credentials.json`, mode 600 |
+| Owner-only Alpine index signing key | Sign the mirror's Alpine repository indexes | `~/.config/stuff/alpine-signing-key.pem`, mode 600 |
 | Publication state | Extend the live registry instead of replacing it | A publish reads the live generation; local state is optional |
 | Python 3.11+ | Run the kept R2 maintenance scripts and the `mycrates` oracle | `python3 --version` |
 | Rust nightly | `cargo publish` for crates | `cargo --version` |
@@ -390,6 +391,34 @@ Each entry pins an upstream URL, an upstream SHA-256, and an optional keep list 
 Because bumping an artifact's pinned `version` removes the old row from `packages`, the shared drop guard treats a version bump as a removal: `stuff publish mirror` exits 3 and lists the dropped pins. Pass `--allow-drops` when the bump is intended — this is the one publish verb that accepts the flag; `stuff republish mirror` also rebuilds from the manifest (with `--allow-drops` like the other registries and `--manifest PATH` to use a non-default manifest), and `stuff rollback mirror GENERATION` restores a previous generation. The bucket is `stuff-mirror` (configurable as the `mirror` section in `config.json`, like `npm`), the publish is a normal transaction against it, and the Worker custom domain `mirror.17166969.xyz` serves it like the static registries. The OCI inventory mode is separate and unrelated: it re-hosts container images through `stuff publish oci --inventory`.
 
 The mirror's `catalog.json` carries the artifact manifest itself (`artifacts` with upstream URL and upstream SHA-256, `baseUrl`, `renderer`, `schemaVersion`, `registry: "mirror"`) alongside the standard `packages` list, so the drop guard only needs the packages section and `stuff doctor`, `stuff ls`, and `stuff render` all understand the mirror like any other registry: `stuff doctor --registry mirror --sample-artifacts` checks the immutable catalog, that `current/SHA256SUMS` lists the first artifact, and hashes that artifact against it.
+
+## Publish the Alpine repository
+
+The mirror generation also carries a signed Alpine package repository, so builds that pin
+`apk add name=version` keep working after Alpine deletes the revision they pin. `mirror/manifest.toml`
+names it with `alpine = "alpine.toml"`; `mirror/alpine.toml` pins every package by repository,
+architecture, name, version, source URL and SHA-256 ([format](../crates/mymirror/README.md#alpine-repository)).
+`stuff publish mirror`
+publishes it with the static artifacts as one generation, and the drop guard covers its package versions.
+
+Consumers add `https://mirror.17166969.xyz/current/alpine/v3.24/main` and `.../community` as apk
+repositories and install the stuff public key, `mirror/keys/stuff-078fd572.rsa.pub`, into
+`/etc/apk/keys/stuff-078fd572.rsa.pub`. The generation publishes the same key at
+`current/alpine/keys/stuff-078fd572.rsa.pub`; consumers pin its SHA-256 rather than trusting the
+download. apk then verifies each index signature and each package against its index entry, with no
+`--allow-untrusted` and no Alpine key required.
+
+The private key is a publishing secret like the service credentials. `stuff publish mirror` reads it
+from `alpine-signing-key.pem` in the configuration directory (`${STUFF_CONFIG_HOME:-$XDG_CONFIG_HOME/stuff}`)
+or from the file `STUFF_ALPINE_SIGNING_KEY` names, and refuses to publish, dry runs included, when the
+file is missing, readable by anyone but its owner, or not the private half of the committed public
+key. Never commit it; back it up with the credential file. Losing it means a key rotation.
+
+To rotate the key, generate a pair with
+`cargo run -p mymirror --example alpine-keygen -- ~/.config/stuff/alpine-signing-key.pem mirror/keys`
+(it refuses to overwrite an existing private key, so move the old one aside first), point `key` in
+`mirror/alpine.toml` at the new public key file, publish, and move consumers to the new key name and
+digest. Remove the old public key file once no consumer installs it.
 
 ## Republish without new packages
 

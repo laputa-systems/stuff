@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::publish::transaction::LOCK_FILE;
 use crate::publish::{Environment, Registry};
@@ -29,6 +29,10 @@ impl Paths {
             .or_else(|| env("XDG_STATE_HOME").map(|root| PathBuf::from(root).join("stuff")))
             .unwrap_or_else(|| home.join(".local").join("state").join("stuff"));
         Paths { config_root, cache_root, state_root }
+    }
+
+    pub fn config_root(&self) -> &Path {
+        &self.config_root
     }
 
     pub fn publishing_credentials_file(&self) -> PathBuf {

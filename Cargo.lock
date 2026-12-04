@@ -650,13 +650,16 @@ dependencies = [
 name = "mymirror"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "deser-json",
  "deser-toml",
  "deser-value",
  "flate2",
+ "graviola",
  "h12tiny-client-sync",
  "lzma-rust2",
  "rawzip",
+ "sha1",
  "sha2",
  "stuff-store",
  "tar",

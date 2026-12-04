@@ -151,7 +151,7 @@ fn a_tar_gz_upstream_becomes_a_tar_xz_with_stripped_members() {
     ))
     .unwrap();
     let (_root, staging, cache) = work_dirs();
-    let built = build(&manifest, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
+    let built = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
     assert_eq!(built.artifacts.len(), 1);
     let artifact = &built.artifacts[0];
     assert_eq!(artifact.files, vec!["bin/app", "bin/tool", "lib/helper.so"]);
@@ -175,9 +175,9 @@ fn builds_are_deterministic() {
     let manifest = manifest_for(&[("app", &artifact_url("app.tar.gz"), &sha256_hex(&archive))]);
     let sums = fake_acquire(&[("app.tar.gz", archive)]);
     let (_root, staging, cache) = work_dirs();
-    let first = build(&manifest, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
+    let first = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
     let (_root2, staging2, cache2) = work_dirs();
-    let second = build(&manifest, "https://mirror.example.test", &sums, Some(&cache2), &staging2).unwrap();
+    let second = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache2), &staging2).unwrap();
     assert_eq!(first.generation, second.generation);
     assert_eq!(std::fs::read(&first.artifacts[0].path).unwrap(), std::fs::read(&second.artifacts[0].path).unwrap());
     assert_eq!(first.artifacts[0].sha256, second.artifacts[0].sha256);
@@ -196,7 +196,7 @@ fn a_tar_xz_upstream_is_supported() {
     ))
     .unwrap();
     let (_root, staging, cache) = work_dirs();
-    let built = build(&manifest, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
+    let built = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
     assert_eq!(built.artifacts[0].files, vec!["file.txt"]);
 }
 
@@ -206,7 +206,7 @@ fn a_raw_file_is_stored_under_its_url_name() {
     let sums = fake_acquire(&[("install.sh", b"#!/bin/sh\necho hi\n".to_vec())]);
     let manifest = manifest_for(&[("tool-install", &url, &sha256_hex(b"#!/bin/sh\necho hi\n"))]);
     let (_root, staging, cache) = work_dirs();
-    let built = build(&manifest, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
+    let built = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
     assert_eq!(built.artifacts[0].files, vec!["install.sh"]);
 }
 
@@ -217,7 +217,7 @@ fn a_sha256_mismatch_is_an_integrity_failure() {
     let sums = fake_acquire(&[("app.tar.gz", archive)]);
     let manifest = manifest_for(&[("app", &url, &"0".repeat(64))]);
     let (_root, staging, cache) = work_dirs();
-    let error = build(&manifest, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap_err();
+    let error = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap_err();
     assert!(matches!(error, Error::Integrity(_)), "{error}");
 }
 
@@ -249,7 +249,7 @@ fn a_keep_list_matching_nothing_is_an_error() {
     .unwrap();
     let sums = fake_acquire(&[("app.tar.gz", archive)]);
     let (_root, staging, cache) = work_dirs();
-    let error = build(&manifest, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap_err();
+    let error = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap_err();
     assert!(error.to_string().contains("no files matched the keep list"), "{error}");
 }
 
@@ -266,7 +266,7 @@ fn unsafe_member_paths_are_rejected() {
         let sums = fake_acquire(&[("bad.tar.gz", archive.clone())]);
         let manifest = manifest_for(&[("bad", &url, &sha256_hex(&archive))]);
         let (_root, staging, cache) = work_dirs();
-        let error = build(&manifest, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap_err();
+        let error = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap_err();
         assert!(error.to_string().contains("is not safe"), "{name}: {error}");
     }
 }
@@ -278,7 +278,7 @@ fn symlinks_escaping_the_root_are_rejected() {
     let sums = fake_acquire(&[("link.tar.gz", archive.clone())]);
     let manifest = manifest_for(&[("link", &url, &sha256_hex(&archive))]);
     let (_root, staging, cache) = work_dirs();
-    let error = build(&manifest, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap_err();
+    let error = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap_err();
     assert!(error.to_string().contains("escaping the archive root"), "{error}");
 }
 
@@ -296,7 +296,7 @@ fn symlinks_inside_the_root_are_kept() {
     ))
     .unwrap();
     let (_root, staging, cache) = work_dirs();
-    let built = build(&manifest, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
+    let built = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
     assert_eq!(built.artifacts[0].files, vec!["bin/link", "lib/real.js"]);
     let bytes = std::fs::read(&built.artifacts[0].path).unwrap();
     let decoder = lzma_rust2::XzReader::new(bytes.as_slice(), false);
@@ -331,7 +331,7 @@ fn duplicate_members_after_stripping_are_an_error() {
     ))
     .unwrap();
     let (_root, staging, cache) = work_dirs();
-    let error = build(&manifest, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap_err();
+    let error = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap_err();
     assert!(error.to_string().contains("duplicate member path"), "{error}");
 }
 
@@ -345,7 +345,7 @@ fn assembling_switches_the_current_link_and_verifies() {
     let staging = root.path().join("staging");
     let cache = root.path().join("cache");
     let site_dir = root.path().join("site");
-    let built = build(&manifest, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
+    let built = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
     let first = mymirror::assemble(&site_dir, &built).unwrap();
     assert!(!first);
     let current = std::fs::read_link(site_dir.join("current")).unwrap();
@@ -381,14 +381,14 @@ fn a_zip_with_upstream_layout_is_supported() {
     let sums = fake_acquire(&[("opencode-test.zip", encoder_out.clone())]);
     let manifest = manifest_for(&[("opencode-test", &url, &sha256_hex(&encoder_out))]);
     let (_root, staging, cache) = work_dirs();
-    let built = build(&manifest, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
+    let built = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
     assert_eq!(built.artifacts[0].files, vec!["opencode"]);
 }
 
 #[test]
 fn tar_xz_generation_differs_from_the_previous_zip_generation() {
     let manifest = manifest_for(&[("app", &artifact_url("app.tar.gz"), &"0".repeat(64))]);
-    let generation = mymirror::generation_id(&manifest, "https://mirror.example.test").unwrap();
+    let generation = mymirror::generation_id(&manifest, None, "https://mirror.example.test").unwrap();
     assert_ne!(generation, "3319d98fcbae8855ede80ff13d07f041fdcc534489faddd75b1bb1a3fe76b41d");
 }
 
@@ -405,7 +405,7 @@ fn a_verbatim_artifact_keeps_the_upstream_bytes_under_its_id() {
     let manifest = Manifest::parse(&text).unwrap();
     let root = tempfile::tempdir().unwrap();
     let site_dir = root.path().join("site");
-    let built = build(&manifest, "https://mirror.example.test", &sums, Some(&root.path().join("cache")), &root.path().join("staging")).unwrap();
+    let built = build(&manifest, None, "https://mirror.example.test", &sums, Some(&root.path().join("cache")), &root.path().join("staging")).unwrap();
     assert_eq!(built.artifacts[0].file, id);
     assert_eq!(built.artifacts[0].sha256, sha);
     mymirror::assemble(&site_dir, &built).unwrap();
@@ -425,13 +425,13 @@ fn verbatim_entries_change_the_generation_and_plain_entries_keep_theirs() {
     );
     let explicit = Manifest::parse(&text).unwrap();
     assert_eq!(
-        mymirror::generation_id(&plain, "https://m.test").unwrap(),
-        mymirror::generation_id(&explicit, "https://m.test").unwrap()
+        mymirror::generation_id(&plain, None, "https://m.test").unwrap(),
+        mymirror::generation_id(&explicit, None, "https://m.test").unwrap()
     );
     let verbatim = Manifest::parse(&text.replace("verbatim = false", "verbatim = true")).unwrap();
     assert_ne!(
-        mymirror::generation_id(&plain, "https://m.test").unwrap(),
-        mymirror::generation_id(&verbatim, "https://m.test").unwrap()
+        mymirror::generation_id(&plain, None, "https://m.test").unwrap(),
+        mymirror::generation_id(&verbatim, None, "https://m.test").unwrap()
     );
 }
 

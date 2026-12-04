@@ -2,7 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use mymirror::{Acquire, HttpsAcquire};
+use mymirror::alpine::{AlpineManifest, IndexSigner, PublicKey};
+use mymirror::{Acquire, AlpineBuild, HttpsAcquire};
 
 use crate::publish::config::Config;
 use crate::publish::paths::Paths;
@@ -14,6 +15,9 @@ use crate::publish::{Environment, MirrorPublish, Options, Outcome, PublishError,
 
 const SITE_DIRECTORY: &str = "site";
 const DEFAULT_MANIFEST: &str = "mirror/manifest.toml";
+const ALPINE_SIGNING_KEY: &str = "STUFF_ALPINE_SIGNING_KEY";
+const ALPINE_SIGNING_KEY_FILE: &str = "alpine-signing-key.pem";
+const MAX_KEY_FILE_BYTES: u64 = 65_536;
 
 pub fn publish(
     request: &MirrorPublish,
@@ -71,6 +75,13 @@ fn run_publication(
     })?;
     let manifest = mymirror::manifest::Manifest::parse(&manifest_text)
         .map_err(|error| PublishError::Usage(error.to_string()))?;
+    let alpine = match &manifest.alpine {
+        Some(relative) => Some(load_alpine(&manifest_path, relative, &paths, environment)?),
+        None => None,
+    };
+    let alpine_build = alpine
+        .as_ref()
+        .map(|(manifest, signer)| AlpineBuild { manifest, signer });
     let credentials = credentials::resolve(environment, &bucket)?;
 
     let cache_dir = paths.cache_dir("mirror");
@@ -120,11 +131,15 @@ fn run_publication(
     };
     let mut packages = Vec::new();
     let report = pending.publish(|pending| {
-        let generation = mymirror::generation_id(&manifest, &base_url)
-            .map_err(|error| PublishError::Usage(error.to_string()))?;
+        let generation = mymirror::generation_id(
+            &manifest,
+            alpine_build.map(|alpine| (alpine.manifest, alpine.signer.public_key())),
+            &base_url,
+        )
+        .map_err(|error| PublishError::Usage(error.to_string()))?;
         let marker = promote::read_marker(pending.client(), &bucket)?;
         let live = marker.as_ref().map(|marker| marker.generation.as_str());
-        let expected_keys = expected_generation_keys(&manifest, &generation);
+        let expected_keys = expected_generation_keys(&manifest, alpine_build.map(|alpine| alpine.manifest), &generation);
         let remote = pending.snapshot().metadata();
         if live == Some(generation.as_str())
             && expected_keys.iter().all(|key| remote.contains_key(key))
@@ -136,6 +151,9 @@ fn run_publication(
                 .iter()
                 .map(|artifact| artifact.id.clone())
                 .collect();
+            if let Some(alpine) = alpine_build {
+                packages.extend(alpine.manifest.packages.iter().map(|package| alpine.manifest.package_path(package)));
+            }
             let known = expected_keys
                 .into_iter()
                 .filter_map(|key| {
@@ -156,10 +174,13 @@ fn run_publication(
                 known,
             });
         }
-        let built = mymirror::build(&manifest, &base_url, acquire, Some(&objects), &artifacts_dir)
+        let built = mymirror::build(&manifest, alpine_build, &base_url, acquire, Some(&objects), &artifacts_dir)
             .map_err(mirror_error)?;
         mymirror::assemble(&site_dir, &built).map_err(mirror_error)?;
         packages = built.artifacts.iter().map(|artifact| artifact.id.clone()).collect();
+        if let Some(alpine) = &built.alpine {
+            packages.extend(alpine.packages.iter().map(|(name, _)| name.clone()));
+        }
         prune_stale_generations(&site_dir)?;
         Ok(Staged::new(site_dir.clone()))
     })?;
@@ -168,7 +189,11 @@ fn run_publication(
     Ok(outcome)
 }
 
-fn expected_generation_keys(manifest: &mymirror::manifest::Manifest, generation: &str) -> Vec<String> {
+fn expected_generation_keys(
+    manifest: &mymirror::manifest::Manifest,
+    alpine: Option<&AlpineManifest>,
+    generation: &str,
+) -> Vec<String> {
     let mut keys = vec![
         format!("generations/{generation}/catalog.json"),
         format!("generations/{generation}/SHA256SUMS"),
@@ -177,7 +202,61 @@ fn expected_generation_keys(manifest: &mymirror::manifest::Manifest, generation:
     for artifact in &manifest.artifacts {
         keys.push(format!("generations/{generation}/{}", artifact.file_name()));
     }
+    for file in alpine.map(AlpineManifest::files).unwrap_or_default() {
+        keys.push(format!("generations/{generation}/{file}"));
+    }
     keys
+}
+
+fn load_alpine(
+    manifest_path: &Path,
+    relative: &str,
+    paths: &Paths,
+    environment: &Environment,
+) -> Result<(AlpineManifest, IndexSigner), PublishError> {
+    let directory = manifest_path.parent().unwrap_or(Path::new("."));
+    let alpine_path = directory.join(relative);
+    let text = std::fs::read_to_string(&alpine_path).map_err(|error| {
+        PublishError::Config(format!("could not read {}: {error}", alpine_path.display()))
+    })?;
+    let alpine = AlpineManifest::parse(&text).map_err(|error| PublishError::Usage(error.to_string()))?;
+    let key_path = alpine_path.parent().unwrap_or(Path::new(".")).join(&alpine.key);
+    let public_pem = std::fs::read_to_string(&key_path).map_err(|error| {
+        PublishError::Config(format!("could not read the Alpine public key {}: {error}", key_path.display()))
+    })?;
+    let public = PublicKey::parse(&public_pem).map_err(|error| PublishError::Usage(error.to_string()))?;
+    let signing_key = environment
+        .non_empty(ALPINE_SIGNING_KEY)
+        .map(PathBuf::from)
+        .unwrap_or_else(|| paths.config_root().join(ALPINE_SIGNING_KEY_FILE));
+    let private_pem = read_owner_only(&signing_key)?;
+    let signer = IndexSigner::new(&private_pem, public).map_err(|error| PublishError::Config(error.to_string()))?;
+    Ok((alpine, signer))
+}
+
+fn read_owner_only(path: &Path) -> Result<String, PublishError> {
+    use std::io::Read as _;
+    use std::os::unix::fs::PermissionsExt as _;
+    let missing = || {
+        PublishError::Config(format!(
+            "cannot read the Alpine signing key at {}; set {ALPINE_SIGNING_KEY} or install it there with mode 600",
+            path.display()
+        ))
+    };
+    let file = std::fs::File::open(path).map_err(|_| missing())?;
+    let metadata = file.metadata().map_err(|_| missing())?;
+    if !metadata.is_file() || metadata.len() > MAX_KEY_FILE_BYTES {
+        return Err(PublishError::Config(format!("{} is not an Alpine signing key file", path.display())));
+    }
+    if metadata.permissions().mode() & 0o077 != 0 {
+        return Err(PublishError::Config(format!(
+            "the Alpine signing key {} must be readable only by its owner (mode 600)",
+            path.display()
+        )));
+    }
+    let mut text = String::new();
+    file.take(MAX_KEY_FILE_BYTES).read_to_string(&mut text).map_err(|_| missing())?;
+    Ok(text)
 }
 
 fn ensure_current(site_dir: &Path, generation: &str) -> Result<(), PublishError> {

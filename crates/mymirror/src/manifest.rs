@@ -75,6 +75,8 @@ pub fn artifact_file_name(id: &str) -> String {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manifest {
     pub artifacts: Vec<Artifact>,
+    /// The Alpine repository manifest the generation also publishes, relative to this manifest.
+    pub alpine: Option<String>,
 }
 
 impl Manifest {
@@ -85,7 +87,7 @@ impl Manifest {
             .as_map()
             .ok_or_else(|| Error::manifest("must be a table"))?;
         for key in keys(doc) {
-            if key != "schema_version" && key != "artifact" {
+            if key != "schema_version" && key != "artifact" && key != "alpine" {
                 return Err(Error::manifest(format!("unknown key: {key}")));
             }
         }
@@ -117,9 +119,29 @@ impl Manifest {
             if seen.contains(&artifact.id) {
                 return Err(Error::manifest(format!("duplicate artifact id '{}'", artifact.id)));
             }
+            if artifact.file_name() == crate::alpine::ROOT {
+                return Err(Error::manifest(format!(
+                    "artifact id '{}' is reserved for the Alpine repository",
+                    artifact.id
+                )));
+            }
             seen.push(artifact.id.clone());
         }
-        Ok(Manifest { artifacts })
+        let alpine = match doc.get("alpine") {
+            None => None,
+            Some(value) => {
+                let path = value
+                    .as_str()
+                    .ok_or_else(|| Error::manifest("alpine must be a relative path string"))?;
+                if path.is_empty() || path.starts_with('/') || path.split('/').any(|part| part.is_empty() || part == "..") {
+                    return Err(Error::manifest(format!(
+                        "alpine '{path}' must be a relative path inside the manifest directory"
+                    )));
+                }
+                Some(path.to_string())
+            }
+        };
+        Ok(Manifest { artifacts, alpine })
     }
 }
 

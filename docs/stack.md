@@ -337,7 +337,8 @@ are in the [README](../README.md#registries).
 activates its own generation through a `current` pointer; publishing one does not republish another.
 Generations are immutable, and you can roll back to a retained generation. Each package registry
 includes a catalog, landing page, and `llms.txt`. The static mirror publishes a catalog, checksums,
-and deterministic `.tar.xz` archives.
+deterministic `.tar.xz` archives, verbatim pinned APKs, and a signed Alpine package repository
+that keeps every `apk add name=version` pin in the fleet installable after Alpine retires it.
 
 The implementation crates under `crates/` are `mycrates` (Cargo sparse registry and legacy oracle),
 `mynpm` (npm lockfile import, fetch, verify, publish), `mypypi` (wheel resolution, build, validation,

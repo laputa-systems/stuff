@@ -16,7 +16,7 @@ fn the_checked_in_manifest_builds_against_the_real_upstreams() {
     let manifest = Manifest::parse(&text).unwrap();
     let scratch = root.join(".work/tmp/seed");
     std::fs::create_dir_all(&scratch).unwrap();
-    let built = build(&manifest, "https://mirror.17166969.xyz", &HttpsAcquire::new(), None, &scratch).unwrap();
+    let built = build(&manifest, None, "https://mirror.17166969.xyz", &HttpsAcquire::new(), None, &scratch).unwrap();
     assert_eq!(built.artifacts.len(), manifest.artifacts.len());
     for artifact in &built.artifacts {
         assert!(
