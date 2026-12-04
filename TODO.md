@@ -54,7 +54,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet · frontend dependencies
 - **Where:** fleet/catalog.toml; affected Solid consumer manifests and lockfiles
 - **Problem:** The owner reports Solid 2.0 left RC on 2026-11-17 and explicitly requests upgrading every consumer on campaign resumption. Existing consumers and migration requirements have not yet been inventoried. P2 assumed for the requested fleet upgrade; no production defect is claimed.
-- **Recommendation:** Remaining: finish `laputa-ui-dashboard`'s RC pins once stable Solid, renderer and Vite plugin are served by Stuff, and close bctl's VM acceptance. Discover stays excluded during the owner's rearchitecture. Use the stable release, changelog and migration guide; check the compiler, JSX, router, test and SSR pins, then qualify each upgrade with lint, type checks, builds and relevant integration tests.
+- **Recommendation:** Remaining: merge laputa-systems/laputa-ui-dashboard#22 (solid-js and @solidjs/web 2.0.4, @solidjs/vite-plugin 3.0.1, stable served by Stuff; CI green, repo disallows auto-merge) and close bctl's VM acceptance. Other consumers have not been inventoried: list every repository whose manifests pin solid-js, @solidjs/web or @solidjs/vite-plugin, and move each with lint, type checks, build and integration tests. Discover stays excluded during the owner's rearchitecture. Note that stable dev builds throw PRIMITIVE_IN_EFFECT_CALLBACK when an effect is created in a ref callback; check consumers for that pattern.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
