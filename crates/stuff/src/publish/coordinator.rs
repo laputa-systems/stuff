@@ -14,6 +14,17 @@ use crate::publish::{Environment, PublishError, Registry};
 use crate::publish::service::PublishingService;
 use crate::publish::r2::sigv4;
 
+/// Another writer's lease is renewed while it publishes and expires five minutes after it stops,
+/// so `begin` polls a held lease within the retry window instead of failing the publish.
+const LEASE_HELD_POLL: Duration = Duration::from_secs(30);
+
+fn conflict_reason(body: &[u8]) -> Option<String> {
+    let value: Value = deser_json::from_slice(body).ok()?;
+    let reason = value.as_map()?.get("error")?.kind().as_str()?;
+    (!reason.is_empty() && reason.len() <= 200 && reason.bytes().all(|b| b.is_ascii_graphic() || b == b' '))
+        .then(|| reason.to_string())
+}
+
 #[derive(Clone)]
 pub struct Coordinator {
     endpoint: String,
@@ -95,7 +106,17 @@ impl Coordinator {
                 continue;
             }
             if bytes.len() > 65_536 { return Err(PublishError::Integrity("coordinator response exceeds 64 KiB".into())); }
-            if status == 409 { return Err(PublishError::Conflict(format!("coordinator {operation} conflicts with current publication state"))); }
+            if status == 409 {
+                let reason = conflict_reason(&bytes);
+                if operation == "begin" && reason.as_deref() == Some("lease held") && waited < self.retry_window {
+                    let wait = LEASE_HELD_POLL.min(self.retry_window - waited);
+                    (self.sleeper)(wait);
+                    waited += wait;
+                    continue;
+                }
+                let reason = reason.unwrap_or_else(|| "conflicts with current publication state".into());
+                return Err(PublishError::Conflict(format!("coordinator {operation}: {reason}")));
+            }
             if !(200..300).contains(&status) { return Err(PublishError::Transport(format!("coordinator {operation}: HTTP {status}"))); }
             return deser_json::from_slice(&bytes).map_err(|e| PublishError::Integrity(format!("coordinator {operation}: {e}")));
         }

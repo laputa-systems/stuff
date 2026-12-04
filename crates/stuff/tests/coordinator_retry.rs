@@ -140,7 +140,57 @@ fn other_statuses_fail_without_retrying() {
         let coordinator = coordinator(endpoint, Duration::from_secs(15 * 60), sleeper);
         let error = coordinator.begin().err().expect("non-503 status fails");
         assert_eq!(matches!(&error, PublishError::Conflict(_)), expected, "{error}");
+        assert_eq!(error.to_string().contains("unavailable"), expected, "{error}");
         assert!(sleeps.lock().unwrap().is_empty(), "status {status} must not sleep");
         server.join().unwrap();
     }
+}
+
+#[test]
+fn begin_waits_out_another_writers_lease_within_the_window() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = format!("http://{}", listener.local_addr().unwrap());
+    let (sleeps, sleeper) = recorder();
+    let server = thread::spawn(move || {
+        for index in 0..4 {
+            let (mut socket, _) = listener.accept().unwrap();
+            let path = read_request(&mut socket);
+            if index < 3 {
+                assert_eq!(path, "/_publication/cargo/begin");
+            } else {
+                assert_eq!(path, "/_publication/cargo/abort");
+            }
+            if index < 2 {
+                reply(&mut socket, 409, None, r#"{"error":"lease held"}"#);
+            } else {
+                reply(&mut socket, 200, None, r#"{"token":"lease-2","revision":3,"expires":100}"#);
+            }
+        }
+    });
+    let coordinator = coordinator(endpoint, Duration::from_secs(15 * 60), sleeper);
+    let lease = coordinator.begin().expect("begin after the other lease ends");
+    assert_eq!(lease.token, "lease-2");
+    assert_eq!(*sleeps.lock().unwrap(), vec![Duration::from_secs(30), Duration::from_secs(30)]);
+    drop(lease);
+    server.join().unwrap();
+}
+
+#[test]
+fn a_lease_held_past_the_window_fails_naming_the_conflict() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = format!("http://{}", listener.local_addr().unwrap());
+    let (sleeps, sleeper) = recorder();
+    let server = thread::spawn(move || {
+        for _ in 0..3 {
+            let (mut socket, _) = listener.accept().unwrap();
+            assert_eq!(read_request(&mut socket), "/_publication/cargo/begin");
+            reply(&mut socket, 409, None, r#"{"error":"lease held"}"#);
+        }
+    });
+    let coordinator = coordinator(endpoint, Duration::from_secs(45), sleeper);
+    let error = coordinator.begin().err().expect("held lease exhausts the window");
+    assert!(matches!(&error, PublishError::Conflict(_)), "{error}");
+    assert!(error.to_string().contains("lease held"), "{error}");
+    assert_eq!(*sleeps.lock().unwrap(), vec![Duration::from_secs(30), Duration::from_secs(15)]);
+    server.join().unwrap();
 }
