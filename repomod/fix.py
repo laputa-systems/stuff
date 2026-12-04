@@ -588,16 +588,25 @@ def fix_repository(
                 if worktree.exists():
                     _remove_worktree(canonical, worktree, outcome)
                 if branch_created and not outcome.commits and outcome.recovery_worktree is None:
-                    try:
-                        run_git(["branch", "-D", branch], cwd=canonical)
-                    except Exception as branch_error:
-                        outcome.cleanup_error = "; ".join(
-                            filter(None, (outcome.cleanup_error, str(branch_error)))
-                        )
-                    else:
-                        outcome.branch = None
-                        outcome.base_head = None
-                        outcome.branch_head = None
+                    tip = run_git(
+                        ["rev-parse", "--verify", f"refs/heads/{branch}"],
+                        cwd=canonical,
+                        check=False,
+                    )
+                    actual_tip = tip.stdout.strip() if tip.returncode == 0 else ""
+                    if actual_tip and actual_tip != base_head:
+                        outcome.branch_head = actual_tip
+                    elif tip.returncode == 0:
+                        try:
+                            run_git(["branch", "-D", branch], cwd=canonical)
+                        except Exception as branch_error:
+                            outcome.cleanup_error = "; ".join(
+                                filter(None, (outcome.cleanup_error, str(branch_error)))
+                            )
+                        else:
+                            outcome.branch = None
+                            outcome.base_head = None
+                            outcome.branch_head = None
                 if outcome.branch_head is not None:
                     current = status(canonical, repository.id)
                     if (

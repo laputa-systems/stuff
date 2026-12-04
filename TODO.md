@@ -211,15 +211,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** design-cli, orchestrate
 - **Effort:** L
 
-### STUF-93 · P3 · An interruption after a fixer commit can delete its recovery branch
-
-- **Area:** repomod · lifecycle
-- **Where:** repomod/fix.py:486-493; tests/repomod/test_fix_safety.py
-- **Problem:** Confirmed on `40112564` with a local Git fixture: wrapping _commit_paths to complete the real commit and immediately raise KeyboardInterrupt leaves outcome.commits empty. Cleanup deletes the newly created fix branch although its tip contains the completed change. The object remains readable by SHA; permanent loss or later object collection was not demonstrated.
-- **Recommendation:** Before deleting a newly created fix branch, inspect its actual tip against the base and preserve any completed commit independently of the recorded outcome list. Cover the precise post-commit interruption window with a real local commit and no remote writes.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** S
-
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
 - **Area:** repomod · benchmarks

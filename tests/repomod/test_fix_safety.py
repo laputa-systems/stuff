@@ -242,6 +242,37 @@ def test_interruption_preserves_completed_commit_on_fix_branch(
     worktrees = git("worktree", "list", "--porcelain", cwd=path).stdout.splitlines()
     assert sum(line.startswith("worktree ") for line in worktrees) == 1
 
+
+def test_post_commit_interruption_preserves_unrecorded_fix_branch(
+    tmp_path: Path,
+    git_environment: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    catalog, repository, path, base = initialize_repository(tmp_path)
+    original_commit_paths = fix_module._commit_paths
+
+    def interrupt_after_commit(root: Path, before: str, rule: Rule, paths: tuple[str, ...]) -> str:
+        original_commit_paths(root, before, rule, paths)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(fix_module, "_commit_paths", interrupt_after_commit)
+
+    with pytest.raises(KeyboardInterrupt):
+        fix_repository(
+            catalog,
+            repository,
+            (file_rule("first", "first.txt", "first\n"),),
+            "main",
+        )
+
+    branches = git(
+        "for-each-ref", "--format=%(refname)", "refs/heads/repomod/fix", cwd=path
+    ).stdout.splitlines()
+    assert len(branches) == 1
+    assert git("show", f"{branches[0]}:first.txt", cwd=path).stdout == "first\n"
+    assert head(path) == base
+    assert not (path / "first.txt").exists()
+
 def test_unfixable_checkout_states_are_skipped_without_modification(
     tmp_path: Path,
     git_environment: None,
