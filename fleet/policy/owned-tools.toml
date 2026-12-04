@@ -13,12 +13,12 @@ agentctl-node = { exempt = "supervised node launcher; operators use agentctl.mjs
 [producers."joshuarli/aincrad2"]
 
 [producers."joshuarli/aincrad2".commands]
-a2-cardinal = { gap = "content compiler help has no owned-tool footer" }
-a2-cards = { gap = "card authoring command help has no owned-tool footer" }
-a2-gateway = { gap = "gateway command help has no owned-tool footer" }
-a2-server = { gap = "realm operator command help has no owned-tool footer" }
-battlelab = { gap = "battle simulator help has no owned-tool footer" }
-worldlab = { gap = "simulation command help has no owned-tool footer" }
+a2-cardinal = { help = { source = "crates/help/src/lib.rs", test = "crates/cardinal/tests/help.rs" } }
+a2-cards = { help = { source = "crates/help/src/lib.rs", test = "crates/cards/tests/help.rs" } }
+a2-gateway = { help = { source = "crates/help/src/lib.rs", test = "crates/gateway/tests/help.rs" } }
+a2-server = { help = { source = "crates/help/src/lib.rs", test = "crates/server/tests/help.rs" } }
+battlelab = { help = { source = "crates/help/src/lib.rs", test = "crates/battlelab/tests/help.rs" } }
+worldlab = { help = { source = "crates/help/src/lib.rs", test = "crates/worldlab/tests/help.rs" } }
 
 [producers."joshuarli/bctl"]
 
