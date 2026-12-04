@@ -361,7 +361,7 @@ fn integrity(bytes: &[u8]) -> String {
 struct UnreachableExchange;
 
 impl Exchange for UnreachableExchange {
-    fn fetch(&self, url: &stuff_url::Url) -> mynpm::error::Result<FetchedResponse> {
+    fn fetch(&self, url: &stuff_url::Url, _max_bytes: u64) -> mynpm::error::Result<FetchedResponse> {
         Err(mynpm::error::Error::Operation(format!(
             "unexpected upstream request {url}"
         )))
@@ -387,7 +387,7 @@ impl RecordingExchange {
 }
 
 impl Exchange for RecordingExchange {
-    fn fetch(&self, url: &stuff_url::Url) -> mynpm::error::Result<FetchedResponse> {
+    fn fetch(&self, url: &stuff_url::Url, _max_bytes: u64) -> mynpm::error::Result<FetchedResponse> {
         self.requests.lock().unwrap().push(url.as_str().to_string());
         match url.as_str() {
             NETWORK_TARBALL => Ok(FetchedResponse {

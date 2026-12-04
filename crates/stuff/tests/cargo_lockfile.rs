@@ -66,7 +66,7 @@ impl Upstream {
 }
 
 impl Exchange for Upstream {
-    fn fetch(&self, url: &stuff_url::Url) -> mynpm::error::Result<FetchedResponse> {
+    fn fetch(&self, url: &stuff_url::Url, _max_bytes: u64) -> mynpm::error::Result<FetchedResponse> {
         let url = url.as_str().to_string();
         self.requests.lock().unwrap().push(url.clone());
         let ok = |body: Vec<u8>| Ok(FetchedResponse { status: 200, location: None, body });
