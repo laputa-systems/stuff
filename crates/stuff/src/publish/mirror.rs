@@ -237,14 +237,14 @@ fn load_alpine(
 fn read_owner_only(path: &Path) -> Result<String, PublishError> {
     use std::io::Read as _;
     use std::os::unix::fs::PermissionsExt as _;
-    let missing = || {
+    let unreadable = |error: std::io::Error| {
         PublishError::Config(format!(
-            "cannot read the Alpine signing key at {}; set {ALPINE_SIGNING_KEY} or install it there with mode 600",
+            "cannot read the Alpine signing key at {}: {error}; set {ALPINE_SIGNING_KEY} or install it there with mode 600",
             path.display()
         ))
     };
-    let file = std::fs::File::open(path).map_err(|_| missing())?;
-    let metadata = file.metadata().map_err(|_| missing())?;
+    let file = std::fs::File::open(path).map_err(unreadable)?;
+    let metadata = file.metadata().map_err(unreadable)?;
     if !metadata.is_file() || metadata.len() > MAX_KEY_FILE_BYTES {
         return Err(PublishError::Config(format!("{} is not an Alpine signing key file", path.display())));
     }
@@ -255,7 +255,7 @@ fn read_owner_only(path: &Path) -> Result<String, PublishError> {
         )));
     }
     let mut text = String::new();
-    file.take(MAX_KEY_FILE_BYTES).read_to_string(&mut text).map_err(|_| missing())?;
+    file.take(MAX_KEY_FILE_BYTES).read_to_string(&mut text).map_err(unreadable)?;
     Ok(text)
 }
 
