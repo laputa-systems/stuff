@@ -1,0 +1,1942 @@
+schema = 1
+
+[campaign]
+name = "fleet-docs-refresh"
+temporary = true
+completion_action = "delete this inventory and record completion in docs/roadmap.md"
+
+[repo."joshuarli/bctl"]
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "5d02d75c7753"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+receipt = "present"
+remote_state = "present"
+tags = ["tool", "rust", "typescript"]
+visibility = "private"
+
+[repo."joshuarli/big-pile-of-zig"]
+baseline_candidate_files = 5465
+baseline_link_errors = 203
+baseline_source_head = "4b5eee5a1a4d"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "7fcd14f994cb"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["app", "library", "zig"]
+visibility = "public"
+
+[repo."joshuarli/bleep"]
+baseline_candidate_files = 19
+baseline_link_errors = 0
+baseline_source_head = "0aada08ceee2"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "0aada08ceee2"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["app", "cloudflare", "typescript"]
+visibility = "public"
+
+[repo."joshuarli/bt"]
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "2e06678b40ef"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+receipt = "present"
+remote_state = "present"
+tags = ["library", "tool", "rust", "go"]
+visibility = "private"
+
+[repo."joshuarli/crabc"]
+baseline_candidate_files = 242
+baseline_link_errors = 0
+baseline_source_head = "a7ecc956454a"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "a7ecc956454a"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["system", "rust"]
+visibility = "public"
+
+[repo."joshuarli/ctrs"]
+baseline_candidate_files = 98
+baseline_link_errors = 11
+baseline_source_head = "22c6795271a9"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "22c6795271a9"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."joshuarli/defuddle-rs"]
+baseline_candidate_files = 359
+baseline_link_errors = 4
+baseline_source_head = "835dbbee5510"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "835dbbee5510"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "tool", "rust"]
+visibility = "public"
+
+[repo."joshuarli/discover"]
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "7c9b09e8319f"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+receipt = "present"
+remote_state = "present"
+tags = ["app", "typescript"]
+visibility = "private"
+
+[repo."joshuarli/extensions"]
+baseline_candidate_files = 69
+baseline_link_errors = 0
+baseline_source_head = "753900e3b8a4"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "753900e3b8a4"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["extension", "typescript"]
+visibility = "public"
+
+[repo."joshuarli/gh"]
+baseline_candidate_files = 38
+baseline_link_errors = 98
+baseline_source_head = "ce4c629beacc"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "ce4c629beacc"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "go", "fork"]
+visibility = "public"
+
+[repo."joshuarli/ghostty"]
+baseline_candidate_files = 366
+baseline_link_errors = 0
+baseline_source_head = "c40681cd36aa"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "c40681cd36aa"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["app", "zig", "fork"]
+visibility = "public"
+
+[repo."joshuarli/github-actions-report"]
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "1d14104c6cee"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+receipt = "present"
+remote_state = "present"
+tags = ["tool", "typescript"]
+visibility = "private"
+
+[repo."joshuarli/iac"]
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "77cddeb6dd98"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+receipt = "present"
+remote_state = "present"
+tags = ["config", "python"]
+visibility = "private"
+
+[repo."joshuarli/img"]
+baseline_candidate_files = 109
+baseline_link_errors = 19
+baseline_source_head = "e8d4295826bf"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "e8d4295826bf"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."joshuarli/iphone"]
+baseline_candidate_files = 14
+baseline_link_errors = 1
+baseline_source_head = "f31fafec9782"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "f31fafec9782"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."joshuarli/ish"]
+baseline_candidate_files = 89
+baseline_link_errors = 2
+baseline_source_head = "777ac4a4866e"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "777ac4a4866e"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."joshuarli/kache"]
+baseline_candidate_files = 113
+baseline_link_errors = 0
+baseline_source_head = "1757c99e3ca8"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "1757c99e3ca8"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."joshuarli/loc"]
+baseline_candidate_files = 7
+baseline_link_errors = 0
+baseline_source_head = "0a840f0666db"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "0a840f0666db"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."joshuarli/lz"]
+baseline_candidate_files = 9
+baseline_link_errors = 0
+baseline_source_head = "2f646cb5d50d"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "2f646cb5d50d"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."joshuarli/mactop"]
+baseline_candidate_files = 10
+baseline_link_errors = 1
+baseline_source_head = "74fd1b380151"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "74fd1b380151"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "macos", "swift"]
+visibility = "public"
+
+[repo."joshuarli/mold"]
+baseline_candidate_files = 5
+baseline_link_errors = 0
+baseline_source_head = "764c5cebae7f"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "764c5cebae7f"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "cpp", "fork"]
+visibility = "public"
+
+[repo."joshuarli/nanoshop"]
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "e8e8a6ce7dcd"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+receipt = "present"
+remote_state = "present"
+tags = ["app", "typescript"]
+visibility = "private"
+
+[repo."joshuarli/obscura"]
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "98fedf523b3a"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+receipt = "absent"
+remote_state = "present"
+tags = ["app", "python", "rust"]
+visibility = "private"
+
+[repo."joshuarli/pi-build"]
+baseline_candidate_files = 43
+baseline_link_errors = 4
+baseline_source_head = "0d971dda1e60"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "0d971dda1e60"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["build", "python"]
+visibility = "public"
+
+[repo."joshuarli/play"]
+baseline_candidate_files = 55
+baseline_link_errors = 1
+baseline_source_head = "e74609cc61b2"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "e74609cc61b2"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."joshuarli/pytest-parallel"]
+baseline_candidate_files = 6
+baseline_link_errors = 0
+baseline_source_head = "e978e89242aa"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "e978e89242aa"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "pypi", "python"]
+visibility = "public"
+
+[repo."joshuarli/shadowdriver"]
+baseline_candidate_files = 155
+baseline_link_errors = 1
+baseline_source_head = "e8a7efcb6682"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "e8a7efcb6682"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["javascript", "library", "python", "rust", "tool", "typescript"]
+visibility = "public"
+
+[repo."joshuarli/shck"]
+baseline_candidate_files = 371
+baseline_link_errors = 0
+baseline_source_head = "e3a1d7741bad"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "e3a1d7741bad"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."joshuarli/slsk"]
+baseline_candidate_files = 18
+baseline_link_errors = 1
+baseline_source_head = "8a966e82f44c"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "8a966e82f44c"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust", "fork", "fork-diverged"]
+visibility = "public"
+
+[repo."joshuarli/stats"]
+baseline_candidate_files = 80
+baseline_link_errors = 0
+baseline_source_head = "10847138c37e"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "10847138c37e"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["app", "javascript", "rust", "typescript", "exempt-ci"]
+visibility = "public"
+
+[repo."joshuarli/swift-bylaws"]
+baseline_candidate_files = 40
+baseline_link_errors = 0
+baseline_source_head = "947d498f9632"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "947d498f9632"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["fork", "tool", "macos", "swift"]
+visibility = "public"
+
+[repo."joshuarli/syncthing"]
+baseline_candidate_files = 72
+baseline_link_errors = 0
+baseline_source_head = "082e9071e93a"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "082e9071e93a"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["fork", "tool", "go"]
+visibility = "public"
+
+[repo."joshuarli/tansu"]
+baseline_candidate_files = 51
+baseline_link_errors = 0
+baseline_source_head = "0853a4b2765e"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "0853a4b2765e"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["app", "javascript", "rust", "typescript"]
+visibility = "public"
+
+[repo."joshuarli/tf"]
+baseline_candidate_files = 147
+baseline_link_errors = 9
+baseline_source_head = "edcdc3639495"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "edcdc3639495"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["app", "zig"]
+visibility = "public"
+
+[repo."joshuarli/toolbox"]
+baseline_candidate_files = 9
+baseline_link_errors = 7
+baseline_source_head = "1d6ed2e65542"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "1d6ed2e65542"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "python"]
+visibility = "public"
+
+[repo."joshuarli/usr"]
+baseline_candidate_files = 292
+baseline_link_errors = 0
+baseline_source_head = "8b87f14a2326"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "a90e01bd6617"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["config"]
+visibility = "public"
+
+[repo."joshuarli/view"]
+baseline_candidate_files = 7
+baseline_link_errors = 0
+baseline_source_head = "da4413be788c"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "da4413be788c"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "macos", "rust"]
+visibility = "public"
+
+[repo."joshuarli/vpn"]
+baseline_candidate_files = 4
+baseline_link_errors = 0
+baseline_source_head = "02da4c2187cf"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "02da4c2187cf"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust", "linux", "macos"]
+visibility = "public"
+
+[repo."laputa-systems/aeneas"]
+baseline_candidate_files = 59
+baseline_link_errors = 1
+baseline_source_head = "0f1789a50bde"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "0f1789a50bde"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/ast-grep"]
+baseline_candidate_files = 31
+baseline_link_errors = 0
+baseline_source_head = "99a41e500371"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "99a41e500371"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/asterinas"]
+baseline_candidate_files = 215
+baseline_link_errors = 216
+baseline_source_head = "fa31208da79f"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "fa31208da79f"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["system", "rust", "fork", "fork-diverged"]
+visibility = "public"
+
+[repo."laputa-systems/bbtree"]
+baseline_candidate_files = 34
+baseline_link_errors = 3
+baseline_source_head = "d1aa27e100d0"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "d1aa27e100d0"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/buildlib"]
+baseline_candidate_files = 7
+baseline_link_errors = 0
+baseline_source_head = "0ae595af8140"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "0ae595af8140"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "python"]
+visibility = "public"
+
+[repo."laputa-systems/cargo-mutants"]
+baseline_candidate_files = 80
+baseline_link_errors = 0
+baseline_source_head = "39e346782414"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "39e346782414"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/ccache"]
+baseline_candidate_files = 39
+baseline_link_errors = 0
+baseline_source_head = "14cda36b68ca"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "14cda36b68ca"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "cpp", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/chromium-build"]
+baseline_candidate_files = 32
+baseline_link_errors = 0
+baseline_source_head = "9a30a4003ebd"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "9a30a4003ebd"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["build", "python"]
+visibility = "public"
+
+[repo."laputa-systems/cmake-build"]
+baseline_candidate_files = 53
+baseline_link_errors = 0
+baseline_source_head = "b46be2ab40ee"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "b46be2ab40ee"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["build", "python"]
+visibility = "public"
+
+[repo."laputa-systems/crabtables"]
+baseline_candidate_files = 9
+baseline_link_errors = 1
+baseline_source_head = "e350a5d771d4"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "e350a5d771d4"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["fork", "fork-diverged", "rust", "library"]
+visibility = "public"
+
+[repo."laputa-systems/deser"]
+baseline_candidate_files = 135
+baseline_link_errors = 0
+baseline_source_head = "b96851ba7436"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "b96851ba7436"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "python", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/diff-pretty"]
+baseline_candidate_files = 13
+baseline_link_errors = 0
+baseline_source_head = "93bb28a03fab"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "93bb28a03fab"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/doas-rs"]
+baseline_candidate_files = 6
+baseline_link_errors = 0
+baseline_source_head = "e0a4c4c878fe"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "e0a4c4c878fe"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/e"]
+baseline_candidate_files = 13
+baseline_link_errors = 0
+baseline_source_head = "07498d6fbe2d"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "07498d6fbe2d"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/fastermod"]
+baseline_candidate_files = 53
+baseline_link_errors = 0
+baseline_source_head = "1d915fa2cc7b"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "1d915fa2cc7b"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/fd"]
+baseline_candidate_files = 11
+baseline_link_errors = 0
+baseline_source_head = "69f5bb44689b"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "69f5bb44689b"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust", "fork", "fork-diverged"]
+visibility = "public"
+
+[repo."laputa-systems/ffmpeg-build"]
+baseline_candidate_files = 13
+baseline_link_errors = 0
+baseline_source_head = "0a69a21b0718"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "0a69a21b0718"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["build", "python"]
+visibility = "public"
+
+[repo."laputa-systems/fz"]
+baseline_candidate_files = 9
+baseline_link_errors = 0
+baseline_source_head = "c368efa426ba"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "c368efa426ba"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/git-build"]
+baseline_candidate_files = 3
+baseline_link_errors = 0
+baseline_source_head = "d67bfd295908"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "e5d7d2473e64"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["build", "shell"]
+visibility = "public"
+
+[repo."laputa-systems/gluon"]
+baseline_candidate_files = 42
+baseline_link_errors = 0
+baseline_source_head = "bc2cf227381d"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "bc2cf227381d"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/graviola"]
+baseline_candidate_files = 10
+baseline_link_errors = 0
+baseline_source_head = "b48dc02fb059"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "b48dc02fb059"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/harfrust"]
+baseline_candidate_files = 28
+baseline_link_errors = 1
+baseline_source_head = "e5cea27a2bd9"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "e5cea27a2bd9"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/hi-lite"]
+baseline_candidate_files = 8
+baseline_link_errors = 0
+baseline_source_head = "16c7ec56dc9c"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "16c7ec56dc9c"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "crates-io", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/hickory-dns"]
+baseline_candidate_files = 25
+baseline_link_errors = 1
+baseline_source_head = "6a39fbd49a05"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "6a39fbd49a05"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/jaq"]
+baseline_candidate_files = 12
+baseline_link_errors = 0
+baseline_source_head = "c7062b4af600"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "c7062b4af600"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust", "fork", "fork-diverged"]
+visibility = "public"
+
+[repo."laputa-systems/kbvm"]
+baseline_candidate_files = 401
+baseline_link_errors = 0
+baseline_source_head = "0660aac1d4d7"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "0660aac1d4d7"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork", "fork-diverged"]
+visibility = "public"
+
+[repo."laputa-systems/laputa"]
+baseline_candidate_files = 136
+baseline_link_errors = 3
+baseline_source_head = "caabb6706ebb"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "caabb6706ebb"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["system", "xsh"]
+visibility = "public"
+
+[repo."laputa-systems/laputa-ui-dashboard"]
+baseline_candidate_files = 88
+baseline_link_errors = 1
+baseline_source_head = "282902fedc10"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "282902fedc10"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "typescript"]
+visibility = "public"
+
+[repo."laputa-systems/leveldb-rs"]
+baseline_candidate_files = 3
+baseline_link_errors = 0
+baseline_source_head = "458e7ac95714"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "458e7ac95714"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/lexopt"]
+baseline_candidate_files = 3
+baseline_link_errors = 0
+baseline_source_head = "e4fc4dec2879"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "e4fc4dec2879"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/llvm-prebuilt-musl"]
+baseline_candidate_files = 8
+baseline_link_errors = 0
+baseline_source_head = "79a87118ebaa"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "46d21a20f860"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["build", "shell"]
+visibility = "public"
+
+[repo."laputa-systems/manganese"]
+baseline_candidate_files = 289
+baseline_link_errors = 47
+baseline_source_head = "e3a4d825bd89"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "e3a4d825bd89"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["app", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/mdevd-rs"]
+baseline_candidate_files = 10
+baseline_link_errors = 0
+baseline_source_head = "c1e7d108c907"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "c1e7d108c907"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/millipede"]
+baseline_candidate_files = 39
+baseline_link_errors = 0
+baseline_source_head = "967e9ac23502"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "967e9ac23502"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["system", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/miniserde"]
+baseline_candidate_files = 1
+baseline_link_errors = 0
+baseline_source_head = "ce856cc4f2c1"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "ce856cc4f2c1"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/node-build"]
+baseline_candidate_files = 12
+baseline_link_errors = 0
+baseline_source_head = "90fbd6655b87"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "90fbd6655b87"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["build", "python"]
+visibility = "public"
+
+[repo."laputa-systems/oxish"]
+baseline_candidate_files = 5
+baseline_link_errors = 0
+baseline_source_head = "36197cf5db21"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "36197cf5db21"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["fork", "fork-diverged", "rust", "library"]
+visibility = "public"
+
+[repo."laputa-systems/ptytest"]
+baseline_candidate_files = 14
+baseline_link_errors = 0
+baseline_source_head = "9d4a9725d224"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "9d4a9725d224"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "crates-io", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/python-build"]
+baseline_candidate_files = 547
+baseline_link_errors = 0
+baseline_source_head = "385e099927d7"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "385e099927d7"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["build", "python", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/rage"]
+baseline_candidate_files = 36
+baseline_link_errors = 0
+baseline_source_head = "8d32c3353bc3"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "8d32c3353bc3"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "library", "rust", "fork", "fork-diverged"]
+visibility = "public"
+
+[repo."laputa-systems/rawzip"]
+baseline_candidate_files = 10
+baseline_link_errors = 29
+baseline_source_head = "3504cf545ce6"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "3504cf545ce6"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/rg"]
+baseline_candidate_files = 27
+baseline_link_errors = 26
+baseline_source_head = "f812a8ec611d"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "f812a8ec611d"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/rust-brotli"]
+baseline_candidate_files = 4
+baseline_link_errors = 0
+baseline_source_head = "83a625f20452"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "83a625f20452"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork", "fork-diverged"]
+visibility = "public"
+
+[repo."laputa-systems/rust-fontconfig"]
+baseline_candidate_files = 4
+baseline_link_errors = 0
+baseline_source_head = "7e669c943598"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "7e669c943598"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["rust", "fork", "fork-diverged", "library"]
+visibility = "public"
+
+[repo."laputa-systems/rustix"]
+baseline_candidate_files = 8
+baseline_link_errors = 0
+baseline_source_head = "7646fd4b0a47"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "7646fd4b0a47"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["fork", "fork-diverged", "library", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/rustls"]
+baseline_candidate_files = 40
+baseline_link_errors = 18
+baseline_source_head = "2da6fd13528c"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "2da6fd13528c"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/rustybench"]
+baseline_candidate_files = 10
+baseline_link_errors = 0
+baseline_source_head = "0d17b0f35b4e"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "0d17b0f35b4e"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "crates-io", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/smolith"]
+baseline_candidate_files = 95
+baseline_link_errors = 2
+baseline_source_head = "9c07f4a7e029"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "9c07f4a7e029"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["rust", "library"]
+visibility = "public"
+
+[repo."laputa-systems/srv"]
+baseline_candidate_files = 6
+baseline_link_errors = 0
+baseline_source_head = "04543c177d63"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "04543c177d63"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/ssh-build"]
+baseline_candidate_files = 14
+baseline_link_errors = 0
+baseline_source_head = "9aef85023dfb"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "9aef85023dfb"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["build", "shell"]
+visibility = "public"
+
+[repo."laputa-systems/stuff"]
+baseline_candidate_files = 61
+baseline_link_errors = 7
+baseline_source_head = "c6c193175429"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "796b66c01376"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["python", "rust", "system", "typescript"]
+visibility = "public"
+
+[repo."laputa-systems/tinyland"]
+baseline_candidate_files = 18
+baseline_link_errors = 0
+baseline_source_head = "3515ad8438bd"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "3515ad8438bd"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["system", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/tm"]
+baseline_candidate_files = 19
+baseline_link_errors = 0
+baseline_source_head = "6ba6e3273e8d"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "6ba6e3273e8d"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/turso"]
+baseline_candidate_files = 272
+baseline_link_errors = 4
+baseline_source_head = "02fa3a9c7918"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "02fa3a9c7918"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/vault"]
+baseline_candidate_files = 7
+baseline_link_errors = 0
+baseline_source_head = "49ecb5dd50f0"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "49ecb5dd50f0"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."laputa-systems/voxl"]
+baseline_candidate_files = 8
+baseline_link_errors = 0
+baseline_source_head = "21f194f9e446"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "21f194f9e446"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/webpki"]
+baseline_candidate_files = 15
+baseline_link_errors = 0
+baseline_source_head = "7f36e1dba6a0"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "7f36e1dba6a0"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/xsh"]
+baseline_candidate_files = 905
+baseline_link_errors = 18
+baseline_source_head = "55cb5bc86efb"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "07a88e31c925"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["rust", "tool", "xsh"]
+visibility = "public"
+
+[repo."laputa-systems/zig-build"]
+baseline_candidate_files = 20
+baseline_link_errors = 1
+baseline_source_head = "032599f04022"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "032599f04022"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["build", "python"]
+visibility = "public"
+
+[repo."laputa-systems/zlib-rs"]
+baseline_candidate_files = 13
+baseline_link_errors = 0
+baseline_source_head = "f871614bb84e"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "f871614bb84e"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/zstd-rs"]
+baseline_candidate_files = 5
+baseline_link_errors = 0
+baseline_source_head = "41182f781df7"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "41182f781df7"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/zzz"]
+baseline_candidate_files = 3
+baseline_link_errors = 0
+baseline_source_head = "4926e4fde163"
+catalog_state = "active"
+checkout_clean = true
+checkout_head = "4926e4fde163"
+evaluation = "pending"
+maintenance = "pending"
+next = "unclaimed; assign one repository per worker lane"
+remote_state = "present"
+tags = ["tool", "linux", "zig"]
+visibility = "public"
+
+[repo."joshuarli/agentctl"]
+catalog_state = "ignored"
+checkout_clean = true
+checkout_head = "fd3108b2a1cd"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+receipt = "absent"
+remote_state = "present"
+tags = ["app", "javascript", "typescript"]
+visibility = "private"
+
+[repo."joshuarli/aincrad2"]
+catalog_state = "ignored"
+checkout_clean = true
+checkout_head = "8e2e65978fb7"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+receipt = "absent"
+remote_state = "present"
+tags = ["app", "rust", "typescript"]
+visibility = "private"
+
+[repo."joshuarli/aincrad3"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["app"]
+visibility = "private"
+
+[repo."joshuarli/alembic-ornaments"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
+[repo."joshuarli/async-tar"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "error"
+tags = ["library", "rust"]
+visibility = "unknown"
+
+[repo."joshuarli/boxes"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "private"
+
+[repo."joshuarli/bun-musl-static"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "archived"
+tags = ["build"]
+visibility = "public"
+
+[repo."joshuarli/cashmoney"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "private"
+
+[repo."joshuarli/cooking-issues"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "private"
+
+[repo."joshuarli/darkhttpd"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "error"
+tags = ["tool"]
+visibility = "unknown"
+
+[repo."joshuarli/finances"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "private"
+
+[repo."joshuarli/gcsf"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["tool"]
+visibility = "public"
+
+[repo."joshuarli/gdrive-fuse"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
+[repo."joshuarli/genesis"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
+[repo."joshuarli/goose"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
+[repo."joshuarli/htmd"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["library"]
+visibility = "public"
+
+[repo."joshuarli/hypeman"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
+[repo."joshuarli/iss"]
+catalog_state = "ignored"
+checkout_clean = true
+checkout_head = "13d5dfbba1aa"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["tool", "macos", "c"]
+visibility = "public"
+
+[repo."joshuarli/manga"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["data"]
+visibility = "private"
+
+[repo."joshuarli/mc"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["tool"]
+visibility = "public"
+
+[repo."joshuarli/neko"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
+[repo."joshuarli/niceforge"]
+catalog_state = "ignored"
+checkout_clean = true
+checkout_head = "58833a72d1c1"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+receipt = "absent"
+remote_state = "present"
+tags = ["app", "rust", "typescript"]
+visibility = "private"
+
+[repo."joshuarli/obsidian-webp-paste"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["extension"]
+visibility = "public"
+
+[repo."joshuarli/sentry"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "error"
+tags = ["app"]
+visibility = "unknown"
+
+[repo."joshuarli/single-file-cli"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "error"
+tags = ["tool"]
+visibility = "unknown"
+
+[repo."joshuarli/SingleFile"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "error"
+tags = ["extension"]
+visibility = "unknown"
+
+[repo."joshuarli/smolrunners"]
+catalog_state = "ignored"
+checkout_clean = true
+checkout_head = "2ba379473aa7"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
+[repo."joshuarli/stonks"]
+catalog_state = "ignored"
+checkout_clean = true
+checkout_head = "e393eae75761"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+receipt = "absent"
+remote_state = "present"
+tags = ["tool", "rust", "typescript"]
+visibility = "private"
+
+[repo."joshuarli/sx"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
+[repo."joshuarli/urlx"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["tool"]
+visibility = "public"
+
+[repo."joshuarli/vhost-device"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["fork"]
+visibility = "public"
+
+[repo."joshuarli/www"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "private"
+
+[repo."laputa-systems/libudev-zero"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["library"]
+visibility = "public"
+
+[repo."laputa-systems/llvm-clang-crabc"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["build"]
+visibility = "public"
+
+[repo."laputa-systems/musl"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["system", "c"]
+visibility = "public"
+
+[repo."laputa-systems/swash"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["fork"]
+visibility = "public"
+
+[repo."laputa-systems/wayland-rs"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["fork"]
+visibility = "public"
+
+[repo."joshuarli/jstack"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/apk-tools"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "84f46aecf410"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/bun-build"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "04d43becab48"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/cli"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/crypto"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/curl"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "ab5fbcb30d51"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/gyp-next"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "fa17b5a778fa"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/libgit2"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "5d85532b28db"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/libkrun"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/libssh2"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "44cd1c28741e"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/napi-rs"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "c4a1a2aeac40"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/open-orange"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/password-hashes"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "b26f94fc39af"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/rivet"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/rolldown"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "9f9ec524729e"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/rustup"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "60d3ffea27f0"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/ssh2-rs"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "48f4487ad2ae"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/wget"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "8775506f632f"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/ziglint"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
