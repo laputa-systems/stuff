@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import hashlib
 import io
 import subprocess
 import tarfile
+import urllib.error
+import urllib.request
 from collections.abc import Callable, Mapping, Sequence
+from email.message import Message
 from pathlib import Path
 
 import pytest
@@ -208,3 +212,31 @@ def test_fill_moves_retired_entries_to_the_mirror_copy_and_keeps_unserved_ones()
     assert result.lost == (
         Lost("aarch64", Pin("libssl3", "3.5.9-r0"), "Alpine retired it and the stuff repository does not serve it"),
     )
+
+
+def test_downloads_retry_server_errors_with_backoff_and_hash_the_body(monkeypatch: pytest.MonkeyPatch) -> None:
+    responses: list[object] = [
+        urllib.error.HTTPError("https://cdn.example/a.apk", 503, "busy", Message(), None),
+        io.BytesIO(b"package bytes"),
+    ]
+
+    def urlopen(url: str, timeout: float) -> object:
+        response = responses.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    pauses: list[float] = []
+
+    expected = hashlib.sha256(b"package bytes").hexdigest()
+    assert alpine_fill.sha256_of("https://cdn.example/a.apk", pauses.append) == expected
+    assert pauses == [2.0]
+    monkeypatch.setattr(
+        urllib.request,
+        "urlopen",
+        lambda url, timeout: (_ for _ in ()).throw(urllib.error.HTTPError(url, 404, "gone", Message(), None)),
+    )
+    with pytest.raises(urllib.error.HTTPError):
+        alpine_fill.sha256_of("https://cdn.example/b.apk", pauses.append)
+    assert pauses == [2.0]

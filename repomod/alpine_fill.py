@@ -18,6 +18,7 @@ import platform
 import re
 import subprocess
 import tarfile
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -193,9 +194,11 @@ def upstream_url(branch: str, repository: str, arch: str, pin: Pin) -> str:
     return f"{ALPINE_CDN}{branch}/{repository}/{arch}/{pin.name}-{pin.version}.apk"
 
 
-def sha256_of(url: str) -> str:
+def sha256_of(url: str, pause: Callable[[float], None] = time.sleep) -> str:
     """Download `url` and return its SHA-256, retrying throttling, server errors and resets."""
     for attempt in range(_DOWNLOAD_ATTEMPTS):
+        if attempt:
+            pause(2.0**attempt)
         digest = hashlib.sha256()
         try:
             with urllib.request.urlopen(url, timeout=120) as response:

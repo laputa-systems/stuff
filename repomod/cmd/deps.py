@@ -219,6 +219,14 @@ def _verbatim_apks(catalog: Catalog, *, write: bool) -> int:
 
 
 def _alpine_repository(catalog: Catalog, *, write: bool) -> int:
+    try:
+        return _fill_alpine_repository(catalog, write=write)
+    except (OSError, RuntimeError, ValueError) as error:
+        print(f"cannot fill mirror/alpine.toml: {error}", file=sys.stderr)
+        return 1
+
+
+def _fill_alpine_repository(catalog: Catalog, *, write: bool) -> int:
     from repomod import alpine_fill, alpine_repository
     from repomod import catalog as catalog_module
     from repomod.alpine_apks import serves
