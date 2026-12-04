@@ -528,11 +528,13 @@ not yet served, `--write` runs `apk add --simulate` into an empty root in the ap
 through Docker, against upstream Alpine and the published repository. The resulting plan is the
 pin's dependency closure. The fill runs apk out of process because the closure must be the plan
 apk computes for consumers; an in-process resolver can replace it only once it reproduces apk's
-plans, including providers, `install_if` and conflicts, for every pin. New packages are downloaded from upstream Alpine and pinned by SHA-256.
-Entries are never removed. When Alpine retires an entry's version, `--write` points the entry at
-the repository's own copy. A pin that upstream Alpine no longer serves and the repository never
-captured is reported as lost, with the files that pin it; that build is already broken and must be
-repinned. Publish after writing:
+plans, including providers, `install_if` and conflicts, for every pin. apk pads its plan
+counter, so the parser accepts `( 1/17)` and rejects a plan whose line count differs from apk's
+total. New packages are downloaded from upstream Alpine and pinned by SHA-256. Entries are never
+removed. When Alpine retires an entry's version, `--write` points the entry at the repository's
+own copy. A pin that upstream Alpine no longer serves and the repository never captured is
+reported as lost, with the files that pin it; that build is already broken and must be repinned.
+Publish after writing:
 
 ```sh
 uv run repomod deps apks
