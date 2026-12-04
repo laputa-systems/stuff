@@ -221,12 +221,18 @@ def _mirror(catalog: Catalog, repositories: Sequence[Repository], *, dry_run: bo
         dry_run=dry_run,
         workers=workers,
         on_plan=lambda selected: print("\n".join(mirror.summary(selected)), flush=True),
+        on_failure=print_mirror_failure,
     )
     print_mirror_report(report)
     return 1 if report.failures or report.unserved else 0
 
 
+def print_mirror_failure(failure: str) -> None:
+    print(f"failed {failure}", file=sys.stderr, flush=True)
+
+
 def print_mirror_report(report: mirror_module.Report) -> None:
+    """Print what was published and what is still not served; failures were printed as they happened."""
     if report.published:
         print(f"published {len(report.published)} versions to stuff")
     for package in sorted(
@@ -234,8 +240,6 @@ def print_mirror_report(report: mirror_module.Report) -> None:
         key=lambda package: (package.ecosystem.value, package.name, package.version),
     ):
         print(f"not served after publishing: {package.label}", file=sys.stderr)
-    for failure in report.failures:
-        print(f"failed {failure}", file=sys.stderr)
 
 
 def _repository_status(

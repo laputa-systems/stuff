@@ -330,8 +330,15 @@ def _stuff(runner: Runner, arguments: Sequence[str]) -> str | None:
     return detail.splitlines()[-1] if detail else f"exited with status {completed.returncode}"
 
 
+def _ignore(_failure: str) -> None:
+    return None
+
+
 def _publish_batches(
-    runner: Runner, batches: Sequence[tuple[str, Sequence[str]]], combined: Sequence[str] | None
+    runner: Runner,
+    batches: Sequence[tuple[str, Sequence[str]]],
+    combined: Sequence[str] | None,
+    on_failure: Callable[[str], None],
 ) -> list[str]:
     """Run the combined command when given, falling back to each batch to isolate failures."""
     if combined is not None and len(batches) > 1 and _stuff(runner, combined) is None:
@@ -341,10 +348,12 @@ def _publish_batches(
         error = _stuff(runner, arguments)
         if error is not None:
             failures.append(f"{label}: {error}")
+            on_failure(failures[-1])
     return failures
 
 
-def publish(selected: Plan, runner: Runner) -> list[str]:
+def publish(selected: Plan, runner: Runner, on_failure: Callable[[str], None] = _ignore) -> list[str]:
+    """Publish the plan's missing packages, reporting each failure as it happens."""
     failures = []
     cargo = selected.lockfiles_for(Ecosystem.CARGO)
     if cargo:
@@ -353,6 +362,7 @@ def publish(selected: Plan, runner: Runner) -> list[str]:
                 runner,
                 [(f"cargo {lockfile.project}", ["cargo", "--lockfile", str(lockfile.path)]) for lockfile in cargo],
                 ["cargo", *(argument for lockfile in cargo for argument in ("--lockfile", str(lockfile.path)))],
+                on_failure,
             )
         )
     failures.extend(
@@ -363,13 +373,14 @@ def publish(selected: Plan, runner: Runner) -> list[str]:
                 for lockfile in selected.lockfiles_for(Ecosystem.NPM)
             ],
             None,
+            on_failure,
         )
     )
     python = [f"{package.name}=={package.version}" for package in selected.missing_in(Ecosystem.PYPI)]
     if python:
         failures.extend(
             _publish_batches(
-                runner, [(f"pypi {spec}", ["pypi", spec]) for spec in python], ["pypi", *python]
+                runner, [(f"pypi {spec}", ["pypi", spec]) for spec in python], ["pypi", *python], on_failure
             )
         )
     return failures
@@ -413,6 +424,7 @@ def mirror(
     read: Callable[[RegistryPolicy], Served] = read_served,
     wait: Callable[[Iterable[Package], Callable[[], Served]], set[Package]] = wait_until_served,
     on_plan: Callable[[Plan], None] | None = None,
+    on_failure: Callable[[str], None] = _ignore,
 ) -> Report:
     policy = policy or load_registry_policy()
     report = Report()
@@ -421,9 +433,11 @@ def mirror(
         if on_plan is not None:
             on_plan(selected)
         report.failures.extend(selected.failures)
+        for failure in selected.failures:
+            on_failure(failure)
         if dry_run or not selected.missing:
             return report
-        report.failures.extend(publish(selected, runner))
+        report.failures.extend(publish(selected, runner, on_failure))
     report.unserved = wait(selected.missing, lambda: read(policy))
     report.published = selected.missing - report.unserved
     if report.published:
