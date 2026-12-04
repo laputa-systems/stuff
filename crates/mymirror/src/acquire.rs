@@ -160,6 +160,8 @@ fn is_restricted_address(ip: &IpAddr) -> bool {
             }
             let n = u128::from(*v6);
             const SUBNETS: &[(u128, u32)] = &[
+                (0x00000000000000000000000000000000, 128),
+                (0x00000000000000000000000000000001, 128),
                 (0x0064FF9B000000000000000000000000, 96),
                 (0xFC000000000000000000000000000000, 7),
                 (0xFE800000000000000000000000000000, 10),
@@ -229,4 +231,19 @@ pub(crate) fn lower_hex(bytes: impl AsRef<[u8]>) -> String {
 pub fn sha256_hex(bytes: &[u8]) -> String {
     use sha2::{Digest, Sha256};
     lower_hex(Sha256::digest(bytes))
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::is_restricted_address;
+    use std::net::IpAddr;
+
+    #[test]
+    fn loopback_and_unspecified_addresses_are_restricted() {
+        for text in ["127.0.0.1", "::1", "0.0.0.0", "::"] {
+            let ip: IpAddr = text.parse().unwrap();
+            assert!(is_restricted_address(&ip), "{text}");
+        }
+    }
 }

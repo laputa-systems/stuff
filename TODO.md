@@ -292,15 +292,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** os-boundaries
 - **Effort:** S
 
-### STUF-108 · P3 · The mirror's non-public address filter admits IPv6 loopback and unspecified
-
-- **Area:** mymirror · acquire
-- **Where:** crates/mymirror/src/acquire.rs `is_restricted_address`
-- **Problem:** Reproduced on `d51b2786`. `is_restricted_address` returns false for `::1` and `::`, but true for `127.0.0.1`. The IPv6 `SUBNETS` cover ULA, link-local, NAT64 and multicast, and IPv4-mapped addresses are rejected separately. A mirror upstream host whose DNS resolves to `::1` therefore passes the check, and the fetch reaches a local HTTPS listener.
-- **Recommendation:** Add `::/128` and `::1/128`. Extend the address-table test with both, and with `127.0.0.1` for parity.
-- **Fix with:** security
-- **Effort:** S
-
 ### STUF-109 · P3 · myoci writer leaves R2 staging on early failure and decrements its connection count by hand
 
 - **Area:** myoci · writer
