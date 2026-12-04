@@ -100,7 +100,7 @@ mold = { help = { source = "elf/cmdline.rs", test = "elf/cmdline.rs" } }
 [producers."joshuarli/nanoshop"]
 
 [producers."joshuarli/nanoshop".commands]
-nanoshop = { gap = "shop operator CLI help has no owned-tool footer" }
+nanoshop = { help = { source = "src/cli/help.ts", test = "tests/cli/help_test.ts" } }
 
 [producers."joshuarli/obscura"]
 
