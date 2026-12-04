@@ -202,7 +202,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-02137d27a68f7cdc4ae7d25fe8cdff4b4557037cd58c590a962ce4932d4ad91c.apk"
 version = "2.13.9-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-libxml2-dev-2.13.9-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-02137d27a68f7cdc4ae7d25fe8cdff4b4557037cd58c590a962ce4932d4ad91c.apk"
 sha256 = "02137d27a68f7cdc4ae7d25fe8cdff4b4557037cd58c590a962ce4932d4ad91c"
 verbatim = true
 
@@ -328,7 +328,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-0605a48319f3cca14b3d026175fd7c41a28c854632cda48fc12d1a1318ab5919.apk"
 version = "2.88.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-glib-2.88.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-0605a48319f3cca14b3d026175fd7c41a28c854632cda48fc12d1a1318ab5919.apk"
 sha256 = "0605a48319f3cca14b3d026175fd7c41a28c854632cda48fc12d1a1318ab5919"
 verbatim = true
 
@@ -482,7 +482,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-0ae89191a79ea5d5a02515e41f29b62e5e0a0a80fb059804bbbacac2d77cce4e.apk"
 version = "2.88.1-r1"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-glib-2.88.1-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-0ae89191a79ea5d5a02515e41f29b62e5e0a0a80fb059804bbbacac2d77cce4e.apk"
 sha256 = "0ae89191a79ea5d5a02515e41f29b62e5e0a0a80fb059804bbbacac2d77cce4e"
 verbatim = true
 
@@ -531,7 +531,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-0e4d6b9bcb7db12e3fcd580c6226a88884ddfa561ebc7f64285baef5e789b541.apk"
 version = "1.5.7-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-zstd-1.5.7-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-0e4d6b9bcb7db12e3fcd580c6226a88884ddfa561ebc7f64285baef5e789b541.apk"
 sha256 = "0e4d6b9bcb7db12e3fcd580c6226a88884ddfa561ebc7f64285baef5e789b541"
 verbatim = true
 
@@ -622,7 +622,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-13eeeeaf7bb3260b156117559058ed12a491d5bc5516bcda7250e003fce1441d.apk"
 version = "2.10.0-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-expat-dev-2.10.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-13eeeeaf7bb3260b156117559058ed12a491d5bc5516bcda7250e003fce1441d.apk"
 sha256 = "13eeeeaf7bb3260b156117559058ed12a491d5bc5516bcda7250e003fce1441d"
 verbatim = true
 
@@ -636,7 +636,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-140c758e3be95ce72b344ca66c7b16a21e4e3f32a6a0ee78557f58554c352082.apk"
 version = "2.13.9-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-libxml2-utils-2.13.9-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-140c758e3be95ce72b344ca66c7b16a21e4e3f32a6a0ee78557f58554c352082.apk"
 sha256 = "140c758e3be95ce72b344ca66c7b16a21e4e3f32a6a0ee78557f58554c352082"
 verbatim = true
 
@@ -748,7 +748,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-18ad9600b5dfffc6c136b08b3d64f244e6501cac018d00f1b5bc4b2e54e419ca.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-ffmpeg-libavdevice-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-18ad9600b5dfffc6c136b08b3d64f244e6501cac018d00f1b5bc4b2e54e419ca.apk"
 sha256 = "18ad9600b5dfffc6c136b08b3d64f244e6501cac018d00f1b5bc4b2e54e419ca"
 verbatim = true
 
@@ -769,7 +769,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-19cef390333296f89e9b2b0e05acf9be83f071c67991fa7e9c6cfef07ea76d0b.apk"
 version = "2.11.0-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-expat-2.11.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-19cef390333296f89e9b2b0e05acf9be83f071c67991fa7e9c6cfef07ea76d0b.apk"
 sha256 = "19cef390333296f89e9b2b0e05acf9be83f071c67991fa7e9c6cfef07ea76d0b"
 verbatim = true
 
@@ -797,7 +797,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-1b955e97abfb07f24a1d6d4b7699be8f4f55fc180fd1f8191408335c36bf603c.apk"
 version = "2.13.9-r5"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-libxml2-2.13.9-r5.apk"
+url = "https://mirror.17166969.xyz/current/sha256-1b955e97abfb07f24a1d6d4b7699be8f4f55fc180fd1f8191408335c36bf603c.apk"
 sha256 = "1b955e97abfb07f24a1d6d4b7699be8f4f55fc180fd1f8191408335c36bf603c"
 verbatim = true
 
@@ -916,7 +916,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-215db8e15b0de1bd9686710438904da9b23fa75770cebba58ec9a863caced94d.apk"
 version = "8.1.3-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-ffmpeg-libswscale-8.1.3-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-215db8e15b0de1bd9686710438904da9b23fa75770cebba58ec9a863caced94d.apk"
 sha256 = "215db8e15b0de1bd9686710438904da9b23fa75770cebba58ec9a863caced94d"
 verbatim = true
 
@@ -979,7 +979,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-22fee5b045f8b04679acc1188cdc4951d39e12506e3c5e8e0c4ea53a381f84b1.apk"
 version = "2.11.0-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-expat-2.11.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-22fee5b045f8b04679acc1188cdc4951d39e12506e3c5e8e0c4ea53a381f84b1.apk"
 sha256 = "22fee5b045f8b04679acc1188cdc4951d39e12506e3c5e8e0c4ea53a381f84b1"
 verbatim = true
 
@@ -993,7 +993,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-231d78957b26072bee17deab6cfc26c6ad3336ab52435f479ad63a2af1e6d1d4.apk"
 version = "3.8.2-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-libffi-3.8.2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-231d78957b26072bee17deab6cfc26c6ad3336ab52435f479ad63a2af1e6d1d4.apk"
 sha256 = "231d78957b26072bee17deab6cfc26c6ad3336ab52435f479ad63a2af1e6d1d4"
 verbatim = true
 
@@ -1014,7 +1014,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-23bde00d84f9e7b17a7d290d14c76b65d2a77d707aa65ea258689462bacc27ea.apk"
 version = "2.11.0-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-expat-dev-2.11.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-23bde00d84f9e7b17a7d290d14c76b65d2a77d707aa65ea258689462bacc27ea.apk"
 sha256 = "23bde00d84f9e7b17a7d290d14c76b65d2a77d707aa65ea258689462bacc27ea"
 verbatim = true
 
@@ -1091,7 +1091,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-273af098ae91bde5b8de688ab0c8a5d2e56695f252b772bfc4655231ce9e6da1.apk"
 version = "2.13.9-r5"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-libxml2-dev-2.13.9-r5.apk"
+url = "https://mirror.17166969.xyz/current/sha256-273af098ae91bde5b8de688ab0c8a5d2e56695f252b772bfc4655231ce9e6da1.apk"
 sha256 = "273af098ae91bde5b8de688ab0c8a5d2e56695f252b772bfc4655231ce9e6da1"
 verbatim = true
 
@@ -1224,7 +1224,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-2d70bc8758f9cac44c3456510b68b0ef03b2f762ead698af64e314a898846d17.apk"
 version = "3.5.2-r1"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-libffi-dev-3.5.2-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-2d70bc8758f9cac44c3456510b68b0ef03b2f762ead698af64e314a898846d17.apk"
 sha256 = "2d70bc8758f9cac44c3456510b68b0ef03b2f762ead698af64e314a898846d17"
 verbatim = true
 
@@ -1252,7 +1252,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-2f32203b97789bc9a92e57e2d9b89eb2e6951b69534ba082a683c6e49031cb5d.apk"
 version = "2.88.1-r1"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-glib-2.88.1-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-2f32203b97789bc9a92e57e2d9b89eb2e6951b69534ba082a683c6e49031cb5d.apk"
 sha256 = "2f32203b97789bc9a92e57e2d9b89eb2e6951b69534ba082a683c6e49031cb5d"
 verbatim = true
 
@@ -1301,7 +1301,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-31c5774235cb7ce3f8b54de4ccfc052a1e3c75083b4bef546f2912830cbacfc7.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-ffmpeg-libavcodec-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-31c5774235cb7ce3f8b54de4ccfc052a1e3c75083b4bef546f2912830cbacfc7.apk"
 sha256 = "31c5774235cb7ce3f8b54de4ccfc052a1e3c75083b4bef546f2912830cbacfc7"
 verbatim = true
 
@@ -1315,7 +1315,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-3246528cd377e2b545472ea1c0c9f45e922debe15811329004cd2c614a51e416.apk"
 version = "2.10.0-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-expat-2.10.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-3246528cd377e2b545472ea1c0c9f45e922debe15811329004cd2c614a51e416.apk"
 sha256 = "3246528cd377e2b545472ea1c0c9f45e922debe15811329004cd2c614a51e416"
 verbatim = true
 
@@ -1476,7 +1476,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-37048c91103777eaa700ec8ca1d1fdd475f688a76895bd3286df124ad64f8fe4.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-ffmpeg-libswresample-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-37048c91103777eaa700ec8ca1d1fdd475f688a76895bd3286df124ad64f8fe4.apk"
 sha256 = "37048c91103777eaa700ec8ca1d1fdd475f688a76895bd3286df124ad64f8fe4"
 verbatim = true
 
@@ -1497,7 +1497,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-3779d8b0dfac33f82fd4ca0749318066e6beabe77cd788aa2d9f502e74a87b07.apk"
 version = "2.11.0-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-libexpat-2.11.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-3779d8b0dfac33f82fd4ca0749318066e6beabe77cd788aa2d9f502e74a87b07.apk"
 sha256 = "3779d8b0dfac33f82fd4ca0749318066e6beabe77cd788aa2d9f502e74a87b07"
 verbatim = true
 
@@ -1609,7 +1609,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-3c38ca3d623a6a4e32f81245d469c315ef63bfd4944d50b8f7abc00429273019.apk"
 version = "3.14.10-r3"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-python3-ndbm-3.14.10-r3.apk"
+url = "https://mirror.17166969.xyz/current/sha256-3c38ca3d623a6a4e32f81245d469c315ef63bfd4944d50b8f7abc00429273019.apk"
 sha256 = "3c38ca3d623a6a4e32f81245d469c315ef63bfd4944d50b8f7abc00429273019"
 verbatim = true
 
@@ -1756,7 +1756,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-419747eceeadde23acfd1dba3f00df94ac18955b4f01fc205b9c1b2dccbef01d.apk"
 version = "0_git20261023-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-gn-0_git20261023-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-419747eceeadde23acfd1dba3f00df94ac18955b4f01fc205b9c1b2dccbef01d.apk"
 sha256 = "419747eceeadde23acfd1dba3f00df94ac18955b4f01fc205b9c1b2dccbef01d"
 verbatim = true
 
@@ -1882,7 +1882,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-48f49e5943321632c10d331fe6b27e4e5340df1573f5ee3a42fbe37b63311dc4.apk"
 version = "3.5.10-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-libssl3-3.5.10-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-48f49e5943321632c10d331fe6b27e4e5340df1573f5ee3a42fbe37b63311dc4.apk"
 sha256 = "48f49e5943321632c10d331fe6b27e4e5340df1573f5ee3a42fbe37b63311dc4"
 verbatim = true
 
@@ -1959,7 +1959,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-4b2f986159c659f014b942fe8a5d70c67af475153ca826c3dd53389eea46a300.apk"
 version = "2.13.9-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-libxml2-2.13.9-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-4b2f986159c659f014b942fe8a5d70c67af475153ca826c3dd53389eea46a300.apk"
 sha256 = "4b2f986159c659f014b942fe8a5d70c67af475153ca826c3dd53389eea46a300"
 verbatim = true
 
@@ -1987,7 +1987,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-4c45089cd1999f300cf244c8f4c2c2673844c0a7e27d05e5484c8ac8cf6ea8df.apk"
 version = "2.13.9-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-libxml2-utils-2.13.9-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-4c45089cd1999f300cf244c8f4c2c2673844c0a7e27d05e5484c8ac8cf6ea8df.apk"
 sha256 = "4c45089cd1999f300cf244c8f4c2c2673844c0a7e27d05e5484c8ac8cf6ea8df"
 verbatim = true
 
@@ -2015,7 +2015,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-4d83ddbbfb98473a7a203abcef0388a1ded210d9e08d9605cc3efb1f5904c817.apk"
 version = "3.5.10-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-libcrypto3-3.5.10-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-4d83ddbbfb98473a7a203abcef0388a1ded210d9e08d9605cc3efb1f5904c817.apk"
 sha256 = "4d83ddbbfb98473a7a203abcef0388a1ded210d9e08d9605cc3efb1f5904c817"
 verbatim = true
 
@@ -2029,7 +2029,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-4d9cdf67361c6eb2f14ef72f513fe6c9174b1cce60e693910b6d9ebe823269d8.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-ffmpeg-libswresample-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-4d9cdf67361c6eb2f14ef72f513fe6c9174b1cce60e693910b6d9ebe823269d8.apk"
 sha256 = "4d9cdf67361c6eb2f14ef72f513fe6c9174b1cce60e693910b6d9ebe823269d8"
 verbatim = true
 
@@ -2057,7 +2057,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-4f1eadcfaa4c63dbb4b5560aa7d3103f624207c6274f2b19530aa1f811e3c130.apk"
 version = "1.6.0-r1"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-zstd-1.6.0-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-4f1eadcfaa4c63dbb4b5560aa7d3103f624207c6274f2b19530aa1f811e3c130.apk"
 sha256 = "4f1eadcfaa4c63dbb4b5560aa7d3103f624207c6274f2b19530aa1f811e3c130"
 verbatim = true
 
@@ -2085,7 +2085,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-4fb982f4229f42e011d57a4aa3baede649bb10b1eea668c4d3f8761f791dc9ef.apk"
 version = "3.14.10-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-pyc-3.14.10-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-4fb982f4229f42e011d57a4aa3baede649bb10b1eea668c4d3f8761f791dc9ef.apk"
 sha256 = "4fb982f4229f42e011d57a4aa3baede649bb10b1eea668c4d3f8761f791dc9ef"
 verbatim = true
 
@@ -2204,7 +2204,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-57923637e985e0b6a2a29d9c745c9c2919ebbd73e970fa097a841cd6345e39e5.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-ffmpeg-dev-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-57923637e985e0b6a2a29d9c745c9c2919ebbd73e970fa097a841cd6345e39e5.apk"
 sha256 = "57923637e985e0b6a2a29d9c745c9c2919ebbd73e970fa097a841cd6345e39e5"
 verbatim = true
 
@@ -2295,7 +2295,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-5b3b31cb75a51d0b4956d128f3d737be654740590c0262c4fbd6aae2dfb2afb4.apk"
 version = "3.14.10-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-python3-3.14.10-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-5b3b31cb75a51d0b4956d128f3d737be654740590c0262c4fbd6aae2dfb2afb4.apk"
 sha256 = "5b3b31cb75a51d0b4956d128f3d737be654740590c0262c4fbd6aae2dfb2afb4"
 verbatim = true
 
@@ -2309,7 +2309,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-5c47c16789e3616d20dccca602780c8a46040cb1e8baa9482360022576460f0d.apk"
 version = "3.14.10-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-pyc-3.14.10-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-5c47c16789e3616d20dccca602780c8a46040cb1e8baa9482360022576460f0d.apk"
 sha256 = "5c47c16789e3616d20dccca602780c8a46040cb1e8baa9482360022576460f0d"
 verbatim = true
 
@@ -2379,7 +2379,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-5fce97edf91b3aa06360c1fa6655e24e51480805304e3f6363efa1a92112fd9b.apk"
 version = "2.88.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-glib-dev-2.88.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-5fce97edf91b3aa06360c1fa6655e24e51480805304e3f6363efa1a92112fd9b.apk"
 sha256 = "5fce97edf91b3aa06360c1fa6655e24e51480805304e3f6363efa1a92112fd9b"
 verbatim = true
 
@@ -2428,7 +2428,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-626b8ca00072038446b7d3a369fa466e185f1d0de10125c00873768a65eeb368.apk"
 version = "3.8.2-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-libffi-3.8.2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-626b8ca00072038446b7d3a369fa466e185f1d0de10125c00873768a65eeb368.apk"
 sha256 = "626b8ca00072038446b7d3a369fa466e185f1d0de10125c00873768a65eeb368"
 verbatim = true
 
@@ -2540,7 +2540,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-69243fd7b0633f20fee47ccf566ecfe2802a7a9d18700f10abc54aa8060774ab.apk"
 version = "1.6.0-r1"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-zstd-libs-1.6.0-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-69243fd7b0633f20fee47ccf566ecfe2802a7a9d18700f10abc54aa8060774ab.apk"
 sha256 = "69243fd7b0633f20fee47ccf566ecfe2802a7a9d18700f10abc54aa8060774ab"
 verbatim = true
 
@@ -2659,14 +2659,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-6c3c2ed1b1b93d1ef7ff1a7a4245ccaf59c5bf16a8b7bda1c2def3982ed05760.apk"
 version = "2.11.0-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-expat-dev-2.11.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-6c3c2ed1b1b93d1ef7ff1a7a4245ccaf59c5bf16a8b7bda1c2def3982ed05760.apk"
 sha256 = "6c3c2ed1b1b93d1ef7ff1a7a4245ccaf59c5bf16a8b7bda1c2def3982ed05760"
 verbatim = true
 
 [[artifact]]
 id = "sha256-6c9c1ec8d5be14c19e333a33a09839fc397a814822868661e886eaa5d94398de.apk"
 version = "3.14.10-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-python3-pycache-pyc0-3.14.10-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-6c9c1ec8d5be14c19e333a33a09839fc397a814822868661e886eaa5d94398de.apk"
 sha256 = "6c9c1ec8d5be14c19e333a33a09839fc397a814822868661e886eaa5d94398de"
 verbatim = true
 
@@ -2701,7 +2701,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-6ee70e7127ec3348e6bec4135be0100b28f61dc2c7d9426df16793b235d43444.apk"
 version = "0_git20261023-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-gn-0_git20261023-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-6ee70e7127ec3348e6bec4135be0100b28f61dc2c7d9426df16793b235d43444.apk"
 sha256 = "6ee70e7127ec3348e6bec4135be0100b28f61dc2c7d9426df16793b235d43444"
 verbatim = true
 
@@ -2736,7 +2736,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-718fe65e7edb88120752fcd103aac301f730a944b326827bb4341b9f537d027b.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-ffmpeg-libswscale-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-718fe65e7edb88120752fcd103aac301f730a944b326827bb4341b9f537d027b.apk"
 sha256 = "718fe65e7edb88120752fcd103aac301f730a944b326827bb4341b9f537d027b"
 verbatim = true
 
@@ -2820,7 +2820,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-75ac833e3c164f9a77011dc6b39bfe353178043c4d0c0476bf4c872c4ee8ed47.apk"
 version = "8.1.3-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-ffmpeg-libavcodec-8.1.3-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-75ac833e3c164f9a77011dc6b39bfe353178043c4d0c0476bf4c872c4ee8ed47.apk"
 sha256 = "75ac833e3c164f9a77011dc6b39bfe353178043c4d0c0476bf4c872c4ee8ed47"
 verbatim = true
 
@@ -2925,7 +2925,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-7ad628da6b612b1e677753fe058e3f69f57fca4c38ea2da9c10020c0d145776c.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-ffmpeg-libavfilter-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-7ad628da6b612b1e677753fe058e3f69f57fca4c38ea2da9c10020c0d145776c.apk"
 sha256 = "7ad628da6b612b1e677753fe058e3f69f57fca4c38ea2da9c10020c0d145776c"
 verbatim = true
 
@@ -3016,7 +3016,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-80fcdbdacd8e4698481dddb0aa8f94b4bb11be489a0f7f9764cab5c31f0b9015.apk"
 version = "3.14.10-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-python3-pyc-3.14.10-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-80fcdbdacd8e4698481dddb0aa8f94b4bb11be489a0f7f9764cab5c31f0b9015.apk"
 sha256 = "80fcdbdacd8e4698481dddb0aa8f94b4bb11be489a0f7f9764cab5c31f0b9015"
 verbatim = true
 
@@ -3051,7 +3051,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-823bbfa994a862a87e5e18f4baaeee4b78fcd9b8a401e2e6d7af1a0cb86250a7.apk"
 version = "2.10.0-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-expat-dev-2.10.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-823bbfa994a862a87e5e18f4baaeee4b78fcd9b8a401e2e6d7af1a0cb86250a7.apk"
 sha256 = "823bbfa994a862a87e5e18f4baaeee4b78fcd9b8a401e2e6d7af1a0cb86250a7"
 verbatim = true
 
@@ -3142,7 +3142,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-892cf23f6daf2315480dc19ef77a26f97830b670ea1135ead13e7d2525c74910.apk"
 version = "2.13.9-r5"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-libxml2-utils-2.13.9-r5.apk"
+url = "https://mirror.17166969.xyz/current/sha256-892cf23f6daf2315480dc19ef77a26f97830b670ea1135ead13e7d2525c74910.apk"
 sha256 = "892cf23f6daf2315480dc19ef77a26f97830b670ea1135ead13e7d2525c74910"
 verbatim = true
 
@@ -3387,7 +3387,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-923a9b5fffbc8272ce65b67fa7f768a9e3ea55c395b36030dc11635f29645eae.apk"
 version = "1.6.0-r1"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-zstd-libs-1.6.0-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-923a9b5fffbc8272ce65b67fa7f768a9e3ea55c395b36030dc11635f29645eae.apk"
 sha256 = "923a9b5fffbc8272ce65b67fa7f768a9e3ea55c395b36030dc11635f29645eae"
 verbatim = true
 
@@ -3408,7 +3408,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-92cbb2260e26073ab8d7b46ce521195145506553956127c33aa6c34d971f63eb.apk"
 version = "0_git20260924-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-gn-0_git20260924-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-92cbb2260e26073ab8d7b46ce521195145506553956127c33aa6c34d971f63eb.apk"
 sha256 = "92cbb2260e26073ab8d7b46ce521195145506553956127c33aa6c34d971f63eb"
 verbatim = true
 
@@ -3450,14 +3450,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-95c7b4733bd86b55b68732e367d5fca30c3c1bdd13f937f64168605d8ef8b6c1.apk"
 version = "3.14.10-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-python3-pycache-pyc0-3.14.10-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-95c7b4733bd86b55b68732e367d5fca30c3c1bdd13f937f64168605d8ef8b6c1.apk"
 sha256 = "95c7b4733bd86b55b68732e367d5fca30c3c1bdd13f937f64168605d8ef8b6c1"
 verbatim = true
 
 [[artifact]]
 id = "sha256-95ee050d81b33e4565a7d1267152f63fb054141e719df5e7ec3d7eb7f7a4d659.apk"
 version = "3.14.10-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-python3-pyc-3.14.10-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-95ee050d81b33e4565a7d1267152f63fb054141e719df5e7ec3d7eb7f7a4d659.apk"
 sha256 = "95ee050d81b33e4565a7d1267152f63fb054141e719df5e7ec3d7eb7f7a4d659"
 verbatim = true
 
@@ -3520,7 +3520,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-98038bb712e8e3e9c89e892760c509c4ae2f48a8052d5a5d10973b69c0379ee2.apk"
 version = "3.5.10-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-libcrypto3-3.5.10-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-98038bb712e8e3e9c89e892760c509c4ae2f48a8052d5a5d10973b69c0379ee2.apk"
 sha256 = "98038bb712e8e3e9c89e892760c509c4ae2f48a8052d5a5d10973b69c0379ee2"
 verbatim = true
 
@@ -3541,7 +3541,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-991e5408c922a7f520272a219097c3eaf041a6a11050866e2d1be0c4e1ab6b9f.apk"
 version = "2.13.9-r5"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-libxml2-utils-2.13.9-r5.apk"
+url = "https://mirror.17166969.xyz/current/sha256-991e5408c922a7f520272a219097c3eaf041a6a11050866e2d1be0c4e1ab6b9f.apk"
 sha256 = "991e5408c922a7f520272a219097c3eaf041a6a11050866e2d1be0c4e1ab6b9f"
 verbatim = true
 
@@ -3583,7 +3583,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-9ab907b5cc736e136eba457ad144034bbb7a2345d4085986c49be3c75d80f765.apk"
 version = "3.5.2-r1"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-libffi-dev-3.5.2-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-9ab907b5cc736e136eba457ad144034bbb7a2345d4085986c49be3c75d80f765.apk"
 sha256 = "9ab907b5cc736e136eba457ad144034bbb7a2345d4085986c49be3c75d80f765"
 verbatim = true
 
@@ -3821,7 +3821,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-a46d6ea85764417188f61e27c25aa660d91dc7f82ac450243556aed98ac25deb.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-ffmpeg-libavformat-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-a46d6ea85764417188f61e27c25aa660d91dc7f82ac450243556aed98ac25deb.apk"
 sha256 = "a46d6ea85764417188f61e27c25aa660d91dc7f82ac450243556aed98ac25deb"
 verbatim = true
 
@@ -3912,7 +3912,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-a7fca1fe4439b41601463cde8244cc3a89962f50853e013177671e2e0dd1d52c.apk"
 version = "2.88.1-r1"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-glib-dev-2.88.1-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-a7fca1fe4439b41601463cde8244cc3a89962f50853e013177671e2e0dd1d52c.apk"
 sha256 = "a7fca1fe4439b41601463cde8244cc3a89962f50853e013177671e2e0dd1d52c"
 verbatim = true
 
@@ -4003,7 +4003,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ad1c0a360a2effd1e2d905f2e4e90de53b05ff012cb9e900f49d7ba20f33161d.apk"
 version = "2.88.1-r1"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-glib-dev-2.88.1-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-ad1c0a360a2effd1e2d905f2e4e90de53b05ff012cb9e900f49d7ba20f33161d.apk"
 sha256 = "ad1c0a360a2effd1e2d905f2e4e90de53b05ff012cb9e900f49d7ba20f33161d"
 verbatim = true
 
@@ -4206,7 +4206,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-b7d56295eab909875e724992b53ccc242fa792b40d682f303595f958a97b0224.apk"
 version = "2.13.9-r5"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-libxml2-2.13.9-r5.apk"
+url = "https://mirror.17166969.xyz/current/sha256-b7d56295eab909875e724992b53ccc242fa792b40d682f303595f958a97b0224.apk"
 sha256 = "b7d56295eab909875e724992b53ccc242fa792b40d682f303595f958a97b0224"
 verbatim = true
 
@@ -4220,7 +4220,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-b828ac6c2054438bc74a83429558646cb89099bd594eb9a7f1a7b77f9b89b0fb.apk"
 version = "3.14.10-r3"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-python3-ndbm-3.14.10-r3.apk"
+url = "https://mirror.17166969.xyz/current/sha256-b828ac6c2054438bc74a83429558646cb89099bd594eb9a7f1a7b77f9b89b0fb.apk"
 sha256 = "b828ac6c2054438bc74a83429558646cb89099bd594eb9a7f1a7b77f9b89b0fb"
 verbatim = true
 
@@ -4283,7 +4283,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-bc629badb54f2d065cce6f827fecb64d365240199d1c51841df449bb7a0b8682.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-ffmpeg-dev-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-bc629badb54f2d065cce6f827fecb64d365240199d1c51841df449bb7a0b8682.apk"
 sha256 = "bc629badb54f2d065cce6f827fecb64d365240199d1c51841df449bb7a0b8682"
 verbatim = true
 
@@ -4353,7 +4353,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-bde649b4bdef101b8f08e269eb2de0ce03172a3d191cadcfca7aea55e31bc1a2.apk"
 version = "2.88.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-glib-2.88.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-bde649b4bdef101b8f08e269eb2de0ce03172a3d191cadcfca7aea55e31bc1a2.apk"
 sha256 = "bde649b4bdef101b8f08e269eb2de0ce03172a3d191cadcfca7aea55e31bc1a2"
 verbatim = true
 
@@ -4367,7 +4367,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-be100f3ec4047afb516a97207ba43485a6317a80b30d53b1c911875784a4f8f5.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-ffmpeg-libavcodec-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-be100f3ec4047afb516a97207ba43485a6317a80b30d53b1c911875784a4f8f5.apk"
 sha256 = "be100f3ec4047afb516a97207ba43485a6317a80b30d53b1c911875784a4f8f5"
 verbatim = true
 
@@ -4521,7 +4521,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-c5e06295bf7d14fbac667c1f1e0a3921e669b76aa0daa6fb9b027fba76a8094d.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-ffmpeg-libswscale-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-c5e06295bf7d14fbac667c1f1e0a3921e669b76aa0daa6fb9b027fba76a8094d.apk"
 sha256 = "c5e06295bf7d14fbac667c1f1e0a3921e669b76aa0daa6fb9b027fba76a8094d"
 verbatim = true
 
@@ -4563,7 +4563,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-c6e17c4f37efd8d7393ee1b674a05dc529acedc1c10c20e3ee81eff682d491a6.apk"
 version = "3.5.10-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-openssl-3.5.10-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-c6e17c4f37efd8d7393ee1b674a05dc529acedc1c10c20e3ee81eff682d491a6.apk"
 sha256 = "c6e17c4f37efd8d7393ee1b674a05dc529acedc1c10c20e3ee81eff682d491a6"
 verbatim = true
 
@@ -4689,7 +4689,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-cf19455af9c5c9dcd3915294d299f743553855519431bba38577b8c4a23c4373.apk"
 version = "2.11.0-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-libexpat-2.11.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-cf19455af9c5c9dcd3915294d299f743553855519431bba38577b8c4a23c4373.apk"
 sha256 = "cf19455af9c5c9dcd3915294d299f743553855519431bba38577b8c4a23c4373"
 verbatim = true
 
@@ -4731,7 +4731,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d085d530dd7e2cb81481c43925ca16f2637af3ad44cca317e897705af32f58f4.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-ffmpeg-libavutil-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-d085d530dd7e2cb81481c43925ca16f2637af3ad44cca317e897705af32f58f4.apk"
 sha256 = "d085d530dd7e2cb81481c43925ca16f2637af3ad44cca317e897705af32f58f4"
 verbatim = true
 
@@ -4773,7 +4773,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d2dd734ccc7c5d988ab0c0586cf180017d8595a4463fc88c4299553563a8e8b3.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-ffmpeg-libavdevice-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-d2dd734ccc7c5d988ab0c0586cf180017d8595a4463fc88c4299553563a8e8b3.apk"
 sha256 = "d2dd734ccc7c5d988ab0c0586cf180017d8595a4463fc88c4299553563a8e8b3"
 verbatim = true
 
@@ -4822,7 +4822,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d418e78f909ea2cc567ee4e8211e2bba8d574e2a29606c094dc7533d4099d703.apk"
 version = "3.8.2-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-libffi-dev-3.8.2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-d418e78f909ea2cc567ee4e8211e2bba8d574e2a29606c094dc7533d4099d703.apk"
 sha256 = "d418e78f909ea2cc567ee4e8211e2bba8d574e2a29606c094dc7533d4099d703"
 verbatim = true
 
@@ -4955,7 +4955,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-dc49880d64a0871bee7ec78e316796a714d43b581e34c84d25bce06c086d1c3d.apk"
 version = "3.5.10-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-openssl-3.5.10-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-dc49880d64a0871bee7ec78e316796a714d43b581e34c84d25bce06c086d1c3d.apk"
 sha256 = "dc49880d64a0871bee7ec78e316796a714d43b581e34c84d25bce06c086d1c3d"
 verbatim = true
 
@@ -5018,7 +5018,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-dfe136b442df575546ce07e1f13b3a892e45eabc2f20ed24a014c53616986e83.apk"
 version = "2.88.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-glib-dev-2.88.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-dfe136b442df575546ce07e1f13b3a892e45eabc2f20ed24a014c53616986e83.apk"
 sha256 = "dfe136b442df575546ce07e1f13b3a892e45eabc2f20ed24a014c53616986e83"
 verbatim = true
 
@@ -5074,7 +5074,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e2a00a22b7f4a60ad1ced5a4ba7e0fc7b13246b2cf868fe902c7c6d5e9645309.apk"
 version = "3.8.2-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-libffi-dev-3.8.2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-e2a00a22b7f4a60ad1ced5a4ba7e0fc7b13246b2cf868fe902c7c6d5e9645309.apk"
 sha256 = "e2a00a22b7f4a60ad1ced5a4ba7e0fc7b13246b2cf868fe902c7c6d5e9645309"
 verbatim = true
 
@@ -5137,7 +5137,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e468523acfd81721d07f50bf26bf56e7a88a296931e6807279d0cec366c5c2b3.apk"
 version = "0_git20260924-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-gn-0_git20260924-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-e468523acfd81721d07f50bf26bf56e7a88a296931e6807279d0cec366c5c2b3.apk"
 sha256 = "e468523acfd81721d07f50bf26bf56e7a88a296931e6807279d0cec366c5c2b3"
 verbatim = true
 
@@ -5221,7 +5221,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e749f6f01fe4196e9f5ac2491e18e4623271743ca64a2119252d19433717ff4c.apk"
 version = "1.6.0-r1"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-zstd-1.6.0-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-e749f6f01fe4196e9f5ac2491e18e4623271743ca64a2119252d19433717ff4c.apk"
 sha256 = "e749f6f01fe4196e9f5ac2491e18e4623271743ca64a2119252d19433717ff4c"
 verbatim = true
 
@@ -5354,7 +5354,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ed6fdb16f71f79f8eee35cedeab01fa67c5c2926a1af3fea55be350a8bb117a4.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-ffmpeg-libavformat-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-ed6fdb16f71f79f8eee35cedeab01fa67c5c2926a1af3fea55be350a8bb117a4.apk"
 sha256 = "ed6fdb16f71f79f8eee35cedeab01fa67c5c2926a1af3fea55be350a8bb117a4"
 verbatim = true
 
@@ -5396,7 +5396,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ef259d1d0c9488e9dd5591816c7f1f8c756870507a4192bee5da9185a23e8570.apk"
 version = "2.13.9-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-libxml2-dev-2.13.9-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-ef259d1d0c9488e9dd5591816c7f1f8c756870507a4192bee5da9185a23e8570.apk"
 sha256 = "ef259d1d0c9488e9dd5591816c7f1f8c756870507a4192bee5da9185a23e8570"
 verbatim = true
 
@@ -5410,7 +5410,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ef4c4688fa4360e7b544aa723374fb202af25ff662b0b6adef2cd34f03254c7b.apk"
 version = "3.14.10-r2"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-python3-3.14.10-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-ef4c4688fa4360e7b544aa723374fb202af25ff662b0b6adef2cd34f03254c7b.apk"
 sha256 = "ef4c4688fa4360e7b544aa723374fb202af25ff662b0b6adef2cd34f03254c7b"
 verbatim = true
 
@@ -5564,7 +5564,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-f6344485c6bde88611e8ce77c49ee12209de17468dedcca5e5fa767973bd6f37.apk"
 version = "2.10.0-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-expat-2.10.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-f6344485c6bde88611e8ce77c49ee12209de17468dedcca5e5fa767973bd6f37.apk"
 sha256 = "f6344485c6bde88611e8ce77c49ee12209de17468dedcca5e5fa767973bd6f37"
 verbatim = true
 
@@ -5606,14 +5606,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-f854b75592662f5cf4057386deda2af70b88cf24c688ab516c45bb08039534a4.apk"
 version = "3.5.10-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-libssl3-3.5.10-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-f854b75592662f5cf4057386deda2af70b88cf24c688ab516c45bb08039534a4.apk"
 sha256 = "f854b75592662f5cf4057386deda2af70b88cf24c688ab516c45bb08039534a4"
 verbatim = true
 
 [[artifact]]
 id = "sha256-f87bd15743beac714f6b64699e55d952065b5a697250571c8215b672714d1080.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-ffmpeg-libavfilter-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-f87bd15743beac714f6b64699e55d952065b5a697250571c8215b672714d1080.apk"
 sha256 = "f87bd15743beac714f6b64699e55d952065b5a697250571c8215b672714d1080"
 verbatim = true
 
@@ -5634,7 +5634,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-f8c39c2c1711317cbfc65e5559cdc27707229d6ee0c90ed02a05898f14de8922.apk"
 version = "8.1.4-r0"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-ffmpeg-libavutil-8.1.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-f8c39c2c1711317cbfc65e5559cdc27707229d6ee0c90ed02a05898f14de8922.apk"
 sha256 = "f8c39c2c1711317cbfc65e5559cdc27707229d6ee0c90ed02a05898f14de8922"
 verbatim = true
 
@@ -5753,7 +5753,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-feb240b33af4caf717d56c82536da57118ce42ed98cf7fa38374bc785aad0f80.apk"
 version = "2.13.9-r5"
-url = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/aarch64-libxml2-dev-2.13.9-r5.apk"
+url = "https://mirror.17166969.xyz/current/sha256-feb240b33af4caf717d56c82536da57118ce42ed98cf7fa38374bc785aad0f80.apk"
 sha256 = "feb240b33af4caf717d56c82536da57118ce42ed98cf7fa38374bc785aad0f80"
 verbatim = true
 
