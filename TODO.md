@@ -67,15 +67,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** L
 
-### STUF-127 · P2 · Move apk git consumers onto the owned-tools image's HTTPS git
-
-- **Area:** producers · git-build
-- **Where:** Consumer Dockerfiles that `apk add git`; fleet/policy/owned-tools-image.toml [packages.apk]
-- **Problem:** The owned-tools image v8 carries git-build release-3211f58, which has HTTPS on curl and rustls-ffi; its build smoke check runs `git ls-remote` over HTTPS on both architectures. `[packages.apk]` now maps git to it, so Alpine stages that install distribution git report a fixable owned-tool-substitution finding until the fixer moves them.
-- **Recommendation:** Run `uv run repomod fix --rule owned-tool-substitution` for the affected consumers, verify each consumer's CI, then close this ticket.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-128 · P2 · The owned-tools image lacks a pip/venv cpython, other Python minors and an sshd
 
 - **Area:** producers · owned-tools image
