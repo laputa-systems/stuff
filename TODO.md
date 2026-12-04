@@ -58,15 +58,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
-### STUF-116 · P2 · Owned-tool lookup cannot verify usr's gluon install
-
-- **Area:** Owned tools
-- **Where:** fleet/policy/owned-tools.toml:285-287 (record = "gluon"); repomod/which.py; usr tools/sync/installer.py install_gluon
-- **Problem:** meson, ninja and gluon-build resolve to usr's gluon release under ~/.local/share/gluon/current, but which.py reports unverified with 'no install record at /Users/josh/gluon': the record path is home-relative and usr writes no record file there, and no installer-manifest evidence matches. Agents are told to trust only owned, so they conclude meson is upstream and may reach for another install.
-- **Recommendation:** Point the gluon commands at evidence usr actually produces (the dl-owned installer manifest entry or a release record under ~/.local/share/gluon), add a which.py regression for a gluon-style current/releases layout, and confirm `which.py meson --json` reports owned on a synced host.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-117 · P2 · Musl-dynamic owned builds cannot run on glibc CI runners
 
 - **Area:** Owned tools

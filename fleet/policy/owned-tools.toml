@@ -300,9 +300,9 @@ git = { help = { source = "patches/owned-help.patch", test = "test/runtime.sh" }
 [producers."laputa-systems/gluon"]
 
 [producers."laputa-systems/gluon".commands]
-gluon-build = { help = { source = "owned-help.txt", test = "tests/help.py" }, record = "gluon" }
-meson = { help = { source = "owned-help.txt", test = "tests/help.py" }, record = "gluon" }
-ninja = { help = { source = "owned-help.txt", test = "tests/help.py" }, record = "gluon" }
+gluon-build = { help = { source = "owned-help.txt", test = "tests/help.py" } }
+meson = { help = { source = "owned-help.txt", test = "tests/help.py" } }
+ninja = { help = { source = "owned-help.txt", test = "tests/help.py" } }
 
 [producers."laputa-systems/jaq"]
 upstream = "01mf02/jaq"

@@ -457,6 +457,19 @@ def test_which_verifies_source_links_and_release_directories(
     binary.write_text("#!/bin/sh\nexit 9\n", encoding="utf-8")
     assert which("tool", catalog, policy, environ)["status"] == "unverified"
 
+    cache = home / ".local/share/buildlib/cache/gluon" / ("a" * 64)
+    cache.mkdir(parents=True)
+    meson = cache / "meson"
+    meson.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    meson.chmod(0o755)
+    current = home / ".local/share/gluon/current"
+    current.parent.mkdir(parents=True)
+    current.symlink_to(cache)
+    (managed / "tool").unlink()
+    (managed / "tool").symlink_to(current / "meson")
+    write_manifest(home, managed / "tool", cache)
+    assert which("tool", catalog, policy, environ)["status"] == "owned"
+
 
 def test_repository_policy_is_valid_and_catalogued() -> None:
     policy = load_owned_tools()
@@ -466,6 +479,13 @@ def test_repository_policy_is_valid_and_catalogued() -> None:
     assert {str(repo) for repo in policy.not_applicable} <= catalogued
     commands = [command.name for producer in policy.producers for command in producer.commands]
     assert len(commands) == len(set(commands))
+    gluon = policy.producer(RepoId.parse("laputa-systems/gluon"))
+    assert gluon is not None
+    assert {command.name: command.record for command in gluon.commands} == {
+        "gluon-build": None,
+        "meson": None,
+        "ninja": None,
+    }
     for repository in catalog.repositories:
         if policy.owned(repository.id) and owned_tools.needs_coverage(repository):
             declared = policy.producer(repository.id) is not None or policy.exemption(repository.id) is not None
