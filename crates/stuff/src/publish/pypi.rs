@@ -189,6 +189,7 @@ fn resolved_catalog(
     let mut catalog = parse_catalog(&text).map_err(map_mypypi)?;
     with_platform_restrictions(&mut catalog);
     with_undeclared_imports(&mut catalog);
+    with_skipped_imports(&mut catalog);
     Ok(catalog)
 }
 
@@ -286,6 +287,25 @@ fn with_undeclared_imports(catalog: &mut Catalog) {
         for (package, dependency, reason) in UNDECLARED_IMPORT_DEPENDENCIES {
             if entry.package.name == *package {
                 entry.validation.validate_incorrect_missing_deps.push(((*dependency).to_string(), (*reason).to_string()));
+            }
+        }
+    }
+}
+
+/// Wheels whose import needs a system library the validation host does not have, with the
+/// module to leave out of the import check and the reason. The wheel itself is complete: the
+/// library is a runtime requirement of whoever installs it.
+const SKIPPED_IMPORTS: &[(&str, &str, &str)] = &[(
+    "sounddevice",
+    "sounddevice",
+    "the pure-Python wheel binds the system PortAudio library, which no validation host provides; mlx-audio requires it",
+)];
+
+fn with_skipped_imports(catalog: &mut Catalog) {
+    for entry in &mut catalog.entries {
+        for (package, module, reason) in SKIPPED_IMPORTS {
+            if entry.package.name == *package {
+                entry.validation.validate_skip_imports.push(((*module).to_string(), (*reason).to_string()));
             }
         }
     }
@@ -625,6 +645,21 @@ mod tests {
             .iter()
             .map(|platform| Target::new("3.15", platform).unwrap())
             .collect()
+    }
+
+    #[test]
+    fn imports_needing_a_system_library_are_skipped_with_their_reason() {
+        let mut catalog = package_catalog(&[spec("sounddevice", "0.5.6"), spec("numpy", "2.5.5")]).unwrap();
+        with_skipped_imports(&mut catalog);
+        let skipped = |name: &str| {
+            let entry = catalog.entries.iter().find(|entry| entry.package.name == name).unwrap();
+            entry.validation.validate_skip_imports.clone()
+        };
+        let sounddevice = skipped("sounddevice");
+        assert_eq!(sounddevice.len(), 1);
+        assert_eq!(sounddevice[0].0, "sounddevice");
+        assert!(!sounddevice[0].1.is_empty());
+        assert!(skipped("numpy").is_empty());
     }
 
     #[test]
