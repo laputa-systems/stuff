@@ -340,10 +340,6 @@ reassess = "When git-build ships HTTPS support with a release smoke test (STUF-1
 reason = "The git install in docker/lab.Dockerfile is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
 reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
 
-[exempt."joshuarli/vpn".producers."laputa-systems/llvm-prebuilt-musl"]
-reason = "The owned clang in docker/lab.Dockerfile is musl-targeted: in apt/glibc stages ld.lld cannot find -lgcc_s and compiling against glibc headers yields undefined __isoc23_* symbols (reproduced in joshuarli/tm#49)."
-reassess = "When a glibc-targeted owned clang is published (STUF-126)."
-
 [exempt."joshuarli/vpn".producers."laputa-systems/python-build"]
 reason = "joshuarli/vpn's remaining Python install in docker/lab.Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
 reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
@@ -439,10 +435,6 @@ reassess = "When git-build ships HTTPS support with a release smoke test (STUF-1
 [exempt."laputa-systems/stuff".producers."laputa-systems/git-build"]
 reason = "The git install in docker/musl/Dockerfile, scripts/setup-dev is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
 reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
-
-[exempt."laputa-systems/stuff".producers."laputa-systems/llvm-prebuilt-musl"]
-reason = "The owned clang in scripts/setup-dev is musl-targeted: in apt/glibc stages ld.lld cannot find -lgcc_s and compiling against glibc headers yields undefined __isoc23_* symbols (reproduced in joshuarli/tm#49)."
-reassess = "When a glibc-targeted owned clang is published (STUF-126)."
 
 [exempt."laputa-systems/stuff".producers."laputa-systems/python-build"]
 reason = "laputa-systems/stuff's remaining Python install in .github/workflows/repomod-mutation-trial.yml, deploy/mypypi-linux.Dockerfile, docker/musl/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."

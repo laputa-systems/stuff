@@ -576,6 +576,53 @@ def test_cargo_fuzz_harness_has_no_missing_lock_but_a_library_still_does() -> No
     assert edge.resolution is Resolution.DECLARED_ONLY
 
 
+def test_cargo_fuzz_lock_mismatch_is_a_coverage_gap() -> None:
+    result = _extract(
+        {
+            "fuzz/Cargo.toml": (
+                "[package]\nname = \"app-fuzz\"\nversion = \"0.1.0\"\n\n"
+                "[package.metadata]\ncargo-fuzz = true\n\n"
+                "[dependencies]\nglobset = { package = \"app-globset\", path = \"../crates/globset\" }\n"
+                "libfuzzer-sys = \"0.4\"\n"
+            ),
+            "fuzz/Cargo.lock": _lock(
+                _package("app-fuzz", "0.1.0", dependencies=("globset", "libfuzzer-sys")),
+                _package("globset", "0.4.0"),
+                _package("libfuzzer-sys", "0.4.7", source="registry+https://github.com/rust-lang/crates.io-index"),
+            ),
+            "lib/Cargo.toml": (
+                "[package]\nname = \"lib\"\nversion = \"0.2.0\"\n\n"
+                "[dependencies]\nserde = \"1\"\n"
+            ),
+            "lib/Cargo.lock": _lock(_package("serde", "1.0.0", source="registry+https://github.com/rust-lang/crates.io-index")),
+        }
+    )
+
+    assert [(issue.kind, issue.path) for issue in result.issues] == [
+        (CoverageKind.MISSING_LOCK, "fuzz/Cargo.toml"),
+        (CoverageKind.LOCK_MISMATCH, "lib/Cargo.toml"),
+    ]
+    assert [issue.severity for issue in result.issues] == ["gap", "error"]
+
+
+def test_cargo_template_package_name_is_a_dynamic_value_not_a_lock_mismatch() -> None:
+    result = _extract(
+        {
+            "Cargo.toml": '[workspace]\nmembers = ["template"]\n',
+            "Cargo.lock": _lock(_package("framework", "0.1.0")),
+            "template/Cargo.toml": (
+                "[package]\nname = \"test-<test_name>\"\nversion = \"0.1.0\"\n\n"
+                "[dependencies]\nframework = { path = \"../framework\" }\n"
+            ),
+        }
+    )
+
+    assert [(issue.kind, issue.path) for issue in result.issues] == [
+        (CoverageKind.DYNAMIC_VALUE, "template/Cargo.toml")
+    ]
+    assert result.issues[0].severity == "gap"
+
+
 def test_malformed_inputs_are_parse_errors() -> None:
     result = _extract(
         {

@@ -163,3 +163,14 @@ def test_a_flaky_source_is_retried_and_a_missing_one_is_not(monkeypatch: pytest.
     with pytest.raises(urllib.error.HTTPError):
         alpine_apks.serves("https://x.example/c.apk", pause=pauses.append)
     assert len(calls) == 3 + 1 + 4
+
+
+def test_a_v3_24_pin_is_recovered_from_the_chromium_build_apk_release() -> None:
+    pin = ApkPin(SHA_A, f"{CDN}glib-2.88.1-r1.apk", "2.88.1-r1")
+    other = ApkPin(SHA_B, "https://dl-cdn.alpinelinux.org/alpine/v3.23/main/x86_64/glib-2.86.0-r0.apk", "2.86.0-r0")
+    release = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/"
+    resolved, lost = alpine_apks.resolve(
+        [pin, other], "https://mirror.example/current/", {f"{release}x86_64-glib-2.88.1-r1.apk"}.__contains__
+    )
+    assert resolved == [(pin, f"{release}x86_64-glib-2.88.1-r1.apk")]
+    assert lost == [other]

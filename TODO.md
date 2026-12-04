@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 154
+Next: 155
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -67,14 +67,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-126 · P2 · llvm-prebuilt-musl ships no glibc-targeted compiler for apt stages
+### STUF-126 · P2 · Move apt/glibc stages that keep a distribution compiler to musl
 
-- **Area:** producers · llvm-prebuilt-musl
-- **Where:** laputa-systems/llvm-prebuilt-musl release targets; glibc Dockerfiles and apt stages across the fleet
-- **Problem:** The owned clang and mold are musl-targeted. When they replace `gcc`/`build-essential` in a Debian or Ubuntu stage, ld.lld cannot find `-lgcc_s` for Rust host build scripts, and compiling against glibc headers produces undefined `__isoc23_*` symbols (reproduced in joshuarli/tm#49). Those stages therefore keep the distribution compiler under reasoned owned-tool-substitution exemptions.
-- **Recommendation:** Publish a glibc-targeted clang (and linker) from an owned producer, with a release check that compiles a glibc C program and links a Rust host build script, then drop the affected exemptions.
+- **Area:** fleet · musl migration
+- **Where:** fleet/policy/owned-substitutes.toml llvm-prebuilt-musl and mold exemptions; joshuarli/ctrs and joshuarli/img scripts/setup-dev; laputa-systems/xsh dev/verify/aeneas/extract.Dockerfile
+- **Problem:** The owned clang and mold target musl. Debian and Ubuntu stages that kept gcc/build-essential because of it (ld.lld cannot find -lgcc_s for glibc Rust host build scripts; glibc headers give undefined __isoc23_* symbols, joshuarli/tm#49) hold owned-tool-substitution exemptions. The owner's direction is to eliminate glibc toolchains, not to publish a glibc-targeted clang. Done: joshuarli/vpn lab image moved to Alpine (vpn#1) and stuff scripts/setup-dev builds with a musl-hosted Rust toolchain and the owned clang; both exemptions are dropped. Remaining: ctrs, img (llvm and mold) and xsh PRs in flight. Exemptions that cite STUF-126 for other reasons (crabc mold, ghostty, play, ffmpeg-build, laputa, node-build) are not glibc stages and need their reassess text pointed at their real blockers.
+- **Recommendation:** Move each remaining apt stage to musl: an Alpine base with the owned toolchain for Dockerfiles; on Debian/Ubuntu dev hosts, a musl-hosted rustup toolchain, Debian's musl loader, musl headers from the pinned musl release, cc wrappers over the owned clang and a libgcc_s.so.1 linked from the owned libunwind (stuff scripts/setup-dev is the reference). Drop each exemption when its PR merges. LLVM-3 tracks shipping musl headers in the producer so the header and libgcc_s workarounds can go.
 - **Fix with:** none
-- **Effort:** L
+- **Effort:** M
 
 ### STUF-127 · P2 · git-build omits HTTPS, so HTTPS-fetching stages keep distribution git
 
@@ -97,9 +97,9 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-129 · P2 · Owned cmake and gluon assets are not wired into every runner stage
 
 - **Area:** producers · cmake-build, gluon
-- **Where:** brew and apt stages in joshuarli/crabc, joshuarli/ghostty, joshuarli/img, joshuarli/kache, laputa-systems/asterinas and laputa-systems/ffmpeg-build
-- **Problem:** cmake-build and gluon publish musl and darwin assets, but those stages acquire CMake and Meson/Ninja from the distribution because no verified `.github/tools.lock.json` and `buildlib/setup` step exists for them yet. They carry reasoned owned-tool-substitution exemptions in the meantime.
-- **Recommendation:** For each stage, add a buildlib setup step with producer-verified pins, verify the tool runs on that runner, and remove the corresponding exemption.
+- **Where:** Wiring is done in joshuarli/kache (merged, #208) and open in joshuarli/crabc#15, joshuarli/img#33, laputa-systems/ffmpeg-build#96, laputa-systems/asterinas#4 and joshuarli/ghostty branch `lane/owned-cmake-gluon` (that repo forbids PRs, so the owner applies the branch). Remaining: joshuarli/ghostty `dist/linux/install-build-deps.sh`.
+- **Problem:** Each stage now acquires cmake or gluon from an owned release (buildlib setup with the fleet-approved lock pins on runners; the owned-tools image in Dockerfiles). The exemptions are still in `fleet/policy/owned-substitutes.toml` until the changes reach default branches; the stuff branch `lane/owned-cmake-gluon` removes all seven and passes lint against each change's checkout. ghostty's `dist/linux/install-build-deps.sh` (shared by the Linux x86_64 job and the aarch64 `docker run` build) still installs cmake and ninja with apk; the lint rule does not scan `dist/`.
+- **Recommendation:** Merge the four PRs and apply the ghostty branch, then fast-forward the stuff branch `lane/owned-cmake-gluon` (exemption removals) to main and re-run `repomod lint --rule owned-tool-substitution`. Move ghostty's `dist/linux/install-build-deps.sh` to the owned tools, then close this ticket.
 - **Fix with:** none
 - **Effort:** M
 
@@ -111,15 +111,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Run one tunnel instance per reader. Moving a forward means restarting the current tunnel or reloading Caddy onto new ports, and either closes live connections, so stage it: start a second tunnel on new local ports, add them as further standby upstreams in one planned reload window, then drop the shared tunnel.
 - **Fix with:** none
 - **Effort:** S
-
-### STUF-142 · P2 · Inventory extraction errors block four repositories in upgrade ordering
-
-- **Area:** dependency inventory
-- **Where:** fleet/dependencies/v1/; repomod/dependencies/adapters/python.py, cargo.py, javascript.py
-- **Problem:** The committed upgrade graph reports extraction errors for four repositories. Big-pile-of-zig has 28 errors beginning with pip hash options in its WebSocket tests. The rg fork and Asterinas each have a Cargo manifest and lock mismatch in a fuzz or template tree. Turso has 77 extraction errors beginning in its benchmark package-lock. The catalog now excludes Aincrad2, so its earlier npm parse finding is unverified at the current tip.
-- **Recommendation:** Accept pip hash options. Represent fuzz and template lock mismatches as coverage gaps when those manifests are outside the build. Fix the unresolved Turso package-lock errors. Recheck Aincrad2's lock before returning it to the managed fleet.
-- **Fix with:** root-cause
-- **Effort:** M
 
 ### STUF-147 · P2 · Finish the live native host naming cutover
 
@@ -139,21 +130,21 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** gardening
 - **Effort:** M
 
-### STUF-152 · P2 · Keep transient registry URLs out of native Cargo package locks
-
-- **Area:** Cargo publication
-- **Where:** crates/stuff/src/publish/cargo/run.rs (CargoPublishCommand::run); fleet Cargo generation 64957aea0151a4b0fa2e5f1b
-- **Problem:** The private laputa-rustls-graviola 0.4.0 archive differs from the qualified crates.io archive solely in Cargo.lock. Its laputa-graviola entry names the publisher’s ephemeral loopback sparse index. Packing the dependency and dependent in one publication can therefore vary the archive checksum and leave a standalone lock referencing an unavailable server.
-- **Recommendation:** Add a two-crate publication regression with a path dependency carrying a registry version. Produce a package lock with a stable consumer-visible source and verify the resulting archive bytes across two fresh fixture servers. Preserve existing immutable records.
-- **Fix with:** root-cause
-- **Effort:** M
-
 ### STUF-153 · P2 · PyPI mirror cannot serve packages without musl or cp315 wheels
 
 - **Area:** registries · pypi
 - **Where:** crates/stuff/src/publish/pypi.rs (SUPPORTED_PLATFORMS, --allow-sdist); repomod/mirror.py
 - **Problem:** `stuff publish pypi` requires a prebuilt wheel for every supported target (linux-musl-x86_64, linux-musl-aarch64, macos-arm64) unless --allow-sdist is passed, so `repomod deps mirror` fails on every locked version upstream ships only as glibc, cp<315 or macOS wheels. On 2026-12-04 that left cohere-melody 0.15.3, llguidance 1.9.1, matplotlib 3.11.2, numpy 2.3.5, opencv-python 5.1.0.95, mlx and mlx-metal 0.32.4, mlx-audio 0.6.7, onnxruntime 1.32.0, magika 1.0.3, markitdown 0.1.9, sentencepiece 0.2.3 and pydantic-core 2.46.5 (with pydantic 2.13.5) unmirrored, so repositories whose locks need them cannot lock against the stuff index alone. Each failure also costs the mirror a full per-package publish attempt on every run.
 - **Recommendation:** Decide per package between building musl wheels from source (--allow-sdist, or a python-build wheel lane) and a per-package target restriction (catalog `platforms`, for macOS-only packages such as mlx) that spec publishes can express. Then rerun `repomod deps mirror` and confirm `pypi: N missing` drops to the packages with a recorded reason.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-154 · P2 · Native Cargo publishes leak the loopback index through registry dependencies
+
+- **Area:** registries · cargo
+- **Where:** crates/stuff/src/publish/cargo/run.rs, server.rs, lock.rs
+- **Problem:** A dependency declared with `registry = "<the registry being published to>"` packs `registry-index = "sparse+http://127.0.0.1:<port>/index/"` into the packaged Cargo.toml and the same URL into Cargo.lock, so the archive checksum varies per run and the crate names a server that no longer exists. Reproduced with the `a_native_crate_depending_on_a_published_native_crate` setup after STUF-152 fixed the crates.io patch case.
+- **Recommendation:** Serve the registry being published to under its own distinguishable index path, rewrite that source in the packaged Cargo.toml and Cargo.lock to the public registry URL (as STUF-152 did for crates.io patches in lock.rs), and extend the two-server byte-identity regression to a registry dependency.
 - **Fix with:** none
 - **Effort:** M
 
@@ -184,32 +175,23 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-98 · P3 · Deslop deploy/: maintenance scripts
+### STUF-98 · P3 · Decide fate of unwired deploy/ scripts
 
 - **Area:** Needs owner · deploy
 - **Where:** deploy/ maintenance scripts, store helpers and smoke checks
-- **Problem:** Deferred: the generic maintenance scripts (R2 pull, put and gc, store copy, fake S3, smoke checks) share one tree and have no diagnosis.
-- **Recommendation:** Diagnose first, then Types, Tests and Dead code; accept with `make test-r2`, `make test-publish-lock`, `make test-store-copy`, `make pipecheck`; live checks (`make test-r2-live`, `make smoke-deployed`, deployments) stay opt-in.
+- **Problem:** The R2, store-copy and fake S3 helpers were deslopped (shared loader, typed fixtures, pinned helper tests); three scripts still have no caller in the Makefile, docs or CI and need an owner decision: deploy/test-oci-import.sh, deploy/test-oci-stuff.sh, and deploy/ingest-npm-fleet.sh with deploy/npm-fleet.txt (superseded by fleet-ingest.sh --npm?).
+- **Recommendation:** Wire each into a make target or delete it; confirm with the owner first. make test-r2-live and make smoke-deployed remain opt-in and unrun.
 - **Fix with:** deslop
-- **Effort:** L
+- **Effort:** S
 
-### STUF-115 · P3 · Verify repomod mutation scope beyond the six protected decisions
+### STUF-115 · P3 · Verify repomod mutation scope beyond the eight protected decisions
 
 - **Area:** Fleet tests
 - **Where:** tests/repomod/mutation_gate.py; .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects checkout refusal, upstream fetch, workflow matrix, snapshot entry, fixer publication and checkout path decisions (the last added with a negative control); the snapshot beyond entries, the rest of the catalog, and policy decisions and whole-file scope are unverified, so the hosted workflow runs only on its trial branch and is not registered for retention.
-- **Recommendation:** Choose the next bounded decision set (snapshot or policy; catalog loading and `_validate_checkout_collisions` remain), add its witness tests and shard, prove it with a negative control, and only then decide whether to register the workflow in fleet/policy/retention.toml.
+- **Problem:** The mutation check protects checkout refusal, upstream fetch, workflow matrix, snapshot entry, fixer publication, checkout path, catalog loading and policy selection decisions (each of the last three added with negative controls); the snapshot beyond entries, the catalog writers, the ignored-rule filtering in lint and fix, and whole-file scope are unverified, so the hosted workflow runs only on its trial branch, its two new shards have not run on a hosted runner, and it is not registered for retention.
+- **Recommendation:** Choose the next bounded decision set (the snapshot beyond entries, the catalog writers, or the ignored-rule filtering in `lint_repositories` and fix), add its witness tests and shard, prove it with a negative control, run the shards on the hosted runners, and only then decide whether to register the workflow in fleet/policy/retention.toml.
 - **Fix with:** test-audit
 - **Effort:** M
-
-### STUF-120 · P3 · buildlib-run does not refuse macOS older than 27 for python-build's cpython
-
-- **Area:** producers · python-build
-- **Where:** laputa-systems/buildlib bootstrap/buildlib-run (bootstrap/python.lock aarch64-apple-darwin entry); docs/tools.md
-- **Problem:** python-build's aarch64-apple-darwin cpython records LC_BUILD_VERSION minos 27.0 in every Mach-O and crashes at startup (exit 139) on macOS 15, with no message naming the OS requirement (buildlib#35). The floor stays 27: the fleet's platform decision of 2026-11-29 makes macOS 27 the only supported macOS. python-build now records minos for every Mach-O in the archive validation report (laputa-systems/python-build#42; the archive check already asserted it equals 27.0). What remains is that buildlib's bootstrap/buildlib-run starts the cpython on any Darwin arm64 host without checking the macOS version.
-- **Recommendation:** In buildlib bootstrap/buildlib-run, on Darwin refuse a macOS older than 27.0 (sw_vers -productVersion) before starting python-build's cpython, with an error that names the requirement and the xcode-27 runner label. Close this ticket when that lands.
-- **Fix with:** none
-- **Effort:** S
 
 ### STUF-123 · P3 · Decide whether python-build should publish CPython 3.11-3.14 now that no fleet consumer pins an older minor
 
@@ -245,5 +227,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The provenance-verified macOS installation exited 2 for bctl --version in a pseudoterminal and under capture. The producer's backlog tool rejects the existing Status field in BCTL-44, so this finding is recorded here.
 - **Recommendation:** Implement both `--version` and the `version` subcommand. Show the same maintainer footer once in both terminal responses. Preserve the existing redirected and structured version formats. Keep `-v` as an alias only where it already means version, and preserve verbose or other meanings elsewhere. Test both required forms on a PTY and under capture. Move the record to the producer backlog when it validates.
 - **Fix with:** none
+- **Effort:** S
+
+### STUF-142 · P3 · Aincrad2 lock is unverified after inventory extraction fixes
+
+- **Area:** dependency inventory
+- **Where:** fleet/dependencies/v1/; joshuarli/aincrad2
+- **Problem:** The extraction errors for big-pile-of-zig (pip hash options), the rg fork and Asterinas (fuzz and template lock mismatches), and Turso (package-lock links, omitted optional dependencies, uv workspace members) are fixed and those four repositories are now partial, so upgrade ordering no longer skips them. The catalog excludes Aincrad2, so its stale failed inventory entry (npm package-lock parse errors at an old tip) is unverified.
+- **Recommendation:** Recheck Aincrad2's package-lock and its inventory entry before returning it to the managed fleet, then close this ticket.
+- **Fix with:** root-cause
 - **Effort:** S
 

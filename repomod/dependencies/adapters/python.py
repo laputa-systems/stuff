@@ -316,10 +316,23 @@ def _cover(directory: str, roots: Mapping[str, Mapping[str, Any]]) -> str | None
         return None
     root = max(candidates, key=len)
     workspace = _workspace_table(roots[root])
+    members = workspace.get("members") if workspace is not None else None
+    # uv treats a project under a workspace root that is not a listed member as standalone.
+    if isinstance(members, list) and not _member(directory, root, members):
+        return None
     excluded = workspace.get("exclude") if workspace is not None else None
     if isinstance(excluded, list) and _excluded(directory, root, excluded):
         return None
     return root
+
+
+def _member(directory: str, root: str, patterns: Sequence[object]) -> bool:
+    relative = directory if root == "." else directory[len(root) + 1 :]
+    return any(
+        isinstance(pattern, str)
+        and PurePosixPath(relative).full_match(pattern.rstrip("/").removeprefix("./"))
+        for pattern in patterns
+    )
 
 
 def _excluded(directory: str, root: str, patterns: Sequence[object]) -> bool:
@@ -528,14 +541,40 @@ def _parse_requirement_list(
     return requirements
 
 
+_REQUIREMENT_OPTION = re.compile(r"\s--?[A-Za-z]")
+
+
+def _logical_requirement_lines(text: str) -> list[tuple[int, str]]:
+    """Join backslash continuations, keeping the first physical line number."""
+    logical: list[tuple[int, str]] = []
+    pending: list[str] = []
+    start = 0
+    for number, raw in enumerate(text.splitlines(), start=1):
+        if not pending:
+            start = number
+        if raw.endswith("\\"):
+            pending.append(raw[:-1])
+            continue
+        pending.append(raw)
+        logical.append((start, " ".join(pending)))
+        pending = []
+    if pending:
+        logical.append((start, " ".join(pending)))
+    return logical
+
+
 def _parse_requirements(
     path: str, text: str, vendored: bool, issues: list[Issue]
 ) -> tuple[_TextRequirement, ...]:
     requirements: list[_TextRequirement] = []
-    for number, raw in enumerate(text.splitlines(), start=1):
+    for number, raw in _logical_requirement_lines(text):
         line = raw.split("#", 1)[0].strip()
         if not line or line.startswith("-"):
             continue
+        # Per-requirement options such as --hash=sha256:... are not part of the requirement.
+        option = _REQUIREMENT_OPTION.search(line)
+        if option is not None:
+            line = line[: option.start()].rstrip()
         try:
             requirement = Requirement(line)
         except InvalidRequirement as error:

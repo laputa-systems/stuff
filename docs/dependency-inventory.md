@@ -400,8 +400,15 @@ the original render target.
 - A Cargo manifest whose package is locked as a path package by another lock in the same
   repository, such as a vendored crate excluded from the workspace, resolves through that lock
   instead of reporting `missing_lock`. A cargo-fuzz harness with `[package.metadata] cargo-fuzz =
-  true` is development-only and does not report `missing_lock` either. Other lockless manifests
-  still do.
+  true` is development-only and does not report `missing_lock` either, and a stale fuzz lock that
+  does not resolve its declarations is a `missing_lock` gap rather than a `lock_mismatch` error.
+  A manifest whose package name is a template placeholder such as `test-<test_name>` is a
+  `dynamic_value` gap, not a lock mismatch. Other lockless manifests still do.
+- A `pyproject.toml` under a uv workspace root is a member only when `members` lists its
+  directory; any other project is standalone and reads its own `uv.lock`. Requirements files
+  accept per-requirement pip options such as `--hash=sha256:...`, including backslash
+  continuations; the options are not recorded. An npm `optionalDependencies` entry that the
+  package-lock omits stays a declared-only edge instead of a parse error.
 - The dashboard caps consumers at 20 per package and transitive expansion at 8 per direct edge
   for size. Use `why`, `report --json`, or `diff --json` for complete data.
 
