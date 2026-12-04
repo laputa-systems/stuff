@@ -851,13 +851,6 @@ sha256 = "20cc47b76b82e9424a35ecc4fdd7bd904ef49ada1684214910fae31bc0cab737"
 verbatim = true
 
 [[artifact]]
-id = "sha256-215db8e15b0de1bd9686710438904da9b23fa75770cebba58ec9a863caced94d.apk"
-version = "8.1.3-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/ffmpeg-libswscale-8.1.3-r0.apk"
-sha256 = "215db8e15b0de1bd9686710438904da9b23fa75770cebba58ec9a863caced94d"
-verbatim = true
-
-[[artifact]]
 id = "sha256-216656cd6d981737ac692e05584a9cce3053f294f61426a321148c508da17e19.apk"
 version = "2.23.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libva-dev-2.23.0-r0.apk"

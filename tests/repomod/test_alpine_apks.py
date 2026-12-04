@@ -126,3 +126,40 @@ def test_an_unparseable_lock_that_mentions_alpine_stops_collection(tmp_path: Pat
 def test_a_url_that_could_break_the_generated_toml_is_not_a_pin() -> None:
     document = {"sha256": SHA_A, "url": f'{CDN}musl-1.2.6-r0"\nurl = "x.apk'}
     assert list(alpine_apks.pins_in(document)) == []
+
+
+def test_a_flaky_source_is_retried_and_a_missing_one_is_not(monkeypatch: pytest.MonkeyPatch) -> None:
+    import email.message
+    import urllib.error
+    import urllib.request
+
+    statuses = [503, 503, 200]
+    calls: list[str] = []
+
+    class Response:
+        def __init__(self, status: int) -> None:
+            self.status = status
+
+        def __enter__(self) -> Response:
+            return self
+
+        def __exit__(self, *_: object) -> None:
+            return None
+
+    def answer(request: urllib.request.Request, timeout: float) -> Response:
+        calls.append(request.full_url)
+        status = statuses.pop(0)
+        if status != 200:
+            raise urllib.error.HTTPError(request.full_url, status, "x", email.message.Message(), None)
+        return Response(status)
+
+    monkeypatch.setattr(urllib.request, "urlopen", answer)
+    pauses: list[float] = []
+    assert alpine_apks.serves("https://x.example/a.apk", pause=pauses.append)
+    assert pauses == [1.0, 2.0]
+    statuses[:] = [404]
+    assert not alpine_apks.serves("https://x.example/b.apk", pause=pauses.append)
+    statuses[:] = [503] * 4
+    with pytest.raises(urllib.error.HTTPError):
+        alpine_apks.serves("https://x.example/c.apk", pause=pauses.append)
+    assert len(calls) == 3 + 1 + 4

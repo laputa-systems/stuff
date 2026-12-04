@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable, Iterator
@@ -123,16 +124,27 @@ def sources(pin: ApkPin, mirror: str) -> tuple[str, ...]:
     return (pin.mirror_url(mirror), *(f"{store}{pin.sha256}" for store in _DIGEST_STORES), pin.url)
 
 
-def serves(url: str) -> bool:
+def serves(url: str, *, attempts: int = 4, pause: Callable[[float], None] = time.sleep) -> bool:
+    """Whether `url` answers a HEAD with 200; 403, 404 and 410 mean no.
+
+    Throttling, server errors and connection failures are retried with doubling pauses and
+    raised once the attempts run out, so a flaky source never reads as a lost pin.
+    """
     request = urllib.request.Request(url, method="HEAD")
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            status = cast(int, response.status)
-    except urllib.error.HTTPError as error:
-        if error.code in (403, 404, 410):
-            return False
-        raise
-    return status == 200
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return cast(int, response.status) == 200
+        except urllib.error.HTTPError as error:
+            if error.code in (403, 404, 410):
+                return False
+            if (error.code not in (408, 429) and error.code < 500) or attempt == attempts - 1:
+                raise
+        except urllib.error.URLError:
+            if attempt == attempts - 1:
+                raise
+        pause(2.0**attempt)
+    raise AssertionError("attempts must be positive")
 
 
 def resolve(
