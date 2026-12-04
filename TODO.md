@@ -121,15 +121,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** root-cause
 - **Effort:** M
 
-### STUF-143 · P2 · manganese has no default-branch CI until its PR merges
-
-- **Area:** fleet CI / owned TLS forks
-- **Where:** `laputa-systems/manganese`
-- **Problem:** rustls and webpki already run fleet `ci` and `lint` workflows on PRs and pushes to their default branches (repomod fix PRs merged 2026-12-01; latest main runs are green), so the baseline's `missing` classification for them is stale and a refreshed baseline should qualify them. manganese had no workflows. laputa-systems/manganese#1 adds `ci` (`make test-ci`: `cargo test` of cert-verify on the owned webpki and tls-client on the owned rustls) and `lint` (`make lint`, shellcheck), both green. The repository does not allow auto-merge, so the PR waits for the owner.
-- **Recommendation:** Merge laputa-systems/manganese#1, then close this ticket and refresh the dependency baseline so rustls, webpki and manganese report a default-branch CI result.
-- **Fix with:** green
-- **Effort:** S
-
 ### STUF-147 · P2 · Finish the live native host naming cutover
 
 - **Area:** Native host · naming
