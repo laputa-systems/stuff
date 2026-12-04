@@ -248,10 +248,6 @@ reassess = "When the fork builds its own release artifacts."
 reason = "The mold install in compat/allocator/Dockerfile.x86_64, docker/Dockerfile.aarch64 links a musl/upstream-baseline stage that cannot consume the owned release without rebaselining recorded inputs."
 reassess = "When that stage is rebaselined on the owned linker (STUF-126)."
 
-[exempt."joshuarli/crabc".producers."laputa-systems/cmake-build"]
-reason = "CMake in compat/allocator/Dockerfile.x86_64 is acquired from the distribution on this runner; cmake-build publishes musl and darwin assets but the stage is not yet wired through buildlib.setup with a verified lock (STUF-129)."
-reassess = "When the stage acquires cmake through buildlib.setup with a verified lock (STUF-129)."
-
 [exempt."joshuarli/crabc".producers."laputa-systems/python-build"]
 reason = "joshuarli/crabc's remaining Python install in compat/allocator/Dockerfile.x86_64, crt/Dockerfile.x86_64, docker/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
 reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
@@ -264,14 +260,6 @@ reassess = "When a glibc-targeted owned clang exists and the owned-tools image m
 reason = "Node in scripts/setup-dev keeps the distribution package because node-build ships Node 26 without npm/Corepack by product decision."
 reassess = "When node-build ships npm or Corepack."
 
-[exempt."joshuarli/ghostty".producers."laputa-systems/cmake-build"]
-reason = "CMake in .github/workflows/release.yml is acquired from the distribution on this runner; cmake-build publishes musl and darwin assets but the stage is not yet wired through buildlib.setup with a verified lock (STUF-129)."
-reassess = "When the stage acquires cmake through buildlib.setup with a verified lock (STUF-129)."
-
-[exempt."joshuarli/ghostty".producers."laputa-systems/gluon"]
-reason = "The Meson/Ninja install in .github/workflows/release.yml runs on a runner or baseline where the owned gluon asset cannot be acquired without changing pinned build inputs (STUF-129)."
-reassess = "When a matching gluon asset is wired through buildlib.setup for that runner (STUF-129)."
-
 [exempt."joshuarli/ghostty".producers."laputa-systems/llvm-prebuilt-musl"]
 reason = "The Alpine release jobs still install clang from apk. A verified fix exists on branch lane/ot7-owned-tools at ae86acd0f, but that repo forbids PRs, so the owner must apply it. Reassess when the branch is applied."
 reassess = "When a glibc-targeted owned clang is published (STUF-126)."
@@ -279,10 +267,6 @@ reassess = "When a glibc-targeted owned clang is published (STUF-126)."
 [exempt."joshuarli/img".producers."joshuarli/mold"]
 reason = "The mold install in scripts/setup-dev links a musl/upstream-baseline stage that cannot consume the owned release without rebaselining recorded inputs."
 reassess = "When that stage is rebaselined on the owned linker (STUF-126)."
-
-[exempt."joshuarli/img".producers."laputa-systems/cmake-build"]
-reason = "CMake in .github/workflows/ci.yml, .github/workflows/release.yml, scripts/setup-dev is acquired from the distribution on this runner; cmake-build publishes musl and darwin assets but the stage is not yet wired through buildlib.setup with a verified lock (STUF-129)."
-reassess = "When the stage acquires cmake through buildlib.setup with a verified lock (STUF-129)."
 
 [exempt."joshuarli/img".producers."laputa-systems/llvm-prebuilt-musl"]
 reason = "The apt branch of scripts/setup-dev cannot use the musl-targeted clang (ld.lld cannot find -lgcc_s and glibc headers yield undefined __isoc23_* symbols, reproduced in joshuarli/tm#49), and the apk build-base packages carry headers and libc dev files the owned-tools image deliberately does not map."
@@ -311,10 +295,6 @@ reassess = "When python-build publishes the pinned minor with pip/venv and a loa
 [exempt."joshuarli/vpn".producers."laputa-systems/python-build"]
 reason = "joshuarli/vpn's remaining Python install in docker/lab.Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
 reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
-
-[exempt."laputa-systems/asterinas".producers."laputa-systems/gluon"]
-reason = "The Meson/Ninja install in osdk/tools/docker/Dockerfile runs on a runner or baseline where the owned gluon asset cannot be acquired without changing pinned build inputs (STUF-129)."
-reassess = "When a matching gluon asset is wired through buildlib.setup for that runner (STUF-129)."
 
 [exempt."laputa-systems/asterinas".producers."laputa-systems/jaq"]
 reason = "The jq install in tools/dev_env/docker/kernel-dev/Dockerfile runs on a glibc host where the musl jaq binary from the owned-tools image cannot execute without a pinned loader (STUF-117)."
