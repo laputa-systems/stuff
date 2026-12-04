@@ -162,7 +162,7 @@ tansu = { help = { source = "src/main.rs", test = "tests/cli_help.rs" } }
 [producers."joshuarli/toolbox"]
 
 [producers."joshuarli/toolbox".commands]
-tool = { gap = "primary help does not print the owned-tool footer yet" }
+tool = { help = { source = "src/tool/help.py", test = "tests/test_cli.py" } }
 
 [producers."joshuarli/usr"]
 installer = "tools/sync/installer.py"
