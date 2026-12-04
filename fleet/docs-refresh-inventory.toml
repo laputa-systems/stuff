@@ -1,17 +1,74 @@
 schema = 1
 
 [campaign]
+completion_action = "delete this inventory and record completion in docs/roadmap.md"
 name = "fleet-docs-refresh"
 temporary = true
-completion_action = "delete this inventory and record completion in docs/roadmap.md"
+
+[repo."joshuarli/agentctl"]
+catalog_state = "ignored"
+checkout_clean = true
+checkout_head = "fd3108b2a1cd"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+receipt = "absent"
+remote_state = "present"
+tags = ["app", "javascript", "typescript"]
+visibility = "private"
+
+[repo."joshuarli/aincrad2"]
+catalog_state = "ignored"
+checkout_clean = true
+checkout_head = "8e2e65978fb7"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+receipt = "absent"
+remote_state = "present"
+tags = ["app", "rust", "typescript"]
+visibility = "private"
+
+[repo."joshuarli/aincrad3"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["app"]
+visibility = "private"
+
+[repo."joshuarli/alembic-ornaments"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
+[repo."joshuarli/async-tar"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "error"
+tags = ["library", "rust"]
+visibility = "unknown"
 
 [repo."joshuarli/bctl"]
+baseline_candidate_files = 519
+baseline_link_errors = 33
+baseline_source_head = "5d02d75c7753"
 catalog_state = "active"
 checkout_clean = true
 checkout_head = "5d02d75c7753"
 evaluation = "pending"
+evidence = ["git -C ~/repos/bctl notes --ref=docs-refresh show 5d02d75c775332ea2749d1699b693319ecf6eb2d"]
 maintenance = "pending"
-next = "unclaimed; assign one repository per worker lane"
+next = "unclaimed; use the existing discovery receipt and continue claim review"
 receipt = "present"
 remote_state = "present"
 tags = ["tool", "rust", "typescript"]
@@ -45,16 +102,57 @@ remote_state = "present"
 tags = ["app", "cloudflare", "typescript"]
 visibility = "public"
 
+[repo."joshuarli/boxes"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "private"
+
 [repo."joshuarli/bt"]
+baseline_candidate_files = 16
+baseline_link_errors = 0
+baseline_source_head = "2e06678b40ef"
 catalog_state = "active"
 checkout_clean = true
 checkout_head = "2e06678b40ef"
 evaluation = "pending"
+evidence = ["git -C ~/repos/bt notes --ref=docs-refresh show 2e06678b40ef2fe9330a2f364a77660253dea67c"]
 maintenance = "pending"
-next = "unclaimed; assign one repository per worker lane"
+next = "unclaimed; use the existing discovery receipt and continue claim review"
 receipt = "present"
 remote_state = "present"
 tags = ["library", "tool", "rust", "go"]
+visibility = "private"
+
+[repo."joshuarli/bun-musl-static"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "archived"
+tags = ["build"]
+visibility = "public"
+
+[repo."joshuarli/cashmoney"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "private"
+
+[repo."joshuarli/cooking-issues"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
 visibility = "private"
 
 [repo."joshuarli/crabc"]
@@ -85,6 +183,16 @@ remote_state = "present"
 tags = ["tool", "rust"]
 visibility = "public"
 
+[repo."joshuarli/darkhttpd"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "error"
+tags = ["tool"]
+visibility = "unknown"
+
 [repo."joshuarli/defuddle-rs"]
 baseline_candidate_files = 359
 baseline_link_errors = 4
@@ -100,12 +208,16 @@ tags = ["library", "tool", "rust"]
 visibility = "public"
 
 [repo."joshuarli/discover"]
+baseline_candidate_files = 235
+baseline_link_errors = 1
+baseline_source_head = "7c9b09e8319f"
 catalog_state = "active"
 checkout_clean = true
 checkout_head = "7c9b09e8319f"
 evaluation = "pending"
+evidence = ["git -C ~/repos/discover notes --ref=docs-refresh show 7c9b09e8319fb4270bec4187a64e87d22a7e7dad"]
 maintenance = "pending"
-next = "unclaimed; assign one repository per worker lane"
+next = "unclaimed; use the existing discovery receipt and continue claim review"
 receipt = "present"
 remote_state = "present"
 tags = ["app", "typescript"]
@@ -123,6 +235,43 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["extension", "typescript"]
+visibility = "public"
+
+[repo."joshuarli/finances"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "private"
+
+[repo."joshuarli/gcsf"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["tool"]
+visibility = "public"
+
+[repo."joshuarli/gdrive-fuse"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
+[repo."joshuarli/genesis"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
 visibility = "public"
 
 [repo."joshuarli/gh"]
@@ -154,24 +303,60 @@ tags = ["app", "zig", "fork"]
 visibility = "public"
 
 [repo."joshuarli/github-actions-report"]
+baseline_candidate_files = 5
+baseline_link_errors = 0
+baseline_source_head = "1d14104c6cee"
 catalog_state = "active"
 checkout_clean = true
 checkout_head = "1d14104c6cee"
 evaluation = "pending"
+evidence = ["git -C ~/repos/github-actions-report notes --ref=docs-refresh show 1d14104c6ceedb2f2bbdb6f9550734a74cf945c6"]
 maintenance = "pending"
-next = "unclaimed; assign one repository per worker lane"
+next = "unclaimed; use the existing discovery receipt and continue claim review"
 receipt = "present"
 remote_state = "present"
 tags = ["tool", "typescript"]
 visibility = "private"
 
+[repo."joshuarli/goose"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
+[repo."joshuarli/htmd"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["library"]
+visibility = "public"
+
+[repo."joshuarli/hypeman"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
 [repo."joshuarli/iac"]
+baseline_candidate_files = 8
+baseline_link_errors = 0
+baseline_source_head = "77cddeb6dd98"
 catalog_state = "active"
 checkout_clean = true
 checkout_head = "77cddeb6dd98"
 evaluation = "pending"
+evidence = ["git -C ~/repos/iac notes --ref=docs-refresh show 77cddeb6dd9829be4edb9e06c8917d8398343d00"]
 maintenance = "pending"
-next = "unclaimed; assign one repository per worker lane"
+next = "unclaimed; use the existing discovery receipt and continue claim review"
 receipt = "present"
 remote_state = "present"
 tags = ["config", "python"]
@@ -217,6 +402,26 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["tool", "rust"]
+visibility = "public"
+
+[repo."joshuarli/iss"]
+catalog_state = "ignored"
+checkout_clean = true
+checkout_head = "13d5dfbba1aa"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["tool", "macos", "c"]
+visibility = "public"
+
+[repo."joshuarli/jstack"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
 visibility = "public"
 
 [repo."joshuarli/kache"]
@@ -275,6 +480,26 @@ remote_state = "present"
 tags = ["tool", "macos", "swift"]
 visibility = "public"
 
+[repo."joshuarli/manga"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["data"]
+visibility = "private"
+
+[repo."joshuarli/mc"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["tool"]
+visibility = "public"
+
 [repo."joshuarli/mold"]
 baseline_candidate_files = 5
 baseline_link_errors = 0
@@ -290,15 +515,40 @@ tags = ["tool", "cpp", "fork"]
 visibility = "public"
 
 [repo."joshuarli/nanoshop"]
+baseline_candidate_files = 27
+baseline_link_errors = 0
+baseline_source_head = "e8e8a6ce7dcd"
 catalog_state = "active"
 checkout_clean = true
 checkout_head = "e8e8a6ce7dcd"
 evaluation = "pending"
+evidence = ["git -C ~/repos/nanoshop notes --ref=docs-refresh show e8e8a6ce7dcd56d6bc70035f651da3c5dcd9253b"]
 maintenance = "pending"
-next = "unclaimed; assign one repository per worker lane"
+next = "unclaimed; use the existing discovery receipt and continue claim review"
 receipt = "present"
 remote_state = "present"
 tags = ["app", "typescript"]
+visibility = "private"
+
+[repo."joshuarli/neko"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "public"
+
+[repo."joshuarli/niceforge"]
+catalog_state = "ignored"
+checkout_clean = true
+checkout_head = "58833a72d1c1"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+receipt = "absent"
+remote_state = "present"
+tags = ["app", "rust", "typescript"]
 visibility = "private"
 
 [repo."joshuarli/obscura"]
@@ -312,6 +562,16 @@ receipt = "absent"
 remote_state = "present"
 tags = ["app", "python", "rust"]
 visibility = "private"
+
+[repo."joshuarli/obsidian-webp-paste"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["extension"]
+visibility = "public"
 
 [repo."joshuarli/pi-build"]
 baseline_candidate_files = 43
@@ -355,6 +615,16 @@ remote_state = "present"
 tags = ["library", "pypi", "python"]
 visibility = "public"
 
+[repo."joshuarli/sentry"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "error"
+tags = ["app"]
+visibility = "unknown"
+
 [repo."joshuarli/shadowdriver"]
 baseline_candidate_files = 155
 baseline_link_errors = 1
@@ -383,6 +653,26 @@ remote_state = "present"
 tags = ["tool", "rust"]
 visibility = "public"
 
+[repo."joshuarli/single-file-cli"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "error"
+tags = ["tool"]
+visibility = "unknown"
+
+[repo."joshuarli/SingleFile"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "error"
+tags = ["extension"]
+visibility = "unknown"
+
 [repo."joshuarli/slsk"]
 baseline_candidate_files = 18
 baseline_link_errors = 1
@@ -395,6 +685,16 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["tool", "rust", "fork", "fork-diverged"]
+visibility = "public"
+
+[repo."joshuarli/smolrunners"]
+catalog_state = "ignored"
+checkout_clean = true
+checkout_head = "2ba379473aa7"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
 visibility = "public"
 
 [repo."joshuarli/stats"]
@@ -411,6 +711,18 @@ remote_state = "present"
 tags = ["app", "javascript", "rust", "typescript", "exempt-ci"]
 visibility = "public"
 
+[repo."joshuarli/stonks"]
+catalog_state = "ignored"
+checkout_clean = true
+checkout_head = "e393eae75761"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+receipt = "absent"
+remote_state = "present"
+tags = ["tool", "rust", "typescript"]
+visibility = "private"
+
 [repo."joshuarli/swift-bylaws"]
 baseline_candidate_files = 40
 baseline_link_errors = 0
@@ -423,6 +735,15 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["fork", "tool", "macos", "swift"]
+visibility = "public"
+
+[repo."joshuarli/sx"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
 visibility = "public"
 
 [repo."joshuarli/syncthing"]
@@ -481,6 +802,16 @@ remote_state = "present"
 tags = ["tool", "python"]
 visibility = "public"
 
+[repo."joshuarli/urlx"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["tool"]
+visibility = "public"
+
 [repo."joshuarli/usr"]
 baseline_candidate_files = 292
 baseline_link_errors = 0
@@ -493,6 +824,16 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["config"]
+visibility = "public"
+
+[repo."joshuarli/vhost-device"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["fork"]
 visibility = "public"
 
 [repo."joshuarli/view"]
@@ -523,6 +864,15 @@ remote_state = "present"
 tags = ["tool", "rust", "linux", "macos"]
 visibility = "public"
 
+[repo."joshuarli/www"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+visibility = "private"
+
 [repo."laputa-systems/aeneas"]
 baseline_candidate_files = 59
 baseline_link_errors = 1
@@ -535,6 +885,16 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["tool", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/apk-tools"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "84f46aecf410"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
 visibility = "public"
 
 [repo."laputa-systems/ast-grep"]
@@ -586,11 +946,22 @@ baseline_source_head = "0ae595af8140"
 catalog_state = "active"
 checkout_clean = true
 checkout_head = "0ae595af8140"
-evaluation = "pending"
-maintenance = "pending"
-next = "unclaimed; assign one repository per worker lane"
+evaluation = "blocked"
+evidence = ["https://github.com/laputa-systems/buildlib/commit/98e97c1"]
+maintenance = "in-progress"
+next = "finish maintenance review; evaluation blocked on fresh isolated solver exposure records and blinded grading"
 remote_state = "present"
 tags = ["library", "python"]
+visibility = "public"
+
+[repo."laputa-systems/bun-build"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "04d43becab48"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
 visibility = "public"
 
 [repo."laputa-systems/cargo-mutants"]
@@ -635,6 +1006,15 @@ remote_state = "present"
 tags = ["build", "python"]
 visibility = "public"
 
+[repo."laputa-systems/cli"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
 [repo."laputa-systems/cmake-build"]
 baseline_candidate_files = 53
 baseline_link_errors = 0
@@ -661,6 +1041,25 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["fork", "fork-diverged", "rust", "library"]
+visibility = "public"
+
+[repo."laputa-systems/crypto"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/curl"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "ab5fbcb30d51"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
 visibility = "public"
 
 [repo."laputa-systems/deser"]
@@ -783,8 +1182,9 @@ catalog_state = "active"
 checkout_clean = true
 checkout_head = "e5d7d2473e64"
 evaluation = "pending"
-maintenance = "pending"
-next = "unclaimed; assign one repository per worker lane"
+evidence = ["https://github.com/laputa-systems/git-build/commit/e5d7d24"]
+maintenance = "in-progress"
+next = "continue claim review; do not repeat completed discovery or repair work"
 remote_state = "present"
 tags = ["build", "shell"]
 visibility = "public"
@@ -815,6 +1215,16 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/gyp-next"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "fa17b5a778fa"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
 visibility = "public"
 
 [repo."laputa-systems/harfrust"]
@@ -943,6 +1353,55 @@ remote_state = "present"
 tags = ["library", "rust", "fork"]
 visibility = "public"
 
+[repo."laputa-systems/libgit2"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "5d85532b28db"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/libkrun"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/libssh2"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "44cd1c28741e"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/libudev-zero"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["library"]
+visibility = "public"
+
+[repo."laputa-systems/llvm-clang-crabc"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["build"]
+visibility = "public"
+
 [repo."laputa-systems/llvm-prebuilt-musl"]
 baseline_candidate_files = 8
 baseline_link_errors = 0
@@ -951,8 +1410,9 @@ catalog_state = "active"
 checkout_clean = true
 checkout_head = "46d21a20f860"
 evaluation = "pending"
-maintenance = "pending"
-next = "unclaimed; assign one repository per worker lane"
+evidence = ["https://github.com/laputa-systems/llvm-prebuilt-musl/commit/46d21a2"]
+maintenance = "in-progress"
+next = "continue claim review; do not repeat completed discovery or repair work"
 remote_state = "present"
 tags = ["build", "shell"]
 visibility = "public"
@@ -1013,6 +1473,26 @@ remote_state = "present"
 tags = ["library", "rust", "fork"]
 visibility = "public"
 
+[repo."laputa-systems/musl"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["system", "c"]
+visibility = "public"
+
+[repo."laputa-systems/napi-rs"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "c4a1a2aeac40"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
 [repo."laputa-systems/node-build"]
 baseline_candidate_files = 12
 baseline_link_errors = 0
@@ -1027,6 +1507,15 @@ remote_state = "present"
 tags = ["build", "python"]
 visibility = "public"
 
+[repo."laputa-systems/open-orange"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
 [repo."laputa-systems/oxish"]
 baseline_candidate_files = 5
 baseline_link_errors = 0
@@ -1039,6 +1528,16 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["fork", "fork-diverged", "rust", "library"]
+visibility = "public"
+
+[repo."laputa-systems/password-hashes"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "b26f94fc39af"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
 visibility = "public"
 
 [repo."laputa-systems/ptytest"]
@@ -1111,6 +1610,25 @@ remote_state = "present"
 tags = ["tool", "rust", "fork"]
 visibility = "public"
 
+[repo."laputa-systems/rivet"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
+[repo."laputa-systems/rolldown"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "9f9ec524729e"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
 [repo."laputa-systems/rust-brotli"]
 baseline_candidate_files = 4
 baseline_link_errors = 0
@@ -1165,6 +1683,16 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/rustup"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "60d3ffea27f0"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
 visibility = "public"
 
 [repo."laputa-systems/rustybench"]
@@ -1223,6 +1751,16 @@ remote_state = "present"
 tags = ["build", "shell"]
 visibility = "public"
 
+[repo."laputa-systems/ssh2-rs"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "48f4487ad2ae"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
+visibility = "public"
+
 [repo."laputa-systems/stuff"]
 baseline_candidate_files = 61
 baseline_link_errors = 7
@@ -1235,6 +1773,16 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["python", "rust", "system", "typescript"]
+visibility = "public"
+
+[repo."laputa-systems/swash"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["fork"]
 visibility = "public"
 
 [repo."laputa-systems/tinyland"]
@@ -1307,6 +1855,16 @@ remote_state = "present"
 tags = ["tool", "rust", "fork"]
 visibility = "public"
 
+[repo."laputa-systems/wayland-rs"]
+catalog_state = "ignored"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "excluded by catalog IGNORE"
+remote_state = "present"
+tags = ["fork"]
+visibility = "public"
+
 [repo."laputa-systems/webpki"]
 baseline_candidate_files = 15
 baseline_link_errors = 0
@@ -1319,6 +1877,16 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["library", "rust", "fork"]
+visibility = "public"
+
+[repo."laputa-systems/wget"]
+catalog_state = "pending-tags"
+checkout_clean = true
+checkout_head = "8775506f632f"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
 visibility = "public"
 
 [repo."laputa-systems/xsh"]
@@ -1347,6 +1915,15 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["build", "python"]
+visibility = "public"
+
+[repo."laputa-systems/ziglint"]
+catalog_state = "pending-tags"
+checkout = "absent"
+evaluation = "not-applicable"
+maintenance = "not-applicable"
+next = "classify catalog tags before inclusion"
+remote_state = "present"
 visibility = "public"
 
 [repo."laputa-systems/zlib-rs"]
@@ -1389,554 +1966,4 @@ maintenance = "pending"
 next = "unclaimed; assign one repository per worker lane"
 remote_state = "present"
 tags = ["tool", "linux", "zig"]
-visibility = "public"
-
-[repo."joshuarli/agentctl"]
-catalog_state = "ignored"
-checkout_clean = true
-checkout_head = "fd3108b2a1cd"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-receipt = "absent"
-remote_state = "present"
-tags = ["app", "javascript", "typescript"]
-visibility = "private"
-
-[repo."joshuarli/aincrad2"]
-catalog_state = "ignored"
-checkout_clean = true
-checkout_head = "8e2e65978fb7"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-receipt = "absent"
-remote_state = "present"
-tags = ["app", "rust", "typescript"]
-visibility = "private"
-
-[repo."joshuarli/aincrad3"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["app"]
-visibility = "private"
-
-[repo."joshuarli/alembic-ornaments"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "public"
-
-[repo."joshuarli/async-tar"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "error"
-tags = ["library", "rust"]
-visibility = "unknown"
-
-[repo."joshuarli/boxes"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "private"
-
-[repo."joshuarli/bun-musl-static"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "archived"
-tags = ["build"]
-visibility = "public"
-
-[repo."joshuarli/cashmoney"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "private"
-
-[repo."joshuarli/cooking-issues"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "private"
-
-[repo."joshuarli/darkhttpd"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "error"
-tags = ["tool"]
-visibility = "unknown"
-
-[repo."joshuarli/finances"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "private"
-
-[repo."joshuarli/gcsf"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["tool"]
-visibility = "public"
-
-[repo."joshuarli/gdrive-fuse"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "public"
-
-[repo."joshuarli/genesis"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "public"
-
-[repo."joshuarli/goose"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "public"
-
-[repo."joshuarli/htmd"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["library"]
-visibility = "public"
-
-[repo."joshuarli/hypeman"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "public"
-
-[repo."joshuarli/iss"]
-catalog_state = "ignored"
-checkout_clean = true
-checkout_head = "13d5dfbba1aa"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["tool", "macos", "c"]
-visibility = "public"
-
-[repo."joshuarli/manga"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["data"]
-visibility = "private"
-
-[repo."joshuarli/mc"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["tool"]
-visibility = "public"
-
-[repo."joshuarli/neko"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "public"
-
-[repo."joshuarli/niceforge"]
-catalog_state = "ignored"
-checkout_clean = true
-checkout_head = "58833a72d1c1"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-receipt = "absent"
-remote_state = "present"
-tags = ["app", "rust", "typescript"]
-visibility = "private"
-
-[repo."joshuarli/obsidian-webp-paste"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["extension"]
-visibility = "public"
-
-[repo."joshuarli/sentry"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "error"
-tags = ["app"]
-visibility = "unknown"
-
-[repo."joshuarli/single-file-cli"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "error"
-tags = ["tool"]
-visibility = "unknown"
-
-[repo."joshuarli/SingleFile"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "error"
-tags = ["extension"]
-visibility = "unknown"
-
-[repo."joshuarli/smolrunners"]
-catalog_state = "ignored"
-checkout_clean = true
-checkout_head = "2ba379473aa7"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "public"
-
-[repo."joshuarli/stonks"]
-catalog_state = "ignored"
-checkout_clean = true
-checkout_head = "e393eae75761"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-receipt = "absent"
-remote_state = "present"
-tags = ["tool", "rust", "typescript"]
-visibility = "private"
-
-[repo."joshuarli/sx"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "public"
-
-[repo."joshuarli/urlx"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["tool"]
-visibility = "public"
-
-[repo."joshuarli/vhost-device"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["fork"]
-visibility = "public"
-
-[repo."joshuarli/www"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-visibility = "private"
-
-[repo."laputa-systems/libudev-zero"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["library"]
-visibility = "public"
-
-[repo."laputa-systems/llvm-clang-crabc"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["build"]
-visibility = "public"
-
-[repo."laputa-systems/musl"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["system", "c"]
-visibility = "public"
-
-[repo."laputa-systems/swash"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["fork"]
-visibility = "public"
-
-[repo."laputa-systems/wayland-rs"]
-catalog_state = "ignored"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "excluded by catalog IGNORE"
-remote_state = "present"
-tags = ["fork"]
-visibility = "public"
-
-[repo."joshuarli/jstack"]
-catalog_state = "pending-tags"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/apk-tools"]
-catalog_state = "pending-tags"
-checkout_clean = true
-checkout_head = "84f46aecf410"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/bun-build"]
-catalog_state = "pending-tags"
-checkout_clean = true
-checkout_head = "04d43becab48"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/cli"]
-catalog_state = "pending-tags"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/crypto"]
-catalog_state = "pending-tags"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/curl"]
-catalog_state = "pending-tags"
-checkout_clean = true
-checkout_head = "ab5fbcb30d51"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/gyp-next"]
-catalog_state = "pending-tags"
-checkout_clean = true
-checkout_head = "fa17b5a778fa"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/libgit2"]
-catalog_state = "pending-tags"
-checkout_clean = true
-checkout_head = "5d85532b28db"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/libkrun"]
-catalog_state = "pending-tags"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/libssh2"]
-catalog_state = "pending-tags"
-checkout_clean = true
-checkout_head = "44cd1c28741e"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/napi-rs"]
-catalog_state = "pending-tags"
-checkout_clean = true
-checkout_head = "c4a1a2aeac40"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/open-orange"]
-catalog_state = "pending-tags"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/password-hashes"]
-catalog_state = "pending-tags"
-checkout_clean = true
-checkout_head = "b26f94fc39af"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/rivet"]
-catalog_state = "pending-tags"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/rolldown"]
-catalog_state = "pending-tags"
-checkout_clean = true
-checkout_head = "9f9ec524729e"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/rustup"]
-catalog_state = "pending-tags"
-checkout_clean = true
-checkout_head = "60d3ffea27f0"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/ssh2-rs"]
-catalog_state = "pending-tags"
-checkout_clean = true
-checkout_head = "48f4487ad2ae"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/wget"]
-catalog_state = "pending-tags"
-checkout_clean = true
-checkout_head = "8775506f632f"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
-visibility = "public"
-
-[repo."laputa-systems/ziglint"]
-catalog_state = "pending-tags"
-checkout = "absent"
-evaluation = "not-applicable"
-maintenance = "not-applicable"
-next = "classify catalog tags before inclusion"
-remote_state = "present"
 visibility = "public"
