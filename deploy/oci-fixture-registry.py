@@ -147,7 +147,7 @@ def handler_for(layout):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
-        def log_message(self, *args):
+        def log_message(self, format, *args):
             pass
 
         def send(self, status, body, content_type, headers=None):

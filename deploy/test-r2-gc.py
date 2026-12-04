@@ -42,7 +42,7 @@ def md5(body):
 class FakeR2(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
-    def log_message(self, *_args):
+    def log_message(self, format, *args):
         pass
 
     def _reply(self, status, body=b"", headers=None):
