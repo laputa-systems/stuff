@@ -202,21 +202,21 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** deslop
 - **Effort:** L
 
-### STUF-115 · P3 · Verify repomod mutation scope beyond the five protected decisions
+### STUF-115 · P3 · Verify repomod mutation scope beyond the six protected decisions
 
 - **Area:** Fleet tests
 - **Where:** tests/repomod/mutation_gate.py; .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects only checkout refusal, upstream fetch, workflow matrix, snapshot entry and fixer publication decisions; wider snapshot, catalog and policy decisions and whole-file scope are unverified, so the hosted workflow runs only on its trial branch and is not registered for retention.
-- **Recommendation:** Choose the next bounded decision set (snapshot, catalog or policy), add its witness tests and shard, prove it with a negative control, and only then decide whether to register the workflow in fleet/policy/retention.toml.
+- **Problem:** The mutation check protects checkout refusal, upstream fetch, workflow matrix, snapshot entry, fixer publication and checkout path decisions (the last added with a negative control); the snapshot beyond entries, the rest of the catalog, and policy decisions and whole-file scope are unverified, so the hosted workflow runs only on its trial branch and is not registered for retention.
+- **Recommendation:** Choose the next bounded decision set (snapshot or policy; catalog loading and `_validate_checkout_collisions` remain), add its witness tests and shard, prove it with a negative control, and only then decide whether to register the workflow in fleet/policy/retention.toml.
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-120 · P3 · python-build macOS cpython targets macOS 27 and segfaults on older macOS
+### STUF-120 · P3 · buildlib-run does not refuse macOS older than 27 for python-build's cpython
 
 - **Area:** producers · python-build
-- **Where:** laputa-systems/python-build macOS deployment target; aarch64-apple-darwin release archive
-- **Problem:** Every Mach-O in python-build's aarch64-apple-darwin cpython (python3.15 and its 63 libraries) records LC_BUILD_VERSION minos 27.0. On GitHub's macos-15 runners buildlib's mutation jobs crashed with exit 139 (SIGSEGV) under it, with no message naming the OS requirement; moving to xcode-27 fixed them (laputa-systems/buildlib#35). python-build has no TODO.md yet (its roadmap is mid-consolidation by another session), so the ticket lives here until it does.
-- **Recommendation:** In python-build, lower the deployment target to the oldest macOS the fleet supports, or keep 27 and have buildlib-run and the release notes state it and refuse older macOS with a clear error; add a release check that records minos for every Mach-O. Move this ticket to python-build's backlog when it has one.
+- **Where:** laputa-systems/buildlib bootstrap/buildlib-run (bootstrap/python.lock aarch64-apple-darwin entry); docs/tools.md
+- **Problem:** python-build's aarch64-apple-darwin cpython records LC_BUILD_VERSION minos 27.0 in every Mach-O and crashes at startup (exit 139) on macOS 15, with no message naming the OS requirement (buildlib#35). The floor stays 27: the fleet's platform decision of 2026-11-29 makes macOS 27 the only supported macOS. python-build now records minos for every Mach-O in the archive validation report (laputa-systems/python-build#42; the archive check already asserted it equals 27.0). What remains is that buildlib's bootstrap/buildlib-run starts the cpython on any Darwin arm64 host without checking the macOS version.
+- **Recommendation:** In buildlib bootstrap/buildlib-run, on Darwin refuse a macOS older than 27.0 (sw_vers -productVersion) before starting python-build's cpython, with an error that names the requirement and the xcode-27 runner label. Close this ticket when that lands.
 - **Fix with:** none
 - **Effort:** S
 
