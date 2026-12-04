@@ -421,7 +421,7 @@ twice = { exempt = "byte-compatible oracle CLI whose usage text cannot carry an 
 upstream = "AeneasVerif/aeneas"
 
 [producers."laputa-systems/aeneas".commands]
-aeneas = { gap = "unmodified upstream fork; help has no owned-tool footer" }
+aeneas = { help = { source = "src/Main.ml", test = "tests/help/check-help.sh" } }
 
 [producers."laputa-systems/cargo-mutants"]
 upstream = "sourcefrog/cargo-mutants"
