@@ -6,6 +6,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+use super::lock::rewrite_lock_source;
+use super::model::CRATES_IO_SOURCE;
 use super::publish::Publisher;
 use super::render::{self, CargoUrls};
 use super::store::Store;
@@ -16,6 +18,10 @@ use crate::publish::PublishError;
 const MAX_HEADER_BYTES: usize = 65536;
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
+/// The registry index, served again under a second path for crates.io patches. Cargo records the
+/// index URL of a patched package in the packaged lock; a URL used only by patches lets an upload's
+/// lock entries that came through one be named crates.io again without touching the others.
+const PATCH_INDEX: &str = "/crates-io-patch/index/";
 
 #[derive(Debug, Clone)]
 pub struct ServerConfig {
@@ -82,6 +88,17 @@ impl PublishServer {
     pub fn token(&self) -> &str {
         &self.token
     }
+
+    /// The sparse index URL a `[patch.crates-io]` registry entry points at. It serves the same
+    /// crates as [`Self::base_url`]'s `/index/`, and a packaged lock entry naming it is stored as
+    /// a crates.io entry, the source the packaged manifest declares for the dependency.
+    pub fn patch_index_url(&self) -> String {
+        patch_index_url(&self.base_url)
+    }
+}
+
+fn patch_index_url(base_url: &str) -> String {
+    format!("sparse+{base_url}{PATCH_INDEX}")
 }
 
 impl Drop for PublishServer {
@@ -205,6 +222,8 @@ impl Request {
 }
 
 fn serve_read(stream: &mut TcpStream, context: &Context, path: &str, head: bool) -> io::Result<()> {
+    let index_path = path.strip_prefix(PATCH_INDEX).map(|rest| format!("/index/{rest}"));
+    let path = index_path.as_deref().unwrap_or(path);
     if path == "/index/config.json" {
         let body = render::native_config_json(&CargoUrls::on_one_host(context.base_url.as_str()), context.auth_required);
         return if head {
@@ -341,18 +360,21 @@ fn publish_upload(context: &Context, staged: &wire::StagedUpload) -> Result<(), 
             format!("could not read the staged upload: {error}"),
         )
     })?;
-    let accepted = accept(&staged.body, &archive)?;
-    store.with_lock(|| {
-        if accepted.cksum != staged.crate_sha256 {
-            return Err(integrity("checksum mismatch"));
+    let mut accepted = accept(&staged.body, &archive)?;
+    if accepted.cksum != staged.crate_sha256 {
+        return Err(integrity("checksum mismatch"));
+    }
+    let lock_path = format!("{}-{}/Cargo.lock", staged.body.name, staged.body.vers);
+    let patch_source = patch_index_url(&context.base_url);
+    let archive = match rewrite_lock_source(&archive, &lock_path, &patch_source, CRATES_IO_SOURCE)? {
+        Some(rewritten) => {
+            accepted = accept(&staged.body, &rewritten)?;
+            rewritten
         }
-        let file = fs::File::open(&staged.path).map_err(|error| {
-            Rejection::new(
-                super::RejectionKind::Operation,
-                format!("could not read the staged upload: {error}"),
-            )
-        })?;
-        if store.ingest_blob(file)? != staged.crate_sha256 {
+        None => archive,
+    };
+    store.with_lock(|| {
+        if store.ingest_blob(archive.as_slice())? != accepted.cksum {
             return Err(integrity("checksum mismatch"));
         }
         store.put_native_record(&NativeRecord {
