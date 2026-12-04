@@ -351,3 +351,79 @@ reassess = "When python-build publishes the pinned minor with pip/venv and a loa
 [exempt."laputa-systems/xsh".producers."laputa-systems/ssh-build"]
 reason = "The OpenSSH install in crates/oxish-client/fixture/Dockerfile needs a server binary; ssh-build ships client binaries only."
 reassess = "When ssh-build publishes an owned sshd (STUF-128)."
+
+[exempt."laputa-systems/ccache".producers."joshuarli/kache"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the dockerfiles/ distro matrix is upstream's and byte-identical, and it installs each distribution's ccache as part of the upstream build matrix for the compiler cache itself. kache replaces ccache in the fleet, so the fork has no consumer that would justify widening its diff."
+reassess = "When the fork carries changes of its own or a fleet consumer adopts it."
+
+[exempt."laputa-systems/ccache".producers."laputa-systems/cmake-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/build.yaml and dockerfiles/ are upstream's distro build matrix for the compiler cache, exercising each distribution's own cmake as the build system under test."
+reassess = "When the fork carries changes of its own or a fleet consumer adopts it."
+
+[exempt."laputa-systems/ccache".producers."laputa-systems/gluon"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/build.yaml and dockerfiles/ are upstream's distro build matrix for the compiler cache, exercising each distribution's own ninja as a build system under test."
+reassess = "When the fork carries changes of its own or a fleet consumer adopts it."
+
+[exempt."laputa-systems/ccache".producers."laputa-systems/llvm-prebuilt-musl"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/build.yaml and dockerfiles/ are upstream's distro build matrix, which builds ccache with each distribution's gcc and clang precisely because they are the compilers the cache must serve."
+reassess = "When the fork carries changes of its own or a fleet consumer adopts it."
+
+[exempt."laputa-systems/ccache".producers."laputa-systems/python-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/build.yaml and dockerfiles/ are upstream's distro build matrix, whose test harness runs on each distribution's own python3."
+reassess = "When the fork carries changes of its own or a fleet consumer adopts it."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/rustybench"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the criterion and divan benchmarks are upstream's, and porting them to rustybench would widen the fork's diff without a fleet consumer."
+reassess = "When the fork adds benchmarks of its own, or upstream adopts rustybench."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/node-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the setup-node jobs in .github/workflows/napi.yml, react-native.yml and publish-cli-npm.yml are upstream's unchanged workflow files, and moving them to owned node would widen the fork's diff without a fleet consumer."
+reassess = "When the fork owns these workflows with changes of its own."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/python-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the setup-python and uv-python steps in .github/workflows/ and the devcontainer are upstream's unchanged files, and moving them to owned cpython would widen the fork's diff without a fleet consumer."
+reassess = "When the fork owns these workflows and images with changes of its own."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/llvm-prebuilt-musl"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the build-essential and llvm apt installs in the devcontainer, napi.yml and stack-sizes.yml are upstream's unchanged files, and moving them to the owned clang would widen the fork's diff without a fleet consumer."
+reassess = "When the fork owns these workflows and images with changes of its own."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/jaq"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the jq installs in the devcontainer and go.yml are upstream's unchanged files, and moving them to owned jaq would widen the fork's diff without a fleet consumer."
+reassess = "When the fork owns these workflows and images with changes of its own."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/zig-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the mlugg/setup-zig step in .github/workflows/napi.yml is upstream's unchanged workflow file, and moving it to owned zig would widen the fork's diff without a fleet consumer."
+reassess = "When the fork owns this workflow with changes of its own."
+
+[exempt."laputa-systems/zstd-rs".producers."laputa-systems/rustybench"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the criterion benchmarks are upstream's and byte-identical in the fork, and porting them to rustybench would widen the fork's diff without a fleet consumer."
+reassess = "When the fork adds benchmarks of its own, or upstream adopts rustybench."
+
+[exempt."laputa-systems/hickory-dns".producers."laputa-systems/rustybench"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the criterion benchmarks are upstream's, and porting them to rustybench would widen the fork's diff without a fleet consumer."
+reassess = "When the fork adds benchmarks of its own, or upstream adopts rustybench."
+
+[exempt."laputa-systems/hickory-dns".producers."laputa-systems/llvm-prebuilt-musl"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: conformance/dns-test/src/docker/ede-dot-com/Dockerfile and unbound.Dockerfile are upstream's byte-identical conformance images, and moving their apt toolchains to the owned clang would widen the fork's diff without a fleet consumer."
+reassess = "When the fork carries conformance changes of its own."
+
+[exempt."laputa-systems/voxl".producers."laputa-systems/node-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/ci.yml is upstream's unchanged workflow file, and moving its setup-node web tooling job to owned node would widen the fork's diff without a fleet consumer."
+reassess = "When the fork owns this workflow with changes of its own."
+
+[exempt."joshuarli/crabc".producers."laputa-systems/git-build"]
+reason = "crabc's target Dockerfiles are pinned inputs to its recorded ABI and compatibility evidence alongside compat/upstreams.toml, and they rebuild only through a crabc lane procedure with a re-pin of the evidence chain; the roadmap is paused, so moving their apk git to the owned release is a lane decision rather than a fleet fix."
+reassess = "When a crabc lane rebuilds and re-pins the target images."
+
+[exempt."joshuarli/ghostty".producers."laputa-systems/zig-build"]
+reason = "ghostty pins zig 0.17.1 through upstream's build contract and zig-build publishes that version, but this fork forbids pull requests (AGENTS.md), so moving lint.yml, test.yml and release.yml to the owned zig waits on the owner applying it, as with the llvm substitution on lane/ot7-owned-tools."
+reassess = "When the owner applies the owned-zig substitution to ghostty main."
+
+[exempt."joshuarli/toolbox".producers."laputa-systems/ffmpeg-build"]
+reason = "toolbox's HDR encode path runs a zscale+tonemap filter graph and its test suite exercises loudnorm and the null muxer; ffmpeg-build's tools profile does not ship zscale or tonemap (ffmpeg-build FFB-10), so the apt and brew ffmpeg installs in ci.yml are the only published ones those jobs can use."
+reassess = "When ffmpeg-build ships zscale and tonemap in the tools profile (FFB-10) and toolbox's HDR encode workflow passes on the owned ffmpeg."
+
+[exempt."joshuarli/big-pile-of-zig".producers."laputa-systems/zig-build"]
+reason = "support/gh-actions is the imported baskingspot shared-CI tree: its setup-zig installs arbitrary upstream zig versions, including development builds, on glibc Linux and the other platforms those repositories test on. zig-build publishes only zig 0.17.1 for aarch64-apple-darwin and the two linux-musl targets, no release for the platforms or versions the installer covers; the test file is the installer's own fixture and installs nothing."
+reassess = "When zig-build publishes the versions and platforms the imported installer covers, or the vendored tree is retired."
