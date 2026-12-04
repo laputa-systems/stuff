@@ -2,7 +2,7 @@
 
 use crate::error::{Error, Result, Stage};
 use crate::models::{PackageVersion, Target, WheelIdentity};
-use crate::platforms::{current_platform, native_architectures_from_bytes, target_platform_tags};
+use crate::platforms::{current_platform, native_image_from_bytes, target_platform_tags};
 use crate::process_policy::{redacted_diagnostic, run_capture, scratch_environment};
 use crate::sandbox::{Boundary, Network, confine, interpreter};
 use sha2::{Digest, Sha384, Sha512, Sha256};
@@ -309,11 +309,9 @@ fn metadata_from_wheel(path: &Path, target: &Target, linux_repair_policy: &str) 
         .iter()
         .flat_map(|v| v.split_whitespace().map(|s| s.to_string()))
         .collect();
-    let filename_tags: FxHashSet<String> = crate::platforms::wheel_tag_triples(&filename)
-        .map_err(|e| fail(e.detail))?
-        .iter()
-        .map(|t| t.as_string())
-        .collect();
+    let filename_triples = crate::platforms::wheel_tag_triples(&filename).map_err(|e| fail(e.detail))?;
+    let platform_independent = filename_triples.iter().all(|t| t.platform == "any");
+    let filename_tags: FxHashSet<String> = filename_triples.iter().map(|t| t.as_string()).collect();
     if wheel_tags.is_empty() || wheel_tags != filename_tags {
         return Err(fail("wheel WHEEL tags do not match its filename".to_string()));
     }
@@ -393,12 +391,14 @@ fn metadata_from_wheel(path: &Path, target: &Target, linux_repair_policy: &str) 
             continue;
         }
         let head = archive.read_prefix(name, 4096).map_err(|e| fail(e.to_string()))?;
-        let arches = native_architectures_from_bytes(&head).map_err(|e| fail(format!("native artifact: {e}")))?;
-        if !arches.is_empty() {
+        let image = native_image_from_bytes(&head).map_err(|e| fail(format!("native artifact: {e}")))?;
+        if let Some(image) = image {
+            let arches = image.architectures;
             for a in &arches {
                 native_architectures.insert(a.clone());
             }
-            if !arches.iter().any(|a| arch_ok(a)) {
+            let judged = !platform_independent || image.format.is_loaded_by_a_supported_target();
+            if judged && !arches.iter().any(|a| arch_ok(a)) {
                 let mut have: Vec<&String> = arches.iter().collect();
                 have.sort();
                 return Err(fail(format!(
@@ -838,16 +838,21 @@ mod tests {
     }
 
     fn write_pure_wheel(path: &Path, package: &str, files: &[(&str, &str)]) {
+        let files: Vec<(&str, &[u8])> = files.iter().map(|(name, body)| (*name, body.as_bytes())).collect();
+        write_wheel(path, package, "py3-none-any", &files);
+    }
+
+    fn write_wheel(path: &Path, package: &str, tag: &str, files: &[(&str, &[u8])]) {
         use sha2::{Digest, Sha256};
         let dist = format!("{package}-1.0.dist-info");
         let metadata = format!("Metadata-Version: 2.1\nName: {package}\nVersion: 1.0\nRequires-Python: >=3.9\n");
-        let wheel = "Wheel-Version: 1.0\nGenerator: test\nRoot-Is-Purelib: true\nTag: py3-none-any\n";
+        let wheel = format!("Wheel-Version: 1.0\nGenerator: test\nRoot-Is-Purelib: true\nTag: {tag}\n");
         let mut members: Vec<(String, Vec<u8>)> = files
             .iter()
-            .map(|(name, body)| (name.to_string(), body.as_bytes().to_vec()))
+            .map(|(name, body)| (name.to_string(), body.to_vec()))
             .collect();
         members.push((format!("{dist}/METADATA"), metadata.into_bytes()));
-        members.push((format!("{dist}/WHEEL"), wheel.as_bytes().to_vec()));
+        members.push((format!("{dist}/WHEEL"), wheel.into_bytes()));
         let mut record = String::new();
         for (name, bytes) in &members {
             let mut hash = Sha256::new();
@@ -925,6 +930,61 @@ mod tests {
         let metadata = validate_wheel(&wheel, &target, dir.path(), &ValidationPolicy::default(), "manylinux_2_28").unwrap();
 
         assert_eq!(metadata.imports, ["benign_pkg"]);
+    }
+
+    fn windows_launchers() -> Vec<(&'static str, Vec<u8>)> {
+        use crate::platforms::image_fixtures::pe;
+        vec![
+            ("pkg/__init__.py", b"".to_vec()),
+            ("pkg/cli-32.exe", pe(0x014C)),
+            ("pkg/cli-64.exe", pe(0x8664)),
+            ("pkg/cli-arm64.exe", pe(0xAA64)),
+        ]
+    }
+
+    fn borrowed<'a>(members: &'a [(&'static str, Vec<u8>)]) -> Vec<(&'static str, &'a [u8])> {
+        members.iter().map(|(name, bytes)| (*name, bytes.as_slice())).collect()
+    }
+
+    #[test]
+    fn a_pure_wheel_with_windows_launchers_passes_inspection_and_still_reports_them_as_native() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("pkg-1.0-py3-none-any.whl");
+        let members = windows_launchers();
+        write_wheel(&path, "pkg", "py3-none-any", &borrowed(&members));
+
+        for platform in ["linux-musl-x86_64", "linux-musl-aarch64", "macos-arm64"] {
+            let target = Target::new("3.15", platform).unwrap();
+            let metadata = inspect_wheel(&path, &target, "manylinux_2_28")
+                .unwrap_or_else(|error| panic!("{platform}: {}", error.detail));
+            let mut reported: Vec<&str> = metadata.native_architectures.iter().map(String::as_str).collect();
+            reported.sort_unstable();
+            assert_eq!(reported, ["arm64", "x86", "x86_64"], "{platform}");
+        }
+    }
+
+    #[test]
+    fn a_platform_wheel_with_a_foreign_windows_launcher_fails_inspection() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("pkg-1.0-cp315-cp315-musllinux_1_2_x86_64.whl");
+        let members = windows_launchers();
+        write_wheel(&path, "pkg", "cp315-cp315-musllinux_1_2_x86_64", &borrowed(&members));
+
+        let error = inspect_wheel(&path, &Target::new("3.15", "linux-musl-x86_64").unwrap(), "manylinux_2_28").unwrap_err();
+
+        assert!(error.detail.contains("pkg/cli-32.exe does not contain target architecture x86_64"), "{}", error.detail);
+    }
+
+    #[test]
+    fn a_pure_wheel_with_a_foreign_elf_image_fails_inspection() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("pkg-1.0-py3-none-any.whl");
+        let helper = crate::platforms::image_fixtures::elf(62);
+        write_wheel(&path, "pkg", "py3-none-any", &[("pkg/__init__.py", b""), ("pkg/helper", &helper)]);
+
+        let error = inspect_wheel(&path, &Target::new("3.15", "linux-musl-aarch64").unwrap(), "manylinux_2_28").unwrap_err();
+
+        assert!(error.detail.contains("pkg/helper does not contain target architecture aarch64"), "{}", error.detail);
     }
 
     #[test]

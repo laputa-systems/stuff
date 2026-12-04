@@ -387,7 +387,35 @@ fn u32be(b: &[u8]) -> u32 {
     u32::from_be_bytes([b[0], b[1], b[2], b[3]])
 }
 
-pub fn native_architectures_from_bytes(content: &[u8]) -> std::result::Result<FxHashSet<String>, NativeFormatError> {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ImageFormat {
+    Elf,
+    MachO,
+    Pe,
+}
+
+impl ImageFormat {
+    pub fn is_loaded_by_a_supported_target(self) -> bool {
+        match self {
+            ImageFormat::Elf | ImageFormat::MachO => true,
+            ImageFormat::Pe => false,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct NativeImage {
+    pub format: ImageFormat,
+    pub architectures: FxHashSet<String>,
+}
+
+impl NativeImage {
+    fn new(format: ImageFormat, architectures: impl IntoIterator<Item = String>) -> Option<Self> {
+        Some(NativeImage { format, architectures: architectures.into_iter().collect() })
+    }
+}
+
+pub fn native_image_from_bytes(content: &[u8]) -> std::result::Result<Option<NativeImage>, NativeFormatError> {
     let err = |m: &str| NativeFormatError(m.to_string());
     if content.starts_with(b"\x7fELF") {
         if content.len() < 16 {
@@ -422,9 +450,9 @@ pub fn native_architectures_from_bytes(content: &[u8]) -> std::result::Result<Fx
             62 => "x86_64",
             183 => "aarch64",
             40 => "arm",
-            _ => return Ok([format!("elf-{machine}")].into_iter().collect()),
+            _ => return Ok(NativeImage::new(ImageFormat::Elf, [format!("elf-{machine}")])),
         };
-        return Ok([arch.to_string()].into_iter().collect());
+        return Ok(NativeImage::new(ImageFormat::Elf, [arch.to_string()]));
     }
     let macho: Option<(bool, usize)> = match &content.get(..4) {
         Some(b"\xfe\xed\xfa\xce") => Some((false, 28)),
@@ -443,9 +471,9 @@ pub fn native_architectures_from_bytes(content: &[u8]) -> std::result::Result<Fx
             0x01000007 => "x86_64",
             12 => "arm",
             0x0100000C => "arm64",
-            _ => return Ok([format!("mach-o-{cpu}")].into_iter().collect()),
+            _ => return Ok(NativeImage::new(ImageFormat::MachO, [format!("mach-o-{cpu}")])),
         };
-        return Ok([arch.to_string()].into_iter().collect());
+        return Ok(NativeImage::new(ImageFormat::MachO, [arch.to_string()]));
     }
     let fat: Option<(bool, usize)> = match &content.get(..4) {
         Some(b"\xca\xfe\xba\xbe") => Some((false, 20)),
@@ -479,7 +507,7 @@ pub fn native_architectures_from_bytes(content: &[u8]) -> std::result::Result<Fx
             };
             result.insert(arch.to_string());
         }
-        return Ok(result);
+        return Ok(NativeImage::new(ImageFormat::MachO, result));
     }
     if content.starts_with(b"MZ") {
         if content.len() < 64 {
@@ -497,11 +525,11 @@ pub fn native_architectures_from_bytes(content: &[u8]) -> std::result::Result<Fx
             0x014C => "x86",
             0x8664 => "x86_64",
             0xAA64 => "arm64",
-            _ => return Ok([format!("pe-{machine}")].into_iter().collect()),
+            _ => return Ok(NativeImage::new(ImageFormat::Pe, [format!("pe-{machine}")])),
         };
-        return Ok([arch.to_string()].into_iter().collect());
+        return Ok(NativeImage::new(ImageFormat::Pe, [arch.to_string()]));
     }
-    Ok(FxHashSet::default())
+    Ok(None)
 }
 
 pub fn expected_architectures(filename: &str) -> Result<FxHashSet<String>> {
@@ -684,6 +712,30 @@ pub fn repair_command(target: &Target, wheel: &std::path::Path, output: &std::pa
 }
 
 #[cfg(test)]
+pub(crate) mod image_fixtures {
+    pub fn pe(machine: u16) -> Vec<u8> {
+        let mut image = vec![0u8; 64];
+        image[..2].copy_from_slice(b"MZ");
+        image[60..64].copy_from_slice(&64u32.to_le_bytes());
+        image.extend_from_slice(b"PE\x00\x00");
+        image.extend_from_slice(&machine.to_le_bytes());
+        image
+    }
+
+    pub fn elf(machine: u16) -> Vec<u8> {
+        let mut image = vec![0u8; 64];
+        image[..4].copy_from_slice(b"\x7fELF");
+        image[4] = 2;
+        image[5] = 1;
+        image[6] = 1;
+        image[18..20].copy_from_slice(&machine.to_le_bytes());
+        image[20..24].copy_from_slice(&1u32.to_le_bytes());
+        image[52..54].copy_from_slice(&64u16.to_le_bytes());
+        image
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use std::path::Path;
@@ -710,15 +762,20 @@ mod tests {
             elf.push(0);
         }
         elf[52..54].copy_from_slice(&[64, 0]);
-        let arches = native_architectures_from_bytes(&elf).unwrap();
-        assert!(arches.contains("x86_64"));
+        let image = native_image_from_bytes(&elf).unwrap().unwrap();
+        assert_eq!(image.format, ImageFormat::Elf);
+        assert!(image.architectures.contains("x86_64"));
         let macho = [0xcfu8, 0xfa, 0xed, 0xfe, 0x0c, 0x00, 0x00, 0x01]
             .into_iter()
             .chain(std::iter::repeat_n(0u8, 24))
             .collect::<Vec<_>>();
-        let arches = native_architectures_from_bytes(&macho).unwrap();
-        assert!(arches.contains("arm64"));
-        assert!(native_architectures_from_bytes(b"plain text").unwrap().is_empty());
+        let image = native_image_from_bytes(&macho).unwrap().unwrap();
+        assert_eq!(image.format, ImageFormat::MachO);
+        assert!(image.architectures.contains("arm64"));
+        let image = native_image_from_bytes(&image_fixtures::pe(0x014C)).unwrap().unwrap();
+        assert_eq!(image.format, ImageFormat::Pe);
+        assert!(image.architectures.contains("x86"));
+        assert!(native_image_from_bytes(b"plain text").unwrap().is_none());
     }
 
     #[test]

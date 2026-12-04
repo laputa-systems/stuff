@@ -3,7 +3,7 @@
 use crate::error::{Error, Kind, Result, Stage};
 use crate::json::{self, JVal};
 use crate::models::{PackageVersion, Target, WheelIdentity, canonicalize_name};
-use crate::platforms::{native_architectures_from_bytes, target_python_version, wheel_rank, wheel_tag_triples};
+use crate::platforms::{native_image_from_bytes, target_python_version, wheel_rank, wheel_tag_triples};
 use sha2::{Digest, Sha256};
 use rustc_hash::{FxHashMap, FxHashSet};
 use std::io::{Read, Write};
@@ -463,15 +463,18 @@ fn validate_wheel_architectures_at(
         if content.starts_with(b"#!") && !is_native_hint {
             continue;
         }
-        let arches = native_architectures_from_bytes(&content)
+        let image = native_image_from_bytes(&content)
             .map_err(|e| ArchError::Integrity(format!("malformed native artifact {name}: {e}")))?;
-        let native = is_native_hint || !arches.is_empty();
-        if arches.is_empty() {
-            if !native {
+        let Some(image) = image else {
+            if !is_native_hint {
                 continue;
             }
             return Err(ArchError::Integrity(format!("could not inspect native artifact {name}")));
+        };
+        if expected.is_empty() && !image.format.is_loaded_by_a_supported_target() {
+            continue;
         }
+        let arches = image.architectures;
         let expected_for_file: FxHashSet<String> = if expected.is_empty() {
             [actual_target.to_string()].into_iter().collect()
         } else {
@@ -1143,6 +1146,78 @@ mod tests {
         let t = Target::new("3.15", "macos-arm64").unwrap();
         let id = validate_wheel_metadata(&path, &pkg, &t, "manylinux_2_28", true).unwrap();
         assert_eq!(id.filename, "pkg-1.0-py3-none-any.whl");
+    }
+
+    const PE_I386: u16 = 0x014C;
+    const PE_AMD64: u16 = 0x8664;
+    const PE_ARM64: u16 = 0xAA64;
+    const ELF_X86_64: u16 = 62;
+    const ELF_AARCH64: u16 = 183;
+
+    fn wheel_with_members(dir: &Path, filename: &str, members: &[(&str, Vec<u8>)]) -> PathBuf {
+        let path = dir.join(filename);
+        let borrowed: Vec<(&str, &[u8])> = members.iter().map(|(name, bytes)| (*name, bytes.as_slice())).collect();
+        crate::wheel_zip::testing::write_files(&path, &borrowed);
+        path
+    }
+
+    fn setuptools_like_launchers() -> Vec<(&'static str, Vec<u8>)> {
+        use crate::platforms::image_fixtures::pe;
+        vec![
+            ("pkg/__init__.py", b"".to_vec()),
+            ("pkg/cli-32.exe", pe(PE_I386)),
+            ("pkg/cli-64.exe", pe(PE_AMD64)),
+            ("pkg/cli-arm64.exe", pe(PE_ARM64)),
+        ]
+    }
+
+    #[test]
+    fn a_pure_wheel_may_carry_windows_launchers_for_every_target() {
+        let dir = tempfile::tempdir().unwrap();
+        let wheel = wheel_with_members(dir.path(), "pkg-1.0-py3-none-any.whl", &setuptools_like_launchers());
+
+        for platform in ["linux-musl-x86_64", "linux-musl-aarch64", "linux-x86_64", "macos-arm64"] {
+            let target = Target::new("3.15", platform).unwrap();
+            validate_wheel_architectures(&wheel, &target).unwrap_or_else(|r| panic!("{platform}: {}", r.detail));
+        }
+    }
+
+    #[test]
+    fn a_platform_wheel_is_still_held_to_its_architecture_for_every_image() {
+        let dir = tempfile::tempdir().unwrap();
+        let wheel = wheel_with_members(
+            dir.path(),
+            "pkg-1.0-cp315-cp315-musllinux_1_2_x86_64.whl",
+            &setuptools_like_launchers(),
+        );
+
+        let rejection =
+            validate_wheel_architectures(&wheel, &Target::new("3.15", "linux-musl-x86_64").unwrap()).unwrap_err();
+
+        assert!(matches!(rejection.category, CompatibilityCategory::Architecture));
+        assert!(rejection.detail.contains("pkg/cli-32.exe has architectures"), "{}", rejection.detail);
+    }
+
+    #[test]
+    fn a_pure_wheel_is_still_held_to_the_target_architecture_for_images_a_target_loads() {
+        use crate::platforms::image_fixtures::elf;
+        let dir = tempfile::tempdir().unwrap();
+        let wheel = wheel_with_members(
+            dir.path(),
+            "pkg-1.0-py3-none-any.whl",
+            &[("pkg/__init__.py", b"".to_vec()), ("pkg/helper", elf(ELF_AARCH64))],
+        );
+
+        let rejection =
+            validate_wheel_architectures(&wheel, &Target::new("3.15", "linux-musl-x86_64").unwrap()).unwrap_err();
+        assert!(rejection.detail.contains("pkg/helper has architectures"), "{}", rejection.detail);
+
+        let matching = wheel_with_members(
+            dir.path(),
+            "other-1.0-py3-none-any.whl",
+            &[("other/helper", elf(ELF_X86_64))],
+        );
+        validate_wheel_architectures(&matching, &Target::new("3.15", "linux-musl-x86_64").unwrap()).unwrap();
     }
 
     #[test]
