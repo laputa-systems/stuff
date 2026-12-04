@@ -11,6 +11,7 @@ from repomod import alpine_apks
 from repomod.alpine_apks import BEGIN, END, ApkPin
 
 CDN = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/"
+OTHER_CDN = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/"
 SHA_A = "a" * 64
 SHA_B = "b" * 64
 
@@ -34,11 +35,13 @@ def test_pins_come_from_url_and_url_list_entries_anywhere_in_a_lock() -> None:
             {"name": "other", "sha256": SHA_B, "urls": ["https://mirror.example/x", f"{CDN}libstdc++-15.2.0-r5.apk"]},
             {"name": "crate", "sha256": SHA_B, "url": "https://static.crates.io/crates/a/a-1.0.0.crate"},
             {"name": "unhashed", "url": f"{CDN}zlib-1.3.1-r2.apk"},
+            {"name": "expat", "sha256": "c" * 64, "url": f"{OTHER_CDN}libexpat-2.10.0-r0.apk"},
         ]
     }
     assert sorted(alpine_apks.pins_in(document)) == [
         ApkPin(SHA_A, f"{CDN}libgcc-15.2.0-r5.apk", "15.2.0-r5"),
         ApkPin(SHA_B, f"{CDN}libstdc++-15.2.0-r5.apk", "15.2.0-r5"),
+        ApkPin("c" * 64, f"{OTHER_CDN}libexpat-2.10.0-r0.apk", "2.10.0-r0"),
     ]
 
 

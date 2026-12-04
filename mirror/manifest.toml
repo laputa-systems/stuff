@@ -230,8 +230,15 @@ verbatim = true
 [[artifact]]
 id = "sha256-03efd0b29f7f38deb10a9ccb54f56e19683eb7ac27eb1f347e6dbd2e59ea000d.apk"
 version = "10.49-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/pcre2-10.49-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/pcre2-10.49-r0.apk"
 sha256 = "03efd0b29f7f38deb10a9ccb54f56e19683eb7ac27eb1f347e6dbd2e59ea000d"
+verbatim = true
+
+[[artifact]]
+id = "sha256-03f0bbba4df7c43e7ae5ff3cab861abf9180731d9e057e62d2f9022f7aa4e047.apk"
+version = "2.73-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/autoconf-2.73-r0.apk"
+sha256 = "03f0bbba4df7c43e7ae5ff3cab861abf9180731d9e057e62d2f9022f7aa4e047"
 verbatim = true
 
 [[artifact]]
@@ -286,7 +293,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-057be8b1b788580f4cb72c382a6dcc03467d15bd69700f32192bd709e7a57a12.apk"
 version = "6.6_p20260516-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libpanelw-6.6_p20260516-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libpanelw-6.6_p20260516-r0.apk"
 sha256 = "057be8b1b788580f4cb72c382a6dcc03467d15bd69700f32192bd709e7a57a12"
 verbatim = true
 
@@ -300,7 +307,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-05e4e19bc47caf6d2dcf22c493ae5a44a6d7c395b4cedead2328698e52dc6bad.apk"
 version = "5.8.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/xz-5.8.4-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/xz-5.8.4-r0.apk"
 sha256 = "05e4e19bc47caf6d2dcf22c493ae5a44a6d7c395b4cedead2328698e52dc6bad"
 verbatim = true
 
@@ -433,7 +440,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-0a2c6c3fa0d90b652bbaeac362d1bfe54b75aae57631a6b448826f8b51c85170.apk"
 version = "4.4.1-r4"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/make-4.4.1-r4.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/make-4.4.1-r4.apk"
 sha256 = "0a2c6c3fa0d90b652bbaeac362d1bfe54b75aae57631a6b448826f8b51c85170"
 verbatim = true
 
@@ -566,7 +573,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-1278f374bbc8b4aad674244458cca5fc63e0780a921138eef400d5db64381a31.apk"
 version = "4.0.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/mpdecimal-4.0.1-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/mpdecimal-4.0.1-r0.apk"
 sha256 = "1278f374bbc8b4aad674244458cca5fc63e0780a921138eef400d5db64381a31"
 verbatim = true
 
@@ -587,7 +594,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-14c987b556f5385a5db18376e788c75f37d85321b8dc1920d926ea7daac1d6f6.apk"
 version = "15.2.0-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libstdc++-15.2.0-r5.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libstdc++-15.2.0-r5.apk"
 sha256 = "14c987b556f5385a5db18376e788c75f37d85321b8dc1920d926ea7daac1d6f6"
 verbatim = true
 
@@ -636,14 +643,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-16b7f8b09b067649dfcfb25e366ffcf781fffb9a60e96fc14001f88035b10389.apk"
 version = "0.7.2-r6"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/bsd-compat-headers-0.7.2-r6.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/bsd-compat-headers-0.7.2-r6.apk"
 sha256 = "16b7f8b09b067649dfcfb25e366ffcf781fffb9a60e96fc14001f88035b10389"
 verbatim = true
 
 [[artifact]]
 id = "sha256-16d92108ccd2f7155c88348a144ee51fd1c28ff483ec8a1dec5f20ff67f1e079.apk"
 version = "2.6.0-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libltdl-2.6.0-r1.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libltdl-2.6.0-r1.apk"
 sha256 = "16d92108ccd2f7155c88348a144ee51fd1c28ff483ec8a1dec5f20ff67f1e079"
 verbatim = true
 
@@ -664,14 +671,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-1820acd299025619a848b19ac98c7996fd92c06965255898800b6a790a8b03a2.apk"
 version = "5.47-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libmagic-5.47-r2.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libmagic-5.47-r2.apk"
 sha256 = "1820acd299025619a848b19ac98c7996fd92c06965255898800b6a790a8b03a2"
 verbatim = true
 
 [[artifact]]
 id = "sha256-185af20c670894721f8b5bc9be1294bd42cc698b4ab6b782880ff5cedbf98b98.apk"
 version = "0.7.2-r6"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/bsd-compat-headers-0.7.2-r6.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/bsd-compat-headers-0.7.2-r6.apk"
 sha256 = "185af20c670894721f8b5bc9be1294bd42cc698b4ab6b782880ff5cedbf98b98"
 verbatim = true
 
@@ -727,7 +734,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-1bda7f36597a3f6d616b0c8bd25cd611299bf353ec5ee2ae102e97694885c2f1.apk"
 version = "1.34.9-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/c-ares-1.34.9-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/c-ares-1.34.9-r0.apk"
 sha256 = "1bda7f36597a3f6d616b0c8bd25cd611299bf353ec5ee2ae102e97694885c2f1"
 verbatim = true
 
@@ -804,7 +811,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-1f70ca404818805a6465b615bbfe84ef861488a963d7e630108ebd7fbaa51665.apk"
 version = "8.23.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libcurl-8.23.0-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libcurl-8.23.0-r0.apk"
 sha256 = "1f70ca404818805a6465b615bbfe84ef861488a963d7e630108ebd7fbaa51665"
 verbatim = true
 
@@ -825,7 +832,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-20cc47b76b82e9424a35ecc4fdd7bd904ef49ada1684214910fae31bc0cab737.apk"
 version = "2.5.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/pkgconf-2.5.1-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/pkgconf-2.5.1-r0.apk"
 sha256 = "20cc47b76b82e9424a35ecc4fdd7bd904ef49ada1684214910fae31bc0cab737"
 verbatim = true
 
@@ -834,6 +841,13 @@ id = "sha256-216656cd6d981737ac692e05584a9cce3053f294f61426a321148c508da17e19.ap
 version = "2.23.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libva-dev-2.23.0-r0.apk"
 sha256 = "216656cd6d981737ac692e05584a9cce3053f294f61426a321148c508da17e19"
+verbatim = true
+
+[[artifact]]
+id = "sha256-21946920a4305ff13f680afa8bb6324da6548ddea86415e9fd1d5f5318ca5b7d.apk"
+version = "2.54.1-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/git-perl-2.54.1-r0.apk"
+sha256 = "21946920a4305ff13f680afa8bb6324da6548ddea86415e9fd1d5f5318ca5b7d"
 verbatim = true
 
 [[artifact]]
@@ -881,7 +895,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-2302e766d4e4926038ec166ecb85837ee884576115236ddb565e3a5fca4a11d7.apk"
 version = "15.2.0-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libstdc++-15.2.0-r5.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libstdc++-15.2.0-r5.apk"
 sha256 = "2302e766d4e4926038ec166ecb85837ee884576115236ddb565e3a5fca4a11d7"
 verbatim = true
 
@@ -937,7 +951,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-2550f7b1dae60fcd0e9c49b21e4c44a1ab65c83600383c73375d4ef52dd4ad9a.apk"
 version = "1.4.20-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/m4-1.4.20-r1.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/m4-1.4.20-r1.apk"
 sha256 = "2550f7b1dae60fcd0e9c49b21e4c44a1ab65c83600383c73375d4ef52dd4ad9a"
 verbatim = true
 
@@ -958,7 +972,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-2737e2b23ed08d4911ee62cd0163b5f4bf0379cacf4dc35b23a00209584c98fd.apk"
 version = "1.0.8-r6"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libbz2-1.0.8-r6.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libbz2-1.0.8-r6.apk"
 sha256 = "2737e2b23ed08d4911ee62cd0163b5f4bf0379cacf4dc35b23a00209584c98fd"
 verbatim = true
 
@@ -972,7 +986,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-28cb76bb6d11d2a55c3061b5fcb2ab84996412a248b2c9fe52bb710d0a2a84e7.apk"
 version = "1.0.8-r6"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libbz2-1.0.8-r6.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libbz2-1.0.8-r6.apk"
 sha256 = "28cb76bb6d11d2a55c3061b5fcb2ab84996412a248b2c9fe52bb710d0a2a84e7"
 verbatim = true
 
@@ -993,7 +1007,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-2919897914820f42a17a8d7d37df310d2dfad1c82ebe5f539cc5c765f916752a.apk"
 version = "10.49-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/pcre2-10.49-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/pcre2-10.49-r0.apk"
 sha256 = "2919897914820f42a17a8d7d37df310d2dfad1c82ebe5f539cc5c765f916752a"
 verbatim = true
 
@@ -1084,14 +1098,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-2e0de796c7ec30c2711816c03bc0af6dc4eee141039387c6530ab21375460f7d.apk"
 version = "5.42.3-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/perl-5.42.3-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/perl-5.42.3-r0.apk"
 sha256 = "2e0de796c7ec30c2711816c03bc0af6dc4eee141039387c6530ab21375460f7d"
 verbatim = true
 
 [[artifact]]
 id = "sha256-2e17864102278d9049c3a56f1bceed9e8cf287065617e579325123443daed8a5.apk"
 version = "1.2.6-r3"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/musl-1.2.6-r3.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/musl-1.2.6-r3.apk"
 sha256 = "2e17864102278d9049c3a56f1bceed9e8cf287065617e579325123443daed8a5"
 verbatim = true
 
@@ -1126,7 +1140,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-310b51cff12e1d5ce5f135c558a82e2550427da5465bbd16c9ff9b05e63ee3d9.apk"
 version = "1.2.6-r3"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/musl-dev-1.2.6-r3.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/musl-dev-1.2.6-r3.apk"
 sha256 = "310b51cff12e1d5ce5f135c558a82e2550427da5465bbd16c9ff9b05e63ee3d9"
 verbatim = true
 
@@ -1154,7 +1168,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-3278ccba30b241168ca4ab93c919be805411b918fdc062f06d3684d12dc33ae3.apk"
 version = "1.26-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gdbm-1.26-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gdbm-1.26-r0.apk"
 sha256 = "3278ccba30b241168ca4ab93c919be805411b918fdc062f06d3684d12dc33ae3"
 verbatim = true
 
@@ -1238,7 +1252,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-3539a3e11c1ef1516117d8179a546ac882086e94e0d78ad51d687b3fa2b3b5f2.apk"
 version = "1.34.9-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/c-ares-1.34.9-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/c-ares-1.34.9-r0.apk"
 sha256 = "3539a3e11c1ef1516117d8179a546ac882086e94e0d78ad51d687b3fa2b3b5f2"
 verbatim = true
 
@@ -1259,7 +1273,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-358959600f99f58deee30ca9089c7f6f0f1bd73cc0021e321a7dbf6f735935c6.apk"
 version = "4.0.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/mpdecimal-4.0.1-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/mpdecimal-4.0.1-r0.apk"
 sha256 = "358959600f99f58deee30ca9089c7f6f0f1bd73cc0021e321a7dbf6f735935c6"
 verbatim = true
 
@@ -1287,7 +1301,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-369aaa6e9d099a737bad6dd3e6c2fe7bb1547ca26d22b94ee0411228f709b403.apk"
 version = "15.2.0-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libgcc-15.2.0-r5.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libgcc-15.2.0-r5.apk"
 sha256 = "369aaa6e9d099a737bad6dd3e6c2fe7bb1547ca26d22b94ee0411228f709b403"
 verbatim = true
 
@@ -1336,7 +1350,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-393dcd32629f06d7d85409c272d142d0c082772d10b87ef55ee82f47de3be637.apk"
 version = "15.2.0-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libgcc-15.2.0-r5.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libgcc-15.2.0-r5.apk"
 sha256 = "393dcd32629f06d7d85409c272d142d0c082772d10b87ef55ee82f47de3be637"
 verbatim = true
 
@@ -1385,7 +1399,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-3aa6030e603e34d96192742f327c0509f409c6769ce2e7b1463685dede38d714.apk"
 version = "1.4.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/libunistring-1.4.2-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libunistring-1.4.2-r0.apk"
 sha256 = "3aa6030e603e34d96192742f327c0509f409c6769ce2e7b1463685dede38d714"
 verbatim = true
 
@@ -1579,6 +1593,13 @@ sha256 = "42a0975e03d3ca6f973340cb02b5985099735808c3a1845239f6f8925b0e4d40"
 verbatim = true
 
 [[artifact]]
+id = "sha256-4304c7a8b5d81e0912415bdba4297aeccb00e3fe019d3581a970e129b6fecc69.apk"
+version = "2.6.0-r1"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libtool-2.6.0-r1.apk"
+sha256 = "4304c7a8b5d81e0912415bdba4297aeccb00e3fe019d3581a970e129b6fecc69"
+verbatim = true
+
+[[artifact]]
 id = "sha256-4345072fe93cec9ba28178e62f50e47832d3683c26aac4e29012fd6b9f36d592.apk"
 version = "1.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gettext-1.0-r0.apk"
@@ -1595,7 +1616,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-45afe0a9f78de3402b6b5d11f5153ed955bf59d59b45344d9c3fed9f4bbf2f66.apk"
 version = "1.2.6-r3"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/musl-dev-1.2.6-r3.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/musl-dev-1.2.6-r3.apk"
 sha256 = "45afe0a9f78de3402b6b5d11f5153ed955bf59d59b45344d9c3fed9f4bbf2f66"
 verbatim = true
 
@@ -1616,7 +1637,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-4681c153c509aec126e2b9ea2c959730309b24a792d49fc8cc26fa5fa87e8fdd.apk"
 version = "5.47-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/file-5.47-r2.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/file-5.47-r2.apk"
 sha256 = "4681c153c509aec126e2b9ea2c959730309b24a792d49fc8cc26fa5fa87e8fdd"
 verbatim = true
 
@@ -1714,7 +1735,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-4ad962f26fb3c68365171233fe61e3c51bbee1cab35e8dc661198233daeab0dd.apk"
 version = "5.3.9-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/bash-5.3.9-r1.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/bash-5.3.9-r1.apk"
 sha256 = "4ad962f26fb3c68365171233fe61e3c51bbee1cab35e8dc661198233daeab0dd"
 verbatim = true
 
@@ -1847,7 +1868,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-51a7aa4b3ec40b144d0801c0544e0a9f62e2a41d04b6067bb5e95786040741c6.apk"
 version = "6.6_p20260516-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libncursesw-6.6_p20260516-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libncursesw-6.6_p20260516-r0.apk"
 sha256 = "51a7aa4b3ec40b144d0801c0544e0a9f62e2a41d04b6067bb5e95786040741c6"
 verbatim = true
 
@@ -1903,7 +1924,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-547866cbe6f4a93efc9cee3bba03629d37f5590446677bb800cf4eada4b22c7c.apk"
 version = "5.8.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/xz-5.8.4-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/xz-5.8.4-r0.apk"
 sha256 = "547866cbe6f4a93efc9cee3bba03629d37f5590446677bb800cf4eada4b22c7c"
 verbatim = true
 
@@ -1943,6 +1964,13 @@ sha256 = "56b9aff207756be28b7cbb013a5ae063761e2721ecc1b10ca393d670eff808f2"
 verbatim = true
 
 [[artifact]]
+id = "sha256-579e30e49f3c02d2b8433246d838b51dfb907f4a3e455b0a61bcfbf16604bebf.apk"
+version = "3.12-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/diffutils-3.12-r0.apk"
+sha256 = "579e30e49f3c02d2b8433246d838b51dfb907f4a3e455b0a61bcfbf16604bebf"
+verbatim = true
+
+[[artifact]]
 id = "sha256-580a5cd3e8d31b8774e78ad7a3d5798f667d0ee98d07e8afd0765daf6d450720.apk"
 version = "26.1.6-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/mesa-gl-26.1.6-r0.apk"
@@ -1959,7 +1987,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-58abfcbce2459071c505771a572a79953d6043d72b643ed0d5285ca39cdaf85c.apk"
 version = "1.4.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libunistring-1.4.2-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libunistring-1.4.2-r0.apk"
 sha256 = "58abfcbce2459071c505771a572a79953d6043d72b643ed0d5285ca39cdaf85c"
 verbatim = true
 
@@ -2008,7 +2036,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-5a61ee2419f1ca973ee03655265a52ba9296827169872ad1b645badb56984610.apk"
 version = "2.6.0-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libltdl-2.6.0-r1.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libltdl-2.6.0-r1.apk"
 sha256 = "5a61ee2419f1ca973ee03655265a52ba9296827169872ad1b645badb56984610"
 verbatim = true
 
@@ -2092,7 +2120,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-5ffaebd9f141ac3e3fa0cc99f798f64b4c0aa16fb06a7a77e68f63f350fe23aa.apk"
 version = "3.0.1-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/fortify-headers-3.0.1-r2.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/fortify-headers-3.0.1-r2.apk"
 sha256 = "5ffaebd9f141ac3e3fa0cc99f798f64b4c0aa16fb06a7a77e68f63f350fe23aa"
 verbatim = true
 
@@ -2148,7 +2176,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-62a7e37e43bbfc1f8525a00ad2125fd5897135dc93b849733884cb78ffd8e26c.apk"
 version = "1.2.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/brotli-libs-1.2.1-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/brotli-libs-1.2.1-r0.apk"
 sha256 = "62a7e37e43bbfc1f8525a00ad2125fd5897135dc93b849733884cb78ffd8e26c"
 verbatim = true
 
@@ -2176,7 +2204,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-64ae89f6e5d318ed5209778232191806ce49644ce9e09540b7d7830a5330d127.apk"
 version = "8.23.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libcurl-8.23.0-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libcurl-8.23.0-r0.apk"
 sha256 = "64ae89f6e5d318ed5209778232191806ce49644ce9e09540b7d7830a5330d127"
 verbatim = true
 
@@ -2209,6 +2237,13 @@ sha256 = "665a8228a6d5a1ad19ee54debc28b7d2d22e15a7ec94fb47b99c7202c91d9731"
 verbatim = true
 
 [[artifact]]
+id = "sha256-68164e792c3951b21aab938a5b4878e33c8f0dbeab65099746e9e7709f17f99e.apk"
+version = "1.18.1-r1"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/automake-1.18.1-r1.apk"
+sha256 = "68164e792c3951b21aab938a5b4878e33c8f0dbeab65099746e9e7709f17f99e"
+verbatim = true
+
+[[artifact]]
 id = "sha256-683e75654d71965a504acd09fa5829cd7f376b4317b9fc905ebc7944f97965bb.apk"
 version = "1.4.3-r2"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libflac-1.4.3-r2.apk"
@@ -2223,6 +2258,13 @@ sha256 = "68a6357b8b729ff0d793fd2475a5d554ec0138e9f9c8668f7ab1a9f64652a9d0"
 verbatim = true
 
 [[artifact]]
+id = "sha256-6973668f0b032b532bf8447c0eaee4afcba231977f39d5d561f20840b0831991.apk"
+version = "2.54.1-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/perl-git-2.54.1-r0.apk"
+sha256 = "6973668f0b032b532bf8447c0eaee4afcba231977f39d5d561f20840b0831991"
+verbatim = true
+
+[[artifact]]
 id = "sha256-6a40de75cda1ae9571a0605cb1d7dd9cd7e401f5c4f43a1c3c5ac6ce8d6705cb.apk"
 version = "3.133-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/nss-dev-3.133-r0.apk"
@@ -2234,6 +2276,13 @@ id = "sha256-6a73daf427999bc74516fb0a4b1a6b11096f67817d10a067ab00e7f5e517e7c4.ap
 version = "6.6_p20260516-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libmenuw-6.6_p20260516-r0.apk"
 sha256 = "6a73daf427999bc74516fb0a4b1a6b11096f67817d10a067ab00e7f5e517e7c4"
+verbatim = true
+
+[[artifact]]
+id = "sha256-6a9dc5e00013a8daecedd1c2951ec16fc69f0e5ade6847db81e86a9e658323b7.apk"
+version = "2.54.1-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/git-2.54.1-r0.apk"
+sha256 = "6a9dc5e00013a8daecedd1c2951ec16fc69f0e5ade6847db81e86a9e658323b7"
 verbatim = true
 
 [[artifact]]
@@ -2295,7 +2344,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-6b716719ac9457bd35c8ea5373da1dc33ae86863bbb0f411aed0cb5e71b9cf2d.apk"
 version = "2.5.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/pkgconf-2.5.1-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/pkgconf-2.5.1-r0.apk"
 sha256 = "6b716719ac9457bd35c8ea5373da1dc33ae86863bbb0f411aed0cb5e71b9cf2d"
 verbatim = true
 
@@ -2309,7 +2358,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-6bb4d744425b1689d54feece20bdd51f71508c4d23d1af5f66298f03f8310df7.apk"
 version = "5.42.3-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/perl-5.42.3-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/perl-5.42.3-r0.apk"
 sha256 = "6bb4d744425b1689d54feece20bdd51f71508c4d23d1af5f66298f03f8310df7"
 verbatim = true
 
@@ -2398,6 +2447,13 @@ sha256 = "724aa6c6353e70869e0eb5aa5461e8fc0753b99db765de47a3ae238573dbdcf8"
 verbatim = true
 
 [[artifact]]
+id = "sha256-72bf2a77475f2550a7345683c77b39487ee94ecbc2ca11ed5314161f3b927d76.apk"
+version = "3.0.1-r2"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/fortify-headers-3.0.1-r2.apk"
+sha256 = "72bf2a77475f2550a7345683c77b39487ee94ecbc2ca11ed5314161f3b927d76"
+verbatim = true
+
+[[artifact]]
 id = "sha256-72e5671124c5338a44e7af974c5cde05f28606688c3b9c19ab61661b3380a85c.apk"
 version = "0.2.15-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/librist-0.2.15-r0.apk"
@@ -2447,6 +2503,13 @@ sha256 = "757ce87ebe4923a6be9869d026e250958ca09696529c464781e8a91d2b81670b"
 verbatim = true
 
 [[artifact]]
+id = "sha256-76231dd6886d9ad1b885340b41327ce74f840fd70c6b7b8ee013d4191314012d.apk"
+version = "0.18.0-r3"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/patchelf-0.18.0-r3.apk"
+sha256 = "76231dd6886d9ad1b885340b41327ce74f840fd70c6b7b8ee013d4191314012d"
+verbatim = true
+
+[[artifact]]
 id = "sha256-7634cf2fb1066ec97c8f41ec90ec9f036540e056276b7bf9a10dc4ec9e44d238.apk"
 version = "2.17.1-r1"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/fontconfig-2.17.1-r1.apk"
@@ -2456,7 +2519,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-766911ecb986a6c5cf0841a6b556cd1e9dbbf22b3559726de32416486cd15c81.apk"
 version = "8.3.3-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/readline-8.3.3-r1.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/readline-8.3.3-r1.apk"
 sha256 = "766911ecb986a6c5cf0841a6b556cd1e9dbbf22b3559726de32416486cd15c81"
 verbatim = true
 
@@ -2465,13 +2528,6 @@ id = "sha256-7681b41486e1f2b2efce11875c839533464ae8857d30fc49130f0039c6585fdb.ap
 version = "2.15.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/jansson-2.15.0-r0.apk"
 sha256 = "7681b41486e1f2b2efce11875c839533464ae8857d30fc49130f0039c6585fdb"
-verbatim = true
-
-[[artifact]]
-id = "sha256-774da060da278110a2075de01ecee04fb036033ec19de9f3c36f0283c150a487.apk"
-version = "1.5.7-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/zstd-1.5.7-r2.apk"
-sha256 = "774da060da278110a2075de01ecee04fb036033ec19de9f3c36f0283c150a487"
 verbatim = true
 
 [[artifact]]
@@ -2561,7 +2617,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-7d038ac558dde464964b033ce5126dd2eaf84cc414dc15e77c5424a321d0ebee.apk"
 version = "2.3.8-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libidn2-2.3.8-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libidn2-2.3.8-r0.apk"
 sha256 = "7d038ac558dde464964b033ce5126dd2eaf84cc414dc15e77c5424a321d0ebee"
 verbatim = true
 
@@ -2603,7 +2659,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-7ef451f4dcdc065aa872c2f3c78b9d9bb4348caa5bcc70dee0c9e1fcf8e4c1fd.apk"
 version = "1.70.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/nghttp2-libs-1.70.0-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/nghttp2-libs-1.70.0-r0.apk"
 sha256 = "7ef451f4dcdc065aa872c2f3c78b9d9bb4348caa5bcc70dee0c9e1fcf8e4c1fd"
 verbatim = true
 
@@ -2619,6 +2675,13 @@ id = "sha256-810859baf5ba90b6012941a321025009fd2f45aaa45141ad682f57967e04fdec.ap
 version = "1.1.1-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/vidstab-1.1.1-r0.apk"
 sha256 = "810859baf5ba90b6012941a321025009fd2f45aaa45141ad682f57967e04fdec"
+verbatim = true
+
+[[artifact]]
+id = "sha256-8169a2bc811347acec8ddb0973d1f0a6aa398a92683034ec14ce3d75332afae5.apk"
+version = "0.17030-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/perl-error-0.17030-r0.apk"
+sha256 = "8169a2bc811347acec8ddb0973d1f0a6aa398a92683034ec14ce3d75332afae5"
 verbatim = true
 
 [[artifact]]
@@ -2701,7 +2764,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-87a3de430e522c432e4f09b2788a68d3240972d28a9484077724bf5950568a27.apk"
 version = "2.8.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/patch-2.8.1-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/patch-2.8.1-r0.apk"
 sha256 = "87a3de430e522c432e4f09b2788a68d3240972d28a9484077724bf5950568a27"
 verbatim = true
 
@@ -3002,7 +3065,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-95f4f976bdf2f4ca18ff41c32916eb6d7b12a0dae12504d55d04427460d6542f.apk"
 version = "5.3.9-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/bash-5.3.9-r1.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/bash-5.3.9-r1.apk"
 sha256 = "95f4f976bdf2f4ca18ff41c32916eb6d7b12a0dae12504d55d04427460d6542f"
 verbatim = true
 
@@ -3084,6 +3147,13 @@ sha256 = "9a2a2a5ff3b17ca394a484a5905bceaa57c7d4d392079f07d68a03e44cdcdcd6"
 verbatim = true
 
 [[artifact]]
+id = "sha256-9b32dbf05e14b1603b6a4206021dfc9c156382d73e3c3e1a27439e39eef3d116.apk"
+version = "2.54.1-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/git-init-template-2.54.1-r0.apk"
+sha256 = "9b32dbf05e14b1603b6a4206021dfc9c156382d73e3c3e1a27439e39eef3d116"
+verbatim = true
+
+[[artifact]]
 id = "sha256-9b5ab8a1fff7b572beacea2e60adbf02c970038c4997514e00567a38aef6e2e0.apk"
 version = "1.26.11-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/go-1.26.11-r0.apk"
@@ -3100,7 +3170,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-9be375832e747afe14f98e400e8b55d8f6fde25e41663090c81600628daab093.apk"
 version = "5.8.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/xz-libs-5.8.4-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/xz-libs-5.8.4-r0.apk"
 sha256 = "9be375832e747afe14f98e400e8b55d8f6fde25e41663090c81600628daab093"
 verbatim = true
 
@@ -3170,7 +3240,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-9ea3be7dca8efce2031dbf3f885a54ad75515f2afe9a19e238d79e2ffbbe4240.apk"
 version = "2.8.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/patch-2.8.1-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/patch-2.8.1-r0.apk"
 sha256 = "9ea3be7dca8efce2031dbf3f885a54ad75515f2afe9a19e238d79e2ffbbe4240"
 verbatim = true
 
@@ -3191,7 +3261,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-9f0ae0923c02b0d6aba62e9173542b65396ba3f0efefcbf087ea32f1120e7b34.apk"
 version = "8.3.3-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/readline-8.3.3-r1.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/readline-8.3.3-r1.apk"
 sha256 = "9f0ae0923c02b0d6aba62e9173542b65396ba3f0efefcbf087ea32f1120e7b34"
 verbatim = true
 
@@ -3338,8 +3408,15 @@ verbatim = true
 [[artifact]]
 id = "sha256-a6912c654c821db4f8a801321709205bd482b0e515b862f2d02045e21b73d97d.apk"
 version = "6.6_p20260516-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libpanelw-6.6_p20260516-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libpanelw-6.6_p20260516-r0.apk"
 sha256 = "a6912c654c821db4f8a801321709205bd482b0e515b862f2d02045e21b73d97d"
+verbatim = true
+
+[[artifact]]
+id = "sha256-a6df7972928647334e075d7c4ae1dca3fbb9b09d4835eb04d13c83209edf6f57.apk"
+version = "0.17030-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/perl-error-0.17030-r0.apk"
+sha256 = "a6df7972928647334e075d7c4ae1dca3fbb9b09d4835eb04d13c83209edf6f57"
 verbatim = true
 
 [[artifact]]
@@ -3394,21 +3471,21 @@ verbatim = true
 [[artifact]]
 id = "sha256-a8a216e53d22faa3f04d2e3650c1991af66f8d0b42fadff5afcdb9afb60b19e5.apk"
 version = "3.53.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/sqlite-libs-3.53.4-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/sqlite-libs-3.53.4-r0.apk"
 sha256 = "a8a216e53d22faa3f04d2e3650c1991af66f8d0b42fadff5afcdb9afb60b19e5"
 verbatim = true
 
 [[artifact]]
 id = "sha256-a8d6464152f823b28d80876142649bfddd8ac7959b5c24be9f8f7f2b5e2421dc.apk"
 version = "2.54.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/git-2.54.1-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/git-2.54.1-r0.apk"
 sha256 = "a8d6464152f823b28d80876142649bfddd8ac7959b5c24be9f8f7f2b5e2421dc"
 verbatim = true
 
 [[artifact]]
 id = "sha256-a916626a876f64c6b6fb32a6bf0fa93351d09fae0aa7684135642390da647e60.apk"
 version = "4.4.1-r4"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/make-4.4.1-r4.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/make-4.4.1-r4.apk"
 sha256 = "a916626a876f64c6b6fb32a6bf0fa93351d09fae0aa7684135642390da647e60"
 verbatim = true
 
@@ -3436,7 +3513,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ab362dd515ead04c31a6c302163248da7aa4813e283c971e6dd3f789b453a1d9.apk"
 version = "5.8.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/xz-libs-5.8.4-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/xz-libs-5.8.4-r0.apk"
 sha256 = "ab362dd515ead04c31a6c302163248da7aa4813e283c971e6dd3f789b453a1d9"
 verbatim = true
 
@@ -3553,6 +3630,13 @@ sha256 = "b22ccfe8cb072e4c8d3bc17222eeda132e270ce6258c27622acb193bf27b48e1"
 verbatim = true
 
 [[artifact]]
+id = "sha256-b26d26991fb66b7b3ba0e9f38b46f7f0bc0a84dfe4c274e4ab713aed51ddaa79.apk"
+version = "3.8.1-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libffi-3.8.1-r0.apk"
+sha256 = "b26d26991fb66b7b3ba0e9f38b46f7f0bc0a84dfe4c274e4ab713aed51ddaa79"
+verbatim = true
+
+[[artifact]]
 id = "sha256-b26dd784ba24cb00acec0b850989dedd95ce47ca35abdb6c62e65b8fa612dae3.apk"
 version = "0.32.8-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/serd-libs-0.32.8-r0.apk"
@@ -3569,7 +3653,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-b31e91371425d5f80c1db5cba2a849956b65c802add0b49de844b2ca961aa8da.apk"
 version = "0.21.5-r3"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libpsl-0.21.5-r3.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libpsl-0.21.5-r3.apk"
 sha256 = "b31e91371425d5f80c1db5cba2a849956b65c802add0b49de844b2ca961aa8da"
 verbatim = true
 
@@ -3583,7 +3667,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-b39d8d73c1208838a436f2d481ba605b52a095f8d6ff781556eafc81cd1a13e9.apk"
 version = "3.53.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/sqlite-libs-3.53.4-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/sqlite-libs-3.53.4-r0.apk"
 sha256 = "b39d8d73c1208838a436f2d481ba605b52a095f8d6ff781556eafc81cd1a13e9"
 verbatim = true
 
@@ -3688,7 +3772,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-bad50eb26533e2f58e014fbcd3c1744f2fdb79954af6e3c188ccd059251c7790.apk"
 version = "1.26-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gdbm-1.26-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gdbm-1.26-r0.apk"
 sha256 = "bad50eb26533e2f58e014fbcd3c1744f2fdb79954af6e3c188ccd059251c7790"
 verbatim = true
 
@@ -3730,7 +3814,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-bcd233f28a6f1c07cd789c47df2234eb35d2bac295aa223ea2ccef17d75ce0f0.apk"
 version = "5.47-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libmagic-5.47-r2.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libmagic-5.47-r2.apk"
 sha256 = "bcd233f28a6f1c07cd789c47df2234eb35d2bac295aa223ea2ccef17d75ce0f0"
 verbatim = true
 
@@ -3781,6 +3865,13 @@ id = "sha256-be38231247ac3a150b1a0f13754f19d2db58255a90ad5439b5ce84553226ad50.ap
 version = "1.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gettext-asprintf-1.0-r0.apk"
 sha256 = "be38231247ac3a150b1a0f13754f19d2db58255a90ad5439b5ce84553226ad50"
+verbatim = true
+
+[[artifact]]
+id = "sha256-be3ac8bc2d0ad391621adad005fd4646e5d17fc0b6c4a056c24b6c0880e3093e.apk"
+version = "2.6.0-r1"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libtool-2.6.0-r1.apk"
+sha256 = "be3ac8bc2d0ad391621adad005fd4646e5d17fc0b6c4a056c24b6c0880e3093e"
 verbatim = true
 
 [[artifact]]
@@ -3884,7 +3975,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-c4535f3f0dc6fd4d80efa7ff2a7a72a2d3f8dae31e2587c0785cc3243889cdf2.apk"
 version = "7.0.0-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/linux-headers-7.0.0-r1.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/linux-headers-7.0.0-r1.apk"
 sha256 = "c4535f3f0dc6fd4d80efa7ff2a7a72a2d3f8dae31e2587c0785cc3243889cdf2"
 verbatim = true
 
@@ -4045,7 +4136,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ce83be6d0bd10584a53c3a5868cc1595ce5f0f8e0b621f8f7f70b6144e521fc9.apk"
 version = "6.6_p20260516-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ncurses-terminfo-base-6.6_p20260516-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ncurses-terminfo-base-6.6_p20260516-r0.apk"
 sha256 = "ce83be6d0bd10584a53c3a5868cc1595ce5f0f8e0b621f8f7f70b6144e521fc9"
 verbatim = true
 
@@ -4080,7 +4171,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-cf8caa8a88bc4ce9d9e395567fefaf9ef7fbd55c50ae6155b35c1b58f3755023.apk"
 version = "6.6_p20260516-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libncursesw-6.6_p20260516-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libncursesw-6.6_p20260516-r0.apk"
 sha256 = "cf8caa8a88bc4ce9d9e395567fefaf9ef7fbd55c50ae6155b35c1b58f3755023"
 verbatim = true
 
@@ -4101,7 +4192,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d02ffda4510652f89c5fb89cd2e7ff721afb0c74e7d75476ad60bebe7ac0ae20.apk"
 version = "2.3.8-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libidn2-2.3.8-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libidn2-2.3.8-r0.apk"
 sha256 = "d02ffda4510652f89c5fb89cd2e7ff721afb0c74e7d75476ad60bebe7ac0ae20"
 verbatim = true
 
@@ -4234,7 +4325,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d61656e81116040ebac0bc8d9046a3ba97f01a00ee085809103576e8a437468f.apk"
 version = "7.0.0-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/linux-headers-7.0.0-r1.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/linux-headers-7.0.0-r1.apk"
 sha256 = "d61656e81116040ebac0bc8d9046a3ba97f01a00ee085809103576e8a437468f"
 verbatim = true
 
@@ -4248,7 +4339,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d64eeddb867cdb678944535e1e56d0438a9ca5114344cbf624abae31519f2afd.apk"
 version = "2.54.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/git-init-template-2.54.1-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/git-init-template-2.54.1-r0.apk"
 sha256 = "d64eeddb867cdb678944535e1e56d0438a9ca5114344cbf624abae31519f2afd"
 verbatim = true
 
@@ -4344,6 +4435,13 @@ sha256 = "de8231e434a21012c8586e330f9bb26a85d40d700d9af571e23933c65349cb63"
 verbatim = true
 
 [[artifact]]
+id = "sha256-dea581aa578a4197acaa88d71b05ae2580f4ce7aafd3b120e848991e05fee75f.apk"
+version = "2.54.1-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/git-perl-2.54.1-r0.apk"
+sha256 = "dea581aa578a4197acaa88d71b05ae2580f4ce7aafd3b120e848991e05fee75f"
+verbatim = true
+
+[[artifact]]
 id = "sha256-dec15bdd29b6ec7fc22aee43bac153a22e6b132c599e5e5d9ccd0d159eae764f.apk"
 version = "22.1.3-r1"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/llvm22-libs-22.1.3-r1.apk"
@@ -4367,7 +4465,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e0c546b9461bdce206a90bc720cb69aa4628b5a5b8d908c3e5084e00f28f6a9d.apk"
 version = "6.6_p20260516-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/ncurses-terminfo-base-6.6_p20260516-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/ncurses-terminfo-base-6.6_p20260516-r0.apk"
 sha256 = "e0c546b9461bdce206a90bc720cb69aa4628b5a5b8d908c3e5084e00f28f6a9d"
 verbatim = true
 
@@ -4388,14 +4486,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-e142255d0fa397f14318996bc10378093dcc069dc3dd1b6818c8f28a789c21da.apk"
 version = "1.2.6-r3"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/musl-1.2.6-r3.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/musl-1.2.6-r3.apk"
 sha256 = "e142255d0fa397f14318996bc10378093dcc069dc3dd1b6818c8f28a789c21da"
 verbatim = true
 
 [[artifact]]
 id = "sha256-e163b45e0fae7b50f4abec37833a729453cea38a5d74c9ed1bdb04a475eeba70.apk"
 version = "1.4.20-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/m4-1.4.20-r1.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/m4-1.4.20-r1.apk"
 sha256 = "e163b45e0fae7b50f4abec37833a729453cea38a5d74c9ed1bdb04a475eeba70"
 verbatim = true
 
@@ -4540,6 +4638,13 @@ sha256 = "e7204aad00e31d544e0a34eac5a7eb7d3586d2b7b22afd6e5907189c4e0337cc"
 verbatim = true
 
 [[artifact]]
+id = "sha256-e7af9728c48ab77f0dc49bb58f5cc04a245537a70ec5581ede4007143137f325.apk"
+version = "0.18.0-r3"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/patchelf-0.18.0-r3.apk"
+sha256 = "e7af9728c48ab77f0dc49bb58f5cc04a245537a70ec5581ede4007143137f325"
+verbatim = true
+
+[[artifact]]
 id = "sha256-e7d2189cda2725a262e77c60c6306401e149c748aed187ca36a5be0b86ea2c8c.apk"
 version = "2.5.4-r2"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/openjpeg-2.5.4-r2.apk"
@@ -4549,7 +4654,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e7e7408ea787ed06d00159b0ff1f9b65a63cf634f36d9e0fa7512ce2c489a503.apk"
 version = "2.10.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libexpat-2.10.0-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libexpat-2.10.0-r0.apk"
 sha256 = "e7e7408ea787ed06d00159b0ff1f9b65a63cf634f36d9e0fa7512ce2c489a503"
 verbatim = true
 
@@ -4633,7 +4738,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ec665a344b6e887f00f0a47015cc732c3a281b69e84641dc8662ea234fde6cdb.apk"
 version = "0.21.5-r3"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libpsl-0.21.5-r3.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libpsl-0.21.5-r3.apk"
 sha256 = "ec665a344b6e887f00f0a47015cc732c3a281b69e84641dc8662ea234fde6cdb"
 verbatim = true
 
@@ -4666,6 +4771,13 @@ sha256 = "edb009c2331efe54a895468690c46d528ef2907025fc90ca9329950f41b87e61"
 verbatim = true
 
 [[artifact]]
+id = "sha256-edc621b9a75a13b0f4f9e8d483a140760a578059453744b27b95353e0c472825.apk"
+version = "1.18.1-r1"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/automake-1.18.1-r1.apk"
+sha256 = "edc621b9a75a13b0f4f9e8d483a140760a578059453744b27b95353e0c472825"
+verbatim = true
+
+[[artifact]]
 id = "sha256-ee236fe77052f0a4ea2bf9fa4ffd2fee26c50122326e27289fafed4804d06598.apk"
 version = "1.13.1-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libxkbcommon-x11-1.13.1-r0.apk"
@@ -4684,6 +4796,13 @@ id = "sha256-eea397eee32006873c844ca64c4bd2a9c35f967b379e37fdd04e4aeb834774b1.ap
 version = "2026.11.01-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/font-noto-2026.11.01-r0.apk"
 sha256 = "eea397eee32006873c844ca64c4bd2a9c35f967b379e37fdd04e4aeb834774b1"
+verbatim = true
+
+[[artifact]]
+id = "sha256-ef3b6796669607e420331b932dcf4a9dc0a399c64263be724a0621c3094ce6fb.apk"
+version = "3.12-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/diffutils-3.12-r0.apk"
+sha256 = "ef3b6796669607e420331b932dcf4a9dc0a399c64263be724a0621c3094ce6fb"
 verbatim = true
 
 [[artifact]]
@@ -4717,7 +4836,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-f0c4014eb2f10308dcdfd84cd49c121673c7b78cb8182b6e7a1388d8ae112a3b.apk"
 version = "1.70.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/nghttp2-libs-1.70.0-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/nghttp2-libs-1.70.0-r0.apk"
 sha256 = "f0c4014eb2f10308dcdfd84cd49c121673c7b78cb8182b6e7a1388d8ae112a3b"
 verbatim = true
 
@@ -4841,6 +4960,13 @@ sha256 = "f6d68d072fcefc8edd4ffe3afc341ca391f8a9a209130628fb065d98b18a2792"
 verbatim = true
 
 [[artifact]]
+id = "sha256-f6f6de8c25f181e3c96ee9d1120880565d970a8bf5dd06acbcfb9f2df8159963.apk"
+version = "3.8.1-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libffi-3.8.1-r0.apk"
+sha256 = "f6f6de8c25f181e3c96ee9d1120880565d970a8bf5dd06acbcfb9f2df8159963"
+verbatim = true
+
+[[artifact]]
 id = "sha256-f7a5677608c29334531d9127065fed5ed8d75326b55b4b96aba11db5a605995f.apk"
 version = "2.60.5-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/at-spi2-core-dev-2.60.5-r0.apk"
@@ -4850,7 +4976,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-f802b9d5a329c216f02e73607cb8f662c434767e41686367ac0afcf6d0d45d64.apk"
 version = "1.2.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/brotli-libs-1.2.1-r0.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/brotli-libs-1.2.1-r0.apk"
 sha256 = "f802b9d5a329c216f02e73607cb8f662c434767e41686367ac0afcf6d0d45d64"
 verbatim = true
 
@@ -4897,6 +5023,13 @@ sha256 = "fa7e9e1871e7957468222a23ea78551b6ecb268c135efe78ef594e80cf58b5dd"
 verbatim = true
 
 [[artifact]]
+id = "sha256-fa8966ff46d2f7bfcd4af342d7967dc56ec2228b86cadedf9ebe65ce14c1895b.apk"
+version = "2.54.1-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/perl-git-2.54.1-r0.apk"
+sha256 = "fa8966ff46d2f7bfcd4af342d7967dc56ec2228b86cadedf9ebe65ce14c1895b"
+verbatim = true
+
+[[artifact]]
 id = "sha256-fadf077b7aec09034aa25f07bf76185988885b29b195b6b7dff5415467562a43.apk"
 version = "2.13.9-r3"
 url = "https://oci-blobs.17166969.xyz/sha256/fadf077b7aec09034aa25f07bf76185988885b29b195b6b7dff5415467562a43"
@@ -4906,7 +5039,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-fb1ccc520c2e80cb1d3b739500826cedf4b35b8a43ff78aa683c6f6bd48dd3e5.apk"
 version = "5.47-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/file-5.47-r2.apk"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/file-5.47-r2.apk"
 sha256 = "fb1ccc520c2e80cb1d3b739500826cedf4b35b8a43ff78aa683c6f6bd48dd3e5"
 verbatim = true
 
@@ -4978,6 +5111,13 @@ id = "sha256-fe61404e6d2bd1e04c021d53641c0ebce97911084d77994e43a288a1278686c1.ap
 version = "0.408-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/hwdata-pci-0.408-r0.apk"
 sha256 = "fe61404e6d2bd1e04c021d53641c0ebce97911084d77994e43a288a1278686c1"
+verbatim = true
+
+[[artifact]]
+id = "sha256-fed8458b0f186e7d335ba939d094597a73302eb58c58114810193d8681935948.apk"
+version = "2.73-r0"
+url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/autoconf-2.73-r0.apk"
+sha256 = "fed8458b0f186e7d335ba939d094597a73302eb58c58114810193d8681935948"
 verbatim = true
 
 [[artifact]]
