@@ -164,9 +164,13 @@ jobs:
         run: python3 .github/workflows/scripts/test_setup_binaryen.py
       - name: Install Binaryen
         run: python3 .github/workflows/scripts/setup-binaryen.py
+      - name: Install the Python execution boundary
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - uses: laputa-systems/buildlib/setup@232ff3c587ba7561129c22dbec21348ec315a534 # v0.9.0
         with:
-          tools: node
+          tools: cpython node
           lock: .github/tools.lock.json
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
