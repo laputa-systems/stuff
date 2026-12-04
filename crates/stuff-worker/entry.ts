@@ -376,6 +376,10 @@ async function sendOciPlan(
   return new Response(object.body, { status: plan.status, headers });
 }
 
+function utf8ByteLength(text: string): number {
+  return new TextEncoder().encode(text).byteLength;
+}
+
 function writeErrorPlan(status: number | undefined, body: string | undefined): OciPlan {
   const text = body ?? "";
   return {
@@ -384,7 +388,7 @@ function writeErrorPlan(status: number | undefined, body: string | undefined): O
     headers: {
       "content-type": "application/json",
       "cache-control": "no-store",
-      "content-length": String(text.length),
+      "content-length": String(utf8ByteLength(text)),
     },
     body: text,
     head: false,
@@ -758,7 +762,7 @@ async function ociFetch(req: Request, env: WorkerEnv, url: URL): Promise<Respons
       status: parsed.status ?? 400,
       headers: {
         "content-type": "application/json",
-        "content-length": String(body.length),
+        "content-length": String(utf8ByteLength(body)),
         "cache-control": "no-store",
       },
     });
