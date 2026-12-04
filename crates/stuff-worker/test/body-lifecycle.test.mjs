@@ -80,3 +80,47 @@ export default { async fetch(req, env, ctx) {
   assert.ok(final.cancelled >= 122, JSON.stringify(final));
   assert.ok(final.peak <= 2, JSON.stringify(final));
 });
+
+
+test("immutable publication cancels a mismatched object body", async t => {
+  process.env.CLOUDFLARE_CF_FETCH_ENABLED = "false";
+  mkdirSync(scratch, { recursive: true });
+  const directory = mkdtempSync(join(scratch, "publication-lifecycle-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  cpSync(join(built, "bundle"), join(directory, "bundle"), { recursive: true });
+  const wrapper = join(directory, "entry.mjs");
+  writeFileSync(wrapper, `import { immutableText } from ${JSON.stringify("./bundle/entry.js")};
+export default { async fetch(req) {
+ const cancelled = [];
+ const body = new ReadableStream({ cancel() { cancelled.push('cancelled'); } });
+ const object = {
+  size: 999,
+  etag: 'existing',
+  httpEtag: '"existing"',
+  body,
+  async text() { return 'existing'; },
+ };
+ const store = {
+  async get() { return object; },
+  async head() { return object; },
+  async put() { return null; },
+  async list() { return { objects: [], truncated: false }; },
+ };
+ let conflicted = false;
+ try { await immutableText(store, 'manifests/test.json', 'expected'); }
+ catch { conflicted = true; }
+ return Response.json({ conflicted, cancelled: cancelled.length });
+} };
+`);
+  const descriptor = JSON.parse(readFileSync(join(built, "worker.config.json"), "utf8"));
+  const harness = createTestHarness({ root: directory, workers: [{ config: {
+    name: "publication-lifecycle", main: wrapper, no_bundle: true,
+    compatibility_date: descriptor.compatibilityDate, compatibility_flags: descriptor.compatibilityFlags,
+    rules: [{ type: "ESModule", globs: ["**/*.mjs", "**/*.js"], fallthrough: true }, { type: "CompiledWasm", globs: ["**/*.wasm"], fallthrough: true }],
+  } }] });
+  t.after(() => harness.close());
+  await harness.listen();
+  const response = await harness.getWorker().fetch("https://worker.test/");
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { conflicted: true, cancelled: 1 });
+});

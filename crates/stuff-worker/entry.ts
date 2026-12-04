@@ -539,12 +539,17 @@ async function coordinatorJson<T>(env: WorkerEnv, op: string, body?: unknown): P
   return result.json() as Promise<T>;
 }
 
-async function immutableText(meta: R2BucketLike, key: string, text: string): Promise<{ key: string; size: number; etag: string }> {
+export async function immutableText(meta: R2BucketLike, key: string, text: string): Promise<{ key: string; size: number; etag: string }> {
   const value = new TextEncoder().encode(text);
   let object = await meta.put(key, value, { onlyIf: { etagDoesNotMatch: "*" } });
   if (object === null) {
     object = await meta.get(key);
-    if (object === null || object.size !== value.byteLength || await object.text() !== text) throw new PublicationConflict("immutable publication object differs");
+    if (object === null) throw new PublicationConflict("immutable publication object differs");
+    if (object.size !== value.byteLength) {
+      await object.body?.cancel().catch(() => undefined);
+      throw new PublicationConflict("immutable publication object differs");
+    }
+    if (await object.text() !== text) throw new PublicationConflict("immutable publication object differs");
   }
   return { key, size: value.byteLength, etag: object.etag };
 }

@@ -328,15 +328,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** lifecycle-concurrency
 - **Effort:** S
 
-### STUF-110 · P3 · The Worker's immutable publication check leaves the R2 body open on a size mismatch
-
-- **Area:** stuff-worker · OCI publication
-- **Where:** crates/stuff-worker/entry.ts `immutableText` (line 534)
-- **Problem:** Code-reading lead on `d51b2786`, not reproduced. After a conditional `put` conflict, `immutableText` reads `meta.get(key)` and short-circuits on `object.size !== value.byteLength`, throwing `PublicationConflict` without consuming or cancelling `object.body`. `serve` cancels every R2 body it does not hand to a `Response`, so the codebase already treats an open body as a leak. Only the conflict path is affected.
-- **Recommendation:** Cancel `object.body` before throwing on the size mismatch. Cover it with a fake R2 object that records cancellation.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** S
-
 ### STUF-114 · P3 · npm inventory rejects valid external local links
 
 - **Area:** repomod · inventory
