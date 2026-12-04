@@ -4,7 +4,6 @@ import datetime
 import fcntl
 import hashlib
 import http.server
-import importlib.util
 import io
 import json
 import os
@@ -17,9 +16,9 @@ import xml.sax.saxutils
 
 SCRIPT = pathlib.Path(__file__).with_name("r2-gc.py")
 STUFF = os.environ.get("STUFF") or str(SCRIPT.parents[1] / "target" / "debug" / "stuff")
-spec = importlib.util.spec_from_file_location("r2_gc", SCRIPT)
-gc = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(gc)
+from r2_common import load_sibling
+
+gc = load_sibling("r2_gc", "r2-gc.py")
 
 ENDPOINT_KEYS = {
     "R2_S3_ENDPOINT": "http://127.0.0.1",

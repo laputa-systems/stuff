@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import contextlib
-import importlib.util
 import io
 import json
 import os
@@ -10,19 +9,13 @@ import unittest
 from unittest.mock import patch
 
 import publication_service
+from r2_common import load_sibling
 
 
-def sibling(name, file):
-    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(file))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-fixtures = sibling("gc_fixtures", "test-r2-gc.py")
-blobs = sibling("gc_blobs", "r2-gc-blobs.py")
-put = sibling("service_put", "r2-put.py")
-multipart = sibling("service_multipart", "r2-multipart.py")
+fixtures = load_sibling("gc_fixtures", "test-r2-gc.py")
+blobs = load_sibling("gc_blobs", "r2-gc-blobs.py")
+put = load_sibling("service_put", "r2-put.py")
+multipart = load_sibling("service_multipart", "r2-multipart.py")
 
 
 class Coordinator(fixtures.FakeR2):

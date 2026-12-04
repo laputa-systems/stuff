@@ -4,7 +4,6 @@
 import datetime
 import hashlib
 import http.server
-import importlib.util
 import json
 import os
 import pathlib
@@ -16,9 +15,9 @@ import xml.sax.saxutils
 
 SCRIPT = pathlib.Path(__file__).with_name("r2-gc-blobs.py")
 STUFF = os.environ.get("STUFF") or str(SCRIPT.parents[1] / "target" / "debug" / "stuff")
-spec = importlib.util.spec_from_file_location("r2_gc_blobs", SCRIPT)
-gcblobs = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(gcblobs)
+from r2_common import load_sibling
+
+gcblobs = load_sibling("r2_gc_blobs", "r2-gc-blobs.py")
 
 A = "a" * 64
 B = "b" * 64
