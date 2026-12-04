@@ -52,7 +52,8 @@ Every entry:
 ## Alpine repository
 
 `mirror/alpine.toml` pins the packages the Alpine repository serves. `repomod deps apks --write`
-generates it; do not edit it by hand.
+generates its packages ([fill](../../docs/fleet.md#pinned-alpine-packages)); edit only `branch` and
+`key` by hand.
 
 ```toml
 schema_version = 1

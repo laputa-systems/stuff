@@ -3,6 +3,9 @@
 
 schema_version = 1
 
+# The signed Alpine package repository; `repomod deps apks --write` generates it.
+alpine = "alpine.toml"
+
 # Node.js distribution tarballs. The ~/usr installer installs only bin/ and
 # lib/ (npm is bundled under lib/node_modules); headers, man pages, and
 # release notes are not mirrored.

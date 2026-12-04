@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -179,6 +179,12 @@ def _deps(args: argparse.Namespace) -> int:
 
 
 def _apks(catalog: Catalog, *, write: bool) -> int:
+    verbatim = _verbatim_apks(catalog, write=write)
+    alpine = _alpine_repository(catalog, write=write)
+    return max(verbatim, alpine)
+
+
+def _verbatim_apks(catalog: Catalog, *, write: bool) -> int:
     from repomod import alpine_apks
     from repomod import catalog as catalog_module
 
@@ -209,6 +215,76 @@ def _apks(catalog: Catalog, *, write: bool) -> int:
         return 1
     catalog_module.atomic_write(manifest, updated)
     print("wrote mirror/manifest.toml")
+    return 0
+
+
+def _alpine_repository(catalog: Catalog, *, write: bool) -> int:
+    from repomod import alpine_fill, alpine_repository
+    from repomod import catalog as catalog_module
+    from repomod.alpine_apks import serves
+    from repomod.rules.musl_toolchain import load_musl_toolchain
+
+    repository = alpine_repository.current()
+    stable = load_musl_toolchain().channel("stable")
+    if f"v{stable.branch}" != repository.manifest.branch:
+        print(
+            f"mirror/alpine.toml branch {repository.manifest.branch} is not the musl stable branch v{stable.branch}",
+            file=sys.stderr,
+        )
+        return 1
+    sites: list[tuple[str, alpine_repository.PinSite]] = []
+    for entry in catalog.repositories:
+        root = catalog_module.repository_path(catalog, entry)
+        if "fork" in entry.tags or not root.is_dir():
+            continue
+        sites.extend((str(entry.id), site) for site in alpine_repository.pins_in_checkout(root))
+    for owner, site in sites:
+        if site.pin is None:
+            print(f"unresolved: {owner} {site.path}:{site.line} {site.token}", file=sys.stderr)
+    pins = alpine_repository.demanded(site for _, site in sites)
+    branch = repository.manifest.branch
+    index = alpine_fill.upstream_index(branch)
+    wanted = alpine_fill.requests(pins, stable.packages, repository.manifest)
+    fillable = [request for request in wanted if alpine_fill.available(request, index)]
+    print(
+        f"{len(pins)} pinned apk packages in Dockerfiles, scripts and workflows plus the musl lock; "
+        f"{len(wanted)} architecture pins not in mirror/alpine.toml, {len(fillable)} of them on upstream Alpine"
+    )
+    if fillable and not write:
+        for request in fillable:
+            print(f"missing: {request.arch} {request.pin}", file=sys.stderr)
+        print("mirror/alpine.toml is stale; rerun with --write", file=sys.stderr)
+        return 1
+    image = f"{stable.image}@{stable.index_digest}"
+    upstream = tuple(f"{alpine_fill.ALPINE_CDN}{branch}/{name}" for name in alpine_repository.REPOSITORIES)
+    key_pem = (alpine_repository.MANIFEST.parent / repository.manifest.key).read_text(encoding="utf-8")
+
+    def resolve(requests: Sequence[alpine_fill.Request]) -> Mapping[alpine_fill.Request, alpine_fill.Plan]:
+        script = alpine_fill.resolution_script(
+            requests, (*upstream, *repository.repository_urls), repository.key_name, key_pem
+        )
+        return alpine_fill.parse_resolution(alpine_fill.run_resolution(image, script))
+
+    result = alpine_fill.fill(repository, wanted, resolve, index, alpine_fill.sha256_of, serves)
+    where: dict[alpine_repository.Pin, list[str]] = {}
+    for owner, site in sites:
+        if site.pin is not None:
+            where.setdefault(site.pin, []).append(f"{owner} {site.path}:{site.line}")
+    for lost in result.lost:
+        locations = ", ".join(where.get(lost.pin, ["the musl toolchain lock"]))
+        print(f"lost: {lost.arch} {lost.pin} ({lost.reason}); pinned by {locations}", file=sys.stderr)
+    print(
+        f"{len(result.added)} packages added, {len(result.moved)} moved to the stuff repository, "
+        f"{len(result.lost)} lost"
+    )
+    if result.manifest == repository.manifest:
+        print("mirror/alpine.toml is current")
+        return 0
+    if not write:
+        print("mirror/alpine.toml is stale; rerun with --write", file=sys.stderr)
+        return 1
+    catalog_module.atomic_write(alpine_repository.MANIFEST, alpine_repository.render_manifest(result.manifest))
+    print("wrote mirror/alpine.toml")
     return 0
 
 

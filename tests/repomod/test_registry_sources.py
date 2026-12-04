@@ -21,7 +21,7 @@ NATIVE = "sparse+https://crates.example/current/registry/"
 NPM = "https://npm.example/current/"
 PYPI = "https://pypi.example/current/simple/"
 WORK_NPM = "https://sfw.security.sentry.io/npm/"
-POLICY = RegistryPolicy(True, CARGO, NATIVE, NPM, PYPI, (WORK_NPM,), "https://mirror.example/current/")
+POLICY = RegistryPolicy(True, CARGO, NATIVE, NPM, PYPI, (WORK_NPM,), "https://mirror.example/current/", "https://mirror.example/current/alpine/")
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
 
@@ -307,7 +307,7 @@ def policy_source(*, enforce: bool) -> str:
         f"enforce = {str(enforce).lower()}\n\n[cargo]\nsource = \"{CARGO}\"\n"
         f'native = "{NATIVE}"\n\n'
         f'[npm]\nregistry = "{NPM}"\nallowed = ["{WORK_NPM}"]\n\n[python]\nindex = "{PYPI}"\n'
-        '\n[artifacts]\nmirror = "https://mirror.example/current/"\n'
+        '\n[artifacts]\nmirror = "https://mirror.example/current/"\nalpine = "https://mirror.example/current/alpine/"\n'
     )
 
 
@@ -332,6 +332,7 @@ def test_shipped_policy_is_valid_and_enforced() -> None:
         lambda s: s.replace(NATIVE, "https://crates.example/registry/"),
         lambda s: s + '\n[extra]\nx = "y"\n',
         lambda s: s.replace("[python]\n", "[python]\nmirror = \"x\"\n"),
+        lambda s: s.replace("https://mirror.example/current/alpine/", "https://alpine.example/"),
         lambda s: "enforce = true\n",
     ],
 )

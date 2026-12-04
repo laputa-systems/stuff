@@ -13,3 +13,4 @@ index = "https://pypi.17166969.xyz/current/simple/"
 
 [artifacts]
 mirror = "https://mirror.17166969.xyz/current/"
+alpine = "https://mirror.17166969.xyz/current/alpine/"
