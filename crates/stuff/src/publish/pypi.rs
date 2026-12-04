@@ -1,12 +1,12 @@
 #![forbid(unsafe_code)]
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use deser_value::Value;
 use mypypi::build::{acquire_or_build, BuildOptions};
 use mypypi::catalog::{parse_catalog, Catalog};
 use mypypi::cli::create_plan;
-use mypypi::models::{Target, WheelIdentity};
+use mypypi::models::{PackageVersion, Target, WheelIdentity};
 use mypypi::planner::PlanOutcome;
 use stuff_store::{HashAlg, stream_file_hash};
 
@@ -59,6 +59,18 @@ pub fn project_settings(
     public_base_url: &str,
 ) -> Result<mypypi::config::ProjectSettings, PublishError> {
     let platform = local_platform()?;
+    let settings = mirror_settings(public_base_url)?;
+    if !settings.platforms.iter().any(|name| name == &platform) {
+        return Err(PublishError::Config(format!(
+            "pypi publish requires a supported host platform for wheel validation: {platform}"
+        )));
+    }
+    Ok(settings)
+}
+
+fn mirror_settings(
+    public_base_url: &str,
+) -> Result<mypypi::config::ProjectSettings, PublishError> {
     let platforms = SUPPORTED_PLATFORMS
         .iter()
         .map(|name| format!("\"{name}\""))
@@ -68,13 +80,7 @@ pub fn project_settings(
         "[project]\nrequires-python = \"{PYTHON_SPECIFIER}\"\n\n[tool.mypypi]\npublic_base_url = \"{}\"\n\n[tool.mypypi.targets]\nplatforms = [{platforms}]\nlinux_repair_policy = \"{LINUX_REPAIR_POLICY}\"\n",
         toml_string(public_base_url)
     );
-    let settings = mypypi::config::parse_project_settings(&source).map_err(map_mypypi)?;
-    if !settings.platforms.iter().any(|name| name == &platform) {
-        return Err(PublishError::Config(format!(
-            "pypi publish requires a supported host platform for wheel validation: {platform}"
-        )));
-    }
-    Ok(settings)
+    mypypi::config::parse_project_settings(&source).map_err(map_mypypi)
 }
 
 fn local_platform() -> Result<String, PublishError> {
@@ -106,9 +112,16 @@ fn publish_internal(
     cache_dir: &Path,
     options: TransactionOptions,
 ) -> Result<Outcome, PublishError> {
+    let targets = settings.targets();
+    let built = admit_built_wheels(
+        &publish.specs,
+        &publish.built_wheels,
+        &targets,
+        &settings.linux_repair_policy,
+    )?;
+    refuse_cache_conflicts(&built, state_dir)?;
     let catalog = resolved_catalog(&publish.specs, settings, cache_dir)?;
     let _platform = local_platform()?;
-    let targets = settings.targets();
     let platforms: Vec<String> = targets.iter().map(|target| target.platform.clone()).collect();
     let staging = Staging::create(cache_dir, "pypi-site")?;
     let site = staging.path().join("site");
@@ -140,6 +153,7 @@ fn publish_internal(
         })?;
         pull_live(pending.client(), &config.pypi.bucket, &site, state_dir)?;
         if !acquired {
+            select_built_wheels(&built, &selection)?;
             select_cached_wheels(&catalog, state_dir, &selection)?;
             acquire_wheels(&catalog, settings, &targets, &site, state_dir, &selection, publish.allow_sdist)?;
             select_cached_wheels(&catalog, state_dir, &selection)?;
@@ -311,6 +325,132 @@ fn with_skipped_imports(catalog: &mut Catalog) {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct BuiltWheel {
+    path: PathBuf,
+    identity: WheelIdentity,
+    sha256: String,
+}
+
+fn admit_built_wheels(
+    specs: &[PypiSpec],
+    paths: &[PathBuf],
+    targets: &[Target],
+    linux_repair_policy: &str,
+) -> Result<Vec<BuiltWheel>, PublishError> {
+    let requested: Vec<PackageVersion> = specs
+        .iter()
+        .filter_map(|spec| PackageVersion::parse(&spec.name, &spec.version).ok())
+        .collect();
+    let mut admitted: Vec<BuiltWheel> = Vec::new();
+    for given in paths {
+        let unreadable = || {
+            PublishError::Usage(format!("--built-wheel {} is not a readable file", given.display()))
+        };
+        let name = given
+            .file_name()
+            .and_then(|name| name.to_str())
+            .ok_or_else(unreadable)?;
+        let path = std::fs::canonicalize(given)
+            .ok()
+            .filter(|path| path.is_file())
+            .ok_or_else(unreadable)?;
+        let identity = WheelIdentity::parse(name).map_err(|error| {
+            PublishError::Usage(format!("--built-wheel {name} is not a wheel filename: {}", error.detail))
+        })?;
+        if !requested.contains(&identity.package) {
+            let listed = specs
+                .iter()
+                .map(|spec| format!("{}=={}", spec.name, spec.version))
+                .collect::<Vec<_>>()
+                .join(", ");
+            return Err(PublishError::Usage(format!(
+                "--built-wheel {name} is for {}, which is not a requested SPEC ({listed}); a built wheel names a root package, not a dependency",
+                identity.package
+            )));
+        }
+        if built_wheel_platforms(&identity, targets, linux_repair_policy)?.is_empty() {
+            let considered = targets
+                .iter()
+                .map(|target| target.platform.as_str())
+                .collect::<Vec<_>>()
+                .join(", ");
+            return Err(PublishError::Usage(format!(
+                "--built-wheel {name} installs on none of the targets {} is published for ({considered})",
+                identity.package.name
+            )));
+        }
+        let sha256 = stream_file_hash(&path, HashAlg::Sha256).map_err(|error| {
+            PublishError::Config(format!("could not read {}: {error}", path.display()))
+        })?;
+        if let Some(previous) = admitted
+            .iter()
+            .find(|other| other.identity.filename == identity.filename)
+        {
+            if previous.sha256 == sha256 {
+                continue;
+            }
+            return Err(PublishError::Conflict(format!(
+                "--built-wheel {name} is given twice with different bytes"
+            )));
+        }
+        admitted.push(BuiltWheel { path, identity, sha256 });
+    }
+    Ok(admitted)
+}
+
+fn built_wheel_platforms<'a>(
+    identity: &WheelIdentity,
+    targets: &'a [Target],
+    linux_repair_policy: &str,
+) -> Result<Vec<&'a str>, PublishError> {
+    let restriction = platform_restriction(&identity.package.name);
+    let mut platforms = Vec::new();
+    for target in targets {
+        if restriction.is_some_and(|allowed| !allowed.contains(&target.platform.as_str())) {
+            continue;
+        }
+        let preference =
+            mypypi::platforms::tag_preference(target, linux_repair_policy).map_err(map_mypypi)?;
+        if mypypi::platforms::wheel_rank(&identity.filename, &preference).is_some() {
+            platforms.push(target.platform.as_str());
+        }
+    }
+    Ok(platforms)
+}
+
+fn refuse_cache_conflicts(built: &[BuiltWheel], state_dir: &Path) -> Result<(), PublishError> {
+    for wheel in built {
+        let cached = state_dir.join("wheels").join(&wheel.identity.filename);
+        if !cached.is_file() {
+            continue;
+        }
+        let actual = stream_file_hash(&cached, HashAlg::Sha256).map_err(|error| {
+            PublishError::Config(format!("could not read {}: {error}", cached.display()))
+        })?;
+        if actual != wheel.sha256 {
+            return Err(PublishError::Conflict(format!(
+                "{} is already cached at {} with different bytes than --built-wheel {}; a wheel filename names one set of bytes",
+                wheel.identity.filename,
+                cached.display(),
+                wheel.path.display()
+            )));
+        }
+    }
+    Ok(())
+}
+
+fn select_built_wheels(built: &[BuiltWheel], selection: &Path) -> Result<(), PublishError> {
+    let selected = selection.join("wheels");
+    std::fs::create_dir_all(&selected).map_err(|error| {
+        PublishError::Config(format!("could not create {}: {error}", selected.display()))
+    })?;
+    for wheel in built {
+        link_or_copy(&wheel.path, &selected.join(&wheel.identity.filename))?;
+    }
+    Ok(())
+}
+
 /// Links the cached wheels of the packages this invocation's catalog names
 /// into `selection/wheels`. The permanent cache keeps wheels from earlier
 /// invocations, which mypypi would otherwise reject as absent from the
@@ -383,7 +523,7 @@ fn acquire_wheels(
             PlanOutcome::BuildSdist { package, target, .. } => {
                 if !allow_sdist {
                     return Err(PublishError::Usage(format!(
-                        "{package} has no prebuilt wheel for {}; pass --allow-sdist to permit building from source",
+                        "{package} has no prebuilt wheel for {}; pass --built-wheel PATH with a wheel built for it, or --allow-sdist to permit building from source",
                         target.platform
                     )));
                 }
@@ -720,6 +860,150 @@ mod tests {
             assert!(platforms.iter().all(|platform| SUPPORTED_PLATFORMS.contains(platform)), "{name}");
             assert!(!reason.trim().is_empty(), "{name} has no reason");
         }
+    }
+
+    const BUILT_NUMPY: &str = "numpy-2.3.5-cp315-cp315-musllinux_1_2_x86_64.whl";
+
+    fn mirror_targets() -> (mypypi::config::ProjectSettings, Vec<Target>) {
+        let settings = mirror_settings("https://pypi.example.test").unwrap();
+        let targets = settings.targets();
+        (settings, targets)
+    }
+
+    fn write_wheel(directory: &Path, name: &str, bytes: &[u8]) -> PathBuf {
+        std::fs::create_dir_all(directory).unwrap();
+        let path = directory.join(name);
+        std::fs::write(&path, bytes).unwrap();
+        path
+    }
+
+    fn admit(specs: &[PypiSpec], paths: &[PathBuf]) -> Result<Vec<BuiltWheel>, PublishError> {
+        let (settings, targets) = mirror_targets();
+        admit_built_wheels(specs, paths, &targets, &settings.linux_repair_policy)
+    }
+
+    #[test]
+    fn a_built_wheel_is_admitted_for_the_targets_it_installs_on_only() {
+        let (settings, targets) = mirror_targets();
+        let work = tempfile::tempdir().unwrap();
+        let path = write_wheel(work.path(), BUILT_NUMPY, b"musl");
+        let built = admit(&[spec("numpy", "2.3.5"), spec("six", "1.16.0")], std::slice::from_ref(&path)).unwrap();
+        assert_eq!(built.len(), 1);
+        assert_eq!(built[0].identity.filename, BUILT_NUMPY);
+        assert_eq!(built[0].path, std::fs::canonicalize(&path).unwrap());
+        assert_eq!(
+            built_wheel_platforms(&built[0].identity, &targets, &settings.linux_repair_policy).unwrap(),
+            ["linux-musl-x86_64"]
+        );
+    }
+
+    #[test]
+    fn built_wheels_that_match_no_requested_spec_are_usage_errors() {
+        let work = tempfile::tempdir().unwrap();
+        for (name, specs) in [
+            ("scipy-1.17.0-cp315-cp315-musllinux_1_2_x86_64.whl", vec![spec("numpy", "2.3.5")]),
+            ("numpy-2.3.4-cp315-cp315-musllinux_1_2_x86_64.whl", vec![spec("numpy", "2.3.5")]),
+            (BUILT_NUMPY, vec![spec("six", "1.16.0")]),
+        ] {
+            let path = write_wheel(work.path(), name, b"x");
+            let error = admit(&specs, &[path]).unwrap_err();
+            assert_eq!(error.exit_code(), 2, "{name}: {error}");
+            assert!(error.to_string().contains("not a requested SPEC"), "{name}: {error}");
+        }
+    }
+
+    #[test]
+    fn built_wheels_no_target_installs_are_usage_errors() {
+        let work = tempfile::tempdir().unwrap();
+        for name in [
+            "numpy-2.3.5-cp315-cp315-manylinux_2_28_x86_64.whl",
+            "numpy-2.3.5-cp314-cp314-musllinux_1_2_x86_64.whl",
+            "numpy-2.3.5-cp315-cp315-win_amd64.whl",
+        ] {
+            let path = write_wheel(work.path(), name, b"x");
+            let error = admit(&[spec("numpy", "2.3.5")], &[path]).unwrap_err();
+            assert_eq!(error.exit_code(), 2, "{name}: {error}");
+            assert!(error.to_string().contains("installs on none of the targets"), "{name}: {error}");
+        }
+    }
+
+    #[test]
+    fn built_wheels_follow_platform_restrictions() {
+        let (settings, targets) = mirror_targets();
+        let work = tempfile::tempdir().unwrap();
+        let musl = write_wheel(work.path(), "mlx-0.32.4-cp315-cp315-musllinux_1_2_x86_64.whl", b"x");
+        let error = admit(&[spec("mlx", "0.32.4")], &[musl]).unwrap_err();
+        assert_eq!(error.exit_code(), 2, "{error}");
+        let macos = write_wheel(work.path(), "mlx-0.32.4-cp315-cp315-macosx_15_0_arm64.whl", b"x");
+        let built = admit(&[spec("mlx", "0.32.4")], &[macos]).unwrap();
+        assert_eq!(
+            built_wheel_platforms(&built[0].identity, &targets, &settings.linux_repair_policy).unwrap(),
+            ["macos-arm64"]
+        );
+    }
+
+    #[test]
+    fn unreadable_or_malformed_built_wheels_are_usage_errors() {
+        let work = tempfile::tempdir().unwrap();
+        let missing = work.path().join(BUILT_NUMPY);
+        let sdist = write_wheel(work.path(), "numpy-2.3.5.tar.gz", b"x");
+        let directory = work.path().join("numpy-2.3.5-py3-none-any.whl");
+        std::fs::create_dir(&directory).unwrap();
+        for path in [missing, sdist, directory] {
+            let error = admit(&[spec("numpy", "2.3.5")], std::slice::from_ref(&path)).unwrap_err();
+            assert_eq!(error.exit_code(), 2, "{}: {error}", path.display());
+        }
+    }
+
+    #[test]
+    fn one_filename_given_twice_must_carry_the_same_bytes() {
+        let work = tempfile::tempdir().unwrap();
+        let first = write_wheel(&work.path().join("a"), BUILT_NUMPY, b"one");
+        let same = write_wheel(&work.path().join("b"), BUILT_NUMPY, b"one");
+        let other = write_wheel(&work.path().join("c"), BUILT_NUMPY, b"two");
+        let specs = [spec("numpy", "2.3.5")];
+        assert_eq!(admit(&specs, &[first.clone(), same]).unwrap().len(), 1);
+        let error = admit(&specs, &[first, other]).unwrap_err();
+        assert_eq!(error.exit_code(), 3, "{error}");
+    }
+
+    #[test]
+    fn a_cached_wheel_with_other_bytes_is_a_conflict() {
+        let work = tempfile::tempdir().unwrap();
+        let state = work.path().join("state");
+        let path = write_wheel(&work.path().join("dist"), BUILT_NUMPY, b"built");
+        let built = admit(&[spec("numpy", "2.3.5")], &[path]).unwrap();
+        refuse_cache_conflicts(&built, &state).unwrap();
+        write_wheel(&state.join("wheels"), BUILT_NUMPY, b"built");
+        refuse_cache_conflicts(&built, &state).unwrap();
+        write_wheel(&state.join("wheels"), BUILT_NUMPY, b"cached upstream build");
+        let error = refuse_cache_conflicts(&built, &state).unwrap_err();
+        assert_eq!(error.exit_code(), 3, "{error}");
+        assert!(error.to_string().contains(BUILT_NUMPY), "{error}");
+    }
+
+    #[test]
+    fn a_built_wheel_in_the_selection_plans_pending_validation_without_upstream_work() {
+        let (settings, targets) = mirror_targets();
+        let musl = targets.iter().find(|target| target.platform == "linux-musl-x86_64").unwrap().clone();
+        let work = tempfile::tempdir().unwrap();
+        let path = write_wheel(&work.path().join("dist"), BUILT_NUMPY, b"built");
+        let built = admit(&[spec("numpy", "2.3.5")], &[path]).unwrap();
+        let selection = work.path().join("selection");
+        select_built_wheels(&built, &selection).unwrap();
+        assert!(selection.join("wheels").join(BUILT_NUMPY).is_file());
+        assert!(!work.path().join("state").exists(), "the persistent cache is not touched");
+
+        let catalog = parse_catalog(&root_catalog_source(&[spec("numpy", "2.3.5")])).unwrap();
+        let data = create_plan(&catalog, &settings, std::slice::from_ref(&musl), &work.path().join("site"), &selection).unwrap();
+        assert_eq!(data.outcomes.len(), 1, "{:?}", data.outcomes);
+        assert!(
+            matches!(&data.outcomes[0], PlanOutcome::PendingValidation { target, wheel, .. }
+                if *target == musl && wheel.filename == BUILT_NUMPY),
+            "{:?}",
+            data.outcomes
+        );
+        assert!(data.releases.is_empty(), "the planner asked upstream about a package it already has a wheel for");
     }
 
     #[test]

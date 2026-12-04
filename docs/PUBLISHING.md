@@ -38,6 +38,8 @@ stuff publish npm --tarball joshuarli-ui-0.1.0.tgz
 
 stuff publish pypi six==1.16.0
 
+stuff publish pypi numpy==2.3.5 --built-wheel dist/numpy-2.3.5-cp315-cp315-musllinux_1_2_x86_64.whl
+
 stuff publish pypi --wheel dist/laputa_buildlib-0.1.0-py3-none-any.whl
 ```
 
@@ -47,7 +49,7 @@ stuff publish pypi --wheel dist/laputa_buildlib-0.1.0-py3-none-any.whl
 
 Every writer of a registry holds one lock file: `$STUFF_STATE_HOME/<registry>/publish.lock` for `cargo`, `npm`, and `pypi`, and `$STUFF_STATE_HOME/oci/transaction/publish.lock` for OCI publish and rollback. `stuff lock-path BUCKET` prints it for any bucket in the configuration, including custom names and the OCI blob bucket; `stuff lock-path --registry NAME` prints it by registry. `r2-gc.py`, `r2-gc-blobs.py`, and `mypypi-container.sh` resolve their lock through it and fail on an unconfigured bucket, so the `stuff` on `PATH` (or `$STUFF`) must include `lock-path`; `make install` rebuilds it into `$PREFIX/bin` (default `~/.local/bin`).
 
-`stuff publish pypi` mirrors wheels for five targets: `linux-x86_64`, `linux-aarch64`, `linux-musl-x86_64`, `linux-musl-aarch64`, and `macos-arm64`. macOS is supported on Apple silicon only; `macos-x86_64` is retired and is never planned as a target. Wheels already on the mirror stay served and are carried forward into new generations unchanged. A publishing host whose live manifest records a retired target skips it when planning (unknown, never-retired targets still fail loudly), so a retired target needs no manifest surgery. The musl targets take `musllinux_1_0` through `musllinux_1_2` wheels only, so Alpine hosts install from the mirror; a package with no musllinux wheel and no source archive fails the publish, and one with only a source archive needs `--allow-sdist`. A package whose upstream wheels are platform-specific by design is the exception: `PLATFORM_RESTRICTIONS` in `crates/stuff/src/publish/pypi.rs` records, with a reason, the targets such a package is resolved and published for (today the macOS-only MLX family: `mlx`, `mlx-metal`, `mlx-audio`), so it is neither resolved nor required on the other targets. A package that requires a restricted one needs its own row. The publishing host's native target is `linux-musl-<arch>` when its Python interpreter links against musl, and `linux-<arch>` otherwise.
+`stuff publish pypi` mirrors wheels for five targets: `linux-x86_64`, `linux-aarch64`, `linux-musl-x86_64`, `linux-musl-aarch64`, and `macos-arm64`. macOS is supported on Apple silicon only; `macos-x86_64` is retired and is never planned as a target. Wheels already on the mirror stay served and are carried forward into new generations unchanged. A publishing host whose live manifest records a retired target skips it when planning (unknown, never-retired targets still fail loudly), so a retired target needs no manifest surgery. The musl targets take `musllinux_1_0` through `musllinux_1_2` wheels only, so Alpine hosts install from the mirror; a package with no musllinux wheel and no source archive fails the publish, one with only a source archive needs `--allow-sdist`, and a wheel built elsewhere is supplied with `--built-wheel` (see [Publish a built Python wheel](#publish-a-built-python-wheel)). A package whose upstream wheels are platform-specific by design is the exception: `PLATFORM_RESTRICTIONS` in `crates/stuff/src/publish/pypi.rs` records, with a reason, the targets such a package is resolved and published for (today the macOS-only MLX family: `mlx`, `mlx-metal`, `mlx-audio`), so it is neither resolved nor required on the other targets. A package that requires a restricted one needs its own row. The publishing host's native target is `linux-musl-<arch>` when its Python interpreter links against musl, and `linux-<arch>` otherwise.
 
 PyPI publication inspects foreign-target wheels statically and executes native-target installation/import checks. Use matching runners or `deploy/mypypi-container.sh` for foreign-platform execution checks; see [crates/mypypi/README.md](../crates/mypypi/README.md).
 
@@ -108,6 +110,30 @@ uv pip install --index-url https://pypi.17166969.xyz/current/simple/ laputa-buil
 ```
 
 A mirror publish resolves its specs against upstream PyPI, so a spec or dependency naming a first-party package fails to resolve there (exit 2) instead of using the hosted wheel.
+
+## Publish a built Python wheel
+
+Upstream PyPI sometimes has no wheel for a configured target: `numpy` 2.3.5 and `pydantic-core` 2.46.5 have no cp315 musllinux wheel. The python-build wheel lane builds one from the upstream sdist with the owned CPython 3.15 and toolchain and runs its own native-target execution check on the result. `stuff publish pypi SPEC --built-wheel PATH` then publishes that wheel as an ordinary mirrored wheel. It is neither `--allow-sdist`, which has `stuff` build from source, nor `--wheel`, which hosts first-party pure-Python wheels. `--built-wheel` repeats, may combine with `--allow-sdist`, and does not combine with `--wheel`.
+
+```sh
+stuff publish pypi numpy==2.3.5 \
+  --built-wheel dist/numpy-2.3.5-cp315-cp315-musllinux_1_2_x86_64.whl \
+  --built-wheel dist/numpy-2.3.5-cp315-cp315-musllinux_1_2_aarch64.whl --dry-run
+```
+
+Before anything resolves or uploads, each wheel must pass admission, and a failure exits 2:
+
+- `PATH` is a readable file with a `.whl` name that parses, and its package and version equal one requested `SPEC` exactly. A dependency, another version, or a source archive is refused; to supply a dependency's wheel, request the dependency as its own `SPEC`.
+- The wheel installs on at least one configured target by the tag rule the planner uses, after `PLATFORM_RESTRICTIONS`. A `manylinux` wheel, a `cp314` wheel, or a musllinux wheel for a macOS-only package fits none.
+
+A built wheel is used for the targets it fits. Those targets download no upstream wheel and build no source archive. Every other target resolves as before: an upstream wheel, `--allow-sdist`, or failure. Resolution still runs against upstream PyPI for the whole `SPEC` first, so it must resolve there.
+
+Validation is the mirror's: new native-target wheels are installed and imported inside the execution boundary, foreign-target wheels are inspected statically, and `stuff` runs no build backend for a built wheel. The wheel becomes a mirrored `manifest.json` row with no `first_party` key and no schema change, so later mirror publishes and `stuff republish pypi` carry it forward like any other row, and `stuff doctor` reads it the same way. Nothing re-derives a mirrored row from upstream.
+
+The built wheel lives in the staging selection only: it is never written to the persistent wheel cache, so a dry run does not add it to local state. A wheel filename names one set of bytes:
+
+- The same filename with different bytes than the wheel cache or the live generation holds exits 3.
+- Repeating the same command after a successful publish reports `unchanged` and promotes nothing.
 
 ## Publish the OCI registry
 
