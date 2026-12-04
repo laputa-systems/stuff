@@ -152,7 +152,7 @@ fn run_publication(
                 .map(|artifact| artifact.id.clone())
                 .collect();
             if let Some(alpine) = alpine_build {
-                packages.extend(alpine.manifest.packages.iter().map(|package| alpine.manifest.package_path(package)));
+                packages.extend(alpine.manifest.package_rows().into_iter().map(|(name, _)| name));
             }
             let known = expected_keys
                 .into_iter()

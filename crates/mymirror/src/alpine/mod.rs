@@ -187,6 +187,17 @@ impl AlpineManifest {
         files
     }
 
+    /// Drop-guard rows: `alpine/<branch>/<repository>/<arch>/<name>` with every served version.
+    pub fn package_rows(&self) -> Vec<(String, Vec<String>)> {
+        let mut rows = std::collections::BTreeMap::<String, Vec<String>>::new();
+        for package in &self.packages {
+            rows.entry(format!("{}/{}", self.directory(package.repository, package.arch), package.name))
+                .or_default()
+                .push(package.version.clone());
+        }
+        rows.into_iter().collect()
+    }
+
     /// The canonical input to the generation id: everything that decides the published bytes.
     pub fn identity(&self, public_key: &PublicKey) -> Value {
         let packages = self
@@ -250,7 +261,6 @@ pub fn build_repository(
     }
     let mut files = vec![stage(staging_dir, &manifest.key_path(), signer.public_key().pem().as_bytes())?];
     let mut records = std::collections::BTreeMap::new();
-    let mut package_rows = std::collections::BTreeMap::<String, Vec<String>>::new();
     let mut package_values = std::collections::BTreeMap::<(Repository, Arch), Vec<Value>>::new();
     for package in &manifest.packages {
         let path = manifest.package_path(package);
@@ -267,10 +277,6 @@ pub fn build_repository(
             .entry((package.repository, package.arch))
             .or_insert_with(Vec::new)
             .push(record);
-        package_rows
-            .entry(format!("{}/{}", manifest.directory(package.repository, package.arch), package.name))
-            .or_default()
-            .push(package.version.clone());
         package_values.entry((package.repository, package.arch)).or_default().push(string_map(vec![
             ("bytes", Value::from(bytes.len() as u64)),
             ("file", Value::from(path.clone())),
@@ -320,7 +326,7 @@ pub fn build_repository(
         ("renderer", Value::from(RENDERER_VERSION)),
         ("repositories", seq(repositories)),
     ]);
-    Ok(BuiltRepository { files, catalog, packages: package_rows.into_iter().collect() })
+    Ok(BuiltRepository { files, catalog, packages: manifest.package_rows() })
 }
 
 fn stage(staging_dir: &Path, relative: &str, bytes: &[u8]) -> Result<BuiltFile> {

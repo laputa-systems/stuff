@@ -401,6 +401,7 @@ fn the_alpine_repository_publishes_with_the_mirror_and_guards_its_versions() {
     )
     .unwrap();
     assert_eq!(unchanged.status, stuff::publish::Status::Unchanged, "{unchanged:?}");
+    assert!(unchanged.packages.contains(&"alpine/v3.24/main/x86_64/busybox-binsh".to_string()), "{unchanged:?}");
 
     let alpine = work.path().join("alpine.toml");
     let text = fs::read_to_string(&alpine).unwrap();
