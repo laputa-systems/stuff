@@ -330,13 +330,16 @@ def test_held_versions_are_reported_with_their_reason_and_never_published(
         '[[pypi]]\nname = "a"\nversion = "1.0"\nreason = " "\n',
         '[[pypi]]\nname = "a"\nversion = "1.0"\nreason = "r"\nticket = "T-1"\n',
         '[[golang]]\nname = "a"\nversion = "1.0"\nreason = "r"\n',
-        '[[pypi]]\nname = "A_b"\nversion = "1.0"\nreason = "r"\n\n[[pypi]]\nname = "a-b"\nversion = "1.0"\nreason = "s"\n',
+        (
+            '[[pypi]]\nname = "A_b"\nversion = "1.0"\nreason = "r"\n\n'
+            '[[pypi]]\nname = "a-b"\nversion = "1.0"\nreason = "s"\n'
+        ),
     ],
 )
 def test_a_hold_without_exactly_a_name_version_and_reason_is_refused(tmp_path: Path, source: str) -> None:
     holds = tmp_path / "mirror-holds.toml"
     holds.write_text(source, encoding="utf-8")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"mirror-holds\.toml"):
         mirror.load_mirror_holds(holds)
 
 
