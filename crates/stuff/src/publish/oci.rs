@@ -216,8 +216,15 @@ fn sync_live_state(
         // generation whose blobs are missing.
         let pulling_dir = sibling_dir(&paths.site_dir, "pulling");
         remove_dir_if_present(&pulling_dir)?;
-        let report = pull::pull(client, metadata_bucket, &pulling_dir, PullOptions::default())?;
-        pull_generation_blobs(client, blobs_bucket, &pulling_dir, &paths.cache_dir, &report.generation)?;
+        let pulled = pull::pull(client, metadata_bucket, &pulling_dir, PullOptions::default()).and_then(|report| {
+            pull_generation_blobs(client, blobs_bucket, &pulling_dir, &paths.cache_dir, &report.generation)
+        });
+        if let Err(error) = pulled {
+            // The partial pull is useless; removing it is best effort because
+            // the next run clears it before pulling again.
+            let _ = remove_dir_if_present(&pulling_dir);
+            return Err(error);
+        }
         remove_dir_if_present(&paths.site_dir)?;
         std::fs::rename(&pulling_dir, &paths.site_dir).map_err(|error| {
             PublishError::Integrity(format!(
