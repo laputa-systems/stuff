@@ -187,6 +187,7 @@ fn resolved_catalog(
         PublishError::Config(format!("could not read {}: {error}", path.display()))
     })?;
     let mut catalog = parse_catalog(&text).map_err(map_mypypi)?;
+    with_platform_restrictions(&mut catalog);
     with_undeclared_imports(&mut catalog);
     Ok(catalog)
 }
@@ -222,24 +223,25 @@ fn platform_restriction(package: &str) -> Option<&'static [&'static str]> {
         .map(|(_, platforms, _)| *platforms)
 }
 
-/// The catalog before resolution: one entry per requested package, restricted where the table
-/// says so. Dependencies are added by `add_packages`.
+/// The catalog before resolution: one entry per requested package. Dependencies are added by
+/// `add_packages`, which also lists every requested pin for all of its targets, so restrictions
+/// are applied to the finished catalog by `with_platform_restrictions`.
 fn root_catalog_source(specs: &[PypiSpec]) -> String {
     let mut source = String::new();
     for spec in specs {
         source.push_str("[[packages]]\n");
         source.push_str(&format!("name = \"{}\"\n", toml_string(&spec.name)));
         source.push_str(&format!("version = \"{}\"\n", toml_string(&spec.version)));
-        if let Some(platforms) = platform_restriction(&spec.name) {
-            let list = platforms
-                .iter()
-                .map(|platform| format!("\"{platform}\""))
-                .collect::<Vec<_>>()
-                .join(", ");
-            source.push_str(&format!("platforms = [{list}]\n"));
-        }
     }
     source
+}
+
+fn with_platform_restrictions(catalog: &mut Catalog) {
+    for entry in &mut catalog.entries {
+        if let Some(platforms) = platform_restriction(&entry.package.name) {
+            entry.platforms = Some(platforms.iter().map(|platform| (*platform).to_string()).collect());
+        }
+    }
 }
 
 /// Requested pins that resolve together, on the targets they are published for.
@@ -628,7 +630,8 @@ mod tests {
     #[test]
     fn restricted_packages_are_cataloged_for_their_platforms_only() {
         let specs = [spec("mlx", "0.32.4"), spec("mlx-metal", "0.32.4"), spec("mlx-audio", "0.6.7"), spec("soupsieve", "4.1.4")];
-        let catalog = parse_catalog(&root_catalog_source(&specs)).unwrap();
+        let mut catalog = parse_catalog(&root_catalog_source(&specs)).unwrap();
+        with_platform_restrictions(&mut catalog);
         let platforms = |name: &str| {
             catalog.entries.iter().find(|entry| entry.package.name == name).unwrap().platforms.clone()
         };
@@ -636,6 +639,28 @@ mod tests {
             assert_eq!(platforms(name), Some(vec!["macos-arm64".to_string()]), "{name}");
         }
         assert_eq!(platforms("soupsieve"), None);
+    }
+
+    #[test]
+    fn restricted_catalog_plans_no_musl_artifacts() {
+        let mut catalog = parse_catalog(&root_catalog_source(&[spec("mlx-metal", "0.32.4")])).unwrap();
+        with_platform_restrictions(&mut catalog);
+        let package = catalog.entries[0].package.clone();
+        let wheel = WheelIdentity::parse("mlx_metal-0.32.4-py3-none-macosx_14_0_arm64.whl").unwrap();
+        let targets = all_targets();
+        let macos = targets.iter().find(|target| target.platform == "macos-arm64").unwrap().clone();
+        let upstream = [((package.clone(), macos.clone()), vec![mypypi::planner::UpstreamArtifact::Wheel(
+            mypypi::planner::UpstreamWheel {
+                wheel,
+                url: "https://files.example.test/mlx_metal.whl".to_string(),
+                sha256: "0".repeat(64),
+            },
+        )])]
+        .into_iter()
+        .collect();
+        let outcomes = mypypi::planner::plan(&catalog, &targets, &Default::default(), &upstream, &Default::default(), Some(&targets)).unwrap();
+        assert_eq!(outcomes.len(), 1);
+        assert!(matches!(&outcomes[0], PlanOutcome::DownloadWheel { target, .. } if *target == macos));
     }
 
     #[test]
