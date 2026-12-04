@@ -184,14 +184,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-98 · P3 · Deslop deploy/: maintenance scripts
+### STUF-98 · P3 · Decide fate of unwired deploy/ scripts
 
 - **Area:** Needs owner · deploy
 - **Where:** deploy/ maintenance scripts, store helpers and smoke checks
-- **Problem:** Deferred: the generic maintenance scripts (R2 pull, put and gc, store copy, fake S3, smoke checks) share one tree and have no diagnosis.
-- **Recommendation:** Diagnose first, then Types, Tests and Dead code; accept with `make test-r2`, `make test-publish-lock`, `make test-store-copy`, `make pipecheck`; live checks (`make test-r2-live`, `make smoke-deployed`, deployments) stay opt-in.
+- **Problem:** The R2, store-copy and fake S3 helpers were deslopped (shared loader, typed fixtures, pinned helper tests); three scripts still have no caller in the Makefile, docs or CI and need an owner decision: deploy/test-oci-import.sh, deploy/test-oci-stuff.sh, and deploy/ingest-npm-fleet.sh with deploy/npm-fleet.txt (superseded by fleet-ingest.sh --npm?).
+- **Recommendation:** Wire each into a make target or delete it; confirm with the owner first. make test-r2-live and make smoke-deployed remain opt-in and unrun.
 - **Fix with:** deslop
-- **Effort:** L
+- **Effort:** S
 
 ### STUF-115 · P3 · Verify repomod mutation scope beyond the six protected decisions
 
