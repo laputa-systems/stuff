@@ -283,15 +283,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** deslop
 - **Effort:** S
 
-### STUF-106 · P3 · myoci push reads chunk-size and trailer lines without a byte cap
-
-- **Area:** myoci · push
-- **Where:** crates/myoci/src/push.rs `read_chunked_body`
-- **Problem:** Reproduced on `d51b2786`. `read_line` for chunk sizes and trailers has no per-line cap or trailer count limit. With a body limit of 1 KiB, a client sent 256 MiB of hex digits with no newline. The server consumed and buffered all of it before failing with `SizeInvalid`. Exposure requires the push token, and `READ_TIMEOUT` applies per read, not per line. `writer.rs` `BodyReader::read_line` already caps lines at 4,096 bytes.
-- **Recommendation:** Read chunk-size and trailer lines through a capped line reader (4 KiB, matching the writer) and bound the trailer count. Add a regression that a newline-free chunk-size line fails after the cap without consuming the rest of the stream.
-- **Fix with:** os-boundaries
-- **Effort:** S
-
 ### STUF-107 · P3 · Importing a deeply nested OCI index overflows the stack
 
 - **Area:** myoci · import
