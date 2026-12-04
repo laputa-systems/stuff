@@ -434,7 +434,7 @@ cargo-mutants = { gap = "unmodified upstream fork; help has no owned-tool footer
 upstream = "ccache/ccache"
 
 [producers."laputa-systems/ccache".commands]
-ccache = { gap = "unmodified upstream fork; help has no owned-tool footer" }
+ccache = { help = { source = "src/ccache/core/mainoptions.cpp", test = "test/suites/owned_help.bash" } }
 
 [producers."laputa-systems/voxl"]
 upstream = "tembo/voxl"
