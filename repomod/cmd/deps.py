@@ -187,11 +187,16 @@ def _apks(catalog: Catalog, *, write: bool) -> int:
         for path in (catalog_module.repository_path(catalog, repository) for repository in catalog.repositories)
         if path.is_dir()
     ]
+    from repomod.rules.registry_sources import load_registry_policy
+
     pins = alpine_apks.collect(roots)
+    resolved, lost = alpine_apks.resolve(pins, load_registry_policy().artifact_mirror)
     manifest = _root() / "mirror" / "manifest.toml"
     current = manifest.read_text(encoding="utf-8")
-    updated = alpine_apks.with_block(current, pins)
-    print(f"{len(pins)} pinned Alpine APKs across {len(roots)} checkouts")
+    updated = alpine_apks.with_block(current, resolved)
+    print(f"{len(pins)} pinned Alpine APKs across {len(roots)} checkouts; {len(lost)} lost")
+    for pin in lost:
+        print(f"lost: {pin.url} sha256={pin.sha256}; relock the checkouts that pin it", file=sys.stderr)
     if updated == current:
         print("mirror/manifest.toml is current")
         return 0

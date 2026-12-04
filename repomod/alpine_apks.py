@@ -4,15 +4,24 @@ Alpine's CDN keeps only the newest revision of each package, so an APK pinned by
 SHA-256 disappears when its package is rebuilt. Every pin found in a checkout's JSON locks
 becomes a verbatim entry in `mirror/manifest.toml`, addressed by its SHA-256, so the
 mirrored copy has the pinned bytes and its URL follows from the pin alone.
+
+Each entry is fetched from the first source that still serves it: the pinned CDN URL, then the
+artifact mirror itself (so a pin keeps its entry after Alpine retires it), then the OCI blob
+origin, which stores some APKs under the same SHA-256. A pin no source serves is reported as
+lost: the lock that holds it is already unbuildable and must be relocked.
 """
 
 from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterable, Iterator
+import urllib.error
+import urllib.request
+from collections.abc import Callable, Iterable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from typing import cast
 
 from repomod import git
 
@@ -23,6 +32,7 @@ END = "# END pinned Alpine APKs"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _APK_VERSION = re.compile(r"-([0-9][^/-]*-r[0-9]+)\.apk$")
 _LOCK_PATHSPECS = ("*.json", "*.lock")
+_OCI_BLOB_ORIGIN = "https://oci-blobs.17166969.xyz/sha256/"
 
 
 @dataclass(frozen=True, order=True)
@@ -92,16 +102,48 @@ def collect(roots: Iterable[Path]) -> list[ApkPin]:
     return sorted(by_digest.values())
 
 
-def render_block(pins: Iterable[ApkPin]) -> str:
+def sources(pin: ApkPin, mirror: str) -> tuple[str, ...]:
+    return (pin.url, pin.mirror_url(mirror), f"{_OCI_BLOB_ORIGIN}{pin.sha256}")
+
+
+def serves(url: str) -> bool:
+    request = urllib.request.Request(url, method="HEAD")
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            status = cast(int, response.status)
+    except urllib.error.HTTPError as error:
+        if error.code in (403, 404, 410):
+            return False
+        raise
+    return status == 200
+
+
+def resolve(
+    pins: Iterable[ApkPin], mirror: str, available: Callable[[str], bool] = serves
+) -> tuple[list[tuple[ApkPin, str]], list[ApkPin]]:
+    """Pair each pin with the first source that serves it; return the pins no source serves."""
+
+    def first(pin: ApkPin) -> str | None:
+        return next((url for url in sources(pin, mirror) if available(url)), None)
+
+    pins = list(pins)
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        found = list(pool.map(first, pins))
+    resolved = [(pin, url) for pin, url in zip(pins, found, strict=True) if url is not None]
+    lost = [pin for pin, url in zip(pins, found, strict=True) if url is None]
+    return resolved, lost
+
+
+def render_block(entries: Iterable[tuple[ApkPin, str]]) -> str:
     lines = [BEGIN]
-    for pin in pins:
+    for pin, source in entries:
         lines.extend(
             [
                 "",
                 "[[artifact]]",
                 f'id = "{pin.mirror_id}"',
                 f'version = "{pin.version}"',
-                f'url = "{pin.url}"',
+                f'url = "{source}"',
                 f'sha256 = "{pin.sha256}"',
                 "verbatim = true",
             ]
@@ -110,9 +152,9 @@ def render_block(pins: Iterable[ApkPin]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def with_block(manifest: str, pins: Iterable[ApkPin]) -> str:
+def with_block(manifest: str, entries: Iterable[tuple[ApkPin, str]]) -> str:
     """Replace the generated block in a mirror manifest, or append one."""
-    block = render_block(pins)
+    block = render_block(entries)
     start = manifest.find(BEGIN)
     if start < 0:
         return manifest.rstrip("\n") + "\n\n" + block

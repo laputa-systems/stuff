@@ -54,7 +54,8 @@ def test_collect_reads_tracked_locks_only_and_deduplicates_by_digest(tmp_path: P
 
 def test_the_generated_block_is_appended_then_replaced_in_place() -> None:
     manifest = 'schema_version = 1\n\n[[artifact]]\nid = "node"\n'
-    pins = [ApkPin(SHA_A, f"{CDN}musl-1.2.6-r0.apk", "1.2.6-r0")]
+    pin = ApkPin(SHA_A, f"{CDN}musl-1.2.6-r0.apk", "1.2.6-r0")
+    pins = [(pin, pin.url)]
     appended = alpine_apks.with_block(manifest, pins)
     assert appended.startswith(manifest)
     assert f'id = "sha256-{SHA_A}.apk"\n' in appended
@@ -73,14 +74,28 @@ def test_a_block_without_its_end_marker_is_refused() -> None:
 
 
 def test_the_generated_manifest_parses_as_verbatim_mirror_entries(tmp_path: Path) -> None:
-    pins = [ApkPin(SHA_A, f"{CDN}libstdc++-15.2.0-r5.apk", "15.2.0-r5")]
-    text = alpine_apks.with_block("schema_version = 1\n", pins)
+    pin = ApkPin(SHA_A, f"{CDN}libstdc++-15.2.0-r5.apk", "15.2.0-r5")
+    source = f"https://mirror.example/current/sha256-{SHA_A}.apk"
+    text = alpine_apks.with_block("schema_version = 1\n", [(pin, source)])
     [artifact] = tomllib.loads(text)["artifact"]
     assert artifact == {
         "id": f"sha256-{SHA_A}.apk",
         "version": "15.2.0-r5",
-        "url": f"{CDN}libstdc++-15.2.0-r5.apk",
+        "url": source,
         "sha256": SHA_A,
         "verbatim": True,
     }
-    assert pins[0].mirror_url("https://mirror.example/current/") == f"https://mirror.example/current/sha256-{SHA_A}.apk"
+    assert pin.mirror_url("https://mirror.example/current/") == f"https://mirror.example/current/sha256-{SHA_A}.apk"
+
+
+def test_each_pin_is_fetched_from_the_first_source_that_still_serves_it() -> None:
+    mirror = "https://mirror.example/current/"
+    live = ApkPin(SHA_A, f"{CDN}musl-1.2.6-r0.apk", "1.2.6-r0")
+    mirrored = ApkPin(SHA_B, f"{CDN}zlib-1.3.1-r2.apk", "1.3.1-r2")
+    in_blobs = ApkPin("c" * 64, f"{CDN}zstd-1.5.7-r2.apk", "1.5.7-r2")
+    lost = ApkPin("d" * 64, f"{CDN}glib-2.88.1-r1.apk", "2.88.1-r1")
+    blob = "https://oci-blobs.17166969.xyz/sha256/" + "c" * 64
+    serving = {live.url, mirrored.mirror_url(mirror), live.mirror_url(mirror), blob}
+    resolved, missing = alpine_apks.resolve([live, mirrored, in_blobs, lost], mirror, serving.__contains__)
+    assert resolved == [(live, live.url), (mirrored, mirrored.mirror_url(mirror)), (in_blobs, blob)]
+    assert missing == [lost]
