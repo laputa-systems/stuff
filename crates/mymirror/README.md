@@ -39,6 +39,11 @@ Every entry:
 - `strip_components`: leading path components to drop from every member (default 0).
 - `keep`: glob patterns (`**`, `*`, `?`) matched against member paths after stripping;
   absent keeps everything. A keep list matching nothing fails the build.
+- `verbatim`: `true` publishes the upstream bytes unchanged as the file `<id>` (no `.tar.xz`
+  suffix, no extraction), so its published SHA-256 equals the upstream SHA-256 and a consumer's
+  existing pin verifies the mirrored copy. It excludes `strip_components` and `keep`. Pinned
+  Alpine APKs use it with the content-addressed id `sha256-<hex>.apk`, served at
+  `current/sha256-<hex>.apk`. Omitting the key keeps a manifest's existing generation id.
 
 ## Published layout
 

@@ -358,6 +358,7 @@ mod tests {
             sha256: "0".repeat(64),
             strip_components: 0,
             keep: None,
+            verbatim: false,
         }
     }
 

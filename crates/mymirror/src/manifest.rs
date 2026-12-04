@@ -49,6 +49,9 @@ pub struct Artifact {
     pub sha256: String,
     pub strip_components: u64,
     pub keep: Option<Vec<String>>,
+    /// Publish the upstream bytes unchanged under `id` instead of repacking them, so a
+    /// consumer's upstream SHA-256 pin also verifies the mirrored copy.
+    pub verbatim: bool,
 }
 
 impl Artifact {
@@ -57,7 +60,11 @@ impl Artifact {
     }
 
     pub fn file_name(&self) -> String {
-        artifact_file_name(&self.id)
+        if self.verbatim {
+            self.id.clone()
+        } else {
+            artifact_file_name(&self.id)
+        }
     }
 }
 
@@ -119,7 +126,7 @@ impl Manifest {
 fn parse_artifact(entry: &deser_value::Map, index: usize) -> Result<Artifact> {
     let label = format!("artifact #{index}");
     for key in keys(entry) {
-        if !["id", "version", "url", "sha256", "strip_components", "keep"].contains(&key.as_str()) {
+        if !["id", "version", "url", "sha256", "strip_components", "keep", "verbatim"].contains(&key.as_str()) {
             return Err(Error::manifest(format!("{label}: unknown key '{key}'")));
         }
     }
@@ -176,6 +183,17 @@ fn parse_artifact(entry: &deser_value::Map, index: usize) -> Result<Artifact> {
             Some(patterns)
         }
     };
+    let verbatim = match entry.get("verbatim") {
+        None => false,
+        Some(value) => value
+            .as_bool()
+            .ok_or_else(|| Error::manifest(format!("{label}: verbatim must be a boolean")))?,
+    };
+    if verbatim && (strip_components != 0 || keep.is_some()) {
+        return Err(Error::manifest(format!(
+            "{label}: a verbatim artifact keeps the upstream bytes, so strip_components and keep do not apply"
+        )));
+    }
     Ok(Artifact {
         id,
         version,
@@ -183,6 +201,7 @@ fn parse_artifact(entry: &deser_value::Map, index: usize) -> Result<Artifact> {
         sha256,
         strip_components,
         keep,
+        verbatim,
     })
 }
 

@@ -23,6 +23,7 @@ pub struct BuiltArtifact {
     pub upstream_sha256: String,
     pub strip_components: u64,
     pub keep: Option<Vec<String>>,
+    pub verbatim: bool,
     pub file: String,
     pub files: Vec<String>,
     pub sha256: String,
@@ -58,6 +59,9 @@ pub fn generation_id(manifest: &Manifest, base_url: &str) -> Result<String> {
                     seq(keep.into_iter().map(deser_value::Value::from).collect()),
                 ));
             }
+            if artifact.verbatim {
+                entries.push(("verbatim", deser_value::Value::from(true)));
+            }
             string_map(entries)
         })
         .collect();
@@ -90,9 +94,13 @@ pub fn build(
     let mut artifacts = Vec::with_capacity(manifest.artifacts.len());
     for artifact in &manifest.artifacts {
         let bytes = acquire::fetch_verified(acquire, cache_dir, &artifact.url, &artifact.sha256)?;
-        let members = extract(artifact, &bytes)?;
-        let archive = write_tar_xz(&members)?;
         let name = artifact.file_name();
+        let (archive, files) = if artifact.verbatim {
+            (bytes, vec![name.clone()])
+        } else {
+            let members = extract(artifact, &bytes)?;
+            (write_tar_xz(&members)?, members.into_iter().map(|member| member.path).collect())
+        };
         let path = staging_dir.join(&name);
         let mut file = std::fs::File::create(&path)?;
         file.write_all(&archive)?;
@@ -104,8 +112,9 @@ pub fn build(
             upstream_sha256: artifact.sha256.clone(),
             strip_components: artifact.strip_components,
             keep: artifact.keep.clone(),
+            verbatim: artifact.verbatim,
             file: name,
-            files: members.into_iter().map(|member| member.path).collect(),
+            files,
             sha256,
             bytes: archive.len() as u64,
             path,
@@ -154,6 +163,9 @@ fn render_catalog(generation: &str, base_url: &str, artifacts: &[BuiltArtifact])
                 ),
                 ("version", deser_value::Value::from(artifact.version.clone())),
             ];
+            if artifact.verbatim {
+                entries.push(("verbatim", deser_value::Value::from(true)));
+            }
             if let Some(keep) = &artifact.keep {
                 entries.push((
                     "keep",

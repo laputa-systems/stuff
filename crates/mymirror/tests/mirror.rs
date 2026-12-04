@@ -391,3 +391,57 @@ fn tar_xz_generation_differs_from_the_previous_zip_generation() {
     let generation = mymirror::generation_id(&manifest, "https://mirror.example.test").unwrap();
     assert_ne!(generation, "3319d98fcbae8855ede80ff13d07f041fdcc534489faddd75b1bb1a3fe76b41d");
 }
+
+#[test]
+fn a_verbatim_artifact_keeps_the_upstream_bytes_under_its_id() {
+    let apk = gz(b"not really an apk, but opaque bytes");
+    let url = artifact_url("libstdc++-15.2.0-r5.apk");
+    let sha = sha256_hex(&apk);
+    let id = format!("sha256-{sha}.apk");
+    let sums = fake_acquire(&[("libstdc++-15.2.0-r5.apk", apk.clone())]);
+    let text = format!(
+        "schema_version = 1\n\n[[artifact]]\nid = \"{id}\"\nversion = \"15.2.0-r5\"\nurl = \"{url}\"\nsha256 = \"{sha}\"\nverbatim = true\n"
+    );
+    let manifest = Manifest::parse(&text).unwrap();
+    let root = tempfile::tempdir().unwrap();
+    let site_dir = root.path().join("site");
+    let built = build(&manifest, "https://mirror.example.test", &sums, Some(&root.path().join("cache")), &root.path().join("staging")).unwrap();
+    assert_eq!(built.artifacts[0].file, id);
+    assert_eq!(built.artifacts[0].sha256, sha);
+    mymirror::assemble(&site_dir, &built).unwrap();
+    let published = std::fs::read(site_dir.join("current").join(&id)).unwrap();
+    assert_eq!(published, apk);
+    assert!(built.sums.contains(&format!("{sha}  {id}\n")), "{}", built.sums);
+    assert!(built.catalog.contains("\"verbatim\": true"), "{}", built.catalog);
+}
+
+#[test]
+fn verbatim_entries_change_the_generation_and_plain_entries_keep_theirs() {
+    let plain = manifest_for(&[("app", &artifact_url("app.tar.gz"), &"a".repeat(64))]);
+    let text = format!(
+        "schema_version = 1\n\n[[artifact]]\nid = \"app\"\nversion = \"1.0.0\"\nurl = \"{}\"\nsha256 = \"{}\"\nverbatim = false\n",
+        artifact_url("app.tar.gz"),
+        "a".repeat(64)
+    );
+    let explicit = Manifest::parse(&text).unwrap();
+    assert_eq!(
+        mymirror::generation_id(&plain, "https://m.test").unwrap(),
+        mymirror::generation_id(&explicit, "https://m.test").unwrap()
+    );
+    let verbatim = Manifest::parse(&text.replace("verbatim = false", "verbatim = true")).unwrap();
+    assert_ne!(
+        mymirror::generation_id(&plain, "https://m.test").unwrap(),
+        mymirror::generation_id(&verbatim, "https://m.test").unwrap()
+    );
+}
+
+#[test]
+fn a_verbatim_artifact_rejects_repacking_options() {
+    let text = format!(
+        "schema_version = 1\n\n[[artifact]]\nid = \"x.apk\"\nversion = \"1\"\nurl = \"{}\"\nsha256 = \"{}\"\nverbatim = true\nkeep = [\"bin/**\"]\n",
+        artifact_url("x.apk"),
+        "a".repeat(64)
+    );
+    let error = Manifest::parse(&text).unwrap_err();
+    assert!(error.to_string().contains("verbatim"), "{error}");
+}
