@@ -67,14 +67,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-126 · P2 · llvm-prebuilt-musl ships no glibc-targeted compiler for apt stages
+### STUF-126 · P2 · Move apt/glibc stages that keep a distribution compiler to musl
 
-- **Area:** producers · llvm-prebuilt-musl
-- **Where:** laputa-systems/llvm-prebuilt-musl release targets; glibc Dockerfiles and apt stages across the fleet
-- **Problem:** The owned clang and mold are musl-targeted. When they replace `gcc`/`build-essential` in a Debian or Ubuntu stage, ld.lld cannot find `-lgcc_s` for Rust host build scripts, and compiling against glibc headers produces undefined `__isoc23_*` symbols (reproduced in joshuarli/tm#49). Those stages therefore keep the distribution compiler under reasoned owned-tool-substitution exemptions.
-- **Recommendation:** Publish a glibc-targeted clang (and linker) from an owned producer, with a release check that compiles a glibc C program and links a Rust host build script, then drop the affected exemptions.
+- **Area:** fleet · musl migration
+- **Where:** fleet/policy/owned-substitutes.toml llvm-prebuilt-musl and mold exemptions; joshuarli/ctrs and joshuarli/img scripts/setup-dev; laputa-systems/xsh dev/verify/aeneas/extract.Dockerfile
+- **Problem:** The owned clang and mold target musl. Debian and Ubuntu stages that kept gcc/build-essential because of it (ld.lld cannot find -lgcc_s for glibc Rust host build scripts; glibc headers give undefined __isoc23_* symbols, joshuarli/tm#49) hold owned-tool-substitution exemptions. The owner's direction is to eliminate glibc toolchains, not to publish a glibc-targeted clang. Done: joshuarli/vpn lab image moved to Alpine (vpn#1) and stuff scripts/setup-dev builds with a musl-hosted Rust toolchain and the owned clang; both exemptions are dropped. Remaining: ctrs, img (llvm and mold) and xsh PRs in flight. Exemptions that cite STUF-126 for other reasons (crabc mold, ghostty, play, ffmpeg-build, laputa, node-build) are not glibc stages and need their reassess text pointed at their real blockers.
+- **Recommendation:** Move each remaining apt stage to musl: an Alpine base with the owned toolchain for Dockerfiles; on Debian/Ubuntu dev hosts, a musl-hosted rustup toolchain, Debian's musl loader, musl headers from the pinned musl release, cc wrappers over the owned clang and a libgcc_s.so.1 linked from the owned libunwind (stuff scripts/setup-dev is the reference). Drop each exemption when its PR merges. LLVM-3 tracks shipping musl headers in the producer so the header and libgcc_s workarounds can go.
 - **Fix with:** none
-- **Effort:** L
+- **Effort:** M
 
 ### STUF-127 · P2 · git-build omits HTTPS, so HTTPS-fetching stages keep distribution git
 
