@@ -265,15 +265,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** deslop
 - **Effort:** L
 
-### STUF-99 · P3 · Upstream responses are buffered up to 1 GiB plus 64 MiB regardless of the caller's byte limit
-
-- **Area:** mynpm · acquire
-- **Where:** crates/mynpm/src/acquire.rs HttpsExchange::fetch and transfer
-- **Problem:** Unreproduced; read from the code on 52c3999d. HttpsExchange::fetch reads the whole body into memory and stops only at TARBALL_BYTES + 64 MiB. The caller's max_bytes (64 MiB for packuments and metadata) is checked in transfer only after the full body is buffered, and a valid Content-Length is never compared with any limit. A hostile or faulty upstream metadata response can therefore hold about 1.06 GiB in memory per request, and four downloads run concurrently. A reproduction needs a local TLS origin for HttpsExchange; the offline fakes replace the Exchange trait and cannot show it.
-- **Recommendation:** Pass max_bytes into Exchange::fetch, reject a Content-Length above it before reading, and stop the read loop at the caller's limit. Add a test with a fake Exchange that records the limit it receives, and a local TLS origin check if one is available.
-- **Fix with:** deslop
-- **Effort:** S
-
 ### STUF-109 · P3 · myoci writer leaves R2 staging on early failure and decrements its connection count by hand
 
 - **Area:** myoci · writer
