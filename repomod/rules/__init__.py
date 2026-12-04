@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from repomod.rules.actions import action_rules
+from repomod.rules.alpine_apk_mirror import alpine_apk_mirror_rules
 from repomod.rules.audit_findings import audit_finding_rules
 from repomod.rules.audit_upgrades import audit_upgrade_rules
 from repomod.rules.binary_release import binary_release_rules
@@ -90,6 +91,7 @@ def rules() -> tuple[Rule, ...]:
         *fork_workflow_rules(),
         *registry_sources_rules(),
         *laputa_rustix_rules(),
+        *alpine_apk_mirror_rules(),
         *release_rules(),
         *release_archive_rules(),
         *rust_toolchain_rules(),
