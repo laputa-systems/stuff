@@ -8,7 +8,9 @@ does not serve yet.
 
 from __future__ import annotations
 
+import json
 import os
+import re
 import subprocess
 import tempfile
 import time
@@ -39,6 +41,7 @@ _UPSTREAM_REGISTRIES: dict[Ecosystem, frozenset[str | None]] = {
     Ecosystem.NPM: frozenset({None, audit_upgrades.UPSTREAM_NPM_REGISTRY, "https://registry.npmjs.org"}),
     Ecosystem.PYPI: frozenset({None, audit_upgrades.UPSTREAM_PYTHON_INDEX, "https://pypi.org/simple/"}),
 }
+_PNPM_PIN = re.compile(r"^pnpm@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+.*)?$")
 _PRUNED = frozenset({".git", ".work", ".venv", "node_modules", "target", "__pycache__", ".cargo-home"})
 _SERVED_TIMEOUT_SECONDS = 300.0
 _SERVED_POLL_SECONDS = 15.0
@@ -253,10 +256,57 @@ def eligible(repositories: Iterable[Repository]) -> list[Repository]:
     ]
 
 
+def _pinned_pnpm_versions(root: Path, ecosystems: frozenset[Ecosystem]) -> set[str]:
+    """pnpm releases the repository's package.json files pin in packageManager beside a pnpm lockfile."""
+    versions = set()
+    for lockfile in _lockfiles_in(root, ecosystems):
+        if lockfile.name != "pnpm-lock.yaml":
+            continue
+        try:
+            manifest = json.loads((lockfile.parent / "package.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        pin = manifest.get("packageManager") if isinstance(manifest, dict) else None
+        found = _PNPM_PIN.match(pin) if isinstance(pin, str) else None
+        if found:
+            versions.add(str(found.group(1)))
+    return versions
+
+
+def _pnpm_exe_lockfile(version: str, scratch: Path) -> Lockfile:
+    """Resolve @pnpm/exe at version upstream into a scratch lockfile.
+
+    A pnpm older than the pin switches to the pinned release by fetching @pnpm/exe, which no
+    repository lockfile records, so the mirror resolves it on its own.
+    """
+    directory = scratch / f"pnpm-exe-{version}"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "package.json").write_text(
+        json.dumps({"name": "pnpm-exe", "private": True, "dependencies": {"@pnpm/exe": version}}), encoding="utf-8"
+    )
+    audit_upgrades._run_upgrade_task(
+        audit.UpgradeTask(
+            directory,
+            [
+                "pnpm",
+                "install",
+                "--lockfile-only",
+                "--ignore-scripts",
+                f"--registry={audit_upgrades.UPSTREAM_NPM_REGISTRY}",
+            ],
+            "pnpm",
+        ),
+        scratch,
+    )
+    path = directory / "pnpm-lock.yaml"
+    packages = parse_pnpm_lock(path.read_text(encoding="utf-8"), (audit_upgrades.UPSTREAM_NPM_REGISTRY,))
+    return Lockfile(Ecosystem.NPM, f"pnpm-exe-{version}", path, packages)
+
+
 def _repository_lockfiles(
     catalog: Catalog, repository: Repository, policy: RegistryPolicy, scratch: Path
-) -> tuple[list[Lockfile], str | None]:
-    """Return the lockfiles to mirror and why the upstream relock failed, if it did.
+) -> tuple[list[Lockfile], str | None, set[str]]:
+    """Return the lockfiles to mirror, why the upstream relock failed if it did, and the pinned pnpm releases.
 
     A failed relock still mirrors the current lockfiles.
     """
@@ -265,7 +315,8 @@ def _repository_lockfiles(
         raise RuntimeError("checkout is missing; run repomod sync")
     ecosystems = _mirrored_ecosystems(root, repository, policy)
     if not ecosystems:
-        return [], None
+        return [], None, set()
+    pinned = _pinned_pnpm_versions(root, ecosystems)
     trees = [root]
     work = scratch / f"{repository.id.owner}-{repository.id.name}" / "sandbox" / root.name
     relock_error = None
@@ -283,7 +334,7 @@ def _repository_lockfiles(
         )
         for tree in trees
         for path in _lockfiles_in(tree, ecosystems)
-    ], relock_error
+    ], relock_error, pinned
 
 
 def plan(
@@ -296,6 +347,7 @@ def plan(
     workers: int = 8,
 ) -> Plan:
     result = Plan()
+    pnpm_pins: dict[str, list[str]] = {}
     with ThreadPoolExecutor(max_workers=max(1, min(workers, len(repositories) or 1))) as pool:
         futures = {
             pool.submit(_repository_lockfiles, catalog, repository, policy, scratch): repository
@@ -304,13 +356,20 @@ def plan(
         for future in as_completed(futures):
             repository = futures[future]
             try:
-                lockfiles, relock_error = future.result()
+                lockfiles, relock_error, pinned = future.result()
             except Exception as error:
                 result.failures.append(f"{repository.id}: {error}")
                 continue
             result.lockfiles.extend(lockfiles)
+            for version in pinned:
+                pnpm_pins.setdefault(version, []).append(str(repository.id))
             if relock_error is not None:
                 result.failures.append(f"{repository.id}: {relock_error}")
+    for version, pinners in sorted(pnpm_pins.items()):
+        try:
+            result.lockfiles.append(_pnpm_exe_lockfile(version, scratch))
+        except Exception as error:
+            result.failures.append(f"{', '.join(sorted(pinners))}: @pnpm/exe@{version} (packageManager pin): {error}")
     result.lockfiles.sort(key=lambda lockfile: (lockfile.ecosystem.value, lockfile.project, str(lockfile.path)))
     result.failures.sort()
     wanted = {package for lockfile in result.lockfiles for package in lockfile.packages}

@@ -743,6 +743,22 @@ def _upstream_task(task: UpgradeTask) -> UpgradeTask:
     return task
 
 
+def _drop_stuff_tarball_urls(lockfile: Path, registry: str) -> None:
+    """Remove tarball URLs on the stuff registry from a disposable pnpm lockfile.
+
+    pnpm refuses to relock against another registry while an entry records a tarball URL that
+    registry's metadata does not publish (ERR_PNPM_TARBALL_URL_MISMATCH). Without the URL, pnpm
+    resolves the entry from the registry it is given and keeps the recorded integrity.
+    """
+    if not lockfile.is_file() or lockfile.is_symlink():
+        return
+    text = lockfile.read_text(encoding="utf-8")
+    pattern = rf",[ \t]*tarball:[ \t]*{re.escape(registry)}[^\s,}}]*"
+    stripped = re.sub(pattern, "", text)
+    if stripped != text:
+        lockfile.write_text(stripped, encoding="utf-8")
+
+
 def _drop_cargo_source_replacement(work: Path) -> None:
     path = work / ".cargo" / "config.toml"
     if not path.is_file() or path.is_symlink():
@@ -791,9 +807,15 @@ def upgrade_in_sandbox(root: Path, repository: Repository, work: Path, *, upstre
         _upgrade_cargo_manifests(work, cargo_upgrades)
     cache_dir = work.parent.parent / "cache"
     cache_dir.mkdir(exist_ok=True)
+    stuff_npm_registry = None
     for task in tasks:
         relative = task.directory.relative_to(root)
         rebased = UpgradeTask(work / relative.as_posix(), task.argv, task.tool)
+        if upstream and task.tool == "pnpm":
+            from repomod.rules.registry_sources import load_registry_policy
+
+            stuff_npm_registry = stuff_npm_registry or load_registry_policy().npm_registry
+            _drop_stuff_tarball_urls(rebased.directory / "pnpm-lock.yaml", stuff_npm_registry)
         if task.tool == "pnpm":
             versions = load_frontend_tool_versions(repository)
             if versions:
