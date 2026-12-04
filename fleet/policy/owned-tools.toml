@@ -7,7 +7,7 @@ install_manifest = ".local/state/sync/dl-owned.verified.json"
 [producers."joshuarli/agentctl"]
 
 [producers."joshuarli/agentctl".commands]
-"agentctl.mjs" = { gap = "operator command prints usage without the owned-tool footer" }
+"agentctl.mjs" = { help = { source = "scripts/ops/cli.mjs", test = "tests/ops/cli.mjs" } }
 agentctl-node = { exempt = "supervised node launcher; operators use agentctl.mjs for service control" }
 
 [producers."joshuarli/aincrad2"]
