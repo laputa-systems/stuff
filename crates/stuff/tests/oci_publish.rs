@@ -319,3 +319,36 @@ fn the_mirror_mode_publishes_with_provenance_and_replays_unchanged() {
     let second = stuff::publish::run(request, &environment).expect("replay");
     assert_eq!(second.status, Status::Unchanged);
 }
+
+#[test]
+fn an_interrupted_state_pull_resumes_on_the_next_run() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let environment = environment(&fake, &home);
+    let paths = OciPaths::from_environment(&environment);
+
+    let outcome = stuff::publish::run(request(false), &environment).expect("first publish");
+    assert_eq!(outcome.status, Status::Published);
+
+    let cached = paths.cache_dir.join("blobs/sha256");
+    let entry = std::fs::read_dir(&cached)
+        .expect("cached blobs")
+        .map(|entry| entry.expect("entry").path())
+        .find(|path| path.is_file())
+        .expect("a cached blob");
+    let hex = entry.file_name().expect("name").to_string_lossy().into_owned();
+    let bytes = std::fs::read(&entry).expect("blob bytes");
+    std::fs::remove_dir_all(&paths.site_dir).expect("remove site");
+    std::fs::remove_dir_all(&paths.cache_dir).expect("remove cache");
+
+    let key = format!("sha256/{hex}");
+    fake.seed(BLOB_BUCKET, &key, b"interrupted", "application/octet-stream");
+    let error = stuff::publish::run(request(false), &environment)
+        .expect_err("a corrupt blob interrupts the state pull");
+    assert_eq!(error.exit_code(), 4, "{error}");
+
+    fake.seed(BLOB_BUCKET, &key, &bytes, "application/octet-stream");
+    let resumed = stuff::publish::run(request(false), &environment).expect("resumed publish");
+    assert_eq!(resumed.status, Status::Unchanged);
+}

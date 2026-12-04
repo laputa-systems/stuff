@@ -210,14 +210,20 @@ fn sync_live_state(
         .current_generation()
         .map_err(|error| PublishError::Integrity(error.to_string()))?;
     if current.as_deref() != Some(marker.generation.as_str()) {
+        // Pull beside the site and swap it in only once its blobs are
+        // complete, so an interrupted pull never leaves `site/` naming a
+        // generation whose blobs are missing.
+        let pulling_dir = sibling_dir(&paths.site_dir, "pulling");
+        remove_dir_if_present(&pulling_dir)?;
+        let report = pull::pull(client, metadata_bucket, &pulling_dir, PullOptions::default())?;
+        pull_generation_blobs(client, blobs_bucket, &pulling_dir, &paths.cache_dir, &report.generation)?;
         remove_dir_if_present(&paths.site_dir)?;
-        let report = pull::pull(
-            client,
-            metadata_bucket,
-            &paths.site_dir,
-            PullOptions::default(),
-        )?;
-        pull_generation_blobs(client, blobs_bucket, paths, &report.generation)?;
+        std::fs::rename(&pulling_dir, &paths.site_dir).map_err(|error| {
+            PublishError::Integrity(format!(
+                "could not move {} into place after the state pull: {error}",
+                pulling_dir.display()
+            ))
+        })?;
     }
 
     // Rebuild the local state from the live generation without deleting
@@ -301,11 +307,11 @@ fn object_request<'a>(method: &'a str, bucket: &'a str, key: &'a str) -> RawRequ
 fn pull_generation_blobs(
     client: &R2Client,
     blobs_bucket: &str,
-    paths: &OciPaths,
+    site_dir: &Path,
+    cache_dir: &Path,
     generation: &str,
 ) -> Result<(), PublishError> {
-    let blobs_path = paths
-        .site_dir
+    let blobs_path = site_dir
         .join("generations")
         .join(generation)
         .join("blobs.json");
@@ -316,14 +322,14 @@ fn pull_generation_blobs(
         ))
     })?;
     let digests = parse_blobs_json(&text).map_err(|error| PublishError::Integrity(error.to_string()))?;
-    let directory = paths.site_dir.join("blobs/sha256");
+    let directory = site_dir.join("blobs/sha256");
     std::fs::create_dir_all(&directory).map_err(|error| {
         PublishError::Config(format!(
             "could not create {}: {error}",
             directory.display()
         ))
     })?;
-    let cache_dir = paths.cache_dir.join("blobs/sha256");
+    let cache_dir = cache_dir.join("blobs/sha256");
     std::fs::create_dir_all(&cache_dir).map_err(|error| {
         PublishError::Config(format!(
             "could not create {}: {error}",
