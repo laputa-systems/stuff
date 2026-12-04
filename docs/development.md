@@ -111,7 +111,7 @@ Ruff caches. It preserves installed dependencies and refuses symlinked outputs o
 Warm costs on an M-series Mac: `make test` 163 s, `make repomod-test` 60 s, `make repomod-lint`
 under 1 s, `make lint` 19 s. The count is a snapshot, not a contract. `make test`'s macOS
 sandbox test needs a real Python first on `PATH`, not Apple's `/usr/bin/python3` shim.
-PR CI runs `make test` (`.github/workflows/ci.yml:45`).
+PR CI runs `make test` (the `rust` job in `.github/workflows/ci.yml`).
 
 Published-format tests live in `crates/stuff/tests/` (`cli.rs`, `cargo_*.rs`, `npm_publish.rs`,
 `pypi_*.rs`, `oci_publish.rs`), `crates/mynpm/tests/` and `crates/mypypi/tests/`. HTTP serving is
