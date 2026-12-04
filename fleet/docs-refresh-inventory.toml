@@ -309,13 +309,14 @@ baseline_source_head = "1d14104c6cee"
 catalog_state = "active"
 checkout_clean = true
 checkout_head = "1d14104c6cee"
-claimed_by = "lane-github-actions-report"
-evaluation = "pending"
-evidence = ["git -C ~/repos/github-actions-report notes --ref=docs-refresh show 1d14104c6ceedb2f2bbdb6f9550734a74cf945c6"]
-maintenance = "in-progress"
-next = "worker lane assigned; parent review and integration pending"
+docs_refresh_revision = "a90e01bd6617"
+evaluation = "blocked"
+evidence = ["git notes --ref=docs-refresh show 60d424cb590b260ca07ed620984706cffa7f0b65"]
+maintenance = "complete"
+next = "evaluation blocked on isolated ablation harness"
 receipt = "present"
 remote_state = "present"
+result_source_head = "60d424cb590b"
 tags = ["tool", "typescript"]
 visibility = "private"
 
