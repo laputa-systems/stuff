@@ -1,19 +1,18 @@
 version = 1
 reference = "oci.17166969.xyz/owned-tools"
-digest = "sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021"
+digest = "sha256:df23a1a8a44386afea9a5c5325809f2dfb4c6657021a7c8eb839a435354015cb"
 
-tools = ["cmake", "cpython", "fd", "ffmpeg-runtime", "git", "gluon", "jaq", "llvm", "mold", "oxish", "rg", "ssh"]
+tools = ["cmake", "cpython", "fd", "ffmpeg-runtime", "git", "gluon", "jaq", "kache", "llvm", "mold", "oxish", "rg", "ssh"]
 
 # python3/py3-*, build-base, gcc, g++ and musl-dev are deliberately unmapped:
 # the image's cpython ships no venv or pip, and the compiler packages carry
 # headers and libc dev files the image does not publish. No -dev/-doc suffixes.
 # openssh-server and openssh-sftp-server are unmapped as well: oxish-server is a
 # different, pre-production SSH server, not an sshd replacement, so only the client
-# suite maps to ssh. kache, ccache and sccache are unmapped until the approved buildlib
-# wheel can install kache (STUF-128). git stays unmapped until the image is rebuilt at the approved
-# git-build release: the published digest carries release-de7a318, which predates HTTPS (STUF-127).
+# suite maps to ssh.
 [packages.apk]
 cmake = "cmake"
+git = "git"
 ripgrep = "rg"
 fd = "fd"
 jaq = "jaq"
@@ -32,3 +31,5 @@ ffmpeg = "ffmpeg-runtime"
 openssh-client = "ssh"
 openssh-client-default = "ssh"
 openssh-keygen = "ssh"
+ccache = "kache"
+sccache = "kache"

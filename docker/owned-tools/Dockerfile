@@ -23,7 +23,7 @@ RUN set -eu; \
     esac; \
     export BUILDLIB_CACHE=/cache; \
     mkdir -p /cache /opt/laputa/bin; \
-    for tool in cmake cpython fd ffmpeg-runtime git gluon jaq llvm mold oxish rg ssh; do \
+    for tool in cmake cpython fd ffmpeg-runtime git gluon jaq kache llvm mold oxish rg ssh; do \
         bindir=$(sh /src/bootstrap/buildlib-run -- -m buildlib tools install "$tool" \
             --lock /src/tools.lock.json --cache /cache --target "$triple"); \
         case "$(basename "$bindir")" in \
@@ -44,6 +44,7 @@ RUN set -eu; \
     /opt/laputa/bin/git init -q /tmp/git-smoke; \
     [ -f /tmp/git-smoke/.git/hooks/pre-commit.sample ]; \
     rm -rf /tmp/git-smoke; \
+    /opt/laputa/bin/git ls-remote https://github.com/laputa-systems/git-build.git HEAD | grep -q 'HEAD$'; \
     /opt/laputa/bin/python3 -c 'import ssl'; \
     /opt/laputa/bin/cmake --version; \
     /opt/laputa/bin/meson --version; \
@@ -51,6 +52,9 @@ RUN set -eu; \
     /opt/laputa/bin/clang --version; \
     /opt/laputa/bin/rg --version; \
     /opt/laputa/bin/jaq --version; \
+    [ "$(readlink -f /opt/laputa/bin/kache-engine)" = /opt/laputa/kache/kache-engine ]; \
+    /opt/laputa/bin/kache --version; \
+    /opt/laputa/bin/kache-engine --version; \
     /opt/laputa/bin/ssh -V; \
     /opt/laputa/bin/ssh-keygen -q -t ed25519 -N '' -f /tmp/ssh-smoke-key; \
     [ -s /tmp/ssh-smoke-key.pub ]; \

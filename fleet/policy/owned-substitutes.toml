@@ -316,10 +316,6 @@ reassess = "When python-build publishes the pinned minor with pip/venv and a loa
 reason = "The seed host-tools image pins build-base as a bootstrap input; rebuilding and repinning it for both architectures is deferred to LAP-94 at the owner's request. Reassess when LAP-94 rebuilds and publishes the images."
 reassess = "When LAP-94 rebuilds and publishes the seed host-tools images."
 
-[exempt."laputa-systems/llvm-prebuilt-musl".producers."joshuarli/kache"]
-reason = "The cache tool in docker/build.Dockerfile cannot come from the owned-tools image, which does not carry kache."
-reassess = "When the owned-tools image carries kache (STUF-128)."
-
 [exempt."laputa-systems/llvm-prebuilt-musl".producers."laputa-systems/python-build"]
 reason = "laputa-systems/llvm-prebuilt-musl's remaining Python install in docker/build.Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
 reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."

@@ -67,21 +67,21 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** L
 
-### STUF-127 · P2 · owned-tools image carries git without HTTPS, so apk git stays unmapped
+### STUF-127 · P2 · Move apk git consumers onto the owned-tools image's HTTPS git
 
 - **Area:** producers · git-build
-- **Where:** fleet/policy/owned-tools-image.toml (digest, [packages.apk]); docker/owned-tools/
-- **Problem:** git-build release-3211f58 ships HTTPS on curl and rustls-ffi without OpenSSL; its release smoke test cloned https://github.com/laputa-systems/git-build.git on all three targets (run 47364584696), and fleet policy approves it. The git-build exemptions are gone, so consumers now report manual owned-tool-substitution findings for distribution git. The published owned-tools image (be78618c) still carries git release-de7a318, which has no HTTPS, so `git` stays out of [packages.apk] and the fixer cannot move apk git onto the image.
-- **Recommendation:** Rebuild and publish the owned-tools image from docker/owned-tools/tools.lock.json, repin its digest in fleet/policy/owned-tools-image.toml, map apk `git` to the image's git, and run the owned-tool-substitution fixer.
+- **Where:** Consumer Dockerfiles that `apk add git`; fleet/policy/owned-tools-image.toml [packages.apk]
+- **Problem:** The owned-tools image v8 carries git-build release-3211f58, which has HTTPS on curl and rustls-ffi; its build smoke check runs `git ls-remote` over HTTPS on both architectures. `[packages.apk]` now maps git to it, so Alpine stages that install distribution git report a fixable owned-tool-substitution finding until the fixer moves them.
+- **Recommendation:** Run `uv run repomod fix --rule owned-tool-substitution` for the affected consumers, verify each consumer's CI, then close this ticket.
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-128 · P2 · The owned-tools image does not provide every substituted command
+### STUF-128 · P2 · The owned-tools image lacks a pip/venv cpython, other Python minors and an sshd
 
 - **Area:** producers · owned-tools image
-- **Where:** stuff `docker/owned-tools/Dockerfile`, `fleet/policy/owned-tools-image.toml`
-- **Problem:** The image now ships cmake, cpython, fd, ffmpeg-runtime, git, gluon, jaq, llvm, mold, oxish, rg and ssh. ssh (client suite) and oxish (oxish-server, oxish-session and friends) were added with smoke checks and built on arm64, but the published digest in fleet/policy/owned-tools-image.toml predates them, so they reach consumers only after an amd64 rebuild, `stuff publish oci` and a digest repin. Still missing: (1) kache and kache-engine, which joshuarli/kache releases for musl and tools-lock.toml approves, but the approved buildlib wheel 0.3.2 has no kache tool spec (buildlib 0.8.0 does), so the image cannot install them until fleet/policy/buildlib.toml approves a newer wheel and the bootstrap copies move; (2) ccache, which has no owned release (laputa-systems/ccache is an unmodified upstream fork) and which kache replaces; (3) a pip/venv-capable cpython, which python-build excludes by product decision (its docs/product-targets.md); (4) any Python minor besides 3.15.1, which python-build does not release; (5) sshd: oxish-server is a pre-production server, not an OpenSSH sshd replacement, so xsh's interop fixture and asterinas's kernel-dev image keep openssh-server.
-- **Recommendation:** After the next buildlib wheel approval, add kache and kache-engine to the image and map sccache and ccache to kache, then drop the laputa-systems/llvm-prebuilt-musl kache exemption. Republish the image and repin its digest to deliver ssh and oxish. Track pip/venv cpython and other Python minors in python-build and drop the python-build exemptions only when it releases them. Drop the ssh-build exemptions (xsh, asterinas) only when an owned OpenSSH sshd exists.
+- **Where:** stuff `docker/owned-tools/Dockerfile`, `fleet/policy/owned-tools-image.toml`, the python-build and ssh-build exemptions in `fleet/policy/owned-substitutes.toml`
+- **Problem:** The published image (v8) ships cmake, cpython, fd, ffmpeg-runtime, git with HTTPS, gluon, jaq, kache and kache-engine, llvm, mold, oxish, rg and ssh on linux/amd64 and linux/arm64, and apk git, ccache and sccache now map to it. Still missing: (1) a pip/venv-capable cpython, which python-build excludes by product decision (its docs/product-targets.md); (2) any Python minor besides 3.15.1, which python-build does not release; (3) sshd: oxish-server is a pre-production server, not an OpenSSH sshd replacement, so xsh's interop fixture and asterinas's kernel-dev image keep openssh-server.
+- **Recommendation:** Track pip/venv cpython and other Python minors in python-build and drop the python-build exemptions only when it releases them. Drop the ssh-build exemptions (xsh, asterinas) only when an owned OpenSSH sshd exists.
 - **Fix with:** none
 - **Effort:** M
 
