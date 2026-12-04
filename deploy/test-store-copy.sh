@@ -24,10 +24,10 @@ export STUFF_COPY_SOURCE_S3_ENDPOINT="http://127.0.0.1:$src" STUFF_COPY_SOURCE_S
 export STUFF_COPY_DEST_S3_ENDPOINT="http://127.0.0.1:$dst" STUFF_COPY_DEST_S3_ACCESS_KEY_ID=dest STUFF_COPY_DEST_S3_SECRET_ACCESS_KEY=dest-secret STUFF_COPY_DEST_S3_REGION=us-east-1
 export R2_LIST_PAGE=100 PYTHONPATH="$here"
 python3 - "$src" <<'PY'
-import importlib.util, os, sys
+import os, sys
 sys.path.insert(0, os.environ["PYTHONPATH"])
-spec = importlib.util.spec_from_file_location("s3", os.path.join(os.environ["PYTHONPATH"], "r2-multipart.py"))
-s3 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s3)
+from r2_common import load_sibling
+s3 = load_sibling("s3", "r2-multipart.py")
 import xml.etree.ElementTree as ET
 os.environ.update(R2_S3_ACCESS_KEY_ID="source", R2_S3_SECRET_ACCESS_KEY="source-secret", R2_S3_REGION="us-east-1")
 base = f"http://127.0.0.1:{sys.argv[1]}/bucket"
@@ -60,10 +60,10 @@ printf '{"key":"interrupted' >> "$work/ledger.jsonl"
 head -n 100 "$work/ledger.jsonl" > "$work/partial" && mv "$work/partial" "$work/ledger.jsonl"
 [ "$(copy | field copied)" = 151 ] || fail "resume did not copy exactly the unverified objects"
 python3 - "$src" <<'PY'
-import importlib.util, os, sys
+import os, sys
 sys.path.insert(0, os.environ["PYTHONPATH"])
-spec = importlib.util.spec_from_file_location("s3", os.path.join(os.environ["PYTHONPATH"], "r2-multipart.py"))
-s3 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s3)
+from r2_common import load_sibling
+s3 = load_sibling("s3", "r2-multipart.py")
 os.environ.update(R2_S3_ACCESS_KEY_ID="source", R2_S3_SECRET_ACCESS_KEY="source-secret", R2_S3_REGION="us-east-1")
 assert s3.request("PUT", f"http://127.0.0.1:{sys.argv[1]}/bucket/objects/0007.txt", b"changed after copy\n", "text/plain")[0] == 200
 PY
@@ -71,10 +71,10 @@ verify >/dev/null 2>&1 && fail "verify missed a changed source"
 [ "$(copy | field recopiedChanged)" = 1 ] || fail "changed source was not re-copied"
 verify --deep >/dev/null || fail "verify after re-copy"
 python3 - "$dst" <<'PY'
-import importlib.util, os, sys
+import os, sys
 sys.path.insert(0, os.environ["PYTHONPATH"])
-spec = importlib.util.spec_from_file_location("s3", os.path.join(os.environ["PYTHONPATH"], "r2-multipart.py"))
-s3 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s3)
+from r2_common import load_sibling
+s3 = load_sibling("s3", "r2-multipart.py")
 os.environ.update(R2_S3_ACCESS_KEY_ID="dest", R2_S3_SECRET_ACCESS_KEY="dest-secret", R2_S3_REGION="us-east-1")
 base = f"http://127.0.0.1:{sys.argv[1]}/bucket"
 assert s3.request("PUT", f"{base}/objects/0010.txt", b"corrupted\n", "text/plain")[0] == 200
@@ -88,10 +88,10 @@ echo "$out" | grep -q 'missing at destination: objects/0011.txt' || fail "missin
 G2_OBJECTS=400
 export G2_OBJECTS
 python3 - "$src" <<'PY'
-import importlib.util, os, sys
+import os, sys
 sys.path.insert(0, os.environ["PYTHONPATH"])
-spec = importlib.util.spec_from_file_location("s3", os.path.join(os.environ["PYTHONPATH"], "r2-multipart.py"))
-s3 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s3)
+from r2_common import load_sibling
+s3 = load_sibling("s3", "r2-multipart.py")
 os.environ.update(R2_S3_ACCESS_KEY_ID="source", R2_S3_SECRET_ACCESS_KEY="source-secret", R2_S3_REGION="us-east-1")
 base = f"http://127.0.0.1:{sys.argv[1]}/site"
 for key in ["generations/g0/catalog.json", "generations/g1/catalog.json", "generations/g1/index.html", "generations/g1/simple/proj/index.html"]:
@@ -111,10 +111,10 @@ out=$(sync) || fail "sync failed: $out"
 [ "$(echo "$out" | field pointer)" = g1 ] || fail "sync did not report the copied pointer: $out"
 [ "$(echo "$out" | field skipped)" = 0 ] || fail "first sync skipped objects: $out"
 python3 - "$dst" <<'PY'
-import importlib.util, json, os, sys, urllib.request
+import json, os, sys, urllib.request
 sys.path.insert(0, os.environ["PYTHONPATH"])
-spec = importlib.util.spec_from_file_location("s3", os.path.join(os.environ["PYTHONPATH"], "r2-multipart.py"))
-s3 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s3)
+from r2_common import load_sibling
+s3 = load_sibling("s3", "r2-multipart.py")
 port = sys.argv[1]
 log = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/_fake/requests"))["requests"]
 puts = [entry["path"] for entry in log if entry["method"] == "PUT" and entry["path"].startswith("/site/")]
@@ -132,10 +132,10 @@ PY
 # A newer generation is published at the source. The sync is killed while the
 # generation objects are copying, so the destination must still answer g1.
 python3 - "$src" <<'PY'
-import importlib.util, os, sys
+import os, sys
 sys.path.insert(0, os.environ["PYTHONPATH"])
-spec = importlib.util.spec_from_file_location("s3", os.path.join(os.environ["PYTHONPATH"], "r2-multipart.py"))
-s3 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s3)
+from r2_common import load_sibling
+s3 = load_sibling("s3", "r2-multipart.py")
 os.environ.update(R2_S3_ACCESS_KEY_ID="source", R2_S3_SECRET_ACCESS_KEY="source-secret", R2_S3_REGION="us-east-1")
 base = f"http://127.0.0.1:{sys.argv[1]}/site"
 for index in range(int(os.environ["G2_OBJECTS"])):
@@ -158,10 +158,10 @@ wait "$sync_pid" 2>/dev/null || true
 g2_placed=$(dest_puts generations/g2/ | cut -d' ' -f2)
 [ "$g2_placed" -lt "$G2_OBJECTS" ] || fail "the sync finished before it could be interrupted; the case proved nothing"
 python3 - "$dst" <<'PY'
-import importlib.util, json, os, sys, urllib.request
+import json, os, sys, urllib.request
 sys.path.insert(0, os.environ["PYTHONPATH"])
-spec = importlib.util.spec_from_file_location("s3", os.path.join(os.environ["PYTHONPATH"], "r2-multipart.py"))
-s3 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s3)
+from r2_common import load_sibling
+s3 = load_sibling("s3", "r2-multipart.py")
 port = sys.argv[1]
 os.environ.update(R2_S3_ACCESS_KEY_ID="dest", R2_S3_SECRET_ACCESS_KEY="dest-secret", R2_S3_REGION="us-east-1")
 status, body, _ = s3.request("GET", f"http://127.0.0.1:{port}/site/current")
@@ -180,10 +180,10 @@ out=$(sync) || fail "resumed sync failed: $out"
 # copied: moving it would leave the destination naming a generation it does
 # not hold. This is the invariant an interrupted sync must also preserve.
 python3 - "$src" <<'PY'
-import importlib.util, os, sys
+import os, sys
 sys.path.insert(0, os.environ["PYTHONPATH"])
-spec = importlib.util.spec_from_file_location("s3", os.path.join(os.environ["PYTHONPATH"], "r2-multipart.py"))
-s3 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s3)
+from r2_common import load_sibling
+s3 = load_sibling("s3", "r2-multipart.py")
 os.environ.update(R2_S3_ACCESS_KEY_ID="source", R2_S3_SECRET_ACCESS_KEY="source-secret", R2_S3_REGION="us-east-1")
 base = f"http://127.0.0.1:{sys.argv[1]}/partial"
 assert s3.request("PUT", f"{base}/generations/g9/catalog.json", b"catalog", "text/plain")[0] == 200
@@ -191,10 +191,10 @@ assert s3.request("PUT", f"{base}/current", b"g9", "text/plain")[0] == 200
 PY
 python3 "$here/store-copy.py" sync partial partial --ledger "$work/partial-ledger.jsonl" >/dev/null || fail "partial sync failed"
 python3 - "$src" <<'PY'
-import importlib.util, os, sys
+import os, sys
 sys.path.insert(0, os.environ["PYTHONPATH"])
-spec = importlib.util.spec_from_file_location("s3", os.path.join(os.environ["PYTHONPATH"], "r2-multipart.py"))
-s3 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s3)
+from r2_common import load_sibling
+s3 = load_sibling("s3", "r2-multipart.py")
 os.environ.update(R2_S3_ACCESS_KEY_ID="source", R2_S3_SECRET_ACCESS_KEY="source-secret", R2_S3_REGION="us-east-1")
 base = f"http://127.0.0.1:{sys.argv[1]}/partial"
 for key in ["current", "generations/g9/catalog.json"]:
@@ -206,19 +206,19 @@ if python3 "$here/store-copy.py" sync partial partial --ledger "$work/partial-le
 fi
 grep -q 'no generations/g10/' "$work/partial.err" || fail "sync did not name the missing generation: $(cat "$work/partial.err")"
 python3 - "$dst" <<'PY'
-import importlib.util, os, sys
+import os, sys
 sys.path.insert(0, os.environ["PYTHONPATH"])
-spec = importlib.util.spec_from_file_location("s3", os.path.join(os.environ["PYTHONPATH"], "r2-multipart.py"))
-s3 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s3)
+from r2_common import load_sibling
+s3 = load_sibling("s3", "r2-multipart.py")
 os.environ.update(R2_S3_ACCESS_KEY_ID="dest", R2_S3_SECRET_ACCESS_KEY="dest-secret", R2_S3_REGION="us-east-1")
 status, body, _ = s3.request("GET", f"http://127.0.0.1:{sys.argv[1]}/partial/current")
 assert status == 200 and body == b"g9", f"the refused sync moved the destination pointer: {status} {body!r}"
 PY
 python3 - "$dst" <<'PY'
-import importlib.util, json, os, sys, urllib.request
+import json, os, sys, urllib.request
 sys.path.insert(0, os.environ["PYTHONPATH"])
-spec = importlib.util.spec_from_file_location("s3", os.path.join(os.environ["PYTHONPATH"], "r2-multipart.py"))
-s3 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s3)
+from r2_common import load_sibling
+s3 = load_sibling("s3", "r2-multipart.py")
 port = sys.argv[1]
 log = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/_fake/requests"))["requests"]
 puts = [entry["path"] for entry in log if entry["method"] == "PUT" and entry["path"].startswith("/site/")]
