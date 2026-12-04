@@ -230,7 +230,14 @@ def test_mirror_publishes_upgrade_targets_missing_on_stuff_and_clears_stale_late
         Package(Ecosystem.PYPI, "requests", "2.33.0"),
     }
     assert [call[:3] for call in relocks] == [["uv", "lock", "--upgrade"], ["cargo", "update"]]
-    assert relocks[0][3:] == ["--default-index", "https://pypi.org/simple"]
+    assert relocks[0][3:] == [
+        "--default-index",
+        "https://pypi.org/simple",
+        "--index",
+        "https://pypi.17166969.xyz/current/simple/",
+        "--index-strategy",
+        "unsafe-best-match",
+    ]
     cargo_calls = [call for call in stuff.calls if call[2] == "cargo"]
     assert len(cargo_calls) == 1
     assert cargo_calls[0][3] == "--lockfile"

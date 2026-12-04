@@ -724,7 +724,20 @@ UPSTREAM_PYTHON_INDEX = "https://pypi.org/simple"
 
 def _upstream_task(task: UpgradeTask) -> UpgradeTask:
     if task.tool == "uv":
-        return UpgradeTask(task.directory, [*task.argv, "--default-index", UPSTREAM_PYTHON_INDEX], task.tool)
+        # First-party packages such as laputa-buildlib exist only on the stuff index, so it
+        # stays available; best-match still lets an upstream release win the upgrade.
+        from repomod.rules.registry_sources import load_registry_policy
+
+        argv = [
+            *task.argv,
+            "--default-index",
+            UPSTREAM_PYTHON_INDEX,
+            "--index",
+            load_registry_policy().python_index,
+            "--index-strategy",
+            "unsafe-best-match",
+        ]
+        return UpgradeTask(task.directory, argv, task.tool)
     if task.tool == "pnpm":
         return UpgradeTask(task.directory, [*task.argv, f"--registry={UPSTREAM_NPM_REGISTRY}"], task.tool)
     return task
