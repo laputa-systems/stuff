@@ -89,10 +89,10 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** producers · owned-tools image
 - **Where:** stuff `docker/owned-tools/Dockerfile`, `fleet/policy/owned-tools-image.toml`
-- **Problem:** The image ships cmake, cpython, fd, ffmpeg-runtime, git, gluon, jaq, llvm, mold and rg. Stages that need kache/ccache, an SSH server, pip or venv, or another minor of Python cannot drop their distribution packages, so they carry owned-tool-substitution exemptions.
-- **Recommendation:** Add the missing owned tools to the image and the package map (with release pins and smoke checks) — notably a pip/venv-capable cpython and ssh-build's server binaries — then drop the affected exemptions.
+- **Problem:** The image now ships cmake, cpython, fd, ffmpeg-runtime, git, gluon, jaq, llvm, mold, oxish, rg and ssh. ssh (client suite) and oxish (oxish-server, oxish-session and friends) were added with smoke checks and built on arm64, but the published digest in fleet/policy/owned-tools-image.toml predates them, so they reach consumers only after an amd64 rebuild, `stuff publish oci` and a digest repin. Still missing: (1) kache and kache-engine, which joshuarli/kache releases for musl and tools-lock.toml approves, but the approved buildlib wheel 0.3.2 has no kache tool spec (buildlib 0.8.0 does), so the image cannot install them until fleet/policy/buildlib.toml approves a newer wheel and the bootstrap copies move; (2) ccache, which has no owned release (laputa-systems/ccache is an unmodified upstream fork) and which kache replaces; (3) a pip/venv-capable cpython, which python-build excludes by product decision (its docs/product-targets.md); (4) any Python minor besides 3.15.1, which python-build does not release; (5) sshd: oxish-server is a pre-production server, not an OpenSSH sshd replacement, so xsh's interop fixture and asterinas's kernel-dev image keep openssh-server.
+- **Recommendation:** After the next buildlib wheel approval, add kache and kache-engine to the image and map sccache and ccache to kache, then drop the laputa-systems/llvm-prebuilt-musl kache exemption. Republish the image and repin its digest to deliver ssh and oxish. Track pip/venv cpython and other Python minors in python-build and drop the python-build exemptions only when it releases them. Drop the ssh-build exemptions (xsh, asterinas) only when an owned OpenSSH sshd exists.
 - **Fix with:** none
-- **Effort:** L
+- **Effort:** M
 
 ### STUF-129 · P2 · Owned cmake and gluon assets are not wired into every runner stage
 
@@ -121,14 +121,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** root-cause
 - **Effort:** M
 
-### STUF-143 · P2 · rustls and webpki forks have no default-branch CI
+### STUF-143 · P2 · manganese has no default-branch CI until its PR merges
 
 - **Area:** fleet CI / owned TLS forks
-- **Where:** `laputa-systems/rustls`, `laputa-systems/webpki`, `laputa-systems/manganese`
-- **Problem:** The baseline classifies all three as `missing`: no CI result for the default branch. rustls and webpki are critical, with 44 transitive consumers through python-build's Rust CPython overlay. Their upstream refreshes (59 and 32 commits behind) and python-build's bootstrap therefore stay blocked, because pending or missing validation never qualifies.
-- **Recommendation:** Give the forks the fleet's fork CI standard (PR and push test and lint gates). Give manganese CI, or pick another webpki canary.
+- **Where:** `laputa-systems/manganese`
+- **Problem:** rustls and webpki already run fleet `ci` and `lint` workflows on PRs and pushes to their default branches (repomod fix PRs merged 2026-12-01; latest main runs are green), so the baseline's `missing` classification for them is stale and a refreshed baseline should qualify them. manganese had no workflows. laputa-systems/manganese#1 adds `ci` (`make test-ci`: `cargo test` of cert-verify on the owned webpki and tls-client on the owned rustls) and `lint` (`make lint`, shellcheck), both green. The repository does not allow auto-merge, so the PR waits for the owner.
+- **Recommendation:** Merge laputa-systems/manganese#1, then close this ticket and refresh the dependency baseline so rustls, webpki and manganese report a default-branch CI result.
 - **Fix with:** green
-- **Effort:** M
+- **Effort:** S
 
 ### STUF-147 · P2 · Finish the live native host naming cutover
 
@@ -193,15 +193,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-97 · P3 · Mirror @pnpm/exe for each pinned pnpm packageManager release
-
-- **Area:** repomod · dependency mirror
-- **Where:** repomod/mirror.py; repomod/cmd/deps.py (_mirror)
-- **Problem:** repomod deps mirror publishes what relocked lockfiles pin. pnpm 12 lockfiles record only pnpm under packageManagerDependencies, so @pnpm/exe at the pinned version is never mirrored. An older pnpm on PATH (for example Homebrew pnpm 11.0.2) switches to the packageManager pin by fetching @pnpm/exe@<pin> and fails with No matching version found against npm.17166969.xyz. Seen 2026-11-20 on joshuarli/tansu (its DSLP-24); repaired by hand with stuff publish npm --lockfile on a scratch lockfile depending on @pnpm/exe@12.21.0.
-- **Recommendation:** When a repository pins packageManager pnpm@X, add @pnpm/exe@X (and its platform optional dependencies) to the mirror plan, with a test that a fleet repo pinning pnpm@X reports @pnpm/exe@X as missing until it is served.
-- **Fix with:** repomod
-- **Effort:** S
-
 ### STUF-98 · P3 · Deslop deploy/: maintenance scripts
 
 - **Area:** Needs owner · deploy
@@ -211,21 +202,21 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** deslop
 - **Effort:** L
 
-### STUF-115 · P3 · Verify repomod mutation scope beyond the five protected decisions
+### STUF-115 · P3 · Verify repomod mutation scope beyond the six protected decisions
 
 - **Area:** Fleet tests
 - **Where:** tests/repomod/mutation_gate.py; .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects only checkout refusal, upstream fetch, workflow matrix, snapshot entry and fixer publication decisions; wider snapshot, catalog and policy decisions and whole-file scope are unverified, so the hosted workflow runs only on its trial branch and is not registered for retention.
-- **Recommendation:** Choose the next bounded decision set (snapshot, catalog or policy), add its witness tests and shard, prove it with a negative control, and only then decide whether to register the workflow in fleet/policy/retention.toml.
+- **Problem:** The mutation check protects checkout refusal, upstream fetch, workflow matrix, snapshot entry, fixer publication and checkout path decisions (the last added with a negative control); the snapshot beyond entries, the rest of the catalog, and policy decisions and whole-file scope are unverified, so the hosted workflow runs only on its trial branch and is not registered for retention.
+- **Recommendation:** Choose the next bounded decision set (snapshot or policy; catalog loading and `_validate_checkout_collisions` remain), add its witness tests and shard, prove it with a negative control, and only then decide whether to register the workflow in fleet/policy/retention.toml.
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-120 · P3 · python-build macOS cpython targets macOS 27 and segfaults on older macOS
+### STUF-120 · P3 · buildlib-run does not refuse macOS older than 27 for python-build's cpython
 
 - **Area:** producers · python-build
-- **Where:** laputa-systems/python-build macOS deployment target; aarch64-apple-darwin release archive
-- **Problem:** Every Mach-O in python-build's aarch64-apple-darwin cpython (python3.15 and its 63 libraries) records LC_BUILD_VERSION minos 27.0. On GitHub's macos-15 runners buildlib's mutation jobs crashed with exit 139 (SIGSEGV) under it, with no message naming the OS requirement; moving to xcode-27 fixed them (laputa-systems/buildlib#35). python-build has no TODO.md yet (its roadmap is mid-consolidation by another session), so the ticket lives here until it does.
-- **Recommendation:** In python-build, lower the deployment target to the oldest macOS the fleet supports, or keep 27 and have buildlib-run and the release notes state it and refuse older macOS with a clear error; add a release check that records minos for every Mach-O. Move this ticket to python-build's backlog when it has one.
+- **Where:** laputa-systems/buildlib bootstrap/buildlib-run (bootstrap/python.lock aarch64-apple-darwin entry); docs/tools.md
+- **Problem:** python-build's aarch64-apple-darwin cpython records LC_BUILD_VERSION minos 27.0 in every Mach-O and crashes at startup (exit 139) on macOS 15, with no message naming the OS requirement (buildlib#35). The floor stays 27: the fleet's platform decision of 2026-11-29 makes macOS 27 the only supported macOS. python-build now records minos for every Mach-O in the archive validation report (laputa-systems/python-build#42; the archive check already asserted it equals 27.0). What remains is that buildlib's bootstrap/buildlib-run starts the cpython on any Darwin arm64 host without checking the macOS version.
+- **Recommendation:** In buildlib bootstrap/buildlib-run, on Darwin refuse a macOS older than 27.0 (sw_vers -productVersion) before starting python-build's cpython, with an error that names the requirement and the xcode-27 runner label. Close this ticket when that lands.
 - **Fix with:** none
 - **Effort:** S
 

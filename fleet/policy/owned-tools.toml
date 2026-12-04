@@ -325,7 +325,7 @@ zig = { help = { source = "patches/0008-identify-the-owned-compiler.patch", test
 [producers."laputa-systems/mdevd-rs"]
 
 [producers."laputa-systems/mdevd-rs".commands]
-mdevd = { gap = "primary help does not print the owned-tool footer yet" }
+mdevd = { help = { source = "src/bin/mdevd.rs", test = "tests/help.rs" } }
 mdevd-coldplug = { exempt = "one-shot boot helper started by mdevd's service; mdevd --help is its support route" }
 
 [producers."laputa-systems/node-build"]
@@ -396,7 +396,7 @@ vault = { help = { source = "src/main.rs", test = "tests/integration.rs" } }
 [producers."laputa-systems/xsh"]
 
 [producers."laputa-systems/xsh".commands]
-xsh = { gap = "primary help does not print the owned-tool footer yet" }
+xsh = { help = { source = "src/entrypoints/xsh.rs", test = "tests/xsh/xsh-cli.xsh" } }
 
 [producers."laputa-systems/zzz"]
 

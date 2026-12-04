@@ -198,6 +198,29 @@
       "tag": "mold-musl-3.0.0-5d3f385",
       "version": "3.0.0"
     },
+    "oxish": {
+      "assets": {
+        "aarch64-apple-darwin": {
+          "name": "oxish-0.2.0-aarch64-apple-darwin.tar.xz",
+          "sha256": "707b8c93729bab3f5eec198f8cd35b4cff799d9a458d34837155cadcaa26a62e",
+          "size": 1380720
+        },
+        "aarch64-unknown-linux-musl": {
+          "name": "oxish-0.2.0-aarch64-unknown-linux-musl.tar.xz",
+          "sha256": "92dc59b200d24acf25292180a0c012e81ad774b13a96ed0d7c6fc347ac0c0521",
+          "size": 1575384
+        },
+        "x86_64-unknown-linux-musl": {
+          "name": "oxish-0.2.0-x86_64-unknown-linux-musl.tar.xz",
+          "sha256": "1b901602d34d71d9d04b598341a9a6eb5df2311b77ac62b261efb93390d659cb",
+          "size": 1793076
+        }
+      },
+      "product": "oxish",
+      "repository": "laputa-systems/ssh-build",
+      "tag": "release-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a",
+      "version": "0.2.0"
+    },
     "rg": {
       "assets": {
         "aarch64-apple-darwin": {
@@ -220,6 +243,29 @@
       "repository": "laputa-systems/rg",
       "tag": "release-ce347a1b5fe381a17d5bee20d594713263073450",
       "version": ""
+    },
+    "ssh": {
+      "assets": {
+        "aarch64-apple-darwin": {
+          "name": "ssh-10.6p1-aarch64-apple-darwin.tar.xz",
+          "sha256": "fc56c02e62cda1a4dee2c8caad1b803c3cd9af8be484d5dc3dae8986fe7e7394",
+          "size": 514144
+        },
+        "aarch64-unknown-linux-musl": {
+          "name": "ssh-10.6p1-aarch64-unknown-linux-musl.tar.xz",
+          "sha256": "c5b2c0276081b6090369d8d439ae4b014520fa9354970aeb1963a9393bc878e5",
+          "size": 689412
+        },
+        "x86_64-unknown-linux-musl": {
+          "name": "ssh-10.6p1-x86_64-unknown-linux-musl.tar.xz",
+          "sha256": "ad09afefb9962a70d133fb16c38eb386fc217b3c981160769ac57f8d82de0b10",
+          "size": 747908
+        }
+      },
+      "product": "ssh",
+      "repository": "laputa-systems/ssh-build",
+      "tag": "release-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a",
+      "version": "10.6p1"
     }
   }
 }
