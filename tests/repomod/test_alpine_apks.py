@@ -91,7 +91,7 @@ def test_the_generated_manifest_parses_as_verbatim_mirror_entries(tmp_path: Path
     assert pin.mirror_url("https://mirror.example/current/") == f"https://mirror.example/current/sha256-{SHA_A}.apk"
 
 
-def test_each_pin_is_fetched_from_the_first_source_that_still_serves_it() -> None:
+def test_a_pin_prefers_the_mirror_then_digest_stores_then_the_cdn() -> None:
     mirror = "https://mirror.example/current/"
     live = ApkPin(SHA_A, f"{CDN}musl-1.2.6-r0.apk", "1.2.6-r0")
     mirrored = ApkPin(SHA_B, f"{CDN}zlib-1.3.1-r2.apk", "1.3.1-r2")
@@ -100,7 +100,7 @@ def test_each_pin_is_fetched_from_the_first_source_that_still_serves_it() -> Non
     lost = ApkPin("d" * 64, f"{CDN}glib-2.88.1-r1.apk", "2.88.1-r1")
     blob = "https://oci-blobs.17166969.xyz/sha256/" + "c" * 64
     inputs = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/" + "e" * 64
-    serving = {live.url, mirrored.mirror_url(mirror), live.mirror_url(mirror), blob, inputs}
+    serving = {live.url, mirrored.url, mirrored.mirror_url(mirror), blob, inputs, in_blobs.url}
     resolved, missing = alpine_apks.resolve(
         [live, mirrored, in_blobs, in_inputs, lost], mirror, serving.__contains__
     )
@@ -111,3 +111,18 @@ def test_each_pin_is_fetched_from_the_first_source_that_still_serves_it() -> Non
         (in_inputs, inputs),
     ]
     assert missing == [lost]
+
+
+def test_an_unparseable_lock_that_mentions_alpine_stops_collection(tmp_path: Path) -> None:
+    broken = checkout(tmp_path, "broken", {"sources.lock.json": f'<<<<<<< HEAD\n{{"url": "{CDN}musl-1.2.6-r0.apk"}}\n'})
+    commented = checkout(tmp_path, "commented", {"tsconfig.json": '{ // compiler options\n "strict": true }\n'})
+    (commented / "latin1.json").write_bytes(b'["\xe9"]')
+    subprocess.run(["git", "-C", str(commented), "add", "."], check=True)
+    assert alpine_apks.collect([commented]) == []
+    with pytest.raises(alpine_apks.UnreadableLockError, match=r"sources\.lock\.json"):
+        alpine_apks.collect([broken])
+
+
+def test_a_url_that_could_break_the_generated_toml_is_not_a_pin() -> None:
+    document = {"sha256": SHA_A, "url": f'{CDN}musl-1.2.6-r0"\nurl = "x.apk'}
+    assert list(alpine_apks.pins_in(document)) == []

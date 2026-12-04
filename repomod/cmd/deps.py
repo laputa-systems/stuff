@@ -189,7 +189,11 @@ def _apks(catalog: Catalog, *, write: bool) -> int:
     ]
     from repomod.rules.registry_sources import load_registry_policy
 
-    pins = alpine_apks.collect(roots)
+    try:
+        pins = alpine_apks.collect(roots)
+    except alpine_apks.UnreadableLockError as error:
+        print(f"cannot collect pinned APKs: {error}", file=sys.stderr)
+        return 1
     resolved, lost = alpine_apks.resolve(pins, load_registry_policy().artifact_mirror)
     manifest = _root() / "mirror" / "manifest.toml"
     current = manifest.read_text(encoding="utf-8")
@@ -203,7 +207,7 @@ def _apks(catalog: Catalog, *, write: bool) -> int:
     if not write:
         print("mirror/manifest.toml is stale; rerun with --write", file=sys.stderr)
         return 1
-    manifest.write_text(updated, encoding="utf-8")
+    catalog_module.atomic_write(manifest, updated)
     print("wrote mirror/manifest.toml")
     return 0
 

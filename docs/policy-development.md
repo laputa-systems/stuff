@@ -749,15 +749,6 @@ at a `path` or `git` source, and fixtures, snapshots, vendored trees, and the
 lockfile that does not resolve. `stuff` itself is exempt (it builds against crates.io),
 and publication runs in the [rustix fork](https://github.com/laputa-systems/rustix).
 
-`alpine-apk-mirror` keeps pinned Alpine APKs fetchable after Alpine's CDN retires their
-revision. It reports tracked JSON locks (`*.json`, `*.lock`) with an object that pins a
-`dl-cdn.alpinelinux.org` `.apk` by SHA-256 but does not list the Stuff artifact mirror. The mirror
-origin is `[artifacts] mirror` in `fleet/registries.toml`. The fixer turns `"url": CDN` into
-`"urls": [MIRROR/sha256-<hex>.apk, CDN]`, or prepends the mirror to an existing `urls` list,
-keeping key order. It rewrites only locks that already round-trip as two-space JSON; any other
-lock is reported for a hand edit. Run `repomod deps apks --write` and `stuff publish mirror`
-before fixing, so every listed mirror URL already serves the pinned bytes.
-
 The fixer adds the missing configuration and leaves every other finding manual. It writes
 `.cargo/config.toml` at the repository root (Cargo merges parent configuration), `registry=` into
 each npm project's `.npmrc` (npm and pnpm read only the project's own file), and, per uv project, the

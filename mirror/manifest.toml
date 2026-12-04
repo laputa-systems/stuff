@@ -188,7 +188,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-01c9609197de10519ceb204a09d1efa54baad145f65bf00ba0908086692ca3fe.apk"
 version = "15.2.0-r9"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/libgcc-15.2.0-r9.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/01c9609197de10519ceb204a09d1efa54baad145f65bf00ba0908086692ca3fe"
 sha256 = "01c9609197de10519ceb204a09d1efa54baad145f65bf00ba0908086692ca3fe"
 verbatim = true
 
@@ -230,14 +230,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-03efd0b29f7f38deb10a9ccb54f56e19683eb7ac27eb1f347e6dbd2e59ea000d.apk"
 version = "10.49-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/pcre2-10.49-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/03efd0b29f7f38deb10a9ccb54f56e19683eb7ac27eb1f347e6dbd2e59ea000d"
 sha256 = "03efd0b29f7f38deb10a9ccb54f56e19683eb7ac27eb1f347e6dbd2e59ea000d"
 verbatim = true
 
 [[artifact]]
 id = "sha256-03f0bbba4df7c43e7ae5ff3cab861abf9180731d9e057e62d2f9022f7aa4e047.apk"
 version = "2.73-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/autoconf-2.73-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/03f0bbba4df7c43e7ae5ff3cab861abf9180731d9e057e62d2f9022f7aa4e047"
 sha256 = "03f0bbba4df7c43e7ae5ff3cab861abf9180731d9e057e62d2f9022f7aa4e047"
 verbatim = true
 
@@ -293,7 +293,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-057be8b1b788580f4cb72c382a6dcc03467d15bd69700f32192bd709e7a57a12.apk"
 version = "6.6_p20260516-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libpanelw-6.6_p20260516-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/057be8b1b788580f4cb72c382a6dcc03467d15bd69700f32192bd709e7a57a12"
 sha256 = "057be8b1b788580f4cb72c382a6dcc03467d15bd69700f32192bd709e7a57a12"
 verbatim = true
 
@@ -314,7 +314,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-05e4e19bc47caf6d2dcf22c493ae5a44a6d7c395b4cedead2328698e52dc6bad.apk"
 version = "5.8.4-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/xz-5.8.4-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/05e4e19bc47caf6d2dcf22c493ae5a44a6d7c395b4cedead2328698e52dc6bad"
 sha256 = "05e4e19bc47caf6d2dcf22c493ae5a44a6d7c395b4cedead2328698e52dc6bad"
 verbatim = true
 
@@ -335,7 +335,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-06e1e7125ac54072232566516f4205796e482461facefc255cda3a03cbbcee15.apk"
 version = "15.2.0-r9"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/libstdc++-dev-15.2.0-r9.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/06e1e7125ac54072232566516f4205796e482461facefc255cda3a03cbbcee15"
 sha256 = "06e1e7125ac54072232566516f4205796e482461facefc255cda3a03cbbcee15"
 verbatim = true
 
@@ -377,7 +377,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-08e7f65811882db0197a373b6a36df62d53880d74bc542a6b3749a519f7db433.apk"
 version = "3.5.2-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/rsync-3.5.2-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/08e7f65811882db0197a373b6a36df62d53880d74bc542a6b3749a519f7db433"
 sha256 = "08e7f65811882db0197a373b6a36df62d53880d74bc542a6b3749a519f7db433"
 verbatim = true
 
@@ -447,7 +447,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-0a2c6c3fa0d90b652bbaeac362d1bfe54b75aae57631a6b448826f8b51c85170.apk"
 version = "4.4.1-r4"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/make-4.4.1-r4.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/0a2c6c3fa0d90b652bbaeac362d1bfe54b75aae57631a6b448826f8b51c85170"
 sha256 = "0a2c6c3fa0d90b652bbaeac362d1bfe54b75aae57631a6b448826f8b51c85170"
 verbatim = true
 
@@ -510,7 +510,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-0e626fa97cf937fda7bba4ed4dde8e2f2dbb5083ac34e02180cec0c4eba9351b.apk"
 version = "1.37.0-r31"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/busybox-1.37.0-r31.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/0e626fa97cf937fda7bba4ed4dde8e2f2dbb5083ac34e02180cec0c4eba9351b"
 sha256 = "0e626fa97cf937fda7bba4ed4dde8e2f2dbb5083ac34e02180cec0c4eba9351b"
 verbatim = true
 
@@ -538,7 +538,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-10563dc485f24f7cd987e0f3c68552e2c6417b61f5c8cb6b39cbf9af46ea09a7.apk"
 version = "1.2.7-r7"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/musl-fts-1.2.7-r7.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/10563dc485f24f7cd987e0f3c68552e2c6417b61f5c8cb6b39cbf9af46ea09a7"
 sha256 = "10563dc485f24f7cd987e0f3c68552e2c6417b61f5c8cb6b39cbf9af46ea09a7"
 verbatim = true
 
@@ -580,7 +580,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-1278f374bbc8b4aad674244458cca5fc63e0780a921138eef400d5db64381a31.apk"
 version = "4.0.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/mpdecimal-4.0.1-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/1278f374bbc8b4aad674244458cca5fc63e0780a921138eef400d5db64381a31"
 sha256 = "1278f374bbc8b4aad674244458cca5fc63e0780a921138eef400d5db64381a31"
 verbatim = true
 
@@ -601,7 +601,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-14c987b556f5385a5db18376e788c75f37d85321b8dc1920d926ea7daac1d6f6.apk"
 version = "15.2.0-r5"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libstdc++-15.2.0-r5.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/14c987b556f5385a5db18376e788c75f37d85321b8dc1920d926ea7daac1d6f6"
 sha256 = "14c987b556f5385a5db18376e788c75f37d85321b8dc1920d926ea7daac1d6f6"
 verbatim = true
 
@@ -636,7 +636,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-15682887459d216585feb438bbfb7ec63e1f33e77c453f44637d2d9d8c35977d.apk"
 version = "2.45.1-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/binutils-2.45.1-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/15682887459d216585feb438bbfb7ec63e1f33e77c453f44637d2d9d8c35977d"
 sha256 = "15682887459d216585feb438bbfb7ec63e1f33e77c453f44637d2d9d8c35977d"
 verbatim = true
 
@@ -650,14 +650,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-16b7f8b09b067649dfcfb25e366ffcf781fffb9a60e96fc14001f88035b10389.apk"
 version = "0.7.2-r6"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/bsd-compat-headers-0.7.2-r6.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/16b7f8b09b067649dfcfb25e366ffcf781fffb9a60e96fc14001f88035b10389"
 sha256 = "16b7f8b09b067649dfcfb25e366ffcf781fffb9a60e96fc14001f88035b10389"
 verbatim = true
 
 [[artifact]]
 id = "sha256-16d92108ccd2f7155c88348a144ee51fd1c28ff483ec8a1dec5f20ff67f1e079.apk"
 version = "2.6.0-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libltdl-2.6.0-r1.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/16d92108ccd2f7155c88348a144ee51fd1c28ff483ec8a1dec5f20ff67f1e079"
 sha256 = "16d92108ccd2f7155c88348a144ee51fd1c28ff483ec8a1dec5f20ff67f1e079"
 verbatim = true
 
@@ -678,14 +678,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-1820acd299025619a848b19ac98c7996fd92c06965255898800b6a790a8b03a2.apk"
 version = "5.47-r2"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libmagic-5.47-r2.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/1820acd299025619a848b19ac98c7996fd92c06965255898800b6a790a8b03a2"
 sha256 = "1820acd299025619a848b19ac98c7996fd92c06965255898800b6a790a8b03a2"
 verbatim = true
 
 [[artifact]]
 id = "sha256-185af20c670894721f8b5bc9be1294bd42cc698b4ab6b782880ff5cedbf98b98.apk"
 version = "0.7.2-r6"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/bsd-compat-headers-0.7.2-r6.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/185af20c670894721f8b5bc9be1294bd42cc698b4ab6b782880ff5cedbf98b98"
 sha256 = "185af20c670894721f8b5bc9be1294bd42cc698b4ab6b782880ff5cedbf98b98"
 verbatim = true
 
@@ -699,14 +699,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-18710a17a606d2454491d7e5b6114776c2ea861633234efdaee5b85fad5f2434.apk"
 version = "9.11-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/coreutils-9.11-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/18710a17a606d2454491d7e5b6114776c2ea861633234efdaee5b85fad5f2434"
 sha256 = "18710a17a606d2454491d7e5b6114776c2ea861633234efdaee5b85fad5f2434"
 verbatim = true
 
 [[artifact]]
 id = "sha256-18c5778cbe52e1991303f8531970b05d4e6e036ea08349322f7422f42a689dc7.apk"
 version = "3.5.9-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libssl3-3.5.9-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/18c5778cbe52e1991303f8531970b05d4e6e036ea08349322f7422f42a689dc7"
 sha256 = "18c5778cbe52e1991303f8531970b05d4e6e036ea08349322f7422f42a689dc7"
 verbatim = true
 
@@ -734,14 +734,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-1a4990f696d6072142addef12773242f01fcb50c22d29bfe94e0fb5482e28896.apk"
 version = "2.39.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/mold-2.39.1-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/1a4990f696d6072142addef12773242f01fcb50c22d29bfe94e0fb5482e28896"
 sha256 = "1a4990f696d6072142addef12773242f01fcb50c22d29bfe94e0fb5482e28896"
 verbatim = true
 
 [[artifact]]
 id = "sha256-1bda7f36597a3f6d616b0c8bd25cd611299bf353ec5ee2ae102e97694885c2f1.apk"
 version = "1.34.9-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/c-ares-1.34.9-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/1bda7f36597a3f6d616b0c8bd25cd611299bf353ec5ee2ae102e97694885c2f1"
 sha256 = "1bda7f36597a3f6d616b0c8bd25cd611299bf353ec5ee2ae102e97694885c2f1"
 verbatim = true
 
@@ -818,7 +818,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-1f70ca404818805a6465b615bbfe84ef861488a963d7e630108ebd7fbaa51665.apk"
 version = "8.23.0-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libcurl-8.23.0-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/1f70ca404818805a6465b615bbfe84ef861488a963d7e630108ebd7fbaa51665"
 sha256 = "1f70ca404818805a6465b615bbfe84ef861488a963d7e630108ebd7fbaa51665"
 verbatim = true
 
@@ -846,8 +846,15 @@ verbatim = true
 [[artifact]]
 id = "sha256-20cc47b76b82e9424a35ecc4fdd7bd904ef49ada1684214910fae31bc0cab737.apk"
 version = "2.5.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/pkgconf-2.5.1-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/20cc47b76b82e9424a35ecc4fdd7bd904ef49ada1684214910fae31bc0cab737"
 sha256 = "20cc47b76b82e9424a35ecc4fdd7bd904ef49ada1684214910fae31bc0cab737"
+verbatim = true
+
+[[artifact]]
+id = "sha256-215db8e15b0de1bd9686710438904da9b23fa75770cebba58ec9a863caced94d.apk"
+version = "8.1.3-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/ffmpeg-libswscale-8.1.3-r0.apk"
+sha256 = "215db8e15b0de1bd9686710438904da9b23fa75770cebba58ec9a863caced94d"
 verbatim = true
 
 [[artifact]]
@@ -860,7 +867,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-21946920a4305ff13f680afa8bb6324da6548ddea86415e9fd1d5f5318ca5b7d.apk"
 version = "2.54.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/git-perl-2.54.1-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/21946920a4305ff13f680afa8bb6324da6548ddea86415e9fd1d5f5318ca5b7d"
 sha256 = "21946920a4305ff13f680afa8bb6324da6548ddea86415e9fd1d5f5318ca5b7d"
 verbatim = true
 
@@ -874,7 +881,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-21e1971d3690743d64a3d43e070d959058a2d4af8d4fa7d7ac9416376f2c8a8a.apk"
 version = "2.3.8-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/libidn2-2.3.8-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/21e1971d3690743d64a3d43e070d959058a2d4af8d4fa7d7ac9416376f2c8a8a"
 sha256 = "21e1971d3690743d64a3d43e070d959058a2d4af8d4fa7d7ac9416376f2c8a8a"
 verbatim = true
 
@@ -902,14 +909,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-22dc7a8fe3eda0d22635615cca682b2a575ef25e8c2f401445e12be4cbf77302.apk"
 version = "0.18-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/json-c-0.18-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/22dc7a8fe3eda0d22635615cca682b2a575ef25e8c2f401445e12be4cbf77302"
 sha256 = "22dc7a8fe3eda0d22635615cca682b2a575ef25e8c2f401445e12be4cbf77302"
 verbatim = true
 
 [[artifact]]
 id = "sha256-2302e766d4e4926038ec166ecb85837ee884576115236ddb565e3a5fca4a11d7.apk"
 version = "15.2.0-r5"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libstdc++-15.2.0-r5.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/2302e766d4e4926038ec166ecb85837ee884576115236ddb565e3a5fca4a11d7"
 sha256 = "2302e766d4e4926038ec166ecb85837ee884576115236ddb565e3a5fca4a11d7"
 verbatim = true
 
@@ -965,7 +972,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-2550f7b1dae60fcd0e9c49b21e4c44a1ab65c83600383c73375d4ef52dd4ad9a.apk"
 version = "1.4.20-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/m4-1.4.20-r1.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/2550f7b1dae60fcd0e9c49b21e4c44a1ab65c83600383c73375d4ef52dd4ad9a"
 sha256 = "2550f7b1dae60fcd0e9c49b21e4c44a1ab65c83600383c73375d4ef52dd4ad9a"
 verbatim = true
 
@@ -993,7 +1000,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-2737e2b23ed08d4911ee62cd0163b5f4bf0379cacf4dc35b23a00209584c98fd.apk"
 version = "1.0.8-r6"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libbz2-1.0.8-r6.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/2737e2b23ed08d4911ee62cd0163b5f4bf0379cacf4dc35b23a00209584c98fd"
 sha256 = "2737e2b23ed08d4911ee62cd0163b5f4bf0379cacf4dc35b23a00209584c98fd"
 verbatim = true
 
@@ -1007,7 +1014,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-28cb76bb6d11d2a55c3061b5fcb2ab84996412a248b2c9fe52bb710d0a2a84e7.apk"
 version = "1.0.8-r6"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libbz2-1.0.8-r6.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/28cb76bb6d11d2a55c3061b5fcb2ab84996412a248b2c9fe52bb710d0a2a84e7"
 sha256 = "28cb76bb6d11d2a55c3061b5fcb2ab84996412a248b2c9fe52bb710d0a2a84e7"
 verbatim = true
 
@@ -1021,14 +1028,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-28f3d868efbc1e9093b95f4a3f6e74393acd4a37292fcb5c0e0e0612fe83fff3.apk"
 version = "4.0.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/mpdecimal-4.0.1-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/28f3d868efbc1e9093b95f4a3f6e74393acd4a37292fcb5c0e0e0612fe83fff3"
 sha256 = "28f3d868efbc1e9093b95f4a3f6e74393acd4a37292fcb5c0e0e0612fe83fff3"
 verbatim = true
 
 [[artifact]]
 id = "sha256-2919897914820f42a17a8d7d37df310d2dfad1c82ebe5f539cc5c765f916752a.apk"
 version = "10.49-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/pcre2-10.49-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/2919897914820f42a17a8d7d37df310d2dfad1c82ebe5f539cc5c765f916752a"
 sha256 = "2919897914820f42a17a8d7d37df310d2dfad1c82ebe5f539cc5c765f916752a"
 verbatim = true
 
@@ -1042,7 +1049,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-2a6d8bdff328196d5c73300bd5d4d3e55b3d3ee3d9bdccff8d8ceb7398d0f6b9.apk"
 version = "22.1.3-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/clang22-22.1.3-r2.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/2a6d8bdff328196d5c73300bd5d4d3e55b3d3ee3d9bdccff8d8ceb7398d0f6b9"
 sha256 = "2a6d8bdff328196d5c73300bd5d4d3e55b3d3ee3d9bdccff8d8ceb7398d0f6b9"
 verbatim = true
 
@@ -1126,14 +1133,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-2e0de796c7ec30c2711816c03bc0af6dc4eee141039387c6530ab21375460f7d.apk"
 version = "5.42.3-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/perl-5.42.3-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/2e0de796c7ec30c2711816c03bc0af6dc4eee141039387c6530ab21375460f7d"
 sha256 = "2e0de796c7ec30c2711816c03bc0af6dc4eee141039387c6530ab21375460f7d"
 verbatim = true
 
 [[artifact]]
 id = "sha256-2e17864102278d9049c3a56f1bceed9e8cf287065617e579325123443daed8a5.apk"
 version = "1.2.6-r3"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/musl-1.2.6-r3.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/2e17864102278d9049c3a56f1bceed9e8cf287065617e579325123443daed8a5"
 sha256 = "2e17864102278d9049c3a56f1bceed9e8cf287065617e579325123443daed8a5"
 verbatim = true
 
@@ -1161,14 +1168,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-30999fb66e296c8ea7aa102cad0d3095519b3022abb622d2951dd29367310ea9.apk"
 version = "0.26-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/isl26-0.26-r2.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/30999fb66e296c8ea7aa102cad0d3095519b3022abb622d2951dd29367310ea9"
 sha256 = "30999fb66e296c8ea7aa102cad0d3095519b3022abb622d2951dd29367310ea9"
 verbatim = true
 
 [[artifact]]
 id = "sha256-310b51cff12e1d5ce5f135c558a82e2550427da5465bbd16c9ff9b05e63ee3d9.apk"
 version = "1.2.6-r3"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/musl-dev-1.2.6-r3.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/310b51cff12e1d5ce5f135c558a82e2550427da5465bbd16c9ff9b05e63ee3d9"
 sha256 = "310b51cff12e1d5ce5f135c558a82e2550427da5465bbd16c9ff9b05e63ee3d9"
 verbatim = true
 
@@ -1196,7 +1203,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-3278ccba30b241168ca4ab93c919be805411b918fdc062f06d3684d12dc33ae3.apk"
 version = "1.26-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gdbm-1.26-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/3278ccba30b241168ca4ab93c919be805411b918fdc062f06d3684d12dc33ae3"
 sha256 = "3278ccba30b241168ca4ab93c919be805411b918fdc062f06d3684d12dc33ae3"
 verbatim = true
 
@@ -1231,7 +1238,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-3301f6ccbeaea49cdd966c7e636898a8612fb8fe964a15f24f6d204b3944c3f3.apk"
 version = "2.15.0.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/skalibs-libs-2.15.0.0-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/3301f6ccbeaea49cdd966c7e636898a8612fb8fe964a15f24f6d204b3944c3f3"
 sha256 = "3301f6ccbeaea49cdd966c7e636898a8612fb8fe964a15f24f6d204b3944c3f3"
 verbatim = true
 
@@ -1287,7 +1294,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-3539a3e11c1ef1516117d8179a546ac882086e94e0d78ad51d687b3fa2b3b5f2.apk"
 version = "1.34.9-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/c-ares-1.34.9-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/3539a3e11c1ef1516117d8179a546ac882086e94e0d78ad51d687b3fa2b3b5f2"
 sha256 = "3539a3e11c1ef1516117d8179a546ac882086e94e0d78ad51d687b3fa2b3b5f2"
 verbatim = true
 
@@ -1308,7 +1315,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-358959600f99f58deee30ca9089c7f6f0f1bd73cc0021e321a7dbf6f735935c6.apk"
 version = "4.0.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/mpdecimal-4.0.1-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/358959600f99f58deee30ca9089c7f6f0f1bd73cc0021e321a7dbf6f735935c6"
 sha256 = "358959600f99f58deee30ca9089c7f6f0f1bd73cc0021e321a7dbf6f735935c6"
 verbatim = true
 
@@ -1322,7 +1329,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-35c39e8d3667d8603fe209dbafe67681c64b1cda66bf9c836bfb4d05b19a71fd.apk"
 version = "15.2.0-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/g++-15.2.0-r5.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/35c39e8d3667d8603fe209dbafe67681c64b1cda66bf9c836bfb4d05b19a71fd"
 sha256 = "35c39e8d3667d8603fe209dbafe67681c64b1cda66bf9c836bfb4d05b19a71fd"
 verbatim = true
 
@@ -1336,7 +1343,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-369aaa6e9d099a737bad6dd3e6c2fe7bb1547ca26d22b94ee0411228f709b403.apk"
 version = "15.2.0-r5"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libgcc-15.2.0-r5.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/369aaa6e9d099a737bad6dd3e6c2fe7bb1547ca26d22b94ee0411228f709b403"
 sha256 = "369aaa6e9d099a737bad6dd3e6c2fe7bb1547ca26d22b94ee0411228f709b403"
 verbatim = true
 
@@ -1385,7 +1392,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-393dcd32629f06d7d85409c272d142d0c082772d10b87ef55ee82f47de3be637.apk"
 version = "15.2.0-r5"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libgcc-15.2.0-r5.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/393dcd32629f06d7d85409c272d142d0c082772d10b87ef55ee82f47de3be637"
 sha256 = "393dcd32629f06d7d85409c272d142d0c082772d10b87ef55ee82f47de3be637"
 verbatim = true
 
@@ -1434,28 +1441,28 @@ verbatim = true
 [[artifact]]
 id = "sha256-3aa6030e603e34d96192742f327c0509f409c6769ce2e7b1463685dede38d714.apk"
 version = "1.4.2-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libunistring-1.4.2-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/3aa6030e603e34d96192742f327c0509f409c6769ce2e7b1463685dede38d714"
 sha256 = "3aa6030e603e34d96192742f327c0509f409c6769ce2e7b1463685dede38d714"
 verbatim = true
 
 [[artifact]]
 id = "sha256-3ac72e74e96150995e8d797b6c33fc3b46d69e3667c47bd0ff25ce89f9fc4eaf.apk"
 version = "0.5-r4"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/build-base-0.5-r4.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/3ac72e74e96150995e8d797b6c33fc3b46d69e3667c47bd0ff25ce89f9fc4eaf"
 sha256 = "3ac72e74e96150995e8d797b6c33fc3b46d69e3667c47bd0ff25ce89f9fc4eaf"
 verbatim = true
 
 [[artifact]]
 id = "sha256-3ad4912ab8ecf5f6236fdb751f88243006b3a8f152684e455b781e16284dd298.apk"
 version = "1.10.0-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/lz4-libs-1.10.0-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/3ad4912ab8ecf5f6236fdb751f88243006b3a8f152684e455b781e16284dd298"
 sha256 = "3ad4912ab8ecf5f6236fdb751f88243006b3a8f152684e455b781e16284dd298"
 verbatim = true
 
 [[artifact]]
 id = "sha256-3ae046465bad27dca272347937dd0cad06422a0d7ecaf82838817b7d538c611b.apk"
 version = "0.21.5-r3"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/libpsl-0.21.5-r3.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/3ae046465bad27dca272347937dd0cad06422a0d7ecaf82838817b7d538c611b"
 sha256 = "3ae046465bad27dca272347937dd0cad06422a0d7ecaf82838817b7d538c611b"
 verbatim = true
 
@@ -1511,7 +1518,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-3e542df1d06b72257c820bf02651de589fe05403bcf2420319ffe2afcd032810.apk"
 version = "1.71.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/nghttp2-libs-1.71.0-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/3e542df1d06b72257c820bf02651de589fe05403bcf2420319ffe2afcd032810"
 sha256 = "3e542df1d06b72257c820bf02651de589fe05403bcf2420319ffe2afcd032810"
 verbatim = true
 
@@ -1525,14 +1532,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-3f02851d586c25d97ba8b5b845615aacc209ae7eaeb6f7843eca76d85da2249d.apk"
 version = "2.3.2-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/acl-libs-2.3.2-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/3f02851d586c25d97ba8b5b845615aacc209ae7eaeb6f7843eca76d85da2249d"
 sha256 = "3f02851d586c25d97ba8b5b845615aacc209ae7eaeb6f7843eca76d85da2249d"
 verbatim = true
 
 [[artifact]]
 id = "sha256-3f6eb3192357d900caf322734980bdd3008cc9955efe8b1e1f4fe81997ea4671.apk"
 version = "1.2.6-r6"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/musl-dev-1.2.6-r6.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/3f6eb3192357d900caf322734980bdd3008cc9955efe8b1e1f4fe81997ea4671"
 sha256 = "3f6eb3192357d900caf322734980bdd3008cc9955efe8b1e1f4fe81997ea4671"
 verbatim = true
 
@@ -1609,7 +1616,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-41acb3d9571507db0a4d0aea9fcc1d8af021c3f8fb390109641942d305c401d7.apk"
 version = "2022.3.0-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/onetbb-2022.3.0-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/41acb3d9571507db0a4d0aea9fcc1d8af021c3f8fb390109641942d305c401d7"
 sha256 = "41acb3d9571507db0a4d0aea9fcc1d8af021c3f8fb390109641942d305c401d7"
 verbatim = true
 
@@ -1623,14 +1630,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-42a0975e03d3ca6f973340cb02b5985099735808c3a1845239f6f8925b0e4d40.apk"
 version = "2.5.2-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libattr-2.5.2-r2.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/42a0975e03d3ca6f973340cb02b5985099735808c3a1845239f6f8925b0e4d40"
 sha256 = "42a0975e03d3ca6f973340cb02b5985099735808c3a1845239f6f8925b0e4d40"
 verbatim = true
 
 [[artifact]]
 id = "sha256-4304c7a8b5d81e0912415bdba4297aeccb00e3fe019d3581a970e129b6fecc69.apk"
 version = "2.6.0-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libtool-2.6.0-r1.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/4304c7a8b5d81e0912415bdba4297aeccb00e3fe019d3581a970e129b6fecc69"
 sha256 = "4304c7a8b5d81e0912415bdba4297aeccb00e3fe019d3581a970e129b6fecc69"
 verbatim = true
 
@@ -1651,7 +1658,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-45afe0a9f78de3402b6b5d11f5153ed955bf59d59b45344d9c3fed9f4bbf2f66.apk"
 version = "1.2.6-r3"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/musl-dev-1.2.6-r3.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/45afe0a9f78de3402b6b5d11f5153ed955bf59d59b45344d9c3fed9f4bbf2f66"
 sha256 = "45afe0a9f78de3402b6b5d11f5153ed955bf59d59b45344d9c3fed9f4bbf2f66"
 verbatim = true
 
@@ -1665,14 +1672,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-45fdbcf37c5c0e82067e98a818d3c1fd16d0261c62128dcb6b935b86b4ec6c86.apk"
 version = "3.2.14-r6"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/eudev-libs-3.2.14-r6.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/45fdbcf37c5c0e82067e98a818d3c1fd16d0261c62128dcb6b935b86b4ec6c86"
 sha256 = "45fdbcf37c5c0e82067e98a818d3c1fd16d0261c62128dcb6b935b86b4ec6c86"
 verbatim = true
 
 [[artifact]]
 id = "sha256-4681c153c509aec126e2b9ea2c959730309b24a792d49fc8cc26fa5fa87e8fdd.apk"
 version = "5.47-r2"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/file-5.47-r2.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/4681c153c509aec126e2b9ea2c959730309b24a792d49fc8cc26fa5fa87e8fdd"
 sha256 = "4681c153c509aec126e2b9ea2c959730309b24a792d49fc8cc26fa5fa87e8fdd"
 verbatim = true
 
@@ -1735,7 +1742,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-497f0f1cb51f0e6c1acc338fded0dc7722b1d43ea17bdb749f0d556794f8b2d8.apk"
 version = "0.1.3.3-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/utmps-libs-0.1.3.3-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/497f0f1cb51f0e6c1acc338fded0dc7722b1d43ea17bdb749f0d556794f8b2d8"
 sha256 = "497f0f1cb51f0e6c1acc338fded0dc7722b1d43ea17bdb749f0d556794f8b2d8"
 verbatim = true
 
@@ -1756,7 +1763,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-4a78670a16d9ae7377906e2084be7430197d4b4c24877d65712dd1d4597b59db.apk"
 version = "2.0.19-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/numactl-2.0.19-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/4a78670a16d9ae7377906e2084be7430197d4b4c24877d65712dd1d4597b59db"
 sha256 = "4a78670a16d9ae7377906e2084be7430197d4b4c24877d65712dd1d4597b59db"
 verbatim = true
 
@@ -1770,7 +1777,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-4ad962f26fb3c68365171233fe61e3c51bbee1cab35e8dc661198233daeab0dd.apk"
 version = "5.3.9-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/bash-5.3.9-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/4ad962f26fb3c68365171233fe61e3c51bbee1cab35e8dc661198233daeab0dd"
 sha256 = "4ad962f26fb3c68365171233fe61e3c51bbee1cab35e8dc661198233daeab0dd"
 verbatim = true
 
@@ -1896,14 +1903,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-510b7e602c913e4a1a1957b764b1191003d49132cad82adf4e3980dd277d9376.apk"
 version = "2.15.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/jansson-2.15.1-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/510b7e602c913e4a1a1957b764b1191003d49132cad82adf4e3980dd277d9376"
 sha256 = "510b7e602c913e4a1a1957b764b1191003d49132cad82adf4e3980dd277d9376"
 verbatim = true
 
 [[artifact]]
 id = "sha256-51a7aa4b3ec40b144d0801c0544e0a9f62e2a41d04b6067bb5e95786040741c6.apk"
 version = "6.6_p20260516-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libncursesw-6.6_p20260516-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/51a7aa4b3ec40b144d0801c0544e0a9f62e2a41d04b6067bb5e95786040741c6"
 sha256 = "51a7aa4b3ec40b144d0801c0544e0a9f62e2a41d04b6067bb5e95786040741c6"
 verbatim = true
 
@@ -1931,7 +1938,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-531ae298451a4c1c44f563fc3b2eedc2c1d7e0a26a33bdfc0efe6faaff6a5942.apk"
 version = "8.23.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/curl-8.23.0-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/531ae298451a4c1c44f563fc3b2eedc2c1d7e0a26a33bdfc0efe6faaff6a5942"
 sha256 = "531ae298451a4c1c44f563fc3b2eedc2c1d7e0a26a33bdfc0efe6faaff6a5942"
 verbatim = true
 
@@ -1959,14 +1966,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-547866cbe6f4a93efc9cee3bba03629d37f5590446677bb800cf4eada4b22c7c.apk"
 version = "5.8.4-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/xz-5.8.4-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/547866cbe6f4a93efc9cee3bba03629d37f5590446677bb800cf4eada4b22c7c"
 sha256 = "547866cbe6f4a93efc9cee3bba03629d37f5590446677bb800cf4eada4b22c7c"
 verbatim = true
 
 [[artifact]]
 id = "sha256-549ed16bf67fe942afd9d8161e766d16bfaa0deae7e6db557906d8d69e07445c.apk"
 version = "3.14.10-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/python3-3.14.10-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/549ed16bf67fe942afd9d8161e766d16bfaa0deae7e6db557906d8d69e07445c"
 sha256 = "549ed16bf67fe942afd9d8161e766d16bfaa0deae7e6db557906d8d69e07445c"
 verbatim = true
 
@@ -1987,7 +1994,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-563244a562f5c48b921f7f0b4a571e373cfcba65175fe2d4f752c5f975738bcd.apk"
 version = "15.2.0-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libgcc-static-15.2.0-r5.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/563244a562f5c48b921f7f0b4a571e373cfcba65175fe2d4f752c5f975738bcd"
 sha256 = "563244a562f5c48b921f7f0b4a571e373cfcba65175fe2d4f752c5f975738bcd"
 verbatim = true
 
@@ -2001,7 +2008,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-579e30e49f3c02d2b8433246d838b51dfb907f4a3e455b0a61bcfbf16604bebf.apk"
 version = "3.12-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/diffutils-3.12-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/579e30e49f3c02d2b8433246d838b51dfb907f4a3e455b0a61bcfbf16604bebf"
 sha256 = "579e30e49f3c02d2b8433246d838b51dfb907f4a3e455b0a61bcfbf16604bebf"
 verbatim = true
 
@@ -2022,7 +2029,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-58abfcbce2459071c505771a572a79953d6043d72b643ed0d5285ca39cdaf85c.apk"
 version = "1.4.2-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libunistring-1.4.2-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/58abfcbce2459071c505771a572a79953d6043d72b643ed0d5285ca39cdaf85c"
 sha256 = "58abfcbce2459071c505771a572a79953d6043d72b643ed0d5285ca39cdaf85c"
 verbatim = true
 
@@ -2071,7 +2078,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-5a61ee2419f1ca973ee03655265a52ba9296827169872ad1b645badb56984610.apk"
 version = "2.6.0-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libltdl-2.6.0-r1.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/5a61ee2419f1ca973ee03655265a52ba9296827169872ad1b645badb56984610"
 sha256 = "5a61ee2419f1ca973ee03655265a52ba9296827169872ad1b645badb56984610"
 verbatim = true
 
@@ -2127,14 +2134,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-5dad2fe0c7d18394dd7ffb64682760ce63718a7a1552b661f6e63036ce8b4958.apk"
 version = "1.35-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/tar-1.35-r5.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/5dad2fe0c7d18394dd7ffb64682760ce63718a7a1552b661f6e63036ce8b4958"
 sha256 = "5dad2fe0c7d18394dd7ffb64682760ce63718a7a1552b661f6e63036ce8b4958"
 verbatim = true
 
 [[artifact]]
 id = "sha256-5dfd76936e795efd988d6bad4949b8d20c410d6dc9dd256da884111f668f3915.apk"
 version = "3.54.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/sqlite-libs-3.54.1-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/5dfd76936e795efd988d6bad4949b8d20c410d6dc9dd256da884111f668f3915"
 sha256 = "5dfd76936e795efd988d6bad4949b8d20c410d6dc9dd256da884111f668f3915"
 verbatim = true
 
@@ -2155,7 +2162,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-5ffaebd9f141ac3e3fa0cc99f798f64b4c0aa16fb06a7a77e68f63f350fe23aa.apk"
 version = "3.0.1-r2"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/fortify-headers-3.0.1-r2.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/5ffaebd9f141ac3e3fa0cc99f798f64b4c0aa16fb06a7a77e68f63f350fe23aa"
 sha256 = "5ffaebd9f141ac3e3fa0cc99f798f64b4c0aa16fb06a7a77e68f63f350fe23aa"
 verbatim = true
 
@@ -2169,7 +2176,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-602be484973da8ebb96e8369797354b94831b77daf9ac05045e198a9adab34ca.apk"
 version = "1.9.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libtraceevent-plugins-1.9.0-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/602be484973da8ebb96e8369797354b94831b77daf9ac05045e198a9adab34ca"
 sha256 = "602be484973da8ebb96e8369797354b94831b77daf9ac05045e198a9adab34ca"
 verbatim = true
 
@@ -2211,14 +2218,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-62a7e37e43bbfc1f8525a00ad2125fd5897135dc93b849733884cb78ffd8e26c.apk"
 version = "1.2.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/brotli-libs-1.2.1-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/62a7e37e43bbfc1f8525a00ad2125fd5897135dc93b849733884cb78ffd8e26c"
 sha256 = "62a7e37e43bbfc1f8525a00ad2125fd5897135dc93b849733884cb78ffd8e26c"
 verbatim = true
 
 [[artifact]]
 id = "sha256-62ce308cdbf127dcac6eee1520a4ffec8dc98b30974653908842fe4cc7d90b43.apk"
 version = "15.2.0-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libstdc++-dev-15.2.0-r5.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/62ce308cdbf127dcac6eee1520a4ffec8dc98b30974653908842fe4cc7d90b43"
 sha256 = "62ce308cdbf127dcac6eee1520a4ffec8dc98b30974653908842fe4cc7d90b43"
 verbatim = true
 
@@ -2239,14 +2246,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-64ae89f6e5d318ed5209778232191806ce49644ce9e09540b7d7830a5330d127.apk"
 version = "8.23.0-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libcurl-8.23.0-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/64ae89f6e5d318ed5209778232191806ce49644ce9e09540b7d7830a5330d127"
 sha256 = "64ae89f6e5d318ed5209778232191806ce49644ce9e09540b7d7830a5330d127"
 verbatim = true
 
 [[artifact]]
 id = "sha256-6613479c044e7d131b833b74b855a207b3bd80d16f4a17b834fbbb989ee607b4.apk"
 version = "1.9.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libtraceevent-1.9.0-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/6613479c044e7d131b833b74b855a207b3bd80d16f4a17b834fbbb989ee607b4"
 sha256 = "6613479c044e7d131b833b74b855a207b3bd80d16f4a17b834fbbb989ee607b4"
 verbatim = true
 
@@ -2260,7 +2267,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-6649525d0ab6e6e0654b7a91b06295e72b97e79cd9b875280680f6fc6a687f4b.apk"
 version = "6.6_p20261114-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/ncurses-terminfo-base-6.6_p20261114-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/6649525d0ab6e6e0654b7a91b06295e72b97e79cd9b875280680f6fc6a687f4b"
 sha256 = "6649525d0ab6e6e0654b7a91b06295e72b97e79cd9b875280680f6fc6a687f4b"
 verbatim = true
 
@@ -2281,7 +2288,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-68164e792c3951b21aab938a5b4878e33c8f0dbeab65099746e9e7709f17f99e.apk"
 version = "1.18.1-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/automake-1.18.1-r1.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/68164e792c3951b21aab938a5b4878e33c8f0dbeab65099746e9e7709f17f99e"
 sha256 = "68164e792c3951b21aab938a5b4878e33c8f0dbeab65099746e9e7709f17f99e"
 verbatim = true
 
@@ -2302,7 +2309,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-6973668f0b032b532bf8447c0eaee4afcba231977f39d5d561f20840b0831991.apk"
 version = "2.54.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/perl-git-2.54.1-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/6973668f0b032b532bf8447c0eaee4afcba231977f39d5d561f20840b0831991"
 sha256 = "6973668f0b032b532bf8447c0eaee4afcba231977f39d5d561f20840b0831991"
 verbatim = true
 
@@ -2323,14 +2330,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-6a9dc5e00013a8daecedd1c2951ec16fc69f0e5ade6847db81e86a9e658323b7.apk"
 version = "2.54.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/git-2.54.1-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/6a9dc5e00013a8daecedd1c2951ec16fc69f0e5ade6847db81e86a9e658323b7"
 sha256 = "6a9dc5e00013a8daecedd1c2951ec16fc69f0e5ade6847db81e86a9e658323b7"
 verbatim = true
 
 [[artifact]]
 id = "sha256-6ac25b0354487cbf43c78f9eaf1ba944cb8b4006a488508043841b129e31de25.apk"
 version = "22.1.3-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/llvm22-linker-tools-22.1.3-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/6ac25b0354487cbf43c78f9eaf1ba944cb8b4006a488508043841b129e31de25"
 sha256 = "6ac25b0354487cbf43c78f9eaf1ba944cb8b4006a488508043841b129e31de25"
 verbatim = true
 
@@ -2344,7 +2351,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-6b125f8dc651d204a496c55d549e04388c9ea464e5cb9579fc454039fdfd3cc0.apk"
 version = "0.195-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libdebuginfod-0.195-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/6b125f8dc651d204a496c55d549e04388c9ea464e5cb9579fc454039fdfd3cc0"
 sha256 = "6b125f8dc651d204a496c55d549e04388c9ea464e5cb9579fc454039fdfd3cc0"
 verbatim = true
 
@@ -2386,7 +2393,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-6b716719ac9457bd35c8ea5373da1dc33ae86863bbb0f411aed0cb5e71b9cf2d.apk"
 version = "2.5.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/pkgconf-2.5.1-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/6b716719ac9457bd35c8ea5373da1dc33ae86863bbb0f411aed0cb5e71b9cf2d"
 sha256 = "6b716719ac9457bd35c8ea5373da1dc33ae86863bbb0f411aed0cb5e71b9cf2d"
 verbatim = true
 
@@ -2400,7 +2407,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-6bb4d744425b1689d54feece20bdd51f71508c4d23d1af5f66298f03f8310df7.apk"
 version = "5.42.3-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/perl-5.42.3-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/6bb4d744425b1689d54feece20bdd51f71508c4d23d1af5f66298f03f8310df7"
 sha256 = "6bb4d744425b1689d54feece20bdd51f71508c4d23d1af5f66298f03f8310df7"
 verbatim = true
 
@@ -2421,7 +2428,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-6cd3eaa3b439f8439181eb863508d25e28bde27ea1f3f1ad27389c1384150487.apk"
 version = "0.8.3-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libxxhash-0.8.3-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/6cd3eaa3b439f8439181eb863508d25e28bde27ea1f3f1ad27389c1384150487"
 sha256 = "6cd3eaa3b439f8439181eb863508d25e28bde27ea1f3f1ad27389c1384150487"
 verbatim = true
 
@@ -2449,7 +2456,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-704193543b3545becd01384efb4f0fea7daf6ee4a636d4120f27e4f904bd9a51.apk"
 version = "1.34.9-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/c-ares-1.34.9-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/704193543b3545becd01384efb4f0fea7daf6ee4a636d4120f27e4f904bd9a51"
 sha256 = "704193543b3545becd01384efb4f0fea7daf6ee4a636d4120f27e4f904bd9a51"
 verbatim = true
 
@@ -2477,7 +2484,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-71e9b0df65600594dd5d68b623990ac5fee3612d586baefbe77bdd71e9f91248.apk"
 version = "20261020-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/ca-certificates-bundle-20261020-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/71e9b0df65600594dd5d68b623990ac5fee3612d586baefbe77bdd71e9f91248"
 sha256 = "71e9b0df65600594dd5d68b623990ac5fee3612d586baefbe77bdd71e9f91248"
 verbatim = true
 
@@ -2491,7 +2498,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-72bf2a77475f2550a7345683c77b39487ee94ecbc2ca11ed5314161f3b927d76.apk"
 version = "3.0.1-r2"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/fortify-headers-3.0.1-r2.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/72bf2a77475f2550a7345683c77b39487ee94ecbc2ca11ed5314161f3b927d76"
 sha256 = "72bf2a77475f2550a7345683c77b39487ee94ecbc2ca11ed5314161f3b927d76"
 verbatim = true
 
@@ -2545,16 +2552,9 @@ sha256 = "757ce87ebe4923a6be9869d026e250958ca09696529c464781e8a91d2b81670b"
 verbatim = true
 
 [[artifact]]
-id = "sha256-75ac833e3c164f9a77011dc6b39bfe353178043c4d0c0476bf4c872c4ee8ed47.apk"
-version = "8.1.3-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/ffmpeg-libavcodec-8.1.3-r0.apk"
-sha256 = "75ac833e3c164f9a77011dc6b39bfe353178043c4d0c0476bf4c872c4ee8ed47"
-verbatim = true
-
-[[artifact]]
 id = "sha256-76231dd6886d9ad1b885340b41327ce74f840fd70c6b7b8ee013d4191314012d.apk"
 version = "0.18.0-r3"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/patchelf-0.18.0-r3.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/76231dd6886d9ad1b885340b41327ce74f840fd70c6b7b8ee013d4191314012d"
 sha256 = "76231dd6886d9ad1b885340b41327ce74f840fd70c6b7b8ee013d4191314012d"
 verbatim = true
 
@@ -2568,15 +2568,22 @@ verbatim = true
 [[artifact]]
 id = "sha256-766911ecb986a6c5cf0841a6b556cd1e9dbbf22b3559726de32416486cd15c81.apk"
 version = "8.3.3-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/readline-8.3.3-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/766911ecb986a6c5cf0841a6b556cd1e9dbbf22b3559726de32416486cd15c81"
 sha256 = "766911ecb986a6c5cf0841a6b556cd1e9dbbf22b3559726de32416486cd15c81"
 verbatim = true
 
 [[artifact]]
 id = "sha256-7681b41486e1f2b2efce11875c839533464ae8857d30fc49130f0039c6585fdb.apk"
 version = "2.15.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/jansson-2.15.0-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/7681b41486e1f2b2efce11875c839533464ae8857d30fc49130f0039c6585fdb"
 sha256 = "7681b41486e1f2b2efce11875c839533464ae8857d30fc49130f0039c6585fdb"
+verbatim = true
+
+[[artifact]]
+id = "sha256-774da060da278110a2075de01ecee04fb036033ec19de9f3c36f0283c150a487.apk"
+version = "1.5.7-r2"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/zstd-1.5.7-r2.apk"
+sha256 = "774da060da278110a2075de01ecee04fb036033ec19de9f3c36f0283c150a487"
 verbatim = true
 
 [[artifact]]
@@ -2596,21 +2603,21 @@ verbatim = true
 [[artifact]]
 id = "sha256-77bf2e1327c0582fb59225c1e0c1bc38aac384473210550ce0f4e5b6d60364bd.apk"
 version = "1.0.8-r6"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/libbz2-1.0.8-r6.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/77bf2e1327c0582fb59225c1e0c1bc38aac384473210550ce0f4e5b6d60364bd"
 sha256 = "77bf2e1327c0582fb59225c1e0c1bc38aac384473210550ce0f4e5b6d60364bd"
 verbatim = true
 
 [[artifact]]
 id = "sha256-78c5a1993342ab1bdcdce30639fd0937e8000f6d0d85cea171f573d31decd036.apk"
 version = "0.195-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libelf-0.195-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/78c5a1993342ab1bdcdce30639fd0937e8000f6d0d85cea171f573d31decd036"
 sha256 = "78c5a1993342ab1bdcdce30639fd0937e8000f6d0d85cea171f573d31decd036"
 verbatim = true
 
 [[artifact]]
 id = "sha256-78ead288ec6c0056ea973da9b74faa86b77c3d3dd62e93e1ac44e120249eb960.apk"
 version = "2.2.7-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/mimalloc2-2.2.7-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/78ead288ec6c0056ea973da9b74faa86b77c3d3dd62e93e1ac44e120249eb960"
 sha256 = "78ead288ec6c0056ea973da9b74faa86b77c3d3dd62e93e1ac44e120249eb960"
 verbatim = true
 
@@ -2638,14 +2645,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-79c6da903121dffb5f42337eb5f399b28ab454cfb31cdc1cb3f38540acf58ec3.apk"
 version = "1.29.3-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/rustup-1.29.3-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/79c6da903121dffb5f42337eb5f399b28ab454cfb31cdc1cb3f38540acf58ec3"
 sha256 = "79c6da903121dffb5f42337eb5f399b28ab454cfb31cdc1cb3f38540acf58ec3"
 verbatim = true
 
 [[artifact]]
 id = "sha256-7b05bc778b8b25cd880835b40114182bd4d1581717504d0129c810c0a14291cb.apk"
 version = "1.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/zlib-1.4-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/7b05bc778b8b25cd880835b40114182bd4d1581717504d0129c810c0a14291cb"
 sha256 = "7b05bc778b8b25cd880835b40114182bd4d1581717504d0129c810c0a14291cb"
 verbatim = true
 
@@ -2666,7 +2673,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-7d038ac558dde464964b033ce5126dd2eaf84cc414dc15e77c5424a321d0ebee.apk"
 version = "2.3.8-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libidn2-2.3.8-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/7d038ac558dde464964b033ce5126dd2eaf84cc414dc15e77c5424a321d0ebee"
 sha256 = "7d038ac558dde464964b033ce5126dd2eaf84cc414dc15e77c5424a321d0ebee"
 verbatim = true
 
@@ -2708,7 +2715,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-7ef451f4dcdc065aa872c2f3c78b9d9bb4348caa5bcc70dee0c9e1fcf8e4c1fd.apk"
 version = "1.70.0-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/nghttp2-libs-1.70.0-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/7ef451f4dcdc065aa872c2f3c78b9d9bb4348caa5bcc70dee0c9e1fcf8e4c1fd"
 sha256 = "7ef451f4dcdc065aa872c2f3c78b9d9bb4348caa5bcc70dee0c9e1fcf8e4c1fd"
 verbatim = true
 
@@ -2736,7 +2743,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-8169a2bc811347acec8ddb0973d1f0a6aa398a92683034ec14ce3d75332afae5.apk"
 version = "0.17030-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/perl-error-0.17030-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/8169a2bc811347acec8ddb0973d1f0a6aa398a92683034ec14ce3d75332afae5"
 sha256 = "8169a2bc811347acec8ddb0973d1f0a6aa398a92683034ec14ce3d75332afae5"
 verbatim = true
 
@@ -2785,14 +2792,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-84902f21a0c62429d59e06e5a1f572619eee7da3770c07070bdb66dea395b85c.apk"
 version = "10.49-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/pcre2-10.49-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/84902f21a0c62429d59e06e5a1f572619eee7da3770c07070bdb66dea395b85c"
 sha256 = "84902f21a0c62429d59e06e5a1f572619eee7da3770c07070bdb66dea395b85c"
 verbatim = true
 
 [[artifact]]
 id = "sha256-85323ef5bce8ff234736dc2d6592ea37aebdc6348a531e27430bdfe38364d256.apk"
 version = "6.3.0-r4"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gmp-6.3.0-r4.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/85323ef5bce8ff234736dc2d6592ea37aebdc6348a531e27430bdfe38364d256"
 sha256 = "85323ef5bce8ff234736dc2d6592ea37aebdc6348a531e27430bdfe38364d256"
 verbatim = true
 
@@ -2820,7 +2827,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-87a3de430e522c432e4f09b2788a68d3240972d28a9484077724bf5950568a27.apk"
 version = "2.8.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/patch-2.8.1-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/87a3de430e522c432e4f09b2788a68d3240972d28a9484077724bf5950568a27"
 sha256 = "87a3de430e522c432e4f09b2788a68d3240972d28a9484077724bf5950568a27"
 verbatim = true
 
@@ -2855,7 +2862,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-8a7602f4625610c858a4583d9a731cb236a60f9fd0dd972b32dbb63a4eb94f1f.apk"
 version = "8.23.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/libcurl-8.23.0-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/8a7602f4625610c858a4583d9a731cb236a60f9fd0dd972b32dbb63a4eb94f1f"
 sha256 = "8a7602f4625610c858a4583d9a731cb236a60f9fd0dd972b32dbb63a4eb94f1f"
 verbatim = true
 
@@ -2897,21 +2904,21 @@ verbatim = true
 [[artifact]]
 id = "sha256-8b1678559e6c29db978a923b611cd21a8bfda26d4814edefbb2d62a903bf7df8.apk"
 version = "3.14.10-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/pyc-3.14.10-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/8b1678559e6c29db978a923b611cd21a8bfda26d4814edefbb2d62a903bf7df8"
 sha256 = "8b1678559e6c29db978a923b611cd21a8bfda26d4814edefbb2d62a903bf7df8"
 verbatim = true
 
 [[artifact]]
 id = "sha256-8b37229c4761cf0eef5089045283526ef43bf335073050515010d34a313186ed.apk"
 version = "2.13.9-r3"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libxml2-2.13.9-r3.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/8b37229c4761cf0eef5089045283526ef43bf335073050515010d34a313186ed"
 sha256 = "8b37229c4761cf0eef5089045283526ef43bf335073050515010d34a313186ed"
 verbatim = true
 
 [[artifact]]
 id = "sha256-8b587a65d09ecbd5d83ad02bec88eaacf7c7420539bf4a8597b42c541216dceb.apk"
 version = "6.6_p20261114-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/libncursesw-6.6_p20261114-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/8b587a65d09ecbd5d83ad02bec88eaacf7c7420539bf4a8597b42c541216dceb"
 sha256 = "8b587a65d09ecbd5d83ad02bec88eaacf7c7420539bf4a8597b42c541216dceb"
 verbatim = true
 
@@ -3093,7 +3100,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-9331dc5585c71662b89f19632efe56b5cb972ac00e6ab93b995a26f92c99af53.apk"
 version = "3.14.10-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/pyc-3.14.10-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/9331dc5585c71662b89f19632efe56b5cb972ac00e6ab93b995a26f92c99af53"
 sha256 = "9331dc5585c71662b89f19632efe56b5cb972ac00e6ab93b995a26f92c99af53"
 verbatim = true
 
@@ -3107,14 +3114,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-93620a803d416e8c05150fb14413796df14ea370322dff6bd106455deab15646.apk"
 version = "4.2.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/mpfr4-4.2.2-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/93620a803d416e8c05150fb14413796df14ea370322dff6bd106455deab15646"
 sha256 = "93620a803d416e8c05150fb14413796df14ea370322dff6bd106455deab15646"
 verbatim = true
 
 [[artifact]]
 id = "sha256-93f803ae5db6b729c0f66f4afba6e907ccc17d7d5f8b8c3d25bdb4636de2c48a.apk"
 version = "1.37.0-r31"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/busybox-binsh-1.37.0-r31.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/93f803ae5db6b729c0f66f4afba6e907ccc17d7d5f8b8c3d25bdb4636de2c48a"
 sha256 = "93f803ae5db6b729c0f66f4afba6e907ccc17d7d5f8b8c3d25bdb4636de2c48a"
 verbatim = true
 
@@ -3128,7 +3135,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-95f4f976bdf2f4ca18ff41c32916eb6d7b12a0dae12504d55d04427460d6542f.apk"
 version = "5.3.9-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/bash-5.3.9-r1.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/95f4f976bdf2f4ca18ff41c32916eb6d7b12a0dae12504d55d04427460d6542f"
 sha256 = "95f4f976bdf2f4ca18ff41c32916eb6d7b12a0dae12504d55d04427460d6542f"
 verbatim = true
 
@@ -3163,7 +3170,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-96daf8e02cbcc0d4fd7163d087ae2a71a1aea279a0ac8d2a00a1612ccdccf644.apk"
 version = "2.3.3-r3"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/slang-2.3.3-r3.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/96daf8e02cbcc0d4fd7163d087ae2a71a1aea279a0ac8d2a00a1612ccdccf644"
 sha256 = "96daf8e02cbcc0d4fd7163d087ae2a71a1aea279a0ac8d2a00a1612ccdccf644"
 verbatim = true
 
@@ -3205,7 +3212,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-992fc37eda1cba79263c7850599ac94e19fd4dceec9cfdebef710256e04d60a4.apk"
 version = "8.23.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/curl-8.23.0-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/992fc37eda1cba79263c7850599ac94e19fd4dceec9cfdebef710256e04d60a4"
 sha256 = "992fc37eda1cba79263c7850599ac94e19fd4dceec9cfdebef710256e04d60a4"
 verbatim = true
 
@@ -3233,7 +3240,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-9b32dbf05e14b1603b6a4206021dfc9c156382d73e3c3e1a27439e39eef3d116.apk"
 version = "2.54.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/git-init-template-2.54.1-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/9b32dbf05e14b1603b6a4206021dfc9c156382d73e3c3e1a27439e39eef3d116"
 sha256 = "9b32dbf05e14b1603b6a4206021dfc9c156382d73e3c3e1a27439e39eef3d116"
 verbatim = true
 
@@ -3247,14 +3254,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-9bd1cac7acb87fde3a89a75a524e4f2eeb994d9b3e0aa175a091d83e1d97f466.apk"
 version = "2.45.1-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/binutils-2.45.1-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/9bd1cac7acb87fde3a89a75a524e4f2eeb994d9b3e0aa175a091d83e1d97f466"
 sha256 = "9bd1cac7acb87fde3a89a75a524e4f2eeb994d9b3e0aa175a091d83e1d97f466"
 verbatim = true
 
 [[artifact]]
 id = "sha256-9be375832e747afe14f98e400e8b55d8f6fde25e41663090c81600628daab093.apk"
 version = "5.8.4-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/xz-libs-5.8.4-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/9be375832e747afe14f98e400e8b55d8f6fde25e41663090c81600628daab093"
 sha256 = "9be375832e747afe14f98e400e8b55d8f6fde25e41663090c81600628daab093"
 verbatim = true
 
@@ -3324,14 +3331,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-9e6c0f152fe515809f3799f9db80b72323cbfb343c786cd0047b19d762101b8d.apk"
 version = "3.0.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/fortify-headers-3.0.2-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/9e6c0f152fe515809f3799f9db80b72323cbfb343c786cd0047b19d762101b8d"
 sha256 = "9e6c0f152fe515809f3799f9db80b72323cbfb343c786cd0047b19d762101b8d"
 verbatim = true
 
 [[artifact]]
 id = "sha256-9ea3be7dca8efce2031dbf3f885a54ad75515f2afe9a19e238d79e2ffbbe4240.apk"
 version = "2.8.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/patch-2.8.1-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/9ea3be7dca8efce2031dbf3f885a54ad75515f2afe9a19e238d79e2ffbbe4240"
 sha256 = "9ea3be7dca8efce2031dbf3f885a54ad75515f2afe9a19e238d79e2ffbbe4240"
 verbatim = true
 
@@ -3345,14 +3352,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-9ed3115c674dfca1f01c8d3235dc47f04c703aae180423982dc995e330f71010.apk"
 version = "3.5.9-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/libcrypto3-3.5.9-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/9ed3115c674dfca1f01c8d3235dc47f04c703aae180423982dc995e330f71010"
 sha256 = "9ed3115c674dfca1f01c8d3235dc47f04c703aae180423982dc995e330f71010"
 verbatim = true
 
 [[artifact]]
 id = "sha256-9f0ae0923c02b0d6aba62e9173542b65396ba3f0efefcbf087ea32f1120e7b34.apk"
 version = "8.3.3-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/readline-8.3.3-r1.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/9f0ae0923c02b0d6aba62e9173542b65396ba3f0efefcbf087ea32f1120e7b34"
 sha256 = "9f0ae0923c02b0d6aba62e9173542b65396ba3f0efefcbf087ea32f1120e7b34"
 verbatim = true
 
@@ -3380,7 +3387,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-a0facde0de1a476438b099ffd85393aef0a2c1e0966dd6017941d44361803aed.apk"
 version = "8.3.3-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/readline-8.3.3-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/a0facde0de1a476438b099ffd85393aef0a2c1e0966dd6017941d44361803aed"
 sha256 = "a0facde0de1a476438b099ffd85393aef0a2c1e0966dd6017941d44361803aed"
 verbatim = true
 
@@ -3401,7 +3408,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-a14590d90c566dc5bf8235c3a6315248a84f3ee9fb1b11bbd156f11c3a6beaf9.apk"
 version = "7.1.5-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/perf-7.1.5-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/a14590d90c566dc5bf8235c3a6315248a84f3ee9fb1b11bbd156f11c3a6beaf9"
 sha256 = "a14590d90c566dc5bf8235c3a6315248a84f3ee9fb1b11bbd156f11c3a6beaf9"
 verbatim = true
 
@@ -3499,14 +3506,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-a6912c654c821db4f8a801321709205bd482b0e515b862f2d02045e21b73d97d.apk"
 version = "6.6_p20260516-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libpanelw-6.6_p20260516-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/a6912c654c821db4f8a801321709205bd482b0e515b862f2d02045e21b73d97d"
 sha256 = "a6912c654c821db4f8a801321709205bd482b0e515b862f2d02045e21b73d97d"
 verbatim = true
 
 [[artifact]]
 id = "sha256-a6df7972928647334e075d7c4ae1dca3fbb9b09d4835eb04d13c83209edf6f57.apk"
 version = "0.17030-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/perl-error-0.17030-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/a6df7972928647334e075d7c4ae1dca3fbb9b09d4835eb04d13c83209edf6f57"
 sha256 = "a6df7972928647334e075d7c4ae1dca3fbb9b09d4835eb04d13c83209edf6f57"
 verbatim = true
 
@@ -3562,28 +3569,28 @@ verbatim = true
 [[artifact]]
 id = "sha256-a8a216e53d22faa3f04d2e3650c1991af66f8d0b42fadff5afcdb9afb60b19e5.apk"
 version = "3.53.4-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/sqlite-libs-3.53.4-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/a8a216e53d22faa3f04d2e3650c1991af66f8d0b42fadff5afcdb9afb60b19e5"
 sha256 = "a8a216e53d22faa3f04d2e3650c1991af66f8d0b42fadff5afcdb9afb60b19e5"
 verbatim = true
 
 [[artifact]]
 id = "sha256-a8d6464152f823b28d80876142649bfddd8ac7959b5c24be9f8f7f2b5e2421dc.apk"
 version = "2.54.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/git-2.54.1-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/a8d6464152f823b28d80876142649bfddd8ac7959b5c24be9f8f7f2b5e2421dc"
 sha256 = "a8d6464152f823b28d80876142649bfddd8ac7959b5c24be9f8f7f2b5e2421dc"
 verbatim = true
 
 [[artifact]]
 id = "sha256-a916626a876f64c6b6fb32a6bf0fa93351d09fae0aa7684135642390da647e60.apk"
 version = "4.4.1-r4"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/make-4.4.1-r4.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/a916626a876f64c6b6fb32a6bf0fa93351d09fae0aa7684135642390da647e60"
 sha256 = "a916626a876f64c6b6fb32a6bf0fa93351d09fae0aa7684135642390da647e60"
 verbatim = true
 
 [[artifact]]
 id = "sha256-a987e1e1b7e0c42a1868ca44b703fe07367cbdda4a71675a2517d5f5d0bc86fe.apk"
 version = "22.1.3-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/clang22-headers-22.1.3-r2.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/a987e1e1b7e0c42a1868ca44b703fe07367cbdda4a71675a2517d5f5d0bc86fe"
 sha256 = "a987e1e1b7e0c42a1868ca44b703fe07367cbdda4a71675a2517d5f5d0bc86fe"
 verbatim = true
 
@@ -3611,7 +3618,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ab362dd515ead04c31a6c302163248da7aa4813e283c971e6dd3f789b453a1d9.apk"
 version = "5.8.4-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/xz-libs-5.8.4-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/ab362dd515ead04c31a6c302163248da7aa4813e283c971e6dd3f789b453a1d9"
 sha256 = "ab362dd515ead04c31a6c302163248da7aa4813e283c971e6dd3f789b453a1d9"
 verbatim = true
 
@@ -3625,7 +3632,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ac783b918e63820d7dc2fee5596ca4a272cfef63d5dc31952fcf6e0ffdaafe9e.apk"
 version = "2.56.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/git-init-template-2.56.1-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/ac783b918e63820d7dc2fee5596ca4a272cfef63d5dc31952fcf6e0ffdaafe9e"
 sha256 = "ac783b918e63820d7dc2fee5596ca4a272cfef63d5dc31952fcf6e0ffdaafe9e"
 verbatim = true
 
@@ -3660,7 +3667,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-adfebfc0c4b80c293be8cc802a7fb73d7f5854f01b47ff1f40282d18f255b357.apk"
 version = "15.2.0-r9"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/libstdc++-15.2.0-r9.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/adfebfc0c4b80c293be8cc802a7fb73d7f5854f01b47ff1f40282d18f255b357"
 sha256 = "adfebfc0c4b80c293be8cc802a7fb73d7f5854f01b47ff1f40282d18f255b357"
 verbatim = true
 
@@ -3751,7 +3758,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-b31e91371425d5f80c1db5cba2a849956b65c802add0b49de844b2ca961aa8da.apk"
 version = "0.21.5-r3"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libpsl-0.21.5-r3.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/b31e91371425d5f80c1db5cba2a849956b65c802add0b49de844b2ca961aa8da"
 sha256 = "b31e91371425d5f80c1db5cba2a849956b65c802add0b49de844b2ca961aa8da"
 verbatim = true
 
@@ -3765,14 +3772,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-b39d8d73c1208838a436f2d481ba605b52a095f8d6ff781556eafc81cd1a13e9.apk"
 version = "3.53.4-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/sqlite-libs-3.53.4-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/b39d8d73c1208838a436f2d481ba605b52a095f8d6ff781556eafc81cd1a13e9"
 sha256 = "b39d8d73c1208838a436f2d481ba605b52a095f8d6ff781556eafc81cd1a13e9"
 verbatim = true
 
 [[artifact]]
 id = "sha256-b3b0b1e03637888031b075c4eccc35c5196045cfa28667b666d1ef35d07e22f3.apk"
 version = "4.4.1-r4"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/make-4.4.1-r4.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/b3b0b1e03637888031b075c4eccc35c5196045cfa28667b666d1ef35d07e22f3"
 sha256 = "b3b0b1e03637888031b075c4eccc35c5196045cfa28667b666d1ef35d07e22f3"
 verbatim = true
 
@@ -3842,7 +3849,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-b9963bde5e192348f291e7c16f033435debc6f171365ee5483a22afeffaa3f46.apk"
 version = "1.19-r4"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/popt-1.19-r4.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/b9963bde5e192348f291e7c16f033435debc6f171365ee5483a22afeffaa3f46"
 sha256 = "b9963bde5e192348f291e7c16f033435debc6f171365ee5483a22afeffaa3f46"
 verbatim = true
 
@@ -3870,14 +3877,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-bad50eb26533e2f58e014fbcd3c1744f2fdb79954af6e3c188ccd059251c7790.apk"
 version = "1.26-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gdbm-1.26-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/bad50eb26533e2f58e014fbcd3c1744f2fdb79954af6e3c188ccd059251c7790"
 sha256 = "bad50eb26533e2f58e014fbcd3c1744f2fdb79954af6e3c188ccd059251c7790"
 verbatim = true
 
 [[artifact]]
 id = "sha256-bb008f6d214b6af7576324659856fb63dc8dcb4373f8345ff706388696f1254d.apk"
 version = "20261020-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ca-certificates-bundle-20261020-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/bb008f6d214b6af7576324659856fb63dc8dcb4373f8345ff706388696f1254d"
 sha256 = "bb008f6d214b6af7576324659856fb63dc8dcb4373f8345ff706388696f1254d"
 verbatim = true
 
@@ -3912,7 +3919,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-bcd233f28a6f1c07cd789c47df2234eb35d2bac295aa223ea2ccef17d75ce0f0.apk"
 version = "5.47-r2"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libmagic-5.47-r2.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/bcd233f28a6f1c07cd789c47df2234eb35d2bac295aa223ea2ccef17d75ce0f0"
 sha256 = "bcd233f28a6f1c07cd789c47df2234eb35d2bac295aa223ea2ccef17d75ce0f0"
 verbatim = true
 
@@ -3968,14 +3975,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-be3ac8bc2d0ad391621adad005fd4646e5d17fc0b6c4a056c24b6c0880e3093e.apk"
 version = "2.6.0-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libtool-2.6.0-r1.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/be3ac8bc2d0ad391621adad005fd4646e5d17fc0b6c4a056c24b6c0880e3093e"
 sha256 = "be3ac8bc2d0ad391621adad005fd4646e5d17fc0b6c4a056c24b6c0880e3093e"
 verbatim = true
 
 [[artifact]]
 id = "sha256-beb558251a4fdbf4db63f28aa36be3cda7f93b6381b9e93ae028375fdef11ae4.apk"
 version = "2.12.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/hwloc-2.12.2-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/beb558251a4fdbf4db63f28aa36be3cda7f93b6381b9e93ae028375fdef11ae4"
 sha256 = "beb558251a4fdbf4db63f28aa36be3cda7f93b6381b9e93ae028375fdef11ae4"
 verbatim = true
 
@@ -3989,14 +3996,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-c06d02f68a5071bf1f4cd21fca43834f551044cee87d29cde0900358e1e4a2a6.apk"
 version = "9.11-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/coreutils-sha512sum-9.11-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/c06d02f68a5071bf1f4cd21fca43834f551044cee87d29cde0900358e1e4a2a6"
 sha256 = "c06d02f68a5071bf1f4cd21fca43834f551044cee87d29cde0900358e1e4a2a6"
 verbatim = true
 
 [[artifact]]
 id = "sha256-c0f79c863287c8345026b801e3ba6540c8869ebe26ef0055f8ae85e6954945a3.apk"
 version = "1.2.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/brotli-libs-1.2.1-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/c0f79c863287c8345026b801e3ba6540c8869ebe26ef0055f8ae85e6954945a3"
 sha256 = "c0f79c863287c8345026b801e3ba6540c8869ebe26ef0055f8ae85e6954945a3"
 verbatim = true
 
@@ -4017,7 +4024,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-c2247438e163f1c11646428f07576ceb3cf3167f9a9a5c6526021f778d77adb6.apk"
 version = "1.3.1-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/mpc1-1.3.1-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/c2247438e163f1c11646428f07576ceb3cf3167f9a9a5c6526021f778d77adb6"
 sha256 = "c2247438e163f1c11646428f07576ceb3cf3167f9a9a5c6526021f778d77adb6"
 verbatim = true
 
@@ -4052,7 +4059,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-c32448d77e4b41bc48ffd5bc66ff4ba7a3e17bd4278238d90d6a30f82194cf49.apk"
 version = "5.8.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/xz-libs-5.8.4-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/c32448d77e4b41bc48ffd5bc66ff4ba7a3e17bd4278238d90d6a30f82194cf49"
 sha256 = "c32448d77e4b41bc48ffd5bc66ff4ba7a3e17bd4278238d90d6a30f82194cf49"
 verbatim = true
 
@@ -4073,7 +4080,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-c4535f3f0dc6fd4d80efa7ff2a7a72a2d3f8dae31e2587c0785cc3243889cdf2.apk"
 version = "7.0.0-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/linux-headers-7.0.0-r1.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/c4535f3f0dc6fd4d80efa7ff2a7a72a2d3f8dae31e2587c0785cc3243889cdf2"
 sha256 = "c4535f3f0dc6fd4d80efa7ff2a7a72a2d3f8dae31e2587c0785cc3243889cdf2"
 verbatim = true
 
@@ -4108,7 +4115,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-c5ec550c73dd7b4e81e206fdff3cf4c46b0ae1b29fec1db5cd4e12d88416abbf.apk"
 version = "15.2.0-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libatomic-15.2.0-r5.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/c5ec550c73dd7b4e81e206fdff3cf4c46b0ae1b29fec1db5cd4e12d88416abbf"
 sha256 = "c5ec550c73dd7b4e81e206fdff3cf4c46b0ae1b29fec1db5cd4e12d88416abbf"
 verbatim = true
 
@@ -4143,7 +4150,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-c81f2e580754a6bebb9b3a17034082d35cfa275723d5a27c47e8bfdfab18aca7.apk"
 version = "1.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/zlib-1.4-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/c81f2e580754a6bebb9b3a17034082d35cfa275723d5a27c47e8bfdfab18aca7"
 sha256 = "c81f2e580754a6bebb9b3a17034082d35cfa275723d5a27c47e8bfdfab18aca7"
 verbatim = true
 
@@ -4178,7 +4185,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ca8de7a7469e2a04b9008eb728d6de1a6da691e09e3379d83dfd77bbfce4e3f9.apk"
 version = "20261020-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ca-certificates-20261020-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/ca8de7a7469e2a04b9008eb728d6de1a6da691e09e3379d83dfd77bbfce4e3f9"
 sha256 = "ca8de7a7469e2a04b9008eb728d6de1a6da691e09e3379d83dfd77bbfce4e3f9"
 verbatim = true
 
@@ -4206,7 +4213,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-cc04ffc0d1bb7df029a90b629f92cf034eacae390f940690c60cb0bfe2a569b6.apk"
 version = "9.11-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/coreutils-fmt-9.11-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/cc04ffc0d1bb7df029a90b629f92cf034eacae390f940690c60cb0bfe2a569b6"
 sha256 = "cc04ffc0d1bb7df029a90b629f92cf034eacae390f940690c60cb0bfe2a569b6"
 verbatim = true
 
@@ -4234,7 +4241,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ce83be6d0bd10584a53c3a5868cc1595ce5f0f8e0b621f8f7f70b6144e521fc9.apk"
 version = "6.6_p20260516-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ncurses-terminfo-base-6.6_p20260516-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/ce83be6d0bd10584a53c3a5868cc1595ce5f0f8e0b621f8f7f70b6144e521fc9"
 sha256 = "ce83be6d0bd10584a53c3a5868cc1595ce5f0f8e0b621f8f7f70b6144e521fc9"
 verbatim = true
 
@@ -4248,7 +4255,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-cedfffac29ac56c71691d683fed63e9fb9ea7fbf52834956ca5156ff85f2b652.apk"
 version = "15.2.0-r9"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/libgcc-static-15.2.0-r9.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/cedfffac29ac56c71691d683fed63e9fb9ea7fbf52834956ca5156ff85f2b652"
 sha256 = "cedfffac29ac56c71691d683fed63e9fb9ea7fbf52834956ca5156ff85f2b652"
 verbatim = true
 
@@ -4269,7 +4276,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-cf8caa8a88bc4ce9d9e395567fefaf9ef7fbd55c50ae6155b35c1b58f3755023.apk"
 version = "6.6_p20260516-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libncursesw-6.6_p20260516-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/cf8caa8a88bc4ce9d9e395567fefaf9ef7fbd55c50ae6155b35c1b58f3755023"
 sha256 = "cf8caa8a88bc4ce9d9e395567fefaf9ef7fbd55c50ae6155b35c1b58f3755023"
 verbatim = true
 
@@ -4290,7 +4297,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d02ffda4510652f89c5fb89cd2e7ff721afb0c74e7d75476ad60bebe7ac0ae20.apk"
 version = "2.3.8-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libidn2-2.3.8-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/d02ffda4510652f89c5fb89cd2e7ff721afb0c74e7d75476ad60bebe7ac0ae20"
 sha256 = "d02ffda4510652f89c5fb89cd2e7ff721afb0c74e7d75476ad60bebe7ac0ae20"
 verbatim = true
 
@@ -4318,7 +4325,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d1d482472ed91240731c60dbae8176bc1e32e1dfb694856da6759f6d32716325.apk"
 version = "15.2.0-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gcc-15.2.0-r5.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/d1d482472ed91240731c60dbae8176bc1e32e1dfb694856da6759f6d32716325"
 sha256 = "d1d482472ed91240731c60dbae8176bc1e32e1dfb694856da6759f6d32716325"
 verbatim = true
 
@@ -4339,7 +4346,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d3baf0e901f9ef6d535dc3dbd8c464b8e70d047fc4e9ef04708f5c00733b5fbd.apk"
 version = "6.19-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/strace-6.19-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/d3baf0e901f9ef6d535dc3dbd8c464b8e70d047fc4e9ef04708f5c00733b5fbd"
 sha256 = "d3baf0e901f9ef6d535dc3dbd8c464b8e70d047fc4e9ef04708f5c00733b5fbd"
 verbatim = true
 
@@ -4423,7 +4430,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d61656e81116040ebac0bc8d9046a3ba97f01a00ee085809103576e8a437468f.apk"
 version = "7.0.0-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/linux-headers-7.0.0-r1.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/d61656e81116040ebac0bc8d9046a3ba97f01a00ee085809103576e8a437468f"
 sha256 = "d61656e81116040ebac0bc8d9046a3ba97f01a00ee085809103576e8a437468f"
 verbatim = true
 
@@ -4437,7 +4444,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d64eeddb867cdb678944535e1e56d0438a9ca5114344cbf624abae31519f2afd.apk"
 version = "2.54.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/git-init-template-2.54.1-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/d64eeddb867cdb678944535e1e56d0438a9ca5114344cbf624abae31519f2afd"
 sha256 = "d64eeddb867cdb678944535e1e56d0438a9ca5114344cbf624abae31519f2afd"
 verbatim = true
 
@@ -4465,7 +4472,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-da2afccec5890bf43a38973209ce60bc029d9aabdf06c91b651e7eb87652c7b0.apk"
 version = "6.6_p20261114-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/libpanelw-6.6_p20261114-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/da2afccec5890bf43a38973209ce60bc029d9aabdf06c91b651e7eb87652c7b0"
 sha256 = "da2afccec5890bf43a38973209ce60bc029d9aabdf06c91b651e7eb87652c7b0"
 verbatim = true
 
@@ -4479,7 +4486,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-dac9a6bc36a5287d7c00b1076294edc73bb162fbff0e4802c0021c1db6ca7981.apk"
 version = "9.11-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/coreutils-env-9.11-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/dac9a6bc36a5287d7c00b1076294edc73bb162fbff0e4802c0021c1db6ca7981"
 sha256 = "dac9a6bc36a5287d7c00b1076294edc73bb162fbff0e4802c0021c1db6ca7981"
 verbatim = true
 
@@ -4535,14 +4542,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-dea581aa578a4197acaa88d71b05ae2580f4ce7aafd3b120e848991e05fee75f.apk"
 version = "2.54.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/git-perl-2.54.1-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/dea581aa578a4197acaa88d71b05ae2580f4ce7aafd3b120e848991e05fee75f"
 sha256 = "dea581aa578a4197acaa88d71b05ae2580f4ce7aafd3b120e848991e05fee75f"
 verbatim = true
 
 [[artifact]]
 id = "sha256-dec15bdd29b6ec7fc22aee43bac153a22e6b132c599e5e5d9ccd0d159eae764f.apk"
 version = "22.1.3-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/llvm22-libs-22.1.3-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/dec15bdd29b6ec7fc22aee43bac153a22e6b132c599e5e5d9ccd0d159eae764f"
 sha256 = "dec15bdd29b6ec7fc22aee43bac153a22e6b132c599e5e5d9ccd0d159eae764f"
 verbatim = true
 
@@ -4563,7 +4570,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e0c546b9461bdce206a90bc720cb69aa4628b5a5b8d908c3e5084e00f28f6a9d.apk"
 version = "6.6_p20260516-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/ncurses-terminfo-base-6.6_p20260516-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/e0c546b9461bdce206a90bc720cb69aa4628b5a5b8d908c3e5084e00f28f6a9d"
 sha256 = "e0c546b9461bdce206a90bc720cb69aa4628b5a5b8d908c3e5084e00f28f6a9d"
 verbatim = true
 
@@ -4584,21 +4591,21 @@ verbatim = true
 [[artifact]]
 id = "sha256-e142255d0fa397f14318996bc10378093dcc069dc3dd1b6818c8f28a789c21da.apk"
 version = "1.2.6-r3"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/musl-1.2.6-r3.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/e142255d0fa397f14318996bc10378093dcc069dc3dd1b6818c8f28a789c21da"
 sha256 = "e142255d0fa397f14318996bc10378093dcc069dc3dd1b6818c8f28a789c21da"
 verbatim = true
 
 [[artifact]]
 id = "sha256-e163b45e0fae7b50f4abec37833a729453cea38a5d74c9ed1bdb04a475eeba70.apk"
 version = "1.4.20-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/m4-1.4.20-r1.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/e163b45e0fae7b50f4abec37833a729453cea38a5d74c9ed1bdb04a475eeba70"
 sha256 = "e163b45e0fae7b50f4abec37833a729453cea38a5d74c9ed1bdb04a475eeba70"
 verbatim = true
 
 [[artifact]]
 id = "sha256-e1cc3b757cf44a38f6b160cb714bf570bc28eca11cd1ba8e8b0b54eab4837ffb.apk"
 version = "0.195-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libdw-0.195-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/e1cc3b757cf44a38f6b160cb714bf570bc28eca11cd1ba8e8b0b54eab4837ffb"
 sha256 = "e1cc3b757cf44a38f6b160cb714bf570bc28eca11cd1ba8e8b0b54eab4837ffb"
 verbatim = true
 
@@ -4661,7 +4668,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e4b345c0bb2f26f281ec4c05936a535e616618aff8577116ce8c64be976fabdc.apk"
 version = "3.14.10-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/python3-pyc-3.14.10-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/e4b345c0bb2f26f281ec4c05936a535e616618aff8577116ce8c64be976fabdc"
 sha256 = "e4b345c0bb2f26f281ec4c05936a535e616618aff8577116ce8c64be976fabdc"
 verbatim = true
 
@@ -4689,7 +4696,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e578a140670e4cf9816117b0c2063632bf3754ecbe8fa593a7fd2b4039372bf0.apk"
 version = "1.37.0-r31"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ssl_client-1.37.0-r31.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/e578a140670e4cf9816117b0c2063632bf3754ecbe8fa593a7fd2b4039372bf0"
 sha256 = "e578a140670e4cf9816117b0c2063632bf3754ecbe8fa593a7fd2b4039372bf0"
 verbatim = true
 
@@ -4710,7 +4717,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e67afa2053e54794f80d4cde76f5a1003413f0f6a6bc4f4b8e3f1ea8ba70ed04.apk"
 version = "2.56.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/git-2.56.1-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/e67afa2053e54794f80d4cde76f5a1003413f0f6a6bc4f4b8e3f1ea8ba70ed04"
 sha256 = "e67afa2053e54794f80d4cde76f5a1003413f0f6a6bc4f4b8e3f1ea8ba70ed04"
 verbatim = true
 
@@ -4731,14 +4738,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-e7204aad00e31d544e0a34eac5a7eb7d3586d2b7b22afd6e5907189c4e0337cc.apk"
 version = "15.2.0-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libgomp-15.2.0-r5.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/e7204aad00e31d544e0a34eac5a7eb7d3586d2b7b22afd6e5907189c4e0337cc"
 sha256 = "e7204aad00e31d544e0a34eac5a7eb7d3586d2b7b22afd6e5907189c4e0337cc"
 verbatim = true
 
 [[artifact]]
 id = "sha256-e7af9728c48ab77f0dc49bb58f5cc04a245537a70ec5581ede4007143137f325.apk"
 version = "0.18.0-r3"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/patchelf-0.18.0-r3.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/e7af9728c48ab77f0dc49bb58f5cc04a245537a70ec5581ede4007143137f325"
 sha256 = "e7af9728c48ab77f0dc49bb58f5cc04a245537a70ec5581ede4007143137f325"
 verbatim = true
 
@@ -4752,7 +4759,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e7e7408ea787ed06d00159b0ff1f9b65a63cf634f36d9e0fa7512ce2c489a503.apk"
 version = "2.10.0-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libexpat-2.10.0-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/e7e7408ea787ed06d00159b0ff1f9b65a63cf634f36d9e0fa7512ce2c489a503"
 sha256 = "e7e7408ea787ed06d00159b0ff1f9b65a63cf634f36d9e0fa7512ce2c489a503"
 verbatim = true
 
@@ -4836,7 +4843,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ec665a344b6e887f00f0a47015cc732c3a281b69e84641dc8662ea234fde6cdb.apk"
 version = "0.21.5-r3"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libpsl-0.21.5-r3.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/ec665a344b6e887f00f0a47015cc732c3a281b69e84641dc8662ea234fde6cdb"
 sha256 = "ec665a344b6e887f00f0a47015cc732c3a281b69e84641dc8662ea234fde6cdb"
 verbatim = true
 
@@ -4871,7 +4878,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-edc621b9a75a13b0f4f9e8d483a140760a578059453744b27b95353e0c472825.apk"
 version = "1.18.1-r1"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/automake-1.18.1-r1.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/edc621b9a75a13b0f4f9e8d483a140760a578059453744b27b95353e0c472825"
 sha256 = "edc621b9a75a13b0f4f9e8d483a140760a578059453744b27b95353e0c472825"
 verbatim = true
 
@@ -4899,7 +4906,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ef3b6796669607e420331b932dcf4a9dc0a399c64263be724a0621c3094ce6fb.apk"
 version = "3.12-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/diffutils-3.12-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/ef3b6796669607e420331b932dcf4a9dc0a399c64263be724a0621c3094ce6fb"
 sha256 = "ef3b6796669607e420331b932dcf4a9dc0a399c64263be724a0621c3094ce6fb"
 verbatim = true
 
@@ -4934,14 +4941,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-f0c4014eb2f10308dcdfd84cd49c121673c7b78cb8182b6e7a1388d8ae112a3b.apk"
 version = "1.70.0-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/x86_64/nghttp2-libs-1.70.0-r0.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/f0c4014eb2f10308dcdfd84cd49c121673c7b78cb8182b6e7a1388d8ae112a3b"
 sha256 = "f0c4014eb2f10308dcdfd84cd49c121673c7b78cb8182b6e7a1388d8ae112a3b"
 verbatim = true
 
 [[artifact]]
 id = "sha256-f0ddc43b1804ea16d14316e19714d06f02befd456b56b24210d1e2120adcc1b8.apk"
 version = "3.14.10-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/python3-pycache-pyc0-3.14.10-r1.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/f0ddc43b1804ea16d14316e19714d06f02befd456b56b24210d1e2120adcc1b8"
 sha256 = "f0ddc43b1804ea16d14316e19714d06f02befd456b56b24210d1e2120adcc1b8"
 verbatim = true
 
@@ -5074,7 +5081,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-f802b9d5a329c216f02e73607cb8f662c434767e41686367ac0afcf6d0d45d64.apk"
 version = "1.2.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/brotli-libs-1.2.1-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/f802b9d5a329c216f02e73607cb8f662c434767e41686367ac0afcf6d0d45d64"
 sha256 = "f802b9d5a329c216f02e73607cb8f662c434767e41686367ac0afcf6d0d45d64"
 verbatim = true
 
@@ -5123,7 +5130,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-fa8966ff46d2f7bfcd4af342d7967dc56ec2228b86cadedf9ebe65ce14c1895b.apk"
 version = "2.54.1-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/perl-git-2.54.1-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/fa8966ff46d2f7bfcd4af342d7967dc56ec2228b86cadedf9ebe65ce14c1895b"
 sha256 = "fa8966ff46d2f7bfcd4af342d7967dc56ec2228b86cadedf9ebe65ce14c1895b"
 verbatim = true
 
@@ -5137,7 +5144,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-fb1ccc520c2e80cb1d3b739500826cedf4b35b8a43ff78aa683c6f6bd48dd3e5.apk"
 version = "5.47-r2"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/file-5.47-r2.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/fb1ccc520c2e80cb1d3b739500826cedf4b35b8a43ff78aa683c6f6bd48dd3e5"
 sha256 = "fb1ccc520c2e80cb1d3b739500826cedf4b35b8a43ff78aa683c6f6bd48dd3e5"
 verbatim = true
 
@@ -5158,7 +5165,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-fbc673dd4057cec92532f9ae70fa1304ae56e3bc320b9fbbc54a99627b83be80.apk"
 version = "22.1.3-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/clang22-libs-22.1.3-r2.apk"
+url = "https://oci-blobs.17166969.xyz/sha256/fbc673dd4057cec92532f9ae70fa1304ae56e3bc320b9fbbc54a99627b83be80"
 sha256 = "fbc673dd4057cec92532f9ae70fa1304ae56e3bc320b9fbbc54a99627b83be80"
 verbatim = true
 
@@ -5214,7 +5221,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-fed8458b0f186e7d335ba939d094597a73302eb58c58114810193d8681935948.apk"
 version = "2.73-r0"
-url = "https://cdn.alpinelinux.org/alpine/v3.24/main/aarch64/autoconf-2.73-r0.apk"
+url = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/fed8458b0f186e7d335ba939d094597a73302eb58c58114810193d8681935948"
 sha256 = "fed8458b0f186e7d335ba939d094597a73302eb58c58114810193d8681935948"
 verbatim = true
 

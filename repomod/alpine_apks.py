@@ -5,11 +5,12 @@ SHA-256 disappears when its package is rebuilt. Every pin found in a checkout's 
 becomes a verbatim entry in `mirror/manifest.toml`, addressed by its SHA-256, so the
 mirrored copy has the pinned bytes and its URL follows from the pin alone.
 
-Each entry is fetched from the first source that still serves it: the pinned CDN URL, then the
-artifact mirror itself (so a pin keeps its entry after Alpine retires it), then the fleet's
-digest-named input stores (the OCI blob origin and the python-build and crabc input releases),
-which hold some APKs under the same SHA-256. A pin no source serves is reported as
-lost: the lock that holds it is already unbuildable and must be relocked.
+Each entry is fetched from the first source that serves it: the artifact mirror itself, then the
+fleet's digest-named input stores (the OCI blob origin and the python-build and crabc input
+releases), then the pinned CDN URL. Preferring the mirror keeps a published entry stable even
+though Alpine's CDN edges serve a retired revision intermittently after it is deleted. A pin no
+source serves is reported as lost: the lock that holds it is already unbuildable and must be
+relocked.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ END = "# END pinned Alpine APKs"
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _APK_VERSION = re.compile(r"-([0-9][^/-]*-r[0-9]+)\.apk$")
+_APK_URL = re.compile(r"^https://[a-z.-]+/alpine/[A-Za-z0-9._+~/-]+\.apk$")
 _LOCK_PATHSPECS = ("*.json", "*.lock")
 _DIGEST_STORES = (
     "https://oci-blobs.17166969.xyz/sha256/",
@@ -59,7 +61,7 @@ def _upstream_url(url: object, urls: object) -> str | None:
     if isinstance(urls, list):
         candidates.extend(urls)
     for candidate in candidates:
-        if isinstance(candidate, str) and candidate.startswith(ALPINE_CDNS) and candidate.endswith(".apk"):
+        if isinstance(candidate, str) and candidate.startswith(ALPINE_CDNS) and _APK_URL.match(candidate):
             return candidate
     return None
 
@@ -82,6 +84,10 @@ def pins_in(value: object) -> Iterator[ApkPin]:
         yield from pins_in(item)
 
 
+class UnreadableLockError(ValueError):
+    """A tracked lock mentions Alpine but cannot be parsed, so its pins would silently drop."""
+
+
 def pins_in_checkout(root: Path) -> list[ApkPin]:
     found: set[ApkPin] = set()
     for relative in git.tracked_paths(root, _LOCK_PATHSPECS):
@@ -89,8 +95,14 @@ def pins_in_checkout(root: Path) -> list[ApkPin]:
         if path.is_symlink() or not path.is_file():
             continue
         try:
-            document = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, json.JSONDecodeError):
+            data = path.read_bytes()
+        except OSError as error:
+            raise UnreadableLockError(f"{path}: {error}") from error
+        try:
+            document = json.loads(data.decode("utf-8"))
+        except (UnicodeError, json.JSONDecodeError) as error:
+            if b"alpinelinux.org" in data:
+                raise UnreadableLockError(f"{path}: not valid UTF-8 JSON ({error})") from error
             continue
         found.update(pins_in(document))
     return sorted(found)
@@ -108,7 +120,7 @@ def collect(roots: Iterable[Path]) -> list[ApkPin]:
 
 
 def sources(pin: ApkPin, mirror: str) -> tuple[str, ...]:
-    return (pin.url, pin.mirror_url(mirror), *(f"{store}{pin.sha256}" for store in _DIGEST_STORES))
+    return (pin.mirror_url(mirror), *(f"{store}{pin.sha256}" for store in _DIGEST_STORES), pin.url)
 
 
 def serves(url: str) -> bool:
@@ -132,8 +144,11 @@ def resolve(
         return next((url for url in sources(pin, mirror) if available(url)), None)
 
     pins = list(pins)
-    with ThreadPoolExecutor(max_workers=16) as pool:
+    pool = ThreadPoolExecutor(max_workers=16)
+    try:
         found = list(pool.map(first, pins))
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
     resolved = [(pin, url) for pin, url in zip(pins, found, strict=True) if url is not None]
     lost = [pin for pin, url in zip(pins, found, strict=True) if url is None]
     return resolved, lost
