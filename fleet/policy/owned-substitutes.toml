@@ -240,6 +240,18 @@ reassess = "When the fork adds benchmarks of its own, or upstream adopts rustybe
 reason = "Effectively upstream fork whose inherited build must stay unchanged: Dockerfile.builder's toolchain is upstream's, and moving it to the owned clang would widen the fork's diff without a fleet consumer."
 reassess = "When the fork builds its own release artifacts with that image."
 
+[exempt."joshuarli/syncthing".producers."laputa-systems/git-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: Dockerfile.builder is upstream's glibc golang image, and moving its git to the owned release would widen the fork's diff without a fleet consumer."
+reassess = "When the fork builds its own release artifacts with that image."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/git-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the devcontainer and Dockerfile.antithesis are upstream's Debian images, and moving their git to the owned release would widen the fork's diff without a fleet consumer."
+reassess = "When the fork builds its own release artifacts with those images."
+
+[exempt."laputa-systems/asterinas".producers."laputa-systems/git-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the OSDK development image's apt toolchain is upstream's, and moving its git to the owned release would widen the fork's diff without a fleet consumer."
+reassess = "When the fork builds its own release artifacts with that image."
+
 [exempt."laputa-systems/asterinas".producers."laputa-systems/llvm-prebuilt-musl"]
 reason = "Effectively upstream fork whose inherited build must stay unchanged: the OSDK development image's toolchain is upstream's, and moving it to the owned clang would widen the fork's diff without a fleet consumer."
 reassess = "When the fork builds its own release artifacts with that image."
