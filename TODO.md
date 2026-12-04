@@ -112,15 +112,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-142 · P2 · Inventory extraction errors block four repositories in upgrade ordering
-
-- **Area:** dependency inventory
-- **Where:** fleet/dependencies/v1/; repomod/dependencies/adapters/python.py, cargo.py, javascript.py
-- **Problem:** The committed upgrade graph reports extraction errors for four repositories. Big-pile-of-zig has 28 errors beginning with pip hash options in its WebSocket tests. The rg fork and Asterinas each have a Cargo manifest and lock mismatch in a fuzz or template tree. Turso has 77 extraction errors beginning in its benchmark package-lock. The catalog now excludes Aincrad2, so its earlier npm parse finding is unverified at the current tip.
-- **Recommendation:** Accept pip hash options. Represent fuzz and template lock mismatches as coverage gaps when those manifests are outside the build. Fix the unresolved Turso package-lock errors. Recheck Aincrad2's lock before returning it to the managed fleet.
-- **Fix with:** root-cause
-- **Effort:** M
-
 ### STUF-147 · P2 · Finish the live native host naming cutover
 
 - **Area:** Native host · naming
@@ -137,15 +128,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The deterministic workflow-pin sweep cannot finish several fork repositories because their workflows use actions with no approved catalog entry or require cross-major replacements: hickory-dns uses baptiste0928/cargo-install and codecov/codecov-action; leveldb-rs uses deprecated actions-rs/toolchain and actions-rs/cargo with actions/checkout v2; rg uses azure/login, azure/trusted-signing-action, actions/attest-build-provenance, and older artifact action majors; buildlib uses cachix, nix, and Slack actions. Repomod correctly refuses to invent pins or perform unapproved major migrations, and coexistence of those manual findings currently prevents a partial pin PR.
 - **Recommendation:** Decide each action's owner-approved disposition: approve exact pins, replace the action with an already approved owned/approved alternative, or record an exemption. After the policy exists, rerun the deterministic fixer; consider separately whether repomod should publish partial pin fixes when only manual unpinned actions remain.
 - **Fix with:** gardening
-- **Effort:** M
-
-### STUF-152 · P2 · Keep transient registry URLs out of native Cargo package locks
-
-- **Area:** Cargo publication
-- **Where:** crates/stuff/src/publish/cargo/run.rs (CargoPublishCommand::run); fleet Cargo generation 64957aea0151a4b0fa2e5f1b
-- **Problem:** The private laputa-rustls-graviola 0.4.0 archive differs from the qualified crates.io archive solely in Cargo.lock. Its laputa-graviola entry names the publisher’s ephemeral loopback sparse index. Packing the dependency and dependent in one publication can therefore vary the archive checksum and leave a standalone lock referencing an unavailable server.
-- **Recommendation:** Add a two-crate publication regression with a path dependency carrying a registry version. Produce a package lock with a stable consumer-visible source and verify the resulting archive bytes across two fresh fixture servers. Preserve existing immutable records.
-- **Fix with:** root-cause
 - **Effort:** M
 
 ### STUF-153 · P2 · PyPI mirror cannot serve packages without musl or cp315 wheels
@@ -184,14 +166,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-98 · P3 · Deslop deploy/: maintenance scripts
+### STUF-98 · P3 · Decide fate of unwired deploy/ scripts
 
 - **Area:** Needs owner · deploy
 - **Where:** deploy/ maintenance scripts, store helpers and smoke checks
-- **Problem:** Deferred: the generic maintenance scripts (R2 pull, put and gc, store copy, fake S3, smoke checks) share one tree and have no diagnosis.
-- **Recommendation:** Diagnose first, then Types, Tests and Dead code; accept with `make test-r2`, `make test-publish-lock`, `make test-store-copy`, `make pipecheck`; live checks (`make test-r2-live`, `make smoke-deployed`, deployments) stay opt-in.
+- **Problem:** The R2, store-copy and fake S3 helpers were deslopped (shared loader, typed fixtures, pinned helper tests); three scripts still have no caller in the Makefile, docs or CI and need an owner decision: deploy/test-oci-import.sh, deploy/test-oci-stuff.sh, and deploy/ingest-npm-fleet.sh with deploy/npm-fleet.txt (superseded by fleet-ingest.sh --npm?).
+- **Recommendation:** Wire each into a make target or delete it; confirm with the owner first. make test-r2-live and make smoke-deployed remain opt-in and unrun.
 - **Fix with:** deslop
-- **Effort:** L
+- **Effort:** S
 
 ### STUF-115 · P3 · Verify repomod mutation scope beyond the six protected decisions
 
@@ -245,5 +227,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The provenance-verified macOS installation exited 2 for bctl --version in a pseudoterminal and under capture. The producer's backlog tool rejects the existing Status field in BCTL-44, so this finding is recorded here.
 - **Recommendation:** Implement both `--version` and the `version` subcommand. Show the same maintainer footer once in both terminal responses. Preserve the existing redirected and structured version formats. Keep `-v` as an alias only where it already means version, and preserve verbose or other meanings elsewhere. Test both required forms on a PTY and under capture. Move the record to the producer backlog when it validates.
 - **Fix with:** none
+- **Effort:** S
+
+### STUF-142 · P3 · Aincrad2 lock is unverified after inventory extraction fixes
+
+- **Area:** dependency inventory
+- **Where:** fleet/dependencies/v1/; joshuarli/aincrad2
+- **Problem:** The extraction errors for big-pile-of-zig (pip hash options), the rg fork and Asterinas (fuzz and template lock mismatches), and Turso (package-lock links, omitted optional dependencies, uv workspace members) are fixed and those four repositories are now partial, so upgrade ordering no longer skips them. The catalog excludes Aincrad2, so its stale failed inventory entry (npm package-lock parse errors at an old tip) is unverified.
+- **Recommendation:** Recheck Aincrad2's package-lock and its inventory entry before returning it to the managed fleet, then close this ticket.
+- **Fix with:** root-cause
 - **Effort:** S
 

@@ -551,13 +551,22 @@ def _project_plan(
         consuming = lock is not None
     own = _own_package(lock, manifest) if lock is not None else None
     if lock is not None and manifest.dependencies and own is None:
-        issues.append(
-            Issue(
-                CoverageKind.LOCK_MISMATCH,
-                f"{lock.path} has no package entry for {manifest.package} {manifest.version}",
-                path=manifest.path,
+        if _template_package(manifest):
+            issues.append(
+                Issue(
+                    CoverageKind.DYNAMIC_VALUE,
+                    f"package name {manifest.package} is a template placeholder",
+                    path=manifest.path,
+                )
             )
-        )
+        else:
+            issues.append(
+                _lock_mismatch(
+                    manifest,
+                    f"{lock.path} has no package entry for {manifest.package} {manifest.version}",
+                    None,
+                )
+            )
     if lock is None and manifest.dependencies and not _cargo_fuzz(manifest):
         issues.append(
             Issue(
@@ -600,11 +609,10 @@ def _project_plan(
                 )
                 continue
             issues.append(
-                Issue(
-                    CoverageKind.LOCK_MISMATCH,
+                _lock_mismatch(
+                    manifest,
                     f"{declaration.package} is not resolved in {lock.path}",
-                    path=manifest.path,
-                    locator=declaration.locator,
+                    declaration.locator,
                 )
             )
             resolved.append(_ResolvedDeclaration(declaration, None, Resolution.UNKNOWN, None))
@@ -640,6 +648,20 @@ def _consuming_lock(manifest: _Manifest, locks: Mapping[str, _Lock]) -> _Lock | 
             ):
                 return lock
     return None
+
+
+def _lock_mismatch(manifest: _Manifest, message: str, locator: str | None) -> Issue:
+    # A cargo-fuzz harness is outside the build, so a stale lock is a coverage gap, not an error.
+    kind = CoverageKind.MISSING_LOCK if _cargo_fuzz(manifest) else CoverageKind.LOCK_MISMATCH
+    return Issue(kind, message, path=manifest.path, locator=locator)
+
+
+_CARGO_PACKAGE_NAME = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def _template_package(manifest: _Manifest) -> bool:
+    """A manifest whose package name is a placeholder cannot appear in any lock."""
+    return manifest.package is not None and _CARGO_PACKAGE_NAME.fullmatch(manifest.package) is None
 
 
 def _cargo_fuzz(manifest: _Manifest) -> bool:

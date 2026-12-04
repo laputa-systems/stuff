@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 import contextlib
 import hashlib
-import importlib.util
 import io
 import json
 import os
@@ -9,10 +8,9 @@ import pathlib
 import tempfile
 import unittest
 
-SCRIPT = pathlib.Path(__file__).with_name("r2-pull.py")
-spec = importlib.util.spec_from_file_location("r2_pull", SCRIPT)
-pull = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(pull)
+from r2_common import load_sibling
+
+pull = load_sibling("r2_pull", "r2-pull.py")
 
 FAKE_CF = """#!/bin/sh
 exec cat "$FAKE_OBJECT"

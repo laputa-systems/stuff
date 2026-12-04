@@ -105,7 +105,7 @@ nanoshop = { gap = "shop operator CLI help has no owned-tool footer" }
 [producers."joshuarli/obscura"]
 
 [producers."joshuarli/obscura".commands]
-obscura-print = { gap = "image rendering CLI help has no owned-tool footer" }
+obscura-print = { help = { source = "engine/print/src/help.txt", test = "engine/print/tests/cli_help.rs" } }
 
 [producers."joshuarli/pi-build"]
 
@@ -115,18 +115,17 @@ pi = { help = { source = "overlays/pi-cli/help.mjs", test = "tests/pi-help.test.
 [producers."joshuarli/play"]
 
 [producers."joshuarli/play".commands]
-player = { gap = "primary help does not print the owned-tool footer yet" }
+player = { help = { source = "crates/player-app/src/options.rs", test = "tests/harness.py" } }
 
 [producers."joshuarli/shadowdriver"]
 
 [producers."joshuarli/shadowdriver".commands]
-grab = { gap = "site archive CLI help has no owned-tool footer" }
-ig = { gap = "archive CLI help has no owned-tool footer" }
+grab = { help = { source = "grab/src/grab/help.py", test = "grab/tests/test_help.py" } }
 
 [producers."joshuarli/stonks"]
 
 [producers."joshuarli/stonks".commands]
-stonks = { gap = "primary help does not print the owned-tool footer yet" }
+stonks = { help = { source = "src/cli/command.rs", test = "tests/cli.rs" } }
 
 [producers."joshuarli/shck"]
 
@@ -434,7 +433,7 @@ cargo-mutants = { gap = "unmodified upstream fork; help has no owned-tool footer
 upstream = "ccache/ccache"
 
 [producers."laputa-systems/ccache".commands]
-ccache = { gap = "unmodified upstream fork; help has no owned-tool footer" }
+ccache = { help = { source = "src/ccache/core/mainoptions.cpp", test = "test/suites/owned_help.bash" } }
 
 [producers."laputa-systems/voxl"]
 upstream = "tembo/voxl"

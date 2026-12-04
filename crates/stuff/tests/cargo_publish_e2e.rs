@@ -660,3 +660,68 @@ fn a_rerun_completes_the_crates_a_failed_run_left_unpromoted() {
         ]
     );
 }
+
+fn native_archive(state_dir: &Path, name: &str, vers: &str) -> Vec<u8> {
+    let record = state_dir.join("native").join(name).join(format!("{vers}.json"));
+    let value: Value = deser_json::from_str(
+        &fs::read_to_string(&record)
+            .unwrap_or_else(|error| panic!("read {}: {error}", record.display())),
+    )
+    .expect("native record json");
+    let checksum = value
+        .as_map()
+        .and_then(|map| map.get("checksum"))
+        .and_then(|value| value.as_str())
+        .expect("native record checksum")
+        .to_string();
+    fs::read(state_dir.join("blobs").join(format!("{checksum}.crate")))
+        .expect("read the published archive")
+}
+
+fn packaged_lock(archive: &[u8]) -> String {
+    let mut entries = tar::Archive::new(flate2::read::GzDecoder::new(archive));
+    for entry in entries.entries().expect("read archive entries") {
+        let mut entry = entry.expect("archive entry");
+        let path = entry.path().expect("entry path").into_owned();
+        if path.file_name().is_some_and(|file| file == "Cargo.lock") && path.components().count() == 2 {
+            let mut text = String::new();
+            entry.read_to_string(&mut text).expect("read the packaged lock");
+            return text;
+        }
+    }
+    panic!("the archive has no Cargo.lock");
+}
+
+#[test]
+fn crates_released_together_pack_a_lock_that_names_crates_io_not_the_loopback_index() {
+    let mut archives = Vec::new();
+    for _ in 0..2 {
+        let work = scratch_root();
+        let fake = FakeS3::start_verified();
+        let environment = environment(work.path(), &fake);
+        write_config(work.path());
+        replace_crates_io_with_an_empty_mirror(work.path());
+        let manifest = write_interdependent_workspace(&work.path().join("workspace"));
+        let outcome = stuff::publish::run(interdependent_request(&manifest), &environment)
+            .expect("publish interdependent crates");
+        assert_eq!(outcome.status, Status::Published, "{outcome:?}");
+        archives.push(native_archive(
+            &work.path().join("state/cargo"),
+            "stuff-interdependent-top",
+            "0.1.0",
+        ));
+    }
+
+    let lock = packaged_lock(&archives[0]);
+    assert!(
+        lock.contains(
+            "name = \"stuff-interdependent-base\"\nversion = \"0.1.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n"
+        ),
+        "the packaged lock must name the source the manifest declares:\n{lock}"
+    );
+    assert!(!lock.contains("127.0.0.1"), "the packaged lock names the loopback index:\n{lock}");
+    assert!(
+        archives[0] == archives[1],
+        "packing the same crates against two fresh servers produced different archives"
+    );
+}

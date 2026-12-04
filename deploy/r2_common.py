@@ -14,9 +14,9 @@ import threading
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
+from types import ModuleType
 
 PART_SIZE = 64 * 1024 * 1024
-DEFAULT_SINGLE_PUT_MAX = 300 * 1024 * 1024
 DEFAULT_LIST_PAGE = 1000
 S3_CREDENTIALS = ("R2_S3_ENDPOINT", "R2_S3_ACCESS_KEY_ID", "R2_S3_SECRET_ACCESS_KEY")
 
@@ -26,13 +26,14 @@ def fail(msg):
     sys.exit(1)
 
 
-def load_sibling(name, filename):
+def load_sibling(name: str, filename: str) -> ModuleType:
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), filename)
     spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
 
 
 def mint_s3_credentials(bucket):
@@ -52,10 +53,6 @@ def mint_s3_credentials(bucket):
 
 def list_page():
     return int(os.environ.get("R2_LIST_PAGE", str(DEFAULT_LIST_PAGE)))
-
-
-def single_put_max():
-    return int(os.environ.get("R2_SINGLE_PUT_MAX", str(DEFAULT_SINGLE_PUT_MAX)))
 
 
 def bucket_lock_path(bucket):
