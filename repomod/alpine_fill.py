@@ -30,7 +30,7 @@ from repomod.alpine_repository import ARCHES, REPOSITORIES, AlpineRepository, Ma
 
 ALPINE_CDN = "https://dl-cdn.alpinelinux.org/alpine/"
 
-_INSTALLING = re.compile(r"^\(\d+/\d+\) Installing (\S+) \((\S+)\)$")
+_INSTALLING = re.compile(r"^\( *\d+/(\d+)\) Installing (\S+) \((\S+)\)$")
 _REQUEST = re.compile(r"^@@request (\S+) (\S+)=(\S+)$")
 _DOWNLOAD_ATTEMPTS = 4
 
@@ -116,24 +116,30 @@ def parse_resolution(output: str) -> dict[Request, Plan]:
     results: dict[Request, Plan] = {}
     current: Request | None = None
     plan: list[Pin] = []
+    planned: set[int] = set()
     errors: list[str] = []
     for line in output.splitlines():
         marker = _REQUEST.match(line)
         if marker is not None:
             current = Request(marker.group(1), Pin(marker.group(2), marker.group(3)))
             plan = []
+            planned = set()
             errors = []
             continue
         if current is None:
             continue
         if line == "@@ok":
-            results[current] = tuple(sorted(plan))
+            if planned != {len(plan)}:
+                results[current] = f"apk planned {sorted(planned)} packages but {len(plan)} were read"
+            else:
+                results[current] = tuple(sorted(plan))
             current = None
         elif line == "@@failed":
             results[current] = " ".join(errors) or "apk cannot resolve it"
             current = None
         elif (installing := _INSTALLING.match(line)) is not None:
-            plan.append(Pin(installing.group(1), installing.group(2)))
+            planned.add(int(installing.group(1)))
+            plan.append(Pin(installing.group(2), installing.group(3)))
         elif not line.startswith("WARNING:"):
             errors.append(line.strip())
     return results

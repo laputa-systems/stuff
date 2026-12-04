@@ -118,6 +118,10 @@ def test_resolution_output_maps_each_request_to_its_plan_or_error() -> None:
         "(2/2) Installing make (4.4.1-r4)\n"
         "OK: 877 KiB in 2 packages\n"
         "@@ok\n"
+        "@@request aarch64 make=4.4.1-r4\n"
+        "( 1/10) Installing musl (1.2.6-r3)\n"
+        "(10/10) Installing make (4.4.1-r4)\n"
+        "@@ok\n"
         "@@request x86_64 python3=3.14.10-r1\n"
         "ERROR: unable to select packages:\n"
         "  python3-3.14.10-r2:\n"
@@ -127,6 +131,7 @@ def test_resolution_output_maps_each_request_to_its_plan_or_error() -> None:
     assert alpine_fill.parse_resolution(output) == {
         Request("x86_64", Pin("make", "4.4.1-r4")): (Pin("make", "4.4.1-r4"), Pin("musl", "1.2.6-r3")),
         Request("x86_64", Pin("python3", "3.14.10-r1")): "ERROR: unable to select packages: python3-3.14.10-r2:",
+        Request("aarch64", Pin("make", "4.4.1-r4")): "apk planned [10] packages but 2 were read",
     }
     script = alpine_fill.resolution_script(
         [Request("aarch64", Pin("make", "4.4.1-r4"))], (f"{CDN}main",), "stuff-078fd572.rsa.pub", "PEM\n"
