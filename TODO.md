@@ -148,15 +148,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** gardening
 - **Effort:** M
 
-### STUF-152 · P2 · Keep transient registry URLs out of native Cargo package locks
-
-- **Area:** Cargo publication
-- **Where:** crates/stuff/src/publish/cargo/run.rs (CargoPublishCommand::run); fleet Cargo generation 64957aea0151a4b0fa2e5f1b
-- **Problem:** The private laputa-rustls-graviola 0.4.0 archive differs from the qualified crates.io archive solely in Cargo.lock. Its laputa-graviola entry names the publisher’s ephemeral loopback sparse index. Packing the dependency and dependent in one publication can therefore vary the archive checksum and leave a standalone lock referencing an unavailable server.
-- **Recommendation:** Add a two-crate publication regression with a path dependency carrying a registry version. Produce a package lock with a stable consumer-visible source and verify the resulting archive bytes across two fresh fixture servers. Preserve existing immutable records.
-- **Fix with:** root-cause
-- **Effort:** M
-
 ### STUF-153 · P2 · PyPI mirror cannot serve packages without musl or cp315 wheels
 
 - **Area:** registries · pypi

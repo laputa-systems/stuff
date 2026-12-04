@@ -18,6 +18,7 @@ use sha2::{Digest, Sha256};
 
 use super::adopt::{Record, UpstreamRecord, View, reconstruct_line};
 use super::crate_file::{self, Limits};
+use super::model::CRATES_IO_SOURCE;
 use super::names;
 use super::run::{Begun, Generation, begin, publish_generation, rejection_error};
 use super::store::Store;
@@ -25,7 +26,6 @@ use crate::publish::inventory::library_error;
 use crate::publish::{Environment, Options, Outcome, PublishError};
 
 pub const UPSTREAM_INDEX: &str = "https://index.crates.io/";
-const CRATES_IO_SOURCE: &str = "registry+https://github.com/rust-lang/crates.io-index";
 const SUPPORTED_LOCK_VERSIONS: [u64; 2] = [3, 4];
 const REDIRECTS: usize = 5;
 const DL_PLACEHOLDERS: [&str; 5] = ["{crate}", "{version}", "{prefix}", "{lowerprefix}", "{sha256-checksum}"];
