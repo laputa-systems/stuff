@@ -103,15 +103,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** gardening
 - **Effort:** M
 
-### STUF-153 · P2 · PyPI mirror lacks cp315 wheels for six remaining STUF-153 packages
-
-- **Area:** registries · pypi
-- **Where:** laputa-systems/python-build build/wheels.py, buildsys/wheels.py, wheels/ (the wheel lane, merged in python-build d711ae33; docs/wheels.md); crates/stuff/src/publish/pypi.rs (--built-wheel); repomod/mirror.py
-- **Problem:** The python-build wheel lane (python-build#44) builds cp315 wheels from pinned upstream sdists with the released CPython 3.15.1 and the product toolchain, holds every binary to the target's runtime contract, and runs each wheel on its native target; `stuff publish pypi SPEC --built-wheel PATH` publishes them as mirrored rows. On 2026-12-04 numpy 2.3.5 and pydantic-core 2.46.5 (with pydantic 2.13.5) became served for linux-musl-x86_64, linux-musl-aarch64 and macos-arm64 (pypi generation d7be286f), and a fresh no-cache uv environment on macOS and in Alpine on both musl targets installed and imported them from the mirror alone. llguidance 1.9.1 followed for both musl targets with upstream's abi3 macOS wheel (generation 3088f2dd). Still unmirrored: sentencepiece 0.2.3 (musl targets; macOS is upstream) builds its bundled C++ library with CMake, which the backend toolchain image lacks (the owned cmake-build 4.4.5 release-973009dec3f6 covers all three targets), links `-lgomp -fopenmp` on Linux, a GCC runtime the lane rejects, and needs setuptools on stuff, which STUF-158 blocks. cohere-melody 0.15.3 (all three targets; the latest release) uses pyo3 0.27.2, which predates CPython 3.15. matplotlib 3.11.2 lacks only linux-musl-aarch64; its Meson build downloads its freetype and qhull subprojects at build time. opencv-python 5.1.0.95 (musl targets) is an 83 MB scikit-build/CMake sdist. onnxruntime 1.32.0 has no sdist on PyPI and no cp315 wheel for any target, so the sdist lane cannot build it, and magika 1.0.3 is a pure wheel that requires onnxruntime>=1.24.1 on Python 3.14 and later. markitdown 0.1.9 declares Requires-Python `<3.15,>=3.10`, so no wheel installs on the fleet's 3.15; it is not a wheel gap.
-- **Recommendation:** In the lane, build cohere-melody next with a recipe environment that sets pyo3's `PYO3_USE_ABI3_FORWARD_COMPATIBILITY`; after STUF-158, add the owned CMake as a lane tool and settle sentencepiece's `-lgomp` link (LLVM libomp or an owner-approved patch); pin matplotlib's Meson subprojects for linux-musl-aarch64. onnxruntime and opencv-python need source builds well beyond the sdist lane, so magika and both of them wait on an owner decision or upstream cp315 releases; markitdown waits on an upstream release that admits 3.15 or leaves the consumers' locks. After each publish, rerun `repomod deps mirror` and confirm `pypi: N missing` drops.
-- **Fix with:** none
-- **Effort:** L
-
 ### STUF-154 · P2 · Native Cargo publishes leak the loopback index through registry dependencies
 
 - **Area:** registries · cargo
@@ -120,15 +111,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Serve the registry being published to under its own distinguishable index path, rewrite that source in the packaged Cargo.toml and Cargo.lock to the public registry URL (as STUF-152 did for crates.io patches in lock.rs), and extend the two-server byte-identity regression to a registry dependency.
 - **Fix with:** none
 - **Effort:** M
-
-### STUF-158 · P2 · PyPI mirror rejects pure wheels that bundle Windows launchers
-
-- **Area:** registries · pypi
-- **Where:** crates/mypypi/src/acquire.rs (architecture check over native_architectures_from_bytes, around the `has architectures` rejection)
-- **Problem:** mypypi inspects every member of a wheel whose bytes parse as a native image, including Windows PE files. setuptools 84.2.1 is py3-none-any but ships `setuptools/cli-32.exe` and the other launchers, so `stuff publish pypi pybind11==3.0.4 setuptools==84.2.1 wheel==0.48.0` fails at acquisition with exit 2 (`setuptools/cli-32.exe has architectures ["x86"], expected ["x86_64"]`; dry run and real run on 2026-12-04, nothing promoted). setuptools cannot be mirrored, so no setuptools-based sdist can take its build requirements from stuff; this blocks the python-build wheel lane's sentencepiece build (STUF-153).
-- **Recommendation:** Inspect only the image formats a supported target loads (ELF on Linux, Mach-O on macOS) and ignore PE members, which no supported platform executes; add a regression test with a pure wheel containing a PE launcher, then publish the three build requirements above.
-- **Fix with:** none
-- **Effort:** S
 
 ### STUF-89 · P3 · shadowdriver's ig lacks the design-cli help reference, examples, and footer
 
