@@ -1230,6 +1230,25 @@ def test_sandbox_copy_keeps_packages_named_build_and_drops_build_output(tmp_path
     assert not (tmp_path / "copy" / "target").exists()
 
 
+def test_sandbox_copy_of_a_checkout_skips_everything_git_ignores(tmp_path: Path) -> None:
+    from repomod.rules.audit_upgrades import _copy_tree
+
+    root = repo_root(tmp_path)
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    (root / ".gitignore").write_text("zig-out/\n*.bin\n", encoding="utf-8")
+    (root / "Cargo.toml").write_text('[package]\nname = "demo"\n', encoding="utf-8")
+    subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+    (root / "Cargo.lock").write_text("version = 4\n", encoding="utf-8")
+    (root / "zig-out" / "bin").mkdir(parents=True)
+    (root / "zig-out" / "bin" / "tool").write_bytes(b"x")
+    (root / "blob.bin").write_bytes(b"x")
+    (root / "link").symlink_to("Cargo.toml")
+    _copy_tree(root, tmp_path / "copy")
+    copied = sorted(str(path.relative_to(tmp_path / "copy")) for path in (tmp_path / "copy").rglob("*"))
+    assert copied == [".gitignore", "Cargo.lock", "Cargo.toml", "link"]
+    assert (tmp_path / "copy" / "link").is_symlink()
+
+
 def test_pnpm_workspace_upgrades_recurse_and_plan_member_manifests(tmp_path: Path, monkeypatch) -> None:
     root = repo_root(tmp_path)
     (root / "package.json").write_text('{"name": "root", "private": true}\n', encoding="utf-8")

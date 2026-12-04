@@ -496,7 +496,44 @@ def _ignored_in_copy(directory: str, names: list[str]) -> set[str]:
 
 
 def _copy_tree(root: Path, destination: Path) -> None:
-    shutil.copytree(root, destination, symlinks=True, ignore=_ignored_in_copy)
+    """Copy a checkout's Git-visible files, or the whole tree minus known output outside Git.
+
+    Ignored build output can be far larger than the sources a relock needs, and every
+    sandbox of a mirror run lives until publication.
+    """
+    visible = _git_visible_paths(root)
+    if visible is None:
+        shutil.copytree(root, destination, symlinks=True, ignore=_ignored_in_copy)
+        return
+    destination.mkdir(parents=True, exist_ok=True)
+    for relative in visible:
+        source = root / relative
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if source.is_symlink():
+            os.symlink(os.readlink(source), target)
+        elif source.is_dir():
+            shutil.copytree(source, target, symlinks=True, ignore=_ignored_in_copy)
+        elif source.is_file():
+            shutil.copy2(source, target)
+
+
+def _git_visible_paths(root: Path) -> list[str] | None:
+    """Return tracked and unignored untracked paths when `root` is a work tree's top level."""
+    if not (root / ".git").exists():
+        return None
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            capture_output=True,
+            timeout=120,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    return sorted({entry.decode("utf-8", "surrogateescape") for entry in result.stdout.split(b"\0") if entry})
 
 
 def _sibling_sources(root: Path) -> set[Path]:
