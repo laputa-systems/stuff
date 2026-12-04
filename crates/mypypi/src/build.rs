@@ -6,7 +6,7 @@ use crate::acquire::{
 };
 use crate::error::{Error, Kind, Result, Stage};
 use crate::models::{PackageVersion, Target};
-use crate::platforms::{MACOS_DEPLOYMENT_TARGET, native_architectures_from_bytes, target_python_version};
+use crate::platforms::{MACOS_DEPLOYMENT_TARGET, macos_deployment_target_text, native_architectures_from_bytes, target_python_version};
 use crate::process_policy::{
     redacted_diagnostic, run_capture, scratch_environment, seed_toolchain_home, toolchain_read_roots,
 };
@@ -652,10 +652,7 @@ fn build_source_file(
     })?;
     build_env.remove("MACOSX_DEPLOYMENT_TARGET");
     if target.platform.starts_with("macos-") {
-        build_env.insert(
-            "MACOSX_DEPLOYMENT_TARGET".to_string(),
-            format!("{}.{}", MACOS_DEPLOYMENT_TARGET.0, MACOS_DEPLOYMENT_TARGET.1),
-        );
+        build_env.insert("MACOSX_DEPLOYMENT_TARGET".to_string(), macos_deployment_target_text());
     }
     build_env.insert("UV_CACHE_DIR".to_string(), stage.join("uv-cache").display().to_string());
     if !opts.custom_prebuild.is_empty() {

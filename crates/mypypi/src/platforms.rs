@@ -7,6 +7,11 @@ use std::str::FromStr;
 use std::sync::OnceLock;
 
 pub const MACOS_DEPLOYMENT_TARGET: (u64, u64) = (15, 0);
+
+/// `MACOSX_DEPLOYMENT_TARGET` text for macOS targets.
+pub fn macos_deployment_target_text() -> String {
+    format!("{}.{}", MACOS_DEPLOYMENT_TARGET.0, MACOS_DEPLOYMENT_TARGET.1)
+}
 pub const MUSLLINUX_POLICY: &str = "musllinux_1_2";
 pub const RETIRED_TARGETS: &[&str] = &["macos-x86_64", "linux-x86_64", "linux-aarch64"];
 

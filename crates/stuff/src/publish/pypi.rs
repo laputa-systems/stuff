@@ -171,30 +171,104 @@ fn resolved_catalog(
 ) -> Result<Catalog, PublishError> {
     let staging = Staging::create(cache_dir, "pypi-catalog")?;
     let path = staging.path().join("packages.toml");
-    let mut source = String::new();
-    let mut requirements = Vec::with_capacity(specs.len());
-    for spec in specs {
-        source.push_str("[[packages]]\n");
-        source.push_str(&format!("name = \"{}\"\n", toml_string(&spec.name)));
-        source.push_str(&format!("version = \"{}\"\n", toml_string(&spec.version)));
-        requirements.push(format!("{}=={}", spec.name, spec.version));
-    }
-    std::fs::write(&path, source).map_err(|error| {
+    std::fs::write(&path, root_catalog_source(specs)).map_err(|error| {
         PublishError::Config(format!("could not write {}: {error}", path.display()))
     })?;
-    mypypi::add::add_packages(
-        &path,
-        &requirements,
-        &settings.targets(),
-        &mypypi::platforms::python_binary(),
-    )
-    .map_err(map_mypypi)?;
+    for group in resolution_groups(specs, &settings.targets()) {
+        mypypi::add::add_packages(
+            &path,
+            &group.requirements,
+            &group.targets,
+            &mypypi::platforms::python_binary(),
+        )
+        .map_err(map_mypypi)?;
+    }
     let text = std::fs::read_to_string(&path).map_err(|error| {
         PublishError::Config(format!("could not read {}: {error}", path.display()))
     })?;
     let mut catalog = parse_catalog(&text).map_err(map_mypypi)?;
     with_undeclared_imports(&mut catalog);
     Ok(catalog)
+}
+
+/// Packages whose upstream wheels exist only for some supported targets, with the targets they
+/// are published for and the reason. Listed packages are resolved, acquired and published for
+/// those targets alone, so the publish no longer fails for the targets upstream never supports.
+/// The restriction applies to every version: a package belongs here because of what it is, not
+/// because of one release. A package that requires a listed one needs its own row, since
+/// resolving it for a target the dependency lacks fails the same way.
+const PLATFORM_RESTRICTIONS: &[(&str, &[&str], &str)] = &[
+    (
+        "mlx",
+        &["macos-arm64"],
+        "MLX is Apple's Metal array framework; upstream ships macOS arm64 wheels and glibc-only Linux wheels, never musl",
+    ),
+    (
+        "mlx-metal",
+        &["macos-arm64"],
+        "the Metal kernels for MLX exist only as macOS arm64 wheels",
+    ),
+    (
+        "mlx-audio",
+        &["macos-arm64"],
+        "requires mlx, which upstream does not ship for musl Linux",
+    ),
+];
+
+fn platform_restriction(package: &str) -> Option<&'static [&'static str]> {
+    PLATFORM_RESTRICTIONS
+        .iter()
+        .find(|(name, _, _)| *name == package)
+        .map(|(_, platforms, _)| *platforms)
+}
+
+/// The catalog before resolution: one entry per requested package, restricted where the table
+/// says so. Dependencies are added by `add_packages`.
+fn root_catalog_source(specs: &[PypiSpec]) -> String {
+    let mut source = String::new();
+    for spec in specs {
+        source.push_str("[[packages]]\n");
+        source.push_str(&format!("name = \"{}\"\n", toml_string(&spec.name)));
+        source.push_str(&format!("version = \"{}\"\n", toml_string(&spec.version)));
+        if let Some(platforms) = platform_restriction(&spec.name) {
+            let list = platforms
+                .iter()
+                .map(|platform| format!("\"{platform}\""))
+                .collect::<Vec<_>>()
+                .join(", ");
+            source.push_str(&format!("platforms = [{list}]\n"));
+        }
+    }
+    source
+}
+
+/// Requested pins that resolve together, on the targets they are published for.
+struct ResolutionGroup {
+    requirements: Vec<String>,
+    targets: Vec<Target>,
+}
+
+/// Splits the requested pins by the targets they are published for, so that a restricted package
+/// is never resolved on a target it has no wheel for. Groups keep the request order.
+fn resolution_groups(specs: &[PypiSpec], targets: &[Target]) -> Vec<ResolutionGroup> {
+    let mut groups: Vec<(Option<&'static [&'static str]>, ResolutionGroup)> = Vec::new();
+    for spec in specs {
+        let restriction = platform_restriction(&spec.name);
+        let position = groups.iter().position(|(existing, _)| *existing == restriction);
+        let index = position.unwrap_or_else(|| {
+            let targets = targets
+                .iter()
+                .filter(|target| {
+                    restriction.is_none_or(|platforms| platforms.contains(&target.platform.as_str()))
+                })
+                .cloned()
+                .collect();
+            groups.push((restriction, ResolutionGroup { requirements: Vec::new(), targets }));
+            groups.len() - 1
+        });
+        groups[index].1.requirements.push(format!("{}=={}", spec.name, spec.version));
+    }
+    groups.into_iter().map(|(_, group)| group).collect()
 }
 
 /// Upstream wheels that import a distribution their metadata does not declare, with the reason.
@@ -538,6 +612,54 @@ mod tests {
         };
         assert_eq!(missing("soupsieve"), ["beautifulsoup4"]);
         assert!(missing("beautifulsoup4").is_empty());
+    }
+
+    fn spec(name: &str, version: &str) -> PypiSpec {
+        PypiSpec { name: name.to_string(), version: version.to_string() }
+    }
+
+    fn all_targets() -> Vec<Target> {
+        SUPPORTED_PLATFORMS
+            .iter()
+            .map(|platform| Target::new("3.15", platform).unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn restricted_packages_are_cataloged_for_their_platforms_only() {
+        let specs = [spec("mlx", "0.32.4"), spec("mlx-metal", "0.32.4"), spec("mlx-audio", "0.6.7"), spec("soupsieve", "4.1.4")];
+        let catalog = parse_catalog(&root_catalog_source(&specs)).unwrap();
+        let platforms = |name: &str| {
+            catalog.entries.iter().find(|entry| entry.package.name == name).unwrap().platforms.clone()
+        };
+        for name in ["mlx", "mlx-metal", "mlx-audio"] {
+            assert_eq!(platforms(name), Some(vec!["macos-arm64".to_string()]), "{name}");
+        }
+        assert_eq!(platforms("soupsieve"), None);
+    }
+
+    #[test]
+    fn restricted_packages_resolve_only_on_their_platforms() {
+        let specs = [spec("soupsieve", "4.1.4"), spec("mlx", "0.32.4"), spec("beautifulsoup4", "4.15.0"), spec("mlx-metal", "0.32.4")];
+        let groups = resolution_groups(&specs, &all_targets());
+        assert_eq!(groups.len(), 2);
+        assert_eq!(groups[0].requirements, ["soupsieve==4.1.4", "beautifulsoup4==4.15.0"]);
+        let unrestricted: Vec<_> = groups[0].targets.iter().map(|target| target.platform.as_str()).collect();
+        assert_eq!(unrestricted, SUPPORTED_PLATFORMS);
+        assert_eq!(groups[1].requirements, ["mlx==0.32.4", "mlx-metal==0.32.4"]);
+        let restricted: Vec<_> = groups[1].targets.iter().map(|target| target.platform.as_str()).collect();
+        assert_eq!(restricted, ["macos-arm64"]);
+    }
+
+    #[test]
+    fn restriction_table_names_supported_platforms_with_reasons() {
+        let mut names = std::collections::BTreeSet::new();
+        for (name, platforms, reason) in PLATFORM_RESTRICTIONS {
+            assert!(names.insert(*name), "{name} is listed twice");
+            assert!(!platforms.is_empty(), "{name} has no platforms");
+            assert!(platforms.iter().all(|platform| SUPPORTED_PLATFORMS.contains(platform)), "{name}");
+            assert!(!reason.trim().is_empty(), "{name} has no reason");
+        }
     }
 
     #[test]

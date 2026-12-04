@@ -42,7 +42,7 @@ when each package has a musllinux wheel, or a source archive built with
 `--allow-sdist`. A package with neither fails the publish for the musl targets.
 `mypypi add` resolves dependencies for the musl targets with
 `uv pip compile --python-platform x86_64-unknown-linux-musl` (or
-`aarch64-unknown-linux-musl`).
+`aarch64-unknown-linux-musl`). macOS resolution sets `MACOSX_DEPLOYMENT_TARGET` to the same floor wheels are selected and built with, because uv's own default (13.0) rejects wheels built for later macOS releases.
 
 The local target is `linux-musl-<arch>` when the interpreter named by `PYTHON`
 (default `python3`) is an ELF executable whose program interpreter is
