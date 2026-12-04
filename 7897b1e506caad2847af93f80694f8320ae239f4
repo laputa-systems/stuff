@@ -1,0 +1,13 @@
+Docs-refresh maintenance, 2026-12-04
+
+Audited HEAD: c6b2fc8c (main); baseline link count from c6c193175429.
+Result commit: 7897b1e506caad2847af93f80694f8320ae239f4
+Helper and mdtool source: usr b4e661f67b3a.
+
+python3.15 ~/.agents/skills/docs-refresh/scripts/docs-refresh-audit.py inventory --root .
+Outcome: exit 0, 61 candidate files.
+mdtool links --root . --json
+Outcome: exit 1; 7 L001 errors, all generated-site routes in crates/mycrates/tests/golden/adopt-publish/expected-generation/llms.txt (byte-compared fixture; left unchanged).
+Checked: every make target, repomod subcommand and stuff subcommand named in AGENTS.md, README.md, docs/, crate READMEs and .agents/skills exists; backticked repo paths resolve; todo check passes.
+Fixed: docs/development.md ci.yml line reference.
+Blocker: blinded evaluation blocked on isolated harness (STUF-155).
