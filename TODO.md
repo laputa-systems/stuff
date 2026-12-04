@@ -157,15 +157,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-98 · P3 · Decide fate of unwired deploy/ scripts
-
-- **Area:** Needs owner · deploy
-- **Where:** deploy/ maintenance scripts, store helpers and smoke checks
-- **Problem:** The R2, store-copy and fake S3 helpers were deslopped (shared loader, typed fixtures, pinned helper tests); three scripts still have no caller in the Makefile, docs or CI and need an owner decision: deploy/test-oci-import.sh, deploy/test-oci-stuff.sh, and deploy/ingest-npm-fleet.sh with deploy/npm-fleet.txt (superseded by fleet-ingest.sh --npm?).
-- **Recommendation:** Wire each into a make target or delete it; confirm with the owner first. make test-r2-live and make smoke-deployed remain opt-in and unrun.
-- **Fix with:** deslop
-- **Effort:** S
-
 ### STUF-115 · P3 · Verify repomod mutation scope beyond the eight protected decisions
 
 - **Area:** Fleet tests
@@ -174,15 +165,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Choose the next bounded decision set (the snapshot beyond entries, the catalog writers, or the ignored-rule filtering in `lint_repositories` and fix), add its witness tests and shard, prove it with a negative control, run the shards on the hosted runners, and only then decide whether to register the workflow in fleet/policy/retention.toml.
 - **Fix with:** test-audit
 - **Effort:** M
-
-### STUF-123 · P3 · Decide whether python-build should publish CPython 3.11-3.14 now that no fleet consumer pins an older minor
-
-- **Area:** producers · python-build
-- **Where:** laputa-systems/python-build release matrix (release.yml, backend/build-no-openssl.py, backend/docker-linux.py, buildsys/product.py)
-- **Problem:** The ticket's consumer is gone: joshuarli/tf removed every workflow that needed 3.11-3.14 (54f107ec7 "rm github", 2026-11-28), and repomod lint flagged its python-build and node-build exemptions as stale, so both were dropped. The other python-build exemptions that cite this ticket (crabc, img, ish, loc, play, vpn, asterinas, cmake-build, crabtables, ffmpeg-build) are distro python3 or pip/venv installs, not a pinned older minor. Publishing 3.11-3.14 would mean porting the 3.15-only OpenSSL-free pipeline to four CPython lines: the 3.15 CPython patch set (lazy-import replay is 3.15-only), bundled mimalloc (absent before 3.13), the RTLS ssl and Graviola _hashlib facades, and a per-minor regression policy for the ~50k-test qualification on three targets.
-- **Recommendation:** Owner decision: close this unless a consumer needs an older minor. If one does, generalize buildsys/product.py and the backend drivers over a list of cpython source pins and add the minors one at a time, starting with the one that consumer needs, each with its own patch set and regression policy.
-- **Fix with:** none
-- **Effort:** L
 
 ### STUF-133 · P3 · Return the Stuff guest's idle memory to the host
 
