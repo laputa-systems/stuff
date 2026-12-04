@@ -91,6 +91,9 @@ def test_shipped_package_map_covers_only_image_tools() -> None:
     assert apk["ripgrep"] == "rg"
     assert apk["meson"] == apk["ninja"] == apk["ninja-build"] == apk["samurai"] == "gluon"
     assert apk["clang"] == apk["lld"] == apk["llvm"] == "llvm"
+    assert apk["openssh-client"] == apk["openssh-client-default"] == apk["openssh-keygen"] == "ssh"
+    for server_package in ("openssh", "openssh-server", "openssh-sftp-server"):
+        assert server_package not in apk
 
 
 def _policy_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, packages: str) -> None:
@@ -155,3 +158,15 @@ def test_dockerfile_apk_pins_match_musl_policy() -> None:
     for package, version in pinned.items():
         for arch in ("aarch64", "x86_64"):
             assert packages[arch][package] == version, (package, arch)
+
+
+def test_image_ships_ssh_client_and_oxish_server_with_smoke_checks() -> None:
+    assert {"ssh", "oxish"} <= set(owned_tools_image.image_tools())
+    dockerfile = _dockerfile()
+    for check in (
+        "/opt/laputa/bin/ssh -V",
+        "/opt/laputa/bin/ssh-keygen -q -t ed25519",
+        "/opt/laputa/bin/oxish-server --help",
+        "/opt/laputa/bin/oxish-keygen --help",
+    ):
+        assert check in dockerfile

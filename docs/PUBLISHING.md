@@ -299,7 +299,14 @@ generation carries a deterministic `provenance.json` sidecar. The publishing
 machine first reconciles its local state with the live generation by adopting
 into a fresh directory and swapping it in, so a concurrent command never
 observes a half-rebuilt state; the previous directory is removed only after
-the swap. A failure before promotion leaves
+the swap. Reconciling never downloads the live generation's blobs: a blob
+the machine lacks is checked against one listing of `stuff-oci-blobs` for its
+key and for the size its manifest descriptor states, and the new generation
+still lists it in `blobs.json`. The publication uploads only blobs it adds;
+bytes it has locally keep full digest verification. A blob missing from the
+bucket is uploaded again from the local blob cache when a valid copy exists;
+otherwise, or when the stored size differs, the publication fails (exit 4)
+before anything is promoted. A failure before promotion leaves
 the previously promoted generation untouched; the report separates local
 preparation from remote promotion. The `stuff-oci-layout` and `--image`
 modes stay mutually exclusive with this one.

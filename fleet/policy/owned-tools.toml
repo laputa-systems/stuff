@@ -7,7 +7,7 @@ install_manifest = ".local/state/sync/dl-owned.verified.json"
 [producers."joshuarli/agentctl"]
 
 [producers."joshuarli/agentctl".commands]
-"agentctl.mjs" = { gap = "operator command prints usage without the owned-tool footer" }
+"agentctl.mjs" = { help = { source = "scripts/ops/cli.mjs", test = "tests/ops/cli.mjs" } }
 agentctl-node = { exempt = "supervised node launcher; operators use agentctl.mjs for service control" }
 
 [producers."joshuarli/aincrad2"]
@@ -162,7 +162,7 @@ tansu = { help = { source = "src/main.rs", test = "tests/cli_help.rs" } }
 [producers."joshuarli/toolbox"]
 
 [producers."joshuarli/toolbox".commands]
-tool = { gap = "primary help does not print the owned-tool footer yet" }
+tool = { help = { source = "src/tool/help.py", test = "tests/test_cli.py" } }
 
 [producers."joshuarli/usr"]
 installer = "tools/sync/installer.py"
@@ -325,7 +325,7 @@ zig = { help = { source = "patches/0008-identify-the-owned-compiler.patch", test
 [producers."laputa-systems/mdevd-rs"]
 
 [producers."laputa-systems/mdevd-rs".commands]
-mdevd = { gap = "primary help does not print the owned-tool footer yet" }
+mdevd = { help = { source = "src/bin/mdevd.rs", test = "tests/help.rs" } }
 mdevd-coldplug = { exempt = "one-shot boot helper started by mdevd's service; mdevd --help is its support route" }
 
 [producers."laputa-systems/node-build"]
@@ -396,7 +396,7 @@ vault = { help = { source = "src/main.rs", test = "tests/integration.rs" } }
 [producers."laputa-systems/xsh"]
 
 [producers."laputa-systems/xsh".commands]
-xsh = { gap = "primary help does not print the owned-tool footer yet" }
+xsh = { help = { source = "src/entrypoints/xsh.rs", test = "tests/xsh/xsh-cli.xsh" } }
 
 [producers."laputa-systems/zzz"]
 

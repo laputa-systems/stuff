@@ -54,7 +54,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet · frontend dependencies
 - **Where:** fleet/catalog.toml; affected Solid consumer manifests and lockfiles
 - **Problem:** The owner reports Solid 2.0 left RC on 2026-11-17 and explicitly requests upgrading every consumer on campaign resumption. Existing consumers and migration requirements have not yet been inventoried. P2 assumed for the requested fleet upgrade; no production defect is claimed.
-- **Recommendation:** Remaining: finish `laputa-ui-dashboard`'s RC pins once stable Solid, renderer and Vite plugin are served by Stuff, and close bctl's VM acceptance. Discover stays excluded during the owner's rearchitecture. Use the stable release, changelog and migration guide; check the compiler, JSX, router, test and SSR pins, then qualify each upgrade with lint, type checks, builds and relevant integration tests.
+- **Recommendation:** Remaining: merge laputa-systems/laputa-ui-dashboard#22 (solid-js and @solidjs/web 2.0.4, @solidjs/vite-plugin 3.0.1, stable served by Stuff; CI green, repo disallows auto-merge) and close bctl's VM acceptance. Other consumers have not been inventoried: list every repository whose manifests pin solid-js, @solidjs/web or @solidjs/vite-plugin, and move each with lint, type checks, build and integration tests. Discover stays excluded during the owner's rearchitecture. Note that stable dev builds throw PRIMITIVE_IN_EFFECT_CALLBACK when an effect is created in a ref callback; check consumers for that pattern.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
@@ -89,10 +89,10 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** producers · owned-tools image
 - **Where:** stuff `docker/owned-tools/Dockerfile`, `fleet/policy/owned-tools-image.toml`
-- **Problem:** The image ships cmake, cpython, fd, ffmpeg-runtime, git, gluon, jaq, llvm, mold and rg. Stages that need kache/ccache, an SSH server, pip or venv, or another minor of Python cannot drop their distribution packages, so they carry owned-tool-substitution exemptions.
-- **Recommendation:** Add the missing owned tools to the image and the package map (with release pins and smoke checks) — notably a pip/venv-capable cpython and ssh-build's server binaries — then drop the affected exemptions.
+- **Problem:** The image now ships cmake, cpython, fd, ffmpeg-runtime, git, gluon, jaq, llvm, mold, oxish, rg and ssh. ssh (client suite) and oxish (oxish-server, oxish-session and friends) were added with smoke checks and built on arm64, but the published digest in fleet/policy/owned-tools-image.toml predates them, so they reach consumers only after an amd64 rebuild, `stuff publish oci` and a digest repin. Still missing: (1) kache and kache-engine, which joshuarli/kache releases for musl and tools-lock.toml approves, but the approved buildlib wheel 0.3.2 has no kache tool spec (buildlib 0.8.0 does), so the image cannot install them until fleet/policy/buildlib.toml approves a newer wheel and the bootstrap copies move; (2) ccache, which has no owned release (laputa-systems/ccache is an unmodified upstream fork) and which kache replaces; (3) a pip/venv-capable cpython, which python-build excludes by product decision (its docs/product-targets.md); (4) any Python minor besides 3.15.1, which python-build does not release; (5) sshd: oxish-server is a pre-production server, not an OpenSSH sshd replacement, so xsh's interop fixture and asterinas's kernel-dev image keep openssh-server.
+- **Recommendation:** After the next buildlib wheel approval, add kache and kache-engine to the image and map sccache and ccache to kache, then drop the laputa-systems/llvm-prebuilt-musl kache exemption. Republish the image and repin its digest to deliver ssh and oxish. Track pip/venv cpython and other Python minors in python-build and drop the python-build exemptions only when it releases them. Drop the ssh-build exemptions (xsh, asterinas) only when an owned OpenSSH sshd exists.
 - **Fix with:** none
-- **Effort:** L
+- **Effort:** M
 
 ### STUF-129 · P2 · Owned cmake and gluon assets are not wired into every runner stage
 
@@ -119,15 +119,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The committed upgrade graph reports extraction errors for four repositories. Big-pile-of-zig has 28 errors beginning with pip hash options in its WebSocket tests. The rg fork and Asterinas each have a Cargo manifest and lock mismatch in a fuzz or template tree. Turso has 77 extraction errors beginning in its benchmark package-lock. The catalog now excludes Aincrad2, so its earlier npm parse finding is unverified at the current tip.
 - **Recommendation:** Accept pip hash options. Represent fuzz and template lock mismatches as coverage gaps when those manifests are outside the build. Fix the unresolved Turso package-lock errors. Recheck Aincrad2's lock before returning it to the managed fleet.
 - **Fix with:** root-cause
-- **Effort:** M
-
-### STUF-143 · P2 · rustls and webpki forks have no default-branch CI
-
-- **Area:** fleet CI / owned TLS forks
-- **Where:** `laputa-systems/rustls`, `laputa-systems/webpki`, `laputa-systems/manganese`
-- **Problem:** The baseline classifies all three as `missing`: no CI result for the default branch. rustls and webpki are critical, with 44 transitive consumers through python-build's Rust CPython overlay. Their upstream refreshes (59 and 32 commits behind) and python-build's bootstrap therefore stay blocked, because pending or missing validation never qualifies.
-- **Recommendation:** Give the forks the fleet's fork CI standard (PR and push test and lint gates). Give manganese CI, or pick another webpki canary.
-- **Fix with:** green
 - **Effort:** M
 
 ### STUF-147 · P2 · Finish the live native host naming cutover
@@ -193,15 +184,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-97 · P3 · Mirror @pnpm/exe for each pinned pnpm packageManager release
-
-- **Area:** repomod · dependency mirror
-- **Where:** repomod/mirror.py; repomod/cmd/deps.py (_mirror)
-- **Problem:** repomod deps mirror publishes what relocked lockfiles pin. pnpm 12 lockfiles record only pnpm under packageManagerDependencies, so @pnpm/exe at the pinned version is never mirrored. An older pnpm on PATH (for example Homebrew pnpm 11.0.2) switches to the packageManager pin by fetching @pnpm/exe@<pin> and fails with No matching version found against npm.17166969.xyz. Seen 2026-11-20 on joshuarli/tansu (its DSLP-24); repaired by hand with stuff publish npm --lockfile on a scratch lockfile depending on @pnpm/exe@12.21.0.
-- **Recommendation:** When a repository pins packageManager pnpm@X, add @pnpm/exe@X (and its platform optional dependencies) to the mirror plan, with a test that a fleet repo pinning pnpm@X reports @pnpm/exe@X as missing until it is served.
-- **Fix with:** repomod
-- **Effort:** S
-
 ### STUF-98 · P3 · Deslop deploy/: maintenance scripts
 
 - **Area:** Needs owner · deploy
@@ -211,41 +193,32 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** deslop
 - **Effort:** L
 
-### STUF-115 · P3 · Verify repomod mutation scope beyond the five protected decisions
+### STUF-115 · P3 · Verify repomod mutation scope beyond the six protected decisions
 
 - **Area:** Fleet tests
 - **Where:** tests/repomod/mutation_gate.py; .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects only checkout refusal, upstream fetch, workflow matrix, snapshot entry and fixer publication decisions; wider snapshot, catalog and policy decisions and whole-file scope are unverified, so the hosted workflow runs only on its trial branch and is not registered for retention.
-- **Recommendation:** Choose the next bounded decision set (snapshot, catalog or policy), add its witness tests and shard, prove it with a negative control, and only then decide whether to register the workflow in fleet/policy/retention.toml.
+- **Problem:** The mutation check protects checkout refusal, upstream fetch, workflow matrix, snapshot entry, fixer publication and checkout path decisions (the last added with a negative control); the snapshot beyond entries, the rest of the catalog, and policy decisions and whole-file scope are unverified, so the hosted workflow runs only on its trial branch and is not registered for retention.
+- **Recommendation:** Choose the next bounded decision set (snapshot or policy; catalog loading and `_validate_checkout_collisions` remain), add its witness tests and shard, prove it with a negative control, and only then decide whether to register the workflow in fleet/policy/retention.toml.
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-120 · P3 · python-build macOS cpython targets macOS 27 and segfaults on older macOS
+### STUF-120 · P3 · buildlib-run does not refuse macOS older than 27 for python-build's cpython
 
 - **Area:** producers · python-build
-- **Where:** laputa-systems/python-build macOS deployment target; aarch64-apple-darwin release archive
-- **Problem:** Every Mach-O in python-build's aarch64-apple-darwin cpython (python3.15 and its 63 libraries) records LC_BUILD_VERSION minos 27.0. On GitHub's macos-15 runners buildlib's mutation jobs crashed with exit 139 (SIGSEGV) under it, with no message naming the OS requirement; moving to xcode-27 fixed them (laputa-systems/buildlib#35). python-build has no TODO.md yet (its roadmap is mid-consolidation by another session), so the ticket lives here until it does.
-- **Recommendation:** In python-build, lower the deployment target to the oldest macOS the fleet supports, or keep 27 and have buildlib-run and the release notes state it and refuse older macOS with a clear error; add a release check that records minos for every Mach-O. Move this ticket to python-build's backlog when it has one.
+- **Where:** laputa-systems/buildlib bootstrap/buildlib-run (bootstrap/python.lock aarch64-apple-darwin entry); docs/tools.md
+- **Problem:** python-build's aarch64-apple-darwin cpython records LC_BUILD_VERSION minos 27.0 in every Mach-O and crashes at startup (exit 139) on macOS 15, with no message naming the OS requirement (buildlib#35). The floor stays 27: the fleet's platform decision of 2026-11-29 makes macOS 27 the only supported macOS. python-build now records minos for every Mach-O in the archive validation report (laputa-systems/python-build#42; the archive check already asserted it equals 27.0). What remains is that buildlib's bootstrap/buildlib-run starts the cpython on any Darwin arm64 host without checking the macOS version.
+- **Recommendation:** In buildlib bootstrap/buildlib-run, on Darwin refuse a macOS older than 27.0 (sw_vers -productVersion) before starting python-build's cpython, with an error that names the requirement and the xcode-27 runner label. Close this ticket when that lands.
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-123 · P3 · python-build publishes only CPython 3.15, so repositories that test or pin older minors keep setup-python
+### STUF-123 · P3 · Decide whether python-build should publish CPython 3.11-3.14 now that no fleet consumer pins an older minor
 
 - **Area:** producers · python-build
-- **Where:** laputa-systems/python-build release matrix; consumers joshuarli/tf (.github/workflows/no-gpu.yml, web.yml, runtime-feed*.yml, pack-compare.yml)
-- **Problem:** python-build's releases ship only 3.15.x. joshuarli/tf needs 3.14 (its Engram table generator requires unicodedata 16.0.0, which 3.14 carries), 3.12 (ComfyUI runtime feed checks) and a 3.11/3.12 support matrix, so it keeps actions/setup-python under a recorded owned-tool-substitution exemption.
-- **Recommendation:** Decide whether python-build publishes the older supported minors (3.11 to 3.14) as separate products in the same release; when it does, move tf to them through buildlib.tools and drop the exemption. python-build has no backlog yet, so this lives here.
+- **Where:** laputa-systems/python-build release matrix (release.yml, backend/build-no-openssl.py, backend/docker-linux.py, buildsys/product.py)
+- **Problem:** The ticket's consumer is gone: joshuarli/tf removed every workflow that needed 3.11-3.14 (54f107ec7 "rm github", 2026-11-28), and repomod lint flagged its python-build and node-build exemptions as stale, so both were dropped. The other python-build exemptions that cite this ticket (crabc, img, ish, loc, play, vpn, asterinas, cmake-build, crabtables, ffmpeg-build) are distro python3 or pip/venv installs, not a pinned older minor. Publishing 3.11-3.14 would mean porting the 3.15-only OpenSSL-free pipeline to four CPython lines: the 3.15 CPython patch set (lazy-import replay is 3.15-only), bundled mimalloc (absent before 3.13), the RTLS ssl and Graviola _hashlib facades, and a per-minor regression policy for the ~50k-test qualification on three targets.
+- **Recommendation:** Owner decision: close this unless a consumer needs an older minor. If one does, generalize buildsys/product.py and the backend drivers over a list of cpython source pins and add the minors one at a time, starting with the one that consumer needs, each with its own patch set and regression policy.
 - **Fix with:** none
-- **Effort:** M
-
-### STUF-131 · P3 · Avoid re-reading every OCI blob on each OCI publication
-
-- **Area:** Publisher · OCI
-- **Where:** crates/stuff/src/publish/oci.rs
-- **Problem:** `stuff publish oci --layout` with a one-layer image downloaded the registry's existing blobs through the gateway (about 11 GB at roughly 3 MB/s, more than 15 minutes) before uploading anything, on 2026-11-26 both before and after the native handoff. Publication time grows with the registry's total blob size, and the long lease raises the chance that a handoff or maintenance hold has to wait.
-- **Recommendation:** Verify existing blobs by size and digest from the stored inventory (or by HEAD) instead of downloading them, keeping the integrity guarantee for blobs this publication adds.
-- **Fix with:** root-cause
-- **Effort:** M
+- **Effort:** L
 
 ### STUF-133 · P3 · Return the Stuff guest's idle memory to the host
 

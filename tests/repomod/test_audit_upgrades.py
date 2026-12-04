@@ -106,6 +106,55 @@ def test_frontend_baseline_is_owned_by_policy_during_audit_and_upgrade(tmp_path:
     assert all(rule.id != "audit-upgrades" for rule in offline)
 
 
+STUFF_TARBALL = "https://npm.17166969.xyz/current/-/tarballs/" + "ab" * 64 + ".tgz"
+PNPM_LOCK_WITH_STUFF_TARBALLS = f"""lockfileVersion: '9.0'
+
+packages:
+
+  effect@4.0.6:
+    resolution: {{integrity: sha512-aaa, tarball: {STUFF_TARBALL}}}
+
+  '@scope/pkg@1.0.0':
+    resolution: {{integrity: sha512-bbb, tarball: {STUFF_TARBALL}}}
+    engines: {{node: '>=18'}}
+
+  from-github@1.0.0:
+    resolution: {{tarball: https://codeload.github.com/acme/from-github/tar.gz/abc}}
+
+  plain@2.0.0:
+    resolution: {{integrity: sha512-ccc}}
+"""
+
+
+@pytest.mark.parametrize("upstream", [True, False])
+def test_upstream_relock_copy_drops_stuff_tarball_urls_and_leaves_the_checkout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, upstream: bool
+) -> None:
+    from repomod.rules import audit_upgrades
+
+    root = repo_root(tmp_path)
+    write_pnpm_project(root)
+    (root / "pnpm-lock.yaml").write_text(PNPM_LOCK_WITH_STUFF_TARBALLS, encoding="utf-8")
+    monkeypatch.setattr(audit_upgrades.shutil, "which", lambda _: "/usr/bin/pnpm")
+    seen: list[str] = []
+
+    def run(task, _cache):
+        seen.append((task.directory / "pnpm-lock.yaml").read_text(encoding="utf-8"))
+
+    monkeypatch.setattr(audit_upgrades, "_run_upgrade_task", run)
+    assert audit_upgrades.upgrade_in_sandbox(root, repository("typescript"), tmp_path / "copy", upstream=upstream)
+    assert (root / "pnpm-lock.yaml").read_text(encoding="utf-8") == PNPM_LOCK_WITH_STUFF_TARBALLS
+    if not upstream:
+        assert seen == [PNPM_LOCK_WITH_STUFF_TARBALLS]
+        return
+    assert seen == [
+        PNPM_LOCK_WITH_STUFF_TARBALLS.replace(f", tarball: {STUFF_TARBALL}", "")
+    ]
+    assert "tarball: https://codeload.github.com/acme/from-github/tar.gz/abc" in seen[0]
+    assert "integrity: sha512-aaa}" in seen[0]
+    assert "integrity: sha512-bbb}" in seen[0]
+
+
 def test_upgrade_rule_skips_forks_and_private_repositories(tmp_path: Path) -> None:
     rule = audit_upgrade_rules()[0]
     write_python(tmp_path)
