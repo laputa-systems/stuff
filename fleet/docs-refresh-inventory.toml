@@ -1660,11 +1660,13 @@ baseline_source_head = "7e669c943598"
 catalog_state = "active"
 checkout_clean = true
 checkout_head = "7e669c943598"
-claimed_by = "lane-rust-fontconfig"
-evaluation = "pending"
-maintenance = "in-progress"
-next = "worker lane assigned; parent review and integration pending"
+docs_refresh_revision = "a90e01bd6617"
+evaluation = "blocked"
+evidence = ["https://github.com/laputa-systems/rust-fontconfig/commit/c9dd3df"]
+maintenance = "complete"
+next = "evaluation blocked on fresh isolated solver exposure records and blinded grading; RFC-4 filed for orphaned registry tests"
 remote_state = "present"
+result_source_head = "c9dd3df"
 tags = ["rust", "fork", "fork-diverged", "library"]
 visibility = "public"
 
