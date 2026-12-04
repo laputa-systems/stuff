@@ -220,15 +220,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** lifecycle-concurrency
 - **Effort:** S
 
-### STUF-94 · P3 · A filtered line-count snapshot drops unselected index entries
-
-- **Area:** repomod · inventory
-- **Where:** repomod/loc.py:63-75; tests/repomod/test_loc_snapshot.py
-- **Problem:** Confirmed on `40112564`: snapshot two mocked real Inspection records A and B, then snapshot A with filtered=True. repos/B.json remains, but B disappears from index.json because _entries returns only selected repositories. The dashboard reads retained files directly, so missing dashboard rows were not established. The filtered metadata index no longer describes every retained repository.
-- **Recommendation:** Merge selected line-count entries into the existing index for filtered snapshots while retaining full-snapshot deletion behavior. Assert the full index and unselected record bytes across a filtered refresh, including unchanged commit stamping.
-- **Fix with:** durable-state
-- **Effort:** S
-
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
 - **Area:** repomod · benchmarks
