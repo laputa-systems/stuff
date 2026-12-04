@@ -24,6 +24,9 @@ use crate::publish::{CargoPublish, Environment, Options, Outcome, PublishError, 
 
 pub const DEFAULT_REGISTRY: &str = "stuff";
 const SERVER_SITE_DIRECTORY: &str = "server-site";
+/// The Cargo registry name the crates.io patches of a run resolve through; see
+/// [`PublishServer::patch_index_url`].
+const PATCH_REGISTRY: &str = "stuff-crates-io-patch";
 
 pub fn publish(
     request: &CargoPublish,
@@ -94,6 +97,7 @@ pub fn publish(
         manifest_path: request.manifest_path.as_deref(),
         registry,
         base_url: server.base_url(),
+        patch_index_url: &server.patch_index_url(),
         token: server.token(),
         cargo_home: &cargo_home,
         environment,
@@ -414,6 +418,7 @@ struct CargoPublishCommand<'a> {
     manifest_path: Option<&'a str>,
     registry: &'a str,
     base_url: &'a str,
+    patch_index_url: &'a str,
     token: &'a str,
     cargo_home: &'a Path,
     environment: &'a Environment,
@@ -421,13 +426,13 @@ struct CargoPublishCommand<'a> {
 
 impl CargoPublishCommand<'_> {
     fn registry_environment(&self, command: &mut Command) {
-        let suffix = self.registry.to_ascii_uppercase().replace('-', "_");
         command
             .env(
-                format!("CARGO_REGISTRIES_{suffix}_INDEX"),
+                registry_variable(self.registry, "INDEX"),
                 format!("sparse+{}/index/", self.base_url),
             )
-            .env(format!("CARGO_REGISTRIES_{suffix}_TOKEN"), self.token)
+            .env(registry_variable(self.registry, "TOKEN"), self.token)
+            .env(registry_variable(PATCH_REGISTRY, "INDEX"), self.patch_index_url)
             .env("CARGO_HOME", self.cargo_home)
             .env("CARGO_TERM_COLOR", "never");
     }
@@ -495,7 +500,7 @@ impl CargoPublishCommand<'_> {
         for (name, version) in released_earlier {
             command
                 .arg("--config")
-                .arg(format!("patch.crates-io.{name}.registry=\"{registry}\""))
+                .arg(format!("patch.crates-io.{name}.registry=\"{PATCH_REGISTRY}\""))
                 .arg("--config")
                 .arg(format!("patch.crates-io.{name}.version=\"={version}\""));
         }
@@ -526,6 +531,11 @@ impl CargoPublishCommand<'_> {
             text.trim_end()
         )))
     }
+}
+
+fn registry_variable(registry: &str, key: &str) -> String {
+    let suffix = registry.to_ascii_uppercase().replace('-', "_");
+    format!("CARGO_REGISTRIES_{suffix}_{key}")
 }
 
 fn crate_name_of(package_spec: &str) -> Option<&str> {

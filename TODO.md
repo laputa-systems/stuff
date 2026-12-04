@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 154
+Next: 155
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -130,21 +130,21 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** gardening
 - **Effort:** M
 
-### STUF-152 · P2 · Keep transient registry URLs out of native Cargo package locks
-
-- **Area:** Cargo publication
-- **Where:** crates/stuff/src/publish/cargo/run.rs (CargoPublishCommand::run); fleet Cargo generation 64957aea0151a4b0fa2e5f1b
-- **Problem:** The private laputa-rustls-graviola 0.4.0 archive differs from the qualified crates.io archive solely in Cargo.lock. Its laputa-graviola entry names the publisher’s ephemeral loopback sparse index. Packing the dependency and dependent in one publication can therefore vary the archive checksum and leave a standalone lock referencing an unavailable server.
-- **Recommendation:** Add a two-crate publication regression with a path dependency carrying a registry version. Produce a package lock with a stable consumer-visible source and verify the resulting archive bytes across two fresh fixture servers. Preserve existing immutable records.
-- **Fix with:** root-cause
-- **Effort:** M
-
 ### STUF-153 · P2 · PyPI mirror cannot serve packages without musl or cp315 wheels
 
 - **Area:** registries · pypi
 - **Where:** crates/stuff/src/publish/pypi.rs (SUPPORTED_PLATFORMS, --allow-sdist); repomod/mirror.py
 - **Problem:** `stuff publish pypi` requires a prebuilt wheel for every supported target (linux-musl-x86_64, linux-musl-aarch64, macos-arm64) unless --allow-sdist is passed, so `repomod deps mirror` fails on every locked version upstream ships only as glibc, cp<315 or macOS wheels. On 2026-12-04 that left cohere-melody 0.15.3, llguidance 1.9.1, matplotlib 3.11.2, numpy 2.3.5, opencv-python 5.1.0.95, mlx and mlx-metal 0.32.4, mlx-audio 0.6.7, onnxruntime 1.32.0, magika 1.0.3, markitdown 0.1.9, sentencepiece 0.2.3 and pydantic-core 2.46.5 (with pydantic 2.13.5) unmirrored, so repositories whose locks need them cannot lock against the stuff index alone. Each failure also costs the mirror a full per-package publish attempt on every run.
 - **Recommendation:** Decide per package between building musl wheels from source (--allow-sdist, or a python-build wheel lane) and a per-package target restriction (catalog `platforms`, for macOS-only packages such as mlx) that spec publishes can express. Then rerun `repomod deps mirror` and confirm `pypi: N missing` drops to the packages with a recorded reason.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-154 · P2 · Native Cargo publishes leak the loopback index through registry dependencies
+
+- **Area:** registries · cargo
+- **Where:** crates/stuff/src/publish/cargo/run.rs, server.rs, lock.rs
+- **Problem:** A dependency declared with `registry = "<the registry being published to>"` packs `registry-index = "sparse+http://127.0.0.1:<port>/index/"` into the packaged Cargo.toml and the same URL into Cargo.lock, so the archive checksum varies per run and the crate names a server that no longer exists. Reproduced with the `a_native_crate_depending_on_a_published_native_crate` setup after STUF-152 fixed the crates.io patch case.
+- **Recommendation:** Serve the registry being published to under its own distinguishable index path, rewrite that source in the packaged Cargo.toml and Cargo.lock to the public registry URL (as STUF-152 did for crates.io patches in lock.rs), and extend the two-server byte-identity regression to a registry dependency.
 - **Fix with:** none
 - **Effort:** M
 
