@@ -465,7 +465,7 @@ impl R2Client {
             .http
             .request_with_timeout(http_request, Some(timeout))
             .map_err(|error| {
-                PublishError::Transport(format!("{} {url}: {error}", request.method))
+                PublishError::Transport(format!("{} {url}: {}", request.method, with_causes(&error)))
             })?;
         let status = response.status().as_u16();
         let headers: Vec<(String, String)> = response
@@ -680,8 +680,39 @@ fn error_detail(body: &[u8]) -> String {
     }
 }
 
+/// Render an error with its source chain; the HTTP client's own message names only the
+/// failed phase, not the I/O or TLS failure behind it.
+fn with_causes(error: &(dyn std::error::Error + 'static)) -> String {
+    let mut rendered = error.to_string();
+    let mut source = error.source();
+    while let Some(cause) = source {
+        rendered.push_str(": ");
+        rendered.push_str(&cause.to_string());
+        source = cause.source();
+    }
+    rendered
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn transport_errors_name_their_underlying_cause() {
+        #[derive(Debug)]
+        struct Dispatch(std::io::Error);
+        impl std::fmt::Display for Dispatch {
+            fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("HTTP request dispatch failed")
+            }
+        }
+        impl std::error::Error for Dispatch {
+            fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+                Some(&self.0)
+            }
+        }
+        let error = Dispatch(std::io::Error::new(std::io::ErrorKind::BrokenPipe, "broken pipe"));
+        assert_eq!(super::with_causes(&error), "HTTP request dispatch failed: broken pipe");
+    }
+
     use super::*;
     use crate::publish::ExitCode;
     use std::collections::HashMap;
