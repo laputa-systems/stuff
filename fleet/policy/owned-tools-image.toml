@@ -1,6 +1,6 @@
 version = 1
 reference = "oci.17166969.xyz/owned-tools"
-digest = "sha256:df23a1a8a44386afea9a5c5325809f2dfb4c6657021a7c8eb839a435354015cb"
+digest = "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e"
 
 tools = ["cmake", "cpython", "fd", "ffmpeg-runtime", "git", "gluon", "jaq", "kache", "llvm", "mold", "oxish", "rg", "ssh"]
 
