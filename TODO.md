@@ -121,15 +121,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** root-cause
 - **Effort:** M
 
-### STUF-143 · P2 · manganese has no default-branch CI until its PR merges
-
-- **Area:** fleet CI / owned TLS forks
-- **Where:** `laputa-systems/manganese`
-- **Problem:** rustls and webpki already run fleet `ci` and `lint` workflows on PRs and pushes to their default branches (repomod fix PRs merged 2026-12-01; latest main runs are green), so the baseline's `missing` classification for them is stale and a refreshed baseline should qualify them. manganese had no workflows. laputa-systems/manganese#1 adds `ci` (`make test-ci`: `cargo test` of cert-verify on the owned webpki and tls-client on the owned rustls) and `lint` (`make lint`, shellcheck), both green. The repository does not allow auto-merge, so the PR waits for the owner.
-- **Recommendation:** Merge laputa-systems/manganese#1, then close this ticket and refresh the dependency baseline so rustls, webpki and manganese report a default-branch CI result.
-- **Fix with:** green
-- **Effort:** S
-
 ### STUF-147 · P2 · Finish the live native host naming cutover
 
 - **Area:** Native host · naming
@@ -220,14 +211,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-123 · P3 · python-build publishes only CPython 3.15, so repositories that test or pin older minors keep setup-python
+### STUF-123 · P3 · Decide whether python-build should publish CPython 3.11-3.14 now that no fleet consumer pins an older minor
 
 - **Area:** producers · python-build
-- **Where:** laputa-systems/python-build release matrix; consumers joshuarli/tf (.github/workflows/no-gpu.yml, web.yml, runtime-feed*.yml, pack-compare.yml)
-- **Problem:** python-build's releases ship only 3.15.x. joshuarli/tf needs 3.14 (its Engram table generator requires unicodedata 16.0.0, which 3.14 carries), 3.12 (ComfyUI runtime feed checks) and a 3.11/3.12 support matrix, so it keeps actions/setup-python under a recorded owned-tool-substitution exemption.
-- **Recommendation:** Decide whether python-build publishes the older supported minors (3.11 to 3.14) as separate products in the same release; when it does, move tf to them through buildlib.tools and drop the exemption. python-build has no backlog yet, so this lives here.
+- **Where:** laputa-systems/python-build release matrix (release.yml, backend/build-no-openssl.py, backend/docker-linux.py, buildsys/product.py)
+- **Problem:** The ticket's consumer is gone: joshuarli/tf removed every workflow that needed 3.11-3.14 (54f107ec7 "rm github", 2026-11-28), and repomod lint flagged its python-build and node-build exemptions as stale, so both were dropped. The other python-build exemptions that cite this ticket (crabc, img, ish, loc, play, vpn, asterinas, cmake-build, crabtables, ffmpeg-build) are distro python3 or pip/venv installs, not a pinned older minor. Publishing 3.11-3.14 would mean porting the 3.15-only OpenSSL-free pipeline to four CPython lines: the 3.15 CPython patch set (lazy-import replay is 3.15-only), bundled mimalloc (absent before 3.13), the RTLS ssl and Graviola _hashlib facades, and a per-minor regression policy for the ~50k-test qualification on three targets.
+- **Recommendation:** Owner decision: close this unless a consumer needs an older minor. If one does, generalize buildsys/product.py and the backend drivers over a list of cpython source pins and add the minors one at a time, starting with the one that consumer needs, each with its own patch set and regression policy.
 - **Fix with:** none
-- **Effort:** M
+- **Effort:** L
 
 ### STUF-133 · P3 · Return the Stuff guest's idle memory to the host
 
