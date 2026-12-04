@@ -427,7 +427,7 @@ aeneas = { gap = "unmodified upstream fork; help has no owned-tool footer" }
 upstream = "sourcefrog/cargo-mutants"
 
 [producers."laputa-systems/cargo-mutants".commands]
-cargo-mutants = { gap = "unmodified upstream fork; help has no owned-tool footer" }
+cargo-mutants = { help = { source = "src/owned.footer", test = "tests/owned_help.rs" } }
 
 [producers."laputa-systems/ccache"]
 upstream = "ccache/ccache"
