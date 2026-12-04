@@ -347,6 +347,7 @@ fn an_interrupted_state_pull_resumes_on_the_next_run() {
     let error = stuff::publish::run(request(false), &environment)
         .expect_err("a corrupt blob interrupts the state pull");
     assert_eq!(error.exit_code(), 4, "{error}");
+    assert!(!paths.site_dir.exists(), "an interrupted pull left a site naming the live generation");
 
     fake.seed(BLOB_BUCKET, &key, &bytes, "application/octet-stream");
     let resumed = stuff::publish::run(request(false), &environment).expect("resumed publish");
