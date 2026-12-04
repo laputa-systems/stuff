@@ -98,6 +98,14 @@ sha256 = "f802b9d5a329c216f02e73607cb8f662c434767e41686367ac0afcf6d0d45d64"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "bsd-compat-headers"
+version = "0.7.2-r6"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/bsd-compat-headers-0.7.2-r6.apk"
+sha256 = "16b7f8b09b067649dfcfb25e366ffcf781fffb9a60e96fc14001f88035b10389"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "build-base"
 version = "0.5-r4"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/build-base-0.5-r4.apk"
@@ -178,6 +186,14 @@ sha256 = "1f147208ddca79ef7ff8ce1ac241b43fcc5d8ce7bda25f660d8761ad3615e0c0"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "clang22-headers"
+version = "22.1.3-r2"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/clang22-headers-22.1.3-r2.apk"
+sha256 = "9740b2bbb74a62270f4014cbbb7fdf50d62914239ec1b5483c86156693dbfac0"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "clang22-libs"
 version = "22.1.3-r2"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/clang22-libs-22.1.3-r2.apk"
@@ -202,10 +218,58 @@ sha256 = "956fa3cb70fbf556a3e11d3cc630e655e8d8ec855b12568302f9910f4deaf812"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "coreutils-env"
+version = "9.11-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/coreutils-env-9.11-r0.apk"
+sha256 = "f243dcfe52ce4f5f334a69f2c398052a4517f85e951095dfc49297845eed93d4"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "coreutils-fmt"
+version = "9.11-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/coreutils-fmt-9.11-r0.apk"
+sha256 = "be7eaad9e000824cab11689c83d43c696f25034f57611924006fab346f4f5de1"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "coreutils-sha512sum"
+version = "9.11-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/coreutils-sha512sum-9.11-r0.apk"
+sha256 = "e7d0c65f543146f3000cbcf51b7a3ce9c19cd6bc5ad63a20ecf709d5c6b88c81"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "curl"
 version = "8.23.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/curl-8.23.0-r0.apk"
 sha256 = "3748c544ab475033cb028e415858b8a671ca7d43756e0149732c860588882ced"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "eudev-libs"
+version = "3.2.14-r6"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/eudev-libs-3.2.14-r6.apk"
+sha256 = "330022dcf23de371d8df9b08f9bf9c9e98ced062b7352b518ee977dcaf977956"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "expat"
+version = "2.11.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/expat-2.11.0-r0.apk"
+sha256 = "19cef390333296f89e9b2b0e05acf9be83f071c67991fa7e9c6cfef07ea76d0b"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "expat-dev"
+version = "2.11.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/expat-dev-2.11.0-r0.apk"
+sha256 = "23bde00d84f9e7b17a7d290d14c76b65d2a77d707aa65ea258689462bacc27ea"
 
 [[package]]
 repository = "main"
@@ -314,6 +378,14 @@ sha256 = "23c3e8c5a0dd34c5741ff95bd35d31a704dd6c737b9b2e32deb96359a05087fe"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "hwloc"
+version = "2.12.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/hwloc-2.12.2-r0.apk"
+sha256 = "5ebe461e64b0e28c10e400f77f350e23fddbada5b6facb444fed4ca69e94757c"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "ifupdown-ng"
 version = "0.13.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/ifupdown-ng-0.13.0-r0.apk"
@@ -338,10 +410,26 @@ sha256 = "fbcfeece6ecf0d8273e946dcfbafc22c5a86982273f6e7763db06a52a329786b"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "iproute2-minimal"
+version = "7.0.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/iproute2-minimal-7.0.0-r0.apk"
+sha256 = "5ef23a7fd11df32dae739de6f3faca463711809eeab0391c38ad268636ee0b70"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "iproute2-ss"
 version = "7.0.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/iproute2-ss-7.0.0-r0.apk"
 sha256 = "aedabd90cdd393d3c90c3dd71d60d25722ab229e6b6e3e112c820f20c9b778dc"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "iproute2-tc"
+version = "7.0.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/iproute2-tc-7.0.0-r0.apk"
+sha256 = "748f12e0d0f13503f113e36fe4f8e287541c5d51d8c9c8fae1e2dcf31a7db903"
 
 [[package]]
 repository = "main"
@@ -490,6 +578,30 @@ sha256 = "cf19455af9c5c9dcd3915294d299f743553855519431bba38577b8c4a23c4373"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "libffi"
+version = "3.8.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libffi-3.8.2-r0.apk"
+sha256 = "231d78957b26072bee17deab6cfc26c6ad3336ab52435f479ad63a2af1e6d1d4"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libffi-dev"
+version = "3.8.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libffi-dev-3.8.2-r0.apk"
+sha256 = "e2a00a22b7f4a60ad1ced5a4ba7e0fc7b13246b2cf868fe902c7c6d5e9645309"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libformw"
+version = "6.6_p20260516-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libformw-6.6_p20260516-r0.apk"
+sha256 = "a31d3d6dfc0525885684d64220afa7e8411b5f8fbf3d04375e7eabe4ea2947c0"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "libgcc"
 version = "15.2.0-r5"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libgcc-15.2.0-r5.apk"
@@ -550,6 +662,14 @@ name = "libmagic"
 version = "5.47-r2"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libmagic-5.47-r2.apk"
 sha256 = "bcd233f28a6f1c07cd789c47df2234eb35d2bac295aa223ea2ccef17d75ce0f0"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libmenuw"
+version = "6.6_p20260516-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libmenuw-6.6_p20260516-r0.apk"
+sha256 = "99bc3e1e94dd37124fd5c8fc01e7c49184621b06092165f64d9855e1de7583a2"
 
 [[package]]
 repository = "main"
@@ -666,6 +786,14 @@ sha256 = "8385c811d93b64ee1877005a5473cde8ebabe82d346301f2b153ff8cb6a71510"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "libtasn1"
+version = "4.21.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libtasn1-4.21.0-r0.apk"
+sha256 = "c9fcd102c576a05675ebf4d61f147e5209fd4518e8627f229032240afaf7624b"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "libtasn1-dev"
 version = "4.21.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libtasn1-dev-4.21.0-r0.apk"
@@ -678,6 +806,22 @@ name = "libtasn1-progs"
 version = "4.21.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libtasn1-progs-4.21.0-r0.apk"
 sha256 = "aa761d720aee9a4faa13dfadcd81f5639a471ed2155d3e89989f1e88ef199107"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libtraceevent"
+version = "1.9.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libtraceevent-1.9.0-r0.apk"
+sha256 = "97c2c2032a5b5d1add781f07e7a426a577e8f444dbf337573e333dd24c5c3c5b"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libtraceevent-plugins"
+version = "1.9.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libtraceevent-plugins-1.9.0-r0.apk"
+sha256 = "cdd8d90a84b7f0db8e1f9a84f9481b8beb4328f13c7f0b3e56b8a2c8558b4fee"
 
 [[package]]
 repository = "main"
@@ -794,6 +938,14 @@ sha256 = "8af9ca094f4e716db3257be2f3d15f3184abf8d14da0b9740da135fe6ee376f9"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "lz4-libs"
+version = "1.10.0-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/lz4-libs-1.10.0-r1.apk"
+sha256 = "af6cbe553adda941e04ac40cf0123455b714d65392472389113e7d6dcebbd8d8"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "make"
 version = "4.4.1-r4"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/make-4.4.1-r4.apk"
@@ -838,6 +990,14 @@ name = "meson-pyc"
 version = "1.11.1-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/meson-pyc-1.11.1-r0.apk"
 sha256 = "39fd2f33541bd5ba522c3602876444b4121f6e2687299815be3e1e3c1df261e8"
+
+[[package]]
+repository = "community"
+arch = "aarch64"
+name = "mimalloc2"
+version = "2.2.7-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/mimalloc2-2.2.7-r0.apk"
+sha256 = "bacab8d3d3abaa3d5e159513696ef576ea30ecb2b3b5cd42526c8e219a31cc68"
 
 [[package]]
 repository = "community"
@@ -910,6 +1070,14 @@ name = "ncurses-terminfo-base"
 version = "6.6_p20260516-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/ncurses-terminfo-base-6.6_p20260516-r0.apk"
 sha256 = "e0c546b9461bdce206a90bc720cb69aa4628b5a5b8d908c3e5084e00f28f6a9d"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "nettle"
+version = "3.10.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/nettle-3.10.2-r0.apk"
+sha256 = "573c54ecb55b157d9cd5323eb3a9bb9d87b375ee20392a6a9d16c0ba098af9e5"
 
 [[package]]
 repository = "main"
@@ -1162,6 +1330,14 @@ sha256 = "465bf9666c2ee104325ae005825f109ccebbc796a72051a2d3de7f2a1e64b598"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "samurai"
+version = "1.2-r8"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/samurai-1.2-r8.apk"
+sha256 = "37776aa84fe45e5f8430df347050e1e11b750e892a88b9ee24d479776f0594d8"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "scanelf"
 version = "1.3.9-r1"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/scanelf-1.3.9-r1.apk"
@@ -1254,6 +1430,14 @@ name = "wayland-dev"
 version = "1.25.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/wayland-dev-1.25.0-r0.apk"
 sha256 = "377fb0243693340689fe2e68e0d17df0f8661fdf3429667c45e75fa574420a24"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "wayland-libs-client"
+version = "1.25.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/wayland-libs-client-1.25.0-r0.apk"
+sha256 = "409b4ad8de59d7b69f7c8add50cc76ef0fe3fe8c80e7854d6fe93c6b1dccc005"
 
 [[package]]
 repository = "main"
@@ -1442,6 +1626,14 @@ sha256 = "62a7e37e43bbfc1f8525a00ad2125fd5897135dc93b849733884cb78ffd8e26c"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "bsd-compat-headers"
+version = "0.7.2-r6"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/bsd-compat-headers-0.7.2-r6.apk"
+sha256 = "185af20c670894721f8b5bc9be1294bd42cc698b4ab6b782880ff5cedbf98b98"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "build-base"
 version = "0.5-r4"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/build-base-0.5-r4.apk"
@@ -1522,6 +1714,14 @@ sha256 = "2a6d8bdff328196d5c73300bd5d4d3e55b3d3ee3d9bdccff8d8ceb7398d0f6b9"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "clang22-headers"
+version = "22.1.3-r2"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/clang22-headers-22.1.3-r2.apk"
+sha256 = "a987e1e1b7e0c42a1868ca44b703fe07367cbdda4a71675a2517d5f5d0bc86fe"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "clang22-libs"
 version = "22.1.3-r2"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/clang22-libs-22.1.3-r2.apk"
@@ -1546,10 +1746,58 @@ sha256 = "18710a17a606d2454491d7e5b6114776c2ea861633234efdaee5b85fad5f2434"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "coreutils-env"
+version = "9.11-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/coreutils-env-9.11-r0.apk"
+sha256 = "dac9a6bc36a5287d7c00b1076294edc73bb162fbff0e4802c0021c1db6ca7981"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "coreutils-fmt"
+version = "9.11-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/coreutils-fmt-9.11-r0.apk"
+sha256 = "cc04ffc0d1bb7df029a90b629f92cf034eacae390f940690c60cb0bfe2a569b6"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "coreutils-sha512sum"
+version = "9.11-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/coreutils-sha512sum-9.11-r0.apk"
+sha256 = "c06d02f68a5071bf1f4cd21fca43834f551044cee87d29cde0900358e1e4a2a6"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "curl"
 version = "8.23.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/curl-8.23.0-r0.apk"
 sha256 = "531ae298451a4c1c44f563fc3b2eedc2c1d7e0a26a33bdfc0efe6faaff6a5942"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "eudev-libs"
+version = "3.2.14-r6"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/eudev-libs-3.2.14-r6.apk"
+sha256 = "45fdbcf37c5c0e82067e98a818d3c1fd16d0261c62128dcb6b935b86b4ec6c86"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "expat"
+version = "2.11.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/expat-2.11.0-r0.apk"
+sha256 = "22fee5b045f8b04679acc1188cdc4951d39e12506e3c5e8e0c4ea53a381f84b1"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "expat-dev"
+version = "2.11.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/expat-dev-2.11.0-r0.apk"
+sha256 = "6c3c2ed1b1b93d1ef7ff1a7a4245ccaf59c5bf16a8b7bda1c2def3982ed05760"
 
 [[package]]
 repository = "main"
@@ -1658,6 +1906,14 @@ sha256 = "8dbbaf6c432cf8738c2a93a27c31c81153b8a4aae8795d73204f82236c24587d"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "hwloc"
+version = "2.12.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/hwloc-2.12.2-r0.apk"
+sha256 = "beb558251a4fdbf4db63f28aa36be3cda7f93b6381b9e93ae028375fdef11ae4"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "ifupdown-ng"
 version = "0.13.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ifupdown-ng-0.13.0-r0.apk"
@@ -1682,10 +1938,26 @@ sha256 = "4c74d82ca030ed30aa43f993d0353a1bba6e9f57f461ad90aa65ea355440673f"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "iproute2-minimal"
+version = "7.0.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/iproute2-minimal-7.0.0-r0.apk"
+sha256 = "7a40bb386c19e7945e09683402adf2e30b15ce0003267376aa758280ce96dc27"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "iproute2-ss"
 version = "7.0.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/iproute2-ss-7.0.0-r0.apk"
 sha256 = "524ce46df07ed94d626e78a582934cfdaf40a966869bd4aeaea59b8147a9df7e"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "iproute2-tc"
+version = "7.0.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/iproute2-tc-7.0.0-r0.apk"
+sha256 = "986bd70ac15aee6f230d08e60b5df9b86acf30e65ee8d4adf7fc08799ee18741"
 
 [[package]]
 repository = "main"
@@ -1834,6 +2106,30 @@ sha256 = "3779d8b0dfac33f82fd4ca0749318066e6beabe77cd788aa2d9f502e74a87b07"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "libffi"
+version = "3.8.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libffi-3.8.2-r0.apk"
+sha256 = "626b8ca00072038446b7d3a369fa466e185f1d0de10125c00873768a65eeb368"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libffi-dev"
+version = "3.8.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libffi-dev-3.8.2-r0.apk"
+sha256 = "d418e78f909ea2cc567ee4e8211e2bba8d574e2a29606c094dc7533d4099d703"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libformw"
+version = "6.6_p20260516-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libformw-6.6_p20260516-r0.apk"
+sha256 = "3a1d3bf08911655e3c7674931887a78867d57065e8156c95d21f6fdf8ee37d1d"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "libgcc"
 version = "15.2.0-r5"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libgcc-15.2.0-r5.apk"
@@ -1894,6 +2190,14 @@ name = "libmagic"
 version = "5.47-r2"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libmagic-5.47-r2.apk"
 sha256 = "1820acd299025619a848b19ac98c7996fd92c06965255898800b6a790a8b03a2"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libmenuw"
+version = "6.6_p20260516-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libmenuw-6.6_p20260516-r0.apk"
+sha256 = "6a73daf427999bc74516fb0a4b1a6b11096f67817d10a067ab00e7f5e517e7c4"
 
 [[package]]
 repository = "main"
@@ -2010,6 +2314,14 @@ sha256 = "62ce308cdbf127dcac6eee1520a4ffec8dc98b30974653908842fe4cc7d90b43"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "libtasn1"
+version = "4.21.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libtasn1-4.21.0-r0.apk"
+sha256 = "407f255c5af989f4e22a5e9404c4558f6fda04f14a4209a2ca1e06c3f2ba476e"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "libtasn1-dev"
 version = "4.21.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libtasn1-dev-4.21.0-r0.apk"
@@ -2022,6 +2334,22 @@ name = "libtasn1-progs"
 version = "4.21.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libtasn1-progs-4.21.0-r0.apk"
 sha256 = "31423d831e5627c9a698134f52c287d963c54997699417bb94e9ea9fa55d6c27"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libtraceevent"
+version = "1.9.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libtraceevent-1.9.0-r0.apk"
+sha256 = "6613479c044e7d131b833b74b855a207b3bd80d16f4a17b834fbbb989ee607b4"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libtraceevent-plugins"
+version = "1.9.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libtraceevent-plugins-1.9.0-r0.apk"
+sha256 = "602be484973da8ebb96e8369797354b94831b77daf9ac05045e198a9adab34ca"
 
 [[package]]
 repository = "main"
@@ -2138,6 +2466,14 @@ sha256 = "50e24b826de6e32006d06c83078e3e2e1380fb3ec4b1ea1c3ccef67668da87f4"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "lz4-libs"
+version = "1.10.0-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/lz4-libs-1.10.0-r1.apk"
+sha256 = "3ad4912ab8ecf5f6236fdb751f88243006b3a8f152684e455b781e16284dd298"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "make"
 version = "4.4.1-r4"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/make-4.4.1-r4.apk"
@@ -2182,6 +2518,14 @@ name = "meson-pyc"
 version = "1.11.1-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/meson-pyc-1.11.1-r0.apk"
 sha256 = "772b0bd3e7988810435e551b6be2d037c4ee50de16f63b5c85086e987dc83513"
+
+[[package]]
+repository = "community"
+arch = "x86_64"
+name = "mimalloc2"
+version = "2.2.7-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/mimalloc2-2.2.7-r0.apk"
+sha256 = "78ead288ec6c0056ea973da9b74faa86b77c3d3dd62e93e1ac44e120249eb960"
 
 [[package]]
 repository = "community"
@@ -2254,6 +2598,14 @@ name = "ncurses-terminfo-base"
 version = "6.6_p20260516-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ncurses-terminfo-base-6.6_p20260516-r0.apk"
 sha256 = "ce83be6d0bd10584a53c3a5868cc1595ce5f0f8e0b621f8f7f70b6144e521fc9"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "nettle"
+version = "3.10.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/nettle-3.10.2-r0.apk"
+sha256 = "693c1a99b781cd17149916df30113ccd6bdddac130298c17b1286fd2ae438386"
 
 [[package]]
 repository = "main"
@@ -2506,6 +2858,14 @@ sha256 = "ce0760fbaebbc5d5a88a79259b7ac2a4dab3c28c4930ccfc1abf95dab680eede"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "samurai"
+version = "1.2-r8"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/samurai-1.2-r8.apk"
+sha256 = "f959c2baf5a6438bd7d74aa16b56c8526c116233052a71d598940e6f5b4400f9"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "scanelf"
 version = "1.3.9-r1"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/scanelf-1.3.9-r1.apk"
@@ -2598,6 +2958,14 @@ name = "wayland-dev"
 version = "1.25.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/wayland-dev-1.25.0-r0.apk"
 sha256 = "8b07159fc3b1a558359a1444a6f025ead11b2a0b56945c598731294bf5d950df"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "wayland-libs-client"
+version = "1.25.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/wayland-libs-client-1.25.0-r0.apk"
+sha256 = "a728f7103217cafdc83ff6ad0d679c197dbbe280bd5788c8336259f7a39cb303"
 
 [[package]]
 repository = "main"
