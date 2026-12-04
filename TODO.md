@@ -409,15 +409,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-111 · P4 · stuff-server matches route prefixes against the raw request target
-
-- **Area:** stuff-server · routing
-- **Where:** crates/stuff-server/src/config.rs `Config::match_route`; caller crates/stuff-server/src/main.rs:224
-- **Problem:** Reproduced on `d51b2786`. `match_route` receives the request target, including its query, so with routes `""` and `mirror`, `/mirror?x=1` selects the root route with rest `/mirror?x=1`. Longer paths are unaffected, because `stuff_http::plan_route` strips the query from the rest. The original report also flagged untrimmed prefixes in a directly constructed `Config`; `main.rs` trims every prefix and only tests construct `Config` directly, so that part is dismissed.
-- **Recommendation:** Strip the query before route matching and add the bare-prefix-with-query case to `longest_prefix_wins`.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-112 · P4 · Range parsing accepts plus-signed positions
 
 - **Area:** stuff-http · conditional requests
