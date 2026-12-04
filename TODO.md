@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 159
+Next: 160
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -236,5 +236,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The harness points PYTHON at a shell-script fake python. On Linux, mypypi decides the host libc from that executable's PT_INTERP, so a script falls back to glibc and every publish exits 2 with `pypi publish requires a supported host platform for wheel validation: linux-x86_64`. 8aec1235 ignores these tests only on glibc Linux, so on a musl host such as threadripper (Alpine x86-64) they run and fail: on 2026-12-04 at 6268d582, 11 pypi_publish and 9 pypi_first_party tests failed, all with that message. The supported Linux publish host therefore cannot run the PyPI publish suite; only macOS exercises it.
 - **Recommendation:** Make the harness's python an ELF that declares the host's musl interpreter (for example a symlink or wrapper whose target is the real musl python3), or let the harness pin the host platform explicitly, then run both suites on a musl Linux host and keep the glibc ignore.
 - **Fix with:** none
+- **Effort:** S
+
+### STUF-159 · P3 · Mirror index 404s crates present upstream
+
+- **Area:** Cargo mirror coverage
+- **Where:** crates.17166969.xyz/current/crates-io sparse index; fleet consumers replacing crates-io
+- **Problem:** The mirror 404s index entries present upstream, so a consumer with [source.crates-io] replace-with = stuff cannot resolve ordinary dependencies. Reproduction (2026-12-04): https://crates.17166969.xyz/current/crates-io/3/c/clx returns 404 while https://index.crates.io/3/c/clx returns 200; same for us/ag/usage and ri/pp/ripgrep, while se/rd/serde and to/ki/tokio are 200. Found benchmarking hk 1.56.1 (clx required) in the mr-boxington shootout lanes; worked around with direct crates-io. Likely the same root as the cargo publish 403 hold blocking the mirror backlog (435 crates unpublished); if the mirror is curated rather than complete by design, the replacement-source contract needs that documented because any uncached crate breaks resolution fleet-wide.
+- **Recommendation:** Publish the missing backlog once the publish-403 hold resolves, or document the curated-mirror contract and the supported fallback; acceptance: clx, usage and ripgrep return 200 from the mirror index.
+- **Fix with:** durable-state
 - **Effort:** S
 
