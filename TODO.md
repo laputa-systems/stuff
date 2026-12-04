@@ -76,14 +76,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-127 · P2 · git-build omits HTTPS, so HTTPS-fetching stages keep distribution git
+### STUF-127 · P2 · git-build HTTPS is merged but unreleased, so HTTPS stages keep distribution git
 
 - **Area:** producers · git-build
 - **Where:** laputa-systems/git-build release feature set; consumers that clone or fetch over HTTPS
-- **Problem:** git-build ships relocatable git without HTTPS by product decision. Dockerfile stages that fetch dependencies or sources over HTTPS must keep the distribution git package, so they remain owned-tool-substitution findings.
-- **Recommendation:** Add HTTPS support to git-build with a release smoke test that clones a private HTTPS repository, then drop the affected exemptions.
+- **Problem:** laputa-systems/git-build#21 (merge 3211f58) ships git-remote-http on curl with rustls-ffi and the Graviola provider, no OpenSSL, with a release smoke test (tests/https-remote.sh) that clones the public https://github.com/laputa-systems/git-build.git; CI has no credentials for a private repository. No git-build release contains it yet (latest release-de7a318, 2026-12-01), so 13 owned-substitutes exemptions still keep distribution git: joshuarli/lz, laputa-systems/tinyland, joshuarli/crabc, joshuarli/ctrs, joshuarli/ghostty, joshuarli/img, joshuarli/syncthing, joshuarli/vpn, laputa-systems/asterinas, laputa-systems/ffmpeg-build, laputa-systems/node-build, laputa-systems/python-build, laputa-systems/stuff.
+- **Recommendation:** Cut a git-build release from master, confirm the release job's HTTPS smoke test passed on every target, then drop the git-build exemptions in fleet/policy/owned-substitutes.toml and the git note in fleet/policy/owned-tools-image.toml.
 - **Fix with:** none
-- **Effort:** L
+- **Effort:** M
 
 ### STUF-128 · P2 · The owned-tools image does not provide every substituted command
 
