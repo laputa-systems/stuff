@@ -355,6 +355,51 @@ def test_ownership_commands_text_table(tmp_path: Path) -> None:
     assert "curl (2 repositories)" in text
 
 
+def test_files_are_scanned_separately(monkeypatch: pytest.MonkeyPatch) -> None:
+    files = [
+        commands.SurfaceFile("Makefile", commands.KIND_MAKEFILE, "all:\n\techo one\n"),
+        commands.SurfaceFile("build.sh", commands.KIND_SHELL, "echo two\n"),
+    ]
+    scanned = []
+
+    def fake_scan(data: bytes, binary=None) -> tuple[commands.RawMatch, ...]:
+        scanned.append(data)
+        return ()
+
+    monkeypatch.setattr(commands, "scan", fake_scan)
+    monkeypatch.setattr(commands, "require_ast_grep", lambda: Path("/bin/true"))
+
+    assert commands.extract(files) == ((), (), {})
+    assert len(scanned) == 2
+    assert all(data.count(b"echo") == 1 for data in scanned)
+
+
+@pytest.mark.skipif(AST_GREP is None, reason="REPOMOD_AST_GREP is not set")
+def test_makefile_syntax_cannot_poison_a_shell_file() -> None:
+    files = [
+        commands.SurfaceFile(
+            "Makefile",
+            commands.KIND_MAKEFILE,
+            "release:\n"
+            '\tRUSTFLAGS="$(if $(findstring -linux-musl,$(TARGET)),'
+            '-C link-arg=-fuse-ld=mold,$(RUSTFLAGS))" cargo build\n',
+        ),
+        commands.SurfaceFile(
+            "bootstrap/buildlib-run",
+            commands.KIND_SHELL,
+            "if command -v shasum >/dev/null 2>&1; then\n"
+            "    hash() { shasum -a 256 \"$1\" | cut -d ' ' -f 1; }\n"
+            "fi\n",
+        ),
+    ]
+
+    sites = commands.call_sites(files)
+
+    assert [(site.path, site.name, site.arguments) for site in sites if site.name == "shasum"] == [
+        ("bootstrap/buildlib-run", "shasum", ("-a", "256", "$1"))
+    ]
+
+
 @pytest.mark.skipif(AST_GREP is None, reason="REPOMOD_AST_GREP is not set")
 def test_real_ast_grep_integration() -> None:
     files = [

@@ -130,15 +130,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-140 · P2 · shell-portability misses violations through the joint ast-grep parse
-
-- **Area:** repomod shell-portability / dependency command inventory
-- **Where:** `repomod/dependencies/commands.py` `assemble` + `call_sites`; rule `repomod/rules/shell_portability.py`
-- **Problem:** `assemble` concatenates every surfaced file into one blob for a single ast-grep scan, so one file's syntax can shift another file's matches. The approved `bootstrap/buildlib-run` (shasum at line 38) yields zero call sites inside joshuarli/img's tree but one when parsed alone — a false negative that let img#21 pass the fixer gate while the byte-identical content correctly fails it in shck, play, node-build, cmake-build, ffmpeg-build and zig-build.
-- **Recommendation:** Parse each surfaced file separately (or attribute matches per file) so files cannot poison each other's scan; add a regression test that the img tree and the solo file agree on the shasum site. Re-audit recent shell-portability passes for other joint-parse misses once fixed.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-142 · P2 · Inventory extraction errors block four repositories in upgrade ordering
 
 - **Area:** dependency inventory

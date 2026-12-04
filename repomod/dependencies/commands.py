@@ -462,11 +462,26 @@ def sites(assembly: Assembly, matches: Sequence[RawMatch]) -> tuple[CallSite, ..
     return tuple(found)
 
 
-def call_sites(files: Sequence[SurfaceFile]) -> tuple[CallSite, ...]:
+def scan_files(files: Sequence[SurfaceFile], binary: Path | None = None) -> tuple[Assembly, tuple[RawMatch, ...]]:
+    """Scan each surface file as an independent shell parse, shifted into one assembly."""
     assembly = assemble(files)
     if not assembly.data.strip():
+        return assembly, ()
+    tool = binary if binary is not None else require_ast_grep()
+    matches: list[RawMatch] = []
+    for _path, _kind, start, end in assembly.spans:
+        matches.extend(
+            RawMatch(match.text, match.offset + start, match.line, match.column)
+            for match in scan(assembly.data[start:end], tool)
+        )
+    return assembly, tuple(matches)
+
+
+def call_sites(files: Sequence[SurfaceFile]) -> tuple[CallSite, ...]:
+    assembly, matches = scan_files(files)
+    if not assembly.data.strip():
         return ()
-    return sites(assembly, scan(assembly.data))
+    return sites(assembly, matches)
 
 
 def _source_line(
@@ -512,10 +527,10 @@ def _arguments(match: RawMatch) -> str:
 def extract(
     files: Sequence[SurfaceFile],
 ) -> tuple[tuple[Component, ...], tuple[Instance, ...], dict[str, tuple[str, ...]]]:
-    assembly = assemble(files)
+    assembly, matches = scan_files(files)
     if not assembly.data.strip():
         return (), (), {}
-    return inventory(assembly, scan(assembly.data))
+    return inventory(assembly, matches)
 
 
 def inventory(
