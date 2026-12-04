@@ -10,3 +10,6 @@ allowed = ["https://sfw.security.sentry.io/npm/"]
 
 [python]
 index = "https://pypi.17166969.xyz/current/simple/"
+
+[artifacts]
+mirror = "https://mirror.17166969.xyz/current/"

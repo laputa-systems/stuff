@@ -354,6 +354,16 @@ def _parser() -> argparse.ArgumentParser:
     _filters(mirror)
     mirror.add_argument("--workers", help="maximum concurrent operations", type=int, default=8)
     mirror.add_argument("--dry-run", action="store_true", help="list what is missing without publishing")
+    apks = deps_commands.add_parser(
+        "apks", epilog="Examples:\n  repomod deps apks\n  repomod deps apks --write",
+        help="keep every pinned Alpine APK in the stuff artifact mirror manifest",
+        description=(
+            "scan the tracked JSON locks of every catalog checkout for Alpine CDN APKs pinned "
+            "by SHA-256 and compare them with the generated block of mirror/manifest.toml; "
+            "exit 1 when the block is stale unless --write rewrites it"
+        ),
+    )
+    apks.add_argument("--write", action="store_true", help="rewrite the generated block of mirror/manifest.toml")
     render = deps_commands.add_parser(
         "render", epilog="Examples:\n  repomod deps render --output .work/dependencies/dashboard",
         help="write the static dashboard under .work/dependencies/dashboard",

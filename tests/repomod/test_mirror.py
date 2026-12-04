@@ -15,7 +15,7 @@ from repomod.types import Catalog, RepoId, Repository
 CARGO = "sparse+https://crates.example/current/crates-io/"
 NPM = "https://npm.example/current/"
 PYPI = "https://pypi.example/current/simple/"
-POLICY = RegistryPolicy(True, CARGO, "sparse+https://crates.example/current/registry/", NPM, PYPI, ())
+POLICY = RegistryPolicy(True, CARGO, "sparse+https://crates.example/current/registry/", NPM, PYPI, (), "https://mirror.example/current/")
 TOOLS = {"uv": "0.13.7", "ruff": "0.17.4", "ty": "0.0.99"}
 
 CARGO_LOCK = """version = 4

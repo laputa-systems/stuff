@@ -21,7 +21,7 @@ NATIVE = "sparse+https://crates.example/current/registry/"
 NPM = "https://npm.example/current/"
 PYPI = "https://pypi.example/current/simple/"
 WORK_NPM = "https://sfw.security.sentry.io/npm/"
-POLICY = RegistryPolicy(True, CARGO, NATIVE, NPM, PYPI, (WORK_NPM,))
+POLICY = RegistryPolicy(True, CARGO, NATIVE, NPM, PYPI, (WORK_NPM,), "https://mirror.example/current/")
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
 
@@ -307,6 +307,7 @@ def policy_source(*, enforce: bool) -> str:
         f"enforce = {str(enforce).lower()}\n\n[cargo]\nsource = \"{CARGO}\"\n"
         f'native = "{NATIVE}"\n\n'
         f'[npm]\nregistry = "{NPM}"\nallowed = ["{WORK_NPM}"]\n\n[python]\nindex = "{PYPI}"\n'
+        '\n[artifacts]\nmirror = "https://mirror.example/current/"\n'
     )
 
 

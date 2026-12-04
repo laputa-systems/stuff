@@ -92,6 +92,8 @@ def _deps(args: argparse.Namespace) -> int:
         if result.drifted:
             return 1
         return _strict(result.repositories, args.strict)
+    if args.operation == "apks":
+        return _apks(catalog, write=args.write)
     if args.operation == "mirror":
         return _mirror(catalog, common.with_visibility(repositories), dry_run=args.dry_run, workers=args.workers)
     loaded = graph.load_inventory(inventory)
@@ -173,6 +175,31 @@ def _deps(args: argparse.Namespace) -> int:
     else:
         for line in analysis.report_text(value):
             print(line)
+    return 0
+
+
+def _apks(catalog: Catalog, *, write: bool) -> int:
+    from repomod import alpine_apks
+    from repomod import catalog as catalog_module
+
+    roots = [
+        path
+        for path in (catalog_module.repository_path(catalog, repository) for repository in catalog.repositories)
+        if path.is_dir()
+    ]
+    pins = alpine_apks.collect(roots)
+    manifest = _root() / "mirror" / "manifest.toml"
+    current = manifest.read_text(encoding="utf-8")
+    updated = alpine_apks.with_block(current, pins)
+    print(f"{len(pins)} pinned Alpine APKs across {len(roots)} checkouts")
+    if updated == current:
+        print("mirror/manifest.toml is current")
+        return 0
+    if not write:
+        print("mirror/manifest.toml is stale; rerun with --write", file=sys.stderr)
+        return 1
+    manifest.write_text(updated, encoding="utf-8")
+    print("wrote mirror/manifest.toml")
     return 0
 
 
