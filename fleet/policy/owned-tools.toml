@@ -130,7 +130,8 @@ stonks = { help = { source = "src/cli/command.rs", test = "tests/cli.rs" } }
 [producers."joshuarli/shck"]
 
 [producers."joshuarli/shck".commands]
-shellcheck = { gap = "ignored in the catalog with no checkout; ShellCheck-compatible help is not migrated" }
+shellcheck = { help = { source = "crates/shuck-cli/src/cli/help.rs", test = "crates/shuck-cli/tests/help_contract.rs" } }
+shuck = { help = { source = "crates/shuck-cli/src/cli/help.rs", test = "crates/shuck-cli/tests/help_contract.rs" } }
 
 [producers."joshuarli/slsk"]
 
@@ -385,7 +386,7 @@ tinyland = { help = { source = "tinyland/src/main.rs", test = "tinyland/tests/cl
 [producers."laputa-systems/tm"]
 
 [producers."laputa-systems/tm".commands]
-tm = { gap = "footer branch feat/owned-help is parked until main builds again (laputa-systems/tm#28)" }
+tm = { help = { source = "src/help.rs", test = "tests/help.rs" } }
 
 [producers."laputa-systems/vault"]
 

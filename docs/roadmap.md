@@ -83,7 +83,7 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | FND11 | Shared in-process foundations | cmake-build Expat integration | FND10 | CMake, CPack and CTest select the same owned producer through qualified linkage and pass their XML operations; bundled/private symbol behavior and the removed C implementation are verified |
 | V1 | Fleet verification | Selected repository's tests, benchmarks, typing and cleanup | Inspect current source and applicable evidence; use its supported runner | Repository's Change test, named benchmark, configured type checker and cleanup probe below |
 | F4 | Dependency friction | `repomod/`, `fleet/`, producer and consumer release inputs | Inventory each release hand-off; preserve registry holds | One documented release command reaches consumer lockfiles; `uv run repomod lint --include-private --rule audit-upgrades` |
-| STUF-89 | Owned-tool maintenance | `fleet/policy/owned-tools.toml`, affected owned tools and [TODO.md](../TODO.md) | Recheck pending PRs and each source checkout | `uv run repomod tools coverage` has no ordinary gaps; built help tests pass |
+| STUF-89 | Owned-tool maintenance | `fleet/policy/owned-tools.toml`, shadowdriver's `ig` and [TODO.md](../TODO.md) | Recheck shadowdriver's hold and its `ig` checkout | `uv run repomod tools coverage` has no ordinary gaps (met); `ig` is declared with built help tests |
 | A1 | Release archives | Producer release definitions and consumer installer pins | Consumers accept tar.xz before producers switch; verify held checkouts and current release state | `uv run repomod lint --rule release-archive-format --rule binary-release-standard`; verify downloaded archive and checksums per release |
 | NM | Native host | `crates/stuff-worker/native/`, `deploy/native/` | Stats native parity (Stats roadmap NS); independent observer evidence | Per-stage acceptance in the campaign below |
 | F5 | Dependency friction | usr sync, affected macOS fixtures | Identify supported pinned tools and fixture dependencies | macOS component slices record coverage and mutation; PLAY-55 closes |
@@ -579,7 +579,7 @@ Respect Cargo publish holds and do not run live fleet fix while changing repomod
 
 ### Goal and state
 
-Make owned agent-facing tools discoverable and repairable. The owned-tool rule, `repomod tools which|coverage`, policy inventory and usr standing instructions landed. Help footers landed in several tools; remaining producers and controlled agent and release exercises remain open. STUF-89 tracks the help rollout. `uv run repomod tools coverage` is the current inventory; tm is parked on tm#28.
+Make owned agent-facing tools discoverable and repairable. The owned-tool rule, `repomod tools which|coverage`, policy inventory and usr standing instructions landed. Help footers landed in every declared tool (tm and shck last), and `uv run repomod tools coverage` reports no gap; shadowdriver's `ig` is undeclared and still lacks the contract, and controlled agent and release exercises remain open. STUF-89 tracks that remainder. `uv run repomod tools coverage` is the current inventory.
 
 ### Decisions
 
@@ -589,7 +589,7 @@ Original tools expose a complete top-level reference from existing parser declar
 
 ### Baseline
 
-`fleet/policy/owned-tools.toml` tracks gaps. The STUF-89 backlog records pending repository PRs and the exact remaining rollout. Existing lookup only reports owned with install evidence, and `repomod/which.py` uses the standard library.
+`fleet/policy/owned-tools.toml` tracks gaps. The STUF-89 backlog records the remaining rollout (shadowdriver's `ig`). Existing lookup only reports owned with install evidence, and `repomod/which.py` uses the standard library.
 
 ### Acceptance
 
@@ -597,7 +597,7 @@ Run `uv run repomod tools coverage` until no ordinary gap remains, and run the a
 
 ### Needs environment
 
-Built help and platform-specific checks require each tool's supported environment. Recheck open PRs and tm#28 before taking action.
+Built help and platform-specific checks require each tool's supported environment. Recheck open PRs and shadowdriver's hold before taking action.
 
 ### Execution boundary and non-goals
 
