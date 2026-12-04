@@ -11,6 +11,35 @@ const MAX_REDIRECTS: u32 = 5;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 const READ_TIMEOUT: Duration = Duration::from_secs(600);
 const MAX_BYTES: u64 = 2 * 1024 * 1024 * 1024;
+const ATTEMPTS: u32 = 4;
+const FIRST_RETRY_DELAY: Duration = Duration::from_secs(2);
+
+enum Failure {
+    Transient(Error),
+    Permanent(Error),
+}
+
+/// Run `attempt` until it succeeds, fails permanently, or `ATTEMPTS` transient failures occur,
+/// doubling the pause between attempts.
+fn with_retries<T>(mut attempt: impl FnMut() -> std::result::Result<T, Failure>, pause: impl Fn(Duration)) -> Result<T> {
+    let mut delay = FIRST_RETRY_DELAY;
+    for remaining in (0..ATTEMPTS).rev() {
+        match attempt() {
+            Ok(value) => return Ok(value),
+            Err(Failure::Permanent(error)) => return Err(error),
+            Err(Failure::Transient(error)) if remaining == 0 => return Err(error),
+            Err(Failure::Transient(_)) => {
+                pause(delay);
+                delay *= 2;
+            }
+        }
+    }
+    unreachable!("ATTEMPTS is non-zero")
+}
+
+fn transient_status(status: u16) -> bool {
+    matches!(status, 408 | 429) || status >= 500
+}
 
 pub trait Acquire {
     fn fetch(&self, url: &str) -> Result<Vec<u8>>;
@@ -36,19 +65,25 @@ impl Default for HttpsAcquire {
 
 impl Acquire for HttpsAcquire {
     fn fetch(&self, url: &str) -> Result<Vec<u8>> {
+        with_retries(|| self.fetch_once(url), std::thread::sleep)
+    }
+}
+
+impl HttpsAcquire {
+    fn fetch_once(&self, url: &str) -> std::result::Result<Vec<u8>, Failure> {
         let mut current = url.to_string();
         for _ in 0..=MAX_REDIRECTS {
-            current = validate_url(&current)?;
+            current = validate_url(&current).map_err(Failure::Permanent)?;
             let request = http::Request::builder()
                 .method(http::Method::GET)
                 .uri(current.as_str())
                 .header("user-agent", USER_AGENT)
                 .body(Vec::new())
-                .map_err(|error| Error::transport(format!("{current}: {error}")))?;
+                .map_err(|error| Failure::Permanent(Error::transport(format!("{current}: {error}"))))?;
             let mut response = self
                 .client
                 .request_with_timeout(request, Some(READ_TIMEOUT))
-                .map_err(|error| Error::transport(format!("{current}: {error}")))?;
+                .map_err(|error| Failure::Transient(Error::transport(format!("{current}: {error}"))))?;
             let status = response.status().as_u16();
             if matches!(status, 301 | 302 | 303 | 307 | 308) {
                 let location = response
@@ -56,12 +91,13 @@ impl Acquire for HttpsAcquire {
                     .get(http::header::LOCATION)
                     .and_then(|value| value.to_str().ok())
                     .map(str::to_string)
-                    .ok_or_else(|| Error::transport(format!("{current}: redirect without Location")))?;
-                current = join_location(&current, &location)?;
+                    .ok_or_else(|| Failure::Permanent(Error::transport(format!("{current}: redirect without Location"))))?;
+                current = join_location(&current, &location).map_err(Failure::Permanent)?;
                 continue;
             }
             if status != 200 {
-                return Err(Error::transport(format!("{current}: HTTP {status}")));
+                let error = Error::transport(format!("{current}: HTTP {status}"));
+                return Err(if transient_status(status) { Failure::Transient(error) } else { Failure::Permanent(error) });
             }
             let mut body = Vec::new();
             {
@@ -71,19 +107,21 @@ impl Acquire for HttpsAcquire {
                 loop {
                     let read = reader
                         .read(&mut chunk)
-                        .map_err(|error| Error::transport(format!("{current}: {error}")))?;
+                        .map_err(|error| Failure::Transient(Error::transport(format!("{current}: {error}"))))?;
                     if read == 0 {
                         break;
                     }
                     body.extend_from_slice(&chunk[..read]);
                     if body.len() as u64 > MAX_BYTES {
-                        return Err(Error::transport(format!("{current}: response exceeds {MAX_BYTES} bytes")));
+                        return Err(Failure::Permanent(Error::transport(format!(
+                            "{current}: response exceeds {MAX_BYTES} bytes"
+                        ))));
                     }
                 }
             }
             return Ok(body);
         }
-        Err(Error::transport(format!("{url}: too many redirects")))
+        Err(Failure::Permanent(Error::transport(format!("{url}: too many redirects"))))
     }
 }
 
@@ -236,6 +274,49 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
 
 #[cfg(test)]
 mod tests {
+    use super::{with_retries, Failure, ATTEMPTS};
+    use crate::error::Error;
+    use std::cell::{Cell, RefCell};
+
+    #[test]
+    fn transient_failures_are_retried_with_doubling_pauses_until_success() {
+        let calls = Cell::new(0);
+        let pauses = RefCell::new(Vec::new());
+        let result = with_retries(
+            || {
+                calls.set(calls.get() + 1);
+                if calls.get() < 3 { Err(Failure::Transient(Error::transport("reset"))) } else { Ok(7) }
+            },
+            |delay| pauses.borrow_mut().push(delay.as_secs()),
+        );
+        assert_eq!(result.unwrap(), 7);
+        assert_eq!(*pauses.borrow(), [2, 4]);
+    }
+
+    #[test]
+    fn a_permanent_failure_is_not_retried_and_transient_ones_give_up() {
+        let calls = Cell::new(0);
+        let permanent = with_retries::<()>(
+            || {
+                calls.set(calls.get() + 1);
+                Err(Failure::Permanent(Error::transport("HTTP 404")))
+            },
+            |_| {},
+        );
+        assert!(permanent.unwrap_err().to_string().contains("HTTP 404"));
+        assert_eq!(calls.get(), 1);
+        calls.set(0);
+        let exhausted = with_retries::<()>(
+            || {
+                calls.set(calls.get() + 1);
+                Err(Failure::Transient(Error::transport("reset")))
+            },
+            |_| {},
+        );
+        assert!(exhausted.is_err());
+        assert_eq!(calls.get(), ATTEMPTS);
+    }
+
     use super::is_restricted_address;
     use std::net::IpAddr;
 
