@@ -197,7 +197,8 @@ pub(super) fn begin(options: Options, environment: &Environment) -> Result<Begun
             dry_run: options.dry_run,
             ..TransactionOptions::default()
         },
-    )?;
+    )?
+    .against_live_generation();
     let live = snapshot::load(pending.snapshot(), &config)?;
     let shared = pending
         .snapshot()

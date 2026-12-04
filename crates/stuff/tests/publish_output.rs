@@ -125,14 +125,10 @@ fn bool_field(value: &Value, name: &str) -> bool {
         .unwrap_or_else(|| panic!("{name} is not a boolean in {value:?}"))
 }
 
-fn record_path(work: &Path) -> PathBuf {
-    work.join("state/oci/transaction/promoted-generation")
-}
-
 #[test]
 fn json_reports_published_unchanged_and_conflict() {
     let work = scratch_root();
-    let fake = FakeS3::start_verified();
+    let fake = FakeS3::start_retry();
 
     let first = run(work.path(), &fake, &oci_args(REPOSITORY, true));
     assert_eq!(first.code, 0, "stdout={} stderr={}", first.stdout, first.stderr);
@@ -165,9 +161,7 @@ fn json_reports_published_unchanged_and_conflict() {
         vec![format!("{REPOSITORY}:latest")]
     );
 
-    let record = record_path(work.path());
-    assert!(record.is_file(), "the first publish wrote no {}", record.display());
-    std::fs::write(&record, "stale-expected\n").expect("write a stale expected generation");
+    fake.reject_current(4, None);
 
     let conflict = run(work.path(), &fake, &oci_args(OTHER_REPOSITORY, true));
     assert_eq!(conflict.code, 3, "stdout={} stderr={}", conflict.stdout, conflict.stderr);

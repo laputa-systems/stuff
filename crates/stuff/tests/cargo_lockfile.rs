@@ -246,3 +246,38 @@ fn a_dry_run_stages_without_touching_the_remote_or_the_state() {
     assert!(fake.state().is_empty(), "the dry run wrote to the remote");
     assert!(!work.path().join(UPSTREAM_STATE).join("serde").exists(), "the dry run wrote canonical state");
 }
+
+fn find_named(dir: &Path, name: &str) -> Option<PathBuf> {
+    for entry in fs::read_dir(dir).ok()? {
+        let path = entry.ok()?.path();
+        if path.file_name().is_some_and(|file| file == name) {
+            return Some(path);
+        }
+        if path.is_dir() && let Some(found) = find_named(&path, name) {
+            return Some(found);
+        }
+    }
+    None
+}
+
+#[test]
+fn a_publisher_whose_pointer_is_behind_live_extends_the_live_view() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    let environment = environment(work.path(), &fake);
+    let upstream = Upstream::new(&[("serde", "1.0.0"), ("rustybench", "0.5.0")]);
+    let first = lockfile(work.path(), "first.lock", &[("serde", "1.0.0", upstream.checksum("serde", "1.0.0"))]);
+    publish(&[&first], &environment, &upstream, false).unwrap();
+    let pointer = find_named(&work.path().join("state"), "promoted-generation").expect("promoted-generation record");
+    fs::write(&pointer, "stale-generation\n").unwrap();
+
+    let second = lockfile(
+        work.path(),
+        "second.lock",
+        &[("rustybench", "0.5.0", upstream.checksum("rustybench", "0.5.0"))],
+    );
+    let outcome = publish(&[&second], &environment, &upstream, false).unwrap();
+    assert_eq!(outcome.status, Status::Published);
+    assert!(remote(&fake, "/crates-io/se/rd/serde").is_some(), "the live serde line was dropped");
+    assert!(remote(&fake, "/crates-io/ru/st/rustybench").is_some());
+}

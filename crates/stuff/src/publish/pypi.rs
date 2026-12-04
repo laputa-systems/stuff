@@ -128,7 +128,8 @@ fn publish_internal(
         transaction_state,
         snapshot_cache,
         options,
-    )?;
+    )?
+    .against_live_generation();
     let mut acquired = false;
     let report = pending.publish(|pending| {
         remove_dir_if_present(&site)?;
