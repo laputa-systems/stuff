@@ -121,14 +121,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** root-cause
 - **Effort:** M
 
-### STUF-143 · P2 · rustls and webpki forks have no default-branch CI
+### STUF-143 · P2 · manganese has no default-branch CI until its PR merges
 
 - **Area:** fleet CI / owned TLS forks
-- **Where:** `laputa-systems/rustls`, `laputa-systems/webpki`, `laputa-systems/manganese`
-- **Problem:** The baseline classifies all three as `missing`: no CI result for the default branch. rustls and webpki are critical, with 44 transitive consumers through python-build's Rust CPython overlay. Their upstream refreshes (59 and 32 commits behind) and python-build's bootstrap therefore stay blocked, because pending or missing validation never qualifies.
-- **Recommendation:** Give the forks the fleet's fork CI standard (PR and push test and lint gates). Give manganese CI, or pick another webpki canary.
+- **Where:** `laputa-systems/manganese`
+- **Problem:** rustls and webpki already run fleet `ci` and `lint` workflows on PRs and pushes to their default branches (repomod fix PRs merged 2026-12-01; latest main runs are green), so the baseline's `missing` classification for them is stale and a refreshed baseline should qualify them. manganese had no workflows. laputa-systems/manganese#1 adds `ci` (`make test-ci`: `cargo test` of cert-verify on the owned webpki and tls-client on the owned rustls) and `lint` (`make lint`, shellcheck), both green. The repository does not allow auto-merge, so the PR waits for the owner.
+- **Recommendation:** Merge laputa-systems/manganese#1, then close this ticket and refresh the dependency baseline so rustls, webpki and manganese report a default-branch CI result.
 - **Fix with:** green
-- **Effort:** M
+- **Effort:** S
 
 ### STUF-147 · P2 · Finish the live native host naming cutover
 
