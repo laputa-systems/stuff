@@ -112,15 +112,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-142 · P2 · Inventory extraction errors block four repositories in upgrade ordering
-
-- **Area:** dependency inventory
-- **Where:** fleet/dependencies/v1/; repomod/dependencies/adapters/python.py, cargo.py, javascript.py
-- **Problem:** The committed upgrade graph reports extraction errors for four repositories. Big-pile-of-zig has 28 errors beginning with pip hash options in its WebSocket tests. The rg fork and Asterinas each have a Cargo manifest and lock mismatch in a fuzz or template tree. Turso has 77 extraction errors beginning in its benchmark package-lock. The catalog now excludes Aincrad2, so its earlier npm parse finding is unverified at the current tip.
-- **Recommendation:** Accept pip hash options. Represent fuzz and template lock mismatches as coverage gaps when those manifests are outside the build. Fix the unresolved Turso package-lock errors. Recheck Aincrad2's lock before returning it to the managed fleet.
-- **Fix with:** root-cause
-- **Effort:** M
-
 ### STUF-143 · P2 · manganese has no default-branch CI until its PR merges
 
 - **Area:** fleet CI / owned TLS forks
@@ -254,5 +245,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The provenance-verified macOS installation exited 2 for bctl --version in a pseudoterminal and under capture. The producer's backlog tool rejects the existing Status field in BCTL-44, so this finding is recorded here.
 - **Recommendation:** Implement both `--version` and the `version` subcommand. Show the same maintainer footer once in both terminal responses. Preserve the existing redirected and structured version formats. Keep `-v` as an alias only where it already means version, and preserve verbose or other meanings elsewhere. Test both required forms on a PTY and under capture. Move the record to the producer backlog when it validates.
 - **Fix with:** none
+- **Effort:** S
+
+### STUF-142 · P3 · Aincrad2 lock is unverified after inventory extraction fixes
+
+- **Area:** dependency inventory
+- **Where:** fleet/dependencies/v1/; joshuarli/aincrad2
+- **Problem:** The extraction errors for big-pile-of-zig (pip hash options), the rg fork and Asterinas (fuzz and template lock mismatches), and Turso (package-lock links, omitted optional dependencies, uv workspace members) are fixed and those four repositories are now partial, so upgrade ordering no longer skips them. The catalog excludes Aincrad2, so its stale failed inventory entry (npm package-lock parse errors at an old tip) is unverified.
+- **Recommendation:** Recheck Aincrad2's package-lock and its inventory entry before returning it to the managed fleet, then close this ticket.
+- **Fix with:** root-cause
 - **Effort:** S
 

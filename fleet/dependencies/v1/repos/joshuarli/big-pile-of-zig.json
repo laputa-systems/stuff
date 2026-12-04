@@ -1,12 +1,6 @@
 {
  "components": [
   {
-   "display_name": ">/dev/null",
-   "ecosystem": "apk",
-   "name": ">/dev/null",
-   "purl": "pkg:apk/%3E/dev/null"
-  },
-  {
    "display_name": "build-base",
    "ecosystem": "apk",
    "name": "build-base",
@@ -25,64 +19,16 @@
    "purl": "pkg:apk/dropbear"
   },
   {
-   "display_name": "git",
-   "ecosystem": "apk",
-   "name": "git",
-   "purl": "pkg:apk/git"
-  },
-  {
-   "display_name": "jaq",
-   "ecosystem": "apk",
-   "name": "jaq",
-   "purl": "pkg:apk/jaq"
-  },
-  {
    "display_name": "minisign",
    "ecosystem": "apk",
    "name": "minisign",
    "purl": "pkg:apk/minisign"
   },
   {
-   "display_name": "openssh-client",
-   "ecosystem": "apk",
-   "name": "openssh-client",
-   "purl": "pkg:apk/openssh-client"
-  },
-  {
-   "display_name": "openssh-server",
-   "ecosystem": "apk",
-   "name": "openssh-server",
-   "purl": "pkg:apk/openssh-server"
-  },
-  {
-   "display_name": "openssl",
-   "ecosystem": "apk",
-   "name": "openssl",
-   "purl": "pkg:apk/openssl"
-  },
-  {
-   "display_name": "openssl-dev",
-   "ecosystem": "apk",
-   "name": "openssl-dev",
-   "purl": "pkg:apk/openssl-dev"
-  },
-  {
    "display_name": "pkgconf",
    "ecosystem": "apk",
    "name": "pkgconf",
    "purl": "pkg:apk/pkgconf"
-  },
-  {
-   "display_name": "python3",
-   "ecosystem": "apk",
-   "name": "python3",
-   "purl": "pkg:apk/python3"
-  },
-  {
-   "display_name": "ripgrep",
-   "ecosystem": "apk",
-   "name": "ripgrep",
-   "purl": "pkg:apk/ripgrep"
   },
   {
    "display_name": "tar",
@@ -97,6 +43,12 @@
    "purl": "pkg:apk/tzdata"
   },
   {
+   "display_name": "util-linux",
+   "ecosystem": "apk",
+   "name": "util-linux",
+   "purl": "pkg:apk/util-linux"
+  },
+  {
    "display_name": "wget",
    "ecosystem": "apk",
    "name": "wget",
@@ -107,6 +59,18 @@
    "ecosystem": "apk",
    "name": "xz",
    "purl": "pkg:apk/xz"
+  },
+  {
+   "display_name": "zlib-dev",
+   "ecosystem": "apk",
+   "name": "zlib-dev",
+   "purl": "pkg:apk/zlib-dev"
+  },
+  {
+   "display_name": "zlib-static",
+   "ecosystem": "apk",
+   "name": "zlib-static",
+   "purl": "pkg:apk/zlib-static"
   },
   {
    "display_name": "DROPBEAR_2025.88.tar.gz",
@@ -127,16 +91,70 @@
    "purl": "pkg:artifact/cli?download_url=https%3A%2F%2Fbaskingspot.dev%2Fcli%2Fv0.4.0.tar.gz"
   },
   {
+   "display_name": "cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
    "display_name": "googlesnappy",
    "ecosystem": "artifact",
    "name": "googlesnappy",
    "purl": "pkg:artifact/googlesnappy?download_url=https%3A%2F%2Fgithub.com%2Fgoogle%2Fsnappy%2Farchive%2Frefs%2Ftags%2F1.3.1.tar.gz"
   },
   {
+   "display_name": "jaq-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "jaq-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/jaq-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "jaq-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "jaq-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/jaq-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "jaq-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "jaq-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/jaq-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
    "display_name": "libdeflate",
    "ecosystem": "artifact",
    "name": "libdeflate",
    "purl": "pkg:artifact/libdeflate?download_url=https%3A%2F%2Fgithub.com%2Febiggers%2Flibdeflate%2Farchive%2Frefs%2Ftags%2Fv1.26.tar.gz"
+  },
+  {
+   "display_name": "rg-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "rg-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/rg-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "rg-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "rg-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/rg-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "rg-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "rg-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/rg-x86_64-unknown-linux-musl.tar.xz"
   },
   {
    "display_name": "testingx",
@@ -161,6 +179,24 @@
    "ecosystem": "artifact",
    "name": "vaxis",
    "purl": "pkg:artifact/vaxis?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Frockorager%2Flibvaxis"
+  },
+  {
+   "display_name": "zig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "zig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "zig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "zig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz"
   },
   {
    "display_name": "zio",
@@ -2839,12 +2875,6 @@
    "purl": "pkg:command/benchstat"
   },
   {
-   "display_name": "brew",
-   "ecosystem": "command",
-   "name": "brew",
-   "purl": "pkg:command/brew"
-  },
-  {
    "display_name": "build.sh",
    "ecosystem": "command",
    "name": "build.sh",
@@ -2867,12 +2897,6 @@
    "ecosystem": "command",
    "name": "cat",
    "purl": "pkg:command/cat"
-  },
-  {
-   "display_name": "check-record.sh",
-   "ecosystem": "command",
-   "name": "check-record.sh",
-   "purl": "pkg:command/check-record.sh"
   },
   {
    "display_name": "chmod",
@@ -3001,12 +3025,6 @@
    "purl": "pkg:command/find"
   },
   {
-   "display_name": "gate-linux.sh",
-   "ecosystem": "command",
-   "name": "gate-linux.sh",
-   "purl": "pkg:command/gate-linux.sh"
-  },
-  {
    "display_name": "gate.sh",
    "ecosystem": "command",
    "name": "gate.sh",
@@ -3065,6 +3083,12 @@
    "ecosystem": "command",
    "name": "img2webp",
    "purl": "pkg:command/img2webp"
+  },
+  {
+   "display_name": "install",
+   "ecosystem": "command",
+   "name": "install",
+   "purl": "pkg:command/install"
   },
   {
    "display_name": "jaq",
@@ -3155,12 +3179,6 @@
    "ecosystem": "command",
    "name": "md5sum",
    "purl": "pkg:command/md5sum"
-  },
-  {
-   "display_name": "minisign",
-   "ecosystem": "command",
-   "name": "minisign",
-   "purl": "pkg:command/minisign"
   },
   {
    "display_name": "mkcert",
@@ -3451,12 +3469,6 @@
    "purl": "pkg:command/streaming-ab"
   },
   {
-   "display_name": "sudo",
-   "ecosystem": "command",
-   "name": "sudo",
-   "purl": "pkg:command/sudo"
-  },
-  {
    "display_name": "sysctl",
    "ecosystem": "command",
    "name": "sysctl",
@@ -3565,12 +3577,6 @@
    "purl": "pkg:command/valgrind"
   },
   {
-   "display_name": "verify-linux-container.sh",
-   "ecosystem": "command",
-   "name": "verify-linux-container.sh",
-   "purl": "pkg:command/verify-linux-container.sh"
-  },
-  {
    "display_name": "verify-ssh-peers.sh",
    "ecosystem": "command",
    "name": "verify-ssh-peers.sh",
@@ -3637,6 +3643,24 @@
    "purl": "pkg:docker/alpine?digest=sha256%3Af59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf"
   },
   {
+   "display_name": "fleet/alpine",
+   "ecosystem": "docker",
+   "name": "fleet/alpine",
+   "purl": "pkg:docker/fleet/alpine?digest=sha256%3A18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+  },
+  {
+   "display_name": "joshuarli/musl-toolchain",
+   "ecosystem": "docker",
+   "name": "joshuarli/musl-toolchain",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3Af088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd&repository_url=https%3A%2F%2Fghcr.io%2F"
+  },
+  {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+  },
+  {
    "display_name": "actions/checkout",
    "ecosystem": "github",
    "name": "actions/checkout",
@@ -3647,6 +3671,12 @@
    "ecosystem": "github",
    "name": "actions/upload-artifact",
    "purl": "pkg:github/actions/upload-artifact"
+  },
+  {
+   "display_name": "laputa-systems/buildlib",
+   "ecosystem": "github",
+   "name": "laputa-systems/buildlib",
+   "purl": "pkg:github/laputa-systems/buildlib#setup"
   },
   {
    "display_name": "github.com/andybalholm/brotli",
@@ -4009,6 +4039,12 @@
    "purl": "pkg:local/shakedown"
   },
   {
+   "display_name": "sigv4",
+   "ecosystem": "local",
+   "name": "sigv4",
+   "purl": "pkg:local/sigv4"
+  },
+  {
    "display_name": "sqlite",
    "ecosystem": "local",
    "name": "sqlite",
@@ -4177,6 +4213,24 @@
    "purl": "pkg:pypi/annotated-types"
   },
   {
+   "display_name": "attrs",
+   "ecosystem": "pypi",
+   "name": "attrs",
+   "purl": "pkg:pypi/attrs"
+  },
+  {
+   "display_name": "autobahn",
+   "ecosystem": "pypi",
+   "name": "autobahn",
+   "purl": "pkg:pypi/autobahn"
+  },
+  {
+   "display_name": "Automat",
+   "ecosystem": "pypi",
+   "name": "automat",
+   "purl": "pkg:pypi/automat"
+  },
+  {
    "display_name": "boto3",
    "ecosystem": "pypi",
    "name": "boto3",
@@ -4219,6 +4273,12 @@
    "purl": "pkg:pypi/colorama"
   },
   {
+   "display_name": "constantly",
+   "ecosystem": "pypi",
+   "name": "constantly",
+   "purl": "pkg:pypi/constantly"
+  },
+  {
    "display_name": "contourpy",
    "ecosystem": "pypi",
    "name": "contourpy",
@@ -4249,10 +4309,22 @@
    "purl": "pkg:pypi/ecdsa"
   },
   {
+   "display_name": "enum34",
+   "ecosystem": "pypi",
+   "name": "enum34",
+   "purl": "pkg:pypi/enum34"
+  },
+  {
    "display_name": "fonttools",
    "ecosystem": "pypi",
    "name": "fonttools",
    "purl": "pkg:pypi/fonttools"
+  },
+  {
+   "display_name": "hyperlink",
+   "ecosystem": "pypi",
+   "name": "hyperlink",
+   "purl": "pkg:pypi/hyperlink"
   },
   {
    "display_name": "idna",
@@ -4261,10 +4333,28 @@
    "purl": "pkg:pypi/idna"
   },
   {
+   "display_name": "incremental",
+   "ecosystem": "pypi",
+   "name": "incremental",
+   "purl": "pkg:pypi/incremental"
+  },
+  {
    "display_name": "iniconfig",
    "ecosystem": "pypi",
    "name": "iniconfig",
    "purl": "pkg:pypi/iniconfig"
+  },
+  {
+   "display_name": "ipaddress",
+   "ecosystem": "pypi",
+   "name": "ipaddress",
+   "purl": "pkg:pypi/ipaddress"
+  },
+  {
+   "display_name": "Jinja2",
+   "ecosystem": "pypi",
+   "name": "jinja2",
+   "purl": "pkg:pypi/jinja2"
   },
   {
    "display_name": "jmespath",
@@ -4277,6 +4367,12 @@
    "ecosystem": "pypi",
    "name": "kiwisolver",
    "purl": "pkg:pypi/kiwisolver"
+  },
+  {
+   "display_name": "klein",
+   "ecosystem": "pypi",
+   "name": "klein",
+   "purl": "pkg:pypi/klein"
   },
   {
    "display_name": "kyber-py",
@@ -4333,10 +4429,28 @@
    "purl": "pkg:pypi/pillow"
   },
   {
+   "display_name": "pip",
+   "ecosystem": "pypi",
+   "name": "pip",
+   "purl": "pkg:pypi/pip"
+  },
+  {
    "display_name": "pluggy",
    "ecosystem": "pypi",
    "name": "pluggy",
    "purl": "pkg:pypi/pluggy"
+  },
+  {
+   "display_name": "pyasn1",
+   "ecosystem": "pypi",
+   "name": "pyasn1",
+   "purl": "pkg:pypi/pyasn1"
+  },
+  {
+   "display_name": "pyasn1-modules",
+   "ecosystem": "pypi",
+   "name": "pyasn1-modules",
+   "purl": "pkg:pypi/pyasn1-modules"
   },
   {
    "display_name": "pycparser",
@@ -4361,6 +4475,18 @@
    "ecosystem": "pypi",
    "name": "pygments",
    "purl": "pkg:pypi/pygments"
+  },
+  {
+   "display_name": "PyHamcrest",
+   "ecosystem": "pypi",
+   "name": "pyhamcrest",
+   "purl": "pkg:pypi/pyhamcrest"
+  },
+  {
+   "display_name": "pyOpenSSL",
+   "ecosystem": "pypi",
+   "name": "pyopenssl",
+   "purl": "pkg:pypi/pyopenssl"
   },
   {
    "display_name": "pyparsing",
@@ -4417,6 +4543,18 @@
    "purl": "pkg:pypi/s3transfer"
   },
   {
+   "display_name": "service-identity",
+   "ecosystem": "pypi",
+   "name": "service-identity",
+   "purl": "pkg:pypi/service-identity"
+  },
+  {
+   "display_name": "setuptools",
+   "ecosystem": "pypi",
+   "name": "setuptools",
+   "purl": "pkg:pypi/setuptools"
+  },
+  {
    "display_name": "six",
    "ecosystem": "pypi",
    "name": "six",
@@ -4435,10 +4573,28 @@
    "purl": "pkg:pypi/tlslite-ng?vcs_url=https%3A%2F%2Fgithub.com%2Ftlsfuzzer%2Ftlslite-ng.git"
   },
   {
+   "display_name": "Twisted",
+   "ecosystem": "pypi",
+   "name": "twisted",
+   "purl": "pkg:pypi/twisted"
+  },
+  {
+   "display_name": "txaio",
+   "ecosystem": "pypi",
+   "name": "txaio",
+   "purl": "pkg:pypi/txaio"
+  },
+  {
    "display_name": "ty",
    "ecosystem": "pypi",
    "name": "ty",
    "purl": "pkg:pypi/ty"
+  },
+  {
+   "display_name": "typing",
+   "ecosystem": "pypi",
+   "name": "typing",
+   "purl": "pkg:pypi/typing"
   },
   {
    "display_name": "typing-extensions",
@@ -4465,10 +4621,22 @@
    "purl": "pkg:pypi/werkzeug"
   },
   {
+   "display_name": "wheel",
+   "ecosystem": "pypi",
+   "name": "wheel",
+   "purl": "pkg:pypi/wheel"
+  },
+  {
    "display_name": "xmltodict",
    "ecosystem": "pypi",
    "name": "xmltodict",
    "purl": "pkg:pypi/xmltodict"
+  },
+  {
+   "display_name": "zope.interface",
+   "ecosystem": "pypi",
+   "name": "zope-interface",
+   "purl": "pkg:pypi/zope-interface"
   },
   {
    "display_name": "cloudflare-service/SITE_AHO_CORASICK",
@@ -4609,48 +4777,6 @@
    "purl": "pkg:service/cloudflare-service/SITE_ZIGLINT"
   },
   {
-   "display_name": "apt/docker.io",
-   "ecosystem": "system",
-   "name": "apt/docker.io",
-   "purl": "pkg:system/apt/docker.io"
-  },
-  {
-   "display_name": "apt/iproute2",
-   "ecosystem": "system",
-   "name": "apt/iproute2",
-   "purl": "pkg:system/apt/iproute2"
-  },
-  {
-   "display_name": "apt/jaq",
-   "ecosystem": "system",
-   "name": "apt/jaq",
-   "purl": "pkg:system/apt/jaq"
-  },
-  {
-   "display_name": "apt/openssh-server",
-   "ecosystem": "system",
-   "name": "apt/openssh-server",
-   "purl": "pkg:system/apt/openssh-server"
-  },
-  {
-   "display_name": "apt/ripgrep",
-   "ecosystem": "system",
-   "name": "apt/ripgrep",
-   "purl": "pkg:system/apt/ripgrep"
-  },
-  {
-   "display_name": "apt/shellcheck",
-   "ecosystem": "system",
-   "name": "apt/shellcheck",
-   "purl": "pkg:system/apt/shellcheck"
-  },
-  {
-   "display_name": "apt/tar",
-   "ecosystem": "system",
-   "name": "apt/tar",
-   "purl": "pkg:system/apt/tar"
-  },
-  {
    "display_name": "brew/<<<\"${notes}",
    "ecosystem": "system",
    "name": "brew/<<<\"${notes}",
@@ -4669,18 +4795,6 @@
    "purl": "pkg:system/brew/baskingspot/tap/tool%60"
   },
   {
-   "display_name": "brew/jaq",
-   "ecosystem": "system",
-   "name": "brew/jaq",
-   "purl": "pkg:system/brew/jaq"
-  },
-  {
-   "display_name": "brew/shellcheck",
-   "ecosystem": "system",
-   "name": "brew/shellcheck",
-   "purl": "pkg:system/brew/shellcheck"
-  },
-  {
    "display_name": "rust",
    "ecosystem": "toolchain",
    "name": "rust",
@@ -4690,111 +4804,129 @@
  "edges": [
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.linux.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[0].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.qualification.steps[0].uses",
-     "path": ".github/workflows/qualification.yml"
+     "path": ".github/workflows/qualification-macos.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.2",
    "evidence": [
     {
-     "locator": "jobs.linux-amd64.steps[0].uses",
-     "path": ".github/workflows/qualification.yml"
+     "locator": "jobs.linux.steps[4].uses",
+     "path": ".github/workflows/ci.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolved_version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.2",
    "evidence": [
     {
-     "locator": "jobs.linux-arm64.steps[0].uses",
-     "path": ".github/workflows/qualification.yml"
+     "locator": "jobs.qualification.steps[8].uses",
+     "path": ".github/workflows/qualification-macos.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolved_version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v0.5.0",
    "evidence": [
     {
-     "locator": "jobs.qualification.steps[10].uses",
-     "path": ".github/workflows/qualification.yml"
+     "locator": "jobs.linux.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "resolved_version": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02#"
+   "to": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#setup#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v0.5.0",
    "evidence": [
     {
-     "locator": "jobs.linux-amd64.steps[4].uses",
-     "path": ".github/workflows/qualification.yml"
+     "locator": "jobs.qualification.steps[1].uses",
+     "path": ".github/workflows/qualification-macos.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "resolved_version": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02#"
-  },
-  {
-   "condition": null,
-   "constraint": "v4",
-   "evidence": [
-    {
-     "locator": "jobs.linux-arm64.steps[4].uses",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "ea165f8d65b6e75b540449e92b4886f43607fa02",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02#"
+   "to": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#setup#"
   },
   {
    "condition": null,
@@ -4981,7 +5113,7 @@
    "constraint": "tools/docgen",
    "evidence": [
     {
-     "locator": "L57",
+     "locator": "L58",
      "path": "build.zig.zon"
     }
    ],
@@ -5341,7 +5473,7 @@
    "constraint": "libs/regex",
    "evidence": [
     {
-     "locator": "L39",
+     "locator": "L40",
      "path": "build.zig.zon"
     }
    ],
@@ -5392,6 +5524,24 @@
   },
   {
    "condition": null,
+   "constraint": "libs/sigv4",
+   "evidence": [
+    {
+     "locator": "L39",
+     "path": "build.zig.zon"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/sigv4#"
+  },
+  {
+   "condition": null,
    "constraint": "libs/sqlite",
    "evidence": [
     {
@@ -5413,7 +5563,7 @@
    "constraint": "vendor/sqlite3",
    "evidence": [
     {
-     "locator": "L60",
+     "locator": "L61",
      "path": "build.zig.zon"
     }
    ],
@@ -5431,7 +5581,7 @@
    "constraint": "libs/ssh",
    "evidence": [
     {
-     "locator": "L40",
+     "locator": "L41",
      "path": "build.zig.zon"
     }
    ],
@@ -5449,7 +5599,7 @@
    "constraint": "libs/stdx",
    "evidence": [
     {
-     "locator": "L41",
+     "locator": "L42",
      "path": "build.zig.zon"
     }
    ],
@@ -5467,7 +5617,7 @@
    "constraint": "libs/sys",
    "evidence": [
     {
-     "locator": "L42",
+     "locator": "L43",
      "path": "build.zig.zon"
     }
    ],
@@ -5485,7 +5635,7 @@
    "constraint": "libs/testingx",
    "evidence": [
     {
-     "locator": "L43",
+     "locator": "L44",
      "path": "build.zig.zon"
     }
    ],
@@ -5503,7 +5653,7 @@
    "constraint": "libs/text",
    "evidence": [
     {
-     "locator": "L44",
+     "locator": "L45",
      "path": "build.zig.zon"
     }
    ],
@@ -5521,7 +5671,7 @@
    "constraint": "libs/tls",
    "evidence": [
     {
-     "locator": "L45",
+     "locator": "L46",
      "path": "build.zig.zon"
     }
    ],
@@ -5539,7 +5689,7 @@
    "constraint": "libs/toml",
    "evidence": [
     {
-     "locator": "L46",
+     "locator": "L47",
      "path": "build.zig.zon"
     }
    ],
@@ -5557,7 +5707,7 @@
    "constraint": "libs/tracy",
    "evidence": [
     {
-     "locator": "L47",
+     "locator": "L48",
      "path": "build.zig.zon"
     }
    ],
@@ -5575,7 +5725,7 @@
    "constraint": "libs/trust",
    "evidence": [
     {
-     "locator": "L48",
+     "locator": "L49",
      "path": "build.zig.zon"
     }
    ],
@@ -5593,7 +5743,7 @@
    "constraint": "vendor/ucd",
    "evidence": [
     {
-     "locator": "L59",
+     "locator": "L60",
      "path": "build.zig.zon"
     }
    ],
@@ -5611,7 +5761,7 @@
    "constraint": "libs/uring",
    "evidence": [
     {
-     "locator": "L49",
+     "locator": "L50",
      "path": "build.zig.zon"
     }
    ],
@@ -5629,7 +5779,7 @@
    "constraint": "libs/utf",
    "evidence": [
     {
-     "locator": "L50",
+     "locator": "L51",
      "path": "build.zig.zon"
     }
    ],
@@ -5647,7 +5797,7 @@
    "constraint": "libs/walk",
    "evidence": [
     {
-     "locator": "L51",
+     "locator": "L52",
      "path": "build.zig.zon"
     }
    ],
@@ -5665,7 +5815,7 @@
    "constraint": "libs/websocket",
    "evidence": [
     {
-     "locator": "L52",
+     "locator": "L53",
      "path": "build.zig.zon"
     }
    ],
@@ -5683,7 +5833,7 @@
    "constraint": "libs/yaml",
    "evidence": [
     {
-     "locator": "L53",
+     "locator": "L54",
      "path": "build.zig.zon"
     }
    ],
@@ -5701,7 +5851,7 @@
    "constraint": "tools/zigdoc",
    "evidence": [
     {
-     "locator": "L55",
+     "locator": "L56",
      "path": "build.zig.zon"
     }
    ],
@@ -5719,7 +5869,7 @@
    "constraint": "tools/ziglint",
    "evidence": [
     {
-     "locator": "L54",
+     "locator": "L55",
      "path": "build.zig.zon"
     }
    ],
@@ -5737,7 +5887,7 @@
    "constraint": "vendor/zio",
    "evidence": [
     {
-     "locator": "L58",
+     "locator": "L59",
      "path": "build.zig.zon"
     }
    ],
@@ -5755,7 +5905,7 @@
    "constraint": "apps/zxsh",
    "evidence": [
     {
-     "locator": "L56",
+     "locator": "L57",
      "path": "build.zig.zon"
     }
    ],
@@ -5769,281 +5919,245 @@
    "to": "pkg:local/zxsh#"
   },
   {
-   "condition": null,
+   "condition": "target == aarch64-apple-darwin",
    "constraint": null,
    "evidence": [
     {
-     "locator": "L101",
-     "path": ".github/workflows/qualification.yml"
+     "locator": "tools.cpython.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
     }
    ],
-   "from": ".github/workflows:repo",
+   "from": ".github:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/docker.io#"
+   "resolution": "resolved",
+   "resolved_version": "3.15.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.cpython.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.15.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.cpython.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.15.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.jaq.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-477b0407d558e61531336f9ac5040d200cf5d728",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/jaq-aarch64-apple-darwin.tar.xz?checksum=sha256%3A1c669f5e9b8ed2468c3a07456c9c56fbf5a5fc5ebf0d4ec04ecafe83f71f44ed&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fjaq%2Freleases%2Fdownload%2Frelease-477b0407d558e61531336f9ac5040d200cf5d728%2Fjaq-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.jaq.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-477b0407d558e61531336f9ac5040d200cf5d728",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/jaq-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A27e723b7c95775511070d9e9c88206ed1b3fbec8ef1bc35d7b083d357b1a28ed&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fjaq%2Freleases%2Fdownload%2Frelease-477b0407d558e61531336f9ac5040d200cf5d728%2Fjaq-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.jaq.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-477b0407d558e61531336f9ac5040d200cf5d728",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/jaq-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A47ab25725dd0dc99643bd3151b88fed7105a1ff45da247619f6debde17bd6765&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fjaq%2Freleases%2Fdownload%2Frelease-477b0407d558e61531336f9ac5040d200cf5d728%2Fjaq-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.rg.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-ce347a1b5fe381a17d5bee20d594713263073450",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/rg-aarch64-apple-darwin.tar.xz?checksum=sha256%3A3ade1c9b11ccd437722cc26218db05309d8e391123a20a51928322b73920bfe1&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Frg%2Freleases%2Fdownload%2Frelease-ce347a1b5fe381a17d5bee20d594713263073450%2Frg-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.rg.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-ce347a1b5fe381a17d5bee20d594713263073450",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/rg-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Ad525d2ea985e861484a4346266c07a9149903ec09193727f2630956014ee0133&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Frg%2Freleases%2Fdownload%2Frelease-ce347a1b5fe381a17d5bee20d594713263073450%2Frg-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.rg.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-ce347a1b5fe381a17d5bee20d594713263073450",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/rg-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Abe034c84f4991b3295f50e26a3fc82cacedc05b86cecbe9f505eb9d5c804041a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Frg%2Freleases%2Fdownload%2Frelease-ce347a1b5fe381a17d5bee20d594713263073450%2Frg-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.zig.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ade95c09fc7219f07bd263d99cd4090c29b95c9f141dede6426989949e6a9618d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.zig.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A263b3f16a3625a3dcd676424bfebfe12a6b3ef41dd192a44f520c69cc02b5641&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.zig.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aad95fc0936d90300fbedd1f58afc65ff58bc1a51b14b15dc5e9354eacf4ad335&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-x86_64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": null,
-   "constraint": null,
+   "constraint": "../../libs/json",
    "evidence": [
     {
-     "locator": "L71",
-     "path": ".github/workflows/qualification.yml"
+     "locator": "L7",
+     "path": "apps/zxsh/build.zig.zon"
     }
    ],
-   "from": ".github/workflows:repo",
+   "from": "apps/zxsh:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
+   "resolution": "resolved",
    "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/iproute2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L101",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/iproute2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L71",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/jaq#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L101",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/jaq#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L71",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/openssh-server#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L101",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/openssh-server#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L71",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/ripgrep#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L101",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/ripgrep#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L71",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/shellcheck#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L101",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/shellcheck#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L71",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/tar#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L101",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/tar#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L25",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/brew/jaq#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L25",
-     "path": ".github/workflows/qualification.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/brew/shellcheck#"
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/json#"
   },
   {
    "condition": null,
    "constraint": "../../libs/process",
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L8",
      "path": "apps/zxsh/build.zig.zon"
     }
    ],
@@ -6061,7 +6175,7 @@
    "constraint": "../../libs/sqlite",
    "evidence": [
     {
-     "locator": "L8",
+     "locator": "L9",
      "path": "apps/zxsh/build.zig.zon"
     }
    ],
@@ -6076,10 +6190,28 @@
   },
   {
    "condition": null,
+   "constraint": "../../libs/text",
+   "evidence": [
+    {
+     "locator": "L10",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/text#"
+  },
+  {
+   "condition": null,
    "constraint": "../../vendor/zio",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L11",
      "path": "apps/zxsh/build.zig.zon"
     }
    ],
@@ -8551,6 +8683,24 @@
    "to": "pkg:local/zio#"
   },
   {
+   "condition": "lazy",
+   "constraint": "../testingx",
+   "evidence": [
+    {
+     "locator": "L37",
+     "path": "libs/sigv4/build.zig.zon"
+    }
+   ],
+   "from": "libs/sigv4:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/testingx#"
+  },
+  {
    "condition": null,
    "constraint": "../../vendor/sqlite3",
    "evidence": [
@@ -9229,11 +9379,29 @@
    "to": "pkg:local/testingx#"
   },
   {
+   "condition": null,
+   "constraint": "../stdx",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "libs/toml/build.zig.zon"
+    }
+   ],
+   "from": "libs/toml:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/stdx#"
+  },
+  {
    "condition": "lazy",
    "constraint": "../testingx",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "libs/toml/build.zig.zon"
     }
    ],
@@ -9979,11 +10147,515 @@
    "to": "pkg:local/zio#"
   },
   {
+   "condition": null,
+   "constraint": "==21.4.0",
+   "evidence": [
+    {
+     "locator": "L30",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/attrs#"
+  },
+  {
+   "condition": null,
+   "constraint": "==0.10.9",
+   "evidence": [
+    {
+     "locator": "L33",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/autobahn#"
+  },
+  {
+   "condition": null,
+   "constraint": "==22.10.0",
+   "evidence": [
+    {
+     "locator": "L12",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/automat#"
+  },
+  {
+   "condition": null,
+   "constraint": "==15.1.0",
+   "evidence": [
+    {
+     "locator": "L36",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/constantly#"
+  },
+  {
+   "condition": null,
+   "constraint": "==3.3.2",
+   "evidence": [
+    {
+     "locator": "L39",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/cryptography#"
+  },
+  {
+   "condition": null,
+   "constraint": "==1.1.10",
+   "evidence": [
+    {
+     "locator": "L42",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/enum34#"
+  },
+  {
+   "condition": null,
+   "constraint": "==21.0.0",
+   "evidence": [
+    {
+     "locator": "L45",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/hyperlink#"
+  },
+  {
+   "condition": null,
+   "constraint": "==2.10",
+   "evidence": [
+    {
+     "locator": "L48",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/idna#"
+  },
+  {
+   "condition": null,
+   "constraint": "==16.10.1",
+   "evidence": [
+    {
+     "locator": "L51",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/incremental#"
+  },
+  {
+   "condition": null,
+   "constraint": "==1.0.23",
+   "evidence": [
+    {
+     "locator": "L54",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/ipaddress#"
+  },
+  {
+   "condition": null,
+   "constraint": "==2.11.3",
+   "evidence": [
+    {
+     "locator": "L15",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/jinja2#"
+  },
+  {
+   "condition": null,
+   "constraint": "==17.10.0",
+   "evidence": [
+    {
+     "locator": "L57",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/klein#"
+  },
+  {
+   "condition": null,
+   "constraint": "==1.1.1",
+   "evidence": [
+    {
+     "locator": "L18",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/markupsafe#"
+  },
+  {
+   "condition": null,
+   "constraint": "==20.3.4",
+   "evidence": [
+    {
+     "locator": "L60",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pip#"
+  },
+  {
+   "condition": null,
+   "constraint": "==0.5.1",
+   "evidence": [
+    {
+     "locator": "L69",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pyasn1#"
+  },
+  {
+   "condition": null,
+   "constraint": "==0.3.0",
+   "evidence": [
+    {
+     "locator": "L66",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pyasn1-modules#"
+  },
+  {
+   "condition": null,
+   "constraint": "==2.21",
+   "evidence": [
+    {
+     "locator": "L72",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pycparser#"
+  },
+  {
+   "condition": null,
+   "constraint": "==1.10.1",
+   "evidence": [
+    {
+     "locator": "L21",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pyhamcrest#"
+  },
+  {
+   "condition": null,
+   "constraint": "==19.1.0",
+   "evidence": [
+    {
+     "locator": "L63",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pyopenssl#"
+  },
+  {
+   "condition": null,
+   "constraint": "==18.1.0",
+   "evidence": [
+    {
+     "locator": "L75",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/service-identity#"
+  },
+  {
+   "condition": null,
+   "constraint": "==44.0.0",
+   "evidence": [
+    {
+     "locator": "L78",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/setuptools#"
+  },
+  {
+   "condition": null,
+   "constraint": "==1.16.0",
+   "evidence": [
+    {
+     "locator": "L81",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/six#"
+  },
+  {
+   "condition": null,
+   "constraint": "==19.10.0",
+   "evidence": [
+    {
+     "locator": "L24",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/twisted#"
+  },
+  {
+   "condition": null,
+   "constraint": "==2.1.0",
+   "evidence": [
+    {
+     "locator": "L84",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/txaio#"
+  },
+  {
+   "condition": null,
+   "constraint": "==3.10.0.0",
+   "evidence": [
+    {
+     "locator": "L87",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/typing#"
+  },
+  {
+   "condition": null,
+   "constraint": "==1.0.1",
+   "evidence": [
+    {
+     "locator": "L27",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/werkzeug#"
+  },
+  {
+   "condition": null,
+   "constraint": "==0.36.2",
+   "evidence": [
+    {
+     "locator": "L90",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/wheel#"
+  },
+  {
+   "condition": null,
+   "constraint": "==4.6.0",
+   "evidence": [
+    {
+     "locator": "L93",
+     "path": "libs/websocket/test/autobahn/requirements.txt"
+    }
+   ],
+   "from": "libs/websocket/test/autobahn:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/zope-interface#"
+  },
+  {
    "condition": "lazy",
    "constraint": "../http",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "libs/websocket/build.zig.zon"
     }
    ],
@@ -9998,10 +10670,28 @@
   },
   {
    "condition": "lazy",
+   "constraint": "../stdx",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "libs/websocket/build.zig.zon"
+    }
+   ],
+   "from": "libs/websocket:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/stdx#"
+  },
+  {
+   "condition": "lazy",
    "constraint": "../testingx",
    "evidence": [
     {
-     "locator": "L15",
+     "locator": "L16",
      "path": "libs/websocket/build.zig.zon"
     }
    ],
@@ -38513,258 +39203,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L4",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/%3E/dev/null#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L5",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/%3E/dev/null#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L5",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/jaq#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/minisign#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/openssh-client#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/openssl#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/openssl-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/pkgconf#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/python3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ripgrep#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/tar#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/tzdata#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "scripts/verify-linux-container-inner.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/xz#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "L38",
      "path": "support/gh-actions/scripts/test-release-notes.sh"
     }
@@ -40216,7 +40654,115 @@
   },
   {
    "condition": null,
-   "constraint": "10.2_p1-r1",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L31",
+     "path": "tests/peers/ssh/Dockerfile.openssh"
+    }
+   ],
+   "from": "tests/peers/ssh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/minisign#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L31",
+     "path": "tests/peers/ssh/Dockerfile.openssh"
+    }
+   ],
+   "from": "tests/peers/ssh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/pkgconf#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L31",
+     "path": "tests/peers/ssh/Dockerfile.openssh"
+    }
+   ],
+   "from": "tests/peers/ssh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/tar#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L31",
+     "path": "tests/peers/ssh/Dockerfile.openssh"
+    }
+   ],
+   "from": "tests/peers/ssh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/tzdata#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L31",
+     "path": "tests/peers/ssh/Dockerfile.openssh"
+    }
+   ],
+   "from": "tests/peers/ssh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/util-linux#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L31",
+     "path": "tests/peers/ssh/Dockerfile.openssh"
+    }
+   ],
+   "from": "tests/peers/ssh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/xz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
    "evidence": [
     {
      "locator": "L2",
@@ -40226,11 +40772,29 @@
    "from": "tests/peers/ssh:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "10.2_p1-r1",
+   "resolution": "declared_only",
+   "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:apk/openssh-server@10.2_p1-r1#"
+   "to": "pkg:apk/zlib-dev#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "tests/peers/ssh/Dockerfile.openssh"
+    }
+   ],
+   "from": "tests/peers/ssh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/zlib-static#"
   },
   {
    "condition": null,
@@ -40255,7 +40819,7 @@
    "constraint": "sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2",
    "evidence": [
     {
-     "locator": "L1",
+     "locator": "L39",
      "path": "tests/peers/ssh/Dockerfile.openssh"
     }
    ],
@@ -40267,6 +40831,60 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/alpine?digest=sha256%3A469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793",
+   "evidence": [
+    {
+     "locator": "L28",
+     "path": "tests/peers/ssh/Dockerfile.openssh"
+    }
+   ],
+   "from": "tests/peers/ssh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd",
+   "evidence": [
+    {
+     "locator": "L1",
+     "path": "tests/peers/ssh/Dockerfile.openssh"
+    }
+   ],
+   "from": "tests/peers/ssh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3Af088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd&repository_url=https%3A%2F%2Fghcr.io%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021",
+   "evidence": [
+    {
+     "locator": "L27",
+     "path": "tests/peers/ssh/Dockerfile.openssh"
+    }
+   ],
+   "from": "tests/peers/ssh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -41185,15 +41803,31 @@
  ],
  "inputs": [
   {
-   "blob": "59c4fcd6db6d2578f527d2a304569bb24c4c85db",
-   "path": ".github/workflows/qualification.yml"
+   "blob": "572ce05afd4d96deda831bc7f553c7688e837017",
+   "path": ".github/tools.lock.json"
   },
   {
-   "blob": "1f2b4252eb0da6622cc900b8fb24c03e275e7a50",
+   "blob": "aa33ce0132fea852c0cad5d21b6b36dd831159f9",
+   "path": ".github/workflows/ci.yml"
+  },
+  {
+   "blob": "04582a2d74cbd05ae07a77c71577978234fd1e30",
+   "path": ".github/workflows/lint.yml"
+  },
+  {
+   "blob": "90f60d0b4ce7b7d8cd2a48a9babb191a055f0aaf",
+   "path": ".github/workflows/qualification-macos.yml"
+  },
+  {
+   "blob": "872c68565b2bd48d97b9b01803c54304568881b6",
+   "path": "Makefile"
+  },
+  {
+   "blob": "c6104e6faf98c7c1d71f408a1d37300c5c9e9a06",
    "path": "apps/zxsh/build.zig.zon"
   },
   {
-   "blob": "a910e397a8a6eda08938c90cf2810c36c225edd9",
+   "blob": "3297e77225759eaa4cad69a5bbcaa8f2fd40d14b",
    "path": "build.zig.zon"
   },
   {
@@ -41433,7 +42067,7 @@
    "path": "libs/encoding/.agents/setup"
   },
   {
-   "blob": "8f63c725b5d723834a14ea40cfc2e0045ed3d51d",
+   "blob": "60ea2490651f830b90f40b8a1b1fd485ec957ed4",
    "path": "libs/encoding/bench/build.zig.zon"
   },
   {
@@ -42109,6 +42743,10 @@
    "path": "libs/shakedown/build.zig.zon"
   },
   {
+   "blob": "be930b92582cb11867824a68f4c77a191c93f491",
+   "path": "libs/sigv4/build.zig.zon"
+  },
+  {
    "blob": "8d470a55e56a4baccb2726224b100099069f003e",
    "path": "libs/sqlite/build.zig.zon"
   },
@@ -42341,7 +42979,7 @@
    "path": "libs/tls/wrangler.jsonc"
   },
   {
-   "blob": "6e8ccd7adab0a4ff5bdc7d43b1df95f7a625d856",
+   "blob": "f92ad4fb24dcd3fc2c7f6e87f808ff18e0aa16b9",
    "path": "libs/toml/build.zig.zon"
   },
   {
@@ -42629,7 +43267,7 @@
    "path": "libs/walk/test/test_libc_comparison.sh"
   },
   {
-   "blob": "7bede3ec2cae8c9bfb21bf9d1561a021865c2524",
+   "blob": "6b0c99d0ea30cd6ca8335f9260a6e9d66f3520c2",
    "path": "libs/websocket/build.zig.zon"
   },
   {
@@ -42705,7 +43343,7 @@
    "path": "scripts/conformance-drivers.sh"
   },
   {
-   "blob": "5ab84d54c079764315584b623378e537f1b4c433",
+   "blob": "5f12f3aa23fb278ecf5f7024b96558d036233c81",
    "path": "scripts/consumer-check.sh"
   },
   {
@@ -42713,11 +43351,11 @@
    "path": "scripts/export.py"
   },
   {
-   "blob": "a8049d9dc67ef8bc6f35e458b8058623d04ac7d6",
+   "blob": "e2ca05ed65577513f8aea86ef46b17e70bd99fb8",
    "path": "scripts/gate-linux.sh"
   },
   {
-   "blob": "f0342a7e8d5f36af0807db7b6193a119c8045156",
+   "blob": "e49e31d6f1816031339b0044590cdaf9da49dc02",
    "path": "scripts/gate.sh"
   },
   {
@@ -42729,19 +43367,19 @@
    "path": "scripts/lint-proof.sh"
   },
   {
-   "blob": "5c7ff44b6698807558c971edf0727e2398eaf63f",
+   "blob": "1c32ed9b893fa987a92c59b8421895a600d98496",
    "path": "scripts/offline-check.sh"
   },
   {
-   "blob": "40aab387171ce52bb1b28a0a4c5db0b48f263791",
+   "blob": "752d41a52b77fc45f5b76046508280cf5d411ac4",
    "path": "scripts/verify-linux-container-inner.sh"
   },
   {
-   "blob": "7b26be3bee8748c933b5d0ffcef9ce336d627652",
+   "blob": "c6f8dbab1125b8c1fed0c9e6e4a9b2f85c52e1ee",
    "path": "scripts/verify-linux-container.sh"
   },
   {
-   "blob": "d3031d95ee296fcce9ea5a1089ea73cbf898dc6a",
+   "blob": "0aa77af8c2d8e099b63763b2d030cf71eab6ad03",
    "path": "scripts/verify-ssh-peers.sh"
   },
   {
@@ -42753,11 +43391,15 @@
    "path": "scripts/xsh-oracle.sh"
   },
   {
-   "blob": "27d950265b86db4728af135d2fb7986ef198e189",
+   "blob": "945bb47a05e58975351ec3eebcacd5e27ce06336",
+   "path": "scripts/zxsh-checked-output.py"
+  },
+  {
+   "blob": "8de55a29e9ceb7f978641f25a22e443cf1ccb6cf",
    "path": "scripts/zxsh-inventory.py"
   },
   {
-   "blob": "51e50be46578541efd656c2c0d3367b160763a1b",
+   "blob": "d7114509717ed880193418fd7dc2dd024ae06f0e",
    "path": "scripts/zxsh-parity.py"
   },
   {
@@ -42941,7 +43583,7 @@
    "path": "tests/gates/linux/check-record.sh"
   },
   {
-   "blob": "97a787fb534ecd5f0cac0e76d509386ff05881e9",
+   "blob": "ac030d05dcb6e8f9e4f2d87d1e5a076dac80fe85",
    "path": "tests/gates/linux/container-inner.sh"
   },
   {
@@ -42957,11 +43599,11 @@
    "path": "tests/gates/linux/tar"
   },
   {
-   "blob": "67ebc22142cfd03cae46e974edbcdc900dee93da",
+   "blob": "f55edb74a698c6084b9e8ac4ac9185e3eae35d7c",
    "path": "tests/peers/ssh/Dockerfile.dropbear"
   },
   {
-   "blob": "9dfa1053640d633dace8c508c22e74badb7ac590",
+   "blob": "9728e0d0e24def0fb28484693ad77b46182da714",
    "path": "tests/peers/ssh/Dockerfile.openssh"
   },
   {
@@ -42993,7 +43635,7 @@
    "path": "tests/xsh-contract/qualification.sh"
   },
   {
-   "blob": "3af7d3865dafc34b67f562919ddac4d33f3b5fc7",
+   "blob": "36e317552d293f66ebf7f0c6f0b558142eeeafd4",
    "path": "tests/zig-launcher.sh"
   },
   {
@@ -43105,25 +43747,12 @@
    "path": "vendor/zio/build.zig.zon"
   },
   {
-   "blob": "2cde09c52970c2a07ce90a8fc6bf265117549375",
+   "blob": "a781262bbb4d3850d262a2eb3f11fe42516f3375",
    "path": "zig"
   }
  ],
- "inputs_fingerprint": "67e157fc1be9a936f0d54b9535abfb2e50ee4508ec8e61cf7964ec172082fc96",
+ "inputs_fingerprint": "a05f16e25728cc7f78e173df1ea5a0f487ecd6e5c43f6284274741e31d87291c",
  "instances": [
-  {
-   "commit": null,
-   "component": "pkg:apk/%3E/dev/null",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/%3E/dev/null#",
-   "purl": "pkg:apk/%3E/dev/null",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
   {
    "commit": null,
    "component": "pkg:apk/build-base",
@@ -43165,32 +43794,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:apk/git",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/git#",
-   "purl": "pkg:apk/git",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/jaq",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/jaq#",
-   "purl": "pkg:apk/jaq",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:apk/minisign",
    "context": "",
    "first_party": false,
@@ -43204,89 +43807,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:apk/openssh-client",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/openssh-client#",
-   "purl": "pkg:apk/openssh-client",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/openssh-server",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/openssh-server@10.2_p1-r1#",
-   "purl": "pkg:apk/openssh-server@10.2_p1-r1",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "10.2_p1-r1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/openssl",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/openssl#",
-   "purl": "pkg:apk/openssl",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/openssl-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/openssl-dev#",
-   "purl": "pkg:apk/openssl-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:apk/pkgconf",
    "context": "",
    "first_party": false,
    "id": "pkg:apk/pkgconf#",
    "purl": "pkg:apk/pkgconf",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/python3",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/python3#",
-   "purl": "pkg:apk/python3",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/ripgrep",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/ripgrep#",
-   "purl": "pkg:apk/ripgrep",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -43321,6 +43846,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:apk/util-linux",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/util-linux#",
+   "purl": "pkg:apk/util-linux",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:apk/wget",
    "context": "",
    "first_party": false,
@@ -43339,6 +43877,32 @@
    "first_party": false,
    "id": "pkg:apk/xz#",
    "purl": "pkg:apk/xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/zlib-dev",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/zlib-dev#",
+   "purl": "pkg:apk/zlib-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/zlib-static",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/zlib-static#",
+   "purl": "pkg:apk/zlib-static",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -43385,6 +43949,45 @@
    "version": null
   },
   {
+   "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
+   "component": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=cpython;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.15.1"
+  },
+  {
+   "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
+   "component": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=cpython;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.15.1"
+  },
+  {
+   "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
+   "component": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=cpython;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.15.1"
+  },
+  {
    "commit": null,
    "component": "pkg:artifact/googlesnappy?download_url=https%3A%2F%2Fgithub.com%2Fgoogle%2Fsnappy%2Farchive%2Frefs%2Ftags%2F1.3.1.tar.gz",
    "context": "",
@@ -43398,6 +44001,45 @@
    "version": null
   },
   {
+   "commit": "477b0407d558e61531336f9ac5040d200cf5d728",
+   "component": "pkg:artifact/jaq-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=jaq;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/jaq-aarch64-apple-darwin.tar.xz?checksum=sha256%3A1c669f5e9b8ed2468c3a07456c9c56fbf5a5fc5ebf0d4ec04ecafe83f71f44ed&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fjaq%2Freleases%2Fdownload%2Frelease-477b0407d558e61531336f9ac5040d200cf5d728%2Fjaq-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/jaq-aarch64-apple-darwin.tar.xz?checksum=sha256%3A1c669f5e9b8ed2468c3a07456c9c56fbf5a5fc5ebf0d4ec04ecafe83f71f44ed&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fjaq%2Freleases%2Fdownload%2Frelease-477b0407d558e61531336f9ac5040d200cf5d728%2Fjaq-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/jaq",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-477b0407d558e61531336f9ac5040d200cf5d728"
+  },
+  {
+   "commit": "477b0407d558e61531336f9ac5040d200cf5d728",
+   "component": "pkg:artifact/jaq-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=jaq;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/jaq-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A27e723b7c95775511070d9e9c88206ed1b3fbec8ef1bc35d7b083d357b1a28ed&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fjaq%2Freleases%2Fdownload%2Frelease-477b0407d558e61531336f9ac5040d200cf5d728%2Fjaq-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/jaq-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A27e723b7c95775511070d9e9c88206ed1b3fbec8ef1bc35d7b083d357b1a28ed&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fjaq%2Freleases%2Fdownload%2Frelease-477b0407d558e61531336f9ac5040d200cf5d728%2Fjaq-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/jaq",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-477b0407d558e61531336f9ac5040d200cf5d728"
+  },
+  {
+   "commit": "477b0407d558e61531336f9ac5040d200cf5d728",
+   "component": "pkg:artifact/jaq-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=jaq;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/jaq-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A47ab25725dd0dc99643bd3151b88fed7105a1ff45da247619f6debde17bd6765&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fjaq%2Freleases%2Fdownload%2Frelease-477b0407d558e61531336f9ac5040d200cf5d728%2Fjaq-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/jaq-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A47ab25725dd0dc99643bd3151b88fed7105a1ff45da247619f6debde17bd6765&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fjaq%2Freleases%2Fdownload%2Frelease-477b0407d558e61531336f9ac5040d200cf5d728%2Fjaq-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/jaq",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-477b0407d558e61531336f9ac5040d200cf5d728"
+  },
+  {
    "commit": null,
    "component": "pkg:artifact/libdeflate?download_url=https%3A%2F%2Fgithub.com%2Febiggers%2Flibdeflate%2Farchive%2Frefs%2Ftags%2Fv1.26.tar.gz",
    "context": "",
@@ -43409,6 +44051,45 @@
    "source_kind": "url",
    "vcs_url": null,
    "version": null
+  },
+  {
+   "commit": "ce347a1b5fe381a17d5bee20d594713263073450",
+   "component": "pkg:artifact/rg-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=rg;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/rg-aarch64-apple-darwin.tar.xz?checksum=sha256%3A3ade1c9b11ccd437722cc26218db05309d8e391123a20a51928322b73920bfe1&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Frg%2Freleases%2Fdownload%2Frelease-ce347a1b5fe381a17d5bee20d594713263073450%2Frg-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/rg-aarch64-apple-darwin.tar.xz?checksum=sha256%3A3ade1c9b11ccd437722cc26218db05309d8e391123a20a51928322b73920bfe1&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Frg%2Freleases%2Fdownload%2Frelease-ce347a1b5fe381a17d5bee20d594713263073450%2Frg-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/rg",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-ce347a1b5fe381a17d5bee20d594713263073450"
+  },
+  {
+   "commit": "ce347a1b5fe381a17d5bee20d594713263073450",
+   "component": "pkg:artifact/rg-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=rg;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/rg-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Ad525d2ea985e861484a4346266c07a9149903ec09193727f2630956014ee0133&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Frg%2Freleases%2Fdownload%2Frelease-ce347a1b5fe381a17d5bee20d594713263073450%2Frg-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/rg-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Ad525d2ea985e861484a4346266c07a9149903ec09193727f2630956014ee0133&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Frg%2Freleases%2Fdownload%2Frelease-ce347a1b5fe381a17d5bee20d594713263073450%2Frg-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/rg",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-ce347a1b5fe381a17d5bee20d594713263073450"
+  },
+  {
+   "commit": "ce347a1b5fe381a17d5bee20d594713263073450",
+   "component": "pkg:artifact/rg-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=rg;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/rg-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Abe034c84f4991b3295f50e26a3fc82cacedc05b86cecbe9f505eb9d5c804041a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Frg%2Freleases%2Fdownload%2Frelease-ce347a1b5fe381a17d5bee20d594713263073450%2Frg-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/rg-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Abe034c84f4991b3295f50e26a3fc82cacedc05b86cecbe9f505eb9d5c804041a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Frg%2Freleases%2Fdownload%2Frelease-ce347a1b5fe381a17d5bee20d594713263073450%2Frg-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/rg",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-ce347a1b5fe381a17d5bee20d594713263073450"
   },
   {
    "commit": null,
@@ -43461,6 +44142,45 @@
    "source_kind": "url",
    "vcs_url": null,
    "version": null
+  },
+  {
+   "commit": "9572e4f3f4438a9abb2a97fb33c78e8488ad1e25",
+   "component": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=zig;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ade95c09fc7219f07bd263d99cd4090c29b95c9f141dede6426989949e6a9618d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ade95c09fc7219f07bd263d99cd4090c29b95c9f141dede6426989949e6a9618d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/zig-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.17.1"
+  },
+  {
+   "commit": "9572e4f3f4438a9abb2a97fb33c78e8488ad1e25",
+   "component": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=zig;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A263b3f16a3625a3dcd676424bfebfe12a6b3ef41dd192a44f520c69cc02b5641&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A263b3f16a3625a3dcd676424bfebfe12a6b3ef41dd192a44f520c69cc02b5641&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/zig-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.17.1"
+  },
+  {
+   "commit": "9572e4f3f4438a9abb2a97fb33c78e8488ad1e25",
+   "component": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=zig;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aad95fc0936d90300fbedd1f58afc65ff58bc1a51b14b15dc5e9354eacf4ad335&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aad95fc0936d90300fbedd1f58afc65ff58bc1a51b14b15dc5e9354eacf4ad335&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/zig-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.17.1"
   },
   {
    "commit": null,
@@ -49886,19 +50606,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/brew",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/brew#workflow",
-   "purl": "pkg:command/brew",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/build.sh",
    "context": "shell",
    "first_party": false,
@@ -49943,19 +50650,6 @@
    "first_party": false,
    "id": "pkg:command/cat#shell",
    "purl": "pkg:command/cat",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/check-record.sh",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/check-record.sh#workflow",
-   "purl": "pkg:command/check-record.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -50021,6 +50715,19 @@
    "first_party": false,
    "id": "pkg:command/clean#shell",
    "purl": "pkg:command/clean",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cmp#makefile",
+   "purl": "pkg:command/cmp",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -50276,19 +50983,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/gate-linux.sh",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/gate-linux.sh#workflow",
-   "purl": "pkg:command/gate-linux.sh",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/gate.sh",
    "context": "shell",
    "first_party": false,
@@ -50411,6 +51105,19 @@
    "first_party": false,
    "id": "pkg:command/img2webp#shell",
    "purl": "pkg:command/img2webp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/install",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/install#dockerfile",
+   "purl": "pkg:command/install",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -50601,11 +51308,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/md5sum",
-   "context": "shell",
+   "component": "pkg:command/make",
+   "context": "workflow",
    "first_party": false,
-   "id": "pkg:command/md5sum#shell",
-   "purl": "pkg:command/md5sum",
+   "id": "pkg:command/make#workflow",
+   "purl": "pkg:command/make",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -50614,11 +51321,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/minisign",
+   "component": "pkg:command/md5sum",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/minisign#shell",
-   "purl": "pkg:command/minisign",
+   "id": "pkg:command/md5sum#shell",
+   "purl": "pkg:command/md5sum",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -50888,6 +51595,19 @@
   {
    "commit": null,
    "component": "pkg:command/printf",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/printf#makefile",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/printf#shell",
@@ -51031,6 +51751,19 @@
   {
    "commit": null,
    "component": "pkg:command/rm",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rm#makefile",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/rm#shell",
@@ -51122,10 +51855,49 @@
   {
    "commit": null,
    "component": "pkg:command/sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/sh#makefile",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/sh#shell",
    "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#makefile",
+   "purl": "pkg:command/sha256sum",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -51269,19 +52041,6 @@
    "first_party": false,
    "id": "pkg:command/streaming-ab#shell",
    "purl": "pkg:command/streaming-ab",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/sudo",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/sudo#workflow",
-   "purl": "pkg:command/sudo",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -51550,19 +52309,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/verify-linux-container.sh",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/verify-linux-container.sh#workflow",
-   "purl": "pkg:command/verify-linux-container.sh",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/verify-ssh-peers.sh",
    "context": "shell",
    "first_party": false,
@@ -51718,30 +52464,82 @@
    "version": "3"
   },
   {
-   "commit": "11d5960a326750d5838078e36cf38b85af677262",
+   "commit": null,
+   "component": "pkg:docker/fleet/alpine?digest=sha256%3A18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/fleet/alpine?digest=sha256%3A18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/fleet/alpine?digest=sha256%3A18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3Af088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3Af088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd&repository_url=https%3A%2F%2Fghcr.io%2F#",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3Af088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
    "component": "pkg:github/actions/checkout",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#",
-   "purl": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
+   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/checkout",
-   "version": "11d5960a326750d5838078e36cf38b85af677262"
+   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
   },
   {
-   "commit": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
    "component": "pkg:github/actions/upload-artifact",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02#",
-   "purl": "pkg:github/actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "id": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#",
+   "purl": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/upload-artifact",
-   "version": "ea165f8d65b6e75b540449e92b4886f43607fa02"
+   "version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+  },
+  {
+   "commit": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
+   "component": "pkg:github/laputa-systems/buildlib#setup",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#setup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/laputa-systems/buildlib",
+   "version": "e17359d523dcc5eaa2639e675b98c40b3a17294d"
   },
   {
    "commit": null,
@@ -52616,6 +53414,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:local/sigv4",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/sigv4#",
+   "purl": "pkg:local/sigv4",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:local/sqlite",
    "context": "",
    "first_party": true,
@@ -52980,6 +53791,45 @@
   },
   {
    "commit": null,
+   "component": "pkg:pypi/attrs",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/attrs#",
+   "purl": "pkg:pypi/attrs",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/autobahn",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/autobahn#",
+   "purl": "pkg:pypi/autobahn",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/automat",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/automat#",
+   "purl": "pkg:pypi/automat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:pypi/boto3",
    "context": "",
    "first_party": false,
@@ -53162,6 +54012,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:pypi/constantly",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/constantly#",
+   "purl": "pkg:pypi/constantly",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:pypi/contourpy",
    "context": "",
    "first_party": false,
@@ -53172,6 +54035,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.4.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/cryptography",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/cryptography#",
+   "purl": "pkg:pypi/cryptography",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -53240,6 +54116,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:pypi/enum34",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/enum34#",
+   "purl": "pkg:pypi/enum34",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:pypi/fonttools",
    "context": "",
    "first_party": false,
@@ -53253,6 +54142,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:pypi/hyperlink",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/hyperlink#",
+   "purl": "pkg:pypi/hyperlink",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/idna",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/idna#",
+   "purl": "pkg:pypi/idna",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:pypi/idna",
    "context": "",
    "first_party": false,
@@ -53263,6 +54178,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "3.20"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/incremental",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/incremental#",
+   "purl": "pkg:pypi/incremental",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -53292,6 +54220,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:pypi/ipaddress",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/ipaddress#",
+   "purl": "pkg:pypi/ipaddress",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/jinja2",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/jinja2#",
+   "purl": "pkg:pypi/jinja2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:pypi/jmespath",
    "context": "",
    "first_party": false,
@@ -53315,6 +54269,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.5.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/klein",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/klein#",
+   "purl": "pkg:pypi/klein",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -53354,6 +54321,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "4.3.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/markupsafe",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/markupsafe#",
+   "purl": "pkg:pypi/markupsafe",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -53448,6 +54428,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:pypi/pip",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pip#",
+   "purl": "pkg:pypi/pip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:pypi/pluggy",
    "context": "",
    "first_party": false,
@@ -53471,6 +54464,45 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.7.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pyasn1",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pyasn1#",
+   "purl": "pkg:pypi/pyasn1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pyasn1-modules",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pyasn1-modules#",
+   "purl": "pkg:pypi/pyasn1-modules",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pycparser",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pycparser#",
+   "purl": "pkg:pypi/pycparser",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -53549,6 +54581,32 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "2.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pyhamcrest",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pyhamcrest#",
+   "purl": "pkg:pypi/pyhamcrest",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pyopenssl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pyopenssl#",
+   "purl": "pkg:pypi/pyopenssl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -53695,6 +54753,45 @@
   },
   {
    "commit": null,
+   "component": "pkg:pypi/service-identity",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/service-identity#",
+   "purl": "pkg:pypi/service-identity",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/setuptools",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/setuptools#",
+   "purl": "pkg:pypi/setuptools",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/six",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/six#",
+   "purl": "pkg:pypi/six",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:pypi/six",
    "context": "",
    "first_party": false,
@@ -53734,6 +54831,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:pypi/twisted",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/twisted#",
+   "purl": "pkg:pypi/twisted",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/txaio",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/txaio#",
+   "purl": "pkg:pypi/txaio",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:pypi/ty",
    "context": "",
    "first_party": false,
@@ -53757,6 +54880,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.0.91"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/typing",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/typing#",
+   "purl": "pkg:pypi/typing",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -53802,6 +54938,19 @@
    "component": "pkg:pypi/werkzeug",
    "context": "",
    "first_party": false,
+   "id": "pkg:pypi/werkzeug#",
+   "purl": "pkg:pypi/werkzeug",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/werkzeug",
+   "context": "",
+   "first_party": false,
    "id": "pkg:pypi/werkzeug@3.1.9#",
    "purl": "pkg:pypi/werkzeug@3.1.9",
    "registry_url": "https://pypi.org/simple",
@@ -53809,6 +54958,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "3.1.9"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/wheel",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/wheel#",
+   "purl": "pkg:pypi/wheel",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -53822,6 +54984,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.4"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/zope-interface",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/zope-interface#",
+   "purl": "pkg:pypi/zope-interface",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -54124,97 +55299,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/docker.io",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/docker.io#",
-   "purl": "pkg:system/apt/docker.io",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/iproute2",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/iproute2#",
-   "purl": "pkg:system/apt/iproute2",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/jaq",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/jaq#",
-   "purl": "pkg:system/apt/jaq",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/openssh-server",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/openssh-server#",
-   "purl": "pkg:system/apt/openssh-server",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/ripgrep",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/ripgrep#",
-   "purl": "pkg:system/apt/ripgrep",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/shellcheck",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/shellcheck#",
-   "purl": "pkg:system/apt/shellcheck",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/tar",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/tar#",
-   "purl": "pkg:system/apt/tar",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/brew/%3C%3C%3C%22%24%7Bnotes%7D",
    "context": "",
    "first_party": false,
@@ -54246,32 +55330,6 @@
    "first_party": false,
    "id": "pkg:system/brew/baskingspot/tap/tool%60#",
    "purl": "pkg:system/brew/baskingspot/tap/tool%60",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/brew/jaq",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/brew/jaq#",
-   "purl": "pkg:system/brew/jaq",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/brew/shellcheck",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/brew/shellcheck#",
-   "purl": "pkg:system/brew/shellcheck",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -54337,174 +55395,6 @@
    "path": "libs/walk/rust/Cargo.lock"
   },
   {
-   "kind": "parse_error",
-   "locator": "L12",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    Automat==22.10.0 --hash=sha256:e56beb84edad19dcc11d30e8d9b895f75deeb5ef5e96b84a467066b3b84bb04e\n           ~~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L15",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    Jinja2==2.11.3 --hash=sha256:a6d58433de0ae800347cab1fa3043cebbabe8baa9d29e668f1c768cb87a333c6\n          ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L18",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    MarkupSafe==1.1.1 --hash=sha256:29872e92839765e546828bb7754a68c418d927cd064fd4708fab9fe9c8bb116b\n              ~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L21",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    PyHamcrest==1.10.1 --hash=sha256:f7ae19ddfd71f11a421bcec9608d708c0fab816db98b51fdbc672a6d99a30874\n              ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L24",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    Twisted==19.10.0 --hash=sha256:7394ba7f272ae722a74f3d969dcf599bc4ef093bc392038748a490f1724a515d\n           ~~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L27",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    Werkzeug==1.0.1 --hash=sha256:6c80b1e5ad3665290ea39320b91e1be1e0d5f60652b964a3070216de83d2e47c\n            ~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L30",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    attrs==21.4.0 --hash=sha256:626ba8234211db98e869df76230a137c4c40a12d72445c45d5f5b716f076e2fd\n         ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L33",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    autobahn==0.10.9 --hash=sha256:3fecc1e2a26a0421128ddcfb4e577f0bc669dd65d0e0fdad1c773965cbcef75a\n            ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L36",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    constantly==15.1.0 --hash=sha256:586372eb92059873e29eba4f9dec8381541b4d3834660707faf8ba59146dfc35\n              ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L39",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    cryptography==3.3.2 --hash=sha256:5a60d3780149e13b7a6ff7ad6526b38846354d11a15e21068e57073e29e19bed\n                ~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L42",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    enum34==1.1.10 --hash=sha256:cce6a7477ed816bd2542d03d53db9f0db935dd013b70f336a95c73979289f248\n          ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L45",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    hyperlink==21.0.0 --hash=sha256:427af957daa58bc909471c6c40f74c5450fa123dd093fc53efd2e91d2705a56b\n             ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L48",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    idna==2.10 --hash=sha256:b307872f855b18632ce0c21c5e45be78c0ea7ae4c15c828c20788b26921eb3f6\n        ~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L51",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    incremental==16.10.1 --hash=sha256:14ad6b720ec47aad6c9caa83e47db1843e2b9b98742da5dda08e16a99f400342\n               ~~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L54",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    ipaddress==1.0.23 --hash=sha256:b7f8e0369580bb4a24d5ba1d7cc29660a4a6987763faf1d8a8046830e020e7e2\n             ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L57",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    klein==17.10.0 --hash=sha256:30aaf0d78a987d5dbfe0968a07367ad0c73e02823cc8eef4c54f80ab848370d0\n         ~~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L60",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    pip==20.3.4 --hash=sha256:6773934e5f5fc3eaa8c5a44949b5b924fc122daa0a8aa9f80c835b4ca2a543fc\n       ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L63",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    pyOpenSSL==19.1.0 --hash=sha256:9a24494b2602aaf402be5c9e30a0b82d4a5c67528fe8fb475e3f3bc00dd69507\n             ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L66",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    pyasn1-modules==0.3.0 --hash=sha256:5bd01446b736eb9d31512a30d46c1ac3395d676c6f3cafa4c03eb54b9925631c\n                  ~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L69",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    pyasn1==0.5.1 --hash=sha256:6d391a96e59b23130a5cfa74d6fd7f388dbbe26cc8f1edf39fdddf08d9d6676c\n          ~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L72",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    pycparser==2.21 --hash=sha256:e644fdec12f7872f86c58ff790da456218b10f863970249516d60a5eaca77206\n             ~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L75",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    service-identity==18.1.0 --hash=sha256:0858a54aabc5b459d1aafa8a518ed2081a285087f349fe3e55197989232e2e2d\n                    ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L78",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    setuptools==44.0.0 --hash=sha256:e5baf7723e5bb8382fc146e33032b241efc63314211a3a120aaa55d62d2bb008\n              ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L81",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    six==1.16.0 --hash=sha256:1e61c37477a1626458e36f7b1d82aa5c9b094fa4802892072e49de9c60c4c926\n       ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L84",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    txaio==2.1.0 --hash=sha256:b94e3dbc83760b68955160fc61a2c34e2798f7a90c41672560f40dfd2946a864\n         ~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L87",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    typing==3.10.0.0 --hash=sha256:13b4ad211f54ddbf93e5901a9967b1e07720c1d1b78d596ac6a439641aa1b130\n          ~~~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L90",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    wheel==0.36.2 --hash=sha256:e11eefd162658ea59a60a0f6c7d493a7190ea4b9a85e335b33489d9f17e0245e\n         ~~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "L93",
-   "message": "invalid requirement: Expected comma (within version specifier), semicolon (after version specifier) or end\n    zope.interface==4.6.0 --hash=sha256:1b3d0dcabc7c90b470e59e38a9acaa361be43b3a6ea644c0063951964717f0e5\n                  ~~~~~~~~^",
-   "path": "libs/websocket/test/autobahn/requirements.txt"
-  },
-  {
    "kind": "missing_lock",
    "locator": null,
    "message": "no lockfile at libs/websocket/test/autobahn/uv.lock",
@@ -54523,6 +55413,12 @@
    "path": "support/zig-docker/Dockerfile"
   },
   {
+   "kind": "dynamic_value",
+   "locator": "L26",
+   "message": "FROM image 'client-${TARGETARCH}' is not literal",
+   "path": "tests/peers/ssh/Dockerfile.openssh"
+  },
+  {
    "kind": "vendored_unknown",
    "locator": null,
    "message": "vendored tree has no recognized manifest",
@@ -54536,9 +55432,9 @@
    "id": ".:repo"
   },
   {
-   "directory": ".github/workflows",
+   "directory": ".github",
    "ecosystem": "generic",
-   "id": ".github/workflows:repo"
+   "id": ".github:repo"
   },
   {
    "directory": "apps/zxsh",
@@ -54846,6 +55742,11 @@
    "id": "libs/shakedown:repo"
   },
   {
+   "directory": "libs/sigv4",
+   "ecosystem": "generic",
+   "id": "libs/sigv4:repo"
+  },
+  {
    "directory": "libs/sqlite",
    "ecosystem": "generic",
    "id": "libs/sqlite:repo"
@@ -55054,11 +55955,6 @@
    "directory": "libs/yaml",
    "ecosystem": "generic",
    "id": "libs/yaml:repo"
-  },
-  {
-   "directory": "scripts",
-   "ecosystem": "generic",
-   "id": "scripts:repo"
   },
   {
    "directory": "support/gh-actions/scripts",

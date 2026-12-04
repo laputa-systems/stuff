@@ -453,6 +453,25 @@ def test_requirements_txt_is_declared_only() -> None:
     assert instance.version is None
 
 
+def test_requirements_txt_accepts_pip_hash_options() -> None:
+    result = _extract(
+        {
+            "requirements.txt": (
+                "zope.interface==4.6.0 --hash=sha256:" + "a" * 64 + "\n"
+                "wheel==0.36.2 \\\n"
+                "    --hash=sha256:" + "b" * 64 + " \\\n"
+                "    --hash=sha256:" + "c" * 64 + "\n"
+                'typing==3.10.0.0 ; python_version < "3.5" --hash=sha256:' + "d" * 64 + "\n"
+            )
+        }
+    )
+
+    assert [issue.kind for issue in result.issues] == [CoverageKind.MISSING_LOCK]
+    edges = [edge for edge in result.edges if edge.from_id == ".:pypi"]
+    assert {edge.constraint for edge in edges} == {"==4.6.0", "==0.36.2", "==3.10.0.0"}
+    assert {edge.evidence[0].locator for edge in edges} == {"L1", "L2", "L5"}
+
+
 def test_requirements_txt_merges_into_a_pyproject_project() -> None:
     result = _extract(
         {
@@ -581,6 +600,34 @@ def test_vendored_project_marks_edges_and_instances() -> None:
     assert edge.source_kind is SourceKind.VENDORED
     assert edge.from_id == "vendor/foo:pypi"
     assert _instances(result, "pytest")[0].source_kind is SourceKind.VENDORED
+
+
+def test_project_outside_the_workspace_members_has_its_own_lock() -> None:
+    result = _extract(
+        {
+            "pyproject.toml": '[tool.uv.workspace]\nmembers = ["a"]\n',
+            "a/pyproject.toml": '[project]\nname = "a"\nversion = "0.1.0"\n',
+            "tools/pyproject.toml": (
+                '[project]\nname = "tools"\nversion = "0.1.0"\ndependencies = ["pytest"]\n'
+            ),
+            "tools/standalone/pyproject.toml": (
+                '[project]\nname = "standalone"\nversion = "0.1.0"\ndependencies = ["pytest"]\n'
+            ),
+            "tools/uv.lock": _lock(
+                _package("tools", "0.1.0", source='{ virtual = "." }', dependencies=(_ref("pytest"),)),
+                _package("pytest", "9.0.0", source='{ registry = "https://pypi.org/simple" }'),
+            ),
+            "uv.lock": _lock(_package("a", "0.1.0", source='{ editable = "a" }')),
+        }
+    )
+
+    assert [(issue.kind, issue.path) for issue in result.issues] == [
+        (CoverageKind.MISSING_LOCK, "tools/standalone/uv.lock")
+    ]
+    assert {edge.from_id: edge.resolved_version for edge in _direct(result, "pytest")} == {
+        "tools:pypi": "9.0.0",
+        "tools/standalone:pypi": None,
+    }
 
 
 def test_invalid_inputs_are_parse_errors() -> None:

@@ -17,9 +17,9 @@
    "state": "partial"
   },
   "joshuarli/big-pile-of-zig": {
-   "commit": "391776fbe460fc7d252ddd8ed22fec0d6f8a3aaa",
-   "inputs_fingerprint": "67e157fc1be9a936f0d54b9535abfb2e50ee4508ec8e61cf7964ec172082fc96",
-   "state": "failed"
+   "commit": "e3c7a96ecc3f36a2f5ea622e75fc899439e9262b",
+   "inputs_fingerprint": "a05f16e25728cc7f78e173df1ea5a0f487ecd6e5c43f6284274741e31d87291c",
+   "state": "partial"
   },
   "joshuarli/bleep": {
    "commit": "10f8991cdc81afa808da9fa29ae167f7ec1f156b",
@@ -207,9 +207,9 @@
    "state": "partial"
   },
   "laputa-systems/asterinas": {
-   "commit": "ba503afb9b5ddb7f18b028c503fb8623b0ab6d27",
-   "inputs_fingerprint": "0f606f5b6ff78be496ffb02579ed61ff35e4c7f9e1400aab3b7d544d4a72ac53",
-   "state": "failed"
+   "commit": "861d95b1eba540ae9daa2a110028d3837fe6a859",
+   "inputs_fingerprint": "1eb622c42d946c1082e7f07d071b5616fac70599b9a297cad90c986c8deb58b2",
+   "state": "partial"
   },
   "laputa-systems/bbtree": {
    "commit": "4bc6d84a6d008422b2255c0d9846f6a1f9ef207f",
@@ -397,9 +397,9 @@
    "state": "partial"
   },
   "laputa-systems/rg": {
-   "commit": "5a7dd5e8a750c537b6e5a618d496c653b4013db6",
-   "inputs_fingerprint": "a8272220f9d1d622cf080e6d55fa623c934a709b5e7cb7a037f2b73eaae44657",
-   "state": "failed"
+   "commit": "5fb351b2b2cc33119b9694a5d6099c87e3c2e4c1",
+   "inputs_fingerprint": "3be835b10f251f91b8d2099a80103ccc4088d6a2c18c947eaf42bac8c9bc7caf",
+   "state": "partial"
   },
   "laputa-systems/rust-brotli": {
    "commit": "190a0364e0af3542ab9258d18fc16c12785be10c",
@@ -457,9 +457,9 @@
    "state": "partial"
   },
   "laputa-systems/turso": {
-   "commit": "c9e91ce6bba3eaccb2dace6f45d93a8c2788c2f0",
+   "commit": "02fa3a9c791851c1f52a94e0e09fe17afdabc45a",
    "inputs_fingerprint": "c2393286e3d5648e74073f42bd68b68cc4fa0788430769ce1d62769152929dec",
-   "state": "failed"
+   "state": "partial"
   },
   "laputa-systems/vault": {
    "commit": "bc17af4eaad0154c20eccf00038fbcbb48b3df1a",
