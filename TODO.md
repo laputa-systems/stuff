@@ -238,15 +238,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** deslop
 - **Effort:** L
 
-### STUF-109 · P3 · myoci writer leaves R2 staging on early failure and decrements its connection count by hand
-
-- **Area:** myoci · writer
-- **Where:** crates/myoci/src/writer.rs `upload_r2` (`.r2-<hex>-<session>` staging) and `run` (`active` counter)
-- **Problem:** Code-reading lead on `d51b2786`, not reproduced. When `std::fs::copy` or the keys `write` fails, `upload_r2` returns before `remove_dir_all(&stage)`, leaving a partial blob copy under `uploads/`. No sweep of `.r2-*` was found. `run` decrements `active` after `handle_connection` returns. Native release builds unwind on panic (only `wasm-release` sets `panic = "abort"`), so a panicking connection thread would leak a slot permanently. `serve.rs` uses an `ActiveGuard` drop guard for the same job.
-- **Recommendation:** Reproduce first: inject a copy failure and check for a leftover stage, and inject a handler panic and count `active`. If either reproduces, use drop guards for the stage directory and the counter.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** S
-
 ### STUF-114 · P3 · npm inventory rejects valid external local links
 
 - **Area:** repomod · inventory

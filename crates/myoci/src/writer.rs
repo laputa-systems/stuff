@@ -55,17 +55,14 @@ pub fn run(options: WriterOptions) -> Result<()> {
                 if stream.set_nonblocking(false).is_err() {
                     continue;
                 }
-                let current = active.fetch_add(1, Ordering::SeqCst);
-                if current >= options.max_connections {
-                    active.fetch_sub(1, Ordering::SeqCst);
+                let Some(guard) = try_admit(&active, options.max_connections) else {
                     let _ = stream.shutdown(std::net::Shutdown::Both);
                     continue;
-                }
+                };
                 let options = options.clone();
-                let active_thread = active.clone();
                 std::thread::spawn(move || {
+                    let _guard = guard;
                     handle_connection(stream, &options);
-                    active_thread.fetch_sub(1, Ordering::SeqCst);
                 });
             }
             Err(ref error) if error.kind() == std::io::ErrorKind::WouldBlock => {
@@ -75,6 +72,29 @@ pub fn run(options: WriterOptions) -> Result<()> {
                 eprintln!("myoci writer: accept failed: {error}");
                 std::thread::sleep(Duration::from_millis(100));
             }
+        }
+    }
+}
+
+struct ActiveGuard(Arc<AtomicUsize>);
+
+impl Drop for ActiveGuard {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+fn try_admit(active: &Arc<AtomicUsize>, limit: usize) -> Option<ActiveGuard> {
+    loop {
+        let current = active.load(Ordering::SeqCst);
+        if current >= limit {
+            return None;
+        }
+        if active
+            .compare_exchange(current, current + 1, Ordering::SeqCst, Ordering::SeqCst)
+            .is_ok()
+        {
+            return Some(ActiveGuard(active.clone()));
         }
     }
 }
@@ -467,6 +487,7 @@ fn upload_r2(
         .ok_or_else(|| fail("invalid upload session filename".to_string()))?;
     let stage = state.uploads_dir().join(format!(".r2-{}-{session}", digest.hex()));
     let _ = std::fs::remove_dir_all(&stage);
+    let _stage_cleanup = StageCleanup(stage.clone());
     std::fs::create_dir_all(stage.join("sha256"))
         .map_err(|error| fail(format!("could not create R2 staging: {error}")))?;
     let staged = stage.join(&key);
@@ -480,11 +501,18 @@ fn upload_r2(
         .arg(&keys)
         .status()
         .map_err(|error| fail(format!("could not run r2-put.py: {error}")))?;
-    let _ = std::fs::remove_dir_all(&stage);
     if !status.success() {
         return Err(fail("R2 blob upload failed".to_string()));
     }
     Ok(())
+}
+
+struct StageCleanup(std::path::PathBuf);
+
+impl Drop for StageCleanup {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
 }
 
 fn now() -> u64 {
@@ -511,5 +539,37 @@ mod tests {
         assert_eq!(lock_upload(&state, "other").unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
         drop((other, reopened));
         assert!(lock_upload(&state, "other").is_ok());
+    }
+
+    #[test]
+    fn admission_guard_releases_its_slot_during_unwind() {
+        let active = Arc::new(AtomicUsize::new(0));
+        let guard = try_admit(&active, 1).unwrap();
+        assert_eq!(active.load(Ordering::SeqCst), 1);
+        let panicked = std::panic::catch_unwind(move || {
+            let _guard = guard;
+            panic!("injected connection failure");
+        });
+        assert!(panicked.is_err());
+        assert_eq!(active.load(Ordering::SeqCst), 0);
+        assert!(try_admit(&active, 1).is_some());
+    }
+
+    #[test]
+    fn r2_staging_is_removed_when_blob_copy_fails() {
+        let directory = tempfile::tempdir().unwrap();
+        let state = State::new(directory.path().to_path_buf());
+        std::fs::create_dir_all(state.uploads_dir()).unwrap();
+        let temp = state.uploads_dir().join("session");
+        std::fs::write(&temp, b"blob").unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&temp, std::fs::Permissions::from_mode(0o000)).unwrap();
+        let digest = Digest::parse(&format!("sha256:{}", "a".repeat(64))).unwrap();
+
+        let error = upload_r2(&state, &temp, &digest, "bucket", Path::new("deploy")).unwrap_err();
+
+        assert!(error.to_string().contains("could not stage blob"), "{error}");
+        let stage = state.uploads_dir().join(format!(".r2-{}-session", digest.hex()));
+        assert!(!stage.exists(), "staging was left at {}", stage.display());
     }
 }
