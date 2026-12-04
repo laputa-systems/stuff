@@ -672,7 +672,12 @@ and `stuff publish pypi`. It then waits until the catalogs list the new versions
 cached latest versions it resolved from stuff. It mirrors the ecosystems a repository resolves
 from stuff, and those still on the public registries that `registry-sources` will move to stuff;
 an ecosystem on another registry, or in a repository exempt from `registry-sources`, is left
-alone. Private repositories, forks, and repositories that ignore `audit-upgrades` are skipped. `--dry-run` lists what is missing without publishing. The command writes to the stuff
+alone. Tarball URLs on the stuff registry are dropped from the disposable pnpm lockfile before
+the upstream relock, since pnpm rejects URLs npm's metadata does not publish; the checkout is
+never changed. A repository whose `package.json` pins `packageManager: pnpm@X` also gets
+`@pnpm/exe@X` and its platform packages mirrored, because an older pnpm switches to the pin by
+fetching `@pnpm/exe` and no lockfile records it. Private repositories, forks, and repositories
+that ignore `audit-upgrades` are skipped. `--dry-run` lists what is missing without publishing. The command writes to the stuff
 R2 buckets, so the `stuff` CLI on `PATH` must be able to publish
 (see [publishing](PUBLISHING.md)).
 

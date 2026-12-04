@@ -24,6 +24,7 @@ SCOPES = {
     "matrix": ("repomod/workflow_checks.py", "x__matrix_combinations", "test_github_policy.py", ""),
     "snapshot-entries": ("repomod/dependencies/snapshot.py", "x__entries", "test_deps_snapshot.py", ""),
     "fix-publish": ("repomod/fix.py", "x_push_fix_branch", "test_fix_push.py", ""),
+    "checkout-path": ("repomod/catalog.py", "x_repository_path", "test_checkout_path.py", ""),
 }
 GATE_FILE = "tests/repomod/mutation_gate.py"
 SETTINGS = frozenset({"Makefile", "pyproject.toml", "uv.lock", ".gitignore", ".python-version", "deploy/uv-version"})
@@ -41,6 +42,9 @@ PROVEN_EQUIVALENT = {
         "x_push_fix_branch__mutmut_55": "7f208e6afcc6ea5d2eb706fe6bd5b9266126a08fd4b4463c14b4006589b85a1c",
         "x_push_fix_branch__mutmut_67": "f3d77fcb7da8f8d9bc713d240a670a5cd0bd8077503807244eac78fef73c84a9",
         "x_push_fix_branch__mutmut_111": "815b04338021dde4c043e2d6496b291332bc776041af5360d35002b820347262",
+    },
+    "f42fb835362af9abdadb9050c77f4fb6c0fb064304903f54c8d13dfc72e23162": {
+        "x_repository_path__mutmut_16": "a6194f8b0554838ea3f73c82c18b0b03c34db6d8cdc8bc947387722430d3ba76",
     },
 }
 
