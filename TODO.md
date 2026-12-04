@@ -283,15 +283,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** deslop
 - **Effort:** S
 
-### STUF-107 · P3 · Importing a deeply nested OCI index overflows the stack
-
-- **Area:** myoci · import
-- **Where:** crates/myoci/src/import.rs `walk_descriptor`; callers `import_layout` and `import_from` (crates/stuff/src/publish/oci.rs:462-468)
-- **Problem:** Reproduced on `d51b2786`. `walk_descriptor` recurses once per nested `Image::Index` and has no depth cap. Cycles are stopped by `walk.manifests`, but `mirror/graph.rs` and `mirror/acquire.rs` cap depth at 32. A chain of 10,000 distinct nested indexes aborted the process with a stack overflow on an 8 MiB thread (debug build); 1,000 succeeded. `import_from` copies a remote image with oras before this walk, so an upstream image can reach it during `stuff publish oci`.
-- **Recommendation:** Apply `MAX_GRAPH_DEPTH` to the import walk, or make it iterative with the same cap, and return `Error::Limit`. Add a regression with a chain one deeper than the cap.
-- **Fix with:** os-boundaries
-- **Effort:** S
-
 ### STUF-109 · P3 · myoci writer leaves R2 staging on early failure and decrements its connection count by hand
 
 - **Area:** myoci · writer
