@@ -352,3 +352,33 @@ fn an_interrupted_state_pull_resumes_on_the_next_run() {
     let resumed = stuff::publish::run(request(false), &environment).expect("resumed publish");
     assert_eq!(resumed.status, Status::Unchanged);
 }
+
+#[test]
+fn a_publisher_whose_pointer_is_behind_live_publishes_from_the_synced_base() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let environment = environment(&fake, &home);
+    let paths = OciPaths::from_environment(&environment);
+
+    let outcome = stuff::publish::run(request(false), &environment).expect("first publish");
+    assert_eq!(outcome.status, Status::Published);
+    let live = current_generation(&paths.site_dir);
+    std::fs::write(
+        paths.transaction_state_dir.join("promoted-generation"),
+        "20000101T000000Z-stale\n",
+    )
+    .expect("stale pointer");
+
+    let tagged = Request::Publish {
+        request: PublishRequest::Oci(OciSource::Layout {
+            dir: layout().to_string_lossy().into_owned(),
+            repository: REPOSITORY.to_string(),
+            tag: Some("next".to_string()),
+        }),
+        options: Options::default(),
+    };
+    let second = stuff::publish::run(tagged, &environment).expect("publish behind live");
+    assert_eq!(second.status, Status::Published);
+    assert_ne!(current_generation(&paths.site_dir), live);
+}

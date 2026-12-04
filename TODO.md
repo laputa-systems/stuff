@@ -139,15 +139,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** green
 - **Effort:** M
 
-### STUF-146 · P2 · A stale local promoted-generation blocks every later publish
-
-- **Area:** stuff publish / coordinator state
-- **Where:** `crates/stuff/src/publish/` `sync_live_state`, `Pending::open`
-- **Problem:** `sync_live_state` never refreshes the local `promoted-generation` pointer. A publisher whose pointer falls behind live hits `remote current ... expected ...` conflicts on every attempt, even after a complete local sync. This held owned-tools v5 and v6 publication until the pointer was realigned by hand (`c0ed40fc` against live).
-- **Recommendation:** Reproduce by setting the pointer to an older generation and publishing. When the sync is complete, adopt the live marker as the base. Add a regression test for a publisher that resumes behind live.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-147 · P2 · Finish the live native host naming cutover
 
 - **Area:** Native host · naming

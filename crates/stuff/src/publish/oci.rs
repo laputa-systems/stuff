@@ -96,7 +96,8 @@ pub fn publish_with(
             dry_run: options.dry_run,
             ..TransactionOptions::default()
         },
-    )?;
+    )?
+    .against_live_generation();
     let report = pending.publish(|pending| {
         sync_live_state(
             pending.client(),
