@@ -238,15 +238,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-131 · P3 · Avoid re-reading every OCI blob on each OCI publication
-
-- **Area:** Publisher · OCI
-- **Where:** crates/stuff/src/publish/oci.rs
-- **Problem:** `stuff publish oci --layout` with a one-layer image downloaded the registry's existing blobs through the gateway (about 11 GB at roughly 3 MB/s, more than 15 minutes) before uploading anything, on 2026-11-26 both before and after the native handoff. Publication time grows with the registry's total blob size, and the long lease raises the chance that a handoff or maintenance hold has to wait.
-- **Recommendation:** Verify existing blobs by size and digest from the stored inventory (or by HEAD) instead of downloading them, keeping the integrity guarantee for blobs this publication adds.
-- **Fix with:** root-cause
-- **Effort:** M
-
 ### STUF-133 · P3 · Return the Stuff guest's idle memory to the host
 
 - **Area:** Operations · Host
