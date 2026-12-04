@@ -328,6 +328,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
     fn mirror_preflight_requires_configured_cpython_but_wheel_does_not() {
         use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().unwrap();
