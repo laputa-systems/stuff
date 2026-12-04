@@ -193,15 +193,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-97 · P3 · Mirror @pnpm/exe for each pinned pnpm packageManager release
-
-- **Area:** repomod · dependency mirror
-- **Where:** repomod/mirror.py; repomod/cmd/deps.py (_mirror)
-- **Problem:** repomod deps mirror publishes what relocked lockfiles pin. pnpm 12 lockfiles record only pnpm under packageManagerDependencies, so @pnpm/exe at the pinned version is never mirrored. An older pnpm on PATH (for example Homebrew pnpm 11.0.2) switches to the packageManager pin by fetching @pnpm/exe@<pin> and fails with No matching version found against npm.17166969.xyz. Seen 2026-11-20 on joshuarli/tansu (its DSLP-24); repaired by hand with stuff publish npm --lockfile on a scratch lockfile depending on @pnpm/exe@12.21.0.
-- **Recommendation:** When a repository pins packageManager pnpm@X, add @pnpm/exe@X (and its platform optional dependencies) to the mirror plan, with a test that a fleet repo pinning pnpm@X reports @pnpm/exe@X as missing until it is served.
-- **Fix with:** repomod
-- **Effort:** S
-
 ### STUF-98 · P3 · Deslop deploy/: maintenance scripts
 
 - **Area:** Needs owner · deploy
