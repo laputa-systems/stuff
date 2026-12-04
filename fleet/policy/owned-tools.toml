@@ -126,7 +126,7 @@ ig = { gap = "archive CLI help has no owned-tool footer" }
 [producers."joshuarli/stonks"]
 
 [producers."joshuarli/stonks".commands]
-stonks = { gap = "primary help does not print the owned-tool footer yet" }
+stonks = { help = { source = "src/cli/command.rs", test = "tests/cli.rs" } }
 
 [producers."joshuarli/shck"]
 
