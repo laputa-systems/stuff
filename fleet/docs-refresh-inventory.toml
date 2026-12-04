@@ -1473,11 +1473,13 @@ baseline_source_head = "ce856cc4f2c1"
 catalog_state = "active"
 checkout_clean = true
 checkout_head = "ce856cc4f2c1"
-claimed_by = "lane-miniserde"
-evaluation = "pending"
-maintenance = "in-progress"
-next = "worker lane assigned; parent review and integration pending"
+docs_refresh_revision = "a90e01bd6617"
+evaluation = "complete"
+evidence = ["https://github.com/laputa-systems/miniserde/commit/14af6303fb49b79d59ea5a2c56c7c8716bdba05c"]
+maintenance = "complete"
+next = "complete"
 remote_state = "present"
+result_source_head = "14af6303fb49"
 tags = ["library", "rust", "fork"]
 visibility = "public"
 
