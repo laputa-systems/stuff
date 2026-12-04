@@ -36,6 +36,7 @@ TOOLS_LOCK_TOOLS = frozenset({
     "fd",
     "jaq",
     "ast-grep",
+    "bun",
     "git",
     "ssh",
     "oxish",

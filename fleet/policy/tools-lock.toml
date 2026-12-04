@@ -169,6 +169,27 @@ name = "ast-grep-x86_64-unknown-linux-musl.tar.xz"
 size = 5434772
 sha256 = "ec3a987d0df0b8dded39ab4771eb0ec53f7cf5529fa1a29672f79f5621221844"
 
+[tools.bun]
+repository = "laputa-systems/bun-build"
+tag = "release-a7a40e19efcfec692ea6f23f14633d55c84e92a2"
+product = "bun"
+version = "1.4.6-dev.eb788fcf"
+
+[tools.bun.assets.aarch64-apple-darwin]
+name = "bun-1.4.6-dev.eb788fcf-aarch64-apple-darwin.tar.xz"
+size = 42786720
+sha256 = "27da21e2a79827dc8ce3f7301f7004ef48c7807886638cbe030eecec14a0d225"
+
+[tools.bun.assets.aarch64-unknown-linux-musl]
+name = "bun-1.4.6-dev.eb788fcf-aarch64-unknown-linux-musl.tar.xz"
+size = 47900772
+sha256 = "20a9c263dd7b97c5bfb109320e4e6cad87d6f89aaa1eb1d891cf4cd9cb629432"
+
+[tools.bun.assets.x86_64-unknown-linux-musl]
+name = "bun-1.4.6-dev.eb788fcf-x86_64-unknown-linux-musl.tar.xz"
+size = 53570908
+sha256 = "a5671e4cd438faecd141367c147c04d32ad02cff20a65ba2a5c0481ceec08ef8"
+
 [tools.llvm]
 repository = "laputa-systems/llvm-prebuilt-musl"
 tag = "release-074de1d26996f1154b5ea80757c37caa906cebca"
