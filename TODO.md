@@ -193,15 +193,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-120 · P3 · buildlib-run does not refuse macOS older than 27 for python-build's cpython
-
-- **Area:** producers · python-build
-- **Where:** laputa-systems/buildlib bootstrap/buildlib-run (bootstrap/python.lock aarch64-apple-darwin entry); docs/tools.md
-- **Problem:** python-build's aarch64-apple-darwin cpython records LC_BUILD_VERSION minos 27.0 in every Mach-O and crashes at startup (exit 139) on macOS 15, with no message naming the OS requirement (buildlib#35). The floor stays 27: the fleet's platform decision of 2026-11-29 makes macOS 27 the only supported macOS. python-build now records minos for every Mach-O in the archive validation report (laputa-systems/python-build#42; the archive check already asserted it equals 27.0). What remains is that buildlib's bootstrap/buildlib-run starts the cpython on any Darwin arm64 host without checking the macOS version.
-- **Recommendation:** In buildlib bootstrap/buildlib-run, on Darwin refuse a macOS older than 27.0 (sw_vers -productVersion) before starting python-build's cpython, with an error that names the requirement and the xcode-27 runner label. Close this ticket when that lands.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-123 · P3 · Decide whether python-build should publish CPython 3.11-3.14 now that no fleet consumer pins an older minor
 
 - **Area:** producers · python-build
