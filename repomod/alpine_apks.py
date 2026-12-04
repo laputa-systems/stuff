@@ -6,8 +6,9 @@ becomes a verbatim entry in `mirror/manifest.toml`, addressed by its SHA-256, so
 mirrored copy has the pinned bytes and its URL follows from the pin alone.
 
 Each entry is fetched from the first source that still serves it: the pinned CDN URL, then the
-artifact mirror itself (so a pin keeps its entry after Alpine retires it), then the OCI blob
-origin, which stores some APKs under the same SHA-256. A pin no source serves is reported as
+artifact mirror itself (so a pin keeps its entry after Alpine retires it), then the fleet's
+digest-named input stores (the OCI blob origin and the python-build and crabc input releases),
+which hold some APKs under the same SHA-256. A pin no source serves is reported as
 lost: the lock that holds it is already unbuildable and must be relocked.
 """
 
@@ -32,7 +33,11 @@ END = "# END pinned Alpine APKs"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _APK_VERSION = re.compile(r"-([0-9][^/-]*-r[0-9]+)\.apk$")
 _LOCK_PATHSPECS = ("*.json", "*.lock")
-_OCI_BLOB_ORIGIN = "https://oci-blobs.17166969.xyz/sha256/"
+_DIGEST_STORES = (
+    "https://oci-blobs.17166969.xyz/sha256/",
+    "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/",
+    "https://github.com/joshuarli/crabc/releases/download/core-image-inputs/",
+)
 
 
 @dataclass(frozen=True, order=True)
@@ -103,7 +108,7 @@ def collect(roots: Iterable[Path]) -> list[ApkPin]:
 
 
 def sources(pin: ApkPin, mirror: str) -> tuple[str, ...]:
-    return (pin.url, pin.mirror_url(mirror), f"{_OCI_BLOB_ORIGIN}{pin.sha256}")
+    return (pin.url, pin.mirror_url(mirror), *(f"{store}{pin.sha256}" for store in _DIGEST_STORES))
 
 
 def serves(url: str) -> bool:

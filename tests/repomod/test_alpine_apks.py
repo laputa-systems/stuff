@@ -96,9 +96,18 @@ def test_each_pin_is_fetched_from_the_first_source_that_still_serves_it() -> Non
     live = ApkPin(SHA_A, f"{CDN}musl-1.2.6-r0.apk", "1.2.6-r0")
     mirrored = ApkPin(SHA_B, f"{CDN}zlib-1.3.1-r2.apk", "1.3.1-r2")
     in_blobs = ApkPin("c" * 64, f"{CDN}zstd-1.5.7-r2.apk", "1.5.7-r2")
+    in_inputs = ApkPin("e" * 64, f"{CDN}expat-2.10.0-r0.apk", "2.10.0-r0")
     lost = ApkPin("d" * 64, f"{CDN}glib-2.88.1-r1.apk", "2.88.1-r1")
     blob = "https://oci-blobs.17166969.xyz/sha256/" + "c" * 64
-    serving = {live.url, mirrored.mirror_url(mirror), live.mirror_url(mirror), blob}
-    resolved, missing = alpine_apks.resolve([live, mirrored, in_blobs, lost], mirror, serving.__contains__)
-    assert resolved == [(live, live.url), (mirrored, mirrored.mirror_url(mirror)), (in_blobs, blob)]
+    inputs = "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/" + "e" * 64
+    serving = {live.url, mirrored.mirror_url(mirror), live.mirror_url(mirror), blob, inputs}
+    resolved, missing = alpine_apks.resolve(
+        [live, mirrored, in_blobs, in_inputs, lost], mirror, serving.__contains__
+    )
+    assert resolved == [
+        (live, live.url),
+        (mirrored, mirrored.mirror_url(mirror)),
+        (in_blobs, blob),
+        (in_inputs, inputs),
+    ]
     assert missing == [lost]
