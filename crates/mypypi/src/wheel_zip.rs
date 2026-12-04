@@ -1,5 +1,6 @@
 //! Read access to wheel and sdist zip archives.
 
+use std::collections::HashMap;
 use std::io::Read;
 use std::path::Path;
 
@@ -40,6 +41,7 @@ struct Member {
 pub struct Archive {
     archive: ZipArchive<FileReader>,
     members: Vec<Member>,
+    member_index: HashMap<String, usize>,
 }
 
 impl Archive {
@@ -52,6 +54,7 @@ impl Archive {
         let mut buffer = vec![0u8; RECOMMENDED_BUFFER_SIZE];
         let archive = ZipArchive::from_file(file, &mut buffer).map_err(error)?;
         let mut members = Vec::new();
+        let mut member_index = HashMap::new();
         let mut unpacked: u64 = 0;
         {
             let mut entries = archive.entries(&mut buffer);
@@ -59,6 +62,7 @@ impl Archive {
                 let name = std::str::from_utf8(entry.file_path().as_bytes())
                     .map_err(|_| ArchiveError("archive member name is not valid UTF-8".to_string()))?
                     .to_string();
+                member_index.entry(name.clone()).or_insert(members.len());
                 members.push(Member {
                     name,
                     wayfinder: entry.wayfinder(),
@@ -72,7 +76,7 @@ impl Archive {
                 }
             }
         }
-        Ok(Self { archive, members })
+        Ok(Self { archive, members, member_index })
     }
 
     pub fn names(&self) -> impl Iterator<Item = &str> {
@@ -131,9 +135,9 @@ impl Archive {
     }
 
     fn member(&self, name: &str) -> Result<&Member, ArchiveError> {
-        self.members
-            .iter()
-            .find(|member| member.name == name)
+        self.member_index
+            .get(name)
+            .map(|index| &self.members[*index])
             .ok_or_else(|| ArchiveError(format!("archive has no member {name}")))
     }
 
@@ -205,6 +209,17 @@ mod tests {
         assert_eq!(archive.read_prefix("pkg/__init__.py", 2).unwrap(), b"x ");
         assert_eq!(archive.size("pkg/__init__.py").unwrap(), 6);
         assert!(archive.read("pkg/missing").is_err());
+    }
+
+
+    #[test]
+    fn duplicate_member_lookup_keeps_archive_order() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.whl");
+        testing::write_files(&path, &[("pkg/dup", b"first"), ("pkg/dup", b"second")]);
+        let archive = Archive::open(&path).unwrap();
+
+        assert_eq!(archive.read("pkg/dup").unwrap(), b"first");
     }
 
     #[test]

@@ -274,15 +274,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** deslop
 - **Effort:** S
 
-### STUF-100 · P3 · Wheel member lookups scan every member, so validation is quadratic in the member count
-
-- **Area:** mypypi · wheel archive
-- **Where:** crates/mypypi/src/wheel_zip.rs Archive::member; callers in crates/mypypi/src/validate.rs and acquire.rs
-- **Problem:** Confirmed on 52c3999d in a debug build with generated wheels of empty files. inspect_wheel took 0.31 s for 5,000 members, 0.74 s for 10,000 and 1.74 s for 20,000; each name triggers mode, read, size and read_prefix calls that each scan the member list linearly. A 100 MB wheel can hold on the order of 800,000 central directory entries. Not extrapolated beyond 20,000 members.
-- **Recommendation:** Index members by name when opening the archive (first entry wins, as today). Duplicate names are rejected by the callers, so the index changes no result.
-- **Fix with:** deslop
-- **Effort:** S
-
 ### STUF-109 · P3 · myoci writer leaves R2 staging on early failure and decrements its connection count by hand
 
 - **Area:** myoci · writer
