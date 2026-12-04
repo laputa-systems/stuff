@@ -28,7 +28,6 @@ MANIFEST_TYPES = {
     "application/vnd.docker.distribution.manifest.list.v2+json",
 }
 DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}")
-REPO_RE = re.compile(r"[a-z0-9]+(?:[._-][a-z0-9]+)*(?:/[a-z0-9]+(?:[._-][a-z0-9]+)*)*")
 TAG_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]{0,127}")
 
 
