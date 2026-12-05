@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use mynpm::acquire::{Exchange, HttpsExchange};
-use mynpm::config::{Config as LibraryConfig, DarwinTarget, LinuxTarget, Policy, Target};
+use mynpm::config::{Config as LibraryConfig, Policy, Target};
 use mynpm::inventory::SourceKind;
 use mynpm::inventory_store::load_inventory;
 use mynpm::publish::{publish_site, PublishOptions};
@@ -16,9 +16,12 @@ use crate::publish::snapshot::{SharedStore, Snapshot};
 use crate::publish::staging::{prune_stale_generations, Staging};
 use crate::publish::transaction::{Staged, Transaction, TransactionOptions};
 use crate::publish::{Environment, NpmPublish, Options, Outcome, PublishError, Registry};
+use stuff_catalog::platform::Host;
 
 const NODE_VERSION: &str = "26.12.0";
 const SITE_DIRECTORY: &str = "site";
+
+pub const RETIRED_TARGETS: [&str; 3] = ["mac-x64", "linux-x64-gnu", "linux-arm64-gnu"];
 
 pub fn library_config(config: &Config) -> LibraryConfig {
     let mut public_base_url = config.npm.public_base_url.clone();
@@ -28,42 +31,7 @@ pub fn library_config(config: &Config) -> LibraryConfig {
     LibraryConfig {
         public_base_url,
         upstream_registry: "https://registry.npmjs.org/".to_string(),
-        targets: vec![
-            Target::Darwin(DarwinTarget {
-                id: "mac-arm64".to_string(),
-                cpu: "arm64".to_string(),
-                node: NODE_VERSION.to_string(),
-            }),
-            Target::Darwin(DarwinTarget {
-                id: "mac-x64".to_string(),
-                cpu: "x64".to_string(),
-                node: NODE_VERSION.to_string(),
-            }),
-            Target::Linux(LinuxTarget {
-                id: "linux-x64-gnu".to_string(),
-                cpu: "x64".to_string(),
-                libc: "glibc".to_string(),
-                node: NODE_VERSION.to_string(),
-            }),
-            Target::Linux(LinuxTarget {
-                id: "linux-x64-musl".to_string(),
-                cpu: "x64".to_string(),
-                libc: "musl".to_string(),
-                node: NODE_VERSION.to_string(),
-            }),
-            Target::Linux(LinuxTarget {
-                id: "linux-arm64-gnu".to_string(),
-                cpu: "arm64".to_string(),
-                libc: "glibc".to_string(),
-                node: NODE_VERSION.to_string(),
-            }),
-            Target::Linux(LinuxTarget {
-                id: "linux-arm64-musl".to_string(),
-                cpu: "arm64".to_string(),
-                libc: "musl".to_string(),
-                node: NODE_VERSION.to_string(),
-            }),
-        ],
+        targets: Host::FLOOR.into_iter().map(|host| Target::for_host(host, NODE_VERSION)).collect(),
         policy: Policy { allow_legacy_sha1_only: false },
     }
 }
@@ -251,17 +219,8 @@ mod tests {
         assert_eq!(library.public_base_url, "https://npm.example.test/");
         assert_eq!(library.upstream_registry, "https://registry.npmjs.org/");
         let ids: Vec<&str> = library.targets.iter().map(|target| target.id()).collect();
-        assert_eq!(
-            ids,
-            [
-                "mac-arm64",
-                "mac-x64",
-                "linux-x64-gnu",
-                "linux-x64-musl",
-                "linux-arm64-gnu",
-                "linux-arm64-musl"
-            ]
-        );
+        assert_eq!(ids, ["linux-x64-musl", "linux-arm64-musl", "mac-arm64"]);
+        assert!(ids.iter().all(|id| !RETIRED_TARGETS.contains(id)));
     }
 
     #[test]

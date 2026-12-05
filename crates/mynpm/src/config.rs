@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 use crate::error::{Error, Result};
+use stuff_catalog::platform::Host;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DarwinTarget {
@@ -24,6 +25,30 @@ pub enum Target {
 }
 
 impl Target {
+    /// The target npm installs for on `host`, with npm's `os`, `cpu` and `libc` spellings.
+    pub fn for_host(host: Host, node: &str) -> Target {
+        let node = node.to_string();
+        match host {
+            Host::LinuxX86_64Musl => Target::Linux(LinuxTarget {
+                id: "linux-x64-musl".to_string(),
+                cpu: "x64".to_string(),
+                libc: "musl".to_string(),
+                node,
+            }),
+            Host::LinuxAarch64Musl => Target::Linux(LinuxTarget {
+                id: "linux-arm64-musl".to_string(),
+                cpu: "arm64".to_string(),
+                libc: "musl".to_string(),
+                node,
+            }),
+            Host::DarwinAarch64 => Target::Darwin(DarwinTarget {
+                id: "mac-arm64".to_string(),
+                cpu: "arm64".to_string(),
+                node,
+            }),
+        }
+    }
+
     pub fn id(&self) -> &str {
         match self {
             Target::Darwin(t) => &t.id,
