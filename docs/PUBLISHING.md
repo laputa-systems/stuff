@@ -90,7 +90,7 @@ A lockfile that names a first-party `name@version` resolves from the generation,
 
 ## Publish a first-party Python package
 
-`stuff publish pypi --wheel PATH.whl` hosts a pure-Python package that exists nowhere upstream beside the mirror. Build it first with `uv build --wheel` or `pip wheel` (`--wheel` may repeat); `stuff` reads the wheel and never runs a build backend or imports the package. `--wheel` and `SPEC`/`--allow-sdist` are separate modes and do not combine.
+`stuff publish pypi --wheel PATH.whl` hosts a package that exists nowhere upstream beside the mirror. Build it first with `uv build --wheel`, `pip wheel` or `maturin build` (`--wheel` may repeat); `stuff` never runs a build backend. `--wheel` and `SPEC`/`--allow-sdist` are separate modes and do not combine.
 
 ```sh
 (cd ../buildlib && uv build --wheel --out-dir /tmp/wheels)
@@ -98,11 +98,24 @@ stuff publish pypi --wheel /tmp/wheels/laputa_buildlib-0.1.0-py3-none-any.whl --
 stuff publish pypi --wheel /tmp/wheels/laputa_buildlib-0.1.0-py3-none-any.whl
 ```
 
-The publish extends the live generation exactly as a mirror publish does, so every mirrored wheel stays. The wheel is stored at `wheels/<filename>` with its `.metadata` sidecar and served by the same simple pages as a mirrored wheel, including `#sha256=`, `data-requires-python`, and `data-core-metadata`. Each wheel is inspected statically for every configured target (METADATA name and version against the filename, `WHEEL` tags, `RECORD` hashes and sizes, unsafe members, native binaries) and must carry only `none-any` tags; a platform wheel exits 2. The wheel is not installed or imported, so its dependencies need not resolve at publish time.
+The publish extends the live generation exactly as a mirror publish does, so every mirrored wheel stays. The wheel is stored at `wheels/<filename>` with its `.metadata` sidecar and served by the same simple pages as a mirrored wheel, including `#sha256=`, `data-requires-python`, and `data-core-metadata`. Each wheel is inspected statically for every configured target it serves (METADATA name and version against the filename, `WHEEL` tags, `RECORD` hashes and sizes, unsafe members, native binaries).
+
+A wheel is either pure or a platform wheel:
+
+- A `none-any` wheel serves every target and must hold no native code. It is not installed or imported, so its dependencies need not resolve at publish time.
+- A platform wheel, such as a maturin `cp315-abi3-musllinux_1_2_x86_64` build, serves the floor targets whose tags it carries, and its native binaries must match each target's architecture. A wheel that fits no floor target exits 2. The wheel serving the publishing host's native target is installed and imported inside the [execution boundary](../crates/mypypi/README.md#execution-boundary) with only the given wheels available, so a platform wheel's dependencies must be among them; the other targets' wheels are inspected statically, as for the mirror.
+
+Each version names exactly one wheel for every configured target: a version with no wheel for a target exits 2, and two wheels serving the same target exit 3. Publish a native package's macOS arm64, musl x86-64 and musl aarch64 wheels together:
+
+```sh
+stuff publish pypi --wheel dist/shadowdriver-0.1.0-cp315-abi3-macosx_11_0_arm64.whl \
+  --wheel dist/shadowdriver-0.1.0-cp315-abi3-musllinux_1_2_x86_64.whl \
+  --wheel dist/shadowdriver-0.1.0-cp315-abi3-musllinux_1_2_aarch64.whl --dry-run
+```
 
 Rules, all exit 3 on violation:
 
-- A first-party `name==version` is immutable. The same wheel reports `unchanged`; different bytes, or a different wheel filename for the same version, conflict.
+- A first-party `name==version` is immutable. The same wheels report `unchanged`; different bytes, or a wheel filename the published version does not already hold, conflict.
 - A first-party name cannot reuse a name the mirror hosts.
 - A later mirror publish cannot add another version of a first-party name.
 

@@ -659,7 +659,11 @@ fn refuse_first_party_clashes(current: &[IndexArtifact], incoming: &[IndexArtifa
                 )
             } else if item.first_party
                 && existing.package_version == item.package_version
-                && existing.wheel_filename != item.wheel_filename
+                && !current.iter().any(|other| {
+                    other.package_name == item.package_name
+                        && other.package_version == item.package_version
+                        && other.wheel_filename == item.wheel_filename
+                })
             {
                 format!(
                     "{}=={} is already published as {}; first-party versions are immutable",

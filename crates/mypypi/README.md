@@ -81,16 +81,22 @@ differ. Run them separately until the maintenance-lock finding in
 
 ## First-party wheels
 
-`stuff publish pypi --wheel PATH` hosts a pure-Python wheel that exists nowhere
-upstream (see [docs/PUBLISHING.md](../../docs/PUBLISHING.md)). The wheel passes
-the same static inspection as a foreign-target wheel on every configured target
-and must carry only `none-any` tags; it is not installed or imported. Its
+`stuff publish pypi --wheel PATH` hosts a wheel that exists nowhere upstream
+(see [docs/PUBLISHING.md](../../docs/PUBLISHING.md)). A `none-any` wheel passes
+the same static inspection as a foreign-target wheel on every configured target,
+must hold no native code, and is not installed or imported. A platform wheel
+serves the floor targets its tags fit, and its row records only those targets;
+it passes the static inspection and the architecture check for each of them,
+and the wheel serving the host's native target is installed and imported inside
+the execution boundary with only the given wheels available. Each version names
+exactly one wheel per configured target. Each
 `manifest.json` row carries the extra key `"first_party": true`, which is absent
 from every other row, so existing manifests and generation ids are unchanged.
 `schema_version` stays 1. The live manifest is the only place the record
 persists, so mirror publishes and `stuff republish pypi` carry it forward.
 A first-party name cannot reuse a mirrored name, a mirror publish cannot add
-another version of a first-party name, and a first-party version is immutable.
+another version of a first-party name, and a first-party version is immutable:
+it cannot gain or change wheels.
 Older binaries reject a manifest that contains a first-party row.
 
 ## Build environment
