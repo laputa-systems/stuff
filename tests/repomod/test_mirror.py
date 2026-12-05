@@ -737,6 +737,94 @@ def test_a_pnpm_pin_that_cannot_be_resolved_is_reported_and_the_rest_still_plan(
     assert plan.missing == {Package(Ecosystem.NPM, "effect", "4.0.6")}
 
 
+def _closure_relock(monkeypatch: pytest.MonkeyPatch, manifests: list[str]) -> None:
+    """Fake `cargo generate-lockfile` resolving laputa-ptytest 0.5.1 and the rustix it needs."""
+
+    def run(argv: list[str], *, cwd: Path, **_: object) -> subprocess.CompletedProcess[str]:
+        assert argv == ["cargo", "generate-lockfile"]
+        manifests.append((Path(cwd) / "Cargo.toml").read_text(encoding="utf-8"))
+        (Path(cwd) / "Cargo.lock").write_text(
+            'version = 4\n\n[[package]]\nname = "repomod-mirror-crates"\nversion = "0.0.0"\n\n'
+            '[[package]]\nname = "laputa-ptytest"\nversion = "0.5.1"\n'
+            'source = "registry+https://github.com/rust-lang/crates.io-index"\nchecksum = "aa"\n\n'
+            '[[package]]\nname = "rustix"\nversion = "1.1.6"\n'
+            'source = "registry+https://github.com/rust-lang/crates.io-index"\nchecksum = "bb"\n',
+            encoding="utf-8",
+        )
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr("repomod.rules.audit_upgrades.subprocess.run", run)
+
+
+def test_mirror_crates_publishes_a_release_no_lockfile_resolves_yet(monkeypatch: pytest.MonkeyPatch) -> None:
+    manifests: list[str] = []
+    _closure_relock(monkeypatch, manifests)
+    served = _served()
+    served[Ecosystem.CARGO]["rustix"] = frozenset({"1.1.6"})
+    stuff = Stuff(served)
+    release = Package(Ecosystem.CARGO, "laputa-ptytest", "0.5.1")
+
+    report = mirror.mirror_crates([release], runner=stuff.run, policy=POLICY, read=stuff.read, wait=_no_wait, holds={})
+
+    assert (report.published, report.unserved, report.failures) == ({release}, set(), [])
+    assert '"laputa-ptytest" = "=0.5.1"' in manifests[0]
+    [call] = stuff.calls
+    assert call[:4] == ["stuff", "publish", "cargo", "--lockfile"]
+    assert mirror.is_served(Package(Ecosystem.CARGO, "rustix", "1.1.6"), stuff.served)
+
+
+def test_mirror_crates_leaves_a_served_release_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+    manifests: list[str] = []
+    _closure_relock(monkeypatch, manifests)
+    stuff = Stuff(_served())
+    served = Package(Ecosystem.CARGO, "rustybench", "0.4.0")
+
+    report = mirror.mirror_crates([served], runner=stuff.run, policy=POLICY, read=stuff.read, wait=_no_wait, holds={})
+
+    assert (report.published, report.failures, stuff.calls, manifests) == (set(), [], [], [])
+
+
+def test_mirror_crates_reports_a_held_release_without_publishing_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    _closure_relock(monkeypatch, [])
+    served = _served()
+    served[Ecosystem.CARGO]["rustix"] = frozenset({"1.1.6"})
+    stuff = Stuff(served)
+    release = Package(Ecosystem.CARGO, "laputa-ptytest", "0.5.1")
+
+    report = mirror.mirror_crates(
+        [release],
+        runner=stuff.run,
+        policy=POLICY,
+        read=stuff.read,
+        wait=_no_wait,
+        holds={(Ecosystem.CARGO, *mirror._key(release)): "breaks the pty harness"},
+    )
+
+    assert report.failures == ["cargo:laputa-ptytest@0.5.1 held, not published: breaks the pty harness"]
+    assert (report.published, stuff.calls) == (set(), [])
+
+
+def test_forget_latest_by_name_drops_only_those_packages_on_those_registries() -> None:
+    native = POLICY.cargo_native
+    with audit.audit_cache() as cache:
+        cache["latest"] = {
+            f"crates:{CARGO}:laputa-ptytest:0.4.0": {"version": "0.4.0", "fetched_at": 1e12},
+            f"crates:{native}:laputa-ptytest:0.4.0": {"version": "0.4.0", "fetched_at": 1e12},
+            f"crates:{CARGO}:laputa-ptytest-support:0.4.0": {"version": "0.4.0", "fetched_at": 1e12},
+            f"crates:{CARGO}:rustybench:0.4.0": {"version": "0.4.0", "fetched_at": 1e12},
+            "crates:laputa-ptytest:0.4.0": {"version": "0.5.1", "fetched_at": 1e12},
+        }
+
+    assert audit.forget_latest((CARGO, native), names=["Laputa-Ptytest"]) == 2
+
+    with audit.audit_cache() as cache:
+        assert sorted(cache["latest"]) == [
+            "crates:laputa-ptytest:0.4.0",
+            f"crates:{CARGO}:laputa-ptytest-support:0.4.0",
+            f"crates:{CARGO}:rustybench:0.4.0",
+        ]
+
+
 UNCHECKSUMMED = """
 [[package]]
 name = "autocfg"
