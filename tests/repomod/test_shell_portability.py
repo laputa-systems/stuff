@@ -105,6 +105,15 @@ CASES: dict[str, list[commands.SurfaceFile]] = {
             "\tcp -T dist/app /out/\n",
         )
     ],
+    "continued_recipe": [
+        commands.SurfaceFile(
+            "Makefile",
+            commands.KIND_MAKEFILE,
+            "check:\n"
+            "\t@test -f \"$(OUT)\" || { echo 'build first' >&2; exit 1; }; \\\n"
+            "\t  if [ -n \"$(VAR)\" ]; then printf '%s\\n' \"$(VAR)\"; fi\n",
+        )
+    ],
     "dockerfile": [
         commands.SurfaceFile(
             "Dockerfile",
@@ -186,6 +195,14 @@ def test_makefile_call_sites() -> None:
         ("cp", 4, ("-T", "dist/app", "/out/")),
     ]
     assert {site.kind for site in sites} == {commands.KIND_MAKEFILE}
+
+
+def test_continued_recipe_ends_arguments_at_the_command_boundary() -> None:
+    sites = _sites("continued_recipe")
+    assert [(site.name, site.arguments) for site in sites if site.name == "echo"] == [
+        ("echo", ("build first", ">&", "2")),
+    ]
+    assert _evaluate(CASES["continued_recipe"], list(sites)) == []
 
 
 def test_dockerfile_call_sites() -> None:

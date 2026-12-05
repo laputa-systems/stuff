@@ -245,15 +245,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-164 · P3 · shell-portability reads [ -n "$(VAR)" ] in a continued Makefile recipe as echo -n
-
-- **Area:** repomod · rules
-- **Where:** repomod/rules/shell_portability.py
-- **Problem:** In a Makefile recipe continued across lines with a backslash, the rule reports a test such as `[ -n "$(VAR)" ]` as the non-portable `echo -n`. The rule blocks, so each such recipe needs an exemption or a rewrite of correct code, and the false positives inflate the fleet findings count.
-- **Recommendation:** Join continued recipe lines and parse them as shell before matching echo options, and add a fixture with a continued recipe that tests `[ -n "$(VAR)" ]`.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-166 · P3 · asterinas osdk-final klint pin d2a4d60 does not build on nightly-2026-11-16
 
 - **Area:** Fleet builds / asterinas

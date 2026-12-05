@@ -494,18 +494,21 @@ def _source_line(
     return first_line + assembly.data[mark_offset:offset].count(b"\n")
 
 
-_CONTROL_OPERATORS = frozenset({"&&", "||", ";", "|", "&"})
+_COMMAND_END = re.compile(r"[;|)]|&(?:&|\Z)")
 
 
 def _argument_words(text: str) -> tuple[str, ...]:
     if not text:
         return ()
+    lexer = shlex.shlex(text, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""
     try:
-        words = shlex.split(text, posix=True)
+        words = list(lexer)
     except ValueError:
         words = text.split()
     for index, word in enumerate(words):
-        if word in _CONTROL_OPERATORS:
+        if _COMMAND_END.match(word):
             return tuple(words[:index])
     return tuple(words)
 
