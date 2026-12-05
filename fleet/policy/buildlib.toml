@@ -127,10 +127,6 @@ reassess = "Reassess after feature completeness, when its qualification inputs c
 reason = "Node CLI run from source with no native build or release artifact."
 reassess = "Reassess if it gains a native build or release artifact."
 
-[exempt."joshuarli/vpn"]
-reason = "Cargo builds and tests the tunnel; the oracle harness and benchmark drivers have no release artifact or multi-step packaging for buildlib to own."
-reassess = "Reassess if the oracle harness gains generated inputs or a published artifact."
-
 [exempt."joshuarli/iphone"]
 reason = "Cargo builds the CLI and its build.rs only stamps the git SHA; the repository has no release artifact, acquisition step or packaging script for buildlib to own."
 reassess = "Reassess if it gains a published release artifact or generated build inputs."

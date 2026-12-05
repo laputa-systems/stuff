@@ -112,6 +112,8 @@ class RunnerPolicy:
     repaired: Callable[[re.Match[str], bool], str]
 
     def findings(self, root: Path, repository: Repository) -> list[Finding]:
+        if "fork" in repository.tags:
+            return []
         sources, problems = read_workflow_sources(root, repository)
         findings = [
             operational(repository, self.rule_id, path, message)
@@ -142,6 +144,8 @@ class RunnerPolicy:
         return findings
 
     def fix(self, root: Path, repository: Repository) -> dict[str, str]:
+        if "fork" in repository.tags:
+            return {}
         files, problems = workflow_files(root, repository)
         if problems:
             raise GitError("; ".join(f"{path}: {message}" for path, message in problems))

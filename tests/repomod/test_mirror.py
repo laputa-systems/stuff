@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -734,3 +735,102 @@ def test_a_pnpm_pin_that_cannot_be_resolved_is_reported_and_the_rest_still_plan(
     assert plan.failures[0].startswith("acme/tansu: @pnpm/exe@12.21.0 (packageManager pin): ")
     assert "ERR_PNPM_NO_MATCHING_VERSION" in plan.failures[0]
     assert plan.missing == {Package(Ecosystem.NPM, "effect", "4.0.6")}
+
+
+UNCHECKSUMMED = """
+[[package]]
+name = "autocfg"
+version = "1.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "itoa"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dd"
+"""
+
+CHECKSUMMED_AUTOCFG = """
+[[package]]
+name = "autocfg"
+version = "1.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee"
+"""
+
+
+def _strict_stuff(stuff: Stuff):
+    """Behave like `stuff publish cargo --lockfile`, which exits 4 on a crates.io package without a checksum."""
+
+    def run(argv: Sequence[str]) -> subprocess.CompletedProcess[str]:
+        for index, value in enumerate(argv):
+            if value != "--lockfile":
+                continue
+            for package in tomllib.loads(Path(argv[index + 1]).read_text(encoding="utf-8")).get("package", []):
+                if "crates.io" in package.get("source", "") and "checksum" not in package:
+                    stuff.calls.append(list(argv))
+                    detail = f"package {package['name']} missing checksum\n"
+                    return subprocess.CompletedProcess(list(argv), 4, "", detail)
+        return stuff.run(argv)
+
+    return run
+
+
+def _two_cargo_repositories(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, first: str, second: str) -> tuple[
+    Catalog, list[Repository], Path
+]:
+    for name, extra in (("one", first), ("two", second)):
+        root = _checkout(tmp_path, name)
+        (root / "Cargo.lock").write_text(
+            (root / "Cargo.lock").read_text(encoding="utf-8") + extra, encoding="utf-8"
+        )
+    repositories = [_repository("one"), _repository("two")]
+    monkeypatch.setattr(audit_upgrades, "upgrade_in_sandbox", lambda *_, **__: False)
+    monkeypatch.setattr(mirror, "_project_id", lambda repository, *_: f"acme-{repository.id.name}")
+    return _catalog(tmp_path, *repositories), repositories, tmp_path / "repos" / "two" / "Cargo.lock"
+
+
+def _published_cargo_lockfiles(stuff: Stuff) -> list[Path]:
+    (call,) = [call for call in stuff.calls if call[2] == "cargo"]
+    return [Path(call[index + 1]) for index, value in enumerate(call) if value == "--lockfile"]
+
+
+def test_lockfile_entries_without_a_checksum_are_left_out_and_never_force_the_serial_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    catalog, repositories, broken = _two_cargo_repositories(
+        tmp_path,
+        monkeypatch,
+        '\n[[package]]\nname = "libc"\nversion = "0.2.0"\n'
+        'source = "registry+https://github.com/rust-lang/crates.io-index"\nchecksum = "ff"\n',
+        UNCHECKSUMMED,
+    )
+    original = broken.read_text(encoding="utf-8")
+    plan = mirror.plan(catalog, repositories, POLICY, _served(), tmp_path / "scratch")
+    assert plan.failures == []
+    assert plan.missing == {Package(Ecosystem.CARGO, "libc", "0.2.0"), Package(Ecosystem.CARGO, "itoa", "1.0.0")}
+    assert (
+        "  acme-two: 1 without a Cargo.lock checksum, not published: autocfg 1.5.1" in mirror.summary(plan)
+    )
+    stuff = Stuff(_served())
+    assert mirror.publish(plan, _strict_stuff(stuff)) == []
+    assert len([call for call in stuff.calls if call[2] == "cargo"]) == 1
+    verified = next(path for path in _published_cargo_lockfiles(stuff) if path.is_relative_to(tmp_path / "scratch"))
+    kept = tomllib.loads(verified.read_text(encoding="utf-8"))["package"]
+    assert {(package["name"], package["version"], package["checksum"]) for package in kept} == {
+        ("itoa", "1.0.0", "dd"),
+        ("rustybench", "0.4.0", "aa"),
+    }
+    assert broken.read_text(encoding="utf-8") == original
+
+
+def test_a_package_without_a_checksum_in_one_lockfile_is_still_published_from_one_that_pins_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    catalog, repositories, _ = _two_cargo_repositories(tmp_path, monkeypatch, CHECKSUMMED_AUTOCFG, UNCHECKSUMMED)
+    plan = mirror.plan(catalog, repositories, POLICY, _served(), tmp_path / "scratch")
+    assert Package(Ecosystem.CARGO, "autocfg", "1.5.1") in plan.missing
+    stuff = Stuff(_served())
+    assert mirror.publish(plan, _strict_stuff(stuff)) == []
+    assert len([call for call in stuff.calls if call[2] == "cargo"]) == 1
+    assert mirror.is_served(Package(Ecosystem.CARGO, "autocfg", "1.5.1"), stuff.served)

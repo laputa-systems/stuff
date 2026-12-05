@@ -142,42 +142,55 @@ fn libc_of_executable(content: &[u8]) -> Option<LinuxLibc> {
     Some(libc_of_interpreter(elf_interpreter(content)?))
 }
 
-/// The libc of the interpreter named by `PYTHON`. The program headers sit in the first 64 KiB, but
-/// the interpreter string itself can follow them by a whole page: a 64 KiB-aligned aarch64 link
-/// puts it at offset 0x10000.
-fn host_linux_libc() -> LinuxLibc {
-    match path_lookup(&python_binary()) {
-        Some(python) => libc_of_file(&python),
-        None => LinuxLibc::Glibc,
-    }
-}
-
-fn libc_of_file(path: &std::path::Path) -> LinuxLibc {
-    use std::io::Read as _;
+/// The libc of an ELF file whose first 64 KiB are `head`. The program headers sit in that head, but
+/// the interpreter string itself can follow them by a whole page: a 64 KiB-aligned aarch64 link puts
+/// it at offset 0x10000, so the string is read from the file when the head does not hold it.
+fn libc_of_elf_file(file: &std::fs::File, head: &[u8]) -> Option<LinuxLibc> {
     use std::os::unix::fs::FileExt as _;
-    const HEAD: u64 = 64 * 1024;
     const MAX_INTERPRETER: usize = 4096;
-    let Ok(file) = std::fs::File::open(path) else {
-        return LinuxLibc::Glibc;
-    };
-    let mut head = Vec::new();
-    if (&file).take(HEAD).read_to_end(&mut head).is_err() {
-        return LinuxLibc::Glibc;
-    }
-    let Some(range) = elf_interpreter_range(&head) else {
-        return LinuxLibc::Glibc;
-    };
-    if let Some(libc) = libc_of_executable(&head) {
-        return libc;
+    let range = elf_interpreter_range(head)?;
+    if let Some(libc) = libc_of_executable(head) {
+        return Some(libc);
     }
     let (Ok(offset), true) = (u64::try_from(range.start), range.len() <= MAX_INTERPRETER) else {
-        return LinuxLibc::Glibc;
+        return None;
     };
     let mut bytes = vec![0; range.len()];
-    match file.read_exact_at(&mut bytes, offset) {
-        Ok(()) => libc_of_interpreter(bytes.split(|b| *b == 0).next().unwrap_or(&bytes)),
-        Err(_) => LinuxLibc::Glibc,
+    file.read_exact_at(&mut bytes, offset).ok()?;
+    Some(libc_of_interpreter(bytes.split(|b| *b == 0).next().unwrap_or(&bytes)))
+}
+
+const MAX_SHEBANG_HOPS: usize = 4;
+
+fn shebang_interpreter(content: &[u8]) -> Option<String> {
+    let line = content.strip_prefix(b"#!")?;
+    let line = line.split(|b| *b == b'\n').next().unwrap_or(line);
+    let line = std::str::from_utf8(line).ok()?;
+    let mut words = line.split_whitespace();
+    let program = words.next()?;
+    if program.rsplit('/').next() == Some("env") {
+        return words.find(|word| !word.starts_with('-') && !word.contains('=')).map(str::to_string);
     }
+    Some(program.to_string())
+}
+
+fn libc_of_program(program: &str, hops: usize) -> Option<LinuxLibc> {
+    use std::io::Read as _;
+    let path = path_lookup(program)?;
+    let file = std::fs::File::open(path).ok()?;
+    let mut head = Vec::new();
+    (&file).take(64 * 1024).read_to_end(&mut head).ok()?;
+    if let Some(libc) = libc_of_elf_file(&file, &head) {
+        return Some(libc);
+    }
+    if hops == 0 {
+        return None;
+    }
+    libc_of_program(&shebang_interpreter(&head)?, hops - 1)
+}
+
+fn host_linux_libc() -> LinuxLibc {
+    libc_of_program(&python_binary(), MAX_SHEBANG_HOPS).unwrap_or(LinuxLibc::Glibc)
 }
 
 pub fn current_platform() -> Option<String> {
@@ -865,10 +878,10 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let python = dir.path().join("python3");
         std::fs::write(&python, &elf).unwrap();
-        assert_eq!(libc_of_file(&python), LinuxLibc::Musl);
+        assert_eq!(libc_of_program(python.to_str().unwrap(), 0), Some(LinuxLibc::Musl));
         let glibc = dir.path().join("glibc-python3");
         std::fs::write(&glibc, elf_with_interpreter(Some("/lib64/ld-linux-x86-64.so.2"))).unwrap();
-        assert_eq!(libc_of_file(&glibc), LinuxLibc::Glibc);
+        assert_eq!(libc_of_program(glibc.to_str().unwrap(), 0), Some(LinuxLibc::Glibc));
     }
 
     #[test]
@@ -883,14 +896,39 @@ mod tests {
     }
 
     #[test]
+    fn a_launcher_script_takes_the_libc_of_its_interpreter() {
+        assert_eq!(shebang_interpreter(b"#!/bin/sh\ncase x in esac\n").as_deref(), Some("/bin/sh"));
+        assert_eq!(shebang_interpreter(b"#!/usr/bin/env -S python3 -I\n").as_deref(), Some("python3"));
+        assert_eq!(shebang_interpreter(b"#!/usr/bin/env FOO=1 bash\n").as_deref(), Some("bash"));
+        assert_eq!(shebang_interpreter(b"\x7fELF"), None);
+
+        let scratch = tempfile::tempdir().unwrap();
+        let directory = scratch.path().to_path_buf();
+        let musl = directory.join("musl-python");
+        std::fs::write(&musl, elf_with_interpreter(Some("/lib/ld-musl-x86_64.so.1"))).unwrap();
+        let glibc = directory.join("glibc-python");
+        std::fs::write(&glibc, elf_with_interpreter(Some("/lib64/ld-linux-x86-64.so.2"))).unwrap();
+        let wrap = |name: &str, target: &std::path::Path| {
+            let path = directory.join(name);
+            std::fs::write(&path, format!("#!{}\nexec true\n", target.display())).unwrap();
+            path
+        };
+        let musl_wrapper = wrap("musl-wrapper", &musl);
+        let nested = wrap("nested-wrapper", &musl_wrapper);
+        let glibc_wrapper = wrap("glibc-wrapper", &glibc);
+        assert_eq!(libc_of_program(musl_wrapper.to_str().unwrap(), MAX_SHEBANG_HOPS), Some(LinuxLibc::Musl));
+        assert_eq!(libc_of_program(nested.to_str().unwrap(), MAX_SHEBANG_HOPS), Some(LinuxLibc::Musl));
+        assert_eq!(libc_of_program(glibc_wrapper.to_str().unwrap(), MAX_SHEBANG_HOPS), Some(LinuxLibc::Glibc));
+        assert_eq!(libc_of_program(nested.to_str().unwrap(), 0), None);
+    }
+
+    #[test]
     fn local_platform_matches_the_python_loader_on_this_host() {
-        let python = path_lookup(&python_binary()).expect("python3 on PATH");
-        let content = std::fs::read(python).unwrap();
+        let expected = match libc_of_program(&python_binary(), MAX_SHEBANG_HOPS) {
+            Some(LinuxLibc::Musl) => Some(format!("linux-musl-{}", std::env::consts::ARCH)),
+            _ => None,
+        };
         if cfg!(target_os = "linux") {
-            let expected = match libc_of_executable(&content) {
-                Some(LinuxLibc::Musl) => Some(format!("linux-musl-{}", std::env::consts::ARCH)),
-                _ => None,
-            };
             assert_eq!(current_platform(), expected);
         }
     }
