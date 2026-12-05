@@ -228,7 +228,10 @@ def _parser() -> argparse.ArgumentParser:
     release.add_argument(
         "--propagate",
         action="store_true",
-        help="after a green release, open pull requests moving every consumer's pins of it to the release",
+        help=(
+            "after a green release, open pull requests moving every consumer's pins of it to the release; "
+            "Ctrl-C lets running consumer fixes finish and starts no others"
+        ),
     )
     release.add_argument(
         "--consumer",

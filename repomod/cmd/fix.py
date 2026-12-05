@@ -99,27 +99,31 @@ def run_fixes(
     ]
     with ThreadPoolExecutor(max_workers=min(workers, 16, max(1, len(eligible)))) as pool:
         futures = {}
-        for repository in eligible:
-            remote = remotes[str(repository.id)]
-            if remote.default_branch is None:
-                raise RuntimeError(f"{repository.id} lost its default branch metadata")
-            repository_fixers = tuple(
-                rule for rule in fixers if rule.id not in repository.ignored_rules
-            )
-            futures[pool.submit(
-                fix_engine.fix_repository,
-                catalog,
-                repository,
-                repository_fixers,
-                remote.default_branch,
-                remote.sha,
-            )] = repository
-        for future in as_completed(futures):
-            repository = futures[future]
-            try:
-                outcomes.append(future.result())
-            except Exception as error:
-                outcomes.append(fix_engine.FixOutcome(str(repository.id), failures=[("repository", str(error))]))
+        try:
+            for repository in eligible:
+                remote = remotes[str(repository.id)]
+                if remote.default_branch is None:
+                    raise RuntimeError(f"{repository.id} lost its default branch metadata")
+                repository_fixers = tuple(
+                    rule for rule in fixers if rule.id not in repository.ignored_rules
+                )
+                futures[pool.submit(
+                    fix_engine.fix_repository,
+                    catalog,
+                    repository,
+                    repository_fixers,
+                    remote.default_branch,
+                    remote.sha,
+                )] = repository
+            for future in as_completed(futures):
+                repository = futures[future]
+                try:
+                    outcomes.append(future.result())
+                except Exception as error:
+                    outcomes.append(fix_engine.FixOutcome(str(repository.id), failures=[("repository", str(error))]))
+        except KeyboardInterrupt:
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
     for repository in repositories:
         remote = remotes.get(str(repository.id))
         if (
@@ -239,11 +243,15 @@ def run_fixes(
             if str(repository.id) in branches
         }
         push_results = []
-        for future, repository in futures.items():
-            try:
-                push_results.append((repository, future.result()))
-            except Exception as error:
-                push_results.append((repository, ("failed", str(error))))
+        try:
+            for future, repository in futures.items():
+                try:
+                    push_results.append((repository, future.result()))
+                except Exception as error:
+                    push_results.append((repository, ("failed", str(error))))
+        except KeyboardInterrupt:
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
     for repository, (state, message) in sorted(
         push_results, key=lambda item: str(item[0].id).casefold()
     ):

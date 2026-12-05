@@ -480,9 +480,13 @@ def _cargo_plan(root: Path, handoff: Handoff) -> dict[str, str]:
     return plan
 
 
+def _raise(error: OSError) -> None:
+    raise error
+
+
 def _source_locks(root: Path) -> list[Path]:
     found: list[Path] = []
-    for directory, names, files in os.walk(root):
+    for directory, names, files in os.walk(root, onerror=_raise):
         names[:] = sorted(name for name in names if name not in _UNSCANNED)
         path = Path(directory) / _SOURCES_LOCK
         if _SOURCES_LOCK in files and not path.is_symlink():
@@ -653,10 +657,7 @@ def _source_lock_plan(root: Path, handoff: Handoff) -> dict[str, str]:
 
 def _tool_locks(root: Path) -> Iterator[tuple[str, Mapping[str, Any]]]:
     for relative, path in tools_lock._lock_files(root):
-        try:
-            document = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, json.JSONDecodeError):
-            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
         tools = document.get("tools") if isinstance(document, dict) else None
         if isinstance(tools, dict):
             yield relative, tools
@@ -743,6 +744,8 @@ def _archive_sha256(repository: RepoId, revision: str) -> str:
 
 
 def _package_versions_at(root: Path, revision: str) -> dict[str, str]:
+    if run_git(["rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}"], cwd=root, check=False).returncode:
+        raise ValueError(f"the {root.name} checkout does not have commit {revision}; sync it first")
     documents: list[dict[str, Any]] = []
     for manifest in _cargo_manifests(root):
         shown = run_git(["show", f"{revision}:{manifest.relative_to(root).as_posix()}"], cwd=root, check=False)

@@ -218,6 +218,14 @@ def test_a_fork_does_not_claim_crates_io_dependencies_that_share_its_names() -> 
     assert not handoff.pins(FIXTURES / "before" / "crates", fork)
 
 
+def test_a_malformed_tools_lock_is_an_error(tmp_path: Path) -> None:
+    root = _consumer(tmp_path, "assets")
+    (root / "tools.lock.json").write_text("{", encoding="utf-8")
+
+    with pytest.raises(json.JSONDecodeError):
+        handoff.pins(root, _gluon())
+
+
 def test_an_unknown_registry_alias_is_an_error(tmp_path: Path) -> None:
     root = _consumer(tmp_path, "crates")
     (root / ".cargo" / "config.toml").write_text("", encoding="utf-8")
@@ -387,6 +395,14 @@ def test_resolve_reads_package_versions_at_the_released_commit(tmp_path: Path, g
         archive_sha256=archive,
     )
 
+    with pytest.raises(ValueError, match=f"the gluon checkout does not have commit {'f' * 40}; sync it first"):
+        handoff.resolve(
+            producer,
+            "f" * 40,
+            [Pins(frozenset(), frozenset({"source-archive"}))],
+            producer_root=root,
+            archive_sha256=archive,
+        )
     assert dict(producer.packages) == {"gluon-core": "gluon_core"}
     assert not producer.publishes_to_crates_io
     assert dict(resolved.package_versions) == {"gluon-core": "0.4.0", "xtask": "0.0.0"}

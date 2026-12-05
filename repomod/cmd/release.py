@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from repomod import audit, ghapi, github, handoff, mirror
 from repomod.catalog import repository_path
 from repomod.dependencies.model import Ecosystem
+from repomod.git import GitError
 from repomod.rules.registry_sources import load_registry_policy
 from repomod.sync import sync_repositories
 from repomod.types import Catalog, RemoteRepository, Repository
@@ -292,11 +293,13 @@ def _poll_run(target: ReleaseTarget) -> bool:
 
 def _release(args: argparse.Namespace) -> int:
     if args.workers < 1:
-        raise ValueError("--workers must be at least one")
+        raise ValueError("release: --workers must be at least one; see repomod release -h")
     if args.propagate and not args.repo:
-        raise ValueError("--propagate requires --repo")
+        raise ValueError("release: --propagate requires --repo; see repomod release -h")
     if not args.propagate and (args.consumer or args.no_mirror or args.no_auto_merge):
-        raise ValueError("--consumer, --no-mirror and --no-auto-merge require --propagate")
+        raise ValueError(
+            "release: --consumer, --no-mirror and --no-auto-merge require --propagate; see repomod release -h"
+        )
     catalog = common.default_catalog()
     repositories = common.select_repositories(catalog, args.repo, args.tag)
     remotes = github.remote_metadata(repositories)
@@ -415,8 +418,13 @@ def _hand_off(catalog: Catalog, target: ReleaseTarget, args: argparse.Namespace)
     found: dict[Repository, handoff.Pins] = {}
     for repository in candidates:
         remote = remotes.get(str(repository.id))
+        if remote is not None and remote.archived is True:
+            continue
         root = repository_path(catalog, repository)
-        if remote is None or remote.archived is not False or not root.is_dir():
+        if remote is None or remote.error is not None or not root.is_dir():
+            reason = remote.error if remote is not None and remote.error is not None else "no synced checkout"
+            print(f"{repository.id}: cannot read pins of {target.name}: {reason}", file=sys.stderr)
+            failed = True
             continue
         try:
             pins = handoff.pins(root, producer)
@@ -435,7 +443,7 @@ def _hand_off(catalog: Catalog, target: ReleaseTarget, args: argparse.Namespace)
         resolved = handoff.resolve(
             producer, revision, found.values(), producer_root=repository_path(catalog, producer_repository)
         )
-    except (OSError, ValueError, github.GitHubError) as error:
+    except (OSError, ValueError, GitError, github.GitHubError) as error:
         print(f"{target.name}: hand-off failed: {error}", file=sys.stderr)
         return True
     failed |= _serve_crates(resolved, mirror_releases=not args.no_mirror)
@@ -462,7 +470,10 @@ def _serve_crates(resolved: handoff.Handoff, *, mirror_releases: bool) -> bool:
         if crate.index is None
     ]
     if crates_io and mirror_releases:
-        report = mirror.mirror_crates(crates_io, policy=policy)
+        try:
+            report = mirror.mirror_crates(crates_io, policy=policy)
+        except (OSError, RuntimeError) as error:
+            report = mirror.Report(failures=[str(error)])
         for package in sorted(report.published, key=lambda item: item.label):
             print(f"mirror: published {package.label}")
         for problem in [*report.failures, *(f"{package.label} is not served" for package in report.unserved)]:

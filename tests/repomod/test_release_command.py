@@ -338,6 +338,19 @@ def test_propagate_hands_a_crate_release_to_the_repositories_that_pin_it(
     assert rule.commit_message == "build(deps): adopt ptytest aaaaaaaaaaaa"
 
 
+def test_propagate_fails_when_a_consumer_checkout_is_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    recorded = use_fleet(tmp_path, monkeypatch)
+    shutil.rmtree(tmp_path / "repos" / "bystander")
+
+    assert release_cmd._release(_release_args(["acme/ptytest"], propagate=True)) == 1
+
+    assert "acme/bystander: cannot read pins of acme/ptytest: no synced checkout" in capsys.readouterr().err
+    [(repositories, _fixers, _options)] = recorded.fixes
+    assert [str(repository.id) for repository in repositories] == ["acme/consumer"]
+
+
 def test_propagate_waits_for_green_ci_on_a_producer_without_a_release_workflow(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
