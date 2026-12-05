@@ -532,6 +532,25 @@ ABI, so Rust, Zig, Clang and Debian forms agree; a Linux spelling without an ABI
 judge and is skipped. Cargo lockfiles are not read, because Cargo resolves every target. Repositories
 tagged `fork` are skipped unless they are also `fork-diverged`.
 
+Reasoned exemptions live in the same file, and each needs a `reason`. An `[[exempt]]` entry names one
+repository (`repository = "OWNER/REPO"`) and optional `paths` globs; without `paths` it covers the
+whole repository. A `[[fleet_exempt]]` entry covers its `paths` in every repository. Globs match
+repository-relative paths: `*` stays within one path component and `**` spans any number of them.
+An exemption covers findings of every category at its paths, `tree` findings included, whereas
+`skip_components` only stops content scanning: a symlink under `vendor/` stays a `tree` finding until
+an exemption covers it. Operational findings are never exempted. Lint reports how many findings each
+entry covered as an `info` finding against `fleet/policy/platforms.toml`, which never fails lint, even
+with `--strict`, and warns about an `[[exempt]]` entry that covers nothing so it is removed rather than
+kept. These reports carry no `code`. A missing or blank reason, an unknown key, an empty or absolute
+glob, or a malformed repository makes the rule operational, and the tests require every `[[exempt]]`
+repository to be an active catalog entry.
+
+Exempt only upstream code that keeps upstream's platform support so it stays mergeable with upstream,
+plus the agent instruction and skill links every harness reads at fixed paths (fleet-wide). That
+upstream code is an upstream-tracking fork (whole repository) or an upstream source tree carried in a
+first-party repository (its paths). A carried tree the fleet has rewritten is first-party code and is
+trimmed instead.
+
 ## Shell portability
 
 `fleet/policy/shell-portability.toml` backs the `shell-portability` rule

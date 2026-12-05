@@ -33,3 +33,72 @@ abi = ["musl"]
 arch = ["aarch64", "arm64", "arm64e"]
 os = ["darwin", "macos", "macosx"]
 abi = []
+
+# Reasoned exemptions. Every entry needs a reason. An [[exempt]] entry covers one
+# repository: the findings under its path globs, or the whole repository when it
+# has no paths. A [[fleet_exempt]] entry covers its path globs in every
+# repository. Globs match repository-relative paths; `*` stays within one path
+# component and `**` spans any number of them. Exemptions cover every finding
+# category, committed-tree findings included, whereas skip_components only stops
+# content scanning. Lint reports each entry's count of covered findings as an
+# info finding and warns about an [[exempt]] entry that covers none.
+
+[[fleet_exempt]]
+reason = "Agent harnesses read CLAUDE.md, AGENTS.md and skill directories at fixed paths, and these links point each harness at the repository's single copy. They carry agent configuration, not sources or user data."
+paths = [
+  "**/CLAUDE.md",
+  "**/AGENTS.md",
+  "**/AGENTS.override.md",
+  "**/.agents/skills",
+  "**/.agents/skills/*",
+  "**/.claude/skills",
+  "**/.claude/skills/*",
+  "**/.codex/skills",
+  "**/.codex/skills/*",
+  "**/.gemini/**/skills",
+]
+
+[[exempt]]
+repository = "joshuarli/usr"
+reason = "The root skills link points at dotfiles/base/.agents/skills, the agent skill tree usr installs; it is an agent-skill link at a path only usr uses."
+paths = ["skills"]
+
+[[exempt]]
+repository = "laputa-systems/rustix"
+reason = "Upstream-tracking fork of bytecodealliance/rustix: its excluded-platform code is upstream's, and trimming it would break clean merges from upstream."
+
+[[exempt]]
+repository = "laputa-systems/asterinas"
+reason = "Upstream-tracking fork of asterinas/asterinas, rebased onto upstream: its excluded-platform code is upstream's, and trimming it would break clean rebases."
+
+[[exempt]]
+repository = "laputa-systems/rust-brotli"
+reason = "Upstream-tracking fork of dropbox/rust-brotli: its excluded-platform code is upstream's, and trimming it would break clean merges from upstream."
+
+[[exempt]]
+repository = "laputa-systems/fd"
+reason = "Upstream-tracking fork of sharkdp/fd: its excluded-platform code is upstream's, and trimming it would break clean merges from upstream."
+
+[[exempt]]
+repository = "laputa-systems/rust-fontconfig"
+reason = "Upstream-tracking fork of fschutt/rust-fontconfig: its excluded-platform code is upstream's, and trimming it would break clean merges from upstream."
+
+[[exempt]]
+repository = "laputa-systems/python-build"
+reason = "CPython source files that the Rust CPython lane overlays onto its pinned upstream CPython checkout. They keep CPython's own platform conditionals so each file stays a minimal edit of upstream that rebases onto new CPython releases."
+paths = ["rust-cpython/overlay/**"]
+
+[[exempt]]
+repository = "laputa-systems/laputa"
+reason = "In-tree ntpd-rs imported from pendulum-project/ntpd-rs. Apart from the Graviola TLS provider and daemon repairs it follows upstream, so its platform code, workflows and license links stay as upstream ships them and upstream changes still apply."
+paths = ["ntpd-rs/**"]
+
+[[exempt]]
+repository = "joshuarli/pi-build"
+reason = "Upstream pi-subagents source snapshot, pinned in sources/upstreams.json and kept verbatim; patches/drop-windows.patch removes its Windows paths from the packed copy at build time."
+paths = ["sources/pi-subagents/**"]
+
+[[exempt]]
+repository = "laputa-systems/manganese"
+reason = "vendor/ holds fork snapshots (wayland-rs and others) as their repositories ship them, including per-crate LICENSE symlinks. skip_components already skips their content; this extends the skip to the committed-tree check."
+paths = ["vendor/**"]
