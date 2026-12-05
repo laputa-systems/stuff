@@ -15,10 +15,6 @@ fn seed_lock_path() -> PathBuf {
     PathBuf::from(ROOT).join("../../deploy/oci-mirror.lock")
 }
 
-fn seed_pins_path(name: &str) -> PathBuf {
-    PathBuf::from(ROOT).join(format!("../../deploy/{name}"))
-}
-
 fn parse_inventory(text: &str) -> Result<myoci::mirror::Inventory, myoci::Error> {
     myoci::mirror::Inventory::parse(text)
 }
@@ -62,10 +58,14 @@ fn inventory_and_lock() {
     assert_eq!(arm64.platforms[0].render(), "linux/arm64");
     assert_eq!(arm64.referrers, myoci::mirror::ReferrersMode::Snapshot);
 
-    let amd64_pin = std::fs::read_to_string(seed_pins_path("manylinux_2_28-amd64")).unwrap();
-    let arm64_pin = std::fs::read_to_string(seed_pins_path("manylinux_2_28-arm64")).unwrap();
-    assert!(amd64_pin.contains(amd64.source.reference.as_ref().unwrap().as_str()));
-    assert!(arm64_pin.contains(arm64.source.reference.as_ref().unwrap().as_str()));
+    assert_eq!(
+        amd64.source.reference.as_ref().unwrap().as_str(),
+        "sha256:7e41b1c7fd64dfc69703a1124b43c404382973ee06ec5d764b85c34d2221fded"
+    );
+    assert_eq!(
+        arm64.source.reference.as_ref().unwrap().as_str(),
+        "sha256:54b271d9562a3686298880df05367909e949ed317e7b1b79b59c696d75f78676"
+    );
 
     let seed_lock = myoci::mirror::MirrorLock::load(&seed_lock_path()).unwrap();
     assert_eq!(seed_lock.entries.len(), 2);
