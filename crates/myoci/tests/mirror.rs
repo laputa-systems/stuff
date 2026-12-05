@@ -184,6 +184,16 @@ fn inventory_and_lock() {
         assert!(format!("{error}").contains("platform"), "{platform}: {error}");
     }
 
+    for platform in ["windows/amd64", "darwin/amd64", "linux/386", "linux/arm/v7", "linux/amd64/v3", "linux/s390x"] {
+        let inventory = valid_inventory(&[valid_entry(&format!("platforms = [\"linux/amd64\", \"{platform}\"]\n")).as_str()]);
+        let error = parse_inventory(&inventory).unwrap_err();
+        assert!(format!("{error}").contains("outside the fleet platform floor"), "{platform}: {error}");
+    }
+    let floor = valid_inventory(&[valid_entry("platforms = [\"darwin/arm64\", \"linux/amd64\", \"linux/arm64\", \"linux/arm64/v8\"]\n").as_str()]);
+    let parsed = parse_inventory(&floor).unwrap();
+    let rendered: Vec<String> = parsed.entries[0].platforms.iter().map(myoci::mirror::PlatformRequirement::render).collect();
+    assert_eq!(rendered, ["darwin/arm64", "linux/amd64", "linux/arm64", "linux/arm64/v8"]);
+
     let variant_requirement = myoci::mirror::PlatformRequirement::parse("linux/arm/v8", "test").unwrap();
     assert_eq!(variant_requirement.render(), "linux/arm/v8");
     let arm_variant = stuff_oci::Platform {
@@ -426,7 +436,7 @@ fn resolve_snapshots() {
     // A failed resolution must not touch the lock.
     let unsupported = write_inventory(
         &dir.join("windows"),
-        &[mirror_entry("app", &source, "quay.io/example/app", "\"pinned\"", "\"windows/amd64\"", "snapshot")],
+        &[mirror_entry("app", &source, "quay.io/example/app", "\"pinned\"", "\"linux/arm64\"", "snapshot")],
     );
     let before = std::fs::read(&lock).unwrap();
     let output = resolve(&unsupported, &lock, &[]);
@@ -539,7 +549,7 @@ fn resolve_snapshots() {
     let graph_dir = dir.join("graph");
     std::fs::create_dir_all(&graph_dir).unwrap();
     let graph = Fixture::new("example/graph");
-    let (arm64_root, _, arm64_size) = single_image_fixture(&graph, "linux", "arm", Some("v8"), b"arm layer");
+    let (arm64_root, _, arm64_size) = single_image_fixture(&graph, "linux", "arm64", None, b"arm layer");
     let empty_config = config_json("unknown", "unknown", None);
     let empty_config_digest = graph.add_config(&empty_config);
     let attestation = manifest_json(
@@ -553,7 +563,7 @@ fn resolve_snapshots() {
     let attestation_size = attestation.len() as u64;
     let attestation_digest = graph.add_manifest(attestation, OCI_MANIFEST);
     let nested = index_json(
-        &[(&arm64_root, arm64_size, OCI_MANIFEST, Some(("linux", "arm", Some("v8"))))],
+        &[(&arm64_root, arm64_size, OCI_MANIFEST, Some(("linux", "arm64", None)))],
         None,
         None,
     );
@@ -561,7 +571,7 @@ fn resolve_snapshots() {
     let nested_digest = graph.add_manifest(nested, OCI_INDEX);
     let root_index = index_json(
         &[
-            (&nested_digest, nested_size, OCI_INDEX, Some(("linux", "arm", Some("v8")))),
+            (&nested_digest, nested_size, OCI_INDEX, Some(("linux", "arm64", None))),
             (&attestation_digest, attestation_size, OCI_MANIFEST, Some(("unknown", "unknown", None))),
         ],
         None,
@@ -571,14 +581,14 @@ fn resolve_snapshots() {
     graph.add_tag("stable", &root_index_digest);
     let graph_inventory = write_inventory(
         &graph_dir,
-        &[mirror_entry("graph", &format!("{}/example/graph:stable", graph.address), "quay.io/example/graph", "", "\"linux/arm/v8\"", "snapshot")],
+        &[mirror_entry("graph", &format!("{}/example/graph:stable", graph.address), "quay.io/example/graph", "", "\"linux/arm64\"", "snapshot")],
     );
     let graph_lock = lock_path(&graph_dir);
     let output = resolve(&graph_inventory, &graph_lock, &[]);
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8(output.stderr).unwrap());
     let resolved = myoci::mirror::MirrorLock::parse(&std::fs::read_to_string(&graph_lock).unwrap()).unwrap();
     assert_eq!(resolved.entry("graph").unwrap().root_digest.as_str(), root_index_digest);
-    assert_eq!(resolved.entry("graph").unwrap().resolved_platforms, vec!["linux/arm/v8".to_string()]);
+    assert_eq!(resolved.entry("graph").unwrap().resolved_platforms, vec!["linux/arm64".to_string()]);
     let counts = graph.counts();
     assert_eq!(counts.blob_get, 0, "attestation and image layers must not be read");
     assert_eq!(counts.config_get, 0, "descriptor platforms were present, no config fetch needed");
@@ -589,7 +599,7 @@ fn resolve_snapshots() {
     std::fs::create_dir_all(&wrong_dir).unwrap();
     let wrong_inventory = write_inventory(
         &wrong_dir,
-        &[mirror_entry("wrong", &format!("{}/example/graph:stable", graph.address), "quay.io/example/wrong", "", "\"linux/arm/v7\"", "snapshot")],
+        &[mirror_entry("wrong", &format!("{}/example/graph:stable", graph.address), "quay.io/example/wrong", "", "\"linux/arm64/v8\"", "snapshot")],
     );
     let wrong_lock = lock_path(&wrong_dir);
     let output = resolve(&wrong_inventory, &wrong_lock, &[]);
@@ -1043,7 +1053,7 @@ fn locked_acquisition() {
     let graph_fixture = Fixture::new("example/graph");
     graph_fixture.add_blob(attestation_layer, IN_TOTO);
     graph_fixture.add_config(&att_config);
-    let (arm_config, _arm_layer, _arm_manifest) = image_bytes("linux", "arm", Some("v8"), b"arm layer bytes");
+    let (arm_config, _arm_layer, _arm_manifest) = image_bytes("linux", "arm64", Some("v8"), b"arm layer bytes");
     let arm_config_digest = graph_fixture.add_config(&arm_config);
     let arm_layer_digest = graph_fixture.add_blob(b"arm layer bytes", OCI_LAYER_GZIP);
     let arm_manifest = manifest_json(
@@ -1068,7 +1078,7 @@ fn locked_acquisition() {
     let attestation_digest = graph_fixture.add_manifest(attestation.clone(), OCI_MANIFEST);
     let root_index = index_json(
         &[
-            (&arm_root, arm_size, OCI_MANIFEST, Some(("linux", "arm", Some("v8")))),
+            (&arm_root, arm_size, OCI_MANIFEST, Some(("linux", "arm64", Some("v8")))),
             (&attestation_digest, attestation_size, OCI_MANIFEST, Some(("unknown", "unknown", None))),
         ],
         None,
@@ -1079,7 +1089,7 @@ fn locked_acquisition() {
     let graph_destination = "docker.io/example/graph";
     let graph_inventory = write_inventory(
         &dir.join("graph"),
-        &[mirror_entry("graph", &format!("{}/example/graph:stable", graph_fixture.address), graph_destination, "", "\"linux/arm/v8\"", "snapshot")],
+        &[mirror_entry("graph", &format!("{}/example/graph:stable", graph_fixture.address), graph_destination, "", "\"linux/arm64/v8\"", "snapshot")],
     );
     let graph_lock = lock_path(&dir.join("graph"));
     let graph_state = dir.join("graph-state");

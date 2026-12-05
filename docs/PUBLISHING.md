@@ -265,7 +265,12 @@ repository root; the inventory and lock live in `deploy/oci-mirror.toml` and
    `destination` repository, `aliases`, `platforms`, and `referrers`
    (`snapshot` to observe referrers, `none` to skip discovery). Each
    destination may appear once across the inventory; two entries cannot
-   write one destination.
+   write one destination. `platforms` names only fleet platform floor
+   pairs (`linux/amd64`, `linux/arm64`, `linux/arm64/v8`,
+   `darwin/arm64`); any other platform fails the inventory. The mirror
+   still copies a whole upstream index, because a sparse index is
+   rejected, so excluded platforms inside a required root are carried, not
+   required.
 2. Regenerate the lock:
    `myoci mirror resolve --config deploy/oci-mirror.toml --lock deploy/oci-mirror.lock`.
    It verifies the root, the full graph (nested indexes, configs, layers,
