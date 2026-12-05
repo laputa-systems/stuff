@@ -146,6 +146,8 @@ def run_fixes(
     for outcome in outcomes:
         stdout_lines: list[str] = []
         stderr_lines: list[str] = []
+        for branch, reason in outcome.retired_branches:
+            stdout_lines.append(f"deleted stale fix branch {branch}: {reason}")
         if outcome.branch is not None:
             stdout_lines.append(f"branch {outcome.branch}")
         for rule, sha in outcome.commits:

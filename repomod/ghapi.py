@@ -536,6 +536,7 @@ class PullRequest(TypedDict):
     merged_at: str | None
     auto_merge: dict[str, object] | None
     head: PullRequestHead
+    state: NotRequired[Literal["open", "closed"]]
 
 
 class PullRequestMerge(TypedDict):

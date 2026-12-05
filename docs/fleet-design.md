@@ -153,9 +153,14 @@ Publication retains the canonical branch and HEAD observed before fixing. A chan
 during fixing prevents publication. The push path rechecks that identity before and after its
 remote lookup. Refused publication leaves the fix branch available for inspection. These checks
 do not exclude a non-cooperating writer after the final inspection.
-A `repomod/fix/` branch that has diverged from the default branch blocks the next run unless
-GitHub reports its pull request merged, or `git cherry` finds every one of its commits already on
-the default branch, as happens after a squash or cherry-pick.
+A `repomod/fix/` branch that has diverged from the default branch is integrated when GitHub
+reports its pull request merged, or `git cherry` finds every one of its commits already on the
+default branch, as happens after a squash or cherry-pick; the run ignores it. A diverged branch
+whose pull request was closed without merging, or that never had one, is stale: the run deletes
+it and fixes on a new branch when every commit on it is a fixer's, it is not checked out, and
+origin holds no other commit for it. Otherwise, and whenever its pull request is still open, the
+run fails for that repository with a message that names the branch, its pull request, and the
+`git branch -D` command to run once its work is merged, closed or saved.
 
 Fix pull requests are identified by their `repomod/fix/<id>` head branch. `merge` lists open pull
 requests in selected repositories whose head branch matches that pattern and merges each with a

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import fnmatch
 import re
+import shlex
 import uuid
 from collections import Counter
 from collections.abc import Mapping
@@ -11,7 +12,14 @@ from typing import Any
 
 from repomod.catalog import Catalog, repository_path
 from repomod.git import GitError, head, repository_lock, run_git, status
-from repomod.github import GitHubError, fix_branch_was_merged
+from repomod.github import (
+    FixBranchClosed,
+    FixBranchMerged,
+    FixBranchOpen,
+    FixBranchUnpublished,
+    GitHubError,
+    fix_branch_review,
+)
 from repomod.rules import rules as all_policy_rules
 from repomod.types import Finding, Repository, Rule
 
@@ -31,6 +39,7 @@ class FixOutcome:
     recovery_worktree: str | None = None
     cleanup_error: str | None = None
     replaced_head: str | None = None
+    retired_branches: list[tuple[str, str]] = field(default_factory=list)
 
 
 def _allowed(path: str, patterns: tuple[str, ...]) -> bool:
@@ -320,6 +329,33 @@ def _pending_fix_branches(root: Path, baseline: str) -> tuple[tuple[str, ...], t
     return tuple(pending), tuple(diverged)
 
 
+def _stale_branch_blocker(
+    canonical: Path,
+    baseline: str,
+    branch: str,
+    repository: Repository,
+    selected: tuple[Rule, ...],
+    checked_out: str | None,
+) -> str | None:
+    if branch == checked_out:
+        return "it is checked out in the canonical checkout"
+    tip = run_git(["rev-parse", "--verify", f"refs/heads/{branch}"], cwd=canonical).stdout.strip()
+    if _rebuild(canonical, baseline, tip, repository, selected) is None:
+        return "it carries a commit that is not a repomod fixer's"
+    published = _remote_ref(canonical, branch, "remote fix branch")
+    if published is not None and published != tip:
+        return f"origin's {branch} points at {published[:12]}, not the local tip {tip[:12]}"
+    return None
+
+
+def _diverged_branch_failure(canonical: Path, branch: str, state: str, action: str) -> str:
+    quoted = shlex.quote(str(canonical))
+    return (
+        f"fix branch {branch} diverged from the current default branch and {state}; {action}, "
+        f"then delete it with git -C {quoted} branch -D {branch} and rerun fix"
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class _Rebuild:
     rules: tuple[Rule, ...]
@@ -506,31 +542,58 @@ def fix_repository(
             except GitError as error:
                 outcome.failures.append(("branch", str(error)))
                 return outcome
-            unmerged_branches = []
             for branch_name in diverged_fix_branches:
                 try:
-                    merged = fix_branch_was_merged(repository.id, branch_name)
-                except GitHubError as error:
+                    review = fix_branch_review(repository.id, branch_name)
+                    match review:
+                        case FixBranchMerged():
+                            continue
+                        case FixBranchOpen(url):
+                            outcome.failures.append(
+                                (
+                                    "branch",
+                                    _diverged_branch_failure(
+                                        canonical,
+                                        branch_name,
+                                        f"its pull request {url} is open",
+                                        "merge or close the pull request",
+                                    ),
+                                )
+                            )
+                            return outcome
+                        case FixBranchClosed(url):
+                            reason = f"its pull request {url} was closed without merging"
+                        case FixBranchUnpublished():
+                            reason = "it has no pull request"
+                    blocker = _stale_branch_blocker(
+                        canonical, base_head, branch_name, repository, selected, current.branch
+                    )
+                except (GitHubError, GitError) as error:
                     outcome.failures.append(("branch", f"cannot verify fix branch {branch_name}: {error}"))
                     return outcome
-                if not merged:
-                    unmerged_branches.append(branch_name)
-            if unmerged_branches:
-                outcome.failures.append(
-                    (
-                        "branch",
-                        f"fix branch {unmerged_branches[0]} diverged from the current default branch; "
-                        "integrate or delete it before fixing",
+                if blocker is not None:
+                    outcome.failures.append(
+                        (
+                            "branch",
+                            _diverged_branch_failure(
+                                canonical,
+                                branch_name,
+                                f"{reason}, but {blocker}",
+                                "inspect it and keep any work you need",
+                            ),
+                        )
                     )
-                )
-                return outcome
+                    return outcome
+                run_git(["branch", "-D", branch_name], cwd=canonical)
+                outcome.retired_branches.append((branch_name, reason))
             if len(prior_fix_branches) > 1:
                 outcome.branch = prior_fix_branches[0]
                 outcome.failures.append(
                     (
                         "branch",
-                        "multiple fix branches descend from the current default branch; "
-                        "integrate or delete all but one before fixing",
+                        f"fix branches {', '.join(prior_fix_branches)} all descend from the current "
+                        "default branch; publish or delete all but one with "
+                        f"git -C {shlex.quote(str(canonical))} branch -D BRANCH before fixing",
                     )
                 )
                 return outcome
