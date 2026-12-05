@@ -418,13 +418,6 @@ For an Alpine root without the compiler or Rust toolchain, use the
 the stable channel and preserves the fleet repository when repairing a stale digest.
 The root retains apk package signature verification and uses the Graviola libcurl transport.
 
-For a consumer pinned to a different nightly, build the same Dockerfile with
-`RUST_CHANNEL`, `CARGO_COMMIT` and `CARGO_SOURCE_SHA256` as build arguments.
-Use the full commit reported by that nightly's `cargo -Vv` and the SHA-256 of its
-Cargo source archive. The build compares the rebuilt Cargo's release, commit,
-date and host with the distributed Cargo before installing it. Publish this
-variant under a separate tag and pin the consumer to its index digest.
-
 When `[image]` records a published reference and digest, a conventional builder may start from
 that image by digest; the rule accepts the stage and exempts it from package and toolchain
 checks because the image owns them. A different digest is a finding. Until `[image]` is
@@ -469,6 +462,17 @@ and verifies that libcurl reports the Graviola provider. It rejects a Cargo exec
 dependencies directly name libssl or libcrypto. Consumers must also qualify the built-in Git
 transport and supply the matching libcurl runtime. The component preserves the distribution's
 documentation and licenses.
+
+Consumers pinned to `nightly-2026-09-15` build the opt-in `cargo-september-artifacts` target.
+It installs that nightly in the Cargo builder and rebuilds the Rustls FFI and libssh2 bridge
+archives with its compiler, so Cargo links a single Rust runtime. It then builds Cargo
+`7941be6fb` against the image's Graviola libcurl, libgit2 and libssh2. The target exports Cargo
+at `/cargo` and the libcurl it was built against under `/curl`. `curl-notice-artifacts` exports the
+license inventory for that libcurl and Cargo's static providers. Package Cargo with the component
+packager above and the libcurl with `package-curl-companion.sh LIBCURL SHA256 NOTICES OUTPUT`.
+Then pair both archives with `package-cargo-runtime.py LAYOUT CARGO CURL TAG` and publish the
+layout with `stuff publish oci --layout LAYOUT --repository fleet/cargo --tag TAG`. Consumers pin
+the two layer blobs by digest. A different nightly needs its own stage and Cargo graph patch.
 
 On native arm64 macOS, pass the static provider prefix as a fifth argument and set `NM` to the
 LLVM symbol tool matching the Rust archives. The packager checks the provider prefix, macOS 11
