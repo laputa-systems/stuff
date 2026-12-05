@@ -72,9 +72,9 @@ Downloads are verified against the lock and cached in `${XDG_CACHE_HOME:-~/.cach
 Before printing, `dev-tools` checks that the new `PATH` selects each locked program and that it
 reports the locked version, and writes that selection to `.work/owned-tools.json` in the schema of
 buildlib's receipt. CI runs the same check, `scripts/owned-tools.py prove`, after
-`buildlib/setup` in the `rust`, `worker-runtime` and `lint` jobs. When the setup action writes
-`$RUNNER_TEMP/laputa-tools/selected.json` (buildlib 0.11.0 and later), the check also fails
-unless that receipt records the same selection.
+`buildlib/setup` in the `rust`, `worker-runtime` and `lint` jobs, and also fails unless the
+receipt the setup action writes to `$RUNNER_TEMP/laputa-tools/selected.json` exists and records the
+same selection.
 
 ## Serve a local site
 
