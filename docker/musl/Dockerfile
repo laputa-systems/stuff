@@ -1,10 +1,14 @@
 ARG BASE_IMAGE=alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
 FROM oci.17166969.xyz/owned-tools@sha256:1a023331b62335ec0929d75f884501d4dd67c6a5f50e75dc731acfdacd75cdfe AS tools
 FROM ${BASE_IMAGE} AS upstream
+ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
 FROM upstream AS package-build
 COPY --from=tools /opt/laputa /opt/laputa
 ENV PATH="/opt/laputa/bin:$PATH" CC=clang LD=/opt/laputa/bin/ld.lld AR=llvm-ar RANLIB=llvm-ranlib NM=llvm-nm LDFLAGS=-fuse-ld=lld
-RUN apk add --no-cache acl-dev=2.3.2-r1 \
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    acl-dev=2.3.2-r1 \
     attr-dev=2.5.2-r2 \
     bash=5.3.9-r1 \
     brotli-dev=1.2.1-r0 \
@@ -62,6 +66,7 @@ COPY assemble-root.sh /assemble-root.sh
 RUN sh /assemble-root.sh
 
 FROM scratch AS alpine
+ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
 COPY --from=assemble /target/ /
 CMD ["/bin/sh"]
 
@@ -83,6 +88,8 @@ ARG RUSTUP_X86_64_SHA256=331228566cc931f32cd684f9bebc5956a5e5d7394c8d5de595f196a
 ARG RUSTUP_AARCH64_SHA256=1ddf36182ac5d1782dbeefcb9bea7f5f9412d88f4a0d5047b1564a223624e8c6
 
 RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
     bash=5.3.9-r1 \
     binutils=2.45.1-r1 \
     ca-certificates-bundle=20261020-r0 \
@@ -231,7 +238,10 @@ FROM rust-build AS build-cargo
 ARG CARGO_COMMIT=c07ac2c4d12237effc4b94f4543769b421790045
 ARG CARGO_SOURCE_SHA256=3d44903b4663b6e908cce764796b13414d09d57b51353d3cf66ff955e59afdb4
 ADD --checksum=sha256:${CARGO_SOURCE_SHA256} https://codeload.github.com/rust-lang/cargo/tar.gz/${CARGO_COMMIT} /cargo.tar.gz
-RUN apk add --no-cache aws-lc=5.0.0-r3 \
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    aws-lc=5.0.0-r3 \
     aws-lc-dev=5.0.0-r3 \
     brotli-dev=1.2.1-r0 \
     c-ares-dev=1.34.9-r0 \
@@ -253,7 +263,10 @@ RUN --mount=from=build-cargo,source=/out/cargo,target=/new-cargo \
     destination="$(rustup which cargo)" && install -m755 /new-cargo "$destination"
 
 FROM native-toolchain
-RUN apk add --no-cache aws-lc=5.0.0-r3
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    aws-lc=5.0.0-r3
 COPY --from=release-toolchain /root/.rustup /root/.rustup
 RUN --mount=from=build-rustup,source=/out/rustup-init,target=/tmp/rustup-init \
     /tmp/rustup-init -y --no-modify-path --default-toolchain none \
