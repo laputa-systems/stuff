@@ -200,4 +200,4 @@ digest = "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f
 
 [alpine_image]
 reference = "oci.17166969.xyz/fleet/alpine"
-digest = "sha256:18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793"
+digest = "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4"
