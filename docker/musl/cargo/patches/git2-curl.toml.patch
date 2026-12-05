@@ -1,0 +1,4 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -52,0 +53 @@
++default-features = false

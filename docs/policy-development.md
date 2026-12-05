@@ -440,9 +440,17 @@ installer. Run `docker/musl/package-cargo-component.sh ARCHIVE SHA256 CARGO OUTP
 musl builder on the matching architecture. Supply the original Cargo distribution archive, its
 locked SHA-256, the physical rebuilt executable and an output path. Set `TMPDIR` to a writable
 scratch directory. Packaging checks the release, commit and host against the distribution binary
-and verifies the mbedTLS transport. The component preserves the distribution's documentation and
-licenses. Its executable uses the builder's AWS-LC and mbedTLS libcurl runtime libraries, which the
-consumer must supply.
+and verifies that libcurl reports the Graviola provider. It rejects a Cargo executable whose ELF
+dependencies directly name libssl or libcrypto. Consumers must also qualify the built-in Git
+transport and supply the matching libcurl runtime. The component preserves the distribution's
+documentation and licenses.
+
+On native arm64 macOS, pass the static provider prefix as a fifth argument and set `NM` to the
+LLVM symbol tool matching the Rust archives. The packager checks the provider prefix, macOS 11
+compatibility, Cargo identity, Graviola runtime and Mach-O dependencies before replacing only
+`cargo/bin/cargo`. It verifies static provider markers when symbols are present; stripped binaries
+use the provider-prefix and runtime checks. Darwin output is reproducible and installed with the
+same component installer.
 
 Migrate a conventional Rust builder to `[image].reference@[image].digest`, remove duplicated
 toolchain setup, and have its release workflow supply the required linker trace. Recheck the

@@ -81,10 +81,7 @@ RUN mkdir /buildlib \
     && ln -s "$bindir" /opt/kache
 ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold"
 ADD --checksum=sha256:5caaf00113ba0819fba5a07cb6d68dee02c836f55a99789500939239c9953e5d https://static.crates.io/crates/rustls-ffi/rustls-ffi-0.15.7.crate /rustls-ffi.crate
-COPY rustls/0001-graviola-provider.patch /graviola-provider.patch
-COPY rustls/0002-rustls-delegated-verifier.patch /delegated-verifier.patch
-COPY rustls/0003-client-config-clone.patch /client-config-clone.patch
-COPY rustls/0004-graviola-streaming-sha256.patch /streaming-sha256.patch
+COPY rustls/ /rustls-patches/
 COPY build-rustls.sh /build-rustls.sh
 RUN sh /build-rustls.sh
 
@@ -188,7 +185,8 @@ RUN apk add --no-cache \
     pax-utils=1.3.9-r1 \
     tar=1.35-r5 \
     tzdata=2026f-r0 \
-    xz=5.8.4-r0
+    xz=5.8.4-r0 \
+    zlib=1.4-r0
 
 COPY --from=tools /opt/laputa/cpython /opt/laputa/cpython
 RUN ln -s /opt/laputa/cpython/bin/python3 /usr/bin/python3
@@ -320,39 +318,67 @@ RUN tar -xf /rustup.tar.gz --strip-components=1 \
            --no-default-features --features reqwest-rustls-tls,no-self-update \
     && install -Dm755 "target/$target/release/rustup-init" /out/rustup-init
 
-FROM rust-build AS build-cargo
+FROM build-rustls AS build-graviola-native
+ARG LIBSSH2_COMMIT=891fed4e00b47940f63b9703dc715cab315aa3f4
+ARG LIBGIT2_COMMIT=2d3712b1645f20bf50ea5bb03b4f07679bc5ef05
+RUN apk add --no-cache pkgconf=2.5.1-r0 zlib-dev=1.4-r0
+COPY --from=graviola-python /opt/laputa/cmake /opt/cmake
+ENV PATH="/opt/cmake/bin:$PATH" \
+    PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/local/lib/pkgconfig
+ADD --checksum=sha256:6bff80327c89ecd68990c34150dbcb388afaa2191938e18be0e2d5eddf0bae1f https://codeload.github.com/laputa-systems/libssh2/tar.gz/${LIBSSH2_COMMIT} /libssh2.tar.gz
+ADD --checksum=sha256:5dcb3b9604cf326ae46f395ec4f5fa2b7dafaa3eddcdff896fa63344a778fb01 https://codeload.github.com/laputa-systems/libgit2/tar.gz/${LIBGIT2_COMMIT} /libgit2.tar.gz
+COPY --from=build-rustls /out /usr
+COPY build-graviola-native.sh /build-graviola-native.sh
+RUN sh /build-graviola-native.sh
+
+FROM scratch AS graviola-native-artifacts
+COPY --from=build-graviola-native /out/usr /usr
+COPY --from=build-graviola-native /out/usr/local /usr/local
+
+FROM build-graviola-native AS build-cargo
 ARG CARGO_COMMIT=c07ac2c4d12237effc4b94f4543769b421790045
 ARG CARGO_SOURCE_SHA256=3d44903b4663b6e908cce764796b13414d09d57b51353d3cf66ff955e59afdb4
 ADD --checksum=sha256:${CARGO_SOURCE_SHA256} https://codeload.github.com/rust-lang/cargo/tar.gz/${CARGO_COMMIT} /cargo.tar.gz
 RUN apk add --no-cache \
     --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
     --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
-    aws-lc=5.0.0-r3 \
-    aws-lc-dev=5.0.0-r3 \
     brotli-dev=1.2.1-r0 \
     c-ares-dev=1.34.9-r0 \
     libidn2-dev=2.3.8-r0 \
     libpsl-dev=0.21.5-r3 \
     nghttp2-dev=1.70.0-r0 \
+    patch=2.8.1-r0 \
     pkgconf=2.5.1-r0 \
     rust-bindgen=0.72.1-r1 \
     zlib-dev=1.4-r0 \
     zstd-dev=1.6.0-r1
+RUN mkdir -p /cargo-source
+ADD --checksum=sha256:1f1f6fe01327a2f7a1d6ee519c14651f79530aa4d64e870f4cf672efe697bea5 https://static.crates.io/crates/git2-curl/git2-curl-0.22.0.crate /cargo-source/git2-curl.crate
+ADD --checksum=sha256:23c7391e4b9f4ffab1a624223cc1d7385ff9a678f490768add717de7ea2f4d89 https://static.crates.io/crates/libgit2-sys/libgit2-sys-0.18.7%2B1.9.6.crate /cargo-source/libgit2-sys.crate
+ADD --checksum=sha256:94fa81ffb1fc35af08b31f0c65f2f68123f517acb234192b1ce23b92747fa0ce https://codeload.github.com/laputa-systems/ssh2-rs/tar.gz/a28a636341453f76fec15439a3fd4af887998899 /cargo-source/ssh2-rs.tar.gz
 COPY --from=build-curl /install/usr/include/curl /usr/include/curl
 COPY --from=build-curl /install/usr/lib/pkgconfig/libcurl.pc /usr/lib/pkgconfig/libcurl.pc
 COPY --from=build-curl /install/usr/bin/curl-config /usr/bin/curl-config
+COPY --from=build-curl /out/usr/lib /usr/lib
+COPY --from=build-rustls /out /usr
+COPY --from=build-graviola-native /out/usr /usr
+COPY --from=build-graviola-native /out/usr/local /usr/local
+COPY cargo/patches /cargo-manifest-patches
+COPY cargo/0001-native-graviola-backends.patch /cargo-manifest-patches/0001-native-graviola-backends.patch
 COPY build-cargo.sh /build-cargo.sh
 RUN sh /build-cargo.sh
+
+FROM scratch AS cargo-artifacts
+COPY --from=build-cargo /out/cargo /cargo
+COPY --from=build-cargo /out/rebuilt-version /rebuilt-version
+COPY --from=build-cargo /out/cargo-runtime-libraries /cargo-runtime-libraries
 
 FROM bootstrap-rust AS release-toolchain
 RUN --mount=from=build-cargo,source=/out/cargo,target=/new-cargo \
     destination="$(rustup which cargo)" && install -m755 /new-cargo "$destination"
 
 FROM native-toolchain
-RUN apk add --no-cache \
-    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
-    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
-    aws-lc=5.0.0-r3
+COPY --from=build-curl /out/usr/lib /usr/lib
 COPY --from=release-toolchain /root/.rustup /root/.rustup
 RUN --mount=from=build-rustup,source=/out/rustup-init,target=/tmp/rustup-init \
     /tmp/rustup-init -y --no-modify-path --default-toolchain none \
