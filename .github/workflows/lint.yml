@@ -29,10 +29,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: laputa-systems/buildlib
+          ref: 2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+          path: .work/buildlib-source
+          persist-credentials: false
       - uses: laputa-systems/buildlib/setup@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
         with:
           tools: cpython kache
           lock: .github/tools.lock.json
+      - name: prove the job runs the locked cpython, kache
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.work/buildlib-source/src
+        run: python3 scripts/owned-tools.py prove cpython kache --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
       - id: repomod-kache
         uses: laputa-systems/buildlib/kache-restore@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
         with:

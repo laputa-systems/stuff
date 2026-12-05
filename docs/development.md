@@ -6,6 +6,7 @@ On a fresh Ubuntu 24.04, Ubuntu 26.04 or Debian 13 host, one command installs ev
 ```sh
 scripts/setup-dev
 export PATH="$HOME/.local/bin:$HOME/.local/share/stuff-dev/node/bin:$HOME/.cargo/bin:$PATH"
+eval "$(scripts/dev-tools)"
 make lint test
 ```
 
@@ -16,14 +17,15 @@ verifies every download against a pinned SHA-256. Other distributions are refuse
 | --- | --- | --- |
 | `pkg-config`, `make` | distribution | Rust build scripts with C sources; the `Makefile` |
 | `musl` | distribution | the musl loader that the musl-hosted Rust toolchain runs on |
-| clang and LLVM tools | owned `laputa-systems/llvm-prebuilt-musl` release, pinned in [`.github/tools.lock.json`](../.github/tools.lock.json) and installed through buildlib by [setup-dev](../scripts/setup-dev) | `cc`, `c++`, `ar` wrappers in `~/.local/bin` for Rust build scripts with C sources |
+| Owned CPython, Git, Kache, Node and LLVM | the releases pinned in [`.github/tools.lock.json`](../.github/tools.lock.json), installed by [dev-tools](#owned-tools-from-the-ci-lock) | `make lint test` on the versions CI runs, once `eval "$(scripts/dev-tools)"` selects them |
+| clang and LLVM tools | owned `laputa-systems/llvm-prebuilt-musl` release, from the same lock | `cc`, `c++`, `ar` wrappers in `~/.local/bin` for Rust build scripts with C sources |
 | musl headers | the musl release that clang bundles | the `cc` wrappers' `-isystem`; Debian's `musl-dev` depends on GCC |
 | `bubblewrap` | distribution | mypypi's Linux Python execution boundary in `make test` |
 | `python3`, `procps` | distribution | `python3` and `/bin/kill` subprocesses in the Rust tests |
 | `git`, `curl`, `ca-certificates`, `xz-utils` | distribution | clones, including buildlib's source at the revision CI pins, verified downloads, the Node archive |
 | `libatomic1` | distribution | the upstream Node binary on ARM64, which links it |
 | uv | `deploy/uv-version` | repomod and mycrates (`uv run`) |
-| CPython 3.15 | `pyproject.toml` | repomod, installed by uv |
+| CPython 3.15 | `pyproject.toml` | buildlib's runner in `dev-tools`, installed by uv |
 | Rust nightly | `rust-toolchain.toml` | the workspace, hosted on `<arch>-unknown-linux-musl`; also set as rustup's default, because mycrates tests run cargo outside the repository |
 | Node, pnpm | [setup-dev](../scripts/setup-dev) and [Worker package.json](../crates/stuff-worker/package.json) | `make ts-lint` and test subprocesses |
 
@@ -33,8 +35,8 @@ of it, so `setup-dev` links one from the owned clang's libunwind into
 `/usr/lib/<arch>-linux-musl`, the musl loader's search path. `~/.local/bin` must precede
 `/usr/bin` on `PATH` so that `cc` is the wrapper.
 
-CPython comes from uv's pinned release and uv's upstream CPython metadata. That is the trust path of buildlib's
-uv fallback, not its python-build path. stuff does not vendor buildlib's bootstrap: its builds
+The CPython that runs buildlib comes from uv's pinned release and uv's upstream CPython metadata. That is the trust path of buildlib's
+uv fallback, not its python-build path. repomod and the tests run on the owned CPython that `dev-tools` selects. stuff does not vendor buildlib's bootstrap: its builds
 must stay independent of its own registries, so the [buildlib policy](build-repos.md#dispositions)
 exempts it.
 
@@ -48,6 +50,31 @@ Optional workflows need more than this: `make smoke` (pinned npm and repair tool
 The default branch's `release` workflow builds the `stuff` CLI and attaches the
 standalone executables and `SHA256SUMS` to a `release-<sha>` prerelease. Before publication,
 it runs the isolated publication round trip with the x86-64 Linux release artifact.
+
+## Owned tools from the CI lock
+
+`scripts/dev-tools` installs every tool `.github/tools.lock.json` pins for the host, on macOS
+(Apple Silicon, macOS 27) or Linux, and prints the shell lines that select them:
+
+```sh
+eval "$(scripts/dev-tools)"
+make test
+```
+
+It runs `python -m buildlib tools install` through buildlib's source at the revision the CI
+workflows pin, so local tests run on the same CPython, Git, Kache and Node releases as CI. LLVM
+has Linux assets only. The lines put the tool directories first on `PATH` and set CI's
+`UV_PYTHON_PREFERENCE=only-system` and `UV_PYTHON_DOWNLOADS=never`, so uv runs repomod on the
+locked CPython; remove a `.venv` made on another interpreter. Name lock entries to install only
+those. `PYTHON` names the Python 3.15 that runs buildlib (default: `uv python find 3.15`).
+Downloads are verified against the lock and cached in `${XDG_CACHE_HOME:-~/.cache}/laputa-tools`.
+
+Before printing, `dev-tools` checks that the new `PATH` selects each locked program and that it
+reports the locked version, and writes that selection to `.work/owned-tools.json` in the schema of
+buildlib's receipt. CI runs the same check, `scripts/owned-tools.py prove`, after
+`buildlib/setup` in the `rust`, `worker-runtime` and `lint` jobs. When the setup action writes
+`$RUNNER_TEMP/laputa-tools/selected.json` (buildlib 0.11.0 and later), the check also fails
+unless that receipt records the same selection.
 
 ## Serve a local site
 

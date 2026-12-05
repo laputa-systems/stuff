@@ -42,7 +42,7 @@ reason = "buildlib's bootstrap runs the CPython archive from bootstrap/python.lo
 
 [[repos."laputa-systems/python-build".canaries]]
 consumer = "laputa-systems/stuff#ci"
-reason = "stuff CI runs repomod and the registries on the CPython pinned in .github/tools.lock.json on all three runners"
+reason = "stuff CI runs repomod and the registries on the CPython pinned in .github/tools.lock.json on all three runners; the rust, lint and worker-runtime jobs fail unless python3 resolves to that release (scripts/owned-tools.py prove)"
 
 [[repos."laputa-systems/python-build".canaries]]
 consumer = "joshuarli/loc"
@@ -61,7 +61,7 @@ reason = "Builds Node from the nodejs.org release tarball"
 
 [[repos."laputa-systems/node-build".canaries]]
 consumer = "laputa-systems/stuff#ci"
-reason = "stuff CI builds the Worker, catalog and dashboard assets with the Node pinned in .github/tools.lock.json"
+reason = "stuff CI builds the Worker, catalog and dashboard assets with the Node pinned in .github/tools.lock.json; the worker-runtime job fails unless node resolves to that release (scripts/owned-tools.py prove, scripts/check-worker-readiness.py)"
 
 [[repos."laputa-systems/node-build".canaries]]
 consumer = "joshuarli/ctrs"
@@ -189,7 +189,7 @@ reason = "Host sync installs the release from tools/sync/tools.lock.json"
 
 [[repos."laputa-systems/git-build".canaries]]
 consumer = "laputa-systems/stuff#ci"
-reason = "repomod drives git for sync, worktrees, fix branches and rebases; stuff CI runs its suite on the git pinned in .github/tools.lock.json on Linux and macOS"
+reason = "repomod drives git for sync, worktrees, fix branches and rebases; stuff CI's rust job runs its suite on the git pinned in .github/tools.lock.json on Linux and macOS and fails unless git resolves to that release (scripts/owned-tools.py prove)"
 
 [repos."laputa-systems/ffmpeg-build"]
 promotion = "tools-lock"

@@ -483,8 +483,8 @@ policy gap. [Upgrade manifest](../fleet/upgrades.toml) [Owned stack integration]
    The manifest declares the rustls, webpki and Graviola edges. Python-build's production RTLS backend
    pins the Graviola fork by git revision in its hashing crate and RTLS patch; only the research
    overlay's `_ssl_rs` still takes Graviola from crates.io. The pinned fork still needs hosted runtime
-   evidence. Stuff's `rust` job exercises the owned CPython
-   release in Repomod's tests.
+   evidence. Stuff's `rust` job runs Repomod's tests
+   on the owned CPython release and fails unless `python3` resolves to it.
 3. **Distribution.** Stuff's `ecosystem-smoke` job exercises package acquisition. The owned-tools
    image build runs its packaged tools, then builds and tests a Rust crate with a C dependency
    through the image's kache, clang, mold and git before the tree can be published. Kache's
@@ -495,9 +495,9 @@ policy gap. [Upgrade manifest](../fleet/upgrades.toml) [Owned stack integration]
    TensorFold's `ci` and `lint` jobs install the pinned Zig release through buildlib, fail unless
    `zig` resolves there at the locked version, and then run host tests and Metal compile checks. Big-pile-of-zig's offline adoption is tracked in
    the fleet roadmap.
-5. **Fleet.** Stuff's `rust` job checks that Repomod's tests resolve the Git build from its tool lock
-   on Linux and macOS. Repomod's tests exercise policy and repair behavior. The roadmap tracks the
-   remaining producer-to-consumer checks.
+5. **Fleet.** Stuff's `rust` job fails unless CPython, Git and Kache resolve to the releases in its
+   tool lock, on Linux and macOS, and then runs Repomod's tests on them. Repomod's tests exercise
+   policy and repair behavior. The roadmap tracks the remaining producer-to-consumer checks.
 6. **Browser.** Chromium-build produces the Chromium release for Bctl. Bctl runs Hydrogen in a
    VM, shadowdriver automates it, and extensions extends it. A hosted canary that exercises the
    built browser end to end through those consumers is still open.
