@@ -155,6 +155,34 @@ def test_upstream_relock_copy_drops_stuff_tarball_urls_and_leaves_the_checkout(
     assert "integrity: sha512-bbb}" in seen[0]
 
 
+@pytest.mark.parametrize(
+    ("npmrc", "kept"),
+    [
+        (None, ""),
+        ("registry=https://npm.17166969.xyz/current/\n", "registry=https://npm.17166969.xyz/current/\n"),
+        ("@laputa-systems:registry=https://elsewhere.example/\n", ""),
+    ],
+)
+def test_upstream_relock_keeps_the_first_party_npm_scope_on_stuff(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, npmrc: str | None, kept: str
+) -> None:
+    from repomod.rules import audit_upgrades
+    from repomod.rules.registry_sources import load_registry_policy
+
+    root = repo_root(tmp_path)
+    write_pnpm_project(root, npmrc=npmrc)
+    monkeypatch.setattr(audit_upgrades.shutil, "which", lambda _: "/usr/bin/pnpm")
+    seen: list[str] = []
+    monkeypatch.setattr(
+        audit_upgrades, "_run_upgrade_task", lambda task, _cache: seen.append((task.directory / ".npmrc").read_text())
+    )
+    assert audit_upgrades.upgrade_in_sandbox(root, repository("typescript"), tmp_path / "copy", upstream=True)
+    assert seen == [f"{kept}@laputa-systems:registry={load_registry_policy().npm_registry}\n"]
+    assert (root / ".npmrc").exists() is (npmrc is not None)
+    if npmrc is not None:
+        assert (root / ".npmrc").read_text() == npmrc
+
+
 def test_upgrade_rule_skips_forks_and_private_repositories(tmp_path: Path) -> None:
     rule = audit_upgrade_rules()[0]
     write_python(tmp_path)
