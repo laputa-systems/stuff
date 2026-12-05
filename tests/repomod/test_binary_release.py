@@ -544,7 +544,7 @@ def test_standard_rule_ignores_glibc_triples_in_the_static_verifier(tmp_path: Pa
     write_workflow(tmp_path, standard_workflow(targets))
     without = _binary_release_standard_findings(tmp_path, repository)
     step = "\n".join(static_elf.render_workflow_step(6, image_mode=False))
-    assert "x86_64-linux-gnu" in step
+    assert "-linux-gnu/" in step
 
     write_workflow(tmp_path, standard_workflow(targets).rstrip("\n") + "\n" + step + "\n")
 
@@ -683,6 +683,33 @@ def test_verifier_checks_the_linker_trace() -> None:
     assert "non-builder path" in bad.stderr
     assert glibc.returncode == 1
     assert "non-builder path" in glibc.stderr
+
+
+@pytest.mark.parametrize(
+    "library",
+    [
+        "/usr/lib/x86_64-linux-gnu/libm.a",
+        "/usr/lib/aarch64-linux-gnu/libm.a",
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a",
+        "/usr/lib/gcc-cross/aarch64-linux-gnu/14/libgcc.a",
+    ],
+)
+def test_verifier_rejects_a_glibc_library_directory_in_the_trace(tmp_path: Path, library: str) -> None:
+    trace = tmp_path / "trace.txt"
+    builder = "/usr/lib/libc.a\n/usr/lib/musl-crt/x86_64-unknown-linux-musl/crtbegin.o\n"
+    trace.write_text(f"{builder}{library}\n", encoding="utf-8")
+
+    result = run_verifier("--trace", trace, STATIC_FIXTURES / "static-x86_64.elf")
+
+    assert result.returncode == 1
+    assert "linker trace contains a non-builder path: -linux-gnu/" in result.stderr
+
+
+def test_verifier_step_names_no_glibc_target_triple() -> None:
+    step = "\n".join(static_elf.render_workflow_step(6, image_mode=True))
+
+    assert "x86_64-linux-gnu" not in step
+    assert "aarch64-linux-gnu" not in step
 
 
 def test_binary_static_fixer_requires_a_trace_in_image_mode(

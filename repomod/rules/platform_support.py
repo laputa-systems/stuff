@@ -74,9 +74,13 @@ _GO_BUILD = re.compile(
     r"|386|arm|ppc64|s390x|riscv64|mips\w*)\b"
 )
 _PLATFORM_FILE = re.compile(
-    r"(?:^|[_./-])(?:windows|win32|win64|freebsd|openbsd|netbsd|android|ios)(?:[_.-][^/]*)?"
+    r"(?:^|[_./-])(?P<os>windows|win32|win64|freebsd|openbsd|netbsd|android|ios)(?:[_.-][^/]*)?"
     r"\.(?:rs|go|py|ts|tsx|js|mjs|c|h|cc|cpp|zig|swift)$"
 )
+# "windows" is also an English word (time windows, tmux windows, decoding windows), so a file name holding it is
+# platform evidence only under Go's GOOS file-name constraint or beside a sibling that splits the same name by platform.
+_GO_WINDOWS_FILE = re.compile(r"_windows(?:_\w+)?\.go$")
+_SIBLING_OS = ("unix", "linux", "macos", "darwin", "posix", "apple")
 
 _SOURCE_SUFFIXES = {
     ".rs": "rust", ".py": "python", ".pyi": "python", ".ts": "node", ".tsx": "node", ".js": "node", ".mjs": "node",
@@ -361,12 +365,26 @@ def _resolution_findings(root: Path, repository: Repository, paths_: set[str]) -
             yield _warn(repository, configs[0], message, "resolution")
 
 
-def _file_findings(policy: Policy, repository: Repository, path: str, text: str) -> Iterable[Finding]:
+def _platform_file(path: str, tracked: frozenset[str]) -> bool:
+    target = PurePosixPath(path)
+    match = _PLATFORM_FILE.search(target.name)
+    if match is None:
+        return False
+    if match.group("os") != "windows" or _GO_WINDOWS_FILE.search(target.name):
+        return True
+    start, end = match.span("os")
+    siblings = (str(target.parent / f"{target.name[:start]}{word}{target.name[end:]}") for word in _SIBLING_OS)
+    return any(sibling in tracked for sibling in siblings)
+
+
+def _file_findings(
+    policy: Policy, repository: Repository, path: str, text: str, tracked: frozenset[str]
+) -> Iterable[Finding]:
     name = PurePosixPath(path).name
     suffix = PurePosixPath(path).suffix
     workflow = path.startswith(".github/workflows/") and suffix in {".yml", ".yaml"}
     kind = _SOURCE_SUFFIXES.get(suffix)
-    if kind is not None and _PLATFORM_FILE.search(name):
+    if kind is not None and _platform_file(path, tracked):
         yield violation(repository, RULE, path, "file exists for an excluded platform", severity="warning", code="code")
     manifest = name in {"Cargo.toml", "pyproject.toml", "package.json"} or name.startswith("requirements")
     for number, line in enumerate(text.splitlines(), start=1):
@@ -442,7 +460,7 @@ def check(root: Path, repository: Repository) -> list[Finding]:
     except GitError as error:
         return [operational(repository, RULE, None, str(error))]
     findings = list(_tree_findings(repository, entries))
-    tracked = {path for mode, path in entries if mode != "120000"}
+    tracked = frozenset(path for mode, path in entries if mode != "120000")
     findings.extend(_resolution_findings(root, repository, {path for path in tracked if not _vendored(policy, path)}))
     for path in sorted(tracked):
         if not _scanned(policy, path):
@@ -457,7 +475,7 @@ def check(root: Path, repository: Repository) -> list[Finding]:
             continue
         if not _is_text(data):
             continue
-        findings.extend(_file_findings(policy, repository, path, data.decode("utf-8", errors="replace")))
+        findings.extend(_file_findings(policy, repository, path, data.decode("utf-8", errors="replace"), tracked))
     return _exemption_findings(policy, repository, findings)
 
 
