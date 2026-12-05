@@ -209,6 +209,9 @@ def parse_pnpm_lock(text: str, registries: Iterable[str]) -> frozenset[Package]:
             continue
         if not _npm_targeted(raw.get("os"), raw.get("cpu")):
             continue
+        locked_version = raw.get("version")
+        if "://" in version and isinstance(locked_version, str):
+            version = locked_version
         found.add(Package(Ecosystem.NPM, name, version))
     return frozenset(found)
 
