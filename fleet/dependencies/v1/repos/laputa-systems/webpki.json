@@ -6235,7 +6235,7 @@
    "path": "tests/amazon/download_demo_certs.sh"
   }
  ],
- "inputs_fingerprint": "00b565051110fdf519f580c6af6b907b47150cb627a9121706bd31512a2a3bab",
+ "inputs_fingerprint": "e5d2c15b444566a9d161f71875eeddff5083b8e775be2d2e8ea7aeb6fefc33fa",
  "instances": [
   {
    "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",

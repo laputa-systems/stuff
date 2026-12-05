@@ -1363,12 +1363,6 @@
    "purl": "pkg:command/sha256sum"
   },
   {
-   "display_name": "shasum",
-   "ecosystem": "command",
-   "name": "shasum",
-   "purl": "pkg:command/shasum"
-  },
-  {
    "display_name": "sleep",
    "ecosystem": "command",
    "name": "sleep",
@@ -1379,12 +1373,6 @@
    "ecosystem": "command",
    "name": "sort",
    "purl": "pkg:command/sort"
-  },
-  {
-   "display_name": "stat",
-   "ecosystem": "command",
-   "name": "stat",
-   "purl": "pkg:command/stat"
   },
   {
    "display_name": "sudo",
@@ -12429,7 +12417,7 @@
    "path": "scenarios/e2e-rust-cross-tree/source/app/Cargo.toml"
   },
   {
-   "blob": "e6708ba0e1fae73f5c702609223d57801210c882",
+   "blob": "b4aa3eb34c600f1ea5cddafd7425c860db5f601d",
    "path": "scenarios/e2e-rust-cross-tree/source/cross-tree.sh"
   },
   {
@@ -12701,7 +12689,7 @@
    "path": "scripts/bench/stats.py"
   },
   {
-   "blob": "4a837bb59ed45fb57a867c19a351f4cb3bb96de0",
+   "blob": "7e3144b0c1ca39fc360d4497b20a1688c3f6fff5",
    "path": "scripts/cc-bench.sh"
   },
   {
@@ -12861,7 +12849,7 @@
    "path": "test-projects/stale-check/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "a62a6ef0fa8ff4b726f48b1461645c869c0d1550fc1b70c0f4e7903bfa30b09a",
+ "inputs_fingerprint": "ed279084125c885db220373d379e527cbbf756fd045b6c158091c970aa63b66a",
  "instances": [
   {
    "commit": null,
@@ -16453,19 +16441,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/shasum",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/shasum#shell",
-   "purl": "pkg:command/shasum",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/sleep",
    "context": "shell",
    "first_party": false,
@@ -16497,19 +16472,6 @@
    "first_party": false,
    "id": "pkg:command/sort#workflow",
    "purl": "pkg:command/sort",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/stat",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/stat#shell",
-   "purl": "pkg:command/stat",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

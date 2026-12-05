@@ -2881,15 +2881,15 @@
    "path": "bootstrap/python.lock"
   },
   {
-   "blob": "04e3d278368993b2fe8f3f97c7657a943a80eef7",
+   "blob": "c049ea5cfe2a6cf07aaef4061b48975a6f77509f",
    "path": "bootstrap/xsh-library-run"
   },
   {
-   "blob": "2c98583dc8e92547aef84d868e7c284a65f3db33",
+   "blob": "3b31b7ef12211d87b0334c5cdc71c9e6497be60b",
    "path": "bootstrap/xsh-run"
   },
   {
-   "blob": "20ea34a79ae17407383adbd6a14ef6fbdc7bfecc",
+   "blob": "06d40c6c7abf7cb601066de5694703f6736d57b9",
    "path": "bootstrap/xsh-run-test.sh"
   },
   {
@@ -3157,11 +3157,11 @@
    "path": "dotfiles/darwin/.local/bin/zsh"
   },
   {
-   "blob": "043d135f8220c7f54aff90b1be39eee9409d720a",
+   "blob": "8a96af81e08d466a3143b61eac49a40680c82fed",
    "path": "dotfiles/doctor"
   },
   {
-   "blob": "027bb2a7aa20cb8627653a8782f587a63b17926d",
+   "blob": "03475fe3608d4386a443e11a327f26c8efa4f6bf",
    "path": "dotfiles/doctor-test.sh"
   },
   {
@@ -3313,7 +3313,7 @@
    "path": "lint"
   },
   {
-   "blob": "24f9fc1ea4be5affd95afeb1911bd980c6e23603",
+   "blob": "21845764a4dd12d433260ca773d572cd1f196d10",
    "path": "sync"
   },
   {
@@ -3397,7 +3397,7 @@
    "path": "wifi/bin/wifi-bench.sh"
   }
  ],
- "inputs_fingerprint": "34151cf290b535a13f5b7f59afa70c7b0c243334aed650ba576462b0992020d4",
+ "inputs_fingerprint": "000b8ddbed9616871afd2bf473e7655f7e70409e8dcf73c9d9b6f27e28a5a3a1",
  "instances": [
   {
    "commit": "ece6c9546dd52b2644d217c66bf107c08b83b87f",

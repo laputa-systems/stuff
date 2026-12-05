@@ -691,22 +691,10 @@
    "purl": "pkg:command/sha256sum"
   },
   {
-   "display_name": "shasum",
-   "ecosystem": "command",
-   "name": "shasum",
-   "purl": "pkg:command/shasum"
-  },
-  {
    "display_name": "sleep",
    "ecosystem": "command",
    "name": "sleep",
    "purl": "pkg:command/sleep"
-  },
-  {
-   "display_name": "stat",
-   "ecosystem": "command",
-   "name": "stat",
-   "purl": "pkg:command/stat"
   },
   {
    "display_name": "strings",
@@ -6653,7 +6641,7 @@
  ],
  "inputs": [
   {
-   "blob": "2b6a3e38c02e7c00893a0702fa1a9894e736ea17",
+   "blob": "69fb17c0c9c2126dbe0c9e57207c6f8b395a6f77",
    "path": ".github/actions/set-up-ccache/install"
   },
   {
@@ -6873,7 +6861,7 @@
    "path": "test/fake-compilers/gcc-march-native.sh"
   },
   {
-   "blob": "e97f75d3cfd2249781ae117ee4785665609ceed3",
+   "blob": "c1a605c753e060df54c362bb8c2a3f1d817071a9",
    "path": "test/run"
   },
   {
@@ -6897,7 +6885,7 @@
    "path": "test/suites/basedir.bash"
   },
   {
-   "blob": "f47b787f3de19bb9a5abf06e63c7883bfc196c47",
+   "blob": "aee27bbcbc24dabf6ba30506d659a726c7bf0bf3",
    "path": "test/suites/cache_levels.bash"
   },
   {
@@ -6977,7 +6965,7 @@
    "path": "test/suites/hardlink.bash"
   },
   {
-   "blob": "435c6cc3efa798f1a3536db9e4e747d553fce4f4",
+   "blob": "6667583df16ef05a75c7502f19e92ab284e2423e",
    "path": "test/suites/inode_cache.bash"
   },
   {
@@ -7105,7 +7093,7 @@
    "path": "unittest/CMakeLists.txt"
   }
  ],
- "inputs_fingerprint": "c749a283b9693d591769b175b1992b1f82bd89eadea4b382af3ae61b86d9db37",
+ "inputs_fingerprint": "671506bcb9fc1656d5de1079901239a8e564ea90537b06ddb71da36831a37ffc",
  "instances": [
   {
    "commit": null,
@@ -8760,37 +8748,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/shasum",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/shasum#shell",
-   "purl": "pkg:command/shasum",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/sleep",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/sleep#shell",
    "purl": "pkg:command/sleep",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/stat",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/stat#shell",
-   "purl": "pkg:command/stat",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

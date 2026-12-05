@@ -401,7 +401,7 @@
      "path": "pyproject.toml"
     },
     {
-     "locator": "package[name=laputa-buildlib,version=0.12.0].dev-dependencies.dev[0]",
+     "locator": "package[name=laputa-buildlib,version=0.13.0].dev-dependencies.dev[0]",
      "path": "uv.lock"
     }
    ],
@@ -423,7 +423,7 @@
      "path": "pyproject.toml"
     },
     {
-     "locator": "package[name=laputa-buildlib,version=0.12.0].dev-dependencies.dev[1]",
+     "locator": "package[name=laputa-buildlib,version=0.13.0].dev-dependencies.dev[1]",
      "path": "uv.lock"
     }
    ],
@@ -445,7 +445,7 @@
      "path": "pyproject.toml"
     },
     {
-     "locator": "package[name=laputa-buildlib,version=0.12.0].dev-dependencies.dev[2]",
+     "locator": "package[name=laputa-buildlib,version=0.13.0].dev-dependencies.dev[2]",
      "path": "uv.lock"
     }
    ],
@@ -467,7 +467,7 @@
      "path": "pyproject.toml"
     },
     {
-     "locator": "package[name=laputa-buildlib,version=0.12.0].dev-dependencies.dev[3]",
+     "locator": "package[name=laputa-buildlib,version=0.13.0].dev-dependencies.dev[3]",
      "path": "uv.lock"
     }
    ],
@@ -489,7 +489,7 @@
      "path": "pyproject.toml"
     },
     {
-     "locator": "package[name=laputa-buildlib,version=0.12.0].dev-dependencies.dev[4]",
+     "locator": "package[name=laputa-buildlib,version=0.13.0].dev-dependencies.dev[4]",
      "path": "uv.lock"
     }
    ],
@@ -511,7 +511,7 @@
      "path": "pyproject.toml"
     },
     {
-     "locator": "package[name=laputa-buildlib,version=0.12.0].dev-dependencies.dev[5]",
+     "locator": "package[name=laputa-buildlib,version=0.13.0].dev-dependencies.dev[5]",
      "path": "uv.lock"
     }
    ],
@@ -1134,7 +1134,7 @@
    "resolved_version": null,
    "scope": "build",
    "source_kind": "url",
-   "to": "pkg:pypi/laputa-buildlib@0.12.0?checksum=sha256%3Ab8e6849a0c5749e124161e7da453783fed93e06cb997ffbfc112cbd0cb25329a&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.12.0-py3-none-any.whl#library"
+   "to": "pkg:pypi/laputa-buildlib@0.13.0?checksum=sha256%3A5114239a80ddd3fced624d21704659d2b7bb6e4ca3079cc5601c4fce92fd1c60&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.13.0-py3-none-any.whl#library"
   },
   {
    "condition": null,
@@ -1559,11 +1559,11 @@
    "path": "bootstrap/buildlib-run"
   },
   {
-   "blob": "a51e13334e7a1890bb5e436ab6c7ef7b5f7271c0",
+   "blob": "5ca8c17b0e07ca30bbf9844a1021a85199a0818a",
    "path": "bootstrap/python.lock"
   },
   {
-   "blob": "152d4b09ba9082892ab9711c8711281f3c24fe43",
+   "blob": "ed65f7da894a517e58ae732dbca3c1cf8ca8989d",
    "path": "pyproject.toml"
   },
   {
@@ -1579,11 +1579,11 @@
    "path": "setup/buildlib"
   },
   {
-   "blob": "210d470f496f08650d1d41f2248d6dcfa296ebfa",
+   "blob": "9932f2b4b3bb56edbfac31b16d364cb1cabc77ee",
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "c05ff745fb370419dda0c402c3dee3ea03bbc55a7f32ac8ad8001db9999e5485",
+ "inputs_fingerprint": "96eb8c395ef79d8d2d2c8d248b58512ccc7bf608267e4a563dc0fd3c9a2a1809",
  "instances": [
   {
    "commit": null,
@@ -2227,13 +2227,13 @@
    "component": "pkg:local/laputa-buildlib",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-buildlib@0.12.0#",
-   "purl": "pkg:local/laputa-buildlib@0.12.0",
+   "id": "pkg:local/laputa-buildlib@0.13.0#",
+   "purl": "pkg:local/laputa-buildlib@0.13.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
    "vcs_url": null,
-   "version": "0.12.0"
+   "version": "0.13.0"
   },
   {
    "commit": null,
@@ -2292,13 +2292,13 @@
    "component": "pkg:pypi/laputa-buildlib",
    "context": "role=library",
    "first_party": false,
-   "id": "pkg:pypi/laputa-buildlib@0.12.0?checksum=sha256%3Ab8e6849a0c5749e124161e7da453783fed93e06cb997ffbfc112cbd0cb25329a&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.12.0-py3-none-any.whl#library",
-   "purl": "pkg:pypi/laputa-buildlib@0.12.0?checksum=sha256%3Ab8e6849a0c5749e124161e7da453783fed93e06cb997ffbfc112cbd0cb25329a&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.12.0-py3-none-any.whl",
+   "id": "pkg:pypi/laputa-buildlib@0.13.0?checksum=sha256%3A5114239a80ddd3fced624d21704659d2b7bb6e4ca3079cc5601c4fce92fd1c60&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.13.0-py3-none-any.whl#library",
+   "purl": "pkg:pypi/laputa-buildlib@0.13.0?checksum=sha256%3A5114239a80ddd3fced624d21704659d2b7bb6e4ca3079cc5601c4fce92fd1c60&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.13.0-py3-none-any.whl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "0.12.0"
+   "version": "0.13.0"
   },
   {
    "commit": null,

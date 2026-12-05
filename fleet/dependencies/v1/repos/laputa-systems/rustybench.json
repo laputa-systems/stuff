@@ -1341,7 +1341,7 @@
    "path": "tools/test_bump_minor_release.sh"
   }
  ],
- "inputs_fingerprint": "2cfbbe140056d51afec585142cb350ebf2e2c8ee199fcc6e33f39dcca842a6a5",
+ "inputs_fingerprint": "e3f3c4eba6870f93880228540e3b20319f918d98022baeb4e4e66de4ea47703b",
  "instances": [
   {
    "commit": null,

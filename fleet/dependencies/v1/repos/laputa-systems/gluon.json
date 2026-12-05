@@ -1993,7 +1993,7 @@
    "path": "tests/upstream/musl.sh"
   }
  ],
- "inputs_fingerprint": "1afed5e3b4124c23b870382eb37b8d962b950c680e9e4d27ff9b89bdad467ceb",
+ "inputs_fingerprint": "2a343258fb0a6fa2cb8567e58b385707ba005f0d80a32bda58dfadddedf6251a",
  "instances": [
   {
    "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",

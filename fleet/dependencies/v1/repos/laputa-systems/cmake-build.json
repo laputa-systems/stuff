@@ -1079,6 +1079,24 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
+     "locator": "jobs.preflight.steps[1].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
      "locator": "jobs.release.steps[1].uses",
      "path": ".github/workflows/release.yml"
     }
@@ -1695,7 +1713,7 @@
    "path": ".github/workflows/qualify.yml"
   },
   {
-   "blob": "12b684a035476002e476c9936de54d4ed55d8570",
+   "blob": "a09a89bbc0c2987ca8bc878c5800d29efe9dc0b7",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -1771,7 +1789,7 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "51de5cb4ca5eb52fd2cf2750ab7d361ceaba9c5b90d1820d7eb1b6ab42d52229",
+ "inputs_fingerprint": "810bd75d46580f4cf752d853a4fdc440bb958fa1e4c0076096af8f75d9e3c943",
  "instances": [
   {
    "commit": null,

@@ -14113,7 +14113,7 @@
    "path": "vendor/ringbuf/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "2c1c933985bffda54919ca025044c1b5aa6b2551202b5f9c62fff1890effeb01",
+ "inputs_fingerprint": "95287a8702d23972cfb0eb87eac8d773a7b47229f40d63f2e271dd3bd4ef2eaf",
  "instances": [
   {
    "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",

@@ -16771,7 +16771,7 @@
    "path": "xtask/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "67e7096eadc0c7d5da1588e5926a2c237191eb1d76b7e841da141b9d9d70c43f",
+ "inputs_fingerprint": "f465e960db809a7d97c7a6181e0c3d96a558174bbfe2b0b0aa11c12a4c325d18",
  "instances": [
   {
    "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",

@@ -65165,7 +65165,7 @@
    "path": "kernel/dev/test-run-lifecycle.sh"
   },
   {
-   "blob": "91a0d35c715c558e3916221a0c33b98fc5ef0c2f",
+   "blob": "7c285be0fbfc63e5c877be9e5a9bff21d984752b",
    "path": "kernel/dev/test.sh"
   },
   {
@@ -65177,11 +65177,11 @@
    "path": "kernel/dev/tfs-owner-migrate-builder.sh"
   },
   {
-   "blob": "353859e0f3021b5b14f6e9cbaddb78cdab8288be",
+   "blob": "77727f26fed7f2359708d66cbbf129882a9ca2b8",
    "path": "kernel/dev/upstream.sh"
   },
   {
-   "blob": "5cc14945c73397c6a0c94b3afc01f1bac15ad078",
+   "blob": "5b3c65911d6139c7499099099e73dbe5c6a9d778",
    "path": "kernel/nanos/Makefile"
   },
   {
@@ -65261,7 +65261,7 @@
    "path": "kernel/nanos/test/go/go.mod"
   },
   {
-   "blob": "8093d8a7937abe7ff7c3baa152e276ae5f5b0f28",
+   "blob": "cc790e44c61d900c139e90b96bb3d82deb979183",
    "path": "kernel/nanos/test/runtime/Makefile"
   },
   {
@@ -65297,7 +65297,7 @@
    "path": "kernel/rust/Cargo.toml"
   },
   {
-   "blob": "ffbfcfcd268e04454550d07905ae1f484d725d04",
+   "blob": "2e83141acfc3f44e1aedab8760471f4a17957c17",
    "path": "kernel/rust/audit.sh"
   },
   {
@@ -65321,7 +65321,7 @@
    "path": "kernel/tests/guest.mk"
   },
   {
-   "blob": "32f03999d59f232f2f087645098a21f778c68069",
+   "blob": "bc06575fe81140f0111ddd2f5be034e4032eea20",
    "path": "kernel/tests/mini_chromium/Makefile"
   },
   {
@@ -65945,7 +65945,7 @@
    "path": "web/pnpm-lock.yaml"
   }
  ],
- "inputs_fingerprint": "50277519dc06fbdc22b353ab99cd92b2c594bb0cc8f3f8e93b09d5742a955f29",
+ "inputs_fingerprint": "413a0300bcabb921fcb0f109a723da24bba81f1ea66764589dd37251029b96c2",
  "instances": [
   {
    "commit": null,

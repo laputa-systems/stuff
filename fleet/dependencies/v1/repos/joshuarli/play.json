@@ -8689,7 +8689,7 @@
    "path": "vendor/symphonia/symphonia/fuzz/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "b9a06ab58b762ed61360f38de452d78ac1b2e6c26a425dcb21fc9c28a4a8b72c",
+ "inputs_fingerprint": "5053fd7c2425d5f8912818e99d0da2d24764f500ee82e3c8943e879549b7fc4a",
  "instances": [
   {
    "commit": null,

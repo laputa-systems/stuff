@@ -13469,7 +13469,7 @@
    "path": "Tools/SwiftSyntaxArtifact/Package.swift"
   }
  ],
- "inputs_fingerprint": "a2e91222c10a5973f7c6b36aa7ef5de4ae0f260134695eb5e354d00ca219a7b3",
+ "inputs_fingerprint": "28fc290a4ffb0fb5c86723722de05cfa0509ba1b20956b43ac5f5d3d55960e69",
  "instances": [
   {
    "commit": null,

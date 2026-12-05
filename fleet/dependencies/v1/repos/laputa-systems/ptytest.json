@@ -2743,7 +2743,7 @@
    "path": "tools/bump_minor_release.sh"
   }
  ],
- "inputs_fingerprint": "6d5487389d90290e9b3b23bf1c7781da107999640e152f12e0e4ca071a2d089b",
+ "inputs_fingerprint": "370fd46c16cd6fd4deedbd032382a61e2b2961d66ada677904a3517c6bbc3961",
  "instances": [
   {
    "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
