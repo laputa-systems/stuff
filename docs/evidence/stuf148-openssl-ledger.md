@@ -53,6 +53,15 @@ The [fresh audit of 2026-12-05](stuf148-crypto-audit-20261205.md) re-read all 11
 
 STUF-184 is closed. On 2026-12-05 the `origin/HEAD` of 118 catalogued repositories was grepped again after a plain `git fetch`: 111 canonical checkouts and depth-1 clones of jstack, cli, crypto, libkrun, open-orange, rivet and ziglint. The 32 IGNORE-tagged repositories with no checkout were not read. The grep covered Dockerfiles, apk world files, package locks and workflows. No file pins `openssl`, `gnutls-dev`, `mbedtls3-dev` or `mbedtls3-utils` against the lock, so the four approvals are removed from both architectures. The `openssl` installs that remain do not read the lock: manganese's `openssl-reference.Dockerfile` and smolrunners' `tests/vm/fleet_two_hosts.sh` install it unpinned, python-build's experimental `backend/linux-bootstrap*.json` locks `openssl` 3.5.9-r0 in its own closure, and laputa-systems/cli's upstream `Dockerfile` and `e2e/testdata/Dockerfile.connhelper-ssh` use docker's own Alpine images. `uv run repomod lint --rule linux-musl-toolchain` reports the same findings before and after the removal. `aws-lc` and `aws-lc-dev` stay approved for smolith's nginx comparison box, and `mirror/alpine.toml` keeps its entries because it is append-only.
 
+## Coordinator decisions
+
+Recorded on 2026-12-05 while the owner is away. Each is a coordinator decision, owner may overrule.
+
+* **Alpine `openssh-server` test peers are interop peers** (2026-12-05, coordinator decision, owner may overrule). The Alpine `openssh-server` fixtures in ssh-build (`client/fixture`, `test/interactive.Dockerfile`), xsh (`crates/oxish-client/fixture`) and laputa (`xinfra/fixtures/alpine`) link `libcrypto3`. They stay, like hickory-dns's BIND and unbound and big-pile-of-zig's LibreSSL OpenSSH: those tests exist to run the owned SSH clients against an independent server implementation, and an owned server would defeat that.
+* **BoringSSL bundled in Bun and Chromium is upstream-owned bundled code** (2026-12-05, coordinator decision, owner may overrule). The BoringSSL that Bun statically bundles (`oven-sh/boringssl` in bun-build's `sources.lock.json`) and that Chromium's sources carry for chromium-build and the manganese oracle is treated like node-build's bundled OpenSSL: it ships inside the upstream product's own source tree, and replacing it would mean maintaining a fork of that product's TLS stack.
+
+Neither decision adds policy data. node-build's exemption exists only in this ledger: no repomod rule reads a crypto-provider exemption table, so there is no table to extend.
+
 ## What remains, in dependency order
 
 1. **Keep the completed producer line fixed**: graviola/rustls, python-build, cmake-build, git-build, ssh-build, the owned-tools image, the canonical musl image, xsh, smolith/h12tiny, and laputa's packaged ntpd-rs are the migration substrate. Do not regress their feature gates. Update owned-tools' bootstrap python lock to the approved eba18a2 release when convenient; the verified older artifact is already OpenSSL-free.
