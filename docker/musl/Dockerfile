@@ -1,4 +1,5 @@
 ARG BASE_IMAGE=alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
+ARG MUSL_TOOLCHAIN_IMAGE=ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd
 FROM oci.17166969.xyz/owned-tools@sha256:1a023331b62335ec0929d75f884501d4dd67c6a5f50e75dc731acfdacd75cdfe AS tools
 FROM ${BASE_IMAGE} AS upstream
 ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
@@ -16,12 +17,12 @@ RUN apk add --no-cache \
     coreutils=9.11-r0 \
     gnutls-dev=3.8.14-r0 \
     libidn2-dev=2.3.8-r0 \
+    libgcc=15.2.0-r5 \
     libpsl-dev=0.21.5-r3 \
     linux-headers=7.0.0-r1 \
     lua5.3=5.3.6-r6 \
     make=4.4.1-r4 \
     mbedtls3-dev=3.6.8-r0 \
-    mbedtls3-utils=3.6.8-r0 \
     musl-dev=1.2.6-r3 \
     nghttp2-dev=1.70.0-r0 \
     patch=2.8.1-r0 \
@@ -32,17 +33,94 @@ RUN apk add --no-cache \
     xz=5.8.4-r0 \
     zlib-dev=1.4-r0 \
     zstd-dev=1.6.0-r1
+RUN ln -s libgcc_s.so.1 /usr/lib/libgcc_s.so \
+    && llvm-ar rcs /usr/lib/libutil.a
 WORKDIR /src
 
-FROM package-build AS build-apk
-ADD --checksum=sha256:e211db985c45514e61cead682b15fe0f5a4e274024d54cdf5eb5c890c975c8fd https://codeload.github.com/laputa-systems/apk-tools/tar.gz/38400c372a41a3529ed6729e9e2a3882c17bfecf /source.tar
+FROM ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd AS build-keygen
+ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
+ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
+ADD --checksum=sha256:793342e8239a26e62447728fbc47e1abdf6e2d94818a576c21a2f8267a67a20e https://codeload.github.com/laputa-systems/apk-tools/tar.gz/7b0d38a411f50a88bfbda76811760f70bfabd462 /apk-tools.tar.gz
+WORKDIR /src
+RUN mkdir /buildlib \
+    && tar -xf /buildlib.tar.gz -C /buildlib --strip-components=1 \
+    && tar -xf /apk-tools.tar.gz --strip-components=1 \
+    && target="$(rustc --print host-tuple)" \
+    && bindir="$(PYTHONPATH=/buildlib/src python3 -m buildlib tools install kache --lock /tools.lock.json --cache /tools --target "$target")" \
+    && ln -s "$bindir" /opt/kache \
+    && cd graviola-bridge \
+    && RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold" cargo build --locked --release --target "$target" --bin apk-graviola-keygen -j1 \
+    && install -m755 "target/$target/release/apk-graviola-keygen" /apk-graviola-keygen
+
+FROM build-keygen AS build-apk
+ARG TARGETARCH
+RUN apk add --no-cache linux-headers=7.0.0-r1 lua5.3=5.3.6-r6 pkgconf=2.5.1-r0 zlib-dev=1.4-r0 zstd-dev=1.6.0-r1
+RUN case "$TARGETARCH" in \
+        amd64) target=x86_64-unknown-linux-musl; sum=b6e6dd2d31f360d5776211a1fe78fc8ca8b3ca1d720d438d7b2cbd14a39b539f ;; \
+        arm64) target=aarch64-unknown-linux-musl; sum=62b14031f6c4be4a03535cb9d01c6727b31407ba0c3a5697b043ea965f90dba4 ;; \
+        *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL -o /gluon.tar.xz "https://github.com/laputa-systems/gluon/releases/download/release-963a77c211ac118fb8ba75ba58fc66db94153b27/gluon-$target.tar.xz" \
+    && echo "$sum  /gluon.tar.xz" | sha256sum -c - \
+    && tar -xJf /gluon.tar.xz -C /usr/local/bin meson ninja \
+    && rm /gluon.tar.xz
+ENV PATH="/usr/local/bin:$PATH" RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold"
+WORKDIR /apk-src
+COPY --from=build-keygen /apk-tools.tar.gz /source.tar
 COPY build-apk.sh /build.sh
 RUN sh /build.sh
 
+FROM ${MUSL_TOOLCHAIN_IMAGE} AS build-rustls
+RUN apk add --no-cache patch=2.8.1-r0
+ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
+ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
+RUN mkdir /buildlib \
+    && tar -xf /buildlib.tar.gz -C /buildlib --strip-components=1 \
+    && target="$(rustc --print host-tuple)" \
+    && bindir="$(PYTHONPATH=/buildlib/src python3 -m buildlib tools install kache --lock /tools.lock.json --cache /tools --target "$target")" \
+    && ln -s "$bindir" /opt/kache
+ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold"
+ADD --checksum=sha256:5caaf00113ba0819fba5a07cb6d68dee02c836f55a99789500939239c9953e5d https://static.crates.io/crates/rustls-ffi/rustls-ffi-0.15.7.crate /rustls-ffi.crate
+COPY rustls/0001-graviola-provider.patch /graviola-provider.patch
+COPY rustls/0002-rustls-delegated-verifier.patch /delegated-verifier.patch
+COPY rustls/0003-client-config-clone.patch /client-config-clone.patch
+COPY rustls/0004-graviola-streaming-sha256.patch /streaming-sha256.patch
+COPY build-rustls.sh /build-rustls.sh
+RUN sh /build-rustls.sh
+
 FROM package-build AS build-curl
+COPY --from=build-rustls /out /usr
+COPY rustls/test-graviola-sha256.c /test-graviola-sha256.c
+RUN pkg-config --libs rustls > /rustls-link-flags \
+    && xargs clang /test-graviola-sha256.c -o /test-graviola-sha256 < /rustls-link-flags \
+    && /test-graviola-sha256
+ARG CURL_COMMIT=97b0ea35e8c5b88702a62d343b3569a30193f350
 ADD --checksum=sha256:8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5 https://curl.se/download/curl-8.23.0.tar.xz /source.tar
+COPY curl/patches.sha256 /curl/patches.sha256
+COPY curl/0001-rustls-capath.patch /curl/0001-rustls-capath.patch
+COPY curl/0002-rustls-capath-parse-errors.patch /curl/0002-rustls-capath-parse-errors.patch
+COPY curl/0003-rustls-public-key-pins.patch /curl/0003-rustls-public-key-pins.patch
+COPY curl/0004-rustls-session-cache.patch /curl/0004-rustls-session-cache.patch
+COPY curl/0005-rustls-graviola-streaming-sha256.patch /curl/0005-rustls-graviola-streaming-sha256.patch
+ENV CURL_COMMIT=${CURL_COMMIT}
 COPY build-curl.sh /build.sh
 RUN sh /build.sh
+
+FROM oci.17166969.xyz/owned-tools@sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021 AS graviola-python
+
+FROM build-curl AS verify-curl-private
+COPY --from=graviola-python /opt/laputa/cpython /opt/laputa/cpython
+RUN apk add --no-cache ca-certificates-bundle=20261020-r0 git=2.54.1-r0
+ENV LD_LIBRARY_PATH=/install/usr/lib
+COPY verify-curl.sh /verify-curl.sh
+COPY verify-curl-server.py /verify-curl-server.py
+COPY tls-fixtures/ /tls-fixtures/
+RUN --network=none sh /verify-curl.sh
+
+FROM verify-curl-private AS verify-curl-tls
+RUN /install/usr/bin/curl --fail --silent --show-error --proto '=https' --tlsv1.2 https://github.com/laputa-systems/graviola >/dev/null \
+    && /usr/bin/git ls-remote --exit-code https://github.com/laputa-systems/graviola.git refs/heads/laputa/main >/dev/null \
+    && { status=0; /install/usr/bin/curl --silent --show-error https://self-signed.badssl.com/ >/dev/null || status=$?; test "$status" -eq 60; }
 
 FROM package-build AS build-coreutils
 ADD --checksum=sha256:394024eda0a5955217ceda9cd1201e65dc8fa3aa29c2951135a49521d57c3cc3 https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz /source.tar
@@ -52,14 +130,22 @@ COPY build-coreutils.sh /build.sh
 RUN sh /build.sh
 
 FROM package-build AS build-wget
+RUN apk add --no-cache autoconf=2.73-r0 autoconf-archive=2024.10.16-r1 automake=1.18.1-r1 gettext-dev=1.0-r0 gpgme-dev=2.3.1-r0
+COPY --from=build-rustls /out /usr
+COPY --from=build-curl /install/usr /usr
+COPY --from=graviola-python /opt/laputa/cpython /opt/laputa/cpython
+ENV PATH="/opt/laputa/cpython/bin:$PATH"
 ADD --checksum=sha256:766e48423e79359ea31e41db9e5c289675947a7fcf2efdcedb726ac9d0da3784 https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz /source.tar
+COPY wget/0001-graviola-transport.patch /wget.patch
+COPY wget/patches.sha256 /patches.sha256
 COPY build-wget.sh /build.sh
-RUN sh /build.sh
+RUN --network=none sh /build.sh
 
 FROM package-build AS assemble
+COPY --from=build-keygen /apk-graviola-keygen /usr/local/bin/apk-graviola-keygen
 COPY --from=upstream / /target/
 COPY --from=build-apk /out /packages/apk
-COPY --from=build-curl /out /packages/libcurl
+COPY --from=verify-curl-private /out /packages/libcurl
 COPY --from=build-coreutils /out /packages/coreutils
 COPY --from=build-wget /out /packages/wget
 COPY assemble-root.sh /assemble-root.sh

@@ -1,0 +1,36 @@
+diff --git a/src/client.rs b/src/client.rs
+index 81c7200..154883e 100644
+--- a/src/client.rs
++++ b/src/client.rs
+@@ -968,6 +968,16 @@ impl rustls_client_config {
+         }
+     }
+ 
++    /// Return another owned reference to a client config.
++    #[no_mangle]
++    pub extern "C" fn rustls_client_config_clone(
++        config: *const rustls_client_config,
++    ) -> *const rustls_client_config {
++        ffi_panic_boundary! {
++            Arc::into_raw(try_clone_arc!(config)) as *const rustls_client_config
++        }
++    }
++
+     /// Create a new client `rustls_connection`.
+     ///
+     /// If this returns `RUSTLS_RESULT_OK`, the memory pointed to by `conn_out` is modified to
+diff --git a/src/rustls.h b/src/rustls.h
+index 23f0196..1b7b18b 100644
+--- a/src/rustls.h
++++ b/src/rustls.h
+@@ -1789,6 +1789,10 @@ bool rustls_client_config_fips(const struct rustls_client_config *config);
+  */
+ void rustls_client_config_free(const struct rustls_client_config *config);
+ 
++/** Return another owned reference to a client config. */
++const struct rustls_client_config *rustls_client_config_clone(
++    const struct rustls_client_config *config);
++
+ /**
+  * Create a new client `rustls_connection`.
+  *

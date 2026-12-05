@@ -21,4 +21,4 @@ install -Dm755 "target/$target/release/cargo" /out/cargo
 awk '/^(cargo |release:|commit-hash:|commit-date:|host:)/' /build/bootstrap-version > /build/expected
 awk '/^(cargo |release:|commit-hash:|commit-date:|host:)/' /build/rebuilt-version > /build/actual
 diff -u /build/expected /build/actual
-awk '/^libcurl:.*system ssl:mbedTLS\// {found=1} END {exit !found}' /build/rebuilt-version
+awk '/^libcurl:.*rustls-ffi\/0\.15\.7\/rustls\/0\.23\.46\/graviola/ {found=1} END {exit !found}' /build/rebuilt-version
