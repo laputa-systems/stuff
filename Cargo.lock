@@ -1722,8 +1722,8 @@ dependencies = [
 
 [[package]]
 name = "xsh-codec"
-version = "0.0.1"
-source = "git+https://github.com/laputa-systems/xsh?rev=5dec189799952841e08ba95c54fa10098853e502#5dec189799952841e08ba95c54fa10098853e502"
+version = "0.1.0"
+source = "git+https://github.com/laputa-systems/xsh?rev=cd136a885845cf6b5acbc090393ca59e2aa68a53#cd136a885845cf6b5acbc090393ca59e2aa68a53"
 dependencies = [
  "flate2",
 ]
