@@ -1,0 +1,5 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -58,0 +59,2 @@
++default-features = false
++features = ["graviola"]

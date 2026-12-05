@@ -555,19 +555,22 @@ uv run repomod musl build --platform linux/amd64 --output .work/oci/musl
 ```
 
 The `alpine` build stage retains the pinned Alpine package database and trusted distribution keys.
-It builds apk and libcurl with mbedTLS, GNU Wget with GnuTLS, and GNU coreutils with its own
-digest implementations. The builder uses `ca-certificates-bundle` for public roots.
+It builds apk, libcurl, GNU Wget and Cargo's Git transport with the owned Graviola/Rustls
+providers. GNU coreutils keeps its own digest implementations. The builder uses
+`ca-certificates-bundle` for public roots. Wget's libcurl transport is built with NTLM disabled:
+NTLM requires legacy MD4 and DES operations, Graviola does not provide those operations, and the
+fleet's owned Git transport already excludes NTLM. Keeping it would require Nettle as another
+cryptographic provider in the image; an NTLM peer is rejected rather than silently using one.
 Each architecture carries a signed APK index and its four locally built packages under
 `/usr/share/apk/fleet`. Each image build generates its signing key in an intermediate step.
 Only the public key enters the image. `apk fix --no-network laputa-coreutils` can restore a
 damaged utility from that repository. To exercise signature rejection and offline repair on a
 disposable container, run `docker run --rm -i --network none IMAGE sh < tests/musl/package-repair.sh`.
-Rustup downloads toolchains with Rustls. Its deprecated curl and native-TLS backend selections return
-an error. Rebuild the image to update Rustup itself.
-Cargo is rebuilt from the commit shipped in the pinned nightly. It uses the image’s mbedTLS libcurl
-for HTTP and AWS-LC for the cryptography used by its bundled Git and SSH libraries. Alpine’s
-`aws-lc` package owns `/usr/lib/libssl.so` and `/usr/lib/libcrypto.so`. Run `cargo -Vv` to
-inspect the release, source revision and libcurl backend.
+Rustup downloads toolchains with the owned Graviola Rustls provider. Its deprecated curl and
+native-TLS backend selections return an error. Rebuild the image to update Rustup itself.
+Cargo is rebuilt from the commit shipped in the pinned nightly. It uses the image’s Graviola
+libcurl for HTTP and the Graviola static libgit2/libssh2 provider closure for Git and SSH.
+Run `cargo -Vv` to inspect the release, source revision and libcurl backend.
 
 ## Dependency inventory
 
