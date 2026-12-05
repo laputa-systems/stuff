@@ -6,10 +6,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use super::lock::rewrite_lock_source;
 use super::model::CRATES_IO_SOURCE;
 use super::publish::Publisher;
 use super::render::{self, CargoUrls};
+use super::sources::{self, SourceRename};
 use super::store::Store;
 use super::wire::{self, FRAMING_SLACK};
 use super::{Limits, NativeRecord, PUBLISH_RESPONSE, Rejection, accept, integrity};
@@ -18,6 +18,10 @@ use crate::publish::PublishError;
 const MAX_HEADER_BYTES: usize = 65536;
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
+/// The index of the registry being published to. Cargo records it in the packaged manifest's
+/// `registry-index` and lock's `source` for a dependency on that registry, and a path no other
+/// source uses lets an upload name the public index there instead.
+const REGISTRY_INDEX: &str = "/registry/index/";
 /// The registry index, served again under a second path for crates.io patches. Cargo records the
 /// index URL of a patched package in the packaged lock; a URL used only by patches lets an upload's
 /// lock entries that came through one be named crates.io again without touching the others.
@@ -81,8 +85,10 @@ impl PublishServer {
         })
     }
 
-    pub fn base_url(&self) -> &str {
-        &self.base_url
+    /// The sparse index URL of the registry being published to. A packaged manifest or lock entry
+    /// naming it is stored naming the public index of that registry.
+    pub fn registry_index_url(&self) -> String {
+        index_url(&self.base_url, REGISTRY_INDEX)
     }
 
     pub fn token(&self) -> &str {
@@ -90,15 +96,15 @@ impl PublishServer {
     }
 
     /// The sparse index URL a `[patch.crates-io]` registry entry points at. It serves the same
-    /// crates as [`Self::base_url`]'s `/index/`, and a packaged lock entry naming it is stored as
-    /// a crates.io entry, the source the packaged manifest declares for the dependency.
+    /// crates as [`Self::registry_index_url`], and a packaged lock entry naming it is stored as a
+    /// crates.io entry, the source the packaged manifest declares for the dependency.
     pub fn patch_index_url(&self) -> String {
-        patch_index_url(&self.base_url)
+        index_url(&self.base_url, PATCH_INDEX)
     }
 }
 
-fn patch_index_url(base_url: &str) -> String {
-    format!("sparse+{base_url}{PATCH_INDEX}")
+fn index_url(base_url: &str, index: &str) -> String {
+    format!("sparse+{base_url}{index}")
 }
 
 impl Drop for PublishServer {
@@ -222,9 +228,10 @@ impl Request {
 }
 
 fn serve_read(stream: &mut TcpStream, context: &Context, path: &str, head: bool) -> io::Result<()> {
-    let index_path = path.strip_prefix(PATCH_INDEX).map(|rest| format!("/index/{rest}"));
-    let path = index_path.as_deref().unwrap_or(path);
-    if path == "/index/config.json" {
+    let index = [REGISTRY_INDEX, PATCH_INDEX]
+        .into_iter()
+        .find_map(|index| path.strip_prefix(index));
+    if index == Some("config.json") {
         let body = render::native_config_json(&CargoUrls::on_one_host(context.base_url.as_str()), context.auth_required);
         return if head {
             write_head(stream, 200, "application/json", body.len() as u64)?;
@@ -239,7 +246,7 @@ fn serve_read(stream: &mut TcpStream, context: &Context, path: &str, head: bool)
     {
         return serve_published_blob(stream, context, checksum, head);
     }
-    let (root, rest) = if let Some(rest) = path.strip_prefix("/index/") {
+    let (root, rest) = if let Some(rest) = index {
         (context.site_dir.join("current").join("registry"), rest)
     } else if let Some(rest) = path.strip_prefix("/blobs/") {
         (context.site_dir.join("blobs"), rest)
@@ -364,9 +371,23 @@ fn publish_upload(context: &Context, staged: &wire::StagedUpload) -> Result<(), 
     if accepted.cksum != staged.crate_sha256 {
         return Err(integrity("checksum mismatch"));
     }
-    let lock_path = format!("{}-{}/Cargo.lock", staged.body.name, staged.body.vers);
-    let patch_source = patch_index_url(&context.base_url);
-    let archive = match rewrite_lock_source(&archive, &lock_path, &patch_source, CRATES_IO_SOURCE)? {
+    let package = format!("{}-{}", staged.body.name, staged.body.vers);
+    let lock = format!("{package}/Cargo.lock");
+    let manifest = format!("{package}/Cargo.toml");
+    let patch_index = index_url(&context.base_url, PATCH_INDEX);
+    let registry_index = index_url(&context.base_url, REGISTRY_INDEX);
+    let public_index = context.urls.native_index_url();
+    let renames = [
+        SourceRename { file: &lock, key: "source", from: &patch_index, to: CRATES_IO_SOURCE },
+        SourceRename { file: &lock, key: "source", from: &registry_index, to: &public_index },
+        SourceRename {
+            file: &manifest,
+            key: "registry-index",
+            from: &registry_index,
+            to: &public_index,
+        },
+    ];
+    let archive = match sources::rename(&archive, &renames)? {
         Some(rewritten) => {
             accepted = accept(&staged.body, &rewritten)?;
             rewritten

@@ -1,0 +1,50 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -48,2 +48,2 @@
+-curl = "0.4.49"
+-curl-sys = "0.4.88"
++curl = { version = "0.4.49", default-features = false, features = ["http2"] }
++curl-sys = { version = "0.4.88", default-features = false }
+@@ -54 +54 @@
+-git2 = { version = "0.21.0", features = ["https", "ssh"] }
++git2 = { version = "0.21.0", default-features = false, features = ["ssh"] }
+@@ -300,0 +301,5 @@
++
++[patch.crates-io]
++git2-curl = { path = "cargo-patches/git2-curl" }
++libgit2-sys = { path = "cargo-patches/libgit2-sys" }
++libssh2-sys = { path = "cargo-patches/ssh2-rs/libssh2-sys" }
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1000,2 +999,0 @@
+- "openssl-probe",
+- "openssl-sys",
+@@ -1017 +1014,0 @@
+- "openssl-sys",
+@@ -1567,2 +1563,0 @@
+- "openssl-probe",
+- "openssl-sys",
+@@ -1575,2 +1569,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1f1f6fe01327a2f7a1d6ee519c14651f79530aa4d64e870f4cf672efe697bea5"
+@@ -3021,2 +3013,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "23c7391e4b9f4ffab1a624223cc1d7385ff9a678f490768add717de7ea2f4d89"
+@@ -3028 +3018,0 @@
+- "openssl-sys",
+@@ -3065,3 +3055 @@
+-version = "0.3.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c04141a07bb0c0bc461cb657808764de571702a59bc5c726c400ac9a7625e3ab"
++version = "0.3.4"
+@@ -3072 +3059,0 @@
+- "openssl-sys",
+@@ -3073,0 +3061 @@
++ "semver",
+@@ -3511,6 +3498,0 @@
+-name = "openssl-probe"
+-version = "0.1.6"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d05e27ee213611ffe7d6348b942e8f942b37114c00cc03cec254295a4a17852e"
+-
+-[[package]]

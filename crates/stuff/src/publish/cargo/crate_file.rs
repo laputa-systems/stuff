@@ -72,7 +72,8 @@ pub fn scan(
     let checksum = sha256_hex(archive);
     let prefix = format!("{name}-{version}/");
     let manifest_path = format!("{prefix}Cargo.toml");
-    let decoder = flate2::read::MultiGzDecoder::new(archive);
+    let decoder = xsh_codec::borrowed_decoder(xsh_codec::Codec::Gzip, std::io::Cursor::new(archive), 0)
+        .map_err(|error| integrity(error.to_string()))?;
     let mut tar = tar::Archive::new(decoder);
     let entries = tar
         .entries()
@@ -436,7 +437,31 @@ fn python_bytes_repr(byte: u8) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{Limits, validate_archive_path};
+    use super::{Limits, scan, validate_archive_path};
+    use std::io::Write;
+
+    #[test]
+    fn cargo_archive_scans_concatenated_gzip_and_rejects_invalid_input() {
+        let manifest = b"[package]\nname = \"example\"\nversion = \"1.0.0\"\n";
+        let mut tar = tar::Builder::new(Vec::new());
+        let mut header = tar::Header::new_gnu();
+        header.set_size(manifest.len() as u64);
+        header.set_mode(0o644);
+        header.set_cksum();
+        tar.append_data(&mut header, "example-1.0.0/Cargo.toml", &manifest[..]).unwrap();
+        let bytes = tar.into_inner().unwrap();
+        let gzip = |input: &[u8]| {
+            let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+            encoder.write_all(input).unwrap();
+            encoder.finish().unwrap()
+        };
+        let mut archive = gzip(&bytes[..128]);
+        archive.extend(gzip(&bytes[128..]));
+        let result = scan(&archive, "example", "1.0.0", &Limits::default()).unwrap();
+        assert_eq!(result.cargo_toml.as_bytes(), manifest);
+        archive[0] = 0;
+        assert!(scan(&archive, "example", "1.0.0", &Limits::default()).is_err());
+    }
 
     #[test]
     fn archive_paths_reject_traversal_and_empty_components() {
