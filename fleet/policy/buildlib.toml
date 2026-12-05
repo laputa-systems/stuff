@@ -47,6 +47,14 @@ bootstrap = true
 entrypoints = ["build.py", "buildsys/buildlib_wheel.py", "scripts/setup-dev"]
 bootstrap = true
 
+[enrolled."joshuarli/ctrs"]
+entrypoints = ["scripts/dev-tools.py", "scripts/setup-dev"]
+bootstrap = true
+
+[enrolled."joshuarli/obscura"]
+entrypoints = ["tools/setup.py"]
+bootstrap = false
+
 [exempt."joshuarli/usr"]
 reason = "Deferred: usr owns the vendored buildlib bootstrap, the linux-capsule skill, and the install surface, which need integrator review before adoption."
 reassess = "Reassess when the integrator reconciles shared bootstrap and skill ownership."
@@ -170,3 +178,11 @@ reassess = "Reassess if the fork gains its own release or acquisition tooling."
 [exempt."laputa-systems/voxl"]
 reason = "Fork whose Nix shells and cargo publish own the build, with x264 and Xorg patches applied by Nix; it is not marked fork-diverged and buildlib models no Nix target."
 reassess = "Reassess if the fork's release packaging gains shared Python build tooling."
+
+[exempt."joshuarli/iac"]
+reason = "Declarative infrastructure inventory checked by a standard-library Python validator; it acquires no release artifact or toolchain and builds nothing for buildlib to own."
+reassess = "Reassess if it gains an acquired artifact, a generated build input or a release archive."
+
+[exempt."joshuarli/nanoshop"]
+reason = "pnpm builds the TypeScript app, and its native deploy script verifies the pinned node-build and pnpm downloads inline; it has no Python tooling, release archive or lock file for buildlib to own."
+reassess = "Reassess if the deploy script's acquisition grows into a lock file or multi-step artifact build that buildlib's verified fetch replaces."
