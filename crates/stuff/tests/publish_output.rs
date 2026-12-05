@@ -176,6 +176,11 @@ fn json_reports_published_unchanged_and_conflict() {
     assert_eq!(number_field(&conflicted, "uploaded_bytes"), 0);
     assert_eq!(number_field(&conflicted, "skipped_objects"), 0);
     assert_eq!(string_list(&conflicted, "packages"), Vec::<String>::new());
+    assert_eq!(
+        text_field(&conflicted, "reason"),
+        "current changed during promotion on 4 attempts; refusing to overwrite a competing publication"
+    );
+    assert!(field(&published, "reason").is_null(), "{published:?}");
 }
 
 #[test]

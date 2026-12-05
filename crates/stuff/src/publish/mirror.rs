@@ -105,11 +105,6 @@ fn run_publication(
             cache_dir.join("artifacts"),
         ),
     };
-    if artifacts_dir.exists() {
-        std::fs::remove_dir_all(&artifacts_dir).map_err(|error| {
-            PublishError::Config(format!("could not remove {}: {error}", artifacts_dir.display()))
-        })?;
-    }
     let objects = cache_dir.join("objects");
     let pending = Transaction::begin(
         credentials,
@@ -124,6 +119,11 @@ fn run_publication(
             ..TransactionOptions::default()
         },
     )?;
+    if artifacts_dir.exists() {
+        std::fs::remove_dir_all(&artifacts_dir).map_err(|error| {
+            PublishError::Config(format!("could not remove {}: {error}", artifacts_dir.display()))
+        })?;
+    }
     let pending = if against_live {
         pending.against_live_generation()
     } else {

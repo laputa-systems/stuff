@@ -424,3 +424,33 @@ fn the_alpine_signing_key_must_be_owner_only() {
     assert!(!error.to_string().contains("PRIVATE KEY"), "{error}");
     assert_eq!(remote_keys(&fake), Vec::<String>::new());
 }
+
+#[test]
+fn a_waiting_publication_leaves_the_holders_artifacts_intact() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    let manifest = setup(work.path());
+    let environment = environment(work.path(), &fake);
+    let paths = stuff::publish::paths::Paths::from_environment(&environment);
+    let artifact = paths.cache_dir("mirror").join("artifacts").join("in-flight.tar.xz");
+    fs::create_dir_all(artifact.parent().unwrap()).unwrap();
+    fs::write(&artifact, b"uploading").unwrap();
+    let lock_path = paths.publish_lock(stuff::publish::Registry::Mirror);
+    fs::create_dir_all(lock_path.parent().unwrap()).unwrap();
+    let holder = stuff_store::FileLock::acquire_blocking(&lock_path).expect("hold the lock");
+    let acquire = acquire(work.path());
+
+    let (waited, artifact_while_waiting, outcome) = std::thread::scope(|scope| {
+        let waiter = scope.spawn(|| publish(&manifest, false, false, &environment, &acquire));
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        let waited = !waiter.is_finished();
+        let artifact_while_waiting = fs::read(&artifact).ok();
+        drop(holder);
+        (waited, artifact_while_waiting, waiter.join().expect("thread"))
+    });
+    assert!(waited, "the second publication must wait for the lock");
+    assert_eq!(artifact_while_waiting.as_deref(), Some(&b"uploading"[..]));
+    let outcome = outcome.unwrap();
+    assert_eq!(outcome.status, stuff::publish::Status::Published, "{outcome:?}");
+    assert!(!artifact.exists(), "the lock holder clears stale artifacts");
+}

@@ -46,30 +46,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Where:** docker/musl/Dockerfile; fleet/dependency-roles.toml; fleet/dependencies/; big-pile-of-zig .github/workflows/scripts/select-openssl.sh and tests/gates/linux/container-inner.sh; python-build product targets; cmake-build qualification
 - **Problem:** The fleet's products, owned images and ordinary CI must use the owner's `laputa-systems/graviola` fork rather than OpenSSL. As of 2026-12-05, the graviola musl toolchain image is merged (Stuff #235) and qualified on both architectures, and the ordinary-CI migrations listed in [the ledger](docs/evidence/stuf148-openssl-ledger.md#progress-after-the-audit) are merged. Stuff #236 published that image (`sha256:5f6f992e…`); its srv and tm canaries passed on both architectures, and all twelve consumer digest PRs are merged. Stuff #237 republished the fleet Alpine root (`[alpine_image]` `sha256:2d75a801…`) with Rustls/Graviola libcurl and wget and without mbedTLS or GnuTLS, and its ten consumers are repinned.
 - **Recommendation:** Remaining, in order:
-  1. The owner decides whether hickory-dns's BIND (`ede-dot-com`) and unbound conformance peers may keep building against `libssl-dev` inside ordinary PR CI. They are third-party reference servers whose own builds need OpenSSL, and the hickory code under test does not link it. The alternative moves those jobs to a manual reference workflow and loses per-PR coverage.
-  2. Substitute the remaining non-OpenSSL providers. AWS-LC's `aws-lc` runtime package was Cargo's libcrypto in the previous toolchain image, and the Graviola Cargo links none. xsh #66, ish #70, tansu #62 and kache #218 dropped it. It remains in crabc's two Dockerfiles, which still copy Cargo from the older toolchain image `sha256:f088acc1…`, so repin them to `[image]` first, and in cmake-build's `bootstrap.lock.json` ("Cargo Git and SSH runtime"). Then drop the `aws-lc` approval from `fleet/policy/musl-toolchain.toml`. LibreSSL remains in big-pile-of-zig's OpenSSH peer and the Asterinas tooling.
+  1. Substitute the remaining non-OpenSSL providers. AWS-LC's `aws-lc` runtime package was Cargo's libcrypto in the previous toolchain image, and the Graviola Cargo links none. xsh #66, ish #70, tansu #62 and kache #218 dropped it. It remains in crabc's two Dockerfiles, which still copy Cargo from the older toolchain image `sha256:f088acc1…`, so repin them to `[image]` first, and in cmake-build's `bootstrap.lock.json` ("Cargo Git and SSH runtime"). Then drop the `aws-lc` approval from `fleet/policy/musl-toolchain.toml`. LibreSSL remains in the Asterinas tooling.
+
+  Third-party interop peers are exempt (owner decision, 2026-12-05): a reference server the code under test talks to may keep the crypto library its own build needs, when the code under test links none and substituting it would lose interop coverage. This covers hickory-dns's BIND (`ede-dot-com`) and unbound conformance peers, which keep `libssl-dev` in ordinary PR CI, and big-pile-of-zig's OpenSSH 10.2p1 peer, which keeps LibreSSL because it is the only independent peer that negotiates AES-GCM; an OpenSSH built `--without-openssl` offers only chacha20-poly1305 and AES-CTR.
 
   Keep OpenSSL comparisons in explicit reference workflows. node-build, with the OpenSSL bundled in its Node artifact, and Tansu's pinned WebKit r2388 stay exempt. Finish when in-scope releases, owned images and ordinary CI use the graviola fork and keep their interoperability coverage.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
-
-### STUF-161 · P3 · `stuff publish --json` drops the conflict reason
-
-- **Area:** Publishing · CLI
-- **Where:** crates/stuff/src/main.rs (the `PublishError::Conflict` arm prints `output::conflict_json` and exits 3)
-- **Problem:** With `--json`, a conflicting publication prints `{"status":"conflict",...}` and nothing on stderr. Two 25-minute mirror publishes on 2026-12-05 ended this way. Rerunning without `--json` showed the reason: `remote current is '5861d62e…', expected 'f5faa805…'`, meaning another machine had become the mirror publisher.
-- **Recommendation:** Print `output::error(&error)` to stderr in the JSON conflict branch as well, or add the detail to the JSON object. Add a test that asserts the reason is reported.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-160 · P2 · A second mirror publish deletes the first one's artifacts before taking the lock
-
-- **Area:** Publishing · mirror
-- **Where:** crates/stuff/src/publish/mirror.rs `run_publication` (`remove_dir_all(&artifacts_dir)` before `Transaction::begin`); crates/stuff/src/publish/transaction.rs `acquire_lock`
-- **Problem:** `run_publication` removes the shared `<cache>/mirror/artifacts` directory before `Transaction::begin` acquires `publish.lock`. On 2026-12-05 a second `stuff publish mirror` started while the first was uploading; the first then failed with exit 4, `integrity: No such file or directory (os error 2)`, after about 20 minutes of work. Nothing was promoted.
-- **Recommendation:** Acquire the publish lock before touching any shared cache path, then clear the artifacts directory; add a test that holds the lock and asserts a second publication leaves the artifacts directory intact while it waits or fails.
-- **Fix with:** none
-- **Effort:** S
 
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
