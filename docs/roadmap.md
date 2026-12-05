@@ -11,34 +11,54 @@ This is the single plan for this repository: all current and future work, and th
   - Third-party interop peers keep their own crypto library when the code under test links none and a substitute would lose coverage: hickory's BIND and unbound peers, and big-pile-of-zig's LibreSSL OpenSSH peer.
   - FND9's donor is `chemicalpeace/expat-parity`, forked into `laputa-systems`.
   - The Hickory fork's `main` tracks upstream. The fleet consumes a `release/0.26` line built from v0.26.3 with the OpenSSL-free commits and the owned `laputa-hickory-*` package names, which are published to the Stuff Cargo registry.
-  - ctrs's damaged-xz behavior (no directory where the old decoder made an empty one) is accepted. The bzip2/xz CPU target is at most 1.15× on an idle host.
+  - ctrs's damaged-xz behavior (no directory where the old decoder made an empty one) is accepted.
+  - No benchmarking: the campaign aims for feature completion, so open slices carry no benchmark or performance-measurement acceptance.
   - `xsh-codec` stays unpublished and is consumed by git revision of a tag on XSH master.
   - The platform floor exempts upstream-tracking forks, carried upstream trees and agent-skill symlinks, each with a recorded reason.
   - Stuff keeps Node `release-0d7ecf8` as its approved Node; node-build decides about `release-e82f968`.
   - The Cargo mirror backlog may be published.
+  - nanoshop and niceforge are exempt and tagged `IGNORE`. Their checkouts are deleted on sentry, Threadripper, m1-max and lisa. Lisa's `nanoshop-native` container stays; it mounts only `/etc/nanoshop-native` and `/var/lib/nanoshop-native`.
   - Production restarts, GC, the guest reboot, tunnel and QEMU changes, and credential changes stay owner-gated.
 - **Reconciled state.**
-  - **Done since the last record:** STUF-160/161 (#238), the Worker buildlib adoption (#229 on v0.9.0 and Node 26.14.0), STUF-105–113, XSH #41 (archive boundary), #45 (kmod) and #53 (explicit DNS), llvm-prebuilt-musl #19, cmake-build #151 and #153, CI1–CI3 and CI5–CI7, PL1, and PL7 for buildlib, policy and the usr installer. OS5 is adopted through about 45 consumer Dockerfiles. Kache needs no FND3 migration: it already archives in-process with `tar` and `zstd`.
+  - **Done since the last record:** STUF-160/161 (#238), the Worker buildlib adoption (#229 on v0.9.0 and Node 26.14.0), STUF-105–113, XSH #41 (archive boundary), #45 (kmod) and #53 (explicit DNS), llvm-prebuilt-musl #19, cmake-build #151 and #153, CI1–CI3 and CI5–CI7, PL1, and PL7 for buildlib, policy and the usr installer. OS5 is adopted through about 45 consumer Dockerfiles. Kache needs no FND3 migration: it already archives in-process with `tar` and `zstd`. Also done on 2026-12-05:
+    - **Registry:** STUF-154 in #252 (`94165e26`): native Cargo publication packages registry dependencies with the public index (`<public_base_url>/current/registry/`) and rejects a loopback index on upload. STUF-157 in #255 (`e7e43311`): mypypi follows a launcher script's shebang to its ELF interpreter, and `pypi_publish` (12/12) and `pypi_first_party` (11/11) pass on x86_64 musl.
+    - **Archive (FND2, FND3):** [ctrs #30](https://github.com/joshuarli/ctrs/pull/30) (`a5578e5f`) decodes bzip2, xz and zstd in process for engine import, archive upload and client copy through `xsh-codec` `cd136a88`, with no codec child process. Stuff #228 (`d8dab01f`) decodes Cargo crate gzip through the same `xsh-codec` revision; flate2 remains only for the re-encode in `sources.rs`.
+    - **XML (FND9):** [expat-parity #1](https://github.com/laputa-systems/expat-parity/pull/1) (`d73244d4`) is the owned Rust Expat producer. `make staticlib` installs `libexpat.a`, `expat.h`, `expat_external.h` and `expat.pc` for the three floor targets. `XML_GetBuffer` takes its storage from the caller's memory suite, so the PyMem canary passes without the python-build patch. All 57 pyexpat symbols link and Miri is clean. Upstream drafts expat-parity #2–#4 wait for the owner to decide whether they go to `chemicalpeace/expat-parity`.
+    - **CI3:** #248 (`04d46f6b`) adds the `test-network-isolation` rule: 136 warnings in 83 repositories.
+    - **Owned stack:** OS4 in #251 (`09ef3f5c`): the owned-tools image build runs a whole-stack Rust smoke that the v9 image passes on amd64 and arm64. OS7 in [play #48](https://github.com/joshuarli/play/pull/48) (`88658224`): play's Linux container tests run through released ctrs on hosted `ubuntu-26.04` as a non-required job. Its first runs filed [ctrs #43](https://github.com/joshuarli/ctrs/issues/43) and [ctrs #44](https://github.com/joshuarli/ctrs/issues/44).
+    - **Platform floor:** X0 in #245 (`fd06d62d`): reasoned exemptions in `fleet/policy/platforms.toml` took the fleet from 3,802 to 1,355 `platform-support` warnings. PL4 for laputa in [laputa #14](https://github.com/laputa-systems/laputa/pull/14) (`24c52afa`): 139 to 30 findings. PL5 for the Stuff publisher in #249 (`4a7b7784`): `stuff publish npm|pypi` and `myoci` inventory enforce the floor in `crates/stuff-catalog/src/platform.rs`.
+    - **STUF-148:** [cmake-build #155](https://github.com/laputa-systems/cmake-build/pull/155) (`91c5ee43`) with Stuff #250 (`fdf2d745`): the Graviola Cargo for `nightly-2026-09-15` is published to the fleet/cargo OCI repository, and cmake-build's Linux Cargo links no AWS-LC. [asterinas #6](https://github.com/laputa-systems/asterinas/pull/6) (`193f7700`): the osdk image builds Cargo, rustup and cargo-udeps on the Graviola stack without LibreSSL, proven on x86_64 and arm64.
+    - **Fleet rules:** #256 (`d44265de`): `gha-ubuntu` and `gha-macos` skip repositories tagged `fork`. Shell-portability batch 1 took the fleet from 446 to 99 findings through mold #6, hickory-dns #5, turso #4, big-pile-of-zig #17, jaq #25 and Stuff #246. V1 `make-clean-target`: scoped, symlink-refusing clean targets merged in 12 of 13 repositories (iac #2, iphone #1, mold #3, tf #8, cargo-mutants #3, ccache #3, hickory-dns #3, leveldb-rs #1, manganese #7, millipede #2 and #4, turso #3, voxl #3, zstd-rs #8). A1 mode: release tar lines carry `--mode=0755` in ish #72, kache #219, loc #51, diff-pretty #66 and #68, e #50, srv #56, tm #64 and vault #56, so `binary-release-standard` reports no mode finding there; no release was dispatched.
+    - **Pin roll:** python-build `release-eba18a20` reached `tools.lock` in toolbox #35 (`79f1e19b`) and loc #51 (`62596eb5`).
+    - **ctrs:** #46 (`29c194f1`) enforces a single-threaded agent for clone3 and fork and a PID-safe agent take-over (CTRS-217). #47 (`a53c2518`) fixes the buildgrpc window credit (CTRS-234) and keys the gateway registry by container PID (CTRS-219).
   - **In flight:**
-    - **STUF-148:** AWS-LC removal in crabc and in cmake-build. cmake-build's locked `nightly-2026-09-15` Cargo links libcrypto, so it needs a Graviola Cargo for that nightly first. Asterinas's Cargo and cargo-udeps also need building without LibreSSL.
-    - **Archive (FND1–FND3):** the XSH gzip-only split and tag, then ctrs #30 (CPU remeasurement and repin), then Stuff #228.
+    - **STUF-148:** sweep the remaining AWS-LC consumers before removing the `aws-lc` approval from the musl toolchain policy. play's `docker/linux/Dockerfile` installs `aws-lc=5.0.0-r3`, and xsh's `Dockerfile.test` may use `aws-lc-dev`. In asterinas, apt's curl and git in the image still link OpenSSL or GnuTLS, `test/initramfs/nix/benchmark/default.nix` names LibreSSL, and the fork's Actions have not run since 2026-11-26 (STUF-150). Its osdk-final klint pin `d2a4d60` does not build on `nightly-2026-11-16` (STUF-166), and cargo-udeps builds with LTO off because the Graviola-stack `librustls.a` bundles its own Rust std (STUF-162).
     - **DNS (FND6–FND8):** the Hickory release line, packages and publication; the Smolith h12tiny resolver; ctrs requalification; XSH arm64 and post-merge test triage.
-    - **XML (FND9):** the python-build evidence lands, and the owned expat-parity fork is built.
+    - **XML (FND10):** the python-build integration of the expat-parity producer.
     - **Intl:** FND4 is now owned by node-build, steps I0–I7. Stuff tracks it and repins ctrs, nanoshop and tansu from pre-fix Node.
-    - **CI:** snapshot 2, the CI6 residual and a CI3 network-isolation rule.
-    - **Owned stack (OS):** canaries for OS1/OS6 and OS3, the OS2 selection receipt and findings, the OS4 whole-stack smoke, and the OS7 ctrs job.
-    - **Platform floor:** the X0 exemption mechanism, PL2 for pnpm and uv, PL5, PL6 deletions and the PL7 leftovers.
-    - **Registry:** STUF-154, STUF-157, the Cargo mirror backlog and STUF-135's xsh release.
+    - **CI:** snapshot 2 and the CI6 residual. CI3's `test-network-isolation` misreads cmake-build's `test-ci`, which needs a Make-level wrapper or a reasoned override.
+    - **Owned stack (OS):** canaries for OS1/OS6 and OS3, and the OS2 selection receipt and findings. Buildlib cannot install ctrs, whose releases ship zip assets and no buildlib product, so ctrs's buildlib install waits for the A1 ctrs slice.
+    - **Platform floor:**
+      - PL2 for pnpm and uv.
+      - PL4 lanes for kache, big-pile-of-zig, smolith with tf, and the small repositories. PL4 for ctrs and xsh waits for the active ctrs lanes and xsh master churn to settle. Laputa's 12 remaining `tree` findings go to PL6, and its kernel package's clang triples changed from `*-linux-gnu` to the ABI-less `*-linux` without a kernel build, so a kernel build still has to verify them.
+      - PL5 for standalone mynpm and mypypi, which follow once the Stuff CI jobs move to musl; the musl image also needs bubblewrap for the PyPI publish suites (STUF-163). A check is open that hosted glibc CI with upstream Node still installs the newly mirrored native npm packages.
+      - PL6 deletions.
+      - PL7 buildlib 0.10.0: Stuff #239 (approve the wheel, enroll ctrs and obscura, exempt iac and nanoshop, drop six stale exemptions) awaits CI. The 66 consumer fixer PRs opened before it merged starved hosted CI and had their runs cancelled at 16:04 UTC (STUF-165). After #239 merges they roll out in batches of 8, and the hand PRs stats #61, gluon #85, bun-build #1 and usr #67 follow. bun-build needs catalog tags before enrollment. Release commit `2da717c9` has no `v0.10.0` tag yet.
+    - **Fleet rules:**
+      - Shell-portability batch 2, by findings: millipede 12, usr 10, ccache 9, bctl 8, ish 7, kache 7, tinyland 6. It starts once hosted CI has drained, together with the rule fix for `[ -n "$(VAR)" ]` in a continued Makefile recipe (STUF-164).
+      - V1 `make-clean-target` for iac: lint still flags `joshuarli/iac` because its canonical checkout holds another session's uncommitted edits, so sync skipped it. Retry when that checkout is clean: `uv run repomod sync`, then `uv run repomod lint --rule make-clean-target`.
+      - A1 mode: `binary-release-standard` still reports the `--mode=0755` finding for ctrs, shck, fastermod, fz and xsh.
+    - **Pin roll:** ffmpeg-build #99 (python-build pin and the buildlib 0.10.0 pin) waits for the PL7 rollout. FFB-8's ffmpeg-build #100 (va-libraries mutation scope, 94 mutants killed on amd64, arm64 and `xcode-27`) waits for its three mutation matrices.
+    - **ctrs:** all four hosts run release `02e67a18` (the CTRS-222/228 stall fix). Threadripper moved from `db14ef92` at 15:42 UTC and lisa at 15:48 UTC on 2026-12-05; the previous binaries are in `/usr/local/libexec/ctrs.previous` on both Linux hosts. Release qualification found `02e67a18` not qualified: after any start that fails after network setup, CTRS-219 leaves "network is unreachable" sticky. #47 fixes CTRS-219, and the fix release waits for main CI at `29c194f1`.
+    - **Registry:** the Cargo mirror backlog.
   - **Next, after their prerequisites:**
-    - Stuff #228, once the `xsh-codec` tag exists.
-    - PL4 per-repository trimming, once X0 lands.
-    - FND10 python-build and FND11 cmake-build integrations, once the Expat producer exists.
+    - FND11 cmake-build integration, once FND10 qualifies.
     - A fresh STUF-148 fleet audit.
     - NM7 and NS4 read-only observation on Threadripper.
     - A rerun of the combined fleet qualification.
 - **Blocked.**
   - **Owner-gated:** NM7 GC resume, NM8/STUF-147 live cutover and guest reboot, STUF-133/134/75, and STUF-136 (an 80 GiB macOS runner).
-  - **External:** FND5 waits on node-build I4 and Manganese H07. STUF-91's bctl VM acceptance needs a smolvm runtime and a Chromium-built Hydrogen image.
+  - **External:** FND5 waits on node-build I4 and Manganese H07. STUF-91's bctl VM acceptance needs a smolvm runtime and a Chromium-built Hydrogen image. STUF-135's xsh release needs one xsh master tip with green Test and Lint; owner commits land about every 10 minutes and the runners queue. Then run `uv run repomod release --repo laputa-systems/xsh`.
 - **Python and CMake producer pins.** python-build `release-eba18a204a0a33a6470be0469390eb7ff3583eeb` CPython: x86_64 musl `cd45df11…`, aarch64 musl `440a1906…`, aarch64 Darwin `1afacadb…`. owned-tools v9 index `sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e`. cmake-build archives: x86_64 `754720a0…`, aarch64 `d1e3d8dc…`. The full qualification record is in `git show 505ebb33:docs/roadmap.md`.
 - **April Cargo.** Laputa #8 pins the Graviola Cargo component and curl companion for `nightly-2026-04-20` by blob digest from `fleet/cargo`.
 
@@ -84,7 +104,7 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | OS2 | Owned stack integration | `laputa-systems/buildlib` `setup`, `repomod/rules/`, `fleet/policy/` | None | buildlib `setup` puts locked tools ahead of runner-preinstalled ones and records the selected path; a repomod rule reports a workflow that runs an owned-producer tool (git, cmake, python, node, clang and the like) without locking it, and the fleet's existing findings are listed or fixed |
 | OS3 | Owned stack integration | `laputa-systems/buildlib` CLI and docs | OS2 | One documented buildlib command materializes a repository's `.github/tools.lock.json` locally on macOS and Linux, so `make test` runs on the same tool versions as CI; a consumer's `scripts/setup-dev` uses it |
 | OS4 | Owned stack integration | `docker/owned-tools/`, stuff CI | OS1 | Publishing the owned-tools image runs a whole-stack smoke test: a real Rust project builds and tests through kache with owned git, LLVM and mold inside the image, and a failure blocks the image's approval |
-| CI6 | CI optimization | `joshuarli/kache` setup action (or buildlib `setup` with `tools: kache`), `repomod/rules/`, consumer workflows through `repomod fix` | CI3 | One reusable action restores and saves a kache store keyed by `Cargo.lock`, `rust-toolchain.toml` and target, and proves it was written; a CI3 rule reports a job that compiles Rust or C/C++ without a persisted compile cache; the fleet's findings (38 of 62 Rust repositories had none on 2026-11-30) reach zero through `fix`, each change measured in `repomod ci rank` |
+| CI6 | CI optimization | `joshuarli/kache` setup action (or buildlib `setup` with `tools: kache`), `repomod/rules/`, consumer workflows through `repomod fix` | CI3 | One reusable action restores and saves a kache store keyed by `Cargo.lock`, `rust-toolchain.toml` and target, and proves it was written; a CI3 rule reports a job that compiles Rust or C/C++ without a persisted compile cache; the fleet's findings (38 of 62 Rust repositories had none on 2026-11-30) reach zero through `fix` |
 | CI7 | CI optimization | `repomod/ci.py`, `repomod/cmd/ci.py` | CI1 | `repomod ci rank` separates flaky commits (a failed run that passed on rerun of the same SHA) from real failures and ranks repositories by flake rate as well as speed; CI5's gate uses it so a flaky regression is not reported as a slow one |
 | OS5 | Owned stack integration | `docker/owned-tools/`, consumer Linux CI workflows | OS4 | Linux CI jobs that build their own toolchain image start from the owned-tools image pulled by digest; a consumer's image build step shrinks to its own layers, and an image change is qualified by those consumers' CI |
 | OS6 | Owned stack integration | `fleet/upgrades.toml` canaries, `docs/stack.md` | OS1 | Every loop in [the stack](stack.md#how-the-loops-close) names its canary and the CI job that closes it; the missing ones are declared or recorded as gaps: kache → Chromium/bctl, zig-build → tf, ffmpeg-build → play, graviola → python-build, and mold's consumers |
@@ -100,7 +120,7 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | FND9 | Shared in-process foundations | Owned Rust Expat producer and C API | Pin Python and CMake's required ABI/behavior | One donor is selected and owned; required ABI, static musl linkage and parser behavior pass qualification with source and feature provenance on supported targets |
 | FND10 | Shared in-process foundations | python-build XML modules | FND9 | The shipped Python selects Rust Expat and passes its XML consumers, streaming/callback/resource-limit cases and native target execution; the replaced C implementation is absent from the product |
 | FND11 | Shared in-process foundations | cmake-build Expat integration | FND10 | CMake, CPack and CTest select the same owned producer through qualified linkage and pass their XML operations; bundled/private symbol behavior and the removed C implementation are verified |
-| V1 | Fleet verification | Selected repository's tests, benchmarks, typing and cleanup | Inspect current source and applicable evidence; use its supported runner | Repository's Change test, named benchmark, configured type checker and cleanup probe below |
+| V1 | Fleet verification | Selected repository's tests, typing and cleanup | Inspect current source and applicable evidence; use its supported runner | Repository's Change test, configured type checker and cleanup probe below |
 | F4 | Dependency friction | `repomod/`, `fleet/`, producer and consumer release inputs | Inventory each release hand-off; preserve registry holds | One documented release command reaches consumer lockfiles; `uv run repomod lint --include-private --rule audit-upgrades` |
 | STUF-89 | Owned-tool maintenance | `fleet/policy/owned-tools.toml`, shadowdriver's `ig` and [TODO.md](../TODO.md) | Recheck shadowdriver's hold and its `ig` checkout | `uv run repomod tools coverage` has no ordinary gaps (met); `ig` is declared with built help tests |
 | A1 | Release archives | Producer release definitions and consumer installer pins | Consumers accept tar.xz before producers switch; verify held checkouts and current release state | `uv run repomod lint --rule release-archive-format --rule binary-release-standard`; verify downloaded archive and checksums per release |
@@ -257,9 +277,7 @@ Do:
 3. Add a fixer that inserts the two steps, following [policy development](policy-development.md) for validated file plans.
 4. Roll out with `uv run repomod fix --rule compile-cache --repo OWNER/REPO`, five repositories at a time, slowest first by `repomod ci rank`.
    - Skip kache and ctrs.
-   - For each pull request, do the cold and warm measurement above, and paste the before and after table into the pull request body.
-   - If a repository's warm run is not faster, stop its rollout and diagnose before continuing.
-5. Done when `uv run repomod lint --rule compile-cache` has no unexempted findings and Status records the fleet's change in `repomod ci rank`.
+5. Done when `uv run repomod lint --rule compile-cache` has no unexempted findings.
 
 ### Step 4: the other CI slices
 
@@ -501,8 +519,8 @@ rolling its pin to consumers.
     prove its linked implementation. Run unchanged pyexpat, ElementTree, SAX, plist and XML-RPC
     suites plus targeted chunk-boundary, encoding, namespace, reentrant-callback, stop/resume,
     reset, error-position and resource-limit cases. Preserve caller control over external-entity
-    I/O. Execute the shipped interpreter on its supported targets, compare workload time and
-    peak memory, and remove C Expat from the migrated product.
+    I/O. Execute the shipped interpreter on its supported targets and remove C Expat from the
+    migrated product.
 11. **FND11, reuse through CMake.** Integrate the same producer through CMake's external Expat
     build option, accounting for bundled/private symbols and the exact linked artifacts. Qualify
     actual CMake, CPack and CTest XML operations on supported targets, including streaming and
@@ -528,7 +546,7 @@ No new blanket subprocess lint or automatic library migration is claimed by this
 
 ### Goal and state
 
-Qualify the catalog's test, benchmark, typing and cleanup boundaries. The baseline audit covered 72 managed repositories at `407249c6c`, including private repositories and excluding `zzz`. The catalog may have changed since. Declarations and strict-profile checks do not establish execution or a full type audit. [Audit](evidence/fleet-audit.md) and [recorded results](evidence/fleet-verification-results.md) identify per-repository gaps and revisions.
+Qualify the catalog's test, typing and cleanup boundaries. The baseline audit covered 72 managed repositories at `407249c6c`, including private repositories and excluding `zzz`. The catalog may have changed since. Declarations and strict-profile checks do not establish execution or a full type audit. [Audit](evidence/fleet-audit.md) and [recorded results](evidence/fleet-verification-results.md) identify per-repository gaps and revisions.
 
 ### Decisions
 
@@ -542,10 +560,9 @@ All 72 audited defaults declared `make test` and `make clean`; 39 had a root ben
 
 1. Inspect the current checkout, guidance and applicable evidence; record the exact revision.
 2. Run native Change tests, with Full manual. Prove empty selection, required skip and timeout cannot be mistaken for completion. Keep coverage until a stronger test catches the same defect.
-3. Check representative benchmark selection, preflight and completion of one named Change workload. Record host and service prerequisites. Qualify timing comparisons separately under the performance rules.
-4. Run the configured type checker on audited boundaries. Record a bad program it rejects or an unchecked assertion removed. Retain the existing typing profile.
-5. In a disposable checkout, create an owned output, a nested fixture of the same basename, a `.work` sentinel and an external target specified through the build environment. Run `make clean` twice: only the owned output disappears. Replace the output path with a symlink to the external target and verify refusal.
-6. Follow default-branch rules before pushing. Record local and hosted checks independently, and continue local work when hosted evidence is blocked.
+3. Run the configured type checker on audited boundaries. Record a bad program it rejects or an unchecked assertion removed. Retain the existing typing profile.
+4. In a disposable checkout, create an owned output, a nested fixture of the same basename, a `.work` sentinel and an external target specified through the build environment. Run `make clean` twice: only the owned output disappears. Replace the output path with a symlink to the external target and verify refusal.
+5. Follow default-branch rules before pushing. Record local and hosted checks independently, and continue local work when hosted evidence is blocked.
 
 The baseline policy check is `uv run repomod lint --include-private --rule make-clean-target --rule gha-test-workflow --rule strict-typing-profile`.
 
@@ -555,7 +572,7 @@ Use each repository's documented runner, fixtures and services. Private hosted j
 
 ### Execution boundary and non-goals
 
-Do not claim a benchmark from preflight or a dry run, or typing coverage from a declaration. Keep Full workloads manual and avoid changing unrelated repository policy.
+Do not claim typing coverage from a declaration. Keep Full workloads manual and avoid changing unrelated repository policy.
 
 ### Reference
 
