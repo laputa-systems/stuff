@@ -5,6 +5,7 @@ pub mod html;
 pub mod identity;
 pub mod llms;
 pub mod model;
+pub mod platform;
 mod ui;
 pub mod version;
 
