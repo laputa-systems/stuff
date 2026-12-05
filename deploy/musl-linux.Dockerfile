@@ -42,6 +42,23 @@ RUN set -eu; \
     rm /tmp/uv.tar.gz; \
     uv --version
 
+# oras, at the version `stuff publish oci --image` requires (myoci ORAS_VERSION), from its static
+# Linux release, so deploy/test-oci-publish.sh can exercise that mode. No owned producer ships it.
+ARG ORAS_VERSION=1.3.6
+ARG ORAS_AMD64_SHA256=66fb0ad7206f3f6fa77ed5b552049d364ccf4b50b1684554f731f76302b52ca0
+ARG ORAS_ARM64_SHA256=b84269e78dfc2d5329a4aab373da3200de95e6c138338cf6c66c10c0a3f248c1
+RUN set -eu; \
+    case "$(uname -m)" in \
+      x86_64) arch=amd64; sum=$ORAS_AMD64_SHA256 ;; \
+      aarch64) arch=arm64; sum=$ORAS_ARM64_SHA256 ;; \
+      *) echo "unsupported architecture $(uname -m)" >&2; exit 1 ;; \
+    esac; \
+    curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/oras.tar.gz "https://github.com/oras-project/oras/releases/download/v$ORAS_VERSION/oras_${ORAS_VERSION}_linux_$arch.tar.gz"; \
+    echo "$sum  /tmp/oras.tar.gz" | sha256sum -c -; \
+    tar -xzf /tmp/oras.tar.gz -C /usr/local/bin oras; \
+    rm /tmp/oras.tar.gz; \
+    oras version
+
 # Owned musl Node from node-build, installed by buildlib at the revision CI pins, from the release
 # .github/tools.lock.json records. node-build ships no npm.
 ADD --checksum=sha256:db45928083b2b570bcace836bbcbe7d9ea75f9f91e01104a31137d849df7e5dc https://codeload.github.com/laputa-systems/buildlib/tar.gz/2da717c9157b9312f88972fd944c1f1f2a59d6af /tmp/buildlib.tar.gz

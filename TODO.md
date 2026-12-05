@@ -329,15 +329,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: choose the OCI mirror seed and approve its R2 storage
 
-### STUF-187 · P3 · make test-oci-publish fails its mirror state verification in the musl Linux image
-
-- **Area:** registries · OCI publication · offline tests
-- **Where:** deploy/test-oci-publish.sh (mirror-published state check); crates/stuff/src/publish/oci.rs
-- **Problem:** deploy/test-linux.sh deploy/test-oci-publish.sh exits 1 on amd64 (threadripper) and arm64 (m1-max) with 'myoci: integrity: blob sha256:120ab4e8b5d4dfbdda6b6ccd16c9e4320530c08b35463b414e411fb76d9e30c9 is missing at .work/oci-publish/mirror/state/oci/state/blobs/sha256/...' then 'FAIL: the mirror-published state does not verify'. It fails the same way at origin/main 8f17548e on arm64, and no CI job runs the target, so the regression went unnoticed.
-- **Recommendation:** Run the target on a host toolchain at origin/main to tell an image difference from a regression, then check whether the mirror publication's reconciliation (which never downloads live blobs) left the state without a blob the verification still requires; fix the cause and keep the verification.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-179 · P4 · A container-created mkdir -m 0300 directory on a ctrs virtiofs bind fails its next lookup with EACCES
 
 - **Area:** ctrs · virtiofs

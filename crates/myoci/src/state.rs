@@ -13,6 +13,10 @@ pub const STATE_LOCK_NAME: &str = ".state.lock";
 pub const MIRROR_TRANSACTION_DIR: &str = ".mirror-transaction";
 pub const MIRROR_STAGED_DIR: &str = "staged";
 pub const MIRROR_MARKER: &str = "committed";
+/// The blobs a publisher declared held only in the registry's blob store,
+/// written beside `blobs.json` so the state stays verifiable on its own.
+pub const REMOTE_BLOBS_NAME: &str = "remote-blobs.json";
+pub const REMOTE_BLOBS_SCHEMA_VERSION: u32 = 1;
 
 #[derive(Debug, Clone)]
 pub struct State {
@@ -36,6 +40,52 @@ impl State {
     pub fn with_remote_blobs(mut self, remote: FxHashMap<Digest, u64>) -> Self {
         self.remote_blobs = std::sync::Arc::new(remote);
         self
+    }
+
+    /// Records the declared remote-held blobs in the state directory, so a
+    /// later `myoci verify` of this state accounts for the blobs it lists
+    /// without their bytes. An empty declaration removes the record.
+    pub fn persist_remote_blobs(&self) -> Result<()> {
+        let path = self.remote_blobs_path();
+        if self.remote_blobs.is_empty() {
+            return match std::fs::remove_file(&path) {
+                Ok(()) => Ok(()),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+                Err(error) => Err(Error::Operation(format!("could not remove {}: {error}", path.display()))),
+            };
+        }
+        let mut entries: Vec<(&Digest, &u64)> = self.remote_blobs.iter().collect();
+        entries.sort_unstable();
+        let mut text = format!("{{\"schemaVersion\":{REMOTE_BLOBS_SCHEMA_VERSION},\"blobs\":{{");
+        for (index, (digest, size)) in entries.into_iter().enumerate() {
+            if index > 0 {
+                text.push(',');
+            }
+            text.push_str(&format!("\"{digest}\":{size}"));
+        }
+        text.push_str("}}\n");
+        stuff_store::write_file_durable(&path, text.as_bytes())?;
+        Ok(())
+    }
+
+    /// Loads the remote-held blob declaration a publisher persisted in this
+    /// state, if any. A state without one declares no remote blobs.
+    pub fn with_persisted_remote_blobs(self) -> Result<Self> {
+        let path = self.remote_blobs_path();
+        let text = match std::fs::read_to_string(&path) {
+            Ok(text) => text,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(self),
+            Err(error) => {
+                return Err(Error::Operation(format!("could not read {}: {error}", path.display())))
+            }
+        };
+        let remote = parse_remote_blobs(&text)
+            .map_err(|reason| Error::Integrity(format!("{}: {reason}", path.display())))?;
+        Ok(self.with_remote_blobs(remote))
+    }
+
+    fn remote_blobs_path(&self) -> PathBuf {
+        self.root.join(REMOTE_BLOBS_NAME)
     }
 
     /// The verified size of a blob held only remotely, if it is declared so.
@@ -432,4 +482,25 @@ fn collect_repository_files(
         }
     }
     Ok(())
+}
+
+/// Parses `remote-blobs.json`: `{"schemaVersion":1,"blobs":{"sha256:<hex>":<size>}}`.
+fn parse_remote_blobs(text: &str) -> std::result::Result<FxHashMap<Digest, u64>, String> {
+    let value: deser_value::Value =
+        deser_json::from_str(text).map_err(|error| format!("not valid JSON: {error}"))?;
+    let map = value.as_map().ok_or("must be an object")?;
+    match map.get("schemaVersion").and_then(|value| value.as_u64()) {
+        Some(schema) if schema == u64::from(REMOTE_BLOBS_SCHEMA_VERSION) => {}
+        Some(other) => return Err(format!("unsupported schemaVersion {other}")),
+        None => return Err("schemaVersion is required".to_string()),
+    }
+    let blobs = map.get("blobs").and_then(|value| value.as_map()).ok_or("blobs must be an object")?;
+    let mut out = FxHashMap::default();
+    for (key, size) in blobs.iter() {
+        let key = key.as_str().ok_or("blobs keys must be digests")?;
+        let digest = Digest::parse(key).map_err(|error| format!("blobs key {key}: {}", error.message))?;
+        let size = size.as_u64().ok_or_else(|| format!("blobs.{key} must be a size in bytes"))?;
+        out.insert(digest, size);
+    }
+    Ok(out)
 }

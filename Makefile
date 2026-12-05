@@ -1,4 +1,4 @@
-.PHONY: help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-mycrates test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish oci-bench test-r2-multipart fleet-ingest test-mypypi-native test-mypypi-linux-native test-smoke-linux pipecheck-linux
+.PHONY: help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-mycrates test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish test-oci-publish-linux oci-bench test-r2-multipart fleet-ingest test-mypypi-native test-mypypi-linux-native test-smoke-linux pipecheck-linux
 
 help: ## Show this help
 	@grep -E '^[a-z-]+: ## ' $(MAKEFILE_LIST) | sort | awk -F': ## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -263,6 +263,9 @@ test-r2: ## Check S3 uploads, multipart SigV4, pull, gc, and pagination without 
 
 test-oci-publish: ## Check stuff OCI publication, blob GC, rollback, and adoption against a fake S3 endpoint
 	deploy/test-oci-publish.sh
+
+test-oci-publish-linux: ## Run test-oci-publish inside the musl Linux image
+	deploy/test-linux.sh deploy/test-oci-publish.sh
 
 test-store-copy: ## Check the resumable bucket copy and verification against two fake S3 endpoints
 	@mkdir -p .work/tmp

@@ -71,6 +71,46 @@ fn declared_remote_blobs_are_adopted_verified_and_published_without_their_bytes(
     // The same state without the declaration refuses to verify.
     let bare = State::new(work.path().join("state"));
     assert!(myoci::verify::verify_state(&bare).is_err());
+
+    // Persisted, the declaration travels with the state and verifies it alone.
+    state.persist_remote_blobs().unwrap();
+    let reopened = State::new(work.path().join("state")).with_persisted_remote_blobs().unwrap();
+    let summary = myoci::verify::verify_state(&reopened).unwrap();
+    assert_eq!((summary.blobs, summary.remote_blobs), (6, 6));
+}
+
+#[test]
+fn a_persisted_declaration_round_trips_and_a_malformed_one_is_refused() {
+    let work = tempfile::tempdir().unwrap();
+    let (origin, _) = published_site(work.path());
+    let sizes = myoci::publish::generation_blob_sizes(&origin).unwrap();
+    let root = work.path().join("state");
+    std::fs::create_dir_all(&root).unwrap();
+    let record = root.join(myoci::state::REMOTE_BLOBS_NAME);
+
+    State::new(root.clone()).with_remote_blobs(sizes.clone()).persist_remote_blobs().unwrap();
+    let reopened = State::new(root.clone()).with_persisted_remote_blobs().unwrap();
+    for (digest, size) in &sizes {
+        assert_eq!(reopened.remote_blob_size(digest), Some(*size));
+    }
+
+    // An empty declaration removes the record rather than leaving a stale one.
+    State::new(root.clone()).persist_remote_blobs().unwrap();
+    assert!(!record.exists());
+    let absent = State::new(root.clone()).with_persisted_remote_blobs().unwrap();
+    assert_eq!(absent.remote_blob_size(sizes.keys().next().unwrap()), None);
+
+    for malformed in [
+        "not json",
+        "{\"blobs\":{}}",
+        "{\"schemaVersion\":2,\"blobs\":{}}",
+        "{\"schemaVersion\":1,\"blobs\":{\"sha256:zz\":1}}",
+        "{\"schemaVersion\":1,\"blobs\":{\"sha256:0000000000000000000000000000000000000000000000000000000000000000\":\"1\"}}",
+    ] {
+        std::fs::write(&record, malformed).unwrap();
+        let error = State::new(root.clone()).with_persisted_remote_blobs().unwrap_err();
+        assert!(matches!(error, myoci::Error::Integrity(_)), "{malformed}: {error}");
+    }
 }
 
 #[test]

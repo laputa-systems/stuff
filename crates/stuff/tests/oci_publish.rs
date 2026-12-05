@@ -332,6 +332,17 @@ fn the_mirror_mode_publishes_with_provenance_and_replays_unchanged() {
         0,
         "the mirror fetched layers the registry already stores"
     );
+    // The sparse state records which blobs it lists without their bytes, so it
+    // verifies on its own, as `myoci verify --state-dir` checks it.
+    let declared = myoci::state::State::new(paths.state_dir.clone())
+        .with_persisted_remote_blobs()
+        .expect("read the remote blob declaration");
+    let summary = myoci::verify::verify_state(&declared).expect("the sparse mirror state does not verify");
+    assert_eq!(summary.remote_blobs, summary.blobs, "{summary:?}");
+    assert!(
+        myoci::verify::verify_state(&myoci::state::State::new(paths.state_dir.clone())).is_err(),
+        "a sparse state verified without its declaration"
+    );
 }
 
 #[test]
