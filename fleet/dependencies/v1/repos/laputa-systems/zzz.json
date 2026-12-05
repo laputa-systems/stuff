@@ -1,10 +1,22 @@
 {
  "components": [
   {
-   "display_name": "zig-x86_64-linux-0.17.1.tar.xz",
+   "display_name": "zig-0.17.1-aarch64-apple-darwin.tar.xz",
    "ecosystem": "artifact",
-   "name": "zig-x86_64-linux-0.17.1.tar.xz",
-   "purl": "pkg:artifact/zig-x86_64-linux-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-x86_64-linux-0.17.1.tar.xz"
+   "name": "zig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "zig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "zig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz"
   },
   {
    "display_name": "ZZZ",
@@ -23,12 +35,6 @@
    "ecosystem": "command",
    "name": "cmp",
    "purl": "pkg:command/cmp"
-  },
-  {
-   "display_name": "curl",
-   "ecosystem": "command",
-   "name": "curl",
-   "purl": "pkg:command/curl"
   },
   {
    "display_name": "echo",
@@ -115,12 +121,6 @@
    "purl": "pkg:command/sort"
   },
   {
-   "display_name": "tar",
-   "ecosystem": "command",
-   "name": "tar",
-   "purl": "pkg:command/tar"
-  },
-  {
    "display_name": "test",
    "ecosystem": "command",
    "name": "test",
@@ -145,12 +145,6 @@
    "purl": "pkg:command/zzz-help"
   },
   {
-   "display_name": "actions/cache",
-   "ecosystem": "github",
-   "name": "actions/cache",
-   "purl": "pkg:github/actions/cache"
-  },
-  {
    "display_name": "actions/checkout",
    "ecosystem": "github",
    "name": "actions/checkout",
@@ -167,81 +161,15 @@
    "ecosystem": "github",
    "name": "actions/upload-artifact",
    "purl": "pkg:github/actions/upload-artifact"
+  },
+  {
+   "display_name": "laputa-systems/buildlib",
+   "ecosystem": "github",
+   "name": "laputa-systems/buildlib",
+   "purl": "pkg:github/laputa-systems/buildlib#setup"
   }
  ],
  "edges": [
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "jobs.ci.steps[1].run",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "ci",
-   "source_kind": "url",
-   "to": "pkg:artifact/zig-x86_64-linux-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-x86_64-linux-0.17.1.tar.xz#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "jobs.lint.steps[1].run",
-     "path": ".github/workflows/lint.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "ci",
-   "source_kind": "url",
-   "to": "pkg:artifact/zig-x86_64-linux-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-x86_64-linux-0.17.1.tar.xz#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "jobs.build.steps[2].run",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "ci",
-   "source_kind": "url",
-   "to": "pkg:artifact/zig-x86_64-linux-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-x86_64-linux-0.17.1.tar.xz#"
-  },
-  {
-   "condition": null,
-   "constraint": "v6.1.0",
-   "evidence": [
-    {
-     "locator": "jobs.build.steps[1].uses",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#"
-  },
   {
    "condition": null,
    "constraint": "v7.0.1",
@@ -337,7 +265,7 @@
    "constraint": "v7.0.2",
    "evidence": [
     {
-     "locator": "jobs.build.steps[7].uses",
+     "locator": "jobs.build.steps[5].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -349,19 +277,131 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.ci.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[1].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[1].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.zig.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ade95c09fc7219f07bd263d99cd4090c29b95c9f141dede6426989949e6a9618d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.zig.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A263b3f16a3625a3dcd676424bfebfe12a6b3ef41dd192a44f520c69cc02b5641&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.zig.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aad95fc0936d90300fbedd1f58afc65ff58bc1a51b14b15dc5e9354eacf4ad335&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-x86_64-unknown-linux-musl.tar.xz#tool"
   }
  ],
  "inputs": [
   {
-   "blob": "fc43720cc3dcf841bb344786a87dd5fdb8cb03de",
+   "blob": "9e202f3d86109ac4a50b0f8961c31de5b82aa3b1",
+   "path": ".github/tools.lock.json"
+  },
+  {
+   "blob": "fb033a618ce34130d39b195d4ce842a8ec8e9a66",
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "0f236de55e19740500c1628564d30f6eebac0e5c",
+   "blob": "a41d48fa381681c45e00febbbe6221c9fefe8b33",
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "cccc13057eb70bf61bb67869388c75e901e9c8ba",
+   "blob": "554e70c860f555b3f788c3081d77e98328cd964b",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -373,20 +413,46 @@
    "path": "Makefile"
   }
  ],
- "inputs_fingerprint": "559309cb834b4f646e80bcce307c3418eda5698936d02363fdd92a7cc60f7e6e",
+ "inputs_fingerprint": "7460387c0ef1d324770f0d27885b1936ac119d2890e81f6ff5ac60b0e2ad07eb",
  "instances": [
   {
-   "commit": null,
-   "component": "pkg:artifact/zig-x86_64-linux-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-x86_64-linux-0.17.1.tar.xz",
-   "context": "",
+   "commit": "9572e4f3f4438a9abb2a97fb33c78e8488ad1e25",
+   "component": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=zig;target=aarch64-apple-darwin",
    "first_party": false,
-   "id": "pkg:artifact/zig-x86_64-linux-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-x86_64-linux-0.17.1.tar.xz#",
-   "purl": "pkg:artifact/zig-x86_64-linux-0.17.1.tar.xz?download_url=https%3A%2F%2Fziglang.org%2Fdownload%2F0.17.1%2Fzig-x86_64-linux-0.17.1.tar.xz",
+   "id": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ade95c09fc7219f07bd263d99cd4090c29b95c9f141dede6426989949e6a9618d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ade95c09fc7219f07bd263d99cd4090c29b95c9f141dede6426989949e6a9618d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-apple-darwin.tar.xz",
    "registry_url": null,
-   "repository_url": null,
+   "repository_url": "https://github.com/laputa-systems/zig-build",
    "source_kind": "url",
    "vcs_url": null,
-   "version": null
+   "version": "0.17.1"
+  },
+  {
+   "commit": "9572e4f3f4438a9abb2a97fb33c78e8488ad1e25",
+   "component": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=zig;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A263b3f16a3625a3dcd676424bfebfe12a6b3ef41dd192a44f520c69cc02b5641&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A263b3f16a3625a3dcd676424bfebfe12a6b3ef41dd192a44f520c69cc02b5641&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/zig-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.17.1"
+  },
+  {
+   "commit": "9572e4f3f4438a9abb2a97fb33c78e8488ad1e25",
+   "component": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=zig;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aad95fc0936d90300fbedd1f58afc65ff58bc1a51b14b15dc5e9354eacf4ad335&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aad95fc0936d90300fbedd1f58afc65ff58bc1a51b14b15dc5e9354eacf4ad335&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/zig-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.17.1"
   },
   {
    "commit": null,
@@ -421,19 +487,6 @@
    "first_party": false,
    "id": "pkg:command/cmp#makefile",
    "purl": "pkg:command/cmp",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/curl",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/curl#workflow",
-   "purl": "pkg:command/curl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -663,19 +716,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/tar",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/tar#workflow",
-   "purl": "pkg:command/tar",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/test",
    "context": "makefile",
    "first_party": false,
@@ -753,19 +793,6 @@
    "version": null
   },
   {
-   "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
-   "component": "pkg:github/actions/cache",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#",
-   "purl": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "git",
-   "vcs_url": "https://github.com/actions/cache",
-   "version": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
-  },
-  {
    "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
    "component": "pkg:github/actions/checkout",
    "context": "",
@@ -803,6 +830,19 @@
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/upload-artifact",
    "version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+  },
+  {
+   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "component": "pkg:github/laputa-systems/buildlib#setup",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/laputa-systems/buildlib",
+   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
   }
  ],
  "issues": [],
@@ -811,6 +851,11 @@
    "directory": ".",
    "ecosystem": "generic",
    "id": ".:repo"
+  },
+  {
+   "directory": ".github",
+   "ecosystem": "generic",
+   "id": ".github:repo"
   }
  ],
  "repository": "laputa-systems/zzz",

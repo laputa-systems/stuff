@@ -79,6 +79,12 @@
    "purl": "pkg:artifact/certifi-2026.10.23.tar.gz"
   },
   {
+   "display_name": "community",
+   "ecosystem": "artifact",
+   "name": "community",
+   "purl": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity"
+  },
+  {
    "display_name": "cpython-3.14.6+20260610-aarch64-apple-darwin-install_only.tar.gz",
    "ecosystem": "artifact",
    "name": "cpython-3.14.6+20260610-aarch64-apple-darwin-install_only.tar.gz",
@@ -125,6 +131,12 @@
    "ecosystem": "artifact",
    "name": "libuuid-1.0.3.tar.gz",
    "purl": "pkg:artifact/libuuid-1.0.3.tar.gz"
+  },
+  {
+   "display_name": "main",
+   "ecosystem": "artifact",
+   "name": "main",
+   "purl": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain"
   },
   {
    "display_name": "mpdecimal-4.0.0.tar.gz",
@@ -725,6 +737,12 @@
    "ecosystem": "cargo",
    "name": "graviola",
    "purl": "pkg:cargo/graviola"
+  },
+  {
+   "display_name": "graviola",
+   "ecosystem": "cargo",
+   "name": "graviola",
+   "purl": "pkg:cargo/graviola?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgraviola"
   },
   {
    "display_name": "hashbrown",
@@ -2389,6 +2407,12 @@
    "purl": "pkg:command/name.stdout"
   },
   {
+   "display_name": "node",
+   "ecosystem": "command",
+   "name": "node",
+   "purl": "pkg:command/node"
+  },
+  {
    "display_name": "open",
    "ecosystem": "command",
    "name": "open",
@@ -2713,6 +2737,12 @@
    "purl": "pkg:docker/alpine?digest=sha256%3Af59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf"
   },
   {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+  },
+  {
    "display_name": "ubuntu",
    "ecosystem": "docker",
    "name": "ubuntu",
@@ -2735,6 +2765,12 @@
    "ecosystem": "github",
    "name": "actions/download-artifact",
    "purl": "pkg:github/actions/download-artifact"
+  },
+  {
+   "display_name": "actions/github-script",
+   "ecosystem": "github",
+   "name": "actions/github-script",
+   "purl": "pkg:github/actions/github-script"
   },
   {
    "display_name": "actions/setup-python",
@@ -3421,12 +3457,6 @@
    "purl": "pkg:system/apt/dpkg-dev"
   },
   {
-   "display_name": "apt/git",
-   "ecosystem": "system",
-   "name": "apt/git",
-   "purl": "pkg:system/apt/git"
-  },
-  {
    "display_name": "apt/make",
    "ecosystem": "system",
    "name": "apt/make",
@@ -3810,7 +3840,7 @@
    "evidence": [
     {
      "locator": "jobs.build-macos.steps[5].run",
-     "path": ".github/workflows/release.yml"
+     "path": ".github/workflows/reference-qualification.yml"
     }
    ],
    "from": ".:repo",
@@ -3936,7 +3966,7 @@
    "evidence": [
     {
      "locator": "jobs.build-macos.steps[3].uses",
-     "path": ".github/workflows/release.yml"
+     "path": ".github/workflows/reference-qualification.yml"
     }
    ],
    "from": ".:repo",
@@ -3954,7 +3984,7 @@
    "evidence": [
     {
      "locator": "jobs.build-linux.steps[3].uses",
-     "path": ".github/workflows/release.yml"
+     "path": ".github/workflows/reference-qualification.yml"
     }
    ],
    "from": ".:repo",
@@ -4007,6 +4037,60 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
+     "locator": "jobs.test.steps[0].uses",
+     "path": ".github/workflows/reference-qualification.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.build-macos.steps[0].uses",
+     "path": ".github/workflows/reference-qualification.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.build-linux.steps[0].uses",
+     "path": ".github/workflows/reference-qualification.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
      "locator": "jobs.preflight.steps[1].uses",
      "path": ".github/workflows/release.yml"
     }
@@ -4026,42 +4110,6 @@
    "evidence": [
     {
      "locator": "jobs.test.steps[0].uses",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
-  },
-  {
-   "condition": null,
-   "constraint": "v7.0.1",
-   "evidence": [
-    {
-     "locator": "jobs.build-macos.steps[0].uses",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
-  },
-  {
-   "condition": null,
-   "constraint": "v7.0.1",
-   "evidence": [
-    {
-     "locator": "jobs.build-linux.steps[0].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -4238,11 +4286,29 @@
   },
   {
    "condition": null,
+   "constraint": "v9.0.0",
+   "evidence": [
+    {
+     "locator": "jobs.preflight.steps[3].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3#"
+  },
+  {
+   "condition": null,
    "constraint": "v7.1.0",
    "evidence": [
     {
      "locator": "jobs.test.steps[1].uses",
-     "path": ".github/workflows/release.yml"
+     "path": ".github/workflows/reference-qualification.yml"
     }
    ],
    "from": ".:repo",
@@ -4260,7 +4326,7 @@
    "evidence": [
     {
      "locator": "jobs.build-macos.steps[1].uses",
-     "path": ".github/workflows/release.yml"
+     "path": ".github/workflows/reference-qualification.yml"
     }
    ],
    "from": ".:repo",
@@ -4278,6 +4344,24 @@
    "evidence": [
     {
      "locator": "jobs.build-linux.steps[1].uses",
+     "path": ".github/workflows/reference-qualification.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[1].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -4314,7 +4398,7 @@
    "evidence": [
     {
      "locator": "jobs.build-macos.steps[10].uses",
-     "path": ".github/workflows/release.yml"
+     "path": ".github/workflows/reference-qualification.yml"
     }
    ],
    "from": ".:repo",
@@ -4331,8 +4415,26 @@
    "constraint": "v7.0.2",
    "evidence": [
     {
-     "locator": "jobs.build-macos.steps[11].uses",
-     "path": ".github/workflows/release.yml"
+     "locator": "jobs.build-macos.steps[12].uses",
+     "path": ".github/workflows/reference-qualification.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.2",
+   "evidence": [
+    {
+     "locator": "jobs.build-macos.steps[13].uses",
+     "path": ".github/workflows/reference-qualification.yml"
     }
    ],
    "from": ".:repo",
@@ -4350,7 +4452,7 @@
    "evidence": [
     {
      "locator": "jobs.build-linux.steps[8].uses",
-     "path": ".github/workflows/release.yml"
+     "path": ".github/workflows/reference-qualification.yml"
     }
    ],
    "from": ".:repo",
@@ -4367,8 +4469,26 @@
    "constraint": "v7.0.2",
    "evidence": [
     {
-     "locator": "jobs.build-linux.steps[9].uses",
-     "path": ".github/workflows/release.yml"
+     "locator": "jobs.build-linux.steps[10].uses",
+     "path": ".github/workflows/reference-qualification.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.2",
+   "evidence": [
+    {
+     "locator": "jobs.build-linux.steps[11].uses",
+     "path": ".github/workflows/reference-qualification.yml"
     }
    ],
    "from": ".:repo",
@@ -4440,7 +4560,7 @@
    "evidence": [
     {
      "locator": "jobs.build-linux.steps[5].uses",
-     "path": ".github/workflows/release.yml"
+     "path": ".github/workflows/reference-qualification.yml"
     }
    ],
    "from": ".:repo",
@@ -4493,7 +4613,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L492",
+     "locator": "L264",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -4511,7 +4631,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L492",
+     "locator": "L264",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -4529,7 +4649,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L492",
+     "locator": "L264",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -4566,6 +4686,28 @@
   },
   {
    "condition": null,
+   "constraint": "af681b3c6ddcc61b2aa450040a4263d81c528cfb",
+   "evidence": [
+    {
+     "locator": "dependencies.graviola",
+     "path": "backend/hashing/Cargo.toml"
+    },
+    {
+     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[1]",
+     "path": "backend/hashing/Cargo.lock"
+    }
+   ],
+   "from": "backend/hashing:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.4.5",
+   "scope": "runtime",
+   "source_kind": "git",
+   "to": "pkg:cargo/graviola@0.4.5?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgraviola#"
+  },
+  {
+   "condition": null,
    "constraint": "=0.13.0",
    "evidence": [
     {
@@ -4573,7 +4715,7 @@
      "path": "backend/hashing/Cargo.toml"
     },
     {
-     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[1]",
+     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[2]",
      "path": "backend/hashing/Cargo.lock"
     }
    ],
@@ -4595,7 +4737,7 @@
      "path": "backend/hashing/Cargo.toml"
     },
     {
-     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[2]",
+     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[3]",
      "path": "backend/hashing/Cargo.lock"
     }
    ],
@@ -4617,7 +4759,7 @@
      "path": "backend/hashing/Cargo.toml"
     },
     {
-     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[3]",
+     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[4]",
      "path": "backend/hashing/Cargo.lock"
     }
    ],
@@ -4639,7 +4781,7 @@
      "path": "backend/hashing/Cargo.toml"
     },
     {
-     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[4]",
+     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[5]",
      "path": "backend/hashing/Cargo.lock"
     }
    ],
@@ -4661,7 +4803,7 @@
      "path": "backend/hashing/Cargo.toml"
     },
     {
-     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[5]",
+     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[6]",
      "path": "backend/hashing/Cargo.lock"
     }
    ],
@@ -4683,7 +4825,7 @@
      "path": "backend/hashing/Cargo.toml"
     },
     {
-     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[6]",
+     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[7]",
      "path": "backend/hashing/Cargo.lock"
     }
    ],
@@ -4705,7 +4847,7 @@
      "path": "backend/hashing/Cargo.toml"
     },
     {
-     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[7]",
+     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[8]",
      "path": "backend/hashing/Cargo.lock"
     }
    ],
@@ -4720,72 +4862,6 @@
   },
   {
    "condition": null,
-   "constraint": "=0.11.0",
-   "evidence": [
-    {
-     "locator": "dependencies.sha1",
-     "path": "backend/hashing/Cargo.toml"
-    },
-    {
-     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[8]",
-     "path": "backend/hashing/Cargo.lock"
-    }
-   ],
-   "from": "backend/hashing:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.11.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/sha1@0.11.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "=0.11.1",
-   "evidence": [
-    {
-     "locator": "dependencies.sha2",
-     "path": "backend/hashing/Cargo.toml"
-    },
-    {
-     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[9]",
-     "path": "backend/hashing/Cargo.lock"
-    }
-   ],
-   "from": "backend/hashing:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.11.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/sha2@0.11.1#"
-  },
-  {
-   "condition": null,
-   "constraint": "=0.12.0",
-   "evidence": [
-    {
-     "locator": "dependencies.sha3",
-     "path": "backend/hashing/Cargo.toml"
-    },
-    {
-     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[10]",
-     "path": "backend/hashing/Cargo.lock"
-    }
-   ],
-   "from": "backend/hashing:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.12.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/sha3@0.12.0#"
-  },
-  {
-   "condition": null,
    "constraint": "=0.5.0",
    "evidence": [
     {
@@ -4793,7 +4869,7 @@
      "path": "backend/hashing/Cargo.toml"
     },
     {
-     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[11]",
+     "locator": "package[name=hashlib-graviola,version=0.1.0].dependencies[9]",
      "path": "backend/hashing/Cargo.lock"
     }
    ],
@@ -5159,7 +5235,7 @@
    "constraint": "5.3.9-r1",
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "benchmarks/Dockerfile"
     }
    ],
@@ -5177,7 +5253,7 @@
    "constraint": "20261020-r0",
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "benchmarks/Dockerfile"
     }
    ],
@@ -5195,7 +5271,7 @@
    "constraint": "9.11-r0",
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "benchmarks/Dockerfile"
     }
    ],
@@ -5213,7 +5289,7 @@
    "constraint": "15.2.0-r5",
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "benchmarks/Dockerfile"
     }
    ],
@@ -5231,7 +5307,7 @@
    "constraint": "7.1.5-r0",
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "benchmarks/Dockerfile"
     }
    ],
@@ -5249,7 +5325,7 @@
    "constraint": "4.0.6-r0",
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "benchmarks/Dockerfile"
     }
    ],
@@ -5264,10 +5340,10 @@
   },
   {
    "condition": null,
-   "constraint": "3.14.10-r1",
+   "constraint": "3.14.10-r2",
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "benchmarks/Dockerfile"
     }
    ],
@@ -5275,17 +5351,17 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.14.10-r1",
+   "resolved_version": "3.14.10-r2",
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:apk/python3@3.14.10-r1#"
+   "to": "pkg:apk/python3@3.14.10-r2#"
   },
   {
    "condition": null,
    "constraint": "1.35-r5",
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "benchmarks/Dockerfile"
     }
    ],
@@ -5297,6 +5373,42 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:apk/tar@1.35-r5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "benchmarks/Dockerfile"
+    }
+   ],
+   "from": "benchmarks:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "benchmarks/Dockerfile"
+    }
+   ],
+   "from": "benchmarks:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain#"
   },
   {
    "condition": null,
@@ -9930,6 +10042,24 @@
    "evidence": [
     {
      "locator": "package[name=getrandom,version=0.4.3].dependencies[0]",
+     "path": "backend/hashing/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/getrandom@0.4.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cfg-if@1.0.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=getrandom,version=0.4.3].dependencies[0]",
      "path": "backend/vendor/rtls/rust/Cargo.lock"
     }
    ],
@@ -9984,6 +10114,24 @@
    "evidence": [
     {
      "locator": "package[name=getrandom,version=0.4.3].dependencies[1]",
+     "path": "backend/hashing/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/getrandom@0.4.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=getrandom,version=0.4.3].dependencies[1]",
      "path": "rust-cpython/overlay/Cargo.lock"
     }
    ],
@@ -9995,6 +10143,24 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=getrandom,version=0.4.3].dependencies[2]",
+     "path": "backend/hashing/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/getrandom@0.4.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "6.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/r-efi@6.0.0#"
   },
   {
    "condition": null,
@@ -10114,6 +10280,42 @@
     }
    ],
    "from": "pkg:cargo/graviola@0.4.5#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/getrandom@0.4.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=graviola,version=0.4.5].dependencies[0]",
+     "path": "backend/hashing/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/graviola@0.4.5?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgraviola#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cfg-if@1.0.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=graviola,version=0.4.5].dependencies[1]",
+     "path": "backend/hashing/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/graviola@0.4.5?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgraviola#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -11478,24 +11680,6 @@
    "evidence": [
     {
      "locator": "package[name=keccak,version=0.2.2].dependencies[0]",
-     "path": "backend/hashing/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/keccak@0.2.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/cfg-if@1.0.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=keccak,version=0.2.2].dependencies[0]",
      "path": "rust-cpython/overlay/Cargo.lock"
     }
    ],
@@ -11507,24 +11691,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/cfg-if@1.0.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=keccak,version=0.2.2].dependencies[1]",
-     "path": "backend/hashing/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/keccak@0.2.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.3.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/cpufeatures@0.3.1#"
   },
   {
    "condition": null,
@@ -17022,24 +17188,6 @@
    "evidence": [
     {
      "locator": "package[name=sha1,version=0.11.0].dependencies[0]",
-     "path": "backend/hashing/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/sha1@0.11.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/cfg-if@1.0.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=sha1,version=0.11.0].dependencies[0]",
      "path": "rust-cpython/overlay/Cargo.lock"
     }
    ],
@@ -17058,24 +17206,6 @@
    "evidence": [
     {
      "locator": "package[name=sha1,version=0.11.0].dependencies[1]",
-     "path": "backend/hashing/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/sha1@0.11.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.3.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/cpufeatures@0.3.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=sha1,version=0.11.0].dependencies[1]",
      "path": "rust-cpython/overlay/Cargo.lock"
     }
    ],
@@ -17087,24 +17217,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/cpufeatures@0.3.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=sha1,version=0.11.0].dependencies[2]",
-     "path": "backend/hashing/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/sha1@0.11.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.11.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/digest@0.11.3#"
   },
   {
    "condition": null,
@@ -17292,24 +17404,6 @@
    "evidence": [
     {
      "locator": "package[name=sha3,version=0.12.0].dependencies[0]",
-     "path": "backend/hashing/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/sha3@0.12.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.11.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/digest@0.11.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=sha3,version=0.12.0].dependencies[0]",
      "path": "rust-cpython/overlay/Cargo.lock"
     }
    ],
@@ -17328,24 +17422,6 @@
    "evidence": [
     {
      "locator": "package[name=sha3,version=0.12.0].dependencies[1]",
-     "path": "backend/hashing/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/sha3@0.12.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/keccak@0.2.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=sha3,version=0.12.0].dependencies[1]",
      "path": "rust-cpython/overlay/Cargo.lock"
     }
    ],
@@ -17357,24 +17433,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/keccak@0.2.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=sha3,version=0.12.0].dependencies[2]",
-     "path": "backend/hashing/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/sha3@0.12.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/sponge-cursor@0.1.0#"
   },
   {
    "condition": null,
@@ -25610,6 +25668,24 @@
   },
   {
    "condition": null,
+   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
+   "evidence": [
+    {
+     "locator": "L4",
+     "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
+    }
+   ],
+   "from": "rust-cpython/tools:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+  },
+  {
+   "condition": null,
    "constraint": "sha256:73b999393d07f2bf65a40373778a44dc9a6d54ad7718d29247d8ff9413c4d6a8",
    "evidence": [
     {
@@ -25631,7 +25707,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L6",
      "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
     }
    ],
@@ -25649,7 +25725,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L6",
      "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
     }
    ],
@@ -25667,7 +25743,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L6",
      "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
     }
    ],
@@ -25685,7 +25761,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L6",
      "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
     }
    ],
@@ -25703,25 +25779,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
-     "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
-    }
-   ],
-   "from": "rust-cpython/tools:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L3",
+     "locator": "L6",
      "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
     }
    ],
@@ -25739,7 +25797,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L6",
      "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
     }
    ],
@@ -25757,7 +25815,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L6",
      "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
     }
    ],
@@ -25775,7 +25833,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L6",
      "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
     }
    ],
@@ -25793,7 +25851,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L6",
      "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
     }
    ],
@@ -25811,7 +25869,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L6",
      "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
     }
    ],
@@ -25829,7 +25887,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L6",
      "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
     }
    ],
@@ -25847,7 +25905,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L6",
      "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
     }
    ],
@@ -25917,6 +25975,10 @@
  ],
  "inputs": [
   {
+   "blob": "2411f09a9e1002cfe1e5d2a2887ec4ccd09c42fc",
+   "path": ".github/scripts/run_differential.py"
+  },
+  {
    "blob": "5b9d832e9988267f38e855709a76be3596a8fd7b",
    "path": ".github/scripts/toy.py"
   },
@@ -25929,7 +25991,7 @@
    "path": ".github/scripts/verify_uv_python.py"
   },
   {
-   "blob": "84f14714c4c5bf259f290e29f82d64a9eedae415",
+   "blob": "06c6f38bb00e588ff65179aca97fea4ef59bd38f",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -25937,12 +25999,24 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "1248c095b128b6cae1f5f6f1112fd0838190d9b8",
+   "blob": "a783772879ae20b11a699b4f759433e6b6f18029",
+   "path": ".github/workflows/reference-qualification.yml"
+  },
+  {
+   "blob": "033d9ef23aacce74d007d5b82e0613b7dddc3d2d",
    "path": ".github/workflows/release.yml"
   },
   {
    "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
    "path": ".github/workflows/scripts/require-green-ci.sh"
+  },
+  {
+   "blob": "6cc719388fddd07c49d8dc9cf93a7584658dd693",
+   "path": ".github/workflows/scripts/require-reference-qualification.test.ts"
+  },
+  {
+   "blob": "d345182f18b65f593f924dc1e372ad575240154a",
+   "path": ".github/workflows/scripts/require-reference-qualification.ts"
   },
   {
    "blob": "3d1fbbd24bc12dba5c504a747ea1531addbae5ee",
@@ -25957,15 +26031,15 @@
    "path": "backend/Dockerfile.linux"
   },
   {
-   "blob": "f1106234298740f983e28ab03b9540f20ff0bb50",
+   "blob": "ab2c5e1975890abd095b96dd0edb3440f8299a41",
    "path": "backend/hashing/Cargo.lock"
   },
   {
-   "blob": "db92cc2ed6b510406189c5d10740cbcccd5545dc",
+   "blob": "31f73bd9f613fc93f7c1b9280f16bb01f27e3d92",
    "path": "backend/hashing/Cargo.toml"
   },
   {
-   "blob": "1c30d09f573ba3981e78f2698958bf8eea91fc5d",
+   "blob": "e8bfbb7245bab29eefb614a1045565ef92b5a530",
    "path": "backend/hashing/run-tests.sh"
   },
   {
@@ -25993,7 +26067,7 @@
    "path": "backend/vendor/rtls/rust/Cargo.toml"
   },
   {
-   "blob": "f04ae14b9a610ae5ed5b74957a3e201b8e3f2bfe",
+   "blob": "d0fbce6834578b463e1eabca5a08240182efaf05",
    "path": "benchmarks/Dockerfile"
   },
   {
@@ -26489,7 +26563,7 @@
    "path": "rust-cpython/sources.lock.json"
   },
   {
-   "blob": "116a1c787ce73976c7b06d93353eca750d2c280a",
+   "blob": "7141c9d3bc50fa7ff1beac47c6e77eba25a9f896",
    "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
   },
   {
@@ -26513,7 +26587,7 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "bee3b7137805ad69f8ca78079f0628e7ac95e8e62de4526e4cde1dfd78856905",
+ "inputs_fingerprint": "19b1c3973e0887cc87147d87c1736ebe7255fefb130d7da07a0f2c63f2be5b50",
  "instances": [
   {
    "commit": null,
@@ -26624,13 +26698,13 @@
    "component": "pkg:apk/python3",
    "context": "",
    "first_party": false,
-   "id": "pkg:apk/python3@3.14.10-r1#",
-   "purl": "pkg:apk/python3@3.14.10-r1",
+   "id": "pkg:apk/python3@3.14.10-r2#",
+   "purl": "pkg:apk/python3@3.14.10-r2",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "3.14.10-r1"
+   "version": "3.14.10-r2"
   },
   {
    "commit": null,
@@ -26709,6 +26783,19 @@
    "source_kind": "url",
    "vcs_url": null,
    "version": "2026.10.23"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity#",
+   "purl": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -26813,6 +26900,19 @@
    "source_kind": "url",
    "vcs_url": null,
    "version": "1.0.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain#",
+   "purl": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -28398,6 +28498,19 @@
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
+   "version": "0.4.5"
+  },
+  {
+   "commit": "af681b3c6ddcc61b2aa450040a4263d81c528cfb",
+   "component": "pkg:cargo/graviola?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgraviola",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/graviola@0.4.5?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgraviola#",
+   "purl": "pkg:cargo/graviola@0.4.5?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgraviola",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/laputa-systems/graviola",
    "version": "0.4.5"
   },
   {
@@ -32731,6 +32844,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/node",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/node#workflow",
+   "purl": "pkg:command/node",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/open",
    "context": "shell",
    "first_party": false,
@@ -33693,6 +33819,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:docker/ubuntu?digest=sha256%3A73b999393d07f2bf65a40373778a44dc9a6d54ad7718d29247d8ff9413c4d6a8",
    "context": "",
    "first_party": false,
@@ -33742,6 +33881,19 @@
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/download-artifact",
    "version": "9000827ccba6bdab643e8b6fd33ac0654aef8333"
+  },
+  {
+   "commit": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "component": "pkg:github/actions/github-script",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3#",
+   "purl": "pkg:github/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/github-script",
+   "version": "3a2844b7e9c422d3c10d287c895573f7108da1b3"
   },
   {
    "commit": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
@@ -35232,19 +35384,6 @@
    "first_party": false,
    "id": "pkg:system/apt/dpkg-dev#",
    "purl": "pkg:system/apt/dpkg-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/git",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/git#",
-   "purl": "pkg:system/apt/git",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",

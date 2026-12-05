@@ -314,9 +314,14 @@ pub fn run(argv: &[String]) -> Result<()> {
             }
         }
         Command::Verify => {
-            let summary = verify_state(&state)?;
+            let summary = verify_state(&state.clone().with_persisted_remote_blobs()?)?;
+            let remote = if summary.remote_blobs == 0 {
+                String::new()
+            } else {
+                format!(" ({} held only in the blob store)", summary.remote_blobs)
+            };
             println!(
-                "verified {} repositories, {} manifests, {} blobs, {} referrers",
+                "verified {} repositories, {} manifests, {} blobs{remote}, {} referrers",
                 summary.repositories, summary.manifests, summary.blobs, summary.referrers
             );
         }

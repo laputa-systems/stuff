@@ -1,48 +1,6 @@
 {
  "components": [
   {
-   "display_name": "bash",
-   "ecosystem": "apk",
-   "name": "bash",
-   "purl": "pkg:apk/bash"
-  },
-  {
-   "display_name": "boost-dev",
-   "ecosystem": "apk",
-   "name": "boost-dev",
-   "purl": "pkg:apk/boost-dev"
-  },
-  {
-   "display_name": "ca-certificates",
-   "ecosystem": "apk",
-   "name": "ca-certificates",
-   "purl": "pkg:apk/ca-certificates"
-  },
-  {
-   "display_name": "curl",
-   "ecosystem": "apk",
-   "name": "curl",
-   "purl": "pkg:apk/curl"
-  },
-  {
-   "display_name": "git",
-   "ecosystem": "apk",
-   "name": "git",
-   "purl": "pkg:apk/git"
-  },
-  {
-   "display_name": "libgcc",
-   "ecosystem": "apk",
-   "name": "libgcc",
-   "purl": "pkg:apk/libgcc"
-  },
-  {
-   "display_name": "musl-dev",
-   "ecosystem": "apk",
-   "name": "musl-dev",
-   "purl": "pkg:apk/musl-dev"
-  },
-  {
    "display_name": "pkgconf",
    "ecosystem": "apk",
    "name": "pkgconf",
@@ -61,10 +19,10 @@
    "purl": "pkg:apk/wayland-protocols"
   },
   {
-   "display_name": "xkeyboard-config",
-   "ecosystem": "apk",
-   "name": "xkeyboard-config",
-   "purl": "pkg:apk/xkeyboard-config"
+   "display_name": "community",
+   "ecosystem": "artifact",
+   "name": "community",
+   "purl": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity"
   },
   {
    "display_name": "googletest-1.17.0.tar.gz",
@@ -73,16 +31,16 @@
    "purl": "pkg:artifact/googletest-1.17.0.tar.gz?download_url=https%3A%2F%2Fgithub.com%2Fgoogle%2Fgoogletest%2Freleases%2Fdownload%2Fv1.17.0%2Fgoogletest-1.17.0.tar.gz"
   },
   {
-   "display_name": "sh.rustup.rs",
+   "display_name": "main",
    "ecosystem": "artifact",
-   "name": "sh.rustup.rs",
-   "purl": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs"
+   "name": "main",
+   "purl": "pkg:artifact/main?download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.22%2Fmain"
   },
   {
-   "display_name": "wlcs",
+   "display_name": "main",
    "ecosystem": "artifact",
-   "name": "wlcs",
-   "purl": "pkg:artifact/wlcs?download_url=https%3A%2F%2Fgithub.com%2Fcanonical%2Fwlcs"
+   "name": "main",
+   "purl": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain"
   },
   {
    "display_name": "aho-corasick",
@@ -757,12 +715,6 @@
    "purl": "pkg:command/kill"
   },
   {
-   "display_name": "ln",
-   "ecosystem": "command",
-   "name": "ln",
-   "purl": "pkg:command/ln"
-  },
-  {
    "display_name": "ls",
    "ecosystem": "command",
    "name": "ls",
@@ -979,16 +931,16 @@
    "purl": "pkg:command/wc"
   },
   {
-   "display_name": "alpine",
+   "display_name": "joshuarli/musl-toolchain",
    "ecosystem": "docker",
-   "name": "alpine",
-   "purl": "pkg:docker/alpine?digest=sha256%3A49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f"
+   "name": "joshuarli/musl-toolchain",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F"
   },
   {
    "display_name": "owned-tools",
    "ecosystem": "docker",
    "name": "owned-tools",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "actions/checkout",
@@ -1039,97 +991,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L4",
-     "path": "Dockerfile.test"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ca-certificates#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "Dockerfile.test"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/curl#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "Dockerfile.test"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "Dockerfile.test"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/libgcc#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L4",
-     "path": "Dockerfile.test"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/musl-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": "2.43-r0",
-   "evidence": [
-    {
-     "locator": "L4",
+     "locator": "L3",
      "path": "Dockerfile.test"
     }
    ],
@@ -1137,32 +999,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "2.43-r0",
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/xkeyboard-config@2.43-r0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "Dockerfile.test"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
    "resolved_version": null,
    "scope": "build",
    "source_kind": "url",
-   "to": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs#"
+   "to": "pkg:artifact/main?download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.22%2Fmain#"
   },
   {
    "condition": null,
-   "constraint": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+   "constraint": "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7",
    "evidence": [
     {
      "locator": "L1",
@@ -1173,17 +1017,17 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.22",
+   "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/alpine@3.22?digest=sha256%3A49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "constraint": "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7",
    "evidence": [
     {
-     "locator": "L2",
+     "locator": "L13",
      "path": "Dockerfile.test"
     }
    ],
@@ -1194,7 +1038,25 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
+   "evidence": [
+    {
+     "locator": "L14",
+     "path": "Dockerfile.test"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -7310,10 +7172,64 @@
   },
   {
    "condition": null,
+   "constraint": "2.5.1-r0",
+   "evidence": [
+    {
+     "locator": "L24",
+     "path": "tinyland/harness/wlcs/Dockerfile"
+    }
+   ],
+   "from": "tinyland/harness/wlcs:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.5.1-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/pkgconf@2.5.1-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.25.0-r0",
+   "evidence": [
+    {
+     "locator": "L24",
+     "path": "tinyland/harness/wlcs/Dockerfile"
+    }
+   ],
+   "from": "tinyland/harness/wlcs:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.25.0-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/wayland-dev@1.25.0-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.48-r0",
+   "evidence": [
+    {
+     "locator": "L24",
+     "path": "tinyland/harness/wlcs/Dockerfile"
+    }
+   ],
+   "from": "tinyland/harness/wlcs:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.48-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/wayland-protocols@1.48-r0#"
+  },
+  {
+   "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "L7",
+     "locator": "L24",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7322,178 +7238,16 @@
    "relation": "direct",
    "resolution": "declared_only",
    "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/bash#"
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "L7",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/boost-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ca-certificates#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/curl#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/libgcc#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/musl-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/pkgconf#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/wayland-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/wayland-protocols#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L17",
+     "locator": "L29",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7511,7 +7265,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L36",
+     "locator": "L24",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7522,29 +7276,11 @@
    "resolved_version": null,
    "scope": "build",
    "source_kind": "url",
-   "to": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs#"
+   "to": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain#"
   },
   {
    "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L25",
-     "path": "tinyland/harness/wlcs/Dockerfile"
-    }
-   ],
-   "from": "tinyland/harness/wlcs:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "build",
-   "source_kind": "url",
-   "to": "pkg:artifact/wlcs?download_url=https%3A%2F%2Fgithub.com%2Fcanonical%2Fwlcs#"
-  },
-  {
-   "condition": null,
-   "constraint": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+   "constraint": "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7",
    "evidence": [
     {
      "locator": "L1",
@@ -7555,17 +7291,17 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.22",
+   "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/alpine@3.22?digest=sha256%3A49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "constraint": "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7",
    "evidence": [
     {
-     "locator": "L2",
+     "locator": "L13",
      "path": "tinyland/harness/wlcs/Dockerfile"
     }
    ],
@@ -7576,7 +7312,25 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
+   "evidence": [
+    {
+     "locator": "L15",
+     "path": "tinyland/harness/wlcs/Dockerfile"
+    }
+   ],
+   "from": "tinyland/harness/wlcs:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -7897,7 +7651,7 @@
    "path": "Cargo.toml"
   },
   {
-   "blob": "c95714e5f19c373a0716baf78152b7563a47361f",
+   "blob": "75578ac95973e2361f8fbae676577499603d9e7c",
    "path": "Dockerfile.test"
   },
   {
@@ -7933,7 +7687,7 @@
    "path": "seatd/harness/vm-guest-test.sh"
   },
   {
-   "blob": "3c430d0877d54830d30da65f9873931615497013",
+   "blob": "e6d59f22e65ca6739f79914636a1c28daaf4fcac",
    "path": "seatd/harness/vm-qualification.sh"
   },
   {
@@ -7953,7 +7707,7 @@
    "path": "tinyland/guest/init"
   },
   {
-   "blob": "438dc5a5c0de3e8849a33cc217908a698aa7e5d6",
+   "blob": "54d20f3bde9ab9009f5d70d6fa898462b598bdc7",
    "path": "tinyland/guest/seat-proof"
   },
   {
@@ -8013,7 +7767,7 @@
    "path": "tinyland/harness/wayland-pixels.sh"
   },
   {
-   "blob": "a64e07faea0418394dea2b8f520ff52b91a166c9",
+   "blob": "de2608c45af12af4a6b10e215e3343841d521a9a",
    "path": "tinyland/harness/wlcs/Dockerfile"
   },
   {
@@ -8037,150 +7791,59 @@
    "path": "tinyland/rust-toolchain.toml"
   }
  ],
- "inputs_fingerprint": "5986503d17634c04f7268eeb86a21fa98973a9a0853b35ce6bff89eb2bebd7b0",
+ "inputs_fingerprint": "601d36299544f17bfb293a36d40d853313c426710602313c7cdf97c9db6e3156",
  "instances": [
-  {
-   "commit": null,
-   "component": "pkg:apk/bash",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/bash#",
-   "purl": "pkg:apk/bash",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/boost-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/boost-dev#",
-   "purl": "pkg:apk/boost-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/ca-certificates",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/ca-certificates#",
-   "purl": "pkg:apk/ca-certificates",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/curl",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/curl#",
-   "purl": "pkg:apk/curl",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/git",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/git#",
-   "purl": "pkg:apk/git",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/libgcc",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/libgcc#",
-   "purl": "pkg:apk/libgcc",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/musl-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/musl-dev#",
-   "purl": "pkg:apk/musl-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
   {
    "commit": null,
    "component": "pkg:apk/pkgconf",
    "context": "",
    "first_party": false,
-   "id": "pkg:apk/pkgconf#",
-   "purl": "pkg:apk/pkgconf",
+   "id": "pkg:apk/pkgconf@2.5.1-r0#",
+   "purl": "pkg:apk/pkgconf@2.5.1-r0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": null
+   "version": "2.5.1-r0"
   },
   {
    "commit": null,
    "component": "pkg:apk/wayland-dev",
    "context": "",
    "first_party": false,
-   "id": "pkg:apk/wayland-dev#",
-   "purl": "pkg:apk/wayland-dev",
+   "id": "pkg:apk/wayland-dev@1.25.0-r0#",
+   "purl": "pkg:apk/wayland-dev@1.25.0-r0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": null
+   "version": "1.25.0-r0"
   },
   {
    "commit": null,
    "component": "pkg:apk/wayland-protocols",
    "context": "",
    "first_party": false,
-   "id": "pkg:apk/wayland-protocols#",
-   "purl": "pkg:apk/wayland-protocols",
+   "id": "pkg:apk/wayland-protocols@1.48-r0#",
+   "purl": "pkg:apk/wayland-protocols@1.48-r0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": null
+   "version": "1.48-r0"
   },
   {
    "commit": null,
-   "component": "pkg:apk/xkeyboard-config",
+   "component": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity",
    "context": "",
    "first_party": false,
-   "id": "pkg:apk/xkeyboard-config@2.43-r0#",
-   "purl": "pkg:apk/xkeyboard-config@2.43-r0",
+   "id": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity#",
+   "purl": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity",
    "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
-   "version": "2.43-r0"
+   "version": null
   },
   {
    "commit": null,
@@ -8197,11 +7860,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs",
+   "component": "pkg:artifact/main?download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.22%2Fmain",
    "context": "",
    "first_party": false,
-   "id": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs#",
-   "purl": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs",
+   "id": "pkg:artifact/main?download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.22%2Fmain#",
+   "purl": "pkg:artifact/main?download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.22%2Fmain",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -8210,11 +7873,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:artifact/wlcs?download_url=https%3A%2F%2Fgithub.com%2Fcanonical%2Fwlcs",
+   "component": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain",
    "context": "",
    "first_party": false,
-   "id": "pkg:artifact/wlcs?download_url=https%3A%2F%2Fgithub.com%2Fcanonical%2Fwlcs#",
-   "purl": "pkg:artifact/wlcs?download_url=https%3A%2F%2Fgithub.com%2Fcanonical%2Fwlcs",
+   "id": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain#",
+   "purl": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -9835,19 +9498,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/ln",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/ln#dockerfile",
-   "purl": "pkg:command/ln",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/ls",
    "context": "shell",
    "first_party": false,
@@ -9879,6 +9529,19 @@
    "first_party": false,
    "id": "pkg:command/mdev#shell",
    "purl": "pkg:command/mdev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/mkdir#dockerfile",
+   "purl": "pkg:command/mkdir",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -9983,6 +9646,19 @@
    "first_party": false,
    "id": "pkg:command/poweroff#shell",
    "purl": "pkg:command/poweroff",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/printf#dockerfile",
+   "purl": "pkg:command/printf",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -10165,19 +9841,6 @@
    "first_party": false,
    "id": "pkg:command/seq#shell",
    "purl": "pkg:command/seq",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/sh",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/sh#dockerfile",
-   "purl": "pkg:command/sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -10446,24 +10109,24 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/alpine?digest=sha256%3A49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/alpine@3.22?digest=sha256%3A49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f#",
-   "purl": "pkg:docker/alpine@3.22?digest=sha256%3A49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
    "vcs_url": null,
-   "version": "3.22"
+   "version": null
   },
   {
    "commit": null,
-   "component": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "component": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "id": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -10565,7 +10228,7 @@
  "issues": [
   {
    "kind": "dynamic_value",
-   "locator": "L15",
+   "locator": "L19",
    "message": "artifact URL 'https://github.com/joshuarli/kache/releases/download/release-2343033e183f5b0d72f4c023400cbdbc099a8450/$asset' is not literal",
    "path": "Dockerfile.test"
   },
@@ -10586,6 +10249,12 @@
    "locator": "dependencies.rustix",
    "message": "named registry 'mycrates' cannot be resolved statically",
    "path": "tinyland/Cargo.toml"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L45",
+   "message": "artifact URL 'https://github.com/joshuarli/kache/releases/download/release-2343033e183f5b0d72f4c023400cbdbc099a8450/$asset' is not literal",
+   "path": "tinyland/harness/wlcs/Dockerfile"
   },
   {
    "kind": "dynamic_value",

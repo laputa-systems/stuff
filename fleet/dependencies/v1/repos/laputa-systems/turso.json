@@ -4801,6 +4801,12 @@
    "purl": "pkg:command/gcc"
   },
   {
+   "display_name": "getconf",
+   "ecosystem": "command",
+   "name": "getconf",
+   "purl": "pkg:command/getconf"
+  },
+  {
    "display_name": "gh",
    "ecosystem": "command",
    "name": "gh",
@@ -5233,12 +5239,6 @@
    "purl": "pkg:command/sha256sum"
   },
   {
-   "display_name": "shasum",
-   "ecosystem": "command",
-   "name": "shasum",
-   "purl": "pkg:command/shasum"
-  },
-  {
    "display_name": "shell",
    "ecosystem": "command",
    "name": "shell",
@@ -5321,12 +5321,6 @@
    "ecosystem": "command",
    "name": "sync",
    "purl": "pkg:command/sync"
-  },
-  {
-   "display_name": "tac",
-   "ecosystem": "command",
-   "name": "tac",
-   "purl": "pkg:command/tac"
   },
   {
    "display_name": "tail",
@@ -5479,12 +5473,6 @@
    "purl": "pkg:command/wget"
   },
   {
-   "display_name": "which",
-   "ecosystem": "command",
-   "name": "which",
-   "purl": "pkg:command/which"
-  },
-  {
    "display_name": "with-postgres.sh",
    "ecosystem": "command",
    "name": "with-postgres.sh",
@@ -5531,6 +5519,12 @@
    "ecosystem": "docker",
    "name": "node",
    "purl": "pkg:docker/node"
+  },
+  {
+   "display_name": "oven/bun",
+   "ecosystem": "docker",
+   "name": "oven/bun",
+   "purl": "pkg:docker/oven/bun"
   },
   {
    "display_name": "playwright",
@@ -13459,12 +13453,6 @@
    "purl": "pkg:system/apt/less"
   },
   {
-   "display_name": "apt/libssl-dev",
-   "ecosystem": "system",
-   "name": "apt/libssl-dev",
-   "purl": "pkg:system/apt/libssl-dev"
-  },
-  {
    "display_name": "apt/llvm",
    "ecosystem": "system",
    "name": "apt/llvm",
@@ -13943,7 +13931,7 @@
    "constraint": "bookworm-slim",
    "evidence": [
     {
-     "locator": "L63",
+     "locator": "L59",
      "path": "Dockerfile.antithesis"
     }
    ],
@@ -21557,7 +21545,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L64",
+     "locator": "L60",
      "path": "Dockerfile.antithesis"
     }
    ],
@@ -21575,7 +21563,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L64",
+     "locator": "L60",
      "path": "Dockerfile.antithesis"
     }
    ],
@@ -21593,7 +21581,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L64",
+     "locator": "L60",
      "path": "Dockerfile.antithesis"
     }
    ],
@@ -21611,7 +21599,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L64",
+     "locator": "L60",
      "path": "Dockerfile.antithesis"
     }
    ],
@@ -21629,43 +21617,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L2",
-     "path": "Dockerfile.antithesis"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L2",
-     "path": "Dockerfile.antithesis"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/libssl-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L24",
+     "locator": "L20",
      "path": "Dockerfile.antithesis"
     }
    ],
@@ -21683,7 +21635,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L64",
+     "locator": "L60",
      "path": "Dockerfile.antithesis"
     }
    ],
@@ -21701,25 +21653,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L2",
-     "path": "Dockerfile.antithesis"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/pkg-config#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L64",
+     "locator": "L60",
      "path": "Dockerfile.antithesis"
     }
    ],
@@ -21737,7 +21671,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L64",
+     "locator": "L60",
      "path": "Dockerfile.antithesis"
     }
    ],
@@ -21755,7 +21689,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L64",
+     "locator": "L60",
      "path": "Dockerfile.antithesis"
     }
    ],
@@ -21773,7 +21707,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L64",
+     "locator": "L60",
      "path": "Dockerfile.antithesis"
     }
    ],
@@ -21791,7 +21725,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L64",
+     "locator": "L60",
      "path": "Dockerfile.antithesis"
     }
    ],
@@ -172832,24 +172766,6 @@
   },
   {
    "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L63",
-     "path": "testing/differential-oracle/fuzzer/docker-runner/Dockerfile"
-    }
-   ],
-   "from": "testing/differential-oracle/fuzzer/docker-runner:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "build",
-   "source_kind": "url",
-   "to": "pkg:artifact/install?download_url=https%3A%2F%2Fbun.sh%2Finstall#"
-  },
-  {
-   "condition": null,
    "constraint": "bookworm-slim",
    "evidence": [
     {
@@ -172868,7 +172784,25 @@
   },
   {
    "condition": null,
-   "constraint": "latest-rust-1.88.0",
+   "constraint": "bookworm-slim",
+   "evidence": [
+    {
+     "locator": "L66",
+     "path": "testing/differential-oracle/fuzzer/docker-runner/Dockerfile"
+    }
+   ],
+   "from": "testing/differential-oracle/fuzzer/docker-runner:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "bookworm-slim",
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/debian@bookworm-slim#"
+  },
+  {
+   "condition": null,
+   "constraint": "latest-rust-1.88.0-slim-bookworm",
    "evidence": [
     {
      "locator": "L1",
@@ -172879,10 +172813,28 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "latest-rust-1.88.0",
+   "resolved_version": "latest-rust-1.88.0-slim-bookworm",
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/lukemathwalker/cargo-chef@latest-rust-1.88.0#"
+   "to": "pkg:docker/lukemathwalker/cargo-chef@latest-rust-1.88.0-slim-bookworm#"
+  },
+  {
+   "condition": null,
+   "constraint": "1-slim",
+   "evidence": [
+    {
+     "locator": "L59",
+     "path": "testing/differential-oracle/fuzzer/docker-runner/Dockerfile"
+    }
+   ],
+   "from": "testing/differential-oracle/fuzzer/docker-runner:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "1-slim",
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/oven/bun@1-slim#"
   },
   {
    "condition": null,
@@ -173612,24 +173564,6 @@
   },
   {
    "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L36",
-     "path": "testing/simulator/simulator-docker-runner/Dockerfile.simulator"
-    }
-   ],
-   "from": "testing/simulator/simulator-docker-runner:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "build",
-   "source_kind": "url",
-   "to": "pkg:artifact/install?download_url=https%3A%2F%2Fbun.sh%2Finstall#"
-  },
-  {
-   "condition": null,
    "constraint": "bookworm-slim",
    "evidence": [
     {
@@ -173648,7 +173582,25 @@
   },
   {
    "condition": null,
-   "constraint": "latest-rust-1.88.0",
+   "constraint": "bookworm-slim",
+   "evidence": [
+    {
+     "locator": "L39",
+     "path": "testing/simulator/simulator-docker-runner/Dockerfile.simulator"
+    }
+   ],
+   "from": "testing/simulator/simulator-docker-runner:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "bookworm-slim",
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/debian@bookworm-slim#"
+  },
+  {
+   "condition": null,
+   "constraint": "latest-rust-1.88.0-slim-bookworm",
    "evidence": [
     {
      "locator": "L1",
@@ -173659,10 +173611,28 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "latest-rust-1.88.0",
+   "resolved_version": "latest-rust-1.88.0-slim-bookworm",
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/lukemathwalker/cargo-chef@latest-rust-1.88.0#"
+   "to": "pkg:docker/lukemathwalker/cargo-chef@latest-rust-1.88.0-slim-bookworm#"
+  },
+  {
+   "condition": null,
+   "constraint": "1-slim",
+   "evidence": [
+    {
+     "locator": "L32",
+     "path": "testing/simulator/simulator-docker-runner/Dockerfile.simulator"
+    }
+   ],
+   "from": "testing/simulator/simulator-docker-runner:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "1-slim",
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/oven/bun@1-slim#"
   },
   {
    "condition": null,
@@ -174543,7 +174513,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L31",
+     "locator": "L30",
      "path": "testing/sqlright/Dockerfile"
     }
    ],
@@ -174579,7 +174549,7 @@
    "constraint": "22.04",
    "evidence": [
     {
-     "locator": "L66",
+     "locator": "L65",
      "path": "testing/sqlright/Dockerfile"
     }
    ],
@@ -176953,7 +176923,7 @@
    "path": "Cargo.toml"
   },
   {
-   "blob": "03e5d9bdf177affa98bd16e10893f181eb425ead",
+   "blob": "b6601c72a62ebcf6050b16880253d6d0ea450408",
    "path": "Dockerfile.antithesis"
   },
   {
@@ -176961,7 +176931,7 @@
    "path": "Dockerfile.cli"
   },
   {
-   "blob": "13084a737b6171c71ec5b5b54cc663688b66bb82",
+   "blob": "75078025a80df6c4932c7e5d9fd2af397da3b369",
    "path": "Makefile"
   },
   {
@@ -177013,7 +176983,7 @@
    "path": "bindings/java/example/build.gradle.kts"
   },
   {
-   "blob": "1b6c787337ffb79f0e3cf8b1e9f00f680a959de1",
+   "blob": "743c56a7930c4d1c76f294a8f826aea97bcbbb77",
    "path": "bindings/java/example/gradlew"
   },
   {
@@ -177065,7 +177035,7 @@
    "path": "bindings/javascript/perf/package.json"
   },
   {
-   "blob": "606dc035887f637d478bebd0cbcfa0d7bb8051a0",
+   "blob": "b826febd21499c66f54a5fee169d225a39b18804",
    "path": "bindings/javascript/replace.sh"
   },
   {
@@ -177413,7 +177383,7 @@
    "path": "perf/mobibench/plot/pyproject.toml"
   },
   {
-   "blob": "ead61fae011b79778d08115e865060a0b406e1c1",
+   "blob": "b5a8cb3301e6c2fdac6496155f573b480a9d2e68",
    "path": "perf/mobibench/run-eval.sh"
   },
   {
@@ -177425,7 +177395,7 @@
    "path": "perf/tatp/Cargo.toml"
   },
   {
-   "blob": "e6b5d98df97317506a693c711804f1ef8f9a7037",
+   "blob": "f8dbfb4da805d24a489fa7ec0a47a0fce7d1c62d",
    "path": "perf/tatp/scripts/bench.sh"
   },
   {
@@ -177441,7 +177411,7 @@
    "path": "perf/throughput/Cargo.toml"
   },
   {
-   "blob": "c237ddd3420bcb17a56915281dd18d729b4a5733",
+   "blob": "d5e6d8105a8920eb6b377fd9796fa73283daef7e",
    "path": "perf/throughput/scripts/bench.sh"
   },
   {
@@ -177449,7 +177419,7 @@
    "path": "perf/throughput/scripts/run.sh"
   },
   {
-   "blob": "bebdb8b78621e635b8bd85c04021222c08e29362",
+   "blob": "18180b00f7abe8ad8d475d5951f0bdf3b79865bc",
    "path": "perf/tpc-c/run_bench.sh"
   },
   {
@@ -177461,7 +177431,7 @@
    "path": "perf/tpc-h/benchmark.sh"
   },
   {
-   "blob": "1b401804074018d4e097fc78d3c4b9e28310d87d",
+   "blob": "4d290f0856da97ed422bdaefdbde6198ef3f95e1",
    "path": "perf/tpc-h/compare.sh"
   },
   {
@@ -177473,7 +177443,7 @@
    "path": "perf/tpc-h/plot/results2csv.sh"
   },
   {
-   "blob": "247f8655405e2b49609ed0b886dd2ff3467147ef",
+   "blob": "7dc89abe95a16c78db3a0d011b574f04d2ead65c",
    "path": "perf/tpc-h/run.sh"
   },
   {
@@ -177689,7 +177659,7 @@
    "path": "scripts/run-sim.ps1"
   },
   {
-   "blob": "601400d78e394d56a73acedf0b56a9322cdd7e6e",
+   "blob": "9a6c7e6b65568ee6ffe37b0f303df7bdc92bb72b",
    "path": "scripts/run-sqlancer.sh"
   },
   {
@@ -177713,7 +177683,7 @@
    "path": "scripts/stack/stack-limit-exec.c"
   },
   {
-   "blob": "043b374f89ebf0963fb302a7a53edbf9f08a9b5a",
+   "blob": "50e18cefe4a3d82817cfdcbb346d4fa06e7c5f34",
    "path": "scripts/stack/stack-profile.sh"
   },
   {
@@ -177901,7 +177871,7 @@
    "path": "testing/differential-oracle/fuzzer/Cargo.toml"
   },
   {
-   "blob": "2ef296987ffb33d5aadbd422a17bb9c752c84081",
+   "blob": "0d1ea176a083848878509f7fb4ac6b0c53987851",
    "path": "testing/differential-oracle/fuzzer/docker-runner/Dockerfile"
   },
   {
@@ -177937,7 +177907,7 @@
    "path": "testing/simulator/run-miri.sh"
   },
   {
-   "blob": "dfb608c0d44b5e193296e7309932b87dff8b3113",
+   "blob": "94ee5b8587fcd9623edbb2461c79acb9490c0dff",
    "path": "testing/simulator/simulator-docker-runner/Dockerfile.simulator"
   },
   {
@@ -177961,7 +177931,7 @@
    "path": "testing/sqlite_test_ext/Cargo.toml"
   },
   {
-   "blob": "94c6a73e143dc6b058ef1f72c6583dfada2c14c1",
+   "blob": "99106a239478a7cca2afb1788749dbbc31de1ad4",
    "path": "testing/sqlright/Dockerfile"
   },
   {
@@ -177973,7 +177943,7 @@
    "path": "testing/sqlright/run.sh"
   },
   {
-   "blob": "91e161c1e9a1ccefc0e0cb45c18817f0c2be1f49",
+   "blob": "3153efec9e2e5aedce916610c39c51c0b6a4357f",
    "path": "testing/sqlright/setup.sh"
   },
   {
@@ -178037,7 +178007,7 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "c2393286e3d5648e74073f42bd68b68cc4fa0788430769ce1d62769152929dec",
+ "inputs_fingerprint": "7e5be783daebd941d3c4c7357a6b2a693f0de46a60e416d5f3deab1ad5e90874",
  "instances": [
   {
    "commit": null,
@@ -192718,6 +192688,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/getconf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/getconf#shell",
+   "purl": "pkg:command/getconf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/gh",
    "context": "makefile",
    "first_party": false,
@@ -193655,19 +193638,6 @@
   {
    "commit": null,
    "component": "pkg:command/nproc",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/nproc#shell",
-   "purl": "pkg:command/nproc",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/nproc",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/nproc#workflow",
@@ -194317,19 +194287,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/shasum",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/shasum#shell",
-   "purl": "pkg:command/shasum",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/shell",
    "context": "makefile",
    "first_party": false,
@@ -194582,19 +194539,6 @@
    "first_party": false,
    "id": "pkg:command/sync#shell",
    "purl": "pkg:command/sync",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/tac",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/tac#shell",
-   "purl": "pkg:command/tac",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -195149,19 +195093,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/which",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/which#shell",
-   "purl": "pkg:command/which",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/with-postgres.sh",
    "context": "makefile",
    "first_party": false,
@@ -195305,6 +195236,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:docker/lukemathwalker/cargo-chef",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/lukemathwalker/cargo-chef@latest-rust-1.88.0-slim-bookworm#",
+   "purl": "pkg:docker/lukemathwalker/cargo-chef@latest-rust-1.88.0-slim-bookworm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": "latest-rust-1.88.0-slim-bookworm"
+  },
+  {
+   "commit": null,
    "component": "pkg:docker/node",
    "context": "",
    "first_party": false,
@@ -195315,6 +195259,19 @@
    "source_kind": "image",
    "vcs_url": null,
    "version": "20"
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/oven/bun",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/oven/bun@1-slim#",
+   "purl": "pkg:docker/oven/bun@1-slim",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": "1-slim"
   },
   {
    "commit": null,
@@ -217696,19 +217653,6 @@
    "first_party": false,
    "id": "pkg:system/apt/less#",
    "purl": "pkg:system/apt/less",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/libssl-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/libssl-dev#",
-   "purl": "pkg:system/apt/libssl-dev",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",

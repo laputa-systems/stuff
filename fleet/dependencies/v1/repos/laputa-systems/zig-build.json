@@ -1,6 +1,36 @@
 {
  "components": [
   {
+   "display_name": "\\\\\"",
+   "ecosystem": "apk",
+   "name": "\\\\\"",
+   "purl": "pkg:apk/%5C%5C%22"
+  },
+  {
+   "display_name": "\\\\\\n",
+   "ecosystem": "apk",
+   "name": "\\\\\\n",
+   "purl": "pkg:apk/%5C%5C%5Cn"
+  },
+  {
+   "display_name": "{ALPINE_REPOSITORIES}",
+   "ecosystem": "apk",
+   "name": "{ALPINE_REPOSITORIES}",
+   "purl": "pkg:apk/%7BALPINE_REPOSITORIES%7D"
+  },
+  {
+   "display_name": "xz",
+   "ecosystem": "apk",
+   "name": "xz",
+   "purl": "pkg:apk/xz"
+  },
+  {
+   "display_name": "xz\\n\",",
+   "ecosystem": "apk",
+   "name": "xz\\n\",",
+   "purl": "pkg:apk/xz%5Cn%22%2C"
+  },
+  {
    "display_name": "cmake-4.4.5-aarch64-apple-darwin.tar.xz",
    "ecosystem": "artifact",
    "name": "cmake-4.4.5-aarch64-apple-darwin.tar.xz",
@@ -211,6 +241,12 @@
    "purl": "pkg:command/printf"
   },
   {
+   "display_name": "python3",
+   "ecosystem": "command",
+   "name": "python3",
+   "purl": "pkg:command/python3"
+  },
+  {
    "display_name": "rm",
    "ecosystem": "command",
    "name": "rm",
@@ -251,6 +287,12 @@
    "ecosystem": "command",
    "name": "sudo",
    "purl": "pkg:command/sudo"
+  },
+  {
+   "display_name": "sw_vers",
+   "ecosystem": "command",
+   "name": "sw_vers",
+   "purl": "pkg:command/sw_vers"
   },
   {
    "display_name": "tail",
@@ -325,6 +367,24 @@
    "purl": "pkg:pypi/laputa-buildlib"
   },
   {
+   "display_name": "ruff",
+   "ecosystem": "pypi",
+   "name": "ruff",
+   "purl": "pkg:pypi/ruff"
+  },
+  {
+   "display_name": "ty",
+   "ecosystem": "pypi",
+   "name": "ty",
+   "purl": "pkg:pypi/ty"
+  },
+  {
+   "display_name": "uv",
+   "ecosystem": "pypi",
+   "name": "uv",
+   "purl": "pkg:pypi/uv"
+  },
+  {
    "display_name": "apt/musl",
    "ecosystem": "system",
    "name": "apt/musl",
@@ -334,7 +394,7 @@
  "edges": [
   {
    "condition": null,
-   "constraint": "==0.3.2",
+   "constraint": "==0.10.0",
    "evidence": [
     {
      "locator": "project.dependencies[0]",
@@ -349,10 +409,76 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.3.2",
+   "resolved_version": "0.10.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:pypi/laputa-buildlib@0.3.2#"
+   "to": "pkg:pypi/laputa-buildlib@0.10.0#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": "==0.17.5",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[0]",
+     "path": "pyproject.toml"
+    },
+    {
+     "locator": "package[name=zig-build,version=0.0.0].dev-dependencies.dev[0]",
+     "path": "uv.lock"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.17.5",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/ruff@0.17.5#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": "==0.0.104",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[1]",
+     "path": "pyproject.toml"
+    },
+    {
+     "locator": "package[name=zig-build,version=0.0.0].dev-dependencies.dev[1]",
+     "path": "uv.lock"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.0.104",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/ty@0.0.104#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": "==0.13.8",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[2]",
+     "path": "pyproject.toml"
+    },
+    {
+     "locator": "package[name=zig-build,version=0.0.0].dev-dependencies.dev[2]",
+     "path": "uv.lock"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.13.8",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/uv@0.13.8#"
   },
   {
    "condition": null,
@@ -449,7 +575,7 @@
    "constraint": "3d3c42e5aac5ba805825da76410c181273ba90b1",
    "evidence": [
     {
-     "locator": "jobs.check.steps[0].uses",
+     "locator": "jobs.pin.steps[0].uses",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -487,6 +613,60 @@
     {
      "locator": "jobs.build.steps[1].uses",
      "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "evidence": [
+    {
+     "locator": "jobs.pin.steps[0].uses",
+     "path": ".github/workflows/qualify-macos.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "evidence": [
+    {
+     "locator": "jobs.qualify.steps[0].uses",
+     "path": ".github/workflows/qualify-macos.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "evidence": [
+    {
+     "locator": "jobs.qualify.steps[1].uses",
+     "path": ".github/workflows/qualify-macos.yml"
     }
    ],
    "from": ".:repo",
@@ -572,6 +752,24 @@
   },
   {
    "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.check.steps[0].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
    "constraint": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
    "evidence": [
     {
@@ -595,6 +793,24 @@
     {
      "locator": "jobs.build.steps[2].uses",
      "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "ci",
+   "source_kind": "path",
+   "to": "pkg:local/.github/actions/build#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "jobs.qualify.steps[2].uses",
+     "path": ".github/workflows/qualify-macos.yml"
     }
    ],
    "from": ".:repo",
@@ -637,18 +853,18 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.3.2",
+   "resolved_version": "0.10.0",
    "scope": "build",
    "source_kind": "url",
-   "to": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#build"
+   "to": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl#build"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "L41",
-     "path": ".github/workflows/ci.yml"
+     "locator": "L32",
+     "path": ".github/workflows/lint.yml"
     }
    ],
    "from": ".github/workflows:repo",
@@ -748,7 +964,7 @@
    "resolved_version": null,
    "scope": "build",
    "source_kind": "url",
-   "to": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#library"
+   "to": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl#library"
   },
   {
    "condition": "target == aarch64-apple-darwin",
@@ -857,19 +1073,117 @@
    "scope": "toolchain",
    "source_kind": "url",
    "to": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Afdbfc23eaa666384eed6a7baa95022fbb05281c9ed210370d43b231281bb13f5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-2cb44faa2ff4a5c9d1be1780dc97c3398f54ef38%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L340",
+     "path": "scripts/test_inputs.py"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/%5C%5C%22#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L335",
+     "path": "scripts/test_inputs.py"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/%5C%5C%5Cn#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L340",
+     "path": "scripts/test_inputs.py"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/%7BALPINE_REPOSITORIES%7D#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L345",
+     "path": "scripts/test_inputs.py"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/xz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L346",
+     "path": "scripts/test_inputs.py"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/xz%5Cn%22%2C#"
   }
  ],
  "inputs": [
   {
-   "blob": "18c961d7455b4c58e0c3f00a1a7c9fa29e435b79",
+   "blob": "654fa2a69a4f1cf1f9c3fb497cf1ff2926232037",
    "path": ".github/workflows/ci.yml"
+  },
+  {
+   "blob": "1c43461453326cd078469afee09c2f5c356e0975",
+   "path": ".github/workflows/lint.yml"
+  },
+  {
+   "blob": "f2442bdedf0e747543ad1b1473db3c8f1e08fead",
+   "path": ".github/workflows/qualify-macos.yml"
   },
   {
    "blob": "4bc4cca76aa45e08a9fddc3847995bab8246fcce",
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "cc31c562f28023c790fb3678952a529913a5bcbd",
+   "blob": "ea18f23c254612734dddd84f2b49a3501d4819ea",
    "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
@@ -877,11 +1191,11 @@
    "path": "Makefile"
   },
   {
-   "blob": "3d102eb11ad9bdc108efa086f043a5c4d2dba420",
+   "blob": "158ed0906850c4a0c5fb83a164482cef8cd4542f",
    "path": "bootstrap/buildlib-run"
   },
   {
-   "blob": "4bf2a3aadf1eeb28913d7dae5106c6adeb4d39ff",
+   "blob": "db262b044dad795884116ea3a254ba91c9f1bc8a",
    "path": "bootstrap/python.lock"
   },
   {
@@ -893,11 +1207,11 @@
    "path": "locks/tools.lock.json"
   },
   {
-   "blob": "94586b7128335687e9e9cbaea9c61544259be40c",
+   "blob": "9c828044c9f0a77df44b571d8d9a4fbb464dc11c",
    "path": "pyproject.toml"
   },
   {
-   "blob": "77ae7145bc757f30f993c62473c76cf266f66bb4",
+   "blob": "debdd86a1b36bbfcb2002d3c652d387662f2375a",
    "path": "scripts/build.py"
   },
   {
@@ -905,7 +1219,7 @@
    "path": "scripts/fetch.py"
   },
   {
-   "blob": "937af89e8ed123f57b08fc082fa73b3b42e23f4f",
+   "blob": "a74879ab7c58d1aa95e37cd410adeeff1ad454b4",
    "path": "scripts/package.py"
   },
   {
@@ -917,19 +1231,27 @@
    "path": "scripts/process.py"
   },
   {
-   "blob": "e0e0147883038959e7aa1ecebfe6e041a8e477db",
+   "blob": "a78870618bf52ba12d9dc014cc601a51dbceafa2",
+   "path": "scripts/producer_pin.py"
+  },
+  {
+   "blob": "d7f517e50672861cd8960066298b846678f6a84e",
+   "path": "scripts/producer_recipe.py"
+  },
+  {
+   "blob": "831d8c29e10910994239ac261e45539834b15b45",
    "path": "scripts/qualify.py"
   },
   {
-   "blob": "78212fbd5f218246772b513e469a368888bce5ea",
+   "blob": "71d9b4e4f658cb46fb4fa9e6f9eb51d0ef73fba7",
    "path": "scripts/release.py"
   },
   {
-   "blob": "73b9580c2f714f2d03e263bd2aec6ce923fd8797",
+   "blob": "516605f5a15b044389a6684a2079e64309a65d8f",
    "path": "scripts/test_inputs.py"
   },
   {
-   "blob": "76f6df24d6cfa3af0944fd88b9fe63c86778b768",
+   "blob": "e4af29d7dc51950555bae384e8ccb79f40cb0bbd",
    "path": "sources.lock.json"
   },
   {
@@ -945,20 +1267,85 @@
    "path": "tests/llvm-version.sh"
   },
   {
-   "blob": "3c414b43b27c654b5f4ac22479295aafef784a54",
+   "blob": "6348ad645f94f71500702dcba154f584b9dfe0cc",
    "path": "tests/provenance.sh"
   },
   {
-   "blob": "a82281771ac1065319aae818a61aaaacbd9971ca",
+   "blob": "a301b7150f0dba1a41c1d32e5c3e6cb87ca5e9ab",
    "path": "tests/qual/extracted/smoke.sh"
   },
   {
-   "blob": "9853bb33ce8baf42cf96a6e7d56092d0096ad59f",
+   "blob": "d39f9d4879656904d3edd25ac3feff0c914de57f",
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "23266bc006a0b457605df27070ba6663d374e18edd86f993649da478adec9be3",
+ "inputs_fingerprint": "ea37d5bb5b4e719f5f052ecfaa54c5642da733f769245d0f5e82627d6d824062",
  "instances": [
+  {
+   "commit": null,
+   "component": "pkg:apk/%5C%5C%22",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/%5C%5C%22#",
+   "purl": "pkg:apk/%5C%5C%22",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/%5C%5C%5Cn",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/%5C%5C%5Cn#",
+   "purl": "pkg:apk/%5C%5C%5Cn",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/%7BALPINE_REPOSITORIES%7D",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/%7BALPINE_REPOSITORIES%7D#",
+   "purl": "pkg:apk/%7BALPINE_REPOSITORIES%7D",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/xz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/xz#",
+   "purl": "pkg:apk/xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/xz%5Cn%22%2C",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/xz%5Cn%22%2C#",
+   "purl": "pkg:apk/xz%5Cn%22%2C",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
   {
    "commit": "973009dec3f690c9d41122d27c6e8f93ef7f7e70",
    "component": "pkg:artifact/cmake-4.4.5-aarch64-apple-darwin.tar.xz",
@@ -1468,6 +1855,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/python3",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/python3#workflow",
+   "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/rm",
    "context": "shell",
    "first_party": false,
@@ -1551,6 +1951,19 @@
    "first_party": false,
    "id": "pkg:command/sudo#workflow",
    "purl": "pkg:command/sudo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sw_vers",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sw_vers#shell",
+   "purl": "pkg:command/sw_vers",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1705,39 +2118,78 @@
    "component": "pkg:pypi/laputa-buildlib",
    "context": "",
    "first_party": false,
-   "id": "pkg:pypi/laputa-buildlib@0.3.2#",
-   "purl": "pkg:pypi/laputa-buildlib@0.3.2",
+   "id": "pkg:pypi/laputa-buildlib@0.10.0#",
+   "purl": "pkg:pypi/laputa-buildlib@0.10.0",
    "registry_url": "https://pypi.17166969.xyz/current/simple/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.3.2"
+   "version": "0.10.0"
   },
   {
    "commit": null,
    "component": "pkg:pypi/laputa-buildlib",
    "context": "role=build",
    "first_party": false,
-   "id": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#build",
-   "purl": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl",
+   "id": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl#build",
+   "purl": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "0.3.2"
+   "version": "0.10.0"
   },
   {
    "commit": null,
    "component": "pkg:pypi/laputa-buildlib",
    "context": "role=library",
    "first_party": false,
-   "id": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#library",
-   "purl": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl",
+   "id": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl#library",
+   "purl": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "0.3.2"
+   "version": "0.10.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/ruff",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/ruff@0.17.5#",
+   "purl": "pkg:pypi/ruff@0.17.5",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.17.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/ty",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/ty@0.0.104#",
+   "purl": "pkg:pypi/ty@0.0.104",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.0.104"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/uv",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/uv@0.13.8#",
+   "purl": "pkg:pypi/uv@0.13.8",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.13.8"
   },
   {
    "commit": null,
@@ -1779,6 +2231,11 @@
    "directory": "locks",
    "ecosystem": "generic",
    "id": "locks:repo"
+  },
+  {
+   "directory": "scripts",
+   "ecosystem": "generic",
+   "id": "scripts:repo"
   }
  ],
  "repository": "laputa-systems/zig-build",

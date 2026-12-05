@@ -1363,6 +1363,12 @@
    "purl": "pkg:command/loadgen"
   },
   {
+   "display_name": "make",
+   "ecosystem": "command",
+   "name": "make",
+   "purl": "pkg:command/make"
+  },
+  {
    "display_name": "mkdir",
    "ecosystem": "command",
    "name": "mkdir",
@@ -1517,6 +1523,12 @@
    "ecosystem": "command",
    "name": "tee",
    "purl": "pkg:command/tee"
+  },
+  {
+   "display_name": "test",
+   "ecosystem": "command",
+   "name": "test",
+   "purl": "pkg:command/test"
   },
   {
    "display_name": "timeout",
@@ -2727,6 +2739,24 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/actions/cache@v4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[0].uses",
+     "path": ".github/workflows/test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
   },
   {
    "condition": null,
@@ -12225,12 +12255,20 @@
    "path": ".github/workflows/release.yml"
   },
   {
+   "blob": "62c52a9883df8166bc2bffa0f54b0e5038dfff14",
+   "path": ".github/workflows/test.yml"
+  },
+  {
    "blob": "9469042229ab31d5ce51936baa88638a0d88acd8",
    "path": "Cargo.lock"
   },
   {
    "blob": "8e90fe85d9284d5900255a023243d57e195593b6",
    "path": "Cargo.toml"
+  },
+  {
+   "blob": "76921cedd3d8a6f98b5d1f6df19e1e4321341be2",
+   "path": "Makefile"
   },
   {
    "blob": "1fe0f84b8553d5d94ad8ebafa2febc131557e692",
@@ -12337,7 +12375,7 @@
    "path": "package.json"
   }
  ],
- "inputs_fingerprint": "e5bd7fe8e1ce51406a6afb82a9ec60729e38ff4074afd34fa590af65f2db8ad2",
+ "inputs_fingerprint": "93064e4e984bf6f30a94bed99812bec23dc1939cdb009363464377ee12243501",
  "instances": [
   {
    "commit": null,
@@ -15202,6 +15240,19 @@
   {
    "commit": null,
    "component": "pkg:command/cargo",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cargo#makefile",
+   "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cargo",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/cargo#workflow",
@@ -15245,6 +15296,19 @@
    "first_party": false,
    "id": "pkg:command/dirname#shell",
    "purl": "pkg:command/dirname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/docker",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/docker#makefile",
+   "purl": "pkg:command/docker",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -15388,6 +15452,19 @@
    "first_party": false,
    "id": "pkg:command/loadgen#shell",
    "purl": "pkg:command/loadgen",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/make#workflow",
+   "purl": "pkg:command/make",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -15566,6 +15643,19 @@
   {
    "commit": null,
    "component": "pkg:command/printf",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/printf#makefile",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/printf#shell",
@@ -15622,6 +15712,19 @@
    "first_party": false,
    "id": "pkg:command/readlink#shell",
    "purl": "pkg:command/readlink",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rm#makefile",
+   "purl": "pkg:command/rm",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -15760,6 +15863,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/test",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/test#makefile",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/timeout",
    "context": "shell",
    "first_party": false,
@@ -15861,6 +15977,19 @@
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/cache",
    "version": "v4"
+  },
+  {
+   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
+   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
   },
   {
    "commit": null,

@@ -7,10 +7,22 @@
    "purl": "pkg:apk/bash"
   },
   {
+   "display_name": "bc",
+   "ecosystem": "apk",
+   "name": "bc",
+   "purl": "pkg:apk/bc"
+  },
+  {
    "display_name": "binutils",
    "ecosystem": "apk",
    "name": "binutils",
    "purl": "pkg:apk/binutils"
+  },
+  {
+   "display_name": "bison",
+   "ecosystem": "apk",
+   "name": "bison",
+   "purl": "pkg:apk/bison"
   },
   {
    "display_name": "build-base",
@@ -23,6 +35,12 @@
    "ecosystem": "apk",
    "name": "busybox",
    "purl": "pkg:apk/busybox"
+  },
+  {
+   "display_name": "bzip2",
+   "ecosystem": "apk",
+   "name": "bzip2",
+   "purl": "pkg:apk/bzip2"
   },
   {
    "display_name": "ca-certificates",
@@ -43,6 +61,30 @@
    "purl": "pkg:apk/curl"
   },
   {
+   "display_name": "e2fsprogs",
+   "ecosystem": "apk",
+   "name": "e2fsprogs",
+   "purl": "pkg:apk/e2fsprogs"
+  },
+  {
+   "display_name": "e2fsprogs-extra",
+   "ecosystem": "apk",
+   "name": "e2fsprogs-extra",
+   "purl": "pkg:apk/e2fsprogs-extra"
+  },
+  {
+   "display_name": "elfutils-dev",
+   "ecosystem": "apk",
+   "name": "elfutils-dev",
+   "purl": "pkg:apk/elfutils-dev"
+  },
+  {
+   "display_name": "flex",
+   "ecosystem": "apk",
+   "name": "flex",
+   "purl": "pkg:apk/flex"
+  },
+  {
    "display_name": "font-dejavu",
    "ecosystem": "apk",
    "name": "font-dejavu",
@@ -61,6 +103,12 @@
    "purl": "pkg:apk/foot"
   },
   {
+   "display_name": "gawk",
+   "ecosystem": "apk",
+   "name": "gawk",
+   "purl": "pkg:apk/gawk"
+  },
+  {
    "display_name": "gcc",
    "ecosystem": "apk",
    "name": "gcc",
@@ -71,6 +119,12 @@
    "ecosystem": "apk",
    "name": "git",
    "purl": "pkg:apk/git"
+  },
+  {
+   "display_name": "gperf",
+   "ecosystem": "apk",
+   "name": "gperf",
+   "purl": "pkg:apk/gperf"
   },
   {
    "display_name": "libgcc",
@@ -91,10 +145,22 @@
    "purl": "pkg:apk/linux-headers"
   },
   {
+   "display_name": "m4",
+   "ecosystem": "apk",
+   "name": "m4",
+   "purl": "pkg:apk/m4"
+  },
+  {
    "display_name": "make",
    "ecosystem": "apk",
    "name": "make",
    "purl": "pkg:apk/make"
+  },
+  {
+   "display_name": "mtd-utils-dev",
+   "ecosystem": "apk",
+   "name": "mtd-utils-dev",
+   "purl": "pkg:apk/mtd-utils-dev"
   },
   {
    "display_name": "musl-dev",
@@ -103,10 +169,28 @@
    "purl": "pkg:apk/musl-dev"
   },
   {
+   "display_name": "ncurses-dev",
+   "ecosystem": "apk",
+   "name": "ncurses-dev",
+   "purl": "pkg:apk/ncurses-dev"
+  },
+  {
    "display_name": "nss-tools",
    "ecosystem": "apk",
    "name": "nss-tools",
    "purl": "pkg:apk/nss-tools"
+  },
+  {
+   "display_name": "patch",
+   "ecosystem": "apk",
+   "name": "patch",
+   "purl": "pkg:apk/patch"
+  },
+  {
+   "display_name": "perl",
+   "ecosystem": "apk",
+   "name": "perl",
+   "purl": "pkg:apk/perl"
   },
   {
    "display_name": "pkgconf",
@@ -151,6 +235,12 @@
    "purl": "pkg:apk/tar"
   },
   {
+   "display_name": "texinfo",
+   "ecosystem": "apk",
+   "name": "texinfo",
+   "purl": "pkg:apk/texinfo"
+  },
+  {
    "display_name": "xkeyboard-config",
    "ecosystem": "apk",
    "name": "xkeyboard-config",
@@ -161,6 +251,12 @@
    "ecosystem": "apk",
    "name": "xz",
    "purl": "pkg:apk/xz"
+  },
+  {
+   "display_name": "zstd",
+   "ecosystem": "apk",
+   "name": "zstd",
+   "purl": "pkg:apk/zstd"
   },
   {
    "display_name": "chromium-build",
@@ -3463,18 +3559,6 @@
    "purl": "pkg:command/adduser"
   },
   {
-   "display_name": "aio",
-   "ecosystem": "command",
-   "name": "aio",
-   "purl": "pkg:command/aio"
-  },
-  {
-   "display_name": "aio.c",
-   "ecosystem": "command",
-   "name": "aio.c",
-   "purl": "pkg:command/aio.c"
-  },
-  {
    "display_name": "apk",
    "ecosystem": "command",
    "name": "apk",
@@ -3769,6 +3853,12 @@
    "purl": "pkg:command/dump.c"
   },
   {
+   "display_name": "dup",
+   "ecosystem": "command",
+   "name": "dup",
+   "purl": "pkg:command/dup"
+  },
+  {
    "display_name": "dup.c",
    "ecosystem": "command",
    "name": "dup.c",
@@ -3979,12 +4069,6 @@
    "purl": "pkg:command/install_name_tool"
   },
   {
-   "display_name": "io_uring.c",
-   "ecosystem": "command",
-   "name": "io_uring.c",
-   "purl": "pkg:command/io_uring.c"
-  },
-  {
    "display_name": "ip",
    "ecosystem": "command",
    "name": "ip",
@@ -4031,6 +4115,12 @@
    "ecosystem": "command",
    "name": "ldd",
    "purl": "pkg:command/ldd"
+  },
+  {
+   "display_name": "link",
+   "ecosystem": "command",
+   "name": "link",
+   "purl": "pkg:command/link"
   },
   {
    "display_name": "linux",
@@ -4141,6 +4231,12 @@
    "purl": "pkg:command/mmap.c"
   },
   {
+   "display_name": "mode-snapshot.img",
+   "ecosystem": "command",
+   "name": "mode-snapshot.img",
+   "purl": "pkg:command/mode-snapshot.img"
+  },
+  {
    "display_name": "mode.img",
    "ecosystem": "command",
    "name": "mode.img",
@@ -4241,12 +4337,6 @@
    "ecosystem": "command",
    "name": "od",
    "purl": "pkg:command/od"
-  },
-  {
-   "display_name": "openssl",
-   "ecosystem": "command",
-   "name": "openssl",
-   "purl": "pkg:command/openssl"
   },
   {
    "display_name": "ops",
@@ -4585,6 +4675,12 @@
    "purl": "pkg:command/sleep"
   },
   {
+   "display_name": "smp-snapshot.img",
+   "ecosystem": "command",
+   "name": "smp-snapshot.img",
+   "purl": "pkg:command/smp-snapshot.img"
+  },
+  {
    "display_name": "socat",
    "ecosystem": "command",
    "name": "socat",
@@ -4663,10 +4759,22 @@
    "purl": "pkg:command/suite_external"
   },
   {
+   "display_name": "suite_tfs_owner_migration",
+   "ecosystem": "command",
+   "name": "suite_tfs_owner_migration",
+   "purl": "pkg:command/suite_tfs_owner_migration"
+  },
+  {
    "display_name": "sw_vers",
    "ecosystem": "command",
    "name": "sw_vers",
    "purl": "pkg:command/sw_vers"
+  },
+  {
+   "display_name": "swiftc",
+   "ecosystem": "command",
+   "name": "swiftc",
+   "purl": "pkg:command/swiftc"
   },
   {
    "display_name": "sync",
@@ -4729,6 +4837,12 @@
    "purl": "pkg:command/tfs-fuse.c"
   },
   {
+   "display_name": "tfs-owner-migrate.c",
+   "ecosystem": "command",
+   "name": "tfs-owner-migrate.c",
+   "purl": "pkg:command/tfs-owner-migrate.c"
+  },
+  {
    "display_name": "time.c",
    "ecosystem": "command",
    "name": "time.c",
@@ -4781,6 +4895,12 @@
    "ecosystem": "command",
    "name": "true",
    "purl": "pkg:command/true"
+  },
+  {
+   "display_name": "tuple_rename_overlay_test.c",
+   "ecosystem": "command",
+   "name": "tuple_rename_overlay_test.c",
+   "purl": "pkg:command/tuple_rename_overlay_test.c"
   },
   {
    "display_name": "tuple_test.c",
@@ -4957,16 +5077,40 @@
    "purl": "pkg:docker/guest-control"
   },
   {
+   "display_name": "joshuarli/musl-toolchain",
+   "ecosystem": "docker",
+   "name": "joshuarli/musl-toolchain",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F"
+  },
+  {
    "display_name": "owned-tools",
    "ecosystem": "docker",
    "name": "owned-tools",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+  },
+  {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "tinyland",
    "ecosystem": "docker",
    "name": "tinyland",
    "purl": "pkg:docker/tinyland"
+  },
+  {
+   "display_name": "actions/checkout",
+   "ecosystem": "github",
+   "name": "actions/checkout",
+   "purl": "pkg:github/actions/checkout"
+  },
+  {
+   "display_name": "pnpm/setup",
+   "ecosystem": "github",
+   "name": "pnpm/setup",
+   "purl": "pkg:github/pnpm/setup"
   },
   {
    "display_name": "github.com/go-errors/errors",
@@ -5560,7 +5704,7 @@
    "display_name": "@laputa-systems/ui-dashboard",
    "ecosystem": "npm",
    "name": "@laputa-systems/ui-dashboard",
-   "purl": "pkg:npm/%40laputa-systems/ui-dashboard?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdb0901dbb1bf3f9ec70c369036b9874fb56aa5fe7854b2846ec3a132ec8655aa32c2c6dca8e026f9d034bf2548bd5f56da5e5b5439acae1107132181a85ef58d.tgz"
+   "purl": "pkg:npm/%40laputa-systems/ui-dashboard?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4c183fd2f13bef32fcdfcc9f4d3da56fd69ce41aa6fac197ef6be241d0c68af96f0515224ed9dce1026a7502db3703318212bb78f045685dbd5fc1bfa2f35688.tgz"
   },
   {
    "display_name": "@napi-rs/wasm-runtime",
@@ -6356,6 +6500,42 @@
   }
  ],
  "edges": [
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.ci.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v3.2.0",
+   "evidence": [
+    {
+     "locator": "jobs.ci.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1#"
+  },
   {
    "condition": null,
    "constraint": "nightly-2026-11-09",
@@ -8222,7 +8402,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
    "evidence": [
     {
      "locator": "L2",
@@ -8236,7 +8416,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -8708,7 +8888,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
    "evidence": [
     {
      "locator": "L3",
@@ -8722,7 +8902,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -9014,7 +9194,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
    "evidence": [
     {
      "locator": "L2",
@@ -9028,7 +9208,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -9356,7 +9536,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
    "evidence": [
     {
      "locator": "L2",
@@ -9370,7 +9550,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -9842,7 +10022,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
    "evidence": [
     {
      "locator": "L2",
@@ -9856,7 +10036,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -52505,36 +52685,36 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@laputa-systems/ui-dashboard@0.5.0(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)'].optionalDependencies.'@solidjs/web'",
+     "locator": "snapshots['@laputa-systems/ui-dashboard@0.12.0(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)'].optionalDependencies.'@solidjs/web'",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40laputa-systems/ui-dashboard@0.5.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdb0901dbb1bf3f9ec70c369036b9874fb56aa5fe7854b2846ec3a132ec8655aa32c2c6dca8e026f9d034bf2548bd5f56da5e5b5439acae1107132181a85ef58d.tgz#(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)",
+   "from": "pkg:npm/%40laputa-systems/ui-dashboard@0.12.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4c183fd2f13bef32fcdfcc9f4d3da56fd69ce41aa6fac197ef6be241d0c68af96f0515224ed9dce1026a7502db3703318212bb78f045685dbd5fc1bfa2f35688.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0",
+   "resolved_version": "2.0.4",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)"
+   "to": "pkg:npm/%40solidjs/web@2.0.4#(solid-js@2.0.4)"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@laputa-systems/ui-dashboard@0.5.0(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)'].optionalDependencies.solid-js",
+     "locator": "snapshots['@laputa-systems/ui-dashboard@0.12.0(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)'].optionalDependencies.solid-js",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40laputa-systems/ui-dashboard@0.5.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdb0901dbb1bf3f9ec70c369036b9874fb56aa5fe7854b2846ec3a132ec8655aa32c2c6dca8e026f9d034bf2548bd5f56da5e5b5439acae1107132181a85ef58d.tgz#(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)",
+   "from": "pkg:npm/%40laputa-systems/ui-dashboard@0.12.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4c183fd2f13bef32fcdfcc9f4d3da56fd69ce41aa6fac197ef6be241d0c68af96f0515224ed9dce1026a7502db3703318212bb78f045685dbd5fc1bfa2f35688.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0",
+   "resolved_version": "2.0.4",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:npm/solid-js@2.0.0#"
+   "to": "pkg:npm/solid-js@2.0.4#"
   },
   {
    "condition": null,
@@ -52775,11 +52955,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)'].dependencies.'@ampproject/remapping'",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)'].dependencies.'@ampproject/remapping'",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -52793,11 +52973,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)'].optionalDependencies.'@babel/core'",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)'].optionalDependencies.'@babel/core'",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
@@ -52811,11 +52991,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)'].dependencies.'@solidjs/compiler'",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)'].dependencies.'@solidjs/compiler'",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -52829,29 +53009,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)'].dependencies.'@solidjs/web'",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)'].dependencies.'@solidjs/web'",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0",
+   "resolved_version": "2.0.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)"
+   "to": "pkg:npm/%40solidjs/web@2.0.4#(solid-js@2.0.4)"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)'].dependencies.magic-string",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)'].dependencies.magic-string",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -52865,11 +53045,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)'].dependencies.merge-anything",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)'].dependencies.merge-anything",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -52883,29 +53063,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)'].dependencies.solid-js",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)'].dependencies.solid-js",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0",
+   "resolved_version": "2.0.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/solid-js@2.0.0#"
+   "to": "pkg:npm/solid-js@2.0.4#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)'].dependencies.vite",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)'].dependencies.vite",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -52919,11 +53099,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)'].dependencies.vitefu",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)'].dependencies.vitefu",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -52937,11 +53117,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/web@2.0.0(solid-js@2.0.0)'].dependencies.csstype",
+     "locator": "snapshots['@solidjs/web@2.0.4(solid-js@2.0.4)'].dependencies.csstype",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)",
+   "from": "pkg:npm/%40solidjs/web@2.0.4#(solid-js@2.0.4)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -52955,11 +53135,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/web@2.0.0(solid-js@2.0.0)'].dependencies.seroval-plugins",
+     "locator": "snapshots['@solidjs/web@2.0.4(solid-js@2.0.4)'].dependencies.seroval-plugins",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)",
+   "from": "pkg:npm/%40solidjs/web@2.0.4#(solid-js@2.0.4)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -52973,11 +53153,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/web@2.0.0(solid-js@2.0.0)'].dependencies.seroval",
+     "locator": "snapshots['@solidjs/web@2.0.4(solid-js@2.0.4)'].dependencies.seroval",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)",
+   "from": "pkg:npm/%40solidjs/web@2.0.4#(solid-js@2.0.4)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -52991,18 +53171,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/web@2.0.0(solid-js@2.0.0)'].dependencies.solid-js",
+     "locator": "snapshots['@solidjs/web@2.0.4(solid-js@2.0.4)'].dependencies.solid-js",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)",
+   "from": "pkg:npm/%40solidjs/web@2.0.4#(solid-js@2.0.4)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0",
+   "resolved_version": "2.0.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/solid-js@2.0.0#"
+   "to": "pkg:npm/solid-js@2.0.4#"
   },
   {
    "condition": null,
@@ -54071,29 +54251,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots[solid-js@2.0.0].dependencies.'@solidjs/signals'",
+     "locator": "snapshots[solid-js@2.0.4].dependencies.'@solidjs/signals'",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/solid-js@2.0.0#",
+   "from": "pkg:npm/solid-js@2.0.4#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0",
+   "resolved_version": "2.0.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/signals@2.0.0#"
+   "to": "pkg:npm/%40solidjs/signals@2.0.4#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots[solid-js@2.0.0].dependencies.seroval-plugins",
+     "locator": "snapshots[solid-js@2.0.4].dependencies.seroval-plugins",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/solid-js@2.0.0#",
+   "from": "pkg:npm/solid-js@2.0.4#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -54107,11 +54287,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots[solid-js@2.0.0].dependencies.seroval",
+     "locator": "snapshots[solid-js@2.0.4].dependencies.seroval",
      "path": "web/pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/solid-js@2.0.0#",
+   "from": "pkg:npm/solid-js@2.0.4#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -54695,6 +54875,384 @@
    "scope": "optional",
    "source_kind": "registry",
    "to": "pkg:npm/vite@8.3.6#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/bc#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/bison#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/build-base#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/bzip2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/e2fsprogs#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/e2fsprogs-extra#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/elfutils-dev#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/flex#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/gawk#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/gperf#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/linux-headers#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/m4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/mtd-utils-dev#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/ncurses-dev#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/patch#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/perl#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/pkgconf#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/texinfo#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/zstd#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7",
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021",
+   "evidence": [
+    {
+     "locator": "L1",
+     "path": "runtime/guest/Dockerfile"
+    }
+   ],
+   "from": "runtime/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -64218,7 +64776,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.5.0",
+   "constraint": "0.12.0",
    "evidence": [
     {
      "locator": "importers[.].dependencies.'@laputa-systems/ui-dashboard'",
@@ -64229,10 +64787,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.5.0",
+   "resolved_version": "0.12.0",
    "scope": "runtime",
    "source_kind": "url",
-   "to": "pkg:npm/%40laputa-systems/ui-dashboard@0.5.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdb0901dbb1bf3f9ec70c369036b9874fb56aa5fe7854b2846ec3a132ec8655aa32c2c6dca8e026f9d034bf2548bd5f56da5e5b5439acae1107132181a85ef58d.tgz#(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)"
+   "to": "pkg:npm/%40laputa-systems/ui-dashboard@0.12.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4c183fd2f13bef32fcdfcc9f4d3da56fd69ce41aa6fac197ef6be241d0c68af96f0515224ed9dce1026a7502db3703318212bb78f045685dbd5fc1bfa2f35688.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)"
   },
   {
    "condition": null,
@@ -64286,11 +64844,11 @@
    "resolved_version": "3.0.1",
    "scope": "dev",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)"
+   "to": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)"
   },
   {
    "condition": null,
-   "constraint": "2.0.0",
+   "constraint": "2.0.4",
    "evidence": [
     {
      "locator": "importers[.].dependencies.'@solidjs/web'",
@@ -64301,10 +64859,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "2.0.0",
+   "resolved_version": "2.0.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)"
+   "to": "pkg:npm/%40solidjs/web@2.0.4#(solid-js@2.0.4)"
   },
   {
    "condition": null,
@@ -64326,7 +64884,7 @@
   },
   {
    "condition": null,
-   "constraint": "2.0.0",
+   "constraint": "2.0.4",
    "evidence": [
     {
      "locator": "importers[.].dependencies.solid-js",
@@ -64337,10 +64895,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "2.0.0",
+   "resolved_version": "2.0.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/solid-js@2.0.0#"
+   "to": "pkg:npm/solid-js@2.0.4#"
   },
   {
    "condition": null,
@@ -64399,6 +64957,10 @@
  ],
  "inputs": [
   {
+   "blob": "6742f0799c7ffda4ff91d565c24792223d92bf0d",
+   "path": ".github/workflows/ci.yml"
+  },
+  {
    "blob": "441c8853740252780a04c78fdc04e74f5268b6ac",
    "path": "Cargo.lock"
   },
@@ -64451,7 +65013,7 @@
    "path": "crates/rfb/Cargo.toml"
   },
   {
-   "blob": "47ef3392978ebab887c8f60f4f57bed47752930a",
+   "blob": "e9ed96dd2827b7c87175d71697511765f9827999",
    "path": "crates/runtime-nanos/Cargo.toml"
   },
   {
@@ -64491,7 +65053,7 @@
    "path": "guest/audit/trace.sh"
   },
   {
-   "blob": "ca507a89b9783f479e210d998e2dfaf6d9b6ef60",
+   "blob": "96cccc2c4d3b153064bfcc95f416b0ff74efa86b",
    "path": "guest/harness/image/Dockerfile"
   },
   {
@@ -64515,7 +65077,7 @@
    "path": "images/build.sh"
   },
   {
-   "blob": "2e2ad553c83caf56ed50ad5ba487f65cc10f48eb",
+   "blob": "016a34e7b657232e8f96f1680818b2cddc621d82",
    "path": "images/hydrogen/Dockerfile"
   },
   {
@@ -64531,15 +65093,15 @@
    "path": "images/nanos-hydrogen/build.sh"
   },
   {
-   "blob": "ee0d65accf43f4a753f6b6e343aaa465bcbd6adf",
+   "blob": "baabf4f14631864cd2951eac5561cfc488eae4dc",
    "path": "images/ref-alpine-chromium/Dockerfile"
   },
   {
-   "blob": "0576404437ae4bd771167d5c9e3f97c7779a1e6e",
+   "blob": "abefab66919662f952416601b89d8db6bec5ed08",
    "path": "images/ref-alpine-tinyland/Dockerfile"
   },
   {
-   "blob": "eb0ec48de6a1cbbc27672d91d0e4331d33fae151",
+   "blob": "c3d55eda0715a17fae2ad5e4a329e068cfd8720e",
    "path": "images/ref-scratch-chromium/Dockerfile"
   },
   {
@@ -64563,11 +65125,11 @@
    "path": "kernel/dev/browser-rootfs.sh"
   },
   {
-   "blob": "f4b301a703d6725f08b6e1c5a5e0b4ecc0bf5594",
+   "blob": "578df814e4e489d5fb98bfeac10c9882b10dc8a9",
    "path": "kernel/dev/build.sh"
   },
   {
-   "blob": "0739df8c37710c7161174c39e285cb971e37dd4b",
+   "blob": "aa6d94885bcd61e321ca095ecaaa8c721da26b88",
    "path": "kernel/dev/common.sh"
   },
   {
@@ -64579,19 +65141,19 @@
    "path": "kernel/dev/doctor.sh"
   },
   {
-   "blob": "489f19ffd27a745aec3dd5c972b1fb5ffad62234",
+   "blob": "80ae66ea446ec5b52b37e02f70dd731ee76e8324",
    "path": "kernel/dev/image.sh"
   },
   {
-   "blob": "d81a8f5ab31c1f2c39aa061a7d2b6028762fed30",
+   "blob": "db37cac0221924478609b078924e510866b49929",
+   "path": "kernel/dev/klib-imports.sh"
+  },
+  {
+   "blob": "d2b84130511d544b9832409f8378d8845774690e",
    "path": "kernel/dev/lifecycle-loop.sh"
   },
   {
-   "blob": "9d8cd93c3f9bbd0910a7d8bb899cd631f5e3f5a1",
-   "path": "kernel/dev/qemu-gdb-stub.sh"
-  },
-  {
-   "blob": "c9ef98072ddee147ca2eb6f7f31e39611f59646f",
+   "blob": "d521b280c0b87b21d9b56f22619eef6e2a098024",
    "path": "kernel/dev/run.sh"
   },
   {
@@ -64603,15 +65165,23 @@
    "path": "kernel/dev/test-run-lifecycle.sh"
   },
   {
-   "blob": "0bbf138f92041954e613f4a15b204437303d2b4d",
+   "blob": "91a0d35c715c558e3916221a0c33b98fc5ef0c2f",
    "path": "kernel/dev/test.sh"
   },
   {
-   "blob": "baad01f91f80d0b381a3ad1080822dec012855c3",
+   "blob": "06c3ef2c861b025f725b703398108c5b288f44a9",
+   "path": "kernel/dev/tfs-owner-legacy-mkfs.sh"
+  },
+  {
+   "blob": "25a5984d3bc6b82b78ebbde25adf7be105358889",
+   "path": "kernel/dev/tfs-owner-migrate-builder.sh"
+  },
+  {
+   "blob": "353859e0f3021b5b14f6e9cbaddb78cdab8288be",
    "path": "kernel/dev/upstream.sh"
   },
   {
-   "blob": "f63b9c3522528e8e61d0965e5f37bff4b71093b0",
+   "blob": "5cc14945c73397c6a0c94b3afc01f1bac15ad078",
    "path": "kernel/nanos/Makefile"
   },
   {
@@ -64627,7 +65197,7 @@
    "path": "kernel/nanos/networking_setup"
   },
   {
-   "blob": "1a67d624aa62d3dcaa53633ea7b5a6ca746ed859",
+   "blob": "def22c013c61dc8675619783b07356f4be87f22c",
    "path": "kernel/nanos/platform/pc/Makefile"
   },
   {
@@ -64635,7 +65205,7 @@
    "path": "kernel/nanos/platform/pc/boot/Makefile"
   },
   {
-   "blob": "6244b099bd74dafbdc74113a4b34404a717ee5a8",
+   "blob": "0168cdddf8ef35a8f27fd0fac5f97309df6cf795",
    "path": "kernel/nanos/platform/virt/Makefile"
   },
   {
@@ -64663,7 +65233,7 @@
    "path": "kernel/nanos/src/drivers/acpica.mk"
   },
   {
-   "blob": "a40bcc62599ee9e94139697c5d8cf4d59784c17b",
+   "blob": "b30bf78197ac84b24301b3d9ffc7beb43e728cad",
    "path": "kernel/nanos/src/runtime/files.mk"
   },
   {
@@ -64691,20 +65261,28 @@
    "path": "kernel/nanos/test/go/go.mod"
   },
   {
-   "blob": "587d278af0ab7de304c1d4592ec2347c8756d4ea",
+   "blob": "8093d8a7937abe7ff7c3baa152e276ae5f5b0f28",
    "path": "kernel/nanos/test/runtime/Makefile"
   },
   {
-   "blob": "12af7e985fe42b1a4e49fe690d24e4008e01154b",
+   "blob": "48f22edc80756996fdfc3df5ef4934737f7d5340",
    "path": "kernel/nanos/test/unit/Makefile"
   },
   {
-   "blob": "ed2db9b1d5d6bca406316dd3b737db7fe3ff8c04",
+   "blob": "46bc3e04259abff85b4b16b55ecf0ee5d30accdf",
    "path": "kernel/nanos/tools/Makefile"
   },
   {
    "blob": "d6e6f690641b05092dad19a28d0262154ebed239",
    "path": "kernel/nanos/tools/test-mkfs-uuid.sh"
+  },
+  {
+   "blob": "2770b342f9ae2c0fd199bc51c8b308f63b95b652",
+   "path": "kernel/nanos/tools/test-tfs-owner-hardlink.sh"
+  },
+  {
+   "blob": "ceaa4295830393e61dc6b1a40716e8d7242f72d6",
+   "path": "kernel/nanos/tools/test-tfs-owner-migrate.sh"
   },
   {
    "blob": "49b7c55fa21d6123f0ccaae011aab0790da66422",
@@ -64719,7 +65297,7 @@
    "path": "kernel/rust/Cargo.toml"
   },
   {
-   "blob": "bcd6910ba9c0ddda391298266239e5d2b5cf8d20",
+   "blob": "ffbfcfcd268e04454550d07905ae1f484d725d04",
    "path": "kernel/rust/audit.sh"
   },
   {
@@ -64743,7 +65321,7 @@
    "path": "kernel/tests/guest.mk"
   },
   {
-   "blob": "dba73cb93e4e84ab85922a23d35d9e22a82bf717",
+   "blob": "32f03999d59f232f2f087645098a21f778c68069",
    "path": "kernel/tests/mini_chromium/Makefile"
   },
   {
@@ -64779,19 +65357,31 @@
    "path": "runtime/build-nanos.sh"
   },
   {
+   "blob": "875458766f697dbcb74a8dbacbc26c9efd509fa8",
+   "path": "runtime/build-native-presenter.sh"
+  },
+  {
+   "blob": "e841ae54a5fbfc037e1b52b21dc32cac7560d3ec",
+   "path": "runtime/build-shared-frame-proof.sh"
+  },
+  {
    "blob": "fe68e4b5137f8fe86c9de649831e98772f95d457",
    "path": "runtime/build.sh"
   },
   {
-   "blob": "785d85e01b228900bad82d0b2c671384a14c6c1d",
+   "blob": "1d67d11a5c3db8053a5f694838505fc57105acbf",
    "path": "runtime/guest.sh"
+  },
+  {
+   "blob": "3d2aa76465b1a4ae0136accb653b4c115570881a",
+   "path": "runtime/guest/Dockerfile"
   },
   {
    "blob": "276eed3ce7fa9d35366df8e0e46885c6176f1abb",
    "path": "runtime/guest/check-purity.sh"
   },
   {
-   "blob": "f8a088e27c562d6078e0a2ba2624cbce8a895ec3",
+   "blob": "0747a833379826fe91ddce48d37f67f09fbaebe8",
    "path": "runtime/guest/rootfs.sh"
   },
   {
@@ -64803,7 +65393,7 @@
    "path": "rust-toolchain.toml"
   },
   {
-   "blob": "c1e7b481d1f433e88077cd481a962ab59625b1a1",
+   "blob": "c59a372d72ef97f52affc4595b205cf5aee8e4d6",
    "path": "scripts/test_update_smolvm.py"
   },
   {
@@ -64811,7 +65401,7 @@
    "path": "scripts/update-smolvm.sh"
   },
   {
-   "blob": "992b4c78a1cedaf0711b0515b8a762779865ba77",
+   "blob": "e07683ddb5497ddb5e0e7108286935bf728e5997",
    "path": "scripts/update_smolvm.py"
   },
   {
@@ -65075,7 +65665,7 @@
    "path": "tests/interop/webmcp/build-nanos-image.sh"
   },
   {
-   "blob": "064fe49e76f0a0a4308e6cefc64b91988a694434",
+   "blob": "33636815812b401536c5e1199a31db9c96559ffc",
    "path": "tests/interop/webmcp/prepare-certificates.sh"
   },
   {
@@ -65343,23 +65933,19 @@
    "path": "third_party/smolvm/libkrunfw/Makefile"
   },
   {
-   "blob": "a91a77731c12ba2ac8637a0bdac7af7baf2af0bc",
-   "path": "third_party/smolvm/libkrunfw/utils/Makefile"
-  },
-  {
    "blob": "73cb934de4706a914c15e8db2a3c037ce75699d9",
    "path": "third_party/smolvm/rust-toolchain.toml"
   },
   {
-   "blob": "b70ceadb34da39fee4a005a41506d0a74f6f076c",
+   "blob": "76b86502e427590a1cb5fb98ce9625966ffed42f",
    "path": "web/package.json"
   },
   {
-   "blob": "534345140ac547763c373142782d091d4609537a",
+   "blob": "317d1696ea8df37a9da633fbeb4d6d4548a355e4",
    "path": "web/pnpm-lock.yaml"
   }
  ],
- "inputs_fingerprint": "d02d3ab1b1ad399d28c127ef426f89fc98883899c186747ae1cb9cb6fe8878a7",
+ "inputs_fingerprint": "50277519dc06fbdc22b353ab99cd92b2c594bb0cc8f3f8e93b09d5742a955f29",
  "instances": [
   {
    "commit": null,
@@ -65376,11 +65962,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:apk/bc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/bc#",
+   "purl": "pkg:apk/bc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:apk/binutils",
    "context": "",
    "first_party": false,
    "id": "pkg:apk/binutils#",
    "purl": "pkg:apk/binutils",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/bison",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/bison#",
+   "purl": "pkg:apk/bison",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -65407,6 +66019,19 @@
    "first_party": false,
    "id": "pkg:apk/busybox#",
    "purl": "pkg:apk/busybox",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/bzip2",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/bzip2#",
+   "purl": "pkg:apk/bzip2",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -65454,6 +66079,58 @@
   },
   {
    "commit": null,
+   "component": "pkg:apk/e2fsprogs",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/e2fsprogs#",
+   "purl": "pkg:apk/e2fsprogs",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/e2fsprogs-extra",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/e2fsprogs-extra#",
+   "purl": "pkg:apk/e2fsprogs-extra",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/elfutils-dev",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/elfutils-dev#",
+   "purl": "pkg:apk/elfutils-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/flex",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/flex#",
+   "purl": "pkg:apk/flex",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:apk/font-dejavu",
    "context": "",
    "first_party": false,
@@ -65493,6 +66170,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:apk/gawk",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/gawk#",
+   "purl": "pkg:apk/gawk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:apk/gcc",
    "context": "",
    "first_party": false,
@@ -65511,6 +66201,19 @@
    "first_party": false,
    "id": "pkg:apk/git#",
    "purl": "pkg:apk/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/gperf",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/gperf#",
+   "purl": "pkg:apk/gperf",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -65558,11 +66261,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:apk/m4",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/m4#",
+   "purl": "pkg:apk/m4",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:apk/make",
    "context": "",
    "first_party": false,
    "id": "pkg:apk/make#",
    "purl": "pkg:apk/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/mtd-utils-dev",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/mtd-utils-dev#",
+   "purl": "pkg:apk/mtd-utils-dev",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -65584,11 +66313,50 @@
   },
   {
    "commit": null,
+   "component": "pkg:apk/ncurses-dev",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/ncurses-dev#",
+   "purl": "pkg:apk/ncurses-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:apk/nss-tools",
    "context": "",
    "first_party": false,
    "id": "pkg:apk/nss-tools#",
    "purl": "pkg:apk/nss-tools",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/patch",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/patch#",
+   "purl": "pkg:apk/patch",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/perl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/perl#",
+   "purl": "pkg:apk/perl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -65688,6 +66456,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:apk/texinfo",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/texinfo#",
+   "purl": "pkg:apk/texinfo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:apk/xkeyboard-config",
    "context": "",
    "first_party": false,
@@ -65706,6 +66487,19 @@
    "first_party": false,
    "id": "pkg:apk/xz#",
    "purl": "pkg:apk/xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/zstd",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/zstd#",
+   "purl": "pkg:apk/zstd",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -75659,32 +76453,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/aio",
-   "context": "makefile",
-   "first_party": false,
-   "id": "pkg:command/aio#makefile",
-   "purl": "pkg:command/aio",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/aio.c",
-   "context": "makefile",
-   "first_party": false,
-   "id": "pkg:command/aio.c#makefile",
-   "purl": "pkg:command/aio.c",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/apk",
    "context": "dockerfile",
    "first_party": false,
@@ -76439,6 +77207,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/dup",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/dup#makefile",
+   "purl": "pkg:command/dup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/dup.c",
    "context": "makefile",
    "first_party": false,
@@ -76972,19 +77753,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/io_uring.c",
-   "context": "makefile",
-   "first_party": false,
-   "id": "pkg:command/io_uring.c#makefile",
-   "purl": "pkg:command/io_uring.c",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/ip",
    "context": "shell",
    "first_party": false,
@@ -77081,6 +77849,19 @@
    "first_party": false,
    "id": "pkg:command/ldd#shell",
    "purl": "pkg:command/ldd",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/link",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/link#shell",
+   "purl": "pkg:command/link",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -77223,6 +78004,19 @@
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/make#shell",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/make#workflow",
    "purl": "pkg:command/make",
    "registry_url": null,
    "repository_url": null,
@@ -77380,6 +78174,19 @@
    "first_party": false,
    "id": "pkg:command/mmap.c#makefile",
    "purl": "pkg:command/mmap.c",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mode-snapshot.img",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mode-snapshot.img#shell",
+   "purl": "pkg:command/mode-snapshot.img",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -77614,19 +78421,6 @@
    "first_party": false,
    "id": "pkg:command/od#shell",
    "purl": "pkg:command/od",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/openssl",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/openssl#shell",
-   "purl": "pkg:command/openssl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -78532,6 +79326,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/smp-snapshot.img",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/smp-snapshot.img#shell",
+   "purl": "pkg:command/smp-snapshot.img",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/socat",
    "context": "shell",
    "first_party": false,
@@ -78727,11 +79534,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/suite_tfs_owner_migration",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/suite_tfs_owner_migration#shell",
+   "purl": "pkg:command/suite_tfs_owner_migration",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sw_vers",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/sw_vers#shell",
    "purl": "pkg:command/sw_vers",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/swiftc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/swiftc#shell",
+   "purl": "pkg:command/swiftc",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -78909,6 +79742,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/tfs-owner-migrate.c",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/tfs-owner-migrate.c#makefile",
+   "purl": "pkg:command/tfs-owner-migrate.c",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/time.c",
    "context": "makefile",
    "first_party": false,
@@ -79026,6 +79872,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/tuple_rename_overlay_test.c",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/tuple_rename_overlay_test.c#makefile",
+   "purl": "pkg:command/tuple_rename_overlay_test.c",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/tuple_test.c",
    "context": "makefile",
    "first_party": false,
@@ -79083,6 +79942,19 @@
    "first_party": false,
    "id": "pkg:command/umcg.c#makefile",
    "purl": "pkg:command/umcg.c",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/uname#dockerfile",
+   "purl": "pkg:command/uname",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -79403,11 +80275,37 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -79426,6 +80324,32 @@
    "source_kind": "image",
    "vcs_url": null,
    "version": null
+  },
+  {
+   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
+   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+  },
+  {
+   "commit": "731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1",
+   "component": "pkg:github/pnpm/setup",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1#",
+   "purl": "pkg:github/pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/pnpm/setup",
+   "version": "731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1"
   },
   {
    "commit": null,
@@ -80729,29 +81653,29 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40laputa-systems/ui-dashboard?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdb0901dbb1bf3f9ec70c369036b9874fb56aa5fe7854b2846ec3a132ec8655aa32c2c6dca8e026f9d034bf2548bd5f56da5e5b5439acae1107132181a85ef58d.tgz",
+   "component": "pkg:npm/%40laputa-systems/ui-dashboard?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4c183fd2f13bef32fcdfcc9f4d3da56fd69ce41aa6fac197ef6be241d0c68af96f0515224ed9dce1026a7502db3703318212bb78f045685dbd5fc1bfa2f35688.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40laputa-systems/ui-dashboard@0.5.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdb0901dbb1bf3f9ec70c369036b9874fb56aa5fe7854b2846ec3a132ec8655aa32c2c6dca8e026f9d034bf2548bd5f56da5e5b5439acae1107132181a85ef58d.tgz#",
-   "purl": "pkg:npm/%40laputa-systems/ui-dashboard@0.5.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdb0901dbb1bf3f9ec70c369036b9874fb56aa5fe7854b2846ec3a132ec8655aa32c2c6dca8e026f9d034bf2548bd5f56da5e5b5439acae1107132181a85ef58d.tgz",
+   "id": "pkg:npm/%40laputa-systems/ui-dashboard@0.12.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4c183fd2f13bef32fcdfcc9f4d3da56fd69ce41aa6fac197ef6be241d0c68af96f0515224ed9dce1026a7502db3703318212bb78f045685dbd5fc1bfa2f35688.tgz#",
+   "purl": "pkg:npm/%40laputa-systems/ui-dashboard@0.12.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4c183fd2f13bef32fcdfcc9f4d3da56fd69ce41aa6fac197ef6be241d0c68af96f0515224ed9dce1026a7502db3703318212bb78f045685dbd5fc1bfa2f35688.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "0.5.0"
+   "version": "0.12.0"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40laputa-systems/ui-dashboard?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdb0901dbb1bf3f9ec70c369036b9874fb56aa5fe7854b2846ec3a132ec8655aa32c2c6dca8e026f9d034bf2548bd5f56da5e5b5439acae1107132181a85ef58d.tgz",
-   "context": "(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)",
+   "component": "pkg:npm/%40laputa-systems/ui-dashboard?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4c183fd2f13bef32fcdfcc9f4d3da56fd69ce41aa6fac197ef6be241d0c68af96f0515224ed9dce1026a7502db3703318212bb78f045685dbd5fc1bfa2f35688.tgz",
+   "context": "(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)",
    "first_party": false,
-   "id": "pkg:npm/%40laputa-systems/ui-dashboard@0.5.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdb0901dbb1bf3f9ec70c369036b9874fb56aa5fe7854b2846ec3a132ec8655aa32c2c6dca8e026f9d034bf2548bd5f56da5e5b5439acae1107132181a85ef58d.tgz#(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)",
-   "purl": "pkg:npm/%40laputa-systems/ui-dashboard@0.5.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdb0901dbb1bf3f9ec70c369036b9874fb56aa5fe7854b2846ec3a132ec8655aa32c2c6dca8e026f9d034bf2548bd5f56da5e5b5439acae1107132181a85ef58d.tgz",
+   "id": "pkg:npm/%40laputa-systems/ui-dashboard@0.12.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4c183fd2f13bef32fcdfcc9f4d3da56fd69ce41aa6fac197ef6be241d0c68af96f0515224ed9dce1026a7502db3703318212bb78f045685dbd5fc1bfa2f35688.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)",
+   "purl": "pkg:npm/%40laputa-systems/ui-dashboard@0.12.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4c183fd2f13bef32fcdfcc9f4d3da56fd69ce41aa6fac197ef6be241d0c68af96f0515224ed9dce1026a7502db3703318212bb78f045685dbd5fc1bfa2f35688.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "0.5.0"
+   "version": "0.12.0"
   },
   {
    "commit": null,
@@ -81304,13 +82228,13 @@
    "component": "pkg:npm/%40solidjs/signals",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/signals@2.0.0#",
-   "purl": "pkg:npm/%40solidjs/signals@2.0.0",
+   "id": "pkg:npm/%40solidjs/signals@2.0.4#",
+   "purl": "pkg:npm/%40solidjs/signals@2.0.4",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0"
+   "version": "2.0.4"
   },
   {
    "commit": null,
@@ -81328,9 +82252,9 @@
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/vite-plugin",
-   "context": "(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)",
+   "context": "(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.6)",
+   "id": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.13)(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.6)",
    "purl": "pkg:npm/%40solidjs/vite-plugin@3.0.1",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
@@ -81343,26 +82267,26 @@
    "component": "pkg:npm/%40solidjs/web",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/web@2.0.0#",
-   "purl": "pkg:npm/%40solidjs/web@2.0.0",
+   "id": "pkg:npm/%40solidjs/web@2.0.4#",
+   "purl": "pkg:npm/%40solidjs/web@2.0.4",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0"
+   "version": "2.0.4"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/web",
-   "context": "(solid-js@2.0.0)",
+   "context": "(solid-js@2.0.4)",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)",
-   "purl": "pkg:npm/%40solidjs/web@2.0.0",
+   "id": "pkg:npm/%40solidjs/web@2.0.4#(solid-js@2.0.4)",
+   "purl": "pkg:npm/%40solidjs/web@2.0.4",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0"
+   "version": "2.0.4"
   },
   {
    "commit": null,
@@ -82240,13 +83164,13 @@
    "component": "pkg:npm/solid-js",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/solid-js@2.0.0#",
-   "purl": "pkg:npm/solid-js@2.0.0",
+   "id": "pkg:npm/solid-js@2.0.4#",
+   "purl": "pkg:npm/solid-js@2.0.4",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0"
+   "version": "2.0.4"
   },
   {
    "commit": null,
@@ -82625,6 +83549,12 @@
   },
   {
    "kind": "dynamic_value",
+   "locator": "L5",
+   "message": "artifact URL 'https://github.com/laputa-systems/gluon/releases/download/release-c1e2f8a9a2ddee776e41b3e2e308a8b1b61f54c0/gluon-$arch-unknown-linux-musl.tar.xz' is not literal",
+   "path": "runtime/guest/Dockerfile"
+  },
+  {
+   "kind": "dynamic_value",
    "locator": "L2",
    "message": "FROM image '${BASE_IMAGE}' is not literal",
    "path": "tests/interop/webmcp/Dockerfile"
@@ -82664,12 +83594,6 @@
    "locator": null,
    "message": "no parser for Makefile",
    "path": "third_party/smolvm/libkrunfw/Makefile"
-  },
-  {
-   "kind": "unsupported_format",
-   "locator": null,
-   "message": "no parser for Makefile",
-   "path": "third_party/smolvm/libkrunfw/utils/Makefile"
   }
  ],
  "projects": [
@@ -82797,6 +83721,11 @@
    "directory": "kernel/rust",
    "ecosystem": "cargo",
    "id": "kernel/rust:cargo"
+  },
+  {
+   "directory": "runtime/guest",
+   "ecosystem": "generic",
+   "id": "runtime/guest:repo"
   },
   {
    "directory": "runtime",

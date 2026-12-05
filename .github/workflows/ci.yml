@@ -167,6 +167,8 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: single-registry publishes leave other generations untouched, in the musl image
         run: make pipecheck-linux
+      - name: OCI publication against the fake S3 endpoint, in the musl image
+        run: make test-oci-publish-linux
 
   worker-runtime:
     if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}

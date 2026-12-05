@@ -189,8 +189,10 @@ IMAGE_GEN=$(local_current image)
 kill "$SERVE_PID" 2>/dev/null || true
 SERVE_PID=""
 
-# A home pinned to an older live generation is refused at promotion; the
-# competing generation survives and the previously promoted generation is usable.
+# A home whose local generation fell behind live publishes on top of the live
+# generation (STUF-146): the competing publication's content survives in the new
+# generation. A marker that moves after the sync is refused at promotion; the Rust
+# publish tests cover that race.
 use_home stale
 mkdir -p "$STUFF_CONFIG_HOME"
 printf '%s\n' '{"oci": {"bucket": "stale-oci", "blobs_bucket": "stale-oci-blobs"}}' >"$STUFF_CONFIG_HOME/config.json"
@@ -205,15 +207,13 @@ GEN_B=$(local_current stale2)
 [ "$(live_current stale-oci)" = "$GEN_B" ] || fail "the competing publication did not promote"
 use_home stale
 [ "$(local_current stale)" = "$GEN_A" ] || fail "the competing publication changed this home's local base"
-set +e
-"$STUFF" publish oci --layout "$LAYOUT" --repository example/app --tag bump >"$WORK/stale.out" 2>&1
-stale_code=$?
-set -e
-[ "$stale_code" = "3" ] || { cat "$WORK/stale.out" >&2; fail "the stale promotion was not refused (exit $stale_code)"; }
-grep -q "refusing to overwrite a competing publication" "$WORK/stale.out" || { cat "$WORK/stale.out" >&2; fail "the stale promotion was refused without a reason"; }
-[ "$(live_current stale-oci)" = "$GEN_B" ] || fail "the stale publication overwrote the competing generation"
-[ "$(local_current stale)" != "$(live_current stale-oci)" ] || fail "the refused promotion left local and live indistinguishable"
-python3 "$ROOT/deploy/r2-pull.py" stale-oci "$WORK/pull-stale-survivor" >/dev/null || fail "the competing generation is not pullable after the refused promotion"
+"$STUFF" publish oci --layout "$LAYOUT" --repository example/app --tag bump >"$WORK/stale.out" 2>&1 || { cat "$WORK/stale.out" >&2; fail "a home behind live did not publish from the live generation"; }
+GEN_C=$(live_current stale-oci)
+[ "$GEN_C" != "$GEN_B" ] || fail "the publication from behind live did not promote a new generation"
+[ "$(local_current stale)" = "$GEN_C" ] || fail "the publication from behind live left the home's local base at $(local_current stale), live is $GEN_C"
+curl -fsS "$ENDPOINT/stale-oci/generations/$GEN_C/repositories/example/competing/repository.json" >/dev/null || fail "the publication from behind live dropped the competing repository"
+curl -fsS "$ENDPOINT/stale-oci/generations/$GEN_C/repositories/example/app/repository.json" | grep -q '"bump"' || fail "the publication from behind live lost its own tag"
+python3 "$ROOT/deploy/r2-pull.py" stale-oci "$WORK/pull-stale-rebased" >/dev/null || fail "the generation published from behind live is not pullable"
 
 # The OCI flow must not mutate any non-OCI bucket.
 curl -fsS "$ENDPOINT/_fake/requests" | python3 -c '
@@ -228,4 +228,4 @@ if bad:
 print("{0} fake-S3 requests audited: no non-OCI bucket mutations".format(len(requests)))
 ' || fail "an OCI publication mutated a non-OCI bucket"
 
-echo "OK: OCI publish, blob sync, blob GC, rollback, adoption, repair, conflict, mirror, image, stale promotion, and bucket isolation are green ($GEN1 -> $GEN2)"
+echo "OK: OCI publish, blob sync, blob GC, rollback, adoption, repair, conflict, mirror, image, publication from behind live, and bucket isolation are green ($GEN1 -> $GEN2)"

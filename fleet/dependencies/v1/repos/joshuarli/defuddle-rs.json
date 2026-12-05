@@ -1,6 +1,42 @@
 {
  "components": [
   {
+   "display_name": "kache-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "kache-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/kache-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "kache-aarch64-unknown-linux-musl-static.tar.xz",
+   "ecosystem": "artifact",
+   "name": "kache-aarch64-unknown-linux-musl-static.tar.xz",
+   "purl": "pkg:artifact/kache-aarch64-unknown-linux-musl-static.tar.xz"
+  },
+  {
+   "display_name": "kache-engine-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "kache-engine-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/kache-engine-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "kache-engine-aarch64-unknown-linux-musl-static.tar.xz",
+   "ecosystem": "artifact",
+   "name": "kache-engine-aarch64-unknown-linux-musl-static.tar.xz",
+   "purl": "pkg:artifact/kache-engine-aarch64-unknown-linux-musl-static.tar.xz"
+  },
+  {
+   "display_name": "kache-engine-x86_64-unknown-linux-musl-static.tar.xz",
+   "ecosystem": "artifact",
+   "name": "kache-engine-x86_64-unknown-linux-musl-static.tar.xz",
+   "purl": "pkg:artifact/kache-engine-x86_64-unknown-linux-musl-static.tar.xz"
+  },
+  {
+   "display_name": "kache-x86_64-unknown-linux-musl-static.tar.xz",
+   "ecosystem": "artifact",
+   "name": "kache-x86_64-unknown-linux-musl-static.tar.xz",
+   "purl": "pkg:artifact/kache-x86_64-unknown-linux-musl-static.tar.xz"
+  },
+  {
    "display_name": "addr2line",
    "ecosystem": "cargo",
    "name": "addr2line",
@@ -163,6 +199,12 @@
    "purl": "pkg:cargo/equivalent"
   },
   {
+   "display_name": "errno",
+   "ecosystem": "cargo",
+   "name": "errno",
+   "purl": "pkg:cargo/errno"
+  },
+  {
    "display_name": "fastrand",
    "ecosystem": "cargo",
    "name": "fastrand",
@@ -269,6 +311,12 @@
    "ecosystem": "cargo",
    "name": "libm",
    "purl": "pkg:cargo/libm"
+  },
+  {
+   "display_name": "linux-raw-sys",
+   "ecosystem": "cargo",
+   "name": "linux-raw-sys",
+   "purl": "pkg:cargo/linux-raw-sys"
   },
   {
    "display_name": "lock_api",
@@ -485,6 +533,12 @@
    "ecosystem": "cargo",
    "name": "rustc-hash",
    "purl": "pkg:cargo/rustc-hash"
+  },
+  {
+   "display_name": "rustix",
+   "ecosystem": "cargo",
+   "name": "rustix",
+   "purl": "pkg:cargo/rustix"
   },
   {
    "display_name": "rustversion",
@@ -841,6 +895,24 @@
    "purl": "pkg:github/dtolnay/rust-toolchain"
   },
   {
+   "display_name": "laputa-systems/buildlib",
+   "ecosystem": "github",
+   "name": "laputa-systems/buildlib",
+   "purl": "pkg:github/laputa-systems/buildlib#kache-restore"
+  },
+  {
+   "display_name": "laputa-systems/buildlib",
+   "ecosystem": "github",
+   "name": "laputa-systems/buildlib",
+   "purl": "pkg:github/laputa-systems/buildlib#kache-save"
+  },
+  {
+   "display_name": "laputa-systems/buildlib",
+   "ecosystem": "github",
+   "name": "laputa-systems/buildlib",
+   "purl": "pkg:github/laputa-systems/buildlib#setup"
+  },
+  {
    "display_name": "defuddle",
    "ecosystem": "local",
    "name": "defuddle",
@@ -946,6 +1018,168 @@
   },
   {
    "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[3].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-restore#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.wasm.steps[3].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-restore#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[2].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-restore#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[5].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-save#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.wasm.steps[6].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-save#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[4].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-save#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[2].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.wasm.steps[2].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[1].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+  },
+  {
+   "condition": null,
    "constraint": "nightly-2026-11-09",
    "evidence": [
     {
@@ -961,6 +1195,114 @@
    "scope": "toolchain",
    "source_kind": "url",
    "to": "pkg:toolchain/rust@nightly-2026-11-09#"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.kache.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/kache-aarch64-apple-darwin.tar.xz?checksum=sha256%3Acabc67be98ef7a5fdfd513f5e5bc3ce196f5e8cc4e3ce6856cde9d75a8897210&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.kache.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/kache-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Ac9874d455a3661c66340ece45e9aa3d18dc293a6c977a910fafab82701a491d8&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-aarch64-unknown-linux-musl-static.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.kache-engine.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/kache-engine-aarch64-apple-darwin.tar.xz?checksum=sha256%3Af03885951badcfabd344c24bcda42d7134a4c5dc3d649f852d6713a53a6489ed&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.kache-engine.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/kache-engine-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Aae4fa665190b293d010acd57963b21becc81241eca793bf3fe2ea1b407069157&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-aarch64-unknown-linux-musl-static.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.kache-engine.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/kache-engine-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Aababd15be992018e19dffae38ae8b5a522f70bfd39b3ffbfe093fdf7307ae2f5&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-x86_64-unknown-linux-musl-static.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.kache.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/kache-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3A1528fa01bbd0f452e65eb1daab35d33e7f0d9f76f99c76929ce54a1790884d5a&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-x86_64-unknown-linux-musl-static.tar.xz#tool"
   },
   {
    "condition": null,
@@ -1074,7 +1416,7 @@
   },
   {
    "condition": "cfg(unix)",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "target.'cfg(unix)'.dev-dependencies.laputa-ptytest",
@@ -1089,10 +1431,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "registry",
-   "to": "pkg:cargo/laputa-ptytest@0.4.0#"
+   "to": "pkg:cargo/laputa-ptytest@0.5.0#"
   },
   {
    "condition": null,
@@ -1155,10 +1497,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.5.2",
+   "resolved_version": "0.5.3",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/rawzip@0.5.2#"
+   "to": "pkg:cargo/rawzip@0.5.3#"
   },
   {
    "condition": null,
@@ -1529,10 +1871,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.16.5",
+   "resolved_version": "1.16.6",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/smallvec@1.16.5#"
+   "to": "pkg:cargo/smallvec@1.16.6#"
   },
   {
    "condition": null,
@@ -1573,10 +1915,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "2.5.0",
+   "resolved_version": "2.5.1",
    "scope": "dev",
    "source_kind": "registry",
-   "to": "pkg:cargo/walkdir@2.5.0#"
+   "to": "pkg:cargo/walkdir@2.5.1#"
   },
   {
    "condition": null,
@@ -1715,10 +2057,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.14",
+   "resolved_version": "1.0.15",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/anstyle@1.0.14#"
+   "to": "pkg:cargo/anstyle@1.0.15#"
   },
   {
    "condition": null,
@@ -1733,10 +2075,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.13.1",
+   "resolved_version": "1.14.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/bstr@1.13.1#"
+   "to": "pkg:cargo/bstr@1.14.0#"
   },
   {
    "condition": null,
@@ -1959,11 +2301,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=bstr,version=1.13.1].dependencies[0]",
+     "locator": "package[name=bstr,version=1.14.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/bstr@1.13.1#",
+   "from": "pkg:cargo/bstr@1.14.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -1977,29 +2319,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=bstr,version=1.13.1].dependencies[1]",
+     "locator": "package[name=bstr,version=1.14.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/bstr@1.13.1#",
+   "from": "pkg:cargo/bstr@1.14.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.4.18",
+   "resolved_version": "0.4.19",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/regex-automata@0.4.18#"
+   "to": "pkg:cargo/regex-automata@0.4.19#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=bstr,version=1.13.1].dependencies[2]",
+     "locator": "package[name=bstr,version=1.14.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/bstr@1.13.1#",
+   "from": "pkg:cargo/bstr@1.14.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -2013,29 +2355,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=cc,version=1.11.1].dependencies[0]",
+     "locator": "package[name=cc,version=1.13.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/cc@1.11.1#",
+   "from": "pkg:cargo/cc@1.13.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.1.15",
+   "resolved_version": "0.1.17",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/find-msvc-tools@0.1.15#"
+   "to": "pkg:cargo/find-msvc-tools@0.1.17#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=cc,version=1.11.1].dependencies[1]",
+     "locator": "package[name=cc,version=1.13.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/cc@1.11.1#",
+   "from": "pkg:cargo/cc@1.13.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -2049,11 +2391,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=crc32fast,version=1.5.5].dependencies[0]",
+     "locator": "package[name=crc32fast,version=1.5.6].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/crc32fast@1.5.5#",
+   "from": "pkg:cargo/crc32fast@1.5.6#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -2183,10 +2525,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.16.5",
+   "resolved_version": "1.16.6",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/smallvec@1.16.5#"
+   "to": "pkg:cargo/smallvec@1.16.6#"
   },
   {
    "condition": null,
@@ -2553,6 +2895,42 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=errno,version=0.3.15].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/errno@0.3.15#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=errno,version=0.3.15].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/errno@0.3.15#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.61.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/windows-sys@0.61.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=flate2,version=1.1.11].dependencies[0]",
      "path": "Cargo.lock"
     }
@@ -2561,10 +2939,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.5.5",
+   "resolved_version": "1.5.6",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/crc32fast@1.5.5#"
+   "to": "pkg:cargo/crc32fast@1.5.6#"
   },
   {
    "condition": null,
@@ -2651,10 +3029,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.17",
+   "resolved_version": "0.2.19",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/pin-project-lite@0.2.17#"
+   "to": "pkg:cargo/pin-project-lite@0.2.19#"
   },
   {
    "condition": null,
@@ -2759,10 +3137,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.17.1",
+   "resolved_version": "0.17.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/hashbrown@0.17.1#"
+   "to": "pkg:cargo/hashbrown@0.17.2#"
   },
   {
    "condition": null,
@@ -2823,11 +3201,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=laputa-ptytest,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-ptytest,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/laputa-ptytest@0.4.0#",
+   "from": "pkg:cargo/laputa-ptytest@0.5.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -2841,11 +3219,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=laputa-ptytest,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-ptytest,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/laputa-ptytest@0.4.0#",
+   "from": "pkg:cargo/laputa-ptytest@0.5.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -2859,11 +3237,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=laputa-ptytest,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-ptytest,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/laputa-ptytest@0.4.0#",
+   "from": "pkg:cargo/laputa-ptytest@0.5.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.1.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rustix@1.1.6#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-ptytest,version=0.5.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-ptytest@0.5.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3029,10 +3425,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.11.1",
+   "resolved_version": "1.13.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/cc@1.11.1#"
+   "to": "pkg:cargo/cc@1.13.0#"
   },
   {
    "condition": null,
@@ -3047,10 +3443,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.5.0",
+   "resolved_version": "2.5.1",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/walkdir@2.5.0#"
+   "to": "pkg:cargo/walkdir@2.5.1#"
   },
   {
    "condition": null,
@@ -3263,10 +3659,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.16.5",
+   "resolved_version": "1.16.6",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/smallvec@1.16.5#"
+   "to": "pkg:cargo/smallvec@1.16.6#"
   },
   {
    "condition": null,
@@ -3569,10 +3965,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.14",
+   "resolved_version": "1.0.15",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/anstyle@1.0.14#"
+   "to": "pkg:cargo/anstyle@1.0.15#"
   },
   {
    "condition": null,
@@ -3659,10 +4055,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.13.1",
+   "resolved_version": "1.13.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/regex@1.13.1#"
+   "to": "pkg:cargo/regex@1.13.2#"
   },
   {
    "condition": null,
@@ -3723,11 +4119,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=regex-automata,version=0.4.18].dependencies[0]",
+     "locator": "package[name=regex-automata,version=0.4.19].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/regex-automata@0.4.18#",
+   "from": "pkg:cargo/regex-automata@0.4.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3741,11 +4137,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=regex-automata,version=0.4.18].dependencies[1]",
+     "locator": "package[name=regex-automata,version=0.4.19].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/regex-automata@0.4.18#",
+   "from": "pkg:cargo/regex-automata@0.4.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3759,29 +4155,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=regex-automata,version=0.4.18].dependencies[2]",
+     "locator": "package[name=regex-automata,version=0.4.19].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/regex-automata@0.4.18#",
+   "from": "pkg:cargo/regex-automata@0.4.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.8.11",
+   "resolved_version": "0.8.12",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/regex-syntax@0.8.11#"
+   "to": "pkg:cargo/regex-syntax@0.8.12#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=regex,version=1.13.1].dependencies[0]",
+     "locator": "package[name=regex,version=1.13.2].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/regex@1.13.1#",
+   "from": "pkg:cargo/regex@1.13.2#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3795,11 +4191,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=regex,version=1.13.1].dependencies[1]",
+     "locator": "package[name=regex,version=1.13.2].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/regex@1.13.1#",
+   "from": "pkg:cargo/regex@1.13.2#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3813,36 +4209,126 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=regex,version=1.13.1].dependencies[2]",
+     "locator": "package[name=regex,version=1.13.2].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/regex@1.13.1#",
+   "from": "pkg:cargo/regex@1.13.2#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.4.18",
+   "resolved_version": "0.4.19",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/regex-automata@0.4.18#"
+   "to": "pkg:cargo/regex-automata@0.4.19#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=regex,version=1.13.1].dependencies[3]",
+     "locator": "package[name=regex,version=1.13.2].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/regex@1.13.1#",
+   "from": "pkg:cargo/regex@1.13.2#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.8.11",
+   "resolved_version": "0.8.12",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/regex-syntax@0.8.11#"
+   "to": "pkg:cargo/regex-syntax@0.8.12#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustix,version=1.1.6].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustix@1.1.6#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.13.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bitflags@2.13.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustix,version=1.1.6].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustix@1.1.6#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.15",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/errno@0.3.15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustix,version=1.1.6].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustix@1.1.6#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustix,version=1.1.6].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustix@1.1.6#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.12.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/linux-raw-sys@0.12.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustix,version=1.1.6].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustix@1.1.6#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.61.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/windows-sys@0.61.2#"
   },
   {
    "condition": null,
@@ -4559,10 +5045,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.17",
+   "resolved_version": "0.2.19",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/pin-project-lite@0.2.17#"
+   "to": "pkg:cargo/pin-project-lite@0.2.19#"
   },
   {
    "condition": null,
@@ -4631,10 +5117,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.7.8",
+   "resolved_version": "0.7.9",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/arrayvec@0.7.8#"
+   "to": "pkg:cargo/arrayvec@0.7.9#"
   },
   {
    "condition": null,
@@ -4677,11 +5163,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=walkdir,version=2.5.0].dependencies[0]",
+     "locator": "package[name=walkdir,version=2.5.1].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/walkdir@2.5.0#",
+   "from": "pkg:cargo/walkdir@2.5.1#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -4695,11 +5181,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=walkdir,version=2.5.0].dependencies[1]",
+     "locator": "package[name=walkdir,version=2.5.1].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/walkdir@2.5.0#",
+   "from": "pkg:cargo/walkdir@2.5.1#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -4775,10 +5261,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "3.20.3",
+   "resolved_version": "3.20.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/bumpalo@3.20.3#"
+   "to": "pkg:cargo/bumpalo@3.20.4#"
   },
   {
    "condition": null,
@@ -5413,15 +5899,19 @@
  ],
  "inputs": [
   {
-   "blob": "1d4f6dd8a3b880a3cbedf3fe9dfd6d2cbd291989",
+   "blob": "1d494bfc6d83875baa239111395bfdf1eaca2394",
+   "path": ".github/tools.lock.json"
+  },
+  {
+   "blob": "b3b23793c9db685e3714ded8497cb686f509dd44",
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "994c12ec3b5c4b6ede47a0d11777ea38b03b3120",
+   "blob": "dfeddf44afb71d1e4c09d16a4bd28015f82c92c3",
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "9c6caabe9751095f0cecf4a70d309f4b1c4b35cb",
+   "blob": "61280fbef2d16070c4cbbf05ac73537ee90a4905",
    "path": "Cargo.lock"
   },
   {
@@ -5433,7 +5923,7 @@
    "path": "Makefile"
   },
   {
-   "blob": "7dcbabadd126b247dce3e124ed0823f331c7b9d4",
+   "blob": "19e07c866bc9ce9a10337926cba2e63ac989cf94",
    "path": "crates/defuddle-cli/Cargo.toml"
   },
   {
@@ -5457,8 +5947,86 @@
    "path": "scripts/bench.py"
   }
  ],
- "inputs_fingerprint": "266b03c411b4b321cb0c3880b1e541e3762e1dab43419f18c219707f9f742864",
+ "inputs_fingerprint": "bb6f610948f007f487dc0c3c85fa73b5a832a752294dda3a754d3e67577c0a74",
  "instances": [
+  {
+   "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "component": "pkg:artifact/kache-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=kache;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/kache-aarch64-apple-darwin.tar.xz?checksum=sha256%3Acabc67be98ef7a5fdfd513f5e5bc3ce196f5e8cc4e3ce6856cde9d75a8897210&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/kache-aarch64-apple-darwin.tar.xz?checksum=sha256%3Acabc67be98ef7a5fdfd513f5e5bc3ce196f5e8cc4e3ce6856cde9d75a8897210&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/joshuarli/kache",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445"
+  },
+  {
+   "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "component": "pkg:artifact/kache-aarch64-unknown-linux-musl-static.tar.xz",
+   "context": "role=tool;product=kache;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/kache-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Ac9874d455a3661c66340ece45e9aa3d18dc293a6c977a910fafab82701a491d8&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-aarch64-unknown-linux-musl-static.tar.xz#tool",
+   "purl": "pkg:artifact/kache-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Ac9874d455a3661c66340ece45e9aa3d18dc293a6c977a910fafab82701a491d8&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-aarch64-unknown-linux-musl-static.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/joshuarli/kache",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445"
+  },
+  {
+   "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "component": "pkg:artifact/kache-engine-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=kache-engine;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/kache-engine-aarch64-apple-darwin.tar.xz?checksum=sha256%3Af03885951badcfabd344c24bcda42d7134a4c5dc3d649f852d6713a53a6489ed&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/kache-engine-aarch64-apple-darwin.tar.xz?checksum=sha256%3Af03885951badcfabd344c24bcda42d7134a4c5dc3d649f852d6713a53a6489ed&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/joshuarli/kache",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445"
+  },
+  {
+   "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "component": "pkg:artifact/kache-engine-aarch64-unknown-linux-musl-static.tar.xz",
+   "context": "role=tool;product=kache-engine;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/kache-engine-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Aae4fa665190b293d010acd57963b21becc81241eca793bf3fe2ea1b407069157&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-aarch64-unknown-linux-musl-static.tar.xz#tool",
+   "purl": "pkg:artifact/kache-engine-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Aae4fa665190b293d010acd57963b21becc81241eca793bf3fe2ea1b407069157&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-aarch64-unknown-linux-musl-static.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/joshuarli/kache",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445"
+  },
+  {
+   "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "component": "pkg:artifact/kache-engine-x86_64-unknown-linux-musl-static.tar.xz",
+   "context": "role=tool;product=kache-engine;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/kache-engine-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Aababd15be992018e19dffae38ae8b5a522f70bfd39b3ffbfe093fdf7307ae2f5&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-x86_64-unknown-linux-musl-static.tar.xz#tool",
+   "purl": "pkg:artifact/kache-engine-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Aababd15be992018e19dffae38ae8b5a522f70bfd39b3ffbfe093fdf7307ae2f5&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-x86_64-unknown-linux-musl-static.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/joshuarli/kache",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445"
+  },
+  {
+   "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "component": "pkg:artifact/kache-x86_64-unknown-linux-musl-static.tar.xz",
+   "context": "role=tool;product=kache;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/kache-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3A1528fa01bbd0f452e65eb1daab35d33e7f0d9f76f99c76929ce54a1790884d5a&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-x86_64-unknown-linux-musl-static.tar.xz#tool",
+   "purl": "pkg:artifact/kache-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3A1528fa01bbd0f452e65eb1daab35d33e7f0d9f76f99c76929ce54a1790884d5a&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-x86_64-unknown-linux-musl-static.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/joshuarli/kache",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445"
+  },
   {
    "commit": null,
    "component": "pkg:cargo/addr2line",
@@ -5503,26 +6071,26 @@
    "component": "pkg:cargo/anstyle",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/anstyle@1.0.14#",
-   "purl": "pkg:cargo/anstyle@1.0.14",
+   "id": "pkg:cargo/anstyle@1.0.15#",
+   "purl": "pkg:cargo/anstyle@1.0.15",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.0.14"
+   "version": "1.0.15"
   },
   {
    "commit": null,
    "component": "pkg:cargo/arrayvec",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/arrayvec@0.7.8#",
-   "purl": "pkg:cargo/arrayvec@0.7.8",
+   "id": "pkg:cargo/arrayvec@0.7.9#",
+   "purl": "pkg:cargo/arrayvec@0.7.9",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.7.8"
+   "version": "0.7.9"
   },
   {
    "commit": null,
@@ -5581,26 +6149,26 @@
    "component": "pkg:cargo/bstr",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/bstr@1.13.1#",
-   "purl": "pkg:cargo/bstr@1.13.1",
+   "id": "pkg:cargo/bstr@1.14.0#",
+   "purl": "pkg:cargo/bstr@1.14.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.13.1"
+   "version": "1.14.0"
   },
   {
    "commit": null,
    "component": "pkg:cargo/bumpalo",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/bumpalo@3.20.3#",
-   "purl": "pkg:cargo/bumpalo@3.20.3",
+   "id": "pkg:cargo/bumpalo@3.20.4#",
+   "purl": "pkg:cargo/bumpalo@3.20.4",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "3.20.3"
+   "version": "3.20.4"
   },
   {
    "commit": null,
@@ -5620,13 +6188,13 @@
    "component": "pkg:cargo/cc",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/cc@1.11.1#",
-   "purl": "pkg:cargo/cc@1.11.1",
+   "id": "pkg:cargo/cc@1.13.0#",
+   "purl": "pkg:cargo/cc@1.13.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.11.1"
+   "version": "1.13.0"
   },
   {
    "commit": null,
@@ -5646,13 +6214,13 @@
    "component": "pkg:cargo/crc32fast",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/crc32fast@1.5.5#",
-   "purl": "pkg:cargo/crc32fast@1.5.5",
+   "id": "pkg:cargo/crc32fast@1.5.6#",
+   "purl": "pkg:cargo/crc32fast@1.5.6",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.5.5"
+   "version": "1.5.6"
   },
   {
    "commit": null,
@@ -5812,6 +6380,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/errno",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/errno@0.3.15#",
+   "purl": "pkg:cargo/errno@0.3.15",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.3.15"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/fastrand",
    "context": "",
    "first_party": false,
@@ -5828,13 +6409,13 @@
    "component": "pkg:cargo/find-msvc-tools",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/find-msvc-tools@0.1.15#",
-   "purl": "pkg:cargo/find-msvc-tools@0.1.15",
+   "id": "pkg:cargo/find-msvc-tools@0.1.17#",
+   "purl": "pkg:cargo/find-msvc-tools@0.1.17",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.1.15"
+   "version": "0.1.17"
   },
   {
    "commit": null,
@@ -5919,13 +6500,13 @@
    "component": "pkg:cargo/hashbrown",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/hashbrown@0.17.1#",
-   "purl": "pkg:cargo/hashbrown@0.17.1",
+   "id": "pkg:cargo/hashbrown@0.17.2#",
+   "purl": "pkg:cargo/hashbrown@0.17.2",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.17.1"
+   "version": "0.17.2"
   },
   {
    "commit": null,
@@ -5984,13 +6565,13 @@
    "component": "pkg:cargo/laputa-ptytest",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/laputa-ptytest@0.4.0#",
-   "purl": "pkg:cargo/laputa-ptytest@0.4.0",
+   "id": "pkg:cargo/laputa-ptytest@0.5.0#",
+   "purl": "pkg:cargo/laputa-ptytest@0.5.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -6043,6 +6624,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.2.16"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/linux-raw-sys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/linux-raw-sys@0.12.1#",
+   "purl": "pkg:cargo/linux-raw-sys@0.12.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.12.1"
   },
   {
    "commit": null,
@@ -6322,13 +6916,13 @@
    "component": "pkg:cargo/pin-project-lite",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/pin-project-lite@0.2.17#",
-   "purl": "pkg:cargo/pin-project-lite@0.2.17",
+   "id": "pkg:cargo/pin-project-lite@0.2.19#",
+   "purl": "pkg:cargo/pin-project-lite@0.2.19",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.2.17"
+   "version": "0.2.19"
   },
   {
    "commit": null,
@@ -6413,13 +7007,13 @@
    "component": "pkg:cargo/rawzip",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/rawzip@0.5.2#",
-   "purl": "pkg:cargo/rawzip@0.5.2",
+   "id": "pkg:cargo/rawzip@0.5.3#",
+   "purl": "pkg:cargo/rawzip@0.5.3",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.5.2"
+   "version": "0.5.3"
   },
   {
    "commit": null,
@@ -6439,13 +7033,13 @@
    "component": "pkg:cargo/regex-automata",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/regex-automata@0.4.18#",
-   "purl": "pkg:cargo/regex-automata@0.4.18",
+   "id": "pkg:cargo/regex-automata@0.4.19#",
+   "purl": "pkg:cargo/regex-automata@0.4.19",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.4.18"
+   "version": "0.4.19"
   },
   {
    "commit": null,
@@ -6465,26 +7059,26 @@
    "component": "pkg:cargo/regex-syntax",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/regex-syntax@0.8.11#",
-   "purl": "pkg:cargo/regex-syntax@0.8.11",
+   "id": "pkg:cargo/regex-syntax@0.8.12#",
+   "purl": "pkg:cargo/regex-syntax@0.8.12",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.8.11"
+   "version": "0.8.12"
   },
   {
    "commit": null,
    "component": "pkg:cargo/regex",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/regex@1.13.1#",
-   "purl": "pkg:cargo/regex@1.13.1",
+   "id": "pkg:cargo/regex@1.13.2#",
+   "purl": "pkg:cargo/regex@1.13.2",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.13.1"
+   "version": "1.13.2"
   },
   {
    "commit": null,
@@ -6524,6 +7118,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "2.1.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/rustix",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/rustix@1.1.6#",
+   "purl": "pkg:cargo/rustix@1.1.6",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.1.6"
   },
   {
    "commit": null,
@@ -6712,13 +7319,13 @@
    "component": "pkg:cargo/smallvec",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/smallvec@1.16.5#",
-   "purl": "pkg:cargo/smallvec@1.16.5",
+   "id": "pkg:cargo/smallvec@1.16.6#",
+   "purl": "pkg:cargo/smallvec@1.16.6",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.16.5"
+   "version": "1.16.6"
   },
   {
    "commit": null,
@@ -6920,13 +7527,13 @@
    "component": "pkg:cargo/walkdir",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/walkdir@2.5.0#",
-   "purl": "pkg:cargo/walkdir@2.5.0",
+   "id": "pkg:cargo/walkdir@2.5.1#",
+   "purl": "pkg:cargo/walkdir@2.5.1",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.5.0"
+   "version": "2.5.1"
   },
   {
    "commit": null,
@@ -7319,6 +7926,45 @@
    "version": "683b588c487a69d01f6c6ddf40f036ff682cc2c8"
   },
   {
+   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "component": "pkg:github/laputa-systems/buildlib#kache-restore",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-restore#",
+   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-restore",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/laputa-systems/buildlib",
+   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
+  },
+  {
+   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "component": "pkg:github/laputa-systems/buildlib#kache-save",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-save#",
+   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-save",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/laputa-systems/buildlib",
+   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
+  },
+  {
+   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "component": "pkg:github/laputa-systems/buildlib#setup",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/laputa-systems/buildlib",
+   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
+  },
+  {
    "commit": null,
    "component": "pkg:local/defuddle-cli",
    "context": "",
@@ -7390,6 +8036,11 @@
    "directory": ".",
    "ecosystem": "generic",
    "id": ".:repo"
+  },
+  {
+   "directory": ".github",
+   "ecosystem": "generic",
+   "id": ".github:repo"
   },
   {
    "directory": "crates/defuddle-cli",
