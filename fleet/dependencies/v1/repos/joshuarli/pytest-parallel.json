@@ -55,12 +55,6 @@
    "purl": "pkg:command/mkdir"
   },
   {
-   "display_name": "pip",
-   "ecosystem": "command",
-   "name": "pip",
-   "purl": "pkg:command/pip"
-  },
-  {
    "display_name": "printf",
    "ecosystem": "command",
    "name": "printf",
@@ -97,10 +91,22 @@
    "purl": "pkg:command/vault"
   },
   {
-   "display_name": "python",
+   "display_name": "astral-sh/uv",
    "ecosystem": "docker",
-   "name": "python",
-   "purl": "pkg:docker/python?digest=sha256%3Ae48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90"
+   "name": "astral-sh/uv",
+   "purl": "pkg:docker/astral-sh/uv?digest=sha256%3A96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490&repository_url=https%3A%2F%2Fghcr.io%2F"
+  },
+  {
+   "display_name": "fleet/alpine",
+   "ecosystem": "docker",
+   "name": "fleet/alpine",
+   "purl": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+  },
+  {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "actions/checkout",
@@ -306,7 +312,25 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90",
+   "constraint": "sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490",
+   "evidence": [
+    {
+     "locator": "L3",
+     "path": "Dockerfile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.13.7",
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/astral-sh/uv@0.13.7?digest=sha256%3A96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490&repository_url=https%3A%2F%2Fghcr.io%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
    "evidence": [
     {
      "locator": "L1",
@@ -317,10 +341,28 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.13-slim",
+   "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/python@3.13-slim?digest=sha256%3Ae48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90#"
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "Dockerfile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -486,7 +528,7 @@
   },
   {
    "condition": null,
-   "constraint": "v0.3.2",
+   "constraint": "v0.10.0",
    "evidence": [
     {
      "locator": "jobs.test.steps[1].uses",
@@ -497,14 +539,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "4ed2e0a1e0a5d23911ffccdd97349d30a7885f01",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
   },
   {
    "condition": null,
-   "constraint": "v0.3.2",
+   "constraint": "v0.10.0",
    "evidence": [
     {
      "locator": "jobs.lint.steps[1].uses",
@@ -515,14 +557,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "4ed2e0a1e0a5d23911ffccdd97349d30a7885f01",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
   },
   {
    "condition": null,
-   "constraint": "v0.3.2",
+   "constraint": "v0.10.0",
    "evidence": [
     {
      "locator": "jobs.package.steps[1].uses",
@@ -533,10 +575,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "4ed2e0a1e0a5d23911ffccdd97349d30a7885f01",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
   },
   {
    "condition": "target == aarch64-apple-darwin",
@@ -671,15 +713,15 @@
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "b12a0947497fe18234b48663771580a0d2a3bcfd",
+   "blob": "5531a03249493dceafbea7610b13bb210c8ddb5b",
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "e73031dec13b2f616f4ee0e7d3d3e4d28236f6e9",
+   "blob": "3cbad5f30062913087abf1680fdcada56d4c8b43",
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "6624c65a19a5f61201020a313ba7cbacb0b533d1",
+   "blob": "a4a540b663c13b1d6ca4fb1e216234fa6d15a972",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -687,7 +729,7 @@
    "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
-   "blob": "9fb6c99bf02015dd8c150b32ea3a891096383c3e",
+   "blob": "67efbf42f69347bc3fef49f7a054281cf953575c",
    "path": "Dockerfile"
   },
   {
@@ -711,7 +753,7 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "f75c9c21e3b280475b2d5295ef946b051394bb41a04c429ffded75e041c4a1b7",
+ "inputs_fingerprint": "e834874bb4cce317cf74ab96703c4e3bc83bbebc76d6d1fd2d49194fe1069aee",
  "instances": [
   {
    "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
@@ -858,19 +900,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/pip",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/pip#dockerfile",
-   "purl": "pkg:command/pip",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/printf",
    "context": "makefile",
    "first_party": false,
@@ -1001,16 +1030,42 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/python?digest=sha256%3Ae48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90",
+   "component": "pkg:docker/astral-sh/uv?digest=sha256%3A96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490&repository_url=https%3A%2F%2Fghcr.io%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/python@3.13-slim?digest=sha256%3Ae48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90#",
-   "purl": "pkg:docker/python@3.13-slim?digest=sha256%3Ae48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90",
+   "id": "pkg:docker/astral-sh/uv@0.13.7?digest=sha256%3A96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490&repository_url=https%3A%2F%2Fghcr.io%2F#",
+   "purl": "pkg:docker/astral-sh/uv@0.13.7?digest=sha256%3A96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490&repository_url=https%3A%2F%2Fghcr.io%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
    "vcs_url": null,
-   "version": "3.13-slim"
+   "version": "0.13.7"
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
@@ -1065,17 +1120,17 @@
    "version": "68559e99cc807c1eb7e9238fd43a15bba460eec2"
   },
   {
-   "commit": "4ed2e0a1e0a5d23911ffccdd97349d30a7885f01",
+   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
    "component": "pkg:github/laputa-systems/buildlib#setup",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01#setup#",
-   "purl": "pkg:github/laputa-systems/buildlib@4ed2e0a1e0a5d23911ffccdd97349d30a7885f01#setup",
+   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "4ed2e0a1e0a5d23911ffccdd97349d30a7885f01"
+   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
   },
   {
    "commit": null,

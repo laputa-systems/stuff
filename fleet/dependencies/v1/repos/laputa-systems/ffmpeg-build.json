@@ -25,12 +25,6 @@
    "purl": "pkg:apk/bzip2"
   },
   {
-   "display_name": "cmake",
-   "ecosystem": "apk",
-   "name": "cmake",
-   "purl": "pkg:apk/cmake"
-  },
-  {
    "display_name": "curl",
    "ecosystem": "apk",
    "name": "curl",
@@ -47,12 +41,6 @@
    "ecosystem": "apk",
    "name": "file",
    "purl": "pkg:apk/file"
-  },
-  {
-   "display_name": "git",
-   "ecosystem": "apk",
-   "name": "git",
-   "purl": "pkg:apk/git"
   },
   {
    "display_name": "libdrm-dev",
@@ -79,22 +67,10 @@
    "purl": "pkg:apk/linux-headers"
   },
   {
-   "display_name": "meson",
-   "ecosystem": "apk",
-   "name": "meson",
-   "purl": "pkg:apk/meson"
-  },
-  {
    "display_name": "nasm",
    "ecosystem": "apk",
    "name": "nasm",
    "purl": "pkg:apk/nasm"
-  },
-  {
-   "display_name": "ninja",
-   "ecosystem": "apk",
-   "name": "ninja",
-   "purl": "pkg:apk/ninja"
   },
   {
    "display_name": "perl",
@@ -139,6 +115,24 @@
    "purl": "pkg:artifact/SVT-AV1-v4.2.0.tar.gz"
   },
   {
+   "display_name": "cmake-4.4.5-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cmake-4.4.5-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/cmake-4.4.5-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "cmake-4.4.5-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cmake-4.4.5-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/cmake-4.4.5-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "cmake-4.4.5-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cmake-4.4.5-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/cmake-4.4.5-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
    "display_name": "cpython-3.15.1-aarch64-apple-darwin.tar.xz",
    "ecosystem": "artifact",
    "name": "cpython-3.15.1-aarch64-apple-darwin.tar.xz",
@@ -161,6 +155,24 @@
    "ecosystem": "artifact",
    "name": "dav1d-1.5.4.tar.bz2",
    "purl": "pkg:artifact/dav1d-1.5.4.tar.bz2"
+  },
+  {
+   "display_name": "gluon-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "gluon-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "gluon-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "gluon-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "gluon-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "gluon-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz"
   },
   {
    "display_name": "lame-4.0.tar.gz",
@@ -565,6 +577,12 @@
    "purl": "pkg:command/sudo"
   },
   {
+   "display_name": "sw_vers",
+   "ecosystem": "command",
+   "name": "sw_vers",
+   "purl": "pkg:command/sw_vers"
+  },
+  {
    "display_name": "tail",
    "ecosystem": "command",
    "name": "tail",
@@ -635,6 +653,12 @@
    "ecosystem": "docker",
    "name": "alpine",
    "purl": "pkg:docker/alpine?digest=sha256%3A42d86a3173522de4786cfba0b5d631dbadb3d03a86d218dafb070dafd9809c7e"
+  },
+  {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Adf23a1a8a44386afea9a5c5325809f2dfb4c6657021a7c8eb839a435354015cb&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "actions/cache",
@@ -817,18 +841,6 @@
    "purl": "pkg:pypi/uv"
   },
   {
-   "display_name": "brew/meson",
-   "ecosystem": "system",
-   "name": "brew/meson",
-   "purl": "pkg:system/brew/meson"
-  },
-  {
-   "display_name": "brew/ninja",
-   "ecosystem": "system",
-   "name": "brew/ninja",
-   "purl": "pkg:system/brew/ninja"
-  },
-  {
    "display_name": "brew/pkgconf",
    "ecosystem": "system",
    "name": "brew/pkgconf",
@@ -860,7 +872,7 @@
   },
   {
    "condition": null,
-   "constraint": "==0.3.2",
+   "constraint": "==0.10.0",
    "evidence": [
     {
      "locator": "project.dependencies[0]",
@@ -875,10 +887,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.3.2",
+   "resolved_version": "0.10.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:pypi/laputa-buildlib@0.3.2#"
+   "to": "pkg:pypi/laputa-buildlib@0.10.0#"
   },
   {
    "condition": "group == 'dev'",
@@ -1283,7 +1295,7 @@
    "constraint": "v6.1.0",
    "evidence": [
     {
-     "locator": "jobs.build.steps[3].uses",
+     "locator": "jobs.build.steps[4].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1535,7 +1547,7 @@
    "constraint": "v8.0.2",
    "evidence": [
     {
-     "locator": "jobs.build.steps[4].uses",
+     "locator": "jobs.build.steps[5].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1661,7 +1673,7 @@
    "constraint": "v7.0.2",
    "evidence": [
     {
-     "locator": "jobs.build.steps[7].uses",
+     "locator": "jobs.build.steps[8].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1820,6 +1832,24 @@
   },
   {
    "condition": null,
+   "constraint": "v0.5.0",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[3].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#setup#"
+  },
+  {
+   "condition": null,
    "constraint": null,
    "evidence": [
     {
@@ -1831,46 +1861,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.3.2",
+   "resolved_version": "0.10.0",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#tool"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L121",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/brew/meson#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L121",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/brew/ninja#"
+   "to": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl#tool"
   },
   {
    "condition": null,
@@ -1895,7 +1889,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L216",
+     "locator": "L222",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1913,6 +1907,60 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "tools.cmake.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.4.5",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cmake-4.4.5-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ad1257c242d33a12bca60e0c1ac7f39b51a7f9b2eddde39b3f4b682ebdfbabb7e&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fcmake-build%2Freleases%2Fdownload%2Frelease-973009dec3f690c9d41122d27c6e8f93ef7f7e70%2Fcmake-4.4.5-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.cmake.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.4.5",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cmake-4.4.5-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Ab7dd9a8ea2420967fa63b4f8b2e1973d55e00c40f708e386622d15791219a27f&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fcmake-build%2Freleases%2Fdownload%2Frelease-973009dec3f690c9d41122d27c6e8f93ef7f7e70%2Fcmake-4.4.5-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.cmake.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.4.5",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cmake-4.4.5-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A60e75652165f81c38d6db1d3dec2f173cf1529df85c185899f5e7a47fc0e1892&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fcmake-build%2Freleases%2Fdownload%2Frelease-973009dec3f690c9d41122d27c6e8f93ef7f7e70%2Fcmake-4.4.5-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "tools.cpython.assets.aarch64-apple-darwin",
      "path": ".github/tools.lock.json"
     }
@@ -1924,7 +1972,7 @@
    "resolved_version": "3.15.1",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#tool"
+   "to": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A1afacadb4e010e824a78cbe6fa289f84ec0ffdffef228d5234a1704cbfc706f1&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-eba18a204a0a33a6470be0469390eb7ff3583eeb%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#tool"
   },
   {
    "condition": "target == aarch64-unknown-linux-musl",
@@ -1942,7 +1990,7 @@
    "resolved_version": "3.15.1",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#tool"
+   "to": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A440a1906b979b16eff521811d77f54f146ff427d1e1f8c99497a73d8f4a0f94d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-eba18a204a0a33a6470be0469390eb7ff3583eeb%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": "target == x86_64-unknown-linux-musl",
@@ -1960,7 +2008,61 @@
    "resolved_version": "3.15.1",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#tool"
+   "to": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Acd45df116216a278a3a3e9cbb3e5f3be21f90dc8834729800fe9846d7b920c52&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-eba18a204a0a33a6470be0469390eb7ff3583eeb%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.gluon.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-12970f7731c65b09e8f691006f87a805c5fdab59",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A573ff7f622ae734ba5e97b817f417e8126b6e72eb22498412e730e40455c8346&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.gluon.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-12970f7731c65b09e8f691006f87a805c5fdab59",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A9e7b46da8d40eddbefd53a1c33de7e78aaef706fe0e129a7b649f5b98d164a47&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.gluon.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-12970f7731c65b09e8f691006f87a805c5fdab59",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Af2d7afea4eb9cf2697957d056200e090981c4075a7c03534d00a04720d1728e2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": "target == aarch64-apple-darwin",
@@ -2032,14 +2134,14 @@
    "resolved_version": null,
    "scope": "build",
    "source_kind": "url",
-   "to": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#library"
+   "to": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl#library"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2057,7 +2159,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2075,7 +2177,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L22",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2093,7 +2195,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2111,7 +2213,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2129,7 +2231,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2147,25 +2249,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
-     "path": "docker/Dockerfile"
-    }
-   ],
-   "from": "docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/cmake#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2183,7 +2267,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2201,7 +2285,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2219,7 +2303,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2237,7 +2321,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L22",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2255,25 +2339,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
-     "path": "docker/Dockerfile"
-    }
-   ],
-   "from": "docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/git#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2291,7 +2357,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L20",
+     "locator": "L25",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2309,7 +2375,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2327,7 +2393,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2345,25 +2411,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
-     "path": "docker/Dockerfile"
-    }
-   ],
-   "from": "docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/meson#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2381,25 +2429,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
-     "path": "docker/Dockerfile"
-    }
-   ],
-   "from": "docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ninja#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2417,7 +2447,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2435,7 +2465,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2453,7 +2483,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2471,7 +2501,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L22",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2489,7 +2519,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2507,7 +2537,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/Dockerfile"
     }
    ],
@@ -2555,6 +2585,24 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/alpine?digest=sha256%3A42d86a3173522de4786cfba0b5d631dbadb3d03a86d218dafb070dafd9809c7e#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:df23a1a8a44386afea9a5c5325809f2dfb4c6657021a7c8eb839a435354015cb",
+   "evidence": [
+    {
+     "locator": "L3",
+     "path": "docker/Dockerfile"
+    }
+   ],
+   "from": "docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Adf23a1a8a44386afea9a5c5325809f2dfb4c6657021a7c8eb839a435354015cb&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -3013,7 +3061,7 @@
    "path": ".github/scripts/assemble_release.py"
   },
   {
-   "blob": "b7f70a427f2db54750fc044eb3aa4ddbe9822d84",
+   "blob": "fc14cf14596f5915d56cd6a0e4f77fc46e074c99",
    "path": ".github/scripts/select_mutation_scopes.py"
   },
   {
@@ -3021,7 +3069,7 @@
    "path": ".github/scripts/verify_mutation_scope.py"
   },
   {
-   "blob": "f1fbba8a7066bdfdad2d8ef2c3bb37a4c9c73959",
+   "blob": "fbb9916038c6a96147f2e4992c42c00ce04c1be9",
    "path": ".github/tools.lock.json"
   },
   {
@@ -3033,7 +3081,7 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "e69861ce07db44b2df6b319eebdcbc13000255c3",
+   "blob": "a01e88f96ecc6e59e6b0fd4a24d171d041a648de",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -3041,7 +3089,7 @@
    "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
-   "blob": "96e81f55a63970d864a634140b61ec4bda0bdb8b",
+   "blob": "af12d48609b5db921e9a550e4e99138db578eaf6",
    "path": ".github/workflows/whole-change-mutation-trial.yml"
   },
   {
@@ -3049,19 +3097,19 @@
    "path": "Makefile"
   },
   {
-   "blob": "3d102eb11ad9bdc108efa086f043a5c4d2dba420",
+   "blob": "158ed0906850c4a0c5fb83a164482cef8cd4542f",
    "path": "bootstrap/buildlib-run"
   },
   {
-   "blob": "4bf2a3aadf1eeb28913d7dae5106c6adeb4d39ff",
+   "blob": "db262b044dad795884116ea3a254ba91c9f1bc8a",
    "path": "bootstrap/python.lock"
   },
   {
-   "blob": "4c3c50bb955d787bd03abcdb763a0f396ee4a3f4",
+   "blob": "4ed21b6312f102004435438a1633dda06a9bc9ae",
    "path": "docker/Dockerfile"
   },
   {
-   "blob": "f0e790d9dad4d90ff25473cb196f51bdcf572978",
+   "blob": "1731dbfca115c8cb5c611fceeb8c31817b87c23a",
    "path": "pyproject.toml"
   },
   {
@@ -3097,7 +3145,7 @@
    "path": "scripts/setup-dev.lock"
   },
   {
-   "blob": "4b901a9609661af557f634d32ecd60abffc6c34b",
+   "blob": "ae5b88215c8c349e761ca5b31d5b10ebae9bd3d8",
    "path": "sources.lock.json"
   },
   {
@@ -3133,11 +3181,11 @@
    "path": "tests/tools-workflows.sh"
   },
   {
-   "blob": "cbb32047234c909f6fa7c8fb2082c29b024d8059",
+   "blob": "faef7a8eac2a3aa40802b054f30caa36e67c087a",
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "3f14af4d16eec52cfd38690ca9e8171ba983e4108df20cebc85580aa5d9a78b4",
+ "inputs_fingerprint": "7304a9b35f236564593d2c2894e61816fee6a7d178115cf5bf8e0602966f9079",
  "instances": [
   {
    "commit": null,
@@ -3193,19 +3241,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:apk/cmake",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/cmake#",
-   "purl": "pkg:apk/cmake",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:apk/curl",
    "context": "",
    "first_party": false,
@@ -3237,19 +3272,6 @@
    "first_party": false,
    "id": "pkg:apk/file#",
    "purl": "pkg:apk/file",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/git",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/git#",
-   "purl": "pkg:apk/git",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -3310,37 +3332,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:apk/meson",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/meson#",
-   "purl": "pkg:apk/meson",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:apk/nasm",
    "context": "",
    "first_party": false,
    "id": "pkg:apk/nasm#",
    "purl": "pkg:apk/nasm",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/ninja",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/ninja#",
-   "purl": "pkg:apk/ninja",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -3439,12 +3435,51 @@
    "version": "4.2.0"
   },
   {
-   "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
+   "commit": "973009dec3f690c9d41122d27c6e8f93ef7f7e70",
+   "component": "pkg:artifact/cmake-4.4.5-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=cmake;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/cmake-4.4.5-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ad1257c242d33a12bca60e0c1ac7f39b51a7f9b2eddde39b3f4b682ebdfbabb7e&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fcmake-build%2Freleases%2Fdownload%2Frelease-973009dec3f690c9d41122d27c6e8f93ef7f7e70%2Fcmake-4.4.5-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/cmake-4.4.5-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ad1257c242d33a12bca60e0c1ac7f39b51a7f9b2eddde39b3f4b682ebdfbabb7e&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fcmake-build%2Freleases%2Fdownload%2Frelease-973009dec3f690c9d41122d27c6e8f93ef7f7e70%2Fcmake-4.4.5-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/cmake-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "4.4.5"
+  },
+  {
+   "commit": "973009dec3f690c9d41122d27c6e8f93ef7f7e70",
+   "component": "pkg:artifact/cmake-4.4.5-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=cmake;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cmake-4.4.5-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Ab7dd9a8ea2420967fa63b4f8b2e1973d55e00c40f708e386622d15791219a27f&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fcmake-build%2Freleases%2Fdownload%2Frelease-973009dec3f690c9d41122d27c6e8f93ef7f7e70%2Fcmake-4.4.5-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/cmake-4.4.5-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Ab7dd9a8ea2420967fa63b4f8b2e1973d55e00c40f708e386622d15791219a27f&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fcmake-build%2Freleases%2Fdownload%2Frelease-973009dec3f690c9d41122d27c6e8f93ef7f7e70%2Fcmake-4.4.5-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/cmake-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "4.4.5"
+  },
+  {
+   "commit": "973009dec3f690c9d41122d27c6e8f93ef7f7e70",
+   "component": "pkg:artifact/cmake-4.4.5-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=cmake;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cmake-4.4.5-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A60e75652165f81c38d6db1d3dec2f173cf1529df85c185899f5e7a47fc0e1892&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fcmake-build%2Freleases%2Fdownload%2Frelease-973009dec3f690c9d41122d27c6e8f93ef7f7e70%2Fcmake-4.4.5-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/cmake-4.4.5-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A60e75652165f81c38d6db1d3dec2f173cf1529df85c185899f5e7a47fc0e1892&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fcmake-build%2Freleases%2Fdownload%2Frelease-973009dec3f690c9d41122d27c6e8f93ef7f7e70%2Fcmake-4.4.5-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/cmake-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "4.4.5"
+  },
+  {
+   "commit": "eba18a204a0a33a6470be0469390eb7ff3583eeb",
    "component": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz",
    "context": "role=tool;product=cpython;target=aarch64-apple-darwin",
    "first_party": false,
-   "id": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#tool",
-   "purl": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "id": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A1afacadb4e010e824a78cbe6fa289f84ec0ffdffef228d5234a1704cbfc706f1&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-eba18a204a0a33a6470be0469390eb7ff3583eeb%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A1afacadb4e010e824a78cbe6fa289f84ec0ffdffef228d5234a1704cbfc706f1&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-eba18a204a0a33a6470be0469390eb7ff3583eeb%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/python-build",
    "source_kind": "url",
@@ -3478,12 +3513,12 @@
    "version": "release-6f7c0d46e2eda7f66c705022f1950034045f74d0"
   },
   {
-   "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
+   "commit": "eba18a204a0a33a6470be0469390eb7ff3583eeb",
    "component": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
    "context": "role=tool;product=cpython;target=aarch64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#tool",
-   "purl": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "id": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A440a1906b979b16eff521811d77f54f146ff427d1e1f8c99497a73d8f4a0f94d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-eba18a204a0a33a6470be0469390eb7ff3583eeb%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A440a1906b979b16eff521811d77f54f146ff427d1e1f8c99497a73d8f4a0f94d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-eba18a204a0a33a6470be0469390eb7ff3583eeb%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/python-build",
    "source_kind": "url",
@@ -3504,12 +3539,12 @@
    "version": "release-6f7c0d46e2eda7f66c705022f1950034045f74d0"
   },
   {
-   "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
+   "commit": "eba18a204a0a33a6470be0469390eb7ff3583eeb",
    "component": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
    "context": "role=tool;product=cpython;target=x86_64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#tool",
-   "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "id": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Acd45df116216a278a3a3e9cbb3e5f3be21f90dc8834729800fe9846d7b920c52&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-eba18a204a0a33a6470be0469390eb7ff3583eeb%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Acd45df116216a278a3a3e9cbb3e5f3be21f90dc8834729800fe9846d7b920c52&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-eba18a204a0a33a6470be0469390eb7ff3583eeb%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/python-build",
    "source_kind": "url",
@@ -3528,6 +3563,45 @@
    "source_kind": "url",
    "vcs_url": null,
    "version": "1.5.4"
+  },
+  {
+   "commit": "12970f7731c65b09e8f691006f87a805c5fdab59",
+   "component": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=gluon;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A573ff7f622ae734ba5e97b817f417e8126b6e72eb22498412e730e40455c8346&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A573ff7f622ae734ba5e97b817f417e8126b6e72eb22498412e730e40455c8346&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/gluon",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-12970f7731c65b09e8f691006f87a805c5fdab59"
+  },
+  {
+   "commit": "12970f7731c65b09e8f691006f87a805c5fdab59",
+   "component": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=gluon;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A9e7b46da8d40eddbefd53a1c33de7e78aaef706fe0e129a7b649f5b98d164a47&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A9e7b46da8d40eddbefd53a1c33de7e78aaef706fe0e129a7b649f5b98d164a47&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/gluon",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-12970f7731c65b09e8f691006f87a805c5fdab59"
+  },
+  {
+   "commit": "12970f7731c65b09e8f691006f87a805c5fdab59",
+   "component": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=gluon;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Af2d7afea4eb9cf2697957d056200e090981c4075a7c03534d00a04720d1728e2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Af2d7afea4eb9cf2697957d056200e090981c4075a7c03534d00a04720d1728e2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/gluon",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-12970f7731c65b09e8f691006f87a805c5fdab59"
   },
   {
    "commit": null,
@@ -4571,6 +4645,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sw_vers",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sw_vers#shell",
+   "purl": "pkg:command/sw_vers",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/tail",
    "context": "shell",
    "first_party": false,
@@ -4791,6 +4878,19 @@
    "version": null
   },
   {
+   "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3Adf23a1a8a44386afea9a5c5325809f2dfb4c6657021a7c8eb839a435354015cb&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3Adf23a1a8a44386afea9a5c5325809f2dfb4c6657021a7c8eb839a435354015cb&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Adf23a1a8a44386afea9a5c5325809f2dfb4c6657021a7c8eb839a435354015cb&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
    "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
    "component": "pkg:github/actions/cache",
    "context": "",
@@ -4869,6 +4969,19 @@
    "version": "1cd9d482a684e72c68ac6fea7f4ee3a3e9c4a161"
   },
   {
+   "commit": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
+   "component": "pkg:github/laputa-systems/buildlib#setup",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#setup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/laputa-systems/buildlib",
+   "version": "e17359d523dcc5eaa2639e675b98c40b3a17294d"
+  },
+  {
    "commit": null,
    "component": "pkg:local/ffmpeg-build",
    "context": "",
@@ -4925,39 +5038,39 @@
    "component": "pkg:pypi/laputa-buildlib",
    "context": "",
    "first_party": false,
-   "id": "pkg:pypi/laputa-buildlib@0.3.2#",
-   "purl": "pkg:pypi/laputa-buildlib@0.3.2",
+   "id": "pkg:pypi/laputa-buildlib@0.10.0#",
+   "purl": "pkg:pypi/laputa-buildlib@0.10.0",
    "registry_url": "https://pypi.17166969.xyz/current/simple/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.3.2"
+   "version": "0.10.0"
   },
   {
    "commit": null,
    "component": "pkg:pypi/laputa-buildlib",
    "context": "role=library",
    "first_party": false,
-   "id": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#library",
-   "purl": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl",
+   "id": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl#library",
+   "purl": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "0.3.2"
+   "version": "0.10.0"
   },
   {
    "commit": null,
    "component": "pkg:pypi/laputa-buildlib",
    "context": "role=tool",
    "first_party": false,
-   "id": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl#tool",
-   "purl": "pkg:pypi/laputa-buildlib@0.3.2?checksum=sha256%3Afb42251cc9ba6c9dd74e1d1050e66bde2571de8307e27be40cb66f026ef92024&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.3.2-py3-none-any.whl",
+   "id": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl#tool",
+   "purl": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "0.3.2"
+   "version": "0.10.0"
   },
   {
    "commit": null,
@@ -5208,32 +5321,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/brew/meson",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/brew/meson#",
-   "purl": "pkg:system/brew/meson",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/brew/ninja",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/brew/ninja#",
-   "purl": "pkg:system/brew/ninja",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/brew/pkgconf",
    "context": "",
    "first_party": false,
@@ -5249,19 +5336,19 @@
  "issues": [
   {
    "kind": "dynamic_value",
-   "locator": "L12",
+   "locator": "L17",
    "message": "FROM image 'alpine-${TARGETARCH}' is not literal",
    "path": "docker/Dockerfile"
   },
   {
    "kind": "dynamic_value",
-   "locator": "L16",
+   "locator": "L21",
    "message": "FROM image 'alpine-${TARGETARCH}' is not literal",
    "path": "docker/Dockerfile"
   },
   {
    "kind": "dynamic_value",
-   "locator": "L5",
+   "locator": "L6",
    "message": "FROM image 'alpine-${TARGETARCH}' is not literal",
    "path": "docker/Dockerfile"
   }

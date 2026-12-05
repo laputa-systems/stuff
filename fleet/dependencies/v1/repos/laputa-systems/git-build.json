@@ -7,10 +7,40 @@
    "purl": "pkg:apk/linux-headers"
   },
   {
+   "display_name": "patch",
+   "ecosystem": "apk",
+   "name": "patch",
+   "purl": "pkg:apk/patch"
+  },
+  {
+   "display_name": "community",
+   "ecosystem": "artifact",
+   "name": "community",
+   "purl": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity"
+  },
+  {
+   "display_name": "curl-8.23.0.tar.xz",
+   "ecosystem": "artifact",
+   "name": "curl-8.23.0.tar.xz",
+   "purl": "pkg:artifact/curl-8.23.0.tar.xz"
+  },
+  {
    "display_name": "git-2.56.0.tar.xz",
    "ecosystem": "artifact",
    "name": "git-2.56.0.tar.xz",
    "purl": "pkg:artifact/git-2.56.0.tar.xz"
+  },
+  {
+   "display_name": "main",
+   "ecosystem": "artifact",
+   "name": "main",
+   "purl": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain"
+  },
+  {
+   "display_name": "rustls-ffi-0.15.7.crate",
+   "ecosystem": "artifact",
+   "name": "rustls-ffi-0.15.7.crate",
+   "purl": "pkg:artifact/rustls-ffi-0.15.7.crate"
   },
   {
    "display_name": "zlib-1.4.tar.xz",
@@ -35,6 +65,12 @@
    "ecosystem": "command",
    "name": "basename",
    "purl": "pkg:command/basename"
+  },
+  {
+   "display_name": "cargo",
+   "ecosystem": "command",
+   "name": "cargo",
+   "purl": "pkg:command/cargo"
   },
   {
    "display_name": "cat",
@@ -265,10 +301,10 @@
    "purl": "pkg:command/rm"
   },
   {
-   "display_name": "rustup-init",
+   "display_name": "rustup",
    "ecosystem": "command",
-   "name": "rustup-init",
-   "purl": "pkg:command/rustup-init"
+   "name": "rustup",
+   "purl": "pkg:command/rustup"
   },
   {
    "display_name": "sed",
@@ -293,6 +329,12 @@
    "ecosystem": "command",
    "name": "sha256sum",
    "purl": "pkg:command/sha256sum"
+  },
+  {
+   "display_name": "sleep",
+   "ecosystem": "command",
+   "name": "sleep",
+   "purl": "pkg:command/sleep"
   },
   {
    "display_name": "sort",
@@ -343,6 +385,12 @@
    "purl": "pkg:command/uname"
   },
   {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
+  },
+  {
    "display_name": "xcrun",
    "ecosystem": "command",
    "name": "xcrun",
@@ -364,7 +412,7 @@
    "display_name": "joshuarli/musl-toolchain",
    "ecosystem": "docker",
    "name": "joshuarli/musl-toolchain",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A8a372c6a873b7613987fecc1102f68fb16f4fc4e607432adad924dc1506eae54&repository_url=https%3A%2F%2Fghcr.io%2F"
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F"
   },
   {
    "display_name": "actions/checkout",
@@ -403,7 +451,7 @@
    "constraint": "7.0.0-r1",
    "evidence": [
     {
-     "locator": "L15",
+     "locator": "L6",
      "path": "Dockerfile"
     }
    ],
@@ -415,6 +463,60 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:apk/linux-headers@7.0.0-r1#"
+  },
+  {
+   "condition": null,
+   "constraint": "2.8.1-r0",
+   "evidence": [
+    {
+     "locator": "L6",
+     "path": "Dockerfile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.8.1-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/patch@2.8.1-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L6",
+     "path": "Dockerfile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[2]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "8.23.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/curl-8.23.0.tar.xz?checksum=sha256%3A8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5&download_url=https%3A%2F%2Fcurl.se%2Fdownload%2Fcurl-8.23.0.tar.xz#library"
   },
   {
    "condition": null,
@@ -435,11 +537,47 @@
    "to": "pkg:artifact/git-2.56.0.tar.xz?checksum=sha256%3A26c56c296b38c0695b26fa95f475f1d01704d2d38e73465ca30b0b2f5dc789d3&download_url=https%3A%2F%2Fwww.kernel.org%2Fpub%2Fsoftware%2Fscm%2Fgit%2Fgit-2.56.0.tar.xz#source"
   },
   {
-   "condition": "target == linux-musl",
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L6",
+     "path": "Dockerfile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain#"
+  },
+  {
+   "condition": null,
    "constraint": null,
    "evidence": [
     {
      "locator": "inputs[1]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.15.7",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/rustls-ffi-0.15.7.crate?checksum=sha256%3A5caaf00113ba0819fba5a07cb6d68dee02c836f55a99789500939239c9953e5d&download_url=https%3A%2F%2Fstatic.crates.io%2Fcrates%2Frustls-ffi%2Frustls-ffi-0.15.7.crate#library"
+  },
+  {
+   "condition": "target == linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[3]",
      "path": "sources.lock.json"
     }
    ],
@@ -457,7 +595,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L58",
+     "locator": "L53",
      "path": "Dockerfile"
     }
    ],
@@ -475,7 +613,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L59",
+     "locator": "L54",
      "path": "Dockerfile"
     }
    ],
@@ -493,7 +631,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L60",
+     "locator": "L64",
      "path": "Dockerfile"
     }
    ],
@@ -508,10 +646,64 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:8a372c6a873b7613987fecc1102f68fb16f4fc4e607432adad924dc1506eae54",
+   "constraint": null,
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L65",
+     "path": "Dockerfile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/git-patches#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L66",
+     "path": "Dockerfile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/git-patches#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L67",
+     "path": "Dockerfile"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/git-patches#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7",
+   "evidence": [
+    {
+     "locator": "L3",
      "path": "Dockerfile"
     }
    ],
@@ -522,7 +714,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A8a372c6a873b7613987fecc1102f68fb16f4fc4e607432adad924dc1506eae54&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
@@ -530,6 +722,24 @@
    "evidence": [
     {
      "locator": "jobs.fetch.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.linux.steps[0].uses",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -655,6 +865,24 @@
    "constraint": "v4.4.1",
    "evidence": [
     {
+     "locator": "jobs.linux.steps[2].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4.4.1",
+   "evidence": [
+    {
      "locator": "jobs.build.steps[2].uses",
      "path": ".github/workflows/release.yml"
     }
@@ -689,7 +917,7 @@
  ],
  "inputs": [
   {
-   "blob": "79a7a3ac34582a44f9bb2ac64e2d6a96ad6de708",
+   "blob": "bb409a8ae36c375a035909fd5507c870c6e7b01d",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -697,7 +925,7 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "d5c408d0d28df1a0b9599b7fbbbc28dc3ab73323",
+   "blob": "7ea8bdb4f7167e2726fa428d5e84b97edf3e7af0",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -709,11 +937,11 @@
    "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
-   "blob": "92736e44da764840f67f2f1e8af75576ffa27117",
+   "blob": "44b6614c78db9983e5261755fc756ee999b7a71b",
    "path": "Dockerfile"
   },
   {
-   "blob": "e2e90ca0b69e6c3fff077d69def4133f0d848256",
+   "blob": "ad0f133489f47c744ba1b6bc798648020984ad4f",
    "path": "Makefile"
   },
   {
@@ -729,8 +957,20 @@
    "path": "scripts/audit-release.sh"
   },
   {
-   "blob": "58af69a3b7f3ee8942b94eddcf13e74ebb7e595e",
+   "blob": "3040622191f6f88655beb34cf7748fef7e10f2e2",
+   "path": "scripts/build-tls.sh"
+  },
+  {
+   "blob": "b67c98b14c609fb83dd4420e9d7596d9c47c7e67",
+   "path": "scripts/check-rustls-graph.sh"
+  },
+  {
+   "blob": "1b3bc05357c585bb0ad05a2ece5c52b3c8ec1269",
    "path": "scripts/download-git-source.sh"
+  },
+  {
+   "blob": "7e77c5df90d13d074ed330ab6c594f8fdaab7e9a",
+   "path": "scripts/fetch-input.sh"
   },
   {
    "blob": "6a87829c4570067e0fa05d5b8097a40140e25960",
@@ -741,7 +981,7 @@
    "path": "scripts/package.sh"
   },
   {
-   "blob": "6fc8880f9d6d9baa139a47a3f7a109a078847ff9",
+   "blob": "536219bba971f9113b01be9bc86fa5c889acb678",
    "path": "scripts/qualify-binaries.sh"
   },
   {
@@ -753,7 +993,7 @@
    "path": "scripts/source-lock.sh"
   },
   {
-   "blob": "f100d05cfd01aacc6c45a54ed44f8f3e4475cdc7",
+   "blob": "80d5cf7e7aec99e4d37b8294c8f4d4214379f4f0",
    "path": "scripts/verify-archive.sh"
   },
   {
@@ -761,27 +1001,31 @@
    "path": "scripts/verify-cow-on-volume.py"
   },
   {
-   "blob": "bf1b1c17bb2a4d291b1fdcb91d1711654b1af57a",
+   "blob": "4721831a67433bb05f672ee00378e5bde7c6aa4b",
    "path": "sources.lock.json"
   },
   {
-   "blob": "139be62d8bc62f5c3285219fa908d6f89d03a3a7",
+   "blob": "42ecc944b100ff6d9d092f3158e2f63cae8e7289",
    "path": "test/runtime.sh"
   },
   {
-   "blob": "80713b00f5ccf0a12a86cce150f0f97e80c9730d",
+   "blob": "ff72b5b8116cf0891de1ee3c2c34647cf70dcc4c",
    "path": "tests/cow-worktree.sh"
+  },
+  {
+   "blob": "360e7102ad5bb4eb7fdaea7e405d7bda220026db",
+   "path": "tests/https-remote.sh"
   },
   {
    "blob": "267e3c192169dd24510b4b41c1d4a8faeb9672b5",
    "path": "tests/package-archive.sh"
   },
   {
-   "blob": "192f72814bcb2269bdb3f1d3c10047464d05f2c3",
+   "blob": "bddf805adbc2bc4cd43a0ceda27f5014e7b9560f",
    "path": "tests/relocatable-layout.sh"
   }
  ],
- "inputs_fingerprint": "d704644597cc421c0b0a8ce8925d45dde9821c406550b1ba7a1e1dd131c01b64",
+ "inputs_fingerprint": "3fbfea5d22694b08a5a0a0f4d9d7e041da0e7d5865199b13830554e4419387f2",
  "instances": [
   {
    "commit": null,
@@ -798,6 +1042,45 @@
   },
   {
    "commit": null,
+   "component": "pkg:apk/patch",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/patch@2.8.1-r0#",
+   "purl": "pkg:apk/patch@2.8.1-r0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.8.1-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity#",
+   "purl": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/curl-8.23.0.tar.xz",
+   "context": "role=library",
+   "first_party": false,
+   "id": "pkg:artifact/curl-8.23.0.tar.xz?checksum=sha256%3A8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5&download_url=https%3A%2F%2Fcurl.se%2Fdownload%2Fcurl-8.23.0.tar.xz#library",
+   "purl": "pkg:artifact/curl-8.23.0.tar.xz?checksum=sha256%3A8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5&download_url=https%3A%2F%2Fcurl.se%2Fdownload%2Fcurl-8.23.0.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "8.23.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:artifact/git-2.56.0.tar.xz",
    "context": "role=source",
    "first_party": false,
@@ -808,6 +1091,32 @@
    "source_kind": "url",
    "vcs_url": null,
    "version": "2.56.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain#",
+   "purl": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/rustls-ffi-0.15.7.crate",
+   "context": "role=library",
+   "first_party": false,
+   "id": "pkg:artifact/rustls-ffi-0.15.7.crate?checksum=sha256%3A5caaf00113ba0819fba5a07cb6d68dee02c836f55a99789500939239c9953e5d&download_url=https%3A%2F%2Fstatic.crates.io%2Fcrates%2Frustls-ffi%2Frustls-ffi-0.15.7.crate#library",
+   "purl": "pkg:artifact/rustls-ffi-0.15.7.crate?checksum=sha256%3A5caaf00113ba0819fba5a07cb6d68dee02c836f55a99789500939239c9953e5d&download_url=https%3A%2F%2Fstatic.crates.io%2Fcrates%2Frustls-ffi%2Frustls-ffi-0.15.7.crate",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.15.7"
   },
   {
    "commit": null,
@@ -855,6 +1164,19 @@
    "first_party": false,
    "id": "pkg:command/basename#shell",
    "purl": "pkg:command/basename",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cargo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cargo#shell",
+   "purl": "pkg:command/cargo",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -971,6 +1293,19 @@
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/configure#dockerfile",
+   "purl": "pkg:command/configure",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/configure",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/configure#shell",
    "purl": "pkg:command/configure",
    "registry_url": null,
    "repository_url": null,
@@ -1136,6 +1471,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/getconf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/getconf#shell",
+   "purl": "pkg:command/getconf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/gh",
    "context": "workflow",
    "first_party": false,
@@ -1218,6 +1566,19 @@
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/install#dockerfile",
+   "purl": "pkg:command/install",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/install",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/install#shell",
    "purl": "pkg:command/install",
    "registry_url": null,
    "repository_url": null,
@@ -1374,6 +1735,19 @@
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/make#makefile",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/make#shell",
    "purl": "pkg:command/make",
    "registry_url": null,
    "repository_url": null,
@@ -1669,11 +2043,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/rustup-init",
+   "component": "pkg:command/rustup",
    "context": "dockerfile",
    "first_party": false,
-   "id": "pkg:command/rustup-init#dockerfile",
-   "purl": "pkg:command/rustup-init",
+   "id": "pkg:command/rustup#dockerfile",
+   "purl": "pkg:command/rustup",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1791,6 +2165,19 @@
    "first_party": false,
    "id": "pkg:command/sha256sum#workflow",
    "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sleep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sleep#shell",
+   "purl": "pkg:command/sleep",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2020,6 +2407,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/xcrun",
    "context": "shell",
    "first_party": false,
@@ -2059,11 +2459,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A8a372c6a873b7613987fecc1102f68fb16f4fc4e607432adad924dc1506eae54&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A8a372c6a873b7613987fecc1102f68fb16f4fc4e607432adad924dc1506eae54&repository_url=https%3A%2F%2Fghcr.io%2F#",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A8a372c6a873b7613987fecc1102f68fb16f4fc4e607432adad924dc1506eae54&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -2136,14 +2536,7 @@
    "version": "nightly-2026-11-09"
   }
  ],
- "issues": [
-  {
-   "kind": "dynamic_value",
-   "locator": "L11",
-   "message": "FROM image 'rustup-${TARGETARCH}' is not literal",
-   "path": "Dockerfile"
-  }
- ],
+ "issues": [],
  "projects": [
   {
    "directory": ".",

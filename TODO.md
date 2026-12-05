@@ -44,12 +44,12 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-148 · P1 · Remove OpenSSL from fleet products, images, and ordinary CI
 
 - **Area:** Fleet dependencies / TLS
-- **Where:** docs/evidence/stuf148-crypto-audit-20261205.md; docs/evidence/stuf148-openssl-ledger.md; fleet/policy/musl-toolchain.toml; the repositories named in STUF-180 to STUF-184
+- **Where:** docs/evidence/stuf148-crypto-audit-20261205.md; docs/evidence/stuf148-openssl-ledger.md; fleet/policy/musl-toolchain.toml; the repositories named in STUF-180 to STUF-183
 - **Problem:** The fleet's products, owned images and ordinary CI must use the owner's `laputa-systems/graviola` fork rather than OpenSSL. As of 2026-12-05, the graviola musl toolchain image is merged (Stuff #235) and qualified on both architectures, and the ordinary-CI migrations listed in [the ledger](docs/evidence/stuf148-openssl-ledger.md#progress-after-the-audit) are merged. Stuff #236 published that image (`sha256:5f6f992e…`); its srv and tm canaries passed on both architectures, and all twelve consumer digest PRs are merged. Stuff #237 republished the fleet Alpine root (`[alpine_image]` `sha256:2d75a801…`) with Rustls/Graviola libcurl and wget and without mbedTLS or GnuTLS, and its ten consumers are repinned.
-- **Recommendation:** Remaining after the 2026-12-05 fresh audit (docs/evidence/stuf148-crypto-audit-20261205.md): no inspected release binary links OpenSSL, LibreSSL, AWS-LC, BoringSSL, mbedTLS, GnuTLS or wolfSSL, and the first-party residuals are STUF-180 (stock Alpine roots ship libssl3 and libcrypto3), STUF-181 (Alpine python3, nodejs, cargo, ca-certificates and similar packages pull OpenSSL, GnuTLS or mbedTLS into builder and test images), STUF-182 (bctl's shipped Hydrogen guest carries GnuTLS, mbedTLS and OpenSSL libraries), STUF-183 (fixture certificates and data made with the OpenSSL, LibreSSL or GnuTLS command-line tools) and STUF-184 (unused openssl, gnutls-dev and mbedtls3 approvals); Asterinas #6 removed LibreSSL. Keep the owner-exempt interop peers (hickory-dns BIND and unbound, big-pile-of-zig's LibreSSL OpenSSH, smolith's aws-lc nginx box and its aws-lc approval) and node-build's bundled OpenSSL; the owner still has to decide on the Alpine openssh-server fixture peers and on the BoringSSL that Bun and Chromium bundle (bun-build, chromium-build, manganese). Keep the reference lanes of ledger item 10 out of ordinary CI, cut a cmake-build release from main so its rustls-ffi version string reports graviola, and finish when STUF-180 to STUF-184 close.
+- **Recommendation:** Remaining after the 2026-12-05 fresh audit (docs/evidence/stuf148-crypto-audit-20261205.md): no inspected release binary links OpenSSL, LibreSSL, AWS-LC, BoringSSL, mbedTLS, GnuTLS or wolfSSL, and the first-party residuals are STUF-180 (stock Alpine roots ship libssl3 and libcrypto3), STUF-181 (Alpine python3, nodejs, cargo, ca-certificates and similar packages pull OpenSSL, GnuTLS or mbedTLS into builder and test images), STUF-182 (bctl's shipped Hydrogen guest carries GnuTLS, mbedTLS and OpenSSL libraries), STUF-183 (fixture certificates and data made with the OpenSSL, LibreSSL or GnuTLS command-line tools); STUF-184 removed the unused openssl, gnutls-dev and mbedtls3 approvals, and Asterinas #6 removed LibreSSL. Keep the owner-exempt interop peers (hickory-dns BIND and unbound, big-pile-of-zig's LibreSSL OpenSSH, smolith's aws-lc nginx box and its aws-lc approval) and node-build's bundled OpenSSL. By coordinator decision of 2026-12-05 (owner may overrule, recorded in the ledger) the Alpine openssh-server fixture peers in ssh-build, xsh and laputa are interop peers, and the BoringSSL that Bun and Chromium bundle (bun-build, chromium-build, manganese) is upstream-owned bundled code like node-build's OpenSSL. Keep the reference lanes of ledger item 10 out of ordinary CI, cut a cmake-build release from main so its rustls-ffi version string reports graviola, and finish when STUF-180 to STUF-183 close.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
-- **Blocked by:** STUF-180, STUF-181, STUF-182, STUF-183, STUF-184
+- **Blocked by:** STUF-180, STUF-181, STUF-182, STUF-183
 
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
@@ -308,15 +308,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Generate the certificates and keys with the owned Rustls Python or pure-Python PKI as play #45 and manganese #6 did, produce the Asterinas padding with a deterministic owned generator, and drop openssl from ctrs's qualification tool set; keep any remaining CLI use only behind an explicitly named reference target.
 - **Fix with:** none
 - **Effort:** M
-
-### STUF-184 · P3 · Remove unused crypto package approvals from the musl toolchain lock
-
-- **Area:** Fleet policy / TLS
-- **Where:** fleet/policy/musl-toolchain.toml [channels.stable.packages.x86_64] and [channels.stable.packages.aarch64]
-- **Problem:** The lock approves openssl 3.5.10-r0, gnutls-dev 3.8.14-r0, mbedtls3-dev 3.6.8-r0 and mbedtls3-utils 3.6.8-r0 on both architectures, but no catalogued repository installs them at origin/HEAD (STUF-148 audit 2026-12-05); the canonical image no longer builds wget against GnuTLS or apk and curl against mbedTLS, and Tansu no longer installs openssl. aws-lc and aws-lc-dev stay approved for smolith's nginx comparison box.
-- **Recommendation:** Delete the four approvals, run uv run repomod lint --rule linux-musl-toolchain on the fleet to prove no consumer breaks, and leave mirror/alpine.toml entries in place because the repository is append-only.
-- **Fix with:** gardening
-- **Effort:** S
 
 ### STUF-185 · P3 · The writer host still runs the glibc myoci writer image
 
