@@ -17,11 +17,6 @@ PNPM_VERSION=$(sed -n 's/.*"packageManager": *"pnpm@\([^"]*\)".*/\1/p' "$ROOT/cr
 RUSTUP_VERSION=1.29.0
 RUSTUP_SHA256_x86_64=9cd3fda5fd293890e36ab271af6a786ee22084b5f6c2b83fd8323cec6f0992c1
 RUSTUP_SHA256_aarch64=88761caacddb92cd79b0b1f939f3990ba1997d701a38b3e8dd6746a562f2a759
-# The owned clang release that fleet/policy/tools-lock.toml approves.
-LLVM_VERSION=23.1.5
-LLVM_TAG=release-074de1d26996f1154b5ea80757c37caa906cebca
-LLVM_SHA256_x86_64=a510d92bbe1123a9fdac792581d1090b8c1075a083f0748922275e8bdc51c4f0
-LLVM_SHA256_aarch64=8f527ec413f5f60b51bb3e3ab66f10c8e25163f10df1670b03f764c312c42486
 # The musl release that clang package bundles as libc.a (its sources.lock.json), for its headers.
 MUSL_VERSION=1.2.6
 MUSL_SHA256=d585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a
@@ -85,20 +80,32 @@ if [ "$("$node_home/bin/pnpm" --version 2>/dev/null)" != "$PNPM_VERSION" ]; then
   PATH="$node_home/bin:$PATH" npm install -g --no-fund --no-audit "pnpm@$PNPM_VERSION"
 fi
 
+# Owned tools come from .github/tools.lock.json through buildlib, at the revision the CI workflows
+# pin. Its source is fetched by commit hash instead of installing its wheel, because the wheel is
+# hosted on stuff's own PyPI registry, which the registries must not need in order to build.
+buildlib_pins=$(sed -n 's|.*laputa-systems/buildlib/setup@\([0-9a-f]\{40\}\).*|\1|p' "$ROOT/.github/workflows/ci.yml")
+buildlib_rev=$(printf '%s\n' "$buildlib_pins" | sort -u)
+[ "${#buildlib_rev}" -eq 40 ] || fail "ci.yml must pin exactly one buildlib/setup revision"
+buildlib_src=$HOME/.local/share/stuff-dev/buildlib-$buildlib_rev
+if [ ! -f "$buildlib_src/src/buildlib/__main__.py" ]; then
+  mkdir -p "$HOME/.local/share/stuff-dev"
+  mkdir "$scratch/buildlib"
+  git -C "$scratch/buildlib" init -q
+  git -C "$scratch/buildlib" fetch -q --depth 1 https://github.com/laputa-systems/buildlib "$buildlib_rev"
+  git -C "$scratch/buildlib" -c advice.detachedHead=false checkout -q FETCH_HEAD
+  rm -rf "$buildlib_src"
+  mv "$scratch/buildlib" "$buildlib_src"
+fi
+python=$("$HOME/.local/bin/uv" python find --no-project "$PYTHON_VERSION")
+llvm_bin=$(cd "$ROOT" && PYTHONPATH="$buildlib_src/src" "$python" -m buildlib tools install llvm --lock .github/tools.lock.json)
+llvm_home=${llvm_bin%/bin}
+[ -x "$llvm_home/bin/clang" ] || fail "buildlib installed no clang in $llvm_bin"
+
 # The owned clang targets musl and bundles musl's libc.a but not its headers. Debian's
 # musl-dev depends on GCC, so the headers come from the matching musl release (installing
 # them needs no compiler), and cc and c++ are wrappers that put them first.
-llvm_home=$HOME/.local/share/stuff-dev/llvm
 musl_include=$HOME/.local/share/stuff-dev/musl-$MUSL_VERSION/include
 musl_lib=/usr/lib/$arch-linux-musl
-if [ "$(cat "$llvm_home/.release" 2>/dev/null)" != "$LLVM_TAG" ]; then
-  eval "llvm_sha=\$LLVM_SHA256_$arch"
-  fetch "https://github.com/laputa-systems/llvm-prebuilt-musl/releases/download/$LLVM_TAG/llvm-$LLVM_VERSION-$arch-unknown-linux-musl.tar.xz" "$llvm_sha" "$scratch/llvm.tar.xz"
-  rm -rf "$llvm_home"
-  mkdir -p "$llvm_home"
-  tar -xJf "$scratch/llvm.tar.xz" -C "$llvm_home" --strip-components=1
-  echo "$LLVM_TAG" > "$llvm_home/.release"
-fi
 if [ ! -f "$musl_include/stdio.h" ]; then
   fetch "https://musl.libc.org/releases/musl-$MUSL_VERSION.tar.gz" "$MUSL_SHA256" "$scratch/musl.tar.gz"
   tar -xzf "$scratch/musl.tar.gz" -C "$scratch"
@@ -118,7 +125,7 @@ done
 # macros link -lgcc_s from there too.
 "$llvm_home/bin/clang" -shared -nostdlib -Wl,-soname,libgcc_s.so.1 -o "$scratch/libgcc_s.so.1" \
   -Wl,--whole-archive "$llvm_home/lib/libunwind.a" -Wl,--no-whole-archive \
-  -lc "$llvm_home/lib/clang/${LLVM_VERSION%%.*}/lib/linux/libclang_rt.builtins-$arch.a"
+  -lc "$("$llvm_home/bin/clang" -print-resource-dir)/lib/linux/libclang_rt.builtins-$arch.a"
 $sudo mkdir -p "$musl_lib"
 if ! cmp -s "$scratch/libgcc_s.so.1" "$musl_lib/libgcc_s.so.1"; then
   $sudo install -m 644 "$scratch/libgcc_s.so.1" "$musl_lib/libgcc_s.so.1"

@@ -93,6 +93,24 @@
       "tag": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
       "version": ""
     },
+    "llvm": {
+      "assets": {
+        "aarch64-unknown-linux-musl": {
+          "name": "llvm-23.1.5-aarch64-unknown-linux-musl.tar.xz",
+          "sha256": "8f527ec413f5f60b51bb3e3ab66f10c8e25163f10df1670b03f764c312c42486",
+          "size": 95321324
+        },
+        "x86_64-unknown-linux-musl": {
+          "name": "llvm-23.1.5-x86_64-unknown-linux-musl.tar.xz",
+          "sha256": "a510d92bbe1123a9fdac792581d1090b8c1075a083f0748922275e8bdc51c4f0",
+          "size": 102486216
+        }
+      },
+      "product": "llvm",
+      "repository": "laputa-systems/llvm-prebuilt-musl",
+      "tag": "release-074de1d26996f1154b5ea80757c37caa906cebca",
+      "version": "23.1.5"
+    },
     "node": {
       "assets": {
         "aarch64-apple-darwin": {
