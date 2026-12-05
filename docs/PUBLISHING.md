@@ -301,8 +301,10 @@ MYOCI_WRITER_SECRET=<secret path> MYOCI_WRITER_STATE=<state path> deploy/myoci-w
 
 Give the same `MYOCI_WRITER_PORT`, `MYOCI_WRITER_PUBLIC_ORIGIN` and `R2_S3_*` as in step 5.
 The secret and state paths must be given explicitly, because the old script's defaults resolve
-under the worktree. If the old image is no longer tagged on the host, the old script rebuilds it
-from `quay.io/pypa`. Once the musl writer has served a clean window, remove
+under the worktree. If `docker image inspect stuff-myoci-writer:2026-11-01-manylinux_2_28` finds
+no image, build it in the worktree before the `cargo build` step:
+`docker build --platform linux/amd64 --build-arg MANYLINUX_IMAGE="$(cat deploy/manylinux_2_28-amd64)" -t stuff-myoci-writer:2026-11-01-manylinux_2_28 -f deploy/mypypi-linux.Dockerfile deploy`.
+Once the musl writer has served a clean window, remove
 `stuff-myoci-writer:2026-11-01-manylinux_2_28` and the old
 `.work/linux/{cargo-home,rustup-home,target}-writer` directories. The container runs as root, so
 its `.work/linux` directories are root-owned.
