@@ -76,11 +76,7 @@ esac
 mirror_tmp=$(mktemp -d)
 trap 'rm -rf "$mirror_tmp"' EXIT INT TERM
 curl -fsS -o "$mirror_tmp/$name" "$MIRROR_BASE/current/$name" || fail "mirror artifact $name fetch failed"
-if command -v sha256sum >/dev/null 2>&1; then
-  actual_sha=$(sha256sum "$mirror_tmp/$name" | cut -d' ' -f1)
-else
-  actual_sha=$(shasum -a 256 "$mirror_tmp/$name" | cut -d' ' -f1)
-fi
+actual_sha=$(sha256sum "$mirror_tmp/$name" | cut -d' ' -f1)
 [ "$actual_sha" = "$want_sha" ] || fail "mirror artifact $name hash mismatch"
 rm -rf "$mirror_tmp"
 trap - EXIT INT TERM
