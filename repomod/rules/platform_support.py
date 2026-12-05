@@ -173,10 +173,6 @@ def _exemption_fields(entry: dict[str, object], label: str, allowed: set[str]) -
     for pattern in paths:
         if not pattern or pattern.startswith("/"):
             raise ValueError(f"{_POLICY}: {label}.paths entry {pattern!r} must be a relative path glob")
-        try:
-            PurePosixPath("probe").full_match(pattern)
-        except ValueError as error:
-            raise ValueError(f"{_POLICY}: {label}.paths entry {pattern!r} is not a path glob: {error}") from error
     return reason.strip(), paths
 
 
