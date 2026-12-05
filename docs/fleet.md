@@ -712,6 +712,10 @@ uv run repomod release
 uv run repomod release --repo acme/tool
 ```
 
+`--propagate` then opens pull requests that move every consumer's pins of a green release: Cargo
+requirements, git revisions and locks, `sources.lock.json` release assets and source archives, and
+approved `tools.lock.json` entries. See [release hand-off](upgrades.md#release-hand-off).
+
 ## Dependency upgrades
 
 The `audit-upgrades` rule reports locked direct dependencies that lag their registry.
