@@ -1,0 +1,12 @@
+[package]
+name = "demo-macros"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ptytest-proc = { git = "https://github.com/laputa-systems/ptytest", rev = "0123456789abcdef0123456789abcdef01234567", package = "laputa-ptytest-proc" }
+vendored = { git = "https://github.com/laputa-systems/ptytest", branch = "main", package = "laputa-ptytest-vendored" }
+
+[target.'cfg(unix)'.dev-dependencies]
+laputa-ptytest = "0.4.0"

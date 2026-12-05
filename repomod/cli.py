@@ -215,13 +215,39 @@ def _parser() -> argparse.ArgumentParser:
 
     release = commands.add_parser(
         "release",
-        epilog="Examples:\n  repomod release\n  repomod release --repo laputa-systems/stuff",
+        epilog=(
+            "Examples:\n  repomod release\n  repomod release --repo laputa-systems/stuff\n"
+            "  repomod release --repo laputa-systems/ptytest --propagate"
+        ),
         help=(
             f"trigger release builds for the current default-branch HEAD and poll until green; "
             f"without --repo/--tag, target releases at least {RELEASE_STALE_COMMITS} commits behind"
         ),
     )
     _filters(release)
+    release.add_argument(
+        "--propagate",
+        action="store_true",
+        help="after a green release, open pull requests moving every consumer's pins of it to the release",
+    )
+    release.add_argument(
+        "--consumer",
+        action="append",
+        default=[],
+        metavar="OWNER/REPO",
+        help="limit --propagate to this consumer; repeatable",
+    )
+    release.add_argument("--workers", help="maximum concurrent operations", type=int, default=4)
+    release.add_argument(
+        "--no-mirror",
+        action="store_true",
+        help="skip publishing released crates.io versions to stuff before --propagate",
+    )
+    release.add_argument(
+        "--no-auto-merge",
+        action="store_true",
+        help="open or update --propagate pull requests without auto-merge",
+    )
 
     gc = commands.add_parser(
         "gc",

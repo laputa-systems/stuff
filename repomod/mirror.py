@@ -553,6 +553,66 @@ def mirror(
     return report
 
 
+def _crate_closure_lockfile(packages: Sequence[Package], scratch: Path) -> Lockfile:
+    """Resolve the given crates.io releases and everything they depend on into a scratch lockfile.
+
+    A release no repository locks yet has no lockfile for the mirror to publish from.
+    """
+    directory = scratch / "crates"
+    (directory / "src").mkdir(parents=True)
+    (directory / "src" / "lib.rs").write_text("", encoding="utf-8")
+    dependencies = "".join(
+        f"{json.dumps(package.name)} = {json.dumps('=' + package.version)}\n" for package in packages
+    )
+    (directory / "Cargo.toml").write_text(
+        '[package]\nname = "repomod-mirror-crates"\nversion = "0.0.0"\nedition = "2021"\npublish = false\n\n'
+        f"[dependencies]\n{dependencies}",
+        encoding="utf-8",
+    )
+    audit_upgrades._run_upgrade_task(audit.UpgradeTask(directory, ["cargo", "generate-lockfile"], "cargo"), scratch)
+    path = directory / "Cargo.lock"
+    return Lockfile(Ecosystem.CARGO, "repomod-mirror-crates", path, parse_cargo_lock(path.read_text(encoding="utf-8")))
+
+
+def mirror_crates(
+    packages: Sequence[Package],
+    *,
+    runner: Runner = _run,
+    policy: RegistryPolicy | None = None,
+    read: Callable[[RegistryPolicy], Served] = read_served,
+    wait: Callable[[Iterable[Package], Callable[[], Served]], set[Package]] = wait_until_served,
+    holds: Holds | None = None,
+) -> Report:
+    """Publish crates.io releases that stuff does not serve yet, with their dependencies."""
+    policy = policy or load_registry_policy()
+    holds = load_mirror_holds() if holds is None else holds
+    report = Report()
+    served = read(policy)
+    wanted = [package for package in packages if not is_served(package, served)]
+    if not wanted:
+        return report
+    with tempfile.TemporaryDirectory(prefix="repomod-mirror-") as temporary:
+        lockfile = _crate_closure_lockfile(wanted, Path(temporary))
+        selected = Plan(lockfiles=[lockfile])
+        for package in lockfile.packages:
+            if is_served(package, served):
+                continue
+            reason = holds.get((package.ecosystem, *_key(package)))
+            if reason is None:
+                selected.missing.add(package)
+            else:
+                selected.held[package] = reason
+        report.failures.extend(
+            f"{package.label} held, not published: {reason}" for package, reason in selected.held_in(Ecosystem.CARGO)
+        )
+        if not selected.missing:
+            return report
+        report.failures.extend(publish(selected, runner))
+    report.unserved = wait(selected.missing, lambda: read(policy))
+    report.published = selected.missing - report.unserved
+    return report
+
+
 def summary(selected: Plan) -> list[str]:
     lines = []
     for ecosystem in (Ecosystem.CARGO, Ecosystem.NPM, Ecosystem.PYPI):
