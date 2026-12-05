@@ -220,6 +220,31 @@ includes or `eval`, invalid `pyproject.toml`, and unreadable scripts are operati
 Commands hidden in container images, tox or nox, shell functions and variables, and reusable
 workflows are outside the static view and need manual inspection.
 
+`test-network-isolation` reports a workflow job whose tests run with network access. The
+`pytest-parallel` guard covers only Python's socket API, so this rule checks for an OS-level
+network denial around everything a job's test step runs. A job runs tests when a POSIX-shell `run`
+step invokes `make test` or `make test-*`, or a runner directly: `cargo test` or `nextest`,
+`pytest`, `python -m unittest`, `vitest`, a package-manager `test` script, `node --test`,
+`go test`, `zig build test`, `swift test`, or `ctest`. The rule recognizes the denials the fleet
+uses: `docker`, `podman`, or `nerdctl` `run`, `create`, or `build` with `--network none` or
+`--net none`; `unshare` with a network namespace (`-n`, `--net`, or a cluster such as `-rn`);
+`bwrap --unshare-net`, or `--unshare-all` without `--share-net`; and `sandbox-exec` with the
+`no-network` or `no-internet` profile, or a profile that denies `network*` or `network-outbound`
+or denies by default without allowing network. It follows the step's `working-directory`, the
+selected Make targets with their literal prerequisites and both branches of Make conditionals,
+recursive `make` and `$(MAKE)` calls, `sh -c` strings, and repository shell scripts, up to four
+levels of nesting; it does not follow symlinks or paths that resolve outside the repository. A
+script whose denial wraps `"$@"`, such as an `offline-run.sh` wrapper, isolates the command passed
+to it. Commands that cannot reach the network themselves (file and text utilities,
+shell builtins, local `git` subcommands, container `rm` or `inspect`) are ignored. Any other
+command outside a denial counts as network access, including dependency installs and image builds
+inside the test target. Findings are warnings, one per job, naming the first exposed command and
+the number of others. A job `container` is not a denial, because GitHub does not accept
+`--network` in its `options`. Isolation applied inside a program (a Python or TypeScript harness
+that starts its children in a namespace), dynamic commands such as `$python` or `$(CARGO)`, Make
+includes, reusable workflows, and composite actions are outside the static view and report as
+network access: move the denial into the Make recipe, or record a catalog override with its reason.
+
 During the cache rollout, run `repomod fix --rule compile-cache --repo OWNER/REPO --no-auto-merge`
 for a selected consumer. The fixer handles native Cargo jobs and simple root Make recipes that
 invoke Cargo directly. Existing caches, cross-compilation, matrices, and container jobs need a

@@ -22,6 +22,7 @@ from repomod.rules.lint import lint_rules
 from repomod.rules.mdtool import mdtool_rules
 from repomod.rules.mirrored_docs import mirrored_docs_rules
 from repomod.rules.musl_toolchain import musl_toolchain_rules
+from repomod.rules.network_isolation import network_isolation_rules
 from repomod.rules.owned_command_selection import owned_command_selection_rules
 from repomod.rules.owned_substitution import owned_substitution_rules
 from repomod.rules.owned_tools import owned_tool_rules
@@ -84,6 +85,7 @@ def rules() -> tuple[Rule, ...]:
         *python_standard_rules(),
         *pytest_parallel_rules(),
         *python_network_rules(),
+        *network_isolation_rules(),
         *template_rules(),
         *tools_lock_rules(),
         *typescript_standard_rules(),
