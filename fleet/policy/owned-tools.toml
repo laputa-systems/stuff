@@ -97,11 +97,6 @@ upstream = "rui314/mold"
 "ld.mold" = { exempt = "linker alias of mold; mold --help is its support route" }
 mold = { help = { source = "elf/cmdline.rs", test = "elf/cmdline.rs" } }
 
-[producers."joshuarli/nanoshop"]
-
-[producers."joshuarli/nanoshop".commands]
-nanoshop = { help = { source = "src/cli/help.ts", test = "tests/cli/help_test.ts" } }
-
 [producers."joshuarli/obscura"]
 
 [producers."joshuarli/obscura".commands]
