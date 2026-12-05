@@ -20,6 +20,8 @@ _SETUP = re.compile(r"laputa-systems/buildlib/setup@[0-9a-f]{40}\Z", re.IGNORECA
 _TOOL_ALIASES = {
     "clang": "llvm",
     "ld.mold": "mold",
+    "meson": "gluon",
+    "ninja": "gluon",
     "python3": "cpython",
 }
 _ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z_0-9]*=")
@@ -92,10 +94,12 @@ def _check(root: Path, repository: Repository) -> list[Finding]:
         approved = _approved_tools()
     except ValueError as error:
         return [operational(repository, _RULE, _POLICY, str(error))]
+    # A producer with `bin` directories (usr) installs dev-host launchers, not release archives buildlib can lock;
+    # a hosted runner never has those launchers, so its sh, bash or docker is the runner's own command.
     owners = {
         command.name: str(producer.repo)
         for producer in policy.producers
-        if producer.repo != repository.id
+        if producer.repo != repository.id and not producer.bin
         for command in producer.commands
     }
     findings = [operational(repository, _RULE, file, message) for file, message in problems]

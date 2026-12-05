@@ -262,7 +262,10 @@ same commit to measure a warm job.
 
 `owned-command-selection` reports a hosted job that invokes a declared owned command before
 an unconditional pinned `buildlib/setup` step selects the producer release from a repository lock.
-It checks literal command starts on shell lines. Commands inside scripts, evaluated shell syntax,
+It checks literal command starts on shell lines; `meson` and `ninja` resolve to the `gluon` pin. Commands
+of a producer that installs dev-host launchers from `bin` directories (usr's `sh`, `bash` and
+`docker` shims) are not checked, because a hosted runner runs its own commands of those names and
+buildlib cannot lock the launchers. Commands inside scripts, evaluated shell syntax,
 and container jobs still need runtime canaries. The rule reports warnings while coverage grows.
 
 Catalog-backed fixes preserve action subpaths, refuse major changes and downgrades, and do not

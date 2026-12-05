@@ -53,6 +53,27 @@ def test_ignores_local_paths_and_printed_words(tmp_path: Path) -> None:
     assert _findings(tmp_path, steps) == []
 
 
+def test_meson_and_ninja_are_selected_by_the_gluon_pin(tmp_path: Path) -> None:
+    steps = "      - run: |\n          meson setup build\n          ninja -C build\n"
+    setup = _SETUP.replace("tools: git llvm cpython", "tools: gluon")
+    path = tmp_path / ".github" / "tools.lock.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"schema": 1, "tools": {"gluon": _load_policy()["gluon"]}}), encoding="utf-8")
+
+    assert _findings(tmp_path, setup + steps) == []
+    findings = _findings(tmp_path, steps + setup)
+    assert [finding.message for finding in findings] == [
+        "job 'verify' runs meson before buildlib/setup selects the approved release from laputa-systems/gluon",
+        "job 'verify' runs ninja before buildlib/setup selects the approved release from laputa-systems/gluon",
+    ]
+
+
+def test_host_launchers_from_usr_are_not_hosted_runner_commands(tmp_path: Path) -> None:
+    steps = "      - run: |\n          sh -c true\n          bash -c true\n          docker version\n"
+
+    assert _findings(tmp_path, steps) == []
+
+
 def test_setup_with_a_different_release_still_reports_the_command(tmp_path: Path) -> None:
     assert _findings(tmp_path, _SETUP + _COMMANDS, lock=True) == []
     lock = tmp_path / ".github" / "tools.lock.json"
