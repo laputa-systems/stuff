@@ -179,16 +179,19 @@ aborts the publication before anything is promoted, and no alias moves.
 The publish prepares local state and site first, then syncs blobs and
 metadata, then promotes `current` conditionally; a failure before
 promotion leaves the previously promoted generation untouched, and the
-report separates local preparation from remote promotion. Keep one
-publishing machine per registry: a home pinned to an older live generation
-is refused with exit 3 instead of overwriting a competing publication.
+report separates local preparation from remote promotion. A publish builds
+on the live generation, so a home whose local generation fell behind
+publishes on top of live; if `current` moves after that sync, promotion is
+refused with exit 3 instead of overwriting the competing publication.
 
 `--image` imports through pinned `oras`; `--layout` imports a local OCI image
 layout. Import verifies every digest and size, walks indexes and referrers,
 and rejects sparse indexes, missing blobs, foreign layers, and schema 1. A tag
 move or push creates a new content-derived generation; a rollback is
 `stuff rollback oci <generation>`. With no local state, a publish rebuilds what
-it needs from the published generation.
+it needs from the published generation. Blobs it finds in the blob bucket are not
+downloaded; the state lists them in `remote-blobs.json`, so `myoci verify --state-dir`
+hashes the blobs held locally and counts the rest as held only in the blob store.
 
 Blob garbage collection is separate from generation GC:
 `deploy/r2-gc-blobs.py [--dry-run]` unions every retained generation's
