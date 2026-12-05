@@ -311,7 +311,9 @@ tools.lock.json` through the vendored `bootstrap/buildlib-run` shim, which needs
 Python. Both paths verify size and SHA-256 before extraction and need no other tool. The tool
 names, layouts and cache format are in buildlib's
 [tools reference](https://github.com/laputa-systems/buildlib/blob/main/docs/tools.md); the action
-pin lives in `fleet/policy/actions.toml`.
+pin lives in `fleet/policy/actions.toml`. The `buildlib-usage` rule holds the `setup`,
+`kache-restore` and `kache-save` steps of a tools-locked repository to that one pin, and its fixer
+moves all three together.
 
 An Alpine stage moves its C builds to the owned clang by dropping `gcc` (and `build-base`'s
 compiler) and linking `cc` to `/opt/laputa/bin/clang`: the owned llvm links with its own musl crt
