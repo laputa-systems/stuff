@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/buildlib
-          ref: 2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+          ref: 93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
           path: .work/buildlib-source
           persist-credentials: false
       - name: setup rust
@@ -53,12 +53,12 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: read the uv pin
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+      - uses: laputa-systems/buildlib/setup@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
         with:
           tools: cpython git kache
           lock: .github/tools.lock.json
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+        uses: laputa-systems/buildlib/kache-restore@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
         with:
           target: native-${{ matrix.os }}
       - name: clippy
@@ -74,7 +74,7 @@ jobs:
         run: make test
       - name: mirror seed and fixture contracts (offline)
         run: cargo test --locked -p myoci --test mirror
-      - uses: laputa-systems/buildlib/kache-save@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+      - uses: laputa-systems/buildlib/kache-save@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
@@ -119,7 +119,7 @@ jobs:
       - name: read the uv pin
         if: runner.os == 'macOS'
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+      - uses: laputa-systems/buildlib/setup@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
         if: runner.os == 'macOS'
         with:
           tools: cpython
@@ -179,13 +179,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/buildlib
-          ref: 2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+          ref: 93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
           path: .work/buildlib-source
           persist-credentials: false
       - name: setup rust
         run: rustup show
       - run: rustup target add wasm32-unknown-unknown
-      - uses: laputa-systems/buildlib/setup@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+      - uses: laputa-systems/buildlib/setup@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
         with:
           tools: cpython kache node
           lock: .github/tools.lock.json
@@ -194,7 +194,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/.work/buildlib-source/src
         run: python3 scripts/owned-tools.py prove cpython kache node --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+        uses: laputa-systems/buildlib/kache-restore@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
         with:
           target: native-worker
       - name: install wasm-bindgen
@@ -219,7 +219,7 @@ jobs:
       - name: build the actual worker bundle
         run: pnpm run build
         working-directory: crates/stuff-worker
-      - uses: laputa-systems/buildlib/kache-save@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+      - uses: laputa-systems/buildlib/kache-save@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
