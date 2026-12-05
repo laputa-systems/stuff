@@ -250,6 +250,14 @@ sha256 = "3748c544ab475033cb028e415858b8a671ca7d43756e0149732c860588882ced"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "dropbear"
+version = "2026.91-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/dropbear-2026.91-r0.apk"
+sha256 = "83547e6936b7c90b1625514bd3497d5c7152fcdb66bcae3b68a8e51fdfe31090"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "eudev-libs"
 version = "3.2.14-r6"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/eudev-libs-3.2.14-r6.apk"
@@ -566,6 +574,14 @@ name = "libelf"
 version = "0.195-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libelf-0.195-r0.apk"
 sha256 = "1c108314af454a885ac0b053201db57027470c4f2309412c016897e2a2bf5d0e"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libevent"
+version = "2.1.13-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libevent-2.1.13-r0.apk"
+sha256 = "7618eac5177ec3779fc2ed4ad4d533f5dfed2fc0aecf6c6274c9bf795f0e9991"
 
 [[package]]
 repository = "main"
@@ -1402,6 +1418,14 @@ sha256 = "4172426271a516475f63be96208f77af7bd77966e7bffc2d0acb344ccf0a745d"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "tmux"
+version = "3.7c-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/tmux-3.7c-r0.apk"
+sha256 = "527c59b361be2c5095bc42b02eb6befe6c76ffe2a8fdab4cf28227a9d6a35379"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "tzdata"
 version = "2026f-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/tzdata-2026f-r0.apk"
@@ -1778,6 +1802,14 @@ sha256 = "531ae298451a4c1c44f563fc3b2eedc2c1d7e0a26a33bdfc0efe6faaff6a5942"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "dropbear"
+version = "2026.91-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/dropbear-2026.91-r0.apk"
+sha256 = "cba11fe37aa85d7259ae44d494544e869bb58879e35124d0ba33b32c3b1201d7"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "eudev-libs"
 version = "3.2.14-r6"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/eudev-libs-3.2.14-r6.apk"
@@ -2094,6 +2126,14 @@ name = "libelf"
 version = "0.195-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libelf-0.195-r0.apk"
 sha256 = "78c5a1993342ab1bdcdce30639fd0937e8000f6d0d85cea171f573d31decd036"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libevent"
+version = "2.1.13-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libevent-2.1.13-r0.apk"
+sha256 = "870d4b22a2e4068205b67bb8e4631342c9e84060d052fb36cf4721e18d4043a2"
 
 [[package]]
 repository = "main"
@@ -2926,6 +2966,14 @@ name = "tar"
 version = "1.35-r5"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/tar-1.35-r5.apk"
 sha256 = "5dad2fe0c7d18394dd7ffb64682760ce63718a7a1552b661f6e63036ce8b4958"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "tmux"
+version = "3.7c-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/tmux-3.7c-r0.apk"
+sha256 = "16f3438f5a24124dd500f70bf6f2a232c9b3dfe5e7f7e615969ac5c00c2c8d0b"
 
 [[package]]
 repository = "main"
