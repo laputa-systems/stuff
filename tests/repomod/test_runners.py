@@ -157,6 +157,30 @@ def test_version_pinned_ubuntu_runners_are_fixable(tmp_path: Path) -> None:
     assert _UBUNTU_POLICY.fix(tmp_path, repository()) == {}
 
 
+def test_forks_keep_upstream_runners_and_other_repositories_are_still_reported(tmp_path: Path) -> None:
+    workflow(
+        tmp_path,
+        "jobs:\n"
+        "  mac:\n"
+        "    runs-on: macos-15\n"
+        "  linux:\n"
+        "    runs-on: ubuntu-latest\n",
+    )
+    fork = Repository(RepoId("acme", "demo"), ("tool", "fork"))
+    diverged = Repository(RepoId("acme", "demo"), ("tool", "fork", "fork-diverged"))
+
+    for policy, runner in ((_MACOS_POLICY, "macos-15"), (_UBUNTU_POLICY, "ubuntu-latest")):
+        assert policy.findings(tmp_path, fork) == []
+        assert policy.findings(tmp_path, diverged) == []
+        assert policy.fix(tmp_path, fork) == {}
+        assert policy.fix(tmp_path, diverged) == {}
+        reported = policy.findings(tmp_path, repository())
+        assert [finding.message for finding in reported] == [
+            f"{policy.family} runner {runner!r} is not supported; {policy.guidance}"
+        ]
+        assert policy.fix(tmp_path, repository()) != {}
+
+
 def test_runner_rules_have_autofixes() -> None:
     rules = {
         rule.id: rule
