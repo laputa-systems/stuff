@@ -17,10 +17,21 @@ curl_version=$(pkg-config --modversion libcurl)
 test "$curl_version" = 8.23.0
 
 ./configure --prefix=/usr --sysconfdir=/etc --with-libidn \
-    --with-ssl=libcurl --disable-nls
+    --with-ssl=libcurl --disable-ntlm --disable-nls
 make -C lib -j4
 make -C src -j4
 make -C tests check-ftps-session-reuse check-https-alpn
 make -C src install DESTDIR=/install
 install -Dm755 /install/usr/bin/wget /out/usr/bin/wget
 install -Dm644 doc/sample.wgetrc /out/etc/wgetrc
+/out/usr/bin/wget --version > /out/wget-version
+if grep -F '+ntlm' /out/wget-version; then
+    echo 'wget retained NTLM support' >&2
+    exit 1
+fi
+grep -F -- '-ntlm' /out/wget-version >/dev/null
+ldd /out/usr/bin/wget > /out/wget-runtime-libraries
+if grep -E 'lib(nettle|hogweed|ssl|crypto)\.so' /out/wget-runtime-libraries; then
+    echo 'wget retains a forbidden cryptographic library dependency' >&2
+    exit 1
+fi

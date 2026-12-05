@@ -391,7 +391,7 @@ For an Alpine root without the compiler or Rust toolchain, use the
 `oci.17166969.xyz/fleet/alpine:3.24.2-be2c6347`. Pin consumers to the index digest in
 `[alpine_image]` of `fleet/policy/musl-toolchain.toml`. Repomod checks its packages against
 the stable channel and preserves the fleet repository when repairing a stale digest.
-The root retains apk package signature verification and uses mbedTLS libcurl.
+The root retains apk package signature verification and uses the Graviola libcurl transport.
 
 For a consumer pinned to a different nightly, build the same Dockerfile with
 `RUST_CHANNEL`, `CARGO_COMMIT` and `CARGO_SOURCE_SHA256` as build arguments.

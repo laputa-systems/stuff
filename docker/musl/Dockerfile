@@ -15,14 +15,12 @@ RUN apk add --no-cache \
     brotli-dev=1.2.1-r0 \
     c-ares-dev=1.34.9-r0 \
     coreutils=9.11-r0 \
-    gnutls-dev=3.8.14-r0 \
     libidn2-dev=2.3.8-r0 \
     libgcc=15.2.0-r5 \
     libpsl-dev=0.21.5-r3 \
     linux-headers=7.0.0-r1 \
     lua5.3=5.3.6-r6 \
     make=4.4.1-r4 \
-    mbedtls3-dev=3.6.8-r0 \
     musl-dev=1.2.6-r3 \
     nghttp2-dev=1.70.0-r0 \
     patch=2.8.1-r0 \
@@ -38,6 +36,7 @@ RUN ln -s libgcc_s.so.1 /usr/lib/libgcc_s.so \
 WORKDIR /src
 
 FROM ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd AS build-keygen
+ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
 ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
 ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
 ADD --checksum=sha256:793342e8239a26e62447728fbc47e1abdf6e2d94818a576c21a2f8267a67a20e https://codeload.github.com/laputa-systems/apk-tools/tar.gz/7b0d38a411f50a88bfbda76811760f70bfabd462 /apk-tools.tar.gz
@@ -54,7 +53,10 @@ RUN mkdir /buildlib \
 
 FROM build-keygen AS build-apk
 ARG TARGETARCH
-RUN apk add --no-cache linux-headers=7.0.0-r1 lua5.3=5.3.6-r6 pkgconf=2.5.1-r0 zlib-dev=1.4-r0 zstd-dev=1.6.0-r1
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    linux-headers=7.0.0-r1 lua5.3=5.3.6-r6 pkgconf=2.5.1-r0 zlib-dev=1.4-r0 zstd-dev=1.6.0-r1
 RUN case "$TARGETARCH" in \
         amd64) target=x86_64-unknown-linux-musl; sum=b6e6dd2d31f360d5776211a1fe78fc8ca8b3ca1d720d438d7b2cbd14a39b539f ;; \
         arm64) target=aarch64-unknown-linux-musl; sum=62b14031f6c4be4a03535cb9d01c6727b31407ba0c3a5697b043ea965f90dba4 ;; \
@@ -71,7 +73,11 @@ COPY build-apk.sh /build.sh
 RUN sh /build.sh
 
 FROM ${MUSL_TOOLCHAIN_IMAGE} AS build-rustls
-RUN apk add --no-cache patch=2.8.1-r0
+ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    patch=2.8.1-r0
 ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
 ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
 RUN mkdir /buildlib \
@@ -107,7 +113,10 @@ FROM oci.17166969.xyz/owned-tools@sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58
 
 FROM build-curl AS verify-curl-private
 COPY --from=graviola-python /opt/laputa/cpython /opt/laputa/cpython
-RUN apk add --no-cache ca-certificates-bundle=20261020-r0 git=2.54.1-r0
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    ca-certificates-bundle=20261020-r0 git=2.54.1-r0
 ENV LD_LIBRARY_PATH=/install/usr/lib
 COPY verify-curl.sh /verify-curl.sh
 COPY verify-curl-server.py /verify-curl-server.py
@@ -127,7 +136,10 @@ COPY build-coreutils.sh /build.sh
 RUN sh /build.sh
 
 FROM package-build AS build-wget
-RUN apk add --no-cache autoconf=2.73-r0 autoconf-archive=2024.10.16-r1 automake=1.18.1-r1 gettext-dev=1.0-r0 gpgme-dev=2.3.1-r0
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    autoconf=2.73-r0 autoconf-archive=2024.10.16-r1 automake=1.18.1-r1 gettext-dev=1.0-r0 gpgme-dev=2.3.1-r0
 COPY --from=build-rustls /out /usr
 COPY --from=build-curl /install/usr /usr
 COPY --from=graviola-python /opt/laputa/cpython /opt/laputa/cpython
@@ -311,17 +323,30 @@ ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin
 WORKDIR /build
 
 FROM rust-build AS build-rustup
-ADD --checksum=sha256:00f79a02275fd0252be6928d7a44f96bfba706a0cc47a0c85557aa4a875d1181 https://codeload.github.com/rust-lang/rustup/tar.gz/refs/tags/${RUSTUP_VERSION} /rustup.tar.gz
+ARG RUSTUP_SOURCE_REV=c162cc6c769c10a16ecd1d803de378bc614a1acf
+ADD --checksum=sha256:19e2a5c89601ca0b4ebecbfbef1f102015ef42f9ad727943d670f9d887709ff8 https://codeload.github.com/laputa-systems/rustup/tar.gz/${RUSTUP_SOURCE_REV} /rustup.tar.gz
 RUN tar -xf /rustup.tar.gz --strip-components=1 \
+    && git init -q \
+    && git fetch --depth 2 https://github.com/laputa-systems/rustup.git "$RUSTUP_SOURCE_REV" "refs/tags/$RUSTUP_VERSION:refs/tags/$RUSTUP_VERSION" \
+    && git reset --mixed FETCH_HEAD \
+    && actual_rev="$(git rev-parse HEAD)" \
+    && test "$actual_rev" = "$RUSTUP_SOURCE_REV" \
+    && git merge-base --is-ancestor "$RUSTUP_VERSION" HEAD \
+    && git diff --quiet \
+    && untracked="$(git ls-files --others)" \
+    && test -z "$untracked" \
     && target="$(rustc --print host-tuple)" \
     && cargo build --locked --release --bin rustup-init --target "$target" \
-           --no-default-features --features reqwest-rustls-tls,no-self-update \
+           --no-default-features --features reqwest-rustls-graviola,no-self-update \
     && install -Dm755 "target/$target/release/rustup-init" /out/rustup-init
 
 FROM build-rustls AS build-graviola-native
 ARG LIBSSH2_COMMIT=891fed4e00b47940f63b9703dc715cab315aa3f4
 ARG LIBGIT2_COMMIT=2d3712b1645f20bf50ea5bb03b4f07679bc5ef05
-RUN apk add --no-cache pkgconf=2.5.1-r0 zlib-dev=1.4-r0
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    pkgconf=2.5.1-r0 zlib-dev=1.4-r0
 COPY --from=graviola-python /opt/laputa/cmake /opt/cmake
 ENV PATH="/opt/cmake/bin:$PATH" \
     PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/local/lib/pkgconfig
