@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 196
+Next: 198
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -330,6 +330,24 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Update each embedded verifier to the -linux-gnu/ marker, or have the workflows call the image's verify-static-elf instead of a copy.
 - **Fix with:** none
 - **Effort:** S
+
+### STUF-196 · P3 · Stuff's musl container CI jobs compile Rust without the kache store
+
+- **Area:** CI · compile cache
+- **Where:** .github/workflows/ci.yml (ecosystem-smoke, mypypi-linux-native, pipeline-independence); deploy/test-linux.sh; repomod/rules/compile_cache.py
+- **Problem:** These jobs run cargo inside the musl Linux image through deploy/test-linux.sh with a fresh CARGO_HOME and target directory under .work/linux, so every run compiles the registries cold. The compile-cache rule cannot see compilation inside deploy/test-linux.sh containers, so it reports none of them; it flagged pipeline-independence only through a Makefile help-comment misparse, fixed on 2026-12-05.
+- **Recommendation:** Install kache on the runner with buildlib setup, restore the store with kache-restore, mount the musl-static kache binary and the store into the container in deploy/test-linux.sh with RUSTC_WRAPPER set, and save it with kache-save; then teach compile-cache to follow deploy/test-linux.sh or record why it cannot.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-197 · P3 · deploy/test-linux.sh has no offline mode for container tests
+
+- **Area:** CI · network isolation
+- **Where:** deploy/test-linux.sh; deploy/musl-linux-image.sh; Makefile test-oci-publish-linux, pipecheck-linux; .github/workflows/ci.yml pipeline-independence
+- **Problem:** test-network-isolation reports Stuff's pipeline-independence job (and ecosystem-smoke and mypypi-linux-native) because deploy/test-linux.sh builds the musl image and runs cargo, which fetches crates, inside the test step with no network denial. test-oci-publish's test phase talks only to a fake S3 on 127.0.0.1 and could run offline; pipecheck needs the network because mypypi add downloads six from pypi.org, which is what it proves.
+- **Recommendation:** Give deploy/test-linux.sh an offline mode: a networked step that builds the image and runs cargo fetch and the builds, then a test step whose docker run carries a literal --network none; move test-oci-publish-linux onto it. For pipecheck, add a per-step test-network-isolation exemption (coordinator approved one on 2026-12-05; the rule supports only whole-rule catalog overrides today) or give it a local index fixture.
+- **Fix with:** none
+- **Effort:** M
 
 ### STUF-179 · P4 · A container-created mkdir -m 0300 directory on a ctrs virtiofs bind fails its next lookup with EACCES
 

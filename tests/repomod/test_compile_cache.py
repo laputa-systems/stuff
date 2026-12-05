@@ -182,6 +182,17 @@ def test_compile_cache_reports_a_make_build_without_an_unconditional_save(tmp_pa
     assert "job 'compile'" in findings[0].message
 
 
+def test_a_make_help_comment_is_not_a_prerequisite(tmp_path: Path) -> None:
+    makefile = (
+        "test-oci-publish: ## Check OCI publication\n\tcargo build -p stuff\n"
+        "test-oci-publish-linux: ## Run test-oci-publish inside the musl Linux image\n"
+        "\tdeploy/test-linux.sh deploy/test-oci-publish.sh\n"
+    )
+
+    assert _findings(tmp_path, "      - run: make test-oci-publish-linux\n", makefile=makefile) == []
+    assert len(_findings(tmp_path, "      - run: make test-oci-publish\n", makefile=makefile)) == 1
+
+
 def test_compile_cache_reports_an_early_build_and_ignores_non_compiling_commands(tmp_path: Path) -> None:
     assert _findings(tmp_path, "      - run: cargo fmt --check\n      - run: cargo fetch\n") == []
     findings = _findings(tmp_path, "      - run: cargo build\n" + _RESTORE + _SAVE)
