@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 168
+Next: 180
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -46,7 +46,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet dependencies / TLS
 - **Where:** docker/musl/Dockerfile; fleet/dependency-roles.toml; fleet/dependencies/; big-pile-of-zig .github/workflows/scripts/select-openssl.sh and tests/gates/linux/container-inner.sh; python-build product targets; cmake-build qualification
 - **Problem:** The fleet's products, owned images and ordinary CI must use the owner's `laputa-systems/graviola` fork rather than OpenSSL. As of 2026-12-05, the graviola musl toolchain image is merged (Stuff #235) and qualified on both architectures, and the ordinary-CI migrations listed in [the ledger](docs/evidence/stuf148-openssl-ledger.md#progress-after-the-audit) are merged. Stuff #236 published that image (`sha256:5f6f992e…`); its srv and tm canaries passed on both architectures, and all twelve consumer digest PRs are merged. Stuff #237 republished the fleet Alpine root (`[alpine_image]` `sha256:2d75a801…`) with Rustls/Graviola libcurl and wget and without mbedTLS or GnuTLS, and its ten consumers are repinned.
-- **Recommendation:** Remaining: AWS-LC's `aws-lc` runtime package was Cargo's libcrypto in the previous toolchain image and the Graviola Cargo links none; xsh #66, ish #70, tansu #62, kache #218, crabc #21, cmake-build #155 and play #51 dropped it, so no first-party image or lock but one installs it. That one is smolith's `benchmarks/twelve-dollar/linux/Dockerfile.box`, which builds nginx HTTP/3 against `aws-lc-dev` as a comparison peer; move that peer or exempt it as an interop peer, then remove the `aws-lc` approval from `fleet/policy/musl-toolchain.toml` (it fails the `linux-musl-toolchain` lint for smolith until then); remove LibreSSL from the Asterinas tooling. Third-party interop peers are exempt (owner decision, 2026-12-05): a reference server the code under test talks to may keep the crypto library its own build needs when the code under test links none and substituting it would lose interop coverage; this covers hickory-dns's BIND (`ede-dot-com`) and unbound conformance peers (`libssl-dev` in ordinary PR CI) and big-pile-of-zig's OpenSSH 10.2p1 peer, which keeps LibreSSL as the only independent peer that negotiates AES-GCM. Keep OpenSSL comparisons in explicit reference workflows; node-build's bundled Node OpenSSL and Tansu's pinned WebKit r2388 stay exempt. Finish when in-scope releases, owned images and ordinary CI use the graviola fork and keep their interoperability coverage.
+- **Recommendation:** Remaining: AWS-LC's `aws-lc` runtime package was Cargo's libcrypto in the previous toolchain image and the Graviola Cargo links none; xsh #66, ish #70, tansu #62, kache #218, crabc #21, cmake-build #155 and play #51 dropped it, so no first-party image or lock but one installs it. That one is smolith's `benchmarks/twelve-dollar/linux/Dockerfile.box`, which builds nginx HTTP/3 against `aws-lc-dev` as a comparison peer. The coordinator kept the `aws-lc` approval in `fleet/policy/musl-toolchain.toml` for it as a third-party interop peer (2026-12-05); remove the approval only when that box is retired or its nginx moves to another TLS library. hickory-dns's test-only `rcgen` dependency still builds `aws-lc-sys` in upstream's CI. Remove LibreSSL from the Asterinas tooling. Third-party interop peers are exempt (owner decision, 2026-12-05): a reference server the code under test talks to may keep the crypto library its own build needs when the code under test links none and substituting it would lose interop coverage; this covers hickory-dns's BIND (`ede-dot-com`) and unbound conformance peers (`libssl-dev` in ordinary PR CI) and big-pile-of-zig's OpenSSH 10.2p1 peer, which keeps LibreSSL as the only independent peer that negotiates AES-GCM. Keep OpenSSL comparisons in explicit reference workflows; node-build's bundled Node OpenSSL and Tansu's pinned WebKit r2388 stay exempt. Finish when in-scope releases, owned images and ordinary CI use the graviola fork and keep their interoperability coverage.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
@@ -106,6 +106,33 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Make `repomod fix` refuse to publish when the policy it applies is not on the default branch, and add a batch limit (default 8) that opens the next batch only after the previous batch's CI finishes.
 - **Fix with:** none
 - **Effort:** M
+
+### STUF-168 · P2 · buildlib setup fails inside container jobs, so container CI cannot persist a compile cache
+
+- **Area:** Fleet CI / buildlib
+- **Where:** laputa-systems/buildlib setup/action.yml; fleet/policy/compile-cache.toml (laputa-systems/asterinas firecracker and laputa-systems/crabtables ci exemptions); closed PRs laputa-systems/crabtables#8 and laputa-systems/asterinas#5
+- **Problem:** In a job that runs in a container, the setup action's path resolves to the host path /home/runner/work/_actions, which the container does not mount, so the step exits 127. The CI6 compile-cache branches for crabtables and asterinas were parked as closed PRs for this reason, and both repositories carry compile-cache exemptions that depend on it.
+- **Recommendation:** Make buildlib setup run inside container jobs (for example by resolving the action path through the container's mounted workspace), prove it in a container job, then reopen the crabtables and asterinas compile-cache branches and delete their two exemptions.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-169 · P2 · The musl toolchain image links libgcc_s.so only for its default nightly, so proc macros fail to link on a repo-pinned nightly
+
+- **Area:** Fleet images / musl toolchain
+- **Where:** docker/musl/Dockerfile (bootstrap-rust stage: the libgcc_s.so and libc.so links into `rustc --print target-libdir`); docker/musl/rust-toolchain.toml (nightly-2026-11-09); laputa-systems/smolith rust-toolchain.toml (nightly-2026-09-15)
+- **Problem:** The image creates the libgcc_s.so link only in the target-libdir of its default nightly-2026-11-09. A repository that pins another nightly, such as smolith on nightly-2026-09-15, gets a toolchain without that link and its proc macros fail to link.
+- **Recommendation:** Install the libgcc_s.so and libc.so links for every toolchain rustup installs in the image (or into a path every toolchain searches), and prove it by building smolith's proc macros on nightly-2026-09-15 in the image on both architectures.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-170 · P2 · llvm-prebuilt-musl pins xz=5.8.4-r0, which Alpine no longer serves, so zig-build Build jobs fail
+
+- **Area:** Fleet builds / llvm-prebuilt-musl
+- **Where:** laputa-systems/llvm-prebuilt-musl docker/build.Dockerfile and docker/validate.Dockerfile (`xz=5.8.4-r0`); laputa-systems/zig-build build workflow run 47536475999
+- **Problem:** Alpine now serves xz-5.8.5-r0, so `apk add ... xz=5.8.4-r0` fails with "unable to select packages: xz-5.8.5-r0 breaks: world[xz=5.8.4-r0]". zig-build's Build (x86_64-unknown-linux-musl) job runs that image build and fails on master and on fix branches as of 2026-12-05.
+- **Recommendation:** Bump the xz pin in both Dockerfiles to the served version, rebuild, and rerun zig-build's Build jobs.
+- **Fix with:** none
+- **Effort:** S
 
 ### STUF-89 · P3 · shadowdriver's ig lacks the design-cli help reference, examples, and footer
 
@@ -244,3 +271,67 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Build the writer image from the musl toolchain image, delete mypypi-linux.Dockerfile, the manylinux_2_28 digests and mypypi-linux-python-version, and drop the glibc branch from check-uv-pin.sh. Acceptance: no file under deploy/ names manylinux, and the writer container passes its existing smoke.
 - **Fix with:** none
 - **Effort:** S
+
+### STUF-172 · P3 · owned-command-selection has no fixer for its 96 adoption edits
+
+- **Area:** repomod · fix
+- **Where:** repomod/rules/owned_command_selection.py; docs/policy-development.md
+- **Problem:** After the false positives, 96 findings are real adoption edits (gh 44, python3 31, git 8, node 7, jaq 5, zig 1, shck 1). None is auto-fixable, so each needs a hand PR.
+- **Recommendation:** Add a fixer that emits a validated file plan selecting the owned tool through buildlib setup, then roll it out through `repomod fix` in batches.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-173 · P3 · buildlib setup interpolates github.action_path into run scripts
+
+- **Area:** Fleet CI / buildlib
+- **Where:** laputa-systems/buildlib setup/action.yml (three `${{ github.action_path }}/buildlib` calls in run:)
+- **Problem:** The setup action expands `${{ github.action_path }}` directly inside run: scripts, which the github-actions standard forbids because the expression is spliced into shell text.
+- **Recommendation:** Call "$GITHUB_ACTION_PATH/buildlib" in all three steps and release buildlib.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-174 · P3 · buildlib releases 0.10.0 and 0.12.0 have no tags
+
+- **Area:** Fleet release / buildlib
+- **Where:** laputa-systems/buildlib release commits 2da717c9 (0.10.0) and 8c8b0c6c (0.12.0); fleet/policy/buildlib.toml
+- **Problem:** v0.11.0 is tagged on 9ddabfab, but the 0.10.0 commit that Stuff policy approves and the 0.12.0 commit pushed to main have no tags, so a consumer cannot resolve either release by tag. 0.12.0 was pushed without PR CI.
+- **Recommendation:** Tag 2da717c9 as v0.10.0 and, after 0.12.0 passes CI, tag 8c8b0c6c as v0.12.0.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-176 · P3 · The musl image lacks cmake and its clang config sets --unwindlib=none
+
+- **Area:** Fleet images / musl toolchain
+- **Where:** docker/musl/Dockerfile (native-toolchain stage: the clang config line with `--rtlib=compiler-rt --unwindlib=none`; no cmake in the final image); fleet/policy/musl-toolchain.toml
+- **Problem:** The V1 test-workflow lane found that repositories building C or C++ through CMake in the musl image need cmake, which the image does not install, and that the --unwindlib=none setting in its clang config breaks their builds.
+- **Recommendation:** Install the pinned cmake in the final image and give clang an unwinder for C++ code, then build one CMake consumer in the image on both architectures.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-177 · P3 · kache still carries a clang-cl dialect for Windows targets
+
+- **Area:** Platform floor / kache
+- **Where:** joshuarli/kache src/compiler/cc.rs, src/compiler/flags.rs, src/compiler/mod.rs, src/probe/resolve.rs, src/probe/testdata/clang_cl_windows.txt, src/compiler/cc/tests.rs (x86_64-pc-windows-msvc fixture near lines 11157 and 11163); .cargo/mutants.toml, docs/*.mdx and crate READMEs
+- **Problem:** kache #222 removed the Windows daemon transport, but kache still parses clang-cl and cargo-xwin invocations that cross-compile to Windows, which the platform floor excludes. platform-support reports the test fixture, and the coordinator chose not to exempt it while the production code remains. Stale Windows text remains in the mutants config, docs and READMEs, which the rule does not flag.
+- **Recommendation:** Remove the clang-cl dialect, its probes and fixtures, and the Windows text, then confirm `repomod lint --repo joshuarli/kache --rule platform-support` reports no tests.rs finding.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-178 · P3 · tf's macOS CI and lint jobs never run on pull requests
+
+- **Area:** Fleet CI / tf
+- **Where:** joshuarli/tf .github/workflows/ci.yml and lint.yml (line 21: `if: ... contains(github.event.pull_request.labels.*.name, 'macos-ci')`)
+- **Problem:** Both macOS jobs run on a pull request only when it carries the macos-ci label, which does not exist in the repository, so macOS is checked only after merge.
+- **Recommendation:** Create the macos-ci label or drop the label gate so the macOS jobs run on pull requests.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-179 · P4 · A container-created mkdir -m 0300 directory on a ctrs virtiofs bind fails its next lookup with EACCES
+
+- **Area:** ctrs · virtiofs
+- **Where:** joshuarli/ctrs guest kernel patch 0022 (root access to owner-only files)
+- **Problem:** A directory a container creates with mkdir -m 0300 on a virtiofs bind mount fails its next lookup with EACCES. Patch 0022 fixed the same root-access case for files only (CTRS-224).
+- **Recommendation:** Extend patch 0022's root override to directories, and add an e2e case that fails on the current kernel and passes with the patch.
+- **Fix with:** none
+- **Effort:** S
+
