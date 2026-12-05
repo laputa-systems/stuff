@@ -384,7 +384,7 @@ literal archive URLs must equal the lock. The canonical image builds musl libc f
 locked source with clang and installs no `gcc` package, so released Linux ELFs carry no GCC
 runtime dependency and no `GCC:` `.comment` entry; the shared `verify-static-elf` step enforces
 both. `libgcc` stays installed only because the host `rustc`, `cargo`, and `mold` binaries link
-`libgcc_s.so.1`, and the Rust sysroot symlinks it for host proc-macro dylibs. A Rust builder without that contract, such as a
+`libgcc_s.so.1`, and `/usr/lib/libgcc_s.so` links it for the host proc-macro dylibs of every toolchain rustup installs. A Rust builder without that contract, such as a
 CI check image or benchmark image, is checked only for its base digest and package pins.
 
 Each adapter has its own check. `python-build` validates the `bootstrap.lock.json` release,

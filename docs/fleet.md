@@ -592,6 +592,10 @@ Cargo is rebuilt from the commit shipped in the pinned nightly. It uses the imag
 libcurl for HTTP and the Graviola static libgit2/libssh2 provider closure for Git and SSH.
 Run `cargo -Vv` to inspect the release, source revision and libcurl backend.
 
+The image also carries cmake and bubblewrap. `clang` links no unwinder and `clang++` links the
+packaged static libunwind, which libc++abi's exception support needs. `/usr/lib/libgcc_s.so` serves
+host proc macros for every nightly rustup installs, not only the image's default.
+
 ## Dependency inventory
 
 `repomod deps` keeps a deterministic, Git-tracked inventory of every catalogued repository's
