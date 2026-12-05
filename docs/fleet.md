@@ -752,7 +752,9 @@ is invisible to `audit-upgrades` until it is mirrored. `repomod deps mirror` clo
 relocks each selected repository against crates.io, npm, and PyPI in a disposable copy, compares
 the current and upgraded lockfiles and the approved Python tool pins with the stuff catalogs, and
 publishes what is missing through `stuff publish cargo --lockfile`, `stuff publish npm --lockfile`,
-and `stuff publish pypi`. It then waits until the catalogs list the new versions and drops the
+and `stuff publish pypi`. It reads only the lockfiles Git sees in a checkout, tracked or untracked
+but not ignored, so a host's ignored scratch, such as an upstream tree a build extracted, never
+enters the plan. It then waits until the catalogs list the new versions and drops the
 cached latest versions it resolved from stuff. It mirrors the ecosystems a repository resolves
 from stuff, and those still on the public registries that `registry-sources` will move to stuff;
 an ecosystem on another registry, or in a repository exempt from `registry-sources`, is left

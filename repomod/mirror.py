@@ -19,7 +19,7 @@ import tomllib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
@@ -312,8 +312,23 @@ def _mirrored_ecosystems(root: Path, repository: Repository, policy: RegistryPol
 
 
 def _lockfiles_in(tree: Path, ecosystems: frozenset[Ecosystem]) -> list[Path]:
-    """Every lockfile in the tree, since CI may build nested fixtures against the same registry."""
+    """Every lockfile Git sees in the tree, since CI may build nested fixtures against the same registry.
+
+    Ignored files are the host's own scratch, such as an upstream checkout a build extracted, which
+    no CI run or consumer resolves. A tree outside Git, such as the relock sandbox copied from the
+    Git-visible paths, is walked whole.
+    """
     names = {name for name, ecosystem in _LOCKFILE_ECOSYSTEM.items() if ecosystem in ecosystems}
+    visible = audit_upgrades._git_visible_paths(tree)
+    if visible is not None:
+        return [
+            tree / relative
+            for relative in visible
+            if PurePosixPath(relative).name in names
+            and not _PRUNED.intersection(PurePosixPath(relative).parts[:-1])
+            and (tree / relative).is_file()
+            and not (tree / relative).is_symlink()
+        ]
     found = []
     for directory, subdirectories, files in os.walk(tree):
         subdirectories[:] = sorted(name for name in subdirectories if name not in _PRUNED)
