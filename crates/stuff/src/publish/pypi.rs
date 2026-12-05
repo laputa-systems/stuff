@@ -8,6 +8,7 @@ use mypypi::catalog::{parse_catalog, Catalog};
 use mypypi::cli::create_plan;
 use mypypi::models::{PackageVersion, Target, WheelIdentity};
 use mypypi::planner::PlanOutcome;
+use stuff_catalog::platform::Host;
 use stuff_store::{HashAlg, stream_file_hash};
 
 use crate::publish::config::Config;
@@ -25,11 +26,9 @@ use crate::publish::{Environment, Options, Outcome, PublishError, PypiPublish, P
 const PYTHON_SPECIFIER: &str = ">=3.15,<3.16";
 const LINUX_REPAIR_POLICY: &str = "manylinux_2_28";
 const PYPI_SIMPLE_INDEX: &str = "https://pypi.org/simple";
-const SUPPORTED_PLATFORMS: [&str; 3] = [
-    "linux-musl-x86_64",
-    "linux-musl-aarch64",
-    "macos-arm64",
-];
+fn supported_platforms() -> Vec<&'static str> {
+    Host::FLOOR.into_iter().map(mypypi::platforms::floor_platform).collect()
+}
 
 pub fn run(
     publish: &PypiPublish,
@@ -71,7 +70,7 @@ pub fn project_settings(
 fn mirror_settings(
     public_base_url: &str,
 ) -> Result<mypypi::config::ProjectSettings, PublishError> {
-    let platforms = SUPPORTED_PLATFORMS
+    let platforms = supported_platforms()
         .iter()
         .map(|name| format!("\"{name}\""))
         .collect::<Vec<_>>()
@@ -781,7 +780,7 @@ mod tests {
     }
 
     fn all_targets() -> Vec<Target> {
-        SUPPORTED_PLATFORMS
+        supported_platforms()
             .iter()
             .map(|platform| Target::new("3.15", platform).unwrap())
             .collect()
@@ -845,7 +844,7 @@ mod tests {
         assert_eq!(groups.len(), 2);
         assert_eq!(groups[0].requirements, ["soupsieve==4.1.4", "beautifulsoup4==4.15.0"]);
         let unrestricted: Vec<_> = groups[0].targets.iter().map(|target| target.platform.as_str()).collect();
-        assert_eq!(unrestricted, SUPPORTED_PLATFORMS);
+        assert_eq!(unrestricted, supported_platforms());
         assert_eq!(groups[1].requirements, ["mlx==0.32.4", "mlx-metal==0.32.4"]);
         let restricted: Vec<_> = groups[1].targets.iter().map(|target| target.platform.as_str()).collect();
         assert_eq!(restricted, ["macos-arm64"]);
@@ -857,7 +856,7 @@ mod tests {
         for (name, platforms, reason) in PLATFORM_RESTRICTIONS {
             assert!(names.insert(*name), "{name} is listed twice");
             assert!(!platforms.is_empty(), "{name} has no platforms");
-            assert!(platforms.iter().all(|platform| SUPPORTED_PLATFORMS.contains(platform)), "{name}");
+            assert!(platforms.iter().all(|platform| supported_platforms().contains(platform)), "{name}");
             assert!(!reason.trim().is_empty(), "{name} has no reason");
         }
     }
@@ -924,6 +923,38 @@ mod tests {
             let error = admit(&[spec("numpy", "2.3.5")], &[path]).unwrap_err();
             assert_eq!(error.exit_code(), 2, "{name}: {error}");
             assert!(error.to_string().contains("installs on none of the targets"), "{name}: {error}");
+        }
+    }
+
+    #[test]
+    fn the_mirror_takes_no_wheel_built_for_a_platform_outside_the_floor() {
+        let (settings, targets) = mirror_targets();
+        let rank = |wheel: &str, target: &Target| {
+            let preference = mypypi::platforms::tag_preference(target, &settings.linux_repair_policy).unwrap();
+            mypypi::platforms::wheel_rank(wheel, &preference)
+        };
+        for excluded in [
+            "numpy-2.3.5-cp315-cp315-manylinux_2_28_x86_64.whl",
+            "numpy-2.3.5-cp315-cp315-manylinux2014_aarch64.whl",
+            "numpy-2.3.5-cp315-cp315-linux_x86_64.whl",
+            "numpy-2.3.5-cp315-cp315-macosx_11_0_x86_64.whl",
+            "numpy-2.3.5-cp315-cp315-win_amd64.whl",
+        ] {
+            for target in &targets {
+                assert_eq!(rank(excluded, target), None, "{excluded} on {}", target.platform);
+            }
+        }
+        for (wheel, platform) in [
+            ("numpy-2.3.5-cp315-cp315-musllinux_1_2_x86_64.whl", "linux-musl-x86_64"),
+            ("numpy-2.3.5-cp315-cp315-musllinux_1_2_aarch64.whl", "linux-musl-aarch64"),
+            ("numpy-2.3.5-cp315-cp315-macosx_14_0_arm64.whl", "macos-arm64"),
+        ] {
+            let taking: Vec<&str> = targets
+                .iter()
+                .filter(|target| rank(wheel, target).is_some())
+                .map(|target| target.platform.as_str())
+                .collect();
+            assert_eq!(taking, [platform], "{wheel}");
         }
     }
 

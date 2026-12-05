@@ -1,7 +1,9 @@
 # Supported platforms for the platform-support rule. This is the machine-readable
 # copy of the owner platform standard (~/.agents/standards/platform.md); change
 # both together. Targets are matched by architecture, OS and ABI, so Rust, Zig,
-# Clang and Debian spellings of the same platform agree.
+# Clang and Debian spellings of the same platform agree. The registries' copy of
+# the hosts and platform pairs is crates/stuff-catalog/src/platform.rs, whose
+# tests fail when it differs from this file.
 version = 1
 
 # Built, never run as hosts.

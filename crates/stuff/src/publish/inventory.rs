@@ -8,8 +8,8 @@ use mynpm::acquire::{fetch_inventory, Exchange};
 use mynpm::first_party::{first_party_artifact, FirstPartyTimes};
 use mynpm::inventory::{
     artifact_to_value, merge_project, normalize_metadata_only_record, record_metadata_only,
-    record_verified_artifacts, validate_artifact_record, ArtifactRecord, Category, Inventory,
-    MetadataOnlyRecord, SourceKind,
+    record_verified_artifacts, retire_targets, validate_artifact_record, ArtifactRecord, Category,
+    Inventory, MetadataOnlyRecord, SourceKind,
 };
 use mynpm::inventory_store::{load_inventory, save_inventory};
 use mynpm::lock_npm::{parse_npm_lock, NpmOptions};
@@ -511,6 +511,7 @@ pub fn prepare(snapshot: &Snapshot, options: &PrepareOptions<'_>) -> Result<(), 
 
     let state_dir = options.state_dir;
     let mut inventory = load_inventory(state_dir).map_err(library_error)?;
+    inventory = retire_targets(&inventory, &crate::publish::npm::RETIRED_TARGETS).map_err(library_error)?;
     inventory = import_lockfile(inventory, options.lockfile, options.project_id, options.library)?;
 
     refuse_first_party_name_clashes(&inventory, options.project_id, &manifest)?;

@@ -3,7 +3,7 @@
 use mynpm::inventory::{
     Inventory, LockfileVersion, Manager, NpmInstallOptions, PackageFlags, PackageRecord,
     PlatformConstraints, ProjectRecord, ProjectSnapshot, SourceKind, merge_project,
-    package_identities, parse_inventory, serialize_inventory,
+    package_identities, parse_inventory, retire_targets, serialize_inventory,
 };
 
 fn package(name: &str, version: &str) -> PackageRecord {
@@ -107,4 +107,28 @@ fn duplicate_project_imports_do_not_inflate_package_totals() {
     let reparsed = parse_inventory(&text).unwrap();
     assert_eq!(reparsed.projects.len(), 2);
     assert_eq!(package_identities(&reparsed).len(), 2);
+}
+
+fn imported_for(targets: &[&str]) -> ProjectRecord {
+    let mut record = project(None);
+    record.targets = targets.iter().map(|target| target.to_string()).collect();
+    for package in &mut record.packages {
+        package.targets = record.targets.clone();
+    }
+    record
+}
+
+#[test]
+fn retiring_targets_rewrites_old_imports_onto_the_remaining_targets() {
+    let legacy = merge_one(&empty_inventory(), imported_for(&["darwin-arm64", "linux-x64-gnu"]));
+    let both = merge_one(&legacy, imported_for(&["darwin-arm64"]));
+    assert_eq!(both.projects.len(), 2, "the targets are part of an import's identity");
+
+    let current = merge_one(&empty_inventory(), imported_for(&["darwin-arm64"]));
+    assert_eq!(retire_targets(&legacy, &["linux-x64-gnu"]).unwrap().projects, current.projects);
+    assert_eq!(retire_targets(&both, &["linux-x64-gnu"]).unwrap().projects, current.projects);
+
+    let stranded = merge_one(&empty_inventory(), imported_for(&["linux-x64-gnu"]));
+    let error = retire_targets(&stranded, &["linux-x64-gnu"]).unwrap_err();
+    assert!(error.to_string().contains("only for retired targets"), "{error}");
 }

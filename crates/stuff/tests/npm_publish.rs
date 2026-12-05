@@ -86,6 +86,10 @@ fn tarball_with(name: &str, version: &str, index: &[u8]) -> Vec<u8> {
     let manifest = format!(
         "{{\"name\":\"{name}\",\"version\":\"{version}\",\"description\":\"first party\",\"type\":\"module\",\"peerDependencies\":{{\"solid-js\":\">=2.0.0\"}},\"scripts\":{{\"build\":\"never copied\"}}}}"
     );
+    archive(&manifest, index)
+}
+
+fn archive(manifest: &str, index: &[u8]) -> Vec<u8> {
     let mut data = Vec::new();
     for (path, contents) in [
         ("package/package.json", manifest.as_bytes()),
@@ -841,4 +845,248 @@ fn a_first_party_tarball_publishes_into_an_empty_bucket() {
     let again = stuff::publish::run(tarball_request(&[&path], false), &environment).unwrap();
     assert!(again.packages.is_empty());
     assert_eq!(again.uploaded_objects, 0);
+}
+
+struct PlatformPackage {
+    name: &'static str,
+    os: &'static str,
+    cpu: &'static str,
+    libc: Option<&'static str>,
+    tarball: Vec<u8>,
+}
+
+impl PlatformPackage {
+    fn new(name: &'static str, os: &'static str, cpu: &'static str, libc: Option<&'static str>) -> Self {
+        let mut package = PlatformPackage { name, os, cpu, libc, tarball: Vec::new() };
+        let manifest = format!("{{\"name\":\"{name}\",\"version\":\"1.0.0\",{}}}", package.platform_json());
+        package.tarball = archive(&manifest, b"module.exports=1;");
+        package
+    }
+
+    fn tarball_url(&self) -> String {
+        format!("https://registry.npmjs.org/{0}/-/{0}-1.0.0.tgz", self.name)
+    }
+
+    fn platform_json(&self) -> String {
+        let libc = self.libc.map(|libc| format!(",\"libc\":[\"{libc}\"]")).unwrap_or_default();
+        format!("\"os\":[\"{}\"],\"cpu\":[\"{}\"]{libc}", self.os, self.cpu)
+    }
+
+    fn lock_entry(&self) -> String {
+        format!(
+            "\"node_modules/{}\":{{\"version\":\"1.0.0\",\"resolved\":\"{}\",\"integrity\":\"{}\",\"optional\":true,{}}}",
+            self.name,
+            self.tarball_url(),
+            integrity(&self.tarball),
+            self.platform_json()
+        )
+    }
+
+    fn packument(&self) -> String {
+        format!(
+            "{{\"name\":\"{0}\",\"dist-tags\":{{\"latest\":\"1.0.0\"}},\"time\":{{\"1.0.0\":\"2026-11-01T00:00:00.000Z\"}},\"versions\":{{\"1.0.0\":{{\"name\":\"{0}\",\"version\":\"1.0.0\",{1},\"dist\":{{\"tarball\":\"{2}\",\"integrity\":\"{3}\"}}}}}}}}",
+            self.name,
+            self.platform_json(),
+            self.tarball_url(),
+            integrity(&self.tarball)
+        )
+    }
+}
+
+struct PlatformExchange {
+    packages: Vec<PlatformPackage>,
+    requests: Mutex<Vec<String>>,
+}
+
+impl PlatformExchange {
+    fn requests(&self) -> Vec<String> {
+        self.requests.lock().unwrap().clone()
+    }
+}
+
+impl Exchange for PlatformExchange {
+    fn fetch(&self, url: &stuff_url::Url, _max_bytes: u64) -> mynpm::error::Result<FetchedResponse> {
+        self.requests.lock().unwrap().push(url.as_str().to_string());
+        for package in &self.packages {
+            if url.as_str() == package.tarball_url() {
+                return Ok(FetchedResponse { status: 200, location: None, body: package.tarball.clone() });
+            }
+            if url.as_str() == format!("https://registry.npmjs.org/{}", package.name) {
+                return Ok(FetchedResponse { status: 200, location: None, body: package.packument().into_bytes() });
+            }
+        }
+        Err(mynpm::error::Error::Operation(format!("unexpected upstream request {url}")))
+    }
+}
+
+fn platform_lockfile(work: &Path, packages: &[PlatformPackage]) -> PathBuf {
+    let path = work.join("package-lock.json");
+    let dependencies: Vec<String> = packages.iter().map(|package| format!("\"{}\":\"1.0.0\"", package.name)).collect();
+    let entries: Vec<String> = packages.iter().map(PlatformPackage::lock_entry).collect();
+    let text = format!(
+        "{{\"name\":\"demo\",\"version\":\"1.0.0\",\"lockfileVersion\":3,\"requires\":true,\"packages\":{{\"\":{{\"name\":\"demo\",\"version\":\"1.0.0\",\"optionalDependencies\":{{{}}}}},{}}}}}",
+        dependencies.join(","),
+        entries.join(",")
+    );
+    fs::write(&path, text).unwrap();
+    path
+}
+
+fn manifest_names(fake: &FakeS3, field: &str) -> Vec<String> {
+    let generation = String::from_utf8(remote_body(fake, "current").unwrap()).unwrap();
+    let body = remote_body(fake, &format!("generations/{generation}/manifest.json")).unwrap();
+    let manifest: Value = deser_json::from_str(std::str::from_utf8(&body).unwrap()).unwrap();
+    let records = manifest.as_map().and_then(|map| map.get(field)).and_then(|value| value.as_seq());
+    let mut names: Vec<String> = records
+        .map(|records| {
+            records
+                .iter()
+                .filter_map(|record| record.as_map()?.get("name")?.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default();
+    names.sort();
+    names
+}
+
+#[test]
+fn packages_for_platforms_outside_the_floor_are_never_downloaded() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    let (live_site, live_generation) =
+        build_live(work.path(), &[("retained-demo", "1.0.0", tarball("retained-demo", "1.0.0"))]);
+    seed_bucket(&fake, &live_site, &live_generation);
+
+    let packages = vec![
+        PlatformPackage::new("native-linux-x64-musl", "linux", "x64", Some("musl")),
+        PlatformPackage::new("native-linux-arm64-musl", "linux", "arm64", Some("musl")),
+        PlatformPackage::new("native-darwin-arm64", "darwin", "arm64", None),
+        PlatformPackage::new("native-linux-x64-gnu", "linux", "x64", Some("glibc")),
+        PlatformPackage::new("native-linux-arm64-gnu", "linux", "arm64", Some("glibc")),
+        PlatformPackage::new("native-darwin-x64", "darwin", "x64", None),
+        PlatformPackage::new("native-win32-x64", "win32", "x64", None),
+    ];
+    let lockfile = platform_lockfile(work.path(), &packages);
+    let exchange = PlatformExchange { packages, requests: Mutex::new(Vec::new()) };
+    let environment = environment(work.path(), &fake, &std::env::var("PATH").unwrap());
+    let outcome = stuff::publish::npm::publish_with_exchange(
+        &NpmPublish { lockfile: lockfile.to_string_lossy().into_owned(), project: "demo".to_string() },
+        Options::default(),
+        &environment,
+        &exchange,
+    )
+    .unwrap();
+    assert_eq!(outcome.status, Status::Published, "{outcome:?}");
+
+    let requests = exchange.requests();
+    let downloaded: Vec<&str> = exchange
+        .packages
+        .iter()
+        .filter(|package| requests.contains(&package.tarball_url()))
+        .map(|package| package.name)
+        .collect();
+    assert_eq!(downloaded, ["native-linux-x64-musl", "native-linux-arm64-musl", "native-darwin-arm64"], "{requests:?}");
+    assert_eq!(
+        manifest_names(&fake, "artifacts"),
+        ["native-darwin-arm64", "native-linux-arm64-musl", "native-linux-x64-musl", "retained-demo"]
+    );
+    assert_eq!(
+        manifest_names(&fake, "metadataOnly"),
+        ["native-darwin-x64", "native-linux-arm64-gnu", "native-linux-x64-gnu", "native-win32-x64"]
+    );
+}
+
+fn legacy_library() -> mynpm::config::Config {
+    use mynpm::config::{DarwinTarget, LinuxTarget, Target};
+    let mut library = npm::library_config(&Config::default());
+    let node = library.targets[0].node().to_string();
+    let darwin = |id: &str, cpu: &str| Target::Darwin(DarwinTarget { id: id.to_string(), cpu: cpu.to_string(), node: node.clone() });
+    let linux = |id: &str, cpu: &str, libc: &str| {
+        Target::Linux(LinuxTarget { id: id.to_string(), cpu: cpu.to_string(), libc: libc.to_string(), node: node.clone() })
+    };
+    library.targets = vec![
+        darwin("mac-arm64", "arm64"),
+        darwin("mac-x64", "x64"),
+        linux("linux-x64-gnu", "x64", "glibc"),
+        linux("linux-x64-musl", "x64", "musl"),
+        linux("linux-arm64-gnu", "arm64", "glibc"),
+        linux("linux-arm64-musl", "arm64", "musl"),
+    ];
+    library
+}
+
+fn platform_artifact(package: &PlatformPackage) -> ArtifactRecord {
+    let base = artifact(package.name, "1.0.0", &package.tarball);
+    let mut value = mynpm::inventory::artifact_to_value(&base).unwrap();
+    let text = deser_json::to_string(&value).unwrap().replacen(
+        "\"metadata\":{",
+        &format!("\"metadata\":{{{},", package.platform_json()),
+        1,
+    );
+    value = deser_json::from_str(&text).unwrap();
+    validate_artifact_record(&value).unwrap()
+}
+
+#[test]
+fn an_inventory_imported_for_retired_targets_publishes_and_keeps_their_packages() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    let legacy = legacy_library();
+    let retired = PlatformPackage::new("native-linux-x64-gnu", "linux", "x64", Some("glibc"));
+    let retired_artifact = platform_artifact(&retired);
+    let mut retired_package = package(&retired_artifact);
+    retired_package.platform = PlatformConstraints {
+        os: Some(vec!["linux".to_string()]),
+        cpu: Some(vec!["x64".to_string()]),
+        libc: Some(vec!["glibc".to_string()]),
+    };
+    let legacy_ids: Vec<String> = legacy.targets.iter().map(|target| target.id().to_string()).collect();
+    retired_package.targets = legacy_ids.clone();
+    let project = ProjectRecord {
+        id: "live".to_string(),
+        manager: Manager::Npm,
+        package_manager_pin: None,
+        lockfile_path: "package-lock.json".to_string(),
+        lockfile_version: LockfileVersion::Npm(3),
+        targets: legacy_ids,
+        importers: vec![".".to_string()],
+        roots: Vec::new(),
+        packages: vec![retired_package],
+        snapshot: None,
+    };
+    let state = work.path().join("stuff-state").join("npm");
+    save_inventory(&state, &Inventory { projects: vec![project], artifacts: vec![retired_artifact], metadata_only: Vec::new() })
+        .unwrap();
+    let objects = state.join("objects").join("sha512");
+    fs::create_dir_all(&objects).unwrap();
+    fs::write(objects.join(format!("{}.tgz", lower_hex(Sha512::digest(&retired.tarball)))), &retired.tarball).unwrap();
+    let live_site = work.path().join("live-site");
+    let live = publish_site(&PublishOptions {
+        state_directory: &state,
+        site_directory: &live_site,
+        config: &legacy,
+        render_base_url: None,
+    })
+    .unwrap();
+    seed_bucket(&fake, &live_site, &live.generation_id);
+
+    let tarball_bytes = tarball(NETWORK_NAME, NETWORK_VERSION);
+    let lockfile = network_lockfile(work.path(), &integrity(&tarball_bytes));
+    let exchange = RecordingExchange::new(tarball_bytes);
+    let environment = environment(work.path(), &fake, &std::env::var("PATH").unwrap());
+    let outcome = stuff::publish::npm::publish_with_exchange(
+        &NpmPublish { lockfile: lockfile.to_string_lossy().into_owned(), project: "demo".to_string() },
+        Options::default(),
+        &environment,
+        &exchange,
+    )
+    .unwrap();
+    assert_eq!(outcome.status, Status::Published, "{outcome:?}");
+    assert_eq!(manifest_names(&fake, "artifacts"), ["native-linux-x64-gnu", NETWORK_NAME]);
+    assert!(manifest_names(&fake, "metadataOnly").is_empty());
+
+    let saved = fs::read_to_string(state.join("inventory.json")).unwrap();
+    for target in npm::RETIRED_TARGETS {
+        assert!(!saved.contains(&format!("\"{target}\"")), "{target} survived in the saved inventory");
+    }
 }
