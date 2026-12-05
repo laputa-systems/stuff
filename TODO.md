@@ -272,15 +272,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-171 · P3 · owned-command-selection reports usr shims and gluon aliases as unpinned owned tools
-
-- **Area:** repomod · rules
-- **Where:** repomod/rules/owned_command_selection.py (_TOOL_ALIASES); fleet/policy/owned-tools.toml
-- **Problem:** On 2026-12-05 the rule reported 179 findings in 56 repositories. 78 are false positives: sh, bash and docker report "no approved buildlib pin for joshuarli/usr" because usr supplies shims for them. 5 more come from ninja and meson, which gluon supplies but the rule does not alias. The false positives hide the 96 real adoption edits.
-- **Recommendation:** Exempt the usr-supplied shims from the rule and add ninja→gluon and meson→gluon aliases, with tests for each, then rerun the rule fleet-wide.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-172 · P3 · owned-command-selection has no fixer for its 96 adoption edits
 
 - **Area:** repomod · fix
@@ -289,7 +280,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Add a fixer that emits a validated file plan selecting the owned tool through buildlib setup, then roll it out through `repomod fix` in batches.
 - **Fix with:** none
 - **Effort:** M
-- **Blocked by:** STUF-171
 
 ### STUF-173 · P3 · buildlib setup interpolates github.action_path into run scripts
 
@@ -333,15 +323,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Where:** joshuarli/tf .github/workflows/ci.yml and lint.yml (line 21: `if: ... contains(github.event.pull_request.labels.*.name, 'macos-ci')`)
 - **Problem:** Both macOS jobs run on a pull request only when it carries the macos-ci label, which does not exist in the repository, so macOS is checked only after merge.
 - **Recommendation:** Create the macos-ci label or drop the label gate so the macOS jobs run on pull requests.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-175 · P4 · buildlib.toml keeps a stale exemption for laputa
-
-- **Area:** Fleet policy / buildlib
-- **Where:** fleet/policy/buildlib.toml ([exempt."laputa-systems/laputa"])
-- **Problem:** `repomod lint --rule buildlib-usage` reports the laputa entry stale because laputa adopts buildlib owned tools. The V1 lane also named iphone, mold, cargo-mutants, hickory-dns and leveldb-rs, but buildlib.toml has no entry for them; the rule instead reports that their setup action pins 232ff3c5 rather than the approved v0.10.0 commit.
-- **Recommendation:** Delete the laputa entry and move the five repositories' setup pins to the approved commit through the buildlib rollout.
 - **Fix with:** none
 - **Effort:** S
 
