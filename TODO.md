@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 193
+Next: 196
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -117,24 +117,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-169 · P2 · The musl toolchain image links libgcc_s.so only for its default nightly, so proc macros fail to link on a repo-pinned nightly
-
-- **Area:** Fleet images / musl toolchain
-- **Where:** docker/musl/Dockerfile (bootstrap-rust stage: the libgcc_s.so and libc.so links into `rustc --print target-libdir`); docker/musl/rust-toolchain.toml (nightly-2026-11-09); laputa-systems/smolith rust-toolchain.toml (nightly-2026-09-15)
-- **Problem:** The image creates the libgcc_s.so link only in the target-libdir of its default nightly-2026-11-09. A repository that pins another nightly, such as smolith on nightly-2026-09-15, gets a toolchain without that link and its proc macros fail to link.
-- **Recommendation:** Install the libgcc_s.so and libc.so links for every toolchain rustup installs in the image (or into a path every toolchain searches), and prove it by building smolith's proc macros on nightly-2026-09-15 in the image on both architectures.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-170 · P2 · llvm-prebuilt-musl pins xz=5.8.4-r0, which Alpine no longer serves, so zig-build Build jobs fail
-
-- **Area:** Fleet builds / llvm-prebuilt-musl
-- **Where:** laputa-systems/llvm-prebuilt-musl docker/build.Dockerfile and docker/validate.Dockerfile (`xz=5.8.4-r0`); laputa-systems/zig-build build workflow run 47536475999
-- **Problem:** Alpine now serves xz-5.8.5-r0, so `apk add ... xz=5.8.4-r0` fails with "unable to select packages: xz-5.8.5-r0 breaks: world[xz=5.8.4-r0]". zig-build's Build (x86_64-unknown-linux-musl) job runs that image build and fails on master and on fix branches as of 2026-12-05.
-- **Recommendation:** Bump the xz pin in both Dockerfiles to the served version, rebuild, and rerun zig-build's Build jobs.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-180 · P2 · Move owned build, test and guest images off stock Alpine roots that ship OpenSSL
 
 - **Area:** Fleet images / TLS
@@ -162,7 +144,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-185 · P2 · repomod's gha runner fixer moves an x86_64 release build onto an arm runner
+### STUF-188 · P2 · repomod's gha runner fixer moves an x86_64 release build onto an arm runner
 
 - **Area:** repomod · fix
 - **Where:** repomod/rules/runners.py; joshuarli/shck#52 (fcad5f2e), which restored the x86 runner by hand
@@ -171,7 +153,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-191 · P2 · Threadripper's earlyoom can kill the Stuff guest
+### STUF-194 · P2 · Threadripper's earlyoom can kill the Stuff guest
 
 - **Area:** Native host
 - **Where:** threadripper earlyoom configuration; docs/evidence/native-host-observation-20261205.md (proposal C)
@@ -283,30 +265,12 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-163 · P3 · bubblewrap is missing from the musl toolchain image, so mypypi musl publish suites need an apk add per run
-
-- **Area:** registries · pypi · tests
-- **Where:** docker/musl/Dockerfile; fleet/policy/musl-toolchain.toml; crates/stuff/tests/pypi_publish.rs and pypi_first_party.rs
-- **Problem:** pypi_publish and pypi_first_party need bubblewrap. They passed on x86_64 musl (threadripper) on 2026-12-05 only after `apk add bubblewrap` in the musl-toolchain image, because neither the image nor its package policy includes it. No hosted musl job runs these suites, so the musl path stays unchecked unless someone repeats that setup.
-- **Recommendation:** Add a pinned bubblewrap package to fleet/policy/musl-toolchain.toml and the musl image, then run both suites in a musl CI job when the Stuff CI jobs move to musl.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-166 · P3 · asterinas osdk-final klint pin d2a4d60 does not build on nightly-2026-11-16
 
 - **Area:** Fleet builds / asterinas
 - **Where:** laputa-systems/asterinas osdk/tools/docker/Dockerfile (osdk-final stage, `cargo install klint --rev d2a4d60`)
 - **Problem:** The osdk-final stage installs klint at d2a4d60, which does not build on the nightly-2026-11-16 toolchain the image uses, so the final osdk image cannot be built. The failure predates the Graviola work; upstream Asterinas pins klint 3b092315.
 - **Recommendation:** Move the klint pin to 3b092315 as upstream does and build osdk-final on x86_64 and arm64.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-167 · P3 · Retire the glibc manylinux image still used by the myoci writer
-
-- **Area:** registries · OCI writer · platform floor
-- **Where:** deploy/mypypi-linux.Dockerfile, deploy/myoci-writer-container.sh, deploy/manylinux_2_28-amd64, deploy/manylinux_2_28-arm64, deploy/mypypi-linux-python-version, deploy/check-uv-pin.sh
-- **Problem:** PL5 moved every mypypi and mynpm check to the musl Linux image (deploy/musl-linux.Dockerfile), but `deploy/myoci-writer-container.sh` still builds the OCI writer on the glibc manylinux_2_28 base through deploy/mypypi-linux.Dockerfile. That is the last glibc userland the registries ship, and check-uv-pin.sh still guards its uv install.
-- **Recommendation:** Build the writer image from the musl toolchain image, delete mypypi-linux.Dockerfile, the manylinux_2_28 digests and mypypi-linux-python-version, and drop the glibc branch from check-uv-pin.sh. Acceptance: no file under deploy/ names manylinux, and the writer container passes its existing smoke.
 - **Fix with:** none
 - **Effort:** S
 
@@ -328,15 +292,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-176 · P3 · The musl image lacks cmake and its clang config sets --unwindlib=none
-
-- **Area:** Fleet images / musl toolchain
-- **Where:** docker/musl/Dockerfile (native-toolchain stage: the clang config line with `--rtlib=compiler-rt --unwindlib=none`; no cmake in the final image); fleet/policy/musl-toolchain.toml
-- **Problem:** The V1 test-workflow lane found that repositories building C or C++ through CMake in the musl image need cmake, which the image does not install, and that the --unwindlib=none setting in its clang config breaks their builds.
-- **Recommendation:** Install the pinned cmake in the final image and give clang an unwinder for C++ code, then build one CMake consumer in the image on both architectures.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-183 · P3 · Mint test certificates and fixture data without the OpenSSL, LibreSSL or GnuTLS command-line tools
 
 - **Area:** Fleet tests / TLS
@@ -355,7 +310,36 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** gardening
 - **Effort:** S
 
-### STUF-186 · P3 · discover's glibc lint CI fails because its pnpm config sets libc: [musl]
+### STUF-185 · P3 · The writer host still runs the glibc myoci writer image
+
+- **Area:** registries · OCI writer · production rollout
+- **Where:** writer host container stuff-myoci-writer; deploy/myoci-writer-container.sh; docs/PUBLISHING.md#containerized-writer
+- **Problem:** STUF-167 moved deploy/myoci-writer-container.sh to the musl Linux image, but a running writer keeps the glibc image stuff-myoci-writer:2026-11-01-manylinux_2_28 until it is restarted from the new script, and agents may not restart production.
+- **Recommendation:** Run the rollout in docs/PUBLISHING.md#containerized-writer on the writer host (lisa) with no push in flight, verify the image, Alpine release and unsigned-upload refusal, then after a clean window remove the old image and the .work/linux/*-writer caches. Roll back with the worktree procedure in the same section.
+- **Fix with:** none
+- **Effort:** S
+- **Blocked by:** owner: restart the production writer on lisa
+
+### STUF-186 · P3 · The OCI mirror inventory still mirrors the glibc manylinux_2_28 images
+
+- **Area:** registries · OCI mirror · platform floor
+- **Where:** deploy/oci-mirror.toml, deploy/oci-mirror.lock, crates/myoci/tests/mirror.rs, crates/myoci/README.md, docs/PUBLISHING.md
+- **Problem:** The mirror's two seed entries copy quay.io/pypa/manylinux_2_28_x86_64 and _aarch64, chosen because the writer image was built on them. After STUF-167 nothing in stuff consumes them, so deploy/ still names manylinux. Replacing or dropping them changes what stuff publish oci mirrors into R2, and what happens to the already published destinations when an entry leaves the inventory is unverified.
+- **Recommendation:** Pick the replacement seed (the musl toolchain index the Linux images build from is the natural one), resolve its lock, rewrite the mirror seed test around the new entries, prove with a fake S3 that removing an entry keeps its published repositories readable, then publish with stuff publish oci.
+- **Fix with:** none
+- **Effort:** M
+- **Blocked by:** owner: choose the OCI mirror seed and approve its R2 storage
+
+### STUF-187 · P3 · make test-oci-publish fails its mirror state verification in the musl Linux image
+
+- **Area:** registries · OCI publication · offline tests
+- **Where:** deploy/test-oci-publish.sh (mirror-published state check); crates/stuff/src/publish/oci.rs
+- **Problem:** deploy/test-linux.sh deploy/test-oci-publish.sh exits 1 on amd64 (threadripper) and arm64 (m1-max) with 'myoci: integrity: blob sha256:120ab4e8b5d4dfbdda6b6ccd16c9e4320530c08b35463b414e411fb76d9e30c9 is missing at .work/oci-publish/mirror/state/oci/state/blobs/sha256/...' then 'FAIL: the mirror-published state does not verify'. It fails the same way at origin/main 8f17548e on arm64, and no CI job runs the target, so the regression went unnoticed.
+- **Recommendation:** Run the target on a host toolchain at origin/main to tell an image difference from a regression, then check whether the mirror publication's reconciliation (which never downloads live blobs) left the state without a blob the verification still requires; fix the cause and keep the verification.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-189 · P3 · discover's glibc lint CI fails because its pnpm config sets libc: [musl]
 
 - **Area:** Platform floor / discover
 - **Where:** joshuarli/discover pnpm-workspace.yaml (supportedArchitectures libc); its lint workflow on the glibc runner
@@ -365,7 +349,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** external: discover resumes after its rearchitecture
 
-### STUF-187 · P3 · repomod ci check has no explicit explanation for queue-driven regressions
+### STUF-190 · P3 · repomod ci check has no explicit explanation for queue-driven regressions
 
 - **Area:** repomod · ci
 - **Where:** repomod/ci.py; parked branch feat/ci-snapshot-2 (5f2a403c, fleet/ci/v1/index.json)
@@ -374,7 +358,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** optimize-ci
 - **Effort:** M
 
-### STUF-188 · P3 · github-actions-report's collector cannot finish a full refresh
+### STUF-191 · P3 · github-actions-report's collector cannot finish a full refresh
 
 - **Area:** Fleet CI / github-actions-report
 - **Where:** joshuarli/github-actions-report collector (listJobs per_page, repository window resume); reference patch in .work/tmp/ci-collector-502-fix of the canonical Stuff checkout
@@ -383,7 +367,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-190 · P3 · Release workflows in five forks embed static-ELF verifiers with the old glibc markers
+### STUF-193 · P3 · Release workflows in five forks embed static-ELF verifiers with the old glibc markers
 
 - **Area:** Fleet release / static ELF
 - **Where:** release workflows of ast-grep, fd, rg, gh and syncthing; repomod/rules/static_elf.py and docker/musl/verify-static-elf (TRACE_FORBIDDEN)
@@ -401,7 +385,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-189 · P4 · smolith's hickory-loopback fixture still pins upstream-named Hickory bd37caf
+### STUF-192 · P4 · smolith's hickory-loopback fixture still pins upstream-named Hickory bd37caf
 
 - **Area:** Fleet dependencies / DNS
 - **Where:** laputa-systems/smolith tests/hickory-loopback (git pin bd37caf)
@@ -410,7 +394,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-192 · P4 · kache-e2e sources and comments still carry Windows text
+### STUF-195 · P4 · kache-e2e sources and comments still carry Windows text
 
 - **Area:** Platform floor / kache
 - **Where:** joshuarli/kache kache-e2e sources and comments

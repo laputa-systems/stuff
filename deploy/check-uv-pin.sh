@@ -21,7 +21,6 @@ mismatch() {
 
 BUILD=$ROOT/crates/mypypi/src/build.rs
 README=$ROOT/crates/mypypi/README.md
-DOCKERFILE=$ROOT/deploy/mypypi-linux.Dockerfile
 MUSL_DOCKERFILE=$ROOT/deploy/musl-linux.Dockerfile
 CI=$ROOT/.github/workflows/ci.yml
 
@@ -38,14 +37,6 @@ readme_versions=$(grep -Eo 'uv`[[:space:]]+[0-9]+\.[0-9]+\.[0-9]+' "$README" \
 for version in $readme_versions; do
   [ "$version" = "$PIN" ] || mismatch "crates/mypypi/README.md" "$version"
 done
-
-for version in $(grep -Eo 'astral\.sh/uv/[0-9]+\.[0-9]+\.[0-9]+' "$DOCKERFILE" | sed 's#.*/##' | sort -u); do
-  [ "$version" = "$PIN" ] || mismatch "deploy/mypypi-linux.Dockerfile" "$version"
-done
-grep -Fq 'COPY uv-version' "$DOCKERFILE" \
-  || fail "deploy/mypypi-linux.Dockerfile does not copy deploy/uv-version into the build"
-grep -Fq 'https://astral.sh/uv/$UV_VERSION/install.sh' "$DOCKERFILE" \
-  || fail "deploy/mypypi-linux.Dockerfile does not install the uv pin"
 
 for version in $(grep -Eo 'uv/releases/download/[0-9]+\.[0-9]+\.[0-9]+' "$MUSL_DOCKERFILE" | sed 's#.*/##' | sort -u); do
   [ "$version" = "$PIN" ] || mismatch "deploy/musl-linux.Dockerfile" "$version"

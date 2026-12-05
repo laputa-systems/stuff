@@ -187,7 +187,9 @@ RUN apk add --no-cache \
     --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
     bash=5.3.9-r1 \
     binutils=2.45.1-r1 \
+    bubblewrap=0.12.0-r0 \
     ca-certificates-bundle=20261020-r0 \
+    cmake=4.2.3-r0 \
     curl=8.23.0-r0 \
     file=5.47-r2 \
     git=2.54.1-r0 \
@@ -203,7 +205,8 @@ RUN apk add --no-cache \
 COPY --from=tools /opt/laputa/cpython /opt/laputa/cpython
 RUN ln -s /opt/laputa/cpython/bin/python3 /usr/bin/python3
 
-RUN ar rcs /usr/lib/libutil.a
+RUN ar rcs /usr/lib/libutil.a \
+    && ln -s libgcc_s.so.1 /usr/lib/libgcc_s.so
 
 RUN case "$TARGETARCH" in \
         amd64) arch=x86_64; sum="$LLVM_X86_64_SHA256" ;; \
@@ -247,8 +250,8 @@ RUN case "$TARGETARCH" in \
         cp "/opt/musl-llvm/lib/$obj" "/usr/lib/$obj"; \
     done \
     && cp /opt/llvm-musl/lib/libunwind.a "$stub_dir/libunwind.a" \
-    && for config in clang.cfg clang++.cfg; do \
-        printf '%s\n' "-B$stub_dir" "-L$stub_dir" --rtlib=compiler-rt --unwindlib=none >> "/opt/llvm-musl/bin/$config"; \
+    && for config in clang.cfg:none clang++.cfg:libunwind; do \
+        printf '%s\n' "-B$stub_dir" "-L$stub_dir" --rtlib=compiler-rt "--unwindlib=${config#*:}" >> "/opt/llvm-musl/bin/${config%%:*}"; \
     done \
     && cd / \
     && rm -rf /tmp/musl.tar.gz /tmp/musl-src /opt/musl-llvm
@@ -267,6 +270,7 @@ RUN case "$TARGETARCH" in \
 
 ENV PATH="/opt/llvm-musl/bin:/opt/mold/bin:/root/.cargo/bin:$PATH" \
     CC="/opt/llvm-musl/bin/clang" \
+    CXX="/opt/llvm-musl/bin/clang++" \
     AR="/opt/llvm-musl/bin/llvm-ar" \
     RANLIB="/opt/llvm-musl/bin/llvm-ranlib" \
     LIBRARY_PATH="/opt/llvm-musl/lib" \
@@ -305,11 +309,6 @@ RUN host_target="$(rustc -vV | awk '/^host:/ {print $2}')" \
     && for obj in crt1.o rcrt1.o Scrt1.o crti.o crtn.o; do \
         ln -sf "/usr/lib/$obj" "$host_libdir/self-contained/$obj"; \
     done
-
-RUN host_libdir="$(rustc --print target-libdir)" \
-    && ln -sf /usr/lib/libgcc_s.so.1 "$host_libdir/libgcc_s.so" \
-    && ln -sf /usr/lib/libgcc_s.so.1 "$host_libdir/libgcc_s.so.1" \
-    && ln -sf /usr/lib/libc.so "$host_libdir/libc.so"
 
 FROM bootstrap-rust AS rust-build
 ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
