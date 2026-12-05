@@ -252,6 +252,63 @@ Offline proofs: `make test-oci-pull`, `make test-oci-push`,
 `make test-oci-conformance-push`, `make oci-bench`, and
 `R2_S3_* make test-r2-multipart`.
 
+#### Containerized writer
+
+`deploy/myoci-writer-container.sh` runs `deploy/myoci-writer.sh` in the musl Linux image
+(`deploy/musl-linux.Dockerfile`), which `deploy/musl-linux-image.sh` builds on first use and tags
+`stuff-musl-linux:<arch>-<checksum>`. The container is named `stuff-myoci-writer` and publishes
+`MYOCI_WRITER_PORT` (default `5000`). It mounts the checkout at `/work`, `MYOCI_WRITER_SECRET` at
+`/run/secrets/oci-push-secret` and `MYOCI_WRITER_STATE` at `/state`, and passes `R2_S3_*` through.
+It builds myoci at start into `.work/linux/target-writer-<arch>`. Until December 2026 the script
+built a glibc image instead, tagged `stuff-myoci-writer:2026-11-01-manylinux_2_28`, with its Cargo
+cache in `.work/linux/{cargo-home,rustup-home,target}-writer`.
+
+Move a writer host from the glibc image to the musl image as follows. The owner runs these steps
+from the writer host's stuff checkout, with no push in flight: restarting the writer drops any
+upload session it holds.
+
+1. Check that the host has room for the image, about 1.2 GB for each architecture:
+   `df -h /var/lib` (or the engine's storage root).
+2. Bring the checkout to a `main` that contains this change: `git fetch && git merge --ff-only origin/main`.
+3. Build the image while the old writer still serves. On lisa, take the build lock:
+   `flock /tmp/stuff-build.lock sh -c '. deploy/musl-linux-image.sh && musl_linux_image amd64 "$PWD"'`.
+4. Record what runs now: `docker inspect stuff-myoci-writer --format '{{.Config.Image}}'` prints
+   `stuff-myoci-writer:2026-11-01-manylinux_2_28`.
+5. Stop the old writer (`docker stop stuff-myoci-writer`; the container is `--rm`) and start
+   `deploy/myoci-writer-container.sh` the way the host supervises it, with the same
+   `MYOCI_WRITER_PORT`, `MYOCI_WRITER_SECRET`, `MYOCI_WRITER_STATE`,
+   `MYOCI_WRITER_PUBLIC_ORIGIN` and `R2_S3_*` as before. The first start compiles myoci, which
+   takes a few minutes; the log ends with `listening on 0.0.0.0:5000`.
+6. Verify: `docker inspect stuff-myoci-writer --format '{{.Config.Image}}'` prints
+   `stuff-musl-linux:amd64-<checksum>`, `docker exec stuff-myoci-writer cat /etc/alpine-release`
+   prints an Alpine release, and an unsigned upload is refused:
+   `curl -s -o /dev/null -w '%{http_code}\n' -X PATCH --data x http://127.0.0.1:5000/v2/probe/blobs/uploads/forged`
+   prints `403`. If network push is enabled, push one small image and pull it back.
+
+Roll back by running the glibc writer from the commit before the change, in its own worktree so
+the checkout stays on `main`. The old `deploy/myoci-writer.sh` executes `target/debug/myoci`
+rather than the build in its `CARGO_TARGET_DIR`, so build that binary in the old image first:
+
+```sh
+docker stop stuff-myoci-writer
+removed=$(git rev-list -1 origin/main -- deploy/mypypi-linux.Dockerfile)
+git worktree add --detach .work/writer-rollback "$removed^"
+cd .work/writer-rollback
+docker run --rm -v "$PWD:/work" -w /work -e CARGO_TARGET_DIR=/work/target \
+  stuff-myoci-writer:2026-11-01-manylinux_2_28 cargo build -q -p myoci
+MYOCI_WRITER_SECRET=<secret path> MYOCI_WRITER_STATE=<state path> deploy/myoci-writer-container.sh
+```
+
+Give the same `MYOCI_WRITER_PORT`, `MYOCI_WRITER_PUBLIC_ORIGIN` and `R2_S3_*` as in step 5.
+The secret and state paths must be given explicitly, because the old script's defaults resolve
+under the worktree. If `docker image inspect stuff-myoci-writer:2026-11-01-manylinux_2_28` finds
+no image, build it in the worktree before the `cargo build` step:
+`docker build --platform linux/amd64 --build-arg MANYLINUX_IMAGE="$(cat deploy/manylinux_2_28-amd64)" -t stuff-myoci-writer:2026-11-01-manylinux_2_28 -f deploy/mypypi-linux.Dockerfile deploy`.
+Once the musl writer has served a clean window, remove
+`stuff-myoci-writer:2026-11-01-manylinux_2_28` and the old
+`.work/linux/{cargo-home,rustup-home,target}-writer` directories. The container runs as root, so
+its `.work/linux` directories are root-owned.
+
 ## Operate the OCI mirror
 
 The mirror copies declared upstream images into this registry with locked,
