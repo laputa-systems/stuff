@@ -388,7 +388,7 @@ failed build or a Dockerfile/lock mismatch exits nonzero without replacing the o
 
 For an Alpine root without the compiler or Rust toolchain, use the
 `alpine` target in the same Dockerfile. Its published multi-platform image is
-`oci.17166969.xyz/fleet/alpine:3.24.2-be2c6347`. Pin consumers to the index digest in
+`oci.17166969.xyz/fleet/alpine:3.24.2-f47c67b7`. Pin consumers to the index digest in
 `[alpine_image]` of `fleet/policy/musl-toolchain.toml`. Repomod checks its packages against
 the stable channel and preserves the fleet repository when repairing a stale digest.
 The root retains apk package signature verification and uses the Graviola libcurl transport.
