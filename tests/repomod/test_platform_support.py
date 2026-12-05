@@ -84,6 +84,7 @@ def test_conditionals_for_excluded_platforms_in_sources_and_manifests(tmp_path: 
             "cli.ts": "if (process.platform === 'win32') {}\nif (process.platform === 'darwin') {}\n",
             "Cargo.toml": "[target.'cfg(windows)'.dependencies]\nwindows-sys = \"0.61\"\n",
             "src/pipe_windows.rs": "pub fn open() {}\n",
+            "src/pipe_unix.rs": "pub fn open() {}\n",
         },
     )
 
@@ -94,6 +95,35 @@ def test_conditionals_for_excluded_platforms_in_sources_and_manifests(tmp_path: 
         ("code", "src/lib.rs", 5, 'conditional for an excluded platform: target_os = "freebsd"'),
         ("code", "src/pipe_windows.rs", None, "file exists for an excluded platform"),
         ("code", "tool.py", 2, "conditional for an excluded platform: sys.platform == 'win32'"),
+    ]
+
+
+def test_windows_in_a_file_name_needs_platform_evidence(tmp_path: Path) -> None:
+    commit(
+        tmp_path,
+        {
+            "cloudflare/src/cli/windows.ts": "export const windows = [];\n",
+            "tests/tmux_windows.rs": "fn main() {}\n",
+            "tests/tests/dv1_windows.rs": "fn main() {}\n",
+            "zig/src/core/lanes/windows.zig": "pub const a = 1;\n",
+            "zig/src/core/lanes/windows_chances_test.zig": "test {}\n",
+            "zig/src/core/lanes/windows_grammar_test.zig": "test {}\n",
+            "conn/pipe_windows.go": "package conn\n",
+            "conn/pipe_windows_amd64.go": "package conn\n",
+            "sys/windows.rs": "pub fn open() {}\n",
+            "sys/unix.rs": "pub fn open() {}\n",
+            "term/size_windows.zig": "pub const a = 1;\n",
+            "term/size_posix.zig": "pub const a = 1;\n",
+            "src/fs_freebsd.rs": "pub fn open() {}\n",
+        },
+    )
+
+    assert [file for code, file, _, _ in summary(tmp_path) if code == "code"] == [
+        "conn/pipe_windows.go",
+        "conn/pipe_windows_amd64.go",
+        "src/fs_freebsd.rs",
+        "sys/windows.rs",
+        "term/size_windows.zig",
     ]
 
 

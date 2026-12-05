@@ -565,7 +565,10 @@ trims the fleet, so `repomod lint` stays green; `--strict` makes them fail. Each
 names its category: `target` (an excluded target triple or platform pair), `runner` (an excluded
 hosted runner), `code` (a conditional or file for an excluded platform), `dependency` (a manifest
 conditional for one), `resolution` (uv or pnpm resolving for every platform) and `tree` (a committed
-symlink, case collision or exfat-invalid name). Target spellings are judged by architecture, OS and
+symlink, case collision or exfat-invalid name). A file name counts as platform code when it names
+`win32`, `win64`, a BSD, Android or iOS; `windows` is also an ordinary word (time windows, tmux
+windows), so a name holding it counts only under Go's `_windows.go` constraint or beside a sibling
+that swaps it for `unix`, `linux`, `macos`, `darwin`, `posix` or `apple`. Target spellings are judged by architecture, OS and
 ABI, so Rust, Zig, Clang and Debian forms agree; a Linux spelling without an ABI is too vague to
 judge and is skipped. Cargo lockfiles are not read, because Cargo resolves every target. Repositories
 tagged `fork` are skipped unless they are also `fork-diverged`.
