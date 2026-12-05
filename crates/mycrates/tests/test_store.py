@@ -193,10 +193,10 @@ class LegacyMigrationTest(ScratchTestCase):
     def test_adoption_refuses_before_ingesting_anything_into_an_unmigrated_state(self):
         from mycrates.adopt import adopt_site
 
-        from .support import GOLDEN
+        from .support import golden_input_site
 
         with self.assertRaisesRegex(InputError, "migrate-state"):
-            adopt_site(self.store, GOLDEN / "adopt-publish" / "input-site")
+            adopt_site(self.store, golden_input_site(self.tmp / "input-site"))
         self.assertEqual(list(self.store.blobs_dir.iterdir()), [])
 
     def test_migration_preserves_every_field_and_is_idempotent(self):
