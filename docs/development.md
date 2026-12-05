@@ -14,14 +14,24 @@ verifies every download against a pinned SHA-256. Other distributions are refuse
 
 | Installed | Version source | Consumer |
 | --- | --- | --- |
-| `build-essential`, `pkg-config`, `make` | distribution | Rust build scripts with C sources; the `Makefile` |
+| `pkg-config`, `make` | distribution | Rust build scripts with C sources; the `Makefile` |
+| `musl` | distribution | the musl loader that the musl-hosted Rust toolchain runs on |
+| clang and LLVM tools | owned `laputa-systems/llvm-prebuilt-musl` release, pinned in [`.github/tools.lock.json`](../.github/tools.lock.json) and installed through buildlib by [setup-dev](../scripts/setup-dev) | `cc`, `c++`, `ar` wrappers in `~/.local/bin` for Rust build scripts with C sources |
+| musl headers | the musl release that clang bundles | the `cc` wrappers' `-isystem`; Debian's `musl-dev` depends on GCC |
 | `bubblewrap` | distribution | mypypi's Linux Python execution boundary in `make test` |
 | `python3`, `procps` | distribution | `python3` and `/bin/kill` subprocesses in the Rust tests |
-| `git`, `curl`, `ca-certificates`, `xz-utils` | distribution | clones, verified downloads, the Node archive |
+| `git`, `curl`, `ca-certificates`, `xz-utils` | distribution | clones, including buildlib's source at the revision CI pins, verified downloads, the Node archive |
+| `libatomic1` | distribution | the upstream Node binary on ARM64, which links it |
 | uv | `deploy/uv-version` | repomod and mycrates (`uv run`) |
 | CPython 3.15 | `pyproject.toml` | repomod, installed by uv |
-| Rust nightly | `rust-toolchain.toml` | the workspace; also set as rustup's default when none exists, because mycrates tests run cargo outside the repository |
+| Rust nightly | `rust-toolchain.toml` | the workspace, hosted on `<arch>-unknown-linux-musl`; also set as rustup's default, because mycrates tests run cargo outside the repository |
 | Node, pnpm | [setup-dev](../scripts/setup-dev) and [Worker package.json](../crates/stuff-worker/package.json) | `make ts-lint` and test subprocesses |
+
+No glibc compiler is installed: native code builds for musl with the owned clang. A
+musl-hosted `rustc` loads `libgcc_s.so.1` for unwinding, and Debian ships only a glibc build
+of it, so `setup-dev` links one from the owned clang's libunwind into
+`/usr/lib/<arch>-linux-musl`, the musl loader's search path. `~/.local/bin` must precede
+`/usr/bin` on `PATH` so that `cc` is the wrapper.
 
 CPython comes from uv's pinned release and uv's upstream CPython metadata. That is the trust path of buildlib's
 uv fallback, not its python-build path. stuff does not vendor buildlib's bootstrap: its builds
@@ -35,7 +45,8 @@ Optional workflows need more than this: `make smoke` (pinned npm and repair tool
 ([PUBLISHING.md](PUBLISHING.md)).
 
 The default branch's `release` workflow builds the `stuff` CLI and attaches the
-standalone executables and `SHA256SUMS` to a `release-<sha>` prerelease.
+standalone executables and `SHA256SUMS` to a `release-<sha>` prerelease. Before publication,
+it runs the isolated publication round trip with the x86-64 Linux release artifact.
 
 ## Serve a local site
 
@@ -52,7 +63,7 @@ The native server and Worker support shared wheel/tarball aliases and npm's stan
 
 ## Check an operation before running it
 
-Run these commands from the repository root in a Python 3.15 environment. Install Buildlib with `uv pip install --index-url https://pypi.17166969.xyz/simple/ laputa-buildlib==0.6.0`. For offline use with a source checkout, set `PYTHONPATH` to the absolute path of its `src` directory at tag `v0.6.0`. Put the built Stuff binary on `PATH` for registry checks. The `dev` profile reads the Rust workspace manifests and exercises the fleet catalog CLI using the prepared Python environment. These checks run offline using the existing `UV_PROJECT_ENVIRONMENT` or `.venv`. An absent environment or Rust toolchain blocks development until it is prepared. Registry reads, Cargo publishing, prepared-wheel publishing and PyPI mirroring each have a separate profile in [buildlib.toml](../buildlib.toml).
+Run these commands from the repository root in a Python 3.15 environment. Install Buildlib with `uv pip install --index-url https://pypi.17166969.xyz/simple/ laputa-buildlib==0.6.0`. For offline use with a source checkout, set `PYTHONPATH` to the absolute path of its `src` directory at tag `v0.6.0`. Put the source-built `stuff` executable on `PATH`, or download the binary for your target from the [native preflight prerelease](https://github.com/laputa-systems/stuff/releases/tag/release-a2af3b1d017c7069aff42f55152de550432a0891), verify it against the release’s `SHA256SUMS`, and install it as `stuff` on `PATH`. The `dev` profile reads the Rust workspace manifests and exercises the fleet catalog CLI using the prepared Python environment. These checks run offline using the existing `UV_PROJECT_ENVIRONMENT` or `.venv`. An absent environment or Rust toolchain blocks development until it is prepared. Registry reads, Cargo publishing, prepared-wheel publishing and PyPI mirroring each have a separate profile in [buildlib.toml](../buildlib.toml).
 
 ```sh
 python -m buildlib check dev --json
@@ -61,6 +72,18 @@ python -m buildlib exec --require publish-pypi-wheel -- stuff publish pypi --whe
 ```
 
 The last command publishes the specified wheel once its prerequisites pass. Use the check command to inspect readiness without publishing. Each publishing profile calls the native Stuff preflight in the same working directory and environment as the requested command. Check the target and evidence in its report. Proposal validation, lease acquisition, activation and fresh-client verification occur in their respective publication steps. For registry recovery, invoke the native command directly with `stuff preflight publish-pypi-wheel --json`.
+
+If `publish-pypi-mirror` passes its gateway and coordinator checks but fails `uv` or `repair`, prepare those tools in an activated project virtual environment. On macOS, the repair check also needs Xcode’s `otool` and `install_name_tool`. Run from the repository root with Buildlib installed in that environment.
+
+```sh
+(
+  export PATH="$VIRTUAL_ENV/bin:$PATH" PYTHON="$VIRTUAL_ENV/bin/python"
+  export UV_INDEX_URL=https://pypi.org/simple/
+  uv pip install --python "$PYTHON" "uv==$(cat deploy/uv-version)" &&
+    sh deploy/provision-mypypi-repair.sh &&
+    "$PYTHON" -m buildlib check publish-pypi-mirror --json
+)
+```
 
 ## Command reference
 
@@ -88,7 +111,7 @@ Ruff caches. It preserves installed dependencies and refuses symlinked outputs o
 Warm costs on an M-series Mac: `make test` 163 s, `make repomod-test` 60 s, `make repomod-lint`
 under 1 s, `make lint` 19 s. The count is a snapshot, not a contract. `make test`'s macOS
 sandbox test needs a real Python first on `PATH`, not Apple's `/usr/bin/python3` shim.
-PR CI runs `make test` (`.github/workflows/ci.yml:45`).
+PR CI runs `make test` (the `rust` job in `.github/workflows/ci.yml`).
 
 Published-format tests live in `crates/stuff/tests/` (`cli.rs`, `cargo_*.rs`, `npm_publish.rs`,
 `pypi_*.rs`, `oci_publish.rs`), `crates/mynpm/tests/` and `crates/mypypi/tests/`. HTTP serving is

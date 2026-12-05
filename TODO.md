@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 153
+Next: 160
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -7,10 +7,9 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 ## On hold
 
-- **Shadowdriver**: `joshuarli/shadowdriver` went public on 2026-11-30, lifting the private-git-dependency hold. bctl's pinned git revs fetch anonymously (`cargo fetch` exit 0), so CI no longer needs a read secret. Remaining: publish the shadowdriver Python package to the mirror, then move toolbox off its sibling-path editable install (override reason updated); the `h12tiny-client-sync` 0.9.0 publish and the laputa-rustix migration on top stay blocked on the Cargo 403 hold below. Shadowdriver itself is now subject to fleet policy and carries a fresh finding backlog (python-standard pins, typescript-stack, platform-support); its `grab`/`ig` help footers stay STUF-89 gaps.
-- **Cargo publish 403** (`PUT .../crates-io/gi/ml/gimli: HTTP 403: forbidden`): blocks the cargo mirror backlog (435 crates, 87 npm, 4 pypi still unpublished), the `h12tiny-client-sync` publish, and the audit-upgrades sweep. Bucket/IAM intent unresolved; do not retry until the owner answers.
+- **Shadowdriver**: `joshuarli/shadowdriver` went public on 2026-11-30, lifting the private-git-dependency hold. bctl's pinned git revs fetch anonymously (`cargo fetch` exit 0), so CI no longer needs a read secret. Remaining: publish the shadowdriver Python package to the mirror, then move toolbox off its sibling-path editable install (override reason updated); the `h12tiny-client-sync` 0.9.0 publish and the laputa-rustix migration on top stay blocked on the Cargo 403 hold below. Shadowdriver itself is now subject to fleet policy and carries a fresh finding backlog (python-standard pins, typescript-stack, platform-support); its `grab` help landed (joshuarli/shadowdriver#13), but `ig` still has no help contract and stays the STUF-89 gap.
+- **Cargo publish 403** (`PUT .../crates-io/gi/ml/gimli: HTTP 403: forbidden`): the owner authorized the write path on 2026-12-03. A retry no longer hit the 403. It conflicted on a stale local promoted-generation pointer instead, fixed in 175586bed1b. The mirror backlog (435 crates, 87 npm, 4 pypi as of 2026-11-14) is being published.
 - **Mirror pollution**: 2006-era packages remain on the mirror, unactioned.
-- **npm mirror 500s**: recurring HTTP 500s (outages ~16:26-01:00 UTC and ~02:14 UTC on 2026-11-14); mirror packages (pnpm 12.20/12.21, playwright-core 1.65.1, vitest 5.0.3, ws 8.23.0, vite 8.3.6) still absent. Snapshots of deps/loc must wait for merges and a healthy mirror.
 ## Tickets
 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
@@ -44,8 +43,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** Fleet dependencies / TLS
 - **Where:** docker/musl/Dockerfile; fleet/dependency-roles.toml; fleet/dependencies/; big-pile-of-zig .github/workflows/scripts/select-openssl.sh and tests/gates/linux/container-inner.sh; python-build product targets; cmake-build qualification
-- **Problem:** The shared musl image and ordinary qualification still install OpenSSL, and Alpine has already retired pinned OpenSSL packages and broken fleet builds (STUF-119). The owner has queued this migration for immediate work.
-- **Recommendation:** In Big-pile-of-zig, replace the ordinary OpenSSL CLI peers with an independent rustls peer and preserve TLS 1.2, mutual TLS, ALPN, and alert assertions before removing the installs. Then audit actual target and feature graphs, image package closure, and shipped binaries for dynamic and static OpenSSL, and migrate shared producers before their consumers using python-build and CMake-build as precedents. Keep OpenSSL comparisons isolated in explicit reference workflows. Temporarily exempt node-build and the OpenSSL bundled in its Node artifact. Tansu’s pinned WebKit r2388 and the OpenSSL it requires are also exempt. Finish when in-scope releases, owned images and ordinary CI use the owner’s `laputa-systems/graviola` fork and retain their interoperability coverage. Verify the resolved fork revision and the provider used at runtime for TLS, SSH, signing, hashing and other cryptographic operations. LibreSSL, AWS-LC, mbedTLS and GnuTLS substitutions remain open work.
+- **Problem:** The fleet's products, owned images and ordinary CI must use the owner's `laputa-systems/graviola` fork rather than OpenSSL. As of 2026-12-05, the graviola musl toolchain image is merged (Stuff #235) and qualified on both architectures, and the ordinary-CI migrations listed in [the ledger](docs/evidence/stuf148-openssl-ledger.md#progress-after-the-audit) are merged. Stuff #236 published that image (`sha256:5f6f992e…`); its srv and tm canaries passed on both architectures, and all twelve consumer digest PRs are merged. Stuff #237 republished the fleet Alpine root (`[alpine_image]` `sha256:2d75a801…`) with Rustls/Graviola libcurl and wget and without mbedTLS or GnuTLS, and its ten consumers are repinned.
+- **Recommendation:** Remaining, in order:
+  1. Substitute the remaining non-OpenSSL providers. AWS-LC's `aws-lc` runtime package was Cargo's libcrypto in the previous toolchain image, and the Graviola Cargo links none. xsh #66, ish #70, tansu #62 and kache #218 dropped it. It remains in crabc's two Dockerfiles, which still copy Cargo from the older toolchain image `sha256:f088acc1…`, so repin them to `[image]` first, and in cmake-build's `bootstrap.lock.json` ("Cargo Git and SSH runtime"). Then drop the `aws-lc` approval from `fleet/policy/musl-toolchain.toml`. LibreSSL remains in the Asterinas tooling.
+
+  Third-party interop peers are exempt (owner decision, 2026-12-05): a reference server the code under test talks to may keep the crypto library its own build needs, when the code under test links none and substituting it would lose interop coverage. This covers hickory-dns's BIND (`ede-dot-com`) and unbound conformance peers, which keep `libssl-dev` in ordinary PR CI, and big-pile-of-zig's OpenSSH 10.2p1 peer, which keeps LibreSSL because it is the only independent peer that negotiates AES-GCM; an OpenSSH built `--without-openssl` offers only chacha20-poly1305 and AES-CTR.
+
+  Keep OpenSSL comparisons in explicit reference workflows. node-build, with the OpenSSL bundled in its Node artifact, and Tansu's pinned WebKit r2388 stay exempt. Finish when in-scope releases, owned images and ordinary CI use the graviola fork and keep their interoperability coverage.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
@@ -54,81 +58,18 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet · frontend dependencies
 - **Where:** fleet/catalog.toml; affected Solid consumer manifests and lockfiles
 - **Problem:** The owner reports Solid 2.0 left RC on 2026-11-17 and explicitly requests upgrading every consumer on campaign resumption. Existing consumers and migration requirements have not yet been inventoried. P2 assumed for the requested fleet upgrade; no production defect is claimed.
-- **Recommendation:** Remaining: finish `laputa-ui-dashboard`'s RC pins once stable Solid, renderer and Vite plugin are served by Stuff, and close bctl's VM acceptance. Discover stays excluded during the owner's rearchitecture. Use the stable release, changelog and migration guide; check the compiler, JSX, router, test and SSR pins, then qualify each upgrade with lint, type checks, builds and relevant integration tests.
+- **Recommendation:** Remaining: bctl's VM acceptance, which needs a smolvm runtime and a Hydrogen image built with a Chromium archive (bctl#10 moved its web UI to Solid 2.0.4 with typecheck, build and browser specs passing). Done on 2026-12-04: laputa-ui-dashboard 0.12.0 (#22), smolrunners (#2), stats (#55) and bctl (#10) are on solid-js 2.0.4. discover stays on 2.0.0-rc.20 during the owner's rearchitecture; stonks, niceforge and agentctl are IGNORE in the catalog. Stable dev builds throw PRIMITIVE_IN_EFFECT_CALLBACK when an effect is created in a ref callback.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
-### STUF-116 · P2 · Owned-tool lookup cannot verify usr's gluon install
-
-- **Area:** Owned tools
-- **Where:** fleet/policy/owned-tools.toml:285-287 (record = "gluon"); repomod/which.py; usr tools/sync/installer.py install_gluon
-- **Problem:** meson, ninja and gluon-build resolve to usr's gluon release under ~/.local/share/gluon/current, but which.py reports unverified with 'no install record at /Users/josh/gluon': the record path is home-relative and usr writes no record file there, and no installer-manifest evidence matches. Agents are told to trust only owned, so they conclude meson is upstream and may reach for another install.
-- **Recommendation:** Point the gluon commands at evidence usr actually produces (the dl-owned installer manifest entry or a release record under ~/.local/share/gluon), add a which.py regression for a gluon-style current/releases layout, and confirm `which.py meson --json` reports owned on a synced host.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-117 · P2 · Musl-dynamic owned builds cannot run on glibc CI runners
-
-- **Area:** Owned tools
-- **Where:** laputa-systems/ffmpeg-build ffmpeg-runtime-*-linux-musl; laputa-systems/python-build cpython-*-linux-musl; laputa-systems/buildlib setup/action.yml; [docs/fleet.md](docs/fleet.md#owned-tools-first)
-- **Problem:** On ubuntu-26.04-arm the buildlib setup action installed the locked ffmpeg-runtime and `ffmpeg -version` failed with 'cannot execute: required file not found': the binary needs /lib/ld-musl-aarch64.so.1, which Ubuntu runners lack (and the runtime also needs libva). python-build's musl builds have the same limit, which is why buildlib-run falls back to uv's upstream CPython on glibc. Static owned tools (gluon, rg) ran fine. Until fixed, consumers on GitHub-hosted Linux runners cannot use these producers and need exemptions.
-- **Recommendation:** Pick one fleet-wide fix: either the setup action provisions a pinned musl loader (and the runtime's shared libraries) on glibc hosts from an owned producer such as llvm-prebuilt-musl's sysroot, or ffmpeg-build and python-build publish a fully static or glibc-loadable variant. Prove it with the buildlib setup workflow running `ffmpeg -version` and `python3 -c 'import ssl'` on ubuntu-26.04 and ubuntu-26.04-arm.
-- **Fix with:** architect
-- **Effort:** M
-
-### STUF-119 · P2 · Alpine retiring pinned APK revisions breaks fleet builds
-
-- **Area:** fleet · build inputs
-- **Where:** consumer bootstrap.lock.json, sources.lock.json and Dockerfile apk pins (cmake-build, play, others); deploy/mirror (stuff publish mirror)
-- **Problem:** Alpine v3.24 main keeps only the newest revision of a package. On 2026-11-24 it replaced openssl, libssl3 and libcrypto3 3.5.9-r0 with r1 and python3 3.14.10-r1 with r2, and the old files were deleted. cmake-build's controller job (exact-byte pins from dl-cdn) and play's Linux and lint jobs (versioned `apk add`) failed until they were repinned by hand (laputa-systems/cmake-build#136, joshuarli/play#22). Every repository that pins Alpine APKs by URL or version is exposed the same way.
-- **Recommendation:** Serve pinned APKs from the stuff artifact mirror (`stuff publish mirror`) and list it before dl-cdn in each lock's URL list, so retired revisions stay fetchable at their pinned bytes; add a repomod rule that reports Alpine APK pins without a mirror URL, and a scheduled check that reports pins whose upstream revision was retired so they are bumped deliberately.
-- **Fix with:** none
-- **Effort:** M
-
-### STUF-126 · P2 · llvm-prebuilt-musl ships no glibc-targeted compiler for apt stages
-
-- **Area:** producers · llvm-prebuilt-musl
-- **Where:** laputa-systems/llvm-prebuilt-musl release targets; glibc Dockerfiles and apt stages across the fleet
-- **Problem:** The owned clang and mold are musl-targeted. When they replace `gcc`/`build-essential` in a Debian or Ubuntu stage, ld.lld cannot find `-lgcc_s` for Rust host build scripts, and compiling against glibc headers produces undefined `__isoc23_*` symbols (reproduced in joshuarli/tm#49). Those stages therefore keep the distribution compiler under reasoned owned-tool-substitution exemptions.
-- **Recommendation:** Publish a glibc-targeted clang (and linker) from an owned producer, with a release check that compiles a glibc C program and links a Rust host build script, then drop the affected exemptions.
-- **Fix with:** none
-- **Effort:** L
-
-### STUF-127 · P2 · git-build omits HTTPS, so HTTPS-fetching stages keep distribution git
-
-- **Area:** producers · git-build
-- **Where:** laputa-systems/git-build release feature set; consumers that clone or fetch over HTTPS
-- **Problem:** git-build ships relocatable git without HTTPS by product decision. Dockerfile stages that fetch dependencies or sources over HTTPS must keep the distribution git package, so they remain owned-tool-substitution findings.
-- **Recommendation:** Add HTTPS support to git-build with a release smoke test that clones a private HTTPS repository, then drop the affected exemptions.
-- **Fix with:** none
-- **Effort:** L
-
-### STUF-128 · P2 · The owned-tools image does not provide every substituted command
+### STUF-128 · P2 · The owned-tools image lacks a pip/venv cpython, other Python minors and an sshd
 
 - **Area:** producers · owned-tools image
-- **Where:** stuff `docker/owned-tools/Dockerfile`, `fleet/policy/owned-tools-image.toml`
-- **Problem:** The image ships cmake, cpython, fd, ffmpeg-runtime, git, gluon, jaq, llvm, mold and rg. Stages that need kache/ccache, an SSH server, pip or venv, or another minor of Python cannot drop their distribution packages, so they carry owned-tool-substitution exemptions.
-- **Recommendation:** Add the missing owned tools to the image and the package map (with release pins and smoke checks) — notably a pip/venv-capable cpython and ssh-build's server binaries — then drop the affected exemptions.
-- **Fix with:** none
-- **Effort:** L
-
-### STUF-129 · P2 · Owned cmake and gluon assets are not wired into every runner stage
-
-- **Area:** producers · cmake-build, gluon
-- **Where:** brew and apt stages in joshuarli/crabc, joshuarli/ghostty, joshuarli/img, joshuarli/kache, laputa-systems/asterinas and laputa-systems/ffmpeg-build
-- **Problem:** cmake-build and gluon publish musl and darwin assets, but those stages acquire CMake and Meson/Ninja from the distribution because no verified `.github/tools.lock.json` and `buildlib/setup` step exists for them yet. They carry reasoned owned-tool-substitution exemptions in the meantime.
-- **Recommendation:** For each stage, add a buildlib setup step with producer-verified pins, verify the tool runs on that runner, and remove the corresponding exemption.
+- **Where:** stuff `docker/owned-tools/Dockerfile`, `fleet/policy/owned-tools-image.toml`, the python-build and ssh-build exemptions in `fleet/policy/owned-substitutes.toml`
+- **Problem:** The published image (v8) ships cmake, cpython, fd, ffmpeg-runtime, git with HTTPS, gluon, jaq, kache and kache-engine, llvm, mold, oxish, rg and ssh on linux/amd64 and linux/arm64, and apk git, ccache and sccache now map to it. Still missing: (1) a pip/venv-capable cpython, which python-build excludes by product decision (its docs/product-targets.md); (2) any Python minor besides 3.15.1, which python-build does not release; (3) sshd: oxish-server is a pre-production server, not an OpenSSH sshd replacement, so xsh's interop fixture and asterinas's kernel-dev image keep openssh-server.
+- **Recommendation:** Track pip/venv cpython and other Python minors in python-build and drop the python-build exemptions only when it releases them. Drop the ssh-build exemptions (xsh, asterinas) only when an owned OpenSSH sshd exists.
 - **Fix with:** none
 - **Effort:** M
-
-### STUF-132 · P2 · Make an interrupted OCI state pull resumable
-
-- **Area:** Publisher · OCI · Crash recovery
-- **Where:** crates/stuff/src/publish/oci.rs (`sync_live_state`, `pull_generation_blobs`)
-- **Problem:** `sync_live_state` pulls the live generation into `site/` and then its blobs. If the publisher is killed during `pull_generation_blobs`, `site/` already names the marker generation, so the next run skips the blob pull and `adopt` fails with `integrity: No such file or directory (os error 2)` (exit 4). On 2026-11-26 a canary killed by `timeout` after 50 minutes (7.6 of about 11 GB cached) failed this way on every rerun; moving `site/` aside recovered it, and the cached blobs were reused.
-- **Recommendation:** Pull into a sibling directory and rename it to `site/` only after its blobs are complete, so `current_generation` never names a generation with missing blobs. Regression test: interrupt after the metadata pull, rerun, publish succeeds.
-- **Fix with:** root-cause
-- **Effort:** S
 
 ### STUF-134 · P2 · Give each native reader its own Lisa tunnel
 
@@ -137,42 +78,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** One SSH process carries both reader forwards, so if it dies both upstreams fail together and the health-checked standby cannot help: detection takes up to 45 s (ServerAlive 15 s x 3) plus the 3 s respawn, and public requests get 502s.
 - **Recommendation:** Run one tunnel instance per reader. Moving a forward means restarting the current tunnel or reloading Caddy onto new ports, and either closes live connections, so stage it: start a second tunnel on new local ports, add them as further standby upstreams in one planned reload window, then drop the shared tunnel.
 - **Fix with:** none
-- **Effort:** S
-
-### STUF-140 · P2 · shell-portability misses violations through the joint ast-grep parse
-
-- **Area:** repomod shell-portability / dependency command inventory
-- **Where:** `repomod/dependencies/commands.py` `assemble` + `call_sites`; rule `repomod/rules/shell_portability.py`
-- **Problem:** `assemble` concatenates every surfaced file into one blob for a single ast-grep scan, so one file's syntax can shift another file's matches. The approved `bootstrap/buildlib-run` (shasum at line 38) yields zero call sites inside joshuarli/img's tree but one when parsed alone — a false negative that let img#21 pass the fixer gate while the byte-identical content correctly fails it in shck, play, node-build, cmake-build, ffmpeg-build and zig-build.
-- **Recommendation:** Parse each surfaced file separately (or attribute matches per file) so files cannot poison each other's scan; add a regression test that the img tree and the solo file agree on the shasum site. Re-audit recent shell-portability passes for other joint-parse misses once fixed.
-- **Fix with:** root-cause
-- **Effort:** S
-
-### STUF-142 · P2 · Inventory extraction errors block four repositories in upgrade ordering
-
-- **Area:** dependency inventory
-- **Where:** fleet/dependencies/v1/; repomod/dependencies/adapters/python.py, cargo.py, javascript.py
-- **Problem:** The committed upgrade graph reports extraction errors for four repositories. Big-pile-of-zig has 28 errors beginning with pip hash options in its WebSocket tests. The rg fork and Asterinas each have a Cargo manifest and lock mismatch in a fuzz or template tree. Turso has 77 extraction errors beginning in its benchmark package-lock. The catalog now excludes Aincrad2, so its earlier npm parse finding is unverified at the current tip.
-- **Recommendation:** Accept pip hash options. Represent fuzz and template lock mismatches as coverage gaps when those manifests are outside the build. Fix the unresolved Turso package-lock errors. Recheck Aincrad2's lock before returning it to the managed fleet.
-- **Fix with:** root-cause
-- **Effort:** M
-
-### STUF-143 · P2 · rustls and webpki forks have no default-branch CI
-
-- **Area:** fleet CI / owned TLS forks
-- **Where:** `laputa-systems/rustls`, `laputa-systems/webpki`, `laputa-systems/manganese`
-- **Problem:** The baseline classifies all three as `missing`: no CI result for the default branch. rustls and webpki are critical, with 44 transitive consumers through python-build's Rust CPython overlay. Their upstream refreshes (59 and 32 commits behind) and python-build's bootstrap therefore stay blocked, because pending or missing validation never qualifies.
-- **Recommendation:** Give the forks the fleet's fork CI standard (PR and push test and lint gates). Give manganese CI, or pick another webpki canary.
-- **Fix with:** green
-- **Effort:** M
-
-### STUF-146 · P2 · A stale local promoted-generation blocks every later publish
-
-- **Area:** stuff publish / coordinator state
-- **Where:** `crates/stuff/src/publish/` `sync_live_state`, `Pending::open`
-- **Problem:** `sync_live_state` never refreshes the local `promoted-generation` pointer. A publisher whose pointer falls behind live hits `remote current ... expected ...` conflicts on every attempt, even after a complete local sync. This held owned-tools v5 and v6 publication until the pointer was realigned by hand (`c0ed40fc` against live).
-- **Recommendation:** Reproduce by setting the pointer to an older generation and publishing. When the sync is complete, adopt the live marker as the base. Add a regression test for a publisher that resumes behind live.
-- **Fix with:** root-cause
 - **Effort:** S
 
 ### STUF-147 · P2 · Finish the live native host naming cutover
@@ -193,40 +98,22 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** gardening
 - **Effort:** M
 
-### STUF-152 · P2 · Keep transient registry URLs out of native Cargo package locks
+### STUF-154 · P2 · Native Cargo publishes leak the loopback index through registry dependencies
 
-- **Area:** Cargo publication
-- **Where:** crates/stuff/src/publish/cargo/run.rs (CargoPublishCommand::run); fleet Cargo generation 64957aea0151a4b0fa2e5f1b
-- **Problem:** The private laputa-rustls-graviola 0.4.0 archive differs from the qualified crates.io archive solely in Cargo.lock. Its laputa-graviola entry names the publisher’s ephemeral loopback sparse index. Packing the dependency and dependent in one publication can therefore vary the archive checksum and leave a standalone lock referencing an unavailable server.
-- **Recommendation:** Add a two-crate publication regression with a path dependency carrying a registry version. Produce a package lock with a stable consumer-visible source and verify the resulting archive bytes across two fresh fixture servers. Preserve existing immutable records.
-- **Fix with:** root-cause
+- **Area:** registries · cargo
+- **Where:** crates/stuff/src/publish/cargo/run.rs, server.rs, lock.rs
+- **Problem:** A dependency declared with `registry = "<the registry being published to>"` packs `registry-index = "sparse+http://127.0.0.1:<port>/index/"` into the packaged Cargo.toml and the same URL into Cargo.lock, so the archive checksum varies per run and the crate names a server that no longer exists. Reproduced with the `a_native_crate_depending_on_a_published_native_crate` setup after STUF-152 fixed the crates.io patch case.
+- **Recommendation:** Serve the registry being published to under its own distinguishable index path, rewrite that source in the packaged Cargo.toml and Cargo.lock to the public registry URL (as STUF-152 did for crates.io patches in lock.rs), and extend the two-server byte-identity regression to a registry dependency.
+- **Fix with:** none
 - **Effort:** M
 
-### STUF-89 · P3 · Owned tools lack the design-cli help reference, examples, and footer
+### STUF-89 · P3 · shadowdriver's ig lacks the design-cli help reference, examples, and footer
 
 - **Area:** Owned-tool help
-- **Where:** `fleet/policy/owned-tools.toml` (every `gap` entry outside joshuarli/usr), `docs/roadmap.md` (owned-tool maintenance), usr `dotfiles/base/.agents/skills/design-cli/SKILL.md`
-- **Problem:** Agents learn an owned tool from its -h, but most fleet tools print no examples, many omit subcommand details from top-level help, some error on bare invocation, and about 40 commands still lack the owned-tool footer (`uv run repomod tools coverage` lists them). Sampled: fastermod, loc, xsh, vault print no or one example and no footer.
-- **Recommendation:** Remaining: land the five pending PR checks (ctrs, img, toolbox, mdevd-rs, xsh) and the chromium-build draft, flip each policy entry from `gap` to `help` with its test, then reach `repomod tools coverage` with no ordinary gap. The campaign method is settled: one campaign over all repos at once, one worker per repository in parallel batches, one integrator for policy and backlog. Original tools get the full design-cli contract (complete top-level reference, an Examples: section, bare invocation printing help, footer); forks and build distributions get only the footer through their maintained patch path, never an upstream schema rewrite. Land source only through each repo's workflow and do not release just for help. No parser migrations. Skip checkout-less and parked repos. When closing a primary-help gap, apply the version contract from STUF-138 and keep the redirected version output stable.
-- **Fix with:** design-cli, orchestrate
-- **Effort:** L
-
-### STUF-93 · P3 · An interruption after a fixer commit can delete its recovery branch
-
-- **Area:** repomod · lifecycle
-- **Where:** repomod/fix.py:486-493; tests/repomod/test_fix_safety.py
-- **Problem:** Confirmed on `40112564` with a local Git fixture: wrapping _commit_paths to complete the real commit and immediately raise KeyboardInterrupt leaves outcome.commits empty. Cleanup deletes the newly created fix branch although its tip contains the completed change. The object remains readable by SHA; permanent loss or later object collection was not demonstrated.
-- **Recommendation:** Before deleting a newly created fix branch, inspect its actual tip against the base and preserve any completed commit independently of the recorded outcome list. Cover the precise post-commit interruption window with a real local commit and no remote writes.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** S
-
-### STUF-94 · P3 · A filtered line-count snapshot drops unselected index entries
-
-- **Area:** repomod · inventory
-- **Where:** repomod/loc.py:63-75; tests/repomod/test_loc_snapshot.py
-- **Problem:** Confirmed on `40112564`: snapshot two mocked real Inspection records A and B, then snapshot A with filtered=True. repos/B.json remains, but B disappears from index.json because _entries returns only selected repositories. The dashboard reads retained files directly, so missing dashboard rows were not established. The filtered metadata index no longer describes every retained repository.
-- **Recommendation:** Merge selected line-count entries into the existing index for filtered snapshots while retaining full-snapshot deletion behavior. Assert the full index and unselected record bytes across a filtered refresh, including unchanged commit stamping.
-- **Fix with:** durable-state
+- **Where:** `fleet/policy/owned-tools.toml` (`joshuarli/shadowdriver` declares only `grab`), shadowdriver's `ig/` project (the `ig` command, `~/.local/bin/ig`), usr `dotfiles/base/.agents/skills/design-cli/SKILL.md`
+- **Problem:** Every other owned command now has the contract: `uv run repomod tools coverage` reports no gap, tm (laputa-systems/tm#62) and shck (joshuarli/shck#49) landed theirs, and shadowdriver's `grab` has it. `ig` is not declared in the policy, so coverage cannot flag it; it prints no reference, examples or footer, and from a shell `ig --help` currently fails with uv's "recursively invoked 101 times" error (likely because the wrapper's `uv run --project .../ig ig` resolves `ig` back to the wrapper on PATH).
+- **Recommendation:** Repair the wrapper recursion, give `ig` the design-cli contract the way `grab` has it (`grab/src/grab/help.py`, `grab/tests/test_help.py`), declare it under `joshuarli/shadowdriver` in `fleet/policy/owned-tools.toml`, and close this ticket. Shadowdriver is on hold (see On hold), so take it with that work.
+- **Fix with:** design-cli
 - **Effort:** S
 
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
@@ -247,139 +134,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-97 · P3 · Mirror @pnpm/exe for each pinned pnpm packageManager release
-
-- **Area:** repomod · dependency mirror
-- **Where:** repomod/mirror.py; repomod/cmd/deps.py (_mirror)
-- **Problem:** repomod deps mirror publishes what relocked lockfiles pin. pnpm 12 lockfiles record only pnpm under packageManagerDependencies, so @pnpm/exe at the pinned version is never mirrored. An older pnpm on PATH (for example Homebrew pnpm 11.0.2) switches to the packageManager pin by fetching @pnpm/exe@<pin> and fails with No matching version found against npm.17166969.xyz. Seen 2026-11-20 on joshuarli/tansu (its DSLP-24); repaired by hand with stuff publish npm --lockfile on a scratch lockfile depending on @pnpm/exe@12.21.0.
-- **Recommendation:** When a repository pins packageManager pnpm@X, add @pnpm/exe@X (and its platform optional dependencies) to the mirror plan, with a test that a fleet repo pinning pnpm@X reports @pnpm/exe@X as missing until it is served.
-- **Fix with:** repomod
-- **Effort:** S
-
-### STUF-98 · P3 · Deslop deploy/: maintenance scripts
-
-- **Area:** Needs owner · deploy
-- **Where:** deploy/ maintenance scripts, store helpers and smoke checks
-- **Problem:** Deferred: the generic maintenance scripts (R2 pull, put and gc, store copy, fake S3, smoke checks) share one tree and have no diagnosis.
-- **Recommendation:** Diagnose first, then Types, Tests and Dead code; accept with `make test-r2`, `make test-publish-lock`, `make test-store-copy`, `make pipecheck`; live checks (`make test-r2-live`, `make smoke-deployed`, deployments) stay opt-in.
-- **Fix with:** deslop
-- **Effort:** L
-
-### STUF-99 · P3 · Upstream responses are buffered up to 1 GiB plus 64 MiB regardless of the caller's byte limit
-
-- **Area:** mynpm · acquire
-- **Where:** crates/mynpm/src/acquire.rs HttpsExchange::fetch and transfer
-- **Problem:** Unreproduced; read from the code on 52c3999d. HttpsExchange::fetch reads the whole body into memory and stops only at TARBALL_BYTES + 64 MiB. The caller's max_bytes (64 MiB for packuments and metadata) is checked in transfer only after the full body is buffered, and a valid Content-Length is never compared with any limit. A hostile or faulty upstream metadata response can therefore hold about 1.06 GiB in memory per request, and four downloads run concurrently. A reproduction needs a local TLS origin for HttpsExchange; the offline fakes replace the Exchange trait and cannot show it.
-- **Recommendation:** Pass max_bytes into Exchange::fetch, reject a Content-Length above it before reading, and stop the read loop at the caller's limit. Add a test with a fake Exchange that records the limit it receives, and a local TLS origin check if one is available.
-- **Fix with:** deslop
-- **Effort:** S
-
-### STUF-100 · P3 · Wheel member lookups scan every member, so validation is quadratic in the member count
-
-- **Area:** mypypi · wheel archive
-- **Where:** crates/mypypi/src/wheel_zip.rs Archive::member; callers in crates/mypypi/src/validate.rs and acquire.rs
-- **Problem:** Confirmed on 52c3999d in a debug build with generated wheels of empty files. inspect_wheel took 0.31 s for 5,000 members, 0.74 s for 10,000 and 1.74 s for 20,000; each name triggers mode, read, size and read_prefix calls that each scan the member list linearly. A 100 MB wheel can hold on the order of 800,000 central directory entries. Not extrapolated beyond 20,000 members.
-- **Recommendation:** Index members by name when opening the archive (first entry wins, as today). Duplicate names are rejected by the callers, so the index changes no result.
-- **Fix with:** deslop
-- **Effort:** S
-
-### STUF-105 · P3 · A tar.gz mirror artifact buffers a whole member before the decompression cap
-
-- **Area:** mymirror · archive
-- **Where:** crates/mymirror/src/archive.rs `extract` (TarGzip arm) and `tar_members`
-- **Problem:** Reproduced on `d51b2786`. `TarXz` and `Zip` bound decompression with `.take(MAX_DECOMPRESSED + 1)`, but `TarGzip` hands an unbounded `GzDecoder` to `tar_members`, whose `entry.read_to_end` buffers a whole member before `enforce_cap` runs. A 7.3 MB `.tar.gz` holding a single 1.5 GiB member took 10.3 s and peaked at 1.09 GB RSS (debug build, macOS) before it was rejected. macOS compresses zero pages, so that RSS figure understates the buffer. The artifact must first match its manifest SHA-256 pin, so exposure requires a pinned hostile or faulty archive. Reproduction is in docs/evidence/retired-p3-reconciliation-20261121.md.
-- **Recommendation:** Bound each member read by the remaining cap plus one (or wrap the gzip decoder in `.take(MAX_DECOMPRESSED + 1)`, as for xz). Add a regression that a gzip member larger than a lowered test cap fails without reading past it.
-- **Fix with:** os-boundaries
-- **Effort:** S
-
-### STUF-106 · P3 · myoci push reads chunk-size and trailer lines without a byte cap
-
-- **Area:** myoci · push
-- **Where:** crates/myoci/src/push.rs `read_chunked_body`
-- **Problem:** Reproduced on `d51b2786`. `read_line` for chunk sizes and trailers has no per-line cap or trailer count limit. With a body limit of 1 KiB, a client sent 256 MiB of hex digits with no newline. The server consumed and buffered all of it before failing with `SizeInvalid`. Exposure requires the push token, and `READ_TIMEOUT` applies per read, not per line. `writer.rs` `BodyReader::read_line` already caps lines at 4,096 bytes.
-- **Recommendation:** Read chunk-size and trailer lines through a capped line reader (4 KiB, matching the writer) and bound the trailer count. Add a regression that a newline-free chunk-size line fails after the cap without consuming the rest of the stream.
-- **Fix with:** os-boundaries
-- **Effort:** S
-
-### STUF-107 · P3 · Importing a deeply nested OCI index overflows the stack
-
-- **Area:** myoci · import
-- **Where:** crates/myoci/src/import.rs `walk_descriptor`; callers `import_layout` and `import_from` (crates/stuff/src/publish/oci.rs:462-468)
-- **Problem:** Reproduced on `d51b2786`. `walk_descriptor` recurses once per nested `Image::Index` and has no depth cap. Cycles are stopped by `walk.manifests`, but `mirror/graph.rs` and `mirror/acquire.rs` cap depth at 32. A chain of 10,000 distinct nested indexes aborted the process with a stack overflow on an 8 MiB thread (debug build); 1,000 succeeded. `import_from` copies a remote image with oras before this walk, so an upstream image can reach it during `stuff publish oci`.
-- **Recommendation:** Apply `MAX_GRAPH_DEPTH` to the import walk, or make it iterative with the same cap, and return `Error::Limit`. Add a regression with a chain one deeper than the cap.
-- **Fix with:** os-boundaries
-- **Effort:** S
-
-### STUF-108 · P3 · The mirror's non-public address filter admits IPv6 loopback and unspecified
-
-- **Area:** mymirror · acquire
-- **Where:** crates/mymirror/src/acquire.rs `is_restricted_address`
-- **Problem:** Reproduced on `d51b2786`. `is_restricted_address` returns false for `::1` and `::`, but true for `127.0.0.1`. The IPv6 `SUBNETS` cover ULA, link-local, NAT64 and multicast, and IPv4-mapped addresses are rejected separately. A mirror upstream host whose DNS resolves to `::1` therefore passes the check, and the fetch reaches a local HTTPS listener.
-- **Recommendation:** Add `::/128` and `::1/128`. Extend the address-table test with both, and with `127.0.0.1` for parity.
-- **Fix with:** security
-- **Effort:** S
-
-### STUF-109 · P3 · myoci writer leaves R2 staging on early failure and decrements its connection count by hand
-
-- **Area:** myoci · writer
-- **Where:** crates/myoci/src/writer.rs `upload_r2` (`.r2-<hex>-<session>` staging) and `run` (`active` counter)
-- **Problem:** Code-reading lead on `d51b2786`, not reproduced. When `std::fs::copy` or the keys `write` fails, `upload_r2` returns before `remove_dir_all(&stage)`, leaving a partial blob copy under `uploads/`. No sweep of `.r2-*` was found. `run` decrements `active` after `handle_connection` returns. Native release builds unwind on panic (only `wasm-release` sets `panic = "abort"`), so a panicking connection thread would leak a slot permanently. `serve.rs` uses an `ActiveGuard` drop guard for the same job.
-- **Recommendation:** Reproduce first: inject a copy failure and check for a leftover stage, and inject a handler panic and count `active`. If either reproduces, use drop guards for the stage directory and the counter.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** S
-
-### STUF-110 · P3 · The Worker's immutable publication check leaves the R2 body open on a size mismatch
-
-- **Area:** stuff-worker · OCI publication
-- **Where:** crates/stuff-worker/entry.ts `immutableText` (line 534)
-- **Problem:** Code-reading lead on `d51b2786`, not reproduced. After a conditional `put` conflict, `immutableText` reads `meta.get(key)` and short-circuits on `object.size !== value.byteLength`, throwing `PublicationConflict` without consuming or cancelling `object.body`. `serve` cancels every R2 body it does not hand to a `Response`, so the codebase already treats an open body as a leak. Only the conflict path is affected.
-- **Recommendation:** Cancel `object.body` before throwing on the size mismatch. Cover it with a fake R2 object that records cancellation.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** S
-
-### STUF-114 · P3 · npm inventory rejects valid external local links
-
-- **Area:** repomod · inventory
-- **Where:** repomod/dependencies/adapters/javascript.py, _npm_edges
-- **Problem:** A version 3 package-lock generated by npm 11.20.0 can record a file:../sdk link and a ../sdk manifest entry whose devDependencies are installed by the SDK's own lockfile. npm ci --offline --dry-run --ignore-scripts accepts the consumer lock, but the dependency inventory requires the SDK's devDependencies to resolve inside the consumer lock and reports parse_error, making the repository fail strict coverage.
-- **Recommendation:** Add a fixture with a consumer and independently locked local SDK. Verify that the consumer retains its local link and the SDK lock owns its dev dependency edges. Preserve errors for unresolved required entries owned by the consumer lock.
-- **Fix with:** reference-parity
-- **Effort:** S
-
-### STUF-115 · P3 · Verify repomod mutation scope beyond the five protected decisions
+### STUF-115 · P3 · Verify repomod mutation scope beyond the eight protected decisions
 
 - **Area:** Fleet tests
 - **Where:** tests/repomod/mutation_gate.py; .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects only checkout refusal, upstream fetch, workflow matrix, snapshot entry and fixer publication decisions; wider snapshot, catalog and policy decisions and whole-file scope are unverified, so the hosted workflow runs only on its trial branch and is not registered for retention.
-- **Recommendation:** Choose the next bounded decision set (snapshot, catalog or policy), add its witness tests and shard, prove it with a negative control, and only then decide whether to register the workflow in fleet/policy/retention.toml.
+- **Problem:** The mutation check protects checkout refusal, upstream fetch, workflow matrix, snapshot entry, fixer publication, checkout path, catalog loading and policy selection decisions (each of the last three added with negative controls); the snapshot beyond entries, the catalog writers, the ignored-rule filtering in lint and fix, and whole-file scope are unverified, so the hosted workflow runs only on its trial branch, its two new shards have not run on a hosted runner, and it is not registered for retention.
+- **Recommendation:** Choose the next bounded decision set (the snapshot beyond entries, the catalog writers, or the ignored-rule filtering in `lint_repositories` and fix), add its witness tests and shard, prove it with a negative control, run the shards on the hosted runners, and only then decide whether to register the workflow in fleet/policy/retention.toml.
 - **Fix with:** test-audit
-- **Effort:** M
-
-### STUF-120 · P3 · python-build macOS cpython targets macOS 27 and segfaults on older macOS
-
-- **Area:** producers · python-build
-- **Where:** laputa-systems/python-build macOS deployment target; aarch64-apple-darwin release archive
-- **Problem:** Every Mach-O in python-build's aarch64-apple-darwin cpython (python3.15 and its 63 libraries) records LC_BUILD_VERSION minos 27.0. On GitHub's macos-15 runners buildlib's mutation jobs crashed with exit 139 (SIGSEGV) under it, with no message naming the OS requirement; moving to xcode-27 fixed them (laputa-systems/buildlib#35). python-build has no TODO.md yet (its roadmap is mid-consolidation by another session), so the ticket lives here until it does.
-- **Recommendation:** In python-build, lower the deployment target to the oldest macOS the fleet supports, or keep 27 and have buildlib-run and the release notes state it and refuse older macOS with a clear error; add a release check that records minos for every Mach-O. Move this ticket to python-build's backlog when it has one.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-123 · P3 · python-build publishes only CPython 3.15, so repositories that test or pin older minors keep setup-python
-
-- **Area:** producers · python-build
-- **Where:** laputa-systems/python-build release matrix; consumers joshuarli/tf (.github/workflows/no-gpu.yml, web.yml, runtime-feed*.yml, pack-compare.yml)
-- **Problem:** python-build's releases ship only 3.15.x. joshuarli/tf needs 3.14 (its Engram table generator requires unicodedata 16.0.0, which 3.14 carries), 3.12 (ComfyUI runtime feed checks) and a 3.11/3.12 support matrix, so it keeps actions/setup-python under a recorded owned-tool-substitution exemption.
-- **Recommendation:** Decide whether python-build publishes the older supported minors (3.11 to 3.14) as separate products in the same release; when it does, move tf to them through buildlib.tools and drop the exemption. python-build has no backlog yet, so this lives here.
-- **Fix with:** none
-- **Effort:** M
-
-### STUF-131 · P3 · Avoid re-reading every OCI blob on each OCI publication
-
-- **Area:** Publisher · OCI
-- **Where:** crates/stuff/src/publish/oci.rs
-- **Problem:** `stuff publish oci --layout` with a one-layer image downloaded the registry's existing blobs through the gateway (about 11 GB at roughly 3 MB/s, more than 15 minutes) before uploading anything, on 2026-11-26 both before and after the native handoff. Publication time grows with the registry's total blob size, and the long lease raises the chance that a handoff or maintenance hold has to wait.
-- **Recommendation:** Verify existing blobs by size and digest from the stored inventory (or by HEAD) instead of downloading them, keeping the integrity guarantee for blobs this publication adds.
-- **Fix with:** root-cause
 - **Effort:** M
 
 ### STUF-133 · P3 · Return the Stuff guest's idle memory to the host
@@ -409,30 +170,48 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-111 · P4 · stuff-server matches route prefixes against the raw request target
+### STUF-142 · P3 · Aincrad2 lock is unverified after inventory extraction fixes
 
-- **Area:** stuff-server · routing
-- **Where:** crates/stuff-server/src/config.rs `Config::match_route`; caller crates/stuff-server/src/main.rs:224
-- **Problem:** Reproduced on `d51b2786`. `match_route` receives the request target, including its query, so with routes `""` and `mirror`, `/mirror?x=1` selects the root route with rest `/mirror?x=1`. Longer paths are unaffected, because `stuff_http::plan_route` strips the query from the rest. The original report also flagged untrimmed prefixes in a directly constructed `Config`; `main.rs` trims every prefix and only tests construct `Config` directly, so that part is dismissed.
-- **Recommendation:** Strip the query before route matching and add the bare-prefix-with-query case to `longest_prefix_wins`.
+- **Area:** dependency inventory
+- **Where:** fleet/dependencies/v1/; joshuarli/aincrad2
+- **Problem:** The extraction errors for big-pile-of-zig (pip hash options), the rg fork and Asterinas (fuzz and template lock mismatches), and Turso (package-lock links, omitted optional dependencies, uv workspace members) are fixed and those four repositories are now partial, so upgrade ordering no longer skips them. The catalog excludes Aincrad2, so its stale failed inventory entry (npm package-lock parse errors at an old tip) is unverified.
+- **Recommendation:** Recheck Aincrad2's package-lock and its inventory entry before returning it to the managed fleet, then close this ticket.
 - **Fix with:** root-cause
 - **Effort:** S
 
-### STUF-112 · P4 · Range parsing accepts plus-signed positions
+### STUF-155 · P3 · Run the docs-refresh blinded ablation evaluation across the fleet
 
-- **Area:** stuff-http · conditional requests
-- **Where:** crates/stuff-http/src/condition.rs `parse_range`
-- **Problem:** Reproduced on `d51b2786`. `parse_range("bytes=+0-+1", 10)` returns `Ok([0..=1])` because `str::parse::<u64>` accepts a leading `+`. RFC 9110 positions are `1*DIGIT`, and an invalid range should be ignored rather than served as a 206.
-- **Recommendation:** Require ASCII digits before parsing each position, and add `+` cases to the invalid-range tests.
-- **Fix with:** root-cause
+- **Area:** fleet · docs
+- **Where:** ~/usr docs-refresh skill (references/ablation.md); every active managed repository's residual agent instructions
+- **Problem:** The fleet docs refresh (closed 2026-12-04) finished maintenance for all 100 active managed repositories, but blinded ablation evaluation ran for none of the 94 that keep repository-resident agent instructions (6 had none, so evaluation was vacuous). No isolated harness exists that runs fresh solvers with an auditable record of injected instructions and tool access, plus blinded grading. The Buildlib pilot on Threadripper verified only the filesystem control: a git-archive seed mounted read-only in image 334e2a27ea1a, networking off, no capabilities, read-only root, private tmpfs; an unprivileged process could not read the original checkout, global usr tree or Docker socket. Residual agent text stays provisional until evaluated. Per-repository receipts: each repository's refs/notes/docs-refresh, or the deleted inventory via `git show <close commit>^:fleet/docs-refresh-inventory.toml`.
+- **Recommendation:** Build the harness in usr: fresh solver inside the pilot container with exposure records, a separate judge model grading anonymized diffs. Preregister the nine-slot A/B/C matrix on Buildlib first, then apply the locked prune rule repository by repository.
+- **Fix with:** none
+- **Effort:** L
+
+### STUF-156 · P3 · Route the docs-refresh residual findings to their owning repositories
+
+- **Area:** fleet · docs
+- **Where:** the repositories named below; each repository's refs/notes/docs-refresh receipt
+- **Problem:** The docs-refresh lanes recorded findings outside their docs-only slice that no owning backlog tracks yet. Product defects: zstd-rs ruzstd-cli compress defaults to an unimplemented level and panics; vpn CLI usage text may misdescribe server external-ip and a missing pipe; leveldb-rs `cargo test --workspace` fails at base with asyncdb feature-unification E0252; pi-build 9 of 72 tests fail locally; img webpkit comments cite a missing docs/benchmarking.md. Partly audited docs: crabc scope.md, lanes.md and completion-requirements.md still call D23 current; stats operations.md and roadmap.md; xsh SPEC, TESTING, ARCHITECTURE and reference docs; zig-build, python-build and manganese roadmap/evidence docs; kache docs/*.mdx and campaigns/; tf campaign/ reports and roadmap body; usr TODO.md and skill bodies (sampled); bctl unrouted root research.md; laputa-ui-dashboard suite not run (Node 26.12 vs pinned 26.13.1); big-pile-of-zig Z2 tickets BPOZ-21/22/24 and BPOZ-135's ~30 KB problem field, roadmap lines 200 and 867 and bun-supplement.md still calling native x86_64 deferred, and architecture.md's unverified x86_64 host rows and possibly stale host-OpenSSL test entry. Catalog: 19 public repositories with empty tags were never classified and so were not refreshed.
+- **Recommendation:** File each product defect in its owning repository's backlog (doas-rs and pi-build already have entries). Audit the remaining docs when their owning campaigns resume. Classify the 19 pending-tag catalog entries, then refresh any that become active.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-157 · P3 · PyPI publish integration tests fail on musl Linux hosts
+
+- **Area:** registries · pypi · tests
+- **Where:** crates/stuff/tests/pypi_publish.rs and pypi_first_party.rs (FAKE_PYTHON, PYTHON env); crates/mypypi/src/platforms.rs (host_linux_libc, libc_of_executable)
+- **Problem:** The harness points PYTHON at a shell-script fake python. On Linux, mypypi decides the host libc from that executable's PT_INTERP, so a script falls back to glibc and every publish exits 2 with `pypi publish requires a supported host platform for wheel validation: linux-x86_64`. 8aec1235 ignores these tests only on glibc Linux, so on a musl host such as threadripper (Alpine x86-64) they run and fail: on 2026-12-04 at 6268d582, 11 pypi_publish and 9 pypi_first_party tests failed, all with that message. The supported Linux publish host therefore cannot run the PyPI publish suite; only macOS exercises it.
+- **Recommendation:** Make the harness's python an ELF that declares the host's musl interpreter (for example a symlink or wrapper whose target is the real musl python3), or let the harness pin the host platform explicitly, then run both suites on a musl Linux host and keep the glibc ignore.
+- **Fix with:** none
 - **Effort:** S
 
-### STUF-113 · P4 · Worker OCI error responses set content-length from UTF-16 length
+### STUF-159 · P3 · Mirror index 404s crates present upstream
 
-- **Area:** stuff-worker · OCI errors
-- **Where:** crates/stuff-worker/entry.ts `writeErrorPlan` (line 378) and `ociFetch` (line 752)
-- **Problem:** Probed under `workerd` at DSLP-15's base and still present on `d51b2786`. Both set `content-length` from `String.length`, which counts UTF-16 code units. A tags list with `n=%C3%BC` returned a 101-byte body declared as 100. `workerd` drops the header and delivers the full body, so no truncation was observed. Correctness depends on that runtime normalization.
-- **Recommendation:** Use the encoded byte length, or omit the header and let the runtime set it. Assert the header against the byte length in the existing worker harness case.
-- **Fix with:** root-cause
+- **Area:** Cargo mirror coverage
+- **Where:** crates.17166969.xyz/current/crates-io sparse index; fleet consumers replacing crates-io
+- **Problem:** The mirror 404s index entries present upstream, so a consumer with [source.crates-io] replace-with = stuff cannot resolve ordinary dependencies. Reproduction (2026-12-04): https://crates.17166969.xyz/current/crates-io/3/c/clx returns 404 while https://index.crates.io/3/c/clx returns 200; same for us/ag/usage (ripgrep, at ri/pg/ripgrep, resolves), while se/rd/serde and to/ki/tokio are 200. Found benchmarking hk 1.56.1 (clx required) in the mr-boxington shootout lanes; worked around with direct crates-io. Likely the same root as the cargo publish 403 hold blocking the mirror backlog (435 crates unpublished); if the mirror is curated rather than complete by design, the replacement-source contract needs that documented because any uncached crate breaks resolution fleet-wide.
+- **Recommendation:** Publish the missing backlog once the publish-403 hold resolves, or document the curated-mirror contract and the supported fallback; acceptance: clx and usage return 200 from the mirror index.
+- **Fix with:** durable-state
 - **Effort:** S
 

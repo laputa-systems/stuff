@@ -106,6 +106,55 @@ def test_frontend_baseline_is_owned_by_policy_during_audit_and_upgrade(tmp_path:
     assert all(rule.id != "audit-upgrades" for rule in offline)
 
 
+STUFF_TARBALL = "https://npm.17166969.xyz/current/-/tarballs/" + "ab" * 64 + ".tgz"
+PNPM_LOCK_WITH_STUFF_TARBALLS = f"""lockfileVersion: '9.0'
+
+packages:
+
+  effect@4.0.6:
+    resolution: {{integrity: sha512-aaa, tarball: {STUFF_TARBALL}}}
+
+  '@scope/pkg@1.0.0':
+    resolution: {{integrity: sha512-bbb, tarball: {STUFF_TARBALL}}}
+    engines: {{node: '>=18'}}
+
+  from-github@1.0.0:
+    resolution: {{tarball: https://codeload.github.com/acme/from-github/tar.gz/abc}}
+
+  plain@2.0.0:
+    resolution: {{integrity: sha512-ccc}}
+"""
+
+
+@pytest.mark.parametrize("upstream", [True, False])
+def test_upstream_relock_copy_drops_stuff_tarball_urls_and_leaves_the_checkout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, upstream: bool
+) -> None:
+    from repomod.rules import audit_upgrades
+
+    root = repo_root(tmp_path)
+    write_pnpm_project(root)
+    (root / "pnpm-lock.yaml").write_text(PNPM_LOCK_WITH_STUFF_TARBALLS, encoding="utf-8")
+    monkeypatch.setattr(audit_upgrades.shutil, "which", lambda _: "/usr/bin/pnpm")
+    seen: list[str] = []
+
+    def run(task, _cache):
+        seen.append((task.directory / "pnpm-lock.yaml").read_text(encoding="utf-8"))
+
+    monkeypatch.setattr(audit_upgrades, "_run_upgrade_task", run)
+    assert audit_upgrades.upgrade_in_sandbox(root, repository("typescript"), tmp_path / "copy", upstream=upstream)
+    assert (root / "pnpm-lock.yaml").read_text(encoding="utf-8") == PNPM_LOCK_WITH_STUFF_TARBALLS
+    if not upstream:
+        assert seen == [PNPM_LOCK_WITH_STUFF_TARBALLS]
+        return
+    assert seen == [
+        PNPM_LOCK_WITH_STUFF_TARBALLS.replace(f", tarball: {STUFF_TARBALL}", "")
+    ]
+    assert "tarball: https://codeload.github.com/acme/from-github/tar.gz/abc" in seen[0]
+    assert "integrity: sha512-aaa}" in seen[0]
+    assert "integrity: sha512-bbb}" in seen[0]
+
+
 def test_upgrade_rule_skips_forks_and_private_repositories(tmp_path: Path) -> None:
     rule = audit_upgrade_rules()[0]
     write_python(tmp_path)
@@ -1228,6 +1277,25 @@ def test_sandbox_copy_keeps_packages_named_build_and_drops_build_output(tmp_path
     assert (tmp_path / "copy" / "bins" / "build" / "Cargo.toml").is_file()
     assert not (tmp_path / "copy" / "build").exists()
     assert not (tmp_path / "copy" / "target").exists()
+
+
+def test_sandbox_copy_of_a_checkout_skips_everything_git_ignores(tmp_path: Path) -> None:
+    from repomod.rules.audit_upgrades import _copy_tree
+
+    root = repo_root(tmp_path)
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    (root / ".gitignore").write_text("zig-out/\n*.bin\n", encoding="utf-8")
+    (root / "Cargo.toml").write_text('[package]\nname = "demo"\n', encoding="utf-8")
+    subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+    (root / "Cargo.lock").write_text("version = 4\n", encoding="utf-8")
+    (root / "zig-out" / "bin").mkdir(parents=True)
+    (root / "zig-out" / "bin" / "tool").write_bytes(b"x")
+    (root / "blob.bin").write_bytes(b"x")
+    (root / "link").symlink_to("Cargo.toml")
+    _copy_tree(root, tmp_path / "copy")
+    copied = sorted(str(path.relative_to(tmp_path / "copy")) for path in (tmp_path / "copy").rglob("*"))
+    assert copied == [".gitignore", "Cargo.lock", "Cargo.toml", "link"]
+    assert (tmp_path / "copy" / "link").is_symlink()
 
 
 def test_pnpm_workspace_upgrades_recurse_and_plan_member_manifests(tmp_path: Path, monkeypatch) -> None:

@@ -316,6 +316,226 @@ fn the_mirror_mode_publishes_with_provenance_and_replays_unchanged() {
     myoci::verify::verify_state(&myoci::state::State::new(paths.state_dir.clone()))
         .expect("adopted state does not verify");
 
-    let second = stuff::publish::run(request, &environment).expect("replay");
+    let second = stuff::publish::run(request.clone(), &environment).expect("replay");
     assert_eq!(second.status, Status::Unchanged);
+
+    // A machine holding no blobs replays from the registry's inventory: the
+    // mirror neither re-fetches the layers upstream nor reads them back.
+    std::fs::remove_dir_all(&paths.site_dir).expect("remove site");
+    std::fs::remove_dir_all(&paths.cache_dir).expect("remove cache");
+    let before = fake.requests().len();
+    let sparse = stuff::publish::run(request, &environment).expect("sparse replay");
+    assert_eq!(sparse.status, Status::Unchanged);
+    assert_eq!(blob_requests(&fake, before, "GET"), 0);
+    assert_eq!(
+        std::fs::read_dir(paths.state_dir.join("blobs/sha256")).expect("state blobs").count(),
+        0,
+        "the mirror fetched layers the registry already stores"
+    );
+}
+
+#[test]
+fn an_interrupted_state_pull_resumes_on_the_next_run() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let environment = environment(&fake, &home);
+    let paths = OciPaths::from_environment(&environment);
+
+    let outcome = stuff::publish::run(request(false), &environment).expect("first publish");
+    assert_eq!(outcome.status, Status::Published);
+
+    let cached = paths.cache_dir.join("blobs/sha256");
+    let entry = std::fs::read_dir(&cached)
+        .expect("cached blobs")
+        .map(|entry| entry.expect("entry").path())
+        .find(|path| path.is_file())
+        .expect("a cached blob");
+    let hex = entry.file_name().expect("name").to_string_lossy().into_owned();
+    let bytes = std::fs::read(&entry).expect("blob bytes");
+    std::fs::remove_dir_all(&paths.site_dir).expect("remove site");
+    std::fs::remove_dir_all(&paths.cache_dir).expect("remove cache");
+
+    let key = format!("sha256/{hex}");
+    fake.seed(BLOB_BUCKET, &key, b"interrupted", "application/octet-stream");
+    let error = stuff::publish::run(request(false), &environment)
+        .expect_err("a corrupt blob interrupts the state pull");
+    assert_eq!(error.exit_code(), 4, "{error}");
+    assert!(!paths.site_dir.exists(), "an interrupted pull left a site naming the live generation");
+    assert!(!paths.site_dir.with_file_name("site.pulling").exists(), "a failed pull left its partial copy");
+
+    fake.seed(BLOB_BUCKET, &key, &bytes, "application/octet-stream");
+    let resumed = stuff::publish::run(request(false), &environment).expect("resumed publish");
+    assert_eq!(resumed.status, Status::Unchanged);
+}
+
+#[test]
+fn a_publisher_whose_pointer_is_behind_live_publishes_from_the_synced_base() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let environment = environment(&fake, &home);
+    let paths = OciPaths::from_environment(&environment);
+
+    let outcome = stuff::publish::run(request(false), &environment).expect("first publish");
+    assert_eq!(outcome.status, Status::Published);
+    let live = current_generation(&paths.site_dir);
+    std::fs::write(
+        paths.transaction_state_dir.join("promoted-generation"),
+        "20000101T000000Z-stale\n",
+    )
+    .expect("stale pointer");
+
+    let tagged = Request::Publish {
+        request: PublishRequest::Oci(OciSource::Layout {
+            dir: layout().to_string_lossy().into_owned(),
+            repository: REPOSITORY.to_string(),
+            tag: Some("next".to_string()),
+        }),
+        options: Options::default(),
+    };
+    let second = stuff::publish::run(tagged, &environment).expect("publish behind live");
+    assert_eq!(second.status, Status::Published);
+    assert_ne!(current_generation(&paths.site_dir), live);
+}
+
+fn blob_requests(fake: &FakeS3, from: usize, method: &str) -> usize {
+    fake.requests()[from..]
+        .iter()
+        .filter(|r| r.method == method && r.path.starts_with(&format!("/{BLOB_BUCKET}/")) && r.path.contains("/sha256/"))
+        .count()
+}
+
+fn tagged(tag: &str) -> Request {
+    Request::Publish {
+        request: PublishRequest::Oci(OciSource::Layout {
+            dir: layout().to_string_lossy().into_owned(),
+            repository: REPOSITORY.to_string(),
+            tag: Some(tag.to_string()),
+        }),
+        options: Options::default(),
+    }
+}
+
+fn blob_keys(fake: &FakeS3) -> Vec<String> {
+    let mut keys: Vec<String> = fake
+        .state()
+        .into_iter()
+        .filter(|object| object.bucket == BLOB_BUCKET)
+        .map(|object| object.key)
+        .collect();
+    keys.sort();
+    keys
+}
+
+fn delete_blob(fake: &FakeS3, key: &str) {
+    let response = client(fake)
+        .request(stuff::publish::r2::RawRequest {
+            method: "DELETE",
+            bucket: BLOB_BUCKET,
+            key,
+            query: Vec::new(),
+            body: &[],
+            content_type: None,
+            extra_headers: Vec::new(),
+        })
+        .expect("delete blob");
+    assert!(response.status < 300, "delete {key}: {}", response.status);
+}
+
+fn forget_local_copy(paths: &OciPaths) {
+    std::fs::remove_dir_all(&paths.site_dir).expect("remove site");
+    std::fs::remove_dir_all(&paths.cache_dir).expect("remove cache");
+}
+
+#[test]
+fn existing_blobs_are_verified_from_the_inventory_without_being_downloaded() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let environment = environment(&fake, &home);
+    let paths = OciPaths::from_environment(&environment);
+
+    stuff::publish::run(request(false), &environment).expect("first publish");
+    let first = current_generation(&paths.site_dir);
+    let blobs = blob_keys(&fake);
+    assert_eq!(blobs.len(), 6, "{blobs:?}");
+    let inventory = |generation: &str| {
+        client(&fake)
+            .get_object(METADATA_BUCKET, &format!("generations/{generation}/blobs.json"))
+            .expect("blobs.json")
+    };
+    let first_inventory = inventory(&first);
+
+    // A machine with no local blobs at all adds a tag: the registry's six
+    // existing blobs must be checked, not read.
+    forget_local_copy(&paths);
+    let before = fake.requests().len();
+    let outcome = stuff::publish::run(tagged("next"), &environment).expect("publish a new tag");
+    assert_eq!(outcome.status, Status::Published);
+
+    assert_eq!(blob_requests(&fake, before, "GET"), 0, "existing blobs were downloaded");
+    assert_eq!(blob_requests(&fake, before, "PUT"), 0, "existing blobs were uploaded again");
+    assert_eq!(blob_keys(&fake), blobs);
+    let second = current_generation(&paths.site_dir);
+    assert_ne!(second, first);
+    assert_eq!(inventory(&second), first_inventory, "the new generation lost blobs from its inventory");
+
+    // The unchanged replay on that sparse machine downloads nothing either.
+    let before = fake.requests().len();
+    let replay = stuff::publish::run(tagged("next"), &environment).expect("replay");
+    assert_eq!(replay.status, Status::Unchanged);
+    assert_eq!(blob_requests(&fake, before, "GET"), 0);
+}
+
+#[test]
+fn an_existing_blob_of_the_wrong_size_fails_without_being_downloaded() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let environment = environment(&fake, &home);
+    let paths = OciPaths::from_environment(&environment);
+
+    stuff::publish::run(request(false), &environment).expect("first publish");
+    let key = blob_keys(&fake).remove(0);
+    forget_local_copy(&paths);
+    fake.seed(BLOB_BUCKET, &key, b"truncated", "application/octet-stream");
+
+    let before = fake.requests().len();
+    let error = stuff::publish::run(tagged("next"), &environment).expect_err("a wrong-sized blob fails");
+    assert_eq!(error.exit_code(), 4, "{error}");
+    assert!(error.to_string().contains("9 bytes"), "{error}");
+    assert_eq!(blob_requests(&fake, before, "GET"), 0);
+    assert!(!paths.site_dir.exists(), "a failed run left a site naming the live generation");
+}
+
+#[test]
+fn a_missing_existing_blob_fails_unless_a_valid_local_copy_can_replace_it() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let environment = environment(&fake, &home);
+    let paths = OciPaths::from_environment(&environment);
+
+    stuff::publish::run(request(false), &environment).expect("first publish");
+    let blobs = blob_keys(&fake);
+    let key = blobs[0].clone();
+
+    // With the cache, the lost blob is uploaded again by the next publication.
+    std::fs::remove_dir_all(&paths.site_dir).expect("remove site");
+    delete_blob(&fake, &key);
+    assert!(!blob_keys(&fake).contains(&key));
+    let before = fake.requests().len();
+    stuff::publish::run(tagged("next"), &environment).expect("publish restores the blob");
+    assert_eq!(blob_keys(&fake), blobs);
+    assert_eq!(blob_requests(&fake, before, "PUT"), 1);
+    assert_eq!(blob_requests(&fake, before, "GET"), 0);
+
+    // Without any local copy there is nothing to restore it from.
+    forget_local_copy(&paths);
+    delete_blob(&fake, &key);
+    let error = stuff::publish::run(tagged("later"), &environment).expect_err("an unrecoverable blob fails");
+    assert_eq!(error.exit_code(), 4, "{error}");
+    assert!(error.to_string().contains("missing from"), "{error}");
+    assert!(!paths.site_dir.exists());
 }

@@ -10,6 +10,7 @@ For the complete publication command reference and examples, run `stuff --help` 
 | Requirement | Use | Check |
 | --- | --- | --- |
 | Owner-only publishing service credentials | Authenticate the gateway and coordinator | `~/.config/stuff/credentials.json`, mode 600 |
+| Owner-only Alpine index signing key | Sign the mirror's Alpine repository indexes | `~/.config/stuff/alpine-signing-key.pem`, mode 600 |
 | Publication state | Extend the live registry instead of replacing it | A publish reads the live generation; local state is optional |
 | Python 3.11+ | Run the kept R2 maintenance scripts and the `mycrates` oracle | `python3 --version` |
 | Rust nightly | `cargo publish` for crates | `cargo --version` |
@@ -38,16 +39,18 @@ stuff publish npm --tarball joshuarli-ui-0.1.0.tgz
 
 stuff publish pypi six==1.16.0
 
+stuff publish pypi numpy==2.3.5 --built-wheel dist/numpy-2.3.5-cp315-cp315-musllinux_1_2_x86_64.whl
+
 stuff publish pypi --wheel dist/laputa_buildlib-0.1.0-py3-none-any.whl
 ```
 
-`stuff publish cargo` publishes the `-p` crates in the order given. Each crate's verification resolves a dependency on an earlier crate of the same run from the registry being published to, so list dependencies before their dependents; the mirror need not hold the new versions. A crate version already in that registry's index, including one a failed earlier run recorded locally but did not promote, is skipped, so rerunning the same command completes the remaining crates.
+`stuff publish cargo` publishes the `-p` crates in the order given. Each crate's verification resolves a dependency on an earlier crate of the same run from the registry being published to, so list dependencies before their dependents; the mirror need not hold the new versions. Cargo records that resolution in the dependent's packaged `Cargo.lock`; the publisher stores those entries with the crates.io source the packaged manifest declares, never the run's loopback index, so the archive is the same on every run. A crate version already in that registry's index, including one a failed earlier run recorded locally but did not promote, is skipped, so rerunning the same command completes the remaining crates.
 
 `--dry-run` stages the requested change without uploading or promoting. `stuff` prepares against the live generation rather than replacing it with a local subset. Validation and drop checks precede uploads; an upload failure can leave unactivated objects. Keep one publishing machine per registry, as described under conditional promotion below. PyPI acquisition can currently populate persistent wheel state during a dry run.
 
 Every writer of a registry holds one lock file: `$STUFF_STATE_HOME/<registry>/publish.lock` for `cargo`, `npm`, and `pypi`, and `$STUFF_STATE_HOME/oci/transaction/publish.lock` for OCI publish and rollback. `stuff lock-path BUCKET` prints it for any bucket in the configuration, including custom names and the OCI blob bucket; `stuff lock-path --registry NAME` prints it by registry. `r2-gc.py`, `r2-gc-blobs.py`, and `mypypi-container.sh` resolve their lock through it and fail on an unconfigured bucket, so the `stuff` on `PATH` (or `$STUFF`) must include `lock-path`; `make install` rebuilds it into `$PREFIX/bin` (default `~/.local/bin`).
 
-`stuff publish pypi` mirrors wheels for five targets: `linux-x86_64`, `linux-aarch64`, `linux-musl-x86_64`, `linux-musl-aarch64`, and `macos-arm64`. macOS is supported on Apple silicon only; `macos-x86_64` is retired and is never planned as a target. Wheels already on the mirror stay served and are carried forward into new generations unchanged. A publishing host whose live manifest records a retired target skips it when planning (unknown, never-retired targets still fail loudly), so a retired target needs no manifest surgery. The musl targets take `musllinux_1_0` through `musllinux_1_2` wheels only, so Alpine hosts install from the mirror; a package with no musllinux wheel and no source archive fails the publish, and one with only a source archive needs `--allow-sdist`. The publishing host's native target is `linux-musl-<arch>` when its Python interpreter links against musl, and `linux-<arch>` otherwise.
+`stuff publish pypi` mirrors wheels for five targets: `linux-x86_64`, `linux-aarch64`, `linux-musl-x86_64`, `linux-musl-aarch64`, and `macos-arm64`. macOS is supported on Apple silicon only; `macos-x86_64` is retired and is never planned as a target. Wheels already on the mirror stay served and are carried forward into new generations unchanged. A publishing host whose live manifest records a retired target skips it when planning (unknown, never-retired targets still fail loudly), so a retired target needs no manifest surgery. The musl targets take `musllinux_1_0` through `musllinux_1_2` wheels only, so Alpine hosts install from the mirror; a package with no musllinux wheel and no source archive fails the publish, one with only a source archive needs `--allow-sdist`, and a wheel built elsewhere is supplied with `--built-wheel` (see [Publish a built Python wheel](#publish-a-built-python-wheel)). A package whose upstream wheels are platform-specific by design is the exception: `PLATFORM_RESTRICTIONS` in `crates/stuff/src/publish/pypi.rs` records, with a reason, the targets such a package is resolved and published for (today the macOS-only MLX family: `mlx`, `mlx-metal`, `mlx-audio`), so it is neither resolved nor required on the other targets. A package that requires a restricted one needs its own row. The publishing host's native target is `linux-musl-<arch>` when its Python interpreter links against musl, and `linux-<arch>` otherwise.
 
 PyPI publication inspects foreign-target wheels statically and executes native-target installation/import checks. Use matching runners or `deploy/mypypi-container.sh` for foreign-platform execution checks; see [crates/mypypi/README.md](../crates/mypypi/README.md).
 
@@ -108,6 +111,30 @@ uv pip install --index-url https://pypi.17166969.xyz/current/simple/ laputa-buil
 ```
 
 A mirror publish resolves its specs against upstream PyPI, so a spec or dependency naming a first-party package fails to resolve there (exit 2) instead of using the hosted wheel.
+
+## Publish a built Python wheel
+
+Upstream PyPI sometimes has no wheel for a configured target: `numpy` 2.3.5 and `pydantic-core` 2.46.5 have no cp315 musllinux wheel. The python-build wheel lane builds one from the upstream sdist with the owned CPython 3.15 and toolchain and runs its own native-target execution check on the result. `stuff publish pypi SPEC --built-wheel PATH` then publishes that wheel as an ordinary mirrored wheel. It is neither `--allow-sdist`, which has `stuff` build from source, nor `--wheel`, which hosts first-party pure-Python wheels. `--built-wheel` repeats, may combine with `--allow-sdist`, and does not combine with `--wheel`.
+
+```sh
+stuff publish pypi numpy==2.3.5 \
+  --built-wheel dist/numpy-2.3.5-cp315-cp315-musllinux_1_2_x86_64.whl \
+  --built-wheel dist/numpy-2.3.5-cp315-cp315-musllinux_1_2_aarch64.whl --dry-run
+```
+
+Before anything resolves or uploads, each wheel must pass admission, and a failure exits 2:
+
+- `PATH` is a readable file with a `.whl` name that parses, and its package and version equal one requested `SPEC` exactly. A dependency, another version, or a source archive is refused; to supply a dependency's wheel, request the dependency as its own `SPEC`.
+- The wheel installs on at least one configured target by the tag rule the planner uses, after `PLATFORM_RESTRICTIONS`. A `manylinux` wheel, a `cp314` wheel, or a musllinux wheel for a macOS-only package fits none.
+
+A built wheel is used for the targets it fits. Those targets download no upstream wheel and build no source archive. Every other target resolves as before: an upstream wheel, `--allow-sdist`, or failure. Resolution still runs against upstream PyPI for the whole `SPEC` first, so it must resolve there.
+
+Validation is the mirror's: new native-target wheels are installed and imported inside the execution boundary, foreign-target wheels are inspected statically, and `stuff` runs no build backend for a built wheel. The wheel becomes a mirrored `manifest.json` row with no `first_party` key and no schema change, so later mirror publishes and `stuff republish pypi` carry it forward like any other row, and `stuff doctor` reads it the same way. Nothing re-derives a mirrored row from upstream.
+
+The built wheel lives in the staging selection only: it is never written to the persistent wheel cache, so a dry run does not add it to local state. A wheel filename names one set of bytes:
+
+- The same filename with different bytes than the wheel cache or the live generation holds exits 3.
+- Repeating the same command after a successful publish reports `unchanged` and promotes nothing.
 
 ## Publish the OCI registry
 
@@ -299,7 +326,14 @@ generation carries a deterministic `provenance.json` sidecar. The publishing
 machine first reconciles its local state with the live generation by adopting
 into a fresh directory and swapping it in, so a concurrent command never
 observes a half-rebuilt state; the previous directory is removed only after
-the swap. A failure before promotion leaves
+the swap. Reconciling never downloads the live generation's blobs: a blob
+the machine lacks is checked against one listing of `stuff-oci-blobs` for its
+key and for the size its manifest descriptor states, and the new generation
+still lists it in `blobs.json`. The publication uploads only blobs it adds;
+bytes it has locally keep full digest verification. A blob missing from the
+bucket is uploaded again from the local blob cache when a valid copy exists;
+otherwise, or when the stored size differs, the publication fails (exit 4)
+before anything is promoted. A failure before promotion leaves
 the previously promoted generation untouched; the report separates local
 preparation from remote promotion. The `stuff-oci-layout` and `--image`
 modes stay mutually exclusive with this one.
@@ -357,6 +391,35 @@ Each entry pins an upstream URL, an upstream SHA-256, and an optional keep list 
 Because bumping an artifact's pinned `version` removes the old row from `packages`, the shared drop guard treats a version bump as a removal: `stuff publish mirror` exits 3 and lists the dropped pins. Pass `--allow-drops` when the bump is intended — this is the one publish verb that accepts the flag; `stuff republish mirror` also rebuilds from the manifest (with `--allow-drops` like the other registries and `--manifest PATH` to use a non-default manifest), and `stuff rollback mirror GENERATION` restores a previous generation. The bucket is `stuff-mirror` (configurable as the `mirror` section in `config.json`, like `npm`), the publish is a normal transaction against it, and the Worker custom domain `mirror.17166969.xyz` serves it like the static registries. The OCI inventory mode is separate and unrelated: it re-hosts container images through `stuff publish oci --inventory`.
 
 The mirror's `catalog.json` carries the artifact manifest itself (`artifacts` with upstream URL and upstream SHA-256, `baseUrl`, `renderer`, `schemaVersion`, `registry: "mirror"`) alongside the standard `packages` list, so the drop guard only needs the packages section and `stuff doctor`, `stuff ls`, and `stuff render` all understand the mirror like any other registry: `stuff doctor --registry mirror --sample-artifacts` checks the immutable catalog, that `current/SHA256SUMS` lists the first artifact, and hashes that artifact against it.
+
+## Publish the Alpine repository
+
+The mirror generation also carries a signed Alpine package repository, so builds that pin
+`apk add name=version` keep working after Alpine deletes the revision they pin. `mirror/manifest.toml`
+names it with `alpine = "alpine.toml"`; `mirror/alpine.toml` pins every package by repository,
+architecture, name, version, source URL and SHA-256 ([format](../crates/mymirror/README.md#alpine-repository)).
+`stuff publish mirror`
+publishes it with the static artifacts as one generation, and the drop guard covers its package versions.
+
+Consumers add `https://mirror.17166969.xyz/current/alpine/v3.24/main` and `.../community` as apk
+repositories and install the stuff public key, `mirror/keys/stuff-078fd572.rsa.pub`, into
+`/etc/apk/keys/stuff-078fd572.rsa.pub`. The generation publishes the same key at
+`current/alpine/keys/stuff-078fd572.rsa.pub`; consumers pin its SHA-256 rather than trusting the
+download. apk then verifies each index signature and each package against its index entry, with no
+`--allow-untrusted` and no Alpine key required. [Pinned Alpine packages](fleet.md#pinned-alpine-packages)
+shows the consumer pattern and how `repomod deps apks --write` fills `mirror/alpine.toml`.
+
+The private key is a publishing secret like the service credentials. `stuff publish mirror` reads it
+from `alpine-signing-key.pem` in the configuration directory (`${STUFF_CONFIG_HOME:-$XDG_CONFIG_HOME/stuff}`)
+or from the file `STUFF_ALPINE_SIGNING_KEY` names, and refuses to publish, dry runs included, when the
+file is missing, readable by anyone but its owner, or not the private half of the committed public
+key. Never commit it; back it up with the credential file. Losing it means a key rotation.
+
+To rotate the key, generate a pair with
+`cargo run -p mymirror --example alpine-keygen -- ~/.config/stuff/alpine-signing-key.pem mirror/keys`
+(it refuses to overwrite an existing private key, so move the old one aside first), point `key` in
+`mirror/alpine.toml` at the new public key file, publish, and move consumers to the new key name and
+digest. Remove the old public key file once no consumer installs it.
 
 ## Republish without new packages
 
@@ -586,7 +649,7 @@ coordinator check is skipped for maintenance credentials, so that mode cannot pa
 `stuff preflight registry-read --json` fetches and validates the Cargo, npm, PyPI and OCI
 public catalogs at their configured registry origins. It reports `evidence.public_read`; all four
 catalogs must identify the expected registry for the command to pass. The `STUFF_*_BASE` environment variables select remote origins; local files are never used.
-The mirror operation also verifies pinned `uv`, the native execution boundary and the native
+The mirror operation also verifies the configured CPython minor version, pinned `uv`, the native execution boundary and the native
 repair tool using the same checks as the publisher. These host checks do not validate a particular
 package or ensure its acquisition and publication will succeed.
 

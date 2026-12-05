@@ -4,6 +4,8 @@ use super::wirejson::{compact, json_string};
 use super::{input, Rejection};
 
 pub const CRATES_IO_INDEX: &str = "https://github.com/rust-lang/crates.io-index";
+/// The source a `Cargo.lock` entry names for a crates.io package.
+pub const CRATES_IO_SOURCE: &str = "registry+https://github.com/rust-lang/crates.io-index";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Features(Vec<(String, Vec<String>)>);

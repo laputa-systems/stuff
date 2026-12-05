@@ -72,7 +72,7 @@ impl Upstream {
 }
 
 impl Exchange for Upstream {
-    fn fetch(&self, url: &stuff_url::Url) -> Result<FetchedResponse> {
+    fn fetch(&self, url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
         self.requests.lock().unwrap().push(url.to_string());
         let body = if url.as_str() == HOSTED_TARBALL_URL {
             self.tarball.clone()

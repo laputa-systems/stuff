@@ -111,6 +111,7 @@ impl PypiSpec {
 pub struct PypiPublish {
     pub specs: Vec<PypiSpec>,
     pub allow_sdist: bool,
+    pub built_wheels: Vec<std::path::PathBuf>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -388,9 +389,11 @@ pub fn help_text(command: &str) -> Option<String> {
             "    re-hosts the static upstream artifacts ~/usr downloads as <id>.zip\n",
             "    --manifest reads the static artifact manifest (default mirror/manifest.toml)\n",
             "    --allow-drops replaces pinned artifact versions, which the drop guard counts as removals\n",
-            "  stuff publish pypi (SPEC [SPEC...] [--allow-sdist] | --wheel PATH [--wheel PATH...])\n",
-            "    [--dry-run] [--json] [--verbose]\n",
+            "  stuff publish pypi (SPEC [SPEC...] [--allow-sdist] [--built-wheel PATH...] |\n",
+            "    --wheel PATH [--wheel PATH...]) [--dry-run] [--json] [--verbose]\n",
             "    SPEC is name==version\n",
+            "    --built-wheel supplies a mirrored wheel built from the sdist of a requested SPEC, for a\n",
+            "    target upstream has no wheel for; it does not combine with --wheel\n",
             "    --wheel publishes first-party pure-Python (none-any) wheels built by uv build or pip wheel\n",
             "  stuff publish oci (--image REPO=REF [--image REPO=REF...] |\n",
             "    --layout DIR --repository NAME [--tag TAG] |\n",

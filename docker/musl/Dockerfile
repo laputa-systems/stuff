@@ -1,23 +1,26 @@
 ARG BASE_IMAGE=alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
-FROM oci.17166969.xyz/owned-tools@sha256:1a023331b62335ec0929d75f884501d4dd67c6a5f50e75dc731acfdacd75cdfe AS tools
+ARG MUSL_TOOLCHAIN_IMAGE=ghcr.io/joshuarli/musl-toolchain@sha256:38625d7a9d0fdba8721e580bea01247719f06aa121c6d126f449f68ba330b607
+FROM oci.17166969.xyz/owned-tools@sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e AS tools
 FROM ${BASE_IMAGE} AS upstream
+ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
 FROM upstream AS package-build
 COPY --from=tools /opt/laputa /opt/laputa
 ENV PATH="/opt/laputa/bin:$PATH" CC=clang LD=/opt/laputa/bin/ld.lld AR=llvm-ar RANLIB=llvm-ranlib NM=llvm-nm LDFLAGS=-fuse-ld=lld
-RUN apk add --no-cache acl-dev=2.3.2-r1 \
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    acl-dev=2.3.2-r1 \
     attr-dev=2.5.2-r2 \
     bash=5.3.9-r1 \
     brotli-dev=1.2.1-r0 \
     c-ares-dev=1.34.9-r0 \
     coreutils=9.11-r0 \
-    gnutls-dev=3.8.14-r0 \
     libidn2-dev=2.3.8-r0 \
+    libgcc=15.2.0-r5 \
     libpsl-dev=0.21.5-r3 \
     linux-headers=7.0.0-r1 \
     lua5.3=5.3.6-r6 \
     make=4.4.1-r4 \
-    mbedtls3-dev=3.6.8-r0 \
-    mbedtls3-utils=3.6.8-r0 \
     musl-dev=1.2.6-r3 \
     nghttp2-dev=1.70.0-r0 \
     patch=2.8.1-r0 \
@@ -28,17 +31,102 @@ RUN apk add --no-cache acl-dev=2.3.2-r1 \
     xz=5.8.4-r0 \
     zlib-dev=1.4-r0 \
     zstd-dev=1.6.0-r1
+RUN ln -s libgcc_s.so.1 /usr/lib/libgcc_s.so \
+    && llvm-ar rcs /usr/lib/libutil.a
 WORKDIR /src
 
-FROM package-build AS build-apk
-ADD --checksum=sha256:e211db985c45514e61cead682b15fe0f5a4e274024d54cdf5eb5c890c975c8fd https://codeload.github.com/laputa-systems/apk-tools/tar.gz/38400c372a41a3529ed6729e9e2a3882c17bfecf /source.tar
+FROM ghcr.io/joshuarli/musl-toolchain@sha256:38625d7a9d0fdba8721e580bea01247719f06aa121c6d126f449f68ba330b607 AS build-keygen
+ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
+ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
+ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
+ADD --checksum=sha256:793342e8239a26e62447728fbc47e1abdf6e2d94818a576c21a2f8267a67a20e https://codeload.github.com/laputa-systems/apk-tools/tar.gz/7b0d38a411f50a88bfbda76811760f70bfabd462 /apk-tools.tar.gz
+WORKDIR /src
+RUN mkdir /buildlib \
+    && tar -xf /buildlib.tar.gz -C /buildlib --strip-components=1 \
+    && tar -xf /apk-tools.tar.gz --strip-components=1 \
+    && target="$(rustc --print host-tuple)" \
+    && bindir="$(PYTHONPATH=/buildlib/src python3 -m buildlib tools install kache --lock /tools.lock.json --cache /tools --target "$target")" \
+    && ln -s "$bindir" /opt/kache \
+    && cd graviola-bridge \
+    && RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold" cargo build --locked --release --target "$target" --bin apk-graviola-keygen -j1 \
+    && install -m755 "target/$target/release/apk-graviola-keygen" /apk-graviola-keygen
+
+FROM build-keygen AS build-apk
+ARG TARGETARCH
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    linux-headers=7.0.0-r1 lua5.3=5.3.6-r6 pkgconf=2.5.1-r0 zlib-dev=1.4-r0 zstd-dev=1.6.0-r1
+RUN case "$TARGETARCH" in \
+        amd64) target=x86_64-unknown-linux-musl; sum=b6e6dd2d31f360d5776211a1fe78fc8ca8b3ca1d720d438d7b2cbd14a39b539f ;; \
+        arm64) target=aarch64-unknown-linux-musl; sum=62b14031f6c4be4a03535cb9d01c6727b31407ba0c3a5697b043ea965f90dba4 ;; \
+        *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL -o /gluon.tar.xz "https://github.com/laputa-systems/gluon/releases/download/release-963a77c211ac118fb8ba75ba58fc66db94153b27/gluon-$target.tar.xz" \
+    && echo "$sum  /gluon.tar.xz" | sha256sum -c - \
+    && tar -xJf /gluon.tar.xz -C /usr/local/bin meson ninja \
+    && rm /gluon.tar.xz
+ENV PATH="/usr/local/bin:$PATH" RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold"
+WORKDIR /apk-src
+COPY --from=build-keygen /apk-tools.tar.gz /source.tar
 COPY build-apk.sh /build.sh
 RUN sh /build.sh
 
+FROM ${MUSL_TOOLCHAIN_IMAGE} AS build-rustls
+ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    patch=2.8.1-r0
+ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
+ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
+RUN mkdir /buildlib \
+    && tar -xf /buildlib.tar.gz -C /buildlib --strip-components=1 \
+    && target="$(rustc --print host-tuple)" \
+    && bindir="$(PYTHONPATH=/buildlib/src python3 -m buildlib tools install kache --lock /tools.lock.json --cache /tools --target "$target")" \
+    && ln -s "$bindir" /opt/kache
+ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold" CARGO_BUILD_JOBS=1
+ADD --checksum=sha256:5caaf00113ba0819fba5a07cb6d68dee02c836f55a99789500939239c9953e5d https://static.crates.io/crates/rustls-ffi/rustls-ffi-0.15.7.crate /rustls-ffi.crate
+COPY rustls/ /rustls-patches/
+COPY build-rustls.sh /build-rustls.sh
+RUN sh /build-rustls.sh
+
 FROM package-build AS build-curl
+COPY --from=build-rustls /out /usr
+COPY rustls/test-graviola-sha256.c /test-graviola-sha256.c
+RUN pkg-config --libs rustls > /rustls-link-flags \
+    && xargs clang /test-graviola-sha256.c -o /test-graviola-sha256 < /rustls-link-flags \
+    && /test-graviola-sha256
+ARG CURL_COMMIT=97b0ea35e8c5b88702a62d343b3569a30193f350
 ADD --checksum=sha256:8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5 https://curl.se/download/curl-8.23.0.tar.xz /source.tar
+COPY curl/patches.sha256 /curl/patches.sha256
+COPY curl/0001-rustls-capath.patch /curl/0001-rustls-capath.patch
+COPY curl/0002-rustls-capath-parse-errors.patch /curl/0002-rustls-capath-parse-errors.patch
+COPY curl/0003-rustls-public-key-pins.patch /curl/0003-rustls-public-key-pins.patch
+COPY curl/0004-rustls-session-cache.patch /curl/0004-rustls-session-cache.patch
+COPY curl/0005-rustls-graviola-streaming-sha256.patch /curl/0005-rustls-graviola-streaming-sha256.patch
+ENV CURL_COMMIT=${CURL_COMMIT}
 COPY build-curl.sh /build.sh
 RUN sh /build.sh
+
+FROM oci.17166969.xyz/owned-tools@sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e AS graviola-python
+
+FROM build-curl AS verify-curl-private
+COPY --from=graviola-python /opt/laputa/cpython /opt/laputa/cpython
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    ca-certificates-bundle=20261020-r0 git=2.54.1-r0
+ENV LD_LIBRARY_PATH=/install/usr/lib
+COPY verify-curl.sh /verify-curl.sh
+COPY verify-curl-server.py /verify-curl-server.py
+COPY tls-fixtures/ /tls-fixtures/
+RUN --network=none sh /verify-curl.sh
+
+FROM verify-curl-private AS verify-curl-tls
+RUN /install/usr/bin/curl --fail --silent --show-error --proto '=https' --tlsv1.2 https://github.com/laputa-systems/graviola >/dev/null \
+    && /usr/bin/git ls-remote --exit-code https://github.com/laputa-systems/graviola.git refs/heads/laputa/main >/dev/null \
+    && { status=0; /install/usr/bin/curl --silent --show-error https://self-signed.badssl.com/ >/dev/null || status=$?; test "$status" -eq 60; }
 
 FROM package-build AS build-coreutils
 ADD --checksum=sha256:394024eda0a5955217ceda9cd1201e65dc8fa3aa29c2951135a49521d57c3cc3 https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz /source.tar
@@ -48,20 +136,32 @@ COPY build-coreutils.sh /build.sh
 RUN sh /build.sh
 
 FROM package-build AS build-wget
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    autoconf=2.73-r0 autoconf-archive=2024.10.16-r1 automake=1.18.1-r1 gettext-dev=1.0-r0 gpgme-dev=2.3.1-r0
+COPY --from=build-rustls /out /usr
+COPY --from=build-curl /install/usr /usr
+COPY --from=graviola-python /opt/laputa/cpython /opt/laputa/cpython
+ENV PATH="/opt/laputa/cpython/bin:$PATH"
 ADD --checksum=sha256:766e48423e79359ea31e41db9e5c289675947a7fcf2efdcedb726ac9d0da3784 https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz /source.tar
+COPY wget/0001-graviola-transport.patch /wget.patch
+COPY wget/patches.sha256 /patches.sha256
 COPY build-wget.sh /build.sh
-RUN sh /build.sh
+RUN --network=none sh /build.sh
 
 FROM package-build AS assemble
+COPY --from=build-keygen /apk-graviola-keygen /usr/local/bin/apk-graviola-keygen
 COPY --from=upstream / /target/
 COPY --from=build-apk /out /packages/apk
-COPY --from=build-curl /out /packages/libcurl
+COPY --from=verify-curl-private /out /packages/libcurl
 COPY --from=build-coreutils /out /packages/coreutils
 COPY --from=build-wget /out /packages/wget
 COPY assemble-root.sh /assemble-root.sh
 RUN sh /assemble-root.sh
 
 FROM scratch AS alpine
+ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
 COPY --from=assemble /target/ /
 CMD ["/bin/sh"]
 
@@ -83,6 +183,8 @@ ARG RUSTUP_X86_64_SHA256=331228566cc931f32cd684f9bebc5956a5e5d7394c8d5de595f196a
 ARG RUSTUP_AARCH64_SHA256=1ddf36182ac5d1782dbeefcb9bea7f5f9412d88f4a0d5047b1564a223624e8c6
 
 RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
     bash=5.3.9-r1 \
     binutils=2.45.1-r1 \
     ca-certificates-bundle=20261020-r0 \
@@ -95,7 +197,8 @@ RUN apk add --no-cache \
     pax-utils=1.3.9-r1 \
     tar=1.35-r5 \
     tzdata=2026f-r0 \
-    xz=5.8.4-r0
+    xz=5.8.4-r0 \
+    zlib=1.4-r0
 
 COPY --from=tools /opt/laputa/cpython /opt/laputa/cpython
 RUN ln -s /opt/laputa/cpython/bin/python3 /usr/bin/python3
@@ -216,44 +319,91 @@ RUN mkdir /buildlib \
     && target="$(rustc --print host-tuple)" \
     && bindir="$(PYTHONPATH=/buildlib/src python3 -m buildlib tools install kache --lock /tools.lock.json --cache /tools --target "$target")" \
     && ln -s "$bindir" /opt/kache
-ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold"
+ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold" CARGO_BUILD_JOBS=1
 WORKDIR /build
 
 FROM rust-build AS build-rustup
-ADD --checksum=sha256:00f79a02275fd0252be6928d7a44f96bfba706a0cc47a0c85557aa4a875d1181 https://codeload.github.com/rust-lang/rustup/tar.gz/refs/tags/${RUSTUP_VERSION} /rustup.tar.gz
+ARG RUSTUP_SOURCE_REV=c162cc6c769c10a16ecd1d803de378bc614a1acf
+ADD --checksum=sha256:19e2a5c89601ca0b4ebecbfbef1f102015ef42f9ad727943d670f9d887709ff8 https://codeload.github.com/laputa-systems/rustup/tar.gz/${RUSTUP_SOURCE_REV} /rustup.tar.gz
 RUN tar -xf /rustup.tar.gz --strip-components=1 \
+    && git init -q \
+    && git fetch --depth 2 https://github.com/laputa-systems/rustup.git "$RUSTUP_SOURCE_REV" "refs/tags/$RUSTUP_VERSION:refs/tags/$RUSTUP_VERSION" \
+    && git reset --mixed FETCH_HEAD \
+    && actual_rev="$(git rev-parse HEAD)" \
+    && test "$actual_rev" = "$RUSTUP_SOURCE_REV" \
+    && git merge-base --is-ancestor "$RUSTUP_VERSION" HEAD \
+    && git diff --quiet \
+    && untracked="$(git ls-files --others)" \
+    && test -z "$untracked" \
     && target="$(rustc --print host-tuple)" \
     && cargo build --locked --release --bin rustup-init --target "$target" \
-           --no-default-features --features reqwest-rustls-tls,no-self-update \
+           --no-default-features --features reqwest-rustls-graviola,no-self-update \
     && install -Dm755 "target/$target/release/rustup-init" /out/rustup-init
 
-FROM rust-build AS build-cargo
+FROM build-rustls AS build-graviola-native
+ARG LIBSSH2_COMMIT=891fed4e00b47940f63b9703dc715cab315aa3f4
+ARG LIBGIT2_COMMIT=2d3712b1645f20bf50ea5bb03b4f07679bc5ef05
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    pkgconf=2.5.1-r0 zlib-dev=1.4-r0
+COPY --from=graviola-python /opt/laputa/cmake /opt/cmake
+ENV PATH="/opt/cmake/bin:$PATH" \
+    PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/local/lib/pkgconfig
+ADD --checksum=sha256:6bff80327c89ecd68990c34150dbcb388afaa2191938e18be0e2d5eddf0bae1f https://codeload.github.com/laputa-systems/libssh2/tar.gz/${LIBSSH2_COMMIT} /libssh2.tar.gz
+ADD --checksum=sha256:5dcb3b9604cf326ae46f395ec4f5fa2b7dafaa3eddcdff896fa63344a778fb01 https://codeload.github.com/laputa-systems/libgit2/tar.gz/${LIBGIT2_COMMIT} /libgit2.tar.gz
+COPY --from=build-rustls /out /usr
+COPY build-graviola-native.sh /build-graviola-native.sh
+RUN sh /build-graviola-native.sh
+
+FROM scratch AS graviola-native-artifacts
+COPY --from=build-graviola-native /out/usr /usr
+COPY --from=build-graviola-native /out/usr/local /usr/local
+
+FROM build-graviola-native AS build-cargo
 ARG CARGO_COMMIT=c07ac2c4d12237effc4b94f4543769b421790045
 ARG CARGO_SOURCE_SHA256=3d44903b4663b6e908cce764796b13414d09d57b51353d3cf66ff955e59afdb4
 ADD --checksum=sha256:${CARGO_SOURCE_SHA256} https://codeload.github.com/rust-lang/cargo/tar.gz/${CARGO_COMMIT} /cargo.tar.gz
-RUN apk add --no-cache aws-lc=5.0.0-r3 \
-    aws-lc-dev=5.0.0-r3 \
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
     brotli-dev=1.2.1-r0 \
     c-ares-dev=1.34.9-r0 \
     libidn2-dev=2.3.8-r0 \
     libpsl-dev=0.21.5-r3 \
     nghttp2-dev=1.70.0-r0 \
+    patch=2.8.1-r0 \
     pkgconf=2.5.1-r0 \
     rust-bindgen=0.72.1-r1 \
     zlib-dev=1.4-r0 \
     zstd-dev=1.6.0-r1
+RUN mkdir -p /cargo-source
+ADD --checksum=sha256:1f1f6fe01327a2f7a1d6ee519c14651f79530aa4d64e870f4cf672efe697bea5 https://static.crates.io/crates/git2-curl/git2-curl-0.22.0.crate /cargo-source/git2-curl.crate
+ADD --checksum=sha256:23c7391e4b9f4ffab1a624223cc1d7385ff9a678f490768add717de7ea2f4d89 https://static.crates.io/crates/libgit2-sys/libgit2-sys-0.18.7%2B1.9.6.crate /cargo-source/libgit2-sys.crate
+ADD --checksum=sha256:94fa81ffb1fc35af08b31f0c65f2f68123f517acb234192b1ce23b92747fa0ce https://codeload.github.com/laputa-systems/ssh2-rs/tar.gz/a28a636341453f76fec15439a3fd4af887998899 /cargo-source/ssh2-rs.tar.gz
 COPY --from=build-curl /install/usr/include/curl /usr/include/curl
 COPY --from=build-curl /install/usr/lib/pkgconfig/libcurl.pc /usr/lib/pkgconfig/libcurl.pc
 COPY --from=build-curl /install/usr/bin/curl-config /usr/bin/curl-config
+COPY --from=build-curl /out/usr/lib /usr/lib
+COPY --from=build-rustls /out /usr
+COPY --from=build-graviola-native /out/usr /usr
+COPY --from=build-graviola-native /out/usr/local /usr/local
+COPY cargo/patches /cargo-manifest-patches
+COPY cargo/0001-native-graviola-backends.patch /cargo-manifest-patches/0001-native-graviola-backends.patch
 COPY build-cargo.sh /build-cargo.sh
 RUN sh /build-cargo.sh
+
+FROM scratch AS cargo-artifacts
+COPY --from=build-cargo /out/cargo /cargo
+COPY --from=build-cargo /out/rebuilt-version /rebuilt-version
+COPY --from=build-cargo /out/cargo-runtime-libraries /cargo-runtime-libraries
 
 FROM bootstrap-rust AS release-toolchain
 RUN --mount=from=build-cargo,source=/out/cargo,target=/new-cargo \
     destination="$(rustup which cargo)" && install -m755 /new-cargo "$destination"
 
 FROM native-toolchain
-RUN apk add --no-cache aws-lc=5.0.0-r3
+COPY --from=build-curl /out/usr/lib /usr/lib
 COPY --from=release-toolchain /root/.rustup /root/.rustup
 RUN --mount=from=build-rustup,source=/out/rustup-init,target=/tmp/rustup-init \
     /tmp/rustup-init -y --no-modify-path --default-toolchain none \

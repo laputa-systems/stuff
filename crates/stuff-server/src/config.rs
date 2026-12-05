@@ -24,6 +24,7 @@ impl Config {
     }
 
     pub fn match_route(&self, path: &str) -> Option<(&Route, String)> {
+        let path = path.split('?').next().unwrap_or("");
         let mut best: Option<(&Route, String)> = None;
         for route in &self.routes {
             let rest = if route.prefix.is_empty() {
@@ -81,6 +82,9 @@ mod tests {
         assert_eq!(r.prefix, "");
         assert_eq!(rest, "/other/y");
         let (r, rest) = c.match_route("/mirror").unwrap();
+        assert_eq!(r.prefix, "mirror");
+        assert_eq!(rest, "/");
+        let (r, rest) = c.match_route("/mirror?x=1").unwrap();
         assert_eq!(r.prefix, "mirror");
         assert_eq!(rest, "/");
     }

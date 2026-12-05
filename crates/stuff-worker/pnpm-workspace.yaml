@@ -14,3 +14,10 @@ minimumReleaseAgeExclude:
   - '@laputa-systems/ui-dashboard@0.11.3'
 patchedDependencies:
   miniflare@5.20261110.1-beta: patches/miniflare@5.20261110.1-beta.patch
+supportedArchitectures:
+  os:
+    - darwin
+    - linux
+  cpu:
+    - x64
+    - arm64

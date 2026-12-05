@@ -20,17 +20,15 @@ manifests, and the generation set, and aborts if any of them changed.
 import argparse
 from contextlib import nullcontext
 from publication_service import configured, registry_for_bucket, PublicationError
-import importlib.util
 import json
 import os
-import pathlib
 import re
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from r2_common import cf_command, fail, publish_lock, s3_list_meta, s3_ready
+from r2_common import cf_command, fail, list_page, load_sibling, publish_lock, s3_list_meta, s3_ready
 
 BLOB_PREFIX = "sha256/"
 BLOB_KEY = re.compile(r"sha256/[0-9a-f]{64}")
@@ -43,11 +41,7 @@ RETRYABLE = {429, 500, 502, 503, 504}
 
 
 def load_gc():
-    path = pathlib.Path(__file__).with_name("r2-gc.py")
-    spec = importlib.util.spec_from_file_location("r2_gc", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return load_sibling("r2_gc", "r2-gc.py")
 
 
 def parse_args(argv):
@@ -63,7 +57,7 @@ def parse_args(argv):
 
 
 def local_list(bucket):
-    page = int(os.environ.get("R2_LIST_PAGE", "1000"))
+    page = list_page()
     objects = {}
     after = None
     seen = set()

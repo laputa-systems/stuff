@@ -28,23 +28,23 @@
       "assets": {
         "aarch64-apple-darwin": {
           "name": "cpython-3.15.1-aarch64-apple-darwin.tar.xz",
-          "sha256": "0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3",
-          "size": 7383484
+          "sha256": "1afacadb4e010e824a78cbe6fa289f84ec0ffdffef228d5234a1704cbfc706f1",
+          "size": 7363232
         },
         "aarch64-unknown-linux-musl": {
           "name": "cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
-          "sha256": "65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68",
-          "size": 8423892
+          "sha256": "440a1906b979b16eff521811d77f54f146ff427d1e1f8c99497a73d8f4a0f94d",
+          "size": 8403972
         },
         "x86_64-unknown-linux-musl": {
           "name": "cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
-          "sha256": "ee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758",
-          "size": 9315228
+          "sha256": "cd45df116216a278a3a3e9cbb3e5f3be21f90dc8834729800fe9846d7b920c52",
+          "size": 9298056
         }
       },
       "product": "cpython",
       "repository": "laputa-systems/python-build",
-      "tag": "release-fdb098969e501918275485685ef4298b4c9fb8e3",
+      "tag": "release-eba18a204a0a33a6470be0469390eb7ff3583eeb",
       "version": "3.15.1"
     },
     "fd": {
@@ -97,23 +97,23 @@
       "assets": {
         "aarch64-apple-darwin": {
           "name": "git-2.56.0-aarch64-apple-darwin.tar.xz",
-          "sha256": "3ec1ff15a0ef5666d4998689ec7826f6c9fe5a4bcd70df51215fbeddb0547dc0",
-          "size": 2112704
+          "sha256": "6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26",
+          "size": 3104780
         },
         "aarch64-unknown-linux-musl": {
           "name": "git-2.56.0-aarch64-unknown-linux-musl.tar.xz",
-          "sha256": "a8e0a87e19279e305213fcc2abbbfbaf413decfc3077e8aa1191a66c0aeac88c",
-          "size": 2655068
+          "sha256": "eee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b",
+          "size": 3767444
         },
         "x86_64-unknown-linux-musl": {
           "name": "git-2.56.0-x86_64-unknown-linux-musl.tar.xz",
-          "sha256": "ff70781276799649fb691e195264197bb17b2255ac4b0977ce6b2a33ed8982e4",
-          "size": 3051512
+          "sha256": "7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0",
+          "size": 4289732
         }
       },
       "product": "git",
       "repository": "laputa-systems/git-build",
-      "tag": "release-de7a318531a35ad7bca91afcb54b7963780eb931",
+      "tag": "release-3211f58f3c8a4128570080a811b9e1167eeffcfd",
       "version": "2.56.0"
     },
     "gluon": {
@@ -162,6 +162,52 @@
       "tag": "release-477b0407d558e61531336f9ac5040d200cf5d728",
       "version": ""
     },
+    "kache": {
+      "assets": {
+        "aarch64-apple-darwin": {
+          "name": "kache-aarch64-apple-darwin.tar.xz",
+          "sha256": "cabc67be98ef7a5fdfd513f5e5bc3ce196f5e8cc4e3ce6856cde9d75a8897210",
+          "size": 304472
+        },
+        "aarch64-unknown-linux-musl": {
+          "name": "kache-aarch64-unknown-linux-musl-static.tar.xz",
+          "sha256": "c9874d455a3661c66340ece45e9aa3d18dc293a6c977a910fafab82701a491d8",
+          "size": 366620
+        },
+        "x86_64-unknown-linux-musl": {
+          "name": "kache-x86_64-unknown-linux-musl-static.tar.xz",
+          "sha256": "1528fa01bbd0f452e65eb1daab35d33e7f0d9f76f99c76929ce54a1790884d5a",
+          "size": 413200
+        }
+      },
+      "product": "kache",
+      "repository": "joshuarli/kache",
+      "tag": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+      "version": ""
+    },
+    "kache-engine": {
+      "assets": {
+        "aarch64-apple-darwin": {
+          "name": "kache-engine-aarch64-apple-darwin.tar.xz",
+          "sha256": "f03885951badcfabd344c24bcda42d7134a4c5dc3d649f852d6713a53a6489ed",
+          "size": 2878124
+        },
+        "aarch64-unknown-linux-musl": {
+          "name": "kache-engine-aarch64-unknown-linux-musl-static.tar.xz",
+          "sha256": "ae4fa665190b293d010acd57963b21becc81241eca793bf3fe2ea1b407069157",
+          "size": 3128040
+        },
+        "x86_64-unknown-linux-musl": {
+          "name": "kache-engine-x86_64-unknown-linux-musl-static.tar.xz",
+          "sha256": "ababd15be992018e19dffae38ae8b5a522f70bfd39b3ffbfe093fdf7307ae2f5",
+          "size": 3673936
+        }
+      },
+      "product": "kache-engine",
+      "repository": "joshuarli/kache",
+      "tag": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+      "version": ""
+    },
     "llvm": {
       "assets": {
         "aarch64-unknown-linux-musl": {
@@ -198,6 +244,29 @@
       "tag": "mold-musl-3.0.0-5d3f385",
       "version": "3.0.0"
     },
+    "oxish": {
+      "assets": {
+        "aarch64-apple-darwin": {
+          "name": "oxish-0.2.0-aarch64-apple-darwin.tar.xz",
+          "sha256": "707b8c93729bab3f5eec198f8cd35b4cff799d9a458d34837155cadcaa26a62e",
+          "size": 1380720
+        },
+        "aarch64-unknown-linux-musl": {
+          "name": "oxish-0.2.0-aarch64-unknown-linux-musl.tar.xz",
+          "sha256": "92dc59b200d24acf25292180a0c012e81ad774b13a96ed0d7c6fc347ac0c0521",
+          "size": 1575384
+        },
+        "x86_64-unknown-linux-musl": {
+          "name": "oxish-0.2.0-x86_64-unknown-linux-musl.tar.xz",
+          "sha256": "1b901602d34d71d9d04b598341a9a6eb5df2311b77ac62b261efb93390d659cb",
+          "size": 1793076
+        }
+      },
+      "product": "oxish",
+      "repository": "laputa-systems/ssh-build",
+      "tag": "release-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a",
+      "version": "0.2.0"
+    },
     "rg": {
       "assets": {
         "aarch64-apple-darwin": {
@@ -220,6 +289,29 @@
       "repository": "laputa-systems/rg",
       "tag": "release-ce347a1b5fe381a17d5bee20d594713263073450",
       "version": ""
+    },
+    "ssh": {
+      "assets": {
+        "aarch64-apple-darwin": {
+          "name": "ssh-10.6p1-aarch64-apple-darwin.tar.xz",
+          "sha256": "fc56c02e62cda1a4dee2c8caad1b803c3cd9af8be484d5dc3dae8986fe7e7394",
+          "size": 514144
+        },
+        "aarch64-unknown-linux-musl": {
+          "name": "ssh-10.6p1-aarch64-unknown-linux-musl.tar.xz",
+          "sha256": "c5b2c0276081b6090369d8d439ae4b014520fa9354970aeb1963a9393bc878e5",
+          "size": 689412
+        },
+        "x86_64-unknown-linux-musl": {
+          "name": "ssh-10.6p1-x86_64-unknown-linux-musl.tar.xz",
+          "sha256": "ad09afefb9962a70d133fb16c38eb386fc217b3c981160769ac57f8d82de0b10",
+          "size": 747908
+        }
+      },
+      "product": "ssh",
+      "repository": "laputa-systems/ssh-build",
+      "tag": "release-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a",
+      "version": "10.6p1"
     }
   }
 }

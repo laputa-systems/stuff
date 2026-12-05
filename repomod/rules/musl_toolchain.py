@@ -17,7 +17,7 @@ from typing import Any, cast
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
-from repomod import fs_index, owned_tools_image, paths
+from repomod import alpine_repository, fs_index, owned_tools_image, paths
 from repomod.io import read_json_object
 from repomod.rules.binary_release import _release_kind, has_binary_release_contract
 from repomod.rules.workflows import read_workflow_sources
@@ -1213,6 +1213,13 @@ def _package_finding(
     return None, expected
 
 
+def _approved_repository(url: str) -> bool:
+    try:
+        return url in alpine_repository.current().repository_urls
+    except ValueError:
+        return False
+
+
 def _analyze_dockerfile(
     repository: Repository,
     lock: MuslToolchain,
@@ -1275,6 +1282,7 @@ def _analyze_dockerfile(
                     line.line,
                 )
                 for repository_url in command.repositories
+                if not _approved_repository(_expand(repository_url, arguments))
             )
             packages.extend((stage, package, line, run_match.end()) for package in command.packages)
         if _APK_URL.search(run_text) is not None:

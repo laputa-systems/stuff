@@ -124,7 +124,7 @@ pub struct FetchedResponse {
 }
 
 pub trait Exchange: Send + Sync {
-    fn fetch(&self, url: &stuff_url::Url) -> Result<FetchedResponse>;
+    fn fetch(&self, url: &stuff_url::Url, max_bytes: u64) -> Result<FetchedResponse>;
 }
 
 pub struct HttpsExchange {
@@ -147,7 +147,7 @@ impl Default for HttpsExchange {
 }
 
 impl Exchange for HttpsExchange {
-    fn fetch(&self, url: &stuff_url::Url) -> Result<FetchedResponse> {
+    fn fetch(&self, url: &stuff_url::Url, max_bytes: u64) -> Result<FetchedResponse> {
         let host = url.host_str().unwrap_or("").to_string();
         let _ = resolve_public_host(&host)?;
         let timeout = Duration::from_millis(limits::REQUEST_MILLISECONDS);
@@ -174,27 +174,45 @@ impl Exchange for HttpsExchange {
         if status != 200 {
             return Err(Error::Operation(format!("upstream returned HTTP {status} for {url}")));
         }
-        if let Some(raw) = resp.headers().get(http::header::CONTENT_LENGTH).and_then(|v| v.to_str().ok())
-            && (raw.is_empty() || !raw.bytes().all(|b| b.is_ascii_digit())) {
+        if let Some(raw) = resp.headers().get(http::header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()) {
+            if raw.is_empty() || !raw.bytes().all(|byte| byte.is_ascii_digit()) {
                 return Err(Error::Operation("upstream returned an invalid Content-Length".to_string()));
             }
+            let length = raw
+                .parse::<u64>()
+                .map_err(|_| Error::Operation("upstream returned an invalid Content-Length".to_string()))?;
+            if length > max_bytes {
+                return Err(Error::Limit(format!(
+                    "upstream response exceeds the {} limit",
+                    limits::format_bytes(max_bytes)
+                )));
+            }
+        }
         let mut body = Vec::new();
         {
             let reader = resp.body_mut();
             let _ = reader.set_read_timeout(Some(timeout));
             let mut buf = [0u8; 65536];
             loop {
+                let remaining = (max_bytes as u128 + 1).saturating_sub(body.len() as u128);
+                if remaining == 0 {
+                    return Err(Error::Limit(format!(
+                        "upstream response exceeds the {} limit",
+                        limits::format_bytes(max_bytes)
+                    )));
+                }
+                let want = remaining.min(buf.len() as u128) as usize;
                 let n = reader
-                    .read(&mut buf)
+                    .read(&mut buf[..want])
                     .map_err(|e| Error::Network(format!("upstream response failed for {url}: {e}")))?;
                 if n == 0 {
                     break;
                 }
                 body.extend_from_slice(&buf[..n]);
-                if body.len() as u64 > limits::TARBALL_BYTES + 64 * 1024 * 1024 {
+                if body.len() as u64 > max_bytes {
                     return Err(Error::Limit(format!(
                         "upstream response exceeds the {} limit",
-                        limits::format_bytes(limits::TARBALL_BYTES)
+                        limits::format_bytes(max_bytes)
                     )));
                 }
             }
@@ -215,7 +233,7 @@ pub fn transfer(
         current = validate_source_url(&current, expected_host)?.to_string();
         let url = stuff_url::Url::parse(&current)
             .map_err(|_| Error::Operation("upstream returned an invalid URL".to_string()))?;
-        let response = exchange.fetch(&url)?;
+        let response = exchange.fetch(&url, max_bytes)?;
         if REDIRECT_STATUSES.contains(&response.status) {
             if redirects >= limits::REDIRECTS as usize {
                 return Err(Error::Operation(format!(
@@ -1539,7 +1557,7 @@ mod tests {
     fn rejects_redirect_outside_registry() {
         struct Loop;
         impl Exchange for Loop {
-            fn fetch(&self, _url: &stuff_url::Url) -> Result<FetchedResponse> {
+            fn fetch(&self, _url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
                 Ok(FetchedResponse {
                     status: 302,
                     location: Some("https://evil.test/x".to_string()),
@@ -1565,7 +1583,7 @@ mod tests {
     }
 
     impl Exchange for Reply {
-        fn fetch(&self, _url: &stuff_url::Url) -> Result<FetchedResponse> {
+        fn fetch(&self, _url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
             Ok(FetchedResponse { status: self.status, location: None, body: self.body.clone() })
         }
     }
@@ -1574,7 +1592,7 @@ mod tests {
     fn transport_errors_keep_the_network_category() {
         struct Unreachable;
         impl Exchange for Unreachable {
-            fn fetch(&self, _url: &stuff_url::Url) -> Result<FetchedResponse> {
+            fn fetch(&self, _url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
                 Err(Error::Network("connection refused".to_string()))
             }
         }
@@ -1589,6 +1607,23 @@ mod tests {
         .unwrap_err();
         assert!(matches!(err, Error::Network(_)), "{err}");
         assert_eq!(err.exit_code(), 6);
+    }
+
+    #[test]
+    fn transfer_passes_the_caller_byte_limit_to_the_exchange() {
+        struct Recorder {
+            seen: Mutex<Vec<u64>>,
+        }
+        impl Exchange for Recorder {
+            fn fetch(&self, _url: &stuff_url::Url, max_bytes: u64) -> Result<FetchedResponse> {
+                self.seen.lock().unwrap().push(max_bytes);
+                Ok(FetchedResponse { status: 200, location: None, body: Vec::new() })
+            }
+        }
+        let exchange = Recorder { seen: Mutex::new(Vec::new()) };
+        let budget = Mutex::new(FetchByteBudget::new());
+        transfer("https://registry.npmjs.org/flatdemo", 32, "registry.npmjs.org", &exchange, &budget).unwrap();
+        assert_eq!(exchange.seen.lock().unwrap().as_slice(), [32]);
     }
 
     #[test]
@@ -1691,7 +1726,7 @@ mod tests {
     }
 
     impl Exchange for FakeRegistry {
-        fn fetch(&self, url: &stuff_url::Url) -> Result<FetchedResponse> {
+        fn fetch(&self, url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
             if url.as_str() == self.tarball_url {
                 return Ok(FetchedResponse { status: 200, location: None, body: self.tarball.clone() });
             }
@@ -1820,7 +1855,7 @@ mod tests {
     }
 
     impl Exchange for MultiRegistry {
-        fn fetch(&self, url: &stuff_url::Url) -> Result<FetchedResponse> {
+        fn fetch(&self, url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
             let path = url.path().trim_start_matches('/');
             let (name, file) = match path.split_once("/-/") {
                 Some((name, file)) => (name, Some(file)),
@@ -1897,7 +1932,7 @@ mod tests {
     }
 
     impl Exchange for SwappedTarball {
-        fn fetch(&self, url: &stuff_url::Url) -> Result<FetchedResponse> {
+        fn fetch(&self, url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
             let body = if url.path().ends_with(".tgz") { self.served.clone() } else { self.metadata.clone() };
             Ok(FetchedResponse { status: 200, location: None, body })
         }
@@ -1980,7 +2015,7 @@ mod tests {
         .unwrap();
         struct PanicOnNetwork;
         impl Exchange for PanicOnNetwork {
-            fn fetch(&self, url: &stuff_url::Url) -> Result<FetchedResponse> {
+            fn fetch(&self, url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
                 panic!("unexpected network fetch {url}");
             }
         }

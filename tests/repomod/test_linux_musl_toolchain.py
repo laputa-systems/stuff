@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from repomod import alpine_repository
 from repomod.rules import musl_toolchain as musl
 from repomod.types import Finding, RepoId, Repository
 
@@ -150,6 +151,21 @@ def test_apk_repository_override_is_reported(
     )
 
     assert messages(check(monkeypatch, root)) == [f"apk add uses a non-approved repository: {url}"]
+
+
+def test_the_stuff_alpine_repository_is_approved(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    main, community = alpine_repository.current().repository_urls
+    root = bare_repo(
+        tmp_path,
+        f"FROM alpine@{STABLE_INDEX}\nRUN apk add --repository={main} -X {community} bash=5.3.9-r1\n",
+    )
+    assert check(monkeypatch, root) == []
+
+    (root / "Dockerfile").write_text(
+        f"# musl builder\nFROM alpine@{STABLE_INDEX}\nRUN apk add --repository={main}x bash=5.3.9-r1\n",
+        encoding="utf-8",
+    )
+    assert messages(check(monkeypatch, root)) == [f"apk add uses a non-approved repository: {main}x"]
 
 
 @pytest.mark.parametrize("redirect", [" > /etc/apk/repositories", " >>/etc/apk/repositories", ">/etc/apk/repositories"])

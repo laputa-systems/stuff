@@ -149,6 +149,22 @@ reason = "Adoption gap, not consumption: ./zig runs only the bundled official ar
 consumer = "joshuarli/tf"
 reason = "TensorFold's macOS ci and lint jobs install Zig from .github/tools.lock.json through buildlib setup before running the host tests and Metal compile checks"
 
+[repos."joshuarli/mold"]
+promotion = "tools-lock"
+
+[[repos."joshuarli/mold".canaries]]
+consumer = "joshuarli/bt"
+reason = "bt's Linux test job links its musl test binaries with clang -fuse-ld=mold, and fails unless mold reports the version in .github/tools.lock.json and mold and ld.mold resolve under the buildlib tool cache"
+platforms = ["x86_64-unknown-linux-musl"]
+
+[repos."joshuarli/kache"]
+promotion = "tools-lock"
+
+[[repos."joshuarli/kache".canaries]]
+consumer = "joshuarli/bt"
+reason = "bt's Linux test job wraps rustc in the kache pinned in .github/tools.lock.json and fails unless kache resolves under the buildlib tool cache. Declared gap: chromium-build's workflows install no kache (only scripts/macos_backend.py uses one, for Shadowdriver acceptance on a local macOS host) and bctl has no hosted CI, so neither can be a hosted canary until each gains a workflow that installs kache from a tools lock"
+platforms = ["x86_64-unknown-linux-musl"]
+
 [repos."laputa-systems/fd"]
 promotion = "tools-lock"
 
@@ -199,7 +215,7 @@ strategy = "release-source"
 upstream = "git/git"
 lock = "sources.lock.json"
 input = "git"
-reason = "Builds Git from the kernel.org release tarball without HTTPS by product decision"
+reason = "Builds Git from the kernel.org release tarball, with HTTPS on curl and rustls-ffi"
 
 [repos."laputa-systems/ffmpeg-build".tracking]
 strategy = "release-source"
@@ -399,6 +415,13 @@ reason = "fork-diverged with 37 maintained commits"
 strategy = "merge"
 upstream = "asterinas/asterinas"
 reason = "fork-diverged with 471 maintained commits"
+
+[repos."laputa-systems/graviola"]
+promotion = "git-pin"
+
+[[repos."laputa-systems/graviola".canaries]]
+consumer = "laputa-systems/python-build"
+reason = "The production RTLS backend pins this fork by git revision af681b3c in backend/hashing/Cargo.toml and backend/rtls-graviola.patch, so a candidate reaches python-build's hashing and TLS provider through a revision bump. Gap: the research overlay's _ssl_rs crate still takes rustls-graviola 0.4.0 and Graviola 0.4.5 from crates.io"
 
 [repos."laputa-systems/graviola".tracking]
 strategy = "merge"

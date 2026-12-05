@@ -49,6 +49,9 @@ pub struct Artifact {
     pub sha256: String,
     pub strip_components: u64,
     pub keep: Option<Vec<String>>,
+    /// Publish the upstream bytes unchanged under `id` instead of repacking them, so a
+    /// consumer's upstream SHA-256 pin also verifies the mirrored copy.
+    pub verbatim: bool,
 }
 
 impl Artifact {
@@ -57,7 +60,11 @@ impl Artifact {
     }
 
     pub fn file_name(&self) -> String {
-        artifact_file_name(&self.id)
+        if self.verbatim {
+            self.id.clone()
+        } else {
+            artifact_file_name(&self.id)
+        }
     }
 }
 
@@ -68,6 +75,8 @@ pub fn artifact_file_name(id: &str) -> String {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manifest {
     pub artifacts: Vec<Artifact>,
+    /// The Alpine repository manifest the generation also publishes, relative to this manifest.
+    pub alpine: Option<String>,
 }
 
 impl Manifest {
@@ -78,7 +87,7 @@ impl Manifest {
             .as_map()
             .ok_or_else(|| Error::manifest("must be a table"))?;
         for key in keys(doc) {
-            if key != "schema_version" && key != "artifact" {
+            if key != "schema_version" && key != "artifact" && key != "alpine" {
                 return Err(Error::manifest(format!("unknown key: {key}")));
             }
         }
@@ -110,16 +119,36 @@ impl Manifest {
             if seen.contains(&artifact.id) {
                 return Err(Error::manifest(format!("duplicate artifact id '{}'", artifact.id)));
             }
+            if artifact.file_name() == crate::alpine::ROOT {
+                return Err(Error::manifest(format!(
+                    "artifact id '{}' is reserved for the Alpine repository",
+                    artifact.id
+                )));
+            }
             seen.push(artifact.id.clone());
         }
-        Ok(Manifest { artifacts })
+        let alpine = match doc.get("alpine") {
+            None => None,
+            Some(value) => {
+                let path = value
+                    .as_str()
+                    .ok_or_else(|| Error::manifest("alpine must be a relative path string"))?;
+                if path.is_empty() || path.starts_with('/') || path.split('/').any(|part| part.is_empty() || part == "..") {
+                    return Err(Error::manifest(format!(
+                        "alpine '{path}' must be a relative path inside the manifest directory"
+                    )));
+                }
+                Some(path.to_string())
+            }
+        };
+        Ok(Manifest { artifacts, alpine })
     }
 }
 
 fn parse_artifact(entry: &deser_value::Map, index: usize) -> Result<Artifact> {
     let label = format!("artifact #{index}");
     for key in keys(entry) {
-        if !["id", "version", "url", "sha256", "strip_components", "keep"].contains(&key.as_str()) {
+        if !["id", "version", "url", "sha256", "strip_components", "keep", "verbatim"].contains(&key.as_str()) {
             return Err(Error::manifest(format!("{label}: unknown key '{key}'")));
         }
     }
@@ -176,6 +205,17 @@ fn parse_artifact(entry: &deser_value::Map, index: usize) -> Result<Artifact> {
             Some(patterns)
         }
     };
+    let verbatim = match entry.get("verbatim") {
+        None => false,
+        Some(value) => value
+            .as_bool()
+            .ok_or_else(|| Error::manifest(format!("{label}: verbatim must be a boolean")))?,
+    };
+    if verbatim && (strip_components != 0 || keep.is_some()) {
+        return Err(Error::manifest(format!(
+            "{label}: a verbatim artifact keeps the upstream bytes, so strip_components and keep do not apply"
+        )));
+    }
     Ok(Artifact {
         id,
         version,
@@ -183,6 +223,7 @@ fn parse_artifact(entry: &deser_value::Map, index: usize) -> Result<Artifact> {
         sha256,
         strip_components,
         keep,
+        verbatim,
     })
 }
 

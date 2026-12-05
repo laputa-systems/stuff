@@ -597,3 +597,120 @@ fn publish_pypi_accepts_allow_sdist_flag() {
     let output = work.publish_args(&["publish", "pypi", "validation-fixture==1.0", "--allow-sdist"]);
     assert_success(&output);
 }
+
+fn status_of(output: &Output) -> String {
+    let value: Value = deser_json::from_slice(&output.stdout).expect("stdout is JSON");
+    value
+        .as_map()
+        .and_then(|map| map.get("status"))
+        .and_then(|status| status.as_str())
+        .expect("status")
+        .to_string()
+}
+
+fn built_wheel_args<'a>(wheel: &'a str, extra: &[&'a str]) -> Vec<&'a str> {
+    let mut args = vec!["publish", "pypi", "other-fixture==1.0", "--built-wheel", wheel, "--json"];
+    args.extend_from_slice(extra);
+    args
+}
+
+#[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+fn a_built_wheel_publishes_as_a_mirrored_row_without_touching_the_cache_and_repeats_unchanged() {
+    let work = Workspace::new();
+    let dist = work.root.path().join("dist");
+    fs::create_dir(&dist).unwrap();
+    let built = dist.join(OTHER_WHEEL);
+    write_other_wheel(&built);
+    let built = built.to_str().unwrap();
+
+    let dry = work.publish_args(&built_wheel_args(built, &["--dry-run"]));
+    assert_success(&dry);
+    assert!(work.fake.state().is_empty(), "the dry run uploaded");
+    assert!(
+        !work.state_dir().join("wheels").join(OTHER_WHEEL).exists(),
+        "the dry run put the built wheel into persistent state"
+    );
+
+    let first = work.publish_args(&built_wheel_args(built, &[]));
+    assert_success(&first);
+    assert_eq!(status_of(&first), "published");
+    let generation = work.current();
+    let artifacts = manifest_targets(&work, &generation);
+    let row = artifacts
+        .iter()
+        .find(|(filename, _)| filename == OTHER_WHEEL)
+        .unwrap_or_else(|| panic!("the built wheel was not published: {artifacts:?}"));
+    assert_eq!(row.1.len(), 3, "{artifacts:?}");
+    let manifest = work
+        .client()
+        .get_object(BUCKET, &format!("generations/{generation}/manifest.json"))
+        .expect("generation manifest");
+    assert!(!String::from_utf8(manifest).unwrap().contains("first_party"));
+    assert_eq!(
+        work.client()
+            .get_object(BUCKET, &format!("wheels/{OTHER_WHEEL}"))
+            .expect("the built wheel object"),
+        fs::read(built).unwrap()
+    );
+    assert!(
+        !work.state_dir().join("wheels").join(OTHER_WHEEL).exists(),
+        "the publish put the built wheel into persistent state"
+    );
+
+    let remote = object_snapshot(&work.fake);
+    let again = work.publish_args(&built_wheel_args(built, &[]));
+    assert_success(&again);
+    assert_eq!(status_of(&again), "unchanged");
+    assert_eq!(work.current(), generation);
+    assert_eq!(object_snapshot(&work.fake), remote);
+}
+
+#[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+fn a_built_wheel_with_other_bytes_than_the_published_or_cached_wheel_is_a_conflict() {
+    let work = Workspace::new();
+    let dist = work.root.path().join("dist");
+    fs::create_dir(&dist).unwrap();
+    let built = dist.join(OTHER_WHEEL);
+    write_other_wheel(&built);
+    let built_path = built.to_str().unwrap();
+
+    let cached = work.state_dir().join("wheels").join(OTHER_WHEEL);
+    fs::write(&cached, b"an earlier build").unwrap();
+    let output = work.publish_args(&built_wheel_args(built_path, &[]));
+    assert_eq!(output.status.code(), Some(3), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(work.fake.state().is_empty(), "a conflicting cache reached the remote");
+    fs::remove_file(&cached).unwrap();
+
+    assert_success(&work.publish_args(&built_wheel_args(built_path, &[])));
+    let generation = work.current();
+    let remote = object_snapshot(&work.fake);
+    fs::write(&built, b"a different build").unwrap();
+    let output = work.publish_args(&built_wheel_args(built_path, &[]));
+    assert_eq!(output.status.code(), Some(3), "{}", String::from_utf8_lossy(&output.stderr));
+    assert_eq!(work.current(), generation);
+    assert_eq!(object_snapshot(&work.fake), remote);
+}
+
+#[test]
+#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+fn built_wheels_that_do_not_fit_the_request_are_usage_errors_before_any_upload() {
+    let work = Workspace::new();
+    let dist = work.root.path().join("dist");
+    fs::create_dir(&dist).unwrap();
+    for name in [
+        "numpy-2.3.5-cp315-cp315-musllinux_1_2_x86_64.whl",
+        "other_fixture-1.0-cp315-cp315-manylinux_2_28_x86_64.whl",
+        "other_fixture-1.0-cp314-cp314-musllinux_1_2_x86_64.whl",
+        "other_fixture-2.0-py3-none-any.whl",
+    ] {
+        let path = dist.join(name);
+        fs::write(&path, b"not read before admission").unwrap();
+        let output = work.publish_args(&built_wheel_args(path.to_str().unwrap(), &[]));
+        assert_eq!(output.status.code(), Some(2), "{name}: {}", String::from_utf8_lossy(&output.stderr));
+    }
+    let output = work.publish_args(&built_wheel_args(dist.join("missing.whl").to_str().unwrap(), &[]));
+    assert_eq!(output.status.code(), Some(2));
+    assert!(work.fake.state().is_empty(), "a rejected built wheel reached the remote");
+}

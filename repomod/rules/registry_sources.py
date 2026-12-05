@@ -50,6 +50,8 @@ class RegistryPolicy:
     npm_registry: str
     python_index: str
     npm_allowed: tuple[str, ...]
+    artifact_mirror: str
+    artifact_alpine: str
 
 
 def registry_policy_file() -> Path:
@@ -76,8 +78,8 @@ def parse_registry_policy(source: str) -> RegistryPolicy:
         document = tomllib.loads(source)
     except tomllib.TOMLDecodeError as error:
         raise ValueError(f"registries.toml is invalid TOML: {error}") from error
-    if set(document) != {"enforce", "cargo", "npm", "python"}:
-        raise ValueError("registries.toml must contain only enforce, [cargo], [npm], and [python]")
+    if set(document) != {"enforce", "cargo", "npm", "python", "artifacts"}:
+        raise ValueError("registries.toml must contain only enforce, [cargo], [npm], [python], and [artifacts]")
     enforce = document["enforce"]
     if not isinstance(enforce, bool):
         raise ValueError("registries.toml enforce must be a boolean")
@@ -95,6 +97,9 @@ def parse_registry_policy(source: str) -> RegistryPolicy:
     ) or len(allowed) != len(set(allowed)):
         raise ValueError("registries.toml npm.allowed must contain unique https:// URLs ending in /")
     python = _table(document, "python", ("index",), "https://")
+    artifacts = _table(document, "artifacts", ("mirror", "alpine"), "https://")
+    if not artifacts["alpine"].startswith(artifacts["mirror"]):
+        raise ValueError("registries.toml artifacts.alpine must be a path under artifacts.mirror")
     return RegistryPolicy(
         enforce,
         cargo["source"],
@@ -102,6 +107,8 @@ def parse_registry_policy(source: str) -> RegistryPolicy:
         registry,
         python["index"],
         tuple(allowed),
+        artifacts["mirror"],
+        artifacts["alpine"],
     )
 
 

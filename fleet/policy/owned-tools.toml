@@ -7,18 +7,18 @@ install_manifest = ".local/state/sync/dl-owned.verified.json"
 [producers."joshuarli/agentctl"]
 
 [producers."joshuarli/agentctl".commands]
-"agentctl.mjs" = { gap = "operator command prints usage without the owned-tool footer" }
+"agentctl.mjs" = { help = { source = "scripts/ops/cli.mjs", test = "tests/ops/cli.mjs" } }
 agentctl-node = { exempt = "supervised node launcher; operators use agentctl.mjs for service control" }
 
 [producers."joshuarli/aincrad2"]
 
 [producers."joshuarli/aincrad2".commands]
-a2-cardinal = { gap = "content compiler help has no owned-tool footer" }
-a2-cards = { gap = "card authoring command help has no owned-tool footer" }
-a2-gateway = { gap = "gateway command help has no owned-tool footer" }
-a2-server = { gap = "realm operator command help has no owned-tool footer" }
-battlelab = { gap = "battle simulator help has no owned-tool footer" }
-worldlab = { gap = "simulation command help has no owned-tool footer" }
+a2-cardinal = { help = { source = "crates/help/src/lib.rs", test = "crates/cardinal/tests/help.rs" } }
+a2-cards = { help = { source = "crates/help/src/lib.rs", test = "crates/cards/tests/help.rs" } }
+a2-gateway = { help = { source = "crates/help/src/lib.rs", test = "crates/gateway/tests/help.rs" } }
+a2-server = { help = { source = "crates/help/src/lib.rs", test = "crates/server/tests/help.rs" } }
+battlelab = { help = { source = "crates/help/src/lib.rs", test = "crates/battlelab/tests/help.rs" } }
+worldlab = { help = { source = "crates/help/src/lib.rs", test = "crates/worldlab/tests/help.rs" } }
 
 [producers."joshuarli/bctl"]
 
@@ -100,12 +100,12 @@ mold = { help = { source = "elf/cmdline.rs", test = "elf/cmdline.rs" } }
 [producers."joshuarli/nanoshop"]
 
 [producers."joshuarli/nanoshop".commands]
-nanoshop = { gap = "shop operator CLI help has no owned-tool footer" }
+nanoshop = { help = { source = "src/cli/help.ts", test = "tests/cli/help_test.ts" } }
 
 [producers."joshuarli/obscura"]
 
 [producers."joshuarli/obscura".commands]
-obscura-print = { gap = "image rendering CLI help has no owned-tool footer" }
+obscura-print = { help = { source = "engine/print/src/help.txt", test = "engine/print/tests/cli_help.rs" } }
 
 [producers."joshuarli/pi-build"]
 
@@ -115,23 +115,23 @@ pi = { help = { source = "overlays/pi-cli/help.mjs", test = "tests/pi-help.test.
 [producers."joshuarli/play"]
 
 [producers."joshuarli/play".commands]
-player = { gap = "primary help does not print the owned-tool footer yet" }
+player = { help = { source = "crates/player-app/src/options.rs", test = "tests/harness.py" } }
 
 [producers."joshuarli/shadowdriver"]
 
 [producers."joshuarli/shadowdriver".commands]
-grab = { gap = "site archive CLI help has no owned-tool footer" }
-ig = { gap = "archive CLI help has no owned-tool footer" }
+grab = { help = { source = "grab/src/grab/help.py", test = "grab/tests/test_help.py" } }
 
 [producers."joshuarli/stonks"]
 
 [producers."joshuarli/stonks".commands]
-stonks = { gap = "primary help does not print the owned-tool footer yet" }
+stonks = { help = { source = "src/cli/command.rs", test = "tests/cli.rs" } }
 
 [producers."joshuarli/shck"]
 
 [producers."joshuarli/shck".commands]
-shellcheck = { gap = "ignored in the catalog with no checkout; ShellCheck-compatible help is not migrated" }
+shellcheck = { help = { source = "crates/shuck-cli/src/cli/help.rs", test = "crates/shuck-cli/tests/help_contract.rs" } }
+shuck = { help = { source = "crates/shuck-cli/src/cli/help.rs", test = "crates/shuck-cli/tests/help_contract.rs" } }
 
 [producers."joshuarli/slsk"]
 
@@ -162,7 +162,7 @@ tansu = { help = { source = "src/main.rs", test = "tests/cli_help.rs" } }
 [producers."joshuarli/toolbox"]
 
 [producers."joshuarli/toolbox".commands]
-tool = { gap = "primary help does not print the owned-tool footer yet" }
+tool = { help = { source = "src/tool/help.py", test = "tests/test_cli.py" } }
 
 [producers."joshuarli/usr"]
 installer = "tools/sync/installer.py"
@@ -300,9 +300,9 @@ git = { help = { source = "patches/owned-help.patch", test = "test/runtime.sh" }
 [producers."laputa-systems/gluon"]
 
 [producers."laputa-systems/gluon".commands]
-gluon-build = { help = { source = "owned-help.txt", test = "tests/help.py" }, record = "gluon" }
-meson = { help = { source = "owned-help.txt", test = "tests/help.py" }, record = "gluon" }
-ninja = { help = { source = "owned-help.txt", test = "tests/help.py" }, record = "gluon" }
+gluon-build = { help = { source = "owned-help.txt", test = "tests/help.py" } }
+meson = { help = { source = "owned-help.txt", test = "tests/help.py" } }
+ninja = { help = { source = "owned-help.txt", test = "tests/help.py" } }
 
 [producers."laputa-systems/jaq"]
 upstream = "01mf02/jaq"
@@ -325,7 +325,7 @@ zig = { help = { source = "patches/0008-identify-the-owned-compiler.patch", test
 [producers."laputa-systems/mdevd-rs"]
 
 [producers."laputa-systems/mdevd-rs".commands]
-mdevd = { gap = "primary help does not print the owned-tool footer yet" }
+mdevd = { help = { source = "src/bin/mdevd.rs", test = "tests/help.rs" } }
 mdevd-coldplug = { exempt = "one-shot boot helper started by mdevd's service; mdevd --help is its support route" }
 
 [producers."laputa-systems/node-build"]
@@ -386,7 +386,7 @@ tinyland = { help = { source = "tinyland/src/main.rs", test = "tinyland/tests/cl
 [producers."laputa-systems/tm"]
 
 [producers."laputa-systems/tm".commands]
-tm = { gap = "footer branch feat/owned-help is parked until main builds again (laputa-systems/tm#28)" }
+tm = { help = { source = "src/help.rs", test = "tests/help.rs" } }
 
 [producers."laputa-systems/vault"]
 
@@ -396,7 +396,7 @@ vault = { help = { source = "src/main.rs", test = "tests/integration.rs" } }
 [producers."laputa-systems/xsh"]
 
 [producers."laputa-systems/xsh".commands]
-xsh = { gap = "primary help does not print the owned-tool footer yet" }
+xsh = { help = { source = "src/entrypoints/xsh.rs", test = "tests/xsh/xsh-cli.xsh" } }
 
 [producers."laputa-systems/zzz"]
 
@@ -422,25 +422,25 @@ twice = { exempt = "byte-compatible oracle CLI whose usage text cannot carry an 
 upstream = "AeneasVerif/aeneas"
 
 [producers."laputa-systems/aeneas".commands]
-aeneas = { gap = "unmodified upstream fork; help has no owned-tool footer" }
+aeneas = { help = { source = "src/Main.ml", test = "tests/help/check-help.sh" } }
 
 [producers."laputa-systems/cargo-mutants"]
 upstream = "sourcefrog/cargo-mutants"
 
 [producers."laputa-systems/cargo-mutants".commands]
-cargo-mutants = { gap = "unmodified upstream fork; help has no owned-tool footer" }
+cargo-mutants = { help = { source = "src/owned.footer", test = "tests/owned_help.rs" } }
 
 [producers."laputa-systems/ccache"]
 upstream = "ccache/ccache"
 
 [producers."laputa-systems/ccache".commands]
-ccache = { gap = "unmodified upstream fork; help has no owned-tool footer" }
+ccache = { help = { source = "src/ccache/core/mainoptions.cpp", test = "test/suites/owned_help.bash" } }
 
 [producers."laputa-systems/voxl"]
 upstream = "tembo/voxl"
 
 [producers."laputa-systems/voxl".commands]
-voxl = { gap = "unmodified upstream fork; help has no owned-tool footer" }
+voxl = { help = { source = "src/owned.footer", test = "tests/owned_help.rs" } }
 
 [not_applicable]
 "laputa-systems/manganese" = "browser binary shipped inside its appliance archive; it installs no command"

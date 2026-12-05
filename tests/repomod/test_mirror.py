@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import subprocess
 from collections.abc import Sequence
 from pathlib import Path
@@ -9,13 +10,23 @@ import pytest
 from repomod import audit, mirror
 from repomod.dependencies.model import Ecosystem
 from repomod.mirror import Package
+from repomod.rules import audit_upgrades
 from repomod.rules.registry_sources import RegistryPolicy
 from repomod.types import Catalog, RepoId, Repository
 
 CARGO = "sparse+https://crates.example/current/crates-io/"
 NPM = "https://npm.example/current/"
 PYPI = "https://pypi.example/current/simple/"
-POLICY = RegistryPolicy(True, CARGO, "sparse+https://crates.example/current/registry/", NPM, PYPI, ())
+POLICY = RegistryPolicy(
+    True,
+    CARGO,
+    "sparse+https://crates.example/current/registry/",
+    NPM,
+    PYPI,
+    (),
+    "https://mirror.example/current/",
+    "https://mirror.example/current/alpine/",
+)
 TOOLS = {"uv": "0.13.7", "ruff": "0.17.4", "ty": "0.0.99"}
 
 CARGO_LOCK = """version = 4
@@ -230,7 +241,14 @@ def test_mirror_publishes_upgrade_targets_missing_on_stuff_and_clears_stale_late
         Package(Ecosystem.PYPI, "requests", "2.33.0"),
     }
     assert [call[:3] for call in relocks] == [["uv", "lock", "--upgrade"], ["cargo", "update"]]
-    assert relocks[0][3:] == ["--default-index", "https://pypi.org/simple"]
+    assert relocks[0][3:] == [
+        "--default-index",
+        "https://pypi.org/simple",
+        "--index",
+        "https://pypi.17166969.xyz/current/simple/",
+        "--index-strategy",
+        "unsafe-best-match",
+    ]
     cargo_calls = [call for call in stuff.calls if call[2] == "cargo"]
     assert len(cargo_calls) == 1
     assert cargo_calls[0][3] == "--lockfile"
@@ -278,6 +296,64 @@ def test_dry_run_lists_missing_versions_without_publishing(tmp_path: Path, monke
         "pypi: 1 missing on stuff",
         "  requests 2.33.0",
     ]
+
+
+def test_held_versions_are_reported_with_their_reason_and_never_published(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _checkout(tmp_path)
+    repository = _repository()
+    _upstream_relock(monkeypatch, [])
+    holds = tmp_path / "mirror-holds.toml"
+    holds.write_text(
+        '[[pypi]]\nname = "Requests"\nversion = "2.33.0"\nreason = "no cp315 wheel upstream (TICKET-1)"\n',
+        encoding="utf-8",
+    )
+    stuff = Stuff(_served())
+    plans: list[mirror.Plan] = []
+    report = mirror.mirror(
+        _catalog(tmp_path, repository),
+        [repository],
+        dry_run=False,
+        runner=stuff.run,
+        policy=POLICY,
+        read=stuff.read,
+        wait=_no_wait,
+        on_plan=plans.append,
+        holds=mirror.load_mirror_holds(holds),
+    )
+    assert mirror.summary(plans[0]) == [
+        "cargo: 1 missing on stuff",
+        "  rustybench 0.5.0",
+        "pypi: 1 held, not published",
+        "  requests 2.33.0: no cp315 wheel upstream (TICKET-1)",
+    ]
+    assert [call[2] for call in stuff.calls] == ["cargo"]
+    assert (report.unserved, report.failures) == (set(), [])
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        '[[pypi]]\nname = "a"\nversion = "1.0"\n',
+        '[[pypi]]\nname = "a"\nversion = "1.0"\nreason = " "\n',
+        '[[pypi]]\nname = "a"\nversion = "1.0"\nreason = "r"\nticket = "T-1"\n',
+        '[[golang]]\nname = "a"\nversion = "1.0"\nreason = "r"\n',
+        (
+            '[[pypi]]\nname = "A_b"\nversion = "1.0"\nreason = "r"\n\n'
+            '[[pypi]]\nname = "a-b"\nversion = "1.0"\nreason = "s"\n'
+        ),
+    ],
+)
+def test_a_hold_without_exactly_a_name_version_and_reason_is_refused(tmp_path: Path, source: str) -> None:
+    holds = tmp_path / "mirror-holds.toml"
+    holds.write_text(source, encoding="utf-8")
+    with pytest.raises(ValueError, match=r"mirror-holds\.toml"):
+        mirror.load_mirror_holds(holds)
+
+
+def test_the_fleet_mirror_holds_load() -> None:
+    assert all(ecosystem is Ecosystem.PYPI for ecosystem, _, _ in mirror.load_mirror_holds())
 
 
 def test_failed_batch_is_retried_per_lockfile_to_name_the_broken_one(
@@ -520,3 +596,141 @@ def test_extracted_package_caches_are_not_mirrored(tmp_path: Path, monkeypatch: 
     plan = mirror.plan(_catalog(tmp_path, repository), [repository], POLICY, _served(), tmp_path / "scratch")
     assert Package(Ecosystem.CARGO, "rustybench", "0.2.0") not in plan.missing
     assert Package(Ecosystem.CARGO, "rustybench", "0.5.0") in plan.missing
+
+
+def _pnpm_checkout(tmp_path: Path, name: str, manager: str | None) -> Repository:
+    root = tmp_path / "repos" / name
+    root.mkdir(parents=True)
+    manifest = {"name": name, "devDependencies": {"effect": "4.0.6"}}
+    if manager is not None:
+        manifest["packageManager"] = manager
+    (root / "package.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (root / ".npmrc").write_text(f"registry={NPM}\n", encoding="utf-8")
+    (root / "pnpm-lock.yaml").write_text(
+        "lockfileVersion: '9.0'\npackages:\n  effect@4.0.6:\n    resolution: {integrity: sha512-effect}\n",
+        encoding="utf-8",
+    )
+    return Repository(RepoId("acme", name), ("typescript",))
+
+
+def _pnpm_exe_lock(version: str) -> str:
+    return f"""lockfileVersion: '9.0'
+packages:
+  '@pnpm/exe@{version}':
+    resolution: {{integrity: sha512-exe}}
+    hasBin: true
+  '@pnpm/exe.darwin-arm64@{version}':
+    resolution: {{integrity: sha512-darwin}}
+    cpu: [arm64]
+    os: [darwin]
+  '@pnpm/exe.android-arm64@{version}':
+    resolution: {{integrity: sha512-android}}
+    cpu: [arm64]
+    os: [android]
+"""
+
+
+def _fake_pnpm(monkeypatch: pytest.MonkeyPatch, resolved: list[str], *, fail: bool = False) -> None:
+    """Fake pnpm: `install --lockfile-only` resolves @pnpm/exe from upstream; the relock changes nothing."""
+
+    def run(argv: list[str], *, cwd: Path, **_: object) -> subprocess.CompletedProcess[str]:
+        if argv[:3] == ["pnpm", "install", "--lockfile-only"]:
+            assert f"--registry={audit_upgrades.UPSTREAM_NPM_REGISTRY}" in argv
+            version = json.loads((Path(cwd) / "package.json").read_text())["dependencies"]["@pnpm/exe"]
+            resolved.append(version)
+            if fail:
+                return subprocess.CompletedProcess(argv, 1, "", "ERR_PNPM_NO_MATCHING_VERSION\n")
+            (Path(cwd) / "pnpm-lock.yaml").write_text(_pnpm_exe_lock(version))
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr("repomod.rules.audit_upgrades.subprocess.run", run)
+
+
+def _npm_served(**versions: frozenset[str]) -> dict[Ecosystem, dict[str, frozenset[str]]]:
+    served = _served()
+    served[Ecosystem.NPM] = {"effect": frozenset({"4.0.6"}), **versions}
+    return served
+
+
+def test_a_pinned_pnpm_release_is_missing_until_stuff_serves_its_exe_package(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repository = _pnpm_checkout(tmp_path, "tansu", "pnpm@12.21.0+sha512.abcdef")
+    resolved: list[str] = []
+    _fake_pnpm(monkeypatch, resolved)
+    stuff = Stuff(_npm_served())
+    plans: list[mirror.Plan] = []
+    report = mirror.mirror(
+        _catalog(tmp_path, repository),
+        [repository],
+        dry_run=True,
+        runner=stuff.run,
+        policy=POLICY,
+        read=stuff.read,
+        on_plan=plans.append,
+    )
+    assert report.failures == []
+    assert resolved == ["12.21.0"]
+    assert mirror.summary(plans[0]) == [
+        "npm: 2 missing on stuff",
+        "  @pnpm/exe 12.21.0",
+        "  @pnpm/exe.darwin-arm64 12.21.0",
+    ]
+
+    stuff.served[Ecosystem.NPM]["@pnpm/exe"] = frozenset({"12.21.0"})
+    stuff.served[Ecosystem.NPM]["@pnpm/exe.darwin-arm64"] = frozenset({"12.21.0"})
+    served_plan = mirror.plan(_catalog(tmp_path, repository), [repository], POLICY, stuff.served, tmp_path / "again")
+    assert served_plan.missing == set()
+
+
+def test_mirror_publishes_the_pinned_pnpm_exe_lockfile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repository = _pnpm_checkout(tmp_path, "tansu", "pnpm@12.21.0")
+    _fake_pnpm(monkeypatch, [])
+    stuff = Stuff(_npm_served())
+    report = mirror.mirror(
+        _catalog(tmp_path, repository),
+        [repository],
+        dry_run=False,
+        runner=stuff.run,
+        policy=POLICY,
+        read=stuff.read,
+        wait=_no_wait,
+    )
+    assert len(stuff.calls) == 1
+    publish, lockfile = stuff.calls[0][:4], stuff.calls[0][4:]
+    assert publish == ["stuff", "publish", "npm", "--lockfile"]
+    assert lockfile[0].endswith("pnpm-exe-12.21.0/pnpm-lock.yaml")
+    assert lockfile[1:] == ["--project", "pnpm-exe-12.21.0"]
+    assert report.unserved == set()
+    assert Package(Ecosystem.NPM, "@pnpm/exe", "12.21.0") in report.published
+
+
+def test_each_pinned_pnpm_release_is_resolved_once_across_repositories(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repositories = [
+        _pnpm_checkout(tmp_path, "one", "pnpm@12.21.0"),
+        _pnpm_checkout(tmp_path, "two", "pnpm@12.21.0"),
+        _pnpm_checkout(tmp_path, "three", "pnpm@12.20.0"),
+        _pnpm_checkout(tmp_path, "unpinned", None),
+        _pnpm_checkout(tmp_path, "yarn", "yarn@4.0.0"),
+    ]
+    resolved: list[str] = []
+    _fake_pnpm(monkeypatch, resolved)
+    plan = mirror.plan(_catalog(tmp_path, *repositories), repositories, POLICY, _npm_served(), tmp_path / "scratch")
+    assert sorted(resolved) == ["12.20.0", "12.21.0"]
+    assert {package.version for package in plan.missing if package.name == "@pnpm/exe"} == {"12.20.0", "12.21.0"}
+
+
+def test_a_pnpm_pin_that_cannot_be_resolved_is_reported_and_the_rest_still_plan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repository = _pnpm_checkout(tmp_path, "tansu", "pnpm@12.21.0")
+    _fake_pnpm(monkeypatch, [], fail=True)
+    served = _npm_served()
+    served[Ecosystem.NPM].pop("effect")
+    plan = mirror.plan(_catalog(tmp_path, repository), [repository], POLICY, served, tmp_path / "scratch")
+    assert len(plan.failures) == 1
+    assert plan.failures[0].startswith("acme/tansu: @pnpm/exe@12.21.0 (packageManager pin): ")
+    assert "ERR_PNPM_NO_MATCHING_VERSION" in plan.failures[0]
+    assert plan.missing == {Package(Ecosystem.NPM, "effect", "4.0.6")}

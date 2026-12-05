@@ -516,6 +516,14 @@ test("oci errors are OCI JSON with the expected status", async (t) => {
   assert.equal(unknownRepository.status, 404);
   assert.match(await unknownRepository.text(), /NAME_UNKNOWN/);
 
+  const unicodeError = await server.getWorker().fetch("https://oci.test/v2/example/app/tags/list?n=%C3%BC", {
+    headers: { "accept-encoding": "identity" },
+  });
+  assert.equal(unicodeError.status, 400);
+  const unicodeErrorBody = await unicodeError.text();
+  assert.match(unicodeErrorBody, /PAGINATION_NUMBER_INVALID/);
+  assert.equal(unicodeError.headers.get("content-length"), String(Buffer.byteLength(unicodeErrorBody)));
+
   const badName = await server.getWorker().fetch("https://oci.test/v2/Example/app/manifests/stable");
   assert.equal(badName.status, 400);
   assert.match(await badName.text(), /NAME_INVALID/);

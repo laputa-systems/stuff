@@ -309,8 +309,8 @@ argument that controls a base image or package version must carry an approved de
 Every `apk add` package must be an exact `name=version`; `musl` and `musl-dev` must equal the
 channel, other packages must equal the lock when it records them, and an unrecorded package
 requires an exact pin plus a manual finding to add it to the table. Architecture-specific
-versions require an architecture-conditional argument. A non-approved `--repository` or a
-direct `.apk` URL is a finding. CMake's controller supplies local, hash-verified APKs to
+versions require an architecture-conditional argument. A `--repository` other than the stuff
+Alpine repository's `main` and `community` URLs, or a direct `.apk` URL, is a finding. CMake's controller supplies local, hash-verified APKs to
 an offline Docker build. Its adapter checks the Dockerfile's base and requires stable
 repository URLs, sizes, and SHA-256 digests for the locked APKs on both architectures.
 The OpenSSL CLI used by qualification must also come from the approved stable branch.
@@ -351,6 +351,31 @@ every package in the file has an approved version. It may rewrite the `node-buil
 `apk add` line when every package there is approved, and it adds the approved checksum to the
 `zzz` download. Bespoke lock mismatches stay manual.
 
+## Alpine package repository
+
+`alpine-apk-repository` keeps pinned Alpine packages installable after Alpine deletes the revision
+they pin. It reads `mirror/alpine.toml` and the approved `[artifacts] alpine` URL in
+`fleet/registries.toml`, applies to every repository, and skips forks. It scans tracked
+Dockerfiles, shell scripts, Makefiles, and workflow and composite-action YAML outside fixture,
+vendor, and `testdata` trees. Each `apk add name=version` is resolved with the file's build-argument
+defaults and shell assignments; a token that still holds a variable is not checked.
+
+A pin the repository does not serve on both `x86_64` and `aarch64` is a manual finding. The repair
+is `repomod deps apks --write` and a mirror publication in stuff, or a repin when Alpine no longer
+serves the version. In a Dockerfile, every pinned `apk add` must pass `--repository=` with both the
+`main` and `community` URLs, and its stage, or a named stage it inherits, must install the stuff
+public key with
+`ADD --checksum=sha256:<key digest> <alpine>keys/<key> /etc/apk/keys/<key>` before the install.
+An `apk add` that uses `--repositories-file` is a bespoke offline install and is skipped. A stage whose
+`alpine:<major>.<minor>` base names another Alpine branch is a manual finding, because the repository
+serves one branch. A pinned `apk add` in a shell script, Makefile, or workflow is a manual finding:
+the container it runs in must receive the key first.
+
+The fixer edits Dockerfiles only. It inserts the missing `--repository=` flags after the last
+option before the first package and adds the key instruction after the stage's `FROM`. It replaces
+an `ADD` or `COPY` that installs the key under its name with a different source or digest.
+`linux-musl-toolchain` approves both repository URLs.
+
 ## Canonical musl image
 
 `docker/musl/Dockerfile` is the canonical builder source for the conventional Rust builders.
@@ -363,10 +388,10 @@ failed build or a Dockerfile/lock mismatch exits nonzero without replacing the o
 
 For an Alpine root without the compiler or Rust toolchain, use the
 `alpine` target in the same Dockerfile. Its published multi-platform image is
-`oci.17166969.xyz/fleet/alpine:3.24.2-be2c6347`. Pin consumers to the index digest in
+`oci.17166969.xyz/fleet/alpine:3.24.2-f47c67b7`. Pin consumers to the index digest in
 `[alpine_image]` of `fleet/policy/musl-toolchain.toml`. Repomod checks its packages against
 the stable channel and preserves the fleet repository when repairing a stale digest.
-The root retains apk package signature verification and uses mbedTLS libcurl.
+The root retains apk package signature verification and uses the Graviola libcurl transport.
 
 For a consumer pinned to a different nightly, build the same Dockerfile with
 `RUST_CHANNEL`, `CARGO_COMMIT` and `CARGO_SOURCE_SHA256` as build arguments.
@@ -415,9 +440,17 @@ installer. Run `docker/musl/package-cargo-component.sh ARCHIVE SHA256 CARGO OUTP
 musl builder on the matching architecture. Supply the original Cargo distribution archive, its
 locked SHA-256, the physical rebuilt executable and an output path. Set `TMPDIR` to a writable
 scratch directory. Packaging checks the release, commit and host against the distribution binary
-and verifies the mbedTLS transport. The component preserves the distribution's documentation and
-licenses. Its executable uses the builder's AWS-LC and mbedTLS libcurl runtime libraries, which the
-consumer must supply.
+and verifies that libcurl reports the Graviola provider. It rejects a Cargo executable whose ELF
+dependencies directly name libssl or libcrypto. Consumers must also qualify the built-in Git
+transport and supply the matching libcurl runtime. The component preserves the distribution's
+documentation and licenses.
+
+On native arm64 macOS, pass the static provider prefix as a fifth argument and set `NM` to the
+LLVM symbol tool matching the Rust archives. The packager checks the provider prefix, macOS 11
+compatibility, Cargo identity, Graviola runtime and Mach-O dependencies before replacing only
+`cargo/bin/cargo`. It verifies static provider markers when symbols are present; stripped binaries
+use the provider-prefix and runtime checks. Darwin output is reproducible and installed with the
+same component installer.
 
 Migrate a conventional Rust builder to `[image].reference@[image].digest`, remove duplicated
 toolchain setup, and have its release workflow supply the required linker trace. Recheck the
@@ -720,7 +753,8 @@ Explicit pins, ranges, conflicting pins and incompatible Rust versions stay manu
 `registry-sources` requires non-fork repositories to resolve Cargo, npm/pnpm, and Python
 dependencies from the private `stuff` registry. `fleet/registries.toml` also allows the Sentry work npm
 proxy. The catalog exempts `stuff` itself so it can be rebuilt when its registry is unavailable.
-`fleet/registries.toml` owns the approved URLs
+`fleet/registries.toml` owns the approved URLs, including the artifact mirror and the
+[Alpine package repository](#alpine-package-repository) under it,
 and the `enforce` switch; the fleet is migrated, so `enforce = true` and the rule checks, per project directory holding a
 lockfile (and the root `package.json` or `pyproject.toml`), that the configuration is present in that
 directory or an ancestor: `.cargo/config.toml` replacing `crates-io` with the approved sparse

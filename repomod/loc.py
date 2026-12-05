@@ -63,6 +63,10 @@ def snapshot(
 ) -> Snapshot:
     inspected = _inspect_all(catalog, repositories, workers=workers)
     entries = _entries(output, inspected)
+    if filtered:
+        retained = _recorded_entries(output)
+        retained.update(entries)
+        entries = retained
     written: list[Path] = []
     for item in inspected:
         target = _repository_path(output, item.repository)

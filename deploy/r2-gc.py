@@ -33,18 +33,23 @@ import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from r2_common import fail, mint_s3_credentials, object_url, publish_lock, s3_list_meta, s3_ready, safe_object_key
+from r2_common import (
+    S3_CREDENTIALS,
+    fail,
+    load_sibling,
+    mint_s3_credentials,
+    object_url,
+    publish_lock,
+    s3_list_meta,
+    s3_ready,
+    safe_object_key,
+)
 
 CURRENT_KEY = "current"
 MANIFEST_PREFIX = "manifests/"
 GENERATION_PREFIX = "generations/"
 GENERATION_ID = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
-S3_VARS = (
-    "R2_S3_ENDPOINT",
-    "R2_S3_ACCESS_KEY_ID",
-    "R2_S3_SECRET_ACCESS_KEY",
-    "R2_S3_SESSION_TOKEN",
-)
+S3_VARS = (*S3_CREDENTIALS, "R2_S3_SESSION_TOKEN")
 DELETE_RETRIES = 5
 DELETE_BATCH = 256
 RETRYABLE = {429, 500, 502, 503, 504}
@@ -81,7 +86,6 @@ def mint_credentials(bucket):
 
 
 def load_api():
-    from r2_common import load_sibling
     return load_sibling("r2_gc_multipart", "r2-multipart.py")
 
 

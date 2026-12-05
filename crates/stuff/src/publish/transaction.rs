@@ -22,7 +22,7 @@ pub const MAX_CONFLICT_RETRIES: u32 = 3;
 
 const DEFAULT_LIST_PAGE: usize = 1000;
 const DEFAULT_ATTEMPTS: u32 = 6;
-const DEFAULT_LOCK_WAIT: Duration = Duration::from_secs(60);
+const DEFAULT_LOCK_WAIT: Duration = Duration::from_secs(20 * 60);
 
 #[derive(Debug, Clone)]
 pub struct TransactionOptions {

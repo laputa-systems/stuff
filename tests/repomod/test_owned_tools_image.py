@@ -28,7 +28,7 @@ def test_shipped_lock_matches_policy() -> None:
 def test_shipped_lock_is_schema_one_with_image_tools() -> None:
     document = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
     assert document["schema"] == 1
-    assert sorted(document["tools"]) == owned_tools_image.image_tools()
+    assert sorted(document["tools"]) == owned_tools_image.lock_tools()
     approved = tools_lock._load_policy()
     for tool in document["tools"]:
         assert document["tools"][tool] == approved[tool]
@@ -82,15 +82,19 @@ def test_shipped_package_map_covers_only_image_tools() -> None:
     for package in apk:
         assert "python" not in package.casefold()
         assert not package.removeprefix("^").endswith(("-dev", "-doc"))
-    assert "git" not in apk
-    for expected in ("cmake", "ripgrep", "fd", "jaq", "meson",
+    for expected in ("cmake", "git", "ripgrep", "fd", "jaq", "meson",
                      "ninja-build", "samurai", "clang", "lld", "llvm",
                      "mold", "ffmpeg"):
         assert expected in apk
     assert apk["ffmpeg"] == "ffmpeg-runtime"
+    assert apk["git"] == "git"
+    assert apk["ccache"] == apk["sccache"] == "kache"
     assert apk["ripgrep"] == "rg"
     assert apk["meson"] == apk["ninja"] == apk["ninja-build"] == apk["samurai"] == "gluon"
     assert apk["clang"] == apk["lld"] == apk["llvm"] == "llvm"
+    assert apk["openssh-client"] == apk["openssh-client-default"] == apk["openssh-keygen"] == "ssh"
+    for server_package in ("openssh", "openssh-server", "openssh-sftp-server"):
+        assert server_package not in apk
 
 
 def _policy_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, packages: str) -> None:
@@ -155,3 +159,47 @@ def test_dockerfile_apk_pins_match_musl_policy() -> None:
     for package, version in pinned.items():
         for arch in ("aarch64", "x86_64"):
             assert packages[arch][package] == version, (package, arch)
+
+
+def test_lock_carries_install_companions_beside_image_tools() -> None:
+    tools = owned_tools_image.image_tools()
+    locked = owned_tools_image.lock_tools()
+    assert "kache" in tools
+    assert "kache-engine" not in tools
+    assert "kache-engine" in locked
+    assert set(tools) < set(locked)
+    approved = tools_lock._load_policy()
+    assert approved["kache"]["tag"] == approved["kache-engine"]["tag"]
+
+
+def test_lock_tools_rejects_companion_without_musl_assets(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    approved = tools_lock._load_policy()
+    without_engine = {name: entry for name, entry in approved.items() if name != "kache-engine"}
+    monkeypatch.setattr(tools_lock, "_load_policy", lambda: without_engine)
+    with pytest.raises(ValueError, match="kache-engine has no approved musl asset"):
+        owned_tools_image.lock_tools()
+
+
+def test_image_smoke_checks_kache_pairing_and_https_git() -> None:
+    dockerfile = _dockerfile()
+    for check in (
+        "/opt/laputa/bin/kache --version",
+        "/opt/laputa/bin/kache-engine --version",
+        '"$(readlink -f /opt/laputa/bin/kache-engine)" = /opt/laputa/kache/kache-engine',
+        "/opt/laputa/bin/git ls-remote https://",
+    ):
+        assert check in dockerfile
+
+
+def test_image_ships_ssh_client_and_oxish_server_with_smoke_checks() -> None:
+    assert {"ssh", "oxish"} <= set(owned_tools_image.image_tools())
+    dockerfile = _dockerfile()
+    for check in (
+        "/opt/laputa/bin/ssh -V",
+        "/opt/laputa/bin/ssh-keygen -q -t ed25519",
+        "/opt/laputa/bin/oxish-server --help",
+        "/opt/laputa/bin/oxish-keygen --help",
+    ):
+        assert check in dockerfile

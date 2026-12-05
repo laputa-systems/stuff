@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 use std::fmt::Write as _;
+use std::path::PathBuf;
 
 use crate::error::{Error, Result};
 use crate::publish::{
@@ -33,6 +34,7 @@ const OPT_PROJECT: &str = "--project";
 const OPT_TARBALL: &str = "--tarball";
 const OPT_ALLOW_SDIST: &str = "--allow-sdist";
 const OPT_WHEEL: &str = "--wheel";
+const OPT_BUILT_WHEEL: &str = "--built-wheel";
 const OPT_IMAGE: &str = "--image";
 const OPT_LAYOUT: &str = "--layout";
 const OPT_REPOSITORY: &str = "--repository";
@@ -579,6 +581,7 @@ fn parse_npm_publish(args: &[String], index: &mut usize) -> Result<(PublishReque
 fn parse_pypi_publish(args: &[String], index: &mut usize) -> Result<(PublishRequest, Options)> {
     let mut specs = Vec::new();
     let mut wheels = Vec::new();
+    let mut built_wheels = Vec::new();
     let mut allow_sdist = false;
     let mut options = Options::default();
     while *index < args.len() {
@@ -602,6 +605,15 @@ fn parse_pypi_publish(args: &[String], index: &mut usize) -> Result<(PublishRequ
             *index += 1;
             continue;
         }
+        if arg == OPT_BUILT_WHEEL {
+            let value = next_value(args, index, OPT_BUILT_WHEEL)?;
+            if value.is_empty() {
+                return Err(usage_error("--built-wheel requires a path"));
+            }
+            built_wheels.push(PathBuf::from(value));
+            *index += 1;
+            continue;
+        }
         if arg.starts_with('-') {
             return Err(usage_error(format!("unknown option: {arg}")));
         }
@@ -611,17 +623,22 @@ fn parse_pypi_publish(args: &[String], index: &mut usize) -> Result<(PublishRequ
         *index += 1;
     }
     if !wheels.is_empty() {
-        if !specs.is_empty() || allow_sdist {
+        if !specs.is_empty() || allow_sdist || !built_wheels.is_empty() {
             return Err(usage_error(
-                "publish pypi takes either --wheel PATH or name==version [--allow-sdist], not both",
+                "publish pypi takes either --wheel PATH or name==version [--allow-sdist] [--built-wheel PATH], not both",
             ));
         }
         return Ok((PublishRequest::PypiWheels(wheels), options));
     }
     if specs.is_empty() {
-        return Err(usage_error("publish pypi requires at least one name==version or --wheel PATH"));
+        let detail = if built_wheels.is_empty() {
+            "publish pypi requires at least one name==version or --wheel PATH"
+        } else {
+            "--built-wheel needs the name==version it was built for"
+        };
+        return Err(usage_error(detail));
     }
-    Ok((PublishRequest::Pypi(PypiPublish { specs, allow_sdist }), options))
+    Ok((PublishRequest::Pypi(PypiPublish { specs, allow_sdist, built_wheels }), options))
 }
 
 fn parse_oci_publish(args: &[String], index: &mut usize) -> Result<(OciSource, Options)> {
@@ -844,9 +861,9 @@ const HELP_COMMANDS: &[HelpCommand] = &[
     HelpCommand { command: Command::Publish, registry: None, arguments: "REGISTRY [OPTIONS]", description: "Publish to a registry using one of the modes below.", example: "stuff publish mirror" },
     HelpCommand { command: Command::Publish, registry: Some(Registry::Cargo), arguments: "[OPTIONS]", description: "Publish packages or mirror lockfiles; choose packages or lockfiles, not both.", example: "stuff publish cargo -p example" },
     HelpCommand { command: Command::Publish, registry: Some(Registry::Npm), arguments: "[OPTIONS]", description: "Publish lockfile packages or tarballs; lockfile requires project and excludes tarballs.", example: "stuff publish npm --lockfile pnpm-lock.yaml --project example" },
-    HelpCommand { command: Command::Publish, registry: Some(Registry::Pypi), arguments: "[SPEC...] [OPTIONS]", description: "Supply at least one name==version spec or wheel; wheels exclude specs and source distributions.", example: "stuff publish pypi example==1.0" },
+    HelpCommand { command: Command::Publish, registry: Some(Registry::Pypi), arguments: "[SPEC...] [OPTIONS]", description: "Supply at least one name==version spec or --wheel; --wheel excludes specs, source distributions and built wheels.", example: "stuff publish pypi example==1.0" },
     HelpCommand { command: Command::Publish, registry: Some(Registry::Oci), arguments: "[OPTIONS]", description: "Supply images, a layout, or an inventory. Layout requires repository; inventory requires lock. Modes cannot be mixed.", example: "stuff publish oci --image example/app=ghcr.io/example/app:v1" },
-    HelpCommand { command: Command::Publish, registry: Some(Registry::Mirror), arguments: "[OPTIONS]", description: "Mirror static upstream artifacts.", example: "stuff publish mirror --manifest mirror/manifest.toml" },
+    HelpCommand { command: Command::Publish, registry: Some(Registry::Mirror), arguments: "[OPTIONS]", description: "Mirror static upstream artifacts and the signed Alpine repository.", example: "stuff publish mirror --manifest mirror/manifest.toml" },
     HelpCommand { command: Command::Republish, registry: None, arguments: "REGISTRY [OPTIONS]", description: "Rebuild a registry from its published inventory.", example: "stuff republish cargo" },
     HelpCommand { command: Command::Rollback, registry: None, arguments: "REGISTRY GENERATION [OPTIONS]", description: "Activate a previous generation.", example: "stuff rollback cargo gen-1" },
     HelpCommand { command: Command::Credentials, registry: None, arguments: "BUCKET", description: "Print shell exports for a bucket's S3 gateway.", example: "stuff credentials stuff-cargo" },
@@ -866,6 +883,7 @@ fn option_help(flag: &str) -> &'static str {
         OPT_LOCKFILE => "PATH  Select lockfile; repeatable for Cargo. Required unless another input mode is selected.",
         OPT_PROJECT => "ID  Select the project for the npm lockfile.", OPT_TARBALL => "PATH  Publish a tarball; repeatable.",
         OPT_ALLOW_SDIST => "Permit source distributions.", OPT_WHEEL => "PATH  Publish a wheel; repeatable.",
+        OPT_BUILT_WHEEL => "PATH  Supply a mirrored wheel built from an upstream sdist for a requested SPEC; repeatable.",
         OPT_IMAGE => "REPO=REF  Publish an image; repeatable.", OPT_LAYOUT => "DIR  Publish an OCI layout.", OPT_REPOSITORY => "NAME  Destination for the layout.", OPT_TAG => "TAG  Tag the layout.", OPT_INVENTORY => "FILE  Mirror an inventory.", OPT_LOCK => "FILE  Lock file for the inventory.",
         OPT_MANIFEST => "PATH  Select the mirror manifest (default mirror/manifest.toml); republish accepts this only for mirror.", OPT_ALLOW_DROPS => "Permit removals.",
         _ => unreachable!(),
@@ -886,7 +904,7 @@ fn command_options(command: &HelpCommand) -> Vec<&'static str> {
     match (command.command, command.registry) {
         (Command::Publish, Some(Registry::Cargo)) => flags.extend([OPT_PACKAGE, OPT_MANIFEST_PATH, OPT_REGISTRY, OPT_LOCKFILE]),
         (Command::Publish, Some(Registry::Npm)) => flags.extend([OPT_LOCKFILE, OPT_PROJECT, OPT_TARBALL]),
-        (Command::Publish, Some(Registry::Pypi)) => flags.extend([OPT_ALLOW_SDIST, OPT_WHEEL]),
+        (Command::Publish, Some(Registry::Pypi)) => flags.extend([OPT_ALLOW_SDIST, OPT_WHEEL, OPT_BUILT_WHEEL]),
         (Command::Publish, Some(Registry::Oci)) => flags.extend([OPT_IMAGE, OPT_LAYOUT, OPT_REPOSITORY, OPT_TAG, OPT_INVENTORY, OPT_LOCK]),
         (Command::Publish, Some(Registry::Mirror)) => flags.extend([OPT_MANIFEST, OPT_ALLOW_DROPS]),
         (Command::Republish, _) => flags.extend([OPT_ALLOW_DROPS, OPT_MANIFEST]),
@@ -1183,7 +1201,7 @@ mod tests {
             ("republish", &["republish", "mirror"]),
             ("rollback", &["rollback", "cargo", "gen-1"]),
         ];
-        let flags = ["-p", "--manifest-path", "--registry", "--lockfile", "--project", "--tarball", "--allow-sdist", "--wheel", "--image", "--layout", "--repository", "--tag", "--inventory", "--lock", "--manifest", "--allow-drops", "--dry-run", "--json", "--verbose", "--output"];
+        let flags = ["-p", "--manifest-path", "--registry", "--lockfile", "--project", "--tarball", "--allow-sdist", "--wheel", "--built-wheel", "--image", "--layout", "--repository", "--tag", "--inventory", "--lock", "--manifest", "--allow-drops", "--dry-run", "--json", "--verbose", "--output"];
         for (command, base) in cases {
             let prefix = format!("  stuff {command} ");
             let block = reference.split_once(&prefix).unwrap().1.split_once("\n\n").unwrap().0;
@@ -1273,7 +1291,29 @@ mod tests {
         assert_eq!(pypi.specs[0].version, "1.0.0");
         assert_eq!(pypi.specs[1].name, "beta");
         assert!(pypi.allow_sdist);
+        assert!(pypi.built_wheels.is_empty());
         assert!(options.dry_run);
+    }
+
+    #[test]
+    fn parses_publish_pypi_built_wheels_beside_specs() {
+        let (request, options) = publish_request(&[
+            "publish",
+            "pypi",
+            "numpy==2.3.5",
+            "--built-wheel",
+            "dist/a.whl",
+            "pydantic-core==2.46.5",
+            "--built-wheel",
+            "dist/b.whl",
+            "--allow-sdist",
+            "--json",
+        ]);
+        let PublishRequest::Pypi(pypi) = request else { panic!("{request:?}") };
+        assert_eq!(pypi.specs.len(), 2);
+        assert_eq!(pypi.built_wheels, [PathBuf::from("dist/a.whl"), PathBuf::from("dist/b.whl")]);
+        assert!(pypi.allow_sdist);
+        assert!(options.json);
     }
 
     #[test]
@@ -1400,6 +1440,12 @@ mod tests {
             vec!["publish", "pypi", "--wheel"],
             vec!["publish", "pypi", "--wheel", "a.whl", "alpha==1.0"],
             vec!["publish", "pypi", "--wheel", "a.whl", "--allow-sdist"],
+            vec!["publish", "pypi", "alpha==1.0", "--built-wheel"],
+            vec!["publish", "pypi", "alpha==1.0", "--built-wheel", ""],
+            vec!["publish", "pypi", "--built-wheel", "a.whl"],
+            vec!["publish", "pypi", "--wheel", "a.whl", "--built-wheel", "b.whl"],
+            vec!["publish", "pypi", "--built-wheel", "b.whl", "--wheel", "a.whl", "alpha==1.0"],
+            vec!["publish", "cargo", "-p", "x", "--built-wheel", "a.whl"],
             vec!["publish", "oci"],
             vec!["publish", "oci", "--layout", "dir"],
             vec!["publish", "oci", "--repository", "repo"],

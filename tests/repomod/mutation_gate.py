@@ -14,16 +14,30 @@ import tarfile
 import tempfile
 import time
 from importlib.metadata import PackageNotFoundError, version
+from itertools import pairwise
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCOPES = {
-    "removal": ("repomod/clean.py", "x__checkout_removal_blocker", "test_removal_safety.py",
+    "removal": ("repomod/clean.py", ("x__checkout_removal_blocker",), "test_removal_safety.py",
                 "first_checkout_blocker or removal_preserves_repository_state"),
-    "upstream": ("repomod/sync.py", "x__sync_upstream", "test_sync_upstream.py", ""),
-    "matrix": ("repomod/workflow_checks.py", "x__matrix_combinations", "test_github_policy.py", ""),
-    "snapshot-entries": ("repomod/dependencies/snapshot.py", "x__entries", "test_deps_snapshot.py", ""),
-    "fix-publish": ("repomod/fix.py", "x_push_fix_branch", "test_fix_push.py", ""),
+    "upstream": ("repomod/sync.py", ("x__sync_upstream",), "test_sync_upstream.py", ""),
+    "matrix": ("repomod/workflow_checks.py", ("x__matrix_combinations",), "test_github_policy.py", ""),
+    "snapshot-entries": ("repomod/dependencies/snapshot.py", ("x__entries",), "test_deps_snapshot.py", ""),
+    "fix-publish": ("repomod/fix.py", ("x_push_fix_branch",), "test_fix_push.py", ""),
+    "checkout-path": ("repomod/catalog.py", ("x_repository_path",), "test_checkout_path.py", ""),
+    "catalog-load": (
+        "repomod/catalog.py",
+        ("x_load_catalog", "x__validate_checkout_collisions", "x_find_repository"),
+        "test_catalog_load.py",
+        "",
+    ),
+    "policy-selection": (
+        "repomod/policy.py",
+        ("x_selected_rules", "x_validate_ignored_rules", "x_filter_repositories"),
+        "test_policy_selection.py",
+        "",
+    ),
 }
 GATE_FILE = "tests/repomod/mutation_gate.py"
 SETTINGS = frozenset({"Makefile", "pyproject.toml", "uv.lock", ".gitignore", ".python-version", "deploy/uv-version"})
@@ -41,6 +55,23 @@ PROVEN_EQUIVALENT = {
         "x_push_fix_branch__mutmut_55": "7f208e6afcc6ea5d2eb706fe6bd5b9266126a08fd4b4463c14b4006589b85a1c",
         "x_push_fix_branch__mutmut_67": "f3d77fcb7da8f8d9bc713d240a670a5cd0bd8077503807244eac78fef73c84a9",
         "x_push_fix_branch__mutmut_111": "815b04338021dde4c043e2d6496b291332bc776041af5360d35002b820347262",
+    },
+    "f42fb835362af9abdadb9050c77f4fb6c0fb064304903f54c8d13dfc72e23162": {
+        "x_repository_path__mutmut_16": "a6194f8b0554838ea3f73c82c18b0b03c34db6d8cdc8bc947387722430d3ba76",
+        "x__validate_checkout_collisions__mutmut_38": (
+            "c3fedc047e85eed13c73be245b8b347ea383df06a7b50e8e52c8080ec039537a"
+        ),
+        "x__validate_checkout_collisions__mutmut_40": (
+            "b55d0f8bd98ede1d04ee6164d69b4e189e6af2911ee94c6198dd9e97b09eba72"
+        ),
+        "x_load_catalog__mutmut_127": "9a4a1161787b237d4abb8df1b67a4fa5584de494d233b216b85b6b0d070342ce",
+        "x_load_catalog__mutmut_128": "0c4d1000b87092b08335083c3e20c7773f8e02289843907e9717822d1f9426c2",
+        "x_load_catalog__mutmut_129": "8c3052757987382ae31129bab82c9c1cfdcff6f32aff2cd787ef1e5e4779c849",
+        "x_load_catalog__mutmut_214": "08135fca579af33910fb1a086eb77070c0c584c21849efc2bec51924d73908d7",
+        "x_load_catalog__mutmut_240": "f6d37b0f9efee76cebe13a0b104c9623ca6edce952b2b08f38c225d33a4856b9",
+        "x_load_catalog__mutmut_242": "0c019b8c1a37c1c003a3304dd31f3aabc8d38db99301fcd692196e3676fb5e13",
+        "x_load_catalog__mutmut_7": "73c5b73eedc5c0e1b56529d787c6532b0bc8ebb5fbeffe133d0431afda38c410",
+        "x_load_catalog__mutmut_9": "f49fe5c3de6ff3390c2bec0abdb2dd9db41d904aefe8815e4523db6ff9af5079",
     },
 }
 
@@ -63,16 +94,40 @@ def classify(path: str, status: str) -> str:
     raise ValueError(f"unclassified path: {path}")
 
 
-def outside_function(source: bytes, name: str) -> tuple[list[bytes], list[bytes]] | None:
-    functions = [
+def split_functions(source: bytes, names: tuple[str, ...]) -> tuple[list[bytes], dict[str, bytes]] | None:
+    found = [
         node for node in ast.parse(source).body
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in names
     ]
-    if len(functions) != 1:
+    if sorted(node.name for node in found) != sorted(names):
         return None
-    function = functions[0]
+    found.sort(key=lambda node: node.lineno)
     lines = source.splitlines(keepends=True)
-    return lines[:function.lineno - 1], lines[function.end_lineno:]
+    outside = [b"".join(lines[: found[0].lineno - 1]), ",".join(node.name for node in found).encode()]
+    for before, after in pairwise(found):
+        outside.append(b"".join(lines[before.end_lineno : after.lineno - 1]))
+    outside.append(b"".join(lines[found[-1].end_lineno :]))
+    return outside, {node.name: b"".join(lines[node.lineno - 1 : node.end_lineno]) for node in found}
+
+
+def source_selection(
+    path: str, shards: list[str], common: str, revision: str, status: str
+) -> dict[str, bool]:
+    if status != "M":
+        return dict.fromkeys(shards, True)
+    union = tuple(
+        function.removeprefix("x_") for shard in shards for function in SCOPES[shard][1]
+    )
+    before = split_functions(git("show", f"{common}:{path}"), union)
+    after = split_functions(git("show", f"{revision}:{path}"), union)
+    if before is None or after is None or before[0] != after[0]:
+        return dict.fromkeys(shards, True)
+    changed = {
+        shard: False for shard in shards
+        if any(before[1][function.removeprefix("x_")] != after[1][function.removeprefix("x_")]
+               for function in SCOPES[shard][1])
+    }
+    return changed or dict.fromkeys(shards, True)
 
 
 def select(base: str, revision: str) -> dict[str, bool]:
@@ -81,7 +136,9 @@ def select(base: str, revision: str) -> dict[str, bool]:
     if fields[-1] != "" or len(fields) % 2 == 0:
         raise ValueError("malformed git diff")
     selected = {}
-    sources = {setting[0]: name for name, setting in SCOPES.items()}
+    sources: dict[str, list[str]] = {}
+    for name, setting in SCOPES.items():
+        sources.setdefault(setting[0], []).append(name)
     for status, path in zip(fields[0:-1:2], fields[1:-1:2], strict=True):
         if status not in {"A", "M", "D"} or not path:
             raise ValueError(f"unhandled git status: {status} {path}")
@@ -93,25 +150,18 @@ def select(base: str, revision: str) -> dict[str, bool]:
         if kind == "source":
             if path not in sources:
                 raise ValueError(f"missing whole-file mutation witness: {path}")
-            shard = sources[path]
-            whole_file = True
-            if status == "M":
-                function = SCOPES[shard][1].removeprefix("x_")
-                before = outside_function(git("show", f"{common}:{path}"), function)
-                after = outside_function(git("show", f"{revision}:{path}"), function)
-                whole_file = before is None or before != after
-            selected[shard] = whole_file
+            selected.update(source_selection(path, sources[path], common, revision, status))
     return selected
 
 
-def run_mutmut(directory: Path, selector: str, deadline: float, children: int) -> None:
+def run_mutmut(directory: Path, selectors: list[str], deadline: float, children: int) -> None:
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise ValueError("mutation budget exhausted")
     env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
     env.pop("PYTHONPATH", None)
     env.pop("MUTANT_UNDER_TEST", None)
-    command = [sys.executable, "-m", "mutmut", "run", "--max-children", str(children), selector]
+    command = [sys.executable, "-m", "mutmut", "run", "--max-children", str(children), *selectors]
 
     def cancel(signum: int, _frame: object) -> None:
         raise ValueError(f"mutation run interrupted by signal {signum}")
@@ -123,7 +173,7 @@ def run_mutmut(directory: Path, selector: str, deadline: float, children: int) -
         with subprocess.Popen(command, cwd=directory, env=env, start_new_session=True) as process:
             try:
                 if code := process.wait(timeout=remaining):
-                    raise ValueError(f"mutmut exited {code}: {selector}")
+                    raise ValueError(f"mutmut exited {code}: {selectors}")
             except subprocess.TimeoutExpired as error:
                 raise ValueError("mutation budget exhausted") from error
             finally:
@@ -136,7 +186,7 @@ def run_mutmut(directory: Path, selector: str, deadline: float, children: int) -
             signal.signal(sig, handler)
 
 
-def report(directory: Path, source: str, function: str, module: str, whole_file: bool) -> bool:
+def report(directory: Path, source: str, functions: tuple[str, ...], module: str, whole_file: bool) -> bool:
     mutated = directory / "mutants" / source
     spans_file = mutated.with_suffix(".py.spans")
     spans = json.loads(spans_file.read_text(encoding="utf-8"))
@@ -145,10 +195,10 @@ def report(directory: Path, source: str, function: str, module: str, whole_file:
     wanted = {
         key: value for key, value in spans["spans"].items()
         if "__mutmut_" in key and not key.endswith("__mutmut_orig")
-        and (whole_file or key.startswith(f"{function}__mutmut_"))
+        and (whole_file or key.startswith(tuple(f"{function}__mutmut_" for function in functions)))
     }
     if not wanted:
-        raise ValueError(f"empty mutation inventory: {module} {function}")
+        raise ValueError(f"empty mutation inventory: {module} {functions}")
     meta = json.loads(mutated.with_suffix(".py.meta").read_text(encoding="utf-8"))["exit_code_by_key"]
     lines = mutated.read_bytes().splitlines(keepends=True)
     source_hash = hashlib.sha256((directory / source).read_bytes()).hexdigest()
@@ -173,9 +223,9 @@ def report(directory: Path, source: str, function: str, module: str, whole_file:
 
 
 def run_shard(shard: str, whole_file: bool, revision: str, deadline: float) -> bool:
-    source, function, test_file, names = SCOPES[shard]
+    source, functions, test_file, names = SCOPES[shard]
     module = Path(source).with_suffix("").as_posix().replace("/", ".")
-    selector = f"{module}.*" if whole_file else f"{module}.{function}__mutmut_*"
+    selectors = [f"{module}.*"] if whole_file else [f"{module}.{function}__mutmut_*" for function in functions]
     scratch = ROOT / ".work" / "tmp"
     scratch.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=f"repomod-mutation-{shard}-", dir=scratch) as tmp:
@@ -197,8 +247,8 @@ def run_shard(shard: str, whole_file: bool, revision: str, deadline: float) -> b
                 f"pytest_add_cli_args = {json.dumps(test_args)}\n"
                 f"pytest_add_cli_args_test_selection = {json.dumps([f'tests/repomod/{test_file}'])}\n"
             )
-        run_mutmut(directory, selector, deadline, 2 if shard == "fix-publish" else 1)
-        return report(directory, source, function, module, whole_file)
+        run_mutmut(directory, selectors, deadline, 2 if shard == "fix-publish" else 1)
+        return report(directory, source, functions, module, whole_file)
 
 
 def main() -> None:

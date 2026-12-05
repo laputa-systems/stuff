@@ -120,6 +120,9 @@ pub fn adopt(state: &State, site_dir: &Path) -> Result<AdoptSummary> {
     ordered_blobs.sort_unstable();
     for digest in ordered_blobs {
         let source = site_dir.join("blobs/sha256").join(digest.hex());
+        if state.remote_blob_size(digest).is_some() && !source.exists() {
+            continue;
+        }
         let actual = stuff_store::stream_file_hash(&source, HashAlg::Sha256)?;
         if actual != digest.hex() {
             return Err(Error::Integrity(format!("blob {digest} hashes to sha256:{actual}")));
@@ -146,6 +149,49 @@ pub fn adopt(state: &State, site_dir: &Path) -> Result<AdoptSummary> {
         blobs: blobs.len(),
         referrers,
     })
+}
+
+/// Sizes of the layer and config blobs the manifests of the site's current
+/// generation reference, taken from their descriptors. Blobs a publisher may
+/// hold only remotely are checked against these sizes.
+pub fn generation_blob_sizes(site_dir: &Path) -> Result<FxHashMap<Digest, u64>> {
+    let site = Site::new(site_dir.to_path_buf());
+    let generation = site
+        .current_generation()?
+        .ok_or_else(|| Error::Input(format!("{} has no current generation", site_dir.display())))?;
+    let repositories = site.generations_dir().join(&generation).join("repositories");
+    let mut sizes: FxHashMap<Digest, u64> = FxHashMap::default();
+    let mut seen = FxHashSet::default();
+    for (name, path) in repository_files_under(&repositories)? {
+        let text = std::fs::read_to_string(&path)
+            .map_err(|e| Error::Operation(format!("could not read {}: {e}", path.display())))?;
+        let view = parse_repository_json(&name, &text)
+            .map_err(|error| Error::Integrity(error.to_string()))?;
+        for digest in view.manifests.keys() {
+            if !seen.insert(digest.clone()) {
+                continue;
+            }
+            let path = site_dir.join("oci/manifests/sha256").join(digest.hex());
+            let bytes = std::fs::read(&path)
+                .map_err(|e| Error::Operation(format!("could not read {}: {e}", path.display())))?;
+            let image = stuff_oci::parse_image(&bytes)
+                .map_err(|error| Error::Integrity(format!("manifest {digest}: {error}")))?;
+            if let stuff_oci::Image::Manifest(manifest) = &image {
+                for blob in std::iter::once(&manifest.config).chain(manifest.layers.iter()) {
+                    if !blob.urls.is_empty() {
+                        continue;
+                    }
+                    if sizes.insert(blob.digest.clone(), blob.size).is_some_and(|prior| prior != blob.size) {
+                        return Err(Error::Integrity(format!(
+                            "blob {} is described with two different sizes",
+                            blob.digest
+                        )));
+                    }
+                }
+            }
+        }
+    }
+    Ok(sizes)
 }
 
 fn load_views(state: &State) -> Result<Vec<(RepositoryName, RepositoryView)>> {
@@ -232,6 +278,9 @@ fn write_shared(
     let mut ordered_blobs: Vec<&Digest> = blobs.iter().collect();
     ordered_blobs.sort_unstable();
     for digest in ordered_blobs {
+        if state.is_remote_only(digest) {
+            continue;
+        }
         let source = state.blob_path(digest);
         stuff_store::sync_immutable_file(
             &source,
@@ -265,6 +314,9 @@ fn verify_shared(
     let mut ordered_blobs: Vec<&Digest> = blobs.iter().collect();
     ordered_blobs.sort_unstable();
     for digest in ordered_blobs {
+        if state.is_remote_only(digest) {
+            continue;
+        }
         let path = site_dir.join("blobs/sha256").join(digest.hex());
         let hash = stuff_store::stream_file_hash(&path, HashAlg::Sha256)?;
         if hash != digest.hex() {

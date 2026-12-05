@@ -6,7 +6,7 @@ use crate::acquire::{
 };
 use crate::error::{Error, Kind, Result, Stage};
 use crate::models::{PackageVersion, Target};
-use crate::platforms::{MACOS_DEPLOYMENT_TARGET, native_architectures_from_bytes, target_python_version};
+use crate::platforms::{MACOS_DEPLOYMENT_TARGET, macos_deployment_target_text, native_image_from_bytes, target_python_version};
 use crate::process_policy::{
     redacted_diagnostic, run_capture, scratch_environment, seed_toolchain_home, toolchain_read_roots,
 };
@@ -274,9 +274,9 @@ pub fn likely_binary(sdist: &Path, ignored_paths: &[String]) -> Result<Option<St
             let content = archive
                 .read_prefix(name, 1024 * 1024)
                 .map_err(|e| Error::build(format!("cannot inspect source archive: {e}"), Stage::Build))?;
-            if !native_architectures_from_bytes(&content).map_err(|e| {
+            if native_image_from_bytes(&content).map_err(|e| {
                 Error::integrity(format!("malformed native header in {name}: {e}"), Stage::Build)
-            })?.is_empty()
+            })?.is_some()
             {
                 native_payloads.insert(name.clone(), true);
             }
@@ -335,9 +335,9 @@ pub fn likely_binary(sdist: &Path, ignored_paths: &[String]) -> Result<Option<St
                     extensions.insert(dot, true);
                 }
             }
-            if !native_architectures_from_bytes(&content).map_err(|e| {
+            if native_image_from_bytes(&content).map_err(|e| {
                 Error::integrity(format!("malformed native header in {member}: {e}"), Stage::Build)
-            })?.is_empty()
+            })?.is_some()
             {
                 native_payloads.insert(member.clone(), true);
             }
@@ -391,9 +391,9 @@ pub fn produced_binary(wheel: &Path) -> Result<bool> {
         if BINARY_SUFFIXES.iter().any(|s| name.ends_with(s)) || name.contains(".so.") {
             return Ok(true);
         }
-        if !native_architectures_from_bytes(&content).map_err(|e| {
+        if native_image_from_bytes(&content).map_err(|e| {
             Error::integrity(format!("malformed native header in built wheel {wheel}: {e}", wheel = wheel.display()), Stage::Build)
-        })?.is_empty()
+        })?.is_some()
         {
             return Ok(true);
         }
@@ -652,10 +652,7 @@ fn build_source_file(
     })?;
     build_env.remove("MACOSX_DEPLOYMENT_TARGET");
     if target.platform.starts_with("macos-") {
-        build_env.insert(
-            "MACOSX_DEPLOYMENT_TARGET".to_string(),
-            format!("{}.{}", MACOS_DEPLOYMENT_TARGET.0, MACOS_DEPLOYMENT_TARGET.1),
-        );
+        build_env.insert("MACOSX_DEPLOYMENT_TARGET".to_string(), macos_deployment_target_text());
     }
     build_env.insert("UV_CACHE_DIR".to_string(), stage.join("uv-cache").display().to_string());
     if !opts.custom_prebuild.is_empty() {
