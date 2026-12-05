@@ -1,0 +1,45 @@
+#!/bin/sh
+# Install the owned tools pinned in .github/tools.lock.json for this host, on macOS or Linux,
+# through buildlib at the revision CI pins, and print the shell lines that put them first on PATH:
+#
+#   eval "$(scripts/dev-tools)" && make test
+#
+# Arguments name lock entries (default: every tool locked for this host). The lines also set
+# CI's uv settings, so uv runs repomod on the locked CPython as CI does. Each run proves that
+# the new PATH selects the locked programs and writes the selection, in buildlib's receipt
+# schema, to .work/owned-tools.json. PYTHON names the Python 3.15 that runs buildlib (default:
+# uv python find 3.15). Downloads are cached in ${XDG_CACHE_HOME:-~/.cache}/laputa-tools.
+set -eu
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+
+fail() {
+  echo "dev-tools: $1" >&2
+  exit 1
+}
+
+# buildlib's source is fetched by commit hash instead of installing its wheel, because the wheel is
+# hosted on stuff's own PyPI registry, which the registries must not need in order to build.
+buildlib_pins=$(sed -n 's|.*laputa-systems/buildlib/setup@\([0-9a-f]\{40\}\).*|\1|p' "$ROOT/.github/workflows/ci.yml")
+buildlib_rev=$(printf '%s\n' "$buildlib_pins" | sort -u)
+[ "${#buildlib_rev}" -eq 40 ] || fail "ci.yml must pin exactly one buildlib/setup revision"
+data=${XDG_DATA_HOME:-$HOME/.local/share}/stuff-dev
+buildlib_src=$data/buildlib-$buildlib_rev
+if [ ! -f "$buildlib_src/src/buildlib/__main__.py" ]; then
+  mkdir -p "$data"
+  scratch=$(mktemp -d "$data/.buildlib.XXXXXXXX")
+  trap 'rm -rf "$scratch"' EXIT
+  git -C "$scratch" init -q
+  git -C "$scratch" fetch -q --depth 1 https://github.com/laputa-systems/buildlib "$buildlib_rev"
+  git -C "$scratch" -c advice.detachedHead=false checkout -q FETCH_HEAD
+  rm -rf "$buildlib_src"
+  mv "$scratch" "$buildlib_src"
+fi
+
+python=${PYTHON:-}
+if [ -z "$python" ]; then
+  command -v uv >/dev/null || fail "set PYTHON to a Python 3.15, or install uv (scripts/setup-dev installs it on Linux)"
+  python=$(uv python find --no-project 3.15) || fail "no Python 3.15: run uv python install 3.15"
+fi
+
+cd "$ROOT"
+PYTHONPATH="$buildlib_src/src" exec "$python" scripts/owned-tools.py install --receipt .work/owned-tools.json "$@"

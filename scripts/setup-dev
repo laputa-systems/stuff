@@ -81,24 +81,11 @@ if [ "$("$node_home/bin/pnpm" --version 2>/dev/null)" != "$PNPM_VERSION" ]; then
 fi
 
 # Owned tools come from .github/tools.lock.json through buildlib, at the revision the CI workflows
-# pin. Its source is fetched by commit hash instead of installing its wheel, because the wheel is
-# hosted on stuff's own PyPI registry, which the registries must not need in order to build.
-buildlib_pins=$(sed -n 's|.*laputa-systems/buildlib/setup@\([0-9a-f]\{40\}\).*|\1|p' "$ROOT/.github/workflows/ci.yml")
-buildlib_rev=$(printf '%s\n' "$buildlib_pins" | sort -u)
-[ "${#buildlib_rev}" -eq 40 ] || fail "ci.yml must pin exactly one buildlib/setup revision"
-buildlib_src=$HOME/.local/share/stuff-dev/buildlib-$buildlib_rev
-if [ ! -f "$buildlib_src/src/buildlib/__main__.py" ]; then
-  mkdir -p "$HOME/.local/share/stuff-dev"
-  mkdir "$scratch/buildlib"
-  git -C "$scratch/buildlib" init -q
-  git -C "$scratch/buildlib" fetch -q --depth 1 https://github.com/laputa-systems/buildlib "$buildlib_rev"
-  git -C "$scratch/buildlib" -c advice.detachedHead=false checkout -q FETCH_HEAD
-  rm -rf "$buildlib_src"
-  mv "$scratch/buildlib" "$buildlib_src"
-fi
+# pin. scripts/dev-tools installs them and prints the lines that select them for make lint test.
 python=$("$HOME/.local/bin/uv" python find --no-project "$PYTHON_VERSION")
-llvm_bin=$(cd "$ROOT" && PYTHONPATH="$buildlib_src/src" "$python" -m buildlib tools install llvm --lock .github/tools.lock.json)
-llvm_home=${llvm_bin%/bin}
+tools_env=$(PYTHON=$python "$ROOT/scripts/dev-tools")
+llvm_bin=$(eval "$tools_env" && command -v clang) || fail "buildlib installed no clang"
+llvm_home=${llvm_bin%/bin/clang}
 [ -x "$llvm_home/bin/clang" ] || fail "buildlib installed no clang in $llvm_bin"
 
 # The owned clang targets musl and bundles musl's libc.a but not its headers. Debian's
@@ -155,4 +142,4 @@ esac
 (cd "$ROOT" && PATH="$HOME/.local/bin:$PATH" uv sync --locked --group dev)
 (cd "$ROOT" && PATH="$node_home/bin:$PATH" pnpm --dir crates/stuff-worker install --frozen-lockfile)
 
-echo "setup-dev: done. Add to PATH: $HOME/.local/bin $node_home/bin $HOME/.cargo/bin"
+echo "setup-dev: done. Add to PATH: $HOME/.local/bin $node_home/bin $HOME/.cargo/bin, then run: eval \"\$(scripts/dev-tools)\""
