@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 185
+Next: 188
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -282,15 +282,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-167 · P3 · Retire the glibc manylinux image still used by the myoci writer
-
-- **Area:** registries · OCI writer · platform floor
-- **Where:** deploy/mypypi-linux.Dockerfile, deploy/myoci-writer-container.sh, deploy/manylinux_2_28-amd64, deploy/manylinux_2_28-arm64, deploy/mypypi-linux-python-version, deploy/check-uv-pin.sh
-- **Problem:** PL5 moved every mypypi and mynpm check to the musl Linux image (deploy/musl-linux.Dockerfile), but `deploy/myoci-writer-container.sh` still builds the OCI writer on the glibc manylinux_2_28 base through deploy/mypypi-linux.Dockerfile. That is the last glibc userland the registries ship, and check-uv-pin.sh still guards its uv install.
-- **Recommendation:** Build the writer image from the musl toolchain image, delete mypypi-linux.Dockerfile, the manylinux_2_28 digests and mypypi-linux-python-version, and drop the glibc branch from check-uv-pin.sh. Acceptance: no file under deploy/ names manylinux, and the writer container passes its existing smoke.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-172 · P3 · owned-command-selection fixer is not rolled out
 
 - **Area:** repomod · fix
@@ -361,6 +352,35 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The lock approves openssl 3.5.10-r0, gnutls-dev 3.8.14-r0, mbedtls3-dev 3.6.8-r0 and mbedtls3-utils 3.6.8-r0 on both architectures, but no catalogued repository installs them at origin/HEAD (STUF-148 audit 2026-12-05); the canonical image no longer builds wget against GnuTLS or apk and curl against mbedTLS, and Tansu no longer installs openssl. aws-lc and aws-lc-dev stay approved for smolith's nginx comparison box.
 - **Recommendation:** Delete the four approvals, run uv run repomod lint --rule linux-musl-toolchain on the fleet to prove no consumer breaks, and leave mirror/alpine.toml entries in place because the repository is append-only.
 - **Fix with:** gardening
+- **Effort:** S
+
+### STUF-185 · P3 · The writer host still runs the glibc myoci writer image
+
+- **Area:** registries · OCI writer · production rollout
+- **Where:** writer host container stuff-myoci-writer; deploy/myoci-writer-container.sh; docs/PUBLISHING.md#containerized-writer
+- **Problem:** STUF-167 moved deploy/myoci-writer-container.sh to the musl Linux image, but a running writer keeps the glibc image stuff-myoci-writer:2026-11-01-manylinux_2_28 until it is restarted from the new script, and agents may not restart production.
+- **Recommendation:** Run the rollout in docs/PUBLISHING.md#containerized-writer on the writer host (lisa) with no push in flight, verify the image, Alpine release and unsigned-upload refusal, then after a clean window remove the old image and the .work/linux/*-writer caches. Roll back with the worktree procedure in the same section.
+- **Fix with:** none
+- **Effort:** S
+- **Blocked by:** owner: restart the production writer on lisa
+
+### STUF-186 · P3 · The OCI mirror inventory still mirrors the glibc manylinux_2_28 images
+
+- **Area:** registries · OCI mirror · platform floor
+- **Where:** deploy/oci-mirror.toml, deploy/oci-mirror.lock, crates/myoci/tests/mirror.rs, crates/myoci/README.md, docs/PUBLISHING.md
+- **Problem:** The mirror's two seed entries copy quay.io/pypa/manylinux_2_28_x86_64 and _aarch64, chosen because the writer image was built on them. After STUF-167 nothing in stuff consumes them, so deploy/ still names manylinux. Replacing or dropping them changes what stuff publish oci mirrors into R2, and what happens to the already published destinations when an entry leaves the inventory is unverified.
+- **Recommendation:** Pick the replacement seed (the musl toolchain index the Linux images build from is the natural one), resolve its lock, rewrite the mirror seed test around the new entries, prove with a fake S3 that removing an entry keeps its published repositories readable, then publish with stuff publish oci.
+- **Fix with:** none
+- **Effort:** M
+- **Blocked by:** owner: choose the OCI mirror seed and approve its R2 storage
+
+### STUF-187 · P3 · make test-oci-publish fails its mirror state verification in the musl Linux image
+
+- **Area:** registries · OCI publication · offline tests
+- **Where:** deploy/test-oci-publish.sh (mirror-published state check); crates/stuff/src/publish/oci.rs
+- **Problem:** deploy/test-linux.sh deploy/test-oci-publish.sh exits 1 on amd64 (threadripper) and arm64 (m1-max) with 'myoci: integrity: blob sha256:120ab4e8b5d4dfbdda6b6ccd16c9e4320530c08b35463b414e411fb76d9e30c9 is missing at .work/oci-publish/mirror/state/oci/state/blobs/sha256/...' then 'FAIL: the mirror-published state does not verify'. It fails the same way at origin/main 8f17548e on arm64, and no CI job runs the target, so the regression went unnoticed.
+- **Recommendation:** Run the target on a host toolchain at origin/main to tell an image difference from a regression, then check whether the mirror publication's reconciliation (which never downloads live blobs) left the state without a blob the verification still requires; fix the cause and keep the verification.
+- **Fix with:** none
 - **Effort:** S
 
 ### STUF-179 · P4 · A container-created mkdir -m 0300 directory on a ctrs virtiofs bind fails its next lookup with EACCES

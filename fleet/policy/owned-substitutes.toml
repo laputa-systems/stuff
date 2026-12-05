@@ -345,7 +345,7 @@ reason = "laputa-systems/ptytest's remaining Python install in .github/workflows
 reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."laputa-systems/stuff".producers."laputa-systems/python-build"]
-reason = "laputa-systems/stuff's remaining Python install in .github/workflows/repomod-mutation-trial.yml, deploy/mypypi-linux.Dockerfile, docker/musl/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reason = "laputa-systems/stuff's remaining Python install in .github/workflows/repomod-mutation-trial.yml, docker/musl/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
 reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."laputa-systems/xsh".producers."laputa-systems/ssh-build"]
