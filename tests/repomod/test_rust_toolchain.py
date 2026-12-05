@@ -61,7 +61,7 @@ def test_outdated_channel_and_components_preserve_extra_components_and_settings(
         "channel = 'nightly'\n"
         "components = [\n  \"custom-component\",\n]\n"
         "profile = \"minimal\"\n"
-        "targets = [\"x86_64-unknown-linux-gnu\"]\n"
+        "targets = [\"x86_64-unknown-linux-musl\"]\n"
         "\n[metadata]\nname = \"demo\"\n"
     )
     path = tmp_path / "rust-toolchain.toml"
@@ -79,7 +79,7 @@ def test_outdated_channel_and_components_preserve_extra_components_and_settings(
         "channel": "nightly-2026-11-09",
         "components": ["custom-component", "rust-src", "clippy"],
         "profile": "minimal",
-        "targets": ["x86_64-unknown-linux-gnu"],
+        "targets": ["x86_64-unknown-linux-musl"],
     }
     assert document["metadata"] == {"name": "demo"}
     assert _findings(tmp_path, project) == []

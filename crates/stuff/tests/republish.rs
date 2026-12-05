@@ -554,7 +554,7 @@ fn republish_npm_rerenders_the_live_publication_and_promotes_conditionally() {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn republish_pypi_rerenders_the_live_publication_and_promotes_conditionally() {
     let fake = FakeS3::start_verified();
     let work = tempfile::tempdir().unwrap();
@@ -601,7 +601,7 @@ fn republish_pypi_rerenders_the_live_publication_and_promotes_conditionally() {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn republish_pypi_preserves_a_competing_publication_and_the_local_record() {
     let fake = FakeS3::start_retry();
     let work = tempfile::tempdir().unwrap();
