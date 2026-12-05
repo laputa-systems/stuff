@@ -3,6 +3,11 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+import pytest
+
+from repomod import paths
+from repomod.catalog import load_catalog
+from repomod.rules import platform_support
 from repomod.rules.platform_support import check
 from repomod.types import RepoId, Repository
 
@@ -12,6 +17,7 @@ def repository(*tags: str) -> Repository:
 
 
 def commit(root: Path, files: dict[str, str], symlinks: dict[str, str] | None = None) -> Path:
+    root.mkdir(parents=True, exist_ok=True)
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
     for name, text in files.items():
         path = root / name
@@ -135,3 +141,167 @@ def test_an_unreadable_manifest_is_operational(tmp_path: Path) -> None:
     findings = check(tmp_path, repository())
 
     assert [(finding.kind, finding.file) for finding in findings] == [("operational", "pyproject.toml")]
+
+
+_BASE_POLICY = """version = 1
+compile_only_arch = []
+platform_pairs = []
+excluded_runners = '^windows-.*$'
+skip_components = ["vendor"]
+skip_suffixes = [".md"]
+
+[[host]]
+arch = ["x86_64"]
+os = ["linux"]
+abi = ["musl"]
+"""
+
+
+def policy(tmp_path: Path, exemptions: str) -> platform_support.Policy:
+    path = tmp_path / "platforms.toml"
+    path.write_text(_BASE_POLICY + exemptions, encoding="utf-8")
+    return platform_support._read_policy(path)
+
+
+def use_policy(monkeypatch: pytest.MonkeyPatch, loaded: platform_support.Policy) -> None:
+    monkeypatch.setattr(platform_support, "_load_policy", lambda: loaded)
+
+
+@pytest.mark.parametrize(
+    ("exemptions", "error"),
+    [
+        ('[[exempt]]\nrepository = "acme/demo"\n', "exempt\\[0\\] needs a non-empty reason"),
+        ('[[exempt]]\nrepository = "acme/demo"\nreason = " "\n', "exempt\\[0\\] needs a non-empty reason"),
+        ('[[fleet_exempt]]\npaths = ["**/CLAUDE.md"]\n', "fleet_exempt\\[0\\] needs a non-empty reason"),
+        ('[[exempt]]\nreason = "r"\n', "exempt\\[0\\].repository must be an OWNER/REPO"),
+        ('[[exempt]]\nrepository = "acme"\nreason = "r"\n', "exempt\\[0\\].repository must be an OWNER/REPO"),
+        ('[[exempt]]\nrepository = "acme/demo"\nreason = "r"\npath = ["src/**"]\n', "unknown keys: path"),
+        ('[[exempt]]\nrepository = "acme/demo"\nreason = "r"\npaths = []\n', "must name at least one glob"),
+        ('[[exempt]]\nrepository = "acme/demo"\nreason = "r"\npaths = ["/src/**"]\n', "relative path glob"),
+        ('[[fleet_exempt]]\nreason = "r"\n', "fleet_exempt\\[0\\].paths must name at least one glob"),
+    ],
+)
+def test_an_exemption_needs_a_reason_and_a_precise_scope(tmp_path: Path, exemptions: str, error: str) -> None:
+    with pytest.raises(ValueError, match=error):
+        policy(tmp_path, exemptions)
+
+
+def test_a_policy_without_a_reason_makes_the_rule_operational(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shipped = tmp_path / "fleet/policy/platforms.toml"
+    shipped.parent.mkdir(parents=True)
+    shipped.write_text(_BASE_POLICY + '[[exempt]]\nrepository = "acme/demo"\n', encoding="utf-8")
+    monkeypatch.setattr(platform_support.paths, "ROOT", tmp_path)
+    root = commit(tmp_path / "repo", {"src/lib.rs": "#[cfg(windows)]\nfn a() {}\n"})
+
+    findings = check(root, repository())
+
+    assert [(finding.kind, finding.file) for finding in findings] == [("operational", "fleet/policy/platforms.toml")]
+
+
+def test_path_exemptions_cover_matching_findings_of_every_category(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    use_policy(
+        monkeypatch,
+        policy(
+            tmp_path,
+            '[[exempt]]\nrepository = "acme/demo"\nreason = "carried upstream"\n'
+            'paths = ["upstream/**", "vendor/**"]\n'
+            '[[fleet_exempt]]\nreason = "agent links"\npaths = ["**/CLAUDE.md", "**/.claude/skills/*"]\n',
+        ),
+    )
+    root = tmp_path / "repo"
+    (root / "vendor" / "lib").mkdir(parents=True)
+    (root / "crates" / "a").mkdir(parents=True)
+    (root / ".claude" / "skills").mkdir(parents=True)
+    commit(
+        root,
+        {
+            "AGENTS.md": "a\n",
+            "LICENSE": "a\n",
+            "src/lib.rs": "#[cfg(windows)]\nfn a() {}\n",
+            "upstream/src/lib.rs": "#[cfg(windows)]\nfn a() {}\n#[cfg(target_os = \"freebsd\")]\nfn b() {}\n",
+            ".claude/skills/tool/run.py": "import sys\nif sys.platform == 'win32':\n    pass\n",
+        },
+        {
+            "vendor/lib/LICENSE": "../../LICENSE",
+            "crates/a/CLAUDE.md": "../../AGENTS.md",
+            ".claude/skills/review": "../../AGENTS.md",
+            "link": "LICENSE",
+        },
+    )
+
+    assert summary(root) == [
+        ("tree", "link", None, "committed symlink; exfat checkouts cannot hold it"),
+        ("code", ".claude/skills/tool/run.py", 2, "conditional for an excluded platform: sys.platform == 'win32'"),
+        ("code", "src/lib.rs", 1, "conditional for an excluded platform: windows"),
+        (
+            None,
+            "fleet/policy/platforms.toml",
+            None,
+            "3 findings exempted under upstream/**, vendor/**: carried upstream",
+        ),
+        (None, "fleet/policy/platforms.toml", None, "2 findings exempted under fleet-wide paths: agent links"),
+    ]
+    assert [finding.severity for finding in check(root, repository())][-2:] == ["info", "info"]
+
+
+def test_a_whole_repository_exemption_counts_what_it_covers_and_stale_entries_warn(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    use_policy(
+        monkeypatch,
+        policy(
+            tmp_path,
+            '[[exempt]]\nrepository = "acme/demo"\nreason = "upstream fork"\n'
+            '[[exempt]]\nrepository = "acme/demo"\nreason = "gone"\npaths = ["old/**"]\n'
+            '[[exempt]]\nrepository = "acme/other"\nreason = "elsewhere"\n',
+        ),
+    )
+    root = commit(
+        tmp_path / "repo",
+        {"src/lib.rs": "#[cfg(windows)]\nfn a() {}\n", "pyproject.toml": "[project\n", "uv.lock": "version = 1\n"},
+        {"link": "src/lib.rs"},
+    )
+
+    findings = check(root, repository())
+
+    assert [(finding.kind, finding.severity, finding.file, finding.message) for finding in findings] == [
+        ("operational", "error", "pyproject.toml", findings[0].message),
+        (
+            "violation",
+            "info",
+            "fleet/policy/platforms.toml",
+            "2 findings exempted in the whole repository: upstream fork",
+        ),
+        (
+            "violation",
+            "warning",
+            "fleet/policy/platforms.toml",
+            "stale exemption under old/**: it exempts no finding; remove it (gone)",
+        ),
+    ]
+
+
+def test_an_exemption_for_an_undiverged_fork_is_stale(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    use_policy(monkeypatch, policy(tmp_path, '[[exempt]]\nrepository = "acme/demo"\nreason = "fork"\n'))
+    root = commit(tmp_path / "repo", {"src/lib.rs": "#[cfg(windows)]\nfn a() {}\n"})
+
+    assert summary(root, "fork") == [
+        (
+            None,
+            "fleet/policy/platforms.toml",
+            None,
+            "stale exemption in the whole repository: it exempts no finding; remove it (fork)",
+        ),
+    ]
+
+
+def test_shipped_exemptions_name_active_catalog_repositories() -> None:
+    shipped = platform_support._read_policy(paths.ROOT / "fleet/policy/platforms.toml")
+    active = {str(repository.id).casefold() for repository in load_catalog(paths.CATALOG).repositories}
+
+    assert shipped.exempt
+    assert [str(item.repository) for item in shipped.exempt if str(item.repository).casefold() not in active] == []

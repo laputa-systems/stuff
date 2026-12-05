@@ -10,7 +10,7 @@ from pathlib import Path, PurePosixPath
 from repomod import paths
 from repomod.git import GitError, run_git
 from repomod.run_cache import cached
-from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
+from repomod.types import Finding, RepoId, Repository, Rule, TagPredicate, operational, violation
 
 RULE = "platform-support"
 _POLICY = "fleet/policy/platforms.toml"
@@ -93,6 +93,31 @@ class HostTarget:
 
 
 @dataclass(frozen=True, slots=True)
+class RepositoryExemption:
+    repository: RepoId
+    reason: str
+    paths: tuple[str, ...]
+
+    def covers(self, path: str) -> bool:
+        return not self.paths or _matches(self.paths, path)
+
+    def scope(self) -> str:
+        return f"under {', '.join(self.paths)}" if self.paths else "in the whole repository"
+
+
+@dataclass(frozen=True, slots=True)
+class FleetExemption:
+    reason: str
+    paths: tuple[str, ...]
+
+    def covers(self, path: str) -> bool:
+        return _matches(self.paths, path)
+
+    def scope(self) -> str:
+        return "under fleet-wide paths"
+
+
+@dataclass(frozen=True, slots=True)
 class Policy:
     hosts: tuple[HostTarget, ...]
     compile_only_arch: frozenset[str]
@@ -100,6 +125,13 @@ class Policy:
     excluded_runners: re.Pattern[str]
     skip_components: frozenset[str]
     skip_suffixes: tuple[str, ...]
+    exempt: tuple[RepositoryExemption, ...]
+    fleet_exempt: tuple[FleetExemption, ...]
+
+
+def _matches(patterns: tuple[str, ...], path: str) -> bool:
+    target = PurePosixPath(path)
+    return any(target.full_match(pattern) for pattern in patterns)
 
 
 def _strings(value: object, label: str) -> tuple[str, ...]:
@@ -111,6 +143,57 @@ def _strings(value: object, label: str) -> tuple[str, ...]:
             raise ValueError(f"{_POLICY}: {label} must be a list of strings")
         items.append(item)
     return tuple(items)
+
+
+def _tables(value: object, label: str) -> list[dict[str, object]]:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise ValueError(f"{_POLICY}: {label} must be an array of tables")
+    tables: list[dict[str, object]] = []
+    for item in value:
+        if not isinstance(item, dict):
+            raise ValueError(f"{_POLICY}: {label} must be an array of tables")
+        tables.append({str(key): entry for key, entry in item.items()})
+    return tables
+
+
+def _exemption_fields(entry: dict[str, object], label: str, allowed: set[str]) -> tuple[str, tuple[str, ...] | None]:
+    unknown = set(entry) - allowed
+    if unknown:
+        raise ValueError(f"{_POLICY}: {label} has unknown keys: {', '.join(sorted(unknown))}")
+    reason = entry.get("reason")
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError(f"{_POLICY}: {label} needs a non-empty reason")
+    if "paths" not in entry:
+        return reason.strip(), None
+    paths = _strings(entry["paths"], f"{label}.paths")
+    if not paths:
+        raise ValueError(f"{_POLICY}: {label}.paths must name at least one glob")
+    for pattern in paths:
+        if not pattern or pattern.startswith("/"):
+            raise ValueError(f"{_POLICY}: {label}.paths entry {pattern!r} must be a relative path glob")
+    return reason.strip(), paths
+
+
+def _read_exemptions(data: dict[str, object]) -> tuple[tuple[RepositoryExemption, ...], tuple[FleetExemption, ...]]:
+    repositories: list[RepositoryExemption] = []
+    for index, entry in enumerate(_tables(data.get("exempt"), "[[exempt]]")):
+        label = f"exempt[{index}]"
+        reason, paths = _exemption_fields(entry, label, {"repository", "reason", "paths"})
+        name = entry.get("repository")
+        parts = name.split("/") if isinstance(name, str) else []
+        if len(parts) != 2 or not all(parts):
+            raise ValueError(f"{_POLICY}: {label}.repository must be an OWNER/REPO catalog key")
+        repositories.append(RepositoryExemption(RepoId(parts[0], parts[1]), reason, paths or ()))
+    fleet: list[FleetExemption] = []
+    for index, entry in enumerate(_tables(data.get("fleet_exempt"), "[[fleet_exempt]]")):
+        label = f"fleet_exempt[{index}]"
+        reason, paths = _exemption_fields(entry, label, {"reason", "paths"})
+        if paths is None:
+            raise ValueError(f"{_POLICY}: {label}.paths must name at least one glob")
+        fleet.append(FleetExemption(reason, paths))
+    return tuple(repositories), tuple(fleet)
 
 
 def _read_policy(path: Path) -> Policy:
@@ -126,6 +209,7 @@ def _read_policy(path: Path) -> Policy:
     runners = data.get("excluded_runners")
     if not isinstance(runners, str):
         raise ValueError(f"{_POLICY}: excluded_runners must be a regular expression")
+    exempt, fleet_exempt = _read_exemptions(data)
     return Policy(
         tuple(
             HostTarget(
@@ -140,6 +224,8 @@ def _read_policy(path: Path) -> Policy:
         re.compile(runners),
         frozenset(_strings(data.get("skip_components"), "skip_components")),
         _strings(data.get("skip_suffixes"), "skip_suffixes"),
+        exempt,
+        fleet_exempt,
     )
 
 
@@ -318,13 +404,39 @@ def _file_findings(policy: Policy, repository: Repository, path: str, text: str)
             )
 
 
+def _exemption_findings(policy: Policy, repository: Repository, findings: list[Finding]) -> list[Finding]:
+    name = str(repository.id).casefold()
+    own = [item for item in policy.exempt if str(item.repository).casefold() == name]
+    exemptions: list[RepositoryExemption | FleetExemption] = [*own, *policy.fleet_exempt]
+    counts = [0] * len(exemptions)
+    kept: list[Finding] = []
+    for finding in findings:
+        path = finding.file
+        index = None
+        if finding.kind == "violation" and path is not None:
+            index = next((position for position, exemption in enumerate(exemptions) if exemption.covers(path)), None)
+        if index is None:
+            kept.append(finding)
+        else:
+            counts[index] += 1
+    for exemption, count in zip(exemptions, counts, strict=True):
+        if count:
+            noun = "finding" if count == 1 else "findings"
+            message = f"{count} {noun} exempted {exemption.scope()}: {exemption.reason}"
+            kept.append(violation(repository, RULE, _POLICY, message, severity="info"))
+        elif isinstance(exemption, RepositoryExemption):
+            message = f"stale exemption {exemption.scope()}: it exempts no finding; remove it ({exemption.reason})"
+            kept.append(violation(repository, RULE, _POLICY, message, severity="warning"))
+    return kept
+
+
 def check(root: Path, repository: Repository) -> list[Finding]:
-    if "fork" in repository.tags and "fork-diverged" not in repository.tags:
-        return []
     try:
         policy = _load_policy()
     except ValueError as error:
         return [operational(repository, RULE, _POLICY, str(error))]
+    if "fork" in repository.tags and "fork-diverged" not in repository.tags:
+        return _exemption_findings(policy, repository, [])
     try:
         entries = _tracked(root)
     except GitError as error:
@@ -346,7 +458,7 @@ def check(root: Path, repository: Repository) -> list[Finding]:
         if not _is_text(data):
             continue
         findings.extend(_file_findings(policy, repository, path, data.decode("utf-8", errors="replace")))
-    return findings
+    return _exemption_findings(policy, repository, findings)
 
 
 def platform_rules() -> tuple[Rule, ...]:
