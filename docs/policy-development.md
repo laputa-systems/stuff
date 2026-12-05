@@ -199,6 +199,14 @@ that the target exercises its bounded Change suite.
 step or `kache-save` after the last one. It recognizes direct Cargo commands and root Makefile
 recipes, including their named prerequisites. It reports warnings during rollout. Commands hidden
 inside reusable workflows, separate scripts, and generated Make recipes need manual inspection.
+`fleet/policy/compile-cache.toml` holds the exemptions. Each `[[exempt]]` entry names a
+`repository` and may narrow its scope with a workflow `file` and, with that file, a `job`; it
+needs a `reason` and a `reassess` condition. An exemption covers a job that would otherwise be
+reported, and one that matches no finding, for example because the job now persists its cache, is
+itself a finding. Exempt a job only when a cache cannot be added safely: a release workflow that
+dispatches only from the default branch and publishes, so a change to it cannot be run before it
+merges, a container job whose image is upstream's, or a workflow file that tracks an upstream
+project.
 
 `cache-read-without-write` reports a workflow job that reads a cache without writing it. A buildx
 `cache-from` input or `--cache-from` flag needs a `cache-to` in the same job with the same backend
