@@ -196,7 +196,7 @@ zig_archive_sha256 = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7
 
 [image]
 reference = "ghcr.io/joshuarli/musl-toolchain"
-digest = "sha256:38625d7a9d0fdba8721e580bea01247719f06aa121c6d126f449f68ba330b607"
+digest = "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7"
 
 [alpine_image]
 reference = "oci.17166969.xyz/fleet/alpine"
