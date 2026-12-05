@@ -117,15 +117,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-169 · P2 · The musl toolchain image links libgcc_s.so only for its default nightly, so proc macros fail to link on a repo-pinned nightly
-
-- **Area:** Fleet images / musl toolchain
-- **Where:** docker/musl/Dockerfile (bootstrap-rust stage: the libgcc_s.so and libc.so links into `rustc --print target-libdir`); docker/musl/rust-toolchain.toml (nightly-2026-11-09); laputa-systems/smolith rust-toolchain.toml (nightly-2026-09-15)
-- **Problem:** The image creates the libgcc_s.so link only in the target-libdir of its default nightly-2026-11-09. A repository that pins another nightly, such as smolith on nightly-2026-09-15, gets a toolchain without that link and its proc macros fail to link.
-- **Recommendation:** Install the libgcc_s.so and libc.so links for every toolchain rustup installs in the image (or into a path every toolchain searches), and prove it by building smolith's proc macros on nightly-2026-09-15 in the image on both architectures.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-170 · P2 · llvm-prebuilt-musl pins xz=5.8.4-r0, which Alpine no longer serves, so zig-build Build jobs fail
 
 - **Area:** Fleet builds / llvm-prebuilt-musl
@@ -264,15 +255,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-163 · P3 · bubblewrap is missing from the musl toolchain image, so mypypi musl publish suites need an apk add per run
-
-- **Area:** registries · pypi · tests
-- **Where:** docker/musl/Dockerfile; fleet/policy/musl-toolchain.toml; crates/stuff/tests/pypi_publish.rs and pypi_first_party.rs
-- **Problem:** pypi_publish and pypi_first_party need bubblewrap. They passed on x86_64 musl (threadripper) on 2026-12-05 only after `apk add bubblewrap` in the musl-toolchain image, because neither the image nor its package policy includes it. No hosted musl job runs these suites, so the musl path stays unchecked unless someone repeats that setup.
-- **Recommendation:** Add a pinned bubblewrap package to fleet/policy/musl-toolchain.toml and the musl image, then run both suites in a musl CI job when the Stuff CI jobs move to musl.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-166 · P3 · asterinas osdk-final klint pin d2a4d60 does not build on nightly-2026-11-16
 
 - **Area:** Fleet builds / asterinas
@@ -317,15 +299,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Tag 2da717c9 as v0.10.0 and, after 0.12.0 passes CI, tag 8c8b0c6c as v0.12.0.
 - **Fix with:** none
 - **Effort:** S
-
-### STUF-176 · P3 · The musl image lacks cmake and its clang config sets --unwindlib=none
-
-- **Area:** Fleet images / musl toolchain
-- **Where:** docker/musl/Dockerfile (native-toolchain stage: the clang config line with `--rtlib=compiler-rt --unwindlib=none`; no cmake in the final image); fleet/policy/musl-toolchain.toml
-- **Problem:** The V1 test-workflow lane found that repositories building C or C++ through CMake in the musl image need cmake, which the image does not install, and that the --unwindlib=none setting in its clang config breaks their builds.
-- **Recommendation:** Install the pinned cmake in the final image and give clang an unwinder for C++ code, then build one CMake consumer in the image on both architectures.
-- **Fix with:** none
-- **Effort:** M
 
 ### STUF-177 · P3 · kache still carries a clang-cl dialect for Windows targets
 
