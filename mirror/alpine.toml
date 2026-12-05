@@ -32,6 +32,30 @@ url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/attr-dev-2.5.2-r
 sha256 = "56a10ff687b87cc1a458df345f90672a0b8375bf3141d89a8e5bf7011dea50ba"
 
 [[package]]
+repository = "main"
+arch = "aarch64"
+name = "autoconf"
+version = "2.73-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/autoconf-2.73-r0.apk"
+sha256 = "fed8458b0f186e7d335ba939d094597a73302eb58c58114810193d8681935948"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "autoconf-archive"
+version = "2024.10.16-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/autoconf-archive-2024.10.16-r1.apk"
+sha256 = "f42e7c787ccdf0feaa516ec574470418b2555a80e0915d2b781bfcef0b74fa51"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "automake"
+version = "1.18.1-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/automake-1.18.1-r1.apk"
+sha256 = "edc621b9a75a13b0f4f9e8d483a140760a578059453744b27b95353e0c472825"
+
+[[package]]
 repository = "community"
 arch = "aarch64"
 name = "aws-lc"
@@ -322,6 +346,46 @@ sha256 = "bad50eb26533e2f58e014fbcd3c1744f2fdb79954af6e3c188ccd059251c7790"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "gettext"
+version = "1.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gettext-1.0-r0.apk"
+sha256 = "efab318679eef34abf423477476ed577776c4167ad9fcb5dc2e8b79075f924fe"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "gettext-asprintf"
+version = "1.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gettext-asprintf-1.0-r0.apk"
+sha256 = "be38231247ac3a150b1a0f13754f19d2db58255a90ad5439b5ce84553226ad50"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "gettext-dev"
+version = "1.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gettext-dev-1.0-r0.apk"
+sha256 = "a67154822a0ff9aeaafa0e2b6eea555ee9dde7c1515c0f10a4f5929b1f919445"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "gettext-envsubst"
+version = "1.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gettext-envsubst-1.0-r0.apk"
+sha256 = "4d2ac7a9bf0b872d483b195133202cfc16e9efb7d7d50804f3957d9eb387374a"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "gettext-libs"
+version = "1.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gettext-libs-1.0-r0.apk"
+sha256 = "4d8b812efcc60a7a643f4e0ba463ef181db76a38c08571aa9e19b0508eb59216"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "git"
 version = "2.54.1-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/git-2.54.1-r0.apk"
@@ -354,6 +418,30 @@ sha256 = "9b9ace4bd048f415facc4e3960a8036be58023062deb7a8ea6ca3a1a5590e41f"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "gnupg-dirmngr"
+version = "2.4.9-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gnupg-dirmngr-2.4.9-r1.apk"
+sha256 = "fb68aea6c0ae04fbf2596cb2b7f4ffb81c2ff2ef40f021b1e923f3e5f41f9db4"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "gnupg-gpgconf"
+version = "2.4.9-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gnupg-gpgconf-2.4.9-r1.apk"
+sha256 = "8f0e02084eeb6c74882ce93d567cbb3afab324c16fc23718c6af07f9a330f516"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "gnupg-keyboxd"
+version = "2.4.9-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gnupg-keyboxd-2.4.9-r1.apk"
+sha256 = "c74a165915276ba46e4a0aabe1089a98bff12261974c3a4400c421d8d39303bf"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "gnutls"
 version = "3.8.14-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gnutls-3.8.14-r0.apk"
@@ -374,6 +462,46 @@ name = "gnutls-dev"
 version = "3.8.14-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gnutls-dev-3.8.14-r0.apk"
 sha256 = "fb0f720a1cd7f0ecad43b1a6b6f58b693c1f99b991a6316f757964437b6012b7"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "gpg"
+version = "2.4.9-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gpg-2.4.9-r1.apk"
+sha256 = "d2d56001b3fe1be14491eefb3961e74d9921ac07f1f76831e2d196dd152773a7"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "gpg-agent"
+version = "2.4.9-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gpg-agent-2.4.9-r1.apk"
+sha256 = "9e27f6b99a0b51daf20a1a814c50bf55111737e38183236fcb9d15fefdf48f10"
+
+[[package]]
+repository = "community"
+arch = "aarch64"
+name = "gpgme"
+version = "2.3.1-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/gpgme-2.3.1-r0.apk"
+sha256 = "4b717db4898460e986092c464b860ef5d73c00407393243edc0b934dad691207"
+
+[[package]]
+repository = "community"
+arch = "aarch64"
+name = "gpgme-dev"
+version = "2.3.1-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/gpgme-dev-2.3.1-r0.apk"
+sha256 = "cfa17e1cd9e778541b9a0b4da588de1d8396904ca88c2a2e641eaecb74dd6c96"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "gpgsm"
+version = "2.4.9-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gpgsm-2.4.9-r1.apk"
+sha256 = "af35cd2cec3fa528efeaba1db7ebdef76036fc80651988a8068126cefe75a052"
 
 [[package]]
 repository = "main"
@@ -486,6 +614,22 @@ name = "libarchive"
 version = "3.8.11-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libarchive-3.8.11-r0.apk"
 sha256 = "53055311fb396780b3bfd08475367ce52088825bb0db6c7e3ded8465316a6d28"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libassuan"
+version = "3.0.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libassuan-3.0.2-r0.apk"
+sha256 = "cdb29e97ead73ea599d5e771d02ecef1ac3314775ed9a0d73f24020e25c0a403"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libassuan-dev"
+version = "3.0.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libassuan-dev-3.0.2-r0.apk"
+sha256 = "84de8bcba9c9b67f89a4b401bd0256d5bff540a86f88df52bcfc71bce272c92d"
 
 [[package]]
 repository = "main"
@@ -634,6 +778,14 @@ sha256 = "2ec3dc4be953d842cc51193248367d86829ed699a1ed094fb5149b1b3fc62919"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "libgcrypt"
+version = "1.12.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libgcrypt-1.12.2-r0.apk"
+sha256 = "ba0fc2b29691a0faefb0a10aa4ab6d3f490acc2cd7ac69b984e6cb5599cb8d96"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "libgmpxx"
 version = "6.3.0-r4"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libgmpxx-6.3.0-r4.apk"
@@ -646,6 +798,22 @@ name = "libgomp"
 version = "15.2.0-r5"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libgomp-15.2.0-r5.apk"
 sha256 = "90576a8899c560d3983b8ac8442b5b75957a917bc1c4e950e005945080f8682f"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libgpg-error"
+version = "1.61-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libgpg-error-1.61-r0.apk"
+sha256 = "73a31c0615677702ae183724d3c322eb3c75f687d3d5dc77bc28e06cae28745d"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libgpg-error-dev"
+version = "1.61-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libgpg-error-dev-1.61-r0.apk"
+sha256 = "49297efe42e37cce589beb3ccaaa77f2210e3c3e07ccee9bc083b2561e6c17b0"
 
 [[package]]
 repository = "main"
@@ -670,6 +838,22 @@ name = "libintl"
 version = "1.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libintl-1.0-r0.apk"
 sha256 = "d106a13e3e68103d3a8217406aae6186289baf352d0f3d10fc21938d2dd8adb1"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libksba"
+version = "1.7.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libksba-1.7.0-r0.apk"
+sha256 = "4883f60845115c70f9137ac834c24d92781235b8f29e96b34b1767914bea2180"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libldap"
+version = "2.6.15-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libldap-2.6.15-r0.apk"
+sha256 = "2cb81082866cc8571a89fd9c29c8d3cf0bde83d604275492a24bb9563c9466bf"
 
 [[package]]
 repository = "main"
@@ -774,6 +958,14 @@ name = "libpsl-utils"
 version = "0.21.5-r3"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libpsl-utils-0.21.5-r3.apk"
 sha256 = "93c51f01bf96ec2536b7efb53f5dd56cda558734a203a94342ad44f5537be911"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "libsasl"
+version = "2.1.28-r9"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libsasl-2.1.28-r9.apk"
+sha256 = "0be9020fdb51705c6f393bad6e533bbcd70f68c148ab0b88d35ef39a4ce8959f"
 
 [[package]]
 repository = "main"
@@ -962,6 +1154,14 @@ sha256 = "af6cbe553adda941e04ac40cf0123455b714d65392472389113e7d6dcebbd8d8"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "m4"
+version = "1.4.20-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/m4-1.4.20-r1.apk"
+sha256 = "2550f7b1dae60fcd0e9c49b21e4c44a1ab65c83600383c73375d4ef52dd4ad9a"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "make"
 version = "4.4.1-r4"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/make-4.4.1-r4.apk"
@@ -1146,6 +1346,14 @@ sha256 = "1250f3b9b07b7e77e79566fa44d074ef405b372b6419d03e25575fed2f80d39e"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "npth"
+version = "1.8-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/npth-1.8-r0.apk"
+sha256 = "5c86144c3d17bff10fa9ff68f9fb3de1c591cd37fd73d02bd9f041e62b394f7b"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "numactl"
 version = "2.0.19-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/numactl-2.0.19-r0.apk"
@@ -1270,6 +1478,14 @@ name = "perl"
 version = "5.42.3-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/perl-5.42.3-r0.apk"
 sha256 = "2e0de796c7ec30c2711816c03bc0af6dc4eee141039387c6530ab21375460f7d"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "pinentry"
+version = "1.3.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/pinentry-1.3.2-r0.apk"
+sha256 = "c747cb22f8efbb8d49005a25a16f99762bf4c2c71a8c5a0f0c57ac14902ffa89"
 
 [[package]]
 repository = "main"
@@ -1406,6 +1622,14 @@ name = "sqlite-libs"
 version = "3.53.4-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/sqlite-libs-3.53.4-r0.apk"
 sha256 = "b39d8d73c1208838a436f2d481ba605b52a095f8d6ff781556eafc81cd1a13e9"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "ssl_client"
+version = "1.37.0-r32"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/ssl_client-1.37.0-r32.apk"
+sha256 = "35ae2327d35ec12592ee3e46718dbcb42cac665ec16a1b0b430c331cd4628a97"
 
 [[package]]
 repository = "main"
@@ -1590,6 +1814,30 @@ name = "attr-dev"
 version = "2.5.2-r2"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/attr-dev-2.5.2-r2.apk"
 sha256 = "3433eda079d215454b6397a7ff5ebe6c330caea7dd00f1084e7afe417bd07686"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "autoconf"
+version = "2.73-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/autoconf-2.73-r0.apk"
+sha256 = "03f0bbba4df7c43e7ae5ff3cab861abf9180731d9e057e62d2f9022f7aa4e047"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "autoconf-archive"
+version = "2024.10.16-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/autoconf-archive-2024.10.16-r1.apk"
+sha256 = "c5580623ebd044e92d61c0145b8e140b4f9e14b59db6ff4696fb510e5fd094e6"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "automake"
+version = "1.18.1-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/automake-1.18.1-r1.apk"
+sha256 = "68164e792c3951b21aab938a5b4878e33c8f0dbeab65099746e9e7709f17f99e"
 
 [[package]]
 repository = "community"
@@ -1882,6 +2130,46 @@ sha256 = "3278ccba30b241168ca4ab93c919be805411b918fdc062f06d3684d12dc33ae3"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "gettext"
+version = "1.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gettext-1.0-r0.apk"
+sha256 = "4345072fe93cec9ba28178e62f50e47832d3683c26aac4e29012fd6b9f36d592"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "gettext-asprintf"
+version = "1.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gettext-asprintf-1.0-r0.apk"
+sha256 = "0b22141c93d735a66fc7ce9d3c8516e0c77322956d830ac5b56f9b62241b9c0b"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "gettext-dev"
+version = "1.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gettext-dev-1.0-r0.apk"
+sha256 = "b818aafcf5f9b02797fd910a0c16b878813e5043428ff893f032ed90b057eed6"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "gettext-envsubst"
+version = "1.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gettext-envsubst-1.0-r0.apk"
+sha256 = "0ced53382a73a55d60daec6d6f4b09cde3726cce34f0eb79278b79f8c669ce82"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "gettext-libs"
+version = "1.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gettext-libs-1.0-r0.apk"
+sha256 = "2b68314ad47dee2f6082732fe2903f137a765ebee15abe0560867190aedd9fb6"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "git"
 version = "2.54.1-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/git-2.54.1-r0.apk"
@@ -1914,6 +2202,30 @@ sha256 = "dc359ee60c9ab9dc9e8ec4d8a20995bde8749e9d7217f34bce1dd79d7d8e4c4c"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "gnupg-dirmngr"
+version = "2.4.9-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gnupg-dirmngr-2.4.9-r1.apk"
+sha256 = "e67ec6bf5669f2d4b40de6bf20ac1ffdaccda1c7f14ba6e5a188307287ba71bd"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "gnupg-gpgconf"
+version = "2.4.9-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gnupg-gpgconf-2.4.9-r1.apk"
+sha256 = "bb4bc4670567fe9880deac2ed0984a317f65ba8650c0c8deaa6494f2100bca9f"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "gnupg-keyboxd"
+version = "2.4.9-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gnupg-keyboxd-2.4.9-r1.apk"
+sha256 = "0308bd31e5776b0881908e6bc84ac010bbd8d18da29ccf737e90c1b4dee9a2bd"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "gnutls"
 version = "3.8.14-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gnutls-3.8.14-r0.apk"
@@ -1934,6 +2246,46 @@ name = "gnutls-dev"
 version = "3.8.14-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gnutls-dev-3.8.14-r0.apk"
 sha256 = "3ffde4cbec6bbe58f403e963283688f9dd03cdae05684e53f2406473dc99612a"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "gpg"
+version = "2.4.9-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gpg-2.4.9-r1.apk"
+sha256 = "1e89d877891d8ae01e68abde2144a2749395bce143a1ed4a6a3f569d4f9df758"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "gpg-agent"
+version = "2.4.9-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gpg-agent-2.4.9-r1.apk"
+sha256 = "9e15e6d5edf60f44ac2079e3e9a1f3c5468fec6319311c6e39de32f6728883ec"
+
+[[package]]
+repository = "community"
+arch = "x86_64"
+name = "gpgme"
+version = "2.3.1-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/gpgme-2.3.1-r0.apk"
+sha256 = "1371f20a06716c95f4a4d831e0f7e027595dee6a1be7334effe02a080aeef8e9"
+
+[[package]]
+repository = "community"
+arch = "x86_64"
+name = "gpgme-dev"
+version = "2.3.1-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/gpgme-dev-2.3.1-r0.apk"
+sha256 = "bf4cf022b6b800be089ff72ae7e668acca84f4f0b55aa6b816116c8e2265d18c"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "gpgsm"
+version = "2.4.9-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gpgsm-2.4.9-r1.apk"
+sha256 = "cde4851680d0b15a26f76f61a5963239e801556c7e139db862eba61dd3f10d56"
 
 [[package]]
 repository = "main"
@@ -2046,6 +2398,22 @@ name = "libarchive"
 version = "3.8.11-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libarchive-3.8.11-r0.apk"
 sha256 = "275ca3b65a540656c91f776a7e0f3ceee5240982218d16b6acba7d040f765599"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libassuan"
+version = "3.0.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libassuan-3.0.2-r0.apk"
+sha256 = "785f314ba8d612ce2f03273ff5455a50383e7b6f2c6bf4b12a28d20ed5662a4a"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libassuan-dev"
+version = "3.0.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libassuan-dev-3.0.2-r0.apk"
+sha256 = "a37d2dcf0a39cac82a70382f6db3b245a04996ff63cdfdcb0a406b4b84fe59d2"
 
 [[package]]
 repository = "main"
@@ -2194,6 +2562,14 @@ sha256 = "563244a562f5c48b921f7f0b4a571e373cfcba65175fe2d4f752c5f975738bcd"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "libgcrypt"
+version = "1.12.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libgcrypt-1.12.2-r0.apk"
+sha256 = "e7dd4be813331a5a42d433b2e2a0ce6ebf4e1f0752ce2bdf7e81a38f88a6517d"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "libgmpxx"
 version = "6.3.0-r4"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libgmpxx-6.3.0-r4.apk"
@@ -2206,6 +2582,22 @@ name = "libgomp"
 version = "15.2.0-r5"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libgomp-15.2.0-r5.apk"
 sha256 = "e7204aad00e31d544e0a34eac5a7eb7d3586d2b7b22afd6e5907189c4e0337cc"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libgpg-error"
+version = "1.61-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libgpg-error-1.61-r0.apk"
+sha256 = "580b80e679adda234e5d36e7633023c25cf20ce9fcf3ee8f9dd85ba578d886b6"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libgpg-error-dev"
+version = "1.61-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libgpg-error-dev-1.61-r0.apk"
+sha256 = "0b72b215dbacd50a57f1e43f15898396e966f0146f7fb79d38b986615dff6466"
 
 [[package]]
 repository = "main"
@@ -2230,6 +2622,22 @@ name = "libintl"
 version = "1.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libintl-1.0-r0.apk"
 sha256 = "cb03919cba5624b5e8759d04f3b31913b02585355988b914bc31de4746ff5ef6"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libksba"
+version = "1.7.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libksba-1.7.0-r0.apk"
+sha256 = "6604a6fb30ae9e19ebb2ba50e34603a9726cf88eb705b7f19cd7780e83abb738"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libldap"
+version = "2.6.15-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libldap-2.6.15-r0.apk"
+sha256 = "e6bcaad784d2b3c8585b1d5ac2a5f69ed414c5328231e2b7e4b69b25de6cb948"
 
 [[package]]
 repository = "main"
@@ -2334,6 +2742,14 @@ name = "libpsl-utils"
 version = "0.21.5-r3"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libpsl-utils-0.21.5-r3.apk"
 sha256 = "2bf00bbfb67e173187d8fd43f7114a8cb2244f6c7a83344977bd967cff8e8deb"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "libsasl"
+version = "2.1.28-r9"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libsasl-2.1.28-r9.apk"
+sha256 = "ae838d4be2c0eba0d8cdc4fe5029fcc2cb187ec5814366b9bb954e41b8dcd1d6"
 
 [[package]]
 repository = "main"
@@ -2522,6 +2938,14 @@ sha256 = "3ad4912ab8ecf5f6236fdb751f88243006b3a8f152684e455b781e16284dd298"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "m4"
+version = "1.4.20-r1"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/m4-1.4.20-r1.apk"
+sha256 = "e163b45e0fae7b50f4abec37833a729453cea38a5d74c9ed1bdb04a475eeba70"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "make"
 version = "4.4.1-r4"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/make-4.4.1-r4.apk"
@@ -2706,6 +3130,14 @@ sha256 = "7f4d16bd0243086afcad2dd147bff700ec92cf29fd05114c72afa5e314901432"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "npth"
+version = "1.8-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/npth-1.8-r0.apk"
+sha256 = "d92e7427c7e054467162218eee78589d94407bf34faf82aaf8f60dd3bd321521"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "numactl"
 version = "2.0.19-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/numactl-2.0.19-r0.apk"
@@ -2830,6 +3262,14 @@ name = "perl"
 version = "5.42.3-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/perl-5.42.3-r0.apk"
 sha256 = "6bb4d744425b1689d54feece20bdd51f71508c4d23d1af5f66298f03f8310df7"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "pinentry"
+version = "1.3.2-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/pinentry-1.3.2-r0.apk"
+sha256 = "a95d99634b1f2398d27105e079c1a068cee60d14839e55678b0ce41f8c6a3a0f"
 
 [[package]]
 repository = "main"
@@ -2966,6 +3406,14 @@ name = "sqlite-libs"
 version = "3.53.4-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/sqlite-libs-3.53.4-r0.apk"
 sha256 = "a8a216e53d22faa3f04d2e3650c1991af66f8d0b42fadff5afcdb9afb60b19e5"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "ssl_client"
+version = "1.37.0-r32"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ssl_client-1.37.0-r32.apk"
+sha256 = "4e3079af6bfb7ff406283fca446100744543defdbae4baa61b1787028e4d7739"
 
 [[package]]
 repository = "main"

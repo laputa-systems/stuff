@@ -1,6 +1,6 @@
 ARG BASE_IMAGE=alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
-ARG MUSL_TOOLCHAIN_IMAGE=ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd
-FROM oci.17166969.xyz/owned-tools@sha256:1a023331b62335ec0929d75f884501d4dd67c6a5f50e75dc731acfdacd75cdfe AS tools
+ARG MUSL_TOOLCHAIN_IMAGE=ghcr.io/joshuarli/musl-toolchain@sha256:38625d7a9d0fdba8721e580bea01247719f06aa121c6d126f449f68ba330b607
+FROM oci.17166969.xyz/owned-tools@sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e AS tools
 FROM ${BASE_IMAGE} AS upstream
 ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
 FROM upstream AS package-build
@@ -35,7 +35,7 @@ RUN ln -s libgcc_s.so.1 /usr/lib/libgcc_s.so \
     && llvm-ar rcs /usr/lib/libutil.a
 WORKDIR /src
 
-FROM ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd AS build-keygen
+FROM ghcr.io/joshuarli/musl-toolchain@sha256:38625d7a9d0fdba8721e580bea01247719f06aa121c6d126f449f68ba330b607 AS build-keygen
 ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
 ADD --checksum=sha256:934d9de71c6935eecfded7ea68ee7d37d5f60f60ca127a984b0bf5972abbb3f7 https://codeload.github.com/laputa-systems/buildlib/tar.gz/e17359d523dcc5eaa2639e675b98c40b3a17294d /buildlib.tar.gz
 ADD --checksum=sha256:99fbfd556e2f7be427587d9968a26d6379923599984810dc2173f04506976705 https://raw.githubusercontent.com/laputa-systems/stuff/d5da313964cb7e9fa3b1039837f7313438b1a297/.github/tools.lock.json /tools.lock.json
@@ -85,7 +85,7 @@ RUN mkdir /buildlib \
     && target="$(rustc --print host-tuple)" \
     && bindir="$(PYTHONPATH=/buildlib/src python3 -m buildlib tools install kache --lock /tools.lock.json --cache /tools --target "$target")" \
     && ln -s "$bindir" /opt/kache
-ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold"
+ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold" CARGO_BUILD_JOBS=1
 ADD --checksum=sha256:5caaf00113ba0819fba5a07cb6d68dee02c836f55a99789500939239c9953e5d https://static.crates.io/crates/rustls-ffi/rustls-ffi-0.15.7.crate /rustls-ffi.crate
 COPY rustls/ /rustls-patches/
 COPY build-rustls.sh /build-rustls.sh
@@ -109,7 +109,7 @@ ENV CURL_COMMIT=${CURL_COMMIT}
 COPY build-curl.sh /build.sh
 RUN sh /build.sh
 
-FROM oci.17166969.xyz/owned-tools@sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021 AS graviola-python
+FROM oci.17166969.xyz/owned-tools@sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e AS graviola-python
 
 FROM build-curl AS verify-curl-private
 COPY --from=graviola-python /opt/laputa/cpython /opt/laputa/cpython
@@ -319,7 +319,7 @@ RUN mkdir /buildlib \
     && target="$(rustc --print host-tuple)" \
     && bindir="$(PYTHONPATH=/buildlib/src python3 -m buildlib tools install kache --lock /tools.lock.json --cache /tools --target "$target")" \
     && ln -s "$bindir" /opt/kache
-ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold"
+ENV RUSTC_WRAPPER=/opt/kache/kache RUSTFLAGS="-Clink-arg=--ld-path=/opt/mold/bin/mold" CARGO_BUILD_JOBS=1
 WORKDIR /build
 
 FROM rust-build AS build-rustup
