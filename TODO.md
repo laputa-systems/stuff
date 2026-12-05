@@ -103,8 +103,8 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** repomod · fix
 - **Where:** repomod/cmd/fix.py (_fix, push_fix); docs/fleet.md
-- **Problem:** On 2026-12-05, 66 buildlib 0.10.0 consumer fixer PRs were opened while the policy PR that approves the wheel (stuff #239) was still waiting for CI. Their CI runs starved hosted runners for about two hours and were cancelled at 16:04 UTC to unblock ctrs. Nothing stops a fix run from publishing PRs that depend on unmerged policy or limits how many PRs it opens at once.
-- **Recommendation:** Make `repomod fix` refuse to publish when the policy it applies is not on the default branch, and add a batch limit (default 8) that opens the next batch only after the previous batch's CI finishes.
+- **Problem:** On 2026-12-05, 66 buildlib 0.10.0 consumer fixer PRs were opened while the policy PR that approves the wheel (stuff #239) was still waiting for CI. Their CI runs starved hosted runners for about two hours and were cancelled at 16:04 UTC to unblock ctrs. Nothing stops a fix run from publishing PRs that depend on unmerged policy or limits how many PRs it opens at once, so the buildlib 0.13.0 and owned-command-selection rollouts run by hand, one --repo per fix run, with at most 8 PRs open.
+- **Recommendation:** Make `repomod fix` refuse to publish when the policy it applies is not on the default branch, and add a batch limit (default 8) that opens the next batch only after the previous batch's CI finishes. Until then, roll a fixer out one repository at a time from canonical main after its policy PR merges.
 - **Fix with:** none
 - **Effort:** M
 
@@ -270,15 +270,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Where:** laputa-systems/buildlib setup/action.yml (three `${{ github.action_path }}/buildlib` calls in run:)
 - **Problem:** The setup action expands `${{ github.action_path }}` directly inside run: scripts, which the github-actions standard forbids because the expression is spliced into shell text.
 - **Recommendation:** Call "$GITHUB_ACTION_PATH/buildlib" in all three steps and release buildlib.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-174 · P3 · buildlib releases 0.10.0 and 0.12.0 have no tags
-
-- **Area:** Fleet release / buildlib
-- **Where:** laputa-systems/buildlib release commits 2da717c9 (0.10.0) and 8c8b0c6c (0.12.0); fleet/policy/buildlib.toml
-- **Problem:** v0.11.0 is tagged on 9ddabfab, but the 0.10.0 commit that Stuff policy approves and the 0.12.0 commit pushed to main have no tags, so a consumer cannot resolve either release by tag. 0.12.0 was pushed without PR CI.
-- **Recommendation:** Tag 2da717c9 as v0.10.0 and, after 0.12.0 passes CI, tag 8c8b0c6c as v0.12.0.
 - **Fix with:** none
 - **Effort:** S
 

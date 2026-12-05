@@ -9,8 +9,8 @@
 A tool is selected when the first PATH match for each of its programs is the copy in its
 buildlib cache directory for the locked asset, and each versioned program reports the locked
 version. Both commands record the selection in buildlib's receipt schema (--receipt). prove also
-checks a receipt that buildlib's setup action wrote (--buildlib-receipt, from buildlib 0.11.0)
-when one exists. buildlib must be importable: CI sets PYTHONPATH to a buildlib source checkout,
+requires the receipt that buildlib's setup action wrote (--buildlib-receipt) to exist and record
+the same selection. buildlib must be importable: CI sets PYTHONPATH to a buildlib source checkout,
 and scripts/dev-tools runs this script with buildlib's source at the revision CI pins.
 """
 
@@ -192,7 +192,7 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument(
                 "--buildlib-receipt",
                 type=Path,
-                help="when this file exists, fail unless the receipt buildlib setup wrote agrees",
+                help="fail unless the receipt buildlib setup wrote exists here and records the same selection",
             )
     return parser
 
@@ -212,7 +212,9 @@ def _run(args: argparse.Namespace) -> None:
     else:
         installed = _installed(tools, lock, args.tools, cache, install=False)
         selected = prove(installed, os.environ.get("PATH", ""))
-        if args.buildlib_receipt is not None and args.buildlib_receipt.is_file():
+        if args.buildlib_receipt is not None:
+            if not args.buildlib_receipt.is_file():
+                raise SelectionError(f"{args.buildlib_receipt}: buildlib setup wrote no receipt")
             check_receipt(json.loads(args.buildlib_receipt.read_text()), selected)
             print(f"owned-tools: {args.buildlib_receipt} records the same selection", file=sys.stderr)
         print(json.dumps(selected, indent=2, sort_keys=True))

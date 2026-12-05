@@ -238,7 +238,9 @@ def test_prove_checks_the_buildlib_receipt(buildlib, tmp_path, monkeypatch, caps
     assert module.main(["prove", "cpython", "--cache", str(buildlib), "--buildlib-receipt", str(receipt)]) == 1
     assert "records tag 'release-old'" in capsys.readouterr().err
     receipt.unlink()
-    assert module.main(["prove", "cpython", "--cache", str(buildlib), "--buildlib-receipt", str(receipt)]) == 0
+    assert module.main(["prove", "cpython", "--cache", str(buildlib), "--buildlib-receipt", str(receipt)]) == 1
+    assert "buildlib setup wrote no receipt" in capsys.readouterr().err
+    assert module.main(["prove", "cpython", "--cache", str(buildlib)]) == 0
     assert json.loads(capsys.readouterr().out)["tools"]["cpython"]["tag"] == "release-cpython"
 
 
