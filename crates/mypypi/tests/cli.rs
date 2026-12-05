@@ -135,7 +135,7 @@ fn fails_with(output: Output, code: i32, needle: &str) {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn staged_wheel_is_planned_validated_published_and_republished() {
     let world = World::new();
     let platform = world.platform;
@@ -263,7 +263,7 @@ fn bad_project_configuration_is_rejected_before_any_work() {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn published_wheels_are_not_revalidated() {
     let world = World::new();
     world.stage_fixture_wheel();

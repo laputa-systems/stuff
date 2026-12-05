@@ -240,7 +240,7 @@ fn tree_files(directory: &Path) -> Vec<PathBuf> {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn a_first_party_wheel_is_served_with_its_hash_and_core_metadata() {
     let work = Workspace::new();
     let wheel = work.wheel(FIRST_PARTY_WHEEL, "first-party-demo", "0.1.0", "A = 1\n");
@@ -284,7 +284,7 @@ fn a_first_party_wheel_is_served_with_its_hash_and_core_metadata() {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn republishing_the_identical_wheel_is_a_no_op_even_without_local_state() {
     let work = Workspace::new();
     let wheel = work.wheel(FIRST_PARTY_WHEEL, "first-party-demo", "0.1.0", "A = 1\n");
@@ -308,7 +308,7 @@ fn republishing_the_identical_wheel_is_a_no_op_even_without_local_state() {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn different_bytes_for_a_published_version_conflict() {
     let work = Workspace::new();
     let wheel = work.wheel(FIRST_PARTY_WHEEL, "first-party-demo", "0.1.0", "A = 1\n");
@@ -332,7 +332,7 @@ fn different_bytes_for_a_published_version_conflict() {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn a_first_party_name_cannot_reuse_a_mirrored_name() {
     let work = Workspace::new();
     work.seed_mirrored();
@@ -347,7 +347,7 @@ fn a_first_party_name_cannot_reuse_a_mirrored_name() {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn a_mirror_publish_carries_the_first_party_wheel_forward_and_cannot_add_its_versions() {
     let work = Workspace::new();
     let wheel = work.wheel(FIRST_PARTY_WHEEL, "first-party-demo", "0.1.0", "A = 1\n");
@@ -380,7 +380,7 @@ fn a_mirror_publish_carries_the_first_party_wheel_forward_and_cannot_add_its_ver
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn wheels_outside_the_platform_floor_are_rejected() {
     let work = Workspace::new();
     for filename in [
@@ -427,7 +427,7 @@ fn manifest_targets(work: &Workspace) -> Vec<(String, Vec<String>)> {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn platform_wheels_covering_the_floor_publish_once_per_target() {
     let work = Workspace::new();
     let wheels: Vec<PathBuf> =
@@ -467,7 +467,7 @@ fn platform_wheels_covering_the_floor_publish_once_per_target() {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn a_platform_version_needs_exactly_one_wheel_for_every_floor_target() {
     let work = Workspace::new();
     let mac = work.wheel(FLOOR_WHEELS[0], "plat-demo", "1.0", "A = 1\n");
@@ -482,7 +482,7 @@ fn a_platform_version_needs_exactly_one_wheel_for_every_floor_target() {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn the_native_platform_wheel_must_import_before_anything_is_uploaded() {
     let work = Workspace::new();
     let wheels: Vec<PathBuf> = FLOOR_WHEELS
@@ -501,7 +501,7 @@ fn the_native_platform_wheel_must_import_before_anything_is_uploaded() {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn invalid_wheels_are_rejected_before_anything_is_uploaded() {
     let work = Workspace::new();
     let directory = work.wheels.join("tampered");
@@ -518,7 +518,7 @@ fn invalid_wheels_are_rejected_before_anything_is_uploaded() {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn a_dry_run_changes_neither_the_remote_nor_local_state() {
     let work = Workspace::new();
     let wheel = work.wheel(FIRST_PARTY_WHEEL, "first-party-demo", "0.1.0", "A = 1\n");
@@ -594,7 +594,7 @@ fn free_port() -> u16 {
 }
 
 #[test]
-#[cfg_attr(all(target_os = "linux", target_env = "gnu"), ignore = "glibc Linux is not a supported pypi publish host")]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn uv_installs_the_first_party_wheel_from_the_generated_site() {
     let python = Command::new("uv").args(["python", "find", "3.15"]).output();
     let Some(python) = python.ok().filter(|output| output.status.success()) else {
@@ -661,8 +661,8 @@ fn the_store_rejects_a_mirrored_version_of_a_first_party_name() {
 }
 
 #[test]
-#[cfg(all(target_os = "linux", target_env = "gnu"))]
-fn a_glibc_linux_host_refuses_to_publish_before_contacting_the_store() {
+#[cfg(all(target_os = "linux", not(target_env = "musl")))]
+fn a_non_musl_linux_host_refuses_to_publish_before_contacting_the_store() {
     let work = Workspace::new();
     let wheel = work.wheel(FIRST_PARTY_WHEEL, "first-party-demo", "0.1.0", "A = 1\n");
     let before = work.fake.requests().len();

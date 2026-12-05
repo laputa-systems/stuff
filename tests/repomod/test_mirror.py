@@ -115,9 +115,18 @@ def _catalog(tmp_path: Path, *repositories: Repository) -> Catalog:
 
 
 def _upstream_relock(monkeypatch: pytest.MonkeyPatch, calls: list[list[str]]) -> None:
-    """Fake upgraders that bump rustybench to 0.5.0 and requests to 2.33.0, as upstream would."""
+    """Fake upgraders that bump rustybench to 0.5.0 and requests to 2.33.0, as upstream would.
 
-    def run(argv: list[str], *, cwd: Path, **_: object) -> subprocess.CompletedProcess[str]:
+    Git still runs, so a fixture checkout under Git keeps its ignore rules.
+    """
+    real_run = subprocess.run
+
+    def run(
+        argv: list[str], *, cwd: Path | None = None, **_: object
+    ) -> subprocess.CompletedProcess[str] | subprocess.CompletedProcess[bytes]:
+        if argv[0] == "git":
+            return real_run(argv, cwd=cwd, capture_output=True, timeout=120, check=False)
+        assert cwd is not None
         work = Path(cwd)
         calls.append(argv)
         if argv[0] == "cargo":
@@ -608,6 +617,24 @@ def test_extracted_package_caches_are_not_mirrored(tmp_path: Path, monkeypatch: 
     plan = mirror.plan(_catalog(tmp_path, repository), [repository], POLICY, _served(), tmp_path / "scratch")
     assert Package(Ecosystem.CARGO, "rustybench", "0.2.0") not in plan.missing
     assert Package(Ecosystem.CARGO, "rustybench", "0.5.0") in plan.missing
+
+
+def test_git_ignored_scratch_lockfiles_are_not_mirrored(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = _checkout(tmp_path)
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    (root / ".gitignore").write_text("/work/\n", encoding="utf-8")
+    scratch = root / "work" / "source" / "serc"
+    scratch.mkdir(parents=True)
+    (scratch / "uv.lock").write_text(UV_LOCK.format(index=PYPI, requests="2.99.0"), encoding="utf-8")
+    fixture = root / "scenarios" / "e2e"
+    fixture.mkdir(parents=True)
+    (fixture / "uv.lock").write_text(UV_LOCK.format(index=PYPI, requests="2.98.0"), encoding="utf-8")
+    repository = _repository()
+    _upstream_relock(monkeypatch, [])
+    plan = mirror.plan(_catalog(tmp_path, repository), [repository], POLICY, _served(), tmp_path / "scratch")
+    assert Package(Ecosystem.PYPI, "requests", "2.99.0") not in plan.missing
+    assert Package(Ecosystem.PYPI, "requests", "2.98.0") in plan.missing
+    assert Package(Ecosystem.PYPI, "requests", "2.33.0") in plan.missing
 
 
 def _pnpm_checkout(tmp_path: Path, name: str, manager: str | None) -> Repository:

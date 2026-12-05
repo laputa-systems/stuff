@@ -658,11 +658,7 @@ fn run_validation(
         "environment creation",
         None,
     )?;
-    let python = if cfg!(windows) {
-        venv_dir.join("Scripts/python.exe")
-    } else {
-        venv_dir.join("bin/python")
-    };
+    let python = venv_dir.join("bin/python");
     run(install_command(&python, wheel, wheel_set, policy), "dependency installation", None)?;
     let skipped = policy.skipped_imports();
     for import_name in &metadata.imports {

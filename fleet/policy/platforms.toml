@@ -219,3 +219,38 @@ paths = ["campaigns/cpp/reports/**"]
 repository = "laputa-systems/laputa"
 reason = "The Linux kernel recipe passes clang the triples upstream Kbuild uses (scripts/Makefile.clang: x86_64-linux-gnu, aarch64-linux-gnu, i386-linux-gnu). The kernel is freestanding and the gnu suffix names no libc, but it selects LLVM's GNU target environment, and the ABI-less triples change code generation: memcmp() == 0 stops lowering to bcmp at 198 call sites in the x86_64 vmlinux. Reassess if upstream Kbuild changes its clang triples."
 paths = ["packages/linux/kbuild.xsh", "packages/linux/PKGBUILD-*.xsh", "packages/linux/tests/*.xsh"]
+
+[[exempt]]
+repository = "laputa-systems/stuff"
+reason = "The registries' copy of the platform floor. Its test proves that OCI platforms outside the floor map to no host, so it names them as refused inputs."
+paths = ["crates/stuff-catalog/src/platform.rs"]
+
+[[exempt]]
+repository = "laputa-systems/stuff"
+reason = "myoci mirror-inventory tests: they prove that an inventory naming a platform outside the floor is refused, and exercise OCI variant matching with a synthetic arm variant that the floor check never admits."
+paths = ["crates/myoci/tests/mirror.rs"]
+
+[[exempt]]
+repository = "laputa-systems/stuff"
+reason = "The test proves that the Darwin Cargo packager refuses an Intel Cargo build, so it constructs one as the refused fixture."
+paths = ["docker/darwin/test_cargo_component.py"]
+
+[[exempt]]
+repository = "laputa-systems/stuff"
+reason = "Recorded fleet CI snapshots: job names are copied verbatim from each repository's Actions history, including forks' upstream matrices, as evidence."
+paths = ["fleet/ci/**/index.json"]
+
+[[exempt]]
+repository = "laputa-systems/stuff"
+reason = "This policy file: its exemption reasons quote the excluded targets that each exemption explains."
+paths = ["fleet/policy/platforms.toml"]
+
+[[exempt]]
+repository = "laputa-systems/stuff"
+reason = "repomod rules that recognize glibc and Intel-mac targets in order to report them (binary-release-standard, linux-musl-toolchain); the names are their deny-list."
+paths = ["repomod/rules/binary_release.py", "repomod/rules/musl_toolchain.py"]
+
+[[exempt]]
+repository = "laputa-systems/stuff"
+reason = "Tests for the rules that refuse excluded platforms: their fixtures name excluded targets and conditionals so the tests can prove each one is reported or kept out of generated output."
+paths = ["tests/repomod/test_binary_release.py", "tests/repomod/test_linux_musl_toolchain.py", "tests/repomod/test_platform_support.py"]
