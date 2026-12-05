@@ -475,19 +475,23 @@ declares qualification canaries. Workflow selection on preinstalled runner tools
 policy gap. [Upgrade manifest](../fleet/upgrades.toml) [Owned stack integration](roadmap.md#campaign-owned-stack-integration)
 
 1. **Build.** The `linux-musl` job in Kache's `ci` workflow builds and tests inside the owned-tools
-   image by digest. The LLVM-to-Bctl edge is declared. Kache selection in Chromium and Bctl and
-   mold selection in its consumers still need hosted canaries.
+   image by digest. The LLVM-to-Bctl edge is declared. Bt's `Tests` job installs mold and kache through
+   buildlib, fails unless both resolve under the buildlib tool cache, and links with the owned mold.
+   Chromium-build's workflows install no Kache and Bctl has no hosted CI, so Kache selection in
+   Chromium and Bctl is a gap that the manifest declares until each gains a hosted workflow.
 2. **Runtime.** The `test` job in python-build's `ci` workflow exercises the owned CPython build.
-   The manifest declares the rustls and webpki edges. Python-build still takes Graviola from crates.io.
-   The owned fork needs a pinned source and hosted runtime evidence. Stuff's `rust` job exercises the owned CPython
+   The manifest declares the rustls, webpki and Graviola edges. Python-build's production RTLS backend
+   pins the Graviola fork by git revision in its hashing crate and RTLS patch; only the research
+   overlay's `_ssl_rs` still takes Graviola from crates.io. The pinned fork still needs hosted runtime
+   evidence. Stuff's `rust` job exercises the owned CPython
    release in Repomod's tests.
 3. **Distribution.** Stuff's `ecosystem-smoke` job exercises package acquisition. The owned-tools
    image build runs its packaged tools, and Kache's `linux-musl` job exercises the published image.
    A hosted canary for installing the published artifacts through `usr` is still open.
 4. **Toolchain.** Zig-build's `build` job uses the LLVM release selected by its producer revision.
    Play's `linux` job downloads the pinned FFmpeg runtime, checks linkage, and runs playback tests.
-   TensorFold's `ci` and `lint` jobs install the pinned Zig release through buildlib before
-   running host tests and Metal compile checks. Big-pile-of-zig's offline adoption is tracked in
+   TensorFold's `ci` and `lint` jobs install the pinned Zig release through buildlib, fail unless
+   `zig` resolves there at the locked version, and then run host tests and Metal compile checks. Big-pile-of-zig's offline adoption is tracked in
    the fleet roadmap.
 5. **Fleet.** Stuff's `rust` job checks that Repomod's tests resolve the Git build from its tool lock
    on Linux and macOS. Repomod's tests exercise policy and repair behavior. The roadmap tracks the
