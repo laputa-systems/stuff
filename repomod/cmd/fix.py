@@ -9,7 +9,7 @@ from repomod import catalog as catalog_module
 from repomod import fix as fix_engine
 from repomod import git, github, policy
 from repomod.sync import sync_repositories
-from repomod.types import Catalog, Repository
+from repomod.types import Catalog, Repository, Rule
 
 from . import common
 
@@ -45,6 +45,27 @@ def _fix(args: argparse.Namespace) -> int:
     )
     if not fixers:
         raise policy.PolicyError("selected rules have no automatic fixer")
+    return run_fixes(
+        catalog,
+        repositories,
+        fixers,
+        workers=args.workers,
+        mirror=not args.no_mirror,
+        auto_merge=not args.no_auto_merge,
+        selected=bool(args.repo),
+    )
+
+
+def run_fixes(
+    catalog: Catalog,
+    repositories: tuple[Repository, ...],
+    fixers: tuple[Rule, ...],
+    *,
+    workers: int,
+    mirror: bool,
+    auto_merge: bool,
+    selected: bool,
+) -> int:
     remotes = github.remote_metadata(repositories)
     sync_targets = tuple(
         repository
@@ -54,7 +75,7 @@ def _fix(args: argparse.Namespace) -> int:
     )
     sync_failed = False
     for result in sync_repositories(
-        catalog, remotes, repositories=sync_targets, jobs=args.workers
+        catalog, remotes, repositories=sync_targets, jobs=workers
     ):
         if result.action != "current":
             print(
@@ -65,8 +86,8 @@ def _fix(args: argparse.Namespace) -> int:
     remotes = github.remote_metadata(repositories)
     outcomes: list[fix_engine.FixOutcome] = []
     mirror_failed = False
-    if not args.no_mirror and any(rule.id in MIRRORED_FIXERS for rule in fixers):
-        mirror_failed = _mirror_first(catalog, sync_targets, args.workers)
+    if mirror and any(rule.id in MIRRORED_FIXERS for rule in fixers):
+        mirror_failed = _mirror_first(catalog, sync_targets, workers)
     eligible = [
         repository
         for repository in repositories
@@ -76,7 +97,7 @@ def _fix(args: argparse.Namespace) -> int:
         and remote.error is None
         and remote.archived is False
     ]
-    with ThreadPoolExecutor(max_workers=min(args.workers, 16, max(1, len(eligible)))) as pool:
+    with ThreadPoolExecutor(max_workers=min(workers, 16, max(1, len(eligible)))) as pool:
         futures = {}
         for repository in eligible:
             remote = remotes[str(repository.id)]
@@ -130,7 +151,7 @@ def _fix(args: argparse.Namespace) -> int:
             failed = True
         if outcome.skipped is not None:
             stderr_lines.append(f"skipped: {outcome.skipped}")
-            failed |= bool(args.repo)
+            failed |= selected
         if outcome.recovery_ref is not None:
             repository = next(repo for repo in repositories if str(repo.id) == outcome.repository)
             canonical = catalog_module.repository_path(catalog, repository)
@@ -196,7 +217,7 @@ def _fix(args: argparse.Namespace) -> int:
                 repository.id,
                 outcome.branch,
                 remote.default_branch,
-                auto_merge=not args.no_auto_merge,
+                auto_merge=auto_merge,
             )
         except Exception as error:
             return "pr-failed", str(error)
