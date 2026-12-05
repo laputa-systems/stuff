@@ -200,7 +200,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-157 · P3 · PyPI publish integration tests fail on musl Linux hosts
 
 - **Area:** registries · pypi · tests
-- **Where:** crates/stuff/tests/pypi_publish.rs and pypi_first_party.rs (FAKE_PYTHON, PYTHON env); crates/mypypi/src/platforms.rs (host_linux_libc, libc_of_executable)
+- **Where:** crates/stuff/tests/pypi_publish.rs and pypi_first_party.rs and crates/mypypi/tests/cli.rs (FAKE_PYTHON, PYTHON env); crates/mypypi/src/platforms.rs (host_linux_libc, libc_of_executable)
 - **Problem:** The harness points PYTHON at a shell-script fake python. On Linux, mypypi decides the host libc from that executable's PT_INTERP, so a script falls back to glibc and every publish exits 2 with `pypi publish requires a supported host platform for wheel validation: linux-x86_64`. 8aec1235 ignores these tests only on glibc Linux, so on a musl host such as threadripper (Alpine x86-64) they run and fail: on 2026-12-04 at 6268d582, 11 pypi_publish and 9 pypi_first_party tests failed, all with that message. The supported Linux publish host therefore cannot run the PyPI publish suite; only macOS exercises it.
 - **Recommendation:** Make the harness's python an ELF that declares the host's musl interpreter (for example a symlink or wrapper whose target is the real musl python3), or let the harness pin the host platform explicitly, then run both suites on a musl Linux host and keep the glibc ignore.
 - **Fix with:** none
