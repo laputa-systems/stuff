@@ -79,6 +79,96 @@ def _findings(root: Path, steps: str, *, makefile: str = "") -> list[Finding]:
     return rule.check(root, Repository(RepoId("owner", "repo"), ("tool", "rust")))
 
 
+def _policy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, source: str) -> None:
+    from repomod import paths
+
+    directory = tmp_path / "policy"
+    directory.mkdir()
+    (directory / "compile-cache.toml").write_text(source, encoding="utf-8")
+    monkeypatch.setattr(paths, "POLICY", directory)
+
+
+def _exempt(*lines: str) -> str:
+    return "\n".join(
+        [
+            "version = 1",
+            "[[exempt]]",
+            'repository = "owner/repo"',
+            'reason = "release builds cannot be tested before publication"',
+            'reassess = "when the release workflow gains a dry run"',
+            *lines,
+        ],
+    ) + "\n"
+
+
+_WORKFLOW = ".github/workflows/ci.yml"
+_BUILD = "      - run: cargo build\n"
+
+
+@pytest.mark.parametrize(
+    "scope",
+    [(), (f'file = "{_WORKFLOW}"',), (f'file = "{_WORKFLOW}"', 'job = "compile"')],
+    ids=["repository", "file", "job"],
+)
+def test_compile_cache_exemption_suppresses_the_job_it_covers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scope: tuple[str, ...],
+) -> None:
+    _policy(monkeypatch, tmp_path, _exempt(*scope))
+    assert _findings(tmp_path, _BUILD) == []
+
+
+@pytest.mark.parametrize(
+    "scope",
+    [(f'file = "{_WORKFLOW}"', 'job = "other"'), ('file = ".github/workflows/release.yml"',)],
+    ids=["job", "file"],
+)
+def test_compile_cache_exemption_leaves_other_jobs_reported_and_is_stale(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scope: tuple[str, ...],
+) -> None:
+    _policy(monkeypatch, tmp_path, _exempt(*scope))
+    findings = _findings(tmp_path, _BUILD)
+    assert [(item.file, item.severity) for item in findings] == [
+        (_WORKFLOW, "warning"),
+        ("fleet/policy/compile-cache.toml", "error"),
+    ]
+    assert "stale exemption" in findings[1].message
+
+
+def test_compile_cache_exemption_is_stale_once_the_job_persists_its_cache(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _policy(monkeypatch, tmp_path, _exempt())
+    findings = _findings(tmp_path, _RESTORE + _BUILD + _SAVE)
+    assert [item.file for item in findings] == ["fleet/policy/compile-cache.toml"]
+
+
+def test_compile_cache_exemption_only_covers_its_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _policy(monkeypatch, tmp_path, _exempt().replace("owner/repo", "owner/elsewhere"))
+    assert [item.file for item in _findings(tmp_path, _BUILD)] == [_WORKFLOW]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "version = 2\n",
+        "version = 1\n[[exempt]]\nrepository = \"owner/repo\"\nreason = \"r\"\n",
+        _exempt('job = "compile"'),
+        _exempt('flavor = "x"'),
+        _exempt() + _exempt()[len("version = 1\n"):],
+        "not toml [",
+    ],
+    ids=["version", "reassess", "job-without-file", "unknown-key", "repeated-scope", "syntax"],
+)
+def test_compile_cache_rejects_a_malformed_exemption_policy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, source: str,
+) -> None:
+    _policy(monkeypatch, tmp_path, source)
+    findings = _findings(tmp_path, _BUILD)
+    assert [(item.kind, item.file) for item in findings] == [("operational", "fleet/policy/compile-cache.toml")]
+
+
 def test_compile_cache_accepts_restore_before_and_save_after_all_builds(tmp_path: Path) -> None:
     steps = _RESTORE + "      - run: cargo +nightly test\n      - run: make build\n" + _SAVE
     assert _findings(tmp_path, steps, makefile="build:\n\tcargo build\n") == []
