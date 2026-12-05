@@ -49,7 +49,8 @@ if grep -E ' (openssl|openssl-sys|openssl-src|openssl-probe|aws-lc-rs|aws-lc-sys
     exit 1
 fi
 cargo build --locked --release --bin cargo --target "$target"
-install -Dm755 "target/$target/release/cargo" /out/cargo
+mkdir -p /out
+install -m755 "target/$target/release/cargo" /out/cargo
 ldd /out/cargo > /build/cargo-runtime-libraries
 if grep -E 'lib(ssl|crypto)\.so' /build/cargo-runtime-libraries; then
     echo "Cargo executable retains a dynamic OpenSSL-compatible dependency" >&2
@@ -60,5 +61,5 @@ awk '/^(cargo |release:|commit-hash:|commit-date:|host:)/' /build/bootstrap-vers
 awk '/^(cargo |release:|commit-hash:|commit-date:|host:)/' /build/rebuilt-version > /build/actual
 diff -u /build/expected /build/actual
 awk '/^libcurl:.*rustls-ffi\/0\.15\.7\/rustls\/0\.23\.46\/graviola/ {found=1} END {exit !found}' /build/rebuilt-version
-install -Dm644 /build/rebuilt-version /out/rebuilt-version
-install -Dm644 /build/cargo-runtime-libraries /out/cargo-runtime-libraries
+install -m644 /build/rebuilt-version /out/rebuilt-version
+install -m644 /build/cargo-runtime-libraries /out/cargo-runtime-libraries

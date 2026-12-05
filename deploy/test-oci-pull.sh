@@ -176,6 +176,6 @@ printf '%s' "$DESCRIPTOR" | jaq -e --arg digest "$INDEX" '.digest == $digest' >/
 oras manifest fetch --plain-http "$REGISTRY/example/app:stable" | jaq -e '.mediaType == "application/vnd.oci.image.index.v1+json"' >/dev/null || fail "oras manifest body"
 oras blob fetch --plain-http --output "$WORK/blob" "$REGISTRY/example/app@$LAYER" >/dev/null || fail "oras blob fetch"
 [ "$(wc -c < "$WORK/blob" | tr -d ' ')" = 117 ] || fail "oras blob size"
-[ "$(shasum -a 256 "$WORK/blob" 2>/dev/null | cut -d' ' -f1 || sha256sum "$WORK/blob" | cut -d' ' -f1)" = "${LAYER#sha256:}" ] || fail "oras blob digest"
+[ "$(sha256sum "$WORK/blob" | cut -d' ' -f1)" = "${LAYER#sha256:}" ] || fail "oras blob digest"
 
 echo "OK: read API, Docker pulls, and ORAS pulls are green on $REGISTRY"

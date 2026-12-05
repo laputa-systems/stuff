@@ -3,7 +3,7 @@ import json
 from mycrates.config import Config
 from mycrates.store import Store
 
-from .support import GOLDEN, ScratchTestCase, cli, http, start_server, wire_payload
+from .support import GOLDEN, ScratchTestCase, cli, golden_input_site, http, start_server, wire_payload
 
 
 class AdoptPublishGoldenTest(ScratchTestCase):
@@ -13,7 +13,8 @@ class AdoptPublishGoldenTest(ScratchTestCase):
         self.assertEqual(cli("init", "--state-dir", state, "--site-dir", site)[0], 0)
         config = Config.load(golden / "config.json")
         config.save(state / "config.json")
-        self.assertEqual(cli("adopt", "--from-site", golden / "input-site", "--state-dir", state)[0], 0)
+        input_site = golden_input_site(self.tmp / "input-site")
+        self.assertEqual(cli("adopt", "--from-site", input_site, "--state-dir", state)[0], 0)
         self.assertEqual(cli("publish", "--state-dir", state, "--site-dir", site)[0], 0)
 
         generation_id = (golden / "expected-generation-id").read_text().strip()

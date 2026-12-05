@@ -2,6 +2,7 @@
 
 use crate::error::{Error, Result};
 use crate::mirror::reference::RegistryReference;
+use stuff_catalog::platform::Host;
 use stuff_oci::{Digest, Tag};
 use std::path::Path;
 
@@ -279,7 +280,15 @@ fn parse_entry(table: &toml_edit::Table, index: usize) -> Result<InventoryEntry>
         .collect::<Result<Vec<_>>>()?;
     let mut seen = rustc_hash::FxHashSet::default();
     for platform in &platforms {
-        if !seen.insert(platform.render()) {
+        let rendered = platform.render();
+        if Host::from_oci_platform(&rendered).is_none() {
+            let floor: Vec<&str> = Host::FLOOR.iter().flat_map(|host| host.oci_platforms()).copied().collect();
+            return Err(Error::Input(format!(
+                "{context}: platform {rendered:?} is outside the fleet platform floor ({})",
+                floor.join(", ")
+            )));
+        }
+        if !seen.insert(rendered) {
             return Err(Error::Input(format!("{context}: duplicate platform {:?}", platform.render())));
         }
     }

@@ -2,21 +2,28 @@ from __future__ import annotations
 
 import json
 import re
+import tomllib
+from dataclasses import dataclass
 from io import StringIO
 from pathlib import Path
+from typing import Any, cast
 
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap, CommentedSeq
 from ruamel.yaml.error import YAMLError
 
+from repomod import paths
 from repomod.rules.actions import Pin, _validate_workflows, load_pins
 from repomod.rules.consistency import _make_targets
 from repomod.rules.lint import _makefile_parts, _root_makefile
 from repomod.rules.tools_lock import _load_policy as _approved_tools
 from repomod.rules.workflows import read_workflow_sources
+from repomod.run_cache import cached
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
 
 _RULE = "compile-cache"
+_POLICY = "fleet/policy/compile-cache.toml"
+_EXEMPT_KEYS = frozenset({"repository", "file", "job", "reason", "reassess"})
 _RESTORE = "laputa-systems/buildlib/kache-restore"
 _SETUP = "laputa-systems/buildlib/setup"
 _SAVE = "laputa-systems/buildlib/kache-save"
@@ -45,6 +52,86 @@ _CARGO = re.compile(
     r"(?:build|check|clippy|doc|install|nextest|run|rustc|test|bench)\b",
     re.MULTILINE,
 )
+
+
+@dataclass(frozen=True)
+class _Exemption:
+    repository: str
+    file: str | None
+    job: str | None
+    reason: str
+    reassess: str
+
+    def covers(self, file: str, job: str) -> bool:
+        return (self.file is None or self.file == file) and (self.job is None or self.job == job)
+
+    def scope(self) -> str:
+        parts = [part for part in (self.file, self.job) if part is not None]
+        return f"{self.repository} {' '.join(parts)}" if parts else self.repository
+
+
+def _text(entry: dict[str, Any], key: str, where: str) -> str:
+    value = entry.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{where} needs a non-empty {key}")
+    return value
+
+
+def _optional_text(entry: dict[str, Any], key: str, where: str) -> str | None:
+    return _text(entry, key, where) if key in entry else None
+
+
+def _read_exemptions(path: Path) -> tuple[_Exemption, ...]:
+    if path.is_symlink():
+        raise ValueError("compile-cache policy is a symlink")
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError) as error:
+        raise ValueError(f"cannot load compile-cache policy: {error}") from error
+    if set(data) - {"version", "exempt"} or data.get("version") != 1:
+        raise ValueError("unknown or missing compile-cache policy, or invalid version")
+    entries = data.get("exempt", [])
+    if not isinstance(entries, list):
+        raise ValueError("compile-cache policy exempt must be an array of tables")
+    exemptions: list[_Exemption] = []
+    for position, raw in enumerate(entries, start=1):
+        where = f"compile-cache exempt entry {position}"
+        if not isinstance(raw, dict) or set(raw) - _EXEMPT_KEYS:
+            raise ValueError(f"{where} must be a table with only {', '.join(sorted(_EXEMPT_KEYS))}")
+        entry = cast(dict[str, Any], raw)
+        if "job" in entry and "file" not in entry:
+            raise ValueError(f"{where} names a job without its file")
+        exemptions.append(_Exemption(
+            _text(entry, "repository", where),
+            _optional_text(entry, "file", where),
+            _optional_text(entry, "job", where),
+            _text(entry, "reason", where),
+            _text(entry, "reassess", where),
+        ))
+    scopes = [(item.repository.casefold(), item.file, item.job) for item in exemptions]
+    if len(set(scopes)) != len(scopes):
+        raise ValueError("compile-cache policy repeats an exemption scope")
+    return tuple(exemptions)
+
+
+def _exemptions_for(repository: Repository) -> tuple[_Exemption, ...]:
+    path = paths.POLICY / "compile-cache.toml"
+    everything = cached(("compile-cache-policy", path), lambda: _read_exemptions(path))
+    name = str(repository.id).casefold()
+    return tuple(item for item in everything if item.repository.casefold() == name)
+
+
+def _stale(repository: Repository, exemptions: tuple[_Exemption, ...], used: set[int]) -> list[Finding]:
+    return [
+        violation(
+            repository,
+            _RULE,
+            _POLICY,
+            f"stale exemption for {item.scope()}: it matches no finding in this repository; delete it from {_POLICY}",
+        )
+        for index, item in enumerate(exemptions)
+        if index not in used
+    ]
 
 
 def _cargo_make_targets(source: str) -> set[str]:
@@ -269,8 +356,13 @@ def _fix(root: Path, repository: Repository) -> dict[str, str]:
 
 
 def _check(root: Path, repository: Repository) -> list[Finding]:
+    try:
+        exemptions = _exemptions_for(repository)
+    except ValueError as error:
+        return [operational(repository, _RULE, _POLICY, str(error))]
+    used: set[int] = set()
     if not (root / "Cargo.toml").is_file():
-        return []
+        return _stale(repository, exemptions, used)
     makefile = _root_makefile(root)
     if makefile is None or makefile.is_symlink() or not makefile.is_file():
         cargo_targets: set[str] = set()
@@ -307,6 +399,10 @@ def _check(root: Path, repository: Repository) -> list[Finding]:
                 _cache_step(step, _SAVE) for step in steps[compiling[-1] + 1:]
             ):
                 continue
+            exempt = [index for index, item in enumerate(exemptions) if item.covers(path, str(name))]
+            if exempt:
+                used.update(exempt)
+                continue
             findings.append(violation(
                 repository,
                 _RULE,
@@ -315,7 +411,7 @@ def _check(root: Path, repository: Repository) -> list[Finding]:
                 severity="warning",
                 fixable=name in repaired,
             ))
-    return findings
+    return [*findings, *_stale(repository, exemptions, used)]
 
 
 def compile_cache_rules() -> tuple[Rule, ...]:

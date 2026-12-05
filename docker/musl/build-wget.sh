@@ -22,8 +22,9 @@ make -C lib -j4
 make -C src -j4
 make -C tests check-ftps-session-reuse check-https-alpn
 make -C src install DESTDIR=/install
-install -Dm755 /install/usr/bin/wget /out/usr/bin/wget
-install -Dm644 doc/sample.wgetrc /out/etc/wgetrc
+mkdir -p /out/usr/bin /out/etc
+install -m755 /install/usr/bin/wget /out/usr/bin/wget
+install -m644 doc/sample.wgetrc /out/etc/wgetrc
 /out/usr/bin/wget --version > /out/wget-version
 if grep -F '+ntlm' /out/wget-version; then
     echo 'wget retained NTLM support' >&2

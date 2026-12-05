@@ -1,21 +1,20 @@
 import json
 import os
-import shutil
 
 from mycrates.adopt import adopt_site
 from mycrates.errors import ConflictError, InputError, IntegrityError
 from mycrates.publish import Publisher
 from mycrates.store import Store
 
-from .support import GOLDEN, ScratchTestCase, init_state
+from .support import GOLDEN, GOLDEN_INPUT_GENERATION, ScratchTestCase, golden_input_site, init_state
 
 
 class AdoptTest(ScratchTestCase):
     def setup_method(self, method=None):
         super().setup_method(method)
         self.source = self.tmp / "published"
-        shutil.copytree(GOLDEN / "adopt-publish" / "input-site", self.source, symlinks=True)
-        self.generation = self.source / "generations" / "golden1"
+        golden_input_site(self.source)
+        self.generation = self.source / "generations" / GOLDEN_INPUT_GENERATION
         (self.tmp / "target").mkdir()
         self.state, self.site = init_state(self.tmp / "target", "https://crates.example.test")
         self.store = Store(self.state)

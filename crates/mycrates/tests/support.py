@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import re
+import shutil
 import struct
 import tarfile
 import tempfile
@@ -17,6 +18,13 @@ import pytest
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = Path(__file__).resolve().parent / "golden"
+GOLDEN_INPUT_GENERATION = "golden1"
+
+
+def golden_input_site(destination):
+    shutil.copytree(GOLDEN / "adopt-publish" / "input-site", destination, symlinks=True)
+    (destination / "current").symlink_to(f"generations/{GOLDEN_INPUT_GENERATION}")
+    return destination
 
 
 def make_crate(name, version, manifest_extra="", files=None, package_extra=""):

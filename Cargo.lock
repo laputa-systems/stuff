@@ -1319,6 +1319,7 @@ name = "stuff-catalog"
 version = "0.1.0"
 dependencies = [
  "deser-json",
+ "deser-toml",
  "deser-value",
  "pep440_rs",
  "rustc-hash",

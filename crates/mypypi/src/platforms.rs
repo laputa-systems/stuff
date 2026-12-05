@@ -5,6 +5,7 @@ use crate::models::Target;
 use rustc_hash::{FxHashMap, FxHashSet};
 use std::str::FromStr;
 use std::sync::OnceLock;
+use stuff_catalog::platform::Host;
 
 pub const MACOS_DEPLOYMENT_TARGET: (u64, u64) = (15, 0);
 
@@ -13,6 +14,16 @@ pub fn macos_deployment_target_text() -> String {
     format!("{}.{}", MACOS_DEPLOYMENT_TARGET.0, MACOS_DEPLOYMENT_TARGET.1)
 }
 pub const MUSLLINUX_POLICY: &str = "musllinux_1_2";
+
+/// The target platform name that selects wheels for a floor host.
+pub fn floor_platform(host: Host) -> &'static str {
+    match host {
+        Host::LinuxX86_64Musl => "linux-musl-x86_64",
+        Host::LinuxAarch64Musl => "linux-musl-aarch64",
+        Host::DarwinAarch64 => "macos-arm64",
+    }
+}
+
 pub const RETIRED_TARGETS: &[&str] = &["macos-x86_64", "linux-x86_64", "linux-aarch64"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -144,10 +144,10 @@ class GeneratedArtifactContractTest(ScratchTestCase):
         from mycrates.publish import Publisher
         from mycrates.store import Store
 
-        from .support import cli, init_state
+        from .support import cli, golden_input_site, init_state
 
         state, site = init_state(self.tmp, "https://crates.example.test")
-        cli("adopt", "--from-site", GOLDEN / "adopt-publish/input-site", "--state-dir", state)
+        cli("adopt", "--from-site", golden_input_site(self.tmp / "input-site"), "--state-dir", state)
         cli("publish", "--state-dir", state, "--site-dir", site)
         generation = os.readlink(site / "current").split("/")[-1]
         catalog = parse_catalog((site / "generations" / generation / "catalog.json").read_text())

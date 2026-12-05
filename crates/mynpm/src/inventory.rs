@@ -1764,6 +1764,40 @@ pub fn record_metadata_only(inv: &Inventory, records: &[MetadataOnlyRecord]) -> 
     })?)
 }
 
+/// Drops target IDs the configuration no longer defines from every project, so an inventory
+/// imported for retired targets plans against the remaining ones. Imports that become identical
+/// collapse into one.
+///
+/// # Errors
+///
+/// Returns a conflict when a project would be left with no target.
+pub fn retire_targets(inv: &Inventory, retired: &[&str]) -> Result<Inventory> {
+    let keep = |id: &String| !retired.contains(&id.as_str());
+    let mut projects: Vec<ProjectRecord> = Vec::with_capacity(inv.projects.len());
+    for project in &inv.projects {
+        let mut project = project.clone();
+        project.targets.retain(keep);
+        if project.targets.is_empty() {
+            return Err(Error::Conflict(format!(
+                "project {} was imported only for retired targets ({}); import it again",
+                project.id,
+                retired.join(", ")
+            )));
+        }
+        for package in &mut project.packages {
+            package.targets.retain(keep);
+        }
+        if !projects.contains(&project) {
+            projects.push(project);
+        }
+    }
+    parse_inventory(&inventory_roundtrip(&Inventory {
+        projects,
+        artifacts: inv.artifacts.clone(),
+        metadata_only: inv.metadata_only.clone(),
+    })?)
+}
+
 fn inventory_roundtrip(inv: &Inventory) -> Result<String> {
     let value = inventory_to_value(inv)?;
     deser_json::to_string(&value).map_err(|e| Error::Corrupt(format!("inventory is not JSON serializable: {e}")))

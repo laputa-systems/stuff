@@ -199,6 +199,14 @@ that the target exercises its bounded Change suite.
 step or `kache-save` after the last one. It recognizes direct Cargo commands and root Makefile
 recipes, including their named prerequisites. It reports warnings during rollout. Commands hidden
 inside reusable workflows, separate scripts, and generated Make recipes need manual inspection.
+`fleet/policy/compile-cache.toml` holds the exemptions. Each `[[exempt]]` entry names a
+`repository` and may narrow its scope with a workflow `file` and, with that file, a `job`; it
+needs a `reason` and a `reassess` condition. An exemption covers a job that would otherwise be
+reported, and one that matches no finding, for example because the job now persists its cache, is
+itself a finding. Exempt a job only when a cache cannot be added safely: a release workflow that
+dispatches only from the default branch and publishes, so a change to it cannot be run before it
+merges, a container job whose image is upstream's, or a workflow file that tracks an upstream
+project.
 
 `cache-read-without-write` reports a workflow job that reads a cache without writing it. A buildx
 `cache-from` input or `--cache-from` flag needs a `cache-to` in the same job with the same backend
@@ -219,6 +227,31 @@ The producer's own repository is skipped. Dynamic working directories and enviro
 includes or `eval`, invalid `pyproject.toml`, and unreadable scripts are operational findings.
 Commands hidden in container images, tox or nox, shell functions and variables, and reusable
 workflows are outside the static view and need manual inspection.
+
+`test-network-isolation` reports a workflow job whose tests run with network access. The
+`pytest-parallel` guard covers only Python's socket API, so this rule checks for an OS-level
+network denial around everything a job's test step runs. A job runs tests when a POSIX-shell `run`
+step invokes `make test` or `make test-*`, or a runner directly: `cargo test` or `nextest`,
+`pytest`, `python -m unittest`, `vitest`, a package-manager `test` script, `node --test`,
+`go test`, `zig build test`, `swift test`, or `ctest`. The rule recognizes the denials the fleet
+uses: `docker`, `podman`, or `nerdctl` `run`, `create`, or `build` with `--network none` or
+`--net none`; `unshare` with a network namespace (`-n`, `--net`, or a cluster such as `-rn`);
+`bwrap --unshare-net`, or `--unshare-all` without `--share-net`; and `sandbox-exec` with the
+`no-network` or `no-internet` profile, or a profile that denies `network*` or `network-outbound`
+or denies by default without allowing network. It follows the step's `working-directory`, the
+selected Make targets with their literal prerequisites and both branches of Make conditionals,
+recursive `make` and `$(MAKE)` calls, `sh -c` strings, and repository shell scripts, up to four
+levels of nesting; it does not follow symlinks or paths that resolve outside the repository. A
+script whose denial wraps `"$@"`, such as an `offline-run.sh` wrapper, isolates the command passed
+to it. Commands that cannot reach the network themselves (file and text utilities,
+shell builtins, local `git` subcommands, container `rm` or `inspect`) are ignored. Any other
+command outside a denial counts as network access, including dependency installs and image builds
+inside the test target. Findings are warnings, one per job, naming the first exposed command and
+the number of others. A job `container` is not a denial, because GitHub does not accept
+`--network` in its `options`. Isolation applied inside a program (a Python or TypeScript harness
+that starts its children in a namespace), dynamic commands such as `$python` or `$(CARGO)`, Make
+includes, reusable workflows, and composite actions are outside the static view and report as
+network access: move the denial into the Make recipe, or record a catalog override with its reason.
 
 During the cache rollout, run `repomod fix --rule compile-cache --repo OWNER/REPO --no-auto-merge`
 for a selected consumer. The fixer handles native Cargo jobs and simple root Make recipes that
@@ -393,13 +426,6 @@ For an Alpine root without the compiler or Rust toolchain, use the
 the stable channel and preserves the fleet repository when repairing a stale digest.
 The root retains apk package signature verification and uses the Graviola libcurl transport.
 
-For a consumer pinned to a different nightly, build the same Dockerfile with
-`RUST_CHANNEL`, `CARGO_COMMIT` and `CARGO_SOURCE_SHA256` as build arguments.
-Use the full commit reported by that nightly's `cargo -Vv` and the SHA-256 of its
-Cargo source archive. The build compares the rebuilt Cargo's release, commit,
-date and host with the distributed Cargo before installing it. Publish this
-variant under a separate tag and pin the consumer to its index digest.
-
 When `[image]` records a published reference and digest, a conventional builder may start from
 that image by digest; the rule accepts the stage and exempts it from package and toolchain
 checks because the image owns them. A different digest is a finding. Until `[image]` is
@@ -444,6 +470,17 @@ and verifies that libcurl reports the Graviola provider. It rejects a Cargo exec
 dependencies directly name libssl or libcrypto. Consumers must also qualify the built-in Git
 transport and supply the matching libcurl runtime. The component preserves the distribution's
 documentation and licenses.
+
+Consumers pinned to `nightly-2026-09-15` build the opt-in `cargo-september-artifacts` target.
+It installs that nightly in the Cargo builder and rebuilds the Rustls FFI and libssh2 bridge
+archives with its compiler, so Cargo links a single Rust runtime. It then builds Cargo
+`7941be6fb` against the image's Graviola libcurl, libgit2 and libssh2. The target exports Cargo
+at `/cargo` and the libcurl it was built against under `/curl`. `curl-notice-artifacts` exports the
+license inventory for that libcurl and Cargo's static providers. Package Cargo with the component
+packager above and the libcurl with `package-curl-companion.sh LIBCURL SHA256 NOTICES OUTPUT`.
+Then pair both archives with `package-cargo-runtime.py LAYOUT CARGO CURL TAG` and publish the
+layout with `stuff publish oci --layout LAYOUT --repository fleet/cargo --tag TAG`. Consumers pin
+the two layer blobs by digest. A different nightly needs its own stage and Cargo graph patch.
 
 On native arm64 macOS, pass the static provider prefix as a fifth argument and set `NM` to the
 LLVM symbol tool matching the Rust archives. The packager checks the provider prefix, macOS 11
@@ -531,6 +568,25 @@ symlink, case collision or exfat-invalid name). Target spellings are judged by a
 ABI, so Rust, Zig, Clang and Debian forms agree; a Linux spelling without an ABI is too vague to
 judge and is skipped. Cargo lockfiles are not read, because Cargo resolves every target. Repositories
 tagged `fork` are skipped unless they are also `fork-diverged`.
+
+Reasoned exemptions live in the same file, and each needs a `reason`. An `[[exempt]]` entry names one
+repository (`repository = "OWNER/REPO"`) and optional `paths` globs; without `paths` it covers the
+whole repository. A `[[fleet_exempt]]` entry covers its `paths` in every repository. Globs match
+repository-relative paths: `*` stays within one path component and `**` spans any number of them.
+An exemption covers findings of every category at its paths, `tree` findings included, whereas
+`skip_components` only stops content scanning: a symlink under `vendor/` stays a `tree` finding until
+an exemption covers it. Operational findings are never exempted. Lint reports how many findings each
+entry covered as an `info` finding against `fleet/policy/platforms.toml`, which never fails lint, even
+with `--strict`, and warns about an `[[exempt]]` entry that covers nothing so it is removed rather than
+kept. These reports carry no `code`. A missing or blank reason, an unknown key, an empty or absolute
+glob, or a malformed repository makes the rule operational, and the tests require every `[[exempt]]`
+repository to be an active catalog entry.
+
+Exempt only upstream code that keeps upstream's platform support so it stays mergeable with upstream,
+plus the agent instruction and skill links every harness reads at fixed paths (fleet-wide). That
+upstream code is an upstream-tracking fork (whole repository) or an upstream source tree carried in a
+first-party repository (its paths). A carried tree the fleet has rewritten is first-party code and is
+trimmed instead.
 
 ## Shell portability
 
