@@ -8,6 +8,7 @@ does not serve yet.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -43,6 +44,7 @@ _UPSTREAM_REGISTRIES: dict[Ecosystem, frozenset[str | None]] = {
 }
 _PNPM_PIN = re.compile(r"^pnpm@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+.*)?$")
 _PRUNED = frozenset({".git", ".work", ".venv", "node_modules", "target", "__pycache__", ".cargo-home"})
+_LISTED_UNVERIFIED = 5
 _SERVED_TIMEOUT_SECONDS = 300.0
 _SERVED_POLL_SECONDS = 15.0
 
@@ -69,6 +71,7 @@ class Lockfile:
     project: str
     path: Path
     packages: frozenset[Package]
+    unverified: tuple[Package, ...] = ()
 
 
 @dataclass(slots=True)
@@ -115,6 +118,46 @@ def parse_cargo_lock(text: str) -> frozenset[Package]:
         if isinstance(name, str) and isinstance(version, str) and source == _CRATES_IO_SOURCE:
             found.add(Package(Ecosystem.CARGO, name, version))
     return frozenset(found)
+
+
+def _is_stuff_cargo_registry(source: object) -> bool:
+    """The sources `stuff publish cargo --lockfile` mirrors and therefore requires a checksum for."""
+    return isinstance(source, str) and source.startswith("registry+") and (
+        "index.crates.io" in source or source == _CRATES_IO_SOURCE
+    )
+
+
+def _cargo_lockfile(path: Path, project: str, scratch: Path) -> Lockfile:
+    """Read a Cargo.lock, leaving out the crates.io packages that carry no checksum.
+
+    Without a checksum stuff cannot check the downloaded archive against the lock, so it rejects the
+    whole lockfile. Those packages are never published; the others are published from a copy of the
+    lockfile that holds only their verifiable entries.
+    """
+    text = path.read_text(encoding="utf-8")
+    entries = [
+        raw
+        for raw in tomllib.loads(text).get("package", [])
+        if isinstance(raw, dict) and _is_stuff_cargo_registry(raw.get("source"))
+    ]
+    unverified = [raw for raw in entries if not isinstance(raw.get("checksum"), str)]
+    if not unverified:
+        return Lockfile(Ecosystem.CARGO, project, path, parse_cargo_lock(text))
+    verified = [raw for raw in entries if isinstance(raw.get("checksum"), str)]
+    fields = ("name", "version", "source", "checksum")
+    rendered = "version = 4\n" + "".join(
+        "\n[[package]]\n" + "".join(f"{key} = {json.dumps(raw[key])}\n" for key in fields) for raw in verified
+    )
+    copy = scratch / "verified-cargo-locks" / hashlib.sha256(str(path).encode()).hexdigest()[:16] / "Cargo.lock"
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    copy.write_text(rendered, encoding="utf-8")
+    skipped = tuple(
+        sorted(
+            {Package(Ecosystem.CARGO, str(raw["name"]), str(raw["version"])) for raw in unverified},
+            key=lambda package: (package.name, package.version),
+        )
+    )
+    return Lockfile(Ecosystem.CARGO, project, copy, parse_cargo_lock(rendered), skipped)
 
 
 def parse_uv_lock(text: str) -> frozenset[Package]:
@@ -364,16 +407,15 @@ def _repository_lockfiles(
             trees.append(work)
     except Exception as error:
         relock_error = f"upstream relock failed: {error}"
-    return [
-        Lockfile(
-            _LOCKFILE_ECOSYSTEM[path.name],
-            _project_id(repository, tree, path),
-            path,
-            _parse_lockfile(path, policy),
-        )
-        for tree in trees
-        for path in _lockfiles_in(tree, ecosystems)
-    ], relock_error, pinned
+    lockfiles = []
+    for tree in trees:
+        for path in _lockfiles_in(tree, ecosystems):
+            project = _project_id(repository, tree, path)
+            if path.name == "Cargo.lock":
+                lockfiles.append(_cargo_lockfile(path, project, scratch))
+            else:
+                lockfiles.append(Lockfile(_LOCKFILE_ECOSYSTEM[path.name], project, path, _parse_lockfile(path, policy)))
+    return lockfiles, relock_error, pinned
 
 
 def plan(
@@ -553,6 +595,20 @@ def mirror(
     return report
 
 
+def _unverified_lines(selected: Plan) -> list[str]:
+    skipped: dict[str, set[Package]] = {}
+    for lockfile in selected.lockfiles:
+        if lockfile.unverified:
+            skipped.setdefault(lockfile.project, set()).update(lockfile.unverified)
+    lines = []
+    for project, packages in sorted(skipped.items()):
+        ordered = sorted(packages, key=lambda package: (package.name, package.version))
+        names = ", ".join(f"{package.name} {package.version}" for package in ordered[:_LISTED_UNVERIFIED])
+        more = f", and {len(ordered) - _LISTED_UNVERIFIED} more" if len(ordered) > _LISTED_UNVERIFIED else ""
+        lines.append(f"  {project}: {len(ordered)} without a Cargo.lock checksum, not published: {names}{more}")
+    return ["cargo: lockfile entries stuff cannot verify, left out of publication", *lines] if lines else []
+
+
 def summary(selected: Plan) -> list[str]:
     lines = []
     for ecosystem in (Ecosystem.CARGO, Ecosystem.NPM, Ecosystem.PYPI):
@@ -564,4 +620,5 @@ def summary(selected: Plan) -> list[str]:
         if held:
             lines.append(f"{ecosystem.value}: {len(held)} held, not published")
             lines.extend(f"  {package.name} {package.version}: {reason}" for package, reason in held)
+    lines.extend(_unverified_lines(selected))
     return lines or ["stuff already serves every locked and upgradable version"]
