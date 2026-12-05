@@ -58,15 +58,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
-### STUF-119 · P2 · Alpine retiring pinned APK revisions breaks fleet builds
-
-- **Area:** fleet · build inputs
-- **Where:** consumer Dockerfiles, scripts and workflows with versioned `apk add` pins (list below); `mirror/alpine.toml` and `repomod deps apks --write` in stuff
-- **Problem:** Alpine v3.24 main keeps only the newest revision of a package. On 2026-11-24 it replaced openssl, libssl3 and libcrypto3 3.5.9-r0 with r1 and python3 3.14.10-r1 with r2, and the old files were deleted. cmake-build's controller job (exact-byte pins from dl-cdn) and play's Linux and lint jobs (versioned `apk add`) failed until they were repinned by hand (laputa-systems/cmake-build#136, joshuarli/play#22). Every repository that pins Alpine APKs by URL or version is exposed the same way.
-- **Recommendation:** The stuff side is done. Exact-byte JSON-lock pins stay verbatim mirror entries. Versioned `apk add` pins now have a signed Alpine repository at `https://mirror.17166969.xyz/current/alpine/v3.24/{main,community}` (key `mirror/keys/stuff-078fd572.rsa.pub`, generation f5faa8059bb214cde859652e9599a62698cd8f013e8be1920f9f6f9597681842) holding every catalog pin Alpine still serves and the musl lock's packages with their apk-resolved closure (191 packages per architecture). `repomod deps apks --write` refills `mirror/alpine.toml`, `alpine-apk-repository` reports pins the repository does not serve, and its fixer adds `--repository=` and the key's `ADD --checksum` to Dockerfiles; see docs/fleet.md#pinned-alpine-packages. Remaining: migrate the consumers one PR each with `repomod fix --rule alpine-apk-repository --repo OWNER/REPO` for Dockerfiles: big-pile-of-zig, crabc, diff-pretty, doas-rs, e, fastermod, fz, git-build, ish, kache, llvm-prebuilt-musl, loc, lz, play, python-build, rustybench, smolith, srv, ssh-build, stuff (docker/musl, docker/owned-tools; republish both images), tansu, tinyland, tm, vault, vpn and xsh. Migrate by hand, installing the key in the container first: chromium-build and manganese (`build-pure-runtime.sh`), node-build (`release.yml`), zig-build (`.github/actions/build/action.yml`) and stats (`test-native-stats-respawn.sh`). Repin the pins Alpine had already deleted before the repository existed, then refill: dropbear 2025.88-r1 (big-pile-of-zig), python3 3.14.10-r1 (python-build benchmarks), tmux 3.5a-r1 (ssh-build client fixture, which also needs an alpine:3.24 base) and openssl 3.5.9-r1 in the musl lock (`repomod pins refresh --only musl`).
-- **Fix with:** none
-- **Effort:** L
-
 ### STUF-128 · P2 · The owned-tools image lacks a pip/venv cpython, other Python minors and an sshd
 
 - **Area:** producers · owned-tools image
