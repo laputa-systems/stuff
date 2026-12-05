@@ -266,7 +266,24 @@ It checks literal command starts on shell lines; `meson` and `ninja` resolve to 
 of a producer that installs dev-host launchers from `bin` directories (usr's `sh`, `bash` and
 `docker` shims) are not checked, because a hosted runner runs its own commands of those names and
 buildlib cannot lock the launchers. Commands inside scripts, evaluated shell syntax,
-and container jobs still need runtime canaries. The rule reports warnings while coverage grows.
+and container jobs still need runtime canaries. Container jobs are not checked until buildlib
+setup can install into a container (buildlib BLIB-11), and upstream workflow files in forks are not read.
+The rule reports warnings while coverage grows.
+
+Its fixer adds the approved release to `.github/tools.lock.json` and selects it through the
+pinned `buildlib/setup` step. When the job has no setup step, it inserts one before the first
+step that runs a missing command; when one unconditional setup step reading that lock already runs
+earlier, it appends the tools to its `tools` input. It bumps the workflow's setup pins to the
+approved buildlib release, and `python3` selects the owned `cpython`. The fixer edits text in
+place and refuses a rewrite whose parsed workflow differs from the intended change. A finding
+stays manual, and says why after `manual:`, when the fix PR could not prove the change or the
+edit is not mechanical: no approved release or buildlib tool (`gh`, `shellcheck`), a workflow
+that does not run on `pull_request` or whose path filters skip the changed files (release and
+dispatch-only workflows), a conditional job, a `runs-on` that is not one literal
+`ubuntu-26.04`, `ubuntu-26.04-arm` or `xcode-27` runner with an asset for every tool, no
+checkout before the command, a setup step that is repeated, conditional, later than the command
+or reads another lock, a lock that pins another release (run the `tools-lock` fixer first), and
+buildlib's own workflows. A repository with a workflow it cannot read or parse gets no plan.
 
 Catalog-backed fixes preserve action subpaths, refuse major changes and downgrades, and do not
 treat an unlabeled SHA as approval. The bounded checker is not a complete implementation of
