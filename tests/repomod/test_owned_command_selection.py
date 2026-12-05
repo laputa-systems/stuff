@@ -7,7 +7,7 @@ import pytest
 
 from repomod.rules import rules
 from repomod.rules.tools_lock import _load_policy
-from repomod.types import Finding, RepoId, Repository
+from repomod.types import Finding, RepoId, Repository, Rule
 
 _SHA = "a" * 40
 _WORKFLOW = "on: pull_request\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n"
@@ -63,8 +63,10 @@ def test_meson_and_ninja_are_selected_by_the_gluon_pin(tmp_path: Path) -> None:
     assert _findings(tmp_path, setup + steps) == []
     findings = _findings(tmp_path, steps + setup)
     assert [finding.message for finding in findings] == [
-        "job 'verify' runs meson before buildlib/setup selects the approved release from laputa-systems/gluon",
-        "job 'verify' runs ninja before buildlib/setup selects the approved release from laputa-systems/gluon",
+        "job 'verify' runs meson before buildlib/setup selects the approved release from laputa-systems/gluon; "
+        "manual: the job's buildlib/setup step runs after the command; move it by hand",
+        "job 'verify' runs ninja before buildlib/setup selects the approved release from laputa-systems/gluon; "
+        "manual: the job's buildlib/setup step runs after the command; move it by hand",
     ]
 
 
@@ -83,3 +85,202 @@ def test_setup_with_a_different_release_still_reports_the_command(tmp_path: Path
     findings = _findings(tmp_path, _SETUP + _COMMANDS)
     assert len(findings) == 1
     assert "runs git before buildlib/setup selects the approved release" in findings[0].message
+
+
+
+def _rule() -> Rule:
+    return next(rule for rule in rules() if rule.id == "owned-command-selection")
+
+
+def _buildlib_pin():
+    from repomod.rules.actions import load_pins
+
+    return load_pins()["laputa-systems/buildlib"]
+
+
+def _write(root: Path, files: dict[str, str]) -> None:
+    for relative, text in files.items():
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+def _plan(root: Path) -> dict[str, str]:
+    fix = _rule().fix
+    assert fix is not None
+    return fix(root, _REPOSITORY)
+
+
+def _apply(root: Path) -> dict[str, str]:
+    plan = _plan(root)
+    _write(root, plan)
+    return plan
+
+
+_REPOSITORY = Repository(RepoId("owner", "repo"), ("tool",))
+_CHECKOUT = "      - uses: actions/checkout@" + _SHA + "\n"
+_PR = "on:\n  pull_request:\n  push:\n    branches: [main]\n"
+
+
+def _lock(*tools: str) -> str:
+    approved = _load_policy()
+    return json.dumps({"schema": 1, "tools": {tool: approved[tool] for tool in tools}}, indent=2, sort_keys=True) + "\n"
+
+
+def test_fixer_inserts_setup_before_the_first_command_and_locks_the_tool(tmp_path: Path) -> None:
+    pin = _buildlib_pin()
+    workflow = (
+        _PR + "jobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + _CHECKOUT
+        + "      - run: make build\n"
+        + "      # The node tests\n"
+        + "      - run: node --test\n"
+        + "      - run: python3 -V\n"
+    )
+    _write(tmp_path, {".github/workflows/ci.yml": workflow})
+
+    findings = _rule().check(tmp_path, _REPOSITORY)
+    assert [(finding.message, finding.fixable) for finding in findings] == [
+        ("job 'verify' runs node before buildlib/setup selects the approved release from laputa-systems/node-build",
+         True),
+        ("job 'verify' runs python3 before buildlib/setup selects the approved release "
+         "from laputa-systems/python-build", True),
+    ]
+    plan = _apply(tmp_path)
+
+    assert plan == {
+        ".github/workflows/ci.yml": workflow.replace(
+            "      # The node tests\n",
+            f"      - uses: laputa-systems/buildlib/setup@{pin.sha} # {pin.version}\n"
+            "        with:\n"
+            "          tools: cpython node\n"
+            "          lock: .github/tools.lock.json\n"
+            "      # The node tests\n",
+        ),
+        ".github/tools.lock.json": _lock("cpython", "node"),
+    }
+    assert _rule().check(tmp_path, _REPOSITORY) == []
+    assert _plan(tmp_path) == {}
+
+
+def test_fixer_extends_an_earlier_setup_and_bumps_its_pin_across_jobs(tmp_path: Path) -> None:
+    pin = _buildlib_pin()
+    old = "b" * 40
+    selected = (
+        f"      - uses: laputa-systems/buildlib/setup@{old} # v0.1.0\n"
+        "        with:\n"
+        "          tools: kache\n"
+        "          lock: .github/tools.lock.json\n"
+    )
+    workflow = (
+        _PR + "jobs:\n"
+        "  extend:\n    runs-on: ubuntu-26.04-arm\n    steps:\n" + _CHECKOUT + selected
+        + "      - run: git describe\n"
+        "  insert:\n    runs-on: xcode-27\n    steps:\n" + _CHECKOUT
+        + "      - run: jaq . file.json\n"
+        "  selected:\n    runs-on: ubuntu-26.04\n    steps:\n" + _CHECKOUT
+        + selected.replace("tools: kache", "tools: git")
+        + "      - run: git status\n"
+        "  unpinned:\n    runs-on: ubuntu-26.04\n    steps:\n" + _CHECKOUT
+        + "      - run: gh pr list\n"
+    )
+    _write(tmp_path, {".github/workflows/ci.yml": workflow, ".github/tools.lock.json": _lock("git", "kache")})
+
+    findings = _rule().check(tmp_path, _REPOSITORY)
+    assert [(finding.message.split()[1], finding.message.split()[3], finding.fixable) for finding in findings] == [
+        ("'extend'", "git", True),
+        ("'insert'", "jaq", True),
+        ("'unpinned'", "gh", False),
+    ]
+    assert findings[2].message.endswith(
+        "with no approved buildlib pin for joshuarli/gh; "
+        "manual: buildlib has no gh tool; add one and approve a joshuarli/gh release first"
+    )
+    plan = _apply(tmp_path)
+
+    expected = (
+        workflow.replace(old, pin.sha).replace("# v0.1.0", f"# {pin.version}")
+        .replace("tools: kache\n", "tools: kache git\n", 1)
+        .replace(
+            "      - run: jaq",
+            f"      - uses: laputa-systems/buildlib/setup@{pin.sha} # {pin.version}\n"
+            "        with:\n"
+            "          tools: jaq\n"
+            "          lock: .github/tools.lock.json\n"
+            "      - run: jaq",
+        )
+    )
+    assert plan == {".github/workflows/ci.yml": expected, ".github/tools.lock.json": _lock("git", "jaq", "kache")}
+    assert [finding.message.split()[3] for finding in _rule().check(tmp_path, _REPOSITORY)] == ["gh"]
+    assert _plan(tmp_path) == {}
+
+
+def test_job_that_already_selects_the_tool_is_left_alone(tmp_path: Path) -> None:
+    workflow = _PR + "jobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + _CHECKOUT + _SETUP + _COMMANDS
+    _write(tmp_path, {".github/workflows/ci.yml": workflow, ".github/tools.lock.json": _lock("git", "llvm", "cpython")})
+
+    assert _rule().check(tmp_path, _REPOSITORY) == []
+    assert _plan(tmp_path) == {}
+
+
+def test_tool_with_no_approved_pin_stays_manual(tmp_path: Path) -> None:
+    job = "jobs:\n  lint:\n    runs-on: ubuntu-26.04\n    steps:\n"
+    workflow = _PR + job + _CHECKOUT + "      - run: shellcheck x.sh\n"
+    _write(tmp_path, {".github/workflows/ci.yml": workflow})
+
+    findings = _rule().check(tmp_path, _REPOSITORY)
+    assert [(finding.message, finding.fixable) for finding in findings] == [(
+        "job 'lint' runs shellcheck with no approved buildlib pin for joshuarli/shck; "
+        "manual: buildlib has no shellcheck tool; add one and approve a joshuarli/shck release first",
+        False,
+    )]
+    assert _plan(tmp_path) == {}
+
+
+@pytest.mark.parametrize(("change", "reason"), [
+    (lambda text: text.replace(_PR, "on:\n  workflow_dispatch:\n"),
+     "the workflow does not run on pull_request, so the fix PR cannot exercise the job"),
+    (lambda text: text.replace("  pull_request:\n", "  pull_request:\n    paths: ['src/**']\n"),
+     "the workflow's pull_request path filters skip the files the fix PR changes"),
+    (lambda text: text.replace("    runs-on:", "    if: github.ref == 'refs/heads/main'\n    runs-on:"),
+     "the job is conditional, so the fix PR may not run it"),
+    (lambda text: text.replace("runs-on: ubuntu-26.04", "runs-on: ${{ matrix.os }}"),
+     "runs-on is not one literal runner of ubuntu-26.04, ubuntu-26.04-arm, xcode-27, xcode-27-xlarge"),
+    (lambda text: text.replace(_CHECKOUT, ""),
+     "no unconditional actions/checkout of this repository precedes the first step that runs it"),
+])
+def test_unprovable_or_unsafe_jobs_stay_manual(tmp_path: Path, change, reason: str) -> None:
+    workflow = _PR + "jobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + _CHECKOUT + "      - run: git log\n"
+    _write(tmp_path, {".github/workflows/ci.yml": change(workflow)})
+
+    findings = _rule().check(tmp_path, _REPOSITORY)
+    assert [(finding.message.partition("; manual: ")[2], finding.fixable) for finding in findings] == [(reason, False)]
+    assert _plan(tmp_path) == {}
+
+
+def test_a_lock_pinning_another_release_stays_manual(tmp_path: Path) -> None:
+    workflow = _PR + "jobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + _CHECKOUT + "      - run: git log\n"
+    lock = json.loads(_lock("git"))
+    lock["tools"]["git"]["tag"] = "release-other"
+    _write(tmp_path, {".github/workflows/ci.yml": workflow, ".github/tools.lock.json": json.dumps(lock)})
+
+    findings = _rule().check(tmp_path, _REPOSITORY)
+    assert [finding.fixable for finding in findings] == [False]
+    assert findings[0].message.endswith(
+        "manual: .github/tools.lock.json pins another git release; run the tools-lock fixer first"
+    )
+    assert _plan(tmp_path) == {}
+
+
+def test_fixer_refuses_a_repository_with_an_unparseable_workflow(tmp_path: Path) -> None:
+    workflow = _PR + "jobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + _CHECKOUT + "      - run: git log\n"
+    _write(tmp_path, {".github/workflows/ci.yml": workflow, ".github/workflows/broken.yml": "jobs: [\n"})
+
+    findings = _rule().check(tmp_path, _REPOSITORY)
+    assert [(finding.kind, finding.file, finding.fixable) for finding in findings] == [
+        ("operational", ".github/workflows/broken.yml", False),
+        ("violation", ".github/workflows/ci.yml", False),
+    ]
+    assert findings[1].message.endswith(
+        "manual: a workflow in this repository cannot be read or parsed, so the fixer refuses to plan any change"
+    )
+    assert _plan(tmp_path) == {}

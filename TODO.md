@@ -263,12 +263,12 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-172 · P3 · owned-command-selection has no fixer for its 96 adoption edits
+### STUF-172 · P3 · owned-command-selection fixer is not rolled out
 
 - **Area:** repomod · fix
 - **Where:** repomod/rules/owned_command_selection.py; docs/policy-development.md
-- **Problem:** After the false positives, 96 findings are real adoption edits (gh 44, python3 31, git 8, node 7, jaq 5, zig 1, shck 1). None is auto-fixable, so each needs a hand PR.
-- **Recommendation:** Add a fixer that emits a validated file plan selecting the owned tool through buildlib setup, then roll it out through `repomod fix` in batches.
+- **Problem:** The fixer plans 10 of the 97 findings (9 repositories: crabc, defuddle-rs, play, slsk, stats, kbvm, python-build, smolith, zig-build); 13 cpython findings wait on stale locks the tools-lock fixer repairs, 45 (gh 44, shellcheck 1) have no buildlib tool, and 23 sit in workflows that do not run on pull_request.
+- **Recommendation:** Run `repomod fix --rule owned-command-selection --repo OWNER/REPO --no-auto-merge` in batches of at most 8 repositories, merge each green PR, then run the tools-lock fixer on the 13 stale-lock repositories and rerun this fixer there.
 - **Fix with:** none
 - **Effort:** M
 
