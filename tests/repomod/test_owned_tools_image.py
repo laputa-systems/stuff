@@ -21,6 +21,16 @@ def _dockerfile() -> str:
     return owned_tools_image.dockerfile_text()
 
 
+def _stages(dockerfile: str) -> list[list[str]]:
+    stages: list[list[str]] = []
+    for line in dockerfile.splitlines():
+        if line.startswith("FROM "):
+            stages.append([line])
+        elif stages and line.strip():
+            stages[-1].append(line)
+    return stages
+
+
 def test_shipped_lock_matches_policy() -> None:
     assert LOCK_PATH.read_text(encoding="utf-8") == owned_tools_image.render_lock()
 
@@ -141,8 +151,28 @@ def test_dockerfile_base_matches_musl_policy() -> None:
     stable = toolchain["channels"]["stable"]
     dockerfile = _dockerfile()
     assert f"FROM {stable['image']}@{stable['index_digest']} AS fetch" in dockerfile
-    assert "FROM scratch" in dockerfile
-    assert "COPY --from=fetch /opt/laputa /opt/laputa" in dockerfile
+
+
+def test_published_tree_is_the_tree_the_stack_smoke_passed() -> None:
+    image = tomllib.loads(MUSL_TOOLCHAIN_PATH.read_text(encoding="utf-8"))["image"]
+    dockerfile = _dockerfile()
+    preamble = dockerfile.split("\nFROM ", 1)[0].splitlines()
+    assert [line for line in preamble if not line.startswith("#")] == ["ARG TOOLS_TREE=fetch"]
+    stages = _stages(dockerfile)
+    assert ["FROM ${TOOLS_TREE} AS tree"] in stages
+    smoke = next(stage for stage in stages if stage[0].endswith(" AS stack-smoke"))
+    assert smoke[0] == f"FROM {image['reference']}@{image['digest']} AS stack-smoke"
+    run = smoke.index("RUN --mount=type=bind,from=tree,source=/opt/laputa,target=/opt/laputa \\")
+    assert smoke[run + 1] == "    env -i HOME=/root sh /stack-smoke.sh"
+    assert smoke[run + 2:] == ["COPY --from=tree /opt/laputa /opt/laputa"]
+    assert stages[-1] == ["FROM scratch", "COPY --from=stack-smoke /opt/laputa /opt/laputa"]
+
+
+def test_stack_smoke_leaves_only_the_candidate_toolchain() -> None:
+    smoke = next(stage for stage in _stages(_dockerfile()) if stage[0].endswith(" AS stack-smoke"))
+    assert smoke[1:3] == ["RUN rm -rf /opt/llvm-musl /opt/mold \\", "    && apk del --no-network git"]
+    script = (owned_tools_image.IMAGE_DIR / "stack-smoke.sh").read_text(encoding="utf-8")
+    assert "for tool in git clang mold ld.mold llvm-ar llvm-readelf kache jaq; do" in script
 
 
 def test_dockerfile_installs_policy_tools() -> None:

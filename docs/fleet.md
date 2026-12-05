@@ -391,7 +391,27 @@ ENV PATH=$PATH:/opt/laputa/bin
 
 `/opt/laputa/bin` holds one symlink per program into `/opt/laputa/<tool>/`. The musl-dynamic
 cpython needs the image's musl loader: Alpine bases already ship it, and glibc bases get it from
-the distribution `musl` package. To rebuild and publish, run a multi-arch buildx into an OCI
+the distribution `musl` package.
+
+The build's `stack-smoke` stage gates publication. It starts from the approved musl toolchain
+image (`[image]` in `fleet/policy/musl-toolchain.toml`), deletes that image's own LLVM, mold and
+git, and mounts the candidate `/opt/laputa` read-only. `stack-smoke.sh` commits the
+`stack-smoke/` crate with the candidate's git and builds and tests it in two worktrees through the
+candidate's kache, with its clang compiling zstd's C library through the `cc` crate and driving
+mold as the linker; Cargo fetches the locked crates from the stuff mirror. The script fails unless
+the first build stored its Rust and C compiles in an empty cache, the second build restored every
+unit except the `cli` integration test (whose compile embeds its worktree's binary path), and the
+binary's `.comment` section names the candidate's mold and clang. The published stage copies
+`/opt/laputa` from the smoke stage, so a tree that fails the smoke cannot be built, published or
+approved. Each platform's build runs the smoke for that platform. To qualify an already published
+image, run the stage against its digest on each platform:
+
+```sh
+docker buildx build --platform linux/arm64 --target stack-smoke \
+  --build-arg TOOLS_TREE=oci.17166969.xyz/owned-tools@<digest> docker/owned-tools
+```
+
+To rebuild and publish, run a multi-arch buildx into an OCI
 layout (`docker buildx build --platform linux/amd64,linux/arm64 --provenance=false --sbom=false -o
 type=oci,dest=<dir>,tar=false`) on an amd64 host, since the amd64 fetch stage dies with SIGILL under Rosetta on Apple
 Silicon; then `stuff publish oci --layout <dir> --repository
