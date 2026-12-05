@@ -96,9 +96,24 @@ reason = "In-tree ntpd-rs imported from pendulum-project/ntpd-rs. Apart from the
 paths = ["ntpd-rs/**"]
 
 [[exempt]]
+repository = "laputa-systems/laputa"
+reason = "Generated upstream perf outputs, committed so the perf package builds without regenerating them; packages/perf/PKGBUILD.xsh regenerates them from the upstream tree."
+paths = ["packages/perf/files/generated/**"]
+
+[[exempt]]
+repository = "laputa-systems/laputa"
+reason = "Bison output for libxkbcommon's parser, committed as generated; its platform conditionals are Bison's."
+paths = ["packages/libxkbcommon/files/parser.c"]
+
+[[exempt]]
 repository = "joshuarli/pi-build"
 reason = "Upstream pi-subagents source snapshot, pinned in sources/upstreams.json and kept verbatim; patches/drop-windows.patch removes its Windows paths from the packed copy at build time."
 paths = ["sources/pi-subagents/**"]
+
+[[exempt]]
+repository = "joshuarli/pi-build"
+reason = "Upstream pi-devin source snapshot, pinned in sources/upstreams.json and kept verbatim."
+paths = ["sources/pi-devin-local/**"]
 
 [[exempt]]
 repository = "laputa-systems/manganese"
