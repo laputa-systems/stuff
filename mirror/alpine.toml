@@ -130,6 +130,14 @@ sha256 = "16b7f8b09b067649dfcfb25e366ffcf781fffb9a60e96fc14001f88035b10389"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "bubblewrap"
+version = "0.12.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/bubblewrap-0.12.0-r0.apk"
+sha256 = "f38670cd16e15268ab2588c6b788d380fe219de74d6430f91d102c3df1652e87"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "build-base"
 version = "0.5-r4"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/build-base-0.5-r4.apk"
@@ -1458,6 +1466,14 @@ sha256 = "87a3de430e522c432e4f09b2788a68d3240972d28a9484077724bf5950568a27"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "patchelf"
+version = "0.18.0-r3"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/patchelf-0.18.0-r3.apk"
+sha256 = "e7af9728c48ab77f0dc49bb58f5cc04a245537a70ec5581ede4007143137f325"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "pax-utils"
 version = "1.3.9-r1"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/pax-utils-1.3.9-r1.apk"
@@ -1748,7 +1764,7 @@ repository = "main"
 arch = "aarch64"
 name = "xz"
 version = "5.8.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/xz-5.8.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/alpine/v3.24/main/aarch64/xz-5.8.4-r0.apk"
 sha256 = "05e4e19bc47caf6d2dcf22c493ae5a44a6d7c395b4cedead2328698e52dc6bad"
 
 [[package]]
@@ -1756,7 +1772,7 @@ repository = "main"
 arch = "aarch64"
 name = "xz-libs"
 version = "5.8.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/xz-libs-5.8.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/alpine/v3.24/main/aarch64/xz-libs-5.8.4-r0.apk"
 sha256 = "9be375832e747afe14f98e400e8b55d8f6fde25e41663090c81600628daab093"
 
 [[package]]
@@ -1926,6 +1942,14 @@ name = "bsd-compat-headers"
 version = "0.7.2-r6"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/bsd-compat-headers-0.7.2-r6.apk"
 sha256 = "185af20c670894721f8b5bc9be1294bd42cc698b4ab6b782880ff5cedbf98b98"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "bubblewrap"
+version = "0.12.0-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/bubblewrap-0.12.0-r0.apk"
+sha256 = "7755592c3f7c6de79a5c3c13554ada6302dbd98e520fe6dd8064f87ba77092e5"
 
 [[package]]
 repository = "main"
@@ -3258,6 +3282,14 @@ sha256 = "9ea3be7dca8efce2031dbf3f885a54ad75515f2afe9a19e238d79e2ffbbe4240"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "patchelf"
+version = "0.18.0-r3"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/patchelf-0.18.0-r3.apk"
+sha256 = "76231dd6886d9ad1b885340b41327ce74f840fd70c6b7b8ee013d4191314012d"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "pax-utils"
 version = "1.3.9-r1"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/pax-utils-1.3.9-r1.apk"
@@ -3548,7 +3580,7 @@ repository = "main"
 arch = "x86_64"
 name = "xz"
 version = "5.8.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/xz-5.8.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/alpine/v3.24/main/x86_64/xz-5.8.4-r0.apk"
 sha256 = "547866cbe6f4a93efc9cee3bba03629d37f5590446677bb800cf4eada4b22c7c"
 
 [[package]]
@@ -3556,7 +3588,7 @@ repository = "main"
 arch = "x86_64"
 name = "xz-libs"
 version = "5.8.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/xz-libs-5.8.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/alpine/v3.24/main/x86_64/xz-libs-5.8.4-r0.apk"
 sha256 = "ab362dd515ead04c31a6c302163248da7aa4813e283c971e6dd3f789b453a1d9"
 
 [[package]]
