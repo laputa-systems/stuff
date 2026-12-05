@@ -25,6 +25,20 @@ manifest under `build/orange/workers/default`. `orange.jsonc` is the source
 for runtime bindings and compatibility settings. The build needs the pinned
 Rust toolchain with the `wasm32-unknown-unknown` target installed.
 
+To check Worker development with the Node release pinned for CI, use Buildlib source
+at v0.9.0 (commit `232ff3c587ba7561129c22dbec21348ec315a534`), the version the
+fleet policy in `fleet/policy/buildlib.toml` approves. Run these commands from
+`crates/stuff-worker`, with that checkout’s `src` directory on `PYTHONPATH`:
+
+```sh
+python -m buildlib tools install node --lock ../../.github/tools.lock.json
+pnpm install --frozen-lockfile
+python -m buildlib check dev --json
+```
+
+The check uses the installed locked Node for the render cache test. To run a command
+with the same Node after the check passes, use `python -m buildlib exec --require dev -- COMMAND`.
+
 `pnpm run build:wasm` runs only the wasm step. `pnpm run typecheck` checks
 the TypeScript without emitting. `pnpm run dev` starts the local runtime
 server; `make dev` installs both pinned dependency closures first.
