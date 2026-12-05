@@ -3,9 +3,12 @@
 # fleet/policy/musl-toolchain.toml; the published stage is scratch plus
 # /opt/laputa only, so consumers supply their own libc.
 FROM alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6 AS fetch
+ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
 
 ARG TARGETARCH
 RUN apk add --no-cache \
+        --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+        --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
         curl=8.23.0-r0 \
         ca-certificates=20261020-r0 \
         tar=1.35-r5 \
