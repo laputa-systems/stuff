@@ -20,7 +20,7 @@ This is the single plan for this repository: all current and future work, and th
 - **Reconciled state.**
   - **Done since the last record:** STUF-160/161 (#238), the Worker buildlib adoption (#229 on v0.9.0 and Node 26.14.0), STUF-105–113, XSH #41 (archive boundary), #45 (kmod) and #53 (explicit DNS), llvm-prebuilt-musl #19, cmake-build #151 and #153, CI1–CI3 and CI5–CI7, PL1, and PL7 for buildlib, policy and the usr installer. OS5 is adopted through about 45 consumer Dockerfiles. Kache needs no FND3 migration: it already archives in-process with `tar` and `zstd`.
   - **In flight:**
-    - **STUF-148:** AWS-LC removal in crabc and in cmake-build. cmake-build's locked `nightly-2026-09-15` Cargo links libcrypto, so it needs a Graviola Cargo for that nightly first. Asterinas's Cargo and cargo-udeps also need building without LibreSSL.
+    - **STUF-148:** AWS-LC is gone from every image and lock for first-party code except smolith's nginx HTTP/3 comparison box, which keeps the `aws-lc` approval in `fleet/policy/musl-toolchain.toml`. Asterinas's Cargo and cargo-udeps also need building without LibreSSL.
     - **Archive (FND1–FND3):** the XSH gzip-only split and tag, then ctrs #30 (CPU remeasurement and repin), then Stuff #228.
     - **DNS (FND6–FND8):** the Hickory release line, packages and publication; the Smolith h12tiny resolver; ctrs requalification; XSH arm64 and post-merge test triage.
     - **XML (FND9):** the python-build evidence lands, and the owned expat-parity fork is built.

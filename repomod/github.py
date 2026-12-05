@@ -2160,6 +2160,16 @@ def release_tag_exists(repository: RepoId, tag: str) -> bool:
     return True
 
 
+def release_assets(repository: RepoId, tag: str) -> list[ghapi.ReleaseAssetRecord] | None:
+    try:
+        value = _client().get(f"{_repo_path(repository)}/releases/tags/{quote(tag, safe='')}")
+    except GitHubError as error:
+        if error.status == 404:
+            return None
+        raise
+    return ghapi.parse(value, ghapi.ReleaseWithAssets, f"release {tag} of {repository}")["assets"]
+
+
 def _workflow_path(repository: RepoId, workflow: str) -> str:
     return f"{_repo_path(repository)}/actions/workflows/{quote(workflow, safe='')}"
 

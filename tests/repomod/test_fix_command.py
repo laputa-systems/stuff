@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import threading
 from pathlib import Path
 
 import pytest
@@ -9,7 +10,7 @@ from fix_helpers import file_rule, git, initialize_repository
 from repomod.cmd import fix as command
 from repomod.github import AutoMergeHeld, AutoMergeSkipped, FixPullRequest
 from repomod.policy import PolicyError
-from repomod.types import RemoteRepository, Repository
+from repomod.types import Catalog, RemoteRepository, RepoId, Repository
 
 
 @pytest.mark.parametrize("change_during_fix", [False, True])
@@ -127,3 +128,40 @@ def test_compile_cache_rollout_requires_explicit_rule(
     repo = str(repository.id)
     with pytest.raises(PolicyError, match="no automatic fixer"):
         command._fix(argparse.Namespace(workers=1, repo=[repo], tag=[], rule=[]))
+
+
+def test_an_interrupt_lets_running_fixes_finish_and_starts_no_others(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repositories = tuple(Repository(RepoId("acme", name), ("tool",)) for name in ("one", "two", "three"))
+    catalog = Catalog(tmp_path / "catalog.toml", tmp_path / "repos", "acme", repositories)
+    remotes = {
+        str(repository.id): RemoteRepository(str(repository.id), "main", "a" * 40, False)
+        for repository in repositories
+    }
+    monkeypatch.setattr(command.github, "remote_metadata", lambda repos: remotes)
+    monkeypatch.setattr(command, "sync_repositories", lambda *args, **kwargs: [])
+    started = threading.Event()
+    release = threading.Event()
+    fixed: list[str] = []
+
+    def fix_repository(catalog: Catalog, repository: Repository, *args: object) -> object:
+        fixed.append(str(repository.id))
+        started.set()
+        assert release.wait(5)
+        return command.fix_engine.FixOutcome(str(repository.id))
+
+    def interrupted(futures: object) -> object:
+        assert started.wait(5)
+        threading.Timer(0.2, release.set).start()
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(command.fix_engine, "fix_repository", fix_repository)
+    monkeypatch.setattr(command, "as_completed", interrupted)
+
+    with pytest.raises(KeyboardInterrupt):
+        command.run_fixes(
+            catalog, repositories, (), workers=1, mirror=False, auto_merge=False, selected=True
+        )
+
+    assert fixed == ["acme/one"]

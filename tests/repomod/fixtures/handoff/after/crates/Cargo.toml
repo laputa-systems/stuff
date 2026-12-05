@@ -1,0 +1,7 @@
+[workspace]
+members = ["crates/cli", "crates/macros"]
+resolver = "3"
+
+[workspace.dependencies]
+laputa-ptytest = "0.5"
+serde = "1"

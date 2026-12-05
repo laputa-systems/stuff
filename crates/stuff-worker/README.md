@@ -26,7 +26,7 @@ for runtime bindings and compatibility settings. The build needs the pinned
 Rust toolchain with the `wasm32-unknown-unknown` target installed.
 
 To check Worker development with the Node release pinned for CI, use Buildlib source
-at v0.9.0 (commit `232ff3c587ba7561129c22dbec21348ec315a534`), the version the
+at v0.10.0 (commit `2da717c9157b9312f88972fd944c1f1f2a59d6af`), the version the
 fleet policy in `fleet/policy/buildlib.toml` approves. Run these commands from
 `crates/stuff-worker`, with that checkout’s `src` directory on `PYTHONPATH`:
 

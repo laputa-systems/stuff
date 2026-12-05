@@ -44,7 +44,7 @@ RUN set -eu; \
 
 # Owned musl Node from node-build, installed by buildlib at the revision CI pins, from the release
 # .github/tools.lock.json records. node-build ships no npm.
-ADD --checksum=sha256:c4184b4608253a97d0dc3dffb564b58c2ee8082f7179be572c8e476ab8f15ba1 https://codeload.github.com/laputa-systems/buildlib/tar.gz/232ff3c587ba7561129c22dbec21348ec315a534 /tmp/buildlib.tar.gz
+ADD --checksum=sha256:db45928083b2b570bcace836bbcbe7d9ea75f9f91e01104a31137d849df7e5dc https://codeload.github.com/laputa-systems/buildlib/tar.gz/2da717c9157b9312f88972fd944c1f1f2a59d6af /tmp/buildlib.tar.gz
 COPY tools.lock.json /tmp/tools.lock.json
 RUN set -eu; \
     mkdir /tmp/buildlib; \

@@ -6,12 +6,17 @@ import sys
 import time
 from dataclasses import dataclass
 
-from repomod import ghapi, github
+from repomod import audit, ghapi, github, handoff, mirror
 from repomod.catalog import repository_path
-from repomod.types import RemoteRepository, Repository
+from repomod.dependencies.model import Ecosystem
+from repomod.git import GitError
+from repomod.rules.registry_sources import load_registry_policy
+from repomod.sync import sync_repositories
+from repomod.types import Catalog, RemoteRepository, Repository
 from repomod.workflow_policy import has_sha_release_tag
 
 from . import common
+from . import fix as fix_command
 
 _POLL_INTERVAL_SECONDS = 15
 _RUN_APPEAR_TIMEOUT_SECONDS = 180
@@ -287,6 +292,14 @@ def _poll_run(target: ReleaseTarget) -> bool:
 
 
 def _release(args: argparse.Namespace) -> int:
+    if args.workers < 1:
+        raise ValueError("release: --workers must be at least one; see repomod release -h")
+    if args.propagate and not args.repo:
+        raise ValueError("release: --propagate requires --repo; see repomod release -h")
+    if not args.propagate and (args.consumer or args.no_mirror or args.no_auto_merge):
+        raise ValueError(
+            "release: --consumer, --no-mirror and --no-auto-merge require --propagate; see repomod release -h"
+        )
     catalog = common.default_catalog()
     repositories = common.select_repositories(catalog, args.repo, args.tag)
     remotes = github.remote_metadata(repositories)
@@ -343,4 +356,130 @@ def _release(args: argparse.Namespace) -> int:
     )
     skipped = sum(1 for target in targets if target.state == _STATE_SKIPPED)
     print(f"summary: ok {passed}; failed {failed}; skipped {skipped}")
-    return 1 if failed else 0
+    handoff_failed = False
+    if args.propagate:
+        for target in targets:
+            handoff_failed |= _hand_off(catalog, target, args)
+    return 1 if failed or handoff_failed else 0
+
+
+def _released_revision(target: ReleaseTarget) -> str | None:
+    remote = target.remote
+    if remote is None or remote.sha is None or remote.error is not None:
+        print(f"{target.name}: hand-off skipped: default branch HEAD unavailable", file=sys.stderr)
+        return None
+    if target.state in {_STATE_EXISTS, _STATE_PASSED}:
+        return remote.sha
+    if target.state == _STATE_SKIPPED and target.workflow is None:
+        gate = _ci_gate_detail(target.repository, remote)
+        if gate is not None:
+            print(f"{target.name}: hand-off blocked: {gate}", file=sys.stderr)
+            return None
+        return remote.sha
+    print(f"{target.name}: hand-off skipped: release {target.state}", file=sys.stderr)
+    return None
+
+
+def _hand_off(catalog: Catalog, target: ReleaseTarget, args: argparse.Namespace) -> bool:
+    released = _released_revision(target)
+    if released is None:
+        return True
+    producer_repository = target.repository
+    try:
+        tools = handoff.approved_tools(producer_repository.id)
+        revision = handoff.handoff_revision(released, tools)
+    except ValueError as error:
+        print(f"{target.name}: hand-off failed: {error}", file=sys.stderr)
+        return True
+    if revision != released:
+        print(
+            f"{target.name}: fleet/policy/tools-lock.toml approves release-{revision}; "
+            f"approve release-{released} there to hand it off",
+            file=sys.stderr,
+        )
+    candidates = tuple(
+        repository
+        for repository in common.with_visibility(common.select_repositories(catalog, args.consumer, []))
+        if repository.id != producer_repository.id
+    )
+    remotes = github.remote_metadata((producer_repository, *candidates))
+    failed = False
+    for result in sync_repositories(
+        catalog, remotes, repositories=(producer_repository, *candidates), jobs=args.workers
+    ):
+        if result.action != "current":
+            print(f"{result.repository}: sync {result.action}: {result.message}", file=sys.stderr)
+        failed |= result.failed
+    try:
+        producer = handoff.producer_of(repository_path(catalog, producer_repository), producer_repository, tools)
+    except (OSError, UnicodeError, ValueError) as error:
+        print(f"{target.name}: hand-off failed: {error}", file=sys.stderr)
+        return True
+    found: dict[Repository, handoff.Pins] = {}
+    for repository in candidates:
+        remote = remotes.get(str(repository.id))
+        if remote is not None and remote.archived is True:
+            continue
+        root = repository_path(catalog, repository)
+        if remote is None or remote.error is not None or not root.is_dir():
+            reason = remote.error if remote is not None and remote.error is not None else "no synced checkout"
+            print(f"{repository.id}: cannot read pins of {target.name}: {reason}", file=sys.stderr)
+            failed = True
+            continue
+        try:
+            pins = handoff.pins(root, producer)
+        except (OSError, UnicodeError, ValueError) as error:
+            print(f"{repository.id}: cannot read pins of {target.name}: {error}", file=sys.stderr)
+            failed = True
+            continue
+        if pins:
+            found[repository] = pins
+    if not found:
+        print(f"{target.name}: no catalogued repository pins it")
+        return failed
+    names = ", ".join(sorted(str(repository.id) for repository in found))
+    print(f"{target.name}: handing off release-{revision[:12]} to {names}")
+    try:
+        resolved = handoff.resolve(
+            producer, revision, found.values(), producer_root=repository_path(catalog, producer_repository)
+        )
+    except (OSError, ValueError, GitError, github.GitHubError) as error:
+        print(f"{target.name}: hand-off failed: {error}", file=sys.stderr)
+        return True
+    failed |= _serve_crates(resolved, mirror_releases=not args.no_mirror)
+    status = fix_command.run_fixes(
+        catalog,
+        tuple(found),
+        (handoff.handoff_rule(resolved),),
+        workers=args.workers,
+        mirror=False,
+        auto_merge=not args.no_auto_merge,
+        selected=True,
+    )
+    return failed or status != 0
+
+
+def _serve_crates(resolved: handoff.Handoff, *, mirror_releases: bool) -> bool:
+    if not resolved.crate_versions:
+        return False
+    policy = load_registry_policy()
+    failed = False
+    crates_io = [
+        mirror.Package(Ecosystem.CARGO, crate.name, version)
+        for crate, version in resolved.crate_versions.items()
+        if crate.index is None
+    ]
+    if crates_io and mirror_releases:
+        try:
+            report = mirror.mirror_crates(crates_io, policy=policy)
+        except (OSError, RuntimeError) as error:
+            report = mirror.Report(failures=[str(error)])
+        for package in sorted(report.published, key=lambda item: item.label):
+            print(f"mirror: published {package.label}")
+        for problem in [*report.failures, *(f"{package.label} is not served" for package in report.unserved)]:
+            print(f"mirror: {problem}", file=sys.stderr)
+            failed = True
+    audit.forget_latest(
+        (policy.cargo_source, policy.cargo_native), names={crate.name for crate in resolved.crate_versions}
+    )
+    return failed
