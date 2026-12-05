@@ -304,15 +304,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** external: discover resumes after its rearchitecture
 
-### STUF-190 · P3 · repomod ci check has no explicit explanation for queue-driven regressions
-
-- **Area:** repomod · ci
-- **Where:** repomod/ci.py; parked branch feat/ci-snapshot-2 (5f2a403c, fleet/ci/v1/index.json)
-- **Problem:** CI snapshot 2 reported 42 regressions that hosted-runner queueing caused during the campaign's PR volume (Stuff queue p90 0.6 to 139 min, fleet default-branch TTG p90 350 to 1643 s), so ci check exited 1 and the snapshot is no valid before and after for the kache rollout.
-- **Recommendation:** Add an explicit queue-skew explanation to ci check that names the queue change beside each affected regression and stays visible, never a pass; then retake snapshot 2 when hosted queues are normal.
-- **Fix with:** optimize-ci
-- **Effort:** M
-
 ### STUF-191 · P3 · github-actions-report's collector cannot finish a full refresh
 
 - **Area:** Fleet CI / github-actions-report

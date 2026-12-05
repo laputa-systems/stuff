@@ -701,6 +701,12 @@ Use the saved dataset to rank CI or write a snapshot. Step timings need a live G
     larger than `(current flake rate - baseline flake rate) * baseline p90`: the added flaky share
     at the baseline tail cost is enough to explain it, so the repository needs a flake fix rather
     than a speed fix. A larger rise still fails, even when the flake rate also rose.
+  - A failing rise is reported as `regressed, explained by queueing`, with the baseline and
+    current queue p90, when the repository's queue p90 (job creation to start, default-branch
+    commits) rose by at least half of the time-to-green rise. Hosted-runner queueing then
+    dominates it, so it says nothing about the repository's own CI. It still fails the check;
+    `--acknowledge-queueing` accepts these rows, keeps them in the output, and still fails on
+    every other regression. Snapshots without `queue_p90_seconds` never explain a rise this way.
 
 ## Push
 

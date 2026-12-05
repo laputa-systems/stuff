@@ -176,9 +176,20 @@ def _check(args: argparse.Namespace) -> int:
             f"{row.repository:40} {_minutes(row.baseline_p90):>9} {_minutes(row.current_p90):>9} "
             f"{_signed_minutes(row.delta):>9}  {_verdict(row)}"
         )
-    failed = [row for row in rows if row.failed]
+    queueing = [row for row in rows if row.queueing]
+    failed = [row for row in rows if row.failed and not (args.acknowledge_queueing and row.queueing)]
     if failed:
         print(f"repomod: {len(failed)} CI regression(s) beyond the threshold", file=sys.stderr)
+    if queueing and args.acknowledge_queueing:
+        print(
+            f"repomod: accepted {len(queueing)} regression(s) explained by queueing (--acknowledge-queueing)",
+            file=sys.stderr,
+        )
+    elif queueing:
+        print(
+            f"repomod: {len(queueing)} of them explained by queueing; pass --acknowledge-queueing to accept those",
+            file=sys.stderr,
+        )
     return 1 if failed else 0
 
 
@@ -188,6 +199,9 @@ def _verdict(row: CheckRow) -> str:
     if row.flake:
         flake = f"{_percent(row.baseline_flake_rate)} -> {_percent(row.current_flake_rate)} flake"
         return f"flake regression ({flake})"
+    if row.queueing:
+        queue = f"queue p90 {_minutes(row.baseline_queue_p90)} -> {_minutes(row.current_queue_p90)}"
+        return f"regressed, explained by queueing ({queue}, {_signed_minutes(row.queue_delta)} of the rise)"
     if row.failed:
         return "regressed"
     delta = row.delta or 0.0
@@ -282,10 +296,17 @@ def register[P: argparse.ArgumentParser](commands: argparse._SubParsersAction[P]
             "when its default-branch time-to-green p90 rises by more than the larger of 20% or 2 minutes. A rise is "
             "reported as a flake regression instead when it is no larger than the increase in flake rate "
             "applied to the baseline p90, because added rerun wait explains it. Repositories absent from "
-            "either side, or without a sufficient default-branch sample or p90, are skipped with a reason."
+            "either side, or without a sufficient default-branch sample or p90, are skipped with a reason. A "
+            "regression whose repository queue p90 rose by at least half of its time-to-green rise is reported "
+            "as explained by queueing and still fails unless --acknowledge-queueing is given."
         ),
     )
     check.add_argument("--baseline", required=True, type=Path, metavar="PATH", help="committed CI snapshot (required)")
     current = check.add_mutually_exclusive_group()
     current.add_argument("--data", type=Path, metavar="PATH", help="dataset directory (default: newest)")
     current.add_argument("--current-snapshot", type=Path, metavar="PATH", help="current public CI snapshot")
+    check.add_argument(
+        "--acknowledge-queueing",
+        action="store_true",
+        help="exit 0 for regressions explained by queueing; they are still reported",
+    )

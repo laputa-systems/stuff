@@ -507,3 +507,69 @@ def test_check_rejects_a_malformed_snapshot_entry(
     assert _check(baseline, dataset) == 2
 
     assert "malformed CI snapshot entry acme/app" in capsys.readouterr().err
+
+
+def _queue_snapshot(path: Path, repositories: dict[str, tuple[float, float]]) -> Path:
+    document = {
+        "schema": ci.SNAPSHOT_SCHEMA,
+        "repositories": {
+            name: {
+                "sufficient": True,
+                "queue_p90_seconds": queue,
+                "default_branch": {"time_to_green_p90_seconds": p90, "flaky": 0, "flake_rate": 0.0},
+            }
+            for name, (p90, queue) in repositories.items()
+        },
+    }
+    path.write_text(json.dumps(document), encoding="utf-8")
+    return path
+
+
+def _check_snapshots(baseline: Path, current: Path, *extra: str) -> int:
+    return main(["ci", "check", "--baseline", str(baseline), "--current-snapshot", str(current), *extra])
+
+
+def test_check_explains_a_queue_dominated_regression_and_fails_until_acknowledged(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    baseline = _queue_snapshot(tmp_path / "before.json", {"acme/app": (600.0, 60.0)})
+    current = _queue_snapshot(tmp_path / "after.json", {"acme/app": (1200.0, 360.0)})
+
+    assert _check_snapshots(baseline, current) == 1
+
+    captured = capsys.readouterr()
+    assert "regressed, explained by queueing (queue p90 1.0m -> 6.0m, +5.0m of the rise)" in captured.out
+    assert "1 CI regression(s) beyond the threshold" in captured.err
+    assert "1 of them explained by queueing; pass --acknowledge-queueing to accept those" in captured.err
+
+    assert _check_snapshots(baseline, current, "--acknowledge-queueing") == 0
+
+    captured = capsys.readouterr()
+    assert "explained by queueing (queue p90 1.0m -> 6.0m" in captured.out
+    assert "accepted 1 regression(s) explained by queueing (--acknowledge-queueing)" in captured.err
+
+
+def test_acknowledging_queueing_keeps_other_regressions_failing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    baseline = _queue_snapshot(
+        tmp_path / "before.json", {"acme/queued": (600.0, 60.0), "acme/slower": (600.0, 60.0)}
+    )
+    current = _queue_snapshot(
+        tmp_path / "after.json", {"acme/queued": (1200.0, 360.0), "acme/slower": (1200.0, 359.0)}
+    )
+
+    assert _check_snapshots(baseline, current, "--acknowledge-queueing") == 1
+
+    lines = {line.split()[0]: line for line in capsys.readouterr().out.splitlines()[1:]}
+    assert "explained by queueing" in lines["acme/queued"]
+    assert lines["acme/slower"].endswith("  regressed")
+
+
+def test_queueing_needs_both_queue_measurements(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    baseline = _baseline(tmp_path / "before.json", {"acme/app": (True, 600.0, 0.0)})
+    current = _queue_snapshot(tmp_path / "after.json", {"acme/app": (1200.0, 900.0)})
+
+    assert _check_snapshots(baseline, current, "--acknowledge-queueing") == 1
+
+    assert "explained by queueing" not in capsys.readouterr().out
