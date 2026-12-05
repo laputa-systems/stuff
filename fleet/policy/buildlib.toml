@@ -1,15 +1,15 @@
 version = 1
 
 [artifact]
-wheel_version = "0.9.0"
-wheel_filename = "laputa_buildlib-0.9.0-py3-none-any.whl"
-wheel_sha256 = "e5fe20d55d867b87eb21272ea2a51527d3d1b5b233dc1813ccb1f3aaa75e20f0"
-wheel_size = 45151
-bootstrap_revision = "232ff3c587ba7561129c22dbec21348ec315a534"
+wheel_version = "0.10.0"
+wheel_filename = "laputa_buildlib-0.10.0-py3-none-any.whl"
+wheel_sha256 = "9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced"
+wheel_size = 47414
+bootstrap_revision = "2da717c9157b9312f88972fd944c1f1f2a59d6af"
 
 [artifact.bootstrap_sha256]
 "buildlib-run" = ["ceae4ad3d7cd7b4657b2f29e4b24eb5448549ab7074c4f9b5c05ec234088b23f"]
-"python.lock" = "a2fac30a8548e7c3ab3ca90955561af2a255847936c586ff68089ffc887eb3e9"
+"python.lock" = "e086699deafc1a5f48ca7e4c6219cbd7dfcb0b2a79a16900e53169031cadd7cc"
 
 [enrolled."joshuarli/pi-build"]
 entrypoints = ["tools/release.py", "tools/toolchain.sh"]
@@ -46,6 +46,14 @@ bootstrap = true
 [enrolled."laputa-systems/cmake-build"]
 entrypoints = ["build.py", "buildsys/buildlib_wheel.py", "scripts/setup-dev"]
 bootstrap = true
+
+[enrolled."joshuarli/ctrs"]
+entrypoints = ["scripts/dev-tools.py", "scripts/setup-dev"]
+bootstrap = true
+
+[enrolled."joshuarli/obscura"]
+entrypoints = ["tools/setup.py"]
+bootstrap = false
 
 [exempt."joshuarli/usr"]
 reason = "Deferred: usr owns the vendored buildlib bootstrap, the linux-capsule skill, and the install surface, which need integrator review before adoption."
@@ -127,36 +135,12 @@ reassess = "Reassess after feature completeness, when its qualification inputs c
 reason = "Node CLI run from source with no native build or release artifact."
 reassess = "Reassess if it gains a native build or release artifact."
 
-[exempt."joshuarli/vpn"]
-reason = "Cargo builds and tests the tunnel; the oracle harness and benchmark drivers have no release artifact or multi-step packaging for buildlib to own."
-reassess = "Reassess if the oracle harness gains generated inputs or a published artifact."
-
-[exempt."joshuarli/iphone"]
-reason = "Cargo builds the CLI and its build.rs only stamps the git SHA; the repository has no release artifact, acquisition step or packaging script for buildlib to own."
-reassess = "Reassess if it gains a published release artifact or generated build inputs."
-
-[exempt."joshuarli/mold"]
-reason = "Upstream linker fork whose reproducible release is upstream's dist.sh inside pinned container images; it is not marked fork-diverged and buildlib models no container-image build."
-reassess = "Reassess if the fork's release packaging gains shared Python build tooling."
-
 [exempt."laputa-systems/aeneas"]
 reason = "Upstream OCaml fork built by dune, Nix and upstream's Makefile; it is not marked fork-diverged and has no Laputa-authored build tooling."
 reassess = "Reassess if the fork gains its own release or acquisition tooling."
 
-[exempt."laputa-systems/cargo-mutants"]
-reason = "Upstream fork whose release workflow runs upstream's cargo build and publish steps; it is not marked fork-diverged and has no Laputa-authored build tooling."
-reassess = "Reassess if the fork gains its own release or acquisition tooling."
-
 [exempt."laputa-systems/ccache"]
 reason = "Upstream C++ fork built by CMake with upstream's CI scripts; it is not marked fork-diverged and has no Laputa-authored build tooling."
-reassess = "Reassess if the fork gains its own release or acquisition tooling."
-
-[exempt."laputa-systems/hickory-dns"]
-reason = "Upstream Rust fork built and tested by cargo and upstream's justfile; it is not marked fork-diverged and has no Laputa-authored build tooling."
-reassess = "Reassess if the fork gains its own release or acquisition tooling."
-
-[exempt."laputa-systems/leveldb-rs"]
-reason = "Upstream Rust library fork built by cargo with no build scripts; it is not marked fork-diverged and has no release artifact."
 reassess = "Reassess if the fork gains its own release or acquisition tooling."
 
 [exempt."laputa-systems/millipede"]
@@ -170,3 +154,11 @@ reassess = "Reassess if the fork gains its own release or acquisition tooling."
 [exempt."laputa-systems/voxl"]
 reason = "Fork whose Nix shells and cargo publish own the build, with x264 and Xorg patches applied by Nix; it is not marked fork-diverged and buildlib models no Nix target."
 reassess = "Reassess if the fork's release packaging gains shared Python build tooling."
+
+[exempt."joshuarli/iac"]
+reason = "Declarative infrastructure inventory checked by a standard-library Python validator; it acquires no release artifact or toolchain and builds nothing for buildlib to own."
+reassess = "Reassess if it gains an acquired artifact, a generated build input or a release archive."
+
+[exempt."joshuarli/nanoshop"]
+reason = "pnpm builds the TypeScript app, and its native deploy script verifies the pinned node-build and pnpm downloads inline; it has no Python tooling, release archive or lock file for buildlib to own."
+reassess = "Reassess if the deploy script's acquisition grows into a lock file or multi-step artifact build that buildlib's verified fetch replaces."
