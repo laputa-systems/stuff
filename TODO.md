@@ -144,15 +144,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-188 · P2 · repomod's gha runner fixer moves an x86_64 release build onto an arm runner
-
-- **Area:** repomod · fix
-- **Where:** repomod/rules/runners.py; joshuarli/shck#52 (fcad5f2e), which restored the x86 runner by hand
-- **Problem:** The runner update fixer replaced the runner of shck's x86_64 musl release job with an arm runner, so the release build failed to link. A fixer that changes a job's architecture breaks releases silently until the next release run.
-- **Recommendation:** Make the runner fixer keep each job's architecture (map x86 labels only to x86 labels and arm to arm), and add a test with an x86_64 musl release job that the fixer must leave on an x86 runner.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-194 · P2 · Threadripper's earlyoom can kill the Stuff guest
 
 - **Area:** Native host
