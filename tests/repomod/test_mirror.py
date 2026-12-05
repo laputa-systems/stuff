@@ -526,6 +526,17 @@ packages:
     assert mirror.parse_pnpm_lock(text, (NPM,)) == {Package(Ecosystem.NPM, "extra", "2.0.0")}
 
 
+def test_pnpm_tarball_url_entry_counts_as_the_version_it_carries() -> None:
+    url = f"{NPM}-/tarballs/{'ab' * 64}.tgz"
+    text = f"""lockfileVersion: '9.0'
+packages:
+  open-orange@{url}:
+    resolution: {{integrity: sha512-x, tarball: {url}}}
+    version: 1.0.2-laputa.2
+"""
+    assert mirror.parse_pnpm_lock(text, (NPM,)) == {Package(Ecosystem.NPM, "open-orange", "1.0.2-laputa.2")}
+
+
 def test_a_failed_upstream_relock_still_mirrors_the_current_lockfiles(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
