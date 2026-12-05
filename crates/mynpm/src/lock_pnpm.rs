@@ -676,7 +676,7 @@ mod tests {
             project_id: "demo".to_string(),
             package_manager_pin: None,
             lockfile_path: "pnpm-lock.yaml".to_string(),
-            target_ids: vec!["linux-x64-gnu".to_string()],
+            target_ids: vec!["linux-x64-musl".to_string()],
             snapshot: None,
         }
     }

@@ -83,44 +83,57 @@ jobs:
       matrix:
         os: ${{ fromJSON((inputs.mac_only || github.event_name == 'workflow_dispatch') && '["xcode-27"]' || '["ubuntu-26.04", "ubuntu-26.04-arm"]') }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
+      # Linux runs the smoke inside the musl Linux image (deploy/musl-linux.Dockerfile): the
+      # fleet platform floor has no glibc target, so the registry binaries, Node, CPython, npm,
+      # pnpm and the native wheel checks must all be musl. bubblewrap needs the sysctl.
+      - name: allow unprivileged user namespaces
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: registry flows with real package managers, in the musl image
+        if: runner.os == 'Linux'
+        run: make test-smoke-linux
       - name: setup rust
+        if: runner.os == 'macOS'
         run: rustup show
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: runner.os == 'macOS'
         with:
           node-version: 26.12.1
           package-manager-cache: false
       - name: pin npm
+        if: runner.os == 'macOS'
         run: npm install -g npm@12.2.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: runner.os == 'macOS'
         with:
           version: 12.20.0
           run_install: false
       - name: read the uv pin
+        if: runner.os == 'macOS'
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
       - uses: laputa-systems/buildlib/setup@232ff3c587ba7561129c22dbec21348ec315a534 # v0.9.0
+        if: runner.os == 'macOS'
         with:
           tools: cpython
           lock: .github/tools.lock.json
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        if: runner.os == 'macOS'
         with:
           version: ${{ env.UV_VERSION }}
       - name: select the pinned interpreter
+        if: runner.os == 'macOS'
         run: echo "PYTHON=$(uv python find 3.15)" >> "$GITHUB_ENV"
-      - name: install the Python execution boundary
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update -q && sudo apt-get install -y bubblewrap
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: install native wheel repair tooling
         if: runner.os == 'macOS'
         run: deploy/provision-mypypi-repair.sh
       - name: registry flows with real package managers
+        if: runner.os == 'macOS'
         run: deploy/ecosystem-smoke.sh
 
   mypypi-linux-native:
@@ -135,37 +148,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: build and publish native wheels on the manylinux 2.28 baseline
+      - name: allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: build and publish native wheels on musl Linux
         run: make test-mypypi-linux-native
 
   pipeline-independence:
     if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: setup rust
-        run: rustup show
-      - name: install the Python execution boundary
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update -q && sudo apt-get install -y bubblewrap
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - name: read the uv pin
-        run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@232ff3c587ba7561129c22dbec21348ec315a534 # v0.9.0
-        with:
-          tools: cpython
-          lock: .github/tools.lock.json
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          version: ${{ env.UV_VERSION }}
-      - name: select the pinned interpreter
-        run: echo "PYTHON=$(uv python find 3.15)" >> "$GITHUB_ENV"
-      - name: single-registry publishes leave other generations untouched
-        run: deploy/check-pipeline-independence.sh
+      - name: allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: single-registry publishes leave other generations untouched, in the musl image
+        run: make pipecheck-linux
 
   worker-runtime:
     if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}

@@ -48,8 +48,8 @@ CRATES_GEN_1=$(readlink "$CRATES_SITE/current")
 UNAME_S=$(uname -s)
 UNAME_M=$(uname -m)
 case "$UNAME_S-$UNAME_M" in
-  Linux-x86_64) HOST_PLATFORM="linux-x86_64" ;;
-  Linux-aarch64|Linux-arm64) HOST_PLATFORM="linux-aarch64" ;;
+  Linux-x86_64) HOST_PLATFORM="linux-musl-x86_64" ;;
+  Linux-aarch64|Linux-arm64) HOST_PLATFORM="linux-musl-aarch64" ;;
   Darwin-arm64) HOST_PLATFORM="macos-arm64" ;;
   *) echo "FAIL: unsupported host platform $UNAME_S-$UNAME_M"; exit 1 ;;
 esac
@@ -61,8 +61,7 @@ version = "0.1.0"
 requires-python = ">=3.15,<3.16"
 
 [tool.mypypi.targets]
-platforms = ["linux-x86_64", "linux-aarch64", "macos-arm64"]
-linux_repair_policy = "manylinux_2_28"
+platforms = ["linux-musl-x86_64", "linux-musl-aarch64", "macos-arm64"]
 EOF
 cat > "$WORK/packages.toml" <<'EOF'
 [[packages]]

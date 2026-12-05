@@ -115,7 +115,7 @@ pub fn first_party_artifacts(settings: &ProjectSettings, wheels: &[PathBuf]) -> 
             .with_package(&identity.package));
         }
         for target in &targets {
-            let inspected = crate::validate::inspect_wheel(path, target, &settings.linux_repair_policy)?;
+            let inspected = crate::validate::inspect_wheel(path, target)?;
             if !inspected.native_architectures.is_empty() {
                 return Err(fail(format!("{name} contains native code; first-party publication supports only pure-Python wheels"))
                     .with_package(&identity.package));
@@ -356,7 +356,7 @@ pub(crate) fn collect_validated(
                 .iter()
                 .map(|t| t.as_string())
                 .collect();
-            let supported: FxHashSet<String> = ordered_target_tags(target, &settings.linux_repair_policy)
+            let supported: FxHashSet<String> = ordered_target_tags(target)
                 .map_err(|e| Error::integrity(e.detail, Stage::Validation))?
                 .iter()
                 .map(|t| t.as_string())
@@ -480,7 +480,7 @@ pub(crate) fn collect_validated(
             let wheel_path = target_paths.get(filename).ok_or_else(|| {
                 Error::integrity(format!("candidate wheel is absent from target snapshot: {filename}"), Stage::Validation)
             })?;
-            let meta = crate::validate::inspect_wheel(wheel_path, target, &settings.linux_repair_policy)?;
+            let meta = crate::validate::inspect_wheel(wheel_path, target)?;
             if native {
                 pending.push(wheel_path.clone());
             } else {
@@ -491,7 +491,7 @@ pub(crate) fn collect_validated(
             }
         }
         if !pending.is_empty() {
-            let metadata = crate::validate::validate_wheels(&pending, std::slice::from_ref(target), &wheel_set, &policies, &settings.linux_repair_policy)?;
+            let metadata = crate::validate::validate_wheels(&pending, std::slice::from_ref(target), &wheel_set, &policies)?;
             for (item, t) in metadata {
                 validated_targets.entry(item.identity.filename.clone()).or_default().push(t);
                 if item.imports.is_empty() {

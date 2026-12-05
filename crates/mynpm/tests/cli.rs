@@ -51,10 +51,7 @@ fn init_config_import_lock_and_plan_through_the_binary() {
     succeeds(cwd, &["init-config", "--node-version", "26.12.1", "--all-targets"]);
     let config = parse_config(&std::fs::read_to_string(cwd.join("mynpm.json")).unwrap()).unwrap();
     let ids: Vec<&str> = config.targets.iter().map(|t| t.id()).collect();
-    assert_eq!(
-        ids,
-        ["mac-arm64", "mac-x64", "linux-x64-gnu", "linux-x64-musl", "linux-arm64-gnu", "linux-arm64-musl"]
-    );
+    assert_eq!(ids, ["linux-x64-musl", "linux-arm64-musl", "mac-arm64"]);
 
     let project = cwd.join("web");
     std::fs::create_dir(&project).unwrap();
@@ -81,6 +78,29 @@ fn init_config_import_lock_and_plan_through_the_binary() {
     assert!(json.contains("\"projectCount\": 1"), "{json}");
     assert!(json.contains("\"name\": \"transitive\""), "{json}");
     assert!(json.contains("\"targets\": [\n        \"mac-arm64\"\n      ]"), "{json}");
+}
+
+#[test]
+fn a_configuration_outside_the_platform_floor_is_refused_through_the_binary() {
+    let dir = tempfile::tempdir().unwrap();
+    let cwd = dir.path();
+
+    succeeds(cwd, &["init-config", "--node-version", "26.12.1"]);
+    let config = parse_config(&std::fs::read_to_string(cwd.join("mynpm.json")).unwrap()).unwrap();
+    let ids: Vec<&str> = config.targets.iter().map(|t| t.id()).collect();
+    assert_eq!(ids, ["linux-x64-musl", "mac-arm64"]);
+
+    let floor = std::fs::read_to_string(cwd.join("mynpm.json")).unwrap();
+    for (replacement, outside) in [
+        (r#"{"id": "linux-x64-gnu", "os": "linux", "cpu": "x64", "libc": "glibc", "node": "26.12.1"}"#, "linux-x64-gnu"),
+        (r#"{"id": "mac-x64", "os": "darwin", "cpu": "x64", "node": "26.12.1"}"#, "mac-x64"),
+    ] {
+        let start = floor.find("    {\"id\": \"linux-x64-musl\"").unwrap();
+        let end = floor[start..].find('\n').unwrap() + start;
+        std::fs::write(cwd.join("outside.json"), format!("{}{replacement},{}", &floor[..start], &floor[end..])).unwrap();
+        let stderr = fails_with(cwd, &["plan", "--config", "outside.json"], 2);
+        assert!(stderr.contains("outside the fleet platform floor") && stderr.contains(outside), "{stderr}");
+    }
 }
 
 #[test]

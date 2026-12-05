@@ -22,6 +22,7 @@ mismatch() {
 BUILD=$ROOT/crates/mypypi/src/build.rs
 README=$ROOT/crates/mypypi/README.md
 DOCKERFILE=$ROOT/deploy/mypypi-linux.Dockerfile
+MUSL_DOCKERFILE=$ROOT/deploy/musl-linux.Dockerfile
 CI=$ROOT/.github/workflows/ci.yml
 
 grep -Fq 'include_str!("../../../deploy/uv-version")' "$BUILD" \
@@ -45,6 +46,14 @@ grep -Fq 'COPY uv-version' "$DOCKERFILE" \
   || fail "deploy/mypypi-linux.Dockerfile does not copy deploy/uv-version into the build"
 grep -Fq 'https://astral.sh/uv/$UV_VERSION/install.sh' "$DOCKERFILE" \
   || fail "deploy/mypypi-linux.Dockerfile does not install the uv pin"
+
+for version in $(grep -Eo 'uv/releases/download/[0-9]+\.[0-9]+\.[0-9]+' "$MUSL_DOCKERFILE" | sed 's#.*/##' | sort -u); do
+  [ "$version" = "$PIN" ] || mismatch "deploy/musl-linux.Dockerfile" "$version"
+done
+grep -Fq 'COPY uv-version' "$MUSL_DOCKERFILE" \
+  || fail "deploy/musl-linux.Dockerfile does not copy deploy/uv-version into the build"
+grep -Fq 'uv/releases/download/$version/uv-$arch-unknown-linux-musl.tar.gz' "$MUSL_DOCKERFILE" \
+  || fail "deploy/musl-linux.Dockerfile does not install the uv pin"
 
 awk '
   /^  [a-z0-9_-]+:/ { job=$1; sub(/:$/, "", job) }

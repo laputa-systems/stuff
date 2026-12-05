@@ -24,8 +24,8 @@ impl World {
     fn new() -> Self {
         let platform = match (std::env::consts::OS, std::env::consts::ARCH) {
             ("macos", "aarch64") => "macos-arm64",
-            ("linux", "x86_64") => "linux-x86_64",
-            ("linux", "aarch64") => "linux-aarch64",
+            ("linux", "x86_64") => "linux-musl-x86_64",
+            ("linux", "aarch64") => "linux-musl-aarch64",
             other => panic!("unsupported host {other:?}"),
         };
         let world = World { dir: tempfile::tempdir().unwrap(), platform };
@@ -54,7 +54,7 @@ esac
         std::fs::write(
             world.path("pyproject.toml"),
             format!(
-                "[project]\nrequires-python = \">=3.15,<3.16\"\n\n[tool.mypypi]\npublic_base_url = \"https://pypi.example.test\"\n\n[tool.mypypi.targets]\nplatforms = [\"{platform}\"]\nlinux_repair_policy = \"manylinux_2_28\"\n"
+                "[project]\nrequires-python = \">=3.15,<3.16\"\n\n[tool.mypypi]\npublic_base_url = \"https://pypi.example.test\"\n\n[tool.mypypi.targets]\nplatforms = [\"{platform}\"]\n"
             ),
         )
         .unwrap();
@@ -248,7 +248,10 @@ fn bad_project_configuration_is_rejected_before_any_work() {
     let valid = std::fs::read_to_string(&config).unwrap();
     let cases = [
         (valid.replace(">=3.15,<3.16", ">=3.14,<3.16"), "exactly one Python minor"),
-        (valid.replace("linux_repair_policy", "extra = \"x\"\nlinux_repair_policy"), "unknown target setting: extra"),
+        (valid.replace("platforms =", "extra = \"x\"\nplatforms ="), "unknown target setting: extra"),
+        (valid.replace("platforms =", "linux_repair_policy = \"manylinux_2_28\"\nplatforms ="), "linux_repair_policy was removed"),
+        (valid.replace(&format!("\"{}\"]", world.platform), &format!("\"{}\", \"linux-x86_64\"]", world.platform)), "linux-x86_64 is outside the fleet platform floor"),
+        (valid.replace(&format!("\"{}\"]", world.platform), &format!("\"{}\", \"macos-x86_64\"]", world.platform)), "macos-x86_64 is outside the fleet platform floor"),
         (valid.replace(&format!("\"{}\"]", world.platform), &format!("\"{0}\", \"{0}\"]", world.platform)), "must be unique"),
         (valid.replace("https://pypi.example.test", "ftp://pypi.example.test"), "https or http"),
     ];

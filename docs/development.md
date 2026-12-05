@@ -39,7 +39,8 @@ must stay independent of its own registries, so the [buildlib policy](build-repo
 exempts it.
 
 Optional workflows need more than this: `make smoke` (pinned npm and repair tools, network),
-`make test-mypypi-linux-native` and `deploy/test-linux.sh` (Docker), the Worker
+`make test-smoke-linux`, `make pipecheck-linux`, `make test-mypypi-linux-native` and
+`deploy/test-linux.sh` (Docker, the musl Linux image below), the Worker
 (`wasm32-unknown-unknown` and `wasm-bindgen-cli`, see
 [the Worker README](../crates/stuff-worker/README.md)), and publication credentials
 ([PUBLISHING.md](PUBLISHING.md)).
@@ -103,7 +104,7 @@ Ruff caches. It preserves installed dependencies and refuses symlinked outputs o
 | Worker | `make worker-test`, `make worker-check`; build instructions are in [its README](../crates/stuff-worker/README.md). |
 | Publication round trip | Build `stuff` and run `pnpm run build:native` in `crates/stuff-worker`, then run `STUFF_BIN="$PWD/target/debug/stuff" node --test crates/stuff-worker/test/publication-roundtrip.test.mjs` with Cargo, Python and uv on `PATH`. It publishes a unique crate and wheel through a local gateway and coordinator backed by disposable fake S3, then installs each from a fresh client cache. |
 | Offline maintenance | `make test-r2`, `make test-publish-lock`; `make test-r2-live` accesses real R2 and is opt-in. |
-| Ecosystem smoke | `deploy/ecosystem-smoke.sh` needs pinned package managers, CPython, native repair tools and network; use `TMPDIR="$PWD/.work/tmp"`. |
+| Ecosystem smoke | `make smoke` on macOS runs `deploy/ecosystem-smoke.sh` with pinned package managers, CPython, native repair tools and network; use `TMPDIR="$PWD/.work/tmp"`. On Linux, `make test-smoke-linux` runs the same script inside the musl Linux image. |
 | OCI | `make test-oci-conformance`, `make test-oci-conformance-push`, `make test-oci-pull`, `make test-oci-push`, `make test-oci-publish`, `make oci-bench`. |
 
 ## Verification and CI
@@ -112,6 +113,21 @@ Warm costs on an M-series Mac: `make test` 163 s, `make repomod-test` 60 s, `mak
 under 1 s, `make lint` 19 s. The count is a snapshot, not a contract. `make test`'s macOS
 sandbox test needs a real Python first on `PATH`, not Apple's `/usr/bin/python3` shim.
 PR CI runs `make test` (the `rust` job in `.github/workflows/ci.yml`).
+
+The Linux jobs that execute package managers and native code, `ecosystem-smoke`,
+`mypypi-linux-native` and `pipeline-independence`, run inside the musl Linux image rather than on
+the runner's glibc userland, because the [platform floor](stack.md) has no glibc target and both
+registries refuse one. `deploy/musl-linux.Dockerfile` builds it from the digest-pinned canonical
+musl toolchain image and adds owned musl Node (buildlib, at the pin in `.github/tools.lock.json`),
+uv at `deploy/uv-version`, the npm and pnpm releases `mynpm pins` names (checked against their
+registry integrity), `bubblewrap`, `patchelf` and auditwheel. `deploy/musl-linux-image.sh` builds
+it once per architecture and tags it with a checksum of its inputs. Run any command in it with
+`deploy/test-linux.sh COMMAND`; `CONTAINER_LIMITS` passes resource flags to `docker run`. Every
+assertion in those scripts runs unchanged, including the native execution checks. The jobs set
+`kernel.apparmor_restrict_unprivileged_userns=0` on the runner and the container disables seccomp,
+AppArmor and masked paths, because bubblewrap needs unprivileged user namespaces. macOS jobs keep
+the host toolchain. `mypypi-linux.Dockerfile` and its manylinux base remain only for
+`deploy/myoci-writer-container.sh`.
 
 Published-format tests live in `crates/stuff/tests/` (`cli.rs`, `cargo_*.rs`, `npm_publish.rs`,
 `pypi_*.rs`, `oci_publish.rs`), `crates/mynpm/tests/` and `crates/mypypi/tests/`. HTTP serving is

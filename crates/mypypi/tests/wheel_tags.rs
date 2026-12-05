@@ -27,17 +27,16 @@ fn matches_packaging_tag_corpus() {
         let case = case.as_map().unwrap();
         let python = string_field(case, "python");
         let platform = string_field(case, "platform");
-        let policy = string_field(case, "policy");
         let target = Target::new(python, platform).unwrap();
         let expected_platforms = string_list(case.get("platforms").unwrap());
         let expected_tags = string_list(case.get("tags").unwrap());
         assert_eq!(
-            target_platform_tags(&target, policy).unwrap(),
+            target_platform_tags(&target).unwrap(),
             expected_platforms,
             "{platform} {python} platform tags"
         );
         assert_eq!(
-            ordered_tag_strings(&target, policy).unwrap(),
+            ordered_tag_strings(&target).unwrap(),
             expected_tags,
             "{platform} {python} ordered tags"
         );

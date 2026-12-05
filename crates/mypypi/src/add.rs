@@ -13,8 +13,6 @@ use std::path::Path;
 use std::time::Duration;
 
 const PYTHON_PLATFORMS: &[(&str, &str)] = &[
-    ("linux-x86_64", "x86_64-manylinux_2_28"),
-    ("linux-aarch64", "aarch64-manylinux_2_28"),
     ("linux-musl-x86_64", "x86_64-unknown-linux-musl"),
     ("linux-musl-aarch64", "aarch64-unknown-linux-musl"),
     ("macos-arm64", "aarch64-apple-darwin"),
@@ -519,12 +517,12 @@ mod tests {
 
     #[test]
     fn appends_split_platform_rows() {
-        let existing = parse_catalog("[[packages]]\nname = \"foo\"\nversion = \"1.0\"\nplatforms = [\"linux-x86_64\"]\n").unwrap();
+        let existing = parse_catalog("[[packages]]\nname = \"foo\"\nversion = \"1.0\"\nplatforms = [\"linux-musl-x86_64\"]\n").unwrap();
         let pins = vec![ResolvedPin {
             package: PackageVersion::parse("foo", "1.0").unwrap(),
             platforms: Some(vec!["macos-arm64".to_string()]),
         }];
-        let updated = append_entries("[[packages]]\nname = \"foo\"\nversion = \"1.0\"\nplatforms = [\"linux-x86_64\"]\n", &pins, &existing).unwrap();
+        let updated = append_entries("[[packages]]\nname = \"foo\"\nversion = \"1.0\"\nplatforms = [\"linux-musl-x86_64\"]\n", &pins, &existing).unwrap();
         assert!(updated.contains("macos-arm64"));
     }
 
@@ -532,8 +530,10 @@ mod tests {
     fn musl_targets_resolve_with_uv_musl_platforms() {
         assert_eq!(python_platform("linux-musl-x86_64"), Some("x86_64-unknown-linux-musl"));
         assert_eq!(python_platform("linux-musl-aarch64"), Some("aarch64-unknown-linux-musl"));
-        assert_eq!(python_platform("linux-x86_64"), Some("x86_64-manylinux_2_28"));
-        assert_eq!(python_platform("macos-x86_64"), None);
+        assert_eq!(python_platform("macos-arm64"), Some("aarch64-apple-darwin"));
+        for outside in ["linux-x86_64", "linux-aarch64", "macos-x86_64"] {
+            assert_eq!(python_platform(outside), None, "{outside}");
+        }
     }
 
     #[test]

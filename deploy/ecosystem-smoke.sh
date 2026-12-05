@@ -5,7 +5,8 @@
 #
 # Requirements: node with npm at the version reported by `mynpm pins`, uv with
 # CPython 3.15, native repair tooling from deploy/provision-mypypi-repair.sh,
-# network access.
+# network access. Linux hosts must be musl, because the fleet platform floor has no glibc
+# target: `make test-smoke-linux` runs this inside the musl Linux image.
 # Usage: deploy/ecosystem-smoke.sh [WORKDIR]
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -63,8 +64,8 @@ fi
 PYPI_WORK="$WORK/mypypi"
 mkdir -p "$PYPI_WORK/state" "$PYPI_WORK/out"
 case "$UNAME_S-$UNAME_M" in
-  Linux-x86_64) HOST_PLATFORM="linux-x86_64" ;;
-  Linux-aarch64|Linux-arm64) HOST_PLATFORM="linux-aarch64" ;;
+  Linux-x86_64) HOST_PLATFORM="linux-musl-x86_64" ;;
+  Linux-aarch64|Linux-arm64) HOST_PLATFORM="linux-musl-aarch64" ;;
   Darwin-arm64) HOST_PLATFORM="macos-arm64" ;;
   *) fail "unsupported host $UNAME_S-$UNAME_M" ;;
 esac
@@ -75,8 +76,7 @@ version = "0.1.0"
 requires-python = ">=3.15,<3.16"
 
 [tool.mypypi.targets]
-platforms = ["linux-x86_64", "linux-aarch64", "macos-arm64"]
-linux_repair_policy = "manylinux_2_28"
+platforms = ["linux-musl-x86_64", "linux-musl-aarch64", "macos-arm64"]
 EOF
 cat > "$PYPI_WORK/packages.toml" <<'EOF'
 [[packages]]
@@ -95,11 +95,10 @@ VIRTUAL_ENV="$PYPI_WORK/.venv" uv pip install -q --python 3.15 --index-url "file
 VIRTUAL_ENV="$PYPI_WORK/.venv" uv run -q --python 3.15 --no-sync --project "$PYPI_WORK" python -c "import six, sys; assert six.__version__ == '1.16.0', six.__version__; print('six', six.__version__)" || fail "import six"
 (cd "$ROOT" && cargo test -q -p mypypi --lib rust_sdist_build_finds_the_host_toolchain -- --ignored) || fail "mypypi Rust sdist build"
 (cd "$ROOT" && cargo test -q -p mypypi --lib an_sdist_fetches_its_build_requirements_inside_the_boundary -- --ignored) || fail "mypypi sandboxed sdist build with fetched requirements"
-if [ "$(uname -s)" = "Darwin" ] \
-  || [ "$(ldd --version 2>/dev/null | head -1 | awk '{print $NF}')" = "2.28" ]; then
+if [ "$(uname -s)" = "Darwin" ] || readelf -l "$PYTHON" 2>/dev/null | grep -q 'ld-musl-'; then
   "$ROOT/deploy/test-mypypi-native.sh" "$WORK/mypypi-native" || fail "mypypi native wheel conformance"
 else
-  echo "skip: native Linux wheel conformance needs the manylinux 2.28 image (make test-mypypi-linux-native)"
+  echo "skip: native Linux wheel conformance needs a musl interpreter (make test-smoke-linux)"
 fi
 echo "smoke: mypypi uv flow green"
 echo "OK: ecosystem smoke green"

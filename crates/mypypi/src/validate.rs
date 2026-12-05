@@ -183,15 +183,15 @@ pub fn platform_architecture(platform_name: &str) -> Result<String> {
     }
 }
 
-pub fn supported_tags(target: &Target, linux_repair_policy: &str) -> Result<FxHashSet<String>> {
+pub fn supported_tags(target: &Target) -> Result<FxHashSet<String>> {
     let release = target.python_version.release();
     if release.len() < 2 {
         return Err(Error::validation("target Python version has no minor release", Stage::Validation));
     }
-    let platforms = target_platform_tags(target, linux_repair_policy)
+    let platforms = target_platform_tags(target)
         .map_err(|e| Error::validation(e.detail, Stage::Validation))?;
     let mut out = FxHashSet::default();
-    let triples = crate::platforms::ordered_target_tags(target, linux_repair_policy)
+    let triples = crate::platforms::ordered_target_tags(target)
         .map_err(|e| Error::validation(e.detail, Stage::Validation))?;
     for t in triples {
         out.insert(t.as_string());
@@ -204,8 +204,8 @@ pub fn local_platform() -> Option<String> {
     current_platform()
 }
 
-pub fn inspect_wheel(path: &Path, target: &Target, linux_repair_policy: &str) -> Result<WheelMetadata> {
-    metadata_from_wheel(path, target, linux_repair_policy)
+pub fn inspect_wheel(path: &Path, target: &Target) -> Result<WheelMetadata> {
+    metadata_from_wheel(path, target)
 }
 
 fn streamed_digest<D: Digest>(archive: &crate::wheel_zip::Archive, name: &str) -> std::result::Result<String, crate::wheel_zip::ArchiveError> {
@@ -214,7 +214,7 @@ fn streamed_digest<D: Digest>(archive: &crate::wheel_zip::Archive, name: &str) -
     Ok(base64_url_nopad(&hasher.finalize()))
 }
 
-fn metadata_from_wheel(path: &Path, target: &Target, linux_repair_policy: &str) -> Result<WheelMetadata> {
+fn metadata_from_wheel(path: &Path, target: &Target) -> Result<WheelMetadata> {
     let filename = path.file_name().and_then(|s| s.to_str()).unwrap_or("").to_string();
     let identity = WheelIdentity::parse(&filename).map_err(|e| failure(None, target, format!("invalid wheel {filename}: {}", e.detail)))?;
     let package = identity.package.clone();
@@ -315,7 +315,7 @@ fn metadata_from_wheel(path: &Path, target: &Target, linux_repair_policy: &str) 
     if wheel_tags.is_empty() || wheel_tags != filename_tags {
         return Err(fail("wheel WHEEL tags do not match its filename".to_string()));
     }
-    let supported = supported_tags(target, linux_repair_policy)?;
+    let supported = supported_tags(target)?;
     if filename_tags.intersection(&supported).next().is_none() {
         return Err(fail("wheel filename tags are incompatible with target".to_string()));
     }
@@ -722,9 +722,8 @@ pub fn validate_wheel(
     target: &Target,
     wheel_set: &Path,
     policy: &ValidationPolicy,
-    linux_repair_policy: &str,
 ) -> Result<WheelMetadata> {
-    let metadata = inspect_wheel(wheel, target, linux_repair_policy)?;
+    let metadata = inspect_wheel(wheel, target)?;
     if !wheel.is_file() {
         return Err(failure(Some(&metadata.identity.package), target, format!("wheel does not exist: {}", wheel.display())));
     }
@@ -737,7 +736,6 @@ pub fn validate_wheels(
     targets: &[Target],
     wheel_set: &Path,
     policies: &FxHashMap<PackageVersion, ValidationPolicy>,
-    linux_repair_policy: &str,
 ) -> Result<Vec<(WheelMetadata, Target)>> {
     if wheels.is_empty() {
         return Ok(Vec::new());
@@ -762,10 +760,10 @@ pub fn validate_wheels(
             Error::validation(format!("invalid wheel {filename}: {}", e.detail), Stage::Validation)
         })?;
         for target in targets {
-            let supported = supported_tags(target, linux_repair_policy)?;
+            let supported = supported_tags(target)?;
             if triple_intersects(&filename_tags_set(filename)?, &supported) {
                 let policy = policies.get(&identity.package).cloned().unwrap_or_default();
-                let meta = validate_wheel(wheel, target, wheel_set, &policy, linux_repair_policy)?;
+                let meta = validate_wheel(wheel, target, wheel_set, &policy)?;
                 out.push((meta, target.clone()));
             }
         }
@@ -903,7 +901,7 @@ mod tests {
             assert!(String::from_utf8_lossy(&control.stderr).contains(&format!("BREACH {action}")), "{control:?}");
             let _ = std::fs::remove_file(&escape);
 
-            let error = validate_wheel(&wheel, &target, dir.path(), &ValidationPolicy::default(), "manylinux_2_28").unwrap_err();
+            let error = validate_wheel(&wheel, &target, dir.path(), &ValidationPolicy::default()).unwrap_err();
 
             let denied = ["PermissionError", "FileNotFoundError"].iter().any(|kind| error.detail.contains(&format!("boundary held: {action}: {kind}")));
             assert!(denied, "{}", error.detail);
@@ -927,7 +925,7 @@ mod tests {
             &[("benign_pkg/__init__.py", "import json, ssl, sqlite3\nVALUE = json.dumps([1])\n")],
         );
 
-        let metadata = validate_wheel(&wheel, &target, dir.path(), &ValidationPolicy::default(), "manylinux_2_28").unwrap();
+        let metadata = validate_wheel(&wheel, &target, dir.path(), &ValidationPolicy::default()).unwrap();
 
         assert_eq!(metadata.imports, ["benign_pkg"]);
     }
@@ -955,7 +953,7 @@ mod tests {
 
         for platform in ["linux-musl-x86_64", "linux-musl-aarch64", "macos-arm64"] {
             let target = Target::new("3.15", platform).unwrap();
-            let metadata = inspect_wheel(&path, &target, "manylinux_2_28")
+            let metadata = inspect_wheel(&path, &target)
                 .unwrap_or_else(|error| panic!("{platform}: {}", error.detail));
             let mut reported: Vec<&str> = metadata.native_architectures.iter().map(String::as_str).collect();
             reported.sort_unstable();
@@ -970,7 +968,7 @@ mod tests {
         let members = windows_launchers();
         write_wheel(&path, "pkg", "cp315-cp315-musllinux_1_2_x86_64", &borrowed(&members));
 
-        let error = inspect_wheel(&path, &Target::new("3.15", "linux-musl-x86_64").unwrap(), "manylinux_2_28").unwrap_err();
+        let error = inspect_wheel(&path, &Target::new("3.15", "linux-musl-x86_64").unwrap()).unwrap_err();
 
         assert!(error.detail.contains("pkg/cli-32.exe does not contain target architecture x86_64"), "{}", error.detail);
     }
@@ -982,7 +980,7 @@ mod tests {
         let helper = crate::platforms::image_fixtures::elf(62);
         write_wheel(&path, "pkg", "py3-none-any", &[("pkg/__init__.py", b""), ("pkg/helper", &helper)]);
 
-        let error = inspect_wheel(&path, &Target::new("3.15", "linux-musl-aarch64").unwrap(), "manylinux_2_28").unwrap_err();
+        let error = inspect_wheel(&path, &Target::new("3.15", "linux-musl-aarch64").unwrap()).unwrap_err();
 
         assert!(error.detail.contains("pkg/helper does not contain target architecture aarch64"), "{}", error.detail);
     }
@@ -994,7 +992,7 @@ mod tests {
         let big = "x".repeat(65 * 1024 * 1024);
         write_pure_wheel(&path, "pkg", &[("pkg/data.txt", &big)]);
 
-        assert!(inspect_wheel(&path, &target(), "manylinux_2_28").is_ok());
+        assert!(inspect_wheel(&path, &target()).is_ok());
     }
 
     fn wheel_with_record_rows(path: &Path, content: &[u8], recorded_content: &[u8], recorded_size: usize) {
@@ -1029,14 +1027,14 @@ mod tests {
         let path = dir.path().join("pkg-1.0-py3-none-any.whl");
 
         wheel_with_record_rows(&path, b"shipped", b"shipped", 7);
-        assert!(inspect_wheel(&path, &target(), "manylinux_2_28").is_ok());
+        assert!(inspect_wheel(&path, &target()).is_ok());
 
         wheel_with_record_rows(&path, b"shipped", b"audited", 7);
-        let err = inspect_wheel(&path, &target(), "manylinux_2_28").unwrap_err();
+        let err = inspect_wheel(&path, &target()).unwrap_err();
         assert!(err.detail.contains("RECORD hash does not match pkg/data.txt"), "{}", err.detail);
 
         wheel_with_record_rows(&path, b"shipped", b"shipped", 8);
-        let err = inspect_wheel(&path, &target(), "manylinux_2_28").unwrap_err();
+        let err = inspect_wheel(&path, &target()).unwrap_err();
         assert!(err.detail.contains("RECORD size does not match pkg/data.txt"), "{}", err.detail);
     }
 
@@ -1052,7 +1050,7 @@ mod tests {
             ],
         );
 
-        let err = inspect_wheel(&path, &target(), "manylinux_2_28").unwrap_err();
+        let err = inspect_wheel(&path, &target()).unwrap_err();
 
         assert!(err.detail.contains("wheel contains a symbolic link"), "{}", err.detail);
     }
@@ -1086,7 +1084,7 @@ mod tests {
                 ("pkg-1.0.dist-info/RECORD", record.as_bytes()),
             ],
         );
-        let meta = inspect_wheel(&path, &target(), "manylinux_2_28").unwrap();
+        let meta = inspect_wheel(&path, &target()).unwrap();
         assert_eq!(meta.identity.package.name, "pkg");
     }
 }

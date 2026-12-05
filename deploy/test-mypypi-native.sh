@@ -3,8 +3,8 @@
 # and publication path, then install and import the published wheel.
 #
 # usage: test-mypypi-native.sh [WORKDIR]
-# Optional env: PYTHON, MYPYPI_EXPECT_MANYLINUX (defaults to 2.28; Linux hosts
-# must match it because a newer glibc cannot produce the promised floor).
+# Optional env: PYTHON. Linux hosts must be musl: the fleet platform floor has no glibc target, and
+# wheels built on musl are repaired to musllinux_1_2 (make test-mypypi-linux-native).
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK_IN=${1:-"$ROOT/.work/native-smoke"}
@@ -21,18 +21,16 @@ fi
 export PYTHON
 
 case "$(uname -s)-$(uname -m)" in
-  Linux-x86_64) PLATFORM=linux-x86_64 ;;
-  Linux-aarch64|Linux-arm64) PLATFORM=linux-aarch64 ;;
+  Linux-x86_64) PLATFORM=linux-musl-x86_64 ;;
+  Linux-aarch64|Linux-arm64) PLATFORM=linux-musl-aarch64 ;;
   Darwin-arm64) PLATFORM=macos-arm64 ;;
   *) fail "unsupported host $(uname -s)-$(uname -m)" ;;
 esac
 
 case "$PLATFORM" in
   linux-*)
-    host_glibc=$(ldd --version | head -1 | awk '{print $NF}')
-    expected_glibc=${MYPYPI_EXPECT_MANYLINUX:-2.28}
-    [ "$host_glibc" = "$expected_glibc" ] \
-      || fail "native Linux wheels must build on glibc $expected_glibc (host glibc $host_glibc); run make test-mypypi-linux-native"
+    readelf -l "$PYTHON" | grep -q 'ld-musl-' \
+      || fail "native Linux wheels must build with a musl interpreter ($PYTHON is not one); run make test-mypypi-linux-native"
     ;;
 esac
 
@@ -47,7 +45,6 @@ requires-python = ">=3.15,<3.16"
 
 [tool.mypypi.targets]
 platforms = ["$PLATFORM"]
-linux_repair_policy = "manylinux_2_28"
 EOF
 cat > "$WORK/packages.toml" <<'EOF'
 [[packages]]
@@ -67,25 +64,28 @@ WHEEL=$WHEELS
 case "$PLATFORM" in
   linux-*)
     case "$(basename "$WHEEL")" in
-      *-manylinux_2_28_*) ;;
-      *) fail "wheel was not repaired to manylinux_2_28: $WHEEL" ;;
+      *-musllinux_1_2_*) ;;
+      *) fail "wheel was not repaired to musllinux_1_2: $WHEEL" ;;
     esac
     mkdir -p "$WORK/unpacked"
     python3 -m zipfile -e "$WHEEL" "$WORK/unpacked"
-    : > "$WORK/glibc-floors"
     for module in "$WORK"/unpacked/native_probe*.so; do
-      floor=$(readelf --version-info "$module" \
-        | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/^GLIBC_//' | sort -t. -k1,1n -k2,2n -k3,3n -k4,4n | tail -1)
-      [ -n "$floor" ] || fail "$(basename "$module") has no GLIBC symbol versions"
-      printf '%s\n' "$floor" >> "$WORK/glibc-floors"
+      # musl does not version its symbols; the floor is that each module needs musl's libc and
+      # nothing from glibc.
+      if readelf --version-info "$module" | grep -q 'GLIBC_'; then
+        fail "$(basename "$module") requires glibc symbol versions"
+      fi
+      needed=$(readelf -d "$module" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p')
+      printf '%s\n' "$needed" | grep -Eq '^libc\.musl-(x86_64|aarch64)\.so\.1$' \
+        || fail "$(basename "$module") does not link musl's libc: $needed"
+      if printf '%s\n' "$needed" | grep -q '^libc\.so\.6$'; then
+        fail "$(basename "$module") links glibc's libc.so.6"
+      fi
     done
-    highest=$(sort -t. -k1,1n -k2,2n -k3,3n -k4,4n "$WORK/glibc-floors" | tail -1)
-    [ "$highest" = "2.28" ] \
-      || fail "highest GLIBC requirement is ${highest:-unknown}, not the 2.28 floor"
     "$PYTHON" -m auditwheel show "$WHEEL" > "$WORK/auditwheel-show.txt" \
       || fail "auditwheel show rejected the repaired wheel"
-    grep -q 'manylinux_2_28' "$WORK/auditwheel-show.txt" \
-      || fail "auditwheel does not report the wheel as manylinux_2_28"
+    grep -q 'musllinux_1_2' "$WORK/auditwheel-show.txt" \
+      || fail "auditwheel does not report the wheel as musllinux_1_2"
     ;;
   macos-*)
     case "$(basename "$WHEEL")" in

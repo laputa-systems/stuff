@@ -336,13 +336,12 @@ pub fn fetch_release_with_timeout(
 pub fn compatible_wheels(
     release: &Release,
     target: &Target,
-    linux_repair_policy: &str,
 ) -> Result<Vec<ReleaseFile>> {
     let execution = target_python_version(target);
     if !spec_contains(&release.requires_python, &execution) {
         return Ok(Vec::new());
     }
-    let preference = crate::platforms::tag_preference(target, linux_repair_policy).map_err(|e| {
+    let preference = crate::platforms::tag_preference(target).map_err(|e| {
         let mut err = Error::incompatible(e.detail, Stage::Acquisition);
         err.package = Some(release.package.to_string());
         err.target = Some(format!("Python {} on {}", target.python_version, target.platform));
@@ -578,17 +577,15 @@ pub fn validate_wheel_metadata(
     path: &Path,
     package: &PackageVersion,
     target: &Target,
-    linux_repair_policy: &str,
     enforce_target_tags: bool,
 ) -> std::result::Result<WheelIdentity, CompatibilityRejection> {
-    validate_wheel_metadata_at(path, package, target, linux_repair_policy, enforce_target_tags, Stage::Acquisition)
+    validate_wheel_metadata_at(path, package, target, enforce_target_tags, Stage::Acquisition)
 }
 
 pub fn validate_wheel_metadata_at(
     path: &Path,
     package: &PackageVersion,
     target: &Target,
-    linux_repair_policy: &str,
     enforce_target_tags: bool,
     _stage: Stage,
 ) -> std::result::Result<WheelIdentity, CompatibilityRejection> {
@@ -670,7 +667,7 @@ pub fn validate_wheel_metadata_at(
         ));
     }
     if enforce_target_tags {
-        let preference = crate::platforms::tag_preference(target, linux_repair_policy)
+        let preference = crate::platforms::tag_preference(target)
             .map_err(|e| integ(e.detail))?;
         if wheel_rank(&filename, &preference).is_none() {
             return Err(rej(
@@ -857,7 +854,6 @@ pub fn select_or_download(
     release: &Release,
     target: &Target,
     destination: &Path,
-    linux_repair_policy: &str,
     allow_yanked_reason: Option<&str>,
 ) -> std::result::Result<Option<PathBuf>, CompatibilityRejection> {
     let execution = target_python_version(target);
@@ -869,7 +865,7 @@ pub fn select_or_download(
             target: Some(target.clone()),
         });
     }
-    let candidates = compatible_wheels(release, target, linux_repair_policy).map_err(|e| CompatibilityRejection {
+    let candidates = compatible_wheels(release, target).map_err(|e| CompatibilityRejection {
         category: CompatibilityCategory::WheelTag,
         detail: e.detail,
         package: Some(release.package.clone()),
@@ -924,7 +920,7 @@ pub fn select_or_download(
         }
         match existing_artifact(&destination.join(&artifact.filename), artifact) {
             Ok(Some(existing)) => {
-                match validate_wheel_metadata(&existing, &release.package, target, linux_repair_policy, true)
+                match validate_wheel_metadata(&existing, &release.package, target, true)
                     .and_then(|_| validate_wheel_architectures(&existing, target))
                 {
                     Ok(()) => return Ok(Some(existing)),
@@ -962,7 +958,7 @@ pub fn select_or_download(
                 Ok(p) => p,
                 Err(e) => return Step::Fatal(e),
             };
-            if let Err(r) = validate_wheel_metadata(&downloaded, &release.package, target, linux_repair_policy, true) {
+            if let Err(r) = validate_wheel_metadata(&downloaded, &release.package, target, true) {
                 return Step::Reject(r);
             }
             if let Err(r) = validate_wheel_architectures(&downloaded, target) {
@@ -1028,8 +1024,8 @@ mod tests {
         assert_eq!(r.requires_python, ">=3.9");
         let other = PackageVersion::parse("sample-pkg", "2.0").unwrap();
         assert!(release_from_metadata(&other, PYPI_JSON, None).is_err());
-        let t = Target::new("3.15", "linux-x86_64").unwrap();
-        assert_eq!(compatible_wheels(&r, &t, "manylinux_2_28").unwrap().len(), 1);
+        let t = Target::new("3.15", "linux-musl-x86_64").unwrap();
+        assert_eq!(compatible_wheels(&r, &t).unwrap().len(), 1);
     }
 
     fn release_with(name: &str, version: &str, wheels: &[&str]) -> Release {
@@ -1051,7 +1047,7 @@ mod tests {
 
     fn selected(release: &Release, platform: &str) -> Vec<String> {
         let target = Target::new("3.15", platform).unwrap();
-        compatible_wheels(release, &target, "manylinux_2_28")
+        compatible_wheels(release, &target)
             .unwrap()
             .into_iter()
             .map(|wheel| wheel.filename)
@@ -1084,10 +1080,9 @@ mod tests {
             selected(&pillow, "linux-musl-aarch64"),
             ["pillow-13.0.0-cp315-cp315-musllinux_1_2_aarch64.whl"]
         );
-        assert_eq!(
-            selected(&pillow, "linux-x86_64"),
-            ["pillow-13.0.0-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"]
-        );
+        let glibc = Target::new("3.15", "linux-x86_64").unwrap();
+        let rejection = compatible_wheels(&pillow, &glibc).unwrap_err();
+        assert!(rejection.detail.contains("outside the fleet platform floor"), "{}", rejection.detail);
 
         let manylinux_only = release_with(
             "ruff",
@@ -1100,7 +1095,6 @@ mod tests {
         );
         assert!(selected(&manylinux_only, "linux-musl-x86_64").is_empty());
         assert!(selected(&manylinux_only, "linux-musl-aarch64").is_empty());
-        assert_eq!(selected(&manylinux_only, "linux-x86_64").len(), 1);
 
         let musl_ruff = release_with(
             "ruff",
@@ -1116,7 +1110,7 @@ mod tests {
             .join("../../tests/fixtures/mypypi/wheels/validation_fixture-1.0-py3-none-any.whl");
         let pkg = PackageVersion::parse("validation-fixture", "1.0").unwrap();
         let t = Target::new("3.15", "macos-arm64").unwrap();
-        let id = validate_wheel_metadata(&path, &pkg, &t, "manylinux_2_28", true).unwrap();
+        let id = validate_wheel_metadata(&path, &pkg, &t, true).unwrap();
         assert_eq!(id.filename, "validation_fixture-1.0-py3-none-any.whl");
         validate_wheel_architectures(&path, &t).unwrap();
     }
@@ -1144,7 +1138,7 @@ mod tests {
         );
         let pkg = PackageVersion::parse("pkg", "1.0").unwrap();
         let t = Target::new("3.15", "macos-arm64").unwrap();
-        let id = validate_wheel_metadata(&path, &pkg, &t, "manylinux_2_28", true).unwrap();
+        let id = validate_wheel_metadata(&path, &pkg, &t, true).unwrap();
         assert_eq!(id.filename, "pkg-1.0-py3-none-any.whl");
     }
 
@@ -1176,7 +1170,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let wheel = wheel_with_members(dir.path(), "pkg-1.0-py3-none-any.whl", &setuptools_like_launchers());
 
-        for platform in ["linux-musl-x86_64", "linux-musl-aarch64", "linux-x86_64", "macos-arm64"] {
+        for platform in ["linux-musl-x86_64", "linux-musl-aarch64", "macos-arm64"] {
             let target = Target::new("3.15", platform).unwrap();
             validate_wheel_architectures(&wheel, &target).unwrap_or_else(|r| panic!("{platform}: {}", r.detail));
         }

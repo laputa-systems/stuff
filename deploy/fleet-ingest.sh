@@ -121,8 +121,8 @@ ingest_pypi() {
   platform=${PYPI_PLATFORM:-}
   if [ -z "$platform" ]; then
     case "$(uname -s)-$(uname -m)" in
-      Linux-x86_64) platform=linux-x86_64 ;;
-      Linux-aarch64 | Linux-arm64) platform=linux-aarch64 ;;
+      Linux-x86_64) platform=linux-musl-x86_64 ;;
+      Linux-aarch64 | Linux-arm64) platform=linux-musl-aarch64 ;;
       Darwin-arm64 | Darwin-arm64e) platform=macos-arm64 ;;
       *) echo "fleet-ingest: unsupported host for mypypi" >&2; return 1 ;;
     esac
@@ -136,8 +136,7 @@ version = "0.1.0"
 requires-python = "$PYTHON_REQ"
 
 [tool.mypypi.targets]
-platforms = ["linux-x86_64", "linux-aarch64", "macos-arm64"]
-linux_repair_policy = "manylinux_2_28"
+platforms = ["linux-musl-x86_64", "linux-musl-aarch64", "macos-arm64"]
 CONFIG
   reqs=$(entries "$PYPI_LIST" | tr '\n' ' ')
   common="--catalog $catalog --config $config --state-dir $state"

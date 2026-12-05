@@ -2,13 +2,13 @@
 # Run mypypi for one Linux platform inside a container whose architecture
 # matches the target, against the same catalog, state, and site as the host.
 #
-# usage: mypypi-container.sh ARCH(arm64|amd64) PLATFORM(linux-aarch64|linux-x86_64) COMMAND [ARGS...]
+# usage: mypypi-container.sh ARCH(arm64|amd64) PLATFORM(linux-musl-aarch64|linux-musl-x86_64) COMMAND [ARGS...]
 # Optional env: STUFF_STATE_HOME STATE_DIR SITE_DIR CATALOG_FILE CONFIG_FILE
 # STUFF (the stuff CLI), IMAGE_REBUILD=1.
 # Holds the pypi registry's publish lock (`stuff lock-path --registry pypi`)
 # for the whole container run, so platforms and `stuff publish pypi` write
 # one at a time.
-# The image is built from deploy/mypypi-linux.Dockerfile. The container is
+# The image is built from deploy/musl-linux.Dockerfile. The container is
 # started detached and waited on; `docker run --rm` and `docker rm` can hang
 # on OrbStack after the container has exited.
 set -eu
@@ -19,8 +19,6 @@ STATE_DIR=${STATE_DIR:-$STUFF_STATE_HOME/mypypi/state}
 SITE_DIR=${SITE_DIR:-$STUFF_STATE_HOME/mypypi/site}
 CATALOG_FILE=${CATALOG_FILE:-$STUFF_STATE_HOME/mypypi/packages.toml}
 CONFIG_FILE=${CONFIG_FILE:-$STUFF_STATE_HOME/mypypi/pyproject.toml}
-IMAGE=stuff-mypypi:manylinux_2_28-$ARCH
-BASE_IMAGE=$(tr -d '[:space:]' < "$ROOT/deploy/manylinux_2_28-$ARCH")
 absolute_path() {
   case "$1" in
     /*) printf '%s\n' "$1" ;;
@@ -65,9 +63,8 @@ for path in $MOUNT_PATHS; do
   MOUNTS="$MOUNTS -v $path:$path"
 done
 
-if [ -n "${IMAGE_REBUILD:-}" ] || ! docker image inspect "$IMAGE" > /dev/null 2>&1; then
-  docker build --platform "linux/$ARCH" --build-arg MANYLINUX_IMAGE="$BASE_IMAGE" -t "$IMAGE" -f "$ROOT/deploy/mypypi-linux.Dockerfile" "$ROOT/deploy"
-fi
+. "$ROOT/deploy/musl-linux-image.sh"
+IMAGE=$(musl_linux_image "$ARCH" "$ROOT")
 NAME=stuff-mypypi-$ARCH-$$
 HOME_DIR=$ROOT/.work/tmp/mypypi-home-$ARCH
 mkdir -p "$HOME_DIR"
@@ -76,7 +73,7 @@ CONTAINER_CMD="mkdir -p \"\$RUSTUP_HOME/toolchains\"; toolchain=\$(basename \"\$
 docker run -d --init --name "$NAME" --platform "linux/$ARCH" --user "$(id -u):$(id -g)" \
   --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined \
   -v "$ROOT:/work" $MOUNTS -w /work \
-  -e "HOME=$HOME_DIR" -e RUSTUP_TOOLCHAIN=nightly-2026-11-09 \
+  -e "HOME=$HOME_DIR" -e "RUSTUP_TOOLCHAIN=$(sed -n 's/^channel = "\(.*\)"$/\1/p' "$ROOT/rust-toolchain.toml")" \
   -e "CARGO_HOME=/work/.work/linux/cargo-home-$ARCH" \
   -e "RUSTUP_HOME=/work/.work/linux/rustup-home-$ARCH" \
   -e "CARGO_TARGET_DIR=/work/.work/linux/target-$ARCH" \

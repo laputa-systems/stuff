@@ -24,7 +24,6 @@ use crate::publish::transaction::{Staged, Transaction, TransactionOptions};
 use crate::publish::{Environment, Options, Outcome, PublishError, PypiPublish, PypiSpec, Registry};
 
 const PYTHON_SPECIFIER: &str = ">=3.15,<3.16";
-const LINUX_REPAIR_POLICY: &str = "manylinux_2_28";
 const PYPI_SIMPLE_INDEX: &str = "https://pypi.org/simple";
 fn supported_platforms() -> Vec<&'static str> {
     Host::FLOOR.into_iter().map(mypypi::platforms::floor_platform).collect()
@@ -76,7 +75,7 @@ fn mirror_settings(
         .collect::<Vec<_>>()
         .join(", ");
     let source = format!(
-        "[project]\nrequires-python = \"{PYTHON_SPECIFIER}\"\n\n[tool.mypypi]\npublic_base_url = \"{}\"\n\n[tool.mypypi.targets]\nplatforms = [{platforms}]\nlinux_repair_policy = \"{LINUX_REPAIR_POLICY}\"\n",
+        "[project]\nrequires-python = \"{PYTHON_SPECIFIER}\"\n\n[tool.mypypi]\npublic_base_url = \"{}\"\n\n[tool.mypypi.targets]\nplatforms = [{platforms}]\n",
         toml_string(public_base_url)
     );
     mypypi::config::parse_project_settings(&source).map_err(map_mypypi)
@@ -116,7 +115,6 @@ fn publish_internal(
         &publish.specs,
         &publish.built_wheels,
         &targets,
-        &settings.linux_repair_policy,
     )?;
     refuse_cache_conflicts(&built, state_dir)?;
     let catalog = resolved_catalog(&publish.specs, settings, cache_dir)?;
@@ -335,7 +333,6 @@ fn admit_built_wheels(
     specs: &[PypiSpec],
     paths: &[PathBuf],
     targets: &[Target],
-    linux_repair_policy: &str,
 ) -> Result<Vec<BuiltWheel>, PublishError> {
     let requested: Vec<PackageVersion> = specs
         .iter()
@@ -368,7 +365,7 @@ fn admit_built_wheels(
                 identity.package
             )));
         }
-        if built_wheel_platforms(&identity, targets, linux_repair_policy)?.is_empty() {
+        if built_wheel_platforms(&identity, targets)?.is_empty() {
             let considered = targets
                 .iter()
                 .map(|target| target.platform.as_str())
@@ -401,7 +398,6 @@ fn admit_built_wheels(
 fn built_wheel_platforms<'a>(
     identity: &WheelIdentity,
     targets: &'a [Target],
-    linux_repair_policy: &str,
 ) -> Result<Vec<&'a str>, PublishError> {
     let restriction = platform_restriction(&identity.package.name);
     let mut platforms = Vec::new();
@@ -410,7 +406,7 @@ fn built_wheel_platforms<'a>(
             continue;
         }
         let preference =
-            mypypi::platforms::tag_preference(target, linux_repair_policy).map_err(map_mypypi)?;
+            mypypi::platforms::tag_preference(target).map_err(map_mypypi)?;
         if mypypi::platforms::wheel_rank(&identity.filename, &preference).is_some() {
             platforms.push(target.platform.as_str());
         }
@@ -551,7 +547,6 @@ fn acquire_wheels(
                 index_url: PYPI_SIMPLE_INDEX,
                 likely_binary_ignore: &ignore,
                 custom_prebuild: &prebuild,
-                linux_repair_policy: &settings.linux_repair_policy,
                 build_constraints: None,
                 require_build_hashes: true,
                 env: None,
@@ -758,7 +753,6 @@ mod tests {
         assert!(settings.platforms.iter().any(|name| name == &platform));
         assert_eq!(settings.python_version.to_string(), "3.15");
         assert_eq!(settings.public_base_url, "https://pypi.example.test");
-        assert_eq!(settings.linux_repair_policy, LINUX_REPAIR_POLICY);
     }
 
     #[test]
@@ -877,13 +871,13 @@ mod tests {
     }
 
     fn admit(specs: &[PypiSpec], paths: &[PathBuf]) -> Result<Vec<BuiltWheel>, PublishError> {
-        let (settings, targets) = mirror_targets();
-        admit_built_wheels(specs, paths, &targets, &settings.linux_repair_policy)
+        let (_, targets) = mirror_targets();
+        admit_built_wheels(specs, paths, &targets)
     }
 
     #[test]
     fn a_built_wheel_is_admitted_for_the_targets_it_installs_on_only() {
-        let (settings, targets) = mirror_targets();
+        let (_, targets) = mirror_targets();
         let work = tempfile::tempdir().unwrap();
         let path = write_wheel(work.path(), BUILT_NUMPY, b"musl");
         let built = admit(&[spec("numpy", "2.3.5"), spec("six", "1.16.0")], std::slice::from_ref(&path)).unwrap();
@@ -891,7 +885,7 @@ mod tests {
         assert_eq!(built[0].identity.filename, BUILT_NUMPY);
         assert_eq!(built[0].path, std::fs::canonicalize(&path).unwrap());
         assert_eq!(
-            built_wheel_platforms(&built[0].identity, &targets, &settings.linux_repair_policy).unwrap(),
+            built_wheel_platforms(&built[0].identity, &targets).unwrap(),
             ["linux-musl-x86_64"]
         );
     }
@@ -928,9 +922,9 @@ mod tests {
 
     #[test]
     fn the_mirror_takes_no_wheel_built_for_a_platform_outside_the_floor() {
-        let (settings, targets) = mirror_targets();
+        let (_, targets) = mirror_targets();
         let rank = |wheel: &str, target: &Target| {
-            let preference = mypypi::platforms::tag_preference(target, &settings.linux_repair_policy).unwrap();
+            let preference = mypypi::platforms::tag_preference(target).unwrap();
             mypypi::platforms::wheel_rank(wheel, &preference)
         };
         for excluded in [
@@ -960,7 +954,7 @@ mod tests {
 
     #[test]
     fn built_wheels_follow_platform_restrictions() {
-        let (settings, targets) = mirror_targets();
+        let (_, targets) = mirror_targets();
         let work = tempfile::tempdir().unwrap();
         let musl = write_wheel(work.path(), "mlx-0.32.4-cp315-cp315-musllinux_1_2_x86_64.whl", b"x");
         let error = admit(&[spec("mlx", "0.32.4")], &[musl]).unwrap_err();
@@ -968,7 +962,7 @@ mod tests {
         let macos = write_wheel(work.path(), "mlx-0.32.4-cp315-cp315-macosx_15_0_arm64.whl", b"x");
         let built = admit(&[spec("mlx", "0.32.4")], &[macos]).unwrap();
         assert_eq!(
-            built_wheel_platforms(&built[0].identity, &targets, &settings.linux_repair_policy).unwrap(),
+            built_wheel_platforms(&built[0].identity, &targets).unwrap(),
             ["macos-arm64"]
         );
     }

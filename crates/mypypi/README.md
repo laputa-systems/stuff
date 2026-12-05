@@ -24,19 +24,17 @@ compare them with the published wheel hashes after publishing.
 
 ## Publish and validate platforms
 
-`stuff publish pypi` selects the musl Linux targets `linux-musl-x86_64` and
-`linux-musl-aarch64` and the macOS target `macos-arm64`, the fleet's supported
-Python hosts. It no longer selects the glibc targets `linux-x86_64` and
-`linux-aarch64`: fleet Python is python-build's musl CPython, so no supported
-host installs manylinux wheels. Wheels already published for them stay
-served. mypypi itself still supports the glibc targets. macOS is supported
-on Apple silicon only; `macos-x86_64` is retired: never planned as a target,
-while manifest rows that record it stay served and are carried forward. The
-planner skips a retired recorded target instead of failing, so the live
-manifest needs no surgery; an unknown, never-configured target still fails
-planning.
-A glibc target accepts `manylinux_2_5` through `manylinux_2_28` tags (and their
-legacy aliases); a musl target accepts `musllinux_1_0` through `musllinux_1_2`
+mypypi accepts exactly the fleet platform floor (`crates/stuff-catalog/src/platform.rs`,
+held equal to `fleet/policy/platforms.toml`): the musl Linux targets `linux-musl-x86_64`
+and `linux-musl-aarch64` and the macOS target `macos-arm64`, the fleet's supported Python
+hosts. Fleet Python is python-build's musl CPython, so no supported host installs manylinux
+wheels. A configuration naming any other target, such as the glibc `linux-x86_64` and
+`linux-aarch64` or `macos-x86_64`, fails with a configuration error (exit 2), and so does
+the removed `linux_repair_policy` key. Retired targets stay readable: manifest rows that
+record them stay served and are carried forward, and the planner skips a retired recorded
+target instead of failing, so the live manifest needs no surgery; an unknown, never-configured
+target still fails planning.
+A musl target accepts `musllinux_1_0` through `musllinux_1_2`
 and never a manylinux tag, so an Alpine host can install from the mirror only
 when each package has a musllinux wheel, a source archive built with
 `--allow-sdist`, or a wheel built from its sdist elsewhere and supplied with
@@ -50,9 +48,9 @@ with none of the three fails the publish for the musl targets.
 
 The local target is `linux-musl-<arch>` when the interpreter named by `PYTHON`
 (default `python3`) is an ELF executable whose program interpreter is
-`ld-musl-*`, and `linux-<arch>` for any other Linux interpreter. Native sdist
-builds on a musl target are repaired with `auditwheel` to `musllinux_1_2`
-whatever `linux_repair_policy` says; that setting applies to the glibc targets.
+`ld-musl-*`. A glibc Linux interpreter has no local target, so commands that need one
+fail instead of building for a platform the fleet does not support. Native sdist
+builds are repaired with `auditwheel` to `musllinux_1_2`.
 
 Publication installs and imports new wheels for the local target. For foreign
 targets it inspects metadata, RECORD hashes, tags, and native binary headers
@@ -64,10 +62,10 @@ with `--platform` and use a matching runner or the Linux container for
 installation and import checks:
 
 ```sh
-deploy/mypypi-container.sh arm64 linux-aarch64 build
-deploy/mypypi-container.sh arm64 linux-aarch64 validate
-deploy/mypypi-container.sh arm64 linux-aarch64 publish
-deploy/mypypi-container.sh amd64 linux-x86_64 validate   # Rosetta/QEMU on an arm64 host
+deploy/mypypi-container.sh arm64 linux-musl-aarch64 build
+deploy/mypypi-container.sh arm64 linux-musl-aarch64 validate
+deploy/mypypi-container.sh arm64 linux-musl-aarch64 publish
+deploy/mypypi-container.sh amd64 linux-musl-x86_64 validate   # Rosetta/QEMU on an arm64 host
 ```
 
 An emulated x86_64 userspace satisfies the native-target check on an arm64
@@ -98,28 +96,27 @@ Older binaries reject a manifest that contains a first-party row.
 ## Build environment
 
 `add`, `build`, and `validate` require `uv` 0.13.6 (pinned in
-`deploy/uv-version`), the version installed in the Linux build container;
+`deploy/uv-version`), the version installed in the musl Linux image;
 another version on `PATH` fails the command before it reads or writes the
 catalog or state, instead of resolving dependencies differently per platform.
 
 Native wheels are repaired with `auditwheel` on Linux and `delocate` on
 macOS. Their versions are pinned in `deploy/mypypi-repair-versions`, and
 `deploy/provision-mypypi-repair.sh` installs the matching tool into the build
-interpreter. The Linux container installs it from that same pin.
+interpreter. The musl Linux image installs it from that same pin.
 
 ```sh
 PYTHON=$(uv python find 3.15) deploy/provision-mypypi-repair.sh
 ```
 
-`deploy/mypypi-linux.Dockerfile` builds on the digest-pinned
-`manylinux_2_28` images named in `deploy/manylinux_2_28-amd64` and
-`deploy/manylinux_2_28-arm64`, so Linux compilations link against glibc 2.28
-instead of the host's newer glibc. The image also pins its CPython patch in
-`deploy/mypypi-linux-python-version`. `deploy/test-mypypi-native.sh` builds a C
-and C++ sdist through build, repair, validation, publication, and
-installation, then checks the wheel's platform tag and its glibc or macOS
-deployment floor. Linux hosts run it through `make test-mypypi-linux-native`
-inside the pinned image; a newer host glibc cannot produce the 2.28 floor.
+`deploy/musl-linux.Dockerfile` builds the musl Linux image every Linux native check runs in
+(`deploy/musl-linux-image.sh`). It starts from the digest-pinned canonical musl toolchain image
+(owned CPython, Rust and clang) and adds owned musl Node from buildlib, the pinned uv, the pinned
+npm and pnpm, `bubblewrap` and `patchelf`, so Linux compilations link against musl and wheels
+repair to `musllinux_1_2`. `deploy/test-mypypi-native.sh` builds a C and C++ sdist through
+build, repair, validation, publication, and installation, then checks the wheel's platform tag,
+that its extensions need only musl libc, and the macOS deployment floor. Linux hosts run it
+through `make test-mypypi-linux-native` inside the image; a glibc interpreter is refused.
 
 Build subprocesses get an allowlisted environment and run with a scratch
 `HOME`, `CARGO_HOME`, and `RUSTUP_HOME`. The scratch homes link to the
@@ -210,7 +207,7 @@ configuration error (exit 2). Linux needs unprivileged user namespaces. In a
 container, allow them with `--security-opt seccomp=unconfined --security-opt
 apparmor=unconfined --security-opt systempaths=unconfined` (Docker's default
 AppArmor profile denies the mounts `bwrap` makes); `deploy/test-linux.sh` and
-`deploy/mypypi-container.sh` pass all three, and `deploy/mypypi-linux.Dockerfile`
+`deploy/mypypi-container.sh` pass all three, and `deploy/musl-linux.Dockerfile`
 installs `bubblewrap`. On Ubuntu 24.04 and later, `kernel.apparmor_restrict_unprivileged_userns=0`
 is also required; CI sets it.
 
@@ -256,8 +253,7 @@ the origin clients should use:
 public_base_url = "https://pypi.example.net"
 
 [tool.mypypi.targets]
-platforms = ["linux-x86_64", "linux-musl-x86_64", "macos-arm64"]
-linux_repair_policy = "manylinux_2_28"
+platforms = ["linux-musl-x86_64", "linux-musl-aarch64", "macos-arm64"]
 ```
 
 Platform names and the retired `macos-x86_64` are in
