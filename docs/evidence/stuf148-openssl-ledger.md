@@ -20,6 +20,26 @@ Verdict meanings:
 * The same owned-tools probe printed `OpenSSH_10.6p1, without OpenSSL`. The probe binaries are static enough that `readelf -dW` printed no `NEEDED` rows in this scratch image; linkage proof still must be retained in each producer's own gate rather than inferred from this smoke alone.
 * The older owned-tools bootstrap interpreter in `docker/owned-tools/bootstrap/python.lock` (`release-6f7c0d46e2eda7f66c705022f1950034045f74d0`, x86_64 hash `9cb15d2b4f1d984063a0102e69e84cec29ee00007e801a4c04e57d144e9e03a2`) was separately downloaded by exact hash and run on lisa. It also printed `3.15.1`, `Rustls 0.23.46 — rustls-graviola 0.4.0`, and the correct empty SHA-256 digest, with dynamic dependencies only on `libpython3.15.so.1.0` and musl libc. It is stale relative to the approved eba18a2 artifacts but is not an OpenSSL input.
 
+## Progress after the audit
+
+Status on 2026-12-05, after the audit pass above. The per-repository table below still shows audit-time verdicts. This section supersedes them for the repositories it names.
+
+* **Graviola toolchain image (Stuff #235, merged).** The canonical musl image builds curl, wget, apk-tools and Cargo against Rustls with the Graviola provider and installs no `openssl`, `libssl3` or `libcrypto3`. In the image, Cargo reports `ssl:rustls-ffi/0.15.7/rustls/0.23.46/graviola`, rustup is the owned static Graviola build `fleet-c162cc6c7`, and wget is `-ntlm +ssl/libcurl`. That replaces mbedTLS in apk-tools/libcurl and GnuTLS in wget. NTLM is dropped because it needs an MD4/DES backend.
+  * Both architectures passed the same full acceptance: forbidden-linkage scan, `apk verify` of every package plus an empty-keyring UNTRUSTED rejection, FTPS resume, rotation rejection, mutual TLS, and the four Cargo trust cases (default and libgit2 git backends × sparse and git-HTTPS transports).
+  * Cargo git-over-SSH was not rerun in the image because no owned `sshd` exists (STUF-128). Cargo's libssh2 is static and byte-identical to the previously qualified binary.
+* **Ordinary CI migrations merged:**
+  * big-pile-of-zig #11: Rustls peers in ordinary interop, with OpenSSL only in the manual `openssl-reference.yml`.
+  * chromium-build #50: stale `openssl` world pins removed.
+  * hickory-dns #1: OpenSSL removed from the conformance image, and rcgen generates the zone keys.
+  * bctl #14: the OpenSSL-only smolvm build inputs are no longer imported.
+  * play #45: the TLS fixture certificate is minted in pure Python.
+  * turso #2: the test and fuzz images drop `libssl-dev`, `libssl3` and `openssl`.
+  * python-build #51: the OpenSSL reference interpreter moves to a manual reference workflow.
+  * laputa #8: the mirror uses the owned Graviola provider, with a Graviola Cargo runtime for the April nightly.
+  * usr #64: the cookie exporter decrypts AES-CBC with CommonCrypto instead of OpenSSL.
+* **manganese #6 (merged).** The ordinary harnesses use the owned Rustls Python peer and pure-Python fixture PKI. Static-RSA suites and the `s_server` comparison move to explicit `openssl-reference` targets. On x86-64 Linux, with no `openssl` installed, `cdp_delivery` passed 55 tests and `tls_suites` passed 2.
+* **Small explicit references (item 10).** On `origin/HEAD`, none of laputa, rustls, graviola, smolith, webpki, bt, crabc, kache or ctrs installs or runs OpenSSL in a `.github/workflows` file or its Makefile. They stay `reference-only`.
+
 ## What remains, in dependency order
 
 1. **Keep the completed producer line fixed**: graviola/rustls, python-build, cmake-build, git-build, ssh-build, the owned-tools image, the canonical musl image, xsh, smolith/h12tiny, and laputa's packaged ntpd-rs are the migration substrate. Do not regress their feature gates. Update owned-tools' bootstrap python lock to the approved eba18a2 release when convenient; the verified older artifact is already OpenSSL-free.
