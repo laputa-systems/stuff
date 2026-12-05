@@ -335,7 +335,7 @@
  ],
  "inputs": [
   {
-   "blob": "445d9493a169bf336cf66f4f6b8fee471d306384",
+   "blob": "43a23a0ada92fd57723092c677ce8ae64a4c37f3",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -359,7 +359,7 @@
    "path": "Package.swift"
   }
  ],
- "inputs_fingerprint": "c48c2597fcae60d76491419c3c137bcc790e90187c29cf8648d4248ca383d6d1",
+ "inputs_fingerprint": "31c3eff69c2b0fe4a96a3e3b066e73d519606e2cc3c5d7d295419cbde9984dcb",
  "instances": [
   {
    "commit": null,

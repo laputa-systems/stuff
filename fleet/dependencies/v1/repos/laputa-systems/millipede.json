@@ -43,6 +43,12 @@
    "purl": "pkg:command/cat"
   },
   {
+   "display_name": "check.sh",
+   "ecosystem": "command",
+   "name": "check.sh",
+   "purl": "pkg:command/check.sh"
+  },
+  {
    "display_name": "chmod",
    "ecosystem": "command",
    "name": "chmod",
@@ -241,10 +247,10 @@
    "purl": "pkg:command/ls"
   },
   {
-   "display_name": "md5sum",
+   "display_name": "make",
    "ecosystem": "command",
-   "name": "md5sum",
-   "purl": "pkg:command/md5sum"
+   "name": "make",
+   "purl": "pkg:command/make"
   },
   {
    "display_name": "mkdir",
@@ -295,6 +301,12 @@
    "purl": "pkg:command/python3"
   },
   {
+   "display_name": "quick.sh",
+   "ecosystem": "command",
+   "name": "quick.sh",
+   "purl": "pkg:command/quick.sh"
+  },
+  {
    "display_name": "readelf",
    "ecosystem": "command",
    "name": "readelf",
@@ -343,12 +355,6 @@
    "purl": "pkg:command/sort"
   },
   {
-   "display_name": "stat",
-   "ecosystem": "command",
-   "name": "stat",
-   "purl": "pkg:command/stat"
-  },
-  {
    "display_name": "tail",
    "ecosystem": "command",
    "name": "tail",
@@ -359,6 +365,12 @@
    "ecosystem": "command",
    "name": "tar",
    "purl": "pkg:command/tar"
+  },
+  {
+   "display_name": "test",
+   "ecosystem": "command",
+   "name": "test",
+   "purl": "pkg:command/test"
   },
   {
    "display_name": "timeout",
@@ -407,16 +419,121 @@
    "ecosystem": "command",
    "name": "xargs",
    "purl": "pkg:command/xargs"
+  },
+  {
+   "display_name": "actions/cache",
+   "ecosystem": "github",
+   "name": "actions/cache",
+   "purl": "pkg:github/actions/cache#restore"
+  },
+  {
+   "display_name": "actions/cache",
+   "ecosystem": "github",
+   "name": "actions/cache",
+   "purl": "pkg:github/actions/cache#save"
+  },
+  {
+   "display_name": "actions/checkout",
+   "ecosystem": "github",
+   "name": "actions/checkout",
+   "purl": "pkg:github/actions/checkout"
+  },
+  {
+   "display_name": "leanprover/lean-action",
+   "ecosystem": "github",
+   "name": "leanprover/lean-action",
+   "purl": "pkg:github/leanprover/lean-action"
   }
  ],
- "edges": [],
+ "edges": [
+  {
+   "condition": null,
+   "constraint": "v6.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[2].uses",
+     "path": ".github/workflows/test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#restore#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[4].uses",
+     "path": ".github/workflows/test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#save#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[0].uses",
+     "path": ".github/workflows/test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1.7.1",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[1].uses",
+     "path": ".github/workflows/test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "ba3fdfe5c4476c925da13bf11a005ddb47e47aee",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee#"
+  }
+ ],
  "inputs": [
+  {
+   "blob": "0bed51fc62ad1d8a8daca112506bd6bc24184daf",
+   "path": ".github/workflows/test.yml"
+  },
+  {
+   "blob": "8167f1b46f724ef6de71fc2d5bc9a5096964532b",
+   "path": "Makefile"
+  },
   {
    "blob": "74c9305d0ba28f46b63f11622ad345408239854c",
    "path": "scripts/a64-cosim.sh"
   },
   {
-   "blob": "5a98c1236988cdc2829e1d3c4ee269a68fdf6fce",
+   "blob": "208f09dc8459d7adf7b9f921e5a817ca5fd32057",
    "path": "scripts/a64-elf-check.sh"
   },
   {
@@ -432,7 +549,7 @@
    "path": "scripts/archive-reports.py"
   },
   {
-   "blob": "535902a0f08a1c8b6f56a6b01f5290eb462918eb",
+   "blob": "2cd30ef6f5b5f8a2d7c13262788f4efb523ee179",
    "path": "scripts/audit.sh"
   },
   {
@@ -448,7 +565,7 @@
    "path": "scripts/census.lean"
   },
   {
-   "blob": "07b5a34ce42de1b4911454036dfc634e8a66992d",
+   "blob": "9ddbd7c6c2b1cf2ba0ace374e373a89d659c180e",
    "path": "scripts/check.sh"
   },
   {
@@ -460,7 +577,7 @@
    "path": "scripts/differential-a64.sh"
   },
   {
-   "blob": "a386bbc83aafd5c49ddf16c6d12eb5b2068003b6",
+   "blob": "286a087c30248300b1aa15692f3208afa0867c57",
    "path": "scripts/differential-srcseed.sh"
   },
   {
@@ -476,11 +593,11 @@
    "path": "scripts/doc-check.sh"
   },
   {
-   "blob": "9b9fa82bc43626d7e824415b7b429d456ce73eed",
+   "blob": "cbef17b56fcbd2025dc835eefb28d76026a8b290",
    "path": "scripts/elf-check.sh"
   },
   {
-   "blob": "855b6a112fe225d0cbb83a82d06f9a1a012d69d3",
+   "blob": "957282e5d77acdf0b35af54cad649fa2f19a935c",
    "path": "scripts/elfrel-check.sh"
   },
   {
@@ -520,11 +637,11 @@
    "path": "scripts/leanq.py"
   },
   {
-   "blob": "abc801051494d230e718ab04cc528c1ea24f3d60",
+   "blob": "800f8b87b2ab1f6776905781dfb82be67b09fbfc",
    "path": "scripts/loader-a64.sh"
   },
   {
-   "blob": "ce08a3a316ea7fd95a0288ea0743c69d59d37221",
+   "blob": "a7fc4fbda3dfbad1558753f10f41f3f96b4ebd19",
    "path": "scripts/macho-check.sh"
   },
   {
@@ -532,7 +649,7 @@
    "path": "scripts/measure.sh"
   },
   {
-   "blob": "273b654e84e5b5be7a6730c8686db4c787f9e07a",
+   "blob": "17e13af024f41d2f9b26256af059dd1c6e9b6cc7",
    "path": "scripts/mpc-check.sh"
   },
   {
@@ -564,7 +681,7 @@
    "path": "scripts/x64-encode-check.sh"
   }
  ],
- "inputs_fingerprint": "5b229005e0d8b3326b2c458403796b9988cb8f4e47440c9af6f5c7fb1cf680dc",
+ "inputs_fingerprint": "79bc038a89ec1390d0462c565ec92de3be9a7547c46476095b44b7dab20f2790",
  "instances": [
   {
    "commit": null,
@@ -651,6 +768,19 @@
    "first_party": false,
    "id": "pkg:command/cat#shell",
    "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/check.sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/check.sh#makefile",
+   "purl": "pkg:command/check.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1088,11 +1218,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/md5sum",
-   "context": "shell",
+   "component": "pkg:command/make",
+   "context": "workflow",
    "first_party": false,
-   "id": "pkg:command/md5sum#shell",
-   "purl": "pkg:command/md5sum",
+   "id": "pkg:command/make#workflow",
+   "purl": "pkg:command/make",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1180,6 +1310,19 @@
   {
    "commit": null,
    "component": "pkg:command/printf",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/printf#makefile",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/printf#shell",
@@ -1197,6 +1340,19 @@
    "first_party": false,
    "id": "pkg:command/python3#shell",
    "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/quick.sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/quick.sh#makefile",
+   "purl": "pkg:command/quick.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1223,6 +1379,19 @@
    "first_party": false,
    "id": "pkg:command/rg#shell",
    "purl": "pkg:command/rg",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rm#makefile",
+   "purl": "pkg:command/rm",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1309,19 +1478,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/stat",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/stat#shell",
-   "purl": "pkg:command/stat",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/tail",
    "context": "shell",
    "first_party": false,
@@ -1340,6 +1496,19 @@
    "first_party": false,
    "id": "pkg:command/tar#shell",
    "purl": "pkg:command/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/test#makefile",
+   "purl": "pkg:command/test",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1449,10 +1618,68 @@
    "source_kind": "path",
    "vcs_url": null,
    "version": null
+  },
+  {
+   "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "component": "pkg:github/actions/cache#restore",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#restore#",
+   "purl": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#restore",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/cache",
+   "version": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
+  },
+  {
+   "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "component": "pkg:github/actions/cache#save",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#save#",
+   "purl": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#save",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/cache",
+   "version": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
+  },
+  {
+   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
+   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+  },
+  {
+   "commit": "ba3fdfe5c4476c925da13bf11a005ddb47e47aee",
+   "component": "pkg:github/leanprover/lean-action",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee#",
+   "purl": "pkg:github/leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/leanprover/lean-action",
+   "version": "ba3fdfe5c4476c925da13bf11a005ddb47e47aee"
   }
  ],
  "issues": [],
- "projects": [],
+ "projects": [
+  {
+   "directory": ".",
+   "ecosystem": "generic",
+   "id": ".:repo"
+  }
+ ],
  "repository": "laputa-systems/millipede",
  "schema": 1,
  "tags": [

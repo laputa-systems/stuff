@@ -49,6 +49,12 @@
    "purl": "pkg:command/git"
   },
   {
+   "display_name": "jaq",
+   "ecosystem": "command",
+   "name": "jaq",
+   "purl": "pkg:command/jaq"
+  },
+  {
    "display_name": "kill",
    "ecosystem": "command",
    "name": "kill",
@@ -17089,7 +17095,7 @@
    "path": ".githooks/pre-push"
   },
   {
-   "blob": "0a083d4670b780dd551e20b4fdbfc3d0f59d3729",
+   "blob": "9dfb08841d84ab575b0da4caf5d4008fba397649",
    "path": ".github/workflows/lint.yml"
   },
   {
@@ -17097,7 +17103,7 @@
    "path": ".tool-versions"
   },
   {
-   "blob": "ce26e6254c2474361fc9474518609ad112faf949",
+   "blob": "a17f5215ffd998e0bfc67dd04ffb005c842de686",
    "path": "Makefile"
   },
   {
@@ -17217,7 +17223,7 @@
    "path": "scripts/step.sh"
   }
  ],
- "inputs_fingerprint": "bba8eb9494b1097b4f862efc36d247dc3a7c62d1bfb6b76873db49ca2dc9d0f9",
+ "inputs_fingerprint": "e83c8c34b7160af116e896af96d7a6d63c0d577e5627233b56abd523ce933769",
  "instances": [
   {
    "commit": null,
@@ -17343,6 +17349,19 @@
    "first_party": false,
    "id": "pkg:command/git#shell",
    "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jaq",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/jaq#makefile",
+   "purl": "pkg:command/jaq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

@@ -19,6 +19,12 @@
    "purl": "pkg:command/aeneas"
   },
   {
+   "display_name": "awk",
+   "ecosystem": "command",
+   "name": "awk",
+   "purl": "pkg:command/awk"
+  },
+  {
    "display_name": "basename",
    "ecosystem": "command",
    "name": "basename",
@@ -83,6 +89,12 @@
    "ecosystem": "command",
    "name": "date",
    "purl": "pkg:command/date"
+  },
+  {
+   "display_name": "docker",
+   "ecosystem": "command",
+   "name": "docker",
+   "purl": "pkg:command/docker"
   },
   {
    "display_name": "dune",
@@ -517,6 +529,24 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/actions/cache@v6#save#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[0].uses",
+     "path": ".github/workflows/test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
   },
   {
    "condition": null,
@@ -1275,7 +1305,11 @@
    "path": ".github/workflows/select-runner.yml"
   },
   {
-   "blob": "6fffed2d210577295a52cc8ace33131b4883d17d",
+   "blob": "19fee5eff5283806ff48f8dbe573d1128d80cdfb",
+   "path": ".github/workflows/test.yml"
+  },
+  {
+   "blob": "1dfb6e8ac932b00cbc7deb05cbfc4c45f3557f87",
    "path": "Makefile"
   },
   {
@@ -1287,7 +1321,7 @@
    "path": "docs/user/flake.nix"
   },
   {
-   "blob": "fed31440ac867d3eeed45672b6e44d079dc54489",
+   "blob": "85376beefbd3ccb7f57e43be648f6aa7b67ab4fe",
    "path": "flake.nix"
   },
   {
@@ -1363,6 +1397,10 @@
    "path": "tests/fstar/misc/Makefile"
   },
   {
+   "blob": "2dcc517a51d5681101a09eb56fc956e3ae5f20cc",
+   "path": "tests/help/check-help.sh"
+  },
+  {
    "blob": "cef04acaafdca7372c13cde126b6f77c12198d4f",
    "path": "tests/hol4/Makefile"
   },
@@ -1403,7 +1441,7 @@
    "path": "tests/src/tutorial/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "1b7f462a8d9d5ef2cc0176da6c8f226d3152ab1f016ff8fde47641795002f2c7",
+ "inputs_fingerprint": "1f9f570d8c9a5ff92fd8318993ed310f137f849a1c5bf9e0b47a5afc0bb8ae01",
  "instances": [
   {
    "commit": null,
@@ -1438,6 +1476,19 @@
    "first_party": false,
    "id": "pkg:command/aeneas#workflow",
    "purl": "pkg:command/aeneas",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/awk#shell",
+   "purl": "pkg:command/awk",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1628,6 +1679,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/docker",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/docker#makefile",
+   "purl": "pkg:command/docker",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/dune",
    "context": "makefile",
    "first_party": false,
@@ -1758,6 +1822,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/grep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/grep#shell",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/jq",
    "context": "shell",
    "first_party": false,
@@ -1849,6 +1926,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/make",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/make#workflow",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/mkdir",
    "context": "makefile",
    "first_party": false,
@@ -1880,6 +1970,19 @@
    "first_party": false,
    "id": "pkg:command/mkdir#workflow",
    "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mktemp#shell",
+   "purl": "pkg:command/mktemp",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2062,6 +2165,19 @@
    "first_party": false,
    "id": "pkg:command/seq#shell",
    "purl": "pkg:command/seq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/sh#makefile",
+   "purl": "pkg:command/sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2314,6 +2430,19 @@
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/cache",
    "version": "v6"
+  },
+  {
+   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
+   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
   },
   {
    "commit": null,

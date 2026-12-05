@@ -43,12 +43,6 @@
    "purl": "pkg:artifact/klint?download_url=https%3A%2F%2Fgithub.com%2FRust-for-Linux%2Fklint"
   },
   {
-   "display_name": "libressl-4.2.3.tar.gz",
-   "ecosystem": "artifact",
-   "name": "libressl-4.2.3.tar.gz",
-   "purl": "pkg:artifact/libressl-4.2.3.tar.gz?download_url=https%3A%2F%2Fcdn.openbsd.org%2Fpub%2FOpenBSD%2FLibreSSL%2Flibressl-4.2.3.tar.gz"
-  },
-  {
    "display_name": "linux_vdso.git",
    "ecosystem": "artifact",
    "name": "linux_vdso.git",
@@ -65,12 +59,6 @@
    "ecosystem": "artifact",
    "name": "rustsbi.git",
    "purl": "pkg:artifact/rustsbi.git?download_url=https%3A%2F%2Fgithub.com%2Frustsbi%2Frustsbi.git"
-  },
-  {
-   "display_name": "sh.rustup.rs",
-   "ecosystem": "artifact",
-   "name": "sh.rustup.rs",
-   "purl": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs"
   },
   {
    "display_name": "unifont-15.1.04.pcf.gz",
@@ -2071,6 +2059,12 @@
    "purl": "pkg:command/cat"
   },
   {
+   "display_name": "cc",
+   "ecosystem": "command",
+   "name": "cc",
+   "purl": "pkg:command/cc"
+  },
+  {
    "display_name": "cgroup.sh",
    "ecosystem": "command",
    "name": "cgroup.sh",
@@ -2191,10 +2185,22 @@
    "purl": "pkg:command/close_wakeup"
   },
   {
+   "display_name": "cmake",
+   "ecosystem": "command",
+   "name": "cmake",
+   "purl": "pkg:command/cmake"
+  },
+  {
    "display_name": "codex",
    "ecosystem": "command",
    "name": "codex",
    "purl": "pkg:command/codex"
+  },
+  {
+   "display_name": "comm",
+   "ecosystem": "command",
+   "name": "comm",
+   "purl": "pkg:command/comm"
   },
   {
    "display_name": "configure",
@@ -3571,6 +3577,12 @@
    "purl": "pkg:command/partprobe"
   },
   {
+   "display_name": "patch",
+   "ecosystem": "command",
+   "name": "patch",
+   "purl": "pkg:command/patch"
+  },
+  {
    "display_name": "pci",
    "ecosystem": "command",
    "name": "pci",
@@ -4001,6 +4013,12 @@
    "ecosystem": "command",
    "name": "rustup",
    "purl": "pkg:command/rustup"
+  },
+  {
+   "display_name": "rustup-init",
+   "ecosystem": "command",
+   "name": "rustup-init",
+   "purl": "pkg:command/rustup-init"
   },
   {
    "display_name": "same_inode",
@@ -4769,6 +4787,12 @@
    "ecosystem": "docker",
    "name": "asterinas/kernel-dev",
    "purl": "pkg:docker/asterinas/kernel-dev?digest=sha256%3Ab2cc0b29cbd7355fc4587f3d2a2a44cac6f7e69839f023cf0f49ce2a4f1f65ed"
+  },
+  {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "ubuntu",
@@ -5587,6 +5611,12 @@
    "purl": "pkg:system/apt/git"
   },
   {
+   "display_name": "apt/gluon`",
+   "ecosystem": "system",
+   "name": "apt/gluon`",
+   "purl": "pkg:system/apt/gluon%60"
+  },
+  {
    "display_name": "apt/grub-efi-amd64",
    "ecosystem": "system",
    "name": "apt/grub-efi-amd64",
@@ -5665,6 +5695,12 @@
    "purl": "pkg:system/apt/libglib2.0-dev"
   },
   {
+   "display_name": "apt/libnghttp2-dev",
+   "ecosystem": "system",
+   "name": "apt/libnghttp2-dev",
+   "purl": "pkg:system/apt/libnghttp2-dev"
+  },
+  {
    "display_name": "apt/libnuma-dev",
    "ecosystem": "system",
    "name": "apt/libnuma-dev",
@@ -5695,10 +5731,10 @@
    "purl": "pkg:system/apt/libusb-dev"
   },
   {
-   "display_name": "apt/meson",
+   "display_name": "apt/loader",
    "ecosystem": "system",
-   "name": "apt/meson",
-   "purl": "pkg:system/apt/meson"
+   "name": "apt/loader",
+   "purl": "pkg:system/apt/loader"
   },
   {
    "display_name": "apt/minicov`",
@@ -5713,6 +5749,18 @@
    "purl": "pkg:system/apt/mtools"
   },
   {
+   "display_name": "apt/musl",
+   "ecosystem": "system",
+   "name": "apt/musl",
+   "purl": "pkg:system/apt/musl"
+  },
+  {
+   "display_name": "apt/musl-linked",
+   "ecosystem": "system",
+   "name": "apt/musl-linked",
+   "purl": "pkg:system/apt/musl-linked"
+  },
+  {
    "display_name": "apt/nasm",
    "ecosystem": "system",
    "name": "apt/nasm",
@@ -5723,12 +5771,6 @@
    "ecosystem": "system",
    "name": "apt/net-tools",
    "purl": "pkg:system/apt/net-tools"
-  },
-  {
-   "display_name": "apt/ninja-build",
-   "ecosystem": "system",
-   "name": "apt/ninja-build",
-   "purl": "pkg:system/apt/ninja-build"
   },
   {
    "display_name": "apt/of",
@@ -5747,6 +5789,12 @@
    "ecosystem": "system",
    "name": "apt/optional",
    "purl": "pkg:system/apt/optional"
+  },
+  {
+   "display_name": "apt/owned",
+   "ecosystem": "system",
+   "name": "apt/owned",
+   "purl": "pkg:system/apt/owned"
   },
   {
    "display_name": "apt/part",
@@ -5885,6 +5933,12 @@
    "ecosystem": "system",
    "name": "apt/zip",
    "purl": "pkg:system/apt/zip"
+  },
+  {
+   "display_name": "apt/zlib1g-dev",
+   "ecosystem": "system",
+   "name": "apt/zlib1g-dev",
+   "purl": "pkg:system/apt/zlib1g-dev"
   },
   {
    "display_name": "rust",
@@ -13551,7 +13605,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L83",
+     "locator": "L88",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13569,7 +13623,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L132",
+     "locator": "L137",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13587,7 +13641,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L132",
+     "locator": "L137",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13605,7 +13659,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L121",
+     "locator": "L126",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13623,7 +13677,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L275",
+     "locator": "L278",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13641,25 +13695,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L228",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "build",
-   "source_kind": "url",
-   "to": "pkg:artifact/libressl-4.2.3.tar.gz?download_url=https%3A%2F%2Fcdn.openbsd.org%2Fpub%2FOpenBSD%2FLibreSSL%2Flibressl-4.2.3.tar.gz#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L54",
+     "locator": "L59",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13677,7 +13713,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L262",
+     "locator": "L265",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13695,25 +13731,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L207",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "build",
-   "source_kind": "url",
-   "to": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L124",
+     "locator": "L129",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13728,10 +13746,28 @@
   },
   {
    "condition": null,
-   "constraint": "24.04",
+   "constraint": "sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021",
    "evidence": [
     {
      "locator": "L7",
+     "path": "osdk/tools/docker/Dockerfile"
+    }
+   ],
+   "from": "osdk/tools/docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "24.04",
+   "evidence": [
+    {
+     "locator": "L9",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13749,7 +13785,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L36",
+     "locator": "L38",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13767,7 +13803,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13785,7 +13821,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13803,7 +13839,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13821,7 +13857,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13839,7 +13875,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13857,7 +13893,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L97",
+     "locator": "L102",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13875,7 +13911,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L97",
+     "locator": "L102",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13893,7 +13929,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L97",
+     "locator": "L102",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13911,7 +13947,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L69",
+     "locator": "L74",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13929,7 +13965,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L97",
+     "locator": "L102",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13947,7 +13983,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L36",
+     "locator": "L38",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13965,7 +14001,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13983,7 +14019,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L12",
+     "locator": "L14",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14001,7 +14037,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14019,7 +14055,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L12",
+     "locator": "L14",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14037,7 +14073,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14055,7 +14091,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14073,7 +14109,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14091,7 +14127,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14109,7 +14145,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14127,7 +14163,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L36",
+     "locator": "L38",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14145,7 +14181,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L27",
+     "locator": "L29",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14163,7 +14199,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L69",
+     "locator": "L74",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14181,7 +14217,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L97",
+     "locator": "L102",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14199,7 +14235,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L38",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14217,7 +14253,25 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L97",
+     "locator": "L191",
+     "path": "osdk/tools/docker/Dockerfile"
+    }
+   ],
+   "from": "osdk/tools/docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/for#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L102",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14235,7 +14289,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L27",
+     "locator": "L29",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14253,7 +14307,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14271,7 +14325,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L97",
+     "locator": "L102",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14289,7 +14343,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L12",
+     "locator": "L14",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14307,7 +14361,25 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L38",
+     "path": "osdk/tools/docker/Dockerfile"
+    }
+   ],
+   "from": "osdk/tools/docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/gluon%60#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14325,7 +14397,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14343,7 +14415,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14361,7 +14433,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L69",
+     "locator": "L74",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14379,7 +14451,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14397,7 +14469,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L97",
+     "locator": "L102",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14415,7 +14487,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L36",
+     "locator": "L38",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14433,7 +14505,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L36",
+     "locator": "L38",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14451,7 +14523,25 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L36",
+     "locator": "L243",
+     "path": "osdk/tools/docker/Dockerfile"
+    }
+   ],
+   "from": "osdk/tools/docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/libnghttp2-dev#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L38",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14469,7 +14559,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14487,7 +14577,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L36",
+     "locator": "L38",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14505,7 +14595,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14523,7 +14613,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14541,7 +14631,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L36",
+     "locator": "L38",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14559,7 +14649,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L36",
+     "locator": "L38",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14570,14 +14660,14 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/meson#"
+   "to": "pkg:system/apt/loader#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14595,7 +14685,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14613,7 +14703,43 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L69",
+     "locator": "L38",
+     "path": "osdk/tools/docker/Dockerfile"
+    }
+   ],
+   "from": "osdk/tools/docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/musl#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L38",
+     "path": "osdk/tools/docker/Dockerfile"
+    }
+   ],
+   "from": "osdk/tools/docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/musl-linked#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L74",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14631,25 +14757,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L36",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/ninja-build#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14667,7 +14775,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L36",
+     "locator": "L38",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14685,7 +14793,25 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L38",
+     "path": "osdk/tools/docker/Dockerfile"
+    }
+   ],
+   "from": "osdk/tools/docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/owned#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14703,7 +14829,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L97",
+     "locator": "L102",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14721,7 +14847,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14739,7 +14865,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L12",
+     "locator": "L14",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14757,7 +14883,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L12",
+     "locator": "L14",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14775,7 +14901,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14793,7 +14919,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14811,7 +14937,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14829,7 +14955,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L38",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14847,7 +14973,25 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
+     "path": "osdk/tools/docker/Dockerfile"
+    }
+   ],
+   "from": "osdk/tools/docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/the#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14865,7 +15009,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L69",
+     "locator": "L74",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14883,7 +15027,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L12",
+     "locator": "L14",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14901,7 +15045,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L186",
+     "locator": "L191",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14913,6 +15057,24 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:system/apt/xorriso#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L243",
+     "path": "osdk/tools/docker/Dockerfile"
+    }
+   ],
+   "from": "osdk/tools/docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/zlib1g-dev#"
   },
   {
    "condition": null,
@@ -30461,7 +30623,7 @@
    "path": "osdk/tests/examples_in_book/write_a_hypervisor_in_100_lines_templates/Makefile"
   },
   {
-   "blob": "3e8e37b245527843212f37f0100b0a66efe7e320",
+   "blob": "07e2d535ab134b2f261ed659504fc002669f1320",
    "path": "osdk/tools/docker/Dockerfile"
   },
   {
@@ -30469,8 +30631,16 @@
    "path": "osdk/tools/docker/README.md"
   },
   {
-   "blob": "2b4cce65cee78af07b0aecdaa1a3e0098c123c3f",
+   "blob": "1eb5c3ef904ba6eebeaf36518f187e6d11b47091",
+   "path": "osdk/tools/docker/build-graviola-native.sh"
+  },
+  {
+   "blob": "69f961873eccaf41cc59b433fb578fbbd8831cf1",
    "path": "osdk/tools/docker/build-rust-producers.sh"
+  },
+  {
+   "blob": "2374757b24bb76bb9ce8fbc1cdb91745c6e0c4d7",
+   "path": "osdk/tools/docker/cargo-graviola.patch"
   },
   {
    "blob": "f9548c592678ec92f7affbf3cce841d89492a601",
@@ -31837,7 +32007,7 @@
    "path": "vendor/unwinding/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "1eb622c42d946c1082e7f07d071b5616fac70599b9a297cad90c986c8deb58b2",
+ "inputs_fingerprint": "ed50c31578a6b0711a41aef808bd9d9a01eb931d6cdb37013e9adb5dd4ab2cbd",
  "instances": [
   {
    "commit": null,
@@ -31932,19 +32102,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:artifact/libressl-4.2.3.tar.gz?download_url=https%3A%2F%2Fcdn.openbsd.org%2Fpub%2FOpenBSD%2FLibreSSL%2Flibressl-4.2.3.tar.gz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/libressl-4.2.3.tar.gz?download_url=https%3A%2F%2Fcdn.openbsd.org%2Fpub%2FOpenBSD%2FLibreSSL%2Flibressl-4.2.3.tar.gz#",
-   "purl": "pkg:artifact/libressl-4.2.3.tar.gz?download_url=https%3A%2F%2Fcdn.openbsd.org%2Fpub%2FOpenBSD%2FLibreSSL%2Flibressl-4.2.3.tar.gz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:artifact/linux_vdso.git?download_url=https%3A%2F%2Fgithub.com%2Fasterinas%2Flinux_vdso.git",
    "context": "",
    "first_party": false,
@@ -31976,19 +32133,6 @@
    "first_party": false,
    "id": "pkg:artifact/rustsbi.git?download_url=https%3A%2F%2Fgithub.com%2Frustsbi%2Frustsbi.git#",
    "purl": "pkg:artifact/rustsbi.git?download_url=https%3A%2F%2Fgithub.com%2Frustsbi%2Frustsbi.git",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs#",
-   "purl": "pkg:artifact/sh.rustup.rs?download_url=https%3A%2F%2Fsh.rustup.rs",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -37873,6 +38017,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/cc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cc#shell",
+   "purl": "pkg:command/cc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/cgroup.sh",
    "context": "shell",
    "first_party": false,
@@ -37930,6 +38087,19 @@
    "first_party": false,
    "id": "pkg:command/check_rust_api_doc_version.sh#makefile",
    "purl": "pkg:command/check_rust_api_doc_version.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/chmod#dockerfile",
+   "purl": "pkg:command/chmod",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -38146,6 +38316,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/cmake",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmake#shell",
+   "purl": "pkg:command/cmake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/codex",
    "context": "dockerfile",
    "first_party": false,
@@ -38159,10 +38342,36 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/comm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/comm#shell",
+   "purl": "pkg:command/comm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/configure",
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/configure#dockerfile",
+   "purl": "pkg:command/configure",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/configure",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/configure#shell",
    "purl": "pkg:command/configure",
    "registry_url": null,
    "repository_url": null,
@@ -41409,6 +41618,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/patch",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/patch#shell",
+   "purl": "pkg:command/patch",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/pci",
    "context": "shell",
    "first_party": false,
@@ -41582,6 +41804,19 @@
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/pkg-config#dockerfile",
+   "purl": "pkg:command/pkg-config",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pkg-config",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/pkg-config#shell",
    "purl": "pkg:command/pkg-config",
    "registry_url": null,
    "repository_url": null,
@@ -42397,6 +42632,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/rustup-init",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/rustup-init#dockerfile",
+   "purl": "pkg:command/rustup-init",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/same_inode",
    "context": "shell",
    "first_party": false,
@@ -42726,6 +42974,19 @@
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/sha256sum#dockerfile",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#shell",
    "purl": "pkg:command/sha256sum",
    "registry_url": null,
    "repository_url": null,
@@ -43194,6 +43455,19 @@
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/tar#dockerfile",
+   "purl": "pkg:command/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tar#shell",
    "purl": "pkg:command/tar",
    "registry_url": null,
    "repository_url": null,
@@ -44170,6 +44444,19 @@
    "first_party": false,
    "id": "pkg:docker/asterinas/kernel-dev?digest=sha256%3Ab2cc0b29cbd7355fc4587f3d2a2a44cac6f7e69839f023cf0f49ce2a4f1f65ed#",
    "purl": "pkg:docker/asterinas/kernel-dev?digest=sha256%3Ab2cc0b29cbd7355fc4587f3d2a2a44cac6f7e69839f023cf0f49ce2a4f1f65ed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -45972,6 +46259,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:system/apt/gluon%60",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/gluon%60#",
+   "purl": "pkg:system/apt/gluon%60",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:system/apt/grub-efi-amd64",
    "context": "",
    "first_party": false,
@@ -46141,6 +46441,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:system/apt/libnghttp2-dev",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/libnghttp2-dev#",
+   "purl": "pkg:system/apt/libnghttp2-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:system/apt/libnuma-dev",
    "context": "",
    "first_party": false,
@@ -46206,11 +46519,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/meson",
+   "component": "pkg:system/apt/loader",
    "context": "",
    "first_party": false,
-   "id": "pkg:system/apt/meson#",
-   "purl": "pkg:system/apt/meson",
+   "id": "pkg:system/apt/loader#",
+   "purl": "pkg:system/apt/loader",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -46245,6 +46558,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:system/apt/musl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/musl#",
+   "purl": "pkg:system/apt/musl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/musl-linked",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/musl-linked#",
+   "purl": "pkg:system/apt/musl-linked",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:system/apt/nasm",
    "context": "",
    "first_party": false,
@@ -46263,19 +46602,6 @@
    "first_party": false,
    "id": "pkg:system/apt/net-tools#",
    "purl": "pkg:system/apt/net-tools",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/ninja-build",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/ninja-build#",
-   "purl": "pkg:system/apt/ninja-build",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -46315,6 +46641,19 @@
    "first_party": false,
    "id": "pkg:system/apt/optional#",
    "purl": "pkg:system/apt/optional",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/owned",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/owned#",
+   "purl": "pkg:system/apt/owned",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -46622,6 +46961,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:system/apt/zlib1g-dev",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/zlib1g-dev#",
+   "purl": "pkg:system/apt/zlib1g-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:toolchain/rust",
    "context": "",
    "first_party": false,
@@ -46799,7 +47151,13 @@
   },
   {
    "kind": "dynamic_value",
-   "locator": "L304",
+   "locator": "L214",
+   "message": "artifact URL 'https://static.rust-lang.org/rustup/archive/1.29.1/${rustup_host}/rustup-init' is not literal",
+   "path": "osdk/tools/docker/Dockerfile"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L307",
    "message": "artifact URL 'https://github.com/firecracker-microvm/firecracker/releases/download/v1.16.1/firecracker-v1.16.1-${ARCH}.tgz' is not literal",
    "path": "osdk/tools/docker/Dockerfile"
   },

@@ -1,10 +1,46 @@
 {
  "components": [
   {
+   "display_name": "awk",
+   "ecosystem": "command",
+   "name": "awk",
+   "purl": "pkg:command/awk"
+  },
+  {
+   "display_name": "date",
+   "ecosystem": "command",
+   "name": "date",
+   "purl": "pkg:command/date"
+  },
+  {
+   "display_name": "dirname",
+   "ecosystem": "command",
+   "name": "dirname",
+   "purl": "pkg:command/dirname"
+  },
+  {
    "display_name": "echo",
    "ecosystem": "command",
    "name": "echo",
    "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "grep",
+   "ecosystem": "command",
+   "name": "grep",
+   "purl": "pkg:command/grep"
+  },
+  {
+   "display_name": "head",
+   "ecosystem": "command",
+   "name": "head",
+   "purl": "pkg:command/head"
+  },
+  {
+   "display_name": "kill",
+   "ecosystem": "command",
+   "name": "kill",
+   "purl": "pkg:command/kill"
   },
   {
    "display_name": "make",
@@ -19,6 +55,12 @@
    "purl": "pkg:command/mkdir"
   },
   {
+   "display_name": "mv",
+   "ecosystem": "command",
+   "name": "mv",
+   "purl": "pkg:command/mv"
+  },
+  {
    "display_name": "node",
    "ecosystem": "command",
    "name": "node",
@@ -29,6 +71,12 @@
    "ecosystem": "command",
    "name": "open",
    "purl": "pkg:command/open"
+  },
+  {
+   "display_name": "pgrep",
+   "ecosystem": "command",
+   "name": "pgrep",
+   "purl": "pkg:command/pgrep"
   },
   {
    "display_name": "pnpm",
@@ -43,10 +91,40 @@
    "purl": "pkg:command/printf"
   },
   {
+   "display_name": "ps",
+   "ecosystem": "command",
+   "name": "ps",
+   "purl": "pkg:command/ps"
+  },
+  {
+   "display_name": "python3",
+   "ecosystem": "command",
+   "name": "python3",
+   "purl": "pkg:command/python3"
+  },
+  {
    "display_name": "rm",
    "ecosystem": "command",
    "name": "rm",
    "purl": "pkg:command/rm"
+  },
+  {
+   "display_name": "sleep",
+   "ecosystem": "command",
+   "name": "sleep",
+   "purl": "pkg:command/sleep"
+  },
+  {
+   "display_name": "stat",
+   "ecosystem": "command",
+   "name": "stat",
+   "purl": "pkg:command/stat"
+  },
+  {
+   "display_name": "tail",
+   "ecosystem": "command",
+   "name": "tail",
+   "purl": "pkg:command/tail"
   },
   {
    "display_name": "test",
@@ -55,10 +133,22 @@
    "purl": "pkg:command/test"
   },
   {
+   "display_name": "tr",
+   "ecosystem": "command",
+   "name": "tr",
+   "purl": "pkg:command/tr"
+  },
+  {
    "display_name": "true",
    "ecosystem": "command",
    "name": "true",
    "purl": "pkg:command/true"
+  },
+  {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
   },
   {
    "display_name": "actions/checkout",
@@ -529,6 +619,12 @@
    "purl": "pkg:npm/ast-v8-to-istanbul"
   },
   {
+   "display_name": "boolbase",
+   "ecosystem": "npm",
+   "name": "boolbase",
+   "purl": "pkg:npm/boolbase"
+  },
+  {
    "display_name": "chai",
    "ecosystem": "npm",
    "name": "chai",
@@ -541,16 +637,64 @@
    "purl": "pkg:npm/convert-source-map"
   },
   {
+   "display_name": "css-select",
+   "ecosystem": "npm",
+   "name": "css-select",
+   "purl": "pkg:npm/css-select"
+  },
+  {
+   "display_name": "css-what",
+   "ecosystem": "npm",
+   "name": "css-what",
+   "purl": "pkg:npm/css-what"
+  },
+  {
+   "display_name": "cssomnom",
+   "ecosystem": "npm",
+   "name": "cssomnom",
+   "purl": "pkg:npm/cssomnom"
+  },
+  {
    "display_name": "detect-libc",
    "ecosystem": "npm",
    "name": "detect-libc",
    "purl": "pkg:npm/detect-libc"
   },
   {
+   "display_name": "dom-serializer",
+   "ecosystem": "npm",
+   "name": "dom-serializer",
+   "purl": "pkg:npm/dom-serializer"
+  },
+  {
+   "display_name": "domelementtype",
+   "ecosystem": "npm",
+   "name": "domelementtype",
+   "purl": "pkg:npm/domelementtype"
+  },
+  {
+   "display_name": "domhandler",
+   "ecosystem": "npm",
+   "name": "domhandler",
+   "purl": "pkg:npm/domhandler"
+  },
+  {
+   "display_name": "domutils",
+   "ecosystem": "npm",
+   "name": "domutils",
+   "purl": "pkg:npm/domutils"
+  },
+  {
    "display_name": "effect",
    "ecosystem": "npm",
    "name": "effect",
    "purl": "pkg:npm/effect"
+  },
+  {
+   "display_name": "entities",
+   "ecosystem": "npm",
+   "name": "entities",
+   "purl": "pkg:npm/entities"
   },
   {
    "display_name": "es-module-lexer",
@@ -599,6 +743,18 @@
    "ecosystem": "npm",
    "name": "fsevents",
    "purl": "pkg:npm/fsevents"
+  },
+  {
+   "display_name": "html-escaper",
+   "ecosystem": "npm",
+   "name": "html-escaper",
+   "purl": "pkg:npm/html-escaper"
+  },
+  {
+   "display_name": "htmlparser2",
+   "ecosystem": "npm",
+   "name": "htmlparser2",
+   "purl": "pkg:npm/htmlparser2"
   },
   {
    "display_name": "js-tokens",
@@ -679,6 +835,12 @@
    "purl": "pkg:npm/lightningcss-win32-x64-msvc"
   },
   {
+   "display_name": "linkedom",
+   "ecosystem": "npm",
+   "name": "linkedom",
+   "purl": "pkg:npm/linkedom"
+  },
+  {
    "display_name": "magic-string",
    "ecosystem": "npm",
    "name": "magic-string",
@@ -701,6 +863,12 @@
    "ecosystem": "npm",
    "name": "nanoid",
    "purl": "pkg:npm/nanoid"
+  },
+  {
+   "display_name": "nth-check",
+   "ecosystem": "npm",
+   "name": "nth-check",
+   "purl": "pkg:npm/nth-check"
   },
   {
    "display_name": "obug",
@@ -815,6 +983,12 @@
    "ecosystem": "npm",
    "name": "tsrs",
    "purl": "pkg:npm/tsrs"
+  },
+  {
+   "display_name": "uhyphen",
+   "ecosystem": "npm",
+   "name": "uhyphen",
+   "purl": "pkg:npm/uhyphen"
   },
   {
    "display_name": "undici-types",
@@ -961,6 +1135,24 @@
    "scope": "dev",
    "source_kind": "registry",
    "to": "pkg:npm/fake-indexeddb@6.2.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.18.15",
+   "evidence": [
+    {
+     "locator": "importers[.].dependencies.linkedom",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": ".:npm",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.18.15",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/linkedom@0.18.15#"
   },
   {
    "condition": null,
@@ -2227,6 +2419,348 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "snapshots[css-select@7.0.0].dependencies.boolbase",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/css-select@7.0.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/boolbase@2.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[css-select@7.0.0].dependencies.css-what",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/css-select@7.0.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "8.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/css-what@8.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[css-select@7.0.0].dependencies.domhandler",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/css-select@7.0.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "6.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domhandler@6.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[css-select@7.0.0].dependencies.domutils",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/css-select@7.0.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "4.0.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domutils@4.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[css-select@7.0.0].dependencies.nth-check",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/css-select@7.0.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/nth-check@3.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[dom-serializer@2.0.0].dependencies.domelementtype",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/dom-serializer@2.0.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.3.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domelementtype@2.3.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[dom-serializer@2.0.0].dependencies.domhandler",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/dom-serializer@2.0.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domhandler@5.0.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[dom-serializer@2.0.0].dependencies.entities",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/dom-serializer@2.0.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "4.5.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/entities@4.5.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[dom-serializer@3.1.1].dependencies.domelementtype",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/dom-serializer@3.1.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domelementtype@3.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[dom-serializer@3.1.1].dependencies.domhandler",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/dom-serializer@3.1.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "6.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domhandler@6.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[dom-serializer@3.1.1].dependencies.entities",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/dom-serializer@3.1.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "8.1.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/entities@8.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[domhandler@5.0.3].dependencies.domelementtype",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/domhandler@5.0.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.3.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domelementtype@2.3.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[domhandler@6.0.1].dependencies.domelementtype",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/domhandler@6.0.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domelementtype@3.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[domutils@3.2.2].dependencies.dom-serializer",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/domutils@3.2.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/dom-serializer@2.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[domutils@3.2.2].dependencies.domelementtype",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/domutils@3.2.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.3.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domelementtype@2.3.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[domutils@3.2.2].dependencies.domhandler",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/domutils@3.2.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domhandler@5.0.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[domutils@4.0.2].dependencies.dom-serializer",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/domutils@4.0.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.1.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/dom-serializer@3.1.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[domutils@4.0.2].dependencies.domelementtype",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/domutils@4.0.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domelementtype@3.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[domutils@4.0.2].dependencies.domhandler",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/domutils@4.0.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "6.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domhandler@6.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "snapshots[estree-walker@3.0.3].dependencies.'@types/estree'",
      "path": "pnpm-lock.yaml"
     }
@@ -2257,6 +2791,78 @@
    "scope": "optional",
    "source_kind": "registry",
    "to": "pkg:npm/picomatch@4.0.7#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[htmlparser2@10.1.0].dependencies.domelementtype",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/htmlparser2@10.1.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.3.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domelementtype@2.3.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[htmlparser2@10.1.0].dependencies.domhandler",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/htmlparser2@10.1.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "5.0.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domhandler@5.0.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[htmlparser2@10.1.0].dependencies.domutils",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/htmlparser2@10.1.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.2.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/domutils@3.2.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[htmlparser2@10.1.0].dependencies.entities",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/htmlparser2@10.1.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "7.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/entities@7.0.1#"
   },
   {
    "condition": null,
@@ -2479,6 +3085,96 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "snapshots[linkedom@0.18.15].dependencies.css-select",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/linkedom@0.18.15#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "7.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/css-select@7.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[linkedom@0.18.15].dependencies.cssomnom",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/linkedom@0.18.15#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.12",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/cssomnom@0.1.12#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[linkedom@0.18.15].dependencies.html-escaper",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/linkedom@0.18.15#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/html-escaper@3.0.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[linkedom@0.18.15].dependencies.htmlparser2",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/linkedom@0.18.15#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "10.1.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/htmlparser2@10.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[linkedom@0.18.15].dependencies.uhyphen",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/linkedom@0.18.15#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/uhyphen@0.2.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "snapshots[magic-string@1.4.5].dependencies.'@jridgewell/sourcemap-codec'",
      "path": "pnpm-lock.yaml"
     }
@@ -2545,6 +3241,24 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:npm/source-map-js@1.2.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[nth-check@3.0.1].dependencies.boolbase",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/nth-check@3.0.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/boolbase@2.0.0#"
   },
   {
    "condition": null,
@@ -3961,11 +4675,19 @@
    "path": "Makefile"
   },
   {
-   "blob": "29874a5bb534ffc55cd73a52c85d4b889af74a1a",
+   "blob": "d04a58029b58eaad15e94ec32f4e1bf58843f027",
+   "path": "letterboxd-archive-cli/ops/crawl-watchdog.sh"
+  },
+  {
+   "blob": "e312371da64c2a61636c365b1cc7787581647ade",
+   "path": "letterboxd-archive-cli/ops/supervised-crawl.sh"
+  },
+  {
+   "blob": "524cf9e297b34d586d301870e82f0b6a8e6ee838",
    "path": "package.json"
   },
   {
-   "blob": "e2c3b338964abe29512a11f19ac2ee1cc2fa4834",
+   "blob": "645c1978e47b809dfe4bb314b248842a7db31d8a",
    "path": "pnpm-lock.yaml"
   },
   {
@@ -4029,8 +4751,47 @@
    "path": "scripts/workloads/x-export.mjs"
   }
  ],
- "inputs_fingerprint": "b2dbf3513d1ec09eb0f4eb9679a62dd556c2d926a8242eec59677dcfa16efb5e",
+ "inputs_fingerprint": "54a7ca858f57c21712d763226f79dfc010c5cbaf67073d297b1e1602d9d99800",
  "instances": [
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/awk#shell",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/date",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/date#shell",
+   "purl": "pkg:command/date",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dirname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dirname#shell",
+   "purl": "pkg:command/dirname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
   {
    "commit": null,
    "component": "pkg:command/echo",
@@ -4038,6 +4799,58 @@
    "first_party": false,
    "id": "pkg:command/echo#makefile",
    "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/grep#shell",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/head",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/head#shell",
+   "purl": "pkg:command/head",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kill",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/kill#shell",
+   "purl": "pkg:command/kill",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -4060,10 +4873,36 @@
   {
    "commit": null,
    "component": "pkg:command/mkdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkdir#shell",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/mkdir#workflow",
    "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mv#shell",
+   "purl": "pkg:command/mv",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -4085,11 +4924,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/node",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/node#shell",
+   "purl": "pkg:command/node",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/open",
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/open#makefile",
    "purl": "pkg:command/open",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pgrep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/pgrep#shell",
+   "purl": "pkg:command/pgrep",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -4137,11 +5002,89 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/ps",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ps#shell",
+   "purl": "pkg:command/ps",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python3",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/python3#shell",
+   "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/rm",
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/rm#makefile",
    "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rm#shell",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sleep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sleep#shell",
+   "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/stat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/stat#shell",
+   "purl": "pkg:command/stat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tail#shell",
+   "purl": "pkg:command/tail",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -4163,11 +5106,50 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/tr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tr#shell",
+   "purl": "pkg:command/tr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/true",
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/true#makefile",
    "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/true",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/true#shell",
+   "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5255,6 +6237,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:npm/boolbase",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/boolbase@2.0.0#",
+   "purl": "pkg:npm/boolbase@2.0.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.0.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:npm/chai",
    "context": "",
    "first_party": false,
@@ -5281,6 +6276,45 @@
   },
   {
    "commit": null,
+   "component": "pkg:npm/css-select",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/css-select@7.0.0#",
+   "purl": "pkg:npm/css-select@7.0.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "7.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/css-what",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/css-what@8.0.0#",
+   "purl": "pkg:npm/css-what@8.0.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "8.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/cssomnom",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/cssomnom@0.1.12#",
+   "purl": "pkg:npm/cssomnom@0.1.12",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.12"
+  },
+  {
+   "commit": null,
    "component": "pkg:npm/detect-libc",
    "context": "",
    "first_party": false,
@@ -5294,6 +6328,110 @@
   },
   {
    "commit": null,
+   "component": "pkg:npm/dom-serializer",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/dom-serializer@2.0.0#",
+   "purl": "pkg:npm/dom-serializer@2.0.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/dom-serializer",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/dom-serializer@3.1.1#",
+   "purl": "pkg:npm/dom-serializer@3.1.1",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.1.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/domelementtype",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/domelementtype@2.3.0#",
+   "purl": "pkg:npm/domelementtype@2.3.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.3.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/domelementtype",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/domelementtype@3.0.0#",
+   "purl": "pkg:npm/domelementtype@3.0.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/domhandler",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/domhandler@5.0.3#",
+   "purl": "pkg:npm/domhandler@5.0.3",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "5.0.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/domhandler",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/domhandler@6.0.1#",
+   "purl": "pkg:npm/domhandler@6.0.1",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "6.0.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/domutils",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/domutils@3.2.2#",
+   "purl": "pkg:npm/domutils@3.2.2",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.2.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/domutils",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/domutils@4.0.2#",
+   "purl": "pkg:npm/domutils@4.0.2",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "4.0.2"
+  },
+  {
+   "commit": null,
    "component": "pkg:npm/effect",
    "context": "",
    "first_party": false,
@@ -5304,6 +6442,45 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "4.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/entities",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/entities@4.5.0#",
+   "purl": "pkg:npm/entities@4.5.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "4.5.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/entities",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/entities@7.0.1#",
+   "purl": "pkg:npm/entities@7.0.1",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "7.0.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/entities",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/entities@8.1.0#",
+   "purl": "pkg:npm/entities@8.1.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "8.1.0"
   },
   {
    "commit": null,
@@ -5421,6 +6598,32 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "2.3.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/html-escaper",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/html-escaper@3.0.3#",
+   "purl": "pkg:npm/html-escaper@3.0.3",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.0.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/htmlparser2",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/htmlparser2@10.1.0#",
+   "purl": "pkg:npm/htmlparser2@10.1.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "10.1.0"
   },
   {
    "commit": null,
@@ -5593,6 +6796,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:npm/linkedom",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/linkedom@0.18.15#",
+   "purl": "pkg:npm/linkedom@0.18.15",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.18.15"
+  },
+  {
+   "commit": null,
    "component": "pkg:npm/magic-string",
    "context": "",
    "first_party": false,
@@ -5642,6 +6858,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "3.3.19"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/nth-check",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/nth-check@3.0.1#",
+   "purl": "pkg:npm/nth-check@3.0.1",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.0.1"
   },
   {
    "commit": null,
@@ -5889,6 +7118,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.25.0-ts7.1.0-beta"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/uhyphen",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/uhyphen@0.2.0#",
+   "purl": "pkg:npm/uhyphen@0.2.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.0"
   },
   {
    "commit": null,

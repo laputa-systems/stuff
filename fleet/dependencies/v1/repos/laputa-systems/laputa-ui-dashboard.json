@@ -1,6 +1,84 @@
 {
  "components": [
   {
+   "display_name": "bash",
+   "ecosystem": "apk",
+   "name": "bash",
+   "purl": "pkg:apk/bash"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "apk",
+   "name": "curl",
+   "purl": "pkg:apk/curl"
+  },
+  {
+   "display_name": "make",
+   "ecosystem": "apk",
+   "name": "make",
+   "purl": "pkg:apk/make"
+  },
+  {
+   "display_name": "tar",
+   "ecosystem": "apk",
+   "name": "tar",
+   "purl": "pkg:apk/tar"
+  },
+  {
+   "display_name": "xz",
+   "ecosystem": "apk",
+   "name": "xz",
+   "purl": "pkg:apk/xz"
+  },
+  {
+   "display_name": "git-2.56.0-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "git-2.56.0-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "git-2.56.0-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "git-2.56.0-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "git-2.56.0-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "git-2.56.0-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "node-26.14.0-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "node-26.14.0-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/node-26.14.0-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "node-26.14.0-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "node-26.14.0-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/node-26.14.0-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "node-26.14.0-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "node-26.14.0-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/node-26.14.0-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "apk",
+   "ecosystem": "command",
+   "name": "apk",
+   "purl": "pkg:command/apk"
+  },
+  {
+   "display_name": "buildlib",
+   "ecosystem": "command",
+   "name": "buildlib",
+   "purl": "pkg:command/buildlib"
+  },
+  {
    "display_name": "echo",
    "ecosystem": "command",
    "name": "echo",
@@ -61,6 +139,12 @@
    "purl": "pkg:command/test"
   },
   {
+   "display_name": "alpine",
+   "ecosystem": "docker",
+   "name": "alpine",
+   "purl": "pkg:docker/alpine?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6"
+  },
+  {
    "display_name": "actions/checkout",
    "ecosystem": "github",
    "name": "actions/checkout",
@@ -76,31 +160,31 @@
    "display_name": "@ampproject/remapping",
    "ecosystem": "npm",
    "name": "@ampproject/remapping",
-   "purl": "pkg:npm/%40ampproject/remapping"
+   "purl": "pkg:npm/%40ampproject/remapping?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdf4899b403e0cfe2d3218a1e8afa98a3ce777f4da305849de6e1a71a9905574337c4eb7d68def77ab920600999538df1e157ea7272f15bd2a98374792c2e1863.tgz"
   },
   {
    "display_name": "@emnapi/core",
    "ecosystem": "npm",
    "name": "@emnapi/core",
-   "purl": "pkg:npm/%40emnapi/core"
+   "purl": "pkg:npm/%40emnapi/core?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fccba52e5ab2311bee5abc8d82eadfb37a5ca684e350c87b1958d6b17fcf8fed225df0a35dd2aa6dbc7d1c9f22c2990fe359f263394682a4a56feb05cba84994a.tgz"
   },
   {
    "display_name": "@emnapi/runtime",
    "ecosystem": "npm",
    "name": "@emnapi/runtime",
-   "purl": "pkg:npm/%40emnapi/runtime"
+   "purl": "pkg:npm/%40emnapi/runtime?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5f3e13a72922ed7caba5b50ad6347502174075a5f2861638959de778ba1d9a1a6e59fcb63c040de41e3ab00894e2588e5c62e41f2a67fea53e8ef7d64826182c.tgz"
   },
   {
    "display_name": "@emnapi/wasi-threads",
    "ecosystem": "npm",
    "name": "@emnapi/wasi-threads",
-   "purl": "pkg:npm/%40emnapi/wasi-threads"
+   "purl": "pkg:npm/%40emnapi/wasi-threads?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F10b1017bc3ec2efbc9e9032bd332edf1f7ef3875bf75cd66dc213334c83b68952fddb31aa03b70d935f20c0c24601baba31c6e1c4c214532c949ee6cc9ae78ee.tgz"
   },
   {
    "display_name": "@jridgewell/gen-mapping",
    "ecosystem": "npm",
    "name": "@jridgewell/gen-mapping",
-   "purl": "pkg:npm/%40jridgewell/gen-mapping"
+   "purl": "pkg:npm/%40jridgewell/gen-mapping?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fda492dffb9e227a32010fc45d1b61d43a7ad65a03e7d0bc370b29c921cb5c8840ecdaa0a8c10634a3eb7fda2d58d8137aa146de5dbccfae5327c283a50a0816c.tgz"
   },
   {
    "display_name": "@jridgewell/resolve-uri",
@@ -112,13 +196,13 @@
    "display_name": "@jridgewell/sourcemap-codec",
    "ecosystem": "npm",
    "name": "@jridgewell/sourcemap-codec",
-   "purl": "pkg:npm/%40jridgewell/sourcemap-codec"
+   "purl": "pkg:npm/%40jridgewell/sourcemap-codec?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4fb8dffb9ce0b191f0349e25bd0eff69ecdbca4d27357fb32555a998703b558b04c7b6bbaabe5183921bb4916a920cdee58dacaeeab545463c43cdfb39dee217.tgz"
   },
   {
    "display_name": "@jridgewell/trace-mapping",
    "ecosystem": "npm",
    "name": "@jridgewell/trace-mapping",
-   "purl": "pkg:npm/%40jridgewell/trace-mapping"
+   "purl": "pkg:npm/%40jridgewell/trace-mapping?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf3351f9275048327373c8e869e3fc410a0242bf0db98c76748232b65d507811191c9f6e5ba85e6ecad881bcfc849c1441aa374d608cb667d5f0dbb5b7038b03.tgz"
   },
   {
    "display_name": "@napi-rs/wasm-runtime",
@@ -136,25 +220,25 @@
    "display_name": "@oxlint-tsgolint/darwin-arm64",
    "ecosystem": "npm",
    "name": "@oxlint-tsgolint/darwin-arm64",
-   "purl": "pkg:npm/%40oxlint-tsgolint/darwin-arm64"
+   "purl": "pkg:npm/%40oxlint-tsgolint/darwin-arm64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fb9cd0c1075d95035b6dd99a8e57dbc79235e4a73f5ee32a787d1a27a1a5566a85fcbdf64b3cb29c974f92e56abded8c337ba699d037441df452ba58d91d0fe7d.tgz"
   },
   {
    "display_name": "@oxlint-tsgolint/darwin-x64",
    "ecosystem": "npm",
    "name": "@oxlint-tsgolint/darwin-x64",
-   "purl": "pkg:npm/%40oxlint-tsgolint/darwin-x64"
+   "purl": "pkg:npm/%40oxlint-tsgolint/darwin-x64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffb1d7fa5add2dd5302f5c89ff17293382414baa453fb0bb5231f852b9b2f5dadb16d70ae13bfb84b449f9ae4a72bf9a4f40239fb10716458482f19823d467584.tgz"
   },
   {
    "display_name": "@oxlint-tsgolint/linux-arm64",
    "ecosystem": "npm",
    "name": "@oxlint-tsgolint/linux-arm64",
-   "purl": "pkg:npm/%40oxlint-tsgolint/linux-arm64"
+   "purl": "pkg:npm/%40oxlint-tsgolint/linux-arm64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ff74bfb1d7f26e789075e7e43a63344375f056fbc7024c4447bfc238b7512c807fda5332fedadea67770fa0b56221c233c4f2e691c61922cd63d47dd9da06d52c.tgz"
   },
   {
    "display_name": "@oxlint-tsgolint/linux-x64",
    "ecosystem": "npm",
    "name": "@oxlint-tsgolint/linux-x64",
-   "purl": "pkg:npm/%40oxlint-tsgolint/linux-x64"
+   "purl": "pkg:npm/%40oxlint-tsgolint/linux-x64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffe4d30b04a87880e5d581258ba577755e72fe9b2212826acc69868fda164be1f3bd10a31df732e4e42941962159bf9e3031c3b5b8a6ed5afd77dade3c2e2ae3d.tgz"
   },
   {
    "display_name": "@oxlint-tsgolint/win32-arm64",
@@ -478,31 +562,31 @@
    "display_name": "@solidjs/compiler-darwin-arm64",
    "ecosystem": "npm",
    "name": "@solidjs/compiler-darwin-arm64",
-   "purl": "pkg:npm/%40solidjs/compiler-darwin-arm64"
+   "purl": "pkg:npm/%40solidjs/compiler-darwin-arm64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5f41d43669eb4036b235d9c9797a6ef7aaad1eac87305005c8e91737d5380c2734b3e331e96df446fc8f2bb4de74c6a8d39a2c01daffc16839c9c202c45751c3.tgz"
   },
   {
    "display_name": "@solidjs/compiler-darwin-x64",
    "ecosystem": "npm",
    "name": "@solidjs/compiler-darwin-x64",
-   "purl": "pkg:npm/%40solidjs/compiler-darwin-x64"
+   "purl": "pkg:npm/%40solidjs/compiler-darwin-x64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F3746f24a94acc41e31c05ebacaa2709cf0b30aa9f16a8ae4cae709a85b6097abb75a2f1c61c994156f7ee82c839b960b5500410e797adb6292e2de752c3f3237.tgz"
   },
   {
    "display_name": "@solidjs/compiler-linux-arm64-gnu",
    "ecosystem": "npm",
    "name": "@solidjs/compiler-linux-arm64-gnu",
-   "purl": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu"
+   "purl": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6715c1feab470d896e71b05f2d1be319716302fd5d2ecff73ef034220536223705d189818f31ef629db9a3b5058b4ec72eb02c4916576ac343ed1d9528c7012f.tgz"
   },
   {
    "display_name": "@solidjs/compiler-linux-x64-gnu",
    "ecosystem": "npm",
    "name": "@solidjs/compiler-linux-x64-gnu",
-   "purl": "pkg:npm/%40solidjs/compiler-linux-x64-gnu"
+   "purl": "pkg:npm/%40solidjs/compiler-linux-x64-gnu?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fc5c269e80a50bb7d2e0beef8963f1b7ae966699b15a3b9178c8fab3e01fa49785172fef85d76bbcaf6c0c8ed2ffbaebe74f5ee513eb3b71cb9abdcc7adf331fa.tgz"
   },
   {
    "display_name": "@solidjs/compiler-wasm32-wasi",
    "ecosystem": "npm",
    "name": "@solidjs/compiler-wasm32-wasi",
-   "purl": "pkg:npm/%40solidjs/compiler-wasm32-wasi?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F81079aa83a227b6c2087ca61d938bcf6616206d8559aad045982f91deb08e392b936fbeb96f69fb59b3466ddd595542bbf3efd03b38b2a11d7fb6683e8fbe7cc.tgz"
+   "purl": "pkg:npm/%40solidjs/compiler-wasm32-wasi?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0f133e22e7299a4ccaa52e9df5614c0bc1ca8b0d7f389371d1a6a9b2a303821f6e3da7ccee7fa53f6fa5308e73cde57b668915546c17c6ac211d5357e218ff17.tgz"
   },
   {
    "display_name": "@solidjs/compiler-win32-x64-msvc",
@@ -514,25 +598,25 @@
    "display_name": "@solidjs/compiler",
    "ecosystem": "npm",
    "name": "@solidjs/compiler",
-   "purl": "pkg:npm/%40solidjs/compiler?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F9e1239a02471f80ad4c5c26d9deb116fba40acee7385377f85e7f623e7410f5d0c630ad034cedfb690dd355bfb7d087f747e71bea027a56378b548596afa389e.tgz"
+   "purl": "pkg:npm/%40solidjs/compiler?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd390936178288047f55b0ec05c544a6c88667afe51ac4c84ba6063ab2b9b4c3d34d79976e9fe83c925bcfe96e411c5886924734ed6c4e2eb2e30838eba08a0fd.tgz"
   },
   {
    "display_name": "@solidjs/signals",
    "ecosystem": "npm",
    "name": "@solidjs/signals",
-   "purl": "pkg:npm/%40solidjs/signals"
+   "purl": "pkg:npm/%40solidjs/signals?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F53f6740ceb2824ed7c5acc3fe69892ac986d8fce6730e383fe5767f193fe08203945572ee060e178d4ce102399c31092fa5ec1548cc86a44e8242f7543a94c5d.tgz"
   },
   {
    "display_name": "@solidjs/vite-plugin",
    "ecosystem": "npm",
    "name": "@solidjs/vite-plugin",
-   "purl": "pkg:npm/%40solidjs/vite-plugin?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz"
+   "purl": "pkg:npm/%40solidjs/vite-plugin?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz"
   },
   {
    "display_name": "@solidjs/web",
    "ecosystem": "npm",
    "name": "@solidjs/web",
-   "purl": "pkg:npm/%40solidjs/web?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0021946755c13718879d65b6ef89dafb52597ee221892fc13795ccef6c1528d612a2947f3728d53d1e0efe7bec86d6d894493594a27d775b816970dacfa75d62.tgz"
+   "purl": "pkg:npm/%40solidjs/web?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz"
   },
   {
    "display_name": "@tsrs/darwin-arm64",
@@ -574,7 +658,7 @@
    "display_name": "@tybys/wasm-util",
    "ecosystem": "npm",
    "name": "@tybys/wasm-util",
-   "purl": "pkg:npm/%40tybys/wasm-util"
+   "purl": "pkg:npm/%40tybys/wasm-util?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5b77388118a0152d13fcc6b8a88605dc60c07390107476f5c8be739c94f566fd58683f4a8adc7ae7ac018efaf5f6a6e2a2c9994fc9560cce4110cca752a5fae4.tgz"
   },
   {
    "display_name": "@types/chai",
@@ -622,7 +706,7 @@
    "display_name": "csstype",
    "ecosystem": "npm",
    "name": "csstype",
-   "purl": "pkg:npm/csstype"
+   "purl": "pkg:npm/csstype?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf51c629c632db103c00641fc2b9f43c0cbe3c1ed7fc64a3dd45495bda8aca7e37c566be825e675e6538aaa2cc4735952c50bc2aeb145fc4ffd240a2398a4021.tgz"
   },
   {
    "display_name": "detect-libc",
@@ -664,7 +748,7 @@
    "display_name": "is-what",
    "ecosystem": "npm",
    "name": "is-what",
-   "purl": "pkg:npm/is-what"
+   "purl": "pkg:npm/is-what?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F661330128b1b149900d188459cd0e04cce19c4346c4ba1ea4e8eeab19334f1f7a1c9160861ad321eee51ea6828d67ffc32068f05788f8a63c3efb6da545620f8.tgz"
   },
   {
    "display_name": "lightningcss",
@@ -745,10 +829,16 @@
    "purl": "pkg:npm/magic-string"
   },
   {
+   "display_name": "magic-string",
+   "ecosystem": "npm",
+   "name": "magic-string",
+   "purl": "pkg:npm/magic-string?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fbddd85e1853211728670b1e8abe4c4c828f1b9e49e1e7171cb28cda7cd328345d5e2f5219c37abfe5bef96a33f6ab0796d740de4adbfde88a7c82472c7c4f609.tgz"
+  },
+  {
    "display_name": "merge-anything",
    "ecosystem": "npm",
    "name": "merge-anything",
-   "purl": "pkg:npm/merge-anything"
+   "purl": "pkg:npm/merge-anything?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F791b5b39bd4de62c87d2d9100c0a10e08a6ca7fe6a491efd0f3af3f2110fc515f5d1159647f8905dda0a981491093858d458791212120eda5273dddfa7152789.tgz"
   },
   {
    "display_name": "nanoid",
@@ -766,7 +856,7 @@
    "display_name": "oxlint-tsgolint",
    "ecosystem": "npm",
    "name": "oxlint-tsgolint",
-   "purl": "pkg:npm/oxlint-tsgolint"
+   "purl": "pkg:npm/oxlint-tsgolint?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe41dd4b47ef593270f1d40b59051087df8af100b38f52526909b8764e6674d8d0d3e3e257a0a746dcb0242e72e2d5342a09cc3b9c4baf0fd82e162213fe2f2a5.tgz"
   },
   {
    "display_name": "oxlint",
@@ -817,22 +907,22 @@
    "purl": "pkg:npm/rolldown"
   },
   {
-   "display_name": "seroval",
-   "ecosystem": "npm",
-   "name": "seroval",
-   "purl": "pkg:npm/seroval"
-  },
-  {
    "display_name": "seroval-plugins",
    "ecosystem": "npm",
    "name": "seroval-plugins",
-   "purl": "pkg:npm/seroval-plugins?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F58ce2b02b7cfb4b66b893bb10b90c1bcdba513001a45c8cd7bf76430e11eb0e72ebd77f99c4c0a7f9070dc04fdd961e886a71ce39fb9ec676db02b814c8d268f.tgz"
+   "purl": "pkg:npm/seroval-plugins?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe2c2923910d1134a4641d3b368989d2c70877c0475bd0cb82e051ef3c437a2c6f9a45fef6ebad39e44a1e9c26d8eca00141e9dbbe39e1b3ba2162033d218068e.tgz"
+  },
+  {
+   "display_name": "seroval",
+   "ecosystem": "npm",
+   "name": "seroval",
+   "purl": "pkg:npm/seroval?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F8ab41de02f93cc2d6bf42d48efe3bc98fc025b71493c3aaa4410b3fd76a65df0eee0cd9c85e7a89e956365e383f53d218bb59e41ecfa2778344c1d5ea394898c.tgz"
   },
   {
    "display_name": "solid-js",
    "ecosystem": "npm",
    "name": "solid-js",
-   "purl": "pkg:npm/solid-js?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F17168423b2c7ba97a116847d8f609f240182a118222a078d9738a2e2ccd44ba9670fc464a5db6f5f593a5851bbd6f9796ec917451b261105405ec6c87a640ebb.tgz"
+   "purl": "pkg:npm/solid-js?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F45a0550edcd81a040401c31af508324fc51dcce6b21605c9d70d7f7fcbf3edaa1e179b500d9c2b1cb7ccd4f0d322ea6b6fc45d316146670c322825ed5c4517d3.tgz"
   },
   {
    "display_name": "source-map-js",
@@ -868,7 +958,7 @@
    "display_name": "tslib",
    "ecosystem": "npm",
    "name": "tslib",
-   "purl": "pkg:npm/tslib"
+   "purl": "pkg:npm/tslib?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758.tgz"
   },
   {
    "display_name": "tsrs",
@@ -934,7 +1024,7 @@
   },
   {
    "condition": null,
-   "constraint": "3.0.0-next.57",
+   "constraint": "3.0.1",
    "evidence": [
     {
      "locator": "importers[.].devDependencies.'@solidjs/vite-plugin'",
@@ -945,14 +1035,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0-next.57",
+   "resolved_version": "3.0.1",
    "scope": "dev",
    "source_kind": "url",
-   "to": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)"
+   "to": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)"
   },
   {
    "condition": null,
-   "constraint": "2.0.0-rc.20",
+   "constraint": "2.0.4",
    "evidence": [
     {
      "locator": "importers[.].devDependencies.'@solidjs/web'",
@@ -963,10 +1053,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.4",
    "scope": "dev",
    "source_kind": "url",
-   "to": "pkg:npm/%40solidjs/web@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0021946755c13718879d65b6ef89dafb52597ee221892fc13795ccef6c1528d612a2947f3728d53d1e0efe7bec86d6d894493594a27d775b816970dacfa75d62.tgz#(solid-js@2.0.0-rc.20)"
+   "to": "pkg:npm/%40solidjs/web@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz#(solid-js@2.0.4)"
   },
   {
    "condition": null,
@@ -1006,7 +1096,7 @@
   },
   {
    "condition": null,
-   "constraint": "2.0.0-rc.20",
+   "constraint": "2.0.4",
    "evidence": [
     {
      "locator": "importers[.].devDependencies.solid-js",
@@ -1017,10 +1107,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.4",
    "scope": "dev",
    "source_kind": "url",
-   "to": "pkg:npm/solid-js@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F17168423b2c7ba97a116847d8f609f240182a118222a078d9738a2e2ccd44ba9670fc464a5db6f5f593a5851bbd6f9796ec917451b261105405ec6c87a640ebb.tgz#"
+   "to": "pkg:npm/solid-js@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F45a0550edcd81a040401c31af508324fc51dcce6b21605c9d70d7f7fcbf3edaa1e179b500d9c2b1cb7ccd4f0d322ea6b6fc45d316146670c322825ed5c4517d3.tgz#"
   },
   {
    "condition": null,
@@ -1078,10 +1168,64 @@
   },
   {
    "condition": null,
+   "constraint": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+   "evidence": [
+    {
+     "locator": "jobs.check.container",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.24.2",
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#"
+  },
+  {
+   "condition": null,
    "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.check.steps[0].uses",
+     "locator": "jobs.check.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.check.steps[2].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.check.steps[4].uses",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1099,7 +1243,7 @@
    "constraint": "v3.2.0",
    "evidence": [
     {
-     "locator": "jobs.check.steps[1].uses",
+     "locator": "jobs.check.steps[6].uses",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1153,18 +1297,216 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "L31",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/bash#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L31",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/curl#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L31",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/make#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L31",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/tar#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L31",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/xz#"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.git.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.56.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.git.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.56.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aeee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.git.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.56.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.node.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "26.14.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/node-26.14.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A61d96a9cac6394dec1eb9e0e2494231419e1359ebbb1e1ed225b5cfcc06e49df&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fnode-build%2Freleases%2Fdownload%2Frelease-0d7ecf8ade21af425f7a2c76b8edf74433f75d33%2Fnode-26.14.0-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.node.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "26.14.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/node-26.14.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A808cd0c86b101c4254fb1859a2d1222f1ad5a9b406e80cc49e68a7a5e764731a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fnode-build%2Freleases%2Fdownload%2Frelease-0d7ecf8ade21af425f7a2c76b8edf74433f75d33%2Fnode-26.14.0-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.node.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "26.14.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/node-26.14.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Ac05f4617182ab56c699da60e8c633d75427ab73fe9f1c2ad7c1b0a06f05c8537&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fnode-build%2Freleases%2Fdownload%2Frelease-0d7ecf8ade21af425f7a2c76b8edf74433f75d33%2Fnode-26.14.0-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "snapshots['@ampproject/remapping@2.3.0'].dependencies.'@jridgewell/gen-mapping'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40ampproject/remapping@2.3.0#",
+   "from": "pkg:npm/%40ampproject/remapping@2.3.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdf4899b403e0cfe2d3218a1e8afa98a3ce777f4da305849de6e1a71a9905574337c4eb7d68def77ab920600999538df1e157ea7272f15bd2a98374792c2e1863.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "0.3.13",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40jridgewell/gen-mapping@0.3.13#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40jridgewell/gen-mapping@0.3.13?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fda492dffb9e227a32010fc45d1b61d43a7ad65a03e7d0bc370b29c921cb5c8840ecdaa0a8c10634a3eb7fda2d58d8137aa146de5dbccfae5327c283a50a0816c.tgz#"
   },
   {
    "condition": null,
@@ -1175,14 +1517,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40ampproject/remapping@2.3.0#",
+   "from": "pkg:npm/%40ampproject/remapping@2.3.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdf4899b403e0cfe2d3218a1e8afa98a3ce777f4da305849de6e1a71a9905574337c4eb7d68def77ab920600999538df1e157ea7272f15bd2a98374792c2e1863.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "0.3.31",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40jridgewell/trace-mapping@0.3.31#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40jridgewell/trace-mapping@0.3.31?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf3351f9275048327373c8e869e3fc410a0242bf0db98c76748232b65d507811191c9f6e5ba85e6ecad881bcfc849c1441aa374d608cb667d5f0dbb5b7038b03.tgz#"
   },
   {
    "condition": null,
@@ -1193,14 +1535,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40emnapi/core@1.11.3#",
+   "from": "pkg:npm/%40emnapi/core@1.11.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fccba52e5ab2311bee5abc8d82eadfb37a5ca684e350c87b1958d6b17fcf8fed225df0a35dd2aa6dbc7d1c9f22c2990fe359f263394682a4a56feb05cba84994a.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "1.2.3",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40emnapi/wasi-threads@1.2.3#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40emnapi/wasi-threads@1.2.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F10b1017bc3ec2efbc9e9032bd332edf1f7ef3875bf75cd66dc213334c83b68952fddb31aa03b70d935f20c0c24601baba31c6e1c4c214532c949ee6cc9ae78ee.tgz#"
   },
   {
    "condition": null,
@@ -1211,14 +1553,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40emnapi/core@1.11.3#",
+   "from": "pkg:npm/%40emnapi/core@1.11.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fccba52e5ab2311bee5abc8d82eadfb37a5ca684e350c87b1958d6b17fcf8fed225df0a35dd2aa6dbc7d1c9f22c2990fe359f263394682a4a56feb05cba84994a.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "2.9.1",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/tslib@2.9.1#"
+   "source_kind": "url",
+   "to": "pkg:npm/tslib@2.9.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758.tgz#"
   },
   {
    "condition": null,
@@ -1229,14 +1571,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40emnapi/runtime@1.11.3#",
+   "from": "pkg:npm/%40emnapi/runtime@1.11.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5f3e13a72922ed7caba5b50ad6347502174075a5f2861638959de778ba1d9a1a6e59fcb63c040de41e3ab00894e2588e5c62e41f2a67fea53e8ef7d64826182c.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "2.9.1",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/tslib@2.9.1#"
+   "source_kind": "url",
+   "to": "pkg:npm/tslib@2.9.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758.tgz#"
   },
   {
    "condition": null,
@@ -1247,14 +1589,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40emnapi/wasi-threads@1.2.3#",
+   "from": "pkg:npm/%40emnapi/wasi-threads@1.2.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F10b1017bc3ec2efbc9e9032bd332edf1f7ef3875bf75cd66dc213334c83b68952fddb31aa03b70d935f20c0c24601baba31c6e1c4c214532c949ee6cc9ae78ee.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "2.9.1",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/tslib@2.9.1#"
+   "source_kind": "url",
+   "to": "pkg:npm/tslib@2.9.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758.tgz#"
   },
   {
    "condition": null,
@@ -1265,14 +1607,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40jridgewell/gen-mapping@0.3.13#",
+   "from": "pkg:npm/%40jridgewell/gen-mapping@0.3.13?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fda492dffb9e227a32010fc45d1b61d43a7ad65a03e7d0bc370b29c921cb5c8840ecdaa0a8c10634a3eb7fda2d58d8137aa146de5dbccfae5327c283a50a0816c.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "1.6.0",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4fb8dffb9ce0b191f0349e25bd0eff69ecdbca4d27357fb32555a998703b558b04c7b6bbaabe5183921bb4916a920cdee58dacaeeab545463c43cdfb39dee217.tgz#"
   },
   {
    "condition": null,
@@ -1283,14 +1625,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40jridgewell/gen-mapping@0.3.13#",
+   "from": "pkg:npm/%40jridgewell/gen-mapping@0.3.13?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fda492dffb9e227a32010fc45d1b61d43a7ad65a03e7d0bc370b29c921cb5c8840ecdaa0a8c10634a3eb7fda2d58d8137aa146de5dbccfae5327c283a50a0816c.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "0.3.31",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40jridgewell/trace-mapping@0.3.31#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40jridgewell/trace-mapping@0.3.31?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf3351f9275048327373c8e869e3fc410a0242bf0db98c76748232b65d507811191c9f6e5ba85e6ecad881bcfc849c1441aa374d608cb667d5f0dbb5b7038b03.tgz#"
   },
   {
    "condition": null,
@@ -1301,7 +1643,7 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40jridgewell/trace-mapping@0.3.31#",
+   "from": "pkg:npm/%40jridgewell/trace-mapping@0.3.31?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf3351f9275048327373c8e869e3fc410a0242bf0db98c76748232b65d507811191c9f6e5ba85e6ecad881bcfc849c1441aa374d608cb667d5f0dbb5b7038b03.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -1319,14 +1661,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40jridgewell/trace-mapping@0.3.31#",
+   "from": "pkg:npm/%40jridgewell/trace-mapping@0.3.31?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf3351f9275048327373c8e869e3fc410a0242bf0db98c76748232b65d507811191c9f6e5ba85e6ecad881bcfc849c1441aa374d608cb667d5f0dbb5b7038b03.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "1.6.0",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4fb8dffb9ce0b191f0349e25bd0eff69ecdbca4d27357fb32555a998703b558b04c7b6bbaabe5183921bb4916a920cdee58dacaeeab545463c43cdfb39dee217.tgz#"
   },
   {
    "condition": null,
@@ -1343,8 +1685,8 @@
    "resolution": "resolved",
    "resolved_version": "1.11.3",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40emnapi/core@1.11.3#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40emnapi/core@1.11.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fccba52e5ab2311bee5abc8d82eadfb37a5ca684e350c87b1958d6b17fcf8fed225df0a35dd2aa6dbc7d1c9f22c2990fe359f263394682a4a56feb05cba84994a.tgz#"
   },
   {
    "condition": null,
@@ -1361,8 +1703,8 @@
    "resolution": "resolved",
    "resolved_version": "1.11.3",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40emnapi/runtime@1.11.3#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40emnapi/runtime@1.11.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5f3e13a72922ed7caba5b50ad6347502174075a5f2861638959de778ba1d9a1a6e59fcb63c040de41e3ab00894e2588e5c62e41f2a67fea53e8ef7d64826182c.tgz#"
   },
   {
    "condition": null,
@@ -1379,8 +1721,8 @@
    "resolution": "resolved",
    "resolved_version": "0.10.4",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tybys/wasm-util@0.10.4#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40tybys/wasm-util@0.10.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5b77388118a0152d13fcc6b8a88605dc60c07390107476f5c8be739c94f566fd58683f4a8adc7ae7ac018efaf5f6a6e2a2c9994fc9560cce4110cca752a5fae4.tgz#"
   },
   {
    "condition": null,
@@ -1405,47 +1747,47 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler-wasm32-wasi@2.0.0-rc.21'].dependencies.'@emnapi/core'",
+     "locator": "snapshots['@solidjs/compiler-wasm32-wasi@2.0.3'].dependencies.'@emnapi/core'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F81079aa83a227b6c2087ca61d938bcf6616206d8559aad045982f91deb08e392b936fbeb96f69fb59b3466ddd595542bbf3efd03b38b2a11d7fb6683e8fbe7cc.tgz#",
+   "from": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0f133e22e7299a4ccaa52e9df5614c0bc1ca8b0d7f389371d1a6a9b2a303821f6e3da7ccee7fa53f6fa5308e73cde57b668915546c17c6ac211d5357e218ff17.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "1.11.3",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40emnapi/core@1.11.3#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40emnapi/core@1.11.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fccba52e5ab2311bee5abc8d82eadfb37a5ca684e350c87b1958d6b17fcf8fed225df0a35dd2aa6dbc7d1c9f22c2990fe359f263394682a4a56feb05cba84994a.tgz#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler-wasm32-wasi@2.0.0-rc.21'].dependencies.'@emnapi/runtime'",
+     "locator": "snapshots['@solidjs/compiler-wasm32-wasi@2.0.3'].dependencies.'@emnapi/runtime'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F81079aa83a227b6c2087ca61d938bcf6616206d8559aad045982f91deb08e392b936fbeb96f69fb59b3466ddd595542bbf3efd03b38b2a11d7fb6683e8fbe7cc.tgz#",
+   "from": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0f133e22e7299a4ccaa52e9df5614c0bc1ca8b0d7f389371d1a6a9b2a303821f6e3da7ccee7fa53f6fa5308e73cde57b668915546c17c6ac211d5357e218ff17.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "1.11.3",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40emnapi/runtime@1.11.3#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40emnapi/runtime@1.11.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5f3e13a72922ed7caba5b50ad6347502174075a5f2861638959de778ba1d9a1a6e59fcb63c040de41e3ab00894e2588e5c62e41f2a67fea53e8ef7d64826182c.tgz#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler-wasm32-wasi@2.0.0-rc.21'].dependencies.'@napi-rs/wasm-runtime'",
+     "locator": "snapshots['@solidjs/compiler-wasm32-wasi@2.0.3'].dependencies.'@napi-rs/wasm-runtime'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F81079aa83a227b6c2087ca61d938bcf6616206d8559aad045982f91deb08e392b936fbeb96f69fb59b3466ddd595542bbf3efd03b38b2a11d7fb6683e8fbe7cc.tgz#",
+   "from": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0f133e22e7299a4ccaa52e9df5614c0bc1ca8b0d7f389371d1a6a9b2a303821f6e3da7ccee7fa53f6fa5308e73cde57b668915546c17c6ac211d5357e218ff17.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -1459,227 +1801,227 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler@2.0.0-rc.21'].optionalDependencies.'@solidjs/compiler-darwin-arm64'",
+     "locator": "snapshots['@solidjs/compiler@2.0.3'].optionalDependencies.'@solidjs/compiler-darwin-arm64'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F9e1239a02471f80ad4c5c26d9deb116fba40acee7385377f85e7f623e7410f5d0c630ad034cedfb690dd355bfb7d087f747e71bea027a56378b548596afa389e.tgz#",
+   "from": "pkg:npm/%40solidjs/compiler@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd390936178288047f55b0ec05c544a6c88667afe51ac4c84ba6063ab2b9b4c3d34d79976e9fe83c925bcfe96e411c5886924734ed6c4e2eb2e30838eba08a0fd.tgz#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.21",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/compiler-darwin-arm64@2.0.0-rc.21#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@solidjs/compiler@2.0.0-rc.21'].optionalDependencies.'@solidjs/compiler-darwin-x64'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40solidjs/compiler@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F9e1239a02471f80ad4c5c26d9deb116fba40acee7385377f85e7f623e7410f5d0c630ad034cedfb690dd355bfb7d087f747e71bea027a56378b548596afa389e.tgz#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.21",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/compiler-darwin-x64@2.0.0-rc.21#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@solidjs/compiler@2.0.0-rc.21'].optionalDependencies.'@solidjs/compiler-linux-arm64-gnu'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40solidjs/compiler@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F9e1239a02471f80ad4c5c26d9deb116fba40acee7385377f85e7f623e7410f5d0c630ad034cedfb690dd355bfb7d087f747e71bea027a56378b548596afa389e.tgz#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.21",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu@2.0.0-rc.21#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@solidjs/compiler@2.0.0-rc.21'].optionalDependencies.'@solidjs/compiler-linux-x64-gnu'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40solidjs/compiler@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F9e1239a02471f80ad4c5c26d9deb116fba40acee7385377f85e7f623e7410f5d0c630ad034cedfb690dd355bfb7d087f747e71bea027a56378b548596afa389e.tgz#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.21",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/compiler-linux-x64-gnu@2.0.0-rc.21#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@solidjs/compiler@2.0.0-rc.21'].optionalDependencies.'@solidjs/compiler-wasm32-wasi'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40solidjs/compiler@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F9e1239a02471f80ad4c5c26d9deb116fba40acee7385377f85e7f623e7410f5d0c630ad034cedfb690dd355bfb7d087f747e71bea027a56378b548596afa389e.tgz#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.21",
+   "resolved_version": "2.0.3",
    "scope": "optional",
    "source_kind": "url",
-   "to": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F81079aa83a227b6c2087ca61d938bcf6616206d8559aad045982f91deb08e392b936fbeb96f69fb59b3466ddd595542bbf3efd03b38b2a11d7fb6683e8fbe7cc.tgz#"
+   "to": "pkg:npm/%40solidjs/compiler-darwin-arm64@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5f41d43669eb4036b235d9c9797a6ef7aaad1eac87305005c8e91737d5380c2734b3e331e96df446fc8f2bb4de74c6a8d39a2c01daffc16839c9c202c45751c3.tgz#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler@2.0.0-rc.21'].optionalDependencies.'@solidjs/compiler-win32-x64-msvc'",
+     "locator": "snapshots['@solidjs/compiler@2.0.3'].optionalDependencies.'@solidjs/compiler-darwin-x64'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F9e1239a02471f80ad4c5c26d9deb116fba40acee7385377f85e7f623e7410f5d0c630ad034cedfb690dd355bfb7d087f747e71bea027a56378b548596afa389e.tgz#",
+   "from": "pkg:npm/%40solidjs/compiler@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd390936178288047f55b0ec05c544a6c88667afe51ac4c84ba6063ab2b9b4c3d34d79976e9fe83c925bcfe96e411c5886924734ed6c4e2eb2e30838eba08a0fd.tgz#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.21",
+   "resolved_version": "2.0.3",
    "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/compiler-win32-x64-msvc@2.0.0-rc.21#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40solidjs/compiler-darwin-x64@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F3746f24a94acc41e31c05ebacaa2709cf0b30aa9f16a8ae4cae709a85b6097abb75a2f1c61c994156f7ee82c839b960b5500410e797adb6292e2de752c3f3237.tgz#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)'].dependencies.'@ampproject/remapping'",
+     "locator": "snapshots['@solidjs/compiler@2.0.3'].optionalDependencies.'@solidjs/compiler-linux-arm64-gnu'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)",
+   "from": "pkg:npm/%40solidjs/compiler@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd390936178288047f55b0ec05c544a6c88667afe51ac4c84ba6063ab2b9b4c3d34d79976e9fe83c925bcfe96e411c5886924734ed6c4e2eb2e30838eba08a0fd.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.3",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6715c1feab470d896e71b05f2d1be319716302fd5d2ecff73ef034220536223705d189818f31ef629db9a3b5058b4ec72eb02c4916576ac343ed1d9528c7012f.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@solidjs/compiler@2.0.3'].optionalDependencies.'@solidjs/compiler-linux-x64-gnu'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40solidjs/compiler@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd390936178288047f55b0ec05c544a6c88667afe51ac4c84ba6063ab2b9b4c3d34d79976e9fe83c925bcfe96e411c5886924734ed6c4e2eb2e30838eba08a0fd.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.3",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40solidjs/compiler-linux-x64-gnu@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fc5c269e80a50bb7d2e0beef8963f1b7ae966699b15a3b9178c8fab3e01fa49785172fef85d76bbcaf6c0c8ed2ffbaebe74f5ee513eb3b71cb9abdcc7adf331fa.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@solidjs/compiler@2.0.3'].optionalDependencies.'@solidjs/compiler-wasm32-wasi'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40solidjs/compiler@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd390936178288047f55b0ec05c544a6c88667afe51ac4c84ba6063ab2b9b4c3d34d79976e9fe83c925bcfe96e411c5886924734ed6c4e2eb2e30838eba08a0fd.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.3",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0f133e22e7299a4ccaa52e9df5614c0bc1ca8b0d7f389371d1a6a9b2a303821f6e3da7ccee7fa53f6fa5308e73cde57b668915546c17c6ac211d5357e218ff17.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@solidjs/compiler@2.0.3'].optionalDependencies.'@solidjs/compiler-win32-x64-msvc'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40solidjs/compiler@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd390936178288047f55b0ec05c544a6c88667afe51ac4c84ba6063ab2b9b4c3d34d79976e9fe83c925bcfe96e411c5886924734ed6c4e2eb2e30838eba08a0fd.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.3",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40solidjs/compiler-win32-x64-msvc@2.0.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)'].dependencies.'@ampproject/remapping'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "2.3.0",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40ampproject/remapping@2.3.0#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40ampproject/remapping@2.3.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdf4899b403e0cfe2d3218a1e8afa98a3ce777f4da305849de6e1a71a9905574337c4eb7d68def77ab920600999538df1e157ea7272f15bd2a98374792c2e1863.tgz#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)'].dependencies.'@solidjs/compiler'",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)'].dependencies.'@solidjs/compiler'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.21",
+   "resolved_version": "2.0.3",
    "scope": "runtime",
    "source_kind": "url",
-   "to": "pkg:npm/%40solidjs/compiler@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F9e1239a02471f80ad4c5c26d9deb116fba40acee7385377f85e7f623e7410f5d0c630ad034cedfb690dd355bfb7d087f747e71bea027a56378b548596afa389e.tgz#"
+   "to": "pkg:npm/%40solidjs/compiler@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd390936178288047f55b0ec05c544a6c88667afe51ac4c84ba6063ab2b9b4c3d34d79976e9fe83c925bcfe96e411c5886924734ed6c4e2eb2e30838eba08a0fd.tgz#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)'].dependencies.'@solidjs/web'",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)'].dependencies.'@solidjs/web'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.4",
    "scope": "runtime",
    "source_kind": "url",
-   "to": "pkg:npm/%40solidjs/web@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0021946755c13718879d65b6ef89dafb52597ee221892fc13795ccef6c1528d612a2947f3728d53d1e0efe7bec86d6d894493594a27d775b816970dacfa75d62.tgz#(solid-js@2.0.0-rc.20)"
+   "to": "pkg:npm/%40solidjs/web@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz#(solid-js@2.0.4)"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)'].dependencies.magic-string",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)'].dependencies.magic-string",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "0.30.21",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/magic-string@0.30.21#"
+   "source_kind": "url",
+   "to": "pkg:npm/magic-string@0.30.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fbddd85e1853211728670b1e8abe4c4c828f1b9e49e1e7171cb28cda7cd328345d5e2f5219c37abfe5bef96a33f6ab0796d740de4adbfde88a7c82472c7c4f609.tgz#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)'].dependencies.merge-anything",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)'].dependencies.merge-anything",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "5.1.7",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/merge-anything@5.1.7#"
+   "source_kind": "url",
+   "to": "pkg:npm/merge-anything@5.1.7?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F791b5b39bd4de62c87d2d9100c0a10e08a6ca7fe6a491efd0f3af3f2110fc515f5d1159647f8905dda0a981491093858d458791212120eda5273dddfa7152789.tgz#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)'].dependencies.solid-js",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)'].dependencies.solid-js",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.4",
    "scope": "runtime",
    "source_kind": "url",
-   "to": "pkg:npm/solid-js@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F17168423b2c7ba97a116847d8f609f240182a118222a078d9738a2e2ccd44ba9670fc464a5db6f5f593a5851bbd6f9796ec917451b261105405ec6c87a640ebb.tgz#"
+   "to": "pkg:npm/solid-js@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F45a0550edcd81a040401c31af508324fc51dcce6b21605c9d70d7f7fcbf3edaa1e179b500d9c2b1cb7ccd4f0d322ea6b6fc45d316146670c322825ed5c4517d3.tgz#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)'].dependencies.vite",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)'].dependencies.vite",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -1693,11 +2035,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)'].dependencies.vitefu",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)'].dependencies.vitefu",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -1711,54 +2053,72 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20)'].dependencies.seroval-plugins",
+     "locator": "snapshots['@solidjs/web@2.0.4(solid-js@2.0.4)'].dependencies.csstype",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/web@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0021946755c13718879d65b6ef89dafb52597ee221892fc13795ccef6c1528d612a2947f3728d53d1e0efe7bec86d6d894493594a27d775b816970dacfa75d62.tgz#(solid-js@2.0.0-rc.20)",
+   "from": "pkg:npm/%40solidjs/web@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz#(solid-js@2.0.4)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.7.0",
+   "resolved_version": "3.2.3",
    "scope": "runtime",
    "source_kind": "url",
-   "to": "pkg:npm/seroval-plugins@1.7.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F58ce2b02b7cfb4b66b893bb10b90c1bcdba513001a45c8cd7bf76430e11eb0e72ebd77f99c4c0a7f9070dc04fdd961e886a71ce39fb9ec676db02b814c8d268f.tgz#(seroval@1.7.0)"
+   "to": "pkg:npm/csstype@3.2.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf51c629c632db103c00641fc2b9f43c0cbe3c1ed7fc64a3dd45495bda8aca7e37c566be825e675e6538aaa2cc4735952c50bc2aeb145fc4ffd240a2398a4021.tgz#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20)'].dependencies.seroval",
+     "locator": "snapshots['@solidjs/web@2.0.4(solid-js@2.0.4)'].dependencies.seroval-plugins",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/web@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0021946755c13718879d65b6ef89dafb52597ee221892fc13795ccef6c1528d612a2947f3728d53d1e0efe7bec86d6d894493594a27d775b816970dacfa75d62.tgz#(solid-js@2.0.0-rc.20)",
+   "from": "pkg:npm/%40solidjs/web@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz#(solid-js@2.0.4)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.7.0",
+   "resolved_version": "1.8.1",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/seroval@1.7.0#"
+   "source_kind": "url",
+   "to": "pkg:npm/seroval-plugins@1.8.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe2c2923910d1134a4641d3b368989d2c70877c0475bd0cb82e051ef3c437a2c6f9a45fef6ebad39e44a1e9c26d8eca00141e9dbbe39e1b3ba2162033d218068e.tgz#(seroval@1.8.5)"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20)'].dependencies.solid-js",
+     "locator": "snapshots['@solidjs/web@2.0.4(solid-js@2.0.4)'].dependencies.seroval",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/web@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0021946755c13718879d65b6ef89dafb52597ee221892fc13795ccef6c1528d612a2947f3728d53d1e0efe7bec86d6d894493594a27d775b816970dacfa75d62.tgz#(solid-js@2.0.0-rc.20)",
+   "from": "pkg:npm/%40solidjs/web@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz#(solid-js@2.0.4)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "1.8.5",
    "scope": "runtime",
    "source_kind": "url",
-   "to": "pkg:npm/solid-js@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F17168423b2c7ba97a116847d8f609f240182a118222a078d9738a2e2ccd44ba9670fc464a5db6f5f593a5851bbd6f9796ec917451b261105405ec6c87a640ebb.tgz#"
+   "to": "pkg:npm/seroval@1.8.5?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F8ab41de02f93cc2d6bf42d48efe3bc98fc025b71493c3aaa4410b3fd76a65df0eee0cd9c85e7a89e956365e383f53d218bb59e41ecfa2778344c1d5ea394898c.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@solidjs/web@2.0.4(solid-js@2.0.4)'].dependencies.solid-js",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40solidjs/web@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz#(solid-js@2.0.4)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.4",
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:npm/solid-js@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F45a0550edcd81a040401c31af508324fc51dcce6b21605c9d70d7f7fcbf3edaa1e179b500d9c2b1cb7ccd4f0d322ea6b6fc45d316146670c322825ed5c4517d3.tgz#"
   },
   {
    "condition": null,
@@ -1769,14 +2129,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40tybys/wasm-util@0.10.4#",
+   "from": "pkg:npm/%40tybys/wasm-util@0.10.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5b77388118a0152d13fcc6b8a88605dc60c07390107476f5c8be739c94f566fd58683f4a8adc7ae7ac018efaf5f6a6e2a2c9994fc9560cce4110cca752a5fae4.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "2.9.1",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/tslib@2.9.1#"
+   "source_kind": "url",
+   "to": "pkg:npm/tslib@2.9.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758.tgz#"
   },
   {
    "condition": null,
@@ -1829,8 +2189,8 @@
    "resolution": "resolved",
    "resolved_version": "0.3.31",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40jridgewell/trace-mapping@0.3.31#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40jridgewell/trace-mapping@0.3.31?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf3351f9275048327373c8e869e3fc410a0242bf0db98c76748232b65d507811191c9f6e5ba85e6ecad881bcfc849c1441aa374d608cb667d5f0dbb5b7038b03.tgz#"
   },
   {
    "condition": null,
@@ -2165,14 +2525,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/magic-string@0.30.21#",
+   "from": "pkg:npm/magic-string@0.30.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fbddd85e1853211728670b1e8abe4c4c828f1b9e49e1e7171cb28cda7cd328345d5e2f5219c37abfe5bef96a33f6ab0796d740de4adbfde88a7c82472c7c4f609.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "1.6.0",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4fb8dffb9ce0b191f0349e25bd0eff69ecdbca4d27357fb32555a998703b558b04c7b6bbaabe5183921bb4916a920cdee58dacaeeab545463c43cdfb39dee217.tgz#"
   },
   {
    "condition": null,
@@ -2189,8 +2549,8 @@
    "resolution": "resolved",
    "resolved_version": "1.6.0",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4fb8dffb9ce0b191f0349e25bd0eff69ecdbca4d27357fb32555a998703b558b04c7b6bbaabe5183921bb4916a920cdee58dacaeeab545463c43cdfb39dee217.tgz#"
   },
   {
    "condition": null,
@@ -2201,14 +2561,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/merge-anything@5.1.7#",
+   "from": "pkg:npm/merge-anything@5.1.7?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F791b5b39bd4de62c87d2d9100c0a10e08a6ca7fe6a491efd0f3af3f2110fc515f5d1159647f8905dda0a981491093858d458791212120eda5273dddfa7152789.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "4.1.16",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/is-what@4.1.16#"
+   "source_kind": "url",
+   "to": "pkg:npm/is-what@4.1.16?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F661330128b1b149900d188459cd0e04cce19c4346c4ba1ea4e8eeab19334f1f7a1c9160861ad321eee51ea6828d67ffc32068f05788f8a63c3efb6da545620f8.tgz#"
   },
   {
    "condition": null,
@@ -2219,14 +2579,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/oxlint-tsgolint@7.0.2006#",
+   "from": "pkg:npm/oxlint-tsgolint@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe41dd4b47ef593270f1d40b59051087df8af100b38f52526909b8764e6674d8d0d3e3e257a0a746dcb0242e72e2d5342a09cc3b9c4baf0fd82e162213fe2f2a5.tgz#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "7.0.2006",
    "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint-tsgolint/darwin-arm64@7.0.2006#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40oxlint-tsgolint/darwin-arm64@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fb9cd0c1075d95035b6dd99a8e57dbc79235e4a73f5ee32a787d1a27a1a5566a85fcbdf64b3cb29c974f92e56abded8c337ba699d037441df452ba58d91d0fe7d.tgz#"
   },
   {
    "condition": null,
@@ -2237,14 +2597,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/oxlint-tsgolint@7.0.2006#",
+   "from": "pkg:npm/oxlint-tsgolint@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe41dd4b47ef593270f1d40b59051087df8af100b38f52526909b8764e6674d8d0d3e3e257a0a746dcb0242e72e2d5342a09cc3b9c4baf0fd82e162213fe2f2a5.tgz#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "7.0.2006",
    "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint-tsgolint/darwin-x64@7.0.2006#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40oxlint-tsgolint/darwin-x64@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffb1d7fa5add2dd5302f5c89ff17293382414baa453fb0bb5231f852b9b2f5dadb16d70ae13bfb84b449f9ae4a72bf9a4f40239fb10716458482f19823d467584.tgz#"
   },
   {
    "condition": null,
@@ -2255,14 +2615,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/oxlint-tsgolint@7.0.2006#",
+   "from": "pkg:npm/oxlint-tsgolint@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe41dd4b47ef593270f1d40b59051087df8af100b38f52526909b8764e6674d8d0d3e3e257a0a746dcb0242e72e2d5342a09cc3b9c4baf0fd82e162213fe2f2a5.tgz#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "7.0.2006",
    "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint-tsgolint/linux-arm64@7.0.2006#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40oxlint-tsgolint/linux-arm64@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ff74bfb1d7f26e789075e7e43a63344375f056fbc7024c4447bfc238b7512c807fda5332fedadea67770fa0b56221c233c4f2e691c61922cd63d47dd9da06d52c.tgz#"
   },
   {
    "condition": null,
@@ -2273,14 +2633,14 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/oxlint-tsgolint@7.0.2006#",
+   "from": "pkg:npm/oxlint-tsgolint@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe41dd4b47ef593270f1d40b59051087df8af100b38f52526909b8764e6674d8d0d3e3e257a0a746dcb0242e72e2d5342a09cc3b9c4baf0fd82e162213fe2f2a5.tgz#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
    "resolved_version": "7.0.2006",
    "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint-tsgolint/linux-x64@7.0.2006#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40oxlint-tsgolint/linux-x64@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffe4d30b04a87880e5d581258ba577755e72fe9b2212826acc69868fda164be1f3bd10a31df732e4e42941962159bf9e3031c3b5b8a6ed5afd77dade3c2e2ae3d.tgz#"
   },
   {
    "condition": null,
@@ -2291,7 +2651,7 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/oxlint-tsgolint@7.0.2006#",
+   "from": "pkg:npm/oxlint-tsgolint@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe41dd4b47ef593270f1d40b59051087df8af100b38f52526909b8764e6674d8d0d3e3e257a0a746dcb0242e72e2d5342a09cc3b9c4baf0fd82e162213fe2f2a5.tgz#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
@@ -2309,7 +2669,7 @@
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/oxlint-tsgolint@7.0.2006#",
+   "from": "pkg:npm/oxlint-tsgolint@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe41dd4b47ef593270f1d40b59051087df8af100b38f52526909b8764e6674d8d0d3e3e257a0a746dcb0242e72e2d5342a09cc3b9c4baf0fd82e162213fe2f2a5.tgz#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
@@ -2675,8 +3035,8 @@
    "resolution": "resolved",
    "resolved_version": "7.0.2006",
    "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/oxlint-tsgolint@7.0.2006#"
+   "source_kind": "url",
+   "to": "pkg:npm/oxlint-tsgolint@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe41dd4b47ef593270f1d40b59051087df8af100b38f52526909b8764e6674d8d0d3e3e257a0a746dcb0242e72e2d5342a09cc3b9c4baf0fd82e162213fe2f2a5.tgz#"
   },
   {
    "condition": null,
@@ -3331,90 +3691,72 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['seroval-plugins@1.7.0(seroval@1.7.0)'].dependencies.seroval",
+     "locator": "snapshots['seroval-plugins@1.8.1(seroval@1.8.5)'].dependencies.seroval",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/seroval-plugins@1.7.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F58ce2b02b7cfb4b66b893bb10b90c1bcdba513001a45c8cd7bf76430e11eb0e72ebd77f99c4c0a7f9070dc04fdd961e886a71ce39fb9ec676db02b814c8d268f.tgz#(seroval@1.7.0)",
+   "from": "pkg:npm/seroval-plugins@1.8.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe2c2923910d1134a4641d3b368989d2c70877c0475bd0cb82e051ef3c437a2c6f9a45fef6ebad39e44a1e9c26d8eca00141e9dbbe39e1b3ba2162033d218068e.tgz#(seroval@1.8.5)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.7.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/seroval@1.7.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots[solid-js@2.0.0-rc.20].dependencies.'@solidjs/signals'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/solid-js@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F17168423b2c7ba97a116847d8f609f240182a118222a078d9738a2e2ccd44ba9670fc464a5db6f5f593a5851bbd6f9796ec917451b261105405ec6c87a640ebb.tgz#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.21",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/signals@2.0.0-rc.21#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots[solid-js@2.0.0-rc.20].dependencies.csstype",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/solid-js@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F17168423b2c7ba97a116847d8f609f240182a118222a078d9738a2e2ccd44ba9670fc464a5db6f5f593a5851bbd6f9796ec917451b261105405ec6c87a640ebb.tgz#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.2.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/csstype@3.2.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots[solid-js@2.0.0-rc.20].dependencies.seroval-plugins",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/solid-js@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F17168423b2c7ba97a116847d8f609f240182a118222a078d9738a2e2ccd44ba9670fc464a5db6f5f593a5851bbd6f9796ec917451b261105405ec6c87a640ebb.tgz#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.7.0",
+   "resolved_version": "1.8.5",
    "scope": "runtime",
    "source_kind": "url",
-   "to": "pkg:npm/seroval-plugins@1.7.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F58ce2b02b7cfb4b66b893bb10b90c1bcdba513001a45c8cd7bf76430e11eb0e72ebd77f99c4c0a7f9070dc04fdd961e886a71ce39fb9ec676db02b814c8d268f.tgz#(seroval@1.7.0)"
+   "to": "pkg:npm/seroval@1.8.5?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F8ab41de02f93cc2d6bf42d48efe3bc98fc025b71493c3aaa4410b3fd76a65df0eee0cd9c85e7a89e956365e383f53d218bb59e41ecfa2778344c1d5ea394898c.tgz#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots[solid-js@2.0.0-rc.20].dependencies.seroval",
+     "locator": "snapshots[solid-js@2.0.4].dependencies.'@solidjs/signals'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/solid-js@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F17168423b2c7ba97a116847d8f609f240182a118222a078d9738a2e2ccd44ba9670fc464a5db6f5f593a5851bbd6f9796ec917451b261105405ec6c87a640ebb.tgz#",
+   "from": "pkg:npm/solid-js@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F45a0550edcd81a040401c31af508324fc51dcce6b21605c9d70d7f7fcbf3edaa1e179b500d9c2b1cb7ccd4f0d322ea6b6fc45d316146670c322825ed5c4517d3.tgz#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.7.0",
+   "resolved_version": "2.0.4",
    "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/seroval@1.7.0#"
+   "source_kind": "url",
+   "to": "pkg:npm/%40solidjs/signals@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F53f6740ceb2824ed7c5acc3fe69892ac986d8fce6730e383fe5767f193fe08203945572ee060e178d4ce102399c31092fa5ec1548cc86a44e8242f7543a94c5d.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[solid-js@2.0.4].dependencies.seroval-plugins",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/solid-js@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F45a0550edcd81a040401c31af508324fc51dcce6b21605c9d70d7f7fcbf3edaa1e179b500d9c2b1cb7ccd4f0d322ea6b6fc45d316146670c322825ed5c4517d3.tgz#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.8.1",
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:npm/seroval-plugins@1.8.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe2c2923910d1134a4641d3b368989d2c70877c0475bd0cb82e051ef3c437a2c6f9a45fef6ebad39e44a1e9c26d8eca00141e9dbbe39e1b3ba2162033d218068e.tgz#(seroval@1.8.5)"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[solid-js@2.0.4].dependencies.seroval",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/solid-js@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F45a0550edcd81a040401c31af508324fc51dcce6b21605c9d70d7f7fcbf3edaa1e179b500d9c2b1cb7ccd4f0d322ea6b6fc45d316146670c322825ed5c4517d3.tgz#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.8.5",
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:npm/seroval@1.8.5?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F8ab41de02f93cc2d6bf42d48efe3bc98fc025b71493c3aaa4410b3fd76a65df0eee0cd9c85e7a89e956365e383f53d218bb59e41ecfa2778344c1d5ea394898c.tgz#"
   },
   {
    "condition": null,
@@ -3941,7 +4283,11 @@
  ],
  "inputs": [
   {
-   "blob": "dd17f3163eec92e800efbb9b23e48257bb75ead2",
+   "blob": "af84751dd3221af062cb4aa46564e1c88c137a5b",
+   "path": ".github/tools.lock.json"
+  },
+  {
+   "blob": "80565c68f67f0e948a7c5be258f1b69cb28a8676",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -3953,11 +4299,11 @@
    "path": "Makefile"
   },
   {
-   "blob": "ff73636aa96cf6893e8d4e8418e19575faae26d9",
+   "blob": "de31ba5a5d1d7eaefe5f62e0acb71b44286ef0e1",
    "path": "package.json"
   },
   {
-   "blob": "5ee5b6766ce6ca33880bebdbb340eaab1aacce05",
+   "blob": "69237bd701f1a3bd7efa3f059040bf0ef5aeb79f",
    "path": "pnpm-lock.yaml"
   },
   {
@@ -3969,8 +4315,177 @@
    "path": "scripts/check-demo-coverage.mjs"
   }
  ],
- "inputs_fingerprint": "f73a273d63ed13590afc7f2c6b90a80762624807eede22728a28ee3d58335d7b",
+ "inputs_fingerprint": "a065d433caf3dfce70e0e69ca61c40655ec85c828e35c1d925c2b66752ff4fb6",
  "instances": [
+  {
+   "commit": null,
+   "component": "pkg:apk/bash",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/bash#",
+   "purl": "pkg:apk/bash",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/curl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/curl#",
+   "purl": "pkg:apk/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/make",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/make#",
+   "purl": "pkg:apk/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/tar",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/tar#",
+   "purl": "pkg:apk/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/xz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/xz#",
+   "purl": "pkg:apk/xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
+   "component": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=git;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/git-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.56.0"
+  },
+  {
+   "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
+   "component": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=git;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aeee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aeee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/git-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.56.0"
+  },
+  {
+   "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
+   "component": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=git;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/git-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.56.0"
+  },
+  {
+   "commit": "0d7ecf8ade21af425f7a2c76b8edf74433f75d33",
+   "component": "pkg:artifact/node-26.14.0-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=node;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/node-26.14.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A61d96a9cac6394dec1eb9e0e2494231419e1359ebbb1e1ed225b5cfcc06e49df&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fnode-build%2Freleases%2Fdownload%2Frelease-0d7ecf8ade21af425f7a2c76b8edf74433f75d33%2Fnode-26.14.0-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/node-26.14.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A61d96a9cac6394dec1eb9e0e2494231419e1359ebbb1e1ed225b5cfcc06e49df&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fnode-build%2Freleases%2Fdownload%2Frelease-0d7ecf8ade21af425f7a2c76b8edf74433f75d33%2Fnode-26.14.0-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/node-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "26.14.0"
+  },
+  {
+   "commit": "0d7ecf8ade21af425f7a2c76b8edf74433f75d33",
+   "component": "pkg:artifact/node-26.14.0-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=node;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/node-26.14.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A808cd0c86b101c4254fb1859a2d1222f1ad5a9b406e80cc49e68a7a5e764731a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fnode-build%2Freleases%2Fdownload%2Frelease-0d7ecf8ade21af425f7a2c76b8edf74433f75d33%2Fnode-26.14.0-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/node-26.14.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A808cd0c86b101c4254fb1859a2d1222f1ad5a9b406e80cc49e68a7a5e764731a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fnode-build%2Freleases%2Fdownload%2Frelease-0d7ecf8ade21af425f7a2c76b8edf74433f75d33%2Fnode-26.14.0-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/node-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "26.14.0"
+  },
+  {
+   "commit": "0d7ecf8ade21af425f7a2c76b8edf74433f75d33",
+   "component": "pkg:artifact/node-26.14.0-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=node;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/node-26.14.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Ac05f4617182ab56c699da60e8c633d75427ab73fe9f1c2ad7c1b0a06f05c8537&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fnode-build%2Freleases%2Fdownload%2Frelease-0d7ecf8ade21af425f7a2c76b8edf74433f75d33%2Fnode-26.14.0-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/node-26.14.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Ac05f4617182ab56c699da60e8c633d75427ab73fe9f1c2ad7c1b0a06f05c8537&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fnode-build%2Freleases%2Fdownload%2Frelease-0d7ecf8ade21af425f7a2c76b8edf74433f75d33%2Fnode-26.14.0-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/node-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "26.14.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/apk",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/apk#workflow",
+   "purl": "pkg:command/apk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/buildlib",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/buildlib#workflow",
+   "purl": "pkg:command/buildlib",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
   {
    "commit": null,
    "component": "pkg:command/echo",
@@ -3990,6 +4505,19 @@
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/git#makefile",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/git#workflow",
    "purl": "pkg:command/git",
    "registry_url": null,
    "repository_url": null,
@@ -4115,6 +4643,19 @@
    "version": null
   },
   {
+   "commit": null,
+   "component": "pkg:docker/alpine?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#",
+   "purl": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": "3.24.2"
+  },
+  {
    "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
    "component": "pkg:github/actions/checkout",
    "context": "",
@@ -4142,66 +4683,66 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40ampproject/remapping",
+   "component": "pkg:npm/%40ampproject/remapping?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdf4899b403e0cfe2d3218a1e8afa98a3ce777f4da305849de6e1a71a9905574337c4eb7d68def77ab920600999538df1e157ea7272f15bd2a98374792c2e1863.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40ampproject/remapping@2.3.0#",
-   "purl": "pkg:npm/%40ampproject/remapping@2.3.0",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40ampproject/remapping@2.3.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdf4899b403e0cfe2d3218a1e8afa98a3ce777f4da305849de6e1a71a9905574337c4eb7d68def77ab920600999538df1e157ea7272f15bd2a98374792c2e1863.tgz#",
+   "purl": "pkg:npm/%40ampproject/remapping@2.3.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fdf4899b403e0cfe2d3218a1e8afa98a3ce777f4da305849de6e1a71a9905574337c4eb7d68def77ab920600999538df1e157ea7272f15bd2a98374792c2e1863.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "2.3.0"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40emnapi/core",
+   "component": "pkg:npm/%40emnapi/core?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fccba52e5ab2311bee5abc8d82eadfb37a5ca684e350c87b1958d6b17fcf8fed225df0a35dd2aa6dbc7d1c9f22c2990fe359f263394682a4a56feb05cba84994a.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40emnapi/core@1.11.3#",
-   "purl": "pkg:npm/%40emnapi/core@1.11.3",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40emnapi/core@1.11.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fccba52e5ab2311bee5abc8d82eadfb37a5ca684e350c87b1958d6b17fcf8fed225df0a35dd2aa6dbc7d1c9f22c2990fe359f263394682a4a56feb05cba84994a.tgz#",
+   "purl": "pkg:npm/%40emnapi/core@1.11.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fccba52e5ab2311bee5abc8d82eadfb37a5ca684e350c87b1958d6b17fcf8fed225df0a35dd2aa6dbc7d1c9f22c2990fe359f263394682a4a56feb05cba84994a.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "1.11.3"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40emnapi/runtime",
+   "component": "pkg:npm/%40emnapi/runtime?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5f3e13a72922ed7caba5b50ad6347502174075a5f2861638959de778ba1d9a1a6e59fcb63c040de41e3ab00894e2588e5c62e41f2a67fea53e8ef7d64826182c.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40emnapi/runtime@1.11.3#",
-   "purl": "pkg:npm/%40emnapi/runtime@1.11.3",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40emnapi/runtime@1.11.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5f3e13a72922ed7caba5b50ad6347502174075a5f2861638959de778ba1d9a1a6e59fcb63c040de41e3ab00894e2588e5c62e41f2a67fea53e8ef7d64826182c.tgz#",
+   "purl": "pkg:npm/%40emnapi/runtime@1.11.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5f3e13a72922ed7caba5b50ad6347502174075a5f2861638959de778ba1d9a1a6e59fcb63c040de41e3ab00894e2588e5c62e41f2a67fea53e8ef7d64826182c.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "1.11.3"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40emnapi/wasi-threads",
+   "component": "pkg:npm/%40emnapi/wasi-threads?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F10b1017bc3ec2efbc9e9032bd332edf1f7ef3875bf75cd66dc213334c83b68952fddb31aa03b70d935f20c0c24601baba31c6e1c4c214532c949ee6cc9ae78ee.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40emnapi/wasi-threads@1.2.3#",
-   "purl": "pkg:npm/%40emnapi/wasi-threads@1.2.3",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40emnapi/wasi-threads@1.2.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F10b1017bc3ec2efbc9e9032bd332edf1f7ef3875bf75cd66dc213334c83b68952fddb31aa03b70d935f20c0c24601baba31c6e1c4c214532c949ee6cc9ae78ee.tgz#",
+   "purl": "pkg:npm/%40emnapi/wasi-threads@1.2.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F10b1017bc3ec2efbc9e9032bd332edf1f7ef3875bf75cd66dc213334c83b68952fddb31aa03b70d935f20c0c24601baba31c6e1c4c214532c949ee6cc9ae78ee.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "1.2.3"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40jridgewell/gen-mapping",
+   "component": "pkg:npm/%40jridgewell/gen-mapping?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fda492dffb9e227a32010fc45d1b61d43a7ad65a03e7d0bc370b29c921cb5c8840ecdaa0a8c10634a3eb7fda2d58d8137aa146de5dbccfae5327c283a50a0816c.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40jridgewell/gen-mapping@0.3.13#",
-   "purl": "pkg:npm/%40jridgewell/gen-mapping@0.3.13",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40jridgewell/gen-mapping@0.3.13?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fda492dffb9e227a32010fc45d1b61d43a7ad65a03e7d0bc370b29c921cb5c8840ecdaa0a8c10634a3eb7fda2d58d8137aa146de5dbccfae5327c283a50a0816c.tgz#",
+   "purl": "pkg:npm/%40jridgewell/gen-mapping@0.3.13?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fda492dffb9e227a32010fc45d1b61d43a7ad65a03e7d0bc370b29c921cb5c8840ecdaa0a8c10634a3eb7fda2d58d8137aa146de5dbccfae5327c283a50a0816c.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "0.3.13"
   },
@@ -4220,27 +4761,27 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40jridgewell/sourcemap-codec",
+   "component": "pkg:npm/%40jridgewell/sourcemap-codec?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4fb8dffb9ce0b191f0349e25bd0eff69ecdbca4d27357fb32555a998703b558b04c7b6bbaabe5183921bb4916a920cdee58dacaeeab545463c43cdfb39dee217.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0#",
-   "purl": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4fb8dffb9ce0b191f0349e25bd0eff69ecdbca4d27357fb32555a998703b558b04c7b6bbaabe5183921bb4916a920cdee58dacaeeab545463c43cdfb39dee217.tgz#",
+   "purl": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F4fb8dffb9ce0b191f0349e25bd0eff69ecdbca4d27357fb32555a998703b558b04c7b6bbaabe5183921bb4916a920cdee58dacaeeab545463c43cdfb39dee217.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "1.6.0"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40jridgewell/trace-mapping",
+   "component": "pkg:npm/%40jridgewell/trace-mapping?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf3351f9275048327373c8e869e3fc410a0242bf0db98c76748232b65d507811191c9f6e5ba85e6ecad881bcfc849c1441aa374d608cb667d5f0dbb5b7038b03.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40jridgewell/trace-mapping@0.3.31#",
-   "purl": "pkg:npm/%40jridgewell/trace-mapping@0.3.31",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40jridgewell/trace-mapping@0.3.31?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf3351f9275048327373c8e869e3fc410a0242bf0db98c76748232b65d507811191c9f6e5ba85e6ecad881bcfc849c1441aa374d608cb667d5f0dbb5b7038b03.tgz#",
+   "purl": "pkg:npm/%40jridgewell/trace-mapping@0.3.31?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf3351f9275048327373c8e869e3fc410a0242bf0db98c76748232b65d507811191c9f6e5ba85e6ecad881bcfc849c1441aa374d608cb667d5f0dbb5b7038b03.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "0.3.31"
   },
@@ -4285,53 +4826,53 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40oxlint-tsgolint/darwin-arm64",
+   "component": "pkg:npm/%40oxlint-tsgolint/darwin-arm64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fb9cd0c1075d95035b6dd99a8e57dbc79235e4a73f5ee32a787d1a27a1a5566a85fcbdf64b3cb29c974f92e56abded8c337ba699d037441df452ba58d91d0fe7d.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint-tsgolint/darwin-arm64@7.0.2006#",
-   "purl": "pkg:npm/%40oxlint-tsgolint/darwin-arm64@7.0.2006",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40oxlint-tsgolint/darwin-arm64@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fb9cd0c1075d95035b6dd99a8e57dbc79235e4a73f5ee32a787d1a27a1a5566a85fcbdf64b3cb29c974f92e56abded8c337ba699d037441df452ba58d91d0fe7d.tgz#",
+   "purl": "pkg:npm/%40oxlint-tsgolint/darwin-arm64@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fb9cd0c1075d95035b6dd99a8e57dbc79235e4a73f5ee32a787d1a27a1a5566a85fcbdf64b3cb29c974f92e56abded8c337ba699d037441df452ba58d91d0fe7d.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "7.0.2006"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40oxlint-tsgolint/darwin-x64",
+   "component": "pkg:npm/%40oxlint-tsgolint/darwin-x64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffb1d7fa5add2dd5302f5c89ff17293382414baa453fb0bb5231f852b9b2f5dadb16d70ae13bfb84b449f9ae4a72bf9a4f40239fb10716458482f19823d467584.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint-tsgolint/darwin-x64@7.0.2006#",
-   "purl": "pkg:npm/%40oxlint-tsgolint/darwin-x64@7.0.2006",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40oxlint-tsgolint/darwin-x64@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffb1d7fa5add2dd5302f5c89ff17293382414baa453fb0bb5231f852b9b2f5dadb16d70ae13bfb84b449f9ae4a72bf9a4f40239fb10716458482f19823d467584.tgz#",
+   "purl": "pkg:npm/%40oxlint-tsgolint/darwin-x64@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffb1d7fa5add2dd5302f5c89ff17293382414baa453fb0bb5231f852b9b2f5dadb16d70ae13bfb84b449f9ae4a72bf9a4f40239fb10716458482f19823d467584.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "7.0.2006"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40oxlint-tsgolint/linux-arm64",
+   "component": "pkg:npm/%40oxlint-tsgolint/linux-arm64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ff74bfb1d7f26e789075e7e43a63344375f056fbc7024c4447bfc238b7512c807fda5332fedadea67770fa0b56221c233c4f2e691c61922cd63d47dd9da06d52c.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint-tsgolint/linux-arm64@7.0.2006#",
-   "purl": "pkg:npm/%40oxlint-tsgolint/linux-arm64@7.0.2006",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40oxlint-tsgolint/linux-arm64@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ff74bfb1d7f26e789075e7e43a63344375f056fbc7024c4447bfc238b7512c807fda5332fedadea67770fa0b56221c233c4f2e691c61922cd63d47dd9da06d52c.tgz#",
+   "purl": "pkg:npm/%40oxlint-tsgolint/linux-arm64@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ff74bfb1d7f26e789075e7e43a63344375f056fbc7024c4447bfc238b7512c807fda5332fedadea67770fa0b56221c233c4f2e691c61922cd63d47dd9da06d52c.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "7.0.2006"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40oxlint-tsgolint/linux-x64",
+   "component": "pkg:npm/%40oxlint-tsgolint/linux-x64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffe4d30b04a87880e5d581258ba577755e72fe9b2212826acc69868fda164be1f3bd10a31df732e4e42941962159bf9e3031c3b5b8a6ed5afd77dade3c2e2ae3d.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint-tsgolint/linux-x64@7.0.2006#",
-   "purl": "pkg:npm/%40oxlint-tsgolint/linux-x64@7.0.2006",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40oxlint-tsgolint/linux-x64@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffe4d30b04a87880e5d581258ba577755e72fe9b2212826acc69868fda164be1f3bd10a31df732e4e42941962159bf9e3031c3b5b8a6ed5afd77dade3c2e2ae3d.tgz#",
+   "purl": "pkg:npm/%40oxlint-tsgolint/linux-x64@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffe4d30b04a87880e5d581258ba577755e72fe9b2212826acc69868fda164be1f3bd10a31df732e4e42941962159bf9e3031c3b5b8a6ed5afd77dade3c2e2ae3d.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "7.0.2006"
   },
@@ -5026,159 +5567,159 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40solidjs/compiler-darwin-arm64",
+   "component": "pkg:npm/%40solidjs/compiler-darwin-arm64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5f41d43669eb4036b235d9c9797a6ef7aaad1eac87305005c8e91737d5380c2734b3e331e96df446fc8f2bb4de74c6a8d39a2c01daffc16839c9c202c45751c3.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler-darwin-arm64@2.0.0-rc.21#",
-   "purl": "pkg:npm/%40solidjs/compiler-darwin-arm64@2.0.0-rc.21",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "2.0.0-rc.21"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40solidjs/compiler-darwin-x64",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler-darwin-x64@2.0.0-rc.21#",
-   "purl": "pkg:npm/%40solidjs/compiler-darwin-x64@2.0.0-rc.21",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "2.0.0-rc.21"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu@2.0.0-rc.21#",
-   "purl": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu@2.0.0-rc.21",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "2.0.0-rc.21"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40solidjs/compiler-linux-x64-gnu",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler-linux-x64-gnu@2.0.0-rc.21#",
-   "purl": "pkg:npm/%40solidjs/compiler-linux-x64-gnu@2.0.0-rc.21",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "2.0.0-rc.21"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40solidjs/compiler-wasm32-wasi?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F81079aa83a227b6c2087ca61d938bcf6616206d8559aad045982f91deb08e392b936fbeb96f69fb59b3466ddd595542bbf3efd03b38b2a11d7fb6683e8fbe7cc.tgz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F81079aa83a227b6c2087ca61d938bcf6616206d8559aad045982f91deb08e392b936fbeb96f69fb59b3466ddd595542bbf3efd03b38b2a11d7fb6683e8fbe7cc.tgz#",
-   "purl": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F81079aa83a227b6c2087ca61d938bcf6616206d8559aad045982f91deb08e392b936fbeb96f69fb59b3466ddd595542bbf3efd03b38b2a11d7fb6683e8fbe7cc.tgz",
+   "id": "pkg:npm/%40solidjs/compiler-darwin-arm64@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5f41d43669eb4036b235d9c9797a6ef7aaad1eac87305005c8e91737d5380c2734b3e331e96df446fc8f2bb4de74c6a8d39a2c01daffc16839c9c202c45751c3.tgz#",
+   "purl": "pkg:npm/%40solidjs/compiler-darwin-arm64@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5f41d43669eb4036b235d9c9797a6ef7aaad1eac87305005c8e91737d5380c2734b3e331e96df446fc8f2bb4de74c6a8d39a2c01daffc16839c9c202c45751c3.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "2.0.0-rc.21"
+   "version": "2.0.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40solidjs/compiler-darwin-x64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F3746f24a94acc41e31c05ebacaa2709cf0b30aa9f16a8ae4cae709a85b6097abb75a2f1c61c994156f7ee82c839b960b5500410e797adb6292e2de752c3f3237.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40solidjs/compiler-darwin-x64@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F3746f24a94acc41e31c05ebacaa2709cf0b30aa9f16a8ae4cae709a85b6097abb75a2f1c61c994156f7ee82c839b960b5500410e797adb6292e2de752c3f3237.tgz#",
+   "purl": "pkg:npm/%40solidjs/compiler-darwin-x64@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F3746f24a94acc41e31c05ebacaa2709cf0b30aa9f16a8ae4cae709a85b6097abb75a2f1c61c994156f7ee82c839b960b5500410e797adb6292e2de752c3f3237.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.0.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6715c1feab470d896e71b05f2d1be319716302fd5d2ecff73ef034220536223705d189818f31ef629db9a3b5058b4ec72eb02c4916576ac343ed1d9528c7012f.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6715c1feab470d896e71b05f2d1be319716302fd5d2ecff73ef034220536223705d189818f31ef629db9a3b5058b4ec72eb02c4916576ac343ed1d9528c7012f.tgz#",
+   "purl": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6715c1feab470d896e71b05f2d1be319716302fd5d2ecff73ef034220536223705d189818f31ef629db9a3b5058b4ec72eb02c4916576ac343ed1d9528c7012f.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.0.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40solidjs/compiler-linux-x64-gnu?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fc5c269e80a50bb7d2e0beef8963f1b7ae966699b15a3b9178c8fab3e01fa49785172fef85d76bbcaf6c0c8ed2ffbaebe74f5ee513eb3b71cb9abdcc7adf331fa.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40solidjs/compiler-linux-x64-gnu@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fc5c269e80a50bb7d2e0beef8963f1b7ae966699b15a3b9178c8fab3e01fa49785172fef85d76bbcaf6c0c8ed2ffbaebe74f5ee513eb3b71cb9abdcc7adf331fa.tgz#",
+   "purl": "pkg:npm/%40solidjs/compiler-linux-x64-gnu@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fc5c269e80a50bb7d2e0beef8963f1b7ae966699b15a3b9178c8fab3e01fa49785172fef85d76bbcaf6c0c8ed2ffbaebe74f5ee513eb3b71cb9abdcc7adf331fa.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.0.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40solidjs/compiler-wasm32-wasi?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0f133e22e7299a4ccaa52e9df5614c0bc1ca8b0d7f389371d1a6a9b2a303821f6e3da7ccee7fa53f6fa5308e73cde57b668915546c17c6ac211d5357e218ff17.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0f133e22e7299a4ccaa52e9df5614c0bc1ca8b0d7f389371d1a6a9b2a303821f6e3da7ccee7fa53f6fa5308e73cde57b668915546c17c6ac211d5357e218ff17.tgz#",
+   "purl": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0f133e22e7299a4ccaa52e9df5614c0bc1ca8b0d7f389371d1a6a9b2a303821f6e3da7ccee7fa53f6fa5308e73cde57b668915546c17c6ac211d5357e218ff17.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.0.3"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/compiler-win32-x64-msvc",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler-win32-x64-msvc@2.0.0-rc.21#",
-   "purl": "pkg:npm/%40solidjs/compiler-win32-x64-msvc@2.0.0-rc.21",
+   "id": "pkg:npm/%40solidjs/compiler-win32-x64-msvc@2.0.3#",
+   "purl": "pkg:npm/%40solidjs/compiler-win32-x64-msvc@2.0.3",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0-rc.21"
+   "version": "2.0.3"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40solidjs/compiler?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F9e1239a02471f80ad4c5c26d9deb116fba40acee7385377f85e7f623e7410f5d0c630ad034cedfb690dd355bfb7d087f747e71bea027a56378b548596afa389e.tgz",
+   "component": "pkg:npm/%40solidjs/compiler?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd390936178288047f55b0ec05c544a6c88667afe51ac4c84ba6063ab2b9b4c3d34d79976e9fe83c925bcfe96e411c5886924734ed6c4e2eb2e30838eba08a0fd.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F9e1239a02471f80ad4c5c26d9deb116fba40acee7385377f85e7f623e7410f5d0c630ad034cedfb690dd355bfb7d087f747e71bea027a56378b548596afa389e.tgz#",
-   "purl": "pkg:npm/%40solidjs/compiler@2.0.0-rc.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F9e1239a02471f80ad4c5c26d9deb116fba40acee7385377f85e7f623e7410f5d0c630ad034cedfb690dd355bfb7d087f747e71bea027a56378b548596afa389e.tgz",
+   "id": "pkg:npm/%40solidjs/compiler@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd390936178288047f55b0ec05c544a6c88667afe51ac4c84ba6063ab2b9b4c3d34d79976e9fe83c925bcfe96e411c5886924734ed6c4e2eb2e30838eba08a0fd.tgz#",
+   "purl": "pkg:npm/%40solidjs/compiler@2.0.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd390936178288047f55b0ec05c544a6c88667afe51ac4c84ba6063ab2b9b4c3d34d79976e9fe83c925bcfe96e411c5886924734ed6c4e2eb2e30838eba08a0fd.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "2.0.0-rc.21"
+   "version": "2.0.3"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40solidjs/signals",
+   "component": "pkg:npm/%40solidjs/signals?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F53f6740ceb2824ed7c5acc3fe69892ac986d8fce6730e383fe5767f193fe08203945572ee060e178d4ce102399c31092fa5ec1548cc86a44e8242f7543a94c5d.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/signals@2.0.0-rc.21#",
-   "purl": "pkg:npm/%40solidjs/signals@2.0.0-rc.21",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40solidjs/signals@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F53f6740ceb2824ed7c5acc3fe69892ac986d8fce6730e383fe5767f193fe08203945572ee060e178d4ce102399c31092fa5ec1548cc86a44e8242f7543a94c5d.tgz#",
+   "purl": "pkg:npm/%40solidjs/signals@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F53f6740ceb2824ed7c5acc3fe69892ac986d8fce6730e383fe5767f193fe08203945572ee060e178d4ce102399c31092fa5ec1548cc86a44e8242f7543a94c5d.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
-   "version": "2.0.0-rc.21"
+   "version": "2.0.4"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40solidjs/vite-plugin?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz",
+   "component": "pkg:npm/%40solidjs/vite-plugin?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz#",
-   "purl": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz",
+   "id": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz#",
+   "purl": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "3.0.0-next.57"
+   "version": "3.0.1"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40solidjs/vite-plugin?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz",
-   "context": "(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)",
+   "component": "pkg:npm/%40solidjs/vite-plugin?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz",
+   "context": "(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8)",
-   "purl": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf4e42b97c6d1d44987ca070f0f8ab2295e48d29aa7af522ca06ea20cc4299cf99096e31d9dfb5cc7c3b9ddf7c35d42c3405085c98abdc698cee7ddffe3d2366.tgz",
+   "id": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz#(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.3.8)",
+   "purl": "pkg:npm/%40solidjs/vite-plugin@3.0.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F772454e0b25787310482d177d80b54763a9a52e31561354b42f858953e8771806f7f5d3221598a816f5c838d9be580f1925e8180027da343a3527032dea29bf4.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "3.0.0-next.57"
+   "version": "3.0.1"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40solidjs/web?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0021946755c13718879d65b6ef89dafb52597ee221892fc13795ccef6c1528d612a2947f3728d53d1e0efe7bec86d6d894493594a27d775b816970dacfa75d62.tgz",
+   "component": "pkg:npm/%40solidjs/web?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/web@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0021946755c13718879d65b6ef89dafb52597ee221892fc13795ccef6c1528d612a2947f3728d53d1e0efe7bec86d6d894493594a27d775b816970dacfa75d62.tgz#",
-   "purl": "pkg:npm/%40solidjs/web@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0021946755c13718879d65b6ef89dafb52597ee221892fc13795ccef6c1528d612a2947f3728d53d1e0efe7bec86d6d894493594a27d775b816970dacfa75d62.tgz",
+   "id": "pkg:npm/%40solidjs/web@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz#",
+   "purl": "pkg:npm/%40solidjs/web@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.4"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40solidjs/web?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0021946755c13718879d65b6ef89dafb52597ee221892fc13795ccef6c1528d612a2947f3728d53d1e0efe7bec86d6d894493594a27d775b816970dacfa75d62.tgz",
-   "context": "(solid-js@2.0.0-rc.20)",
+   "component": "pkg:npm/%40solidjs/web?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz",
+   "context": "(solid-js@2.0.4)",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/web@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0021946755c13718879d65b6ef89dafb52597ee221892fc13795ccef6c1528d612a2947f3728d53d1e0efe7bec86d6d894493594a27d775b816970dacfa75d62.tgz#(solid-js@2.0.0-rc.20)",
-   "purl": "pkg:npm/%40solidjs/web@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F0021946755c13718879d65b6ef89dafb52597ee221892fc13795ccef6c1528d612a2947f3728d53d1e0efe7bec86d6d894493594a27d775b816970dacfa75d62.tgz",
+   "id": "pkg:npm/%40solidjs/web@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz#(solid-js@2.0.4)",
+   "purl": "pkg:npm/%40solidjs/web@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F13b6c49c8ffecf92e3f1fb6189b31bb9df335db767e5f734fd02690b892bbb19952308ff172ae4822315a9f06620b8da62d2970f740d11908ac935776a06c7e4.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.4"
   },
   {
    "commit": null,
@@ -5260,14 +5801,14 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40tybys/wasm-util",
+   "component": "pkg:npm/%40tybys/wasm-util?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5b77388118a0152d13fcc6b8a88605dc60c07390107476f5c8be739c94f566fd58683f4a8adc7ae7ac018efaf5f6a6e2a2c9994fc9560cce4110cca752a5fae4.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40tybys/wasm-util@0.10.4#",
-   "purl": "pkg:npm/%40tybys/wasm-util@0.10.4",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/%40tybys/wasm-util@0.10.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5b77388118a0152d13fcc6b8a88605dc60c07390107476f5c8be739c94f566fd58683f4a8adc7ae7ac018efaf5f6a6e2a2c9994fc9560cce4110cca752a5fae4.tgz#",
+   "purl": "pkg:npm/%40tybys/wasm-util@0.10.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F5b77388118a0152d13fcc6b8a88605dc60c07390107476f5c8be739c94f566fd58683f4a8adc7ae7ac018efaf5f6a6e2a2c9994fc9560cce4110cca752a5fae4.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "0.10.4"
   },
@@ -5377,14 +5918,14 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/csstype",
+   "component": "pkg:npm/csstype?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf51c629c632db103c00641fc2b9f43c0cbe3c1ed7fc64a3dd45495bda8aca7e37c566be825e675e6538aaa2cc4735952c50bc2aeb145fc4ffd240a2398a4021.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/csstype@3.2.3#",
-   "purl": "pkg:npm/csstype@3.2.3",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/csstype@3.2.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf51c629c632db103c00641fc2b9f43c0cbe3c1ed7fc64a3dd45495bda8aca7e37c566be825e675e6538aaa2cc4735952c50bc2aeb145fc4ffd240a2398a4021.tgz#",
+   "purl": "pkg:npm/csstype@3.2.3?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcf51c629c632db103c00641fc2b9f43c0cbe3c1ed7fc64a3dd45495bda8aca7e37c566be825e675e6538aaa2cc4735952c50bc2aeb145fc4ffd240a2398a4021.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "3.2.3"
   },
@@ -5481,14 +6022,14 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/is-what",
+   "component": "pkg:npm/is-what?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F661330128b1b149900d188459cd0e04cce19c4346c4ba1ea4e8eeab19334f1f7a1c9160861ad321eee51ea6828d67ffc32068f05788f8a63c3efb6da545620f8.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/is-what@4.1.16#",
-   "purl": "pkg:npm/is-what@4.1.16",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/is-what@4.1.16?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F661330128b1b149900d188459cd0e04cce19c4346c4ba1ea4e8eeab19334f1f7a1c9160861ad321eee51ea6828d67ffc32068f05788f8a63c3efb6da545620f8.tgz#",
+   "purl": "pkg:npm/is-what@4.1.16?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F661330128b1b149900d188459cd0e04cce19c4346c4ba1ea4e8eeab19334f1f7a1c9160861ad321eee51ea6828d67ffc32068f05788f8a63c3efb6da545620f8.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "4.1.16"
   },
@@ -5650,14 +6191,14 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/magic-string",
+   "component": "pkg:npm/magic-string?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fbddd85e1853211728670b1e8abe4c4c828f1b9e49e1e7171cb28cda7cd328345d5e2f5219c37abfe5bef96a33f6ab0796d740de4adbfde88a7c82472c7c4f609.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/magic-string@0.30.21#",
-   "purl": "pkg:npm/magic-string@0.30.21",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/magic-string@0.30.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fbddd85e1853211728670b1e8abe4c4c828f1b9e49e1e7171cb28cda7cd328345d5e2f5219c37abfe5bef96a33f6ab0796d740de4adbfde88a7c82472c7c4f609.tgz#",
+   "purl": "pkg:npm/magic-string@0.30.21?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fbddd85e1853211728670b1e8abe4c4c828f1b9e49e1e7171cb28cda7cd328345d5e2f5219c37abfe5bef96a33f6ab0796d740de4adbfde88a7c82472c7c4f609.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "0.30.21"
   },
@@ -5676,14 +6217,14 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/merge-anything",
+   "component": "pkg:npm/merge-anything?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F791b5b39bd4de62c87d2d9100c0a10e08a6ca7fe6a491efd0f3af3f2110fc515f5d1159647f8905dda0a981491093858d458791212120eda5273dddfa7152789.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/merge-anything@5.1.7#",
-   "purl": "pkg:npm/merge-anything@5.1.7",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/merge-anything@5.1.7?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F791b5b39bd4de62c87d2d9100c0a10e08a6ca7fe6a491efd0f3af3f2110fc515f5d1159647f8905dda0a981491093858d458791212120eda5273dddfa7152789.tgz#",
+   "purl": "pkg:npm/merge-anything@5.1.7?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F791b5b39bd4de62c87d2d9100c0a10e08a6ca7fe6a491efd0f3af3f2110fc515f5d1159647f8905dda0a981491093858d458791212120eda5273dddfa7152789.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "5.1.7"
   },
@@ -5715,14 +6256,14 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/oxlint-tsgolint",
+   "component": "pkg:npm/oxlint-tsgolint?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe41dd4b47ef593270f1d40b59051087df8af100b38f52526909b8764e6674d8d0d3e3e257a0a746dcb0242e72e2d5342a09cc3b9c4baf0fd82e162213fe2f2a5.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/oxlint-tsgolint@7.0.2006#",
-   "purl": "pkg:npm/oxlint-tsgolint@7.0.2006",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/oxlint-tsgolint@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe41dd4b47ef593270f1d40b59051087df8af100b38f52526909b8764e6674d8d0d3e3e257a0a746dcb0242e72e2d5342a09cc3b9c4baf0fd82e162213fe2f2a5.tgz#",
+   "purl": "pkg:npm/oxlint-tsgolint@7.0.2006?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe41dd4b47ef593270f1d40b59051087df8af100b38f52526909b8764e6674d8d0d3e3e257a0a746dcb0242e72e2d5342a09cc3b9c4baf0fd82e162213fe2f2a5.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "7.0.2006"
   },
@@ -5845,55 +6386,55 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/seroval-plugins?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F58ce2b02b7cfb4b66b893bb10b90c1bcdba513001a45c8cd7bf76430e11eb0e72ebd77f99c4c0a7f9070dc04fdd961e886a71ce39fb9ec676db02b814c8d268f.tgz",
+   "component": "pkg:npm/seroval-plugins?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe2c2923910d1134a4641d3b368989d2c70877c0475bd0cb82e051ef3c437a2c6f9a45fef6ebad39e44a1e9c26d8eca00141e9dbbe39e1b3ba2162033d218068e.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/seroval-plugins@1.7.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F58ce2b02b7cfb4b66b893bb10b90c1bcdba513001a45c8cd7bf76430e11eb0e72ebd77f99c4c0a7f9070dc04fdd961e886a71ce39fb9ec676db02b814c8d268f.tgz#",
-   "purl": "pkg:npm/seroval-plugins@1.7.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F58ce2b02b7cfb4b66b893bb10b90c1bcdba513001a45c8cd7bf76430e11eb0e72ebd77f99c4c0a7f9070dc04fdd961e886a71ce39fb9ec676db02b814c8d268f.tgz",
+   "id": "pkg:npm/seroval-plugins@1.8.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe2c2923910d1134a4641d3b368989d2c70877c0475bd0cb82e051ef3c437a2c6f9a45fef6ebad39e44a1e9c26d8eca00141e9dbbe39e1b3ba2162033d218068e.tgz#",
+   "purl": "pkg:npm/seroval-plugins@1.8.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe2c2923910d1134a4641d3b368989d2c70877c0475bd0cb82e051ef3c437a2c6f9a45fef6ebad39e44a1e9c26d8eca00141e9dbbe39e1b3ba2162033d218068e.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "1.7.0"
+   "version": "1.8.1"
   },
   {
    "commit": null,
-   "component": "pkg:npm/seroval-plugins?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F58ce2b02b7cfb4b66b893bb10b90c1bcdba513001a45c8cd7bf76430e11eb0e72ebd77f99c4c0a7f9070dc04fdd961e886a71ce39fb9ec676db02b814c8d268f.tgz",
-   "context": "(seroval@1.7.0)",
+   "component": "pkg:npm/seroval-plugins?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe2c2923910d1134a4641d3b368989d2c70877c0475bd0cb82e051ef3c437a2c6f9a45fef6ebad39e44a1e9c26d8eca00141e9dbbe39e1b3ba2162033d218068e.tgz",
+   "context": "(seroval@1.8.5)",
    "first_party": false,
-   "id": "pkg:npm/seroval-plugins@1.7.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F58ce2b02b7cfb4b66b893bb10b90c1bcdba513001a45c8cd7bf76430e11eb0e72ebd77f99c4c0a7f9070dc04fdd961e886a71ce39fb9ec676db02b814c8d268f.tgz#(seroval@1.7.0)",
-   "purl": "pkg:npm/seroval-plugins@1.7.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F58ce2b02b7cfb4b66b893bb10b90c1bcdba513001a45c8cd7bf76430e11eb0e72ebd77f99c4c0a7f9070dc04fdd961e886a71ce39fb9ec676db02b814c8d268f.tgz",
+   "id": "pkg:npm/seroval-plugins@1.8.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe2c2923910d1134a4641d3b368989d2c70877c0475bd0cb82e051ef3c437a2c6f9a45fef6ebad39e44a1e9c26d8eca00141e9dbbe39e1b3ba2162033d218068e.tgz#(seroval@1.8.5)",
+   "purl": "pkg:npm/seroval-plugins@1.8.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fe2c2923910d1134a4641d3b368989d2c70877c0475bd0cb82e051ef3c437a2c6f9a45fef6ebad39e44a1e9c26d8eca00141e9dbbe39e1b3ba2162033d218068e.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "1.7.0"
+   "version": "1.8.1"
   },
   {
    "commit": null,
-   "component": "pkg:npm/seroval",
+   "component": "pkg:npm/seroval?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F8ab41de02f93cc2d6bf42d48efe3bc98fc025b71493c3aaa4410b3fd76a65df0eee0cd9c85e7a89e956365e383f53d218bb59e41ecfa2778344c1d5ea394898c.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/seroval@1.7.0#",
-   "purl": "pkg:npm/seroval@1.7.0",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.7.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/solid-js?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F17168423b2c7ba97a116847d8f609f240182a118222a078d9738a2e2ccd44ba9670fc464a5db6f5f593a5851bbd6f9796ec917451b261105405ec6c87a640ebb.tgz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/solid-js@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F17168423b2c7ba97a116847d8f609f240182a118222a078d9738a2e2ccd44ba9670fc464a5db6f5f593a5851bbd6f9796ec917451b261105405ec6c87a640ebb.tgz#",
-   "purl": "pkg:npm/solid-js@2.0.0-rc.20?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F17168423b2c7ba97a116847d8f609f240182a118222a078d9738a2e2ccd44ba9670fc464a5db6f5f593a5851bbd6f9796ec917451b261105405ec6c87a640ebb.tgz",
+   "id": "pkg:npm/seroval@1.8.5?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F8ab41de02f93cc2d6bf42d48efe3bc98fc025b71493c3aaa4410b3fd76a65df0eee0cd9c85e7a89e956365e383f53d218bb59e41ecfa2778344c1d5ea394898c.tgz#",
+   "purl": "pkg:npm/seroval@1.8.5?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F8ab41de02f93cc2d6bf42d48efe3bc98fc025b71493c3aaa4410b3fd76a65df0eee0cd9c85e7a89e956365e383f53d218bb59e41ecfa2778344c1d5ea394898c.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "1.8.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/solid-js?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F45a0550edcd81a040401c31af508324fc51dcce6b21605c9d70d7f7fcbf3edaa1e179b500d9c2b1cb7ccd4f0d322ea6b6fc45d316146670c322825ed5c4517d3.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/solid-js@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F45a0550edcd81a040401c31af508324fc51dcce6b21605c9d70d7f7fcbf3edaa1e179b500d9c2b1cb7ccd4f0d322ea6b6fc45d316146670c322825ed5c4517d3.tgz#",
+   "purl": "pkg:npm/solid-js@2.0.4?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F45a0550edcd81a040401c31af508324fc51dcce6b21605c9d70d7f7fcbf3edaa1e179b500d9c2b1cb7ccd4f0d322ea6b6fc45d316146670c322825ed5c4517d3.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.0.4"
   },
   {
    "commit": null,
@@ -5962,14 +6503,14 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/tslib",
+   "component": "pkg:npm/tslib?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/tslib@2.9.1#",
-   "purl": "pkg:npm/tslib@2.9.1",
-   "registry_url": "https://npm.17166969.xyz/current/",
+   "id": "pkg:npm/tslib@2.9.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758.tgz#",
+   "purl": "pkg:npm/tslib@2.9.1?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
    "version": "2.9.1"
   },
@@ -6102,6 +6643,16 @@
    "directory": ".",
    "ecosystem": "generic",
    "id": ".:repo"
+  },
+  {
+   "directory": ".github/workflows",
+   "ecosystem": "generic",
+   "id": ".github/workflows:repo"
+  },
+  {
+   "directory": ".github",
+   "ecosystem": "generic",
+   "id": ".github:repo"
   }
  ],
  "repository": "laputa-systems/laputa-ui-dashboard",

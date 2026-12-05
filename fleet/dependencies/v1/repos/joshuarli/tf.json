@@ -193,6 +193,24 @@
    "purl": "pkg:artifact/v0.2.8.tar.gz"
   },
   {
+   "display_name": "zig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "zig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "zig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "zig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
    "display_name": "abspath",
    "ecosystem": "command",
    "name": "abspath",
@@ -355,6 +373,12 @@
    "purl": "pkg:command/pgrep"
   },
   {
+   "display_name": "printf",
+   "ecosystem": "command",
+   "name": "printf",
+   "purl": "pkg:command/printf"
+  },
+  {
    "display_name": "ps",
    "ecosystem": "command",
    "name": "ps",
@@ -377,6 +401,12 @@
    "ecosystem": "command",
    "name": "rm",
    "purl": "pkg:command/rm"
+  },
+  {
+   "display_name": "sed",
+   "ecosystem": "command",
+   "name": "sed",
+   "purl": "pkg:command/sed"
   },
   {
    "display_name": "sha256sum",
@@ -449,6 +479,18 @@
    "ecosystem": "command",
    "name": "zig",
    "purl": "pkg:command/zig"
+  },
+  {
+   "display_name": "actions/checkout",
+   "ecosystem": "github",
+   "name": "actions/checkout",
+   "purl": "pkg:github/actions/checkout"
+  },
+  {
+   "display_name": "laputa-systems/buildlib",
+   "ecosystem": "github",
+   "name": "laputa-systems/buildlib",
+   "purl": "pkg:github/laputa-systems/buildlib#setup"
   },
   {
    "display_name": "campaign",
@@ -547,12 +589,6 @@
    "purl": "pkg:pypi/cohere-melody"
   },
   {
-   "display_name": "colorama",
-   "ecosystem": "pypi",
-   "name": "colorama",
-   "purl": "pkg:pypi/colorama"
-  },
-  {
    "display_name": "cryptography",
    "ecosystem": "pypi",
    "name": "cryptography",
@@ -641,12 +677,6 @@
    "ecosystem": "pypi",
    "name": "httpx2",
    "purl": "pkg:pypi/httpx2"
-  },
-  {
-   "display_name": "httpx2-jsfetch",
-   "ecosystem": "pypi",
-   "name": "httpx2-jsfetch",
-   "purl": "pkg:pypi/httpx2-jsfetch"
   },
   {
    "display_name": "huggingface-hub",
@@ -1136,6 +1166,168 @@
   }
  ],
  "edges": [
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.ci.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.linux.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[0].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.ci.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.linux.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[1].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.zig.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ade95c09fc7219f07bd263d99cd4090c29b95c9f141dede6426989949e6a9618d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.zig.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A263b3f16a3625a3dcd676424bfebfe12a6b3ef41dd192a44f520c69cc02b5641&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.zig.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aad95fc0936d90300fbedd1f58afc65ff58bc1a51b14b15dc5e9354eacf4ad335&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
   {
    "condition": null,
    "constraint": null,
@@ -3241,7 +3433,7 @@
    "to": "pkg:pypi/h11@0.16.0#"
   },
   {
-   "condition": "sys_platform != 'emscripten'",
+   "condition": null,
    "constraint": null,
    "evidence": [
     {
@@ -3252,108 +3444,72 @@
    "from": "pkg:pypi/httpx2@2.16.2#",
    "optional": false,
    "relation": "transitive",
-   "resolution": "conditional",
+   "resolution": "resolved",
    "resolved_version": "4.16.0",
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:pypi/anyio@4.16.0#"
-  },
-  {
-   "condition": "sys_platform != 'emscripten'",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=httpx2,version=2.16.2].dependencies[0]",
-     "path": "campaign/comparators/omlx/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/httpx2@2.16.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "conditional",
-   "resolved_version": "4.16.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/anyio@4.16.0#"
-  },
-  {
-   "condition": "sys_platform != 'emscripten'",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=httpx2,version=2.16.2].dependencies[1]",
-     "path": "campaign/comparators/mlx-vlm/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/httpx2@2.16.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "conditional",
-   "resolved_version": "2.16.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/httpcore2@2.16.2#"
-  },
-  {
-   "condition": "sys_platform != 'emscripten'",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=httpx2,version=2.16.2].dependencies[1]",
-     "path": "campaign/comparators/omlx/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/httpx2@2.16.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "conditional",
-   "resolved_version": "2.16.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/httpcore2@2.16.2#"
-  },
-  {
-   "condition": "sys_platform == 'emscripten'",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=httpx2,version=2.16.2].dependencies[2]",
-     "path": "campaign/comparators/mlx-vlm/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/httpx2@2.16.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "conditional",
-   "resolved_version": "1.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/httpx2-jsfetch@1.0#"
-  },
-  {
-   "condition": "sys_platform == 'emscripten'",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=httpx2,version=2.16.2].dependencies[2]",
-     "path": "campaign/comparators/omlx/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/httpx2@2.16.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "conditional",
-   "resolved_version": "1.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/httpx2-jsfetch@1.0#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=httpx2,version=2.16.2].dependencies[3]",
+     "locator": "package[name=httpx2,version=2.16.2].dependencies[0]",
+     "path": "campaign/comparators/omlx/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/httpx2@2.16.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "4.16.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/anyio@4.16.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=httpx2,version=2.16.2].dependencies[1]",
+     "path": "campaign/comparators/mlx-vlm/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/httpx2@2.16.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.16.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/httpcore2@2.16.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=httpx2,version=2.16.2].dependencies[1]",
+     "path": "campaign/comparators/omlx/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/httpx2@2.16.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.16.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/httpcore2@2.16.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=httpx2,version=2.16.2].dependencies[2]",
      "path": "campaign/comparators/mlx-vlm/uv.lock"
     }
    ],
@@ -3371,7 +3527,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=httpx2,version=2.16.2].dependencies[3]",
+     "locator": "package[name=httpx2,version=2.16.2].dependencies[2]",
      "path": "campaign/comparators/omlx/uv.lock"
     }
    ],
@@ -3385,36 +3541,36 @@
    "to": "pkg:pypi/idna@3.20#"
   },
   {
-   "condition": "sys_platform != 'emscripten'",
+   "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=httpx2,version=2.16.2].dependencies[4]",
+     "locator": "package[name=httpx2,version=2.16.2].dependencies[3]",
      "path": "campaign/comparators/mlx-vlm/uv.lock"
     }
    ],
    "from": "pkg:pypi/httpx2@2.16.2#",
    "optional": false,
    "relation": "transitive",
-   "resolution": "conditional",
+   "resolution": "resolved",
    "resolved_version": "0.10.5",
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:pypi/truststore@0.10.5#"
   },
   {
-   "condition": "sys_platform != 'emscripten'",
+   "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=httpx2,version=2.16.2].dependencies[4]",
+     "locator": "package[name=httpx2,version=2.16.2].dependencies[3]",
      "path": "campaign/comparators/omlx/uv.lock"
     }
    ],
    "from": "pkg:pypi/httpx2@2.16.2#",
    "optional": false,
    "relation": "transitive",
-   "resolution": "conditional",
+   "resolution": "resolved",
    "resolved_version": "0.10.5",
    "scope": "runtime",
    "source_kind": "registry",
@@ -3425,7 +3581,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=httpx2,version=2.16.2].dependencies[5]",
+     "locator": "package[name=httpx2,version=2.16.2].dependencies[4]",
      "path": "campaign/comparators/mlx-vlm/uv.lock"
     }
    ],
@@ -3691,7 +3847,7 @@
    "to": "pkg:pypi/fsspec@2026.9.0#"
   },
   {
-   "condition": "platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'",
+   "condition": "platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'",
    "constraint": null,
    "evidence": [
     {
@@ -3709,7 +3865,7 @@
    "to": "pkg:pypi/hf-xet@1.8.0#"
   },
   {
-   "condition": "platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'",
+   "condition": "platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'",
    "constraint": null,
    "evidence": [
     {
@@ -5527,7 +5683,7 @@
    "to": "pkg:pypi/websockets@17.4#"
   },
   {
-   "condition": "sys_platform == 'darwin'",
+   "condition": null,
    "constraint": null,
    "evidence": [
     {
@@ -5538,14 +5694,14 @@
    "from": "pkg:pypi/mlx@0.32.4#",
    "optional": false,
    "relation": "transitive",
-   "resolution": "conditional",
+   "resolution": "resolved",
    "resolved_version": "0.32.4",
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:pypi/mlx-metal@0.32.4#"
   },
   {
-   "condition": "sys_platform == 'darwin'",
+   "condition": null,
    "constraint": null,
    "evidence": [
     {
@@ -5556,7 +5712,7 @@
    "from": "pkg:pypi/mlx@0.32.4#",
    "optional": false,
    "relation": "transitive",
-   "resolution": "conditional",
+   "resolution": "resolved",
    "resolved_version": "0.32.4",
    "scope": "runtime",
    "source_kind": "registry",
@@ -6445,42 +6601,6 @@
    "to": "pkg:pypi/python-dateutil@4.0.0#"
   },
   {
-   "condition": "sys_platform == 'emscripten' or sys_platform == 'win32'",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=pandas,version=3.1.1].dependencies[2]",
-     "path": "campaign/comparators/mlx-vlm/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/pandas@3.1.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "conditional",
-   "resolved_version": "2026.6",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/tzdata@2026.6#"
-  },
-  {
-   "condition": "sys_platform == 'emscripten' or sys_platform == 'win32'",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=pandas,version=3.1.1].dependencies[2]",
-     "path": "campaign/comparators/omlx/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/pandas@3.1.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "conditional",
-   "resolved_version": "2026.6",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/tzdata@2026.6#"
-  },
-  {
    "condition": null,
    "constraint": null,
    "evidence": [
@@ -7363,42 +7483,6 @@
    "to": "pkg:pypi/huggingface-hub@2.4.0#"
   },
   {
-   "condition": "sys_platform == 'win32'",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=tqdm,version=4.70.1].dependencies[0]",
-     "path": "campaign/comparators/mlx-vlm/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/tqdm@4.70.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "conditional",
-   "resolved_version": "0.4.6",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/colorama@0.4.6#"
-  },
-  {
-   "condition": "sys_platform == 'win32'",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=tqdm,version=4.70.1].dependencies[0]",
-     "path": "campaign/comparators/omlx/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/tqdm@4.70.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "conditional",
-   "resolved_version": "0.4.6",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/colorama@0.4.6#"
-  },
-  {
    "condition": null,
    "constraint": null,
    "evidence": [
@@ -7831,47 +7915,11 @@
    "to": "pkg:pypi/annotated-doc@0.0.7#"
   },
   {
-   "condition": "sys_platform == 'win32'",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=typer,version=0.29.2].dependencies[1]",
-     "path": "campaign/comparators/mlx-vlm/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/typer@0.29.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "conditional",
-   "resolved_version": "0.4.6",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/colorama@0.4.6#"
-  },
-  {
-   "condition": "sys_platform == 'win32'",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=typer,version=0.29.2].dependencies[1]",
-     "path": "campaign/comparators/omlx/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/typer@0.29.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "conditional",
-   "resolved_version": "0.4.6",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/colorama@0.4.6#"
-  },
-  {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=typer,version=0.29.2].dependencies[2]",
+     "locator": "package[name=typer,version=0.29.2].dependencies[1]",
      "path": "campaign/comparators/mlx-vlm/uv.lock"
     }
    ],
@@ -7889,7 +7937,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=typer,version=0.29.2].dependencies[2]",
+     "locator": "package[name=typer,version=0.29.2].dependencies[1]",
      "path": "campaign/comparators/omlx/uv.lock"
     }
    ],
@@ -7907,7 +7955,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=typer,version=0.29.2].dependencies[3]",
+     "locator": "package[name=typer,version=0.29.2].dependencies[2]",
      "path": "campaign/comparators/mlx-vlm/uv.lock"
     }
    ],
@@ -7925,7 +7973,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=typer,version=0.29.2].dependencies[3]",
+     "locator": "package[name=typer,version=0.29.2].dependencies[2]",
      "path": "campaign/comparators/omlx/uv.lock"
     }
    ],
@@ -7943,7 +7991,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=typer,version=0.29.2].dependencies[4]",
+     "locator": "package[name=typer,version=0.29.2].dependencies[3]",
      "path": "campaign/comparators/mlx-vlm/uv.lock"
     }
    ],
@@ -7961,7 +8009,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=typer,version=0.29.2].dependencies[4]",
+     "locator": "package[name=typer,version=0.29.2].dependencies[3]",
      "path": "campaign/comparators/omlx/uv.lock"
     }
    ],
@@ -8085,7 +8133,19 @@
  ],
  "inputs": [
   {
-   "blob": "97715cbf5f036f5afd810c023187223144bccc41",
+   "blob": "9e202f3d86109ac4a50b0f8961c31de5b82aa3b1",
+   "path": ".github/tools.lock.json"
+  },
+  {
+   "blob": "c004761652fe5c946a7d9413e4454ff89e7d098c",
+   "path": ".github/workflows/ci.yml"
+  },
+  {
+   "blob": "73f2872c33faedb76e8f3f6149605214d78b1695",
+   "path": ".github/workflows/lint.yml"
+  },
+  {
+   "blob": "3005b49a1e9948ec89db8be7b2848c2755fea5d0",
    "path": "Makefile"
   },
   {
@@ -8101,11 +8161,11 @@
    "path": "campaign/bench/bench.mk"
   },
   {
-   "blob": "46536257d097c30cafdf0a5b13e1af166ebbe9ea",
+   "blob": "e8592f90672f5706a744c6afd9efdbb743f64e10",
    "path": "campaign/comparators/mlx-vlm/pyproject.toml"
   },
   {
-   "blob": "02477ddfc8241e86ab853c88723b0ad71b9434eb",
+   "blob": "1704c2a10f2dcc09b2c0bd8cacf0af2fe64b24f2",
    "path": "campaign/comparators/mlx-vlm/uv.lock"
   },
   {
@@ -8121,7 +8181,7 @@
    "path": "campaign/comparators/omlx/omlx.mk"
   },
   {
-   "blob": "81894ce335f6c7b6fb7d0167f855a207511a268c",
+   "blob": "d7135b66d8ba9df5f4ff13e7c8945e9d344e058c",
    "path": "campaign/comparators/omlx/pyproject.toml"
   },
   {
@@ -8129,7 +8189,7 @@
    "path": "campaign/comparators/omlx/sweep-concurrency.sh"
   },
   {
-   "blob": "7efba483c926b019162103515dd10d135a4c3ccb",
+   "blob": "9ad5d646a18ca0e2f34ed8602acc22606068b014",
    "path": "campaign/comparators/omlx/uv.lock"
   },
   {
@@ -8245,7 +8305,7 @@
    "path": "campaign/pi/pi.mk"
   },
   {
-   "blob": "b5dba4df19fa6513d026465e58e0ee54e3a7a667",
+   "blob": "e5af6e7b86bcfcb3265fdd2eeac45f8e06d0ad7c",
    "path": "campaign/pyproject.toml"
   },
   {
@@ -8257,11 +8317,11 @@
    "path": "campaign/quality/quality.mk"
   },
   {
-   "blob": "bc8d25b2d62c724bc90d701ea4b8fa3364dd3f88",
+   "blob": "01069a1457b6e3e2a72a68f18ed14fea1dc44866",
    "path": "campaign/ref/pyproject.toml"
   },
   {
-   "blob": "0f1fb5321d9dac7cdf13069d2d7cac82bb86a374",
+   "blob": "7ffeaae2de57b1c7cc984e7fe0adb3bbd092e956",
    "path": "campaign/ref/uv.lock"
   },
   {
@@ -8281,11 +8341,11 @@
    "path": "campaign/tests/tests.mk"
   },
   {
-   "blob": "9c2ce8d14de93f63af8d14e6f6542b28cd2391f8",
+   "blob": "d13f77d951e6da0dede04b5c308228cd10c3526a",
    "path": "campaign/uv.lock"
   }
  ],
- "inputs_fingerprint": "86e98587d80cc2f2809deca6272a49785d3545854ddea056b7587d76f98db069",
+ "inputs_fingerprint": "88dc4fff3daf6bce273427e17319a1a6221919a5229626599772d8688998300f",
  "instances": [
   {
    "commit": null,
@@ -8977,6 +9037,45 @@
    "version": "97787376faee5ed8466cfad57c99855e4ce2f6aa"
   },
   {
+   "commit": "9572e4f3f4438a9abb2a97fb33c78e8488ad1e25",
+   "component": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=zig;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ade95c09fc7219f07bd263d99cd4090c29b95c9f141dede6426989949e6a9618d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3Ade95c09fc7219f07bd263d99cd4090c29b95c9f141dede6426989949e6a9618d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/zig-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.17.1"
+  },
+  {
+   "commit": "9572e4f3f4438a9abb2a97fb33c78e8488ad1e25",
+   "component": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=zig;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A263b3f16a3625a3dcd676424bfebfe12a6b3ef41dd192a44f520c69cc02b5641&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A263b3f16a3625a3dcd676424bfebfe12a6b3ef41dd192a44f520c69cc02b5641&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/zig-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.17.1"
+  },
+  {
+   "commit": "9572e4f3f4438a9abb2a97fb33c78e8488ad1e25",
+   "component": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=zig;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aad95fc0936d90300fbedd1f58afc65ff58bc1a51b14b15dc5e9354eacf4ad335&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aad95fc0936d90300fbedd1f58afc65ff58bc1a51b14b15dc5e9354eacf4ad335&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25%2Fzig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/zig-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.17.1"
+  },
+  {
    "commit": null,
    "component": "pkg:command/abspath",
    "context": "makefile",
@@ -9112,6 +9211,19 @@
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/echo#workflow",
    "purl": "pkg:command/echo",
    "registry_url": null,
    "repository_url": null,
@@ -9303,6 +9415,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/make",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/make#workflow",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/memory_pressure",
    "context": "shell",
    "first_party": false,
@@ -9394,6 +9519,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/printf",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/printf#makefile",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/ps",
    "context": "shell",
    "first_party": false,
@@ -9464,6 +9602,19 @@
    "first_party": false,
    "id": "pkg:command/rm#shell",
    "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sed",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sed#workflow",
+   "purl": "pkg:command/sed",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -9589,6 +9740,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/test",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/test#workflow",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/tr",
    "context": "shell",
    "first_party": false,
@@ -9651,6 +9815,45 @@
    "source_kind": "path",
    "vcs_url": null,
    "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/zig",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/zig#workflow",
+   "purl": "pkg:command/zig",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
+   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+  },
+  {
+   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "component": "pkg:github/laputa-systems/buildlib#setup",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/laputa-systems/buildlib",
+   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
   },
   {
    "commit": null,
@@ -9862,19 +10065,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:pypi/colorama",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:pypi/colorama@0.4.6#",
-   "purl": "pkg:pypi/colorama@0.4.6",
-   "registry_url": "https://pypi.org/simple",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.4.6"
-  },
-  {
-   "commit": null,
    "component": "pkg:pypi/cryptography",
    "context": "",
    "first_party": false,
@@ -10054,19 +10244,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.9"
-  },
-  {
-   "commit": null,
-   "component": "pkg:pypi/httpx2-jsfetch",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:pypi/httpx2-jsfetch@1.0#",
-   "purl": "pkg:pypi/httpx2-jsfetch@1.0",
-   "registry_url": "https://pypi.org/simple",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0"
   },
   {
    "commit": null,
@@ -11180,6 +11357,11 @@
    "directory": ".",
    "ecosystem": "generic",
    "id": ".:repo"
+  },
+  {
+   "directory": ".github",
+   "ecosystem": "generic",
+   "id": ".github:repo"
   },
   {
    "directory": "campaign/comparators/mlx-vlm",

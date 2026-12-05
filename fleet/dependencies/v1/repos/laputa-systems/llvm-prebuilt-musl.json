@@ -13,12 +13,6 @@
    "purl": "pkg:apk/build-base"
   },
   {
-   "display_name": "ccache",
-   "ecosystem": "apk",
-   "name": "ccache",
-   "purl": "pkg:apk/ccache"
-  },
-  {
    "display_name": "clang22",
    "ecosystem": "apk",
    "name": "clang22",
@@ -91,6 +85,12 @@
    "purl": "pkg:artifact/cmake-4.4.5-aarch64-apple-darwin.tar.xz"
   },
   {
+   "display_name": "community",
+   "ecosystem": "artifact",
+   "name": "community",
+   "purl": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity"
+  },
+  {
    "display_name": "gluon-aarch64-apple-darwin.tar.xz",
    "ecosystem": "artifact",
    "name": "gluon-aarch64-apple-darwin.tar.xz",
@@ -101,6 +101,12 @@
    "ecosystem": "artifact",
    "name": "llvm-project-23.1.5.src.tar.xz",
    "purl": "pkg:artifact/llvm-project-23.1.5.src.tar.xz"
+  },
+  {
+   "display_name": "main",
+   "ecosystem": "artifact",
+   "name": "main",
+   "purl": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain"
   },
   {
    "display_name": "musl-1.2.6.tar.gz",
@@ -149,12 +155,6 @@
    "ecosystem": "command",
    "name": "cat",
    "purl": "pkg:command/cat"
-  },
-  {
-   "display_name": "ccache",
-   "ecosystem": "command",
-   "name": "ccache",
-   "purl": "pkg:command/ccache"
   },
   {
    "display_name": "chmod",
@@ -299,6 +299,12 @@
    "ecosystem": "command",
    "name": "jq",
    "purl": "pkg:command/jq"
+  },
+  {
+   "display_name": "kache",
+   "ecosystem": "command",
+   "name": "kache",
+   "purl": "pkg:command/kache"
   },
   {
    "display_name": "kind.files",
@@ -544,7 +550,7 @@
    "display_name": "owned-tools",
    "ecosystem": "docker",
    "name": "owned-tools",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "actions/checkout",
@@ -901,7 +907,7 @@
    "constraint": "5.3.9-r1",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -919,7 +925,7 @@
    "constraint": "5.3.9-r1",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/validate.Dockerfile"
     }
    ],
@@ -937,7 +943,7 @@
    "constraint": "0.5-r4",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -952,28 +958,10 @@
   },
   {
    "condition": null,
-   "constraint": "4.13.6-r0",
-   "evidence": [
-    {
-     "locator": "L9",
-     "path": "docker/build.Dockerfile"
-    }
-   ],
-   "from": "docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "4.13.6-r0",
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ccache@4.13.6-r0#"
-  },
-  {
-   "condition": null,
    "constraint": "22.1.3-r2",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -991,7 +979,7 @@
    "constraint": "7.0.0-r1",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -1009,7 +997,7 @@
    "constraint": "22.1.3-r0",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -1027,7 +1015,7 @@
    "constraint": "1.2.6-r3",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/validate.Dockerfile"
     }
    ],
@@ -1045,7 +1033,7 @@
    "constraint": "1.13.2-r1",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -1063,7 +1051,7 @@
    "constraint": "2.8.1-r0",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -1081,7 +1069,7 @@
    "constraint": "3.14.10-r2",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -1099,7 +1087,7 @@
    "constraint": "1.35-r5",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -1117,7 +1105,7 @@
    "constraint": "1.35-r5",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/validate.Dockerfile"
     }
    ],
@@ -1135,7 +1123,7 @@
    "constraint": "5.8.4-r0",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -1153,7 +1141,7 @@
    "constraint": "5.8.4-r0",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/validate.Dockerfile"
     }
    ],
@@ -1171,7 +1159,7 @@
    "constraint": "1.4-r0",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -1189,7 +1177,7 @@
    "constraint": "1.4-r0",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -1201,6 +1189,78 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:apk/zlib-static@1.4-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L10",
+     "path": "docker/build.Dockerfile"
+    }
+   ],
+   "from": "docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L10",
+     "path": "docker/validate.Dockerfile"
+    }
+   ],
+   "from": "docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L10",
+     "path": "docker/build.Dockerfile"
+    }
+   ],
+   "from": "docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L10",
+     "path": "docker/validate.Dockerfile"
+    }
+   ],
+   "from": "docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain#"
   },
   {
    "condition": null,
@@ -1240,10 +1300,10 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883",
+   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
    "evidence": [
     {
-     "locator": "L6",
+     "locator": "L7",
      "path": "docker/build.Dockerfile"
     }
    ],
@@ -1254,7 +1314,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   }
  ],
  "inputs": [
@@ -1263,7 +1323,7 @@
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "cc712ab5ff5672b5b0f72dcd3390821bf34d559c",
+   "blob": "994f17f6472366fb1e9ccfea820d328c543c2c5a",
    "path": ".github/workflows/lint.yml"
   },
   {
@@ -1275,15 +1335,15 @@
    "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
-   "blob": "3ca96fc5a60f61b91787e9154f18d19dd75f1363",
+   "blob": "6b48e2669c104975e0df2d971bca0f7ad0cd6ed3",
    "path": "Makefile"
   },
   {
-   "blob": "3df1e9f24f1981d1113f4b8e1fb96a9eddbf9bb8",
+   "blob": "4a99695ed5386299d4432991ddf4fb037c2c6135",
    "path": "docker/build.Dockerfile"
   },
   {
-   "blob": "70d3ca8aece28e7f8afc5ee0cdfefcf186327051",
+   "blob": "f1c1bd7e9025839d4947eeca0fc0c677ef63e136",
    "path": "docker/validate.Dockerfile"
   },
   {
@@ -1299,7 +1359,7 @@
    "path": "scripts/build-darwin.sh"
   },
   {
-   "blob": "772a9091a821ff9d7b380e94fba234413e8419f7",
+   "blob": "21b423da09094e5ab5d8da9efcc1ff061c6e3b1c",
    "path": "scripts/build.sh"
   },
   {
@@ -1371,7 +1431,7 @@
    "path": "tests/validate-darwin.sh"
   }
  ],
- "inputs_fingerprint": "99a6db0d11017354910e9729edce4809eca47acf382b48cf026a9d7cc0de8bb3",
+ "inputs_fingerprint": "e024890be06715d4e19b6b794d6e1a07ba515e31b2aff9b3a0a5fa588ab1c8b4",
  "instances": [
   {
    "commit": null,
@@ -1398,19 +1458,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.5-r4"
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/ccache",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/ccache@4.13.6-r0#",
-   "purl": "pkg:apk/ccache@4.13.6-r0",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "4.13.6-r0"
   },
   {
    "commit": null,
@@ -1569,6 +1616,19 @@
    "version": "release-973009dec3f690c9d41122d27c6e8f93ef7f7e70"
   },
   {
+   "commit": null,
+   "component": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity#",
+   "purl": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
    "commit": "2cb44faa2ff4a5c9d1be1780dc97c3398f54ef38",
    "component": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz",
    "context": "role=build-tool;product=ninja;target=aarch64-apple-darwin",
@@ -1593,6 +1653,19 @@
    "source_kind": "url",
    "vcs_url": null,
    "version": "23.1.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain#",
+   "purl": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
   },
   {
    "commit": null,
@@ -1705,19 +1778,6 @@
    "first_party": false,
    "id": "pkg:command/cat#shell",
    "purl": "pkg:command/cat",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/ccache",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/ccache#shell",
-   "purl": "pkg:command/ccache",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2134,6 +2194,19 @@
    "first_party": false,
    "id": "pkg:command/jq#shell",
    "purl": "pkg:command/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kache",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/kache#shell",
+   "purl": "pkg:command/kache",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2792,11 +2865,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "component": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aaaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "id": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
