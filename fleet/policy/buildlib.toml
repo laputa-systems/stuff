@@ -159,6 +159,3 @@ reassess = "Reassess if the fork's release packaging gains shared Python build t
 reason = "Declarative infrastructure inventory checked by a standard-library Python validator; it acquires no release artifact or toolchain and builds nothing for buildlib to own."
 reassess = "Reassess if it gains an acquired artifact, a generated build input or a release archive."
 
-[exempt."joshuarli/nanoshop"]
-reason = "pnpm builds the TypeScript app, and its native deploy script verifies the pinned node-build and pnpm downloads inline; it has no Python tooling, release archive or lock file for buildlib to own."
-reassess = "Reassess if the deploy script's acquisition grows into a lock file or multi-step artifact build that buildlib's verified fetch replaces."

@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 160
+Next: 167
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -98,12 +98,12 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: approve a disposition for each remaining fork workflow action
 
-### STUF-154 · P2 · Native Cargo publishes leak the loopback index through registry dependencies
+### STUF-165 · P2 · Fleet fixer batches fan out before their policy PR merges and have no concurrency cap
 
-- **Area:** registries · cargo
-- **Where:** crates/stuff/src/publish/cargo/run.rs, server.rs, lock.rs
-- **Problem:** A dependency declared with `registry = "<the registry being published to>"` packs `registry-index = "sparse+http://127.0.0.1:<port>/index/"` into the packaged Cargo.toml and the same URL into Cargo.lock, so the archive checksum varies per run and the crate names a server that no longer exists. Reproduced with the `a_native_crate_depending_on_a_published_native_crate` setup after STUF-152 fixed the crates.io patch case.
-- **Recommendation:** Serve the registry being published to under its own distinguishable index path, rewrite that source in the packaged Cargo.toml and Cargo.lock to the public registry URL (as STUF-152 did for crates.io patches in lock.rs), and extend the two-server byte-identity regression to a registry dependency.
+- **Area:** repomod · fix
+- **Where:** repomod/cmd/fix.py (_fix, push_fix); docs/fleet.md
+- **Problem:** On 2026-12-05, 66 buildlib 0.10.0 consumer fixer PRs were opened while the policy PR that approves the wheel (stuff #239) was still waiting for CI. Their CI runs starved hosted runners for about two hours and were cancelled at 16:04 UTC to unblock ctrs. Nothing stops a fix run from publishing PRs that depend on unmerged policy or limits how many PRs it opens at once.
+- **Recommendation:** Make `repomod fix` refuse to publish when the policy it applies is not on the default branch, and add a batch limit (default 8) that opens the next batch only after the previous batch's CI finishes.
 - **Fix with:** none
 - **Effort:** M
 
@@ -200,12 +200,39 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-157 · P3 · PyPI publish integration tests fail on musl Linux hosts
+### STUF-162 · P3 · Graviola-stack librustls.a cannot link into a fat-LTO Rust binary
+
+- **Area:** Fleet dependencies / TLS
+- **Where:** laputa-systems/asterinas osdk/tools/docker/build-rust-producers.sh (cargo-udeps built with CARGO_PROFILE_RELEASE_LTO=false); the laputa-systems rustls-ffi fork that produces librustls.a
+- **Problem:** librustls.a from the Graviola stack bundles its own copy of the Rust standard library, so a Rust binary built with fat LTO that links it fails to link. asterinas's cargo-udeps (curl and libgit2 over rustls-ffi) therefore builds with LTO off, and any other Rust consumer of the Graviola C stack hits the same limit.
+- **Recommendation:** Ship a rustls-ffi build that a Rust binary can link under fat LTO, such as an rlib or a staticlib without the bundled std for Rust consumers, then restore LTO for asterinas's cargo-udeps.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-163 · P3 · bubblewrap is missing from the musl toolchain image, so mypypi musl publish suites need an apk add per run
 
 - **Area:** registries · pypi · tests
-- **Where:** crates/stuff/tests/pypi_publish.rs and pypi_first_party.rs (FAKE_PYTHON, PYTHON env); crates/mypypi/src/platforms.rs (host_linux_libc, libc_of_executable)
-- **Problem:** The harness points PYTHON at a shell-script fake python. On Linux, mypypi decides the host libc from that executable's PT_INTERP, so a script falls back to glibc and every publish exits 2 with `pypi publish requires a supported host platform for wheel validation: linux-x86_64`. 8aec1235 ignores these tests only on glibc Linux, so on a musl host such as threadripper (Alpine x86-64) they run and fail: on 2026-12-04 at 6268d582, 11 pypi_publish and 9 pypi_first_party tests failed, all with that message. The supported Linux publish host therefore cannot run the PyPI publish suite; only macOS exercises it.
-- **Recommendation:** Make the harness's python an ELF that declares the host's musl interpreter (for example a symlink or wrapper whose target is the real musl python3), or let the harness pin the host platform explicitly, then run both suites on a musl Linux host and keep the glibc ignore.
+- **Where:** docker/musl/Dockerfile; fleet/policy/musl-toolchain.toml; crates/stuff/tests/pypi_publish.rs and pypi_first_party.rs
+- **Problem:** pypi_publish and pypi_first_party need bubblewrap. They passed on x86_64 musl (threadripper) on 2026-12-05 only after `apk add bubblewrap` in the musl-toolchain image, because neither the image nor its package policy includes it. No hosted musl job runs these suites, so the musl path stays unchecked unless someone repeats that setup.
+- **Recommendation:** Add a pinned bubblewrap package to fleet/policy/musl-toolchain.toml and the musl image, then run both suites in a musl CI job when the Stuff CI jobs move to musl.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-164 · P3 · shell-portability reads [ -n "$(VAR)" ] in a continued Makefile recipe as echo -n
+
+- **Area:** repomod · rules
+- **Where:** repomod/rules/shell_portability.py
+- **Problem:** In a Makefile recipe continued across lines with a backslash, the rule reports a test such as `[ -n "$(VAR)" ]` as the non-portable `echo -n`. The rule blocks, so each such recipe needs an exemption or a rewrite of correct code, and the false positives inflate the fleet findings count.
+- **Recommendation:** Join continued recipe lines and parse them as shell before matching echo options, and add a fixture with a continued recipe that tests `[ -n "$(VAR)" ]`.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-166 · P3 · asterinas osdk-final klint pin d2a4d60 does not build on nightly-2026-11-16
+
+- **Area:** Fleet builds / asterinas
+- **Where:** laputa-systems/asterinas osdk/tools/docker/Dockerfile (osdk-final stage, `cargo install klint --rev d2a4d60`)
+- **Problem:** The osdk-final stage installs klint at d2a4d60, which does not build on the nightly-2026-11-16 toolchain the image uses, so the final osdk image cannot be built. The failure predates the Graviola work; upstream Asterinas pins klint 3b092315.
+- **Recommendation:** Move the klint pin to 3b092315 as upstream does and build osdk-final on x86_64 and arm64.
 - **Fix with:** none
 - **Effort:** S
 
