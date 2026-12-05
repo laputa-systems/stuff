@@ -49,6 +49,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
+### STUF-160 · P2 · A second mirror publish deletes the first one's artifacts before taking the lock
+
+- **Area:** Publishing · mirror
+- **Where:** crates/stuff/src/publish/mirror.rs `run_publication` (`remove_dir_all(&artifacts_dir)` before `Transaction::begin`); crates/stuff/src/publish/transaction.rs `acquire_lock`
+- **Problem:** `run_publication` removes the shared `<cache>/mirror/artifacts` directory before `Transaction::begin` acquires `publish.lock`. On 2026-12-05 a second `stuff publish mirror` started while the first was uploading; the first then failed with exit 4, `integrity: No such file or directory (os error 2)`, after about 20 minutes of work. Nothing was promoted.
+- **Recommendation:** Acquire the publish lock before touching any shared cache path, then clear the artifacts directory; add a test that holds the lock and asserts a second publication leaves the artifacts directory intact while it waits or fails.
+- **Fix with:** none
+- **Effort:** S
+
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
 - **Area:** Fleet · frontend dependencies
