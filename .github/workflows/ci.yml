@@ -178,8 +178,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/buildlib
-          ref: 594616d3676d3598ac950769e4a29268a9b8fe7d
-          path: .work/buildlib-candidate
+          ref: 232ff3c587ba7561129c22dbec21348ec315a534 # v0.9.0
+          path: .work/buildlib-source
           persist-credentials: false
       - name: setup rust
         run: rustup show
@@ -208,7 +208,7 @@ jobs:
       - name: check Worker development with locked node
         working-directory: crates/stuff-worker
         env:
-          PYTHONPATH: ${{ github.workspace }}/.work/buildlib-candidate/src
+          PYTHONPATH: ${{ github.workspace }}/.work/buildlib-source/src
           XDG_CACHE_HOME: ${{ runner.temp }}
         run: python3 ../../scripts/check-worker-readiness.py
       - name: build the actual worker bundle
