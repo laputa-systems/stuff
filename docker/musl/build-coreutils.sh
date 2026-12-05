@@ -18,5 +18,6 @@ while IFS= read -r file; do
     fi
 done < /src/package-files
 install -m755 /install/bin/coreutils /out/bin/coreutils
-install -Dm755 /install/bin/sha512sum /out/usr/bin/sha512sum
+mkdir -p /out/usr/bin
+install -m755 /install/bin/sha512sum /out/usr/bin/sha512sum
 install -m755 /install/usr/libexec/coreutils/libstdbuf.so /out/usr/libexec/coreutils/libstdbuf.so

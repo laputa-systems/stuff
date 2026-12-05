@@ -18,11 +18,7 @@ NPM_SITE="$WORK/npm-site"
 OCI_STATE="$WORK/oci-state"
 OCI_SITE="$WORK/oci-site"
 
-if command -v sha256sum >/dev/null 2>&1; then
-  hash_file() { sha256sum "$1" | cut -d' ' -f1; }
-else
-  hash_file() { shasum -a 256 "$1" | cut -d' ' -f1; }
-fi
+hash_file() { sha256sum "$1" | cut -d' ' -f1; }
 
 snapshot() {
   out=$1

@@ -190,3 +190,8 @@ paths = ["bootstrap/buildlib-run"]
 reason = "bootstrap/buildlib-run is the vendored buildlib shim: its shasum fallback verifies downloads on stock macOS, which ships shasum but not sha256sum, before any toolchain exists, and buildlib's own bootstrap tests cover both hash tools."
 reassess = "When the portability standard names one hasher present on all supported hosts before a toolchain exists, or buildlib changes hash tools."
 paths = ["bootstrap/buildlib-run"]
+
+[exempt."laputa-systems/stuff"]
+reason = "fleet/policy/buildlib-bootstrap/buildlib-run is the released buildlib bootstrap shim and docker/owned-tools/bootstrap/buildlib-run its byte-identical copy in the owned-tools image: the shasum fallback verifies downloads on stock macOS, which ships shasum but not sha256sum, before any toolchain exists, and buildlib's own bootstrap tests cover both hash tools."
+reassess = "When the portability standard names one hasher present on all supported hosts before a toolchain exists, or buildlib changes hash tools."
+paths = ["fleet/policy/buildlib-bootstrap/buildlib-run", "docker/owned-tools/bootstrap/buildlib-run"]

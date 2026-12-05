@@ -11,12 +11,8 @@ resolve_lock_path() {
 }
 
 publish_lock_try() {
-  if command -v flock >/dev/null 2>&1; then
-    flock -n 9
-    return
-  fi
   if ! command -v perl >/dev/null 2>&1; then
-    echo "publish: neither flock nor perl is available for the publish lock" >&2
+    echo "publish: perl is required for the publish lock" >&2
     return 2
   fi
   perl -MFcntl=:flock -e 'open(my $fh, ">&=9") or exit 2; exit(flock($fh, LOCK_EX | LOCK_NB) ? 0 : 1)'

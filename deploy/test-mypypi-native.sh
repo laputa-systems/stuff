@@ -75,11 +75,11 @@ case "$PLATFORM" in
     : > "$WORK/glibc-floors"
     for module in "$WORK"/unpacked/native_probe*.so; do
       floor=$(readelf --version-info "$module" \
-        | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/^GLIBC_//' | sort -Vu | tail -1)
+        | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/^GLIBC_//' | sort -t. -k1,1n -k2,2n -k3,3n -k4,4n | tail -1)
       [ -n "$floor" ] || fail "$(basename "$module") has no GLIBC symbol versions"
       printf '%s\n' "$floor" >> "$WORK/glibc-floors"
     done
-    highest=$(sort -Vu "$WORK/glibc-floors" | tail -1)
+    highest=$(sort -t. -k1,1n -k2,2n -k3,3n -k4,4n "$WORK/glibc-floors" | tail -1)
     [ "$highest" = "2.28" ] \
       || fail "highest GLIBC requirement is ${highest:-unknown}, not the 2.28 floor"
     "$PYTHON" -m auditwheel show "$WHEEL" > "$WORK/auditwheel-show.txt" \
