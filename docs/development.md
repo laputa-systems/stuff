@@ -153,8 +153,7 @@ it once per architecture and tags it with a checksum of its inputs. Run any comm
 assertion in those scripts runs unchanged, including the native execution checks. The jobs set
 `kernel.apparmor_restrict_unprivileged_userns=0` on the runner and the container disables seccomp,
 AppArmor and masked paths, because bubblewrap needs unprivileged user namespaces. macOS jobs keep
-the host toolchain. `mypypi-linux.Dockerfile` and its manylinux base remain only for
-`deploy/myoci-writer-container.sh`.
+the host toolchain. `deploy/myoci-writer-container.sh` runs the OCI writer in the same image.
 
 Published-format tests live in `crates/stuff/tests/` (`cli.rs`, `cargo_*.rs`, `npm_publish.rs`,
 `pypi_*.rs`, `oci_publish.rs`), `crates/mynpm/tests/` and `crates/mypypi/tests/`. HTTP serving is
