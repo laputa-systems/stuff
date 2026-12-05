@@ -1,1 +1,151 @@
 version = 1
+
+[[exempt]]
+repository = "joshuarli/ctrs"
+reason = "ctrs keeps its CI manual by owner policy: its jobs install a pinned kache build themselves and run its ARM64 qualification matrix."
+reassess = "Reassess when the owner moves ctrs onto the buildlib kache actions."
+
+[[exempt]]
+repository = "joshuarli/kache"
+reason = "kache is the cache implementation and keeps its CI manual by owner policy: its oracle, end-to-end and negative-control jobs test kache itself, including with the cache disabled, so a persisted store from an earlier build would hide what they exist to catch."
+reassess = "Reassess when the owner moves kache's CI onto the buildlib kache actions."
+
+[[exempt]]
+repository = "joshuarli/loc"
+file = ".github/workflows/release.yml"
+job = "build"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "joshuarli/shck"
+file = ".github/workflows/release.yml"
+job = "build"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "joshuarli/view"
+file = ".github/workflows/release.yml"
+job = "build"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "laputa-systems/stuff"
+file = ".github/workflows/release.yml"
+job = "build"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "laputa-systems/stuff"
+file = ".github/workflows/release.yml"
+job = "publication-roundtrip"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "laputa-systems/vault"
+file = ".github/workflows/release.yml"
+job = "build"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "laputa-systems/gluon"
+file = ".github/workflows/release.yml"
+job = "build"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "laputa-systems/cargo-mutants"
+file = ".github/workflows/release.yml"
+job = "build"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "laputa-systems/cargo-mutants"
+file = ".github/workflows/release.yml"
+job = "test"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "laputa-systems/ast-grep"
+file = ".github/workflows/prerelease.yml"
+job = "build"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "laputa-systems/fd"
+file = ".github/workflows/release.yml"
+job = "build"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "laputa-systems/jaq"
+file = ".github/workflows/release.yml"
+job = "build"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "laputa-systems/rg"
+file = ".github/workflows/release.yml"
+job = "build"
+reason = "Release workflow: running it publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "joshuarli/stats"
+file = ".github/workflows/release.yml"
+job = "build-agent-macos"
+reason = "Release workflow: it runs on a version tag push or a manual dispatch and publishes a release, so a pull request cannot exercise a cache change before it merges and the change would first run during a release."
+reassess = "Reassess when the release workflow gains a non-publishing dry run that a pull request can dispatch."
+
+[[exempt]]
+repository = "laputa-systems/hickory-dns"
+file = ".github/workflows/test.yml"
+job = "check-all-features-matrix"
+reason = "test.yml is upstream hickory-dns's own workflow, and this job installs its tools through upstream's actions on ubuntu-latest; adding fleet cache steps would conflict with every upstream merge of the file."
+reassess = "Reassess if the fork replaces upstream's workflows with its own, as asterinas did."
+
+[[exempt]]
+repository = "laputa-systems/hickory-dns"
+file = ".github/workflows/test.yml"
+job = "wasm"
+reason = "test.yml is upstream hickory-dns's own workflow and this job runs on ubuntu-latest; adding fleet cache steps would conflict with every upstream merge of the file."
+reassess = "Reassess if the fork replaces upstream's workflows with its own, as asterinas did."
+
+[[exempt]]
+repository = "laputa-systems/voxl"
+file = ".github/workflows/ci.yml"
+job = "macos"
+reason = "ci.yml is upstream voxl's own workflow, and this job runs on macos-latest (macOS 26), where buildlib setup refuses to install kache; moving it to a fleet runner and adding cache steps would conflict with every upstream merge of the file."
+reassess = "Reassess if the fork replaces upstream's workflows with its own."
+
+[[exempt]]
+repository = "laputa-systems/voxl"
+file = ".github/workflows/ci.yml"
+job = "windows"
+reason = "ci.yml is upstream voxl's own workflow, and this job runs on windows-latest, which the buildlib kache actions do not support."
+reassess = "Reassess if buildlib gains Windows support for kache or the fork replaces upstream's workflows."
+
+[[exempt]]
+repository = "laputa-systems/asterinas"
+file = ".github/workflows/ci.yml"
+job = "firecracker"
+reason = "No pull_request run of this workflow exists (gh run list --event pull_request is empty), so a cache change could not be exercised before it merges to main. The job also runs in a container, where buildlib setup fails because its action path resolves to the host path /home/runner/work/_actions, which the container does not mount."
+reassess = "Reassess when the workflow runs on pull requests and buildlib setup supports container jobs."
+
+[[exempt]]
+repository = "laputa-systems/crabtables"
+file = ".github/workflows/ci.yml"
+job = "ci"
+reason = "The job runs in a rust:1-trixie container, and buildlib setup cannot run inside a container job: its action path resolves to the host path /home/runner/work/_actions, which the container does not mount, so the step fails with exit 127."
+reassess = "Reassess when buildlib setup supports container jobs."
