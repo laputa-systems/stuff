@@ -194,6 +194,47 @@ The tracking strategy comes from `fleet/upgrades.toml`, not from the catalog's `
 - A PR "rebase merge" does not install a rebased fork history.
 - Fleet formatting and dependency rewrites never apply to upstream code.
 
+## Release hand-off
+
+`repomod release --repo OWNER/REPO --propagate` moves every catalogued consumer's pins of a producer to its new release. It opens the changes as pull requests through the `fix` flow, which covers the plan's `pins-promoted` milestone for the forms below. Private consumers are included; `--consumer OWNER/REPO` (repeatable) limits the hand-off to the named consumers.
+
+```sh
+uv run repomod release --repo laputa-systems/ptytest --propagate
+uv run repomod release --repo laputa-systems/gluon --propagate --consumer laputa-systems/tm --no-auto-merge
+```
+
+**Which release is handed off**
+- A producer with a release workflow hands off once its `release-<sha>` at the default-branch head exists or has passed. A failed, blocked or errored release is not handed off, and the command exits 1.
+- A producer without a release workflow, such as a crate or a git-pinned library, hands off its default-branch head after the green-CI gate that guards dispatch.
+- A producer with tools approved in `fleet/policy/tools-lock.toml` hands off the approved `release-<sha>`. When that differs from the head, the command says so; approve the new release there and run it again.
+
+**Pin forms**
+
+| Form | File | Moves to |
+| --- | --- | --- |
+| Registry requirement in a dependency, `workspace.dependencies`, target or patch table | `Cargo.toml` | The newest release on the dependency's registry: crates.io, or the index of its `registry` alias. The operator and precision stay: `"0.4"` becomes `"0.5"` and `"=0.4.0"` becomes `"=0.5.1"`. |
+| Git `rev` pin | `Cargo.toml` | The released commit. |
+| Locked producer package | `Cargo.lock` | The same target, through `cargo update --package SOURCE#NAME@VERSION --precise TARGET` in a disposable copy. When the resolver names a conflicting crate, that crate is unlocked once and the update retried. |
+| GitHub release asset under `releases/download/release-<sha>/` | `sources.lock.json`, at any depth | The same-shaped asset of the new release, with its `url`, `sha256` and `size`, the release tag and commit fields, and the `version` taken from the asset name. |
+| `codeload.github.com` source archive at a commit | `sources.lock.json` | The released commit, the archive's `sha256`, and the version at that commit of the crate the entry names. |
+| Tool entry | `tools.lock.json`, `.github/tools.lock.json`, `tools/sync/tools.lock.json` | The approved entry, for the producer's own tools only. |
+
+A crates.io requirement counts only when the producer is catalogued with `crates-io` and is not a fork, so an upstream crate with the same name is never moved.
+
+**Registries.** Before fixing, the command publishes the crates.io versions it targets, with their dependency closure, to the stuff mirror through `stuff publish cargo`. `--no-mirror` skips that step. Held versions are reported and not published. It then drops the cached latest versions of the producer's crates on the stuff mirror and native registry, so `audit-upgrades` sees the release at once.
+
+**Failures.** The hand-off leaves a consumer unchanged and exits 1 rather than guess when:
+- the new release has no asset, or several, shaped like the pinned one;
+- an entry pins `sha512`, or a `size` for a source archive, which release metadata cannot verify;
+- the pinned `version` is not part of the asset name;
+- a requirement is a range such as `>=0.4, <0.6` or `*`;
+- a lock file would not keep its layout;
+- Cargo still fails to resolve after unlocking the conflicting crate.
+
+Each consumer gets one commit, `build(deps): adopt NAME SHA12`, on its repomod fix branch, checked against every policy rule like any other fix. `--workers` bounds the concurrency and `--no-auto-merge` leaves the pull requests for review.
+
+The hand-off does not move branch git pins, vendored copies, submodules, action or image digests, npm or PyPI pins, or release tags outside the `release-<sha>` series. Those keep their own fixers or stay manual. It does not bump or tag the producer.
+
 ## Maintenance
 
 - Add a canary for every new foundational producer; otherwise the planner blocks its upgrade.
