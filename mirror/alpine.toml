@@ -1202,6 +1202,14 @@ sha256 = "70a426c23ba878efded72aa9a771089ddfe4b95c18d30c0052e5cabf90048447"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "openssl"
+version = "3.5.10-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/openssl-3.5.10-r0.apk"
+sha256 = "dc49880d64a0871bee7ec78e316796a714d43b581e34c84d25bce06c086d1c3d"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "p11-kit"
 version = "0.26.2-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/p11-kit-0.26.2-r0.apk"
@@ -2750,6 +2758,14 @@ name = "openssh-server-common"
 version = "10.3_p1-r2"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/openssh-server-common-10.3_p1-r2.apk"
 sha256 = "43a7d4f5ca2d4fc743ef7cdded0789d603433f0e9392c0d3a8b3e098cf335a99"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "openssl"
+version = "3.5.10-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/openssl-3.5.10-r0.apk"
+sha256 = "c6e17c4f37efd8d7393ee1b674a05dc529acedc1c10c20e3ee81eff682d491a6"
 
 [[package]]
 repository = "main"
