@@ -317,7 +317,7 @@ fn published_inventory(output: &Path, settings: &ProjectSettings) -> Result<FxHa
                     Stage::Planning,
                 ));
             };
-            let preference = crate::platforms::tag_preference(expected, &settings.linux_repair_policy)
+            let preference = crate::platforms::tag_preference(expected)
                 .map_err(|e| Error::integrity(e.detail, Stage::Planning))?;
             let rank = crate::platforms::wheel_rank(&artifact.wheel.filename, &preference).ok_or_else(|| {
                 Error::integrity(
@@ -347,7 +347,6 @@ fn pending_inventory(
     paths: &[PathBuf],
     catalog: &Catalog,
     targets: &[Target],
-    settings: &ProjectSettings,
     published: &FxHashMap<ArtifactKey, ArtifactRecord>,
 ) -> Result<(FxHashMap<ArtifactKey, ArtifactRecord>, FxHashMap<String, PathBuf>)> {
     let entries = catalog.by_package();
@@ -378,7 +377,7 @@ fn pending_inventory(
         local_filenames.insert(identity.filename.clone(), record.clone());
         local_paths.insert(identity.filename.clone(), path.clone());
         for target in targets {
-            let preference = crate::platforms::tag_preference(target, &settings.linux_repair_policy)
+            let preference = crate::platforms::tag_preference(target)
                 .map_err(|e| Error::integrity(e.detail, Stage::Planning))?;
             let Some(rank) = crate::platforms::wheel_rank(&identity.filename, &preference) else {
                 continue;
@@ -421,7 +420,7 @@ pub fn create_plan(
     let configured = settings.targets();
     validate_catalog_targets(catalog, &configured)?;
     let published = published_inventory(output, settings)?;
-    let (pending, local_paths) = pending_inventory(&wheel_paths(state_dir)?, catalog, targets, settings, &published)?;
+    let (pending, local_paths) = pending_inventory(&wheel_paths(state_dir)?, catalog, targets, &published)?;
     let mut upstream: FxHashMap<ArtifactKey, Vec<UpstreamArtifact>> = FxHashMap::default();
     let mut releases: FxHashMap<PackageVersion, Release> = FxHashMap::default();
     for entry in &catalog.entries {
@@ -475,7 +474,7 @@ pub fn create_plan(
                 .with_package(&entry.package)
                 .with_target(&target.python_version.to_string(), &target.platform));
             }
-            let wheels = crate::acquire::compatible_wheels(&release, target, &settings.linux_repair_policy)
+            let wheels = crate::acquire::compatible_wheels(&release, target)
                 .map_err(|e| Error::incompatible(e.detail, Stage::Planning))?;
             let mut candidates: Vec<UpstreamArtifact> = wheels
                 .into_iter()
@@ -726,7 +725,6 @@ fn command_build(
             index_url: &build_index,
             likely_binary_ignore: &ignore,
             custom_prebuild: &prebuild,
-            linux_repair_policy: &settings.linux_repair_policy,
             build_constraints: build_constraints.as_deref(),
             require_build_hashes: parsed.require_build_hashes.unwrap_or(true),
             env: None,
@@ -735,7 +733,7 @@ fn command_build(
         let mut path: Option<PathBuf> = None;
         if let Some(existing) = completed.get(package) {
             for candidate in existing {
-                if validate_wheel_metadata(candidate, package, target, &settings.linux_repair_policy, true).is_err() {
+                if validate_wheel_metadata(candidate, package, target, true).is_err() {
                     continue;
                 }
                 if validate_wheel_architectures(candidate, target).is_err() {

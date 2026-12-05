@@ -12,6 +12,14 @@ Re-running is safe: imports are identified by content, unchanged lockfiles leave
 the inventory byte-identical, and `fetch` promotes each artifact as soon as it
 verifies.
 
+## Targets
+
+mynpm accepts exactly the fleet platform floor (`crates/stuff-catalog/src/platform.rs`, held
+equal to `fleet/policy/platforms.toml`): `linux-x64-musl`, `linux-arm64-musl` and `mac-arm64`.
+`mynpm init-config` writes those, and a configuration naming any other target (a glibc
+`linux-x64`, `mac-x64`, a Windows target) is refused as a configuration error (exit 2) before
+any state is read. Inventories that recorded retired targets stay readable.
+
 ## Metadata-only versions
 
 Packages whose `os`/`cpu`/`libc` exclude every configured target (win32,

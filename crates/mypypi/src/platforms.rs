@@ -24,34 +24,51 @@ pub fn floor_platform(host: Host) -> &'static str {
     }
 }
 
+/// Targets a published manifest may still record from before the fleet platform floor. They are
+/// carried forward and skipped when planning; no command builds, validates or repairs for them.
 pub const RETIRED_TARGETS: &[&str] = &["macos-x86_64", "linux-x86_64", "linux-aarch64"];
+
+/// Every platform name mypypi builds, validates and repairs for: the fleet platform floor.
+pub fn floor_platforms() -> Vec<&'static str> {
+    Host::FLOOR.into_iter().map(floor_platform).collect()
+}
+
+fn host_of(platform: &str) -> Option<Host> {
+    Host::FLOOR.into_iter().find(|host| floor_platform(*host) == platform)
+}
+
+/// Whether `platform` is in the fleet platform floor.
+pub fn is_floor_platform(platform: &str) -> bool {
+    host_of(platform).is_some()
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Family {
-    Linux,
     Musllinux,
     Macos,
 }
 
 fn family_of(platform: &str) -> Result<Family> {
-    match platform {
-        "linux-x86_64" | "linux-aarch64" => Ok(Family::Linux),
-        "linux-musl-x86_64" | "linux-musl-aarch64" => Ok(Family::Musllinux),
-        "macos-x86_64" | "macos-arm64" => Ok(Family::Macos),
-        _ => Err(Error::new(
+    match host_of(platform) {
+        Some(Host::LinuxX86_64Musl | Host::LinuxAarch64Musl) => Ok(Family::Musllinux),
+        Some(Host::DarwinAarch64) => Ok(Family::Macos),
+        None => Err(Error::new(
             Kind::Incompatible,
-            format!("unsupported build target {platform}"),
+            format!(
+                "unsupported build target {platform}: outside the fleet platform floor ({})",
+                floor_platforms().join(", ")
+            ),
             Stage::Build,
         )),
     }
 }
 
 fn arch_of(platform: &str) -> &str {
-    match platform {
-        "linux-x86_64" | "linux-musl-x86_64" | "macos-x86_64" => "x86_64",
-        "linux-aarch64" | "linux-musl-aarch64" => "aarch64",
-        "macos-arm64" => "arm64",
-        _ => "unknown",
+    match host_of(platform) {
+        Some(Host::LinuxX86_64Musl) => "x86_64",
+        Some(Host::LinuxAarch64Musl) => "aarch64",
+        Some(Host::DarwinAarch64) => "arm64",
+        None => "unknown",
     }
 }
 
@@ -61,19 +78,19 @@ enum LinuxLibc {
     Musl,
 }
 
+/// The floor platform a host runs, or `None` for a host outside the floor (glibc Linux, Intel macOS).
 fn platform_name(os: &str, arch: &str, libc: LinuxLibc) -> Option<String> {
-    match (os, arch, libc) {
-        ("macos", "aarch64", _) => Some("macos-arm64".to_string()),
-        ("macos", "x86_64", _) => Some("macos-x86_64".to_string()),
-        ("linux", "x86_64", LinuxLibc::Glibc) => Some("linux-x86_64".to_string()),
-        ("linux", "aarch64", LinuxLibc::Glibc) => Some("linux-aarch64".to_string()),
-        ("linux", "x86_64", LinuxLibc::Musl) => Some("linux-musl-x86_64".to_string()),
-        ("linux", "aarch64", LinuxLibc::Musl) => Some("linux-musl-aarch64".to_string()),
-        _ => None,
-    }
+    let host = match (os, arch, libc) {
+        ("macos", "aarch64", _) => Host::DarwinAarch64,
+        ("linux", "x86_64", LinuxLibc::Musl) => Host::LinuxX86_64Musl,
+        ("linux", "aarch64", LinuxLibc::Musl) => Host::LinuxAarch64Musl,
+        _ => return None,
+    };
+    Some(floor_platform(host).to_string())
 }
 
-fn elf_interpreter(content: &[u8]) -> Option<&[u8]> {
+/// The file range of an ELF executable's program interpreter, from its header and program headers.
+fn elf_interpreter_range(content: &[u8]) -> Option<std::ops::Range<usize>> {
     if content.len() < 64 || !content.starts_with(b"\x7fELF") || content[4] != 2 {
         return None;
     }
@@ -105,17 +122,42 @@ fn elf_interpreter(content: &[u8]) -> Option<&[u8]> {
         if rd32(entry)? == 3 {
             let offset = rd64(entry.checked_add(8)?)?;
             let size = rd64(entry.checked_add(32)?)?;
-            let bytes = content.get(offset..offset.checked_add(size)?)?;
-            return Some(bytes.split(|b| *b == 0).next().unwrap_or(bytes));
+            return Some(offset..offset.checked_add(size)?);
         }
     }
     None
 }
 
-fn libc_of_executable(content: &[u8]) -> Option<LinuxLibc> {
-    let interpreter = elf_interpreter(content)?;
+fn elf_interpreter(content: &[u8]) -> Option<&[u8]> {
+    let bytes = content.get(elf_interpreter_range(content)?)?;
+    Some(bytes.split(|b| *b == 0).next().unwrap_or(bytes))
+}
+
+fn libc_of_interpreter(interpreter: &[u8]) -> LinuxLibc {
     let name = interpreter.rsplit(|b| *b == b'/').next().unwrap_or(interpreter);
-    Some(if name.starts_with(b"ld-musl-") { LinuxLibc::Musl } else { LinuxLibc::Glibc })
+    if name.starts_with(b"ld-musl-") { LinuxLibc::Musl } else { LinuxLibc::Glibc }
+}
+
+fn libc_of_executable(content: &[u8]) -> Option<LinuxLibc> {
+    Some(libc_of_interpreter(elf_interpreter(content)?))
+}
+
+/// The libc of an ELF file whose first 64 KiB are `head`. The program headers sit in that head, but
+/// the interpreter string itself can follow them by a whole page: a 64 KiB-aligned aarch64 link puts
+/// it at offset 0x10000, so the string is read from the file when the head does not hold it.
+fn libc_of_elf_file(file: &std::fs::File, head: &[u8]) -> Option<LinuxLibc> {
+    use std::os::unix::fs::FileExt as _;
+    const MAX_INTERPRETER: usize = 4096;
+    let range = elf_interpreter_range(head)?;
+    if let Some(libc) = libc_of_executable(head) {
+        return Some(libc);
+    }
+    let (Ok(offset), true) = (u64::try_from(range.start), range.len() <= MAX_INTERPRETER) else {
+        return None;
+    };
+    let mut bytes = vec![0; range.len()];
+    file.read_exact_at(&mut bytes, offset).ok()?;
+    Some(libc_of_interpreter(bytes.split(|b| *b == 0).next().unwrap_or(&bytes)))
 }
 
 const MAX_SHEBANG_HOPS: usize = 4;
@@ -135,9 +177,10 @@ fn shebang_interpreter(content: &[u8]) -> Option<String> {
 fn libc_of_program(program: &str, hops: usize) -> Option<LinuxLibc> {
     use std::io::Read as _;
     let path = path_lookup(program)?;
+    let file = std::fs::File::open(path).ok()?;
     let mut head = Vec::new();
-    std::fs::File::open(path).and_then(|file| file.take(64 * 1024).read_to_end(&mut head)).ok()?;
-    if let Some(libc) = libc_of_executable(&head) {
+    (&file).take(64 * 1024).read_to_end(&mut head).ok()?;
+    if let Some(libc) = libc_of_elf_file(&file, &head) {
         return Some(libc);
     }
     if hops == 0 {
@@ -193,79 +236,36 @@ pub fn target_python_version(target: &Target) -> pep440_rs::Version {
     pep440_rs::Version::new([major, minor, 0])
 }
 
-fn mac_binary_formats(version: (u64, u64), arch: &str) -> Vec<String> {
-    let mut formats = vec![arch.to_string()];
-    if arch == "x86_64" {
-        if version < (10, 4) {
-            return Vec::new();
-        }
-        formats.extend(["intel".to_string(), "fat64".to_string(), "fat32".to_string()]);
-    }
-    if arch == "arm64" || arch == "x86_64" {
-        formats.push("universal2".to_string());
-    }
-    if arch == "x86_64" {
-        formats.push("universal".to_string());
-    }
-    formats
+fn mac_binary_formats(arch: &str) -> Vec<String> {
+    vec![arch.to_string(), "universal2".to_string()]
 }
 
-pub fn repair_policy<'a>(target: &Target, linux_repair_policy: &'a str) -> &'a str {
+/// The platform policy a repaired wheel must satisfy on `target`.
+pub fn repair_policy(target: &Target) -> String {
     match family_of(target.platform.as_str()) {
-        Ok(Family::Musllinux) => MUSLLINUX_POLICY,
-        _ => linux_repair_policy,
+        Ok(Family::Musllinux) => MUSLLINUX_POLICY.to_string(),
+        Ok(Family::Macos) => format!("macosx_{}", macos_deployment_target_text().replace('.', "_")),
+        Err(_) => String::new(),
     }
 }
 
-pub fn target_platform_tags(target: &Target, linux_repair_policy: &str) -> Result<Vec<String>> {
+pub fn target_platform_tags(target: &Target) -> Result<Vec<String>> {
     match family_of(target.platform.as_str())? {
         Family::Musllinux => {
             let arch = arch_of(target.platform.as_str());
             Ok((0..=2).rev().map(|minor| format!("musllinux_1_{minor}_{arch}")).collect())
-        }
-        Family::Linux => {
-            let rest = linux_repair_policy
-                .strip_prefix("manylinux_2_")
-                .ok_or_else(|| Error::validation("Linux repair policy must be a manylinux_2_<minor> platform tag", Stage::Build))?;
-            let floor: u64 = rest.parse().map_err(|_| {
-                Error::validation("Linux repair policy must be a manylinux_2_<minor> platform tag", Stage::Build)
-            })?;
-            if floor < 5 {
-                return Err(Error::validation(
-                    "Linux repair policy must be at least manylinux_2_5",
-                    Stage::Build,
-                ));
-            }
-            let arch = arch_of(target.platform.as_str());
-            let mut out = Vec::new();
-            for minor in (5..=floor).rev() {
-                out.push(format!("manylinux_2_{minor}_{arch}"));
-            }
-            for (minor, name) in [(17, "manylinux2014"), (12, "manylinux2010"), (5, "manylinux1")] {
-                if floor >= minor {
-                    out.push(format!("{name}_{arch}"));
-                }
-            }
-            Ok(out)
         }
         Family::Macos => {
             let arch = arch_of(target.platform.as_str());
             let (floor_major, _) = MACOS_DEPLOYMENT_TARGET;
             let mut out = Vec::new();
             for major in (11..=floor_major).rev() {
-                out.extend(mac_binary_formats((major, 0), arch)
+                out.extend(mac_binary_formats(arch)
                     .into_iter()
                     .map(|format| format!("macosx_{major}_0_{format}")));
             }
             for minor in (4..=16).rev() {
-                let formats = if arch == "x86_64" {
-                    mac_binary_formats((10, minor), arch)
-                } else {
-                    vec!["universal2".to_string()]
-                };
-                out.extend(formats
-                    .into_iter()
-                    .map(|format| format!("macosx_10_{minor}_{format}")));
+                out.push(format!("macosx_10_{minor}_universal2"));
             }
             Ok(out)
         }
@@ -285,7 +285,7 @@ impl TagTriple {
     }
 }
 
-pub fn ordered_target_tags(target: &Target, linux_repair_policy: &str) -> Result<Vec<TagTriple>> {
+pub fn ordered_target_tags(target: &Target) -> Result<Vec<TagTriple>> {
     let release = target.python_version.release();
     if release.len() < 2 {
         return Err(Error::incompatible(
@@ -294,7 +294,7 @@ pub fn ordered_target_tags(target: &Target, linux_repair_policy: &str) -> Result
         ));
     }
     let (major, minor) = (release[0], release[1]);
-    let platforms = target_platform_tags(target, linux_repair_policy)?;
+    let platforms = target_platform_tags(target)?;
     let py_xy = format!("cp{major}{minor}");
     let mut out: Vec<TagTriple> = Vec::new();
     let mut push = |interpreter: &str, abi: &str, platform: &str| {
@@ -342,16 +342,16 @@ fn py_interpreter_range(major: u64, minor: u64) -> Vec<String> {
     out
 }
 
-pub fn ordered_tag_strings(target: &Target, linux_repair_policy: &str) -> Result<Vec<String>> {
-    Ok(ordered_target_tags(target, linux_repair_policy)?
+pub fn ordered_tag_strings(target: &Target) -> Result<Vec<String>> {
+    Ok(ordered_target_tags(target)?
         .iter()
         .map(|t| t.as_string())
         .collect())
 }
 
-pub fn tag_preference(target: &Target, linux_repair_policy: &str) -> Result<FxHashMap<String, usize>> {
+pub fn tag_preference(target: &Target) -> Result<FxHashMap<String, usize>> {
     let mut map = FxHashMap::default();
-    for (i, t) in ordered_target_tags(target, linux_repair_policy)?.iter().enumerate() {
+    for (i, t) in ordered_target_tags(target)?.iter().enumerate() {
         map.entry(t.as_string()).or_insert(i);
     }
     Ok(map)
@@ -618,7 +618,7 @@ pub fn verify_repair_tool(target: &Target, env: &FxHashMap<String, String>) -> R
         Error::new(Kind::Incompatible, e.detail, Stage::Repair)
     })?;
     let (distribution, module, options, prerequisites) = match family {
-        Family::Linux | Family::Musllinux => (
+        Family::Musllinux => (
             "auditwheel",
             "auditwheel",
             vec!["--plat", "--wheel-dir"],
@@ -645,7 +645,7 @@ pub fn verify_repair_tool(target: &Target, env: &FxHashMap<String, String>) -> R
             ));
         }
     }
-    let help_cmd: Vec<String> = if family != Family::Macos {
+    let help_cmd: Vec<String> = if family == Family::Musllinux {
         vec![
             python_binary(),
             "-m".to_string(),
@@ -717,11 +717,11 @@ pub fn path_lookup(exe: &str) -> Option<std::path::PathBuf> {
     None
 }
 
-pub fn repair_command(target: &Target, wheel: &std::path::Path, output: &std::path::Path, linux_repair_policy: &str) -> Result<Vec<String>> {
+pub fn repair_command(target: &Target, wheel: &std::path::Path, output: &std::path::Path) -> Result<Vec<String>> {
     match family_of(target.platform.as_str())? {
-        Family::Linux | Family::Musllinux => {
+        Family::Musllinux => {
             let arch = arch_of(target.platform.as_str());
-            let policy = repair_policy(target, linux_repair_policy);
+            let policy = repair_policy(target);
             Ok(vec![
                 python_binary(),
                 "-mauditwheel".to_string(),
@@ -775,11 +775,24 @@ mod tests {
     }
 
     #[test]
-    fn rejects_bad_policy() {
-        let t = target("linux-x86_64");
-        assert!(target_platform_tags(&t, "musllinux_1_2").is_err());
-        assert!(target_platform_tags(&t, "manylinux_2_4").is_err());
-        assert!(target_platform_tags(&t, "manylinux_2_5").is_ok());
+    fn targets_outside_the_fleet_platform_floor_are_unsupported() {
+        for outside in ["linux-x86_64", "linux-aarch64", "macos-x86_64", "windows-x86_64", "freebsd-x86_64"] {
+            let t = target(outside);
+            for error in [
+                target_platform_tags(&t).unwrap_err(),
+                ordered_tag_strings(&t).unwrap_err(),
+                repair_command(&t, Path::new("w.whl"), Path::new("out")).unwrap_err(),
+                verify_repair_tool(&t, &FxHashMap::default()).unwrap_err(),
+            ] {
+                assert!(matches!(error.kind, Kind::Incompatible), "{outside}: {:?}", error.kind);
+                assert!(error.detail.contains(&format!("unsupported build target {outside}")), "{}", error.detail);
+                assert!(error.detail.contains("linux-musl-x86_64, linux-musl-aarch64, macos-arm64"), "{}", error.detail);
+            }
+        }
+        for platform in floor_platforms() {
+            assert!(is_floor_platform(platform) && target_platform_tags(&target(platform)).is_ok(), "{platform}");
+        }
+        assert_eq!(floor_platforms(), ["linux-musl-x86_64", "linux-musl-aarch64", "macos-arm64"]);
     }
 
     #[test]
@@ -812,7 +825,7 @@ mod tests {
     fn derives_expected_architectures() {
         let a = expected_architectures("foo-1.0-py3-none-any.whl").unwrap();
         assert!(a.is_empty());
-        let a = expected_architectures("foo-1.0-cp315-cp315-manylinux_2_28_x86_64.whl").unwrap();
+        let a = expected_architectures("foo-1.0-cp315-cp315-musllinux_1_2_x86_64.whl").unwrap();
         assert!(a.contains("x86_64"));
     }
 
@@ -841,15 +854,34 @@ mod tests {
 
     #[test]
     fn native_platform_follows_the_host_libc() {
-        for (arch, glibc, musl) in [
-            ("x86_64", "linux-x86_64", "linux-musl-x86_64"),
-            ("aarch64", "linux-aarch64", "linux-musl-aarch64"),
-        ] {
-            assert_eq!(platform_name("linux", arch, LinuxLibc::Glibc).as_deref(), Some(glibc));
+        for (arch, musl) in [("x86_64", "linux-musl-x86_64"), ("aarch64", "linux-musl-aarch64")] {
+            assert_eq!(platform_name("linux", arch, LinuxLibc::Glibc), None, "glibc {arch} is outside the floor");
             assert_eq!(platform_name("linux", arch, LinuxLibc::Musl).as_deref(), Some(musl));
         }
         assert_eq!(platform_name("macos", "aarch64", LinuxLibc::Musl).as_deref(), Some("macos-arm64"));
+        assert_eq!(platform_name("macos", "x86_64", LinuxLibc::Musl), None);
         assert_eq!(platform_name("linux", "riscv64", LinuxLibc::Musl), None);
+    }
+
+    #[test]
+    fn the_interpreter_string_may_follow_the_program_headers_by_a_page() {
+        let mut elf = elf_with_interpreter(Some("/lib/ld-musl-aarch64.so.1"));
+        let interpreter_offset = u64::from_le_bytes(elf[128..136].try_into().unwrap()) as usize;
+        let padding = 0x10000 - interpreter_offset;
+        elf.splice(interpreter_offset..interpreter_offset, std::iter::repeat_n(0u8, padding));
+        elf[128..136].copy_from_slice(&0x10000u64.to_le_bytes());
+        let range = elf_interpreter_range(&elf).unwrap();
+        assert_eq!(range.start, 0x10000);
+        assert_eq!(libc_of_executable(&elf), Some(LinuxLibc::Musl));
+        assert_eq!(libc_of_executable(&elf[..0x10000]), None, "the head alone cannot name it");
+
+        let dir = tempfile::tempdir().unwrap();
+        let python = dir.path().join("python3");
+        std::fs::write(&python, &elf).unwrap();
+        assert_eq!(libc_of_program(python.to_str().unwrap(), 0), Some(LinuxLibc::Musl));
+        let glibc = dir.path().join("glibc-python3");
+        std::fs::write(&glibc, elf_with_interpreter(Some("/lib64/ld-linux-x86-64.so.2"))).unwrap();
+        assert_eq!(libc_of_program(glibc.to_str().unwrap(), 0), Some(LinuxLibc::Glibc));
     }
 
     #[test]
@@ -893,11 +925,11 @@ mod tests {
     #[test]
     fn local_platform_matches_the_python_loader_on_this_host() {
         let expected = match libc_of_program(&python_binary(), MAX_SHEBANG_HOPS) {
-            Some(LinuxLibc::Musl) => format!("linux-musl-{}", std::env::consts::ARCH),
-            _ => format!("linux-{}", std::env::consts::ARCH),
+            Some(LinuxLibc::Musl) => Some(format!("linux-musl-{}", std::env::consts::ARCH)),
+            _ => None,
         };
         if cfg!(target_os = "linux") {
-            assert_eq!(current_platform().as_deref(), Some(expected.as_str()));
+            assert_eq!(current_platform(), expected);
         }
     }
 
@@ -905,7 +937,7 @@ mod tests {
     fn musl_targets_accept_only_musllinux_tags_up_to_1_2() {
         for (platform, arch) in [("linux-musl-x86_64", "x86_64"), ("linux-musl-aarch64", "aarch64")] {
             let t = target(platform);
-            let tags = target_platform_tags(&t, "manylinux_2_28").unwrap();
+            let tags = target_platform_tags(&t).unwrap();
             assert_eq!(
                 tags,
                 vec![
@@ -914,24 +946,22 @@ mod tests {
                     format!("musllinux_1_0_{arch}"),
                 ]
             );
-            let ordered = ordered_tag_strings(&t, "manylinux_2_28").unwrap();
+            let ordered = ordered_tag_strings(&t).unwrap();
             assert_eq!(ordered[0], format!("cp315-cp315-musllinux_1_2_{arch}"));
             assert!(ordered.iter().all(|tag| !tag.contains("manylinux")));
             assert!(!ordered.iter().any(|tag| tag.contains("musllinux_1_3")));
         }
-        let glibc = ordered_tag_strings(&target("linux-x86_64"), "manylinux_2_28").unwrap();
-        assert!(glibc.iter().all(|tag| !tag.contains("musllinux")));
     }
 
     #[test]
-    fn musl_targets_repair_to_musllinux_whatever_the_manylinux_policy() {
+    fn floor_targets_repair_to_their_platform_policy() {
         let t = target("linux-musl-x86_64");
-        let command = repair_command(&t, Path::new("w.whl"), Path::new("out"), "manylinux_2_28").unwrap();
+        let command = repair_command(&t, Path::new("w.whl"), Path::new("out")).unwrap();
         assert!(command.contains(&"--plat=musllinux_1_2_x86_64".to_string()), "{command:?}");
-        let glibc = repair_command(&target("linux-aarch64"), Path::new("w.whl"), Path::new("out"), "manylinux_2_28").unwrap();
-        assert!(glibc.contains(&"--plat=manylinux_2_28_aarch64".to_string()), "{glibc:?}");
-        assert_eq!(repair_policy(&t, "manylinux_2_28"), MUSLLINUX_POLICY);
-        assert_eq!(repair_policy(&target("linux-x86_64"), "manylinux_2_28"), "manylinux_2_28");
+        let aarch64 = repair_command(&target("linux-musl-aarch64"), Path::new("w.whl"), Path::new("out")).unwrap();
+        assert!(aarch64.contains(&"--plat=musllinux_1_2_aarch64".to_string()), "{aarch64:?}");
+        assert_eq!(repair_policy(&t), MUSLLINUX_POLICY);
+        assert_eq!(repair_policy(&target("macos-arm64")), "macosx_15_0");
     }
 
     #[test]

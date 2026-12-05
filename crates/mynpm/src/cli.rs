@@ -14,6 +14,7 @@ use crate::resolve::{add_packages, AddOptions};
 use crate::validate::{validate_inventory, ValidateOptions};
 use rustc_hash::FxHashSet;
 use std::path::{Path, PathBuf};
+use stuff_catalog::platform::Host;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
@@ -381,21 +382,15 @@ fn target_ids_for(config: &Config, requested: &[String]) -> Result<Vec<String>> 
     Ok(sorted)
 }
 
-type TargetSpec = (&'static str, &'static str, &'static str, Option<&'static str>);
-
-const DEFAULT_TARGETS: &[TargetSpec] = &[
-    ("mac-arm64", "darwin", "arm64", None),
-    ("linux-x64-gnu", "linux", "x64", Some("glibc")),
-];
-
-const ALL_TARGETS: &[TargetSpec] = &[
-    ("mac-arm64", "darwin", "arm64", None),
-    ("mac-x64", "darwin", "x64", None),
-    ("linux-x64-gnu", "linux", "x64", Some("glibc")),
-    ("linux-x64-musl", "linux", "x64", Some("musl")),
-    ("linux-arm64-gnu", "linux", "arm64", Some("glibc")),
-    ("linux-arm64-musl", "linux", "arm64", Some("musl")),
-];
+/// The targets `init-config` writes: the whole fleet platform floor with `--all-targets`,
+/// otherwise Apple silicon macOS and x86-64 Linux.
+fn init_targets(all: bool, node: &str) -> Vec<Target> {
+    Host::FLOOR
+        .into_iter()
+        .filter(|host| all || *host != Host::LinuxAarch64Musl)
+        .map(|host| Target::for_host(host, node))
+        .collect()
+}
 
 fn run_init_config(parsed: &Parsed) -> Result<()> {
     let node = parsed.node_version.clone().unwrap_or_default();
@@ -410,12 +405,17 @@ fn run_init_config(parsed: &Parsed) -> Result<()> {
         return Err(Error::Input("--public-url must be an HTTPS URL without credentials, query, or fragment".to_string()));
     }
     let base = format!("{}/", public_url.trim_end_matches('/'));
-    let targets = if parsed.all_targets { ALL_TARGETS } else { DEFAULT_TARGETS };
-    let target_lines: Vec<String> = targets
+    let target_lines: Vec<String> = init_targets(parsed.all_targets, &node)
         .iter()
-        .map(|(id, os, cpu, libc)| match libc {
-            Some(libc) => format!("    {{\"id\": \"{id}\", \"os\": \"{os}\", \"cpu\": \"{cpu}\", \"libc\": \"{libc}\", \"node\": \"{node}\"}}"),
-            None => format!("    {{\"id\": \"{id}\", \"os\": \"{os}\", \"cpu\": \"{cpu}\", \"node\": \"{node}\"}}"),
+        .map(|target| match target {
+            Target::Linux(t) => format!(
+                "    {{\"id\": \"{}\", \"os\": \"linux\", \"cpu\": \"{}\", \"libc\": \"{}\", \"node\": \"{node}\"}}",
+                t.id, t.cpu, t.libc
+            ),
+            Target::Darwin(t) => format!(
+                "    {{\"id\": \"{}\", \"os\": \"darwin\", \"cpu\": \"{}\", \"node\": \"{node}\"}}",
+                t.id, t.cpu
+            ),
         })
         .collect();
     let text = format!(

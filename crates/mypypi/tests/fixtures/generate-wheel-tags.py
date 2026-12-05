@@ -9,39 +9,34 @@ import sys
 
 from packaging.tags import compatible_tags, cpython_tags, mac_platforms
 
+# The fleet platform floor: musl Linux on x86-64 and aarch64, and macOS on Apple silicon.
 CASES = [
-    ("3.15", "linux-x86_64", "manylinux_2_28"),
-    ("3.15", "linux-aarch64", "manylinux_2_17"),
-    ("3.15", "macos-arm64", "manylinux_2_28"),
-    ("3.15", "macos-x86_64", "manylinux_2_28"),
-    ("3.11", "linux-x86_64", "manylinux_2_5"),
+    ("3.15", "linux-musl-x86_64"),
+    ("3.15", "linux-musl-aarch64"),
+    ("3.15", "macos-arm64"),
+    ("3.11", "linux-musl-x86_64"),
 ]
 
 
-def linux_platforms(arch: str, floor: int) -> list[str]:
-    platforms = [f"manylinux_2_{minor}_{arch}" for minor in range(floor, 4, -1)]
-    for minor, name in ((17, "manylinux2014"), (12, "manylinux2010"), (5, "manylinux1")):
-        if floor >= minor:
-            platforms.append(f"{name}_{arch}")
-    return platforms
+def musl_platforms(arch: str) -> list[str]:
+    return [f"musllinux_1_{minor}_{arch}" for minor in (2, 1, 0)]
 
 
 def main() -> None:
     cases = []
-    for python, platform, policy in CASES:
+    for python, platform in CASES:
         major, minor = map(int, python.split("."))
-        arch = platform.split("-", 1)[1]
+        arch = platform.rsplit("-", 1)[1]
         if platform.startswith("macos-"):
             platforms = list(mac_platforms((15, 0), arch))
         else:
-            platforms = linux_platforms(arch, int(policy.rsplit("_", 1)[1]))
+            platforms = musl_platforms(arch)
         tags = [str(tag) for tag in cpython_tags((major, minor), abis=[f"cp{major}{minor}"], platforms=platforms)]
         tags += [str(tag) for tag in compatible_tags((major, minor), interpreter=f"cp{major}{minor}", platforms=platforms)]
         cases.append(
             {
                 "python": python,
                 "platform": platform,
-                "policy": policy,
                 "platforms": platforms,
                 "tags": tags,
             }

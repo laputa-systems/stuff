@@ -406,7 +406,6 @@ pub struct BuildOptions<'a> {
     pub index_url: &'a str,
     pub likely_binary_ignore: &'a [String],
     pub custom_prebuild: &'a [(String, String)],
-    pub linux_repair_policy: &'a str,
     pub build_constraints: Option<&'a Path>,
     pub require_build_hashes: bool,
     pub env: Option<&'a FxHashMap<String, String>>,
@@ -719,7 +718,7 @@ fn build_source_file(
         return Err(ctx(Error::build(format!("uv produced {} wheels for {package}", wheels.len()), Stage::Build)));
     }
     let mut wheel = wheels.pop().unwrap();
-    validate_wheel_metadata_at(&wheel, package, target, opts.linux_repair_policy, false, Stage::Build).map_err(|r| {
+    validate_wheel_metadata_at(&wheel, package, target, false, Stage::Build).map_err(|r| {
         ctx(Error::new(r_category_kind(&r), r.detail.clone(), Stage::Build))
     })?;
     if let Some(reason) = suspicious.as_deref()
@@ -738,7 +737,7 @@ fn build_source_file(
         crate::platforms::verify_repair_tool(target, &build_env).map_err(ctx)?;
         let repair_output = stage.join("repaired");
         std::fs::create_dir(&repair_output).map_err(|e| ctx(Error::io(format!("could not create build staging directory: {e}"), Stage::Repair)))?;
-        let repair = crate::platforms::repair_command(target, &wheel, &repair_output, opts.linux_repair_policy).map_err(ctx)?;
+        let repair = crate::platforms::repair_command(target, &wheel, &repair_output).map_err(ctx)?;
         run_checked(&repair, &Run { cwd: stage, env: &build_env, timeout: 600, boundary: None }, package, target, Stage::Repair)?;
         let mut repaired: Vec<PathBuf> = std::fs::read_dir(&repair_output)
             .map_err(|e| ctx(Error::build(format!("could not repair {package}: {e}"), Stage::Repair)))?
@@ -752,14 +751,14 @@ fn build_source_file(
         wheel = repaired.pop().unwrap();
     }
     let check_stage = if native { Stage::Repair } else { Stage::Build };
-    validate_wheel_metadata_at(&wheel, package, target, opts.linux_repair_policy, true, check_stage).map_err(|r| {
+    validate_wheel_metadata_at(&wheel, package, target, true, check_stage).map_err(|r| {
         ctx(Error::new(r_category_kind(&r), r.detail.clone(), check_stage))
     })?;
     if native {
         validate_wheel_architectures(&wheel, target).map_err(|r| {
             ctx(Error::new(r_category_kind(&r), r.detail.clone(), Stage::Repair))
         })?;
-        validate_repaired_policy(&wheel, package, target, opts.linux_repair_policy)?;
+        validate_repaired_policy(&wheel, package, target)?;
     }
     let final_path = destination.join(wheel.file_name().unwrap());
     match std::fs::hard_link(&wheel, &final_path) {
@@ -883,19 +882,19 @@ fn shell_split(command: &str) -> Vec<String> {
     out
 }
 
-fn validate_repaired_policy(wheel: &Path, package: &PackageVersion, target: &Target, linux_repair_policy: &str) -> Result<()> {
+fn validate_repaired_policy(wheel: &Path, package: &PackageVersion, target: &Target) -> Result<()> {
     let ctx = |e: Error| e.with_package(package).with_target(&target.python_version.to_string(), &target.platform);
     let filename = wheel.file_name().and_then(|s| s.to_str()).unwrap_or("");
     let triples = crate::platforms::wheel_tag_triples(filename)
         .map_err(|_| ctx(Error::integrity(format!("repaired wheel has an invalid filename: {filename}"), Stage::Repair)))?;
     let _ = triples;
-    let preference = crate::platforms::tag_preference(target, linux_repair_policy)
+    let preference = crate::platforms::tag_preference(target)
         .map_err(|e| ctx(Error::new(Kind::Incompatible, e.detail, Stage::Repair)))?;
     if crate::platforms::wheel_rank(filename, &preference).is_none() {
         return Err(ctx(Error::incompatible(
             format!(
                 "repaired wheel tags do not satisfy {} for {}",
-                crate::platforms::repair_policy(target, linux_repair_policy),
+                crate::platforms::repair_policy(target),
                 target.platform
             ),
             Stage::Repair,
@@ -957,7 +956,7 @@ pub fn acquire_or_build(
     }
     let mut wheel_rejection: Option<CompatibilityRejection> = None;
     let mut wheel: Option<PathBuf> = None;
-    match select_or_download(release, target, destination, opts.linux_repair_policy, allow_yanked_reason) {
+    match select_or_download(release, target, destination, allow_yanked_reason) {
         Ok(p) => wheel = p,
         Err(r) => {
             if r.detail.starts_with("ACQUISITION-ERROR: ") {
@@ -1164,7 +1163,6 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
             index_url: "https://pypi.org/simple",
             likely_binary_ignore: &[],
             custom_prebuild: &[],
-            linux_repair_policy: "manylinux_2_28",
             build_constraints: None,
             require_build_hashes: false,
             env: None,
@@ -1246,7 +1244,6 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
             index_url: "https://pypi.org/simple",
             likely_binary_ignore: &[],
             custom_prebuild: &[],
-            linux_repair_policy: "manylinux_2_28",
             build_constraints: None,
             require_build_hashes: true,
             env: None,
@@ -1517,7 +1514,6 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
             index_url: "https://pypi.org/simple",
             likely_binary_ignore: &[],
             custom_prebuild: &[],
-            linux_repair_policy: "manylinux_2_28",
             build_constraints: None,
             require_build_hashes: false,
             env: None,
@@ -1537,8 +1533,6 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
         assert!(name.starts_with("native_probe-0.1.0-cp315-cp315-"), "{name}");
         if platform.starts_with("linux-musl-") {
             assert!(name.contains("-musllinux_1_2_"), "{name}");
-        } else if platform.starts_with("linux") {
-            assert!(name.contains("-manylinux_2_28_"), "{name}");
         } else {
             assert!(name.contains("-macosx_15_0_"), "{name}");
         }
@@ -1551,7 +1545,6 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
             &target,
             &wheels,
             &crate::validate::ValidationPolicy::default(),
-            "manylinux_2_28",
         )
         .unwrap();
         assert_eq!(validated.imports, ["native_probe", "native_probe_cpp"]);

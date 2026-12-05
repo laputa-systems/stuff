@@ -186,7 +186,7 @@ chmod +x "$tmp/bin/docker"
 native_rollback "$slow" pypi &
 native=$!
 sleep 0.3
-PATH="$tmp/bin:$PATH" "$here/mypypi-container.sh" arm64 linux-aarch64 publish >"$tmp/container.out"
+PATH="$tmp/bin:$PATH" "$here/mypypi-container.sh" arm64 linux-musl-aarch64 publish >"$tmp/container.out"
 wait "$native"
 expect_waited "$tmp/container.out" "container run did not wait for stuff's pypi lock"
 expect_order 'native-exit\ncontainer-run' "container ran before stuff's pypi lock was released"

@@ -10,7 +10,6 @@ pub struct ProjectSettings {
     pub python_specifier_text: String,
     pub python_version: pep440_rs::Version,
     pub platforms: Vec<String>,
-    pub linux_repair_policy: String,
     pub public_base_url: String,
 }
 
@@ -78,7 +77,12 @@ pub fn parse_project_settings(source: &str) -> Result<ProjectSettings> {
         .and_then(|v| v.as_map())
         .ok_or_else(|| fail("invalid project target configuration"))?;
     for key in map_keys(targets) {
-        if key != "platforms" && key != "linux_repair_policy" {
+        if key == "linux_repair_policy" {
+            return Err(fail(
+                "linux_repair_policy was removed with the glibc targets: musl Linux wheels are repaired to musllinux_1_2; delete the setting",
+            ));
+        }
+        if key != "platforms" {
             return Err(fail(format!("unknown target setting: {key}")));
         }
     }
@@ -96,6 +100,12 @@ pub fn parse_project_settings(source: &str) -> Result<ProjectSettings> {
             _ => return Err(fail("target platforms must be non-empty names")),
         }
     }
+    if let Some(outside) = platforms.iter().find(|platform| !crate::platforms::is_floor_platform(platform)) {
+        return Err(fail(format!(
+            "target platform {outside} is outside the fleet platform floor; supported platforms are {}",
+            crate::platforms::floor_platforms().join(", ")
+        )));
+    }
     {
         let mut sorted = platforms.clone();
         sorted.sort();
@@ -103,13 +113,6 @@ pub fn parse_project_settings(source: &str) -> Result<ProjectSettings> {
         if sorted.len() != platforms.len() {
             return Err(fail("target platforms must be unique"));
         }
-    }
-    let policy = targets
-        .get("linux_repair_policy")
-        .and_then(|v| v.as_str())
-        .ok_or_else(|| fail("invalid project target configuration"))?;
-    if policy.is_empty() || policy.trim() != policy {
-        return Err(fail("Linux repair policy must be a non-empty name"));
     }
     let public_base_url = match mypypi.get("public_base_url") {
         Some(value) => {
@@ -125,7 +128,6 @@ pub fn parse_project_settings(source: &str) -> Result<ProjectSettings> {
         python_specifier_text: requires_python.to_string(),
         python_version,
         platforms,
-        linux_repair_policy: policy.to_string(),
         public_base_url,
     })
 }
@@ -196,8 +198,25 @@ mod tests {
 
     fn project(requires_python: &str) -> String {
         format!(
-            "[project]\nrequires-python = \"{requires_python}\"\n\n[tool.mypypi.targets]\nplatforms = [\"linux-x86_64\", \"linux-aarch64\", \"macos-arm64\"]\nlinux_repair_policy = \"manylinux_2_28\"\n"
+            "[project]\nrequires-python = \"{requires_python}\"\n\n[tool.mypypi.targets]\nplatforms = [\"linux-musl-x86_64\", \"linux-musl-aarch64\", \"macos-arm64\"]\n"
         )
+    }
+
+    #[test]
+    fn rejects_platforms_outside_the_fleet_platform_floor() {
+        for outside in ["linux-x86_64", "linux-aarch64", "macos-x86_64", "windows-x86_64", "linux-riscv64"] {
+            let text = project(">=3.15,<3.16").replace("\"macos-arm64\"", &format!("\"macos-arm64\", \"{outside}\""));
+            let error = parse_project_settings(&text).unwrap_err();
+            assert!(error.detail.contains(&format!("target platform {outside} is outside the fleet platform floor")), "{}", error.detail);
+            assert!(error.detail.contains("linux-musl-x86_64, linux-musl-aarch64, macos-arm64"), "{}", error.detail);
+        }
+    }
+
+    #[test]
+    fn the_glibc_repair_policy_setting_is_refused() {
+        let text = project(">=3.15,<3.16") + "linux_repair_policy = \"manylinux_2_28\"\n";
+        let error = parse_project_settings(&text).unwrap_err();
+        assert!(error.detail.contains("linux_repair_policy was removed"), "{}", error.detail);
     }
 
     #[test]

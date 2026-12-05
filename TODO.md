@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 167
+Next: 168
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -236,3 +236,11 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
+### STUF-167 · P3 · Retire the glibc manylinux image still used by the myoci writer
+
+- **Area:** registries · OCI writer · platform floor
+- **Where:** deploy/mypypi-linux.Dockerfile, deploy/myoci-writer-container.sh, deploy/manylinux_2_28-amd64, deploy/manylinux_2_28-arm64, deploy/mypypi-linux-python-version, deploy/check-uv-pin.sh
+- **Problem:** PL5 moved every mypypi and mynpm check to the musl Linux image (deploy/musl-linux.Dockerfile), but `deploy/myoci-writer-container.sh` still builds the OCI writer on the glibc manylinux_2_28 base through deploy/mypypi-linux.Dockerfile. That is the last glibc userland the registries ship, and check-uv-pin.sh still guards its uv install.
+- **Recommendation:** Build the writer image from the musl toolchain image, delete mypypi-linux.Dockerfile, the manylinux_2_28 digests and mypypi-linux-python-version, and drop the glibc branch from check-uv-pin.sh. Acceptance: no file under deploy/ names manylinux, and the writer container passes its existing smoke.
+- **Fix with:** none
+- **Effort:** S

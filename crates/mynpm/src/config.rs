@@ -49,6 +49,12 @@ impl Target {
         }
     }
 
+    /// The npm targets of the fleet platform floor, in `Host::FLOOR` order. Standalone mynpm accepts
+    /// no other target: its configuration and its `init-config` output come from this list.
+    pub fn floor(node: &str) -> Vec<Target> {
+        Host::FLOOR.into_iter().map(|host| Target::for_host(host, node)).collect()
+    }
+
     pub fn id(&self) -> &str {
         match self {
             Target::Darwin(t) => &t.id,
@@ -220,8 +226,8 @@ fn parse_target(v: &deser_value::Value, index: usize) -> Result<Target> {
             "{label}.node must be an exact major.minor.patch version"
         )));
     }
-    if os == "darwin" {
-        Ok(Target::Darwin(DarwinTarget { id, cpu, node }))
+    let target = if os == "darwin" {
+        Target::Darwin(DarwinTarget { id, cpu, node })
     } else {
         let libc = require_text(get("libc")?, &format!("{label}.libc"))?;
         if libc != "glibc" && libc != "musl" {
@@ -229,7 +235,29 @@ fn parse_target(v: &deser_value::Value, index: usize) -> Result<Target> {
                 "{label}.libc must be glibc or musl"
             )));
         }
-        Ok(Target::Linux(LinuxTarget { id, cpu, libc, node }))
+        Target::Linux(LinuxTarget { id, cpu, libc, node })
+    };
+    require_floor(&target, &label)?;
+    Ok(target)
+}
+
+/// Rejects a target outside the fleet platform floor, so a configuration cannot select glibc,
+/// Intel macOS or any other platform the registries do not acquire packages for.
+fn require_floor(target: &Target, label: &str) -> Result<()> {
+    let floor = Target::floor(target.node());
+    match floor.iter().find(|allowed| allowed.platform_key() == target.platform_key()) {
+        Some(allowed) if allowed.id() == target.id() => Ok(()),
+        Some(allowed) => Err(Error::Input(format!(
+            "{label}.id must be {} for the fleet platform floor target {}, not {}",
+            allowed.id(),
+            allowed.platform_key(),
+            target.id()
+        ))),
+        None => Err(Error::Input(format!(
+            "{label} ({}) is outside the fleet platform floor; supported targets are {}",
+            target.id(),
+            floor.iter().map(Target::id).collect::<Vec<_>>().join(", ")
+        ))),
     }
 }
 
@@ -375,6 +403,41 @@ mod tests {
         let cfg = parse_config(&base).unwrap();
         let ids: Vec<&str> = cfg.targets.iter().map(|t| t.id()).collect();
         assert_eq!(ids.len(), 3);
+    }
+
+    fn with_targets(targets: &str) -> String {
+        let text = fixture();
+        let start = text.find("\"targets\": [").unwrap();
+        let end = text.find("],").unwrap() + 1;
+        format!("{}\"targets\": [{}]{}", &text[..start], targets, &text[end..])
+    }
+
+    #[test]
+    fn rejects_targets_outside_the_platform_floor() {
+        for (target, outside) in [
+            (r#"{"id": "linux-x64-gnu", "os": "linux", "cpu": "x64", "libc": "glibc", "node": "26.12.0"}"#, "linux-x64-gnu"),
+            (r#"{"id": "linux-arm64-gnu", "os": "linux", "cpu": "arm64", "libc": "glibc", "node": "26.12.0"}"#, "linux-arm64-gnu"),
+            (r#"{"id": "mac-x64", "os": "darwin", "cpu": "x64", "node": "26.12.0"}"#, "mac-x64"),
+        ] {
+            let error = parse_config(&with_targets(target)).unwrap_err().to_string();
+            assert!(error.contains("outside the fleet platform floor") && error.contains(outside), "{error}");
+            assert!(error.contains("linux-x64-musl, linux-arm64-musl, mac-arm64"), "{error}");
+        }
+        let renamed = r#"{"id": "musl-box", "os": "linux", "cpu": "x64", "libc": "musl", "node": "26.12.0"}"#;
+        let error = parse_config(&with_targets(renamed)).unwrap_err().to_string();
+        assert!(error.contains("must be linux-x64-musl"), "{error}");
+    }
+
+    #[test]
+    fn accepts_exactly_the_floor_targets() {
+        let floor = Target::floor("26.12.0");
+        let ids: Vec<&str> = floor.iter().map(Target::id).collect();
+        assert_eq!(ids, ["linux-x64-musl", "linux-arm64-musl", "mac-arm64"]);
+        let mut configured = parse_config(&fixture()).unwrap().targets;
+        configured.sort_by(|a, b| a.id().cmp(b.id()));
+        let mut expected = floor;
+        expected.sort_by(|a, b| a.id().cmp(b.id()));
+        assert_eq!(configured, expected);
     }
 
     #[test]

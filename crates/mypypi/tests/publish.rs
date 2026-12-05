@@ -17,9 +17,9 @@ fn fixture_wheel() -> PathBuf {
 }
 
 fn settings_and_catalog() -> (mypypi::config::ProjectSettings, mypypi::catalog::Catalog) {
-    let platform = mypypi::validate::local_platform().expect("test host has a supported platform");
+    let platform = mypypi::validate::local_platform().unwrap_or_else(|| "linux-musl-x86_64".to_string());
     let settings_text = format!(
-        "[project]\nrequires-python = \">=3.15,<3.16\"\n\n[tool.mypypi]\npublic_base_url = \"https://seed.example.test\"\n\n[tool.mypypi.targets]\nplatforms = [\"{platform}\"]\nlinux_repair_policy = \"manylinux_2_28\"\n"
+        "[project]\nrequires-python = \">=3.15,<3.16\"\n\n[tool.mypypi]\npublic_base_url = \"https://seed.example.test\"\n\n[tool.mypypi.targets]\nplatforms = [\"{platform}\"]\n"
     );
     let settings = parse_project_settings(&settings_text).unwrap();
     let catalog = parse_catalog("[[packages]]\nname = \"validation-fixture\"\nversion = \"1.0\"\n").unwrap();
@@ -45,7 +45,7 @@ fn publish_summary_matches_the_generation_on_disk() {
     let staged = wheels.join(FIXTURE_WHEEL);
     std::fs::copy(fixture_wheel(), &staged).unwrap();
 
-    let settings_text = "[project]\nrequires-python = \">=3.15,<3.16\"\n\n[tool.mypypi]\npublic_base_url = \"https://seed.example.test\"\n\n[tool.mypypi.targets]\nplatforms = [\"macos-arm64\"]\nlinux_repair_policy = \"manylinux_2_28\"\n";
+    let settings_text = "[project]\nrequires-python = \">=3.15,<3.16\"\n\n[tool.mypypi]\npublic_base_url = \"https://seed.example.test\"\n\n[tool.mypypi.targets]\nplatforms = [\"macos-arm64\"]\n";
     let mut settings = parse_project_settings(settings_text).unwrap();
     let catalog = parse_catalog("[[packages]]\nname = \"validation-fixture\"\nversion = \"1.0\"\n").unwrap();
 

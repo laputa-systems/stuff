@@ -1,4 +1,4 @@
-.PHONY: help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-mycrates test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish oci-bench test-r2-multipart fleet-ingest test-mypypi-native test-mypypi-linux-native
+.PHONY: help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-mycrates test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish oci-bench test-r2-multipart fleet-ingest test-mypypi-native test-mypypi-linux-native test-smoke-linux pipecheck-linux
 
 help: ## Show this help
 	@grep -E '^[a-z-]+: ## ' $(MAKEFILE_LIST) | sort | awk -F': ## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -107,11 +107,17 @@ smoke-deployed: ## Read-only live check of the deployed registries (needs built 
 test-mypypi-native: ## Build, repair, validate, publish, and install a native C/C++ sdist (needs repair tooling)
 	deploy/test-mypypi-native.sh
 
-test-mypypi-linux-native: ## Run the native wheel conformance inside the pinned manylinux 2.28 image
-	deploy/test-linux.sh sh -c 'MYPYPI_EXPECT_MANYLINUX=2.28 exec deploy/test-mypypi-native.sh'
+test-mypypi-linux-native: ## Run the native wheel conformance inside the musl Linux image
+	deploy/test-linux.sh deploy/test-mypypi-native.sh
+
+test-smoke-linux: ## Run the ecosystem smoke inside the musl Linux image (needs Docker, network)
+	deploy/test-linux.sh deploy/ecosystem-smoke.sh
 
 pipecheck: ## Prove one registry's publication never touches another's output
 	deploy/check-pipeline-independence.sh
+
+pipecheck-linux: ## Run pipecheck inside the musl Linux image
+	deploy/test-linux.sh deploy/check-pipeline-independence.sh
 
 WORKER_DIR ?= crates/stuff-worker
 SEARCH_DIR ?= crates/stuff-catalog
