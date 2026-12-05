@@ -749,8 +749,12 @@ cached latest versions it resolved from stuff. It mirrors the ecosystems a repos
 from stuff, and those still on the public registries that `registry-sources` will move to stuff;
 an ecosystem on another registry, or in a repository exempt from `registry-sources`, is left
 alone. Tarball URLs on the stuff registry are dropped from the disposable pnpm lockfile before
-the upstream relock, since pnpm rejects URLs npm's metadata does not publish; the checkout is
-never changed. A repository whose `package.json` pins `packageManager: pnpm@X` also gets
+the upstream relock, since pnpm rejects URLs npm's metadata does not publish, and the
+`@laputa-systems` scope is pinned to the stuff registry in its `.npmrc`, since first-party
+packages such as `@laputa-systems/ui-dashboard` exist only there; the checkout is never changed.
+A `Cargo.lock` crates.io package without a `checksum` cannot be verified, so stuff would reject
+the whole lockfile. The mirror publishes the lock's other packages from a copy holding only the
+checksummed entries and lists the left-out ones in the plan; they are never published. A repository whose `package.json` pins `packageManager: pnpm@X` also gets
 `@pnpm/exe@X` and its platform packages mirrored, because an older pnpm switches to the pin by
 fetching `@pnpm/exe` and no lockfile records it. Private repositories, forks, and repositories
 that ignore `audit-upgrades` are skipped. A version that no publish can serve, such as a PyPI
