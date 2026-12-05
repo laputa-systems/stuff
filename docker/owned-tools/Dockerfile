@@ -2,6 +2,7 @@
 # The fetch stage builds on the pinned musl Alpine base from
 # fleet/policy/musl-toolchain.toml; the published stage is scratch plus
 # /opt/laputa only, so consumers supply their own libc.
+ARG TOOLS_TREE=fetch
 FROM alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6 AS fetch
 ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
 
@@ -65,5 +66,16 @@ RUN set -eu; \
     /opt/laputa/bin/oxish-server --help; \
     /opt/laputa/bin/oxish-keygen --help
 
+FROM ${TOOLS_TREE} AS tree
+
+FROM ghcr.io/joshuarli/musl-toolchain@sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7 AS stack-smoke
+RUN rm -rf /opt/llvm-musl /opt/mold \
+    && apk del --no-network git
+COPY stack-smoke/ /stack-smoke/
+COPY stack-smoke.sh /stack-smoke.sh
+RUN --mount=type=bind,from=tree,source=/opt/laputa,target=/opt/laputa \
+    env -i HOME=/root sh /stack-smoke.sh
+COPY --from=tree /opt/laputa /opt/laputa
+
 FROM scratch
-COPY --from=fetch /opt/laputa /opt/laputa
+COPY --from=stack-smoke /opt/laputa /opt/laputa

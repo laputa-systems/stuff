@@ -38,6 +38,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | Shared storage and generation activation | `crates/stuff-store/src/`; `Site` is used by myoci, while mynpm/mypypi activate their own sites |
 | Shared HTTP policy and native adapter | `crates/stuff-http/src/`, `crates/stuff-server/src/` |
 | Catalog rendering and search | `crates/stuff-catalog/src/`, `crates/stuff-catalog/web/` |
+| Platforms the registries acquire for (the fleet platform floor) | `crates/stuff-catalog/src/platform.rs`, held equal to `fleet/policy/platforms.toml` by its tests |
 | URL and Cargo shard parsing | `crates/stuff-url/src/lib.rs`, `crates/stuff-cargo-shard/src/lib.rs` |
 | Maintenance helpers and offline fakes | `deploy/`; commands in [development](docs/development.md#command-reference) |
 | Using repomod: catalog, sync, lint, fix, release | [docs/fleet.md](docs/fleet.md) |

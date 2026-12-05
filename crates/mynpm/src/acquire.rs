@@ -593,7 +593,9 @@ pub fn plan_inventory(inventory: &Inventory, config: &Config) -> Result<Inventor
             }
             let key = (record.name.clone(), version.clone());
             if targets.is_empty() {
-                excluded.entry(key).or_default().push(record.clone());
+                if !artifacts.contains_key(&key) {
+                    excluded.entry(key).or_default().push(record.clone());
+                }
                 continue;
             }
             let entry = packages.entry(key.clone()).or_insert_with(|| PackageTask {

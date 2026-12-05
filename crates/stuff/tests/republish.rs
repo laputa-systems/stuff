@@ -472,6 +472,7 @@ fn republish_cargo_rerenders_the_live_publication_and_promotes_conditionally() {
             .join("../../crates/mycrates/tests/golden/adopt-publish/input-site"),
         &source,
     );
+    std::os::unix::fs::symlink("generations/golden1", source.join("current")).unwrap();
     let store = Store::new(work.path().join("cargo-live-state"));
     adopt_site(&store, &source).unwrap();
     let live_site = work.path().join("cargo-live-site");

@@ -398,6 +398,79 @@ COPY --from=build-cargo /out/cargo /cargo
 COPY --from=build-cargo /out/rebuilt-version /rebuilt-version
 COPY --from=build-cargo /out/cargo-runtime-libraries /cargo-runtime-libraries
 
+FROM build-graviola-native AS build-september-providers
+RUN rustup toolchain install nightly-2026-09-15 --profile minimal \
+    && rustup default nightly-2026-09-15
+RUN host_libdir="$(rustc --print target-libdir)" \
+    && ln -sf /usr/lib/libgcc_s.so.1 "$host_libdir/libgcc_s.so" \
+    && ln -sf /usr/lib/libgcc_s.so.1 "$host_libdir/libgcc_s.so.1" \
+    && ln -sf /usr/lib/libc.so "$host_libdir/libc.so"
+RUN rm -rf /build/rustls-ffi \
+    && sh /build-rustls.sh \
+    && target="$(rustc --print host-tuple)" \
+    && cargo build --locked --release --target "$target" -j1 \
+        --manifest-path /build/libssh2-source/graviola-bridge/Cargo.toml \
+        --target-dir /build/libssh2-september-target \
+    && install -m644 "/build/libssh2-september-target/$target/release/libgraviola_ssh2_bridge.a" \
+        /out/usr/local/lib/libgraviola_ssh2_bridge.a
+
+FROM build-september-providers AS build-cargo-september
+ENV CARGO_COMMIT=7941be6fb416b4cd9666aef7b858dfea25587a8c
+ADD --checksum=sha256:f0b018db15851b883544b264c2f37c18ef185aa4ccb1cf8e0b18ecfe63ad0561 https://codeload.github.com/rust-lang/cargo/tar.gz/7941be6fb416b4cd9666aef7b858dfea25587a8c /cargo.tar.gz
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    brotli-dev=1.2.1-r0 \
+    c-ares-dev=1.34.9-r0 \
+    libidn2-dev=2.3.8-r0 \
+    libpsl-dev=0.21.5-r3 \
+    nghttp2-dev=1.70.0-r0 \
+    patch=2.8.1-r0 \
+    pkgconf=2.5.1-r0 \
+    rust-bindgen=0.72.1-r1 \
+    zlib-dev=1.4-r0 \
+    zstd-dev=1.6.0-r1
+RUN mkdir -p /cargo-source
+ADD --checksum=sha256:1f1f6fe01327a2f7a1d6ee519c14651f79530aa4d64e870f4cf672efe697bea5 https://static.crates.io/crates/git2-curl/git2-curl-0.22.0.crate /cargo-source/git2-curl.crate
+ADD --checksum=sha256:23c7391e4b9f4ffab1a624223cc1d7385ff9a678f490768add717de7ea2f4d89 https://static.crates.io/crates/libgit2-sys/libgit2-sys-0.18.7%2B1.9.6.crate /cargo-source/libgit2-sys.crate
+ADD --checksum=sha256:94fa81ffb1fc35af08b31f0c65f2f68123f517acb234192b1ce23b92747fa0ce https://codeload.github.com/laputa-systems/ssh2-rs/tar.gz/a28a636341453f76fec15439a3fd4af887998899 /cargo-source/ssh2-rs.tar.gz
+COPY --from=build-curl /install/usr/include/curl /usr/include/curl
+COPY --from=build-curl /install/usr/lib/pkgconfig/libcurl.pc /usr/lib/pkgconfig/libcurl.pc
+COPY --from=build-curl /install/usr/bin/curl-config /usr/bin/curl-config
+COPY --from=build-curl /out/usr/lib /usr/lib
+COPY --from=build-september-providers /out/lib /usr/lib
+COPY --from=build-september-providers /out/include /usr/include
+COPY --from=build-september-providers /out/usr /usr
+COPY --from=build-september-providers /out/usr/local /usr/local
+COPY cargo/patches /cargo-manifest-patches
+COPY cargo/september/0001-native-graviola-backends.patch /cargo-manifest-patches/0001-native-graviola-backends.patch
+COPY build-cargo.sh /build-cargo.sh
+RUN sh /build-cargo.sh
+
+FROM scratch AS cargo-september-artifacts
+COPY --from=build-cargo-september /out/cargo /cargo
+COPY --from=build-cargo-september /out/rebuilt-version /rebuilt-version
+COPY --from=build-cargo-september /out/cargo-runtime-libraries /cargo-runtime-libraries
+COPY --from=build-curl /out/usr/lib /curl/
+
+FROM build-graviola-native AS build-curl-notices
+COPY --from=build-curl /src/COPYING /notice-inputs/curl/COPYING
+COPY collect-curl-notices.py /collect-curl-notices.py
+RUN target="$(rustc --print host-tuple)" \
+    && cd /build/rustls-ffi \
+    && cargo metadata --locked --format-version 1 --no-default-features --features graviola \
+        --filter-platform "$target" > /build/rustls-metadata.json \
+    && cd /build/libssh2-source/graviola-bridge \
+    && cargo tree --locked --target "$target" -e normal --prefix none --format '{p}' > /build/ssh-tree \
+    && cargo metadata --locked --format-version 1 --filter-platform "$target" > /build/ssh-metadata.json \
+    && python3 /collect-curl-notices.py /build/rustls-metadata.json /build/rustls-tree \
+        /build/rustls-ffi/Cargo.lock /build/ssh-metadata.json /build/ssh-tree \
+        /build/libssh2-source/graviola-bridge/Cargo.lock /notice-inputs/curl/COPYING \
+        /build/libssh2-source/COPYING /build/libgit2-source/COPYING /out-notices
+
+FROM scratch AS curl-notice-artifacts
+COPY --from=build-curl-notices /out-notices /
+
 FROM bootstrap-rust AS release-toolchain
 RUN --mount=from=build-cargo,source=/out/cargo,target=/new-cargo \
     destination="$(rustup which cargo)" && install -m755 /new-cargo "$destination"

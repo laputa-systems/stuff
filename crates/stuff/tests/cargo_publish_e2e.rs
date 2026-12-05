@@ -480,20 +480,14 @@ fn a_cargo_dry_run_leaves_the_local_store_and_remote_unchanged() {
     assert_eq!(mutation_count(&fake, requests_before), 0, "the dry run mutated the remote");
 }
 
-#[test]
-fn a_native_crate_depending_on_a_published_native_crate_verifies_and_publishes() {
-    let work = scratch_root();
-    let fake = FakeS3::start_verified();
-    let environment = environment(work.path(), &fake);
-    write_config(work.path());
-
-    let base_dir = work.path().join("base");
+fn publish_base_and_a_registry_dependent(work: &Path, environment: &Environment) {
+    let base_dir = work.join("base");
     copy_tree(&fixture_crate(), &base_dir);
-    let base = stuff::publish::run(publish_request(&base_dir.join("Cargo.toml")), &environment)
+    let base = stuff::publish::run(publish_request(&base_dir.join("Cargo.toml")), environment)
         .expect("publish the dependency");
     assert_eq!(base.status, Status::Published, "{base:?}");
 
-    let dependent_dir = work.path().join("dependent");
+    let dependent_dir = work.join("dependent");
     fs::create_dir_all(dependent_dir.join("src")).expect("create dependent source");
     fs::write(
         dependent_dir.join("Cargo.toml"),
@@ -513,8 +507,45 @@ fn a_native_crate_depending_on_a_published_native_crate_verifies_and_publishes()
         }),
         options: Options::default(),
     };
-    let outcome = stuff::publish::run(request, &environment).expect("publish the dependent");
+    let outcome = stuff::publish::run(request, environment).expect("publish the dependent");
     assert_eq!(outcome.status, Status::Published, "{outcome:?}");
+}
+
+#[test]
+fn a_registry_dependency_packs_the_public_index_not_the_loopback_index() {
+    let mut archives = Vec::new();
+    for _ in 0..2 {
+        let work = scratch_root();
+        let fake = FakeS3::start_verified();
+        let environment = environment(work.path(), &fake);
+        write_config(work.path());
+        publish_base_and_a_registry_dependent(work.path(), &environment);
+        archives.push(native_archive(
+            &work.path().join("state/cargo"),
+            "stuff-cargo-publish-dependent",
+            "0.1.0",
+        ));
+    }
+
+    let public_index = format!("sparse+{PUBLIC_BASE_URL}/current/registry/");
+    let manifest = packaged_file(&archives[0], "Cargo.toml");
+    assert!(
+        manifest.contains(&format!("registry-index = \"{public_index}\"\n")),
+        "the packaged manifest must name the public index of the registry:\n{manifest}"
+    );
+    assert!(!manifest.contains("127.0.0.1"), "the packaged manifest names the loopback index:\n{manifest}");
+    let lock = packaged_file(&archives[0], "Cargo.lock");
+    assert!(
+        lock.contains(&format!(
+            "name = \"{PACKAGE}\"\nversion = \"0.1.0\"\nsource = \"{public_index}\"\n"
+        )),
+        "the packaged lock must name the public index of the registry:\n{lock}"
+    );
+    assert!(!lock.contains("127.0.0.1"), "the packaged lock names the loopback index:\n{lock}");
+    assert!(
+        archives[0] == archives[1],
+        "packing the same crates against two fresh servers produced different archives"
+    );
 }
 
 fn write_interdependent_workspace(root: &Path) -> PathBuf {
@@ -678,18 +709,18 @@ fn native_archive(state_dir: &Path, name: &str, vers: &str) -> Vec<u8> {
         .expect("read the published archive")
 }
 
-fn packaged_lock(archive: &[u8]) -> String {
+fn packaged_file(archive: &[u8], name: &str) -> String {
     let mut entries = tar::Archive::new(flate2::read::GzDecoder::new(archive));
     for entry in entries.entries().expect("read archive entries") {
         let mut entry = entry.expect("archive entry");
         let path = entry.path().expect("entry path").into_owned();
-        if path.file_name().is_some_and(|file| file == "Cargo.lock") && path.components().count() == 2 {
+        if path.file_name().is_some_and(|file| file == name) && path.components().count() == 2 {
             let mut text = String::new();
-            entry.read_to_string(&mut text).expect("read the packaged lock");
+            entry.read_to_string(&mut text).expect("read the packaged file");
             return text;
         }
     }
-    panic!("the archive has no Cargo.lock");
+    panic!("the archive has no {name}");
 }
 
 #[test]
@@ -712,7 +743,7 @@ fn crates_released_together_pack_a_lock_that_names_crates_io_not_the_loopback_in
         ));
     }
 
-    let lock = packaged_lock(&archives[0]);
+    let lock = packaged_file(&archives[0], "Cargo.lock");
     assert!(
         lock.contains(
             "name = \"stuff-interdependent-base\"\nversion = \"0.1.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n"

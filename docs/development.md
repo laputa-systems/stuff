@@ -16,11 +16,11 @@ verifies every download against a pinned SHA-256. Other distributions are refuse
 | --- | --- | --- |
 | `pkg-config`, `make` | distribution | Rust build scripts with C sources; the `Makefile` |
 | `musl` | distribution | the musl loader that the musl-hosted Rust toolchain runs on |
-| clang and LLVM tools | owned `laputa-systems/llvm-prebuilt-musl` release, pinned in [setup-dev](../scripts/setup-dev) | `cc`, `c++`, `ar` wrappers in `~/.local/bin` for Rust build scripts with C sources |
+| clang and LLVM tools | owned `laputa-systems/llvm-prebuilt-musl` release, pinned in [`.github/tools.lock.json`](../.github/tools.lock.json) and installed through buildlib by [setup-dev](../scripts/setup-dev) | `cc`, `c++`, `ar` wrappers in `~/.local/bin` for Rust build scripts with C sources |
 | musl headers | the musl release that clang bundles | the `cc` wrappers' `-isystem`; Debian's `musl-dev` depends on GCC |
 | `bubblewrap` | distribution | mypypi's Linux Python execution boundary in `make test` |
 | `python3`, `procps` | distribution | `python3` and `/bin/kill` subprocesses in the Rust tests |
-| `git`, `curl`, `ca-certificates`, `xz-utils` | distribution | clones, verified downloads, the Node archive |
+| `git`, `curl`, `ca-certificates`, `xz-utils` | distribution | clones, including buildlib's source at the revision CI pins, verified downloads, the Node archive |
 | `libatomic1` | distribution | the upstream Node binary on ARM64, which links it |
 | uv | `deploy/uv-version` | repomod and mycrates (`uv run`) |
 | CPython 3.15 | `pyproject.toml` | repomod, installed by uv |

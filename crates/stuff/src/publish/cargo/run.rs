@@ -96,7 +96,7 @@ pub fn publish(
     let command = CargoPublishCommand {
         manifest_path: request.manifest_path.as_deref(),
         registry,
-        base_url: server.base_url(),
+        registry_index_url: &server.registry_index_url(),
         patch_index_url: &server.patch_index_url(),
         token: server.token(),
         cargo_home: &cargo_home,
@@ -417,7 +417,7 @@ struct Workspace {
 struct CargoPublishCommand<'a> {
     manifest_path: Option<&'a str>,
     registry: &'a str,
-    base_url: &'a str,
+    registry_index_url: &'a str,
     patch_index_url: &'a str,
     token: &'a str,
     cargo_home: &'a Path,
@@ -427,10 +427,7 @@ struct CargoPublishCommand<'a> {
 impl CargoPublishCommand<'_> {
     fn registry_environment(&self, command: &mut Command) {
         command
-            .env(
-                registry_variable(self.registry, "INDEX"),
-                format!("sparse+{}/index/", self.base_url),
-            )
+            .env(registry_variable(self.registry, "INDEX"), self.registry_index_url)
             .env(registry_variable(self.registry, "TOKEN"), self.token)
             .env(registry_variable(PATCH_REGISTRY, "INDEX"), self.patch_index_url)
             .env("CARGO_HOME", self.cargo_home)

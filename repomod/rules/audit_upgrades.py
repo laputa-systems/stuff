@@ -720,6 +720,7 @@ def _upgrade_cargo_manifests(root: Path, upgrades: dict[str, str]) -> None:
 
 UPSTREAM_NPM_REGISTRY = "https://registry.npmjs.org/"
 UPSTREAM_PYTHON_INDEX = "https://pypi.org/simple"
+FIRST_PARTY_NPM_SCOPE = "@laputa-systems"
 
 
 def _upstream_task(task: UpgradeTask) -> UpgradeTask:
@@ -757,6 +758,20 @@ def _drop_stuff_tarball_urls(lockfile: Path, registry: str) -> None:
     stripped = re.sub(pattern, "", text)
     if stripped != text:
         lockfile.write_text(stripped, encoding="utf-8")
+
+
+def _route_first_party_npm_scope(project: Path, registry: str) -> None:
+    """Keep the first-party npm scope on the stuff registry while the rest relocks upstream.
+
+    First-party packages such as @laputa-systems/ui-dashboard are published only to stuff, so
+    an upstream relock that sends them to npmjs fails with a 404.
+    """
+    path = project / ".npmrc"
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    key = f"{FIRST_PARTY_NPM_SCOPE}:registry"
+    kept = [line for line in text.splitlines() if line.split("=", 1)[0].strip() != key]
+    path.unlink(missing_ok=True)
+    path.write_text("\n".join([*kept, f"{key}={registry}"]) + "\n", encoding="utf-8")
 
 
 def _drop_cargo_source_replacement(work: Path) -> None:
@@ -816,6 +831,7 @@ def upgrade_in_sandbox(root: Path, repository: Repository, work: Path, *, upstre
 
             stuff_npm_registry = stuff_npm_registry or load_registry_policy().npm_registry
             _drop_stuff_tarball_urls(rebased.directory / "pnpm-lock.yaml", stuff_npm_registry)
+            _route_first_party_npm_scope(rebased.directory, stuff_npm_registry)
         if task.tool == "pnpm":
             versions = load_frontend_tool_versions(repository)
             if versions:
