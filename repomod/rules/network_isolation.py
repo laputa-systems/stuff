@@ -7,6 +7,7 @@ import shlex
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
+from typing import Literal
 
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
@@ -91,6 +92,9 @@ _MAKEFILE_NAMES = ("GNUmakefile", "makefile", "Makefile")
 _SHELL_FUNCTION = re.compile(
     r"(?m)^[ \t]*(?:function[ \t]+([A-Za-z_][A-Za-z_0-9:.-]*)|([A-Za-z_][A-Za-z_0-9:.-]*)[ \t]*\(\))"
 )
+
+
+type _Effect = Literal["denied", "exposed", "inert"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -316,7 +320,7 @@ def _bwrap_denies(arguments: list[str]) -> bool:
     return "--unshare-net" in arguments or ("--unshare-all" in arguments and "--share-net" not in arguments)
 
 
-def _container_effect(arguments: list[str]) -> str:
+def _container_effect(arguments: list[str]) -> _Effect:
     rest = _skip_options(arguments, _CONTAINER_GLOBAL_VALUES)
     if rest and rest[0] in _CONTAINER_GROUPS:
         rest = rest[1:]
@@ -593,7 +597,7 @@ class _Scanner:
 
     def _denial(
         self, name: str, arguments: list[str], variables: Mapping[str, str], directory: str | None
-    ) -> str | None:
+    ) -> _Effect | None:
         if name == "unshare":
             return "denied" if _unshare_denies(arguments) else "exposed"
         if name == "sandbox-exec":
