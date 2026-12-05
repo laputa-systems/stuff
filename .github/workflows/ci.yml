@@ -47,7 +47,7 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: read the uv pin
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@232ff3c587ba7561129c22dbec21348ec315a534 # v0.9.0
+      - uses: laputa-systems/buildlib/setup@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
         with:
           tools: cpython git kache
           lock: .github/tools.lock.json
@@ -103,7 +103,7 @@ jobs:
           run_install: false
       - name: read the uv pin
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@232ff3c587ba7561129c22dbec21348ec315a534 # v0.9.0
+      - uses: laputa-systems/buildlib/setup@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
         with:
           tools: cpython
           lock: .github/tools.lock.json
@@ -155,7 +155,7 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: read the uv pin
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@232ff3c587ba7561129c22dbec21348ec315a534 # v0.9.0
+      - uses: laputa-systems/buildlib/setup@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
         with:
           tools: cpython
           lock: .github/tools.lock.json
@@ -178,13 +178,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/buildlib
-          ref: 232ff3c587ba7561129c22dbec21348ec315a534 # v0.9.0
+          ref: 2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
           path: .work/buildlib-source
           persist-credentials: false
       - name: setup rust
         run: rustup show
       - run: rustup target add wasm32-unknown-unknown
-      - uses: laputa-systems/buildlib/setup@232ff3c587ba7561129c22dbec21348ec315a534 # v0.9.0
+      - uses: laputa-systems/buildlib/setup@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
         with:
           tools: cpython kache node
           lock: .github/tools.lock.json

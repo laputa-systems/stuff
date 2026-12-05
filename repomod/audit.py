@@ -1784,16 +1784,27 @@ def _latest_cache_key(ecosystem: str, source: str, name: str, locked: str) -> st
     return f"{ecosystem}:{source}:{name.casefold()}:{locked}"
 
 
-def forget_latest(sources: Iterable[str]) -> int:
+def forget_latest(sources: Iterable[str], names: Iterable[str] | None = None) -> int:
     """Drop cached latest versions and npm release lists resolved from these registries.
 
-    Returns how many entries were dropped.
+    With names, drop only the latest versions of those packages. Returns how many entries were dropped.
     """
     sources = tuple(sources)
-    sections = {
-        "latest": tuple(f"{ecosystem}:{source}:" for source in sources for ecosystem in ("crates", "npm", "pypi")),
-        "npm_releases": tuple(f"{source}:" for source in sources),
-    }
+    if names is None:
+        sections = {
+            "latest": tuple(f"{ecosystem}:{source}:" for source in sources for ecosystem in ("crates", "npm", "pypi")),
+            "npm_releases": tuple(f"{source}:" for source in sources),
+        }
+    else:
+        packages = tuple(name.casefold() for name in names)
+        sections = {
+            "latest": tuple(
+                f"{ecosystem}:{source}:{name}:"
+                for source in sources
+                for ecosystem in ("crates", "npm", "pypi")
+                for name in packages
+            ),
+        }
     dropped = 0
     with audit_cache() as cache:
         for section, prefixes in sections.items():

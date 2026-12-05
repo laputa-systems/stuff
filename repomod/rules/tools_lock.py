@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import tomllib
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, cast
 
@@ -186,11 +187,7 @@ def _check(root: Path, repository: Repository) -> list[Finding]:
     return findings
 
 
-def _fix(root: Path, repository: Repository) -> dict[str, str]:
-    try:
-        approved = _load_policy()
-    except ValueError:
-        return {}
+def pin_approved(root: Path, approved: Mapping[str, Mapping[str, Any]]) -> dict[str, str]:
     plan: dict[str, str] = {}
     for relative, path in _lock_files(root):
         try:
@@ -230,6 +227,14 @@ def _fix(root: Path, repository: Repository) -> dict[str, str]:
         if result != text:
             plan[relative] = result
     return plan
+
+
+def _fix(root: Path, repository: Repository) -> dict[str, str]:
+    try:
+        approved = _load_policy()
+    except ValueError:
+        return {}
+    return pin_approved(root, approved)
 
 
 def tools_lock_rules() -> tuple[Rule, ...]:

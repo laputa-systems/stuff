@@ -493,6 +493,17 @@ class Release(TypedDict):
     prerelease: bool
 
 
+class ReleaseAssetRecord(TypedDict):
+    name: str
+    size: int
+    digest: NotRequired[str | None]
+
+
+class ReleaseWithAssets(TypedDict):
+    tag_name: str
+    assets: list[ReleaseAssetRecord]
+
+
 class Tag(TypedDict):
     name: str
 
