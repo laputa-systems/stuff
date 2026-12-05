@@ -15,6 +15,9 @@ repomod = "repomod.cli:main"
 requires = ["uv_build>=0.9"]
 build-backend = "uv_build"
 
+[tool.uv]
+environments = ["sys_platform == 'darwin'", "sys_platform == 'linux'"]
+
 [tool.uv.build-backend]
 module-root = ""
 
