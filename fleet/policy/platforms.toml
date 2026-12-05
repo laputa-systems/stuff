@@ -66,6 +66,11 @@ reason = "The root skills link points at dotfiles/base/.agents/skills, the agent
 paths = ["skills"]
 
 [[exempt]]
+repository = "joshuarli/usr"
+reason = "bin -> ../.local/bin is the user's tool-directory link that shell configuration on every host reads: $HOME/usr/bin on PATH, EDITOR and the aliases in dotfiles/base/.config/xshi/config.ini. Removing it breaks shells at the next pull. Reassess if usr sync creates the link itself."
+paths = ["bin"]
+
+[[exempt]]
 repository = "laputa-systems/rustix"
 reason = "Upstream-tracking fork of bytecodealliance/rustix: its excluded-platform code is upstream's, and trimming it would break clean merges from upstream."
 

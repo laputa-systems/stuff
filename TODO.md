@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 188
+Next: 196
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -144,6 +144,25 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
+### STUF-188 · P2 · repomod's gha runner fixer moves an x86_64 release build onto an arm runner
+
+- **Area:** repomod · fix
+- **Where:** repomod/rules/runners.py; joshuarli/shck#52 (fcad5f2e), which restored the x86 runner by hand
+- **Problem:** The runner update fixer replaced the runner of shck's x86_64 musl release job with an arm runner, so the release build failed to link. A fixer that changes a job's architecture breaks releases silently until the next release run.
+- **Recommendation:** Make the runner fixer keep each job's architecture (map x86 labels only to x86 labels and arm to arm), and add a test with an x86_64 musl release job that the fixer must leave on an x86 runner.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-194 · P2 · Threadripper's earlyoom can kill the Stuff guest
+
+- **Area:** Native host
+- **Where:** threadripper earlyoom configuration; docs/evidence/native-host-observation-20261205.md (proposal C)
+- **Problem:** earlyoom killed the Stuff guest's qemu at 01:23 UTC on 2026-12-04, a 41 s origin outage, and the restart started stuff-store before the publisher and readers. Any memory pressure on Threadripper can repeat it.
+- **Recommendation:** Add qemu to earlyoom's avoid list on Threadripper (proposal C), an owner-gated host change.
+- **Fix with:** none
+- **Effort:** S
+- **Blocked by:** owner: approve the earlyoom avoid change on Threadripper
+
 ### STUF-89 · P3 · shadowdriver's ig lacks the design-cli help reference, examples, and footer
 
 - **Area:** Owned-tool help
@@ -264,33 +283,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-173 · P3 · buildlib setup interpolates github.action_path into run scripts
-
-- **Area:** Fleet CI / buildlib
-- **Where:** laputa-systems/buildlib setup/action.yml (three `${{ github.action_path }}/buildlib` calls in run:)
-- **Problem:** The setup action expands `${{ github.action_path }}` directly inside run: scripts, which the github-actions standard forbids because the expression is spliced into shell text.
-- **Recommendation:** Call "$GITHUB_ACTION_PATH/buildlib" in all three steps and release buildlib.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-177 · P3 · kache still carries a clang-cl dialect for Windows targets
-
-- **Area:** Platform floor / kache
-- **Where:** joshuarli/kache src/compiler/cc.rs, src/compiler/flags.rs, src/compiler/mod.rs, src/probe/resolve.rs, src/probe/testdata/clang_cl_windows.txt, src/compiler/cc/tests.rs (x86_64-pc-windows-msvc fixture near lines 11157 and 11163); .cargo/mutants.toml, docs/*.mdx and crate READMEs
-- **Problem:** kache #222 removed the Windows daemon transport, but kache still parses clang-cl and cargo-xwin invocations that cross-compile to Windows, which the platform floor excludes. platform-support reports the test fixture, and the coordinator chose not to exempt it while the production code remains. Stale Windows text remains in the mutants config, docs and READMEs, which the rule does not flag.
-- **Recommendation:** Remove the clang-cl dialect, its probes and fixtures, and the Windows text, then confirm `repomod lint --repo joshuarli/kache --rule platform-support` reports no tests.rs finding.
-- **Fix with:** none
-- **Effort:** M
-
-### STUF-178 · P3 · tf's macOS CI and lint jobs never run on pull requests
-
-- **Area:** Fleet CI / tf
-- **Where:** joshuarli/tf .github/workflows/ci.yml and lint.yml (line 21: `if: ... contains(github.event.pull_request.labels.*.name, 'macos-ci')`)
-- **Problem:** Both macOS jobs run on a pull request only when it carries the macos-ci label, which does not exist in the repository, so macOS is checked only after merge.
-- **Recommendation:** Create the macos-ci label or drop the label gate so the macOS jobs run on pull requests.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-183 · P3 · Mint test certificates and fixture data without the OpenSSL, LibreSSL or GnuTLS command-line tools
 
 - **Area:** Fleet tests / TLS
@@ -320,12 +312,67 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: choose the OCI mirror seed and approve its R2 storage
 
+### STUF-189 · P3 · discover's glibc lint CI fails because its pnpm config sets libc: [musl]
+
+- **Area:** Platform floor / discover
+- **Where:** joshuarli/discover pnpm-workspace.yaml (supportedArchitectures libc); its lint workflow on the glibc runner
+- **Problem:** discover sets pnpm libc: [musl] per the usr standard, so pnpm on the glibc lint runner installs no usable native binding and the lint job fails; the Actions billing block hides the failure. The other 10 pnpm projects keep the host default, as Stuff #240 does.
+- **Recommendation:** Coordinator decision 2026-12-05 (owner may overrule): drop libc: [musl] from discover to match the other 10 pnpm projects, when discover resumes after its rearchitecture.
+- **Fix with:** none
+- **Effort:** S
+- **Blocked by:** external: discover resumes after its rearchitecture
+
+### STUF-190 · P3 · repomod ci check has no explicit explanation for queue-driven regressions
+
+- **Area:** repomod · ci
+- **Where:** repomod/ci.py; parked branch feat/ci-snapshot-2 (5f2a403c, fleet/ci/v1/index.json)
+- **Problem:** CI snapshot 2 reported 42 regressions that hosted-runner queueing caused during the campaign's PR volume (Stuff queue p90 0.6 to 139 min, fleet default-branch TTG p90 350 to 1643 s), so ci check exited 1 and the snapshot is no valid before and after for the kache rollout.
+- **Recommendation:** Add an explicit queue-skew explanation to ci check that names the queue change beside each affected regression and stays visible, never a pass; then retake snapshot 2 when hosted queues are normal.
+- **Fix with:** optimize-ci
+- **Effort:** M
+
+### STUF-191 · P3 · github-actions-report's collector cannot finish a full refresh
+
+- **Area:** Fleet CI / github-actions-report
+- **Where:** joshuarli/github-actions-report collector (listJobs per_page, repository window resume); reference patch in .work/tmp/ci-collector-502-fix of the canonical Stuff checkout
+- **Problem:** listJobs hard-codes per_page=100, and GitHub returns a persistent 502 for ffmpeg-build run 47350961358 attempt 2 at that page size while per_page=30 works. A failed repository window restarts from its beginning, and a full refresh needs more than the shared hourly API budget, so a refresh cannot complete.
+- **Recommendation:** Retry a 502 page with a smaller per_page, resume a failed repository window from its last completed page, and spread a full refresh across hourly budgets; fix it in github-actions-report.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-193 · P3 · Release workflows in five forks embed static-ELF verifiers with the old glibc markers
+
+- **Area:** Fleet release / static ELF
+- **Where:** release workflows of ast-grep, fd, rg, gh and syncthing; repomod/rules/static_elf.py and docker/musl/verify-static-elf (TRACE_FORBIDDEN)
+- **Problem:** Stuff #265 reduced TRACE_FORBIDDEN to the single -linux-gnu/ marker in the rule and docker/musl/verify-static-elf, but the verifier copies embedded in these release workflows still use the old markers, so their checks disagree with the fleet's.
+- **Recommendation:** Update each embedded verifier to the -linux-gnu/ marker, or have the workflows call the image's verify-static-elf instead of a copy.
+- **Fix with:** none
+- **Effort:** S
+
 ### STUF-179 · P4 · A container-created mkdir -m 0300 directory on a ctrs virtiofs bind fails its next lookup with EACCES
 
 - **Area:** ctrs · virtiofs
 - **Where:** joshuarli/ctrs guest kernel patch 0022 (root access to owner-only files)
 - **Problem:** A directory a container creates with mkdir -m 0300 on a virtiofs bind mount fails its next lookup with EACCES. Patch 0022 fixed the same root-access case for files only (CTRS-224).
 - **Recommendation:** Extend patch 0022's root override to directories, and add an e2e case that fails on the current kernel and passes with the patch.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-192 · P4 · smolith's hickory-loopback fixture still pins upstream-named Hickory bd37caf
+
+- **Area:** Fleet dependencies / DNS
+- **Where:** laputa-systems/smolith tests/hickory-loopback (git pin bd37caf)
+- **Problem:** smolith #58 moved smolith to laputa-hickory-* 0.26.3 from the Stuff Cargo registry, but the hickory-loopback test fixture still pins the upstream-named Hickory crates by git revision and raises 3 registry-sources warnings.
+- **Recommendation:** Retire the fixture if the registry-backed tests cover it, otherwise repoint it to laputa-hickory-* =0.26.3 from the registry.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-195 · P4 · kache-e2e sources and comments still carry Windows text
+
+- **Area:** Platform floor / kache
+- **Where:** joshuarli/kache kache-e2e sources and comments
+- **Problem:** kache #224 removed the clang-cl dialect (STUF-177), but the kache-e2e sources and comments still mention Windows targets the platform floor excludes, which misleads readers about supported platforms.
+- **Recommendation:** Remove the Windows text from kache-e2e.
 - **Fix with:** none
 - **Effort:** S
 
