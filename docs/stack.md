@@ -482,7 +482,9 @@ policy gap. [Upgrade manifest](../fleet/upgrades.toml) [Owned stack integration]
    The owned fork needs a pinned source and hosted runtime evidence. Stuff's `rust` job exercises the owned CPython
    release in Repomod's tests.
 3. **Distribution.** Stuff's `ecosystem-smoke` job exercises package acquisition. The owned-tools
-   image build runs its packaged tools, and Kache's `linux-musl` job exercises the published image.
+   image build runs its packaged tools, then builds and tests a Rust crate with a C dependency
+   through the image's kache, clang, mold and git before the tree can be published. Kache's
+   `linux-musl` job exercises the published image.
    A hosted canary for installing the published artifacts through `usr` is still open.
 4. **Toolchain.** Zig-build's `build` job uses the LLVM release selected by its producer revision.
    Play's `linux` job downloads the pinned FFmpeg runtime, checks linkage, and runs playback tests.
