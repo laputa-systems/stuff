@@ -117,15 +117,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-170 · P2 · llvm-prebuilt-musl pins xz=5.8.4-r0, which Alpine no longer serves, so zig-build Build jobs fail
-
-- **Area:** Fleet builds / llvm-prebuilt-musl
-- **Where:** laputa-systems/llvm-prebuilt-musl docker/build.Dockerfile and docker/validate.Dockerfile (`xz=5.8.4-r0`); laputa-systems/zig-build build workflow run 47536475999
-- **Problem:** Alpine now serves xz-5.8.5-r0, so `apk add ... xz=5.8.4-r0` fails with "unable to select packages: xz-5.8.5-r0 breaks: world[xz=5.8.4-r0]". zig-build's Build (x86_64-unknown-linux-musl) job runs that image build and fails on master and on fix branches as of 2026-12-05.
-- **Recommendation:** Bump the xz pin in both Dockerfiles to the served version, rebuild, and rerun zig-build's Build jobs.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-180 · P2 · Move owned build, test and guest images off stock Alpine roots that ship OpenSSL
 
 - **Area:** Fleet images / TLS
