@@ -46,13 +46,23 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Where:** docker/musl/Dockerfile; fleet/dependency-roles.toml; fleet/dependencies/; big-pile-of-zig .github/workflows/scripts/select-openssl.sh and tests/gates/linux/container-inner.sh; python-build product targets; cmake-build qualification
 - **Problem:** The fleet's products, owned images and ordinary CI must use the owner's `laputa-systems/graviola` fork rather than OpenSSL. As of 2026-12-05, the graviola musl toolchain image is merged (Stuff #235) and qualified on both architectures, and the ordinary-CI migrations listed in [the ledger](docs/evidence/stuf148-openssl-ledger.md#progress-after-the-audit) are merged. Consumers still pin the previous canonical image `sha256:38625d7a…`, which ships mbedTLS curl and GnuTLS wget.
 - **Recommendation:** Remaining, in order:
-  1. Publish the graviola image to `[image]` in `fleet/policy/musl-toolchain.toml`, qualify the srv, tm and fdu canaries on both architectures, then roll consumer digests.
-  2. The owner decides whether hickory-dns's BIND (`ede-dot-com`) and unbound conformance peers may keep building against `libssl-dev` inside ordinary PR CI. They are third-party reference servers whose own builds need OpenSSL, and the hickory code under test does not link it. The alternative moves those jobs to a manual reference workflow and loses per-PR coverage.
-  3. Substitute the remaining non-OpenSSL providers: AWS-LC in xsh and in the Alpine `aws-lc` package of the musl base, and LibreSSL in big-pile-of-zig's OpenSSH peer and the Asterinas tooling.
+  1. Merge the consumer digest PRs for the published graviola image (`[image]` `sha256:5f6f992e…`, Stuff #236; srv and tm canaries passed on both architectures).
+  2. Republish the fleet Alpine root (`[alpine_image]`, now `sha256:18e8d8…`) from the graviola `alpine` target, then roll its consumers. The current root ships mbedTLS libcurl. A consumer that copies Cargo out of the toolchain image into this root, as tansu does, therefore runs the Graviola-built Cargo against mbedTLS libcurl.
+  3. The owner decides whether hickory-dns's BIND (`ede-dot-com`) and unbound conformance peers may keep building against `libssl-dev` inside ordinary PR CI. They are third-party reference servers whose own builds need OpenSSL, and the hickory code under test does not link it. The alternative moves those jobs to a manual reference workflow and loses per-PR coverage.
+  4. Substitute the remaining non-OpenSSL providers: AWS-LC in xsh and in the Alpine `aws-lc` package of the musl base, and LibreSSL in big-pile-of-zig's OpenSSH peer and the Asterinas tooling.
 
   Keep OpenSSL comparisons in explicit reference workflows. node-build, with the OpenSSL bundled in its Node artifact, and Tansu's pinned WebKit r2388 stay exempt. Finish when in-scope releases, owned images and ordinary CI use the graviola fork and keep their interoperability coverage.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
+
+### STUF-161 · P3 · `stuff publish --json` drops the conflict reason
+
+- **Area:** Publishing · CLI
+- **Where:** crates/stuff/src/main.rs (the `PublishError::Conflict` arm prints `output::conflict_json` and exits 3)
+- **Problem:** With `--json`, a conflicting publication prints `{"status":"conflict",...}` and nothing on stderr. Two 25-minute mirror publishes on 2026-12-05 ended this way. Rerunning without `--json` showed the reason: `remote current is '5861d62e…', expected 'f5faa805…'`, meaning another machine had become the mirror publisher.
+- **Recommendation:** Print `output::error(&error)` to stderr in the JSON conflict branch as well, or add the detail to the JSON object. Add a test that asserts the reason is reported.
+- **Fix with:** none
+- **Effort:** S
 
 ### STUF-160 · P2 · A second mirror publish deletes the first one's artifacts before taking the lock
 
