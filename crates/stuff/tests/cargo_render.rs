@@ -45,6 +45,7 @@ fn copy_tree(source: &Path, target: &Path) {
 fn input_site(scratch: &Path) -> (PathBuf, PathBuf) {
     let source = scratch.join("input-site");
     copy_tree(&golden_root().join("input-site"), &source);
+    std::os::unix::fs::symlink("generations/golden1", source.join("current")).expect("link current generation");
     (source, scratch.join("state"))
 }
 
