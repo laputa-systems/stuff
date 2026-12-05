@@ -39,6 +39,7 @@ stuff-oci = { version = "0.1.0", path = "../stuff-oci" }
 stuff-store = { version = "0.1.0", path = "../stuff-store" }
 stuff-url = { version = "0.1.0", path = "../stuff-url" }
 tar = "0.4"
+xsh-codec = { git = "https://github.com/laputa-systems/xsh", rev = "cd136a885845cf6b5acbc090393ca59e2aa68a53", default-features = false, features = ["gzip-miniz"] }
 
 [dev-dependencies]
 rawzip = "0.5.2"
