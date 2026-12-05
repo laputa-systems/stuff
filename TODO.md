@@ -20,6 +20,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Use existing fenced artifacts for protected recurring S3 copies, complete manifests, integrity checks, retention and freshness monitoring. Add a non-production full restore rehearsal measuring RPO/RTO. Keep store data and versions together, distinguish backup storage from the store backend, and resume scheduling and credential work when the owner resumes this P1.
 - **Fix with:** durable-state
 - **Effort:** M
+- **Blocked by:** owner: resume the deferred S3 backup work
 
 ### STUF-135 · P1 · Qualify the macOS package for the Xsh fleet release
 
@@ -38,18 +39,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Resolve CHB-38 by providing an eligible runner with at least 80 GiB free after input fetch. Once default-branch CI is green, dispatch with uv run repomod release --repo laputa-systems/chromium-build and verify the resulting archive and SHA256SUMS.
 - **Fix with:** fleet-release
 - **Effort:** M
+- **Blocked by:** laputa-systems/chromium-build:CHB-38
 
 ### STUF-148 · P1 · Remove OpenSSL from fleet products, images, and ordinary CI
 
 - **Area:** Fleet dependencies / TLS
 - **Where:** docker/musl/Dockerfile; fleet/dependency-roles.toml; fleet/dependencies/; big-pile-of-zig .github/workflows/scripts/select-openssl.sh and tests/gates/linux/container-inner.sh; python-build product targets; cmake-build qualification
 - **Problem:** The fleet's products, owned images and ordinary CI must use the owner's `laputa-systems/graviola` fork rather than OpenSSL. As of 2026-12-05, the graviola musl toolchain image is merged (Stuff #235) and qualified on both architectures, and the ordinary-CI migrations listed in [the ledger](docs/evidence/stuf148-openssl-ledger.md#progress-after-the-audit) are merged. Stuff #236 published that image (`sha256:5f6f992e…`); its srv and tm canaries passed on both architectures, and all twelve consumer digest PRs are merged. Stuff #237 republished the fleet Alpine root (`[alpine_image]` `sha256:2d75a801…`) with Rustls/Graviola libcurl and wget and without mbedTLS or GnuTLS, and its ten consumers are repinned.
-- **Recommendation:** Remaining, in order:
-  1. Substitute the remaining non-OpenSSL providers. AWS-LC's `aws-lc` runtime package was Cargo's libcrypto in the previous toolchain image, and the Graviola Cargo links none. xsh #66, ish #70, tansu #62 and kache #218 dropped it. It remains in crabc's two Dockerfiles, which still copy Cargo from the older toolchain image `sha256:f088acc1…`, so repin them to `[image]` first, and in cmake-build's `bootstrap.lock.json` ("Cargo Git and SSH runtime"). Then drop the `aws-lc` approval from `fleet/policy/musl-toolchain.toml`. LibreSSL remains in the Asterinas tooling.
-
-  Third-party interop peers are exempt (owner decision, 2026-12-05): a reference server the code under test talks to may keep the crypto library its own build needs, when the code under test links none and substituting it would lose interop coverage. This covers hickory-dns's BIND (`ede-dot-com`) and unbound conformance peers, which keep `libssl-dev` in ordinary PR CI, and big-pile-of-zig's OpenSSH 10.2p1 peer, which keeps LibreSSL because it is the only independent peer that negotiates AES-GCM; an OpenSSH built `--without-openssl` offers only chacha20-poly1305 and AES-CTR.
-
-  Keep OpenSSL comparisons in explicit reference workflows. node-build, with the OpenSSL bundled in its Node artifact, and Tansu's pinned WebKit r2388 stay exempt. Finish when in-scope releases, owned images and ordinary CI use the graviola fork and keep their interoperability coverage.
+- **Recommendation:** Remaining: drop AWS-LC, whose `aws-lc` runtime package was Cargo's libcrypto in the previous toolchain image (the Graviola Cargo links none; xsh #66, ish #70, tansu #62, kache #218 and crabc #21 dropped it), from cmake-build's `bootstrap.lock.json` ("Cargo Git and SSH runtime", needs a Graviola Cargo for its nightly) and play's `docker/linux/Dockerfile`, then remove the `aws-lc` approval from `fleet/policy/musl-toolchain.toml`; remove LibreSSL from the Asterinas tooling. Third-party interop peers are exempt (owner decision, 2026-12-05): a reference server the code under test talks to may keep the crypto library its own build needs when the code under test links none and substituting it would lose interop coverage; this covers hickory-dns's BIND (`ede-dot-com`) and unbound conformance peers (`libssl-dev` in ordinary PR CI) and big-pile-of-zig's OpenSSH 10.2p1 peer, which keeps LibreSSL as the only independent peer that negotiates AES-GCM. Keep OpenSSL comparisons in explicit reference workflows; node-build's bundled Node OpenSSL and Tansu's pinned WebKit r2388 stay exempt. Finish when in-scope releases, owned images and ordinary CI use the graviola fork and keep their interoperability coverage.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
@@ -61,6 +58,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Remaining: bctl's VM acceptance, which needs a smolvm runtime and a Hydrogen image built with a Chromium archive (bctl#10 moved its web UI to Solid 2.0.4 with typecheck, build and browser specs passing). Done on 2026-12-04: laputa-ui-dashboard 0.12.0 (#22), smolrunners (#2), stats (#55) and bctl (#10) are on solid-js 2.0.4. discover stays on 2.0.0-rc.20 during the owner's rearchitecture; stonks, niceforge and agentctl are IGNORE in the catalog. Stable dev builds throw PRIMITIVE_IN_EFFECT_CALLBACK when an effect is created in a ref callback.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
+- **Blocked by:** external: a smolvm runtime and a Hydrogen image built with a Chromium archive for bctl's VM acceptance
 
 ### STUF-128 · P2 · The owned-tools image lacks a pip/venv cpython, other Python minors and an sshd
 
@@ -70,6 +68,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Track pip/venv cpython and other Python minors in python-build and drop the python-build exemptions only when it releases them. Drop the ssh-build exemptions (xsh, asterinas) only when an owned OpenSSH sshd exists.
 - **Fix with:** none
 - **Effort:** M
+- **Blocked by:** external: python-build releases a pip/venv cpython and other Python minors, external: an owned OpenSSH sshd exists
 
 ### STUF-134 · P2 · Give each native reader its own Lisa tunnel
 
@@ -97,6 +96,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Decide each action's owner-approved disposition: approve exact pins, replace the action with an already approved owned/approved alternative, or record an exemption. After the policy exists, rerun the deterministic fixer; consider separately whether repomod should publish partial pin fixes when only manual unpinned actions remain.
 - **Fix with:** gardening
 - **Effort:** M
+- **Blocked by:** owner: approve a disposition for each remaining fork workflow action
 
 ### STUF-154 · P2 · Native Cargo publishes leak the loopback index through registry dependencies
 
@@ -115,6 +115,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Repair the wrapper recursion, give `ig` the design-cli contract the way `grab` has it (`grab/src/grab/help.py`, `grab/tests/test_help.py`), declare it under `joshuarli/shadowdriver` in `fleet/policy/owned-tools.toml`, and close this ticket. Shadowdriver is on hold (see On hold), so take it with that work.
 - **Fix with:** design-cli
 - **Effort:** S
+- **Blocked by:** external: Shadowdriver leaves On hold
 
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
@@ -133,6 +134,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Only if wanted: choose an explicit list of publication functions and a critical regex naming them (push_fix_branch and its refusal checks), never a whole file or the whole inventory. Accept when (1) a hosted job runs the shared gate with that declared scope and fails on a missed mutant, (2) negative controls fail it: delete a refusal test and weaken one refusal branch, (3) the 3x timeout replay selects exactly one mutant, (4) runner cost and wall time are recorded and within a stated budget, and (5) the job is retained by registering the repository in fleet/policy/retention.toml [mutation-lane]. Run it first as advisory, then block only after those controls pass.
 - **Fix with:** test-audit
 - **Effort:** M
+- **Blocked by:** owner: decide whether a hosted publication mutation check is wanted
 
 ### STUF-115 · P3 · Verify repomod mutation scope beyond the eight protected decisions
 
@@ -151,6 +153,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Add `-device virtio-balloon-pci,free-page-reporting=on` and size `-m` to measured need. The change needs a VM restart, which interrupts public reads; do it only with a second serving guest or in an announced window.
 - **Fix with:** none
 - **Effort:** S
+- **Blocked by:** owner: approve an announced restart window or a second serving guest
 
 ### STUF-138 · P3 · Finish auditing terminal version output across owned commands
 
@@ -204,14 +207,5 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The harness points PYTHON at a shell-script fake python. On Linux, mypypi decides the host libc from that executable's PT_INTERP, so a script falls back to glibc and every publish exits 2 with `pypi publish requires a supported host platform for wheel validation: linux-x86_64`. 8aec1235 ignores these tests only on glibc Linux, so on a musl host such as threadripper (Alpine x86-64) they run and fail: on 2026-12-04 at 6268d582, 11 pypi_publish and 9 pypi_first_party tests failed, all with that message. The supported Linux publish host therefore cannot run the PyPI publish suite; only macOS exercises it.
 - **Recommendation:** Make the harness's python an ELF that declares the host's musl interpreter (for example a symlink or wrapper whose target is the real musl python3), or let the harness pin the host platform explicitly, then run both suites on a musl Linux host and keep the glibc ignore.
 - **Fix with:** none
-- **Effort:** S
-
-### STUF-159 · P3 · Mirror index 404s crates present upstream
-
-- **Area:** Cargo mirror coverage
-- **Where:** crates.17166969.xyz/current/crates-io sparse index; fleet consumers replacing crates-io
-- **Problem:** The mirror 404s index entries present upstream, so a consumer with [source.crates-io] replace-with = stuff cannot resolve ordinary dependencies. Reproduction (2026-12-04): https://crates.17166969.xyz/current/crates-io/3/c/clx returns 404 while https://index.crates.io/3/c/clx returns 200; same for us/ag/usage (ripgrep, at ri/pg/ripgrep, resolves), while se/rd/serde and to/ki/tokio are 200. Found benchmarking hk 1.56.1 (clx required) in the mr-boxington shootout lanes; worked around with direct crates-io. Likely the same root as the cargo publish 403 hold blocking the mirror backlog (435 crates unpublished); if the mirror is curated rather than complete by design, the replacement-source contract needs that documented because any uncached crate breaks resolution fleet-wide.
-- **Recommendation:** Publish the missing backlog once the publish-403 hold resolves, or document the curated-mirror contract and the supported fallback; acceptance: clx and usage return 200 from the mirror index.
-- **Fix with:** durable-state
 - **Effort:** S
 
