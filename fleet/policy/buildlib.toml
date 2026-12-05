@@ -91,10 +91,6 @@ reassess = "Reassess if verified acquisition, release, or archive tooling appear
 reason = "Native tooling sufficient."
 reassess = "Reassess if verified acquisition, release, or archive tooling appears that buildlib replaces."
 
-[exempt."laputa-systems/laputa-ui-dashboard"]
-reason = "Native tooling sufficient."
-reassess = "Reassess if verified acquisition, release, or archive tooling appears that buildlib replaces."
-
 [exempt."laputa-systems/tinyland"]
 reason = "Native tooling sufficient."
 reassess = "Reassess if verified acquisition, release, or archive tooling appears that buildlib replaces."
@@ -110,10 +106,6 @@ reassess = "Reassess when the exclusion lifts."
 [exempt."joshuarli/discover"]
 reason = "Deferred: owner exclusion during the rearchitecture; no release primitive overlap verified."
 reassess = "Reassess after the rearchitecture."
-
-[exempt."joshuarli/bleep"]
-reason = "Browser-based latency monitor deployed through the Cloudflare and Vercel CLIs; it acquires no release artifacts or toolchains that buildlib models."
-reassess = "Reassess if its deployment acquires a build or release artifact itself."
 
 [exempt."joshuarli/swift-bylaws"]
 reason = "SwiftPM owns the fork's build, and its release is one direct swift build; buildlib has no Swift target."
