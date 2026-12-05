@@ -312,6 +312,145 @@ fn published_tar_xz_matches_the_built_artifact() {
     let generation = String::from_utf8(remote_body(&fake, "current").unwrap()).unwrap();
     let bytes = remote_body(&fake, &format!("generations/{generation}/app.tar.xz")).unwrap();
     let parsed = mymirror::manifest::Manifest::parse(&fs::read_to_string(&manifest).unwrap()).unwrap();
-    let expected = mymirror::build(&parsed, "https://mirror.example.test", &acquire(work.path()), None, &work.path().join("expected")).unwrap();
+    let expected = mymirror::build(&parsed, None, "https://mirror.example.test", &acquire(work.path()), None, &work.path().join("expected")).unwrap();
     assert_eq!(bytes, fs::read(&expected.artifacts[0].path).unwrap());
+}
+
+const BUSYBOX_BINSH: &[u8] = include_bytes!("../../mymirror/tests/fixtures/alpine/busybox-binsh-1.37.0-r32.apk");
+const PYTHON3_PYC: &[u8] = include_bytes!("../../mymirror/tests/fixtures/alpine/python3-pyc-3.14.10-r2.apk");
+
+fn alpine_key() -> &'static mymirror::alpine::GeneratedKey {
+    static KEY: std::sync::OnceLock<mymirror::alpine::GeneratedKey> = std::sync::OnceLock::new();
+    KEY.get_or_init(|| mymirror::alpine::generate_signing_key().unwrap())
+}
+
+fn install_signing_key(work: &Path, mode: u32) {
+    use std::os::unix::fs::PermissionsExt;
+    let config = work.join("stuff-config");
+    fs::create_dir_all(&config).unwrap();
+    let path = config.join("alpine-signing-key.pem");
+    fs::write(&path, &alpine_key().private_pem).unwrap();
+    fs::set_permissions(&path, fs::Permissions::from_mode(mode)).unwrap();
+}
+
+fn alpine_package(name: &str, version: &str, bytes: &[u8]) -> String {
+    format!(
+        "\n[[package]]\nrepository = \"main\"\narch = \"x86_64\"\nname = \"{name}\"\nversion = \"{version}\"\nurl = \"{UPSTREAM}/alpine/{name}-{version}.apk\"\nsha256 = \"{}\"\n",
+        mymirror::sha256_hex(bytes)
+    )
+}
+
+fn setup_alpine(work: &Path) -> PathBuf {
+    let manifest = setup(work);
+    let text = fs::read_to_string(&manifest).unwrap().replacen(
+        "schema_version = 1\n",
+        "schema_version = 1\nalpine = \"alpine.toml\"\n",
+        1,
+    );
+    fs::write(&manifest, text).unwrap();
+    let key = &alpine_key().public;
+    fs::create_dir_all(work.join("keys")).unwrap();
+    fs::write(work.join("keys").join(key.name()), key.pem()).unwrap();
+    fs::write(
+        work.join("alpine.toml"),
+        format!(
+            "schema_version = 1\nbranch = \"v3.24\"\nkey = \"keys/{}\"\n{}{}",
+            key.name(),
+            alpine_package("busybox-binsh", "1.37.0-r32", BUSYBOX_BINSH),
+            alpine_package("python3-pyc", "3.14.10-r2", PYTHON3_PYC)
+        ),
+    )
+    .unwrap();
+    install_signing_key(work, 0o600);
+    manifest
+}
+
+fn alpine_acquire(work: &Path) -> FakeAcquire {
+    let mut acquire = acquire(work);
+    acquire.responses.insert(format!("{UPSTREAM}/alpine/busybox-binsh-1.37.0-r32.apk"), BUSYBOX_BINSH.to_vec());
+    acquire.responses.insert(format!("{UPSTREAM}/alpine/python3-pyc-3.14.10-r2.apk"), PYTHON3_PYC.to_vec());
+    acquire
+}
+
+#[test]
+fn the_alpine_repository_publishes_with_the_mirror_and_guards_its_versions() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    let manifest = setup_alpine(work.path());
+    let environment = environment(work.path(), &fake);
+    let first = publish(&manifest, false, false, &environment, &alpine_acquire(work.path())).unwrap();
+    assert_eq!(first.status, stuff::publish::Status::Published, "{first:?}");
+    assert!(first.packages.contains(&"alpine/v3.24/main/x86_64/busybox-binsh".to_string()), "{first:?}");
+    let generation = String::from_utf8(remote_body(&fake, "current").unwrap()).unwrap();
+    let prefix = format!("generations/{generation}/");
+    let keys = remote_keys(&fake);
+    for expected in [
+        format!("{prefix}alpine/v3.24/main/x86_64/APKINDEX.tar.gz"),
+        format!("{prefix}alpine/v3.24/community/aarch64/APKINDEX.tar.gz"),
+        format!("{prefix}alpine/v3.24/main/x86_64/busybox-binsh-1.37.0-r32.apk"),
+        format!("{prefix}alpine/keys/{}", alpine_key().public.name()),
+        format!("{prefix}app.tar.xz"),
+    ] {
+        assert!(keys.contains(&expected), "missing {expected} in {keys:?}");
+    }
+    let unchanged = stuff::publish::mirror::publish_with_acquire(
+        &stuff::publish::MirrorPublish { manifest: Some(manifest.to_string_lossy().into_owned()), allow_drops: false },
+        stuff::publish::Options::default(),
+        &environment,
+        &PanickingAcquire,
+    )
+    .unwrap();
+    assert_eq!(unchanged.status, stuff::publish::Status::Unchanged, "{unchanged:?}");
+    assert!(unchanged.packages.contains(&"alpine/v3.24/main/x86_64/busybox-binsh".to_string()), "{unchanged:?}");
+
+    let alpine = work.path().join("alpine.toml");
+    let text = fs::read_to_string(&alpine).unwrap();
+    let dropped = text.replace(&alpine_package("python3-pyc", "3.14.10-r2", PYTHON3_PYC), "");
+    fs::write(&alpine, dropped).unwrap();
+    let error = publish(&manifest, false, false, &environment, &alpine_acquire(work.path())).unwrap_err();
+    assert_eq!(error.classification(), stuff::publish::ExitCode::Conflict, "{error}");
+    assert!(error.to_string().contains("alpine/v3.24/main/x86_64/python3-pyc"), "{error}");
+}
+
+#[test]
+fn the_alpine_signing_key_must_be_owner_only() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    let manifest = setup_alpine(work.path());
+    install_signing_key(work.path(), 0o644);
+    let environment = environment(work.path(), &fake);
+    let error = publish(&manifest, true, false, &environment, &alpine_acquire(work.path())).unwrap_err();
+    assert!(error.to_string().contains("mode 600"), "{error}");
+    assert!(!error.to_string().contains("PRIVATE KEY"), "{error}");
+    assert_eq!(remote_keys(&fake), Vec::<String>::new());
+}
+
+#[test]
+fn a_waiting_publication_leaves_the_holders_artifacts_intact() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    let manifest = setup(work.path());
+    let environment = environment(work.path(), &fake);
+    let paths = stuff::publish::paths::Paths::from_environment(&environment);
+    let artifact = paths.cache_dir("mirror").join("artifacts").join("in-flight.tar.xz");
+    fs::create_dir_all(artifact.parent().unwrap()).unwrap();
+    fs::write(&artifact, b"uploading").unwrap();
+    let lock_path = paths.publish_lock(stuff::publish::Registry::Mirror);
+    fs::create_dir_all(lock_path.parent().unwrap()).unwrap();
+    let holder = stuff_store::FileLock::acquire_blocking(&lock_path).expect("hold the lock");
+    let acquire = acquire(work.path());
+
+    let (waited, artifact_while_waiting, outcome) = std::thread::scope(|scope| {
+        let waiter = scope.spawn(|| publish(&manifest, false, false, &environment, &acquire));
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        let waited = !waiter.is_finished();
+        let artifact_while_waiting = fs::read(&artifact).ok();
+        drop(holder);
+        (waited, artifact_while_waiting, waiter.join().expect("thread"))
+    });
+    assert!(waited, "the second publication must wait for the lock");
+    assert_eq!(artifact_while_waiting.as_deref(), Some(&b"uploading"[..]));
+    let outcome = outcome.unwrap();
+    assert_eq!(outcome.status, stuff::publish::Status::Published, "{outcome:?}");
+    assert!(!artifact.exists(), "the lock holder clears stale artifacts");
 }

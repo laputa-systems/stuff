@@ -51,7 +51,8 @@ pub fn publish(
             dry_run: options.dry_run,
             ..TransactionOptions::default()
         },
-    )?;
+    )?
+    .against_live_generation();
     let report = pending.publish(|pending| {
         remove_dir_if_present(&site)?;
         std::fs::create_dir_all(&site).map_err(|error| {

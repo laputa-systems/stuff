@@ -43,6 +43,12 @@
    "purl": "pkg:artifact/klint?download_url=https%3A%2F%2Fgithub.com%2FRust-for-Linux%2Fklint"
   },
   {
+   "display_name": "libressl-4.2.3.tar.gz",
+   "ecosystem": "artifact",
+   "name": "libressl-4.2.3.tar.gz",
+   "purl": "pkg:artifact/libressl-4.2.3.tar.gz?download_url=https%3A%2F%2Fcdn.openbsd.org%2Fpub%2FOpenBSD%2FLibreSSL%2Flibressl-4.2.3.tar.gz"
+  },
+  {
    "display_name": "linux_vdso.git",
    "ecosystem": "artifact",
    "name": "linux_vdso.git",
@@ -1189,6 +1195,12 @@
    "purl": "pkg:cargo/rstest"
   },
   {
+   "display_name": "rustc-std-workspace-core",
+   "ecosystem": "cargo",
+   "name": "rustc-std-workspace-core",
+   "purl": "pkg:cargo/rustc-std-workspace-core"
+  },
+  {
    "display_name": "rustc_tools_util",
    "ecosystem": "cargo",
    "name": "rustc_tools_util",
@@ -1295,12 +1307,6 @@
    "ecosystem": "cargo",
    "name": "signal-hook-registry",
    "purl": "pkg:cargo/signal-hook-registry"
-  },
-  {
-   "display_name": "simple_logger",
-   "ecosystem": "cargo",
-   "name": "simple_logger",
-   "purl": "pkg:cargo/simple_logger"
   },
   {
    "display_name": "slab",
@@ -1499,12 +1505,6 @@
    "ecosystem": "cargo",
    "name": "universal-hash",
    "purl": "pkg:cargo/universal-hash"
-  },
-  {
-   "display_name": "unwinding",
-   "ecosystem": "cargo",
-   "name": "unwinding",
-   "purl": "pkg:cargo/unwinding"
   },
   {
    "display_name": "url",
@@ -1801,12 +1801,6 @@
    "purl": "pkg:command/CARGO_OSDK_COMMON_ARGS"
   },
   {
-   "display_name": "EOF",
-   "ecosystem": "command",
-   "name": "EOF",
-   "purl": "pkg:command/EOF"
-  },
-  {
    "display_name": "OSTD_TASK_STACK_SIZE_IN_PAGES",
    "ecosystem": "command",
    "name": "OSTD_TASK_STACK_SIZE_IN_PAGES",
@@ -1823,18 +1817,6 @@
    "ecosystem": "command",
    "name": "SCHEME",
    "purl": "pkg:command/SCHEME"
-  },
-  {
-   "display_name": "The",
-   "ecosystem": "command",
-   "name": "The",
-   "purl": "pkg:command/The"
-  },
-  {
-   "display_name": "This",
-   "ecosystem": "command",
-   "name": "This",
-   "purl": "pkg:command/This"
   },
   {
    "display_name": "ab",
@@ -1945,12 +1927,6 @@
    "purl": "pkg:command/awk"
   },
   {
-   "display_name": "bad",
-   "ecosystem": "command",
-   "name": "bad",
-   "purl": "pkg:command/bad"
-  },
-  {
    "display_name": "basename",
    "ecosystem": "command",
    "name": "basename",
@@ -1991,12 +1967,6 @@
    "ecosystem": "command",
    "name": "btime",
    "purl": "pkg:command/btime"
-  },
-  {
-   "display_name": "bug",
-   "ecosystem": "command",
-   "name": "bug",
-   "purl": "pkg:command/bug"
   },
   {
    "display_name": "build_iso.sh",
@@ -2087,6 +2057,12 @@
    "ecosystem": "command",
    "name": "cargo",
    "purl": "pkg:command/cargo"
+  },
+  {
+   "display_name": "case_name.tap",
+   "ecosystem": "command",
+   "name": "case_name.tap",
+   "purl": "pkg:command/case_name.tap"
   },
   {
    "display_name": "cat",
@@ -2239,16 +2215,16 @@
    "purl": "pkg:command/cpio"
   },
   {
+   "display_name": "cpu.sh",
+   "ecosystem": "command",
+   "name": "cpu.sh",
+   "purl": "pkg:command/cpu.sh"
+  },
+  {
    "display_name": "cpu_affinity",
    "ecosystem": "command",
    "name": "cpu_affinity",
    "purl": "pkg:command/cpu_affinity"
-  },
-  {
-   "display_name": "critical",
-   "ecosystem": "command",
-   "name": "critical",
-   "purl": "pkg:command/critical"
   },
   {
    "display_name": "curl",
@@ -2527,6 +2503,12 @@
    "purl": "pkg:command/extract_fio_result"
   },
   {
+   "display_name": "fadvise",
+   "ecosystem": "command",
+   "name": "fadvise",
+   "purl": "pkg:command/fadvise"
+  },
+  {
    "display_name": "fallocate",
    "ecosystem": "command",
    "name": "fallocate",
@@ -2567,12 +2549,6 @@
    "ecosystem": "command",
    "name": "fdatasync",
    "purl": "pkg:command/fdatasync"
-  },
-  {
-   "display_name": "file-level",
-   "ecosystem": "command",
-   "name": "file-level",
-   "purl": "pkg:command/file-level"
   },
   {
    "display_name": "file_err",
@@ -2633,12 +2609,6 @@
    "ecosystem": "command",
    "name": "flock",
    "purl": "pkg:command/flock"
-  },
-  {
-   "display_name": "foo.rs",
-   "ecosystem": "command",
-   "name": "foo.rs",
-   "purl": "pkg:command/foo.rs"
   },
   {
    "display_name": "fork",
@@ -2761,12 +2731,6 @@
    "purl": "pkg:command/git"
   },
   {
-   "display_name": "good",
-   "ecosystem": "command",
-   "name": "good",
-   "purl": "pkg:command/good"
-  },
-  {
    "display_name": "grep",
    "ecosystem": "command",
    "name": "grep",
@@ -2863,6 +2827,12 @@
    "purl": "pkg:command/inotify_close"
   },
   {
+   "display_name": "inotify_move",
+   "ecosystem": "command",
+   "name": "inotify_move",
+   "purl": "pkg:command/inotify_move"
+  },
+  {
    "display_name": "inotify_o_path",
    "ecosystem": "command",
    "name": "inotify_o_path",
@@ -2927,12 +2897,6 @@
    "ecosystem": "command",
    "name": "jq",
    "purl": "pkg:command/jq"
-  },
-  {
-   "display_name": "justify-unsafe-use",
-   "ecosystem": "command",
-   "name": "justify-unsafe-use",
-   "purl": "pkg:command/justify-unsafe-use"
   },
   {
    "display_name": "kill",
@@ -3073,10 +3037,10 @@
    "purl": "pkg:command/ld"
   },
   {
-   "display_name": "libglib2.0-dev",
+   "display_name": "ldd",
    "ecosystem": "command",
-   "name": "libglib2.0-dev",
-   "purl": "pkg:command/libglib2.0-dev"
+   "name": "ldd",
+   "purl": "pkg:command/ldd"
   },
   {
    "display_name": "libpixman-1-dev",
@@ -3089,12 +3053,6 @@
    "ecosystem": "command",
    "name": "libsqlite3-dev",
    "purl": "pkg:command/libsqlite3-dev"
-  },
-  {
-   "display_name": "libssl-dev",
-   "ecosystem": "command",
-   "name": "libssl-dev",
-   "purl": "pkg:command/libssl-dev"
   },
   {
    "display_name": "lifetime",
@@ -3157,12 +3115,6 @@
    "purl": "pkg:command/lychee"
   },
   {
-   "display_name": "major",
-   "ecosystem": "command",
-   "name": "major",
-   "purl": "pkg:command/major"
-  },
-  {
    "display_name": "make",
    "ecosystem": "command",
    "name": "make",
@@ -3199,6 +3151,12 @@
    "purl": "pkg:command/memaslap"
   },
   {
+   "display_name": "membarrier",
+   "ecosystem": "command",
+   "name": "membarrier",
+   "purl": "pkg:command/membarrier"
+  },
+  {
    "display_name": "memcached",
    "ecosystem": "command",
    "name": "memcached",
@@ -3217,10 +3175,10 @@
    "purl": "pkg:command/memfd_create"
   },
   {
-   "display_name": "minor",
+   "display_name": "mincore",
    "ecosystem": "command",
-   "name": "minor",
-   "purl": "pkg:command/minor"
+   "name": "mincore",
+   "purl": "pkg:command/mincore"
   },
   {
    "display_name": "mkdir",
@@ -3275,6 +3233,12 @@
    "ecosystem": "command",
    "name": "mmap_and_fork",
    "purl": "pkg:command/mmap_and_fork"
+  },
+  {
+   "display_name": "mmap_and_mlock",
+   "ecosystem": "command",
+   "name": "mmap_and_mlock",
+   "purl": "pkg:command/mmap_and_mlock"
   },
   {
    "display_name": "mmap_and_mprotect",
@@ -3409,12 +3373,6 @@
    "purl": "pkg:command/mtools"
   },
   {
-   "display_name": "multi-line",
-   "ecosystem": "command",
-   "name": "multi-line",
-   "purl": "pkg:command/multi-line"
-  },
-  {
    "display_name": "mv",
    "ecosystem": "command",
    "name": "mv",
@@ -3461,12 +3419,6 @@
    "ecosystem": "command",
    "name": "nginx",
    "purl": "pkg:command/nginx"
-  },
-  {
-   "display_name": "nit",
-   "ecosystem": "command",
-   "name": "nit",
-   "purl": "pkg:command/nit"
   },
   {
    "display_name": "nix-build",
@@ -3577,12 +3529,6 @@
    "purl": "pkg:command/openat2"
   },
   {
-   "display_name": "optional",
-   "ecosystem": "command",
-   "name": "optional",
-   "purl": "pkg:command/optional"
-  },
-  {
    "display_name": "or",
    "ecosystem": "command",
    "name": "or",
@@ -3599,6 +3545,12 @@
    "ecosystem": "command",
    "name": "ovl_test",
    "purl": "pkg:command/ovl_test"
+  },
+  {
+   "display_name": "page_boundaries",
+   "ecosystem": "command",
+   "name": "page_boundaries",
+   "purl": "pkg:command/page_boundaries"
   },
   {
    "display_name": "parent_death_signal",
@@ -3701,6 +3653,12 @@
    "ecosystem": "command",
    "name": "pkg-config",
    "purl": "pkg:command/pkg-config"
+  },
+  {
+   "display_name": "poll_duplicate",
+   "ecosystem": "command",
+   "name": "poll_duplicate",
+   "purl": "pkg:command/poll_duplicate"
   },
   {
    "display_name": "poll_err",
@@ -3925,6 +3883,12 @@
    "purl": "pkg:command/reboot"
   },
   {
+   "display_name": "recvmmsg",
+   "ecosystem": "command",
+   "name": "recvmmsg",
+   "purl": "pkg:command/recvmmsg"
+  },
+  {
    "display_name": "redis-benchmark",
    "ecosystem": "command",
    "name": "redis-benchmark",
@@ -3947,6 +3911,12 @@
    "ecosystem": "command",
    "name": "rename",
    "purl": "pkg:command/rename"
+  },
+  {
+   "display_name": "resize",
+   "ecosystem": "command",
+   "name": "resize",
+   "purl": "pkg:command/resize"
   },
   {
    "display_name": "rev_map_ext2",
@@ -4013,6 +3983,12 @@
    "ecosystem": "command",
    "name": "run_test.sh",
    "purl": "pkg:command/run_test.sh"
+  },
+  {
+   "display_name": "rustc",
+   "ecosystem": "command",
+   "name": "rustc",
+   "purl": "pkg:command/rustc"
   },
   {
    "display_name": "rustfmt",
@@ -4163,6 +4139,12 @@
    "ecosystem": "command",
    "name": "sh",
    "purl": "pkg:command/sh"
+  },
+  {
+   "display_name": "sha256sum",
+   "ecosystem": "command",
+   "name": "sha256sum",
+   "purl": "pkg:command/sha256sum"
   },
   {
    "display_name": "shared_block_device",
@@ -4373,6 +4355,12 @@
    "ecosystem": "command",
    "name": "tcp_accept_reset",
    "purl": "pkg:command/tcp_accept_reset"
+  },
+  {
+   "display_name": "tcp_buffer_options",
+   "ecosystem": "command",
+   "name": "tcp_buffer_options",
+   "purl": "pkg:command/tcp_buffer_options"
   },
   {
    "display_name": "tcp_client",
@@ -4697,6 +4685,12 @@
    "ecosystem": "command",
    "name": "vsock_server",
    "purl": "pkg:command/vsock_server"
+  },
+  {
+   "display_name": "vt_font",
+   "ecosystem": "command",
+   "name": "vt_font",
+   "purl": "pkg:command/vt_font"
   },
   {
    "display_name": "vt_ioctl",
@@ -5359,6 +5353,12 @@
    "purl": "pkg:local/typeflags-util"
   },
   {
+   "display_name": "unwinding",
+   "ecosystem": "local",
+   "name": "unwinding",
+   "purl": "pkg:local/unwinding"
+  },
+  {
    "display_name": "xarray",
    "ecosystem": "local",
    "name": "xarray",
@@ -5689,12 +5689,6 @@
    "purl": "pkg:system/apt/libsqlite3-dev"
   },
   {
-   "display_name": "apt/libssl-dev",
-   "ecosystem": "system",
-   "name": "apt/libssl-dev",
-   "purl": "pkg:system/apt/libssl-dev"
-  },
-  {
    "display_name": "apt/libusb-dev",
    "ecosystem": "system",
    "name": "apt/libusb-dev",
@@ -5974,7 +5968,7 @@
   },
   {
    "condition": null,
-   "constraint": "nightly-2026-07-21",
+   "constraint": "nightly-2026-11-16",
    "evidence": [
     {
      "locator": "L1",
@@ -5985,10 +5979,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "nightly-2026-07-21",
+   "resolved_version": "nightly-2026-11-16",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:toolchain/rust@nightly-2026-07-21#"
+   "to": "pkg:toolchain/rust@nightly-2026-11-16#"
   },
   {
    "condition": null,
@@ -6740,6 +6734,28 @@
   },
   {
    "condition": null,
+   "constraint": "0.9.6",
+   "evidence": [
+    {
+     "locator": "dependencies.intrusive-collections",
+     "path": "kernel/core/comps/block/Cargo.toml"
+    },
+    {
+     "locator": "package[name=aster-block,version=0.1.0].dependencies[8]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "kernel/core/comps/block:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.9.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/intrusive-collections@0.9.7#"
+  },
+  {
+   "condition": null,
    "constraint": "0.9.4",
    "evidence": [
     {
@@ -6747,7 +6763,7 @@
      "path": "kernel/core/comps/block/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-block,version=0.1.0].dependencies[10]",
+     "locator": "package[name=aster-block,version=0.1.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -6769,7 +6785,7 @@
      "path": "kernel/core/comps/block/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-block,version=0.1.0].dependencies[11]",
+     "locator": "package[name=aster-block,version=0.1.0].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -6809,11 +6825,33 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "dependencies.aster-util",
+     "locator": "dependencies.aster-softirq",
      "path": "kernel/core/comps/block/Cargo.toml"
     },
     {
      "locator": "package[name=aster-block,version=0.1.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "kernel/core/comps/block:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/aster-softirq@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.aster-util",
+     "path": "kernel/core/comps/block/Cargo.toml"
+    },
+    {
+     "locator": "package[name=aster-block,version=0.1.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -6835,7 +6873,7 @@
      "path": "kernel/core/comps/block/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-block,version=0.1.0].dependencies[2]",
+     "locator": "package[name=aster-block,version=0.1.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -6857,7 +6895,7 @@
      "path": "kernel/core/comps/block/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-block,version=0.1.0].dependencies[3]",
+     "locator": "package[name=aster-block,version=0.1.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -6879,7 +6917,7 @@
      "path": "kernel/core/comps/block/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-block,version=0.1.0].dependencies[4]",
+     "locator": "package[name=aster-block,version=0.1.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -6901,7 +6939,7 @@
      "path": "kernel/core/comps/block/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-block,version=0.1.0].dependencies[5]",
+     "locator": "package[name=aster-block,version=0.1.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -6923,7 +6961,7 @@
      "path": "kernel/core/comps/block/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-block,version=0.1.0].dependencies[6]",
+     "locator": "package[name=aster-block,version=0.1.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -6945,7 +6983,7 @@
      "path": "kernel/core/comps/block/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-block,version=0.1.0].dependencies[7]",
+     "locator": "package[name=aster-block,version=0.1.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -6967,7 +7005,7 @@
      "path": "kernel/core/comps/block/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-block,version=0.1.0].dependencies[9]",
+     "locator": "package[name=aster-block,version=0.1.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -6989,7 +7027,7 @@
      "path": "kernel/core/comps/block/Cargo.toml"
     },
     {
-     "locator": "package[name=aster-block,version=0.1.0].dependencies[8]",
+     "locator": "package[name=aster-block,version=0.1.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -12350,42 +12388,6 @@
   },
   {
    "condition": null,
-   "constraint": "0.4",
-   "evidence": [
-    {
-     "locator": "dependencies.log",
-     "path": "kernel/libs/comp-sys/component/tests/init-order/second-init/Cargo.toml"
-    }
-   ],
-   "from": "kernel/libs/comp-sys/component/tests/init-order/second-init:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/log#"
-  },
-  {
-   "condition": null,
-   "constraint": "4.0.0",
-   "evidence": [
-    {
-     "locator": "dev-dependencies.simple_logger",
-     "path": "kernel/libs/comp-sys/component/tests/init-order/second-init/Cargo.toml"
-    }
-   ],
-   "from": "kernel/libs/comp-sys/component/tests/init-order/second-init:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:cargo/simple_logger#"
-  },
-  {
-   "condition": null,
    "constraint": null,
    "evidence": [
     {
@@ -12407,7 +12409,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "dependencies.first-init",
+     "locator": "dependencies.first-init-alias",
      "path": "kernel/libs/comp-sys/component/tests/init-order/second-init/Cargo.toml"
     }
    ],
@@ -12419,42 +12421,6 @@
    "scope": "runtime",
    "source_kind": "workspace",
    "to": "pkg:local/first-init@0.1.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.4",
-   "evidence": [
-    {
-     "locator": "dependencies.log",
-     "path": "kernel/libs/comp-sys/component/tests/init-order/Cargo.toml"
-    }
-   ],
-   "from": "kernel/libs/comp-sys/component/tests/init-order:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/log#"
-  },
-  {
-   "condition": null,
-   "constraint": "4.0.0",
-   "evidence": [
-    {
-     "locator": "dependencies.simple_logger",
-     "path": "kernel/libs/comp-sys/component/tests/init-order/Cargo.toml"
-    }
-   ],
-   "from": "kernel/libs/comp-sys/component/tests/init-order:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/simple_logger#"
   },
   {
    "condition": null,
@@ -12527,42 +12493,6 @@
    "scope": "runtime",
    "source_kind": "path",
    "to": "pkg:local/component@0.1.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.4",
-   "evidence": [
-    {
-     "locator": "dependencies.log",
-     "path": "kernel/libs/comp-sys/component/tests/init-stage/Cargo.toml"
-    }
-   ],
-   "from": "kernel/libs/comp-sys/component/tests/init-stage:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/log#"
-  },
-  {
-   "condition": null,
-   "constraint": "4.0.0",
-   "evidence": [
-    {
-     "locator": "dependencies.simple_logger",
-     "path": "kernel/libs/comp-sys/component/tests/init-stage/Cargo.toml"
-    }
-   ],
-   "from": "kernel/libs/comp-sys/component/tests/init-stage:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/simple_logger#"
   },
   {
    "condition": null,
@@ -13693,7 +13623,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L249",
+     "locator": "L275",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13705,6 +13635,24 @@
    "scope": "build",
    "source_kind": "url",
    "to": "pkg:artifact/klint?download_url=https%3A%2F%2Fgithub.com%2FRust-for-Linux%2Fklint#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L228",
+     "path": "osdk/tools/docker/Dockerfile"
+    }
+   ],
+   "from": "osdk/tools/docker:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/libressl-4.2.3.tar.gz?download_url=https%3A%2F%2Fcdn.openbsd.org%2Fpub%2FOpenBSD%2FLibreSSL%2Flibressl-4.2.3.tar.gz#"
   },
   {
    "condition": null,
@@ -13729,7 +13677,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L236",
+     "locator": "L262",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -13747,7 +13695,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L206",
+     "locator": "L207",
      "path": "osdk/tools/docker/Dockerfile"
     }
    ],
@@ -14587,24 +14535,6 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:system/apt/libsqlite3-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L186",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/libssl-dev#"
   },
   {
    "condition": null,
@@ -16767,94 +16697,6 @@
    "to": "pkg:cargo/tdx-guest@0.5.0#"
   },
   {
-   "condition": "aarch64-unknown-none-softfloat",
-   "constraint": "=0.2.10",
-   "evidence": [
-    {
-     "locator": "target.aarch64-unknown-none-softfloat.dependencies.unwinding",
-     "path": "ostd/Cargo.toml"
-    },
-    {
-     "locator": "package[name=ostd,version=0.19.0].dependencies[24]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "ostd:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": "0.2.10",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/unwinding@0.2.10#"
-  },
-  {
-   "condition": "loongarch64-unknown-none-softfloat",
-   "constraint": "=0.2.10",
-   "evidence": [
-    {
-     "locator": "target.loongarch64-unknown-none-softfloat.dependencies.unwinding",
-     "path": "ostd/Cargo.toml"
-    },
-    {
-     "locator": "package[name=ostd,version=0.19.0].dependencies[24]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "ostd:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": "0.2.10",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/unwinding@0.2.10#"
-  },
-  {
-   "condition": "riscv64imac-unknown-none-elf",
-   "constraint": "=0.2.10",
-   "evidence": [
-    {
-     "locator": "target.riscv64imac-unknown-none-elf.dependencies.unwinding",
-     "path": "ostd/Cargo.toml"
-    },
-    {
-     "locator": "package[name=ostd,version=0.19.0].dependencies[24]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "ostd:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": "0.2.10",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/unwinding@0.2.10#"
-  },
-  {
-   "condition": "x86_64-unknown-none",
-   "constraint": "=0.2.10",
-   "evidence": [
-    {
-     "locator": "target.x86_64-unknown-none.dependencies.unwinding",
-     "path": "ostd/Cargo.toml"
-    },
-    {
-     "locator": "package[name=ostd,version=0.19.0].dependencies[24]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "ostd:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": "0.2.10",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/unwinding@0.2.10#"
-  },
-  {
    "condition": "x86_64-unknown-none",
    "constraint": "0.6.1",
    "evidence": [
@@ -17117,6 +16959,94 @@
    "scope": "runtime",
    "source_kind": "workspace",
    "to": "pkg:local/ostd-test@0.19.0#"
+  },
+  {
+   "condition": "aarch64-unknown-none-softfloat",
+   "constraint": "=0.2.11",
+   "evidence": [
+    {
+     "locator": "target.aarch64-unknown-none-softfloat.dependencies.unwinding",
+     "path": "ostd/Cargo.toml"
+    },
+    {
+     "locator": "package[name=ostd,version=0.19.0].dependencies[24]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "ostd:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.2.11",
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/unwinding@0.2.11#"
+  },
+  {
+   "condition": "loongarch64-unknown-none-softfloat",
+   "constraint": "=0.2.11",
+   "evidence": [
+    {
+     "locator": "target.loongarch64-unknown-none-softfloat.dependencies.unwinding",
+     "path": "ostd/Cargo.toml"
+    },
+    {
+     "locator": "package[name=ostd,version=0.19.0].dependencies[24]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "ostd:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.2.11",
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/unwinding@0.2.11#"
+  },
+  {
+   "condition": "riscv64imac-unknown-none-elf",
+   "constraint": "=0.2.11",
+   "evidence": [
+    {
+     "locator": "target.riscv64imac-unknown-none-elf.dependencies.unwinding",
+     "path": "ostd/Cargo.toml"
+    },
+    {
+     "locator": "package[name=ostd,version=0.19.0].dependencies[24]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "ostd:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.2.11",
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/unwinding@0.2.11#"
+  },
+  {
+   "condition": "x86_64-unknown-none",
+   "constraint": "=0.2.11",
+   "evidence": [
+    {
+     "locator": "target.x86_64-unknown-none.dependencies.unwinding",
+     "path": "ostd/Cargo.toml"
+    },
+    {
+     "locator": "package[name=ostd,version=0.19.0].dependencies[24]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "ostd:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.2.11",
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/unwinding@0.2.11#"
   },
   {
    "condition": null,
@@ -26483,24 +26413,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=unwinding,version=0.2.10].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/unwinding@0.2.10#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.34.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/gimli@0.34.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "package[name=uuid,version=1.24.0].dependencies[0]",
      "path": "test/nixos/Cargo.lock"
     }
@@ -30021,6 +29933,82 @@
    "scope": "dev",
    "source_kind": "vendored",
    "to": "pkg:cargo/url#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.34",
+   "evidence": [
+    {
+     "locator": "dependencies.gimli",
+     "path": "vendor/unwinding/Cargo.toml"
+    },
+    {
+     "locator": "package[name=unwinding,version=0.2.11].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "vendor/unwinding:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.34.0",
+   "scope": "runtime",
+   "source_kind": "vendored",
+   "to": "pkg:cargo/gimli@0.34.0#"
+  },
+  {
+   "condition": "feature:libc",
+   "constraint": "0.2",
+   "evidence": [
+    {
+     "locator": "dependencies.libc",
+     "path": "vendor/unwinding/Cargo.toml"
+    }
+   ],
+   "from": "vendor/unwinding:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.2.186",
+   "scope": "runtime",
+   "source_kind": "vendored",
+   "to": "pkg:cargo/libc@0.2.186#"
+  },
+  {
+   "condition": "feature:rustc-dep-of-std",
+   "constraint": "1.0.0",
+   "evidence": [
+    {
+     "locator": "dependencies.core",
+     "path": "vendor/unwinding/Cargo.toml"
+    }
+   ],
+   "from": "vendor/unwinding:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "vendored",
+   "to": "pkg:cargo/rustc-std-workspace-core#"
+  },
+  {
+   "condition": "feature:spin",
+   "constraint": "0.12",
+   "evidence": [
+    {
+     "locator": "dependencies.spin",
+     "path": "vendor/unwinding/Cargo.toml"
+    }
+   ],
+   "from": "vendor/unwinding:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.9.9",
+   "scope": "runtime",
+   "source_kind": "vendored",
+   "to": "pkg:cargo/spin@0.9.9#"
   }
  ],
  "inputs": [
@@ -30121,11 +30109,11 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "510135949f33bcffdd42200f6c0bf0ca07c56891",
+   "blob": "ef50dacee38085bcb400779a8d80e55a40d546cd",
    "path": "Cargo.lock"
   },
   {
-   "blob": "4e330af78560af04cc7824ced645cda076977d1d",
+   "blob": "4f938b190bb3d6e8f79380c0a40cb23b2f980ab5",
    "path": "Cargo.toml"
   },
   {
@@ -30181,7 +30169,7 @@
    "path": "kernel/core/Cargo.toml"
   },
   {
-   "blob": "138f6ad1662525a0f08270afb12ab0026aa195e0",
+   "blob": "8ad1884872e52ebe1f5f02b2cd9f8f61efeafd88",
    "path": "kernel/core/comps/block/Cargo.toml"
   },
   {
@@ -30353,7 +30341,7 @@
    "path": "kernel/libs/comp-sys/component/Cargo.toml"
   },
   {
-   "blob": "b546fe421efdb7ea3ded191b0be156df014730e4",
+   "blob": "00fff82621088ba8cf2d11a92639cb595fddea04",
    "path": "kernel/libs/comp-sys/component/tests/init-order/Cargo.toml"
   },
   {
@@ -30361,11 +30349,11 @@
    "path": "kernel/libs/comp-sys/component/tests/init-order/first-init/Cargo.toml"
   },
   {
-   "blob": "b74d9b5adab6dbfecf8c6f740c55521005a6e7ad",
+   "blob": "6f101d3b58dde28c6f02b29e9db5da1dd0e659fb",
    "path": "kernel/libs/comp-sys/component/tests/init-order/second-init/Cargo.toml"
   },
   {
-   "blob": "07f263ddc8de3705dea1a058e07d3815d4b75421",
+   "blob": "aa432b530a2fd966785fb0a1a582feea0bb15155",
    "path": "kernel/libs/comp-sys/component/tests/init-stage/Cargo.toml"
   },
   {
@@ -30473,12 +30461,16 @@
    "path": "osdk/tests/examples_in_book/write_a_hypervisor_in_100_lines_templates/Makefile"
   },
   {
-   "blob": "aeb2c4bf10daa849996509ec53c7cef2a8e18d02",
+   "blob": "3e8e37b245527843212f37f0100b0a66efe7e320",
    "path": "osdk/tools/docker/Dockerfile"
   },
   {
    "blob": "906ab2789a4dc319171389c57cb759a5ca2558f9",
    "path": "osdk/tools/docker/README.md"
+  },
+  {
+   "blob": "2b4cce65cee78af07b0aecdaa1a3e0098c123c3f",
+   "path": "osdk/tools/docker/build-rust-producers.sh"
   },
   {
    "blob": "f9548c592678ec92f7affbf3cce841d89492a601",
@@ -30537,7 +30529,7 @@
    "path": "ostd/libs/padding-struct/Cargo.toml"
   },
   {
-   "blob": "3ac33bbae32686a33f317f2072734bf6f4e8d610",
+   "blob": "c98a2a6f548ae997dede3adb154a397e67e2344d",
    "path": "rust-toolchain.toml"
   },
   {
@@ -31041,11 +31033,11 @@
    "path": "test/initramfs/src/conformance/Makefile"
   },
   {
-   "blob": "ef5c3f24b03a0592d13290ad517d5899187befa1",
+   "blob": "13a2cee2f3d2cab640afc891ad8d6236cebb85c5",
    "path": "test/initramfs/src/conformance/gvisor/Makefile"
   },
   {
-   "blob": "d15c6fdbb672ad6e9192080de8485378cfd8dc00",
+   "blob": "4ead0da02789daf69c6664e0dc381aff6cec7a03",
    "path": "test/initramfs/src/conformance/gvisor/run_gvisor_test.sh"
   },
   {
@@ -31053,7 +31045,7 @@
    "path": "test/initramfs/src/conformance/kselftest/Makefile"
   },
   {
-   "blob": "c75868b6954e11b5ee60c9713bf42f7cd82dae54",
+   "blob": "6b367e8d299a5256bc26f1a3b99bfc1697d2170a",
    "path": "test/initramfs/src/conformance/kselftest/run_kselftest.sh"
   },
   {
@@ -31065,7 +31057,7 @@
    "path": "test/initramfs/src/conformance/ltp/build_ltp_package.sh"
   },
   {
-   "blob": "bd764c2b93db79aa9f6586b91636529b09a00937",
+   "blob": "3d887151b5535b0d7e29197468efc8037d3973d6",
    "path": "test/initramfs/src/conformance/ltp/run_ltp_test.sh"
   },
   {
@@ -31073,7 +31065,11 @@
    "path": "test/initramfs/src/conformance/pjdfstest/Makefile"
   },
   {
-   "blob": "35e4a40e03b03f176c07ecb192564ab614273282",
+   "blob": "3be97deb0a982825c7ae8f088b2062a208681e78",
+   "path": "test/initramfs/src/conformance/pjdfstest/capture-tap.sh"
+  },
+  {
+   "blob": "d10ab12ed07999dc56cad9c0dabcc652cd4f125d",
    "path": "test/initramfs/src/conformance/pjdfstest/run_pjdfstest_test.sh"
   },
   {
@@ -31109,7 +31105,7 @@
    "path": "test/initramfs/src/conformance/xfstests/overlay/prepare.sh"
   },
   {
-   "blob": "a0952144f8b81358c16d6106fcd4577ce88fb75e",
+   "blob": "20dd51c07658361a6a5b1531eb22903ce4b01f9e",
    "path": "test/initramfs/src/conformance/xfstests/run_xfstests.sh"
   },
   {
@@ -31161,7 +31157,7 @@
    "path": "test/initramfs/src/regression/device/pty/Makefile"
   },
   {
-   "blob": "a8685c204e30ef53244fb1d8c33dd2d865be9cf5",
+   "blob": "ec834d9a9b7018140737525cf94b9d7b46eefc34",
    "path": "test/initramfs/src/regression/device/run_test.sh"
   },
   {
@@ -31169,7 +31165,7 @@
    "path": "test/initramfs/src/regression/device/vt/Makefile"
   },
   {
-   "blob": "4b288370ef653d2e2520dda141c0e965dc25440f",
+   "blob": "ebc98a29ade9a1152001b72780573561a3312066",
    "path": "test/initramfs/src/regression/fs/Makefile"
   },
   {
@@ -31253,7 +31249,7 @@
    "path": "test/initramfs/src/regression/fs/rename/Makefile"
   },
   {
-   "blob": "aa2e3943a1740ddaacdb996466ff90b0b55ca280",
+   "blob": "ab790c3fdd0a9eed24e1e2a868209a275bc78df9",
    "path": "test/initramfs/src/regression/fs/run_test.sh"
   },
   {
@@ -31281,7 +31277,11 @@
    "path": "test/initramfs/src/regression/fs/sysfs/device/Makefile"
   },
   {
-   "blob": "f6e318a745087355521d2ffef9c023e1be9c4362",
+   "blob": "e44f5d477d1564fbdd94a3c47a61144b48fbd5b3",
+   "path": "test/initramfs/src/regression/fs/sysfs/device/cpu.sh"
+  },
+  {
+   "blob": "3a383775989c41c0fef245f21146656921af5a49",
    "path": "test/initramfs/src/regression/fs/sysfs/device/run_test.sh"
   },
   {
@@ -31295,6 +31295,10 @@
   {
    "blob": "a1e0b19316623b87b85aaa3bfba6dec3c560b0b0",
    "path": "test/initramfs/src/regression/fs/utimensat/Makefile"
+  },
+  {
+   "blob": "a1e0b19316623b87b85aaa3bfba6dec3c560b0b0",
+   "path": "test/initramfs/src/regression/fs/xattr/Makefile"
   },
   {
    "blob": "1a826c1eec7dc0991ab51ead16f423becaa65f19",
@@ -31365,7 +31369,7 @@
    "path": "test/initramfs/src/regression/io/file_io/Makefile"
   },
   {
-   "blob": "a2455fb5cab47d88099d1e2e7ec346754754b645",
+   "blob": "45a55075c0de72c3fa290ffde60d7723954db6cc",
    "path": "test/initramfs/src/regression/io/run_test.sh"
   },
   {
@@ -31381,7 +31385,7 @@
    "path": "test/initramfs/src/regression/ipc/pipe/Makefile"
   },
   {
-   "blob": "8f34e5b0a30f0052fe7d248f75e3332439410f4f",
+   "blob": "6b866979c20712991e0c491516e73042d098f6cd",
    "path": "test/initramfs/src/regression/ipc/run_test.sh"
   },
   {
@@ -31405,7 +31409,7 @@
    "path": "test/initramfs/src/regression/memory/mmap/Makefile"
   },
   {
-   "blob": "4ed7948364f2efd34fc8468a24d5423d38f712d8",
+   "blob": "58fd524a6294b1e29b1aeb2bef3f93cbf0258046",
    "path": "test/initramfs/src/regression/memory/run_test.sh"
   },
   {
@@ -31433,7 +31437,7 @@
    "path": "test/initramfs/src/regression/network/proc_net_identity/Makefile"
   },
   {
-   "blob": "9ec72e13fb6497f64bc103992b0a279cd90b3cab",
+   "blob": "83555b8cbd163aa05edc8d7e60f920e8fc6fa833",
    "path": "test/initramfs/src/regression/network/run_test.sh"
   },
   {
@@ -31449,7 +31453,7 @@
    "path": "test/initramfs/src/regression/network/vsock/vsock_commands.sh"
   },
   {
-   "blob": "4326f55a762a679cab2c7f05f3acc43bac9fb0bc",
+   "blob": "8a56a2415a9adea9dd6e1a1f79cd97237c7790bd",
    "path": "test/initramfs/src/regression/process/Makefile"
   },
   {
@@ -31513,7 +31517,7 @@
    "path": "test/initramfs/src/regression/process/pty/Makefile"
   },
   {
-   "blob": "0cd4f7fd4b8993da6f55879e103e8326465252d2",
+   "blob": "79765a94006919f37a9d8ea10955668775420f81",
    "path": "test/initramfs/src/regression/process/run_test.sh"
   },
   {
@@ -31717,7 +31721,7 @@
    "path": "tools/atomic_wget.sh"
   },
   {
-   "blob": "0e50a3503c11607aab2f3051293682c6d3c64c82",
+   "blob": "9c66e93e6203805ba7723d1510b2cfbb03aa0a8b",
    "path": "tools/bump_version.sh"
   },
   {
@@ -31827,9 +31831,13 @@
   {
    "blob": "595110d5d6bc3134cff6592fb0f424bc1939b9ef",
    "path": "vendor/smoltcp/Cargo.toml"
+  },
+  {
+   "blob": "92d696f7f5c0c2b41dbca52714643a68a627ec8e",
+   "path": "vendor/unwinding/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "0f606f5b6ff78be496ffb02579ed61ff35e4c7f9e1400aab3b7d544d4a72ac53",
+ "inputs_fingerprint": "1eb622c42d946c1082e7f07d071b5616fac70599b9a297cad90c986c8deb58b2",
  "instances": [
   {
    "commit": null,
@@ -31916,6 +31924,19 @@
    "first_party": false,
    "id": "pkg:artifact/klint?download_url=https%3A%2F%2Fgithub.com%2FRust-for-Linux%2Fklint#",
    "purl": "pkg:artifact/klint?download_url=https%3A%2F%2Fgithub.com%2FRust-for-Linux%2Fklint",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/libressl-4.2.3.tar.gz?download_url=https%3A%2F%2Fcdn.openbsd.org%2Fpub%2FOpenBSD%2FLibreSSL%2Flibressl-4.2.3.tar.gz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/libressl-4.2.3.tar.gz?download_url=https%3A%2F%2Fcdn.openbsd.org%2Fpub%2FOpenBSD%2FLibreSSL%2Flibressl-4.2.3.tar.gz#",
+   "purl": "pkg:artifact/libressl-4.2.3.tar.gz?download_url=https%3A%2F%2Fcdn.openbsd.org%2Fpub%2FOpenBSD%2FLibreSSL%2Flibressl-4.2.3.tar.gz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -35252,6 +35273,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/rustc-std-workspace-core",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/rustc-std-workspace-core#",
+   "purl": "pkg:cargo/rustc-std-workspace-core",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "vendored",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/rustc_tools_util",
    "context": "",
    "first_party": false,
@@ -35600,19 +35634,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.3.18"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/simple_logger",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/simple_logger#",
-   "purl": "pkg:cargo/simple_logger",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
   },
   {
    "commit": null,
@@ -36289,19 +36310,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.4.1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/unwinding",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/unwinding@0.2.10#",
-   "purl": "pkg:cargo/unwinding@0.2.10",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.10"
   },
   {
    "commit": null,
@@ -37215,19 +37223,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/EOF",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/EOF#shell",
-   "purl": "pkg:command/EOF",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/OSTD_TASK_STACK_SIZE_IN_PAGES",
    "context": "makefile",
    "first_party": false,
@@ -37259,32 +37254,6 @@
    "first_party": false,
    "id": "pkg:command/SCHEME#makefile",
    "purl": "pkg:command/SCHEME",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/The",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/The#shell",
-   "purl": "pkg:command/The",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/This",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/This#shell",
-   "purl": "pkg:command/This",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -37527,19 +37496,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/bad",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/bad#shell",
-   "purl": "pkg:command/bad",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/basename",
    "context": "shell",
    "first_party": false,
@@ -37649,19 +37605,6 @@
    "first_party": false,
    "id": "pkg:command/btime#shell",
    "purl": "pkg:command/btime",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/bug",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/bug#shell",
-   "purl": "pkg:command/bug",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -37883,6 +37826,19 @@
    "first_party": false,
    "id": "pkg:command/cargo#shell",
    "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/case_name.tap",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/case_name.tap#shell",
+   "purl": "pkg:command/case_name.tap",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -38255,11 +38211,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/cpu_affinity",
+   "component": "pkg:command/cpu.sh",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/cpu_affinity#shell",
-   "purl": "pkg:command/cpu_affinity",
+   "id": "pkg:command/cpu.sh#shell",
+   "purl": "pkg:command/cpu.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -38268,11 +38224,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/critical",
+   "component": "pkg:command/cpu_affinity",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/critical#shell",
-   "purl": "pkg:command/critical",
+   "id": "pkg:command/cpu_affinity#shell",
+   "purl": "pkg:command/cpu_affinity",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -38931,6 +38887,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/fadvise",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/fadvise#shell",
+   "purl": "pkg:command/fadvise",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/fallocate",
    "context": "shell",
    "first_party": false,
@@ -39027,19 +38996,6 @@
    "first_party": false,
    "id": "pkg:command/fdatasync#shell",
    "purl": "pkg:command/fdatasync",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/file-level",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/file-level#shell",
-   "purl": "pkg:command/file-level",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -39170,19 +39126,6 @@
    "first_party": false,
    "id": "pkg:command/flock#shell",
    "purl": "pkg:command/flock",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/foo.rs",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/foo.rs#shell",
-   "purl": "pkg:command/foo.rs",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -39477,19 +39420,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/good",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/good#shell",
-   "purl": "pkg:command/good",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/grep",
    "context": "makefile",
    "first_party": false,
@@ -39724,6 +39654,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/inotify_move",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/inotify_move#shell",
+   "purl": "pkg:command/inotify_move",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/inotify_o_path",
    "context": "shell",
    "first_party": false,
@@ -39872,19 +39815,6 @@
    "first_party": false,
    "id": "pkg:command/jq#shell",
    "purl": "pkg:command/jq",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/justify-unsafe-use",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/justify-unsafe-use#shell",
-   "purl": "pkg:command/justify-unsafe-use",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -40192,11 +40122,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/libglib2.0-dev",
-   "context": "dockerfile",
+   "component": "pkg:command/ldd",
+   "context": "shell",
    "first_party": false,
-   "id": "pkg:command/libglib2.0-dev#dockerfile",
-   "purl": "pkg:command/libglib2.0-dev",
+   "id": "pkg:command/ldd#shell",
+   "purl": "pkg:command/ldd",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -40223,19 +40153,6 @@
    "first_party": false,
    "id": "pkg:command/libsqlite3-dev#dockerfile",
    "purl": "pkg:command/libsqlite3-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/libssl-dev",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/libssl-dev#dockerfile",
-   "purl": "pkg:command/libssl-dev",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -40387,19 +40304,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/major",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/major#shell",
-   "purl": "pkg:command/major",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/make",
    "context": "dockerfile",
    "first_party": false,
@@ -40517,6 +40421,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/membarrier",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/membarrier#shell",
+   "purl": "pkg:command/membarrier",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/memcached",
    "context": "shell",
    "first_party": false,
@@ -40556,11 +40473,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/minor",
+   "component": "pkg:command/mincore",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/minor#shell",
-   "purl": "pkg:command/minor",
+   "id": "pkg:command/mincore#shell",
+   "purl": "pkg:command/mincore",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -40717,6 +40634,19 @@
    "first_party": false,
    "id": "pkg:command/mmap_and_fork#shell",
    "purl": "pkg:command/mmap_and_fork",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mmap_and_mlock",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mmap_and_mlock#shell",
+   "purl": "pkg:command/mmap_and_mlock",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -41011,19 +40941,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/multi-line",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/multi-line#shell",
-   "purl": "pkg:command/multi-line",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/mv",
    "context": "makefile",
    "first_party": false,
@@ -41133,19 +41050,6 @@
    "first_party": false,
    "id": "pkg:command/nginx#shell",
    "purl": "pkg:command/nginx",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/nit",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/nit#shell",
-   "purl": "pkg:command/nit",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -41414,19 +41318,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/optional",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/optional#dockerfile",
-   "purl": "pkg:command/optional",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/or",
    "context": "makefile",
    "first_party": false,
@@ -41458,6 +41349,19 @@
    "first_party": false,
    "id": "pkg:command/ovl_test#shell",
    "purl": "pkg:command/ovl_test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/page_boundaries",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/page_boundaries#shell",
+   "purl": "pkg:command/page_boundaries",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -41679,6 +41583,19 @@
    "first_party": false,
    "id": "pkg:command/pkg-config#dockerfile",
    "purl": "pkg:command/pkg-config",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/poll_duplicate",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/poll_duplicate#shell",
+   "purl": "pkg:command/poll_duplicate",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -42181,6 +42098,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/recvmmsg",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/recvmmsg#shell",
+   "purl": "pkg:command/recvmmsg",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/redis-benchmark",
    "context": "shell",
    "first_party": false,
@@ -42225,6 +42155,19 @@
    "first_party": false,
    "id": "pkg:command/rename#shell",
    "purl": "pkg:command/rename",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/resize",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/resize#shell",
+   "purl": "pkg:command/resize",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -42402,6 +42345,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/rustc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rustc#shell",
+   "purl": "pkg:command/rustc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/rustfmt",
    "context": "shell",
    "first_party": false,
@@ -42419,6 +42375,19 @@
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/rustup#dockerfile",
+   "purl": "pkg:command/rustup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rustup",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rustup#shell",
    "purl": "pkg:command/rustup",
    "registry_url": null,
    "repository_url": null,
@@ -42745,6 +42714,19 @@
    "first_party": false,
    "id": "pkg:command/sh#shell",
    "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#dockerfile",
+   "purl": "pkg:command/sha256sum",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -43226,6 +43208,19 @@
    "first_party": false,
    "id": "pkg:command/tcp_accept_reset#shell",
    "purl": "pkg:command/tcp_accept_reset",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tcp_buffer_options",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tcp_buffer_options#shell",
+   "purl": "pkg:command/tcp_buffer_options",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -43975,6 +43970,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/vt_font",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/vt_font#shell",
+   "purl": "pkg:command/vt_font",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/vt_ioctl",
    "context": "shell",
    "first_party": false,
@@ -44058,19 +44066,6 @@
    "first_party": false,
    "id": "pkg:command/wget#shell",
    "purl": "pkg:command/wget",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/xargs",
-   "context": "makefile",
-   "first_party": false,
-   "id": "pkg:command/xargs#makefile",
-   "purl": "pkg:command/xargs",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -45470,6 +45465,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:local/unwinding",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/unwinding@0.2.11#",
+   "purl": "pkg:local/unwinding@0.2.11",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": "0.2.11"
+  },
+  {
+   "commit": null,
    "component": "pkg:local/xarray",
    "context": "",
    "first_party": true,
@@ -46185,19 +46193,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/libssl-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/libssl-dev#",
-   "purl": "pkg:system/apt/libssl-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/libusb-dev",
    "context": "",
    "first_party": false,
@@ -46630,13 +46625,13 @@
    "component": "pkg:toolchain/rust",
    "context": "",
    "first_party": false,
-   "id": "pkg:toolchain/rust@nightly-2026-07-21#",
-   "purl": "pkg:toolchain/rust@nightly-2026-07-21",
+   "id": "pkg:toolchain/rust@nightly-2026-11-16#",
+   "purl": "pkg:toolchain/rust@nightly-2026-11-16",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "nightly-2026-07-21"
+   "version": "nightly-2026-11-16"
   }
  ],
  "issues": [
@@ -46804,7 +46799,7 @@
   },
   {
    "kind": "dynamic_value",
-   "locator": "L278",
+   "locator": "L304",
    "message": "artifact URL 'https://github.com/firecracker-microvm/firecracker/releases/download/v1.16.1/firecracker-v1.16.1-${ARCH}.tgz' is not literal",
    "path": "osdk/tools/docker/Dockerfile"
   },
@@ -47071,6 +47066,12 @@
    "locator": null,
    "message": "no parser for Makefile",
    "path": "test/initramfs/src/regression/fs/utimensat/Makefile"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for Makefile",
+   "path": "test/initramfs/src/regression/fs/xattr/Makefile"
   },
   {
    "kind": "unsupported_format",
@@ -47427,9 +47428,9 @@
    "path": "test/nixos/Makefile"
   },
   {
-   "kind": "lock_mismatch",
+   "kind": "dynamic_value",
    "locator": null,
-   "message": "test/nixos/Cargo.lock has no package entry for test-<test_name> 0.1.0",
+   "message": "package name test-<test_name> is a template placeholder",
    "path": "test/nixos/common/template/Cargo.toml"
   },
   {
@@ -48017,6 +48018,11 @@
    "directory": "vendor/smoltcp",
    "ecosystem": "cargo",
    "id": "vendor/smoltcp:cargo"
+  },
+  {
+   "directory": "vendor/unwinding",
+   "ecosystem": "cargo",
+   "id": "vendor/unwinding:cargo"
   }
  ],
  "repository": "laputa-systems/asterinas",

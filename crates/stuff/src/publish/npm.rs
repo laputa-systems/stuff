@@ -171,7 +171,8 @@ pub fn run_publication(
             dry_run: options.dry_run,
             ..TransactionOptions::default()
         },
-    )?;
+    )?
+    .against_live_generation();
     if options.dry_run {
         copy_inventory(&state_dir, &work_state)?;
     }

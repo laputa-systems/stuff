@@ -2,6 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
+use rustc_hash::FxHashMap;
+
 use stuff_oci::{parse_blobs_json, Digest, RepositoryName, Tag};
 
 use crate::publish::config::Config;
@@ -96,16 +98,17 @@ pub fn publish_with(
             dry_run: options.dry_run,
             ..TransactionOptions::default()
         },
-    )?;
+    )?
+    .against_live_generation();
     let report = pending.publish(|pending| {
-        sync_live_state(
+        let remote_blobs = sync_live_state(
             pending.client(),
             &context.config.oci.bucket,
             &context.config.oci.blobs_bucket,
             &paths,
         )?;
 
-        let state = myoci::state::State::new(paths.state_dir.clone());
+        let state = myoci::state::State::new(paths.state_dir.clone()).with_remote_blobs(remote_blobs);
         import_source(&state, source)?;
         myoci::publish::publish(&state, &paths.site_dir, &context.config.oci.public_base_url)
             .map_err(map_myoci_error)?;
@@ -172,12 +175,15 @@ fn swap_state_aside(state_dir: &std::path::Path, stale_dir: &std::path::Path) ->
     })
 }
 
+/// Reconciles the local site and state with the live generation and returns
+/// the blobs the live generation lists that this machine does not hold,
+/// each verified to exist in the blob bucket at the size its manifest states.
 fn sync_live_state(
     client: &R2Client,
     metadata_bucket: &str,
     blobs_bucket: &str,
     paths: &OciPaths,
-) -> Result<(), PublishError> {
+) -> Result<FxHashMap<Digest, u64>, PublishError> {
     let fresh_dir = sibling_dir(&paths.state_dir, "fresh");
     let stale_dir = sibling_dir(&paths.state_dir, "stale");
 
@@ -204,20 +210,45 @@ fn sync_live_state(
     }
 
     let Some(marker) = promote::read_marker(client, metadata_bucket)? else {
-        return Ok(());
+        return Ok(FxHashMap::default());
     };
     let current = stuff_store::Site::new(paths.site_dir.clone())
         .current_generation()
         .map_err(|error| PublishError::Integrity(error.to_string()))?;
+    let remote_blobs;
     if current.as_deref() != Some(marker.generation.as_str()) {
+        // Pull beside the site and swap it in only once its blobs are
+        // accounted for, so an interrupted pull never leaves `site/` naming a
+        // generation whose blobs are missing.
+        let pulling_dir = sibling_dir(&paths.site_dir, "pulling");
+        remove_dir_if_present(&pulling_dir)?;
+        let pulled = pull::pull(client, metadata_bucket, &pulling_dir, PullOptions::default()).and_then(|report| {
+            account_for_generation_blobs(client, blobs_bucket, &pulling_dir, &paths.cache_dir, &report.generation)
+        });
+        match pulled {
+            Ok(remote) => remote_blobs = remote,
+            Err(error) => {
+                // The partial pull is useless; removing it is best effort because
+                // the next run clears it before pulling again.
+                let _ = remove_dir_if_present(&pulling_dir);
+                return Err(error);
+            }
+        }
         remove_dir_if_present(&paths.site_dir)?;
-        let report = pull::pull(
+        std::fs::rename(&pulling_dir, &paths.site_dir).map_err(|error| {
+            PublishError::Integrity(format!(
+                "could not move {} into place after the state pull: {error}",
+                pulling_dir.display()
+            ))
+        })?;
+    } else {
+        remote_blobs = account_for_generation_blobs(
             client,
-            metadata_bucket,
+            blobs_bucket,
             &paths.site_dir,
-            PullOptions::default(),
+            &paths.cache_dir,
+            &marker.generation,
         )?;
-        pull_generation_blobs(client, blobs_bucket, paths, &report.generation)?;
     }
 
     // Rebuild the local state from the live generation without deleting
@@ -227,7 +258,8 @@ fn sync_live_state(
     // complete.
     remove_dir_if_present(&fresh_dir)?;
     remove_dir_if_present(&stale_dir)?;
-    let fresh_state = myoci::state::State::new(fresh_dir.clone());
+    let fresh_state =
+        myoci::state::State::new(fresh_dir.clone()).with_remote_blobs(remote_blobs.clone());
     myoci::publish::adopt(&fresh_state, &paths.site_dir).map_err(map_myoci_error)?;
     if paths.state_dir.exists() {
         swap_state_aside(&paths.state_dir, &stale_dir)?;
@@ -239,7 +271,7 @@ fn sync_live_state(
         ))
     })?;
     let _ = remove_dir_if_present(&stale_dir);
-    Ok(())
+    Ok(remote_blobs)
 }
 
 /// Fails unless every digest in the generation's `blobs.json` exists in the
@@ -298,14 +330,22 @@ fn object_request<'a>(method: &'a str, bucket: &'a str, key: &'a str) -> RawRequ
     }
 }
 
-fn pull_generation_blobs(
+/// Accounts for every blob the generation's `blobs.json` lists without
+/// downloading any of them. A blob already in the site is left for adoption
+/// to hash. Any other is verified against the blob bucket's listing at the
+/// size its manifest descriptor states and returned as remote-held; blobs are
+/// immutable and content-addressed, so the listing and the inventory stand in
+/// for re-reading bytes the registry already stores. A blob absent from the
+/// bucket is restored from the local blob cache so this publication uploads
+/// it again; with no cached copy, or at the wrong size, the publication fails.
+fn account_for_generation_blobs(
     client: &R2Client,
     blobs_bucket: &str,
-    paths: &OciPaths,
+    site_dir: &Path,
+    cache_dir: &Path,
     generation: &str,
-) -> Result<(), PublishError> {
-    let blobs_path = paths
-        .site_dir
+) -> Result<FxHashMap<Digest, u64>, PublishError> {
+    let blobs_path = site_dir
         .join("generations")
         .join(generation)
         .join("blobs.json");
@@ -315,55 +355,57 @@ fn pull_generation_blobs(
             blobs_path.display()
         ))
     })?;
-    let digests = parse_blobs_json(&text).map_err(|error| PublishError::Integrity(error.to_string()))?;
-    let directory = paths.site_dir.join("blobs/sha256");
+    let mut digests: Vec<Digest> = parse_blobs_json(&text)
+        .map_err(|error| PublishError::Integrity(error.to_string()))?
+        .into_iter()
+        .collect();
+    digests.sort();
+    let directory = site_dir.join("blobs/sha256");
     std::fs::create_dir_all(&directory).map_err(|error| {
         PublishError::Config(format!(
             "could not create {}: {error}",
             directory.display()
         ))
     })?;
-    let cache_dir = paths.cache_dir.join("blobs/sha256");
-    std::fs::create_dir_all(&cache_dir).map_err(|error| {
-        PublishError::Config(format!(
-            "could not create {}: {error}",
-            cache_dir.display()
-        ))
-    })?;
-    for digest in digests {
-        let dest_path = directory.join(digest.hex());
-        let cached_path = cache_dir.join(digest.hex());
-
-        if is_file_valid(&dest_path, &digest)? {
-            continue;
-        }
-        if is_file_valid(&cached_path, &digest)? {
-            link_or_copy(&cached_path, &dest_path)?;
-            continue;
-        }
-
-        let tmp_path = cache_dir.join(format!("{}.tmp-{}", digest.hex(), std::process::id()));
-        let (actual_hex, _) = client.download_object_to_file(
-            blobs_bucket,
-            &format!("sha256/{}", digest.hex()),
-            &tmp_path,
-        )?;
-        if actual_hex != digest.hex() {
-            let _ = std::fs::remove_file(&tmp_path);
-            return Err(PublishError::Integrity(format!(
-                "blob {digest} hashes to sha256:{actual_hex}"
-            )));
-        }
-        std::fs::rename(&tmp_path, &cached_path).map_err(|error| {
-            PublishError::Config(format!(
-                "could not rename {} to {}: {error}",
-                tmp_path.display(),
-                cached_path.display()
+    let absent: Vec<Digest> = digests
+        .into_iter()
+        .filter(|digest| !directory.join(digest.hex()).is_file())
+        .collect();
+    if absent.is_empty() {
+        return Ok(FxHashMap::default());
+    }
+    let sizes = myoci::publish::generation_blob_sizes(site_dir).map_err(map_myoci_error)?;
+    let listing = crate::publish::r2::sync::remote_index(client, blobs_bucket)?;
+    let cached_dir = cache_dir.join("blobs/sha256");
+    let mut remote = FxHashMap::default();
+    for digest in absent {
+        let expected = *sizes.get(&digest).ok_or_else(|| {
+            PublishError::Integrity(format!(
+                "generation {generation} lists blob {digest} but no manifest describes it"
             ))
         })?;
-        link_or_copy(&cached_path, &dest_path)?;
+        match listing.get(&format!("sha256/{}", digest.hex())) {
+            Some(object) if object.size == expected => {
+                remote.insert(digest, expected);
+            }
+            Some(object) => {
+                return Err(PublishError::Integrity(format!(
+                    "blob {digest} is {} bytes in {blobs_bucket}, but its manifest says {expected}",
+                    object.size
+                )));
+            }
+            None => {
+                let cached = cached_dir.join(digest.hex());
+                if !is_file_valid(&cached, &digest)? {
+                    return Err(PublishError::Integrity(format!(
+                        "blob {digest} is missing from {blobs_bucket} and has no valid local copy to upload again"
+                    )));
+                }
+                link_or_copy(&cached, &directory.join(digest.hex()))?;
+            }
+        }
     }
-    Ok(())
+    Ok(remote)
 }
 
 fn is_file_valid(path: &Path, digest: &Digest) -> Result<bool, PublishError> {

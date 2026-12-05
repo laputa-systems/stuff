@@ -199,7 +199,7 @@ strategy = "release-source"
 upstream = "git/git"
 lock = "sources.lock.json"
 input = "git"
-reason = "Builds Git from the kernel.org release tarball without HTTPS by product decision"
+reason = "Builds Git from the kernel.org release tarball, with HTTPS on curl and rustls-ffi"
 
 [repos."laputa-systems/ffmpeg-build".tracking]
 strategy = "release-source"

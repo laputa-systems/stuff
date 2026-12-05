@@ -38,11 +38,15 @@ planning.
 A glibc target accepts `manylinux_2_5` through `manylinux_2_28` tags (and their
 legacy aliases); a musl target accepts `musllinux_1_0` through `musllinux_1_2`
 and never a manylinux tag, so an Alpine host can install from the mirror only
-when each package has a musllinux wheel, or a source archive built with
-`--allow-sdist`. A package with neither fails the publish for the musl targets.
+when each package has a musllinux wheel, a source archive built with
+`--allow-sdist`, or a wheel built from its sdist elsewhere and supplied with
+`stuff publish pypi SPEC --built-wheel PATH` (see
+[docs/PUBLISHING.md](../../docs/PUBLISHING.md#publish-a-built-python-wheel)).
+A built wheel is an ordinary mirrored row, validated like any other. A package
+with none of the three fails the publish for the musl targets.
 `mypypi add` resolves dependencies for the musl targets with
 `uv pip compile --python-platform x86_64-unknown-linux-musl` (or
-`aarch64-unknown-linux-musl`).
+`aarch64-unknown-linux-musl`). macOS resolution sets `MACOSX_DEPLOYMENT_TARGET` to the same floor wheels are selected and built with, because uv's own default (13.0) rejects wheels built for later macOS releases.
 
 The local target is `linux-musl-<arch>` when the interpreter named by `PYTHON`
 (default `python3`) is an ELF executable whose program interpreter is

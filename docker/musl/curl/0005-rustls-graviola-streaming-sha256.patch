@@ -1,0 +1,262 @@
+From 97b0ea35e8c5b88702a62d343b3569a30193f350 Mon Sep 17 00:00:00 2001
+From: Joshua Li <joshuarli98@gmail.com>
+Date: Wed, 2 Dec 2026 14:08:51 -0800
+Subject: [PATCH] fix(rustls): hash shared session inputs with graviola
+
+The Rustls build of curl uses its portable SHA-256 implementation for the generic HMAC helper. Fingerprinting the session configuration directly with the owned streaming SHA-256 provider keeps the trust and client key inputs on the selected provider. Disable reuse when any digest operation fails.
+---
+ lib/vtls/rustls.c | 125 ++++++++++++++++++++++++----------------------
+ 1 file changed, 64 insertions(+), 61 deletions(-)
+
+diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
+index 2fe661b63..8202fe0c4 100644
+--- a/lib/vtls/rustls.c
++++ b/lib/vtls/rustls.c
+@@ -28,7 +28,6 @@
+ #ifdef USE_RUSTLS
+ 
+ #include <rustls.h>
+-#include <limits.h>
+ #include <stdint.h>
+ 
+ #include <sys/stat.h>
+@@ -41,7 +40,6 @@
+ #include "curlx/win32-fopen.h"
+ #include "curlx/strerr.h"
+ #include "curlx/base64.h"
+-#include "curl_hmac.h"
+ #include "curl_sha256.h"
+ #include "curlx/timeval.h"
+ #include "curl_share.h"
+@@ -148,29 +146,29 @@ static void rustls_failf(struct Curl_easy *data, const rustls_result rr,
+   failf(data, "%s: %.*s", msg, (int)errorlen, errorbuf);
+ }
+ 
+-static void cr_hash_update(struct HMAC_context *hmac,
++struct cr_config_hash {
++  rustls_graviola_sha256_ctx *ctx;
++  rustls_result status;
++};
++
++static void cr_hash_update(struct cr_config_hash *hash,
+                            const void *bytes, size_t len)
+ {
+-  const unsigned char *p = bytes;
+-  while(len) {
+-    unsigned int n = len > UINT_MAX ? UINT_MAX : (unsigned int)len;
+-    Curl_HMAC_update(hmac, p, n);
+-    p += n;
+-    len -= n;
+-  }
++  if(hash->status == RUSTLS_RESULT_OK)
++    hash->status = rustls_graviola_sha256_update(hash->ctx, bytes, len);
+ }
+ 
+-static void cr_hash_u64(struct HMAC_context *hmac, uint64_t value)
++static void cr_hash_u64(struct cr_config_hash *hash, uint64_t value)
+ {
+   unsigned char bytes[8];
+   size_t i;
+ 
+   for(i = 0; i < sizeof(bytes); ++i)
+     bytes[sizeof(bytes) - i - 1] = (unsigned char)(value >> (i * 8));
+-  cr_hash_update(hmac, bytes, sizeof(bytes));
++  cr_hash_update(hash, bytes, sizeof(bytes));
+ }
+ 
+-static bool cr_hash_file(struct HMAC_context *hmac, const char *path)
++static bool cr_hash_file(struct cr_config_hash *hash, const char *path)
+ {
+   FILE *file = curlx_fopen(path, FOPEN_READTEXT);
+   unsigned char buf[8192];
+@@ -184,12 +182,12 @@ static bool cr_hash_file(struct HMAC_context *hmac, const char *path)
+     curlx_fclose(file);
+     return FALSE;
+   }
+-  cr_hash_update(hmac, "file\0", 5);
+-  cr_hash_u64(hmac, (uint64_t)st.st_size);
++  cr_hash_update(hash, "file\0", 5);
++  cr_hash_u64(hash, (uint64_t)st.st_size);
+   for(;;) {
+     size_t n = fread(buf, 1, sizeof(buf), file);
+     if(n) {
+-      cr_hash_update(hmac, buf, n);
++      cr_hash_update(hash, buf, n);
+       total += n;
+     }
+     if(n < sizeof(buf)) {
+@@ -205,27 +203,27 @@ static bool cr_hash_file(struct HMAC_context *hmac, const char *path)
+   return ok;
+ }
+ 
+-static bool cr_hash_optional_file(struct HMAC_context *hmac,
++static bool cr_hash_optional_file(struct cr_config_hash *hash,
+                                   const char *path)
+ {
+   if(path)
+-    return cr_hash_file(hmac, path);
+-  cr_hash_update(hmac, "absent-file\0", 12);
++    return cr_hash_file(hash, path);
++  cr_hash_update(hash, "absent-file\0", 12);
+   return TRUE;
+ }
+ 
+-static bool cr_hash_directory(struct HMAC_context *hmac, const char *path);
++static bool cr_hash_directory(struct cr_config_hash *hash, const char *path);
+ 
+-static bool cr_hash_optional_directory(struct HMAC_context *hmac,
++static bool cr_hash_optional_directory(struct cr_config_hash *hash,
+                                        const char *path)
+ {
+   if(path)
+-    return cr_hash_directory(hmac, path);
+-  cr_hash_update(hmac, "absent-directory\0", 17);
++    return cr_hash_directory(hash, path);
++  cr_hash_update(hash, "absent-directory\0", 17);
+   return TRUE;
+ }
+ 
+-static bool cr_hash_directory(struct HMAC_context *hmac, const char *path)
++static bool cr_hash_directory(struct cr_config_hash *hash, const char *path)
+ {
+ #ifdef HAVE_DIRENT_H
+   DIR *dir = opendir(path);
+@@ -258,8 +256,8 @@ static bool cr_hash_directory(struct HMAC_context *hmac, const char *path)
+       curl_free(filename);
+       continue;
+     }
+-    cr_hash_update(hmac, entry->d_name, strlen(entry->d_name) + 1);
+-    if(!cr_hash_file(hmac, filename))
++    cr_hash_update(hash, entry->d_name, strlen(entry->d_name) + 1);
++    if(!cr_hash_file(hash, filename))
+       ok = FALSE;
+     curl_free(filename);
+     if(!ok)
+@@ -267,10 +265,10 @@ static bool cr_hash_directory(struct HMAC_context *hmac, const char *path)
+   }
+   if(closedir(dir))
+     ok = FALSE;
+-  cr_hash_update(hmac, "directory-end\0", 15);
++  cr_hash_update(hash, "directory-end\0", 15);
+   return ok;
+ #else
+-  (void)hmac;
++  (void)hash;
+   (void)path;
+   return FALSE;
+ #endif
+@@ -283,9 +281,8 @@ static bool cr_config_fingerprint(struct Curl_cfilter *cf,
+   const struct ssl_connect_data *connssl = cf->ctx;
+   const struct ssl_filter_config *config =
+     Curl_ssl_cf_get_filter_config(cf);
+-  struct HMAC_context *hmac;
+-  static const unsigned char empty_key = 0;
+-  static const char version[] = "curl-rustls-client-config-cache-v2";
++  struct cr_config_hash hash;
++  static const char version[] = "curl-rustls-client-config-cache-v3";
+   bool ok;
+ 
+   /* The platform verifier's backing trust store can change independently of
+@@ -294,38 +291,41 @@ static bool cr_config_fingerprint(struct Curl_cfilter *cf,
+   if(!config || config->native_ca_store || Curl_tls_keylog_file_name())
+     return FALSE;
+ 
+-  hmac = Curl_HMAC_init(&Curl_HMAC_SHA256, &empty_key, 0);
+-  if(!hmac)
++  hash.status = RUSTLS_RESULT_OK;
++  hash.ctx = rustls_graviola_sha256_new();
++  if(!hash.ctx)
+     return FALSE;
+-  cr_hash_update(hmac, version, sizeof(version));
+-  ok = cr_hash_optional_file(hmac, config->CAfile)
+-    && cr_hash_optional_directory(hmac, config->CApath)
+-    && cr_hash_optional_file(hmac, config->CRLfile)
+-    && cr_hash_optional_file(hmac, config->issuercert)
+-    && cr_hash_optional_file(hmac, config->clientcert)
+-    && cr_hash_optional_file(hmac, config->key);
++  cr_hash_update(&hash, version, sizeof(version));
++  ok = cr_hash_optional_file(&hash, config->CAfile)
++    && cr_hash_optional_directory(&hash, config->CApath)
++    && cr_hash_optional_file(&hash, config->CRLfile)
++    && cr_hash_optional_file(&hash, config->issuercert)
++    && cr_hash_optional_file(&hash, config->clientcert)
++    && cr_hash_optional_file(&hash, config->key);
++  if(!ok)
++    goto out;
+   if(connssl->alpn) {
+     size_t i;
+-    cr_hash_update(hmac, "alpn\0", 5);
+-    cr_hash_u64(hmac, (uint64_t)connssl->alpn->count);
++    cr_hash_update(&hash, "alpn\0", 5);
++    cr_hash_u64(&hash, (uint64_t)connssl->alpn->count);
+     for(i = 0; i < connssl->alpn->count; ++i)
+     {
+       size_t len = strlen(connssl->alpn->entries[i]);
+-      cr_hash_u64(hmac, (uint64_t)len);
+-      cr_hash_update(hmac, connssl->alpn->entries[i], len);
++      cr_hash_u64(&hash, (uint64_t)len);
++      cr_hash_update(&hash, connssl->alpn->entries[i], len);
+     }
+   }
+   else
+-    cr_hash_update(hmac, "no-alpn\0", 8);
++    cr_hash_update(&hash, "no-alpn\0", 8);
+ 
+ #ifdef USE_ECH
+-  cr_hash_update(hmac, &config->ech, sizeof(config->ech));
++  cr_hash_update(&hash, &config->ech, sizeof(config->ech));
+   if(Curl_ssl_ech_enabled(cf)) {
+     if(config->ech_config) {
+       size_t len = strlen(config->ech_config);
+-      cr_hash_update(hmac, "explicit-ech\0", 13);
+-      cr_hash_u64(hmac, (uint64_t)len);
+-      cr_hash_update(hmac, config->ech_config,
++      cr_hash_update(&hash, "explicit-ech\0", 13);
++      cr_hash_u64(&hash, (uint64_t)len);
++      cr_hash_update(&hash, config->ech_config,
+                      len);
+     }
+     else {
+@@ -333,24 +333,27 @@ static bool cr_config_fingerprint(struct Curl_cfilter *cf,
+         Curl_conn_dns_get_https(data, cf->sockindex, connssl->peer.origin);
+       if(!Curl_httpsrr_is_for_peer(connssl->peer.origin, rinfo) ||
+          !rinfo->echconfiglist) {
+-        (void)Curl_HMAC_final(hmac, NULL);
+-        return FALSE;
++        ok = FALSE;
++        goto out;
+       }
+-      cr_hash_update(hmac, "dns-ech\0", 8);
+-      cr_hash_u64(hmac, (uint64_t)rinfo->echconfiglist_len);
+-      cr_hash_update(hmac, rinfo->echconfiglist,
++      cr_hash_update(&hash, "dns-ech\0", 8);
++      cr_hash_u64(&hash, (uint64_t)rinfo->echconfiglist_len);
++      cr_hash_update(&hash, rinfo->echconfiglist,
+                      rinfo->echconfiglist_len);
+     }
+   }
+   else
+ #endif
+-    cr_hash_update(hmac, "\0no-ech\0", 8);
+-  if(!ok) {
+-    (void)Curl_HMAC_final(hmac, NULL);
+-    return FALSE;
+-  }
+-  (void)Curl_HMAC_final(hmac, fingerprint);
+-  return TRUE;
++    cr_hash_update(&hash, "\0no-ech\0", 8);
++out:
++  if(ok && hash.status == RUSTLS_RESULT_OK)
++    ok = rustls_graviola_sha256_digest(hash.ctx, fingerprint,
++                                       CURL_SHA256_DIGEST_LENGTH) ==
++         RUSTLS_RESULT_OK;
++  else
++    ok = FALSE;
++  rustls_graviola_sha256_free(hash.ctx);
++  return ok;
+ }
+ 
+ static bool cr_config_cache_expired(struct Curl_easy *data,
+-- 
+2.54.0 (Apple Git-157)
+

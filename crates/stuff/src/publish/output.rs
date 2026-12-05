@@ -39,6 +39,7 @@ struct Fields<'a> {
     uploaded_objects: usize,
     uploaded_bytes: u64,
     skipped_objects: usize,
+    reason: Option<&'a str>,
 }
 
 fn object(fields: &Fields<'_>) -> String {
@@ -46,8 +47,12 @@ fn object(fields: &Fields<'_>) -> String {
         Some(value) => format!("\"{}\"", escape(value)),
         None => "null".to_string(),
     };
+    let reason = match fields.reason {
+        Some(value) => format!("\"{}\"", escape(&one_line(value))),
+        None => "null".to_string(),
+    };
     format!(
-        "{{\"registry\":\"{}\",\"status\":\"{}\",\"generation\":{},\"packages\":{},\"dry_run\":{},\"uploaded_objects\":{},\"uploaded_bytes\":{},\"skipped_objects\":{}}}",
+        "{{\"registry\":\"{}\",\"status\":\"{}\",\"generation\":{},\"packages\":{},\"dry_run\":{},\"uploaded_objects\":{},\"uploaded_bytes\":{},\"skipped_objects\":{},\"reason\":{}}}",
         fields.registry.as_str(),
         fields.status,
         generation,
@@ -56,6 +61,7 @@ fn object(fields: &Fields<'_>) -> String {
         fields.uploaded_objects,
         fields.uploaded_bytes,
         fields.skipped_objects,
+        reason,
     )
 }
 
@@ -83,10 +89,11 @@ pub fn json(outcome: &Outcome) -> String {
         uploaded_objects: outcome.uploaded_objects,
         uploaded_bytes: outcome.uploaded_bytes,
         skipped_objects: outcome.skipped_objects,
+        reason: None,
     })
 }
 
-pub fn conflict_json(registry: Registry, dry_run: bool) -> String {
+pub fn conflict_json(registry: Registry, dry_run: bool, reason: &str) -> String {
     object(&Fields {
         registry,
         status: "conflict",
@@ -96,6 +103,7 @@ pub fn conflict_json(registry: Registry, dry_run: bool) -> String {
         uploaded_objects: 0,
         uploaded_bytes: 0,
         skipped_objects: 0,
+        reason: Some(reason),
     })
 }
 
@@ -142,15 +150,15 @@ mod tests {
     fn json_output_is_a_stable_object() {
         assert_eq!(
             json(&outcome(Status::Published, false)),
-            "{\"registry\":\"cargo\",\"status\":\"published\",\"generation\":\"0123456789abcdef01234567\",\"packages\":[\"demo@1.2.3\"],\"dry_run\":false,\"uploaded_objects\":5,\"uploaded_bytes\":1234,\"skipped_objects\":2}"
+            "{\"registry\":\"cargo\",\"status\":\"published\",\"generation\":\"0123456789abcdef01234567\",\"packages\":[\"demo@1.2.3\"],\"dry_run\":false,\"uploaded_objects\":5,\"uploaded_bytes\":1234,\"skipped_objects\":2,\"reason\":null}"
         );
         assert_eq!(
             json(&outcome(Status::Unchanged, true)),
-            "{\"registry\":\"cargo\",\"status\":\"unchanged\",\"generation\":\"0123456789abcdef01234567\",\"packages\":[\"demo@1.2.3\"],\"dry_run\":true,\"uploaded_objects\":5,\"uploaded_bytes\":1234,\"skipped_objects\":2}"
+            "{\"registry\":\"cargo\",\"status\":\"unchanged\",\"generation\":\"0123456789abcdef01234567\",\"packages\":[\"demo@1.2.3\"],\"dry_run\":true,\"uploaded_objects\":5,\"uploaded_bytes\":1234,\"skipped_objects\":2,\"reason\":null}"
         );
         assert_eq!(
-            conflict_json(Registry::Oci, false),
-            "{\"registry\":\"oci\",\"status\":\"conflict\",\"generation\":null,\"packages\":[],\"dry_run\":false,\"uploaded_objects\":0,\"uploaded_bytes\":0,\"skipped_objects\":0}"
+            conflict_json(Registry::Oci, false, "remote current is 'a',\n expected \"b\""),
+            "{\"registry\":\"oci\",\"status\":\"conflict\",\"generation\":null,\"packages\":[],\"dry_run\":false,\"uploaded_objects\":0,\"uploaded_bytes\":0,\"skipped_objects\":0,\"reason\":\"remote current is 'a', expected \\\"b\\\"\"}"
         );
     }
 

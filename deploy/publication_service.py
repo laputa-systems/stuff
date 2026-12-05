@@ -149,8 +149,8 @@ class Lease:
         self._purpose = purpose
         self._stop = threading.Event()
         self._failed = threading.Event()
-        self._thread = None
-        self._token = None
+        self._thread = threading.Thread(target=self._renew, name="publication-lease-renew")
+        self._token = ""
 
     def __enter__(self):
         value = self.service.request(self.registry, self._purpose.value, {})
@@ -159,7 +159,6 @@ class Lease:
                 or any(not (char.isascii() and (char.isalnum() or char in "_-")) for char in token)):
             raise PublicationError("invalid publication lease token")
         self._token = token
-        self._thread = threading.Thread(target=self._renew, name="publication-lease-renew")
         try:
             self._thread.start()
         except RuntimeError:

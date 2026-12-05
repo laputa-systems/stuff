@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import datetime
-import importlib.util
 import os
 import pathlib
 import sys
@@ -8,12 +7,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-SCRIPT = pathlib.Path(__file__).with_name("r2-multipart.py")
-sys.path.insert(0, str(SCRIPT.parent))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import fake_s3
-spec = importlib.util.spec_from_file_location("r2_multipart", SCRIPT)
-r2 = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(r2)
+from r2_common import load_sibling
+
+r2 = load_sibling("r2_multipart", "r2-multipart.py")
 
 AWS_ACCESS = "AKIAIOSFODNN7EXAMPLE"
 AWS_SECRET = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"

@@ -1,0 +1,14 @@
+[[pypi]]
+name = "onnxruntime"
+version = "1.32.0"
+reason = "PyPI has no sdist and no cp315 wheel for any target, so neither stuff nor the python-build wheel lane can build it; reassess when onnxruntime publishes cp315 wheels or an sdist (STUF-153)"
+
+[[pypi]]
+name = "magika"
+version = "1.0.3"
+reason = "requires onnxruntime>=1.24.1 on Python 3.14 and later, which is held; reassess with onnxruntime (STUF-153)"
+
+[[pypi]]
+name = "markitdown"
+version = "0.1.9"
+reason = "declares Requires-Python <3.15, so no wheel installs on the fleet's CPython 3.15; reassess when a markitdown release admits 3.15 (STUF-153)"

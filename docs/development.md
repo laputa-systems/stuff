@@ -14,14 +14,24 @@ verifies every download against a pinned SHA-256. Other distributions are refuse
 
 | Installed | Version source | Consumer |
 | --- | --- | --- |
-| `build-essential`, `pkg-config`, `make` | distribution | Rust build scripts with C sources; the `Makefile` |
+| `pkg-config`, `make` | distribution | Rust build scripts with C sources; the `Makefile` |
+| `musl` | distribution | the musl loader that the musl-hosted Rust toolchain runs on |
+| clang and LLVM tools | owned `laputa-systems/llvm-prebuilt-musl` release, pinned in [setup-dev](../scripts/setup-dev) | `cc`, `c++`, `ar` wrappers in `~/.local/bin` for Rust build scripts with C sources |
+| musl headers | the musl release that clang bundles | the `cc` wrappers' `-isystem`; Debian's `musl-dev` depends on GCC |
 | `bubblewrap` | distribution | mypypi's Linux Python execution boundary in `make test` |
 | `python3`, `procps` | distribution | `python3` and `/bin/kill` subprocesses in the Rust tests |
 | `git`, `curl`, `ca-certificates`, `xz-utils` | distribution | clones, verified downloads, the Node archive |
+| `libatomic1` | distribution | the upstream Node binary on ARM64, which links it |
 | uv | `deploy/uv-version` | repomod and mycrates (`uv run`) |
 | CPython 3.15 | `pyproject.toml` | repomod, installed by uv |
-| Rust nightly | `rust-toolchain.toml` | the workspace; also set as rustup's default when none exists, because mycrates tests run cargo outside the repository |
+| Rust nightly | `rust-toolchain.toml` | the workspace, hosted on `<arch>-unknown-linux-musl`; also set as rustup's default, because mycrates tests run cargo outside the repository |
 | Node, pnpm | [setup-dev](../scripts/setup-dev) and [Worker package.json](../crates/stuff-worker/package.json) | `make ts-lint` and test subprocesses |
+
+No glibc compiler is installed: native code builds for musl with the owned clang. A
+musl-hosted `rustc` loads `libgcc_s.so.1` for unwinding, and Debian ships only a glibc build
+of it, so `setup-dev` links one from the owned clang's libunwind into
+`/usr/lib/<arch>-linux-musl`, the musl loader's search path. `~/.local/bin` must precede
+`/usr/bin` on `PATH` so that `cc` is the wrapper.
 
 CPython comes from uv's pinned release and uv's upstream CPython metadata. That is the trust path of buildlib's
 uv fallback, not its python-build path. stuff does not vendor buildlib's bootstrap: its builds
@@ -35,7 +45,8 @@ Optional workflows need more than this: `make smoke` (pinned npm and repair tool
 ([PUBLISHING.md](PUBLISHING.md)).
 
 The default branch's `release` workflow builds the `stuff` CLI and attaches the
-standalone executables and `SHA256SUMS` to a `release-<sha>` prerelease.
+standalone executables and `SHA256SUMS` to a `release-<sha>` prerelease. Before publication,
+it runs the isolated publication round trip with the x86-64 Linux release artifact.
 
 ## Serve a local site
 
@@ -100,7 +111,7 @@ Ruff caches. It preserves installed dependencies and refuses symlinked outputs o
 Warm costs on an M-series Mac: `make test` 163 s, `make repomod-test` 60 s, `make repomod-lint`
 under 1 s, `make lint` 19 s. The count is a snapshot, not a contract. `make test`'s macOS
 sandbox test needs a real Python first on `PATH`, not Apple's `/usr/bin/python3` shim.
-PR CI runs `make test` (`.github/workflows/ci.yml:45`).
+PR CI runs `make test` (the `rust` job in `.github/workflows/ci.yml`).
 
 Published-format tests live in `crates/stuff/tests/` (`cli.rs`, `cargo_*.rs`, `npm_publish.rs`,
 `pypi_*.rs`, `oci_publish.rs`), `crates/mynpm/tests/` and `crates/mypypi/tests/`. HTTP serving is

@@ -8,7 +8,9 @@ does not serve yet.
 
 from __future__ import annotations
 
+import json
 import os
+import re
 import subprocess
 import tempfile
 import time
@@ -23,7 +25,7 @@ from packaging.version import InvalidVersion, Version
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
-from repomod import audit
+from repomod import audit, paths
 from repomod import catalog as catalog_module
 from repomod.dependencies.model import Ecosystem
 from repomod.rules import audit_upgrades
@@ -39,12 +41,14 @@ _UPSTREAM_REGISTRIES: dict[Ecosystem, frozenset[str | None]] = {
     Ecosystem.NPM: frozenset({None, audit_upgrades.UPSTREAM_NPM_REGISTRY, "https://registry.npmjs.org"}),
     Ecosystem.PYPI: frozenset({None, audit_upgrades.UPSTREAM_PYTHON_INDEX, "https://pypi.org/simple/"}),
 }
+_PNPM_PIN = re.compile(r"^pnpm@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+.*)?$")
 _PRUNED = frozenset({".git", ".work", ".venv", "node_modules", "target", "__pycache__", ".cargo-home"})
 _SERVED_TIMEOUT_SECONDS = 300.0
 _SERVED_POLL_SECONDS = 15.0
 
 type Runner = Callable[[Sequence[str]], subprocess.CompletedProcess[str]]
 type Served = Mapping[Ecosystem, Mapping[str, frozenset[str]]]
+type Holds = Mapping[tuple[Ecosystem, str, str], str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +75,7 @@ class Lockfile:
 class Plan:
     lockfiles: list[Lockfile] = field(default_factory=list)
     missing: set[Package] = field(default_factory=set)
+    held: dict[Package, str] = field(default_factory=dict)
     failures: list[str] = field(default_factory=list)
 
     def lockfiles_for(self, ecosystem: Ecosystem) -> list[Lockfile]:
@@ -84,6 +89,12 @@ class Plan:
         return sorted(
             (package for package in self.missing if package.ecosystem is ecosystem),
             key=lambda package: (package.name, package.version),
+        )
+
+    def held_in(self, ecosystem: Ecosystem) -> list[tuple[Package, str]]:
+        return sorted(
+            ((package, reason) for package, reason in self.held.items() if package.ecosystem is ecosystem),
+            key=lambda item: (item[0].name, item[0].version),
         )
 
 
@@ -181,6 +192,37 @@ def _key(package: Package) -> tuple[str, str]:
     return package.name.casefold(), package.version
 
 
+def mirror_holds_file() -> Path:
+    return paths.POLICY / "mirror-holds.toml"
+
+
+def load_mirror_holds(path: Path | None = None) -> dict[tuple[Ecosystem, str, str], str]:
+    """Read the versions the mirror must not try to publish, each with the reason it cannot."""
+    target = mirror_holds_file() if path is None else path
+    try:
+        document = tomllib.loads(target.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError) as error:
+        raise ValueError(f"cannot read mirror holds at {target}: {error}") from error
+    mirrored = set(_LOCKFILE_ECOSYSTEM.values())
+    holds: dict[tuple[Ecosystem, str, str], str] = {}
+    for section, entries in document.items():
+        ecosystem = next((item for item in mirrored if item.value == section), None)
+        if ecosystem is None or not isinstance(entries, list):
+            raise ValueError(f"{target}: [[{section}]] is not a list of holds for a mirrored ecosystem")
+        for entry in entries:
+            if (
+                not isinstance(entry, dict)
+                or set(entry) != {"name", "version", "reason"}
+                or not all(isinstance(value, str) and value.strip() for value in entry.values())
+            ):
+                raise ValueError(f"{target}: each [[{section}]] hold needs exactly a name, a version and a reason")
+            key = (ecosystem, *_key(Package(ecosystem, entry["name"], entry["version"])))
+            if key in holds:
+                raise ValueError(f"{target}: {section} {entry['name']} {entry['version']} is held twice")
+            holds[key] = entry["reason"]
+    return holds
+
+
 def is_served(package: Package, served: Served) -> bool:
     name, version = _key(package)
     return version in served.get(package.ecosystem, {}).get(name, frozenset())
@@ -253,10 +295,57 @@ def eligible(repositories: Iterable[Repository]) -> list[Repository]:
     ]
 
 
+def _pinned_pnpm_versions(root: Path, ecosystems: frozenset[Ecosystem]) -> set[str]:
+    """pnpm releases the repository's package.json files pin in packageManager beside a pnpm lockfile."""
+    versions = set()
+    for lockfile in _lockfiles_in(root, ecosystems):
+        if lockfile.name != "pnpm-lock.yaml":
+            continue
+        try:
+            manifest = json.loads((lockfile.parent / "package.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        pin = manifest.get("packageManager") if isinstance(manifest, dict) else None
+        found = _PNPM_PIN.match(pin) if isinstance(pin, str) else None
+        if found:
+            versions.add(str(found.group(1)))
+    return versions
+
+
+def _pnpm_exe_lockfile(version: str, scratch: Path) -> Lockfile:
+    """Resolve @pnpm/exe at version upstream into a scratch lockfile.
+
+    A pnpm older than the pin switches to the pinned release by fetching @pnpm/exe, which no
+    repository lockfile records, so the mirror resolves it on its own.
+    """
+    directory = scratch / f"pnpm-exe-{version}"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "package.json").write_text(
+        json.dumps({"name": "pnpm-exe", "private": True, "dependencies": {"@pnpm/exe": version}}), encoding="utf-8"
+    )
+    audit_upgrades._run_upgrade_task(
+        audit.UpgradeTask(
+            directory,
+            [
+                "pnpm",
+                "install",
+                "--lockfile-only",
+                "--ignore-scripts",
+                f"--registry={audit_upgrades.UPSTREAM_NPM_REGISTRY}",
+            ],
+            "pnpm",
+        ),
+        scratch,
+    )
+    path = directory / "pnpm-lock.yaml"
+    packages = parse_pnpm_lock(path.read_text(encoding="utf-8"), (audit_upgrades.UPSTREAM_NPM_REGISTRY,))
+    return Lockfile(Ecosystem.NPM, f"pnpm-exe-{version}", path, packages)
+
+
 def _repository_lockfiles(
     catalog: Catalog, repository: Repository, policy: RegistryPolicy, scratch: Path
-) -> tuple[list[Lockfile], str | None]:
-    """Return the lockfiles to mirror and why the upstream relock failed, if it did.
+) -> tuple[list[Lockfile], str | None, set[str]]:
+    """Return the lockfiles to mirror, why the upstream relock failed if it did, and the pinned pnpm releases.
 
     A failed relock still mirrors the current lockfiles.
     """
@@ -265,7 +354,8 @@ def _repository_lockfiles(
         raise RuntimeError("checkout is missing; run repomod sync")
     ecosystems = _mirrored_ecosystems(root, repository, policy)
     if not ecosystems:
-        return [], None
+        return [], None, set()
+    pinned = _pinned_pnpm_versions(root, ecosystems)
     trees = [root]
     work = scratch / f"{repository.id.owner}-{repository.id.name}" / "sandbox" / root.name
     relock_error = None
@@ -283,7 +373,7 @@ def _repository_lockfiles(
         )
         for tree in trees
         for path in _lockfiles_in(tree, ecosystems)
-    ], relock_error
+    ], relock_error, pinned
 
 
 def plan(
@@ -294,8 +384,10 @@ def plan(
     scratch: Path,
     *,
     workers: int = 8,
+    holds: Holds | None = None,
 ) -> Plan:
     result = Plan()
+    pnpm_pins: dict[str, list[str]] = {}
     with ThreadPoolExecutor(max_workers=max(1, min(workers, len(repositories) or 1))) as pool:
         futures = {
             pool.submit(_repository_lockfiles, catalog, repository, policy, scratch): repository
@@ -304,13 +396,20 @@ def plan(
         for future in as_completed(futures):
             repository = futures[future]
             try:
-                lockfiles, relock_error = future.result()
+                lockfiles, relock_error, pinned = future.result()
             except Exception as error:
                 result.failures.append(f"{repository.id}: {error}")
                 continue
             result.lockfiles.extend(lockfiles)
+            for version in pinned:
+                pnpm_pins.setdefault(version, []).append(str(repository.id))
             if relock_error is not None:
                 result.failures.append(f"{repository.id}: {relock_error}")
+    for version, pinners in sorted(pnpm_pins.items()):
+        try:
+            result.lockfiles.append(_pnpm_exe_lockfile(version, scratch))
+        except Exception as error:
+            result.failures.append(f"{', '.join(sorted(pinners))}: @pnpm/exe@{version} (packageManager pin): {error}")
     result.lockfiles.sort(key=lambda lockfile: (lockfile.ecosystem.value, lockfile.project, str(lockfile.path)))
     result.failures.sort()
     wanted = {package for lockfile in result.lockfiles for package in lockfile.packages}
@@ -318,7 +417,12 @@ def plan(
         wanted.update(
             Package(Ecosystem.PYPI, name, version) for name, version in load_approved_python_tool_versions().items()
         )
-    result.missing = {package for package in wanted if not is_served(package, served)}
+    unserved = {package for package in wanted if not is_served(package, served)}
+    for package in unserved:
+        reason = (holds or {}).get((package.ecosystem, *_key(package)))
+        if reason is not None:
+            result.held[package] = reason
+    result.missing = unserved - result.held.keys()
     return result
 
 
@@ -330,8 +434,15 @@ def _stuff(runner: Runner, arguments: Sequence[str]) -> str | None:
     return detail.splitlines()[-1] if detail else f"exited with status {completed.returncode}"
 
 
+def _ignore(_failure: str) -> None:
+    return None
+
+
 def _publish_batches(
-    runner: Runner, batches: Sequence[tuple[str, Sequence[str]]], combined: Sequence[str] | None
+    runner: Runner,
+    batches: Sequence[tuple[str, Sequence[str]]],
+    combined: Sequence[str] | None,
+    on_failure: Callable[[str], None],
 ) -> list[str]:
     """Run the combined command when given, falling back to each batch to isolate failures."""
     if combined is not None and len(batches) > 1 and _stuff(runner, combined) is None:
@@ -341,10 +452,12 @@ def _publish_batches(
         error = _stuff(runner, arguments)
         if error is not None:
             failures.append(f"{label}: {error}")
+            on_failure(failures[-1])
     return failures
 
 
-def publish(selected: Plan, runner: Runner) -> list[str]:
+def publish(selected: Plan, runner: Runner, on_failure: Callable[[str], None] = _ignore) -> list[str]:
+    """Publish the plan's missing packages, reporting each failure as it happens."""
     failures = []
     cargo = selected.lockfiles_for(Ecosystem.CARGO)
     if cargo:
@@ -353,6 +466,7 @@ def publish(selected: Plan, runner: Runner) -> list[str]:
                 runner,
                 [(f"cargo {lockfile.project}", ["cargo", "--lockfile", str(lockfile.path)]) for lockfile in cargo],
                 ["cargo", *(argument for lockfile in cargo for argument in ("--lockfile", str(lockfile.path)))],
+                on_failure,
             )
         )
     failures.extend(
@@ -363,13 +477,14 @@ def publish(selected: Plan, runner: Runner) -> list[str]:
                 for lockfile in selected.lockfiles_for(Ecosystem.NPM)
             ],
             None,
+            on_failure,
         )
     )
     python = [f"{package.name}=={package.version}" for package in selected.missing_in(Ecosystem.PYPI)]
     if python:
         failures.extend(
             _publish_batches(
-                runner, [(f"pypi {spec}", ["pypi", spec]) for spec in python], ["pypi", *python]
+                runner, [(f"pypi {spec}", ["pypi", spec]) for spec in python], ["pypi", *python], on_failure
             )
         )
     return failures
@@ -413,17 +528,24 @@ def mirror(
     read: Callable[[RegistryPolicy], Served] = read_served,
     wait: Callable[[Iterable[Package], Callable[[], Served]], set[Package]] = wait_until_served,
     on_plan: Callable[[Plan], None] | None = None,
+    on_failure: Callable[[str], None] = _ignore,
+    holds: Holds | None = None,
 ) -> Report:
     policy = policy or load_registry_policy()
+    holds = load_mirror_holds() if holds is None else holds
     report = Report()
     with tempfile.TemporaryDirectory(prefix="repomod-mirror-") as temporary:
-        selected = plan(catalog, eligible(repositories), policy, read(policy), Path(temporary), workers=workers)
+        selected = plan(
+            catalog, eligible(repositories), policy, read(policy), Path(temporary), workers=workers, holds=holds
+        )
         if on_plan is not None:
             on_plan(selected)
         report.failures.extend(selected.failures)
+        for failure in selected.failures:
+            on_failure(failure)
         if dry_run or not selected.missing:
             return report
-        report.failures.extend(publish(selected, runner))
+        report.failures.extend(publish(selected, runner, on_failure))
     report.unserved = wait(selected.missing, lambda: read(policy))
     report.published = selected.missing - report.unserved
     if report.published:
@@ -438,4 +560,8 @@ def summary(selected: Plan) -> list[str]:
         if missing:
             lines.append(f"{ecosystem.value}: {len(missing)} missing on stuff")
             lines.extend(f"  {package.name} {package.version}" for package in missing)
+        held = selected.held_in(ecosystem)
+        if held:
+            lines.append(f"{ecosystem.value}: {len(held)} held, not published")
+            lines.extend(f"  {package.name} {package.version}: {reason}" for package, reason in held)
     return lines or ["stuff already serves every locked and upgradable version"]

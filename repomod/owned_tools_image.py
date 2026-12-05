@@ -1,7 +1,8 @@
 """Generate and verify the owned-tools image inputs under `docker/owned-tools/`.
 
 `tools.lock.json` is rendered from `fleet/policy/tools-lock.toml` for the tools
-that publish a Linux musl asset for every supported image architecture, and
+(and their install companions) that publish a Linux musl asset for every
+supported image architecture, and
 `bootstrap/` mirrors the vendored buildlib shim in
 `fleet/policy/buildlib-bootstrap/`. `--write` refreshes both; the default check
 mode exits nonzero when either drifts.
@@ -26,6 +27,18 @@ BOOTSTRAP_DIR = IMAGE_DIR / "bootstrap"
 IMAGE_POLICY_PATH = paths.POLICY / "owned-tools-image.toml"
 DOCKERFILE_PATH = IMAGE_DIR / "Dockerfile"
 MUSL_TRIPLES = ("aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl")
+# `buildlib tools install kache` also installs kache-engine, pinned at the same
+# release, into kache's own directory; kache finds its engine beside the resolved
+# frontend. The image lists only kache, and the lock carries both entries.
+COMPANIONS: dict[str, tuple[str, ...]] = {"kache": ("kache-engine",)}
+
+
+def _require_musl_assets(tools: list[str]) -> None:
+    approved = tools_lock._load_policy()
+    for tool in tools:
+        entry = approved.get(tool)
+        if entry is None or not all(triple in entry["assets"] for triple in MUSL_TRIPLES):
+            raise ValueError(f"owned-tools image tool {tool} has no approved musl asset for every architecture")
 
 
 def image_tools() -> list[str]:
@@ -33,19 +46,23 @@ def image_tools() -> list[str]:
     raw = image_policy().get("tools")
     if not isinstance(raw, list) or not all(isinstance(tool, str) for tool in raw):
         raise ValueError("owned-tools image policy needs a tools list of names")
-    listed = [str(tool) for tool in raw]
-    approved = tools_lock._load_policy()
-    for tool in listed:
-        entry = approved.get(tool)
-        if entry is None or not all(triple in entry["assets"] for triple in MUSL_TRIPLES):
-            raise ValueError(f"owned-tools image tool {tool} has no approved musl asset for every architecture")
-    return sorted(listed)
+    listed = sorted(str(tool) for tool in raw)
+    _require_musl_assets(listed)
+    return listed
+
+
+def lock_tools() -> list[str]:
+    """The image tools plus the companions buildlib installs with them."""
+    listed = image_tools()
+    companions = [companion for tool in listed for companion in COMPANIONS.get(tool, ())]
+    _require_musl_assets(companions)
+    return sorted({*listed, *companions})
 
 
 def render_lock() -> str:
     """The `tools.lock.json` text for the owned-tools image."""
     approved = tools_lock._load_policy()
-    tools = {tool: approved[tool] for tool in image_tools()}
+    tools = {tool: approved[tool] for tool in lock_tools()}
     return json.dumps({"schema": 1, "tools": tools}, indent=2, sort_keys=True) + "\n"
 
 

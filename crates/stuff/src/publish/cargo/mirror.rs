@@ -12,11 +12,13 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use deser_value::Value;
 use mynpm::acquire::{Exchange, HttpsExchange};
+use mynpm::limits;
 use rustc_hash::FxHashMap;
 use sha2::{Digest, Sha256};
 
 use super::adopt::{Record, UpstreamRecord, View, reconstruct_line};
 use super::crate_file::{self, Limits};
+use super::model::CRATES_IO_SOURCE;
 use super::names;
 use super::run::{Begun, Generation, begin, publish_generation, rejection_error};
 use super::store::Store;
@@ -24,7 +26,6 @@ use crate::publish::inventory::library_error;
 use crate::publish::{Environment, Options, Outcome, PublishError};
 
 pub const UPSTREAM_INDEX: &str = "https://index.crates.io/";
-const CRATES_IO_SOURCE: &str = "registry+https://github.com/rust-lang/crates.io-index";
 const SUPPORTED_LOCK_VERSIONS: [u64; 2] = [3, 4];
 const REDIRECTS: usize = 5;
 const DL_PLACEHOLDERS: [&str; 5] = ["{crate}", "{version}", "{prefix}", "{lowerprefix}", "{sha256-checksum}"];
@@ -101,14 +102,14 @@ pub fn parse_lockfile(text: &str) -> Result<ParsedLock, PublishError> {
     Ok(parsed)
 }
 
-fn fetch(exchange: &dyn Exchange, raw: &str) -> Result<Vec<u8>, PublishError> {
+fn fetch(exchange: &dyn Exchange, raw: &str, max_bytes: u64) -> Result<Vec<u8>, PublishError> {
     let mut current = stuff_url::Url::parse(raw)
         .map_err(|_| PublishError::Integrity(format!("invalid upstream URL {raw}")))?;
     for _ in 0..=REDIRECTS {
         if current.scheme() != "https" {
             return Err(PublishError::Integrity(format!("upstream URL is not HTTPS: {current}")));
         }
-        let response = exchange.fetch(&current).map_err(library_error)?;
+        let response = exchange.fetch(&current, max_bytes).map_err(library_error)?;
         if response.status == 200 {
             return Ok(response.body);
         }
@@ -124,7 +125,7 @@ fn fetch(exchange: &dyn Exchange, raw: &str) -> Result<Vec<u8>, PublishError> {
 }
 
 fn dl_template(exchange: &dyn Exchange, index: &str) -> Result<String, PublishError> {
-    let body = fetch(exchange, &format!("{}/config.json", index.trim_end_matches('/')))?;
+    let body = fetch(exchange, &format!("{}/config.json", index.trim_end_matches('/')), limits::METADATA_BYTES)?;
     let text = String::from_utf8(body)
         .map_err(|_| PublishError::Integrity("upstream config.json is not UTF-8".to_string()))?;
     let value: Value = deser_json::from_str(&text)
@@ -161,7 +162,7 @@ fn download_url(template: &str, locked: &LockedCrate) -> Result<String, PublishE
 fn index_record(exchange: &dyn Exchange, index: &str, locked: &LockedCrate) -> Result<UpstreamRecord, PublishError> {
     let shard = names::shard_for_name(&names::lower_name(&locked.name))
         .ok_or_else(|| PublishError::Usage(format!("crate name is not ASCII: {}", locked.name)))?;
-    let body = fetch(exchange, &format!("{}/{shard}", index.trim_end_matches('/')))?;
+    let body = fetch(exchange, &format!("{}/{shard}", index.trim_end_matches('/')), limits::METADATA_BYTES)?;
     let text = String::from_utf8(body)
         .map_err(|_| PublishError::Transport(format!("upstream index for {} is not UTF-8", locked.name)))?;
     for line in text.split('\n').map(str::trim).filter(|line| !line.is_empty()) {
@@ -196,7 +197,7 @@ fn acquire_one(
             locked.name, locked.version, locked.checksum, record.checksum
         )));
     }
-    let archive = fetch(exchange, &download_url(template, locked)?)?;
+    let archive = fetch(exchange, &download_url(template, locked)?, Limits::default().max_compressed)?;
     let actual = crate::publish::lower_hex(Sha256::digest(&archive));
     if actual != locked.checksum {
         return Err(PublishError::Integrity(format!(

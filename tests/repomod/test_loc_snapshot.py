@@ -148,8 +148,14 @@ def test_full_catalog_deletes_stale_entries_and_filtered_keeps_them(
     loc_module.snapshot(full, full.repositories, output=tmp_path / "v1", workers=1)
 
     shrunk = _catalog(tmp_path, '[repos."acme"]\nkeep = ["tool"]\n')
+    before_drop = (tmp_path / "v1" / "repos" / "acme" / "drop.json").read_bytes()
+    before_index = json.loads((tmp_path / "v1" / "index.json").read_text(encoding="utf-8"))
     kept = loc_module.snapshot(shrunk, shrunk.repositories, output=tmp_path / "v1", filtered=True, workers=1)
     assert (tmp_path / "v1" / "repos" / "acme" / "drop.json").is_file()
+    assert (tmp_path / "v1" / "repos" / "acme" / "drop.json").read_bytes() == before_drop
+    index = json.loads((tmp_path / "v1" / "index.json").read_text(encoding="utf-8"))
+    assert index["repositories"]["acme/drop"] == before_index["repositories"]["acme/drop"]
+    assert set(index["repositories"]) == {"acme/keep", "acme/drop"}
     assert kept.deleted == ()
 
     shrunk_repositories = [

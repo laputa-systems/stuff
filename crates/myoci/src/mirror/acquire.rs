@@ -234,7 +234,10 @@ fn acquire_entry(
         if !blob.urls.is_empty() {
             continue;
         }
-        let present = present_blobs.contains(&blob.digest) && blob_path_has_size(state, &blob.digest, blob.size)?;
+        let present = present_blobs.contains(&blob.digest)
+            && (blob_path_has_size(state, &blob.digest, blob.size)?
+                || (state.is_remote_only(&blob.digest)
+                    && state.remote_blob_size(&blob.digest) == Some(blob.size)));
         if present {
             continue;
         }

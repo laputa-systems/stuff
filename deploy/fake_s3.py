@@ -16,6 +16,7 @@ import sys
 import threading
 import urllib.parse
 import xml.sax.saxutils
+from typing import cast
 
 CONTROL_PREFIX = "/_fake/"
 _R2_MODULE = None
@@ -30,6 +31,8 @@ def _load_r2():
     if _R2_MODULE is None:
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "r2-multipart.py")
         spec = importlib.util.spec_from_file_location("fake_s3_r2_multipart", path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"cannot load {path}")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         _R2_MODULE = module
@@ -66,7 +69,8 @@ class FakeS3Server(http.server.ThreadingHTTPServer):
     def server_bind(self):
         # The fixture uses a numeric address and must start without hostname lookups.
         socketserver.TCPServer.server_bind(self)
-        self.server_name, self.server_port = self.server_address[:2]
+        host, self.server_port = self.server_address[:2]
+        self.server_name = str(host)
 
     @property
     def fail_next(self):
@@ -98,7 +102,11 @@ def serve(host="127.0.0.1", port=0):
 class FakeS3Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
-    def log_message(self, *_args):
+    @property
+    def fake(self) -> FakeS3Server:
+        return cast(FakeS3Server, self.server)
+
+    def log_message(self, format, *args):
         pass
 
     def _reply(self, status, body=b"", headers=None):
@@ -179,7 +187,7 @@ class FakeS3Handler(http.server.BaseHTTPRequestHandler):
         return hmac.compare_digest(expected, signature)
 
     def _control(self, parsed, body):
-        server = self.server
+        server = self.fake
         if parsed.path == "/_fake/state" and self.command == "GET":
             items = []
             for (bucket, key), (data, content_type) in server.objects.items():
@@ -258,7 +266,7 @@ class FakeS3Handler(http.server.BaseHTTPRequestHandler):
         self._reply(404)
 
     def _list(self, parsed, query):
-        server = self.server
+        server = self.fake
         bucket, _ = self._bucket_key(parsed.path)
         if not bucket:
             self._reply(404)
@@ -305,7 +313,7 @@ class FakeS3Handler(http.server.BaseHTTPRequestHandler):
         self._reply(200, body)
 
     def _object(self, parsed):
-        server = self.server
+        server = self.fake
         bucket, key = self._bucket_key(parsed.path)
         if not bucket or not key:
             self._reply(404)
@@ -348,7 +356,7 @@ class FakeS3Handler(http.server.BaseHTTPRequestHandler):
         self._reply(200, body, headers)
 
     def _put(self, parsed, body):
-        server = self.server
+        server = self.fake
         if parsed.query:
             self._reply(404)
             return
@@ -394,14 +402,14 @@ class FakeS3Handler(http.server.BaseHTTPRequestHandler):
         self._reply(200, b"", {"ETag": etag})
 
     def _log_put(self, bucket, key):
-        if self.server.request_log_style == "put":
-            self.server.requests.append(("PUT", bucket, key))
+        if self.fake.request_log_style == "put":
+            self.fake.requests.append(("PUT", bucket, key))
 
     def _handle(self):
         body = self._read_body()
         parsed = urllib.parse.urlsplit(self.path)
         query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
-        server = self.server
+        server = self.fake
         if parsed.path.startswith(CONTROL_PREFIX):
             self._control(parsed, body)
             return

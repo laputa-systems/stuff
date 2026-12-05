@@ -45,7 +45,7 @@ pub(crate) fn import_layout_locked(
     let (root, root_tag) = select_root(&roots, tag)?;
     let mut walk = Walk::default();
     for descriptor in &roots {
-        walk_descriptor(layout, descriptor, &mut walk)?;
+        walk_descriptor(layout, descriptor, &mut walk, 0)?;
     }
     if !walk.manifests.contains_key(&root.digest) {
         return Err(Error::Integrity(format!(
@@ -271,7 +271,15 @@ fn walk_descriptor(
     layout: &std::path::Path,
     descriptor: &Descriptor,
     walk: &mut Walk,
+    depth: u32,
 ) -> Result<()> {
+    if depth > crate::mirror::graph::MAX_GRAPH_DEPTH {
+        return Err(Error::Limit(format!(
+            "manifest {} exceeds the graph depth limit of {}",
+            descriptor.digest,
+            crate::mirror::graph::MAX_GRAPH_DEPTH
+        )));
+    }
     if walk.manifests.contains_key(&descriptor.digest) {
         return Ok(());
     }
@@ -310,7 +318,7 @@ fn walk_descriptor(
     match &image {
         Image::Index(index) => {
             for child in &index.manifests {
-                walk_descriptor(layout, child, walk)?;
+                walk_descriptor(layout, child, walk, depth + 1)?;
             }
         }
         Image::Manifest(manifest) => {
@@ -424,6 +432,27 @@ mod tests {
         assert!(matches!(error, Error::Integrity(_)), "{error}");
     }
 
+
+
+    #[test]
+    fn accepts_nested_indexes_at_the_graph_depth_limit() {
+        let state_dir = tempfile::tempdir().unwrap();
+        let state = State::new(state_dir.path().to_path_buf());
+        let layout = tempfile::tempdir().unwrap();
+        write_nested_index_layout(layout.path(), crate::mirror::graph::MAX_GRAPH_DEPTH);
+        import_layout(&state, layout.path(), &repository(), None).unwrap();
+    }
+
+    #[test]
+    fn rejects_nested_indexes_past_the_graph_depth_limit() {
+        let state_dir = tempfile::tempdir().unwrap();
+        let state = State::new(state_dir.path().to_path_buf());
+        let layout = tempfile::tempdir().unwrap();
+        write_nested_index_layout(layout.path(), crate::mirror::graph::MAX_GRAPH_DEPTH + 1);
+        let error = import_layout(&state, layout.path(), &repository(), None).unwrap_err();
+        assert!(matches!(error, Error::Limit(_)), "{error}");
+    }
+
     fn manifest_with_config_and_layer(config: &[u8], layer: &[u8]) -> Vec<u8> {
         format!(
             r#"{{"schemaVersion":2,"mediaType":"application/vnd.oci.image.manifest.v1+json","config":{{"mediaType":"application/vnd.oci.image.config.v1+json","digest":"sha256:{}","size":{}}},"layers":[{{"mediaType":"application/vnd.oci.image.layer.v1.tar+gzip","digest":"sha256:{}","size":{}}}]}}"#,
@@ -439,6 +468,39 @@ mod tests {
         let manifest = manifest_with_config_and_layer(b"{}", layer);
         write_layout(dir, &manifest, b"{}", layer, true);
         Digest::from_bytes(&manifest).as_str().to_string()
+    }
+
+
+    fn write_nested_index_layout(dir: &std::path::Path, depth: u32) {
+        let manifest = manifest_with_config_and_layer(b"{}", b"layer");
+        write_layout(dir, &manifest, b"{}", b"layer", false);
+        let mut child = (
+            Digest::from_bytes(&manifest),
+            manifest.len() as u64,
+            "application/vnd.oci.image.manifest.v1+json",
+        );
+        let blobs = dir.join("blobs/sha256");
+        for _ in 0..depth {
+            let index = format!(
+                r#"{{"schemaVersion":2,"mediaType":"application/vnd.oci.image.index.v1+json","manifests":[{{"mediaType":"{}","digest":"{}","size":{}}}]}}"#,
+                child.2,
+                child.0.as_str(),
+                child.1
+            );
+            std::fs::write(blobs.join(Digest::from_bytes(index.as_bytes()).hex()), index.as_bytes()).unwrap();
+            child = (
+                Digest::from_bytes(index.as_bytes()),
+                index.len() as u64,
+                "application/vnd.oci.image.index.v1+json",
+            );
+        }
+        let root = format!(
+            r#"{{"schemaVersion":2,"mediaType":"application/vnd.oci.image.index.v1+json","manifests":[{{"mediaType":"{}","digest":"{}","size":{}}}]}}"#,
+            child.2,
+            child.0.as_str(),
+            child.1
+        );
+        std::fs::write(dir.join("index.json"), root).unwrap();
     }
 
     fn write_layout(

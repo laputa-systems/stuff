@@ -142,8 +142,8 @@ fn run_publish(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result
             Ok(if outcome.status == Status::Conflict { 3 } else { 0 })
         }
         Err(error) => {
-            if options.json && matches!(error, PublishError::Conflict(_)) {
-                println!("{}", output::conflict_json(registry, options.dry_run));
+            if options.json && let PublishError::Conflict(reason) = &error {
+                println!("{}", output::conflict_json(registry, options.dry_run, reason));
                 Ok(3)
             } else {
                 eprintln!("{}", output::error(&error));

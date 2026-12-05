@@ -3,7 +3,7 @@
 use crate::catalog::{Catalog, parse_catalog};
 use crate::error::{Error, Kind, Result, Stage};
 use crate::models::{PackageVersion, Target};
-use crate::platforms::target_python_version;
+use crate::platforms::{macos_deployment_target_text, target_python_version};
 use crate::process_policy::{redacted_diagnostic, run_capture, scratch_environment};
 use stuff_store::{FileLock, LockError};
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -177,6 +177,17 @@ fn parse_compiled(output: &str) -> Result<Vec<PackageVersion>> {
     Ok(resolved)
 }
 
+/// uv resolves macOS wheels against its own default deployment floor (13.0), which excludes
+/// wheels built for later macOS releases that the configured target accepts; resolve against the
+/// same floor the target's wheels are selected and built with.
+fn compile_environment(target: &Target, scratch: &Path) -> FxHashMap<String, String> {
+    let mut env = scratch_environment(None, scratch);
+    if target.platform.starts_with("macos-") {
+        env.insert("MACOSX_DEPLOYMENT_TARGET".to_string(), macos_deployment_target_text());
+    }
+    env
+}
+
 pub fn compile_for_target(
     requirements: &[String],
     target: &Target,
@@ -201,7 +212,7 @@ pub fn compile_for_target(
     ];
     let scratch = crate::process_policy::make_temp_dir("mypypi-compile-")
         .map_err(|e| dependency_error(format!("uv dependency resolution failed for {}: {e}", target.platform)))?;
-    let env = scratch_environment(None, &scratch);
+    let env = compile_environment(target, &scratch);
     let input = requirements.join("\n");
     let result = run_capture(&command, Some(&scratch), &env, Some(input.as_bytes()), 300);
     let _ = std::fs::remove_dir_all(&scratch);
@@ -523,5 +534,14 @@ mod tests {
         assert_eq!(python_platform("linux-musl-aarch64"), Some("aarch64-unknown-linux-musl"));
         assert_eq!(python_platform("linux-x86_64"), Some("x86_64-manylinux_2_28"));
         assert_eq!(python_platform("macos-x86_64"), None);
+    }
+
+    #[test]
+    fn macos_resolution_uses_the_configured_deployment_floor() {
+        let scratch = Path::new("/scratch");
+        let macos = compile_environment(&Target::new("3.15", "macos-arm64").unwrap(), scratch);
+        assert_eq!(macos.get("MACOSX_DEPLOYMENT_TARGET").map(String::as_str), Some("15.0"));
+        let musl = compile_environment(&Target::new("3.15", "linux-musl-x86_64").unwrap(), scratch);
+        assert!(!musl.contains_key("MACOSX_DEPLOYMENT_TARGET"));
     }
 }

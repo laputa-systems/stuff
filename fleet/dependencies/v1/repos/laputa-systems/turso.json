@@ -4345,16 +4345,88 @@
    "purl": "pkg:cargo/zstd-sys"
   },
   {
+   "display_name": "30",
+   "ecosystem": "command",
+   "name": "30",
+   "purl": "pkg:command/30"
+  },
+  {
+   "display_name": "7z",
+   "ecosystem": "command",
+   "name": "7z",
+   "purl": "pkg:command/7z"
+  },
+  {
+   "display_name": "CFLAGS",
+   "ecosystem": "command",
+   "name": "CFLAGS",
+   "purl": "pkg:command/CFLAGS"
+  },
+  {
+   "display_name": "Copy-Item",
+   "ecosystem": "command",
+   "name": "Copy-Item",
+   "purl": "pkg:command/Copy-Item"
+  },
+  {
+   "display_name": "ForEach-Object",
+   "ecosystem": "command",
+   "name": "ForEach-Object",
+   "purl": "pkg:command/ForEach-Object"
+  },
+  {
+   "display_name": "Get-ChildItem",
+   "ecosystem": "command",
+   "name": "Get-ChildItem",
+   "purl": "pkg:command/Get-ChildItem"
+  },
+  {
+   "display_name": "Get-Command",
+   "ecosystem": "command",
+   "name": "Get-Command",
+   "purl": "pkg:command/Get-Command"
+  },
+  {
+   "display_name": "Get-PSDrive",
+   "ecosystem": "command",
+   "name": "Get-PSDrive",
+   "purl": "pkg:command/Get-PSDrive"
+  },
+  {
    "display_name": "IN",
    "ecosystem": "command",
    "name": "IN",
    "purl": "pkg:command/IN"
   },
   {
-   "display_name": "Please",
+   "display_name": "Join-Path",
    "ecosystem": "command",
-   "name": "Please",
-   "purl": "pkg:command/Please"
+   "name": "Join-Path",
+   "purl": "pkg:command/Join-Path"
+  },
+  {
+   "display_name": "New-Item",
+   "ecosystem": "command",
+   "name": "New-Item",
+   "purl": "pkg:command/New-Item"
+  },
+  {
+   "display_name": "OS_TARGET",
+   "ecosystem": "command",
+   "name": "OS_TARGET",
+   "purl": "pkg:command/OS_TARGET"
+  },
+  {
+   "display_name": "Out-Null",
+   "ecosystem": "command",
+   "name": "Out-Null",
+   "purl": "pkg:command/Out-Null"
+  },
+  {
+   "display_name": "Remove-Item",
+   "ecosystem": "command",
+   "name": "Remove-Item",
+   "purl": "pkg:command/Remove-Item"
   },
   {
    "display_name": "Resolve-Path",
@@ -4363,10 +4435,46 @@
    "purl": "pkg:command/Resolve-Path"
   },
   {
+   "display_name": "Select-Object",
+   "ecosystem": "command",
+   "name": "Select-Object",
+   "purl": "pkg:command/Select-Object"
+  },
+  {
+   "display_name": "Sort-Object",
+   "ecosystem": "command",
+   "name": "Sort-Object",
+   "purl": "pkg:command/Sort-Object"
+  },
+  {
+   "display_name": "Start-Sleep",
+   "ecosystem": "command",
+   "name": "Start-Sleep",
+   "purl": "pkg:command/Start-Sleep"
+  },
+  {
+   "display_name": "Test-Path",
+   "ecosystem": "command",
+   "name": "Test-Path",
+   "purl": "pkg:command/Test-Path"
+  },
+  {
+   "display_name": "UNAME_P",
+   "ecosystem": "command",
+   "name": "UNAME_P",
+   "purl": "pkg:command/UNAME_P"
+  },
+  {
    "display_name": "aggregate",
    "ecosystem": "command",
    "name": "aggregate",
    "purl": "pkg:command/aggregate"
+  },
+  {
+   "display_name": "all.test",
+   "ecosystem": "command",
+   "name": "all.test",
+   "purl": "pkg:command/all.test"
   },
   {
    "display_name": "apt",
@@ -4411,16 +4519,40 @@
    "purl": "pkg:command/bc"
   },
   {
+   "display_name": "benchmark.sh",
+   "ecosystem": "command",
+   "name": "benchmark.sh",
+   "purl": "pkg:command/benchmark.sh"
+  },
+  {
+   "display_name": "binaries",
+   "ecosystem": "command",
+   "name": "binaries",
+   "purl": "pkg:command/binaries"
+  },
+  {
    "display_name": "bindgen",
    "ecosystem": "command",
    "name": "bindgen",
    "purl": "pkg:command/bindgen"
   },
   {
+   "display_name": "bindgen.sh",
+   "ecosystem": "command",
+   "name": "bindgen.sh",
+   "purl": "pkg:command/bindgen.sh"
+  },
+  {
    "display_name": "bun",
    "ecosystem": "command",
    "name": "bun",
    "purl": "pkg:command/bun"
+  },
+  {
+   "display_name": "bundle",
+   "ecosystem": "command",
+   "name": "bundle",
+   "purl": "pkg:command/bundle"
   },
   {
    "display_name": "c++filt",
@@ -4477,16 +4609,34 @@
    "purl": "pkg:command/cl.exe"
   },
   {
-   "display_name": "cmd",
+   "display_name": "clang",
    "ecosystem": "command",
-   "name": "cmd",
-   "purl": "pkg:command/cmd"
+   "name": "clang",
+   "purl": "pkg:command/clang"
+  },
+  {
+   "display_name": "clone_test_db.sh",
+   "ecosystem": "command",
+   "name": "clone_test_db.sh",
+   "purl": "pkg:command/clone_test_db.sh"
+  },
+  {
+   "display_name": "codesign",
+   "ecosystem": "command",
+   "name": "codesign",
+   "purl": "pkg:command/codesign"
   },
   {
    "display_name": "codspeed-drift.sh",
    "ecosystem": "command",
    "name": "codspeed-drift.sh",
    "purl": "pkg:command/codspeed-drift.sh"
+  },
+  {
+   "display_name": "coverage",
+   "ecosystem": "command",
+   "name": "coverage",
+   "purl": "pkg:command/coverage"
   },
   {
    "display_name": "cp",
@@ -4499,6 +4649,12 @@
    "ecosystem": "command",
    "name": "curl",
    "purl": "pkg:command/curl"
+  },
+  {
+   "display_name": "curl.exe",
+   "ecosystem": "command",
+   "name": "curl.exe",
+   "purl": "pkg:command/curl.exe"
   },
   {
    "display_name": "cut",
@@ -4549,10 +4705,22 @@
    "purl": "pkg:command/dirname"
   },
   {
+   "display_name": "dist",
+   "ecosystem": "command",
+   "name": "dist",
+   "purl": "pkg:command/dist"
+  },
+  {
    "display_name": "docker",
    "ecosystem": "command",
    "name": "docker",
    "purl": "pkg:command/docker"
+  },
+  {
+   "display_name": "dotnet",
+   "ecosystem": "command",
+   "name": "dotnet",
+   "purl": "pkg:command/dotnet"
   },
   {
    "display_name": "dpkg",
@@ -4573,6 +4741,24 @@
    "purl": "pkg:command/echo"
   },
   {
+   "display_name": "endif",
+   "ecosystem": "command",
+   "name": "endif",
+   "purl": "pkg:command/endif"
+  },
+  {
+   "display_name": "false",
+   "ecosystem": "command",
+   "name": "false",
+   "purl": "pkg:command/false"
+  },
+  {
+   "display_name": "file",
+   "ecosystem": "command",
+   "name": "file",
+   "purl": "pkg:command/file"
+  },
+  {
    "display_name": "filter",
    "ecosystem": "command",
    "name": "filter",
@@ -4585,10 +4771,34 @@
    "purl": "pkg:command/find"
   },
   {
+   "display_name": "findmnt",
+   "ecosystem": "command",
+   "name": "findmnt",
+   "purl": "pkg:command/findmnt"
+  },
+  {
+   "display_name": "foreach",
+   "ecosystem": "command",
+   "name": "foreach",
+   "purl": "pkg:command/foreach"
+  },
+  {
+   "display_name": "format",
+   "ecosystem": "command",
+   "name": "format",
+   "purl": "pkg:command/format"
+  },
+  {
    "display_name": "free",
    "ecosystem": "command",
    "name": "free",
    "purl": "pkg:command/free"
+  },
+  {
+   "display_name": "gcc",
+   "ecosystem": "command",
+   "name": "gcc",
+   "purl": "pkg:command/gcc"
   },
   {
    "display_name": "gh",
@@ -4601,6 +4811,12 @@
    "ecosystem": "command",
    "name": "git",
    "purl": "pkg:command/git"
+  },
+  {
+   "display_name": "github.event.inputs.top",
+   "ecosystem": "command",
+   "name": "github.event.inputs.top",
+   "purl": "pkg:command/github.event.inputs.top"
   },
   {
    "display_name": "go",
@@ -4639,6 +4855,18 @@
    "purl": "pkg:command/head"
   },
   {
+   "display_name": "id",
+   "ecosystem": "command",
+   "name": "id",
+   "purl": "pkg:command/id"
+  },
+  {
+   "display_name": "ifeq",
+   "ecosystem": "command",
+   "name": "ifeq",
+   "purl": "pkg:command/ifeq"
+  },
+  {
    "display_name": "inferno-flamegraph",
    "ecosystem": "command",
    "name": "inferno-flamegraph",
@@ -4655,6 +4883,12 @@
    "ecosystem": "command",
    "name": "install-sqlite3.sh",
    "purl": "pkg:command/install-sqlite3.sh"
+  },
+  {
+   "display_name": "install_name_tool",
+   "ecosystem": "command",
+   "name": "install_name_tool",
+   "purl": "pkg:command/install_name_tool"
   },
   {
    "display_name": "ip",
@@ -4705,6 +4939,12 @@
    "purl": "pkg:command/kill"
   },
   {
+   "display_name": "lein",
+   "ecosystem": "command",
+   "name": "lein",
+   "purl": "pkg:command/lein"
+  },
+  {
    "display_name": "length",
    "ecosystem": "command",
    "name": "length",
@@ -4721,18 +4961,6 @@
    "ecosystem": "command",
    "name": "ln",
    "purl": "pkg:command/ln"
-  },
-  {
-   "display_name": "location",
-   "ecosystem": "command",
-   "name": "location",
-   "purl": "pkg:command/location"
-  },
-  {
-   "display_name": "loop",
-   "ecosystem": "command",
-   "name": "loop",
-   "purl": "pkg:command/loop"
   },
   {
    "display_name": "ls",
@@ -4765,6 +4993,24 @@
    "purl": "pkg:command/map"
   },
   {
+   "display_name": "matrix.shard.filter",
+   "ecosystem": "command",
+   "name": "matrix.shard.filter",
+   "purl": "pkg:command/matrix.shard.filter"
+  },
+  {
+   "display_name": "maturin",
+   "ecosystem": "command",
+   "name": "maturin",
+   "purl": "pkg:command/maturin"
+  },
+  {
+   "display_name": "mdbook",
+   "ecosystem": "command",
+   "name": "mdbook",
+   "purl": "pkg:command/mdbook"
+  },
+  {
    "display_name": "mkdir",
    "ecosystem": "command",
    "name": "mkdir",
@@ -4781,6 +5027,12 @@
    "ecosystem": "command",
    "name": "mv",
    "purl": "pkg:command/mv"
+  },
+  {
+   "display_name": "nightly-bench.sh",
+   "ecosystem": "command",
+   "name": "nightly-bench.sh",
+   "purl": "pkg:command/nightly-bench.sh"
   },
   {
    "display_name": "nm",
@@ -4831,6 +5083,12 @@
    "purl": "pkg:command/or"
   },
   {
+   "display_name": "osascript",
+   "ecosystem": "command",
+   "name": "osascript",
+   "purl": "pkg:command/osascript"
+  },
+  {
    "display_name": "patch",
    "ecosystem": "command",
    "name": "patch",
@@ -4843,10 +5101,34 @@
    "purl": "pkg:command/pdflatex"
   },
   {
+   "display_name": "pip",
+   "ecosystem": "command",
+   "name": "pip",
+   "purl": "pkg:command/pip"
+  },
+  {
+   "display_name": "powershell",
+   "ecosystem": "command",
+   "name": "powershell",
+   "purl": "pkg:command/powershell"
+  },
+  {
    "display_name": "printf",
    "ecosystem": "command",
    "name": "printf",
    "purl": "pkg:command/printf"
+  },
+  {
+   "display_name": "publish",
+   "ecosystem": "command",
+   "name": "publish",
+   "purl": "pkg:command/publish"
+  },
+  {
+   "display_name": "publish-crates.sh",
+   "ecosystem": "command",
+   "name": "publish-crates.sh",
+   "purl": "pkg:command/publish-crates.sh"
   },
   {
    "display_name": "publish-docker.sh",
@@ -4855,10 +5137,22 @@
    "purl": "pkg:command/publish-docker.sh"
   },
   {
+   "display_name": "python",
+   "ecosystem": "command",
+   "name": "python",
+   "purl": "pkg:command/python"
+  },
+  {
    "display_name": "python3",
    "ecosystem": "command",
    "name": "python3",
    "purl": "pkg:command/python3"
+  },
+  {
+   "display_name": "ran",
+   "ecosystem": "command",
+   "name": "ran",
+   "purl": "pkg:command/ran"
   },
   {
    "display_name": "realpath",
@@ -4885,6 +5179,12 @@
    "purl": "pkg:command/run.py"
   },
   {
+   "display_name": "run_bench.sh",
+   "ecosystem": "command",
+   "name": "run_bench.sh",
+   "purl": "pkg:command/run_bench.sh"
+  },
+  {
    "display_name": "rustc",
    "ecosystem": "command",
    "name": "rustc",
@@ -4901,6 +5201,12 @@
    "ecosystem": "command",
    "name": "rustup",
    "purl": "pkg:command/rustup"
+  },
+  {
+   "display_name": "sdkmanager",
+   "ecosystem": "command",
+   "name": "sdkmanager",
+   "purl": "pkg:command/sdkmanager"
   },
   {
    "display_name": "sed",
@@ -4931,6 +5237,12 @@
    "ecosystem": "command",
    "name": "shasum",
    "purl": "pkg:command/shasum"
+  },
+  {
+   "display_name": "shell",
+   "ecosystem": "command",
+   "name": "shell",
+   "purl": "pkg:command/shell"
   },
   {
    "display_name": "sleep",
@@ -4975,16 +5287,34 @@
    "purl": "pkg:command/sqlite3-tests.exe"
   },
   {
+   "display_name": "stat",
+   "ecosystem": "command",
+   "name": "stat",
+   "purl": "pkg:command/stat"
+  },
+  {
    "display_name": "steps.upload_artifact.outcome",
    "ecosystem": "command",
    "name": "steps.upload_artifact.outcome",
    "purl": "pkg:command/steps.upload_artifact.outcome"
   },
   {
+   "display_name": "strip",
+   "ecosystem": "command",
+   "name": "strip",
+   "purl": "pkg:command/strip"
+  },
+  {
    "display_name": "sudo",
    "ecosystem": "command",
    "name": "sudo",
    "purl": "pkg:command/sudo"
+  },
+  {
+   "display_name": "swapon",
+   "ecosystem": "command",
+   "name": "swapon",
+   "purl": "pkg:command/swapon"
   },
   {
    "display_name": "sync",
@@ -5011,6 +5341,12 @@
    "purl": "pkg:command/tar"
   },
   {
+   "display_name": "tclsh",
+   "ecosystem": "command",
+   "name": "tclsh",
+   "purl": "pkg:command/tclsh"
+  },
+  {
    "display_name": "tee",
    "ecosystem": "command",
    "name": "tee",
@@ -5021,6 +5357,12 @@
    "ecosystem": "command",
    "name": "test",
    "purl": "pkg:command/test"
+  },
+  {
+   "display_name": "throw",
+   "ecosystem": "command",
+   "name": "throw",
+   "purl": "pkg:command/throw"
   },
   {
    "display_name": "timeout",
@@ -5077,10 +5419,22 @@
    "purl": "pkg:command/true"
   },
   {
+   "display_name": "turso",
+   "ecosystem": "command",
+   "name": "turso",
+   "purl": "pkg:command/turso"
+  },
+  {
    "display_name": "turso_stress",
    "ecosystem": "command",
    "name": "turso_stress",
    "purl": "pkg:command/turso_stress"
+  },
+  {
+   "display_name": "turso_whopper",
+   "ecosystem": "command",
+   "name": "turso_whopper",
+   "purl": "pkg:command/turso_whopper"
   },
   {
    "display_name": "uname",
@@ -5095,10 +5449,22 @@
    "purl": "pkg:command/unzip"
   },
   {
+   "display_name": "uuidgen",
+   "ecosystem": "command",
+   "name": "uuidgen",
+   "purl": "pkg:command/uuidgen"
+  },
+  {
    "display_name": "uv",
    "ecosystem": "command",
    "name": "uv",
    "purl": "pkg:command/uv"
+  },
+  {
+   "display_name": "uvx",
+   "ecosystem": "command",
+   "name": "uvx",
+   "purl": "pkg:command/uvx"
   },
   {
    "display_name": "wc",
@@ -5113,6 +5479,12 @@
    "purl": "pkg:command/wget"
   },
   {
+   "display_name": "which",
+   "ecosystem": "command",
+   "name": "which",
+   "purl": "pkg:command/which"
+  },
+  {
    "display_name": "with-postgres.sh",
    "ecosystem": "command",
    "name": "with-postgres.sh",
@@ -5123,6 +5495,12 @@
    "ecosystem": "command",
    "name": "xargs",
    "purl": "pkg:command/xargs"
+  },
+  {
+   "display_name": "xcodebuild",
+   "ecosystem": "command",
+   "name": "xcodebuild",
+   "purl": "pkg:command/xcodebuild"
   },
   {
    "display_name": "yarn",
@@ -7297,12 +7675,6 @@
    "purl": "pkg:npm/%40microsoft/api-extractor"
   },
   {
-   "display_name": "@napi-rs/cli",
-   "ecosystem": "npm",
-   "name": "@napi-rs/cli",
-   "purl": "pkg:npm/%40napi-rs/cli"
-  },
-  {
    "display_name": "@napi-rs/wasm-runtime",
    "ecosystem": "npm",
    "name": "@napi-rs/wasm-runtime",
@@ -7885,12 +8257,6 @@
    "purl": "pkg:npm/%40tursodatabase/database-wasm"
   },
   {
-   "display_name": "@tursodatabase/database-wasm-common",
-   "ecosystem": "npm",
-   "name": "@tursodatabase/database-wasm-common",
-   "purl": "pkg:npm/%40tursodatabase/database-wasm-common"
-  },
-  {
    "display_name": "@tursodatabase/database-win32-x64-msvc",
    "ecosystem": "npm",
    "name": "@tursodatabase/database-win32-x64-msvc",
@@ -7907,12 +8273,6 @@
    "ecosystem": "npm",
    "name": "@tursodatabase/sync",
    "purl": "pkg:npm/%40tursodatabase/sync"
-  },
-  {
-   "display_name": "@tursodatabase/sync-common",
-   "ecosystem": "npm",
-   "name": "@tursodatabase/sync-common",
-   "purl": "pkg:npm/%40tursodatabase/sync-common"
   },
   {
    "display_name": "@tursodatabase/sync-react-native",
@@ -9155,18 +9515,6 @@
    "ecosystem": "npm",
    "name": "doctrine",
    "purl": "pkg:npm/doctrine"
-  },
-  {
-   "display_name": "drizzle-kit",
-   "ecosystem": "npm",
-   "name": "drizzle-kit",
-   "purl": "pkg:npm/drizzle-kit"
-  },
-  {
-   "display_name": "drizzle-orm",
-   "ecosystem": "npm",
-   "name": "drizzle-orm",
-   "purl": "pkg:npm/drizzle-orm"
   },
   {
    "display_name": "dunder-proto",
@@ -11459,12 +11807,6 @@
    "ecosystem": "npm",
    "name": "pkg-types",
    "purl": "pkg:npm/pkg-types"
-  },
-  {
-   "display_name": "playwright",
-   "ecosystem": "npm",
-   "name": "playwright",
-   "purl": "pkg:npm/playwright"
   },
   {
    "display_name": "plur",
@@ -23260,582 +23602,6 @@
   },
   {
    "condition": null,
-   "constraint": "^3.1.5",
-   "evidence": [
-    {
-     "locator": "packages['../packages/native'].devDependencies.'@napi-rs/cli'",
-     "path": "bindings/javascript/perf/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40napi-rs/cli#"
-  },
-  {
-   "condition": null,
-   "constraint": "^3.1.5",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.'@napi-rs/cli'",
-     "path": "examples/javascript/database-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40napi-rs/cli#"
-  },
-  {
-   "condition": null,
-   "constraint": "^3.1.5",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.'@napi-rs/cli'",
-     "path": "serverless/javascript/differential/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40napi-rs/cli#"
-  },
-  {
-   "condition": null,
-   "constraint": "^3.1.5",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.'@napi-rs/cli'",
-     "path": "testing/conformance/javascript/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40napi-rs/cli#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.6.0-pre.18",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].dependencies.'@tursodatabase/database-common'",
-     "path": "examples/javascript/database-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/database-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.7.0-pre.18",
-   "evidence": [
-    {
-     "locator": "packages['../packages/native'].dependencies.'@tursodatabase/database-common'",
-     "path": "bindings/javascript/perf/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/database-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.9.0-pre.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].dependencies.'@tursodatabase/database-common'",
-     "path": "serverless/javascript/differential/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/database-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.9.0-pre.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].dependencies.'@tursodatabase/database-common'",
-     "path": "testing/conformance/javascript/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/database-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^24.3.1",
-   "evidence": [
-    {
-     "locator": "packages['../packages/native'].devDependencies.'@types/node'",
-     "path": "bindings/javascript/perf/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40types/node#"
-  },
-  {
-   "condition": null,
-   "constraint": "^24.3.1",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.'@types/node'",
-     "path": "examples/javascript/database-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40types/node#"
-  },
-  {
-   "condition": null,
-   "constraint": "^24.3.1",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.'@types/node'",
-     "path": "serverless/javascript/differential/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40types/node#"
-  },
-  {
-   "condition": null,
-   "constraint": "^24.3.1",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.'@types/node'",
-     "path": "testing/conformance/javascript/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "25.6.0",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40types/node@25.6.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "12.9.0",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.better-sqlite3",
-     "path": "serverless/javascript/differential/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/better-sqlite3#"
-  },
-  {
-   "condition": null,
-   "constraint": "^12.2.0",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.better-sqlite3",
-     "path": "examples/javascript/database-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/better-sqlite3#"
-  },
-  {
-   "condition": null,
-   "constraint": "12.9.0",
-   "evidence": [
-    {
-     "locator": "packages['../packages/native'].devDependencies.better-sqlite3",
-     "path": "bindings/javascript/perf/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "12.9.0",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/better-sqlite3@12.9.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "12.9.0",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.better-sqlite3",
-     "path": "testing/conformance/javascript/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "12.9.0",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/better-sqlite3@12.9.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.31.4",
-   "evidence": [
-    {
-     "locator": "packages['../packages/native'].devDependencies.drizzle-kit",
-     "path": "bindings/javascript/perf/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/drizzle-kit#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.31.4",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.drizzle-kit",
-     "path": "examples/javascript/database-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/drizzle-kit#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.31.4",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.drizzle-kit",
-     "path": "serverless/javascript/differential/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/drizzle-kit#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.31.4",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.drizzle-kit",
-     "path": "testing/conformance/javascript/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/drizzle-kit#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.45.2",
-   "evidence": [
-    {
-     "locator": "packages['../packages/native'].devDependencies.drizzle-orm",
-     "path": "bindings/javascript/perf/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/drizzle-orm#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.45.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.drizzle-orm",
-     "path": "examples/javascript/database-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/drizzle-orm#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.45.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.drizzle-orm",
-     "path": "serverless/javascript/differential/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/drizzle-orm#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.45.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.drizzle-orm",
-     "path": "testing/conformance/javascript/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/drizzle-orm#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.9.2",
-   "evidence": [
-    {
-     "locator": "packages['../packages/native'].devDependencies.typescript",
-     "path": "bindings/javascript/perf/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.9.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.typescript",
-     "path": "examples/javascript/database-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.9.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.typescript",
-     "path": "serverless/javascript/differential/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.9.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.typescript",
-     "path": "testing/conformance/javascript/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
-  },
-  {
-   "condition": null,
-   "constraint": "^3.2.4",
-   "evidence": [
-    {
-     "locator": "packages['../packages/native'].devDependencies.vitest",
-     "path": "bindings/javascript/perf/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/vitest#"
-  },
-  {
-   "condition": null,
-   "constraint": "^3.2.4",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.vitest",
-     "path": "examples/javascript/database-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/vitest#"
-  },
-  {
-   "condition": null,
-   "constraint": "^4.1.11",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.vitest",
-     "path": "serverless/javascript/differential/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/vitest#"
-  },
-  {
-   "condition": null,
-   "constraint": "^4.1.11",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.vitest",
-     "path": "testing/conformance/javascript/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/vitest#"
-  },
-  {
-   "condition": null,
    "constraint": "yarn@4.9.2",
    "evidence": [
     {
@@ -23869,150 +23635,6 @@
    "scope": "toolchain",
    "source_kind": "url",
    "to": "pkg:toolchain/yarn@4.9.2#"
-  },
-  {
-   "condition": null,
-   "constraint": "^3.1.5",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/wasm'].devDependencies.'@napi-rs/cli'",
-     "path": "examples/javascript/database-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40napi-rs/cli#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.9.0-pre.1",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/wasm'].dependencies.'@tursodatabase/database-common'",
-     "path": "examples/javascript/database-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/database-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.9.0-pre.1",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/wasm'].dependencies.'@tursodatabase/database-wasm-common'",
-     "path": "examples/javascript/database-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/database-wasm-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^4.1.11",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/wasm'].devDependencies.'@vitest/browser-playwright'",
-     "path": "examples/javascript/database-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40vitest/browser-playwright#"
-  },
-  {
-   "condition": null,
-   "constraint": "^1.55.0",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/wasm'].devDependencies.playwright",
-     "path": "examples/javascript/database-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/playwright#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.9.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/wasm'].devDependencies.typescript",
-     "path": "examples/javascript/database-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
-  },
-  {
-   "condition": null,
-   "constraint": "^7.3.7",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/wasm'].devDependencies.vite",
-     "path": "examples/javascript/database-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "7.3.7",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/vite@7.3.7#"
-  },
-  {
-   "condition": null,
-   "constraint": "^4.1.11",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/packages/wasm'].devDependencies.vitest",
-     "path": "examples/javascript/database-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/vitest#"
   },
   {
    "condition": null,
@@ -24106,222 +23728,6 @@
   },
   {
    "condition": null,
-   "constraint": "^3.1.5",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.'@napi-rs/cli'",
-     "path": "examples/javascript/sync-encryption/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40napi-rs/cli#"
-  },
-  {
-   "condition": null,
-   "constraint": "^3.1.5",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.'@napi-rs/cli'",
-     "path": "examples/javascript/sync-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40napi-rs/cli#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.2.0",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/native'].dependencies.'@tursodatabase/database-common'",
-     "path": "examples/javascript/sync-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/database-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.4.0",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/native'].dependencies.'@tursodatabase/database-common'",
-     "path": "examples/javascript/sync-encryption/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/database-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.2.0",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/native'].dependencies.'@tursodatabase/sync-common'",
-     "path": "examples/javascript/sync-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/sync-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.4.0",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/native'].dependencies.'@tursodatabase/sync-common'",
-     "path": "examples/javascript/sync-encryption/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/sync-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^24.3.1",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.'@types/node'",
-     "path": "examples/javascript/sync-encryption/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40types/node#"
-  },
-  {
-   "condition": null,
-   "constraint": "^24.3.1",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.'@types/node'",
-     "path": "examples/javascript/sync-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40types/node#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.9.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.typescript",
-     "path": "examples/javascript/sync-encryption/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.9.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.typescript",
-     "path": "examples/javascript/sync-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
-  },
-  {
-   "condition": null,
-   "constraint": "^3.2.4",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.vitest",
-     "path": "examples/javascript/sync-encryption/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/vitest#"
-  },
-  {
-   "condition": null,
-   "constraint": "^3.2.4",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.vitest",
-     "path": "examples/javascript/sync-node/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/vitest#"
-  },
-  {
-   "condition": null,
    "constraint": "yarn@4.9.2",
    "evidence": [
     {
@@ -24337,168 +23743,6 @@
    "scope": "toolchain",
    "source_kind": "url",
    "to": "pkg:toolchain/yarn@4.9.2#"
-  },
-  {
-   "condition": null,
-   "constraint": "^3.1.5",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].devDependencies.'@napi-rs/cli'",
-     "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40napi-rs/cli#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.9.0-pre.1",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].dependencies.'@tursodatabase/database-common'",
-     "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/database-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.9.0-pre.1",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].dependencies.'@tursodatabase/database-wasm-common'",
-     "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/database-wasm-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.9.0-pre.1",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].dependencies.'@tursodatabase/sync-common'",
-     "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40tursodatabase/sync-common#"
-  },
-  {
-   "condition": null,
-   "constraint": "^4.1.11",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].devDependencies.'@vitest/browser-playwright'",
-     "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40vitest/browser-playwright#"
-  },
-  {
-   "condition": null,
-   "constraint": "^1.57.0",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].devDependencies.playwright",
-     "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/playwright#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.9.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].devDependencies.typescript",
-     "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
-  },
-  {
-   "condition": null,
-   "constraint": "^7.3.7",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].devDependencies.vite",
-     "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "7.3.7",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/vite@7.3.7#"
-  },
-  {
-   "condition": null,
-   "constraint": "^4.1.11",
-   "evidence": [
-    {
-     "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].devDependencies.vitest",
-     "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-    }
-   ],
-   "from": "bindings/javascript/sync/packages/wasm:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/vitest#"
   },
   {
    "condition": null,
@@ -25758,24 +25002,6 @@
   },
   {
    "condition": null,
-   "constraint": "^7.25.0",
-   "evidence": [
-    {
-     "locator": "packages['../../bindings/react-native'].dependencies.'@babel/runtime'",
-     "path": "examples/react-native/package-lock.json"
-    }
-   ],
-   "from": "bindings/react-native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "7.29.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40babel/runtime@7.29.2#"
-  },
-  {
-   "condition": null,
    "constraint": "^18.2.0",
    "evidence": [
     {
@@ -25791,42 +25017,6 @@
    "scope": "dev",
    "source_kind": "registry",
    "to": "pkg:npm/%40types/react@18.3.28#"
-  },
-  {
-   "condition": null,
-   "constraint": "^18.2.0",
-   "evidence": [
-    {
-     "locator": "packages['../../bindings/react-native'].devDependencies.'@types/react'",
-     "path": "examples/react-native/package-lock.json"
-    }
-   ],
-   "from": "bindings/react-native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "19.2.14",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40types/react@19.2.14#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.1.0",
-   "evidence": [
-    {
-     "locator": "packages['../../bindings/react-native'].devDependencies.del-cli",
-     "path": "examples/react-native/package-lock.json"
-    }
-   ],
-   "from": "bindings/react-native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/del-cli#"
   },
   {
    "condition": null,
@@ -25863,42 +25053,6 @@
    "scope": "dev",
    "source_kind": "registry",
    "to": "pkg:npm/eslint@10.2.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "^10.2.0",
-   "evidence": [
-    {
-     "locator": "packages['../../bindings/react-native'].devDependencies.eslint",
-     "path": "examples/react-native/package-lock.json"
-    }
-   ],
-   "from": "bindings/react-native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "10.2.0",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/eslint@10.2.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "^0.44.1",
-   "evidence": [
-    {
-     "locator": "packages['../../bindings/react-native'].devDependencies.react-native-builder-bob",
-     "path": "examples/react-native/package-lock.json"
-    }
-   ],
-   "from": "bindings/react-native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/react-native-builder-bob#"
   },
   {
    "condition": null,
@@ -25956,42 +25110,6 @@
   },
   {
    "condition": null,
-   "constraint": "^0.76.0",
-   "evidence": [
-    {
-     "locator": "packages['../../bindings/react-native'].devDependencies.react-native",
-     "path": "examples/react-native/package-lock.json"
-    }
-   ],
-   "from": "bindings/react-native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.83.1",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/react-native@0.83.1#"
-  },
-  {
-   "condition": null,
-   "constraint": ">=0.76.0",
-   "evidence": [
-    {
-     "locator": "packages['../../bindings/react-native'].peerDependencies.react-native",
-     "path": "examples/react-native/package-lock.json"
-    }
-   ],
-   "from": "bindings/react-native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.83.1",
-   "scope": "peer",
-   "source_kind": "registry",
-   "to": "pkg:npm/react-native@0.83.1#"
-  },
-  {
-   "condition": null,
    "constraint": "^18.2.0",
    "evidence": [
     {
@@ -26028,42 +25146,6 @@
   },
   {
    "condition": null,
-   "constraint": "^18.2.0",
-   "evidence": [
-    {
-     "locator": "packages['../../bindings/react-native'].devDependencies.react",
-     "path": "examples/react-native/package-lock.json"
-    }
-   ],
-   "from": "bindings/react-native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "19.2.0",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/react@19.2.0#"
-  },
-  {
-   "condition": null,
-   "constraint": ">=18.0.0",
-   "evidence": [
-    {
-     "locator": "packages['../../bindings/react-native'].peerDependencies.react",
-     "path": "examples/react-native/package-lock.json"
-    }
-   ],
-   "from": "bindings/react-native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "19.2.0",
-   "scope": "peer",
-   "source_kind": "registry",
-   "to": "pkg:npm/react@19.2.0#"
-  },
-  {
-   "condition": null,
    "constraint": "^5.3.0",
    "evidence": [
     {
@@ -26079,42 +25161,6 @@
    "scope": "dev",
    "source_kind": "registry",
    "to": "pkg:npm/typescript@5.9.3#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.3.0",
-   "evidence": [
-    {
-     "locator": "packages['../../bindings/react-native'].devDependencies.typescript",
-     "path": "examples/react-native/package-lock.json"
-    }
-   ],
-   "from": "bindings/react-native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "5.9.3",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript@5.9.3#"
-  },
-  {
-   "condition": null,
-   "constraint": "^4.1.11",
-   "evidence": [
-    {
-     "locator": "packages['../../bindings/react-native'].devDependencies.vitest",
-     "path": "examples/react-native/package-lock.json"
-    }
-   ],
-   "from": "bindings/react-native:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/vitest#"
   },
   {
    "condition": null,
@@ -32284,7 +31330,7 @@
    "from": "perf/mobibench/plot:pypi",
    "optional": false,
    "relation": "direct",
-   "resolution": "unknown",
+   "resolution": "declared_only",
    "resolved_version": null,
    "scope": "runtime",
    "source_kind": "registry",
@@ -32302,7 +31348,7 @@
    "from": "perf/mobibench/plot:pypi",
    "optional": false,
    "relation": "direct",
-   "resolution": "unknown",
+   "resolution": "declared_only",
    "resolved_version": null,
    "scope": "runtime",
    "source_kind": "registry",
@@ -32320,7 +31366,7 @@
    "from": "perf/mobibench/plot:pypi",
    "optional": false,
    "relation": "direct",
-   "resolution": "unknown",
+   "resolution": "declared_only",
    "resolved_version": null,
    "scope": "runtime",
    "source_kind": "registry",
@@ -171285,78 +170331,6 @@
    "constraint": "^24.0.13",
    "evidence": [
     {
-     "locator": "packages[..].devDependencies.'@types/node'",
-     "path": "serverless/javascript/differential/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40types/node#"
-  },
-  {
-   "condition": null,
-   "constraint": "^24.0.13",
-   "evidence": [
-    {
-     "locator": "packages['../..'].devDependencies.'@types/node'",
-     "path": "serverless/javascript/examples/cloud-encryption/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40types/node#"
-  },
-  {
-   "condition": null,
-   "constraint": "^24.0.13",
-   "evidence": [
-    {
-     "locator": "packages['../..'].devDependencies.'@types/node'",
-     "path": "serverless/javascript/examples/remote-compat/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40types/node#"
-  },
-  {
-   "condition": null,
-   "constraint": "^24.0.13",
-   "evidence": [
-    {
-     "locator": "packages['../..'].devDependencies.'@types/node'",
-     "path": "serverless/javascript/examples/remote/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40types/node#"
-  },
-  {
-   "condition": null,
-   "constraint": "^24.0.13",
-   "evidence": [
-    {
      "locator": "packages[''].devDependencies.'@types/node'",
      "path": "serverless/javascript/package-lock.json"
     }
@@ -171369,78 +170343,6 @@
    "scope": "dev",
    "source_kind": "registry",
    "to": "pkg:npm/%40types/node@24.12.2#"
-  },
-  {
-   "condition": null,
-   "constraint": "^24.0.13",
-   "evidence": [
-    {
-     "locator": "packages['../../../serverless/javascript'].devDependencies.'@types/node'",
-     "path": "testing/conformance/javascript/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "25.6.0",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40types/node@25.6.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "^6.4.1",
-   "evidence": [
-    {
-     "locator": "packages['../..'].devDependencies.ava",
-     "path": "serverless/javascript/examples/cloud-encryption/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/ava#"
-  },
-  {
-   "condition": null,
-   "constraint": "^6.4.1",
-   "evidence": [
-    {
-     "locator": "packages['../..'].devDependencies.ava",
-     "path": "serverless/javascript/examples/remote-compat/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/ava#"
-  },
-  {
-   "condition": null,
-   "constraint": "^6.4.1",
-   "evidence": [
-    {
-     "locator": "packages[..].devDependencies.ava",
-     "path": "serverless/javascript/differential/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "6.4.1",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/ava@6.4.1#"
   },
   {
    "condition": null,
@@ -171462,60 +170364,6 @@
   },
   {
    "condition": null,
-   "constraint": "^6.4.1",
-   "evidence": [
-    {
-     "locator": "packages['../../../serverless/javascript'].devDependencies.ava",
-     "path": "testing/conformance/javascript/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "6.4.1",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/ava@6.4.1#"
-  },
-  {
-   "condition": null,
-   "constraint": "^8.5.1",
-   "evidence": [
-    {
-     "locator": "packages[..].devDependencies.tsup",
-     "path": "serverless/javascript/differential/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/tsup#"
-  },
-  {
-   "condition": null,
-   "constraint": "^8.5.1",
-   "evidence": [
-    {
-     "locator": "packages['../../../serverless/javascript'].devDependencies.tsup",
-     "path": "testing/conformance/javascript/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/tsup#"
-  },
-  {
-   "condition": null,
    "constraint": "^8.5.1",
    "evidence": [
     {
@@ -171531,96 +170379,6 @@
    "scope": "dev",
    "source_kind": "registry",
    "to": "pkg:npm/tsup@8.5.1#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.8.3",
-   "evidence": [
-    {
-     "locator": "packages['../..'].devDependencies.typescript",
-     "path": "serverless/javascript/examples/cloud-encryption/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.8.3",
-   "evidence": [
-    {
-     "locator": "packages['../..'].devDependencies.typescript",
-     "path": "serverless/javascript/examples/remote-compat/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.8.3",
-   "evidence": [
-    {
-     "locator": "packages['../..'].devDependencies.typescript",
-     "path": "serverless/javascript/examples/remote/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.9.2",
-   "evidence": [
-    {
-     "locator": "packages[..].devDependencies.typescript",
-     "path": "serverless/javascript/differential/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.9.2",
-   "evidence": [
-    {
-     "locator": "packages['../../../serverless/javascript'].devDependencies.typescript",
-     "path": "testing/conformance/javascript/package-lock.json"
-    }
-   ],
-   "from": "serverless/javascript:npm",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript#"
   },
   {
    "condition": null,
@@ -171647,16 +170405,20 @@
     {
      "locator": "project.optional-dependencies.differential[2]",
      "path": "serverless/python/pyproject.toml"
+    },
+    {
+     "locator": "package[name=turso-serverless,version=0.1.0].optional-dependencies.differential[2]",
+     "path": "serverless/python/uv.lock"
     }
    ],
    "from": "serverless/python:pypi",
    "optional": true,
    "relation": "direct",
-   "resolution": "unknown",
+   "resolution": "conditional",
    "resolved_version": null,
    "scope": "optional",
    "source_kind": "workspace",
-   "to": "pkg:local/pyturso#23110987ea4cbf01"
+   "to": "pkg:local/pyturso#2a078311b37ad0bc"
   },
   {
    "condition": "extra == 'dev'",
@@ -171665,16 +170427,20 @@
     {
      "locator": "project.optional-dependencies.dev[1]",
      "path": "serverless/python/pyproject.toml"
+    },
+    {
+     "locator": "package[name=turso-serverless,version=0.1.0].optional-dependencies.dev[0]",
+     "path": "serverless/python/uv.lock"
     }
    ],
    "from": "serverless/python:pypi",
    "optional": true,
    "relation": "direct",
-   "resolution": "unknown",
-   "resolved_version": null,
+   "resolution": "conditional",
+   "resolved_version": "6.161.0",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:pypi/hypothesis#"
+   "to": "pkg:pypi/hypothesis@6.161.0#"
   },
   {
    "condition": "extra == 'differential'",
@@ -171683,16 +170449,20 @@
     {
      "locator": "project.optional-dependencies.differential[1]",
      "path": "serverless/python/pyproject.toml"
+    },
+    {
+     "locator": "package[name=turso-serverless,version=0.1.0].optional-dependencies.differential[0]",
+     "path": "serverless/python/uv.lock"
     }
    ],
    "from": "serverless/python:pypi",
    "optional": true,
    "relation": "direct",
-   "resolution": "unknown",
-   "resolved_version": null,
+   "resolution": "conditional",
+   "resolved_version": "6.161.0",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:pypi/hypothesis#"
+   "to": "pkg:pypi/hypothesis@6.161.0#"
   },
   {
    "condition": "extra == 'dev'",
@@ -171701,16 +170471,20 @@
     {
      "locator": "project.optional-dependencies.dev[0]",
      "path": "serverless/python/pyproject.toml"
+    },
+    {
+     "locator": "package[name=turso-serverless,version=0.1.0].optional-dependencies.dev[1]",
+     "path": "serverless/python/uv.lock"
     }
    ],
    "from": "serverless/python:pypi",
    "optional": true,
    "relation": "direct",
-   "resolution": "unknown",
-   "resolved_version": null,
+   "resolution": "conditional",
+   "resolved_version": "9.1.1",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:pypi/pytest#"
+   "to": "pkg:pypi/pytest@9.1.1#"
   },
   {
    "condition": "extra == 'differential'",
@@ -171719,16 +170493,20 @@
     {
      "locator": "project.optional-dependencies.differential[0]",
      "path": "serverless/python/pyproject.toml"
+    },
+    {
+     "locator": "package[name=turso-serverless,version=0.1.0].optional-dependencies.differential[1]",
+     "path": "serverless/python/uv.lock"
     }
    ],
    "from": "serverless/python:pypi",
    "optional": true,
    "relation": "direct",
-   "resolution": "unknown",
-   "resolved_version": null,
+   "resolution": "conditional",
+   "resolved_version": "9.1.1",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:pypi/pytest#"
+   "to": "pkg:pypi/pytest@9.1.1#"
   },
   {
    "condition": null,
@@ -173568,7 +172346,7 @@
    "from": "testing/antithesis:pypi",
    "optional": false,
    "relation": "direct",
-   "resolution": "unknown",
+   "resolution": "resolved",
    "resolved_version": null,
    "scope": "runtime",
    "source_kind": "workspace",
@@ -173586,7 +172364,7 @@
    "from": "testing/antithesis:pypi",
    "optional": false,
    "relation": "direct",
-   "resolution": "unknown",
+   "resolution": "declared_only",
    "resolved_version": null,
    "scope": "runtime",
    "source_kind": "registry",
@@ -192536,6 +191314,110 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/30",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/30#workflow",
+   "purl": "pkg:command/30",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/7z",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/7z#workflow",
+   "purl": "pkg:command/7z",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/CFLAGS",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/CFLAGS#makefile",
+   "purl": "pkg:command/CFLAGS",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/Copy-Item",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/Copy-Item#workflow",
+   "purl": "pkg:command/Copy-Item",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ForEach-Object",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/ForEach-Object#workflow",
+   "purl": "pkg:command/ForEach-Object",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/Get-ChildItem",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/Get-ChildItem#workflow",
+   "purl": "pkg:command/Get-ChildItem",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/Get-Command",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/Get-Command#workflow",
+   "purl": "pkg:command/Get-Command",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/Get-PSDrive",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/Get-PSDrive#workflow",
+   "purl": "pkg:command/Get-PSDrive",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/IN",
    "context": "shell",
    "first_party": false,
@@ -192549,11 +191431,63 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/Please",
-   "context": "shell",
+   "component": "pkg:command/Join-Path",
+   "context": "workflow",
    "first_party": false,
-   "id": "pkg:command/Please#shell",
-   "purl": "pkg:command/Please",
+   "id": "pkg:command/Join-Path#workflow",
+   "purl": "pkg:command/Join-Path",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/New-Item",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/New-Item#workflow",
+   "purl": "pkg:command/New-Item",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/OS_TARGET",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/OS_TARGET#makefile",
+   "purl": "pkg:command/OS_TARGET",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/Out-Null",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/Out-Null#workflow",
+   "purl": "pkg:command/Out-Null",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/Remove-Item",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/Remove-Item#workflow",
+   "purl": "pkg:command/Remove-Item",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -192575,11 +191509,89 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/Select-Object",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/Select-Object#workflow",
+   "purl": "pkg:command/Select-Object",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/Sort-Object",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/Sort-Object#workflow",
+   "purl": "pkg:command/Sort-Object",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/Start-Sleep",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/Start-Sleep#workflow",
+   "purl": "pkg:command/Start-Sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/Test-Path",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/Test-Path#workflow",
+   "purl": "pkg:command/Test-Path",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/UNAME_P",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/UNAME_P#makefile",
+   "purl": "pkg:command/UNAME_P",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/aggregate",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/aggregate#shell",
    "purl": "pkg:command/aggregate",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/all.test",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/all.test#makefile",
+   "purl": "pkg:command/all.test",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -192605,6 +191617,19 @@
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/apt-get#dockerfile",
+   "purl": "pkg:command/apt-get",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/apt-get",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/apt-get#workflow",
    "purl": "pkg:command/apt-get",
    "registry_url": null,
    "repository_url": null,
@@ -192641,6 +191666,19 @@
   {
    "commit": null,
    "component": "pkg:command/awk",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/awk#makefile",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/awk#shell",
@@ -192654,9 +191692,35 @@
   {
    "commit": null,
    "component": "pkg:command/basename",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/basename#dockerfile",
+   "purl": "pkg:command/basename",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/basename",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/basename#shell",
+   "purl": "pkg:command/basename",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/basename",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/basename#workflow",
    "purl": "pkg:command/basename",
    "registry_url": null,
    "repository_url": null,
@@ -192718,6 +191782,45 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/benchmark.sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/benchmark.sh#makefile",
+   "purl": "pkg:command/benchmark.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/benchmark.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/benchmark.sh#workflow",
+   "purl": "pkg:command/benchmark.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/binaries",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/binaries#workflow",
+   "purl": "pkg:command/binaries",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/bindgen",
    "context": "shell",
    "first_party": false,
@@ -192731,11 +191834,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/bindgen.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/bindgen.sh#workflow",
+   "purl": "pkg:command/bindgen.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/bun",
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/bun#dockerfile",
    "purl": "pkg:command/bun",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/bundle",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/bundle#workflow",
+   "purl": "pkg:command/bundle",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -192835,6 +191964,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/cat",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/cat#workflow",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/cc",
    "context": "shell",
    "first_party": false,
@@ -192887,6 +192029,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/chmod#workflow",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/chown",
    "context": "dockerfile",
    "first_party": false,
@@ -192913,11 +192068,50 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/cmd",
-   "context": "shell",
+   "component": "pkg:command/clang",
+   "context": "workflow",
    "first_party": false,
-   "id": "pkg:command/cmd#shell",
-   "purl": "pkg:command/cmd",
+   "id": "pkg:command/clang#workflow",
+   "purl": "pkg:command/clang",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/clone_test_db.sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/clone_test_db.sh#makefile",
+   "purl": "pkg:command/clone_test_db.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/codesign",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/codesign#makefile",
+   "purl": "pkg:command/codesign",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/codesign",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/codesign#workflow",
+   "purl": "pkg:command/codesign",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -192939,10 +192133,36 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/coverage",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/coverage#makefile",
+   "purl": "pkg:command/coverage",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/cp",
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/cp#dockerfile",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cp#makefile",
    "purl": "pkg:command/cp",
    "registry_url": null,
    "repository_url": null,
@@ -193030,10 +192250,36 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/curl.exe",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/curl.exe#workflow",
+   "purl": "pkg:command/curl.exe",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/cut",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/cut#shell",
+   "purl": "pkg:command/cut",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cut",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/cut#workflow",
    "purl": "pkg:command/cut",
    "registry_url": null,
    "repository_url": null,
@@ -193056,10 +192302,36 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/cygpath",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/cygpath#workflow",
+   "purl": "pkg:command/cygpath",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/date",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/date#shell",
+   "purl": "pkg:command/date",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/date",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/date#workflow",
    "purl": "pkg:command/date",
    "registry_url": null,
    "repository_url": null,
@@ -193086,6 +192358,19 @@
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/df#shell",
+   "purl": "pkg:command/df",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/df",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/df#workflow",
    "purl": "pkg:command/df",
    "registry_url": null,
    "repository_url": null,
@@ -193134,6 +192419,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/dist",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/dist#workflow",
+   "purl": "pkg:command/dist",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/docker",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/docker#makefile",
+   "purl": "pkg:command/docker",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/docker",
    "context": "shell",
    "first_party": false,
@@ -193152,6 +192463,19 @@
    "first_party": false,
    "id": "pkg:command/docker#workflow",
    "purl": "pkg:command/docker",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dotnet",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/dotnet#makefile",
+   "purl": "pkg:command/dotnet",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -193238,6 +192562,45 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/endif",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/endif#makefile",
+   "purl": "pkg:command/endif",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/false",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/false#shell",
+   "purl": "pkg:command/false",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/file",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/file#workflow",
+   "purl": "pkg:command/file",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/filter",
    "context": "makefile",
    "first_party": false,
@@ -193264,6 +192627,58 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/find",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/find#workflow",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/findmnt",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/findmnt#workflow",
+   "purl": "pkg:command/findmnt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/foreach",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/foreach#workflow",
+   "purl": "pkg:command/foreach",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/format",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/format#workflow",
+   "purl": "pkg:command/format",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/free",
    "context": "shell",
    "first_party": false,
@@ -193277,11 +192692,76 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/free",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/free#workflow",
+   "purl": "pkg:command/free",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gcc",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/gcc#makefile",
+   "purl": "pkg:command/gcc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/gh#makefile",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/gh",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/gh#shell",
    "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/gh#workflow",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/git#makefile",
+   "purl": "pkg:command/git",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -193316,6 +192796,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/github.event.inputs.top",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/github.event.inputs.top#workflow",
+   "purl": "pkg:command/github.event.inputs.top",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/go",
    "context": "dockerfile",
    "first_party": false,
@@ -193333,6 +192826,19 @@
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/go#shell",
+   "purl": "pkg:command/go",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/go",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/go#workflow",
    "purl": "pkg:command/go",
    "registry_url": null,
    "repository_url": null,
@@ -193369,6 +192875,19 @@
   {
    "commit": null,
    "component": "pkg:command/gradlew",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/gradlew#makefile",
+   "purl": "pkg:command/gradlew",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gradlew",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/gradlew#shell",
@@ -193381,10 +192900,62 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/gradlew",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/gradlew#workflow",
+   "purl": "pkg:command/gradlew",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/grep#dockerfile",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/grep#makefile",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/grep",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/grep#shell",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/grep#workflow",
    "purl": "pkg:command/grep",
    "registry_url": null,
    "repository_url": null,
@@ -193421,6 +192992,19 @@
   {
    "commit": null,
    "component": "pkg:command/head",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/head#makefile",
+   "purl": "pkg:command/head",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/head",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/head#shell",
@@ -193438,6 +193022,32 @@
    "first_party": false,
    "id": "pkg:command/head#workflow",
    "purl": "pkg:command/head",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/id",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/id#workflow",
+   "purl": "pkg:command/id",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ifeq",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/ifeq#makefile",
+   "purl": "pkg:command/ifeq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -193477,6 +193087,19 @@
    "first_party": false,
    "id": "pkg:command/install-sqlite3.sh#makefile",
    "purl": "pkg:command/install-sqlite3.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/install_name_tool",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/install_name_tool#makefile",
+   "purl": "pkg:command/install_name_tool",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -193563,6 +193186,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/java",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/java#workflow",
+   "purl": "pkg:command/java",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/join",
    "context": "shell",
    "first_party": false,
@@ -193615,6 +193251,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/lein",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/lein#workflow",
+   "purl": "pkg:command/lein",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/length",
    "context": "shell",
    "first_party": false,
@@ -193646,32 +193295,6 @@
    "first_party": false,
    "id": "pkg:command/ln#dockerfile",
    "purl": "pkg:command/ln",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/location",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/location#shell",
-   "purl": "pkg:command/location",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/loop",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/loop#shell",
-   "purl": "pkg:command/loop",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -193733,6 +193356,32 @@
   {
    "commit": null,
    "component": "pkg:command/make",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/make#dockerfile",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/make#makefile",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/make#shell",
@@ -193771,10 +193420,62 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/matrix.shard.filter",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/matrix.shard.filter#workflow",
+   "purl": "pkg:command/matrix.shard.filter",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/maturin",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/maturin#dockerfile",
+   "purl": "pkg:command/maturin",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mdbook",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mdbook#shell",
+   "purl": "pkg:command/mdbook",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/mkdir",
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/mkdir#dockerfile",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/mkdir#makefile",
    "purl": "pkg:command/mkdir",
    "registry_url": null,
    "repository_url": null,
@@ -193823,11 +193524,50 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/mktemp#workflow",
+   "purl": "pkg:command/mktemp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/mv",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/mv#shell",
    "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/mv#workflow",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nightly-bench.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/nightly-bench.sh#workflow",
+   "purl": "pkg:command/nightly-bench.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -193888,10 +193628,49 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/npm",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/npm#makefile",
+   "purl": "pkg:command/npm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/npm",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/npm#workflow",
+   "purl": "pkg:command/npm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/nproc",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/nproc#shell",
+   "purl": "pkg:command/nproc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nproc",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/nproc#workflow",
    "purl": "pkg:command/nproc",
    "registry_url": null,
    "repository_url": null,
@@ -193927,11 +193706,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/od",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/od#workflow",
+   "purl": "pkg:command/od",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/or",
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/or#makefile",
    "purl": "pkg:command/or",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/osascript",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/osascript#makefile",
+   "purl": "pkg:command/osascript",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -193966,10 +193771,49 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/pip",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/pip#dockerfile",
+   "purl": "pkg:command/pip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/powershell",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/powershell#makefile",
+   "purl": "pkg:command/powershell",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/printf",
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/printf#dockerfile",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/printf#makefile",
    "purl": "pkg:command/printf",
    "registry_url": null,
    "repository_url": null,
@@ -194005,11 +193849,50 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/publish",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/publish#workflow",
+   "purl": "pkg:command/publish",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/publish-crates.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/publish-crates.sh#workflow",
+   "purl": "pkg:command/publish-crates.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/publish-docker.sh",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/publish-docker.sh#shell",
    "purl": "pkg:command/publish-docker.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/python#workflow",
+   "purl": "pkg:command/python",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -194044,10 +193927,36 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/ran",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/ran#workflow",
+   "purl": "pkg:command/ran",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/realpath",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/realpath#shell",
+   "purl": "pkg:command/realpath",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/realpath",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/realpath#workflow",
    "purl": "pkg:command/realpath",
    "registry_url": null,
    "repository_url": null,
@@ -194135,6 +194044,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/run_bench.sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/run_bench.sh#makefile",
+   "purl": "pkg:command/run_bench.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/rustc",
    "context": "dockerfile",
    "first_party": false,
@@ -194161,10 +194083,36 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/rustc",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/rustc#workflow",
+   "purl": "pkg:command/rustc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/rustfilt",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/rustfilt#shell",
+   "purl": "pkg:command/rustfilt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rustfilt",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/rustfilt#workflow",
    "purl": "pkg:command/rustfilt",
    "registry_url": null,
    "repository_url": null,
@@ -194188,6 +194136,19 @@
   {
    "commit": null,
    "component": "pkg:command/rustup",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rustup#makefile",
+   "purl": "pkg:command/rustup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rustup",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/rustup#shell",
@@ -194200,10 +194161,49 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/rustup",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/rustup#workflow",
+   "purl": "pkg:command/rustup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sdkmanager",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sdkmanager#workflow",
+   "purl": "pkg:command/sdkmanager",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sed",
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/sed#dockerfile",
+   "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sed",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/sed#makefile",
    "purl": "pkg:command/sed",
    "registry_url": null,
    "repository_url": null,
@@ -194239,6 +194239,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/seq",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/seq#workflow",
+   "purl": "pkg:command/seq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sh",
    "context": "dockerfile",
    "first_party": false,
@@ -194265,10 +194278,36 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sha256sum",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/sha256sum#shell",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#workflow",
    "purl": "pkg:command/sha256sum",
    "registry_url": null,
    "repository_url": null,
@@ -194291,11 +194330,50 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/shell",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/shell#makefile",
+   "purl": "pkg:command/shell",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sleep",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/sleep#shell",
    "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sleep",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sleep#workflow",
+   "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sort",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/sort#makefile",
+   "purl": "pkg:command/sort",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -194408,11 +194486,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/stat",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/stat#workflow",
+   "purl": "pkg:command/stat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/steps.upload_artifact.outcome",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/steps.upload_artifact.outcome#workflow",
    "purl": "pkg:command/steps.upload_artifact.outcome",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/strip",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/strip#workflow",
+   "purl": "pkg:command/strip",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -194439,6 +194543,32 @@
    "first_party": false,
    "id": "pkg:command/sudo#shell",
    "purl": "pkg:command/sudo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sudo",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sudo#workflow",
+   "purl": "pkg:command/sudo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/swapon",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/swapon#workflow",
+   "purl": "pkg:command/swapon",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -194486,6 +194616,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/tail",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/tail#workflow",
+   "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/tar",
    "context": "shell",
    "first_party": false,
@@ -194512,10 +194655,49 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/tclsh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/tclsh#makefile",
+   "purl": "pkg:command/tclsh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tclsh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/tclsh#workflow",
+   "purl": "pkg:command/tclsh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/tee",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/tee#shell",
+   "purl": "pkg:command/tee",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tee",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/tee#workflow",
    "purl": "pkg:command/tee",
    "registry_url": null,
    "repository_url": null,
@@ -194538,10 +194720,36 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/throw",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/throw#workflow",
+   "purl": "pkg:command/throw",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/timeout",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/timeout#shell",
+   "purl": "pkg:command/timeout",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/timeout",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/timeout#workflow",
    "purl": "pkg:command/timeout",
    "registry_url": null,
    "repository_url": null,
@@ -194694,11 +194902,50 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/true",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/true#workflow",
+   "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/turso",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/turso#workflow",
+   "purl": "pkg:command/turso",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/turso_stress",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/turso_stress#shell",
    "purl": "pkg:command/turso_stress",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/turso_whopper",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/turso_whopper#workflow",
+   "purl": "pkg:command/turso_whopper",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -194746,10 +194993,49 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/unzip",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/unzip#workflow",
+   "purl": "pkg:command/unzip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uuidgen",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/uuidgen#workflow",
+   "purl": "pkg:command/uuidgen",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/uv",
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/uv#dockerfile",
+   "purl": "pkg:command/uv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uv",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/uv#makefile",
    "purl": "pkg:command/uv",
    "registry_url": null,
    "repository_url": null,
@@ -194772,10 +195058,49 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/uv",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/uv#workflow",
+   "purl": "pkg:command/uv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uvx",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/uvx#workflow",
+   "purl": "pkg:command/uvx",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/wc",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/wc#workflow",
    "purl": "pkg:command/wc",
    "registry_url": null,
    "repository_url": null,
@@ -194811,6 +195136,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/wget",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/wget#workflow",
+   "purl": "pkg:command/wget",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/which",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/which#shell",
+   "purl": "pkg:command/which",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/with-postgres.sh",
    "context": "makefile",
    "first_party": false,
@@ -194837,10 +195188,62 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/xargs",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/xargs#workflow",
+   "purl": "pkg:command/xargs",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xcodebuild",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/xcodebuild#makefile",
+   "purl": "pkg:command/xcodebuild",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xcodebuild",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/xcodebuild#workflow",
+   "purl": "pkg:command/xcodebuild",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/yarn",
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/yarn#makefile",
+   "purl": "pkg:command/yarn",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/yarn",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/yarn#workflow",
    "purl": "pkg:command/yarn",
    "registry_url": null,
    "repository_url": null,
@@ -196495,7 +196898,7 @@
    "purl": "pkg:local/turso-serverless@0.1.0",
    "registry_url": null,
    "repository_url": null,
-   "source_kind": "workspace",
+   "source_kind": "path",
    "vcs_url": null,
    "version": "0.1.0"
   },
@@ -200999,19 +201402,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40napi-rs/cli",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40napi-rs/cli#",
-   "purl": "pkg:npm/%40napi-rs/cli",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:npm/%40napi-rs/wasm-runtime",
    "context": "",
    "first_party": false,
@@ -202718,19 +203108,6 @@
    "component": "pkg:npm/%40tursodatabase/database-common",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40tursodatabase/database-common#",
-   "purl": "pkg:npm/%40tursodatabase/database-common",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40tursodatabase/database-common",
-   "context": "",
-   "first_party": false,
    "id": "pkg:npm/%40tursodatabase/database-common@0.4.3#",
    "purl": "pkg:npm/%40tursodatabase/database-common@0.4.3",
    "registry_url": "https://registry.npmjs.org/",
@@ -202829,19 +203206,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.5.0-pre.17"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40tursodatabase/database-wasm-common",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40tursodatabase/database-wasm-common#",
-   "purl": "pkg:npm/%40tursodatabase/database-wasm-common",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
   },
   {
    "commit": null,
@@ -202985,19 +203349,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.4.1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40tursodatabase/sync-common",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40tursodatabase/sync-common#",
-   "purl": "pkg:npm/%40tursodatabase/sync-common",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
   },
   {
    "commit": null,
@@ -204486,19 +204837,6 @@
    "component": "pkg:npm/ava",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/ava#",
-   "purl": "pkg:npm/ava",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/ava",
-   "context": "",
-   "first_party": false,
    "id": "pkg:npm/ava@6.4.1#",
    "purl": "pkg:npm/ava@6.4.1",
    "registry_url": "https://registry.npmjs.org/",
@@ -204805,19 +205143,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "2.11.35"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/better-sqlite3",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/better-sqlite3#",
-   "purl": "pkg:npm/better-sqlite3",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
   },
   {
    "commit": null,
@@ -206228,19 +206553,6 @@
    "component": "pkg:npm/del-cli",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/del-cli#",
-   "purl": "pkg:npm/del-cli",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/del-cli",
-   "context": "",
-   "first_party": false,
    "id": "pkg:npm/del-cli@5.1.0#",
    "purl": "pkg:npm/del-cli@5.1.0",
    "registry_url": "https://registry.npmjs.org/",
@@ -206391,32 +206703,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "2.1.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/drizzle-kit",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/drizzle-kit#",
-   "purl": "pkg:npm/drizzle-kit",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/drizzle-orm",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/drizzle-orm#",
-   "purl": "pkg:npm/drizzle-orm",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
   },
   {
    "commit": null,
@@ -212699,19 +212985,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/playwright",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/playwright#",
-   "purl": "pkg:npm/playwright",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:npm/plur",
    "context": "",
    "first_party": false,
@@ -213125,19 +213398,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "19.2.5"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/react-native-builder-bob",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/react-native-builder-bob#",
-   "purl": "pkg:npm/react-native-builder-bob",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
   },
   {
    "commit": null,
@@ -215302,19 +215562,6 @@
    "component": "pkg:npm/tsup",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/tsup#",
-   "purl": "pkg:npm/tsup",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/tsup",
-   "context": "",
-   "first_party": false,
    "id": "pkg:npm/tsup@8.5.1#",
    "purl": "pkg:npm/tsup@8.5.1",
    "registry_url": "https://registry.npmjs.org/",
@@ -215491,19 +215738,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.7"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/typescript",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/typescript#",
-   "purl": "pkg:npm/typescript",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
   },
   {
    "commit": null,
@@ -215855,19 +216089,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "8.3.8"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/vitest",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/vitest#",
-   "purl": "pkg:npm/vitest",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
   },
   {
    "commit": null,
@@ -216622,19 +216843,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "3.3.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:pypi/hypothesis",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:pypi/hypothesis#",
-   "purl": "pkg:pypi/hypothesis",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
   },
   {
    "commit": null,
@@ -217940,48 +218148,6 @@
    "path": "bindings/java/settings.gradle.kts"
   },
   {
-   "kind": "parse_error",
-   "locator": "packages['../packages/native'].dependencies.'@tursodatabase/database-common'",
-   "message": "package @tursodatabase/database-common does not resolve from ../packages/native",
-   "path": "bindings/javascript/perf/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../packages/native'].devDependencies.'@napi-rs/cli'",
-   "message": "package @napi-rs/cli does not resolve from ../packages/native",
-   "path": "bindings/javascript/perf/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../packages/native'].devDependencies.'@types/node'",
-   "message": "package @types/node does not resolve from ../packages/native",
-   "path": "bindings/javascript/perf/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../packages/native'].devDependencies.drizzle-kit",
-   "message": "package drizzle-kit does not resolve from ../packages/native",
-   "path": "bindings/javascript/perf/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../packages/native'].devDependencies.drizzle-orm",
-   "message": "package drizzle-orm does not resolve from ../packages/native",
-   "path": "bindings/javascript/perf/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../packages/native'].devDependencies.typescript",
-   "message": "package typescript does not resolve from ../packages/native",
-   "path": "bindings/javascript/perf/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../packages/native'].devDependencies.vitest",
-   "message": "package vitest does not resolve from ../packages/native",
-   "path": "bindings/javascript/perf/package-lock.json"
-  },
-  {
    "kind": "unsupported_format",
    "locator": null,
    "message": "no parser for yarn.lock",
@@ -217992,216 +218158,6 @@
    "locator": null,
    "message": "no parser for build.gradle",
    "path": "bindings/react-native/android/build.gradle"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].dependencies.'@tursodatabase/database-common'",
-   "message": "package @tursodatabase/database-common does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "examples/javascript/database-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.'@napi-rs/cli'",
-   "message": "package @napi-rs/cli does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "examples/javascript/database-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.'@types/node'",
-   "message": "package @types/node does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "examples/javascript/database-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.better-sqlite3",
-   "message": "package better-sqlite3 does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "examples/javascript/database-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.drizzle-kit",
-   "message": "package drizzle-kit does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "examples/javascript/database-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.drizzle-orm",
-   "message": "package drizzle-orm does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "examples/javascript/database-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.typescript",
-   "message": "package typescript does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "examples/javascript/database-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.vitest",
-   "message": "package vitest does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "examples/javascript/database-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/wasm'].dependencies.'@tursodatabase/database-common'",
-   "message": "package @tursodatabase/database-common does not resolve from ../../../bindings/javascript/packages/wasm",
-   "path": "examples/javascript/database-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/wasm'].dependencies.'@tursodatabase/database-wasm-common'",
-   "message": "package @tursodatabase/database-wasm-common does not resolve from ../../../bindings/javascript/packages/wasm",
-   "path": "examples/javascript/database-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/wasm'].devDependencies.'@napi-rs/cli'",
-   "message": "package @napi-rs/cli does not resolve from ../../../bindings/javascript/packages/wasm",
-   "path": "examples/javascript/database-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/wasm'].devDependencies.'@vitest/browser-playwright'",
-   "message": "package @vitest/browser-playwright does not resolve from ../../../bindings/javascript/packages/wasm",
-   "path": "examples/javascript/database-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/wasm'].devDependencies.playwright",
-   "message": "package playwright does not resolve from ../../../bindings/javascript/packages/wasm",
-   "path": "examples/javascript/database-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/wasm'].devDependencies.typescript",
-   "message": "package typescript does not resolve from ../../../bindings/javascript/packages/wasm",
-   "path": "examples/javascript/database-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/wasm'].devDependencies.vitest",
-   "message": "package vitest does not resolve from ../../../bindings/javascript/packages/wasm",
-   "path": "examples/javascript/database-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/native'].dependencies.'@tursodatabase/database-common'",
-   "message": "package @tursodatabase/database-common does not resolve from ../../../bindings/javascript/sync/packages/native",
-   "path": "examples/javascript/sync-encryption/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/native'].dependencies.'@tursodatabase/sync-common'",
-   "message": "package @tursodatabase/sync-common does not resolve from ../../../bindings/javascript/sync/packages/native",
-   "path": "examples/javascript/sync-encryption/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.'@napi-rs/cli'",
-   "message": "package @napi-rs/cli does not resolve from ../../../bindings/javascript/sync/packages/native",
-   "path": "examples/javascript/sync-encryption/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.'@types/node'",
-   "message": "package @types/node does not resolve from ../../../bindings/javascript/sync/packages/native",
-   "path": "examples/javascript/sync-encryption/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.typescript",
-   "message": "package typescript does not resolve from ../../../bindings/javascript/sync/packages/native",
-   "path": "examples/javascript/sync-encryption/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.vitest",
-   "message": "package vitest does not resolve from ../../../bindings/javascript/sync/packages/native",
-   "path": "examples/javascript/sync-encryption/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/native'].dependencies.'@tursodatabase/database-common'",
-   "message": "package @tursodatabase/database-common does not resolve from ../../../bindings/javascript/sync/packages/native",
-   "path": "examples/javascript/sync-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/native'].dependencies.'@tursodatabase/sync-common'",
-   "message": "package @tursodatabase/sync-common does not resolve from ../../../bindings/javascript/sync/packages/native",
-   "path": "examples/javascript/sync-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.'@napi-rs/cli'",
-   "message": "package @napi-rs/cli does not resolve from ../../../bindings/javascript/sync/packages/native",
-   "path": "examples/javascript/sync-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.'@types/node'",
-   "message": "package @types/node does not resolve from ../../../bindings/javascript/sync/packages/native",
-   "path": "examples/javascript/sync-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.typescript",
-   "message": "package typescript does not resolve from ../../../bindings/javascript/sync/packages/native",
-   "path": "examples/javascript/sync-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/native'].devDependencies.vitest",
-   "message": "package vitest does not resolve from ../../../bindings/javascript/sync/packages/native",
-   "path": "examples/javascript/sync-node/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].dependencies.'@tursodatabase/database-common'",
-   "message": "package @tursodatabase/database-common does not resolve from ../../../bindings/javascript/sync/packages/wasm",
-   "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].dependencies.'@tursodatabase/database-wasm-common'",
-   "message": "package @tursodatabase/database-wasm-common does not resolve from ../../../bindings/javascript/sync/packages/wasm",
-   "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].dependencies.'@tursodatabase/sync-common'",
-   "message": "package @tursodatabase/sync-common does not resolve from ../../../bindings/javascript/sync/packages/wasm",
-   "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].devDependencies.'@napi-rs/cli'",
-   "message": "package @napi-rs/cli does not resolve from ../../../bindings/javascript/sync/packages/wasm",
-   "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].devDependencies.'@vitest/browser-playwright'",
-   "message": "package @vitest/browser-playwright does not resolve from ../../../bindings/javascript/sync/packages/wasm",
-   "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].devDependencies.playwright",
-   "message": "package playwright does not resolve from ../../../bindings/javascript/sync/packages/wasm",
-   "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].devDependencies.typescript",
-   "message": "package typescript does not resolve from ../../../bindings/javascript/sync/packages/wasm",
-   "path": "examples/javascript/sync-wasm-vite/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/sync/packages/wasm'].devDependencies.vitest",
-   "message": "package vitest does not resolve from ../../../bindings/javascript/sync/packages/wasm",
-   "path": "examples/javascript/sync-wasm-vite/package-lock.json"
   },
   {
    "kind": "unsupported_format",
@@ -218228,220 +218184,22 @@
    "path": "examples/react-native/android/settings.gradle"
   },
   {
-   "kind": "parse_error",
-   "locator": "packages['../../bindings/react-native'].devDependencies.del-cli",
-   "message": "package del-cli does not resolve from ../../bindings/react-native",
-   "path": "examples/react-native/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../bindings/react-native'].devDependencies.react-native-builder-bob",
-   "message": "package react-native-builder-bob does not resolve from ../../bindings/react-native",
-   "path": "examples/react-native/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../bindings/react-native'].devDependencies.vitest",
-   "message": "package vitest does not resolve from ../../bindings/react-native",
-   "path": "examples/react-native/package-lock.json"
-  },
-  {
    "kind": "dynamic_value",
    "locator": "dependencies.rusqlite",
    "message": "workspace dependency rusqlite is not declared",
    "path": "perf/connection/rusqlite/Cargo.toml"
   },
   {
-   "kind": "lock_mismatch",
+   "kind": "missing_lock",
    "locator": null,
-   "message": "uv.lock has no package entry for mobibench-plot",
-   "path": "perf/mobibench/plot/pyproject.toml"
+   "message": "no lockfile at perf/mobibench/plot/uv.lock",
+   "path": "perf/mobibench/plot/uv.lock"
   },
   {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].dependencies.'@tursodatabase/database-common'",
-   "message": "package @tursodatabase/database-common does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "serverless/javascript/differential/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.'@napi-rs/cli'",
-   "message": "package @napi-rs/cli does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "serverless/javascript/differential/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.'@types/node'",
-   "message": "package @types/node does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "serverless/javascript/differential/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.better-sqlite3",
-   "message": "package better-sqlite3 does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "serverless/javascript/differential/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.drizzle-kit",
-   "message": "package drizzle-kit does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "serverless/javascript/differential/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.drizzle-orm",
-   "message": "package drizzle-orm does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "serverless/javascript/differential/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.typescript",
-   "message": "package typescript does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "serverless/javascript/differential/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.vitest",
-   "message": "package vitest does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "serverless/javascript/differential/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages[..].devDependencies.'@types/node'",
-   "message": "package @types/node does not resolve from ..",
-   "path": "serverless/javascript/differential/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages[..].devDependencies.tsup",
-   "message": "package tsup does not resolve from ..",
-   "path": "serverless/javascript/differential/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages[..].devDependencies.typescript",
-   "message": "package typescript does not resolve from ..",
-   "path": "serverless/javascript/differential/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../..'].devDependencies.'@types/node'",
-   "message": "package @types/node does not resolve from ../..",
-   "path": "serverless/javascript/examples/cloud-encryption/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../..'].devDependencies.ava",
-   "message": "package ava does not resolve from ../..",
-   "path": "serverless/javascript/examples/cloud-encryption/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../..'].devDependencies.typescript",
-   "message": "package typescript does not resolve from ../..",
-   "path": "serverless/javascript/examples/cloud-encryption/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../..'].devDependencies.'@types/node'",
-   "message": "package @types/node does not resolve from ../..",
-   "path": "serverless/javascript/examples/remote-compat/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../..'].devDependencies.ava",
-   "message": "package ava does not resolve from ../..",
-   "path": "serverless/javascript/examples/remote-compat/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../..'].devDependencies.typescript",
-   "message": "package typescript does not resolve from ../..",
-   "path": "serverless/javascript/examples/remote-compat/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../..'].devDependencies.'@types/node'",
-   "message": "package @types/node does not resolve from ../..",
-   "path": "serverless/javascript/examples/remote/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../..'].devDependencies.typescript",
-   "message": "package typescript does not resolve from ../..",
-   "path": "serverless/javascript/examples/remote/package-lock.json"
-  },
-  {
-   "kind": "lock_mismatch",
+   "kind": "missing_lock",
    "locator": null,
-   "message": "uv.lock has no package entry for turso-serverless",
-   "path": "serverless/python/pyproject.toml"
-  },
-  {
-   "kind": "lock_mismatch",
-   "locator": null,
-   "message": "uv.lock has no package entry for antithesis-tests",
-   "path": "testing/antithesis/pyproject.toml"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].dependencies.'@tursodatabase/database-common'",
-   "message": "package @tursodatabase/database-common does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "testing/conformance/javascript/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.'@napi-rs/cli'",
-   "message": "package @napi-rs/cli does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "testing/conformance/javascript/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.drizzle-kit",
-   "message": "package drizzle-kit does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "testing/conformance/javascript/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.drizzle-orm",
-   "message": "package drizzle-orm does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "testing/conformance/javascript/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.typescript",
-   "message": "package typescript does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "testing/conformance/javascript/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../bindings/javascript/packages/native'].devDependencies.vitest",
-   "message": "package vitest does not resolve from ../../../bindings/javascript/packages/native",
-   "path": "testing/conformance/javascript/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../serverless/javascript'].devDependencies.tsup",
-   "message": "package tsup does not resolve from ../../../serverless/javascript",
-   "path": "testing/conformance/javascript/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['../../../serverless/javascript'].devDependencies.typescript",
-   "message": "package typescript does not resolve from ../../../serverless/javascript",
-   "path": "testing/conformance/javascript/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['node_modules/libsql'].optionalDependencies.libsql-linux-arm64-musl",
-   "message": "package libsql-linux-arm64-musl does not resolve from node_modules/libsql",
-   "path": "testing/conformance/javascript/package-lock.json"
-  },
-  {
-   "kind": "parse_error",
-   "locator": "packages['node_modules/libsql'].optionalDependencies.libsql-win32-x64-msvc",
-   "message": "package libsql-win32-x64-msvc does not resolve from node_modules/libsql",
-   "path": "testing/conformance/javascript/package-lock.json"
+   "message": "no lockfile at testing/antithesis/uv.lock",
+   "path": "testing/antithesis/uv.lock"
   },
   {
    "kind": "unsupported_format",
@@ -218509,11 +218267,6 @@
   },
   {
    "directory": "bindings/javascript/packages/native",
-   "ecosystem": "npm",
-   "id": "bindings/javascript/packages/native:npm"
-  },
-  {
-   "directory": "bindings/javascript/packages/native",
    "ecosystem": "generic",
    "id": "bindings/javascript/packages/native:repo"
   },
@@ -218521,11 +218274,6 @@
    "directory": "bindings/javascript/packages/wasm-common",
    "ecosystem": "generic",
    "id": "bindings/javascript/packages/wasm-common:repo"
-  },
-  {
-   "directory": "bindings/javascript/packages/wasm",
-   "ecosystem": "npm",
-   "id": "bindings/javascript/packages/wasm:npm"
   },
   {
    "directory": "bindings/javascript/packages/wasm",
@@ -218544,18 +218292,8 @@
   },
   {
    "directory": "bindings/javascript/sync/packages/native",
-   "ecosystem": "npm",
-   "id": "bindings/javascript/sync/packages/native:npm"
-  },
-  {
-   "directory": "bindings/javascript/sync/packages/native",
    "ecosystem": "generic",
    "id": "bindings/javascript/sync/packages/native:repo"
-  },
-  {
-   "directory": "bindings/javascript/sync/packages/wasm",
-   "ecosystem": "npm",
-   "id": "bindings/javascript/sync/packages/wasm:npm"
   },
   {
    "directory": "bindings/javascript/sync/packages/wasm",
@@ -218571,11 +218309,6 @@
    "directory": "bindings/javascript",
    "ecosystem": "cargo",
    "id": "bindings/javascript:cargo"
-  },
-  {
-   "directory": "bindings/javascript",
-   "ecosystem": "npm",
-   "id": "bindings/javascript:npm"
   },
   {
    "directory": "bindings/python",

@@ -376,6 +376,10 @@ async function sendOciPlan(
   return new Response(object.body, { status: plan.status, headers });
 }
 
+function utf8ByteLength(text: string): number {
+  return new TextEncoder().encode(text).byteLength;
+}
+
 function writeErrorPlan(status: number | undefined, body: string | undefined): OciPlan {
   const text = body ?? "";
   return {
@@ -384,7 +388,7 @@ function writeErrorPlan(status: number | undefined, body: string | undefined): O
     headers: {
       "content-type": "application/json",
       "cache-control": "no-store",
-      "content-length": String(text.length),
+      "content-length": String(utf8ByteLength(text)),
     },
     body: text,
     head: false,
@@ -535,12 +539,17 @@ async function coordinatorJson<T>(env: WorkerEnv, op: string, body?: unknown): P
   return result.json() as Promise<T>;
 }
 
-async function immutableText(meta: R2BucketLike, key: string, text: string): Promise<{ key: string; size: number; etag: string }> {
+export async function immutableText(meta: R2BucketLike, key: string, text: string): Promise<{ key: string; size: number; etag: string }> {
   const value = new TextEncoder().encode(text);
   let object = await meta.put(key, value, { onlyIf: { etagDoesNotMatch: "*" } });
   if (object === null) {
     object = await meta.get(key);
-    if (object === null || object.size !== value.byteLength || await object.text() !== text) throw new PublicationConflict("immutable publication object differs");
+    if (object === null) throw new PublicationConflict("immutable publication object differs");
+    if (object.size !== value.byteLength) {
+      await object.body?.cancel().catch(() => undefined);
+      throw new PublicationConflict("immutable publication object differs");
+    }
+    if (await object.text() !== text) throw new PublicationConflict("immutable publication object differs");
   }
   return { key, size: value.byteLength, etag: object.etag };
 }
@@ -758,7 +767,7 @@ async function ociFetch(req: Request, env: WorkerEnv, url: URL): Promise<Respons
       status: parsed.status ?? 400,
       headers: {
         "content-type": "application/json",
-        "content-length": String(body.length),
+        "content-length": String(utf8ByteLength(body)),
         "cache-control": "no-store",
       },
     });

@@ -1,12 +1,12 @@
 #![forbid(unsafe_code)]
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use deser_value::Value;
 use mypypi::build::{acquire_or_build, BuildOptions};
 use mypypi::catalog::{parse_catalog, Catalog};
 use mypypi::cli::create_plan;
-use mypypi::models::{Target, WheelIdentity};
+use mypypi::models::{PackageVersion, Target, WheelIdentity};
 use mypypi::planner::PlanOutcome;
 use stuff_store::{HashAlg, stream_file_hash};
 
@@ -14,8 +14,10 @@ use crate::publish::config::Config;
 use crate::publish::paths::Paths;
 use crate::publish::r2::client::{Credentials, R2Client};
 use crate::publish::r2::credentials;
+use crate::publish::r2::parallel::{map_bounded, REQUEST_CONCURRENCY};
 use crate::publish::r2::promote;
 use crate::publish::r2::pull::{self, PART_SIZE};
+use crate::publish::r2::xml::ListedObject;
 use crate::publish::staging::Staging;
 use crate::publish::transaction::{Staged, Transaction, TransactionOptions};
 use crate::publish::{Environment, Options, Outcome, PublishError, PypiPublish, PypiSpec, Registry};
@@ -57,6 +59,18 @@ pub fn project_settings(
     public_base_url: &str,
 ) -> Result<mypypi::config::ProjectSettings, PublishError> {
     let platform = local_platform()?;
+    let settings = mirror_settings(public_base_url)?;
+    if !settings.platforms.iter().any(|name| name == &platform) {
+        return Err(PublishError::Config(format!(
+            "pypi publish requires a supported host platform for wheel validation: {platform}"
+        )));
+    }
+    Ok(settings)
+}
+
+fn mirror_settings(
+    public_base_url: &str,
+) -> Result<mypypi::config::ProjectSettings, PublishError> {
     let platforms = SUPPORTED_PLATFORMS
         .iter()
         .map(|name| format!("\"{name}\""))
@@ -66,13 +80,7 @@ pub fn project_settings(
         "[project]\nrequires-python = \"{PYTHON_SPECIFIER}\"\n\n[tool.mypypi]\npublic_base_url = \"{}\"\n\n[tool.mypypi.targets]\nplatforms = [{platforms}]\nlinux_repair_policy = \"{LINUX_REPAIR_POLICY}\"\n",
         toml_string(public_base_url)
     );
-    let settings = mypypi::config::parse_project_settings(&source).map_err(map_mypypi)?;
-    if !settings.platforms.iter().any(|name| name == &platform) {
-        return Err(PublishError::Config(format!(
-            "pypi publish requires a supported host platform for wheel validation: {platform}"
-        )));
-    }
-    Ok(settings)
+    mypypi::config::parse_project_settings(&source).map_err(map_mypypi)
 }
 
 fn local_platform() -> Result<String, PublishError> {
@@ -104,9 +112,16 @@ fn publish_internal(
     cache_dir: &Path,
     options: TransactionOptions,
 ) -> Result<Outcome, PublishError> {
+    let targets = settings.targets();
+    let built = admit_built_wheels(
+        &publish.specs,
+        &publish.built_wheels,
+        &targets,
+        &settings.linux_repair_policy,
+    )?;
+    refuse_cache_conflicts(&built, state_dir)?;
     let catalog = resolved_catalog(&publish.specs, settings, cache_dir)?;
     let _platform = local_platform()?;
-    let targets = settings.targets();
     let platforms: Vec<String> = targets.iter().map(|target| target.platform.clone()).collect();
     let staging = Staging::create(cache_dir, "pypi-site")?;
     let site = staging.path().join("site");
@@ -128,7 +143,8 @@ fn publish_internal(
         transaction_state,
         snapshot_cache,
         options,
-    )?;
+    )?
+    .against_live_generation();
     let mut acquired = false;
     let report = pending.publish(|pending| {
         remove_dir_if_present(&site)?;
@@ -137,6 +153,7 @@ fn publish_internal(
         })?;
         pull_live(pending.client(), &config.pypi.bucket, &site, state_dir)?;
         if !acquired {
+            select_built_wheels(&built, &selection)?;
             select_cached_wheels(&catalog, state_dir, &selection)?;
             acquire_wheels(&catalog, settings, &targets, &site, state_dir, &selection, publish.allow_sdist)?;
             select_cached_wheels(&catalog, state_dir, &selection)?;
@@ -168,28 +185,270 @@ fn resolved_catalog(
 ) -> Result<Catalog, PublishError> {
     let staging = Staging::create(cache_dir, "pypi-catalog")?;
     let path = staging.path().join("packages.toml");
+    std::fs::write(&path, root_catalog_source(specs)).map_err(|error| {
+        PublishError::Config(format!("could not write {}: {error}", path.display()))
+    })?;
+    for group in resolution_groups(specs, &settings.targets()) {
+        mypypi::add::add_packages(
+            &path,
+            &group.requirements,
+            &group.targets,
+            &mypypi::platforms::python_binary(),
+        )
+        .map_err(map_mypypi)?;
+    }
+    let text = std::fs::read_to_string(&path).map_err(|error| {
+        PublishError::Config(format!("could not read {}: {error}", path.display()))
+    })?;
+    let mut catalog = parse_catalog(&text).map_err(map_mypypi)?;
+    with_platform_restrictions(&mut catalog);
+    with_undeclared_imports(&mut catalog);
+    with_skipped_imports(&mut catalog);
+    Ok(catalog)
+}
+
+/// Packages whose upstream wheels exist only for some supported targets, with the targets they
+/// are published for and the reason. Listed packages are resolved, acquired and published for
+/// those targets alone, so the publish no longer fails for the targets upstream never supports.
+/// The restriction applies to every version: a package belongs here because of what it is, not
+/// because of one release. A package that requires a listed one needs its own row, since
+/// resolving it for a target the dependency lacks fails the same way.
+const PLATFORM_RESTRICTIONS: &[(&str, &[&str], &str)] = &[
+    (
+        "mlx",
+        &["macos-arm64"],
+        "MLX is Apple's Metal array framework; upstream ships macOS arm64 wheels and glibc-only Linux wheels, never musl",
+    ),
+    (
+        "mlx-metal",
+        &["macos-arm64"],
+        "the Metal kernels for MLX exist only as macOS arm64 wheels",
+    ),
+    (
+        "mlx-audio",
+        &["macos-arm64"],
+        "requires mlx, which upstream does not ship for musl Linux",
+    ),
+];
+
+fn platform_restriction(package: &str) -> Option<&'static [&'static str]> {
+    PLATFORM_RESTRICTIONS
+        .iter()
+        .find(|(name, _, _)| *name == package)
+        .map(|(_, platforms, _)| *platforms)
+}
+
+/// The catalog before resolution: one entry per requested package. Dependencies are added by
+/// `add_packages`, which also lists every requested pin for all of its targets, so restrictions
+/// are applied to the finished catalog by `with_platform_restrictions`.
+fn root_catalog_source(specs: &[PypiSpec]) -> String {
     let mut source = String::new();
-    let mut requirements = Vec::with_capacity(specs.len());
     for spec in specs {
         source.push_str("[[packages]]\n");
         source.push_str(&format!("name = \"{}\"\n", toml_string(&spec.name)));
         source.push_str(&format!("version = \"{}\"\n", toml_string(&spec.version)));
-        requirements.push(format!("{}=={}", spec.name, spec.version));
     }
-    std::fs::write(&path, source).map_err(|error| {
-        PublishError::Config(format!("could not write {}: {error}", path.display()))
+    source
+}
+
+fn with_platform_restrictions(catalog: &mut Catalog) {
+    for entry in &mut catalog.entries {
+        if let Some(platforms) = platform_restriction(&entry.package.name) {
+            entry.platforms = Some(platforms.iter().map(|platform| (*platform).to_string()).collect());
+        }
+    }
+}
+
+/// Requested pins that resolve together, on the targets they are published for.
+struct ResolutionGroup {
+    requirements: Vec<String>,
+    targets: Vec<Target>,
+}
+
+/// Splits the requested pins by the targets they are published for, so that a restricted package
+/// is never resolved on a target it has no wheel for. Groups keep the request order.
+fn resolution_groups(specs: &[PypiSpec], targets: &[Target]) -> Vec<ResolutionGroup> {
+    let mut groups: Vec<(Option<&'static [&'static str]>, ResolutionGroup)> = Vec::new();
+    for spec in specs {
+        let restriction = platform_restriction(&spec.name);
+        let position = groups.iter().position(|(existing, _)| *existing == restriction);
+        let index = position.unwrap_or_else(|| {
+            let targets = targets
+                .iter()
+                .filter(|target| {
+                    restriction.is_none_or(|platforms| platforms.contains(&target.platform.as_str()))
+                })
+                .cloned()
+                .collect();
+            groups.push((restriction, ResolutionGroup { requirements: Vec::new(), targets }));
+            groups.len() - 1
+        });
+        groups[index].1.requirements.push(format!("{}=={}", spec.name, spec.version));
+    }
+    groups.into_iter().map(|(_, group)| group).collect()
+}
+
+/// Upstream wheels that import a distribution their metadata does not declare, with the reason.
+/// Validation installs the named distribution beside the wheel so its import check can pass.
+const UNDECLARED_IMPORT_DEPENDENCIES: &[(&str, &str, &str)] = &[(
+    "soupsieve",
+    "beautifulsoup4",
+    "soupsieve 4 imports bs4 at import time without declaring beautifulsoup4",
+)];
+
+fn with_undeclared_imports(catalog: &mut Catalog) {
+    for entry in &mut catalog.entries {
+        for (package, dependency, reason) in UNDECLARED_IMPORT_DEPENDENCIES {
+            if entry.package.name == *package {
+                entry.validation.validate_incorrect_missing_deps.push(((*dependency).to_string(), (*reason).to_string()));
+            }
+        }
+    }
+}
+
+/// Wheels whose import needs a system library the validation host does not have, with the
+/// module to leave out of the import check and the reason. The wheel itself is complete: the
+/// library is a runtime requirement of whoever installs it.
+const SKIPPED_IMPORTS: &[(&str, &str, &str)] = &[(
+    "sounddevice",
+    "sounddevice",
+    "the pure-Python wheel binds the system PortAudio library, which no validation host provides; mlx-audio requires it",
+)];
+
+fn with_skipped_imports(catalog: &mut Catalog) {
+    for entry in &mut catalog.entries {
+        for (package, module, reason) in SKIPPED_IMPORTS {
+            if entry.package.name == *package {
+                entry.validation.validate_skip_imports.push(((*module).to_string(), (*reason).to_string()));
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct BuiltWheel {
+    path: PathBuf,
+    identity: WheelIdentity,
+    sha256: String,
+}
+
+fn admit_built_wheels(
+    specs: &[PypiSpec],
+    paths: &[PathBuf],
+    targets: &[Target],
+    linux_repair_policy: &str,
+) -> Result<Vec<BuiltWheel>, PublishError> {
+    let requested: Vec<PackageVersion> = specs
+        .iter()
+        .filter_map(|spec| PackageVersion::parse(&spec.name, &spec.version).ok())
+        .collect();
+    let mut admitted: Vec<BuiltWheel> = Vec::new();
+    for given in paths {
+        let unreadable = || {
+            PublishError::Usage(format!("--built-wheel {} is not a readable file", given.display()))
+        };
+        let name = given
+            .file_name()
+            .and_then(|name| name.to_str())
+            .ok_or_else(unreadable)?;
+        let path = std::fs::canonicalize(given)
+            .ok()
+            .filter(|path| path.is_file())
+            .ok_or_else(unreadable)?;
+        let identity = WheelIdentity::parse(name).map_err(|error| {
+            PublishError::Usage(format!("--built-wheel {name} is not a wheel filename: {}", error.detail))
+        })?;
+        if !requested.contains(&identity.package) {
+            let listed = specs
+                .iter()
+                .map(|spec| format!("{}=={}", spec.name, spec.version))
+                .collect::<Vec<_>>()
+                .join(", ");
+            return Err(PublishError::Usage(format!(
+                "--built-wheel {name} is for {}, which is not a requested SPEC ({listed}); a built wheel names a root package, not a dependency",
+                identity.package
+            )));
+        }
+        if built_wheel_platforms(&identity, targets, linux_repair_policy)?.is_empty() {
+            let considered = targets
+                .iter()
+                .map(|target| target.platform.as_str())
+                .collect::<Vec<_>>()
+                .join(", ");
+            return Err(PublishError::Usage(format!(
+                "--built-wheel {name} installs on none of the targets {} is published for ({considered})",
+                identity.package.name
+            )));
+        }
+        let sha256 = stream_file_hash(&path, HashAlg::Sha256).map_err(|error| {
+            PublishError::Config(format!("could not read {}: {error}", path.display()))
+        })?;
+        if let Some(previous) = admitted
+            .iter()
+            .find(|other| other.identity.filename == identity.filename)
+        {
+            if previous.sha256 == sha256 {
+                continue;
+            }
+            return Err(PublishError::Conflict(format!(
+                "--built-wheel {name} is given twice with different bytes"
+            )));
+        }
+        admitted.push(BuiltWheel { path, identity, sha256 });
+    }
+    Ok(admitted)
+}
+
+fn built_wheel_platforms<'a>(
+    identity: &WheelIdentity,
+    targets: &'a [Target],
+    linux_repair_policy: &str,
+) -> Result<Vec<&'a str>, PublishError> {
+    let restriction = platform_restriction(&identity.package.name);
+    let mut platforms = Vec::new();
+    for target in targets {
+        if restriction.is_some_and(|allowed| !allowed.contains(&target.platform.as_str())) {
+            continue;
+        }
+        let preference =
+            mypypi::platforms::tag_preference(target, linux_repair_policy).map_err(map_mypypi)?;
+        if mypypi::platforms::wheel_rank(&identity.filename, &preference).is_some() {
+            platforms.push(target.platform.as_str());
+        }
+    }
+    Ok(platforms)
+}
+
+fn refuse_cache_conflicts(built: &[BuiltWheel], state_dir: &Path) -> Result<(), PublishError> {
+    for wheel in built {
+        let cached = state_dir.join("wheels").join(&wheel.identity.filename);
+        if !cached.is_file() {
+            continue;
+        }
+        let actual = stream_file_hash(&cached, HashAlg::Sha256).map_err(|error| {
+            PublishError::Config(format!("could not read {}: {error}", cached.display()))
+        })?;
+        if actual != wheel.sha256 {
+            return Err(PublishError::Conflict(format!(
+                "{} is already cached at {} with different bytes than --built-wheel {}; a wheel filename names one set of bytes",
+                wheel.identity.filename,
+                cached.display(),
+                wheel.path.display()
+            )));
+        }
+    }
+    Ok(())
+}
+
+fn select_built_wheels(built: &[BuiltWheel], selection: &Path) -> Result<(), PublishError> {
+    let selected = selection.join("wheels");
+    std::fs::create_dir_all(&selected).map_err(|error| {
+        PublishError::Config(format!("could not create {}: {error}", selected.display()))
     })?;
-    mypypi::add::add_packages(
-        &path,
-        &requirements,
-        &settings.targets(),
-        &mypypi::platforms::python_binary(),
-    )
-    .map_err(map_mypypi)?;
-    let text = std::fs::read_to_string(&path).map_err(|error| {
-        PublishError::Config(format!("could not read {}: {error}", path.display()))
-    })?;
-    parse_catalog(&text).map_err(map_mypypi)
+    for wheel in built {
+        link_or_copy(&wheel.path, &selected.join(&wheel.identity.filename))?;
+    }
+    Ok(())
 }
 
 /// Links the cached wheels of the packages this invocation's catalog names
@@ -264,7 +523,7 @@ fn acquire_wheels(
             PlanOutcome::BuildSdist { package, target, .. } => {
                 if !allow_sdist {
                     return Err(PublishError::Usage(format!(
-                        "{package} has no prebuilt wheel for {}; pass --allow-sdist to permit building from source",
+                        "{package} has no prebuilt wheel for {}; pass --built-wheel PATH with a wheel built for it, or --allow-sdist to permit building from source",
                         target.platform
                     )));
                 }
@@ -347,12 +606,13 @@ pub(crate) fn pull_live(
     let generation = marker.generation;
     let objects = pull::list_all(client, bucket)?;
     let prefix = format!("generations/{generation}/");
-    for object in objects
+    let generation_objects: Vec<&ListedObject> = objects
         .iter()
         .filter(|object| object.key.starts_with(&prefix))
-    {
-        pull::download(client, bucket, site, object, PART_SIZE)?;
-    }
+        .collect();
+    map_bounded(&generation_objects, REQUEST_CONCURRENCY, |object| {
+        pull::download(client, bucket, site, object, PART_SIZE)
+    })?;
     let generation_dir = site.join("generations").join(&generation);
     if !generation_dir.is_dir() {
         return Err(PublishError::Integrity(format!(
@@ -375,14 +635,15 @@ pub(crate) fn pull_live(
             PublishError::Config(format!("could not link {}: {error}", alias.display()))
         })?;
     }
-    for (filename, sha256) in published_filenames(&generation_dir)? {
-        let local = state_dir.join("wheels").join(&filename);
+    let published = published_filenames(&generation_dir)?;
+    map_bounded(&published, REQUEST_CONCURRENCY, |(filename, sha256)| {
+        let local = state_dir.join("wheels").join(filename);
         let matches = local.is_file()
             && stream_file_hash(&local, HashAlg::Sha256)
-                .map(|actual| actual == sha256)
+                .map(|actual| &actual == sha256)
                 .unwrap_or(false);
         if matches {
-            link_or_copy(&local, &wheels.join(&filename))?;
+            link_or_copy(&local, &wheels.join(filename))?;
         } else {
             let key = format!("wheels/{filename}");
             let object = objects.iter().find(|object| object.key == key).ok_or_else(|| {
@@ -401,8 +662,8 @@ pub(crate) fn pull_live(
                     "live generation {generation} references missing {metadata_key}"
                 ))
             })?;
-        pull::download(client, bucket, site, object, PART_SIZE)?;
-    }
+        pull::download(client, bucket, site, object, PART_SIZE)
+    })?;
     Ok(())
 }
 
@@ -499,6 +760,250 @@ mod tests {
         assert_eq!(settings.python_version.to_string(), "3.15");
         assert_eq!(settings.public_base_url, "https://pypi.example.test");
         assert_eq!(settings.linux_repair_policy, LINUX_REPAIR_POLICY);
+    }
+
+    #[test]
+    fn validation_installs_a_dependency_soupsieve_imports_without_declaring() {
+        let specs = [("soupsieve", "4.1.4"), ("beautifulsoup4", "4.15.0")]
+            .map(|(name, version)| PypiSpec { name: name.to_string(), version: version.to_string() });
+        let mut catalog = package_catalog(&specs).unwrap();
+        with_undeclared_imports(&mut catalog);
+        let missing = |name: &str| {
+            let entry = catalog.entries.iter().find(|entry| entry.package.name == name).unwrap();
+            entry.validation.validate_incorrect_missing_deps.iter().map(|(dependency, _)| dependency.clone()).collect::<Vec<_>>()
+        };
+        assert_eq!(missing("soupsieve"), ["beautifulsoup4"]);
+        assert!(missing("beautifulsoup4").is_empty());
+    }
+
+    fn spec(name: &str, version: &str) -> PypiSpec {
+        PypiSpec { name: name.to_string(), version: version.to_string() }
+    }
+
+    fn all_targets() -> Vec<Target> {
+        SUPPORTED_PLATFORMS
+            .iter()
+            .map(|platform| Target::new("3.15", platform).unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn imports_needing_a_system_library_are_skipped_with_their_reason() {
+        let mut catalog = package_catalog(&[spec("sounddevice", "0.5.6"), spec("numpy", "2.5.5")]).unwrap();
+        with_skipped_imports(&mut catalog);
+        let skipped = |name: &str| {
+            let entry = catalog.entries.iter().find(|entry| entry.package.name == name).unwrap();
+            entry.validation.validate_skip_imports.clone()
+        };
+        let sounddevice = skipped("sounddevice");
+        assert_eq!(sounddevice.len(), 1);
+        assert_eq!(sounddevice[0].0, "sounddevice");
+        assert!(!sounddevice[0].1.is_empty());
+        assert!(skipped("numpy").is_empty());
+    }
+
+    #[test]
+    fn restricted_packages_are_cataloged_for_their_platforms_only() {
+        let specs = [spec("mlx", "0.32.4"), spec("mlx-metal", "0.32.4"), spec("mlx-audio", "0.6.7"), spec("soupsieve", "4.1.4")];
+        let mut catalog = parse_catalog(&root_catalog_source(&specs)).unwrap();
+        with_platform_restrictions(&mut catalog);
+        let platforms = |name: &str| {
+            catalog.entries.iter().find(|entry| entry.package.name == name).unwrap().platforms.clone()
+        };
+        for name in ["mlx", "mlx-metal", "mlx-audio"] {
+            assert_eq!(platforms(name), Some(vec!["macos-arm64".to_string()]), "{name}");
+        }
+        assert_eq!(platforms("soupsieve"), None);
+    }
+
+    #[test]
+    fn restricted_catalog_plans_no_musl_artifacts() {
+        let mut catalog = parse_catalog(&root_catalog_source(&[spec("mlx-metal", "0.32.4")])).unwrap();
+        with_platform_restrictions(&mut catalog);
+        let package = catalog.entries[0].package.clone();
+        let wheel = WheelIdentity::parse("mlx_metal-0.32.4-py3-none-macosx_14_0_arm64.whl").unwrap();
+        let targets = all_targets();
+        let macos = targets.iter().find(|target| target.platform == "macos-arm64").unwrap().clone();
+        let upstream = [((package.clone(), macos.clone()), vec![mypypi::planner::UpstreamArtifact::Wheel(
+            mypypi::planner::UpstreamWheel {
+                wheel,
+                url: "https://files.example.test/mlx_metal.whl".to_string(),
+                sha256: "0".repeat(64),
+            },
+        )])]
+        .into_iter()
+        .collect();
+        let outcomes = mypypi::planner::plan(&catalog, &targets, &Default::default(), &upstream, &Default::default(), Some(&targets)).unwrap();
+        assert_eq!(outcomes.len(), 1);
+        assert!(matches!(&outcomes[0], PlanOutcome::DownloadWheel { target, .. } if *target == macos));
+    }
+
+    #[test]
+    fn restricted_packages_resolve_only_on_their_platforms() {
+        let specs = [spec("soupsieve", "4.1.4"), spec("mlx", "0.32.4"), spec("beautifulsoup4", "4.15.0"), spec("mlx-metal", "0.32.4")];
+        let groups = resolution_groups(&specs, &all_targets());
+        assert_eq!(groups.len(), 2);
+        assert_eq!(groups[0].requirements, ["soupsieve==4.1.4", "beautifulsoup4==4.15.0"]);
+        let unrestricted: Vec<_> = groups[0].targets.iter().map(|target| target.platform.as_str()).collect();
+        assert_eq!(unrestricted, SUPPORTED_PLATFORMS);
+        assert_eq!(groups[1].requirements, ["mlx==0.32.4", "mlx-metal==0.32.4"]);
+        let restricted: Vec<_> = groups[1].targets.iter().map(|target| target.platform.as_str()).collect();
+        assert_eq!(restricted, ["macos-arm64"]);
+    }
+
+    #[test]
+    fn restriction_table_names_supported_platforms_with_reasons() {
+        let mut names = std::collections::BTreeSet::new();
+        for (name, platforms, reason) in PLATFORM_RESTRICTIONS {
+            assert!(names.insert(*name), "{name} is listed twice");
+            assert!(!platforms.is_empty(), "{name} has no platforms");
+            assert!(platforms.iter().all(|platform| SUPPORTED_PLATFORMS.contains(platform)), "{name}");
+            assert!(!reason.trim().is_empty(), "{name} has no reason");
+        }
+    }
+
+    const BUILT_NUMPY: &str = "numpy-2.3.5-cp315-cp315-musllinux_1_2_x86_64.whl";
+
+    fn mirror_targets() -> (mypypi::config::ProjectSettings, Vec<Target>) {
+        let settings = mirror_settings("https://pypi.example.test").unwrap();
+        let targets = settings.targets();
+        (settings, targets)
+    }
+
+    fn write_wheel(directory: &Path, name: &str, bytes: &[u8]) -> PathBuf {
+        std::fs::create_dir_all(directory).unwrap();
+        let path = directory.join(name);
+        std::fs::write(&path, bytes).unwrap();
+        path
+    }
+
+    fn admit(specs: &[PypiSpec], paths: &[PathBuf]) -> Result<Vec<BuiltWheel>, PublishError> {
+        let (settings, targets) = mirror_targets();
+        admit_built_wheels(specs, paths, &targets, &settings.linux_repair_policy)
+    }
+
+    #[test]
+    fn a_built_wheel_is_admitted_for_the_targets_it_installs_on_only() {
+        let (settings, targets) = mirror_targets();
+        let work = tempfile::tempdir().unwrap();
+        let path = write_wheel(work.path(), BUILT_NUMPY, b"musl");
+        let built = admit(&[spec("numpy", "2.3.5"), spec("six", "1.16.0")], std::slice::from_ref(&path)).unwrap();
+        assert_eq!(built.len(), 1);
+        assert_eq!(built[0].identity.filename, BUILT_NUMPY);
+        assert_eq!(built[0].path, std::fs::canonicalize(&path).unwrap());
+        assert_eq!(
+            built_wheel_platforms(&built[0].identity, &targets, &settings.linux_repair_policy).unwrap(),
+            ["linux-musl-x86_64"]
+        );
+    }
+
+    #[test]
+    fn built_wheels_that_match_no_requested_spec_are_usage_errors() {
+        let work = tempfile::tempdir().unwrap();
+        for (name, specs) in [
+            ("scipy-1.17.0-cp315-cp315-musllinux_1_2_x86_64.whl", vec![spec("numpy", "2.3.5")]),
+            ("numpy-2.3.4-cp315-cp315-musllinux_1_2_x86_64.whl", vec![spec("numpy", "2.3.5")]),
+            (BUILT_NUMPY, vec![spec("six", "1.16.0")]),
+        ] {
+            let path = write_wheel(work.path(), name, b"x");
+            let error = admit(&specs, &[path]).unwrap_err();
+            assert_eq!(error.exit_code(), 2, "{name}: {error}");
+            assert!(error.to_string().contains("not a requested SPEC"), "{name}: {error}");
+        }
+    }
+
+    #[test]
+    fn built_wheels_no_target_installs_are_usage_errors() {
+        let work = tempfile::tempdir().unwrap();
+        for name in [
+            "numpy-2.3.5-cp315-cp315-manylinux_2_28_x86_64.whl",
+            "numpy-2.3.5-cp314-cp314-musllinux_1_2_x86_64.whl",
+            "numpy-2.3.5-cp315-cp315-win_amd64.whl",
+        ] {
+            let path = write_wheel(work.path(), name, b"x");
+            let error = admit(&[spec("numpy", "2.3.5")], &[path]).unwrap_err();
+            assert_eq!(error.exit_code(), 2, "{name}: {error}");
+            assert!(error.to_string().contains("installs on none of the targets"), "{name}: {error}");
+        }
+    }
+
+    #[test]
+    fn built_wheels_follow_platform_restrictions() {
+        let (settings, targets) = mirror_targets();
+        let work = tempfile::tempdir().unwrap();
+        let musl = write_wheel(work.path(), "mlx-0.32.4-cp315-cp315-musllinux_1_2_x86_64.whl", b"x");
+        let error = admit(&[spec("mlx", "0.32.4")], &[musl]).unwrap_err();
+        assert_eq!(error.exit_code(), 2, "{error}");
+        let macos = write_wheel(work.path(), "mlx-0.32.4-cp315-cp315-macosx_15_0_arm64.whl", b"x");
+        let built = admit(&[spec("mlx", "0.32.4")], &[macos]).unwrap();
+        assert_eq!(
+            built_wheel_platforms(&built[0].identity, &targets, &settings.linux_repair_policy).unwrap(),
+            ["macos-arm64"]
+        );
+    }
+
+    #[test]
+    fn unreadable_or_malformed_built_wheels_are_usage_errors() {
+        let work = tempfile::tempdir().unwrap();
+        let missing = work.path().join(BUILT_NUMPY);
+        let sdist = write_wheel(work.path(), "numpy-2.3.5.tar.gz", b"x");
+        let directory = work.path().join("numpy-2.3.5-py3-none-any.whl");
+        std::fs::create_dir(&directory).unwrap();
+        for path in [missing, sdist, directory] {
+            let error = admit(&[spec("numpy", "2.3.5")], std::slice::from_ref(&path)).unwrap_err();
+            assert_eq!(error.exit_code(), 2, "{}: {error}", path.display());
+        }
+    }
+
+    #[test]
+    fn one_filename_given_twice_must_carry_the_same_bytes() {
+        let work = tempfile::tempdir().unwrap();
+        let first = write_wheel(&work.path().join("a"), BUILT_NUMPY, b"one");
+        let same = write_wheel(&work.path().join("b"), BUILT_NUMPY, b"one");
+        let other = write_wheel(&work.path().join("c"), BUILT_NUMPY, b"two");
+        let specs = [spec("numpy", "2.3.5")];
+        assert_eq!(admit(&specs, &[first.clone(), same]).unwrap().len(), 1);
+        let error = admit(&specs, &[first, other]).unwrap_err();
+        assert_eq!(error.exit_code(), 3, "{error}");
+    }
+
+    #[test]
+    fn a_cached_wheel_with_other_bytes_is_a_conflict() {
+        let work = tempfile::tempdir().unwrap();
+        let state = work.path().join("state");
+        let path = write_wheel(&work.path().join("dist"), BUILT_NUMPY, b"built");
+        let built = admit(&[spec("numpy", "2.3.5")], &[path]).unwrap();
+        refuse_cache_conflicts(&built, &state).unwrap();
+        write_wheel(&state.join("wheels"), BUILT_NUMPY, b"built");
+        refuse_cache_conflicts(&built, &state).unwrap();
+        write_wheel(&state.join("wheels"), BUILT_NUMPY, b"cached upstream build");
+        let error = refuse_cache_conflicts(&built, &state).unwrap_err();
+        assert_eq!(error.exit_code(), 3, "{error}");
+        assert!(error.to_string().contains(BUILT_NUMPY), "{error}");
+    }
+
+    #[test]
+    fn a_built_wheel_in_the_selection_plans_pending_validation_without_upstream_work() {
+        let (settings, targets) = mirror_targets();
+        let musl = targets.iter().find(|target| target.platform == "linux-musl-x86_64").unwrap().clone();
+        let work = tempfile::tempdir().unwrap();
+        let path = write_wheel(&work.path().join("dist"), BUILT_NUMPY, b"built");
+        let built = admit(&[spec("numpy", "2.3.5")], &[path]).unwrap();
+        let selection = work.path().join("selection");
+        select_built_wheels(&built, &selection).unwrap();
+        assert!(selection.join("wheels").join(BUILT_NUMPY).is_file());
+        assert!(!work.path().join("state").exists(), "the persistent cache is not touched");
+
+        let catalog = parse_catalog(&root_catalog_source(&[spec("numpy", "2.3.5")])).unwrap();
+        let data = create_plan(&catalog, &settings, std::slice::from_ref(&musl), &work.path().join("site"), &selection).unwrap();
+        assert_eq!(data.outcomes.len(), 1, "{:?}", data.outcomes);
+        assert!(
+            matches!(&data.outcomes[0], PlanOutcome::PendingValidation { target, wheel, .. }
+                if *target == musl && wheel.filename == BUILT_NUMPY),
+            "{:?}",
+            data.outcomes
+        );
+        assert!(data.releases.is_empty(), "the planner asked upstream about a package it already has a wheel for");
     }
 
     #[test]

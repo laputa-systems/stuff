@@ -99,8 +99,11 @@ pub fn wheel_metadata(artifact: &ValidatedArtifact) -> Result<(Option<String>, V
             return Err(fail("wheel contains a non-regular archive member".to_string()));
         }
     }
-    let metadata_members: Vec<String> =
-        members.iter().filter(|m| m.ends_with(".dist-info/METADATA")).cloned().collect();
+    let metadata_members: Vec<String> = members
+        .iter()
+        .filter(|m| m.split_once('/').is_some_and(|(top, rest)| top.ends_with(".dist-info") && rest == "METADATA"))
+        .cloned()
+        .collect();
     if metadata_members.len() != 1 {
         return Err(fail("wheel must contain exactly one dist-info/METADATA".to_string()));
     }
@@ -343,6 +346,10 @@ mod tests {
     use std::path::Path;
 
     fn make_artifact(dir: &Path, filename: &str, metadata: &[u8]) -> ValidatedArtifact {
+        make_artifact_with(dir, filename, metadata, &[])
+    }
+
+    fn make_artifact_with(dir: &Path, filename: &str, metadata: &[u8], members: &[(&str, &[u8])]) -> ValidatedArtifact {
         let identity = WheelIdentity::parse(filename).unwrap();
         let path = dir.join(filename);
         let dist_info = format!(
@@ -350,7 +357,9 @@ mod tests {
             identity.package.name.replace('-', "_"),
             identity.package.version
         );
-        crate::wheel_zip::testing::write_files(&path, &[(dist_info.as_str(), metadata)]);
+        let mut files = vec![(dist_info.as_str(), metadata)];
+        files.extend_from_slice(members);
+        crate::wheel_zip::testing::write_files(&path, &files);
         let bytes = std::fs::read(&path).unwrap();
         let mut h = Sha256::new();
         h.update(&bytes);
@@ -394,6 +403,28 @@ mod tests {
         let mh = crate::lower_hex(h.finalize());
         assert!(text.contains(&format!("data-dist-info-metadata=\"sha256={mh}\"")));
         assert!(text.contains(&format!("data-core-metadata=\"sha256={mh}\"")));
+    }
+
+    #[test]
+    fn vendored_dist_info_metadata_is_package_data_not_the_wheel_metadata() {
+        let dir = tempfile::tempdir().unwrap();
+        let own = b"Metadata-Version: 2.4\nName: tool\nVersion: 1.0\n\n";
+        let vendored = make_artifact_with(
+            dir.path(),
+            "tool-1.0-py3-none-any.whl",
+            own,
+            &[("tool/_vendor/dep-2.0.dist-info/METADATA", b"Metadata-Version: 2.4\nName: dep\nVersion: 2.0\n\n")],
+        );
+        assert_eq!(wheel_metadata(&vendored).unwrap().1, own);
+
+        let second = make_artifact_with(
+            dir.path(),
+            "other-1.0-py3-none-any.whl",
+            b"Metadata-Version: 2.4\nName: other\nVersion: 1.0\n\n",
+            &[("dep-2.0.dist-info/METADATA", b"Metadata-Version: 2.4\nName: dep\nVersion: 2.0\n\n")],
+        );
+        let error = wheel_metadata(&second).unwrap_err();
+        assert!(error.detail.contains("exactly one dist-info/METADATA"), "{}", error.detail);
     }
 
     #[test]

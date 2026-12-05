@@ -338,14 +338,14 @@ The `owned-tool-substitution` fixer performs this rewrite for the uniform `setup
 `uv python install` shape and writes `.github/tools.lock.json`. For Dockerfiles it rewrites
 Alpine stages instead: `fleet/policy/owned-tools-image.toml` carries a `[packages.apk]`
 map from each upstream apk package the image replaces to the image tool that provides it
-(`ripgrep`→`rg`, `meson`/`ninja`/`ninja-build`/`samurai`→`gluon`,
+(`git`→`git`, `ripgrep`→`rg`, `openssh-client`/`openssh-keygen`→`ssh`, `meson`/`ninja`/`ninja-build`/`samurai`→`gluon`,
 `clang`/`lld`/`llvm` and versioned `clangNN`/`lldNN`/`llvmNN`→`llvm`, `ffmpeg`→`ffmpeg-runtime`,
-and so on). python3/py3-*, `build-base`, `gcc`, `g++`, `musl-dev` and anything with a `-dev`
+`ccache`/`sccache`→`kache`, and so on). python3/py3-*, `build-base`, `gcc`, `g++`, `musl-dev` and anything with a `-dev`
 or `-doc` suffix are deliberately unmapped, because the image's cpython ships no venv or pip
-and the compiler packages carry headers and libc dev files the image does not publish. `git`
-is unmapped as well: git-build omits HTTPS by product decision, so replacing the distribution
-git would break a stage that clones or fetches over HTTPS (lz and tinyland fetch cargo git
-dependencies that way and carry exemptions). On an Alpine-based stage the fixer removes the mapped packages from `apk add` lines (keeping the
+and the compiler packages carry headers and libc dev files the image does not publish. kache
+does not answer to the `ccache` or `sccache` command names, so a stage that invokes either must
+also switch its compiler launcher or `RUSTC_WRAPPER` to `kache`; the fixer moves only the
+package. On an Alpine-based stage the fixer removes the mapped packages from `apk add` lines (keeping the
 other arguments and version pins), drops a RUN instruction or `&&`/`;`-chained apk command
 that becomes empty, and inserts the image `COPY --from=<reference>@<digest>` and
 `ENV PATH=$PATH:/opt/laputa/bin` lines once per touched stage. A COPY from the image at any
@@ -366,13 +366,18 @@ is approved in `fleet/policy/buildlib.toml` and moved by
 #### The owned-tools image
 
 `docker/owned-tools/` builds a tools-only image that any fleet Dockerfile can copy from instead
-of `apk add`/`apt install`ing upstream git, Python, CMake, Meson/Ninja, LLVM, mold, FFmpeg, fd, ripgrep or
-jaq. Its fetch stage runs on the pinned musl Alpine base and installs the tools listed in
+of `apk add`/`apt install`ing upstream git (with HTTPS), Python, CMake, Meson/Ninja, LLVM, mold, FFmpeg, fd, ripgrep,
+jaq, kache (in place of ccache and sccache), the OpenSSH client suite (`ssh`) or the oxish server binaries (`oxish`). Its fetch stage runs on the pinned musl Alpine base and installs the tools listed in
 `fleet/policy/owned-tools-image.toml`, at the releases `fleet/policy/tools-lock.toml` approves,
 through the vendored `buildlib-run` shim and `docker/owned-tools/tools.lock.json`; the published
 stage is `scratch` plus `/opt/laputa` only. `uv run python -m repomod.owned_tools_image --write`
 regenerates the lock and the `bootstrap/` copies from fleet policy, and its check mode fails when
 either drifts. A listed tool's musl asset must need nothing beyond musl libc and the libraries it bundles.
+The policy lists `kache` only: `buildlib tools install kache` also installs `kache-engine` from the
+same release into `/opt/laputa/kache/`, where kache finds it beside its resolved frontend, so the
+generated lock carries both entries. The image does not carry a pip/venv-capable cpython (python-build
+excludes them by product decision) or any Python minor besides 3.15; STUF-128 tracks these. oxish-server
+is a pre-production SSH server, so `openssh-server` stays unmapped.
 
 A consumer Dockerfile copies the tree and puts its bin directory on `PATH`. The
 `[packages.apk]` table in `fleet/policy/owned-tools-image.toml` names which upstream apk
@@ -387,12 +392,17 @@ ENV PATH=$PATH:/opt/laputa/bin
 `/opt/laputa/bin` holds one symlink per program into `/opt/laputa/<tool>/`. The musl-dynamic
 cpython needs the image's musl loader: Alpine bases already ship it, and glibc bases get it from
 the distribution `musl` package. To rebuild and publish, run a multi-arch buildx into an OCI
-layout (`docker buildx build --platform linux/amd64,linux/arm64 -o
-type=oci,dest=<dir>`) on an amd64 host, since the amd64 fetch stage dies with SIGILL under Rosetta on Apple
+layout (`docker buildx build --platform linux/amd64,linux/arm64 --provenance=false --sbom=false -o
+type=oci,dest=<dir>,tar=false`) on an amd64 host, since the amd64 fetch stage dies with SIGILL under Rosetta on Apple
 Silicon; then `stuff publish oci --layout <dir> --repository
 owned-tools --tag <tag>` and record the index digest in `fleet/policy/owned-tools-image.toml`.
+Without arm64 emulation on the amd64 host, build each platform natively into its own layout and join
+the two manifests under one image index before publishing. `stuff publish oci --layout` publishes only
+the graph of one `index.json` entry (the one whose `org.opencontainers.image.ref.name` matches
+`--tag`, else the first), so the layout's `index.json` must hold a single descriptor for that image
+index; listing both platform manifests directly in `index.json` publishes one platform.
 
-The campaign closed on 2026-11-26 with `repomod lint --rule owned-tool-substitution --rule buildlib-usage` clean across the catalog. Upstream installs that remain are recorded in `fleet/policy/owned-substitutes.toml` as reasoned exemptions tied to open producer tickets: STUF-117 (musl binaries on glibc hosts), STUF-123 (unavailable Python minors), STUF-126 (no glibc-targeted owned clang), STUF-127 (git without HTTPS), STUF-128 (missing tools in the owned-tools image) and STUF-129 (cmake and gluon pins for every runner). Removing an exemption requires closing the linked gap first; do not drop one to make the lint pass.
+The campaign closed on 2026-11-26 with `repomod lint --rule owned-tool-substitution --rule buildlib-usage` clean across the catalog. Upstream installs that remain are recorded in `fleet/policy/owned-substitutes.toml` as reasoned exemptions tied to open producer tickets: STUF-117 (musl binaries on glibc hosts), STUF-128 (missing tools in the owned-tools image) and STUF-129 (cmake and gluon pins for every runner). Removing an exemption requires closing the linked gap first; do not drop one to make the lint pass.
 
 ## Owned tools
 
@@ -484,6 +494,54 @@ uv run repomod pins refresh --check
 uv run repomod pins refresh --only musl
 ```
 
+## Pinned Alpine packages
+
+Alpine v3.24 keeps only the newest revision of each package, so an `apk add name=version` pin
+breaks when Alpine rebuilds the package. Fleet builds install pinned packages from the signed stuff
+Alpine repository, which keeps every version it has served. Its packages are listed in
+`mirror/alpine.toml`, and `stuff publish mirror` publishes them
+([publication](PUBLISHING.md#publish-the-alpine-repository)).
+
+A Dockerfile stage installs the stuff public key, then names both repositories on each pinned
+`apk add`:
+
+```dockerfile
+FROM alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
+ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
+RUN apk add --no-cache \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+    --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
+    make=4.4.1-r4
+```
+
+The `--repository` flags add the stuff repository to Alpine's own for that command, so unpinned
+packages still come from Alpine. apk verifies the stuff index with the installed key and each
+package against the index. The `alpine-apk-repository` rule reports pins the repository does not
+serve, and its fixer applies this pattern to Dockerfiles. Shell scripts and workflows are migrated
+by hand ([rule](policy-development.md#alpine-package-repository)).
+
+`repomod deps apks` collects the pins. Exact-byte pins in tracked JSON locks become verbatim
+entries in `mirror/manifest.toml`. Versioned `apk add` pins in the non-fork checkouts' tracked
+Dockerfiles, shell scripts, Makefiles, and workflows, together with the musl lock's package table,
+become `mirror/alpine.toml` entries for both architectures. For each pin and architecture that is
+not yet served, `--write` runs `apk add --simulate` into an empty root in the approved Alpine image
+through Docker, against upstream Alpine and the published repository. The resulting plan is the
+pin's dependency closure. The fill runs apk out of process because the closure must be the plan
+apk computes for consumers; an in-process resolver can replace it only once it reproduces apk's
+plans, including providers, `install_if` and conflicts, for every pin. apk pads its plan
+counter, so the parser accepts `( 1/17)` and rejects a plan whose line count differs from apk's
+total. New packages are downloaded from upstream Alpine and pinned by SHA-256. Entries are never
+removed. When Alpine retires an entry's version, `--write` points the entry at the repository's
+own copy. A pin that upstream Alpine no longer serves and the repository never captured is
+reported as lost, with the files that pin it; that build is already broken and must be repinned.
+Publish after writing:
+
+```sh
+uv run repomod deps apks
+uv run repomod deps apks --write
+stuff publish mirror
+```
+
 ## Canonical musl image
 
 `docker/musl/Dockerfile` builds the shared musl toolchain image. `repomod musl build`
@@ -497,19 +555,22 @@ uv run repomod musl build --platform linux/amd64 --output .work/oci/musl
 ```
 
 The `alpine` build stage retains the pinned Alpine package database and trusted distribution keys.
-It builds apk and libcurl with mbedTLS, GNU Wget with GnuTLS, and GNU coreutils with its own
-digest implementations. The builder uses `ca-certificates-bundle` for public roots.
+It builds apk, libcurl, GNU Wget and Cargo's Git transport with the owned Graviola/Rustls
+providers. GNU coreutils keeps its own digest implementations. The builder uses
+`ca-certificates-bundle` for public roots. Wget's libcurl transport is built with NTLM disabled:
+NTLM requires legacy MD4 and DES operations, Graviola does not provide those operations, and the
+fleet's owned Git transport already excludes NTLM. Keeping it would require Nettle as another
+cryptographic provider in the image; an NTLM peer is rejected rather than silently using one.
 Each architecture carries a signed APK index and its four locally built packages under
 `/usr/share/apk/fleet`. Each image build generates its signing key in an intermediate step.
 Only the public key enters the image. `apk fix --no-network laputa-coreutils` can restore a
 damaged utility from that repository. To exercise signature rejection and offline repair on a
 disposable container, run `docker run --rm -i --network none IMAGE sh < tests/musl/package-repair.sh`.
-Rustup downloads toolchains with Rustls. Its deprecated curl and native-TLS backend selections return
-an error. Rebuild the image to update Rustup itself.
-Cargo is rebuilt from the commit shipped in the pinned nightly. It uses the image’s mbedTLS libcurl
-for HTTP and AWS-LC for the cryptography used by its bundled Git and SSH libraries. Alpine’s
-`aws-lc` package owns `/usr/lib/libssl.so` and `/usr/lib/libcrypto.so`. Run `cargo -Vv` to
-inspect the release, source revision and libcurl backend.
+Rustup downloads toolchains with the owned Graviola Rustls provider. Its deprecated curl and
+native-TLS backend selections return an error. Rebuild the image to update Rustup itself.
+Cargo is rebuilt from the commit shipped in the pinned nightly. It uses the image’s Graviola
+libcurl for HTTP and the Graviola static libgit2/libssh2 provider closure for Git and SSH.
+Run `cargo -Vv` to inspect the release, source revision and libcurl backend.
 
 ## Dependency inventory
 
@@ -667,7 +728,18 @@ and `stuff publish pypi`. It then waits until the catalogs list the new versions
 cached latest versions it resolved from stuff. It mirrors the ecosystems a repository resolves
 from stuff, and those still on the public registries that `registry-sources` will move to stuff;
 an ecosystem on another registry, or in a repository exempt from `registry-sources`, is left
-alone. Private repositories, forks, and repositories that ignore `audit-upgrades` are skipped. `--dry-run` lists what is missing without publishing. The command writes to the stuff
+alone. Tarball URLs on the stuff registry are dropped from the disposable pnpm lockfile before
+the upstream relock, since pnpm rejects URLs npm's metadata does not publish; the checkout is
+never changed. A repository whose `package.json` pins `packageManager: pnpm@X` also gets
+`@pnpm/exe@X` and its platform packages mirrored, because an older pnpm switches to the pin by
+fetching `@pnpm/exe` and no lockfile records it. Private repositories, forks, and repositories
+that ignore `audit-upgrades` are skipped. A version that no publish can serve, such as a PyPI
+release with neither an sdist nor a wheel for the fleet's CPython, is held in
+`fleet/policy/mirror-holds.toml` (`[[cargo]]`, `[[npm]]` or `[[pypi]]` with `name`, `version` and
+`reason`): the mirror never tries to publish it and lists it under `held, not published` with its
+reason instead of counting it as missing. A hold names one exact version, so a newer locked
+release is tried again; delete the hold once its reason no longer applies.
+`--dry-run` lists what is missing without publishing. The command writes to the stuff
 R2 buckets, so the `stuff` CLI on `PATH` must be able to publish
 (see [publishing](PUBLISHING.md)).
 

@@ -10,13 +10,15 @@ use stuff_oci::{
     SessionToken, WriteMethod, DEFAULT_SESSION_TTL_SECS,
 };
 use rustc_hash::FxHashSet;
-use std::io::Read;
+use std::io::{BufRead, Read};
 use std::net::TcpStream;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const MAX_MANIFEST_BYTES: usize = 4 * 1024 * 1024;
+const MAX_CHUNK_LINE_BYTES: usize = 4096;
+const MAX_CHUNK_TRAILERS: usize = 64;
 static UPLOAD_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Debug, Clone)]
@@ -201,21 +203,48 @@ fn read_body(
     Ok(body)
 }
 
+fn read_capped_line(reader: &mut impl BufRead) -> std::result::Result<Vec<u8>, OciError> {
+    let mut line = Vec::new();
+    loop {
+        let available = reader
+            .fill_buf()
+            .map_err(|error| OciError::new(ErrorCode::SizeInvalid, format!("could not read chunk line: {error}")))?;
+        if available.is_empty() {
+            return Ok(line);
+        }
+        let newline = available.iter().position(|byte| *byte == b'\n');
+        let wanted = newline.map(|index| index + 1).unwrap_or(available.len());
+        let remaining = (MAX_CHUNK_LINE_BYTES + 1).saturating_sub(line.len());
+        let take = wanted.min(remaining);
+        line.extend_from_slice(&available[..take]);
+        let ended = newline.is_some_and(|index| index < take);
+        reader.consume(take);
+        if ended {
+            return Ok(line);
+        }
+        if line.len() > MAX_CHUNK_LINE_BYTES {
+            return Err(OciError::new(
+                ErrorCode::SizeInvalid,
+                format!("chunk line exceeds {MAX_CHUNK_LINE_BYTES} bytes"),
+            ));
+        }
+    }
+}
+
 fn read_chunked_body(
     stream: &mut TcpStream,
     pending: &[u8],
     limit: usize,
 ) -> std::result::Result<Vec<u8>, OciError> {
-    use std::io::{BufRead, BufReader, Read};
+    use std::io::BufReader;
 
     let mut reader = BufReader::new(std::io::Cursor::new(pending.to_vec()).chain(stream));
     let mut body = Vec::new();
     loop {
-        let mut line = String::new();
-        reader
-            .read_line(&mut line)
-            .map_err(|error| OciError::new(ErrorCode::SizeInvalid, format!("could not read chunk size: {error}")))?;
-        let size_text = line
+        let line = read_capped_line(&mut reader)?;
+        let line_text = std::str::from_utf8(&line)
+            .map_err(|_| OciError::new(ErrorCode::SizeInvalid, "invalid chunk size encoding"))?;
+        let size_text = line_text
             .trim_end_matches(['\r', '\n'])
             .split(';')
             .next()
@@ -230,13 +259,18 @@ fn read_chunked_body(
         let size = usize::from_str_radix(size_text, 16)
             .map_err(|_| OciError::new(ErrorCode::SizeInvalid, format!("invalid chunk size {size_text:?}")))?;
         if size == 0 {
+            let mut trailer_count = 0usize;
             loop {
-                let mut trailer = String::new();
-                let read = reader
-                    .read_line(&mut trailer)
-                    .map_err(|error| OciError::new(ErrorCode::SizeInvalid, format!("could not read trailers: {error}")))?;
-                if read == 0 || trailer == "\r\n" || trailer == "\n" {
+                let trailer = read_capped_line(&mut reader)?;
+                if trailer.is_empty() || trailer == b"\r\n" || trailer == b"\n" {
                     break;
+                }
+                trailer_count += 1;
+                if trailer_count > MAX_CHUNK_TRAILERS {
+                    return Err(OciError::new(
+                        ErrorCode::SizeInvalid,
+                        format!("too many chunk trailers (maximum {MAX_CHUNK_TRAILERS})"),
+                    ));
                 }
             }
             break;
@@ -318,6 +352,37 @@ mod tests {
     use super::*;
     use std::io::Write;
     use std::net::TcpListener;
+
+    fn chunked_error(payload: &[u8]) -> OciError {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let payload = payload.to_vec();
+        let client = std::thread::spawn(move || {
+            let mut stream = TcpStream::connect(addr).unwrap();
+            stream.write_all(&payload).unwrap();
+            stream.shutdown(std::net::Shutdown::Write).unwrap();
+        });
+        let (mut server, _) = listener.accept().unwrap();
+        let error = read_chunked_body(&mut server, b"", 1024).unwrap_err();
+        client.join().unwrap();
+        error
+    }
+
+    #[test]
+    fn chunk_size_lines_are_capped() {
+        let payload = "f".repeat(4097);
+        let error = chunked_error(payload.as_bytes());
+        assert_eq!(error.code, ErrorCode::SizeInvalid);
+        assert!(error.message.contains("chunk line exceeds 4096 bytes"), "{error}");
+    }
+
+    #[test]
+    fn chunk_trailers_are_count_limited() {
+        let payload = format!("0\r\n{}\r\n", "x: y\r\n".repeat(65));
+        let error = chunked_error(payload.as_bytes());
+        assert_eq!(error.code, ErrorCode::SizeInvalid);
+        assert!(error.message.contains("too many chunk trailers"), "{error}");
+    }
 
     #[test]
     fn chunked_body_rejects_overflowing_chunk_size_without_panicking() {

@@ -192,17 +192,17 @@ reassess = "When the oracle drops gcc as a subject."
 reason = "crabc pins its Alpine images and packages in compat/upstreams.toml, including build-base, clang, lld and llvm and its gcc-driven mold linker wrapper, as inputs to its recorded ABI and compatibility evidence, so the owned toolchain cannot replace them without invalidating that baseline."
 reassess = "When crabc rebaselines its compatibility evidence on the owned toolchain."
 
-[exempt."joshuarli/tf".producers."laputa-systems/python-build"]
-reason = "The producer publishes no release for the Python versions tf needs: 3.14 for the pinned unicodedata 16.0.0 its table generator requires, 3.12 for the ComfyUI runtime checks, and a 3.11/3.12 support matrix; python-build ships only 3.15."
-reassess = "When python-build publishes the older minors (stuff TODO STUF-123)."
-
-[exempt."joshuarli/tf".producers."laputa-systems/node-build"]
-reason = "tf's Electron app, mobile and runtime-feed jobs run Node 22 with npm lockfiles and a pinned npm; node-build ships Node 26 without npm or Corepack by product decision, so moving them is a runtime and package-manager migration of the app, not a tool swap."
-reassess = "When tf moves its app and mobile builds to Node 26 with pnpm or another package manager node-build supports."
-
 [exempt."laputa-systems/stuff".producers."laputa-systems/node-build"]
 reason = "The ecosystem smoke drives the npm registry with the real npm client, and scripts/setup-dev provisions that Node with npm for local runs; node-build ships no npm by product decision. The worker runtime job already takes owned node."
 reassess = "When the npm smoke takes its npm client from an owned source, or node-build ships npm."
+
+[exempt."laputa-systems/stuff".producers."laputa-systems/git-build"]
+reason = "scripts/setup-dev bootstraps a fresh host before any owned tool exists, and buildlib's shim fetches its wheel from Stuff's own PyPI registry, which the registries must not depend on to build (AGENTS.md invariant); the distro git it installs only clones and commits locally."
+reassess = "When buildlib can bootstrap without the Stuff PyPI registry, or git-build ships a standalone installer Stuff can pin."
+
+[exempt."laputa-systems/ccache".producers."laputa-systems/git-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/build.yaml is upstream's distro matrix, and kache replaces ccache in the fleet, so the fork has no consumer that would justify widening its diff."
+reassess = "When the fork carries changes of its own or a fleet consumer adopts it."
 
 [exempt."joshuarli/extensions".producers."laputa-systems/node-build"]
 reason = "Its vite, vitest and oxlint steps load napi-rs addons in-process; on glibc runners those loaders pick GNU bindings, which cannot load into node-build's musl node (node-build NODE-6)."
@@ -240,6 +240,18 @@ reassess = "When the fork adds benchmarks of its own, or upstream adopts rustybe
 reason = "Effectively upstream fork whose inherited build must stay unchanged: Dockerfile.builder's toolchain is upstream's, and moving it to the owned clang would widen the fork's diff without a fleet consumer."
 reassess = "When the fork builds its own release artifacts with that image."
 
+[exempt."joshuarli/syncthing".producers."laputa-systems/git-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: Dockerfile.builder is upstream's glibc golang image, and moving its git to the owned release would widen the fork's diff without a fleet consumer."
+reassess = "When the fork builds its own release artifacts with that image."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/git-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the devcontainer and Dockerfile.antithesis are upstream's Debian images, and moving their git to the owned release would widen the fork's diff without a fleet consumer."
+reassess = "When the fork builds its own release artifacts with those images."
+
+[exempt."laputa-systems/asterinas".producers."laputa-systems/git-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the OSDK development image's apt toolchain is upstream's, and moving its git to the owned release would widen the fork's diff without a fleet consumer."
+reassess = "When the fork builds its own release artifacts with that image."
+
 [exempt."laputa-systems/asterinas".producers."laputa-systems/llvm-prebuilt-musl"]
 reason = "Effectively upstream fork whose inherited build must stay unchanged: the OSDK development image's toolchain is upstream's, and moving it to the owned clang would widen the fork's diff without a fleet consumer."
 reassess = "When the fork builds its own release artifacts with that image."
@@ -252,218 +264,186 @@ reassess = "When the fork builds its own cross-target release artifacts."
 reason = "Effectively upstream fork whose inherited build must stay unchanged: its gcc Makefile setting is upstream's, and moving it to the owned clang would widen the fork's diff without a fleet consumer."
 reassess = "When the fork builds its own release artifacts."
 
-[exempt."joshuarli/lz".producers."laputa-systems/git-build"]
-reason = "Needs HTTPS git: cargo fetches its laputa-ptytest git dependency over HTTPS with the git CLI, and git-build omits HTTPS by product decision."
-reassess = "When the dependency moves to a registry release or the build stops fetching git over HTTPS."
-
-[exempt."laputa-systems/tinyland".producers."laputa-systems/git-build"]
-reason = "Needs HTTPS git: cargo fetches its kbvm git dependency over HTTPS with the git CLI, and git-build omits HTTPS by product decision."
-reassess = "When the dependency moves to a registry release or the build stops fetching git over HTTPS."
-
 [exempt."joshuarli/crabc".producers."joshuarli/mold"]
 reason = "The mold install in compat/allocator/Dockerfile.x86_64, docker/Dockerfile.aarch64 links a musl/upstream-baseline stage that cannot consume the owned release without rebaselining recorded inputs."
-reassess = "When that stage is rebaselined on the owned linker (STUF-126)."
-
-[exempt."joshuarli/crabc".producers."laputa-systems/cmake-build"]
-reason = "CMake in compat/allocator/Dockerfile.x86_64 is acquired from the distribution on this runner; cmake-build publishes musl and darwin assets but the stage is not yet wired through buildlib.setup with a verified lock (STUF-129)."
-reassess = "When the stage acquires cmake through buildlib.setup with a verified lock (STUF-129)."
-
-[exempt."joshuarli/crabc".producers."laputa-systems/git-build"]
-reason = "The git install in compat/allocator/Dockerfile.x86_64, docker/Dockerfile, docker/Dockerfile.aarch64 is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
-reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
+reassess = "When that stage is rebaselined on the owned linker and its recorded inputs are regenerated."
 
 [exempt."joshuarli/crabc".producers."laputa-systems/python-build"]
-reason = "joshuarli/crabc's remaining Python install in compat/allocator/Dockerfile.x86_64, crt/Dockerfile.x86_64, docker/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
-
-[exempt."joshuarli/ctrs".producers."laputa-systems/git-build"]
-reason = "The git install in Dockerfile, scripts/setup-dev is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
-reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
-
-[exempt."joshuarli/ctrs".producers."laputa-systems/llvm-prebuilt-musl"]
-reason = "The apt branch of scripts/setup-dev cannot use the musl-targeted clang (ld.lld cannot find -lgcc_s and glibc headers yield undefined __isoc23_* symbols, reproduced in joshuarli/tm#49), and the apk build-base packages carry headers and libc dev files the owned-tools image deliberately does not map."
-reassess = "When a glibc-targeted owned clang exists and the owned-tools image maps build-base (STUF-126, STUF-128)."
+reason = "joshuarli/crabc's remaining Python install in compat/allocator/Dockerfile.x86_64, crt/Dockerfile.x86_64, docker/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."joshuarli/ctrs".producers."laputa-systems/node-build"]
 reason = "Node in scripts/setup-dev keeps the distribution package because node-build ships Node 26 without npm/Corepack by product decision."
 reassess = "When node-build ships npm or Corepack."
 
-[exempt."joshuarli/ghostty".producers."laputa-systems/cmake-build"]
-reason = "CMake in .github/workflows/release.yml is acquired from the distribution on this runner; cmake-build publishes musl and darwin assets but the stage is not yet wired through buildlib.setup with a verified lock (STUF-129)."
-reassess = "When the stage acquires cmake through buildlib.setup with a verified lock (STUF-129)."
-
-[exempt."joshuarli/ghostty".producers."laputa-systems/git-build"]
-reason = "The git install in .github/workflows/release.yml is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
-reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
-
-[exempt."joshuarli/ghostty".producers."laputa-systems/gluon"]
-reason = "The Meson/Ninja install in .github/workflows/release.yml runs on a runner or baseline where the owned gluon asset cannot be acquired without changing pinned build inputs (STUF-129)."
-reassess = "When a matching gluon asset is wired through buildlib.setup for that runner (STUF-129)."
-
 [exempt."joshuarli/ghostty".producers."laputa-systems/llvm-prebuilt-musl"]
 reason = "The Alpine release jobs still install clang from apk. A verified fix exists on branch lane/ot7-owned-tools at ae86acd0f, but that repo forbids PRs, so the owner must apply it. Reassess when the branch is applied."
-reassess = "When a glibc-targeted owned clang is published (STUF-126)."
-
-[exempt."joshuarli/img".producers."joshuarli/mold"]
-reason = "The mold install in scripts/setup-dev links a musl/upstream-baseline stage that cannot consume the owned release without rebaselining recorded inputs."
-reassess = "When that stage is rebaselined on the owned linker (STUF-126)."
-
-[exempt."joshuarli/img".producers."laputa-systems/cmake-build"]
-reason = "CMake in .github/workflows/ci.yml, .github/workflows/release.yml, scripts/setup-dev is acquired from the distribution on this runner; cmake-build publishes musl and darwin assets but the stage is not yet wired through buildlib.setup with a verified lock (STUF-129)."
-reassess = "When the stage acquires cmake through buildlib.setup with a verified lock (STUF-129)."
-
-[exempt."joshuarli/img".producers."laputa-systems/git-build"]
-reason = "The git install in scripts/setup-dev is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
-reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
-
-[exempt."joshuarli/img".producers."laputa-systems/llvm-prebuilt-musl"]
-reason = "The apt branch of scripts/setup-dev cannot use the musl-targeted clang (ld.lld cannot find -lgcc_s and glibc headers yield undefined __isoc23_* symbols, reproduced in joshuarli/tm#49), and the apk build-base packages carry headers and libc dev files the owned-tools image deliberately does not map."
-reassess = "When a glibc-targeted owned clang exists and the owned-tools image maps build-base (STUF-126, STUF-128)."
+reassess = "When the owner applies branch lane/ot7-owned-tools to ghostty main."
 
 [exempt."joshuarli/img".producers."laputa-systems/python-build"]
-reason = "joshuarli/img's remaining Python install in Dockerfile, scripts/setup-dev needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
-
-[exempt."joshuarli/ish".producers."laputa-systems/python-build"]
-reason = "joshuarli/ish's remaining Python install in Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
-
-[exempt."joshuarli/loc".producers."laputa-systems/python-build"]
-reason = "joshuarli/loc's remaining Python install in .github/workflows/mutation-trial.yml needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
+reason = "joshuarli/img's remaining Python install in Dockerfile, scripts/setup-dev needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."joshuarli/play".producers."laputa-systems/llvm-prebuilt-musl"]
 reason = "play's own linkage audit rejects the owned toolchain while LLVM-1 is open (llvm-prebuilt-musl#12): the runtime embeds absolute build paths and crtbegin imports __register_frame_info. Reassess when LLVM-1 is fixed and released; the branch build/owned-clang is ready to rerun."
-reassess = "When a glibc-targeted owned clang is published (STUF-126)."
-
-[exempt."joshuarli/play".producers."laputa-systems/python-build"]
-reason = "joshuarli/play's remaining Python install in docker/linux/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
-
-[exempt."joshuarli/syncthing".producers."laputa-systems/git-build"]
-reason = "The git install in Dockerfile.builder is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
-reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
-
-[exempt."joshuarli/vpn".producers."laputa-systems/git-build"]
-reason = "The git install in docker/lab.Dockerfile is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
-reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
-
-[exempt."joshuarli/vpn".producers."laputa-systems/llvm-prebuilt-musl"]
-reason = "The owned clang in docker/lab.Dockerfile is musl-targeted: in apt/glibc stages ld.lld cannot find -lgcc_s and compiling against glibc headers yields undefined __isoc23_* symbols (reproduced in joshuarli/tm#49)."
-reassess = "When a glibc-targeted owned clang is published (STUF-126)."
+reassess = "When LLVM-1 (llvm-prebuilt-musl#12) is fixed and released."
 
 [exempt."joshuarli/vpn".producers."laputa-systems/python-build"]
-reason = "joshuarli/vpn's remaining Python install in docker/lab.Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
-
-[exempt."laputa-systems/asterinas".producers."laputa-systems/git-build"]
-reason = "The git install in osdk/tools/docker/Dockerfile is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
-reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
-
-[exempt."laputa-systems/asterinas".producers."laputa-systems/gluon"]
-reason = "The Meson/Ninja install in osdk/tools/docker/Dockerfile runs on a runner or baseline where the owned gluon asset cannot be acquired without changing pinned build inputs (STUF-129)."
-reassess = "When a matching gluon asset is wired through buildlib.setup for that runner (STUF-129)."
+reason = "joshuarli/vpn's remaining Python install in docker/lab.Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."laputa-systems/asterinas".producers."laputa-systems/jaq"]
 reason = "The jq install in tools/dev_env/docker/kernel-dev/Dockerfile runs on a glibc host where the musl jaq binary from the owned-tools image cannot execute without a pinned loader (STUF-117)."
 reassess = "When a glibc-loadable owned jaq or a pinned musl loader is available (STUF-117)."
 
 [exempt."laputa-systems/asterinas".producers."laputa-systems/python-build"]
-reason = "laputa-systems/asterinas's remaining Python install in osdk/tools/docker/Dockerfile, tools/dev_env/docker/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
+reason = "laputa-systems/asterinas's remaining Python install in osdk/tools/docker/Dockerfile, tools/dev_env/docker/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."laputa-systems/asterinas".producers."laputa-systems/ssh-build"]
 reason = "The OpenSSH install in tools/dev_env/docker/kernel-dev/Dockerfile needs a server binary; ssh-build ships client binaries only."
 reassess = "When ssh-build publishes an owned sshd (STUF-128)."
 
 [exempt."laputa-systems/cmake-build".producers."laputa-systems/python-build"]
-reason = "laputa-systems/cmake-build's remaining Python install in scripts/controller_coverage.py needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
+reason = "laputa-systems/cmake-build's remaining Python install in scripts/controller_coverage.py needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."laputa-systems/crabtables".producers."laputa-systems/python-build"]
-reason = "laputa-systems/crabtables's remaining Python install in .github/workflows/ci.yml needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
-
-[exempt."laputa-systems/ffmpeg-build".producers."laputa-systems/cmake-build"]
-reason = "CMake in docker/Dockerfile is acquired from the distribution on this runner; cmake-build publishes musl and darwin assets but the stage is not yet wired through buildlib.setup with a verified lock (STUF-129)."
-reassess = "When the stage acquires cmake through buildlib.setup with a verified lock (STUF-129)."
-
-[exempt."laputa-systems/ffmpeg-build".producers."laputa-systems/git-build"]
-reason = "The git install in docker/Dockerfile is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
-reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
-
-[exempt."laputa-systems/ffmpeg-build".producers."laputa-systems/gluon"]
-reason = "The Meson/Ninja install in .github/workflows/release.yml, docker/Dockerfile runs on a runner or baseline where the owned gluon asset cannot be acquired without changing pinned build inputs (STUF-129)."
-reassess = "When a matching gluon asset is wired through buildlib.setup for that runner (STUF-129)."
+reason = "laputa-systems/crabtables's remaining Python install in .github/workflows/ci.yml needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."laputa-systems/ffmpeg-build".producers."laputa-systems/llvm-prebuilt-musl"]
 reason = "The Alpine build stage keeps build-base as the native substrate for the FFmpeg C build with libva and libdrm; the owned clang replacement is not yet wired into that Dockerfile. Reassess when docker/Dockerfile acquires the owned toolchain and its full runtime build is verified."
-reassess = "When a glibc-targeted owned clang is published (STUF-126)."
+reassess = "When docker/Dockerfile acquires the owned toolchain and its full runtime build is verified."
 
 [exempt."laputa-systems/ffmpeg-build".producers."laputa-systems/python-build"]
-reason = "laputa-systems/ffmpeg-build's remaining Python install in docker/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
+reason = "laputa-systems/ffmpeg-build's remaining Python install in docker/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."laputa-systems/fz".producers."laputa-systems/python-build"]
-reason = "laputa-systems/fz's remaining Python install in Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
-
-[exempt."laputa-systems/git-build".producers."laputa-systems/jaq"]
-reason = "The jq install in scripts/install-jaq.sh runs on a glibc host where the musl jaq binary from the owned-tools image cannot execute without a pinned loader (STUF-117)."
-reassess = "When a glibc-loadable owned jaq or a pinned musl loader is available (STUF-117)."
+reason = "laputa-systems/fz's remaining Python install in Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."laputa-systems/laputa".producers."laputa-systems/llvm-prebuilt-musl"]
 reason = "The seed host-tools image pins build-base as a bootstrap input; rebuilding and repinning it for both architectures is deferred to LAP-94 at the owner's request. Reassess when LAP-94 rebuilds and publishes the images."
-reassess = "When a glibc-targeted owned clang is published (STUF-126)."
-
-[exempt."laputa-systems/llvm-prebuilt-musl".producers."joshuarli/kache"]
-reason = "The cache tool in docker/build.Dockerfile cannot come from the owned-tools image, which does not carry kache."
-reassess = "When the owned-tools image carries kache (STUF-128)."
+reassess = "When LAP-94 rebuilds and publishes the seed host-tools images."
 
 [exempt."laputa-systems/llvm-prebuilt-musl".producers."laputa-systems/python-build"]
-reason = "laputa-systems/llvm-prebuilt-musl's remaining Python install in docker/build.Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
-
-[exempt."laputa-systems/node-build".producers."laputa-systems/git-build"]
-reason = "The git install in .github/workflows/release.yml is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
-reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
+reason = "laputa-systems/llvm-prebuilt-musl's remaining Python install in docker/build.Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."laputa-systems/node-build".producers."laputa-systems/llvm-prebuilt-musl"]
 reason = "The release workflow's Alpine build containers still install clang22, g++ and build-base for the node build. Reassess when those stages acquire the owned toolchain through buildlib.setup and the release smoke tests pass."
-reassess = "When a glibc-targeted owned clang is published (STUF-126)."
+reassess = "When the release Alpine stages acquire the owned toolchain through buildlib.setup and the release smoke tests pass."
 
 [exempt."laputa-systems/node-build".producers."laputa-systems/python-build"]
-reason = "laputa-systems/node-build's remaining Python install in .github/workflows/release.yml needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
+reason = "laputa-systems/node-build's remaining Python install in .github/workflows/release.yml needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."laputa-systems/ptytest".producers."laputa-systems/python-build"]
-reason = "laputa-systems/ptytest's remaining Python install in .github/workflows/mutation-trial.yml needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
-
-[exempt."laputa-systems/python-build".producers."laputa-systems/git-build"]
-reason = "The git install in rust-cpython/tools/cloud-ubuntu.Dockerfile is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
-reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
-
-[exempt."laputa-systems/stuff".producers."laputa-systems/git-build"]
-reason = "The git install in docker/musl/Dockerfile, scripts/setup-dev is needed for HTTPS fetch or clone; git-build omits HTTPS by product decision."
-reassess = "When git-build ships HTTPS support with a release smoke test (STUF-127)."
-
-[exempt."laputa-systems/stuff".producers."laputa-systems/llvm-prebuilt-musl"]
-reason = "The owned clang in scripts/setup-dev is musl-targeted: in apt/glibc stages ld.lld cannot find -lgcc_s and compiling against glibc headers yields undefined __isoc23_* symbols (reproduced in joshuarli/tm#49)."
-reassess = "When a glibc-targeted owned clang is published (STUF-126)."
+reason = "laputa-systems/ptytest's remaining Python install in .github/workflows/mutation-trial.yml needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."laputa-systems/stuff".producers."laputa-systems/python-build"]
-reason = "laputa-systems/stuff's remaining Python install in .github/workflows/repomod-mutation-trial.yml, deploy/mypypi-linux.Dockerfile, docker/musl/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
-
-[exempt."laputa-systems/xsh".producers."laputa-systems/llvm-prebuilt-musl"]
-reason = "The owned clang in dev/verify/aeneas/extract.Dockerfile is musl-targeted: in apt/glibc stages ld.lld cannot find -lgcc_s and compiling against glibc headers yields undefined __isoc23_* symbols (reproduced in joshuarli/tm#49)."
-reassess = "When a glibc-targeted owned clang is published (STUF-126)."
-
-[exempt."laputa-systems/xsh".producers."laputa-systems/python-build"]
-reason = "laputa-systems/xsh's remaining Python install in Dockerfile.test needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-123, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-123, STUF-128)."
+reason = "laputa-systems/stuff's remaining Python install in .github/workflows/repomod-mutation-trial.yml, deploy/mypypi-linux.Dockerfile, docker/musl/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
 
 [exempt."laputa-systems/xsh".producers."laputa-systems/ssh-build"]
 reason = "The OpenSSH install in crates/oxish-client/fixture/Dockerfile needs a server binary; ssh-build ships client binaries only."
 reassess = "When ssh-build publishes an owned sshd (STUF-128)."
+
+[exempt."laputa-systems/ccache".producers."joshuarli/kache"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the dockerfiles/ distro matrix is upstream's and byte-identical, and it installs each distribution's ccache as part of the upstream build matrix for the compiler cache itself. kache replaces ccache in the fleet, so the fork has no consumer that would justify widening its diff."
+reassess = "When the fork carries changes of its own or a fleet consumer adopts it."
+
+[exempt."laputa-systems/ccache".producers."laputa-systems/cmake-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/build.yaml and dockerfiles/ are upstream's distro build matrix for the compiler cache, exercising each distribution's own cmake as the build system under test."
+reassess = "When the fork carries changes of its own or a fleet consumer adopts it."
+
+[exempt."laputa-systems/ccache".producers."laputa-systems/gluon"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/build.yaml and dockerfiles/ are upstream's distro build matrix for the compiler cache, exercising each distribution's own ninja as a build system under test."
+reassess = "When the fork carries changes of its own or a fleet consumer adopts it."
+
+[exempt."laputa-systems/ccache".producers."laputa-systems/llvm-prebuilt-musl"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/build.yaml and dockerfiles/ are upstream's distro build matrix, which builds ccache with each distribution's gcc and clang precisely because they are the compilers the cache must serve."
+reassess = "When the fork carries changes of its own or a fleet consumer adopts it."
+
+[exempt."laputa-systems/ccache".producers."laputa-systems/python-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/build.yaml and dockerfiles/ are upstream's distro build matrix, whose test harness runs on each distribution's own python3."
+reassess = "When the fork carries changes of its own or a fleet consumer adopts it."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/rustybench"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the criterion and divan benchmarks are upstream's, and porting them to rustybench would widen the fork's diff without a fleet consumer."
+reassess = "When the fork adds benchmarks of its own, or upstream adopts rustybench."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/node-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the setup-node jobs in .github/workflows/napi.yml, react-native.yml and publish-cli-npm.yml are upstream's unchanged workflow files, and moving them to owned node would widen the fork's diff without a fleet consumer."
+reassess = "When the fork owns these workflows with changes of its own."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/python-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the setup-python and uv-python steps in .github/workflows/ and the devcontainer are upstream's unchanged files, and moving them to owned cpython would widen the fork's diff without a fleet consumer."
+reassess = "When the fork owns these workflows and images with changes of its own."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/llvm-prebuilt-musl"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the build-essential and llvm apt installs in the devcontainer, napi.yml and stack-sizes.yml are upstream's unchanged files, and moving them to the owned clang would widen the fork's diff without a fleet consumer."
+reassess = "When the fork owns these workflows and images with changes of its own."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/jaq"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the jq installs in the devcontainer and go.yml are upstream's unchanged files, and moving them to owned jaq would widen the fork's diff without a fleet consumer."
+reassess = "When the fork owns these workflows and images with changes of its own."
+
+[exempt."laputa-systems/turso".producers."laputa-systems/zig-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the mlugg/setup-zig step in .github/workflows/napi.yml is upstream's unchanged workflow file, and moving it to owned zig would widen the fork's diff without a fleet consumer."
+reassess = "When the fork owns this workflow with changes of its own."
+
+[exempt."laputa-systems/zstd-rs".producers."laputa-systems/rustybench"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the criterion benchmarks are upstream's and byte-identical in the fork, and porting them to rustybench would widen the fork's diff without a fleet consumer."
+reassess = "When the fork adds benchmarks of its own, or upstream adopts rustybench."
+
+[exempt."laputa-systems/hickory-dns".producers."laputa-systems/rustybench"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: the criterion benchmarks are upstream's, and porting them to rustybench would widen the fork's diff without a fleet consumer."
+reassess = "When the fork adds benchmarks of its own, or upstream adopts rustybench."
+
+[exempt."laputa-systems/hickory-dns".producers."laputa-systems/llvm-prebuilt-musl"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: conformance/dns-test/src/docker/ede-dot-com/Dockerfile and unbound.Dockerfile are upstream's byte-identical conformance images, and moving their apt toolchains to the owned clang would widen the fork's diff without a fleet consumer."
+reassess = "When the fork carries conformance changes of its own."
+
+[exempt."laputa-systems/voxl".producers."laputa-systems/node-build"]
+reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/ci.yml is upstream's unchanged workflow file, and moving its setup-node web tooling job to owned node would widen the fork's diff without a fleet consumer."
+reassess = "When the fork owns this workflow with changes of its own."
+
+[exempt."joshuarli/crabc".producers."laputa-systems/git-build"]
+reason = "crabc's target Dockerfiles are pinned inputs to its recorded ABI and compatibility evidence alongside compat/upstreams.toml, and they rebuild only through a crabc lane procedure with a re-pin of the evidence chain; the roadmap is paused, so moving their apk git to the owned release is a lane decision rather than a fleet fix."
+reassess = "When a crabc lane rebuilds and re-pins the target images."
+
+[exempt."joshuarli/ghostty".producers."laputa-systems/zig-build"]
+reason = "ghostty pins zig 0.17.1 through upstream's build contract and zig-build publishes that version, but this fork forbids pull requests (AGENTS.md), so moving lint.yml, test.yml and release.yml to the owned zig waits on the owner applying it, as with the llvm substitution on lane/ot7-owned-tools."
+reassess = "When the owner applies the owned-zig substitution to ghostty main."
+
+[exempt."joshuarli/toolbox".producers."laputa-systems/ffmpeg-build"]
+reason = "toolbox's HDR encode path runs a zscale+tonemap filter graph and its test suite exercises loudnorm and the null muxer; ffmpeg-build's tools profile does not ship zscale or tonemap (ffmpeg-build FFB-10), so the apt and brew ffmpeg installs in ci.yml are the only published ones those jobs can use."
+reassess = "When ffmpeg-build ships zscale and tonemap in the tools profile (FFB-10) and toolbox's HDR encode workflow passes on the owned ffmpeg."
+
+[exempt."joshuarli/big-pile-of-zig".producers."laputa-systems/zig-build"]
+reason = "support/gh-actions is the imported baskingspot shared-CI tree: its setup-zig installs arbitrary upstream zig versions, including development builds, on glibc Linux and the other platforms those repositories test on. zig-build publishes only zig 0.17.1 for aarch64-apple-darwin and the two linux-musl targets, no release for the platforms or versions the installer covers; the test file is the installer's own fixture and installs nothing."
+reassess = "When zig-build publishes the versions and platforms the imported installer covers, or the vendored tree is retired."
+
+[exempt."joshuarli/big-pile-of-zig".producers."laputa-systems/rustybench"]
+reason = "libs/walk/rust is a vendored snapshot of upstream zlob (50335fe) and tools/qualification/graviola is the vendored graviola oracle crate, both kept close to upstream under the resync procedure in provenance.json; their criterion benchmarks are upstream's own harnesses, and porting them to rustybench would diverge the snapshots from upstream without a fleet consumer."
+reassess = "When the snapshots are forked for the port or upstream adopts rustybench."
+
+[exempt."laputa-systems/manganese".producers."laputa-systems/python-build"]
+reason = "laputa-systems/manganese's remaining Python install in scripts/setup-dev, oracle/launch/probe.Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage: the frozen build driver and frozen verifier run on the host python3, which the pinned Alpine base carries as 3.14, and python-build ships only 3.15 (STUF-117, STUF-128)."
+reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
+
+[exempt."laputa-systems/manganese".producers."laputa-systems/llvm-prebuilt-musl"]
+reason = "oracle/workloads/clients/shadowdriver/Dockerfile is inside the byte-frozen oracle/workloads tree, which make check verifies against SHA256SUMS, so it changes only with an owner decision and a regenerated manifest. scripts/setup-dev installs build-base for GCC's static libgcc_eh.a, the unwinder the T05 musl-dynamic PIE link contract uses through the libgcc_s.a alias; the owned clang ships no gcc unwinder runtime, and requalifying that contract is campaign-host work."
+reassess = "When the frozen oracle tree is revised by owner decision, or the T05 link contract is requalified on the owned toolchain's unwind runtime."
+
+[exempt."laputa-systems/manganese".producers."joshuarli/mold"]
+reason = "scripts/setup-dev installs mold as the linker of the T05 musl-dynamic PIE contract (.cargo/config.toml -fuse-ld=mold), validated as one system with the gcc static unwinder alias; swapping the linker binary is part of the same campaign-host requalification as the unwinder."
+reassess = "When the T05 link contract is requalified on owned inputs."
+
+[exempt."laputa-systems/manganese".producers."joshuarli/shck"]
+reason = "shuck is a clean-room ShellCheck reimplementation with its own rule codes, not a drop-in binary, and it has no fleet-approved release in fleet/policy/tools-lock.toml, so there is no approved acquisition path; moving make lint to it is a lint migration that revalidates the script corpus, not a package substitution."
+reassess = "When shuck is approved in the fleet tools lock and make lint is revalidated against it."

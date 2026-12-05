@@ -182,8 +182,8 @@ macOS Chromium builds.
 
 `gluon` is a Meson-compatible build system and a Ninja-compatible executor. `cmake-build` is
 relocatable CMake 4.4.5 for native x86-64 and aarch64 Linux using musl. `git-build` is minimal Git
-for macOS arm64 and static Linux musl; it deliberately omits HTTPS by product decision, so
-HTTPS-cloning stages keep the distribution Git under an exemption. `ssh-build` provides OpenSSH
+for macOS arm64 and static Linux musl; its HTTPS transport uses curl on rustls-ffi with the
+Graviola provider, without OpenSSL, and trusts the platform certificate store. `ssh-build` provides OpenSSH
 built without OpenSSL.
 
 `buildlib` is the standard-library-only Python 3.15 helper library for the build repositories. It
@@ -337,7 +337,8 @@ are in the [README](../README.md#registries).
 activates its own generation through a `current` pointer; publishing one does not republish another.
 Generations are immutable, and you can roll back to a retained generation. Each package registry
 includes a catalog, landing page, and `llms.txt`. The static mirror publishes a catalog, checksums,
-and deterministic `.tar.xz` archives.
+deterministic `.tar.xz` archives, verbatim pinned APKs, and a signed Alpine package repository
+that keeps every `apk add name=version` pin in the fleet installable after Alpine retires it.
 
 The implementation crates under `crates/` are `mycrates` (Cargo sparse registry and legacy oracle),
 `mynpm` (npm lockfile import, fetch, verify, publish), `mypypi` (wheel resolution, build, validation,

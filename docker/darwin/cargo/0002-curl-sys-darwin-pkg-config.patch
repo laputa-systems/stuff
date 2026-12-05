@@ -1,0 +1,10 @@
+--- a/build.rs
++++ b/build.rs
+@@ -18,0 +19,7 @@
++    if target.contains("-apple-") {
++        if try_pkg_config() {
++            return;
++        }
++        panic!("Darwin Cargo requires HTTP/2 libcurl through pkg-config");
++    }
++

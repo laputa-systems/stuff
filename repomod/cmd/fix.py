@@ -18,7 +18,7 @@ MIRRORED_FIXERS = frozenset({"audit-upgrades", "python-standard"})
 
 def _mirror_first(catalog: Catalog, repositories: tuple[Repository, ...], workers: int) -> bool:
     from repomod import mirror
-    from repomod.cmd.deps import print_mirror_report
+    from repomod.cmd.deps import print_mirror_failure, print_mirror_report
 
     report = mirror.mirror(
         catalog,
@@ -26,6 +26,7 @@ def _mirror_first(catalog: Catalog, repositories: tuple[Repository, ...], worker
         dry_run=False,
         workers=workers,
         on_plan=lambda selected: print("\n".join(f"mirror: {line}" for line in mirror.summary(selected)), flush=True),
+        on_failure=print_mirror_failure,
     )
     print_mirror_report(report)
     return bool(report.failures or report.unserved)

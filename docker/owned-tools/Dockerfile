@@ -3,9 +3,12 @@
 # fleet/policy/musl-toolchain.toml; the published stage is scratch plus
 # /opt/laputa only, so consumers supply their own libc.
 FROM alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6 AS fetch
+ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
 
 ARG TARGETARCH
 RUN apk add --no-cache \
+        --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
+        --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
         curl=8.23.0-r0 \
         ca-certificates=20261020-r0 \
         tar=1.35-r5 \
@@ -23,7 +26,7 @@ RUN set -eu; \
     esac; \
     export BUILDLIB_CACHE=/cache; \
     mkdir -p /cache /opt/laputa/bin; \
-    for tool in cmake cpython fd ffmpeg-runtime git gluon jaq llvm mold rg; do \
+    for tool in cmake cpython fd ffmpeg-runtime git gluon jaq kache llvm mold oxish rg ssh; do \
         bindir=$(sh /src/bootstrap/buildlib-run -- -m buildlib tools install "$tool" \
             --lock /src/tools.lock.json --cache /cache --target "$triple"); \
         case "$(basename "$bindir")" in \
@@ -44,13 +47,23 @@ RUN set -eu; \
     /opt/laputa/bin/git init -q /tmp/git-smoke; \
     [ -f /tmp/git-smoke/.git/hooks/pre-commit.sample ]; \
     rm -rf /tmp/git-smoke; \
+    /opt/laputa/bin/git ls-remote https://github.com/laputa-systems/git-build.git HEAD | grep -q 'HEAD$'; \
     /opt/laputa/bin/python3 -c 'import ssl'; \
     /opt/laputa/bin/cmake --version; \
     /opt/laputa/bin/meson --version; \
     /opt/laputa/bin/ninja --version; \
     /opt/laputa/bin/clang --version; \
     /opt/laputa/bin/rg --version; \
-    /opt/laputa/bin/jaq --version
+    /opt/laputa/bin/jaq --version; \
+    [ "$(readlink -f /opt/laputa/bin/kache-engine)" = /opt/laputa/kache/kache-engine ]; \
+    /opt/laputa/bin/kache --version; \
+    /opt/laputa/bin/kache-engine --version; \
+    /opt/laputa/bin/ssh -V; \
+    /opt/laputa/bin/ssh-keygen -q -t ed25519 -N '' -f /tmp/ssh-smoke-key; \
+    [ -s /tmp/ssh-smoke-key.pub ]; \
+    rm -f /tmp/ssh-smoke-key /tmp/ssh-smoke-key.pub; \
+    /opt/laputa/bin/oxish-server --help; \
+    /opt/laputa/bin/oxish-keygen --help
 
 FROM scratch
 COPY --from=fetch /opt/laputa /opt/laputa

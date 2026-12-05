@@ -496,7 +496,44 @@ def _ignored_in_copy(directory: str, names: list[str]) -> set[str]:
 
 
 def _copy_tree(root: Path, destination: Path) -> None:
-    shutil.copytree(root, destination, symlinks=True, ignore=_ignored_in_copy)
+    """Copy a checkout's Git-visible files, or the whole tree minus known output outside Git.
+
+    Ignored build output can be far larger than the sources a relock needs, and every
+    sandbox of a mirror run lives until publication.
+    """
+    visible = _git_visible_paths(root)
+    if visible is None:
+        shutil.copytree(root, destination, symlinks=True, ignore=_ignored_in_copy)
+        return
+    destination.mkdir(parents=True, exist_ok=True)
+    for relative in visible:
+        source = root / relative
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if source.is_symlink():
+            os.symlink(os.readlink(source), target)
+        elif source.is_dir():
+            shutil.copytree(source, target, symlinks=True, ignore=_ignored_in_copy)
+        elif source.is_file():
+            shutil.copy2(source, target)
+
+
+def _git_visible_paths(root: Path) -> list[str] | None:
+    """Return tracked and unignored untracked paths when `root` is a work tree's top level."""
+    if not (root / ".git").exists():
+        return None
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            capture_output=True,
+            timeout=120,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    return sorted({entry.decode("utf-8", "surrogateescape") for entry in result.stdout.split(b"\0") if entry})
 
 
 def _sibling_sources(root: Path) -> set[Path]:
@@ -687,10 +724,39 @@ UPSTREAM_PYTHON_INDEX = "https://pypi.org/simple"
 
 def _upstream_task(task: UpgradeTask) -> UpgradeTask:
     if task.tool == "uv":
-        return UpgradeTask(task.directory, [*task.argv, "--default-index", UPSTREAM_PYTHON_INDEX], task.tool)
+        # First-party packages such as laputa-buildlib exist only on the stuff index, so it
+        # stays available; best-match still lets an upstream release win the upgrade.
+        from repomod.rules.registry_sources import load_registry_policy
+
+        argv = [
+            *task.argv,
+            "--default-index",
+            UPSTREAM_PYTHON_INDEX,
+            "--index",
+            load_registry_policy().python_index,
+            "--index-strategy",
+            "unsafe-best-match",
+        ]
+        return UpgradeTask(task.directory, argv, task.tool)
     if task.tool == "pnpm":
         return UpgradeTask(task.directory, [*task.argv, f"--registry={UPSTREAM_NPM_REGISTRY}"], task.tool)
     return task
+
+
+def _drop_stuff_tarball_urls(lockfile: Path, registry: str) -> None:
+    """Remove tarball URLs on the stuff registry from a disposable pnpm lockfile.
+
+    pnpm refuses to relock against another registry while an entry records a tarball URL that
+    registry's metadata does not publish (ERR_PNPM_TARBALL_URL_MISMATCH). Without the URL, pnpm
+    resolves the entry from the registry it is given and keeps the recorded integrity.
+    """
+    if not lockfile.is_file() or lockfile.is_symlink():
+        return
+    text = lockfile.read_text(encoding="utf-8")
+    pattern = rf",[ \t]*tarball:[ \t]*{re.escape(registry)}[^\s,}}]*"
+    stripped = re.sub(pattern, "", text)
+    if stripped != text:
+        lockfile.write_text(stripped, encoding="utf-8")
 
 
 def _drop_cargo_source_replacement(work: Path) -> None:
@@ -741,9 +807,15 @@ def upgrade_in_sandbox(root: Path, repository: Repository, work: Path, *, upstre
         _upgrade_cargo_manifests(work, cargo_upgrades)
     cache_dir = work.parent.parent / "cache"
     cache_dir.mkdir(exist_ok=True)
+    stuff_npm_registry = None
     for task in tasks:
         relative = task.directory.relative_to(root)
         rebased = UpgradeTask(work / relative.as_posix(), task.argv, task.tool)
+        if upstream and task.tool == "pnpm":
+            from repomod.rules.registry_sources import load_registry_policy
+
+            stuff_npm_registry = stuff_npm_registry or load_registry_policy().npm_registry
+            _drop_stuff_tarball_urls(rebased.directory / "pnpm-lock.yaml", stuff_npm_registry)
         if task.tool == "pnpm":
             versions = load_frontend_tool_versions(repository)
             if versions:
