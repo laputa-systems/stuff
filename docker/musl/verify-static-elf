@@ -23,8 +23,7 @@ TRACE_FORBIDDEN = (
     ".rustup/",
     "/rustlib/",
     "/self-contained/",
-    "x86_64-linux-gnu",
-    "aarch64-linux-gnu",
+    "-linux-gnu/",
     "libc.so",
 )
 
