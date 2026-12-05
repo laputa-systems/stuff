@@ -7,13 +7,61 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from repomod import catalog as catalog_module
 from repomod import fix as fix_engine
-from repomod import git, github, policy
+from repomod import git, github, paths, policy
 from repomod.sync import sync_repositories
 from repomod.types import Catalog, Repository, Rule
 
 from . import common
 
 MIRRORED_FIXERS = frozenset({"audit-upgrades", "python-standard"})
+PULL_REQUEST_CAP = 8
+
+
+def pull_request_cap(value: str) -> int:
+    cap = int(value)
+    if not 1 <= cap <= PULL_REQUEST_CAP:
+        raise argparse.ArgumentTypeError(f"must be between 1 and {PULL_REQUEST_CAP}")
+    return cap
+
+
+def _require_published_policy() -> None:
+    published, unpublished = fix_engine.unpublished_policy(paths.ROOT)
+    if unpublished:
+        shown = ", ".join(unpublished[:8]) + (f" and {len(unpublished) - 8} more" if len(unpublished) > 8 else "")
+        raise policy.PolicyError(
+            f"refusing to fix: these policy and rule sources differ from {published}: {shown}; "
+            f"merge the policy change to {published} and sync this checkout before publishing fixes"
+        )
+
+
+def _publication_batch(
+    catalog: Catalog, branches: dict[str, fix_engine.FixOutcome], cap: int
+) -> tuple[frozenset[str], dict[str, str]]:
+    listed = github.repomod_pull_requests(catalog.repositories, jobs=8)
+    errors = sorted(f"{name}: {error}" for name, (_requests, error) in listed.items() if error is not None)
+    if errors:
+        reason = f"held: cannot count open repomod fix pull requests ({errors[0]}); rerun repomod fix"
+        return frozenset(), dict.fromkeys(branches, reason)
+    open_pulls = {
+        (name, request.branch) for name, (requests, _error) in listed.items() for request in requests
+    }
+    published: set[str] = set()
+    opened = 0
+    for name in sorted(branches, key=str.casefold):
+        opens = int((name, branches[name].branch) not in open_pulls)
+        if len(published) < cap and len(open_pulls) + opened + opens <= cap:
+            published.add(name)
+            opened += opens
+    held = {
+        name: (
+            f"held at the pull request cap: {len(open_pulls)} repomod fix pull requests were open and a run "
+            f"may leave at most {cap}; {outcome.branch} stays local, and the next repomod fix publishes it "
+            "once open fix pull requests merge or close"
+        )
+        for name, outcome in branches.items()
+        if name not in published
+    }
+    return frozenset(published), held
 
 
 def _mirror_first(catalog: Catalog, repositories: tuple[Repository, ...], workers: int) -> bool:
@@ -53,6 +101,7 @@ def _fix(args: argparse.Namespace) -> int:
         mirror=not args.no_mirror,
         auto_merge=not args.no_auto_merge,
         selected=bool(args.repo),
+        pull_request_cap=args.max_pull_requests,
     )
 
 
@@ -65,7 +114,11 @@ def run_fixes(
     mirror: bool,
     auto_merge: bool,
     selected: bool,
+    pull_request_cap: int = PULL_REQUEST_CAP,
 ) -> int:
+    if not 1 <= pull_request_cap <= PULL_REQUEST_CAP:
+        raise ValueError(f"the pull request cap must be between 1 and {PULL_REQUEST_CAP}")
+    _require_published_policy()
     remotes = github.remote_metadata(repositories)
     sync_targets = tuple(
         repository
@@ -195,6 +248,11 @@ def run_fixes(
         and not any(rule == "publish" for rule, _ in outcome.failures)
     }
 
+    held: dict[str, str] = {}
+    if branches:
+        published, held = _publication_batch(catalog, branches, pull_request_cap)
+        branches = {name: outcome for name, outcome in branches.items() if name in published}
+
     def push_fix(repository: Repository) -> tuple[str, str | None]:
         with git.repository_lock(catalog.root, repository.id):
             outcome = branches[str(repository.id)]
@@ -244,7 +302,11 @@ def run_fixes(
             for repository in repositories
             if str(repository.id) in branches
         }
-        push_results = []
+        push_results: list[tuple[Repository, tuple[str, str | None]]] = [
+            (repository, ("held", held[str(repository.id)]))
+            for repository in repositories
+            if str(repository.id) in held
+        ]
         try:
             for future, repository in futures.items():
                 try:
@@ -261,6 +323,9 @@ def run_fixes(
             print(f"{repository.id}: pushed; PR {message}")
         elif state == "pr-automerge-failed":
             print(f"{repository.id}: pushed; PR {message}", file=sys.stderr)
+            failed = True
+        elif state == "held":
+            print(f"{repository.id}: {message}", file=sys.stderr)
             failed = True
         elif state == "pr-failed":
             print(f"{repository.id}: pushed; PR failed: {message}", file=sys.stderr)

@@ -23,6 +23,31 @@ from repomod.github import (
 from repomod.rules import rules as all_policy_rules
 from repomod.types import Finding, Repository, Rule
 
+POLICY_SOURCES = (
+    "repomod",
+    "fleet/policy",
+    "fleet/registries.toml",
+    "fleet/upgrades.toml",
+    "fleet/dependency-roles.toml",
+)
+
+
+def unpublished_policy(root: Path) -> tuple[str, tuple[str, ...]]:
+    default = run_git(["symbolic-ref", "--short", "refs/remotes/origin/HEAD"], cwd=root, check=False)
+    if default.returncode or not default.stdout.strip().startswith("origin/"):
+        raise GitError(
+            f"cannot resolve origin/HEAD in {root}; run git -C {shlex.quote(str(root))} remote set-head origin --auto"
+        )
+    branch = default.stdout.strip().removeprefix("origin/")
+    remote_ref = f"refs/remotes/origin/{branch}"
+    run_git(["fetch", "--quiet", "--no-tags", "origin", f"+refs/heads/{branch}:{remote_ref}"], cwd=root)
+    changed = run_git(["diff", "--name-only", "-z", remote_ref, "--", *POLICY_SOURCES], cwd=root).stdout
+    untracked = run_git(
+        ["ls-files", "--others", "--exclude-standard", "-z", "--", *POLICY_SOURCES], cwd=root
+    ).stdout
+    paths = {path for path in (*changed.split("\0"), *untracked.split("\0")) if path}
+    return f"origin/{branch}", tuple(sorted(paths))
+
 
 @dataclass(slots=True)
 class FixOutcome:

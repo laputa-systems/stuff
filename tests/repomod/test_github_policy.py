@@ -844,6 +844,7 @@ def test_fix_cli_reports_failed_outcomes_as_nonzero(
     catalog = load_catalog(catalog_path, {"HOME": str(tmp_path)})
     monkeypatch.setattr("repomod.cmd.common.default_catalog", lambda: catalog)
     monkeypatch.setattr("repomod.cmd.fix.sync_repositories", lambda *_, **__: [])
+    monkeypatch.setattr("repomod.fix.unpublished_policy", lambda root: ("origin/main", ()))
     monkeypatch.setattr(
         "repomod.github.remote_metadata",
         lambda _: {
@@ -852,7 +853,9 @@ def test_fix_cli_reports_failed_outcomes_as_nonzero(
             )
         },
     )
-    args = argparse.Namespace(repo=[], tag=[], rule=[], workers=1, no_mirror=True, no_auto_merge=False)
+    args = argparse.Namespace(repo=[], tag=[], rule=[], workers=1, no_mirror=True, no_auto_merge=False,
+        max_pull_requests=8,
+    )
 
     monkeypatch.setattr(
         "repomod.fix.fix_repository",
@@ -1469,6 +1472,7 @@ def test_fix_groups_outcome_lines_by_repository(
     catalog = load_catalog(catalog_path, {"HOME": str(tmp_path)})
     monkeypatch.setattr("repomod.cmd.common.default_catalog", lambda: catalog)
     monkeypatch.setattr("repomod.cmd.fix.sync_repositories", lambda *_, **__: [])
+    monkeypatch.setattr("repomod.fix.unpublished_policy", lambda root: ("origin/main", ()))
     monkeypatch.setattr(
         "repomod.github.remote_metadata",
         lambda _: {"acme/demo": RemoteRepository("acme/demo", "main", "a" * 40, False)},
@@ -1482,7 +1486,9 @@ def test_fix_groups_outcome_lines_by_repository(
             branch="repomod/fix/abc",
         ),
     )
-    args = argparse.Namespace(repo=[], tag=[], rule=[], workers=1, push=False, no_mirror=True, no_auto_merge=False)
+    args = argparse.Namespace(repo=[], tag=[], rule=[], workers=1, push=False, no_mirror=True, no_auto_merge=False,
+        max_pull_requests=8,
+    )
 
     assert _fix(args) == 1
     captured = capsys.readouterr()
@@ -1539,8 +1545,11 @@ def test_fix_syncs_selected_repositories_before_fixing(
         },
     )
     monkeypatch.setattr("repomod.fix.fix_repository", fake_fix)
+    monkeypatch.setattr("repomod.fix.unpublished_policy", lambda root: ("origin/main", ()))
 
-    assert _fix(argparse.Namespace(repo=[], tag=[], rule=[], workers=1, no_mirror=True, no_auto_merge=False)) == 0
+    assert _fix(argparse.Namespace(repo=[], tag=[], rule=[], workers=1, no_mirror=True, no_auto_merge=False,
+        max_pull_requests=8,
+    )) == 0
     assert observed["head"] == remote_head
     assert "sync updated" in capsys.readouterr().err
 

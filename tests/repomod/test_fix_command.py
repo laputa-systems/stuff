@@ -42,6 +42,8 @@ def test_fix_publishes_only_from_unchanged_canonical_checkout(
     monkeypatch.setattr(
         command.fix_engine, "_policy_findings", lambda root, repo, extra: tuple(extra.check(root, repo))
     )
+    monkeypatch.setattr(command.fix_engine, "unpublished_policy", lambda root: ("origin/main", ()))
+    monkeypatch.setattr(command.github, "repomod_pull_requests", lambda repos, jobs: {})
     published: list[str] = []
 
     def create_pr(repo: object, branch: str, base_branch: str, *, auto_merge: bool) -> FixPullRequest:
@@ -50,7 +52,8 @@ def test_fix_publishes_only_from_unchanged_canonical_checkout(
 
     monkeypatch.setattr(command.github, "ensure_fix_pull_request", create_pr)
     args = argparse.Namespace(
-        workers=1, repo=["acme/demo"], tag=[], rule=["witness"], no_mirror=True, no_auto_merge=False
+        workers=1, repo=["acme/demo"], tag=[], rule=["witness"], no_mirror=True, no_auto_merge=False,
+        max_pull_requests=8,
     )
 
     assert command._fix(args) == int(change_during_fix)
@@ -97,6 +100,8 @@ def test_fix_forwards_the_auto_merge_hold_to_pull_request_publication(
     monkeypatch.setattr(
         command.fix_engine, "_policy_findings", lambda root, repo, extra: tuple(extra.check(root, repo))
     )
+    monkeypatch.setattr(command.fix_engine, "unpublished_policy", lambda root: ("origin/main", ()))
+    monkeypatch.setattr(command.github, "repomod_pull_requests", lambda repos, jobs: {})
     requested: list[bool] = []
 
     def create_pr(repo: object, branch: str, base_branch: str, *, auto_merge: bool) -> FixPullRequest:
@@ -106,7 +111,8 @@ def test_fix_forwards_the_auto_merge_hold_to_pull_request_publication(
 
     monkeypatch.setattr(command.github, "ensure_fix_pull_request", create_pr)
     args = argparse.Namespace(
-        workers=1, repo=["acme/demo"], tag=[], rule=["witness"], no_mirror=True, no_auto_merge=no_auto_merge
+        workers=1, repo=["acme/demo"], tag=[], rule=["witness"], no_mirror=True, no_auto_merge=no_auto_merge,
+        max_pull_requests=8,
     )
 
     assert command._fix(args) == 0
@@ -157,6 +163,7 @@ def test_an_interrupt_lets_running_fixes_finish_and_starts_no_others(
         raise KeyboardInterrupt
 
     monkeypatch.setattr(command.fix_engine, "fix_repository", fix_repository)
+    monkeypatch.setattr(command.fix_engine, "unpublished_policy", lambda root: ("origin/main", ()))
     monkeypatch.setattr(command, "as_completed", interrupted)
 
     with pytest.raises(KeyboardInterrupt):

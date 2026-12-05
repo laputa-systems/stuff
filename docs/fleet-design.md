@@ -130,8 +130,9 @@ vendored graph renderer described in [dependency dashboard](dependency-dashboard
 
 ## Repair and writes
 
-Fix requires a clean, attached canonical checkout and a local default-branch ref matching
-GitHub's observed tip. The canonical checkout may stay on another branch. Fixers run serially
+Fix requires its own policy and rule sources to match Stuff's `origin` default branch, and caps
+the repomod fix pull requests open across the catalog at 8; see [fix](fleet.md#fix). It requires a
+clean, attached canonical checkout and a local default-branch ref matching GitHub's observed tip. The canonical checkout may stay on another branch. Fixers run serially
 on a dedicated fix branch based on the local default branch, with repositories processed in
 parallel. Each fixer uses a disposable worktree and can change only its declared paths. Before a local commit,
 validation must pass, the fixer must leave no fixable findings for its rule, and it must introduce

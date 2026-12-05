@@ -99,15 +99,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: approve a disposition for each remaining fork workflow action
 
-### STUF-165 · P2 · Fleet fixer batches fan out before their policy PR merges and have no concurrency cap
-
-- **Area:** repomod · fix
-- **Where:** repomod/cmd/fix.py (_fix, push_fix); docs/fleet.md
-- **Problem:** On 2026-12-05, 66 buildlib 0.10.0 consumer fixer PRs were opened while the policy PR that approves the wheel (stuff #239) was still waiting for CI. Their CI runs starved hosted runners for about two hours and were cancelled at 16:04 UTC to unblock ctrs. Nothing stops a fix run from publishing PRs that depend on unmerged policy or limits how many PRs it opens at once, so the buildlib 0.13.0 and owned-command-selection rollouts run by hand, one --repo per fix run, with at most 8 PRs open.
-- **Recommendation:** Make `repomod fix` refuse to publish when the policy it applies is not on the default branch, and add a batch limit (default 8) that opens the next batch only after the previous batch's CI finishes. Until then, roll a fixer out one repository at a time from canonical main after its policy PR merges.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-168 · P2 · buildlib setup fails inside container jobs, so container CI cannot persist a compile cache
 
 - **Area:** Fleet CI / buildlib

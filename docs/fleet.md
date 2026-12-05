@@ -491,6 +491,20 @@ Use `--rule` to select fixers and `--repo`/`--tag` to select repositories.
 uv run repomod fix --rule audit-upgrades
 ```
 
+Fix refuses to start when the policy or rule it would apply is not on the Stuff checkout's
+`origin` default branch: it fetches that branch and compares `repomod/`, `fleet/policy/`,
+`fleet/registries.toml`, `fleet/upgrades.toml` and `fleet/dependency-roles.toml` with the
+working tree, and names every file that differs. Merge the policy pull request and sync before
+rolling it out, so consumer pull requests never test policy that main does not have.
+
+A run leaves at most 8 repomod fix pull requests open across the catalog, counting the ones already
+open, so one rollout cannot queue CI in every repository at once. `--max-pull-requests N` lowers
+the cap; it cannot raise it. Branches past the cap stay local, each repository reports
+`held at the pull request cap`, and the run exits 1. To roll a fix out to more repositories,
+merge or close the open fix pull requests (`repomod merge` merges green ones) and rerun the same
+`repomod fix` command: it publishes the held branches in repository name order until the cap
+is reached again. Repeat until the run exits 0.
+
 See [policy development](policy-development.md) for rule behavior. Report problems in the
 [repomod issue tracker](https://github.com/joshuarli/repomod/issues).
 
