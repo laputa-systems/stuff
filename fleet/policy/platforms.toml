@@ -119,3 +119,98 @@ paths = ["sources/pi-devin-local/**"]
 repository = "laputa-systems/manganese"
 reason = "vendor/ holds fork snapshots (wayland-rs and others) as their repositories ship them, including per-crate LICENSE symlinks. skip_components already skips their content; this extends the skip to the committed-tree check."
 paths = ["vendor/**"]
+
+[[exempt]]
+repository = "joshuarli/bctl"
+reason = "Freestanding bare-metal target specifications for the Hydrogen kernel; they name the kernel's own targets, not a host platform."
+paths = ["kernel/rust/*-hydrogen.json"]
+
+[[exempt]]
+repository = "joshuarli/bctl"
+reason = "Debian multiarch host library paths in the Nanos fork's platform test-libs lists, as upstream Nanos ships them."
+paths = ["kernel/nanos/platform/*/test-libs"]
+
+[[exempt]]
+repository = "joshuarli/bctl"
+reason = "Recorded benchmark output, kept verbatim as evidence."
+paths = ["tests/bench/results/**"]
+
+[[exempt]]
+repository = "joshuarli/crabc"
+reason = "Miri allocator compatibility evidence: Miri runs against the x86_64-unknown-linux-gnu build host, so the recorded engine profile and its test name that target."
+paths = ["compat/allocator/m3-local-engine-x86_64-v3.5.0.json", "compat/allocator/tests/test_x86_64_m3_local_engine.py"]
+
+[[exempt]]
+repository = "joshuarli/obscura"
+reason = "Android arm64 app; the Android NDK names its target aarch64-linux-android."
+paths = ["androidApp/**"]
+
+[[exempt]]
+repository = "joshuarli/usr"
+reason = "Generated from the platform standard: the manifest carries the standard's trigger patterns, which name excluded platforms by design."
+paths = ["tools/standards/hook-manifest.json"]
+
+[[exempt]]
+repository = "joshuarli/usr"
+reason = "Sample texts that exercise the platform standard's triggers, so they name excluded platforms on purpose."
+paths = ["tools/standards/test_native.py"]
+
+[[exempt]]
+repository = "laputa-systems/buildlib"
+reason = "Recorded benchmark provenance, kept verbatim as evidence."
+paths = ["benchmarks/results/*/provenance.json"]
+
+[[exempt]]
+repository = "laputa-systems/chromium-build"
+reason = "Build-only glibc sysroot for Chromium's prebuilt host tools; the product is musl."
+paths = ["Dockerfile", "scripts/rust-host-linker"]
+
+[[exempt]]
+repository = "laputa-systems/chromium-build"
+reason = "The test proves that source verification refuses a glibc Rust triple."
+paths = ["tests/test_verify_source.py"]
+
+[[exempt]]
+repository = "laputa-systems/manganese"
+reason = "Build-only glibc sysroot for the oracle's prebuilt Chromium host tools, as in chromium-build; oracle/build is hash-frozen and the product is musl."
+paths = ["oracle/build/**", "oracle/harness/numerics/host-linker"]
+
+[[exempt]]
+repository = "laputa-systems/llvm-prebuilt-musl"
+reason = "The validation asserts that Clang refuses riscv64, an excluded backend."
+paths = ["scripts/validate.sh"]
+
+[[exempt]]
+repository = "laputa-systems/zig-build"
+reason = "riscv64 is the fixture for the excluded-backend diagnostic."
+paths = ["tests/llvm-backends.sh"]
+
+[[exempt]]
+repository = "laputa-systems/python-build"
+reason = "Recorded benchmark baselines, kept verbatim as evidence."
+paths = ["benchmarks/baselines/**"]
+
+[[exempt]]
+repository = "laputa-systems/python-build"
+reason = "The documented glibc build host (native Ubuntu 24.04) for the Rust CPython production toolchain and its benchmarks. Reassess when that lane and bench.py move to the musl container."
+paths = ["rust-cpython/lane_linux.py", "benchmarks/bench.py"]
+
+[[exempt]]
+repository = "laputa-systems/python-build"
+reason = "Serc 0.1.11 source files that the Rust CPython lane overlays onto its pinned Serc archive (astral-experiments/serc bc563167). The flagged platform code is upstream Serc's, kept so each file stays a minimal edit of upstream."
+paths = ["rust-cpython/serc-overlay/crates/serc/src/config.rs", "rust-cpython/serc-overlay/crates/serc/scripts/generate_cpython_bootstrap.py"]
+
+[[exempt]]
+repository = "joshuarli/big-pile-of-zig"
+reason = "Byte-exact donor snapshots kept as their source repositories ship them, so their platform code is the donors'."
+paths = ["libs/compress/donor/aegis/**", "libs/process/donor/**", "libs/rootfs/donor/**", "libs/trust/donor/**", "libs/regex/deps/**"]
+
+[[exempt]]
+repository = "joshuarli/big-pile-of-zig"
+reason = "Libraries and files tracked from Baskingspot upstream; trimming them would break clean resyncs."
+paths = ["libs/fastmem/**", "libs/testingx/**", "libs/utf/build.zig", "libs/utf/justfile", "libs/compress/justfile", "libs/encoding/justfile", "libs/image/justfile", "tools/ziglint/justfile", "support/gh-actions/.github/workflows/release.yml"]
+
+[[exempt]]
+repository = "joshuarli/kache"
+reason = "Recorded run evidence, kept verbatim."
+paths = ["campaigns/cpp/reports/**"]
