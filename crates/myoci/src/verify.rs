@@ -11,6 +11,9 @@ pub struct VerifySummary {
     pub repositories: usize,
     pub manifests: usize,
     pub blobs: usize,
+    /// Blobs the state lists whose bytes it does not hold, declared held in
+    /// the registry's blob store; these are not hashed here.
+    pub remote_blobs: usize,
     pub referrers: usize,
 }
 
@@ -137,8 +140,10 @@ pub(crate) fn verify_state_locked(state: &State) -> Result<VerifySummary> {
     }
     let mut referenced: Vec<&Digest> = referenced_blobs.iter().collect();
     referenced.sort_unstable();
+    let mut remote_blobs = 0;
     for digest in referenced {
         if state.is_remote_only(digest) {
+            remote_blobs += 1;
             continue;
         }
         let path = state.blob_path(digest);
@@ -153,6 +158,7 @@ pub(crate) fn verify_state_locked(state: &State) -> Result<VerifySummary> {
         repositories: repositories.len(),
         manifests: manifest_count,
         blobs: referenced_blobs.len(),
+        remote_blobs,
         referrers: referrer_count,
     })
 }

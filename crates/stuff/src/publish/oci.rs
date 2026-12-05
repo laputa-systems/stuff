@@ -261,6 +261,9 @@ fn sync_live_state(
     let fresh_state =
         myoci::state::State::new(fresh_dir.clone()).with_remote_blobs(remote_blobs.clone());
     myoci::publish::adopt(&fresh_state, &paths.site_dir).map_err(map_myoci_error)?;
+    // Persist the declaration with the state so `myoci verify` of this state
+    // accounts for the blobs it lists without their bytes.
+    fresh_state.persist_remote_blobs().map_err(map_myoci_error)?;
     if paths.state_dir.exists() {
         swap_state_aside(&paths.state_dir, &stale_dir)?;
     }
