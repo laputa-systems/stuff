@@ -42,6 +42,11 @@ impl CargoUrls {
         format!("{}/blobs/{checksum}.crate", self.download_base_url.trim_end_matches('/'))
     }
 
+    /// The sparse index URL Cargo users configure for the crates published to this registry.
+    pub fn native_index_url(&self) -> String {
+        format!("sparse+{}/current/registry/", self.public_base_url.trim_end_matches('/'))
+    }
+
     fn dl_template(&self) -> String {
         self.blob_url("{sha256-checksum}")
     }
