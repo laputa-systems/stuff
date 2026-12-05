@@ -262,7 +262,10 @@ same commit to measure a warm job.
 
 `owned-command-selection` reports a hosted job that invokes a declared owned command before
 an unconditional pinned `buildlib/setup` step selects the producer release from a repository lock.
-It checks literal command starts on shell lines. Commands inside scripts, evaluated shell syntax,
+It checks literal command starts on shell lines; `meson` and `ninja` resolve to the `gluon` pin. Commands
+of a producer that installs dev-host launchers from `bin` directories (usr's `sh`, `bash` and
+`docker` shims) are not checked, because a hosted runner runs its own commands of those names and
+buildlib cannot lock the launchers. Commands inside scripts, evaluated shell syntax,
 and container jobs still need runtime canaries. The rule reports warnings while coverage grows.
 
 Catalog-backed fixes preserve action subpaths, refuse major changes and downgrades, and do not
@@ -565,7 +568,10 @@ trims the fleet, so `repomod lint` stays green; `--strict` makes them fail. Each
 names its category: `target` (an excluded target triple or platform pair), `runner` (an excluded
 hosted runner), `code` (a conditional or file for an excluded platform), `dependency` (a manifest
 conditional for one), `resolution` (uv or pnpm resolving for every platform) and `tree` (a committed
-symlink, case collision or exfat-invalid name). Target spellings are judged by architecture, OS and
+symlink, case collision or exfat-invalid name). A file name counts as platform code when it names
+`win32`, `win64`, a BSD, Android or iOS; `windows` is also an ordinary word (time windows, tmux
+windows), so a name holding it counts only under Go's `_windows.go` constraint or beside a sibling
+that swaps it for `unix`, `linux`, `macos`, `darwin`, `posix` or `apple`. Target spellings are judged by architecture, OS and
 ABI, so Rust, Zig, Clang and Debian forms agree; a Linux spelling without an ABI is too vague to
 judge and is skipped. Cargo lockfiles are not read, because Cargo resolves every target. Repositories
 tagged `fork` are skipped unless they are also `fork-diverged`.
