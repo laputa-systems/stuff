@@ -20,23 +20,21 @@ import tempfile
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from typing import Any
 
 from repomod import fs_index
+from repomod.rules.registry_sources import registry_policy_applies
 from repomod.rules.workspace import is_workspace_excluded, workspace_excluded
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
 
 _RULE_ID = "laputa-rustix"
 _FORK = "laputa-rustix"
 _MYCRATES_INDEX = "sparse+https://crates.17166969.xyz/current/registry/"
-_MYCRATES_ALIAS = (
-    '[source.crates-io]\n'
-    'replace-with = "stuff"\n'
-    '\n'
-    '[source.stuff]\n'
-    'registry = "sparse+https://crates.17166969.xyz/current/crates-io/"\n'
-    '\n'
-    f'[registries.mycrates]\nindex = "{_MYCRATES_INDEX}"\n'
-)
+_MIRROR_SOURCE = "stuff"
+_MIRROR_REGISTRY = "sparse+https://crates.17166969.xyz/current/crates-io/"
+_CRATES_IO_BLOCK = f'[source.crates-io]\nreplace-with = "{_MIRROR_SOURCE}"\n'
+_MIRROR_BLOCK = f'[source.{_MIRROR_SOURCE}]\nregistry = "{_MIRROR_REGISTRY}"\n'
+_MYCRATES_BLOCK = f'[registries.mycrates]\nindex = "{_MYCRATES_INDEX}"\n'
 _PRUNED_DIRECTORIES = frozenset({".git", ".work", ".venv", "node_modules", "target"})
 _SKIPPED_PARTS = frozenset({"fixtures", "testdata", "snapshots", "golden", "third_party", "vendor"})
 _ALLOWED_PATHS = (
@@ -309,29 +307,98 @@ def _lock_directories(work: Path, manifests: list[str]) -> list[str]:
     return sorted(directories)
 
 
-def _ensure_alias(root: Path, plan: dict[str, str]) -> None:
-    config = root / ".cargo" / "config.toml"
-    if config.is_symlink():
-        raise RuntimeError(f"{config} is a symlink; the `mycrates` alias cannot be ensured")
-    if not config.is_file():
-        plan[".cargo/config.toml"] = _MYCRATES_ALIAS
-        return
-    source = config.read_text(encoding="utf-8")
+def _table(document: dict[str, Any], key: str, config: Path) -> dict[str, Any]:
+    value = document.get(key, {})
+    if not isinstance(value, dict):
+        raise RuntimeError(f"{config} defines `{key}` as a value, not a table")
+    return value
+
+
+def _contains(composed: Any, original: Any) -> bool:
+    if isinstance(original, dict):
+        return isinstance(composed, dict) and all(
+            key in composed and _contains(composed[key], value) for key, value in original.items()
+        )
+    return bool(composed == original)
+
+
+def _missing_blocks(document: dict[str, Any], config: Path, replace_crates_io: bool) -> list[str]:
+    """Return the tables the configuration lacks, leaving every table it defines alone.
+
+    A configuration with the approved `registries.mycrates` needs nothing. Otherwise the
+    alias is added. An existing `source.crates-io` is the repository's registry policy and
+    is kept as it is, whatever it replaces crates.io with. A configuration without one also
+    gains the replacement with the approved mirror, reusing an approved `source.stuff`, when
+    the fleet registry policy applies to the repository (`replace_crates_io`); a fork keeps
+    resolving crates.io from upstream.
+    """
+    mycrates = _table(document, "registries", config).get("mycrates")
+    if mycrates is not None:
+        if not isinstance(mycrates, dict) or mycrates.get("index") != _MYCRATES_INDEX:
+            index = mycrates.get("index") if isinstance(mycrates, dict) else mycrates
+            raise RuntimeError(
+                f"{config} defines `registries.mycrates` with index {index!r}; expected {_MYCRATES_INDEX!r}"
+            )
+        return []
+    blocks: list[str] = []
+    sources = _table(document, "source", config)
+    if replace_crates_io and "crates-io" not in sources:
+        blocks.append(_CRATES_IO_BLOCK)
+        mirror = sources.get(_MIRROR_SOURCE)
+        if mirror is None:
+            blocks.append(_MIRROR_BLOCK)
+        elif not isinstance(mirror, dict) or mirror.get("registry") != _MIRROR_REGISTRY:
+            raise RuntimeError(
+                f"{config} defines `source.{_MIRROR_SOURCE}` as {mirror!r} and no "
+                f"`source.crates-io`; expected registry {_MIRROR_REGISTRY!r}"
+            )
+    blocks.append(_MYCRATES_BLOCK)
+    return blocks
+
+
+def _compose_config(source: str, config: Path, replace_crates_io: bool) -> str | None:
+    """Compose the `mycrates` alias into an existing Cargo configuration.
+
+    Returns None when nothing is missing. The result must parse and must keep every
+    key and value of the original configuration.
+    """
     try:
         document = tomllib.loads(source)
     except tomllib.TOMLDecodeError as error:
         raise RuntimeError(f"{config} is invalid TOML: {error}") from error
-    registries = document.get("registries")
-    mycrates = registries.get("mycrates") if isinstance(registries, dict) else None
-    if isinstance(mycrates, dict) and mycrates.get("index") == _MYCRATES_INDEX:
-        return
-    if isinstance(mycrates, dict):
+    blocks = _missing_blocks(document, config, replace_crates_io)
+    if not blocks:
+        return None
+    if not source.strip():
+        composed = "\n".join(blocks)
+    else:
+        prefix = source if source.endswith("\n") else source + "\n"
+        composed = prefix + "\n" + "\n".join(blocks)
+    try:
+        result = tomllib.loads(composed)
+    except tomllib.TOMLDecodeError as error:
         raise RuntimeError(
-            f"{config} defines `registries.mycrates` with index {mycrates.get('index')!r}; "
-            f"expected {_MYCRATES_INDEX!r}"
+            f"{config} cannot take the `mycrates` alias as appended tables ({error}); edit it manually"
+        ) from error
+    if not _contains(result, document) or _missing_blocks(result, config, replace_crates_io):
+        raise RuntimeError(f"{config} cannot take the `mycrates` alias without changing its existing keys")
+    return composed
+
+
+def _ensure_alias(root: Path, repository: Repository, plan: dict[str, str]) -> None:
+    legacy = root / ".cargo" / "config"
+    if legacy.exists() or legacy.is_symlink():
+        raise RuntimeError(
+            f"{legacy} uses the legacy name, which Cargo reads instead of .cargo/config.toml; "
+            "rename it to .cargo/config.toml before adding the `mycrates` alias"
         )
-    prefix = source if source.endswith("\n") else source + "\n"
-    plan[".cargo/config.toml"] = prefix + "\n" + _MYCRATES_ALIAS
+    config = root / ".cargo" / "config.toml"
+    if config.is_symlink():
+        raise RuntimeError(f"{config} is a symlink; the `mycrates` alias cannot be ensured")
+    source = config.read_text(encoding="utf-8") if config.is_file() else ""
+    composed = _compose_config(source, config, registry_policy_applies(repository))
+    if composed is not None:
+        plan[".cargo/config.toml"] = composed
 
 
 def _refresh_locks(root: Path, manifests: list[str], plan: dict[str, str]) -> None:
@@ -378,7 +445,7 @@ def laputa_rustix_plan(root: Path, repository: Repository) -> dict[str, str]:
         plan[finding.file] = _rewrite((root / finding.file).read_text(encoding="utf-8"))
     manifests = [name for name in plan if name.endswith("Cargo.toml")]
     if manifests:
-        _ensure_alias(root, plan)
+        _ensure_alias(root, repository, plan)
         _refresh_locks(root, manifests, plan)
     return plan
 

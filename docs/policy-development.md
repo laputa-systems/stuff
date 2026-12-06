@@ -858,7 +858,14 @@ Windows support removed, over the crates.io `rustix` crate. It reports a direct
 dependency on `rustix` in tracked `Cargo.toml` files and rewrites its version requirement into
 an inline table carrying `package = "laputa-rustix", registry = "mycrates"` plus the version.
 The dependency key stays the same so `rustix::` paths in dependent code remain unchanged, but
-the manifest gains a `mycrates` registry source. Dependencies that rename a different package, that point
+the manifest gains a `mycrates` registry source. The fixer composes the `[registries.mycrates]`
+alias into the root `.cargo/config.toml` and keeps every table the file already has: an existing
+`[source.crates-io]` stays as the repository wrote it, whatever it replaces crates.io with. Only a
+configuration without `[source.crates-io]` also gains the replacement with the approved `stuff`
+mirror, reusing an approved `[source.stuff]`, and only in a repository the registry policy covers;
+a fork keeps resolving crates.io upstream. The fixer fails instead of writing a configuration that
+does not parse or that changes an existing key, when `[source.stuff]` points elsewhere, and when
+the repository uses the legacy `.cargo/config`, which Cargo reads instead of `config.toml`. Dependencies that rename a different package, that point
 at a `path` or `git` source, and fixtures, snapshots, vendored trees, and the
 `workspace.exclude` subtrees are left alone, as is anything that already resolves to
 `laputa-rustix`. The fixer rewrites the manifest and refreshes each affected
