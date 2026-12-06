@@ -32,10 +32,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/buildlib
-          ref: 93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
+          ref: 33193d4e6de02cd035fd4f8aff99b87e2f82eb86 # v0.14.0
           path: .work/buildlib-source
           persist-credentials: false
-      - uses: laputa-systems/buildlib/setup@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
+      - uses: laputa-systems/buildlib/setup@33193d4e6de02cd035fd4f8aff99b87e2f82eb86 # v0.14.0
         with:
           tools: cpython kache
           lock: .github/tools.lock.json
@@ -44,7 +44,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/.work/buildlib-source/src
         run: python3 scripts/owned-tools.py prove cpython kache --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
+        uses: laputa-systems/buildlib/kache-restore@33193d4e6de02cd035fd4f8aff99b87e2f82eb86 # v0.14.0
         with:
           target: native-lint
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
@@ -57,7 +57,7 @@ jobs:
           install: false
       - name: lint
         run: make lint
-      - uses: laputa-systems/buildlib/kache-save@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
+      - uses: laputa-systems/buildlib/kache-save@33193d4e6de02cd035fd4f8aff99b87e2f82eb86 # v0.14.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
