@@ -129,9 +129,9 @@ options = ["-n hw.ncpu"]
 use = "getconf _NPROCESSORS_ONLN"
 
 [exempt."joshuarli/shck"]
-reason = "crates/shuck-benchmark/resources/files/ is a corpus of third-party shell scripts that the linter benchmarks parse, not shell the repository runs. bootstrap/buildlib-run is the vendored buildlib shim: its shasum fallback verifies downloads on stock macOS, which ships shasum but not sha256sum, before any toolchain exists, and buildlib's own bootstrap tests cover both hash tools."
-reassess = "If the benchmark corpus is replaced by scripts the repository executes, or when the portability standard names one hasher present on all supported hosts before a toolchain exists."
-paths = ["crates/shuck-benchmark/resources/files/*", "bootstrap/buildlib-run"]
+reason = "crates/shuck-benchmark/resources/files/ is a corpus of third-party shell scripts that the linter benchmarks parse, not shell the repository runs."
+reassess = "If the benchmark corpus is replaced by scripts the repository executes."
+paths = ["crates/shuck-benchmark/resources/files/*"]
 
 [exempt."joshuarli/gh"]
 reason = "Effectively upstream fork whose inherited build must stay unchanged: the non-portable shell is upstream's, and rewriting it would widen the fork's diff without a fleet consumer."
@@ -165,33 +165,3 @@ reassess = "When the fork's own changes add shell, or upstream adopts the portab
 reason = "tests/bench/results/ and tests/qualification/results/ are dated evidence records: each keeps the exact scripts that produced its recorded results, so rewriting them would change the record rather than shell the repository runs. kernel/nanos/ is the merged upstream Nanos kernel tree, whose release and formatting scripts stay as upstream ships them."
 reassess = "If a recorded script is promoted into a maintained harness, or bctl takes ownership of the Nanos release scripts."
 paths = ["tests/bench/results/*", "tests/qualification/results/*", "kernel/nanos/*"]
-
-[exempt."joshuarli/play"]
-reason = "bootstrap/buildlib-run is the vendored buildlib shim: its shasum fallback verifies downloads on stock macOS, which ships shasum but not sha256sum, before any toolchain exists, and buildlib's own bootstrap tests cover both hash tools."
-reassess = "When the portability standard names one hasher present on all supported hosts before a toolchain exists, or buildlib changes hash tools."
-paths = ["bootstrap/buildlib-run"]
-
-[exempt."laputa-systems/node-build"]
-reason = "bootstrap/buildlib-run is the vendored buildlib shim: its shasum fallback verifies downloads on stock macOS, which ships shasum but not sha256sum, before any toolchain exists, and buildlib's own bootstrap tests cover both hash tools."
-reassess = "When the portability standard names one hasher present on all supported hosts before a toolchain exists, or buildlib changes hash tools."
-paths = ["bootstrap/buildlib-run"]
-
-[exempt."laputa-systems/cmake-build"]
-reason = "bootstrap/buildlib-run is the vendored buildlib shim: its shasum fallback verifies downloads on stock macOS, which ships shasum but not sha256sum, before any toolchain exists, and buildlib's own bootstrap tests cover both hash tools."
-reassess = "When the portability standard names one hasher present on all supported hosts before a toolchain exists, or buildlib changes hash tools."
-paths = ["bootstrap/buildlib-run"]
-
-[exempt."laputa-systems/ffmpeg-build"]
-reason = "bootstrap/buildlib-run is the vendored buildlib shim: its shasum fallback verifies downloads on stock macOS, which ships shasum but not sha256sum, before any toolchain exists, and buildlib's own bootstrap tests cover both hash tools."
-reassess = "When the portability standard names one hasher present on all supported hosts before a toolchain exists, or buildlib changes hash tools."
-paths = ["bootstrap/buildlib-run"]
-
-[exempt."laputa-systems/zig-build"]
-reason = "bootstrap/buildlib-run is the vendored buildlib shim: its shasum fallback verifies downloads on stock macOS, which ships shasum but not sha256sum, before any toolchain exists, and buildlib's own bootstrap tests cover both hash tools."
-reassess = "When the portability standard names one hasher present on all supported hosts before a toolchain exists, or buildlib changes hash tools."
-paths = ["bootstrap/buildlib-run"]
-
-[exempt."laputa-systems/stuff"]
-reason = "fleet/policy/buildlib-bootstrap/buildlib-run is the released buildlib bootstrap shim and docker/owned-tools/bootstrap/buildlib-run its byte-identical copy in the owned-tools image: the shasum fallback verifies downloads on stock macOS, which ships shasum but not sha256sum, before any toolchain exists, and buildlib's own bootstrap tests cover both hash tools."
-reassess = "When the portability standard names one hasher present on all supported hosts before a toolchain exists, or buildlib changes hash tools."
-paths = ["fleet/policy/buildlib-bootstrap/buildlib-run", "docker/owned-tools/bootstrap/buildlib-run"]
