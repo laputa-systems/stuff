@@ -53,6 +53,7 @@ TOOLS_LOCK_TOOLS = frozenset({
     "zig",
     "kache",
     "kache-engine",
+    "shuck",
 })
 
 

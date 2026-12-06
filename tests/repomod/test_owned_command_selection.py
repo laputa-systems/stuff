@@ -70,6 +70,21 @@ def test_meson_and_ninja_are_selected_by_the_gluon_pin(tmp_path: Path) -> None:
     ]
 
 
+def test_shellcheck_is_selected_by_the_shuck_pin(tmp_path: Path) -> None:
+    steps = "      - run: shellcheck scripts/*.sh\n"
+    setup = _SETUP.replace("tools: git llvm cpython", "tools: shuck")
+    path = tmp_path / ".github" / "tools.lock.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"schema": 1, "tools": {"shuck": _load_policy()["shuck"]}}), encoding="utf-8")
+
+    assert _findings(tmp_path, setup + steps) == []
+    findings = _findings(tmp_path, steps + setup)
+    assert [finding.message for finding in findings] == [
+        "job 'verify' runs shellcheck before buildlib/setup selects the approved release from joshuarli/shck; "
+        "manual: the job's buildlib/setup step runs after the command; move it by hand",
+    ]
+
+
 def test_host_launchers_from_usr_are_not_hosted_runner_commands(tmp_path: Path) -> None:
     steps = "      - run: |\n          sh -c true\n          bash -c true\n          docker version\n"
 
@@ -224,16 +239,27 @@ def test_job_that_already_selects_the_tool_is_left_alone(tmp_path: Path) -> None
 
 def test_tool_with_no_approved_pin_stays_manual(tmp_path: Path) -> None:
     job = "jobs:\n  lint:\n    runs-on: ubuntu-26.04\n    steps:\n"
-    workflow = _PR + job + _CHECKOUT + "      - run: shellcheck x.sh\n"
+    workflow = _PR + job + _CHECKOUT + "      - run: gh pr list\n"
     _write(tmp_path, {".github/workflows/ci.yml": workflow})
 
     findings = _rule().check(tmp_path, _REPOSITORY)
     assert [(finding.message, finding.fixable) for finding in findings] == [(
-        "job 'lint' runs shellcheck with no approved buildlib pin for joshuarli/shck; "
-        "manual: buildlib has no shellcheck tool; add one and approve a joshuarli/shck release first",
+        "job 'lint' runs gh with no approved buildlib pin for joshuarli/gh; "
+        "manual: buildlib has no gh tool; add one and approve a joshuarli/gh release first",
         False,
     )]
     assert _plan(tmp_path) == {}
+
+
+def test_shellcheck_is_fixed_with_the_approved_shuck_release(tmp_path: Path) -> None:
+    job = "jobs:\n  lint:\n    runs-on: ubuntu-26.04\n    steps:\n"
+    workflow = _PR + job + _CHECKOUT + "      - run: shellcheck x.sh\n"
+    _write(tmp_path, {".github/workflows/ci.yml": workflow})
+
+    assert [finding.fixable for finding in _rule().check(tmp_path, _REPOSITORY)] == [True]
+    plan = _plan(tmp_path)
+    assert json.loads(plan[".github/tools.lock.json"])["tools"] == {"shuck": _load_policy()["shuck"]}
+    assert "          tools: shuck\n" in plan[".github/workflows/ci.yml"]
 
 
 @pytest.mark.parametrize(("change", "reason"), [

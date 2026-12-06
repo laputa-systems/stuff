@@ -278,7 +278,7 @@ earlier, it appends the tools to its `tools` input. It bumps the workflow's setu
 approved buildlib release, and `python3` selects the owned `cpython`. The fixer edits text in
 place and refuses a rewrite whose parsed workflow differs from the intended change. A finding
 stays manual, and says why after `manual:`, when the fix PR could not prove the change or the
-edit is not mechanical: no approved release or buildlib tool (`gh`, `shellcheck`), a workflow
+edit is not mechanical: no approved release or buildlib tool (`gh`), a workflow
 that does not run on `pull_request` or whose path filters skip the changed files (release and
 dispatch-only workflows), a conditional job, a `runs-on` that is not one literal
 `ubuntu-26.04`, `ubuntu-26.04-arm` or `xcode-27` runner with an asset for every tool, no
