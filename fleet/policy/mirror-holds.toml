@@ -1,19 +1,4 @@
 [[pypi]]
-name = "onnxruntime"
-version = "1.32.0"
-reason = "PyPI has no sdist and no cp315 wheel for any target, so neither stuff nor the python-build wheel lane can build it. Its only consumer is tf's campaign/comparators/omlx (through magika, through markitdown), a macOS-only benchmark comparator locked for CPython 3.13 from upstream PyPI, which the cp315 mirror cannot serve. Reassess when onnxruntime publishes cp315 wheels or an sdist, or drop the hold when the comparator leaves tf or moves to CPython 3.15 (STUF-153)"
-
-[[pypi]]
-name = "magika"
-version = "1.0.3"
-reason = "its py3-none-any wheel requires onnxruntime>=1.24.1 on Python 3.14 and later, which is held, so it cannot install on the fleet's CPython 3.15. Its only consumer is markitdown in tf's campaign/comparators/omlx, a macOS-only benchmark comparator locked for CPython 3.13 from upstream PyPI. Reassess with onnxruntime, or drop the hold when the comparator leaves tf (STUF-153)"
-
-[[pypi]]
-name = "markitdown"
-version = "0.1.9"
-reason = "declares Requires-Python <3.15, as does 0.1.10, so no wheel installs on the fleet's CPython 3.15. Its only consumer is tf's campaign/comparators/omlx, a macOS-only benchmark comparator locked for CPython 3.13 from upstream PyPI, whose pinned upstream omlx requires markitdown[docx,pdf,pptx], so the fleet cannot drop it. Reassess when a markitdown release admits 3.15, or drop the hold when the comparator leaves tf (STUF-153)"
-
-[[pypi]]
 name = "rooster"
 version = "0.1.1"
 reason = "its upstream wheel records RECORD digests as hex instead of the urlsafe base64 the wheel spec requires, so stuff rejects it as invalid; the file contents match their hex digests; reassess when a release repairs the wheel or the fleet locks 0.2.0 (STUF-153)"

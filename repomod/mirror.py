@@ -21,6 +21,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
+from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
 from ruamel.yaml import YAML
@@ -47,6 +48,9 @@ _PRUNED = frozenset({".git", ".work", ".venv", "node_modules", "target", "__pyca
 _LISTED_UNVERIFIED = 5
 _SERVED_TIMEOUT_SECONDS = 300.0
 _SERVED_POLL_SECONDS = 15.0
+_FLEET_PYTHON = "3.15"
+# Patch releases a requires-python bound may need before it admits the fleet's minor release.
+_FLEET_PYTHON_PATCHES = tuple(Version(f"{_FLEET_PYTHON}.{patch}") for patch in range(100))
 
 type Runner = Callable[[Sequence[str]], subprocess.CompletedProcess[str]]
 type Served = Mapping[Ecosystem, Mapping[str, frozenset[str]]]
@@ -74,12 +78,22 @@ class Lockfile:
     unverified: tuple[Package, ...] = ()
 
 
+@dataclass(frozen=True, slots=True, order=True)
+class SkippedLockfile:
+    """A uv.lock whose requires-python excludes the fleet's CPython, so nothing it locks is mirrored."""
+
+    repository: str
+    path: str
+    requires_python: str
+
+
 @dataclass(slots=True)
 class Plan:
     lockfiles: list[Lockfile] = field(default_factory=list)
     missing: set[Package] = field(default_factory=set)
     held: dict[Package, str] = field(default_factory=dict)
     failures: list[str] = field(default_factory=list)
+    skipped: list[SkippedLockfile] = field(default_factory=list)
 
     def lockfiles_for(self, ecosystem: Ecosystem) -> list[Lockfile]:
         return [
@@ -170,6 +184,29 @@ def parse_uv_lock(text: str) -> frozenset[Package]:
         if isinstance(name, str) and isinstance(version, str) and isinstance(source, dict) and "registry" in source:
             found.add(Package(Ecosystem.PYPI, canonicalize_name(name), version))
     return frozenset(found)
+
+
+def uv_lock_requires_python(text: str) -> str | None:
+    """The top-level requires-python of a uv.lock, or None when the lock records none.
+
+    Raises ValueError when it is not a valid PEP 440 specifier set.
+    """
+    value = tomllib.loads(text).get("requires-python")
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError(f"requires-python must be a string, not {type(value).__name__}")
+    try:
+        SpecifierSet(value)
+    except InvalidSpecifier as error:
+        raise ValueError(f"requires-python {value!r} is not a valid specifier set: {error}") from error
+    return value
+
+
+def admits_fleet_python(requires_python: str) -> bool:
+    """Whether the specifier set admits some CPython 3.15 release, the fleet's Python floor."""
+    specifiers = SpecifierSet(requires_python)
+    return any(specifiers.contains(version, prereleases=True) for version in _FLEET_PYTHON_PATCHES)
 
 
 def _npm_targeted(os: object, cpu: object) -> bool:
@@ -405,17 +442,19 @@ def _pnpm_exe_lockfile(version: str, scratch: Path) -> Lockfile:
 
 def _repository_lockfiles(
     catalog: Catalog, repository: Repository, policy: RegistryPolicy, scratch: Path
-) -> tuple[list[Lockfile], str | None, set[str]]:
-    """Return the lockfiles to mirror, why the upstream relock failed if it did, and the pinned pnpm releases.
+) -> tuple[list[Lockfile], str | None, set[str], set[SkippedLockfile]]:
+    """Return the lockfiles to mirror, why the upstream relock failed if it did, the pinned pnpm releases,
+    and the uv.lock files left out because their requires-python excludes the fleet's CPython.
 
-    A failed relock still mirrors the current lockfiles.
+    A failed relock still mirrors the current lockfiles. A uv.lock whose requires-python is not a
+    valid specifier set fails the repository rather than being skipped.
     """
     root = catalog_module.repository_path(catalog, repository)
     if not root.is_dir():
         raise RuntimeError("checkout is missing; run repomod sync")
     ecosystems = _mirrored_ecosystems(root, repository, policy)
     if not ecosystems:
-        return [], None, set()
+        return [], None, set(), set()
     pinned = _pinned_pnpm_versions(root, ecosystems)
     trees = [root]
     work = scratch / f"{repository.id.owner}-{repository.id.name}" / "sandbox" / root.name
@@ -426,14 +465,24 @@ def _repository_lockfiles(
     except Exception as error:
         relock_error = f"upstream relock failed: {error}"
     lockfiles = []
+    skipped = set()
     for tree in trees:
         for path in _lockfiles_in(tree, ecosystems):
             project = _project_id(repository, tree, path)
             if path.name == "Cargo.lock":
                 lockfiles.append(_cargo_lockfile(path, project, scratch))
-            else:
-                lockfiles.append(Lockfile(_LOCKFILE_ECOSYSTEM[path.name], project, path, _parse_lockfile(path, policy)))
-    return lockfiles, relock_error, pinned
+                continue
+            if path.name == "uv.lock":
+                relative = path.relative_to(tree).as_posix()
+                try:
+                    requires_python = uv_lock_requires_python(path.read_text(encoding="utf-8"))
+                except ValueError as error:
+                    raise ValueError(f"{relative}: {error}") from error
+                if requires_python is not None and not admits_fleet_python(requires_python):
+                    skipped.add(SkippedLockfile(str(repository.id), relative, requires_python))
+                    continue
+            lockfiles.append(Lockfile(_LOCKFILE_ECOSYSTEM[path.name], project, path, _parse_lockfile(path, policy)))
+    return lockfiles, relock_error, pinned, skipped
 
 
 def plan(
@@ -456,11 +505,12 @@ def plan(
         for future in as_completed(futures):
             repository = futures[future]
             try:
-                lockfiles, relock_error, pinned = future.result()
+                lockfiles, relock_error, pinned, skipped = future.result()
             except Exception as error:
                 result.failures.append(f"{repository.id}: {error}")
                 continue
             result.lockfiles.extend(lockfiles)
+            result.skipped.extend(skipped)
             for version in pinned:
                 pnpm_pins.setdefault(version, []).append(str(repository.id))
             if relock_error is not None:
@@ -472,6 +522,7 @@ def plan(
             result.failures.append(f"{', '.join(sorted(pinners))}: @pnpm/exe@{version} (packageManager pin): {error}")
     result.lockfiles.sort(key=lambda lockfile: (lockfile.ecosystem.value, lockfile.project, str(lockfile.path)))
     result.failures.sort()
+    result.skipped.sort()
     wanted = {package for lockfile in result.lockfiles for package in lockfile.packages}
     if any(lockfile.ecosystem is Ecosystem.PYPI for lockfile in result.lockfiles):
         wanted.update(
@@ -698,4 +749,10 @@ def summary(selected: Plan) -> list[str]:
             lines.append(f"{ecosystem.value}: {len(held)} held, not published")
             lines.extend(f"  {package.name} {package.version}: {reason}" for package, reason in held)
     lines.extend(_unverified_lines(selected))
-    return lines or ["stuff already serves every locked and upgradable version"]
+    lines = lines or ["stuff already serves every locked and upgradable version"]
+    if selected.skipped:
+        lines.append(
+            f"pypi: {len(selected.skipped)} uv.lock skipped, requires-python excludes Python {_FLEET_PYTHON}"
+        )
+        lines.extend(f"  {skip.repository}: {skip.path} ({skip.requires_python})" for skip in selected.skipped)
+    return lines

@@ -754,7 +754,11 @@ the current and upgraded lockfiles and the approved Python tool pins with the st
 publishes what is missing through `stuff publish cargo --lockfile`, `stuff publish npm --lockfile`,
 and `stuff publish pypi`. It reads only the lockfiles Git sees in a checkout, tracked or untracked
 but not ignored, so a host's ignored scratch, such as an upstream tree a build extracted, never
-enters the plan. It then waits until the catalogs list the new versions and drops the
+enters the plan. A `uv.lock` whose top-level `requires-python` admits no CPython 3.15 release,
+the fleet's Python floor, such as a comparator locked `==3.13.*` or `<3.15`, is skipped: nothing
+it locks is mirrored, and the plan lists it under `uv.lock skipped` with its path and specifier. A
+lock with no `requires-python` is mirrored, and one whose `requires-python` is not a valid
+specifier set fails its repository. It then waits until the catalogs list the new versions and drops the
 cached latest versions it resolved from stuff. It mirrors the ecosystems a repository resolves
 from stuff, and those still on the public registries that `registry-sources` will move to stuff;
 an ecosystem on another registry, or in a repository exempt from `registry-sources`, is left
