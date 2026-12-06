@@ -45,7 +45,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet dependencies / TLS
 - **Where:** docs/evidence/stuf148-crypto-audit-20261205.md; docs/evidence/stuf148-openssl-ledger.md; fleet/policy/musl-toolchain.toml; the repositories named in STUF-180 to STUF-183
 - **Problem:** The fleet's products, owned images and ordinary CI must use the owner's `laputa-systems/graviola` fork rather than OpenSSL. As of 2026-12-05, the graviola musl toolchain image is merged (Stuff #235) and qualified on both architectures, and the ordinary-CI migrations listed in [the ledger](docs/evidence/stuf148-openssl-ledger.md#progress-after-the-audit) are merged. Stuff #236 published that image (`sha256:5f6f992e…`); its srv and tm canaries passed on both architectures, and all twelve consumer digest PRs are merged. Stuff #237 republished the fleet Alpine root (`[alpine_image]` `sha256:2d75a801…`) with Rustls/Graviola libcurl and wget and without mbedTLS or GnuTLS, and its ten consumers are repinned.
-- **Recommendation:** Remaining after the 2026-12-05 fresh audit (docs/evidence/stuf148-crypto-audit-20261205.md): no inspected release binary links OpenSSL, LibreSSL, AWS-LC, BoringSSL, mbedTLS, GnuTLS or wolfSSL, and the first-party residuals are STUF-180 (stock Alpine roots ship libssl3 and libcrypto3), STUF-181 (Alpine python3, nodejs, cargo, ca-certificates and similar packages pull OpenSSL, GnuTLS or mbedTLS into builder and test images), STUF-182 (bctl's shipped Hydrogen guest carries GnuTLS, mbedTLS and OpenSSL libraries), STUF-183 (fixture certificates and data made with the OpenSSL, LibreSSL or GnuTLS command-line tools); STUF-184 removed the unused openssl, gnutls-dev and mbedtls3 approvals, and Asterinas #6 removed LibreSSL. Keep the owner-exempt interop peers (hickory-dns BIND and unbound, big-pile-of-zig's LibreSSL OpenSSH, smolith's aws-lc nginx box and its aws-lc approval) and node-build's bundled OpenSSL. By coordinator decision of 2026-12-05 (owner may overrule, recorded in the ledger) the Alpine openssh-server fixture peers in ssh-build, xsh and laputa are interop peers, and the BoringSSL that Bun and Chromium bundle (bun-build, chromium-build, manganese) is upstream-owned bundled code like node-build's OpenSSL. Keep the reference lanes of ledger item 10 out of ordinary CI, cut a cmake-build release from main so its rustls-ffi version string reports graviola, and finish when STUF-180 to STUF-183 close.
+- **Recommendation:** Remaining after the 2026-12-05 fresh audit (docs/evidence/stuf148-crypto-audit-20261205.md): no inspected release binary links OpenSSL, LibreSSL, AWS-LC, BoringSSL, mbedTLS, GnuTLS or wolfSSL, and the first-party residuals are STUF-180 (stock Alpine roots ship libssl3 and libcrypto3), STUF-181 (Alpine python3, nodejs, cargo, ca-certificates and similar packages pull OpenSSL, GnuTLS or mbedTLS into builder and test images), STUF-182 (bctl's shipped Hydrogen guest carries GnuTLS, mbedTLS and OpenSSL libraries), STUF-183 (fixture certificates and data made with the OpenSSL, LibreSSL or GnuTLS command-line tools); STUF-184 removed the unused openssl, gnutls-dev and mbedtls3 approvals, Asterinas #6 removed LibreSSL, and Asterinas #8 replaced the osdk image's apt curl, git and wget with the Graviola curl and owned git; by coordinator decision of 2026-12-05 (owner may overrule) that image keeps its Ubuntu base's libssl3t64 (coreutils, python3 and gdb) and libgnutls30t64 (apt, and gdb's libdebuginfod) as a distribution-base residual. Keep the owner-exempt interop peers (hickory-dns BIND and unbound, big-pile-of-zig's LibreSSL OpenSSH, smolith's aws-lc nginx box and its aws-lc approval) and node-build's bundled OpenSSL. By coordinator decision of 2026-12-05 (owner may overrule, recorded in the ledger) the Alpine openssh-server fixture peers in ssh-build, xsh and laputa are interop peers, and the BoringSSL that Bun and Chromium bundle (bun-build, chromium-build, manganese) is upstream-owned bundled code like node-build's OpenSSL. Keep the reference lanes of ledger item 10 out of ordinary CI, cut a cmake-build release from main so its rustls-ffi version string reports graviola, and finish when STUF-180 to STUF-183 close.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 - **Blocked by:** STUF-180, STUF-181, STUF-182, STUF-183
@@ -235,24 +235,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** File each product defect in its owning repository's backlog (doas-rs and pi-build already have entries). Audit the remaining docs when their owning campaigns resume. Classify the 19 pending-tag catalog entries, then refresh any that become active.
 - **Fix with:** none
 - **Effort:** M
-
-### STUF-162 · P3 · Graviola-stack librustls.a cannot link into a fat-LTO Rust binary
-
-- **Area:** Fleet dependencies / TLS
-- **Where:** laputa-systems/asterinas osdk/tools/docker/build-rust-producers.sh (cargo-udeps built with CARGO_PROFILE_RELEASE_LTO=false); the laputa-systems rustls-ffi fork that produces librustls.a
-- **Problem:** librustls.a from the Graviola stack bundles its own copy of the Rust standard library, so a Rust binary built with fat LTO that links it fails to link. asterinas's cargo-udeps (curl and libgit2 over rustls-ffi) therefore builds with LTO off, and any other Rust consumer of the Graviola C stack hits the same limit.
-- **Recommendation:** Ship a rustls-ffi build that a Rust binary can link under fat LTO, such as an rlib or a staticlib without the bundled std for Rust consumers, then restore LTO for asterinas's cargo-udeps.
-- **Fix with:** none
-- **Effort:** M
-
-### STUF-166 · P3 · asterinas osdk-final klint pin d2a4d60 does not build on nightly-2026-11-16
-
-- **Area:** Fleet builds / asterinas
-- **Where:** laputa-systems/asterinas osdk/tools/docker/Dockerfile (osdk-final stage, `cargo install klint --rev d2a4d60`)
-- **Problem:** The osdk-final stage installs klint at d2a4d60, which does not build on the nightly-2026-11-16 toolchain the image uses, so the final osdk image cannot be built. The failure predates the Graviola work; upstream Asterinas pins klint 3b092315.
-- **Recommendation:** Move the klint pin to 3b092315 as upstream does and build osdk-final on x86_64 and arm64.
-- **Fix with:** none
-- **Effort:** S
 
 ### STUF-172 · P3 · owned-command-selection fixer is not rolled out
 
