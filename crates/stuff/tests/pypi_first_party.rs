@@ -91,7 +91,7 @@ case "$1" in
 venv)
   for last; do :; done
   mkdir -p "$last/bin"
-  printf '#!/bin/sh\nexit 0\n' > "$last/bin/python"
+  printf '#!/bin/sh\ncase "$*" in *native_broken*) echo "native import failed" >&2; exit 1 ;; esac\nexit 0\n' > "$last/bin/python"
   chmod +x "$last/bin/python"
   ;;
 pip)
@@ -381,17 +381,122 @@ fn a_mirror_publish_carries_the_first_party_wheel_forward_and_cannot_add_its_ver
 
 #[test]
 #[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
-fn platform_wheels_are_rejected() {
+fn wheels_outside_the_platform_floor_are_rejected() {
     let work = Workspace::new();
     for filename in [
-        "plat_demo-1.0-cp315-cp315-macosx_11_0_arm64.whl",
         "plat_demo-1.0-py3-none-manylinux_2_28_x86_64.whl",
-        "plat_demo-1.0-py3-abi3-any.whl",
+        "plat_demo-1.0-cp315-abi3-win_amd64.whl",
+        "plat_demo-1.0-cp315-abi3-macosx_11_0_x86_64.whl",
     ] {
         let wheel = work.wheel(filename, "plat-demo", "1.0", "A = 1\n");
         let output = work.publish_wheels(&[&wheel], &[]);
-        assert_exit(&output, 2, "none-any");
+        assert_exit(&output, 2, "fits no configured target");
     }
+    assert!(work.fake.state().is_empty());
+}
+
+const FLOOR_WHEELS: [&str; 3] = [
+    "plat_demo-1.0-cp315-abi3-macosx_11_0_arm64.whl",
+    "plat_demo-1.0-cp315-abi3-musllinux_1_2_aarch64.whl",
+    "plat_demo-1.0-cp315-abi3-musllinux_1_2_x86_64.whl",
+];
+
+fn manifest_targets(work: &Workspace) -> Vec<(String, Vec<String>)> {
+    let body = work.object(&format!("generations/{}/manifest.json", work.current()));
+    let value: Value = deser_json::from_slice(&body).expect("manifest is JSON");
+    let artifacts = value
+        .as_map()
+        .and_then(|map| map.get("artifacts"))
+        .and_then(|artifacts| artifacts.as_seq())
+        .expect("manifest artifacts");
+    let mut rows = Vec::new();
+    for artifact in artifacts {
+        let map = artifact.as_map().expect("manifest artifact");
+        let filename = map.get("filename").and_then(|value| value.as_str()).unwrap().to_string();
+        let targets = map
+            .get("targets")
+            .and_then(|value| value.as_seq())
+            .expect("manifest targets")
+            .iter()
+            .map(|target| target.as_str().unwrap().to_string())
+            .collect();
+        rows.push((filename, targets));
+    }
+    rows.sort();
+    rows
+}
+
+#[test]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
+fn platform_wheels_covering_the_floor_publish_once_per_target() {
+    let work = Workspace::new();
+    let wheels: Vec<PathBuf> =
+        FLOOR_WHEELS.iter().map(|filename| work.wheel(filename, "plat-demo", "1.0", "A = 1\n")).collect();
+    let paths: Vec<&Path> = wheels.iter().map(PathBuf::as_path).collect();
+    assert_success(&work.publish_wheels(&paths, &[]));
+    let generation = work.current();
+    let rows = manifest_targets(&work);
+    let platforms: Vec<(&str, Vec<&str>)> = rows
+        .iter()
+        .map(|(filename, targets)| {
+            let platforms = targets.iter().map(|target| target.rsplit(':').next().unwrap()).collect();
+            (filename.as_str(), platforms)
+        })
+        .collect();
+    assert_eq!(
+        platforms,
+        vec![
+            (FLOOR_WHEELS[0], vec!["macos-arm64"]),
+            (FLOOR_WHEELS[1], vec!["linux-musl-aarch64"]),
+            (FLOOR_WHEELS[2], vec!["linux-musl-x86_64"]),
+        ],
+        "each platform wheel serves only its own target: {rows:?}"
+    );
+    assert!(work.manifest().iter().all(|(_, first_party)| *first_party));
+
+    assert_success(&work.publish_wheels(&paths, &[]));
+    assert_eq!(work.current(), generation, "the identical wheel set is unchanged");
+
+    let rebuilt = work.wheel(FLOOR_WHEELS[2], "plat-demo", "1.0", "A = 2\n");
+    let changed = [paths[0], paths[1], rebuilt.as_path()];
+    assert_exit(&work.publish_wheels(&changed, &[]), 3, "different bytes");
+    let retagged = work.wheel("plat_demo-1.0-cp315-abi3-musllinux_1_1_x86_64.whl", "plat-demo", "1.0", "A = 1\n");
+    let renamed = [paths[0], paths[1], retagged.as_path()];
+    assert_exit(&work.publish_wheels(&renamed, &[]), 3, "first-party versions are immutable");
+    assert_eq!(work.current(), generation);
+}
+
+#[test]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
+fn a_platform_version_needs_exactly_one_wheel_for_every_floor_target() {
+    let work = Workspace::new();
+    let mac = work.wheel(FLOOR_WHEELS[0], "plat-demo", "1.0", "A = 1\n");
+    assert_exit(&work.publish_wheels(&[&mac], &[]), 2, "has no wheel for linux-musl-");
+
+    let wheels: Vec<PathBuf> =
+        FLOOR_WHEELS.iter().map(|filename| work.wheel(filename, "plat-demo", "1.0", "A = 1\n")).collect();
+    let pure = work.wheel("plat_demo-1.0-py3-none-any.whl", "plat-demo", "1.0", "A = 1\n");
+    let overlapping = [wheels[0].as_path(), wheels[1].as_path(), wheels[2].as_path(), pure.as_path()];
+    assert_exit(&work.publish_wheels(&overlapping, &[]), 3, "one wheel per target");
+    assert!(work.fake.state().is_empty());
+}
+
+#[test]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
+fn the_native_platform_wheel_must_import_before_anything_is_uploaded() {
+    let work = Workspace::new();
+    let wheels: Vec<PathBuf> = FLOOR_WHEELS
+        .iter()
+        .map(|filename| {
+            let filename = filename.replace("plat_demo", "native_broken");
+            work.wheel(&filename, "native-broken", "1.0", "A = 1\n")
+        })
+        .collect();
+    let paths: Vec<&Path> = wheels.iter().map(PathBuf::as_path).collect();
+    let output = work.publish_wheels(&paths, &[]);
+    assert!(!output.status.success(), "a wheel whose import fails must not publish");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("import native_broken failed"), "{stderr}");
     assert!(work.fake.state().is_empty());
 }
 

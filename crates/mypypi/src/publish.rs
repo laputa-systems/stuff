@@ -95,6 +95,13 @@ pub struct FirstPartyOptions<'a> {
     pub artifacts: &'a [ValidatedArtifact],
 }
 
+/// Validates first-party wheels for `stuff publish pypi --wheel`.
+///
+/// A `none-any` wheel must hold no native code and serves every configured target. A platform
+/// wheel serves the configured targets whose tags it carries; its native code must match each
+/// target's architecture, and when it serves this host's native target it is installed and
+/// imported inside the execution boundary, with only the given wheels available. Each version must
+/// name exactly one wheel for every configured target.
 pub fn first_party_artifacts(settings: &ProjectSettings, wheels: &[PathBuf]) -> Result<Vec<ValidatedArtifact>> {
     let targets = settings.targets();
     let mut artifacts: Vec<ValidatedArtifact> = Vec::new();
@@ -105,39 +112,136 @@ pub fn first_party_artifacts(settings: &ProjectSettings, wheels: &[PathBuf]) -> 
         }
         let identity = WheelIdentity::parse(name)
             .map_err(|e| fail(format!("invalid wheel filename {name}: {}", e.detail)))?;
-        let pure = crate::platforms::wheel_tag_triples(name)?
-            .iter()
-            .all(|triple| triple.abi == "none" && triple.platform == "any");
-        if !pure {
+        let triples = crate::platforms::wheel_tag_triples(name)?;
+        let pure = triples.iter().all(|triple| triple.abi == "none" && triple.platform == "any");
+        let applicable = if pure { targets.clone() } else { fitting_targets(name, &triples, &targets)? };
+        if applicable.is_empty() {
+            let platforms: Vec<&str> = targets.iter().map(|target| target.platform.as_str()).collect();
             return Err(fail(format!(
-                "{name} is not a pure-Python none-any wheel; first-party publication supports only none-any wheels"
+                "{name} fits no configured target ({}); a first-party wheel is none-any or carries a floor platform tag",
+                platforms.join(", ")
             ))
             .with_package(&identity.package));
         }
-        for target in &targets {
+        for target in &applicable {
             let inspected = crate::validate::inspect_wheel(path, target)?;
-            if !inspected.native_architectures.is_empty() {
-                return Err(fail(format!("{name} contains native code; first-party publication supports only pure-Python wheels"))
+            if pure && !inspected.native_architectures.is_empty() {
+                return Err(fail(format!("{name} contains native code; a none-any wheel must be pure Python"))
                     .with_package(&identity.package));
+            }
+            if !pure {
+                crate::acquire::validate_wheel_architectures(path, target)
+                    .map_err(|rejection| fail(format!("{name}: {}", rejection.detail)).with_package(&identity.package))?;
             }
         }
         let sha256 = sha256_of(path)?;
-        if let Some(previous) = artifacts.iter().find(|other| {
-            other.wheel.package == identity.package
-        }) {
-            if previous.wheel.filename == identity.filename && previous.sha256 == sha256 {
+        if let Some(previous) = artifacts.iter().find(|other| other.wheel.filename == identity.filename) {
+            if previous.sha256 == sha256 {
                 continue;
             }
-            let detail = if previous.wheel.filename == identity.filename {
-                format!("{name} is given twice with different bytes")
-            } else {
-                format!("{} is given as both {} and {name}; first-party versions are immutable", identity.package, previous.wheel.filename)
-            };
-            return Err(Error::conflict(detail, Stage::Publication).with_package(&identity.package));
+            return Err(Error::conflict(format!("{name} is given twice with different bytes"), Stage::Publication)
+                .with_package(&identity.package));
         }
-        artifacts.push(ValidatedArtifact::new(identity, path.clone(), sha256, targets.clone())?.into_first_party());
+        artifacts.push(ValidatedArtifact::new(identity, path.clone(), sha256, applicable)?.into_first_party());
     }
+    require_one_wheel_per_target(&artifacts, &targets)?;
+    run_native_checks(&artifacts)?;
     Ok(artifacts)
+}
+
+fn fitting_targets(name: &str, triples: &[crate::platforms::TagTriple], targets: &[Target]) -> Result<Vec<Target>> {
+    let tags: FxHashSet<String> = triples.iter().map(crate::platforms::TagTriple::as_string).collect();
+    let mut out = Vec::new();
+    for target in targets {
+        let supported = ordered_target_tags(target)
+            .map_err(|e| fail(format!("invalid wheel {name}: {}", e.detail)))?;
+        if supported.iter().any(|triple| tags.contains(&triple.as_string())) {
+            out.push(target.clone());
+        }
+    }
+    Ok(out)
+}
+
+fn require_one_wheel_per_target(artifacts: &[ValidatedArtifact], targets: &[Target]) -> Result<()> {
+    let mut versions: Vec<&PackageVersion> = Vec::new();
+    for artifact in artifacts {
+        if !versions.contains(&&artifact.wheel.package) {
+            versions.push(&artifact.wheel.package);
+        }
+    }
+    for version in versions {
+        for target in targets {
+            let serving: Vec<&str> = artifacts
+                .iter()
+                .filter(|artifact| &artifact.wheel.package == version && artifact.targets.contains(target))
+                .map(|artifact| artifact.wheel.filename.as_str())
+                .collect();
+            match serving.as_slice() {
+                [_] => {}
+                [] => {
+                    return Err(fail(format!(
+                        "{version} has no wheel for {}; a first-party version needs a wheel for every configured target",
+                        target.platform
+                    ))
+                    .with_package(version));
+                }
+                many => {
+                    return Err(Error::conflict(
+                        format!(
+                            "{version} is given as {} for {}; first-party versions are immutable and name one wheel per target",
+                            many.join(" and "),
+                            target.platform
+                        ),
+                        Stage::Publication,
+                    )
+                    .with_package(version));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Installs and imports each platform wheel that serves this host's native target, inside the
+/// execution boundary, as mirror publication does for new native wheels.
+fn run_native_checks(artifacts: &[ValidatedArtifact]) -> Result<()> {
+    let Some(local) = crate::validate::local_platform() else {
+        return Ok(());
+    };
+    let native: Vec<(&ValidatedArtifact, &Target)> = artifacts
+        .iter()
+        .filter(|artifact| !is_pure(&artifact.wheel.filename))
+        .filter_map(|artifact| artifact.targets.iter().find(|target| target.platform == local).map(|target| (artifact, target)))
+        .collect();
+    if native.is_empty() {
+        return Ok(());
+    }
+    let scope = TempScope::create("mypypi-first-party-")?;
+    let wheel_set = scope.path.join("wheels");
+    std::fs::create_dir(&wheel_set)
+        .map_err(|e| Error::io(format!("could not create validation snapshot: {e}"), Stage::Validation))?;
+    for artifact in artifacts {
+        let copy = wheel_set.join(&artifact.wheel.filename);
+        std::fs::copy(&artifact.path, &copy)
+            .map_err(|e| Error::io(format!("could not copy validation snapshot: {e}"), Stage::Validation))?;
+        if sha256_of(&copy)? != artifact.sha256 {
+            return Err(Error::integrity(
+                format!("wheel changed while making validation snapshot: {}", artifact.wheel.filename),
+                Stage::Validation,
+            ));
+        }
+    }
+    let policies = FxHashMap::default();
+    for (artifact, target) in native {
+        let copy = wheel_set.join(&artifact.wheel.filename);
+        crate::validate::validate_wheels(&[copy], std::slice::from_ref(target), &wheel_set, &policies)?;
+    }
+    Ok(())
+}
+
+fn is_pure(filename: &str) -> bool {
+    crate::platforms::wheel_tag_triples(filename)
+        .is_ok_and(|triples| triples.iter().all(|triple| triple.abi == "none" && triple.platform == "any"))
 }
 
 pub fn publish_first_party(options: &FirstPartyOptions<'_>) -> Result<PublishSummary> {
