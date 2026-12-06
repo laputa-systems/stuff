@@ -14,6 +14,7 @@ MIN_COMMITS = 5
 FALLBACK_DAYS = 30
 REGRESSION_RATIO = 0.20
 REGRESSION_FLOOR_SECONDS = 120.0
+QUEUE_SHARE = 0.5
 _COUNTED = frozenset({"success", "failure"})
 
 
@@ -149,6 +150,7 @@ class SnapshotRepository:
     sufficient: bool
     time_to_green_p90: float | None
     flake_rate: float | None
+    queue_p90: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,6 +162,8 @@ class CheckRow:
     current_flake_rate: float | None
     skip: str | None = None
     flake: bool = False
+    baseline_queue_p90: float | None = None
+    current_queue_p90: float | None = None
 
     @property
     def delta(self) -> float | None:
@@ -179,6 +183,17 @@ class CheckRow:
         if self.skip is not None or self.flake or delta is None or threshold is None:
             return False
         return delta > threshold
+
+    @property
+    def queue_delta(self) -> float | None:
+        if self.baseline_queue_p90 is None or self.current_queue_p90 is None:
+            return None
+        return self.current_queue_p90 - self.baseline_queue_p90
+
+    @property
+    def queueing(self) -> bool:
+        delta, queue = self.delta, self.queue_delta
+        return self.failed and delta is not None and queue is not None and queue >= delta * QUEUE_SHARE
 
 
 def load_dataset(path: Path) -> Dataset:
@@ -336,7 +351,11 @@ def load_snapshot(path: Path) -> Mapping[str, SnapshotRepository]:
 def check(baseline: Mapping[str, SnapshotRepository], current: Iterable[RepositoryCI]) -> tuple[CheckRow, ...]:
     measured = {
         item.repository: SnapshotRepository(
-            item.repository, item.sufficient, item.default_branch.time_to_green_p90, item.default_branch.flake_rate,
+            item.repository,
+            item.sufficient,
+            item.default_branch.time_to_green_p90,
+            item.default_branch.flake_rate,
+            item.queue_p90,
         )
         for item in current
     }
@@ -365,7 +384,17 @@ def _check_repository(
         delta = current_p90 - baseline_p90
         if delta > max(baseline_p90 * REGRESSION_RATIO, REGRESSION_FLOOR_SECONDS):
             flake = _flake_explained(baseline_flake, current_flake, baseline_p90, delta)
-    return CheckRow(name, baseline_p90, current_p90, baseline_flake, current_flake, skip, flake)
+    return CheckRow(
+        name,
+        baseline_p90,
+        current_p90,
+        baseline_flake,
+        current_flake,
+        skip,
+        flake,
+        baseline.queue_p90 if baseline is not None else None,
+        current.queue_p90 if current is not None else None,
+    )
 
 
 def _skip_reason(baseline: SnapshotRepository | None, current: SnapshotRepository | None) -> str | None:
@@ -402,6 +431,7 @@ def _snapshot_repository(path: Path, name: str, raw: object) -> SnapshotReposito
         sufficient,
         _optional_seconds(path, name, default.get("time_to_green_p90_seconds")),
         _optional_seconds(path, name, default.get("flake_rate")),
+        _optional_seconds(path, name, entry.get("queue_p90_seconds")),
     )
 
 
