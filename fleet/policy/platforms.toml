@@ -226,6 +226,36 @@ reason = "The Linux kernel recipe passes clang the triples upstream Kbuild uses 
 paths = ["packages/linux/kbuild.xsh", "packages/linux/PKGBUILD-*.xsh", "packages/linux/tests/*.xsh"]
 
 [[exempt]]
+repository = "joshuarli/ctrs"
+reason = "Docker-compatible handling of foreign platform names, not support for running on them: --platform parsing and OCI index selection, a loaded windows/amd64 image keeping its platform, import platform normalization with Docker's refusal text, the build's refusal of unsupported platforms and the client --platform parser. Their tests name the foreign platforms as inputs that are selected past, preserved or refused."
+paths = ["crates/ctrs-image/src/registry.rs", "crates/ctrs-image/src/archive.rs", "crates/ctrs/src/daemon/api.rs", "crates/ctrs/src/daemon/builder.rs", "crates/ctrs/src/docker_client/opts.rs"]
+
+[[exempt]]
+repository = "joshuarli/ctrs"
+reason = "Docker-oracle compatibility tests: the fixture registry serves a Windows manifest and the compat and e2e suites check that ctrs answers foreign-platform requests the way Docker does, so they name those platforms as inputs."
+paths = ["tests/client/registry_seed.py", "tests/compat-semantics.sh", "tests/e2e.sh"]
+
+[[exempt]]
+repository = "joshuarli/ctrs"
+reason = "The host triple that the pinned third-party cross-compiler image (messense/rust-musl-cross, by digest) reports for its own build host; ctrs only reads it."
+paths = ["tests/arm64-build.sh"]
+
+[[exempt]]
+repository = "joshuarli/ctrs"
+reason = "Benchmark workload fixture frozen by bench/arm64/rust-workload/SHA256SUMS; its build script's glibc branch never runs, and editing it would change the recorded fixture."
+paths = ["bench/arm64/rust-workload/workload-app/build.rs"]
+
+[[exempt]]
+repository = "laputa-systems/expat-parity"
+reason = "Upstream chemicalpeace/expat-parity code at the fork's merge base: the oracle C shim's MSVC/_WIN32 conditionals, the LP64-vs-Windows layout test, the 32-bit XML_Size column case and the MSVC-ABI size check; trimming them would break clean merges from upstream."
+paths = ["crates/expat-oracle/shim/**", "crates/expat/src/parse/c_layout.rs", "tests/src/tok.rs", "tests/tests/tracker_sizes.rs"]
+
+[[exempt]]
+repository = "laputa-systems/cmake-build"
+reason = "The tests prove that the controller refuses unsupported targets (riscv64 musl, Intel macOS) and target sections outside the floor, so they name those targets as refused inputs."
+paths = ["tests/controller/test_targets.py", "tests/controller/test_inputs.py"]
+
+[[exempt]]
 repository = "laputa-systems/stuff"
 reason = "The registries' copy of the platform floor. Its test proves that OCI platforms outside the floor map to no host, so it names them as refused inputs."
 paths = ["crates/stuff-catalog/src/platform.rs"]
