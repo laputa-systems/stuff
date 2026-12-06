@@ -1770,10 +1770,26 @@ sha256 = "05e4e19bc47caf6d2dcf22c493ae5a44a6d7c395b4cedead2328698e52dc6bad"
 [[package]]
 repository = "main"
 arch = "aarch64"
+name = "xz"
+version = "5.8.5-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/xz-5.8.5-r0.apk"
+sha256 = "44909d61f10af3eaae8ca70cce2ffe88e97d5abdfe7288bd6767fb46b51c781d"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
 name = "xz-libs"
 version = "5.8.4-r0"
 url = "https://mirror.17166969.xyz/current/alpine/v3.24/main/aarch64/xz-libs-5.8.4-r0.apk"
 sha256 = "9be375832e747afe14f98e400e8b55d8f6fde25e41663090c81600628daab093"
+
+[[package]]
+repository = "main"
+arch = "aarch64"
+name = "xz-libs"
+version = "5.8.5-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/xz-libs-5.8.5-r0.apk"
+sha256 = "1aeb4822fb375c07d32d35170993a31a1c533b270ee6f408eb0c117b65782476"
 
 [[package]]
 repository = "main"
@@ -3586,10 +3602,26 @@ sha256 = "547866cbe6f4a93efc9cee3bba03629d37f5590446677bb800cf4eada4b22c7c"
 [[package]]
 repository = "main"
 arch = "x86_64"
+name = "xz"
+version = "5.8.5-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/xz-5.8.5-r0.apk"
+sha256 = "c0d2a4bd889115a998f89c220340da1858a461e1664a60f750862cda3a5b3e83"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
 name = "xz-libs"
 version = "5.8.4-r0"
 url = "https://mirror.17166969.xyz/current/alpine/v3.24/main/x86_64/xz-libs-5.8.4-r0.apk"
 sha256 = "ab362dd515ead04c31a6c302163248da7aa4813e283c971e6dd3f789b453a1d9"
+
+[[package]]
+repository = "main"
+arch = "x86_64"
+name = "xz-libs"
+version = "5.8.5-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/xz-libs-5.8.5-r0.apk"
+sha256 = "5cd1ac132a17db86562fa5858331739d54e07186981595dd7e878e25f9f7af2c"
 
 [[package]]
 repository = "main"
