@@ -243,6 +243,7 @@ class RepomodPullRequest:
     branch: str
     head_sha: str
     draft: bool = False
+    archived: bool = False
 
 
 @dataclass(frozen=True, slots=True)

@@ -42,8 +42,17 @@ def _publication_batch(
     if errors:
         reason = f"held: cannot count open repomod fix pull requests ({errors[0]}); rerun repomod fix"
         return frozenset(), dict.fromkeys(branches, reason)
+    counted = {
+        str(repository.id)
+        for repository in catalog.repositories
+        if catalog_module.REPOSITORY_IGNORE not in repository.tags
+    }
     open_pulls = {
-        (name, request.branch) for name, (requests, _error) in listed.items() for request in requests
+        (name, request.branch)
+        for name, (requests, _error) in listed.items()
+        if name in counted
+        for request in requests
+        if not request.archived
     }
     published: set[str] = set()
     opened = 0

@@ -1986,6 +1986,7 @@ def _repomod_pull_requests_one(
                 head["ref"],
                 head["sha"].lower(),
                 item.get("draft", False),
+                head["repo"].get("archived", False),
             )
         )
     return sorted(requests, key=lambda request: request.number), None

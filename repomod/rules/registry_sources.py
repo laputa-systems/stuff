@@ -517,10 +517,15 @@ def _uv_lock(report: _Report, policy: RegistryPolicy, lock: Path) -> None:
         )
 
 
+def registry_policy_applies(repository: Repository) -> bool:
+    """Forks keep their upstream's registries, so the registry policy skips them."""
+    return "fork" not in repository.tags
+
+
 def registry_source_findings(
     root: Path, repository: Repository, policy: RegistryPolicy
 ) -> list[Finding]:
-    if "fork" in repository.tags:
+    if not registry_policy_applies(repository):
         return []
     report = _Report(repository, root)
     files = _walk(root)

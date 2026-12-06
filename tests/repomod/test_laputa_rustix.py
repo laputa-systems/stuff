@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import tomllib
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import pytest
@@ -324,3 +326,131 @@ def test_fix_fails_loudly_on_invalid_config_toml(tmp_path: Path) -> None:
 
     with mock.patch.object(laputa_rustix, "_refresh_locks"), pytest.raises(RuntimeError, match="invalid TOML"):
         _fix(root, repository("tool", "rust"))
+
+
+
+_MANIFEST = '[package]\nname = "demo"\nversion = "0.1.0"\n\n[dependencies]\nrustix = "1"\n'
+_MIRROR = 'registry = "sparse+https://crates.17166969.xyz/current/crates-io/"\n'
+_MYCRATES = '[registries.mycrates]\nindex = "sparse+https://crates.17166969.xyz/current/registry/"\n'
+
+
+def planned_config(tmp_path: Path, config: str, name: str = "config.toml") -> str | None:
+    root = tmp_path / "demo"
+    root.mkdir()
+    (root / ".cargo").mkdir()
+    (root / ".cargo" / name).write_text(config, encoding="utf-8")
+    write(root, _MANIFEST)
+    with mock.patch.object(laputa_rustix, "_refresh_locks"):
+        plan = _fix(root, repository("tool", "rust"))
+    composed = plan.get(".cargo/config.toml")
+    if composed is not None:
+        tomllib.loads(composed)
+    return composed
+
+
+def test_fix_keeps_an_existing_crates_io_replacement(tmp_path: Path) -> None:
+    # The shape of ish's .cargo/config.toml, which made the fixer write a second [source.crates-io].
+    config = '[source.crates-io]\nreplace-with = "stuff"\n\n[source.stuff]\n' + _MIRROR.removesuffix("\n")
+    assert planned_config(tmp_path, config) == config + "\n\n" + _MYCRATES
+
+
+def test_fix_keeps_a_replacement_with_another_source(tmp_path: Path) -> None:
+    config = (
+        '[target.\'cfg(target_os = "macos")\']\nrunner = "run.sh"\n\n'
+        '[source.crates-io]\nreplace-with = "mycrates-mirror"\n\n'
+        '[source.mycrates-mirror]\n' + _MIRROR
+    )
+    composed = planned_config(tmp_path, config)
+    assert composed == config + "\n" + _MYCRATES
+    assert tomllib.loads(composed)["source"]["crates-io"] == {"replace-with": "mycrates-mirror"}
+    assert "stuff" not in tomllib.loads(composed)["source"]
+
+
+def test_fix_keeps_a_crates_io_table_written_as_keys_of_source(tmp_path: Path) -> None:
+    config = (
+        '[source]\ncrates-io = { replace-with = "vendored" }\nvendored = { directory = "vendor" }\n\n'
+        '[registries.other]\nindex = "sparse+https://example.invalid/index/"\n'
+    )
+    composed = planned_config(tmp_path, config)
+    assert composed == config + "\n" + _MYCRATES
+    document = tomllib.loads(composed)
+    assert document["source"] == {"crates-io": {"replace-with": "vendored"}, "vendored": {"directory": "vendor"}}
+    assert set(document["registries"]) == {"other", "mycrates"}
+
+
+def test_fix_adds_the_replacement_when_crates_io_is_absent(tmp_path: Path) -> None:
+    config = '[target.x86_64-unknown-linux-musl]\nrustflags = ["-Clink-arg=-fuse-ld=mold"]\n'
+    composed = planned_config(tmp_path, config)
+    assert composed == (
+        config + '\n[source.crates-io]\nreplace-with = "stuff"\n\n[source.stuff]\n' + _MIRROR + "\n" + _MYCRATES
+    )
+
+
+def test_fix_reuses_an_approved_stuff_source_when_crates_io_is_absent(tmp_path: Path) -> None:
+    config = "[source.stuff]\n" + _MIRROR
+    composed = planned_config(tmp_path, config)
+    assert composed == config + '\n[source.crates-io]\nreplace-with = "stuff"\n\n' + _MYCRATES
+
+
+def test_fix_fails_on_a_conflicting_stuff_source_without_crates_io(tmp_path: Path) -> None:
+    with pytest.raises(RuntimeError, match=r"source\.stuff"):
+        planned_config(tmp_path, '[source.stuff]\nregistry = "sparse+https://example.invalid/"\n')
+
+
+def test_fix_fails_when_the_alias_cannot_be_appended(tmp_path: Path) -> None:
+    config = 'registries = { other = { index = "sparse+https://example.invalid/index/" } }\n'
+    with pytest.raises(RuntimeError, match="edit it manually"):
+        planned_config(tmp_path, config)
+
+
+def test_fix_refuses_the_legacy_config_name(tmp_path: Path) -> None:
+    with pytest.raises(RuntimeError, match="legacy name"):
+        planned_config(tmp_path, '[source.crates-io]\nreplace-with = "stuff"\n', "config")
+
+
+def test_lock_refresh_sees_a_valid_composed_config(tmp_path: Path) -> None:
+    root = tmp_path / "demo"
+    root.mkdir()
+    (root / ".cargo").mkdir()
+    (root / ".cargo" / "config.toml").write_text(
+        '[source.crates-io]\nreplace-with = "stuff"\n\n[source.stuff]\n' + _MIRROR, encoding="utf-8"
+    )
+    write(root, _MANIFEST)
+    (root / "Cargo.lock").write_text("version = 4\n", encoding="utf-8")
+    seen: list[dict[str, Any]] = []
+
+    def fake_run(cmd, **kwargs):
+        class Result:
+            returncode = 0
+            stderr = ""
+            stdout = ""
+
+        work = Path(kwargs["cwd"])
+        seen.append(tomllib.loads((work / ".cargo" / "config.toml").read_text(encoding="utf-8")))
+        return Result()
+
+    with mock.patch.object(laputa_rustix.subprocess, "run", fake_run):
+        plan = _fix(root, repository("tool", "rust"))
+    assert set(plan) == {"Cargo.toml", "Cargo.lock", ".cargo/config.toml"}
+    assert [document["source"]["crates-io"] for document in seen] == [{"replace-with": "stuff"}]
+
+
+def test_fix_leaves_a_fork_resolving_crates_io_upstream(tmp_path: Path) -> None:
+    root = tmp_path / "demo"
+    root.mkdir()
+    (root / ".cargo").mkdir()
+    config = '[build]\nrustflags = ["--cfg=tokio_unstable"]\n'
+    (root / ".cargo" / "config.toml").write_text(config, encoding="utf-8")
+    write(root, _MANIFEST)
+    with mock.patch.object(laputa_rustix, "_refresh_locks"):
+        plan = _fix(root, repository("library", "rust", "fork"))
+    assert plan[".cargo/config.toml"] == config + "\n" + _MYCRATES
+
+
+def test_fix_writes_only_the_alias_for_a_fork_without_config(tmp_path: Path) -> None:
+    root = tmp_path / "demo"
+    root.mkdir()
+    write(root, _MANIFEST)
+    with mock.patch.object(laputa_rustix, "_refresh_locks"):
+        plan = _fix(root, repository("library", "rust", "fork"))
+    assert plan[".cargo/config.toml"] == _MYCRATES

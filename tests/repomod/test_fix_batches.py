@@ -193,3 +193,60 @@ def test_fix_cap_can_be_lowered_but_not_raised() -> None:
             selected=True,
             pull_request_cap=9,
         )
+
+
+
+@pytest.mark.parametrize(
+    ("case", "counted"),
+    [
+        ("ordinary catalog repository", True),
+        ("archived repository", False),
+        ("uncatalogued repository", False),
+        ("IGNORE-tagged repository", False),
+    ],
+)
+def test_pull_request_cap_counts_only_live_catalog_repositories(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str, counted: bool
+) -> None:
+    target = Repository(RepoId("acme", "target"), ("tool",))
+    holder = {
+        "ordinary catalog repository": Repository(RepoId("acme", "live"), ("tool",)),
+        "archived repository": Repository(RepoId("acme", "old"), ("tool",)),
+        "uncatalogued repository": None,
+        "IGNORE-tagged repository": Repository(RepoId("acme", "skip"), ("IGNORE", "tool")),
+    }[case]
+    catalog = Catalog(
+        tmp_path / "catalog.toml",
+        tmp_path / "repos",
+        "acme",
+        (target,) if holder is None else (target, holder),
+    )
+    holder_name = "acme/gone" if holder is None else str(holder.id)
+    listed = {
+        "acme/target": ([], None),
+        holder_name: (
+            [
+                RepomodPullRequest(
+                    4,
+                    "https://github.invalid/pull/4",
+                    _branch(200),
+                    "c" * 40,
+                    archived=case == "archived repository",
+                )
+            ],
+            None,
+        ),
+    }
+    monkeypatch.setattr(command.github, "repomod_pull_requests", lambda repositories, jobs: listed)
+    branches = {"acme/target": FixOutcome("acme/target", branch=_branch(1))}
+
+    published, held = command._publication_batch(catalog, branches, 1)
+
+    if counted:
+        assert published == frozenset()
+        assert held["acme/target"].startswith(
+            "held at the pull request cap: 1 repomod fix pull requests were open and a run may leave at most 1"
+        )
+    else:
+        assert published == frozenset({"acme/target"})
+        assert held == {}

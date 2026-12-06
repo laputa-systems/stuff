@@ -520,6 +520,7 @@ class Comparison(TypedDict):
 
 class PullRequestHeadRepository(TypedDict):
     full_name: str
+    archived: NotRequired[bool]
 
 
 class PullRequestHead(TypedDict):
