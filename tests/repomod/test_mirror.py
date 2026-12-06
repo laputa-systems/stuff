@@ -962,3 +962,75 @@ def test_a_package_without_a_checksum_in_one_lockfile_is_still_published_from_on
     assert mirror.publish(plan, _strict_stuff(stuff)) == []
     assert len([call for call in stuff.calls if call[2] == "cargo"]) == 1
     assert mirror.is_served(Package(Ecosystem.CARGO, "autocfg", "1.5.1"), stuff.served)
+
+
+def _comparator(root: Path, requires_python: str | None) -> Path:
+    """A nested uv project locking urllib3 2.5.0, with the given top-level requires-python."""
+    comparator = root / "campaign" / "comparators" / "omlx"
+    comparator.mkdir(parents=True)
+    header = "version = 1\n" + (f'requires-python = "{requires_python}"\n' if requires_python is not None else "")
+    body = f'\n[[package]]\nname = "urllib3"\nversion = "2.5.0"\nsource = {{ registry = "{PYPI}" }}\n'
+    (comparator / "uv.lock").write_text(header + body, encoding="utf-8")
+    return comparator
+
+
+URLLIB3 = Package(Ecosystem.PYPI, "urllib3", "2.5.0")
+
+
+@pytest.mark.parametrize("requires_python", [">=3.13", ">=3.15", ">=3.11, <3.16", ">3.15", None])
+def test_a_uv_lock_admitting_python_3_15_or_naming_no_requires_python_is_mirrored(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, requires_python: str | None
+) -> None:
+    _comparator(_checkout(tmp_path), requires_python)
+    repository = _repository()
+    _upstream_relock(monkeypatch, [])
+    plan = mirror.plan(_catalog(tmp_path, repository), [repository], POLICY, _served(), tmp_path / "scratch")
+    assert URLLIB3 in plan.missing
+    assert plan.skipped == []
+    assert not any("skipped" in line for line in mirror.summary(plan))
+
+
+@pytest.mark.parametrize("requires_python", ["==3.13.*", "<3.15", ">=3.10, <3.15", ">=3.16"])
+def test_a_uv_lock_whose_requires_python_excludes_python_3_15_is_skipped_and_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, requires_python: str
+) -> None:
+    _comparator(_checkout(tmp_path), requires_python)
+    repository = _repository()
+    _upstream_relock(monkeypatch, [])
+    plan = mirror.plan(_catalog(tmp_path, repository), [repository], POLICY, _served(), tmp_path / "scratch")
+    assert URLLIB3 not in plan.missing
+    assert Package(Ecosystem.PYPI, "requests", "2.33.0") in plan.missing
+    assert plan.skipped == [mirror.SkippedLockfile("acme/demo", "campaign/comparators/omlx/uv.lock", requires_python)]
+    assert plan.failures == []
+    assert mirror.summary(plan)[-2:] == [
+        "pypi: 1 uv.lock skipped, requires-python excludes Python 3.15",
+        f"  acme/demo: campaign/comparators/omlx/uv.lock ({requires_python})",
+    ]
+
+
+def test_a_skipped_uv_lock_is_reported_even_when_nothing_is_missing(tmp_path: Path) -> None:
+    plan = mirror.Plan(skipped=[mirror.SkippedLockfile("acme/demo", "uv.lock", "==3.13.*")])
+    assert mirror.summary(plan) == [
+        "stuff already serves every locked and upgradable version",
+        "pypi: 1 uv.lock skipped, requires-python excludes Python 3.15",
+        "  acme/demo: uv.lock (==3.13.*)",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("requires_python", "message"), [('">=3.x"', "not a valid specifier set"), ("315", "must be a string")]
+)
+def test_a_uv_lock_with_a_malformed_requires_python_fails_its_repository_instead_of_being_skipped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, requires_python: str, message: str
+) -> None:
+    comparator = _comparator(_checkout(tmp_path), None)
+    lock = comparator / "uv.lock"
+    lock.write_text(lock.read_text().replace("version = 1\n", f"version = 1\nrequires-python = {requires_python}\n", 1))
+    repository = _repository()
+    _upstream_relock(monkeypatch, [])
+    plan = mirror.plan(_catalog(tmp_path, repository), [repository], POLICY, _served(), tmp_path / "scratch")
+    assert plan.skipped == []
+    assert URLLIB3 not in plan.missing
+    assert len(plan.failures) == 1
+    assert plan.failures[0].startswith("acme/demo: campaign/comparators/omlx/uv.lock: requires-python")
+    assert message in plan.failures[0]
