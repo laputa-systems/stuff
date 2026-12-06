@@ -2,15 +2,21 @@ from pathlib import Path
 
 import pytest
 
-from repomod.rules.release_archive import _findings
+from repomod.rules.release_archive import PathExemption, _findings
 from repomod.types import Finding, RepoId, Repository
 
 
-def check(root: Path, text: str, name: str = "demo", owner: str = "laputa-systems") -> list[Finding]:
+def check(
+    root: Path,
+    text: str,
+    name: str = "demo",
+    owner: str = "laputa-systems",
+    path_exemptions: tuple[PathExemption, ...] = (),
+) -> list[Finding]:
     workflow = root / ".github/workflows/release.yml"
     workflow.parent.mkdir(parents=True, exist_ok=True)
     workflow.write_text("jobs:\n  release:\n    steps:\n      - run: |\n          gh release create v1\n" + text + "\n")
-    return _findings(root, Repository(RepoId(owner, name), ("tool",)))
+    return _findings(root, Repository(RepoId(owner, name), ("tool",)), path_exemptions)
 
 
 @pytest.mark.parametrize("construct", [
@@ -58,14 +64,13 @@ def test_cargo_dist_explicit_zip(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(("owner", "name", "asset"), [
     ("laputa-systems", "python-build", "cpython-3-install_only_stripped.tar.gz"),
-    ("joshuarli", "pi-build", "agent-intercom-1.tgz"),
     ("joshuarli", "pytest-parallel", "package.whl"),
 ])
 def test_exempt_assets(tmp_path: Path, owner: str, name: str, asset: str) -> None:
     assert check(tmp_path, f"          gh release upload v1 {asset}", name, owner) == []
 
 
-def test_tgz_outside_the_npm_pack_exemption_is_reported(tmp_path: Path) -> None:
+def test_tgz_asset_is_reported(tmp_path: Path) -> None:
     findings = check(tmp_path, "          gh release upload v1 package-1.tgz", "other", "acme")
     assert [f.message for f in findings] == ["release archive must be tar.xz: gh release upload v1 package-1.tgz"]
 
@@ -106,4 +111,46 @@ def test_multiline_tar_creation(tmp_path: Path) -> None:
     assert [(f.file, f.line, f.message) for f in findings] == [
         (".github/workflows/release.yml", 6,
          "release archive must be tar.xz: tar --sort=name  -C stage -czf out.tar.gz file")
+    ]
+
+
+def packing_script(root: Path) -> str:
+    (root / "tools").mkdir()
+    (root / "tools/pack.py").write_text(
+        "import tarfile\n"
+        "with tarfile.open(fileobj=compressed, mode=\"w\") as bundle:\n"
+        "    pass\n"
+    )
+    return "          python3 tools/pack.py"
+
+
+def test_path_exemption_covers_findings_under_its_glob(tmp_path: Path) -> None:
+    exemption = PathExemption("Laputa-Systems/demo", ("tools/*.py",), "npm-pack build inputs")
+    text = packing_script(tmp_path) + "\n          zip -9 dist/demo.zip demo"
+    findings = check(tmp_path, text, path_exemptions=(exemption,))
+    assert [(f.file, f.severity, f.message) for f in findings] == [
+        (".github/workflows/release.yml", "error", "release archive must be tar.xz: zip -9 dist/demo.zip demo"),
+        ("fleet/policy/release-policy.toml", "info", "1 finding exempted under tools/*.py: npm-pack build inputs"),
+    ]
+
+
+def test_path_exemption_for_another_repository_or_path_does_not_match(tmp_path: Path) -> None:
+    exemptions = (
+        PathExemption("laputa-systems/other", ("tools/pack.py",), "other repository"),
+        PathExemption("laputa-systems/demo", ("scripts/**",), "other path"),
+    )
+    findings = check(tmp_path, packing_script(tmp_path), path_exemptions=exemptions)
+    assert [(f.file, f.severity, f.message) for f in findings] == [
+        ("tools/pack.py", "error",
+         "release archive must be tar.xz: with tarfile.open(fileobj=compressed, mode=\"w\") as bundle:"),
+        ("fleet/policy/release-policy.toml", "warning",
+         "stale exemption under scripts/**: it exempts no finding; remove it (other path)"),
+    ]
+
+
+def test_path_exemption_without_release_workflow_is_stale(tmp_path: Path) -> None:
+    exemption = PathExemption("laputa-systems/demo", ("tools/pack.py",), "npm-pack build inputs")
+    findings = _findings(tmp_path, Repository(RepoId("laputa-systems", "demo"), ("tool",)), (exemption,))
+    assert [(f.severity, f.message) for f in findings] == [
+        ("warning", "stale exemption under tools/pack.py: it exempts no finding; remove it (npm-pack build inputs)"),
     ]
