@@ -70,6 +70,24 @@ def test_repomod_pull_requests_selects_fix_branches_from_the_same_repository(git
     assert transport.calls == [("GET", "repos/acme/demo/pulls?state=open&per_page=100", None)]
 
 
+def test_repomod_pull_requests_records_an_archived_repository(github_api: UseGitHub) -> None:
+    branch = "repomod/fix/" + "a" * 32
+    github_api([
+        [
+            pull_request_json(
+                4,
+                branch,
+                head={"ref": branch, "sha": "c" * 40, "repo": {"full_name": "acme/demo", "archived": True}},
+            ),
+        ]
+    ])
+
+    requests, error = github.repomod_pull_requests((repo(),))["acme/demo"]
+
+    assert error is None
+    assert [(request.number, request.archived) for request in requests] == [(4, True)]
+
+
 def test_repomod_pull_requests_follows_every_page(github_api: UseGitHub) -> None:
     first, second = "repomod/fix/" + "a" * 32, "repomod/fix/" + "b" * 32
     next_page = '<https://api.github.com/repositories/1/pulls?state=open&per_page=100&page=2>; rel="next"'

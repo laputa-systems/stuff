@@ -500,7 +500,9 @@ working tree, and names every file that differs. Merge the policy pull request a
 rolling it out, so consumer pull requests never test policy that main does not have.
 
 A run leaves at most 8 repomod fix pull requests open across the catalog, counting the ones already
-open, so one rollout cannot queue CI in every repository at once. `--max-pull-requests N` lowers
+open, so one rollout cannot queue CI in every repository at once. The count covers open repomod fix
+pull requests in catalog repositories that are neither tagged `IGNORE` nor archived; a pull request
+left open in an archived or uncatalogued repository runs no CI and holds no slot. `--max-pull-requests N` lowers
 the cap; it cannot raise it. Branches past the cap stay local, each repository reports
 `held at the pull request cap`, and the run exits 1. To roll a fix out to more repositories,
 merge or close the open fix pull requests (`repomod merge` merges green ones) and rerun the same
