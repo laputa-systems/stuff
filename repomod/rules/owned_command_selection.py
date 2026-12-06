@@ -33,6 +33,7 @@ _TOOL_ALIASES = {
     "meson": "gluon",
     "ninja": "gluon",
     "python3": "cpython",
+    "shellcheck": "shuck",
 }
 _ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z_0-9]*=")
 _RUNNER_TRIPLES = {

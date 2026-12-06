@@ -374,3 +374,24 @@ size = 48072488
 name = "zig-0.17.1-x86_64-unknown-linux-musl.tar.xz"
 sha256 = "ad95fc0936d90300fbedd1f58afc65ff58bc1a51b14b15dc5e9354eacf4ad335"
 size = 51465500
+
+[tools.shuck]
+repository = "joshuarli/shck"
+tag = "release-18874625e03bf94c3df7271045d7b39386e3c20d"
+product = "shuck"
+version = ""
+
+[tools.shuck.assets.aarch64-apple-darwin]
+name = "shuck-aarch64-apple-darwin.tar.xz"
+size = 2567180
+sha256 = "1410587a62bfcd4a20ffbe4668d1428fabe61eae52bbd123e1913fe41138a746"
+
+[tools.shuck.assets.aarch64-unknown-linux-musl]
+name = "shuck-aarch64-unknown-linux-musl-static.tar.xz"
+size = 2787396
+sha256 = "7f520046f038fbd0d177fb661011612c02ae9d8f507b1aa718d11ac922e1503f"
+
+[tools.shuck.assets.x86_64-unknown-linux-musl]
+name = "shuck-x86_64-unknown-linux-musl-static.tar.xz"
+size = 3396656
+sha256 = "6df36b174e8ca074511d0f8557698abd9c51b12d81a2711b54a1820feaa8d682"
