@@ -67,7 +67,7 @@ strace = "6.19-r1"
 tar = "1.35-r5"
 tzdata = "2026f-r0"
 utmps-dev = "0.1.3.3-r0"
-xz = "5.8.4-r0"
+xz = "5.8.5-r0"
 zlib = "1.4-r0"
 zlib-dev = "1.4-r0"
 zlib-static = "1.4-r0"
@@ -126,7 +126,7 @@ strace = "6.19-r1"
 tar = "1.35-r5"
 tzdata = "2026f-r0"
 utmps-dev = "0.1.3.3-r0"
-xz = "5.8.4-r0"
+xz = "5.8.5-r0"
 zlib = "1.4-r0"
 zlib-dev = "1.4-r0"
 zlib-static = "1.4-r0"
@@ -136,7 +136,7 @@ zstd-dev = "1.6.0-r1"
 llvm_version = "23.1.5"
 llvm_release = "4c2254e"
 mold_version = "3.0.0"
-mold_release = "cfb4aab"
+mold_release = "967cac2"
 rustup_version = "1.29.1"
 musl_sha256 = "d585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a"
 
@@ -149,12 +149,12 @@ url = "https://github.com/laputa-systems/llvm-prebuilt-musl/releases/download/ll
 sha256 = "187e71574399adaedd6077ffb5e4b20900aa29f32c3f131db2f4440273b75444"
 
 [toolchain.archives.mold.x86_64]
-url = "https://github.com/joshuarli/mold/releases/download/mold-musl-3.0.0-cfb4aab/mold-3.0.0-x86_64-linux-musl.tar.gz"
-sha256 = "d6e47d61b74961a60868ad308acad4dfdc199e7ec97d61d65728e6ef1d6c2565"
+url = "https://github.com/joshuarli/mold/releases/download/mold-musl-3.0.0-967cac2/mold-3.0.0-x86_64-linux-musl.tar.xz"
+sha256 = "906086a5a1ee4243685a06d8f3a74eeda870e05eb5e4b0b527e4accd58dfaf57"
 
 [toolchain.archives.mold.aarch64]
-url = "https://github.com/joshuarli/mold/releases/download/mold-musl-3.0.0-cfb4aab/mold-3.0.0-aarch64-linux-musl.tar.gz"
-sha256 = "2d904b170d804008ada80157f8f18d9920d3ccc1e49e27d80123d01e386668f3"
+url = "https://github.com/joshuarli/mold/releases/download/mold-musl-3.0.0-967cac2/mold-3.0.0-aarch64-linux-musl.tar.xz"
+sha256 = "aa5f79f53724025e158e500f01bdabe08b7ecbf61672a7fb34aa8d43f42c80b9"
 
 [toolchain.archives.rustup.x86_64]
 url = "https://static.rust-lang.org/rustup/archive/1.29.1/x86_64-unknown-linux-musl/rustup-init"

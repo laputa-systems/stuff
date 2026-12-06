@@ -28,7 +28,7 @@ RUN apk add --no-cache \
     perl=5.42.3-r0 \
     pkgconf=2.5.1-r0 \
     utmps-dev=0.1.3.3-r0 \
-    xz=5.8.4-r0 \
+    xz=5.8.5-r0 \
     zlib-dev=1.4-r0 \
     zstd-dev=1.6.0-r1
 RUN ln -s libgcc_s.so.1 /usr/lib/libgcc_s.so \
@@ -175,9 +175,9 @@ ARG LLVM_RELEASE_SHA=4c2254e
 ARG LLVM_X86_64_SHA256=9f599abd0caf81df64fdf70442ef2c39cb701d346030643193b39a743ad43ce0
 ARG LLVM_AARCH64_SHA256=187e71574399adaedd6077ffb5e4b20900aa29f32c3f131db2f4440273b75444
 ARG MOLD_VERSION=3.0.0
-ARG MOLD_RELEASE_SHA=cfb4aab
-ARG MOLD_X86_64_SHA256=d6e47d61b74961a60868ad308acad4dfdc199e7ec97d61d65728e6ef1d6c2565
-ARG MOLD_AARCH64_SHA256=2d904b170d804008ada80157f8f18d9920d3ccc1e49e27d80123d01e386668f3
+ARG MOLD_RELEASE_SHA=967cac2
+ARG MOLD_X86_64_SHA256=906086a5a1ee4243685a06d8f3a74eeda870e05eb5e4b0b527e4accd58dfaf57
+ARG MOLD_AARCH64_SHA256=aa5f79f53724025e158e500f01bdabe08b7ecbf61672a7fb34aa8d43f42c80b9
 ARG RUSTUP_VERSION=1.29.1
 ARG RUSTUP_X86_64_SHA256=331228566cc931f32cd684f9bebc5956a5e5d7394c8d5de595f196a658ab98e6
 ARG RUSTUP_AARCH64_SHA256=1ddf36182ac5d1782dbeefcb9bea7f5f9412d88f4a0d5047b1564a223624e8c6
@@ -199,7 +199,7 @@ RUN apk add --no-cache \
     pax-utils=1.3.9-r1 \
     tar=1.35-r5 \
     tzdata=2026f-r0 \
-    xz=5.8.4-r0 \
+    xz=5.8.5-r0 \
     zlib=1.4-r0
 
 COPY --from=tools /opt/laputa/cpython /opt/laputa/cpython
@@ -261,12 +261,12 @@ RUN case "$TARGETARCH" in \
         arm64) arch=aarch64; sum="$MOLD_AARCH64_SHA256" ;; \
         *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
     esac \
-    && curl -fsSL -o /tmp/mold.tar.gz "https://github.com/joshuarli/mold/releases/download/mold-musl-${MOLD_VERSION}-${MOLD_RELEASE_SHA}/mold-${MOLD_VERSION}-${arch}-linux-musl.tar.gz" \
-    && echo "$sum  /tmp/mold.tar.gz" | sha256sum -c - \
+    && curl -fsSL -o /tmp/mold.tar.xz "https://github.com/joshuarli/mold/releases/download/mold-musl-${MOLD_VERSION}-${MOLD_RELEASE_SHA}/mold-${MOLD_VERSION}-${arch}-linux-musl.tar.xz" \
+    && echo "$sum  /tmp/mold.tar.xz" | sha256sum -c - \
     && mkdir -p /opt/mold \
-    && tar -xzf /tmp/mold.tar.gz -C /opt/mold --strip-components=1 \
+    && tar -xJf /tmp/mold.tar.xz -C /opt/mold --strip-components=1 \
     && /opt/mold/bin/mold --version \
-    && rm /tmp/mold.tar.gz
+    && rm /tmp/mold.tar.xz
 
 ENV PATH="/opt/llvm-musl/bin:/opt/mold/bin:/root/.cargo/bin:$PATH" \
     CC="/opt/llvm-musl/bin/clang" \
