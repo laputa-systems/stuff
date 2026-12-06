@@ -407,7 +407,7 @@ RUN host_libdir="$(rustc --print target-libdir)" \
 RUN rm -rf /build/rustls-ffi \
     && sh /build-rustls.sh \
     && target="$(rustc --print host-tuple)" \
-    && cargo build --locked --release --target "$target" -j1 \
+    && RUSTFLAGS="$RUSTFLAGS -Zstaticlib-rename-internal-symbols" cargo build --locked --release --target "$target" -j1 \
         --manifest-path /build/libssh2-source/graviola-bridge/Cargo.toml \
         --target-dir /build/libssh2-september-target \
     && install -m644 "/build/libssh2-september-target/$target/release/libgraviola_ssh2_bridge.a" \

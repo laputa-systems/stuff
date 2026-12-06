@@ -10,7 +10,7 @@ tar -xf /libssh2.tar.gz -C /build/libssh2-source --strip-components=1
 tar -xf /libgit2.tar.gz -C /build/libgit2-source --strip-components=1
 
 export CARGO_BUILD_JOBS=1
-export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--print native-static-libs"
+export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--print native-static-libs -Zstaticlib-rename-internal-symbols"
 if ! cargo build --locked --release --target "$target" -j1 \
     --manifest-path /build/libssh2-source/graviola-bridge/Cargo.toml \
     --target-dir /build/libssh2-target \

@@ -60,7 +60,7 @@ if awk '$1 == "aws-lc-rs" || $1 == "aws-lc-sys" || $1 == "ring" || $1 == "openss
     exit 1
 fi
 export CARGO_BUILD_JOBS=1
-export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--print native-static-libs"
+export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--print native-static-libs -Zstaticlib-rename-internal-symbols"
 if ! cargo build --locked --release --no-default-features --features graviola --target "$target" -j1 > /build/rustls-build.log 2>&1; then
     cat /build/rustls-build.log >&2
     exit 1
