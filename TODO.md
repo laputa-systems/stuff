@@ -7,7 +7,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 ## On hold
 
-- **Shadowdriver**: `joshuarli/shadowdriver` went public on 2026-11-30, lifting the private-git-dependency hold. bctl's pinned git revs fetch anonymously (`cargo fetch` exit 0), so CI no longer needs a read secret. Remaining: publish the shadowdriver Python package to the mirror, then move toolbox off its sibling-path editable install (override reason updated); the `h12tiny-client-sync` 0.9.0 publish and the laputa-rustix migration on top stay blocked on the Cargo 403 hold below. Shadowdriver itself is now subject to fleet policy and carries a fresh finding backlog (python-standard pins, typescript-stack, platform-support); its `grab` help landed (joshuarli/shadowdriver#13), but `ig` still has no help contract and stays the STUF-89 gap.
 - **Cargo publish 403** (`PUT .../crates-io/gi/ml/gimli: HTTP 403: forbidden`): the owner authorized the write path on 2026-12-03. A retry no longer hit the 403. It conflicted on a stale local promoted-generation pointer instead, fixed in 175586bed1b. The mirror backlog (435 crates, 87 npm, 4 pypi as of 2026-11-14) is being published.
 - **Mirror pollution**: 2006-era packages remain on the mirror, unactioned.
 ## Tickets
@@ -150,10 +149,9 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Owned-tool help
 - **Where:** `fleet/policy/owned-tools.toml` (`joshuarli/shadowdriver` declares only `grab`), shadowdriver's `ig/` project (the `ig` command, `~/.local/bin/ig`), usr `dotfiles/base/.agents/skills/design-cli/SKILL.md`
 - **Problem:** Every other owned command now has the contract: `uv run repomod tools coverage` reports no gap, tm (laputa-systems/tm#62) and shck (joshuarli/shck#49) landed theirs, and shadowdriver's `grab` has it. `ig` is not declared in the policy, so coverage cannot flag it; it prints no reference, examples or footer, and from a shell `ig --help` currently fails with uv's "recursively invoked 101 times" error (likely because the wrapper's `uv run --project .../ig ig` resolves `ig` back to the wrapper on PATH).
-- **Recommendation:** Repair the wrapper recursion, give `ig` the design-cli contract the way `grab` has it (`grab/src/grab/help.py`, `grab/tests/test_help.py`), declare it under `joshuarli/shadowdriver` in `fleet/policy/owned-tools.toml`, and close this ticket. Shadowdriver is on hold (see On hold), so take it with that work.
+- **Recommendation:** Repair the wrapper recursion, give `ig` the design-cli contract the way `grab` has it (`grab/src/grab/help.py`, `grab/tests/test_help.py`), declare it under `joshuarli/shadowdriver` in `fleet/policy/owned-tools.toml`, and close this ticket. Shadowdriver left On hold on 2026-12-06; shadowdriver's tree no longer has an `ig/` project (Instagram archiving moved to extensions' `instagram-archive-cli`), so first confirm whether the ticket should move there or close.
 - **Fix with:** design-cli
 - **Effort:** S
-- **Blocked by:** external: Shadowdriver leaves On hold
 
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
