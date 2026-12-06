@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 199
+Next: 205
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -45,7 +45,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet dependencies / TLS
 - **Where:** docs/evidence/stuf148-crypto-audit-20261205.md; docs/evidence/stuf148-openssl-ledger.md; fleet/policy/musl-toolchain.toml; the repositories named in STUF-180 to STUF-183
 - **Problem:** The fleet's products, owned images and ordinary CI must use the owner's `laputa-systems/graviola` fork rather than OpenSSL. As of 2026-12-05, the graviola musl toolchain image is merged (Stuff #235) and qualified on both architectures, and the ordinary-CI migrations listed in [the ledger](docs/evidence/stuf148-openssl-ledger.md#progress-after-the-audit) are merged. Stuff #236 published that image (`sha256:5f6f992e…`); its srv and tm canaries passed on both architectures, and all twelve consumer digest PRs are merged. Stuff #237 republished the fleet Alpine root (`[alpine_image]` `sha256:2d75a801…`) with Rustls/Graviola libcurl and wget and without mbedTLS or GnuTLS, and its ten consumers are repinned.
-- **Recommendation:** Remaining after the 2026-12-05 fresh audit (docs/evidence/stuf148-crypto-audit-20261205.md): no inspected release binary links OpenSSL, LibreSSL, AWS-LC, BoringSSL, mbedTLS, GnuTLS or wolfSSL, and the first-party residuals are STUF-180 (stock Alpine roots ship libssl3 and libcrypto3), STUF-181 (Alpine python3, nodejs, cargo, ca-certificates and similar packages pull OpenSSL, GnuTLS or mbedTLS into builder and test images), STUF-182 (bctl's shipped Hydrogen guest carries GnuTLS, mbedTLS and OpenSSL libraries), STUF-183 (fixture certificates and data made with the OpenSSL, LibreSSL or GnuTLS command-line tools); STUF-184 removed the unused openssl, gnutls-dev and mbedtls3 approvals, Asterinas #6 removed LibreSSL, and Asterinas #8 replaced the osdk image's apt curl, git and wget with the Graviola curl and owned git; by coordinator decision of 2026-12-05 (owner may overrule) that image keeps its Ubuntu base's libssl3t64 (coreutils, python3 and gdb) and libgnutls30t64 (apt, and gdb's libdebuginfod) as a distribution-base residual. Keep the owner-exempt interop peers (hickory-dns BIND and unbound, big-pile-of-zig's LibreSSL OpenSSH, smolith's aws-lc nginx box and its aws-lc approval) and node-build's bundled OpenSSL. By coordinator decision of 2026-12-05 (owner may overrule, recorded in the ledger) the Alpine openssh-server fixture peers in ssh-build, xsh and laputa are interop peers, and the BoringSSL that Bun and Chromium bundle (bun-build, chromium-build, manganese) is upstream-owned bundled code like node-build's OpenSSL. Keep the reference lanes of ledger item 10 out of ordinary CI, cut a cmake-build release from main so its rustls-ffi version string reports graviola, and finish when STUF-180 to STUF-183 close.
+- **Recommendation:** Remaining after the 2026-12-05 fresh audit (docs/evidence/stuf148-crypto-audit-20261205.md): no inspected release binary links OpenSSL, LibreSSL, AWS-LC, BoringSSL, mbedTLS, GnuTLS or wolfSSL, and the first-party residuals are STUF-180 (stock Alpine roots ship libssl3 and libcrypto3), STUF-181 (Alpine python3, nodejs, cargo, ca-certificates and similar packages pull OpenSSL, GnuTLS or mbedTLS into builder and test images), STUF-182 (bctl's shipped Hydrogen guest carries GnuTLS, mbedTLS and OpenSSL libraries), STUF-183 (fixture certificates and data made with the OpenSSL, LibreSSL or GnuTLS command-line tools); STUF-184 removed the unused openssl, gnutls-dev and mbedtls3 approvals, Asterinas #6 removed LibreSSL, and Asterinas #8 replaced the osdk image's apt curl, git and wget with the Graviola curl and owned git; by coordinator decision of 2026-12-05 (owner may overrule) that image keeps its Ubuntu base's libssl3t64 (coreutils, python3 and gdb) and libgnutls30t64 (apt, and gdb's libdebuginfod) as a distribution-base residual. Keep the owner-exempt interop peers (hickory-dns BIND and unbound, big-pile-of-zig's LibreSSL OpenSSH, smolith's aws-lc nginx box and its aws-lc approval) and node-build's bundled OpenSSL. By coordinator decision of 2026-12-05 (owner may overrule, recorded in the ledger) the Alpine openssh-server fixture peers in ssh-build, xsh and laputa are interop peers, and the BoringSSL that Bun and Chromium bundle (bun-build, chromium-build, manganese) is upstream-owned bundled code like node-build's OpenSSL. Keep the reference lanes of ledger item 10 out of ordinary CI (laputa #19 moved the trust-update signatures to the Graviola fixture signer; its test X.509 PKI is STUF-200), and finish when STUF-180 to STUF-183 close.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 - **Blocked by:** STUF-180, STUF-181, STUF-182, STUF-183
@@ -144,13 +144,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** owner: approve the earlyoom avoid change on Threadripper
 
-### STUF-89 · P3 · shadowdriver's ig lacks the design-cli help reference, examples, and footer
+### STUF-199 · P2 · laputa's trust-update fixture releases expire on 2027-01-19 UTC
 
-- **Area:** Owned-tool help
-- **Where:** `fleet/policy/owned-tools.toml` (`joshuarli/shadowdriver` declares only `grab`), shadowdriver's `ig/` project (the `ig` command, `~/.local/bin/ig`), usr `dotfiles/base/.agents/skills/design-cli/SKILL.md`
-- **Problem:** Every other owned command now has the contract: `uv run repomod tools coverage` reports no gap, tm (laputa-systems/tm#62) and shck (joshuarli/shck#49) landed theirs, and shadowdriver's `grab` has it. `ig` is not declared in the policy, so coverage cannot flag it; it prints no reference, examples or footer, and from a shell `ig --help` currently fails with uv's "recursively invoked 101 times" error (likely because the wrapper's `uv run --project .../ig ig` resolves `ig` back to the wrapper on PATH).
-- **Recommendation:** Repair the wrapper recursion, give `ig` the design-cli contract the way `grab` has it (`grab/src/grab/help.py`, `grab/tests/test_help.py`), declare it under `joshuarli/shadowdriver` in `fleet/policy/owned-tools.toml`, and close this ticket. Shadowdriver left On hold on 2026-12-06; shadowdriver's tree no longer has an `ig/` project (Instagram archiving moved to extensions' `instagram-archive-cli`), so first confirm whether the ticket should move there or close.
-- **Fix with:** design-cli
+- **Area:** laputa / tests
+- **Where:** laputa tests/pm/fixtures/trust-update/generate-fixtures.sh (NOW=${TRUST_FIXTURE_NOW:-$(date -u +%s)}), tests/pm/fixtures/trust-update/*/metadata (expires-at 1800392751), the trust_update suites that read those fixtures
+- **Problem:** laputa #19 (5732098d) regenerated the trust-update fixtures, and their metadata expires at Unix time 1800392751 (2027-01-19 UTC). The trust tests compare that expiry against the wall clock, so from that date they fail with no change in laputa. Unproven: the failure itself was not run with a clock past the expiry.
+- **Recommendation:** Make the trust tests pin a clock relative to the fixture generation time, or rerun generate-fixtures.sh without TRUST_FIXTURE_NOW before the expiry and add a test that fails while the fixtures expire within 30 days.
+- **Fix with:** none
 - **Effort:** S
 
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
@@ -250,7 +250,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet tests / TLS
 - **Where:** joshuarli/bctl tests/interop/webmcp/prepare-certificates.sh
 - **Problem:** bctl's WebMCP interop fixture script makes its CA and server certificates with GnuTLS certtool. The other STUF-183 cases are done: ctrs #61 (20257f3c) mints its client-harness certificates in pure Python and drops Alpine openssl from the qualification devbox, laputa #18 (847be50a) signs the repo-snapshot fixtures with the Graviola fixture signer, asterinas #7 (c7f79f51) generates the boot pad with an owned SplitMix64 generator instead of LibreSSL, and hickory-dns #8 (61ccb42f, release/laputa-0.26) generates its test certificates with rcgen and a notAfter of 4096-01-01. bctl was skipped because GitHub Actions on the joshuarli account refuses to start its jobs (billing).
-- **Recommendation:** Replace certtool in prepare-certificates.sh with a pure-Python generator modeled on ctrs tests/client/testca.py (P-256 CA and an IP-SAN server leaf, two-day validity), run the WebMCP interop lane once against it, and close STUF-183. Out of scope here and tracked as STUF-148 ledger item 10 or vendored upstream code: laputa tests/pm/fixtures/trust-update/generate-fixtures.sh and laputa ntpd-rs/ntp-proto/test-keys/gen-cert.sh.
+- **Recommendation:** Replace certtool in prepare-certificates.sh with a pure-Python generator modeled on ctrs tests/client/testca.py (P-256 CA and an IP-SAN server leaf, two-day validity), run the WebMCP interop lane once against it, and close STUF-183. Out of scope here and tracked as STUF-148 ledger item 10 or vendored upstream code: laputa ntpd-rs/ntp-proto/test-keys/gen-cert.sh (vendored upstream) and laputa tests/pm/fixtures/trust-update/generate-tls-pki.sh (STUF-200); laputa #19 moved generate-fixtures.sh to the Graviola fixture signer.
 - **Fix with:** none
 - **Effort:** S
 - **Blocked by:** owner: restore GitHub Actions billing on the joshuarli account so bctl CI can run
@@ -294,15 +294,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-193 · P3 · Release workflows in five forks embed static-ELF verifiers with the old glibc markers
-
-- **Area:** Fleet release / static ELF
-- **Where:** release workflows of ast-grep, fd, rg, gh and syncthing; repomod/rules/static_elf.py and docker/musl/verify-static-elf (TRACE_FORBIDDEN)
-- **Problem:** Stuff #265 reduced TRACE_FORBIDDEN to the single -linux-gnu/ marker in the rule and docker/musl/verify-static-elf, but the verifier copies embedded in these release workflows still use the old markers, so their checks disagree with the fleet's.
-- **Recommendation:** Update each embedded verifier to the -linux-gnu/ marker, or have the workflows call the image's verify-static-elf instead of a copy.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-196 · P3 · Stuff's musl container CI jobs compile Rust without the kache store
 
 - **Area:** CI · compile cache
@@ -330,30 +321,49 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-179 · P4 · A container-created mkdir -m 0300 directory on a ctrs virtiofs bind fails its next lookup with EACCES
+### STUF-200 · P3 · laputa's test X.509 PKI is still made with OpenSSL in generate-tls-pki.sh
 
-- **Area:** ctrs · virtiofs
-- **Where:** joshuarli/ctrs guest kernel patch 0022 (root access to owner-only files)
-- **Problem:** A directory a container creates with mkdir -m 0300 on a virtiofs bind mount fails its next lookup with EACCES. Patch 0022 fixed the same root-access case for files only (CTRS-224).
-- **Recommendation:** Extend patch 0022's root override to directories, and add an e2e case that fails on the current kernel and passes with the patch.
+- **Area:** Fleet tests / TLS
+- **Where:** laputa tests/pm/fixtures/trust-update/generate-tls-pki.sh, mirror/tests/tls.rs (FixtureKey implements rcgen::SigningKey), mirror/fixture-signing; docs/evidence/stuf148-openssl-ledger.md item 10
+- **Problem:** laputa #19 moved the trust-update signatures to the Graviola fixture signer, but that signer issues no X.509 certificates, so the test TLS PKI stays in an OpenSSL reference script. No make target, test or CI job runs it, so it is reference-only, but it keeps an OpenSSL entrance in STUF-148 ledger item 10.
+- **Recommendation:** Issue the test TLS PKI with rcgen over a Graviola P-256 key, reusing the FixtureKey that mirror/tests/tls.rs already implements, delete generate-tls-pki.sh and update the ledger row.
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-192 · P4 · smolith's hickory-loopback fixture still pins upstream-named Hickory bd37caf
+### STUF-201 · P3 · workflow-script-checkout has no fixer and misses a local uses: ./ action before checkout
 
-- **Area:** Fleet dependencies / DNS
-- **Where:** laputa-systems/smolith tests/hickory-loopback (git pin bd37caf)
-- **Problem:** smolith #58 moved smolith to laputa-hickory-* 0.26.3 from the Stuff Cargo registry, but the hickory-loopback test fixture still pins the upstream-named Hickory crates by git revision and raises 3 registry-sources warnings.
-- **Recommendation:** Retire the fixture if the registry-backed tests cover it, otherwise repoint it to laputa-hickory-* =0.26.3 from the registry.
+- **Area:** repomod · rules
+- **Where:** repomod/rules/workflow_checkout.py, docs/policy-development.md, Stuff #290 (3df32ed7)
+- **Problem:** The rule reports a workflow step that runs a repository script before the job checks out the repository, the defect that made every release in 8 repositories fail (fd, rg, jaq, ast-grep, mactop, syncthing, chromium-build, rage). It has no fixer, so each finding needs a hand PR, and it does not report a local uses: ./path action that runs before the checkout, which fails the same way.
+- **Recommendation:** Add a validated fixer that moves (or inserts) the checkout step ahead of the first step that needs the tree, and extend the rule to treat a uses: ./ action as a repository script, with fixtures for both.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-202 · P3 · No producer binary has been built and run with the PL3 CPU floor flags on every target
+
+- **Area:** Platform floor / producers
+- **Where:** python-build #54 (c5a3ee6a), node-build #115 (38886120), cmake-build #160 (f0d758d9), ffmpeg-build #102 (728b3157), ssh-build #38 (f5072d38); docs/roadmap.md Platform floor
+- **Problem:** The CPU floor flags merged in eight producers take effect at each producer's next release. No CPython and no Node binary has been built with them yet, ssh-build and ffmpeg-build were not built for arm64 Linux, and cmake-build arm64 was not built at PR time (its release-e1ea9105 later built all three targets). A flag mistake would first show in a released binary.
+- **Recommendation:** At each producer's next release qualification, confirm that the build log carries the floor flags and that the binary runs on each target it ships; record the result here and close when python-build, node-build, ssh-build and ffmpeg-build are confirmed.
 - **Fix with:** none
 - **Effort:** S
+- **Blocked by:** external: next releases of python-build node-build ssh-build and ffmpeg-build
 
-### STUF-195 · P4 · kache-e2e sources and comments still carry Windows text
+### STUF-203 · P3 · usr's installer still handles bctl .zip and ffmpeg runtime .tar.gz archives
 
-- **Area:** Platform floor / kache
-- **Where:** joshuarli/kache kache-e2e sources and comments
-- **Problem:** kache #224 removed the clang-cl dialect (STUF-177), but the kache-e2e sources and comments still mention Windows targets the platform floor excludes, which misleads readers about supported platforms.
-- **Recommendation:** Remove the Windows text from kache-e2e.
+- **Area:** Release archives / usr
+- **Where:** usr tools/sync/installer.py (bctl image names matching \.zip, ffmpeg runtime \.tar\.gz asset match), tools/sync/tools.lock.json; buildlib mold tar.gz fallback
+- **Problem:** The release-archive standard is tar.xz. usr b726aa52 already moved tools/sync/tools.lock.json to the tar.xz mold release mold-musl-3.0.0-967cac2, but installer.py still matches bctl .zip images and the ffmpeg runtime .tar.gz asset, and buildlib keeps a mold tar.gz fallback that has no reason once no consumer pins mold tar.gz. Owner: the usr and XSH session.
+- **Recommendation:** Have the usr/XSH session move installer.py to tar.xz assets as bctl and ffmpeg-build publish them, then remove buildlib's mold tar.gz fallback once no lock pins mold tar.gz (Stuff docker/musl/Dockerfile and fleet/policy/musl-toolchain.toml still pin mold-musl-3.0.0-cfb4aab tar.gz).
 - **Fix with:** none
+- **Effort:** M
+
+### STUF-204 · P4 · shadowdriver's verified_descendant_kill_terminates_matching_process may race spawn and exec
+
+- **Area:** shadowdriver / tests
+- **Where:** shadowdriver src/process.rs (verified_descendant_kill_terminates_matching_process, line 1012 on master)
+- **Problem:** The test failed once during the shadowdriver 0.1.0 work and passed on rerun. The likely cause is that it checks the descendant before the child has replaced its image with exec, so the process does not yet match.
+- **Recommendation:** Have the test wait until the child reports its exec (for example by reading a readiness byte or polling /proc/PID/exe) before it kills, and loop the test 200 times to confirm.
+- **Fix with:** root-cause
 - **Effort:** S
 
