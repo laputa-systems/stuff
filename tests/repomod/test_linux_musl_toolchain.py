@@ -751,3 +751,143 @@ def test_private_repository_is_not_flagged(tmp_path: Path, monkeypatch: pytest.M
 
     private = Repository(RepoId("acme", "demo"), ("tool",), private=True)
     assert musl._linux_musl_toolchain_findings(root, private) == []
+
+
+FLEET_ROOT = "oci.17166969.xyz/fleet/alpine"
+FLEET_DIGEST = "sha256:" + "8" * 64
+STOCK_PREFIX = "stock Alpine base"
+
+
+def fleet_lock(exemptions: str = "") -> musl.MuslToolchain:
+    source = (FIXTURES / "lock.toml").read_text(encoding="utf-8")
+    source += f'\n[alpine_image]\nreference = "{FLEET_ROOT}"\ndigest = "{FLEET_DIGEST}"\n'
+    return musl._parse_musl_toolchain(source + exemptions)
+
+
+def stock_findings(findings: list[Finding]) -> list[Finding]:
+    return [finding for finding in findings if finding.message.startswith(STOCK_PREFIX)]
+
+
+def test_stock_alpine_base_is_reported_when_a_fleet_root_is_approved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = bare_repo(tmp_path, f"FROM alpine:3.24.2@{STABLE_INDEX}\nRUN apk add --no-cache bash=5.3.9-r1\n")
+    install_lock(monkeypatch, fleet_lock())
+
+    findings = musl._linux_musl_toolchain_findings(root, repository())
+
+    assert [(finding.file, finding.line, finding.severity, finding.fixable) for finding in findings] == [
+        ("Dockerfile", 2, "warning", False)
+    ]
+    assert f"{FLEET_ROOT}@{FLEET_DIGEST}" in findings[0].message
+    assert "libssl3 and libcrypto3" in findings[0].message
+
+
+def test_stock_alpine_platform_stage_is_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = bare_repo(tmp_path, f"FROM --platform=linux/amd64 alpine@{STABLE_AMD64} AS build\n")
+    install_lock(monkeypatch, fleet_lock())
+
+    assert len(stock_findings(musl._linux_musl_toolchain_findings(root, repository()))) == 1
+
+
+def test_fleet_root_and_canonical_image_are_not_stock(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = bare_repo(
+        tmp_path,
+        f"FROM {FLEET_ROOT}@{FLEET_DIGEST} AS base\nFROM base\nRUN apk add --no-cache bash=5.3.9-r1\n",
+    )
+    install_lock(monkeypatch, fleet_lock())
+
+    assert musl._linux_musl_toolchain_findings(root, repository()) == []
+
+
+def test_stock_alpine_exemption_names_repository_and_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = bare_repo(tmp_path, f"FROM alpine:3.24.2@{STABLE_INDEX}\n")
+    (root / "peer.Dockerfile").write_text(f"# musl peer\nFROM alpine:3.24.2@{STABLE_INDEX}\n", encoding="utf-8")
+    exemption = (
+        '\n[[stock_alpine_exemptions]]\nrepository = "acme/demo"\npaths = ["peer.Dockerfile"]\n'
+        'reason = "interop peer"\n'
+    )
+    install_lock(monkeypatch, fleet_lock(exemption))
+
+    findings = musl._linux_musl_toolchain_findings(root, repository())
+
+    assert [finding.file for finding in stock_findings(findings)] == ["Dockerfile"]
+    assert [(finding.severity, finding.message) for finding in findings if finding.severity == "info"] == [
+        ("info", "1 stock Alpine finding exempted under peer.Dockerfile: interop peer")
+    ]
+    other = musl._linux_musl_toolchain_findings(root, repository(name="acme/other"))
+    assert [finding.file for finding in stock_findings(other)] == ["Dockerfile", "peer.Dockerfile"]
+
+
+def test_stale_stock_alpine_exemption_is_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = bare_repo(tmp_path, f"FROM {FLEET_ROOT}@{FLEET_DIGEST}\n")
+    exemption = (
+        '\n[[stock_alpine_exemptions]]\nrepository = "acme/demo"\npaths = ["Dockerfile"]\nreason = "peer"\n'
+    )
+    install_lock(monkeypatch, fleet_lock(exemption))
+
+    findings = musl._linux_musl_toolchain_findings(root, repository())
+
+    assert [(finding.severity, finding.message) for finding in findings] == [
+        ("warning", "stale stock Alpine exemption under Dockerfile: it exempts no finding; remove it (peer)")
+    ]
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        'repository = "acme"\npaths = ["Dockerfile"]\nreason = "r"',
+        'repository = "acme/demo"\npaths = []\nreason = "r"',
+        'repository = "acme/demo"\npaths = ["../Dockerfile"]\nreason = "r"',
+        'repository = "acme/demo"\npaths = ["Dockerfile"]',
+    ],
+)
+def test_invalid_stock_alpine_exemption_is_rejected(entry: str) -> None:
+    with pytest.raises(ValueError, match="stock_alpine_exemptions"):
+        fleet_lock(f"\n[[stock_alpine_exemptions]]\n{entry}\n")
+
+
+def test_stock_alpine_exemptions_round_trip() -> None:
+    lock = fleet_lock(
+        '\n[[stock_alpine_exemptions]]\nrepository = "acme/demo"\npaths = ["a.Dockerfile", "b/Dockerfile"]\n'
+        'reason = "interop peer"\n'
+    )
+
+    assert musl._parse_musl_toolchain(musl.render_musl_toolchain(lock)) == lock
+
+
+def test_python_build_stock_bootstrap_base_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    _python_lock(root)
+    install_lock(monkeypatch, fleet_lock())
+
+    findings = musl._linux_musl_toolchain_findings(root, repository(("build",), "laputa-systems/python-build"))
+
+    assert [(finding.file, finding.severity) for finding in findings] == [("bootstrap.lock.json", "warning")]
+
+
+def test_chromium_build_accepts_the_fleet_root_and_reports_stock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    _chromium(root)
+    name = repository(("build",), "laputa-systems/chromium-build")
+    install_lock(monkeypatch, fleet_lock())
+
+    assert [(finding.file, finding.severity) for finding in musl._linux_musl_toolchain_findings(root, name)] == [
+        ("Dockerfile", "warning")
+    ]
+
+    dockerfile = root / "Dockerfile"
+    dockerfile.write_text(
+        dockerfile.read_text(encoding="utf-8").replace(f"alpine@{STABLE_INDEX}", f"{FLEET_ROOT}@{FLEET_DIGEST}"),
+        encoding="utf-8",
+    )
+
+    assert musl._linux_musl_toolchain_findings(root, name) == []

@@ -148,9 +148,9 @@ def test_package_map_rejects_duplicate_manager(tmp_path: Path, monkeypatch: pyte
 
 def test_dockerfile_base_matches_musl_policy() -> None:
     toolchain = tomllib.loads(MUSL_TOOLCHAIN_PATH.read_text(encoding="utf-8"))
-    stable = toolchain["channels"]["stable"]
+    root = toolchain["alpine_image"]
     dockerfile = _dockerfile()
-    assert f"FROM {stable['image']}@{stable['index_digest']} AS fetch" in dockerfile
+    assert f"FROM {root['reference']}@{root['digest']} AS fetch" in dockerfile
 
 
 def test_published_tree_is_the_tree_the_stack_smoke_passed() -> None:
@@ -185,7 +185,7 @@ def test_dockerfile_apk_pins_match_musl_policy() -> None:
     packages = toolchain["channels"]["stable"]["packages"]
     dockerfile = _dockerfile()
     pinned = dict(re.findall(r"^\s+([a-z0-9-]+)=([0-9][^\s\\]*)\s*\\?$", dockerfile, re.MULTILINE))
-    assert set(pinned) == {"curl", "ca-certificates", "tar", "xz"}
+    assert set(pinned) == {"curl", "ca-certificates-bundle", "tar", "xz"}
     for package, version in pinned.items():
         for arch in ("aarch64", "x86_64"):
             assert packages[arch][package] == version, (package, arch)

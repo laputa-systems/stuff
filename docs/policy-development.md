@@ -480,6 +480,17 @@ requires exact package pins. `zzz` requires the approved Zig version and a verif
 checksum. Adapter mismatches are manual findings that name the repository's own refresh
 command; none of them rewrites a generated lock.
 
+When `[alpine_image]` names the fleet Alpine root, every stock Alpine base the rule checks is
+also a warning: a Dockerfile stage on stock `alpine`, the `python-build`
+bootstrap lock's stock index digest, and the `chromium-build` `BASE_IMAGE`. Stock Alpine ships
+`libssl3` and `libcrypto3` because its apk-tools links them; the fleet root ships neither, and
+`chromium-build` may name it as `BASE_IMAGE`. The warning names the fleet root and is never
+fixed automatically, because moving a stage can change what its `apk add` resolves. A
+`[[stock_alpine_exemptions]]` entry in `fleet/policy/musl-toolchain.toml` (`repository`,
+`paths`, `reason`) exempts the named files of one repository; the rule then reports an
+`info` finding with the count, and a `warning` for an entry that exempts nothing.
+Exemptions are owner decisions.
+
 The fixer rewrites the base digest and exact package versions in conventional builders and
 tansu, preserving formatting, comments, and multi-stage structure. It only edits packages when
 every package in the file has an approved version. It may rewrite the `node-build` workflow's

@@ -565,7 +565,7 @@ is approved in `fleet/policy/buildlib.toml` and moved by
 
 `docker/owned-tools/` builds a tools-only image that any fleet Dockerfile can copy from instead
 of `apk add`/`apt install`ing upstream git (with HTTPS), Python, CMake, Meson/Ninja, LLVM, mold, FFmpeg, fd, ripgrep,
-jaq, kache (in place of ccache and sccache), the OpenSSH client suite (`ssh`) or the oxish server binaries (`oxish`). Its fetch stage runs on the pinned musl Alpine base and installs the tools listed in
+jaq, kache (in place of ccache and sccache), the OpenSSH client suite (`ssh`) or the oxish server binaries (`oxish`). Its fetch stage runs on the fleet Alpine root, which ships no OpenSSL, and installs the tools listed in
 `fleet/policy/owned-tools-image.toml`, at the releases `fleet/policy/tools-lock.toml` approves,
 through the vendored `buildlib-run` shim and `docker/owned-tools/tools.lock.json`; the published
 stage is `scratch` plus `/opt/laputa` only. `uv run python -m repomod.owned_tools_image --write`
