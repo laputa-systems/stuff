@@ -8,6 +8,7 @@ from fix_helpers import file_rule, git, initialize_repository, subjects
 import repomod.fix as fix_module
 from repomod.fix import fix_repository
 from repomod.git import head, status
+from repomod.github import FixBranchClosed, FixBranchMerged, FixBranchOpen, FixBranchUnpublished
 from repomod.types import Finding, Repository, Rule, TagPredicate
 
 
@@ -44,20 +45,31 @@ def test_fix_branch_keeps_commits_off_default_and_resumes_repeated_fixes(
     assert repeated.branch_head == outcome.commits[-1][1]
     assert head(path) == base
 
-def test_diverged_fix_branch_blocks_until_verified_merged(
+def _diverge(path: Path) -> None:
+    (path / "main.txt").write_text("main advanced independently\n", encoding="utf-8")
+    git("add", "main.txt", cwd=path)
+    git("commit", "-m", "advance main", cwd=path)
+
+
+def _review(monkeypatch: pytest.MonkeyPatch, review: object) -> None:
+    monkeypatch.setattr(fix_module, "fix_branch_review", lambda _repository, _branch: review)
+
+
+def _local_fix_branches(path: Path) -> list[str]:
+    return git("for-each-ref", "--format=%(refname:short)", "refs/heads/repomod/fix/", cwd=path).stdout.split()
+
+
+def test_diverged_fix_branch_with_an_open_pull_request_names_the_branch_and_the_action(
     tmp_path: Path,
     git_environment: None,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     catalog, repository, path, _base = initialize_repository(tmp_path)
     selected = (file_rule("first", "first.txt", "first\n"),)
-
     initial = fix_repository(catalog, repository, selected, "main")
     assert initial.branch is not None
-    (path / "main.txt").write_text("main advanced independently\n", encoding="utf-8")
-    git("add", "main.txt", cwd=path)
-    git("commit", "-m", "advance main", cwd=path)
-    monkeypatch.setattr(fix_module, "fix_branch_was_merged", lambda _repository, _branch: False)
+    _diverge(path)
+    _review(monkeypatch, FixBranchOpen("https://github.invalid/acme/demo/pull/7"))
 
     blocked = fix_repository(catalog, repository, selected, "main")
 
@@ -65,18 +77,109 @@ def test_diverged_fix_branch_blocks_until_verified_merged(
     assert blocked.failures == [
         (
             "branch",
-            f"fix branch {initial.branch} diverged from the current default branch; "
-            "integrate or delete it before fixing",
+            f"fix branch {initial.branch} diverged from the current default branch and its pull request "
+            "https://github.invalid/acme/demo/pull/7 is open; merge or close the pull request, then delete "
+            f"it with git -C {path} branch -D {initial.branch} and rerun fix",
         )
     ]
-    monkeypatch.setattr(fix_module, "fix_branch_was_merged", lambda _repository, _branch: True)
+    assert _local_fix_branches(path) == [initial.branch]
+    _review(monkeypatch, FixBranchMerged())
 
     resumed = fix_repository(catalog, repository, selected, "main")
 
     assert resumed.failures == []
-    assert resumed.branch is not None
-    assert resumed.branch != initial.branch
+    assert resumed.branch not in {None, initial.branch}
     assert [rule for rule, _ in resumed.commits] == ["first"]
+
+
+@pytest.mark.parametrize(
+    ("review", "reason"),
+    [
+        (
+            FixBranchClosed("https://github.invalid/acme/demo/pull/12"),
+            "its pull request https://github.invalid/acme/demo/pull/12 was closed without merging",
+        ),
+        (FixBranchUnpublished(), "it has no pull request"),
+    ],
+)
+def test_stale_fix_branch_of_a_closed_or_unopened_pull_request_is_replaced(
+    tmp_path: Path,
+    git_environment: None,
+    monkeypatch: pytest.MonkeyPatch,
+    review: object,
+    reason: str,
+) -> None:
+    catalog, repository, path, _base = initialize_repository(tmp_path)
+    selected = (file_rule("first", "first.txt", "first\n"),)
+    initial = fix_repository(catalog, repository, selected, "main")
+    assert initial.branch is not None
+    _diverge(path)
+    _review(monkeypatch, review)
+
+    replaced = fix_repository(catalog, repository, selected, "main")
+
+    assert replaced.failures == []
+    assert replaced.retired_branches == [(initial.branch, reason)]
+    assert replaced.branch not in {None, initial.branch}
+    assert [rule for rule, _ in replaced.commits] == ["first"]
+    assert _local_fix_branches(path) == [replaced.branch]
+
+
+def test_stale_fix_branch_with_foreign_work_is_kept_and_named(
+    tmp_path: Path,
+    git_environment: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    catalog, repository, path, _base = initialize_repository(tmp_path)
+    selected = (file_rule("first", "first.txt", "first\n"),)
+    initial = fix_repository(catalog, repository, selected, "main")
+    assert initial.branch is not None
+    git("checkout", "-q", initial.branch, cwd=path)
+    (path / "hand.txt").write_text("hand edit\n", encoding="utf-8")
+    git("add", "hand.txt", cwd=path)
+    git("commit", "-m", "hand edit", cwd=path)
+    git("checkout", "-q", "main", cwd=path)
+    _diverge(path)
+    _review(monkeypatch, FixBranchClosed("https://github.invalid/acme/demo/pull/3"))
+
+    blocked = fix_repository(catalog, repository, selected, "main")
+
+    assert blocked.commits == []
+    assert blocked.retired_branches == []
+    assert blocked.failures == [
+        (
+            "branch",
+            f"fix branch {initial.branch} diverged from the current default branch and its pull request "
+            "https://github.invalid/acme/demo/pull/3 was closed without merging, but it carries a commit "
+            "that is not a repomod fixer's; inspect it and keep any work you need, then delete it with "
+            f"git -C {path} branch -D {initial.branch} and rerun fix",
+        )
+    ]
+    assert _local_fix_branches(path) == [initial.branch]
+
+
+def test_stale_fix_branch_whose_remote_moved_is_kept(
+    tmp_path: Path,
+    git_environment: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    catalog, repository, path, _base = initialize_repository(tmp_path)
+    selected = (file_rule("first", "first.txt", "first\n"),)
+    initial = fix_repository(catalog, repository, selected, "main")
+    assert initial.branch is not None
+    git("checkout", "-q", "--detach", initial.branch, cwd=path)
+    git("commit", "-q", "--allow-empty", "-m", "pushed elsewhere", cwd=path)
+    git("push", "-q", "origin", f"HEAD:refs/heads/{initial.branch}", cwd=path)
+    git("checkout", "-q", "main", cwd=path)
+    _diverge(path)
+    _review(monkeypatch, FixBranchUnpublished())
+
+    blocked = fix_repository(catalog, repository, selected, "main")
+
+    assert blocked.retired_branches == []
+    assert len(blocked.failures) == 1
+    assert f"origin's {initial.branch} points at" in blocked.failures[0][1]
+    assert _local_fix_branches(path) == [initial.branch]
 
 
 def test_fix_branch_whose_patches_landed_upstream_does_not_block(
@@ -97,7 +200,7 @@ def test_fix_branch_whose_patches_landed_upstream_does_not_block(
     def unexpected_lookup(_repository, branch):
         raise AssertionError(f"looked up integrated branch {branch}")
 
-    monkeypatch.setattr(fix_module, "fix_branch_was_merged", unexpected_lookup)
+    monkeypatch.setattr(fix_module, "fix_branch_review", unexpected_lookup)
     selected = (*selected, file_rule("second", "second.txt", "second\n"))
 
     resumed = fix_repository(catalog, repository, selected, "main")

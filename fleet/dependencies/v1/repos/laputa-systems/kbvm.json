@@ -8715,7 +8715,7 @@
    "path": "x11-tests/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "7cc4a44e1baa891c7a20b7a78da21f10286900d26aaea3e11c03edf609eab66d",
+ "inputs_fingerprint": "889351d9195be5c765f874b141782a327a411dfccd6be12d3d85cd4c48ebb02b",
  "instances": [
   {
    "commit": "12970f7731c65b09e8f691006f87a805c5fdab59",

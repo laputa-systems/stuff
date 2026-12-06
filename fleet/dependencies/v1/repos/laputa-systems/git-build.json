@@ -1025,7 +1025,7 @@
    "path": "tests/relocatable-layout.sh"
   }
  ],
- "inputs_fingerprint": "3fbfea5d22694b08a5a0a0f4d9d7e041da0e7d5865199b13830554e4419387f2",
+ "inputs_fingerprint": "b4daf32832fda2567c730d8fd2a9fc2734f66d377179d5fadb0d3edd91946550",
  "instances": [
   {
    "commit": null,

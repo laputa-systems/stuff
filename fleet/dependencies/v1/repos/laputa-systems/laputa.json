@@ -31537,7 +31537,7 @@
    "path": "tests/system/network_policy_live_vm.sh"
   }
  ],
- "inputs_fingerprint": "2a52e6a81079f49a066dd60ec665785e4a4df57a3939af833a7e7f8059e6ef32",
+ "inputs_fingerprint": "9cf99c930bb521753e2f8d89189bb3d41ddf845dfa45405b967853dc31ee5fa3",
  "instances": [
   {
    "commit": null,

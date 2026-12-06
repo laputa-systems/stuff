@@ -1018,7 +1018,7 @@
   },
   {
    "condition": null,
-   "constraint": "v0.9.0",
+   "constraint": "v0.10.0",
    "evidence": [
     {
      "locator": "jobs.lint.steps[3].uses",
@@ -1029,14 +1029,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "232ff3c587ba7561129c22dbec21348ec315a534",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@232ff3c587ba7561129c22dbec21348ec315a534#kache-restore#"
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-restore#"
   },
   {
    "condition": null,
-   "constraint": "v0.9.0",
+   "constraint": "v0.10.0",
    "evidence": [
     {
      "locator": "jobs.macos.steps[3].uses",
@@ -1047,14 +1047,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "232ff3c587ba7561129c22dbec21348ec315a534",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@232ff3c587ba7561129c22dbec21348ec315a534#kache-restore#"
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-restore#"
   },
   {
    "condition": null,
-   "constraint": "v0.9.0",
+   "constraint": "v0.10.0",
    "evidence": [
     {
      "locator": "jobs.lint.steps[5].uses",
@@ -1065,14 +1065,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "232ff3c587ba7561129c22dbec21348ec315a534",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@232ff3c587ba7561129c22dbec21348ec315a534#kache-save#"
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-save#"
   },
   {
    "condition": null,
-   "constraint": "v0.9.0",
+   "constraint": "v0.10.0",
    "evidence": [
     {
      "locator": "jobs.macos.steps[5].uses",
@@ -1083,10 +1083,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "232ff3c587ba7561129c22dbec21348ec315a534",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@232ff3c587ba7561129c22dbec21348ec315a534#kache-save#"
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-save#"
   },
   {
    "condition": null,
@@ -4417,11 +4417,11 @@
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "74b73b7abd552702af66f01029d63aaec89afaec",
+   "blob": "c413b62457e40091f1ba961381ac569511300c85",
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "a0b6ab26ca0ba02200c21a8f973df79365861ac4",
+   "blob": "5b0a908977ff6e90d92ba5718679ffad597de3cb",
    "path": ".github/workflows/test.yml"
   },
   {
@@ -4553,7 +4553,7 @@
    "path": "tests/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "2ece5e4a90467bcfb8f8c34d8c1d3e24a69c28ab2d57d827bf67e994bdb3d47b",
+ "inputs_fingerprint": "54e3e0361bd5dba4c4da494f931d60d6025d05e665e4e6e47cf14bd3af8b3b63",
  "instances": [
   {
    "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
@@ -6584,30 +6584,30 @@
    "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
   },
   {
-   "commit": "232ff3c587ba7561129c22dbec21348ec315a534",
+   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
    "component": "pkg:github/laputa-systems/buildlib#kache-restore",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@232ff3c587ba7561129c22dbec21348ec315a534#kache-restore#",
-   "purl": "pkg:github/laputa-systems/buildlib@232ff3c587ba7561129c22dbec21348ec315a534#kache-restore",
+   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-restore#",
+   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-restore",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "232ff3c587ba7561129c22dbec21348ec315a534"
+   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
   },
   {
-   "commit": "232ff3c587ba7561129c22dbec21348ec315a534",
+   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
    "component": "pkg:github/laputa-systems/buildlib#kache-save",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@232ff3c587ba7561129c22dbec21348ec315a534#kache-save#",
-   "purl": "pkg:github/laputa-systems/buildlib@232ff3c587ba7561129c22dbec21348ec315a534#kache-save",
+   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-save#",
+   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-save",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "232ff3c587ba7561129c22dbec21348ec315a534"
+   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
   },
   {
    "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",

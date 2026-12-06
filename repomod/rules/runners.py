@@ -68,9 +68,7 @@ def _ubuntu_accepted(match: re.Match[str], amd64: bool) -> bool:
 def _ubuntu_repaired(match: re.Match[str], amd64: bool) -> str:
     if _ubuntu_accepted(match, amd64):
         return str(match.group(0))
-    if amd64:
-        return _UBUNTU_X86_RUNNER
-    if match.group("arm") is not None or str(match.group("version")) == "latest":
+    if match.group("arm") is not None and not amd64:
         return _UBUNTU_ARM_RUNNER
     return _UBUNTU_X86_RUNNER
 
@@ -190,7 +188,7 @@ _MACOS_POLICY = RunnerPolicy(
 )
 _UBUNTU_POLICY = RunnerPolicy(
     "gha-ubuntu",
-    "Require Ubuntu 26.04 runners and prefer the ARM image",
+    "Require Ubuntu 26.04 runners",
     "chore(repomod): update ubuntu runners",
     "Ubuntu",
     _UBUNTU_RUNNER,

@@ -21,7 +21,8 @@ _ACTIONS_POLICY = 'fleet/policy/actions.toml'
 _TOOLS_LOCK = '.github/tools.lock.json'
 _BOOTSTRAP = ('buildlib-run', 'python.lock')
 _SETUP_USES = re.compile(
-    r'^[ \t]*(?:-[ \t]+)?uses:[ \t]+laputa-systems/buildlib/setup@(?P<tail>[^\r\n]*)'
+    r'^[ \t]*(?:-[ \t]+)?uses:[ \t]+laputa-systems/buildlib/'
+    r'(?P<action>setup|kache-restore|kache-save)@(?P<tail>[^\r\n]*)'
 )
 _SHA256 = re.compile(r'[0-9a-f]{64}')
 _DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
@@ -566,10 +567,11 @@ def _setup_pin_findings(
         if tail == approved:
             continue
         found = tail.split('#', 1)[0].strip() or tail
+        action = match.group('action') if match is not None else 'setup'
         findings.append(violation(
             repository, _RULE, relative,
-            'buildlib setup action must use the approved pin '
-            f'laputa-systems/buildlib/setup@{approved}; found {found}',
+            f'buildlib {action} action must use the approved pin '
+            f'laputa-systems/buildlib/{action}@{approved}; found {found}',
             line=number,
             fixable=True,
         ))
@@ -645,7 +647,10 @@ def _check(root: Path, repository: Repository) -> list[Finding]:
         findings.extend(_unknown_repositories(repository, policy, known))
     classifications = _classifications(policy, name)
     steps = _setup_steps(root, repository)
-    adopted = bool(steps)
+    adopted = any(
+        (match := _SETUP_USES.match(line)) is not None and match.group('action') == 'setup'
+        for _relative, _number, line in steps
+    )
     if 'exempt' in classifications and ('enrolled' in classifications or adopted):
         basis = (
             'enrolled'

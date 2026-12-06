@@ -257,7 +257,7 @@ def _makefile_parts(source: str) -> tuple[dict[str, list[str]], dict[str, list[s
         recipes.setdefault(current, [])
         prerequisites[current] = [
             part
-            for part in match.group(2).split()
+            for part in match.group(2).partition("#")[0].split()
             if "%" not in part and "$" not in part and "=" not in part
         ]
     return recipes, prerequisites

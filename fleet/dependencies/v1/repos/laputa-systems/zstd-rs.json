@@ -1099,7 +1099,7 @@
    "path": "ruzstd/fuzz/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "503cb5b39fe4387400d10e85d6e60e1070d419390dc51f8b5249b45fbd215a1b",
+ "inputs_fingerprint": "b1ff20af203faddb54caf5fc0d7a0e32c4afb41fcaf0816e4238cbcbdf607b39",
  "instances": [
   {
    "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",

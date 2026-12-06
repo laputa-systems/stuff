@@ -778,6 +778,40 @@ def test_tools_fix_rewrites_the_pin_line(
     assert not any(finding.fixable for finding in buildlib._check(root, repository))
 
 
+def test_tools_fix_moves_the_kache_pins_with_the_setup_pin(
+    project: tuple[Path, Repository, Path],
+) -> None:
+    root, repository, policy = project
+    _write_policy(policy, _policy_text())
+    _write_actions(policy)
+    workflow = _adopt_tools(root, ref='v0.3.1')
+    old = 'e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0'
+    kache = (
+        f'      - id: kache\n'
+        f'        uses: laputa-systems/buildlib/kache-restore@{old}\n'
+        '        with:\n'
+        '          target: native\n'
+        '      - run: cargo test --locked\n'
+        f'      - uses: laputa-systems/buildlib/kache-save@{old}\n'
+        '        with:\n'
+        '          key: ${{ steps.kache.outputs.key }}\n'
+    )
+    workflow.write_text(_setup_workflow('v0.3.1') + kache, encoding='utf-8')
+
+    messages = [finding.message for finding in buildlib._check(root, repository) if finding.fixable]
+    plan = buildlib._fix(root, repository)
+
+    assert [message.split(';')[0] for message in messages] == [
+        f'buildlib {action} action must use the approved pin laputa-systems/buildlib/{action}@{PIN_SHA} # {PIN_VERSION}'
+        for action in ('setup', 'kache-restore', 'kache-save')
+    ]
+    assert plan == {
+        '.github/workflows/lint.yml': _setup_workflow() + kache.replace(old, f'{PIN_SHA} # {PIN_VERSION}')
+    }
+    workflow.write_text(plan['.github/workflows/lint.yml'], encoding='utf-8')
+    assert not any(finding.fixable for finding in buildlib._check(root, repository))
+
+
 def test_stale_exempt_for_tools_adopted_repository(
     project: tuple[Path, Repository, Path],
 ) -> None:

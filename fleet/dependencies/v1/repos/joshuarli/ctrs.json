@@ -13313,19 +13313,19 @@
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "b060670d70c9117ae25b0b26e3c32ecd2922c38a",
+   "blob": "99e14363e34eb2cecfbdb413578a6f3df79b34b0",
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "c360bab87e9a6803ad2e02b3cf0fe555445c9082",
+   "blob": "f4a8d4416398a884da33f08d7635bfb3b63a4ab9",
    "path": ".github/workflows/scripts/build-guest.py"
   },
   {
-   "blob": "22946fe2a1f69dc7ad1c263b740d9cd4bb18668e",
+   "blob": "6a790d1f11cc0ebe86bf73f78496d5cdfb49d1f7",
    "path": ".github/workflows/scripts/package-guest.py"
   },
   {
-   "blob": "b9ab453ab213aa30a6e8fd0a83b44c2d079b250d",
+   "blob": "9b64aab0cf17bb913bac0af7a988ad9320731b67",
    "path": ".github/workflows/scripts/package-release.py"
   },
   {
@@ -13657,7 +13657,7 @@
    "path": "xtask/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "46df1165e8cdc81543dcdb756bf7dbb607c4e60461c38fbb1468e08807ab0b78",
+ "inputs_fingerprint": "7dba85a0b7bea6e72eaefc3baa8ed62652e595b8c9aa7fc9664a16f29be0a3f6",
  "instances": [
   {
    "commit": null,

@@ -2299,7 +2299,7 @@
    "path": "tests/repro/sigwinch-ssh/run.sh"
   }
  ],
- "inputs_fingerprint": "a9c913b41273a9922d3bf733650336b7860fcb054097f0fa6ee76ebdf93d03b8",
+ "inputs_fingerprint": "6d68b9115390cce2aa17f9e8677db551c6c52738e80e67340c7a0978e41eb475",
  "instances": [
   {
    "commit": null,

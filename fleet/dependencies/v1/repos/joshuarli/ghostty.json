@@ -4935,7 +4935,7 @@
    "path": "test/ucs-detect.sh"
   }
  ],
- "inputs_fingerprint": "5e1b8916ec63474f30fa16401c81740c37099ec4041457fb65049002a734cb5c",
+ "inputs_fingerprint": "2ced4d5ea51a0309a2ae891f519367fa1609dd0fd9f8083957979edcdabf70a0",
  "instances": [
   {
    "commit": null,

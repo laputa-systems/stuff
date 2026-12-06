@@ -10009,7 +10009,7 @@
    "path": "vendor/oxish/oxish/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "07fcd98844caa70a1299f771e2cfc0f086c9c05442e8c22c34717a11c9649e81",
+ "inputs_fingerprint": "6b84eb57449f32d0f697d61a9af2cdff3e69921104232101629d95ac2263f833",
  "instances": [
   {
    "commit": null,

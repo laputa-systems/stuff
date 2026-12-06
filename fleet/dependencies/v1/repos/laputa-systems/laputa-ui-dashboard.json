@@ -4315,7 +4315,7 @@
    "path": "scripts/check-demo-coverage.mjs"
   }
  ],
- "inputs_fingerprint": "a065d433caf3dfce70e0e69ca61c40655ec85c828e35c1d925c2b66752ff4fb6",
+ "inputs_fingerprint": "aed0d51d67c50ffbb1d2965f01c9e32db53220f1c74f9405c41c44b590170711",
  "instances": [
   {
    "commit": null,

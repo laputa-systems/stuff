@@ -263,18 +263,32 @@ def test_ensure_fix_pull_request_reuses_an_existing_auto_merge_request(github_ap
     )
 
 
-def test_fix_branch_was_merged_checks_the_matching_closed_pull_request(github_api: UseGitHub) -> None:
+def test_fix_branch_review_reads_every_pull_request_of_the_branch(github_api: UseGitHub) -> None:
     branch = "repomod/fix/" + "a" * 32
-    transport = github_api([[pull_request_json(1, branch, merged_at="2026-10-23T17:00:00Z")]])
+    other = "repomod/fix/" + "b" * 32
+    transport = github_api(
+        [
+            [pull_request_json(1, branch, state="closed", merged_at="2026-10-23T17:00:00Z")],
+            [pull_request_json(2, branch, state="closed"), pull_request_json(3, branch, state="open")],
+            [pull_request_json(4, other, state="open"), pull_request_json(5, branch, state="closed")],
+            [],
+        ]
+    )
+    repository = RepoId("acme", "demo")
 
-    assert github.fix_branch_was_merged(RepoId("acme", "demo"), branch)
-    assert transport.calls == [
-        (
-            "GET",
-            "repos/acme/demo/pulls?state=closed&head=acme%3Arepomod%2Ffix%2F" + "a" * 32 + "&per_page=100",
-            None,
-        )
-    ]
+    assert github.fix_branch_review(repository, branch) == github.FixBranchMerged()
+    assert github.fix_branch_review(repository, branch) == github.FixBranchOpen(
+        "https://github.invalid/acme/demo/pull/3"
+    )
+    assert github.fix_branch_review(repository, branch) == github.FixBranchClosed(
+        "https://github.invalid/acme/demo/pull/5"
+    )
+    assert github.fix_branch_review(repository, branch) == github.FixBranchUnpublished()
+    assert transport.calls[0] == (
+        "GET",
+        "repos/acme/demo/pulls?state=all&head=acme%3Arepomod%2Ffix%2F" + "a" * 32 + "&per_page=100",
+        None,
+    )
 
 
 def test_ci_check_contexts_are_paginated_and_include_external_statuses(
@@ -830,6 +844,7 @@ def test_fix_cli_reports_failed_outcomes_as_nonzero(
     catalog = load_catalog(catalog_path, {"HOME": str(tmp_path)})
     monkeypatch.setattr("repomod.cmd.common.default_catalog", lambda: catalog)
     monkeypatch.setattr("repomod.cmd.fix.sync_repositories", lambda *_, **__: [])
+    monkeypatch.setattr("repomod.fix.unpublished_policy", lambda root: ("origin/main", ()))
     monkeypatch.setattr(
         "repomod.github.remote_metadata",
         lambda _: {
@@ -838,7 +853,9 @@ def test_fix_cli_reports_failed_outcomes_as_nonzero(
             )
         },
     )
-    args = argparse.Namespace(repo=[], tag=[], rule=[], workers=1, no_mirror=True, no_auto_merge=False)
+    args = argparse.Namespace(repo=[], tag=[], rule=[], workers=1, no_mirror=True, no_auto_merge=False,
+        max_pull_requests=8,
+    )
 
     monkeypatch.setattr(
         "repomod.fix.fix_repository",
@@ -1455,6 +1472,7 @@ def test_fix_groups_outcome_lines_by_repository(
     catalog = load_catalog(catalog_path, {"HOME": str(tmp_path)})
     monkeypatch.setattr("repomod.cmd.common.default_catalog", lambda: catalog)
     monkeypatch.setattr("repomod.cmd.fix.sync_repositories", lambda *_, **__: [])
+    monkeypatch.setattr("repomod.fix.unpublished_policy", lambda root: ("origin/main", ()))
     monkeypatch.setattr(
         "repomod.github.remote_metadata",
         lambda _: {"acme/demo": RemoteRepository("acme/demo", "main", "a" * 40, False)},
@@ -1468,7 +1486,9 @@ def test_fix_groups_outcome_lines_by_repository(
             branch="repomod/fix/abc",
         ),
     )
-    args = argparse.Namespace(repo=[], tag=[], rule=[], workers=1, push=False, no_mirror=True, no_auto_merge=False)
+    args = argparse.Namespace(repo=[], tag=[], rule=[], workers=1, push=False, no_mirror=True, no_auto_merge=False,
+        max_pull_requests=8,
+    )
 
     assert _fix(args) == 1
     captured = capsys.readouterr()
@@ -1525,8 +1545,11 @@ def test_fix_syncs_selected_repositories_before_fixing(
         },
     )
     monkeypatch.setattr("repomod.fix.fix_repository", fake_fix)
+    monkeypatch.setattr("repomod.fix.unpublished_policy", lambda root: ("origin/main", ()))
 
-    assert _fix(argparse.Namespace(repo=[], tag=[], rule=[], workers=1, no_mirror=True, no_auto_merge=False)) == 0
+    assert _fix(argparse.Namespace(repo=[], tag=[], rule=[], workers=1, no_mirror=True, no_auto_merge=False,
+        max_pull_requests=8,
+    )) == 0
     assert observed["head"] == remote_head
     assert "sync updated" in capsys.readouterr().err
 

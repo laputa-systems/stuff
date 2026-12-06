@@ -505,6 +505,7 @@ def test_fix_mirrors_before_upgrading_unless_told_not_to(
         },
     )
     monkeypatch.setattr(fix_command, "sync_repositories", lambda *args, **kwargs: [])
+    monkeypatch.setattr("repomod.fix.unpublished_policy", lambda root: ("origin/main", ()))
     monkeypatch.setattr(
         "repomod.fix.fix_repository", lambda catalog, repository, *args: FixOutcome(str(repository.id))
     )
@@ -515,7 +516,8 @@ def test_fix_mirrors_before_upgrading_unless_told_not_to(
 
     monkeypatch.setattr(mirror, "mirror", fake_mirror)
     args = argparse.Namespace(
-        repo=["acme/demo"], tag=[], rule=rules, workers=1, no_mirror=no_mirror, no_auto_merge=False
+        repo=["acme/demo"], tag=[], rule=rules, workers=1, no_mirror=no_mirror, no_auto_merge=False,
+        max_pull_requests=8,
     )
     status = fix_command._fix(args)
     assert calls == ([("acme/demo",)] if mirrored else [])

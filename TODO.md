@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 196
+Next: 198
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -99,15 +99,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: approve a disposition for each remaining fork workflow action
 
-### STUF-165 · P2 · Fleet fixer batches fan out before their policy PR merges and have no concurrency cap
-
-- **Area:** repomod · fix
-- **Where:** repomod/cmd/fix.py (_fix, push_fix); docs/fleet.md
-- **Problem:** On 2026-12-05, 66 buildlib 0.10.0 consumer fixer PRs were opened while the policy PR that approves the wheel (stuff #239) was still waiting for CI. Their CI runs starved hosted runners for about two hours and were cancelled at 16:04 UTC to unblock ctrs. Nothing stops a fix run from publishing PRs that depend on unmerged policy or limits how many PRs it opens at once, so the buildlib 0.13.0 and owned-command-selection rollouts run by hand, one --repo per fix run, with at most 8 PRs open.
-- **Recommendation:** Make `repomod fix` refuse to publish when the policy it applies is not on the default branch, and add a batch limit (default 8) that opens the next batch only after the previous batch's CI finishes. Until then, roll a fixer out one repository at a time from canonical main after its policy PR merges.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-168 · P2 · buildlib setup fails inside container jobs, so container CI cannot persist a compile cache
 
 - **Area:** Fleet CI / buildlib
@@ -143,15 +134,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Trim the ffmpeg, cups and avahi closures from the staged rootfs or replace them with builds that link no TLS library, then make the attribution audit fail on the tls-and-crypto-libs packages and verify the released guest archive with apk info and readelf NEEDED.
 - **Fix with:** none
 - **Effort:** M
-
-### STUF-188 · P2 · repomod's gha runner fixer moves an x86_64 release build onto an arm runner
-
-- **Area:** repomod · fix
-- **Where:** repomod/rules/runners.py; joshuarli/shck#52 (fcad5f2e), which restored the x86 runner by hand
-- **Problem:** The runner update fixer replaced the runner of shck's x86_64 musl release job with an arm runner, so the release build failed to link. A fixer that changes a job's architecture breaks releases silently until the next release run.
-- **Recommendation:** Make the runner fixer keep each job's architecture (map x86 labels only to x86 labels and arm to arm), and add a test with an x86_64 musl release job that the fixer must leave on an x86 runner.
-- **Fix with:** none
-- **Effort:** S
 
 ### STUF-194 · P2 · Threadripper's earlyoom can kill the Stuff guest
 
@@ -348,6 +330,24 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Update each embedded verifier to the -linux-gnu/ marker, or have the workflows call the image's verify-static-elf instead of a copy.
 - **Fix with:** none
 - **Effort:** S
+
+### STUF-196 · P3 · Stuff's musl container CI jobs compile Rust without the kache store
+
+- **Area:** CI · compile cache
+- **Where:** .github/workflows/ci.yml (ecosystem-smoke, mypypi-linux-native, pipeline-independence); deploy/test-linux.sh; repomod/rules/compile_cache.py
+- **Problem:** These jobs run cargo inside the musl Linux image through deploy/test-linux.sh with a fresh CARGO_HOME and target directory under .work/linux, so every run compiles the registries cold. The compile-cache rule cannot see compilation inside deploy/test-linux.sh containers, so it reports none of them; it flagged pipeline-independence only through a Makefile help-comment misparse, fixed on 2026-12-05.
+- **Recommendation:** Install kache on the runner with buildlib setup, restore the store with kache-restore, mount the musl-static kache binary and the store into the container in deploy/test-linux.sh with RUSTC_WRAPPER set, and save it with kache-save; then teach compile-cache to follow deploy/test-linux.sh or record why it cannot.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-197 · P3 · deploy/test-linux.sh has no offline mode for container tests
+
+- **Area:** CI · network isolation
+- **Where:** deploy/test-linux.sh; deploy/musl-linux-image.sh; Makefile test-oci-publish-linux, pipecheck-linux; .github/workflows/ci.yml pipeline-independence
+- **Problem:** test-network-isolation reports Stuff's pipeline-independence job (and ecosystem-smoke and mypypi-linux-native) because deploy/test-linux.sh builds the musl image and runs cargo, which fetches crates, inside the test step with no network denial. test-oci-publish's test phase talks only to a fake S3 on 127.0.0.1 and could run offline; pipecheck needs the network because mypypi add downloads six from pypi.org, which is what it proves.
+- **Recommendation:** Give deploy/test-linux.sh an offline mode: a networked step that builds the image and runs cargo fetch and the builds, then a test step whose docker run carries a literal --network none; move test-oci-publish-linux onto it. For pipecheck, add a per-step test-network-isolation exemption (coordinator approved one on 2026-12-05; the rule supports only whole-rule catalog overrides today) or give it a local index fixture.
+- **Fix with:** none
+- **Effort:** M
 
 ### STUF-179 · P4 · A container-created mkdir -m 0300 directory on a ctrs virtiofs bind fails its next lookup with EACCES
 

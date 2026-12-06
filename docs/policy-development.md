@@ -123,10 +123,11 @@ other `xcode-*` labels in runner declarations and matrix values. Its fixer rewri
 `xcode-27`, mapping an `-xlarge` suffix to `xcode-27-xlarge`. Intel labels have no
 `xcode-27` image (the image is Apple Silicon only), so they stay unchanged. `gha-ubuntu` requires
 `ubuntu-26.04` or `ubuntu-26.04-arm`; `ubuntu-latest` is banned so a job never silently moves
-between Ubuntu releases. Its fixer rewrites `ubuntu-latest` and ARM labels to
-`ubuntu-26.04-arm`, and older x86 labels to `ubuntu-26.04` for jobs that need x86. A
-`ubuntu-latest` job or matrix entry that mentions `linux/amd64` also needs x86 and gets
-`ubuntu-26.04`, because an ARM runner cannot execute those images. Both runner rules skip
+between Ubuntu releases. Its fixer keeps each job's architecture: ARM labels become
+`ubuntu-26.04-arm`, and `ubuntu-latest` and the other x86 labels become `ubuntu-26.04`.
+Moving a job to ARM is a manual change, because a fixer cannot tell whether the job builds or
+runs x86 code. An ARM label on a job or matrix entry that mentions `linux/amd64` is reported and
+moved to `ubuntu-26.04`, because an ARM runner cannot execute those images. Both runner rules skip
 repositories tagged `fork`, which keep their upstream workflows.
 `gha-syntax` validates GitHub Actions files offline with Pinact's default profile and the
 explicit `fleet/policy/actions.toml` catalog. Its fixer returns a catalog-backed Pinact plan from a disposable

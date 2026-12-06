@@ -4571,7 +4571,7 @@
    "path": "scripts/vote.py"
   }
  ],
- "inputs_fingerprint": "b8f5ca7ee410cba6007fe86460eecd39404ff717f2222096aac64c62ee4013c0",
+ "inputs_fingerprint": "50017c2963108b73b507219e090a0952a4de8f3b7814f17b3c11c1e7c6a13bd0",
  "instances": [
   {
    "commit": null,

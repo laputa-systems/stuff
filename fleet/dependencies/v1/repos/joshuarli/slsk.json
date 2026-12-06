@@ -5847,7 +5847,7 @@
    "path": "tools/music/uv.lock"
   }
  ],
- "inputs_fingerprint": "6ac243a0747df2218b67c6c2de4e7d54bd0b9998ecbd6fe03ca2446c5c70bca0",
+ "inputs_fingerprint": "be54f22463b2acb07c35bfe9c4c69ffe4aaef0ab40f7c4645431c81bae7df3c6",
  "instances": [
   {
    "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",

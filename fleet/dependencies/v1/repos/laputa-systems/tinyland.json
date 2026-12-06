@@ -7791,7 +7791,7 @@
    "path": "tinyland/rust-toolchain.toml"
   }
  ],
- "inputs_fingerprint": "601d36299544f17bfb293a36d40d853313c426710602313c7cdf97c9db6e3156",
+ "inputs_fingerprint": "30ea581e64172af2579d3af4135831adc49816b99f65376449e2e385d59bc59d",
  "instances": [
   {
    "commit": null,

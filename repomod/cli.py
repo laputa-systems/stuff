@@ -12,7 +12,7 @@ from repomod.cmd.ci import register as register_ci
 from repomod.cmd.clean import _clean
 from repomod.cmd.deps import _deps
 from repomod.cmd.discover import _discover
-from repomod.cmd.fix import _fix
+from repomod.cmd.fix import PULL_REQUEST_CAP, _fix, pull_request_cap
 from repomod.cmd.gc import _gc
 from repomod.cmd.lint import _lint
 from repomod.cmd.loc import _loc
@@ -154,6 +154,16 @@ def _parser() -> argparse.ArgumentParser:
         "--no-auto-merge",
         action="store_true",
         help="open or update pull requests without auto-merge, disabling it on a reused pull request",
+    )
+    fix.add_argument(
+        "--max-pull-requests",
+        type=pull_request_cap,
+        default=PULL_REQUEST_CAP,
+        metavar="N",
+        help=(
+            f"leave at most N repomod fix pull requests open across the catalog (1 to {PULL_REQUEST_CAP}); "
+            "branches past the cap stay local and fail the run until a later run publishes them"
+        ),
     )
 
     sync = commands.add_parser(

@@ -230,7 +230,7 @@ def test_symlinked_workflow_reports_an_operational_finding(tmp_path: Path) -> No
     assert current[0].kind == "operational"
 
 
-def test_ubuntu_latest_stays_x86_for_jobs_that_run_amd64_images(tmp_path: Path) -> None:
+def test_ubuntu_latest_keeps_its_x86_architecture(tmp_path: Path) -> None:
     workflow(
         tmp_path,
         "jobs:\n"
@@ -254,9 +254,45 @@ def test_ubuntu_latest_stays_x86_for_jobs_that_run_amd64_images(tmp_path: Path) 
     repaired = _UBUNTU_POLICY.fix(tmp_path, repository())[".github/workflows/ci.yml"]
 
     assert repaired.splitlines()[2] == "    runs-on: ubuntu-26.04"
-    assert repaired.splitlines()[6] == "    runs-on: ubuntu-26.04-arm"
+    assert repaired.splitlines()[6] == "    runs-on: ubuntu-26.04"
     assert repaired.splitlines()[12] == "          - runner: ubuntu-26.04"
-    assert repaired.splitlines()[14] == "          - runner: ubuntu-26.04-arm"
+    assert repaired.splitlines()[14] == "          - runner: ubuntu-26.04"
+
+
+def test_release_matrix_keeps_each_entry_on_its_architecture(tmp_path: Path) -> None:
+    workflow(
+        tmp_path,
+        "jobs:\n"
+        "  preflight:\n"
+        "    runs-on: ubuntu-latest\n"
+        "  build:\n"
+        "    name: Build (${{ matrix.target }})\n"
+        "    needs: preflight\n"
+        "    runs-on: ${{ matrix.runner }}\n"
+        "    strategy:\n"
+        "      fail-fast: false\n"
+        "      matrix:\n"
+        "        include:\n"
+        "          - runner: xcode-27\n"
+        "            target: aarch64-apple-darwin\n"
+        "            artifact: shuck-aarch64-apple-darwin\n"
+        "          - runner: ubuntu-latest\n"
+        "            target: x86_64-unknown-linux-musl\n"
+        "            artifact: shuck-x86_64-unknown-linux-musl-static\n"
+        "          - runner: ubuntu-24.04-arm\n"
+        "            target: aarch64-unknown-linux-musl\n"
+        "            artifact: shuck-aarch64-unknown-linux-musl-static\n"
+        "  release:\n"
+        "    needs: [preflight, build]\n"
+        "    runs-on: ubuntu-latest\n",
+    )
+
+    repaired = _UBUNTU_POLICY.fix(tmp_path, repository())[".github/workflows/ci.yml"].splitlines()
+
+    assert repaired[2] == "    runs-on: ubuntu-26.04"
+    assert repaired[14] == "          - runner: ubuntu-26.04"
+    assert repaired[17] == "          - runner: ubuntu-26.04-arm"
+    assert repaired[22] == "    runs-on: ubuntu-26.04"
 
 
 def test_arm_runner_for_an_amd64_image_is_reported_and_moved_to_x86(tmp_path: Path) -> None:

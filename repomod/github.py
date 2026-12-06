@@ -206,14 +206,53 @@ def _enable_fix_pull_request_auto_merge(
     return AutoMergeEnabled()
 
 
-def fix_branch_was_merged(repository: RepoId, branch: str) -> bool:
+@dataclass(frozen=True, slots=True)
+class FixBranchMerged:
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class FixBranchOpen:
+    url: str
+
+
+@dataclass(frozen=True, slots=True)
+class FixBranchClosed:
+    url: str
+
+
+@dataclass(frozen=True, slots=True)
+class FixBranchUnpublished:
+    pass
+
+
+type FixBranchReview = FixBranchMerged | FixBranchOpen | FixBranchClosed | FixBranchUnpublished
+
+
+def fix_branch_review(repository: RepoId, branch: str) -> FixBranchReview:
     if _FIX_BRANCH.fullmatch(branch) is None:
         raise GitHubError("fix branch name is invalid")
-    query = urlencode({"state": "closed", "head": f"{repository.owner}:{branch}", "per_page": 100})
-    pulls = ghapi.parse_list(
-        _client().get(f"{_repo_path(repository)}/pulls?{query}"), ghapi.PullRequest, "pull request list"
-    )
-    return any(item["head"]["ref"] == branch and item["merged_at"] is not None for item in pulls)
+    query = urlencode({"state": "all", "head": f"{repository.owner}:{branch}", "per_page": 100})
+    pulls = [
+        item
+        for item in ghapi.parse_list(
+            _client().get(f"{_repo_path(repository)}/pulls?{query}"), ghapi.PullRequest, "pull request list"
+        )
+        if item["head"]["ref"] == branch
+    ]
+    if any(item["merged_at"] is not None for item in pulls):
+        return FixBranchMerged()
+    states = []
+    for item in pulls:
+        state = item.get("state")
+        if state is None:
+            raise GitHubError("GitHub returned a pull request without a state")
+        states.append((state, item["html_url"]))
+    if opened := [url for state, url in states if state == "open"]:
+        return FixBranchOpen(opened[0])
+    if states:
+        return FixBranchClosed(states[0][1])
+    return FixBranchUnpublished()
 
 
 def ensure_fix_pull_request(

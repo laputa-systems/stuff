@@ -26243,7 +26243,7 @@
    "path": "flake.nix"
   }
  ],
- "inputs_fingerprint": "76f17fe40f91d16b315e44200f29cb44042cd25013f1cef93f1062ae59f78e94",
+ "inputs_fingerprint": "86cd2ce1232d1d149618d532c57a5a7767c4bc5c930ec7ed56762ba57920e8c9",
  "instances": [
   {
    "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",

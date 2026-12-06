@@ -73,6 +73,12 @@
    "purl": "pkg:apk/ca-certificates-bundle"
   },
   {
+   "display_name": "cmake",
+   "ecosystem": "apk",
+   "name": "cmake",
+   "purl": "pkg:apk/cmake"
+  },
+  {
    "display_name": "coreutils",
    "ecosystem": "apk",
    "name": "coreutils",
@@ -1765,12 +1771,6 @@
    "purl": "pkg:command/dirname"
   },
   {
-   "display_name": "dnf",
-   "ecosystem": "command",
-   "name": "dnf",
-   "purl": "pkg:command/dnf"
-  },
-  {
    "display_name": "docker",
    "ecosystem": "command",
    "name": "docker",
@@ -2279,6 +2279,12 @@
    "ecosystem": "command",
    "name": "test-graviola-sha256",
    "purl": "pkg:command/test-graviola-sha256"
+  },
+  {
+   "display_name": "test-linux.sh",
+   "ecosystem": "command",
+   "name": "test-linux.sh",
+   "purl": "pkg:command/test-linux.sh"
   },
   {
    "display_name": "test-oci-conformance-push.sh",
@@ -5509,12 +5515,6 @@
    "purl": "pkg:system/apt/xz-utils"
   },
   {
-   "display_name": "dnf/bubblewrap",
-   "ecosystem": "system",
-   "name": "dnf/bubblewrap",
-   "purl": "pkg:system/dnf/bubblewrap"
-  },
-  {
    "display_name": "pnpm",
    "ecosystem": "toolchain",
    "name": "pnpm",
@@ -6198,115 +6198,7 @@
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
-   "evidence": [
-    {
-     "locator": "jobs.ci-regression.steps[1].uses",
-     "path": ".github/workflows/ci-regression.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
-  },
-  {
-   "condition": null,
-   "constraint": "v0.10.0",
-   "evidence": [
-    {
-     "locator": "jobs.rust.steps[5].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
-  },
-  {
-   "condition": null,
-   "constraint": "v0.10.0",
-   "evidence": [
-    {
-     "locator": "jobs.ecosystem-smoke.steps[8].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
-  },
-  {
-   "condition": null,
-   "constraint": "v0.10.0",
-   "evidence": [
-    {
-     "locator": "jobs.worker-runtime.steps[4].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
-  },
-  {
-   "condition": null,
-   "constraint": "v0.10.0",
-   "evidence": [
-    {
-     "locator": "jobs.lint.steps[2].uses",
-     "path": ".github/workflows/lint.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
-  },
-  {
-   "condition": null,
-   "constraint": "v0.10.0",
-   "evidence": [
-    {
-     "locator": "jobs.publication-roundtrip.steps[7].uses",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
-  },
-  {
-   "condition": null,
-   "constraint": "v0.5.0",
+   "constraint": "v0.13.0",
    "evidence": [
     {
      "locator": "jobs.rust.steps[6].uses",
@@ -6317,14 +6209,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
+   "resolved_version": "93bc21bee5531eab4793e7a66649767d8bdd4337",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#kache-restore#"
+   "to": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#kache-restore#"
   },
   {
    "condition": null,
-   "constraint": "v0.5.0",
+   "constraint": "v0.13.0",
    "evidence": [
     {
      "locator": "jobs.worker-runtime.steps[6].uses",
@@ -6335,14 +6227,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
+   "resolved_version": "93bc21bee5531eab4793e7a66649767d8bdd4337",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#kache-restore#"
+   "to": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#kache-restore#"
   },
   {
    "condition": null,
-   "constraint": "v0.5.0",
+   "constraint": "v0.13.0",
    "evidence": [
     {
      "locator": "jobs.lint.steps[4].uses",
@@ -6353,14 +6245,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
+   "resolved_version": "93bc21bee5531eab4793e7a66649767d8bdd4337",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#kache-restore#"
+   "to": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#kache-restore#"
   },
   {
    "condition": null,
-   "constraint": "v0.5.0",
+   "constraint": "v0.13.0",
    "evidence": [
     {
      "locator": "jobs.rust.steps[12].uses",
@@ -6371,14 +6263,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
+   "resolved_version": "93bc21bee5531eab4793e7a66649767d8bdd4337",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#kache-save#"
+   "to": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#kache-save#"
   },
   {
    "condition": null,
-   "constraint": "v0.5.0",
+   "constraint": "v0.13.0",
    "evidence": [
     {
      "locator": "jobs.worker-runtime.steps[13].uses",
@@ -6389,14 +6281,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
+   "resolved_version": "93bc21bee5531eab4793e7a66649767d8bdd4337",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#kache-save#"
+   "to": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#kache-save#"
   },
   {
    "condition": null,
-   "constraint": "v0.5.0",
+   "constraint": "v0.13.0",
    "evidence": [
     {
      "locator": "jobs.lint.steps[8].uses",
@@ -6407,10 +6299,118 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
+   "resolved_version": "93bc21bee5531eab4793e7a66649767d8bdd4337",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#kache-save#"
+   "to": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#kache-save#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.13.0",
+   "evidence": [
+    {
+     "locator": "jobs.ci-regression.steps[1].uses",
+     "path": ".github/workflows/ci-regression.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "93bc21bee5531eab4793e7a66649767d8bdd4337",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.13.0",
+   "evidence": [
+    {
+     "locator": "jobs.rust.steps[5].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "93bc21bee5531eab4793e7a66649767d8bdd4337",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.13.0",
+   "evidence": [
+    {
+     "locator": "jobs.ecosystem-smoke.steps[8].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "93bc21bee5531eab4793e7a66649767d8bdd4337",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.13.0",
+   "evidence": [
+    {
+     "locator": "jobs.worker-runtime.steps[4].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "93bc21bee5531eab4793e7a66649767d8bdd4337",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.13.0",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[2].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "93bc21bee5531eab4793e7a66649767d8bdd4337",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.13.0",
+   "evidence": [
+    {
+     "locator": "jobs.publication-roundtrip.steps[7].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "93bc21bee5531eab4793e7a66649767d8bdd4337",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#setup#"
   },
   {
    "condition": null,
@@ -9945,7 +9945,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L66",
+     "locator": "L83",
      "path": "deploy/musl-linux.Dockerfile"
     }
    ],
@@ -9975,24 +9975,6 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L5",
-     "path": "deploy/mypypi-linux.Dockerfile"
-    }
-   ],
-   "from": "deploy:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/dnf/bubblewrap#"
   },
   {
    "condition": null,
@@ -10161,7 +10143,7 @@
    "constraint": "1.2.1-r0",
    "evidence": [
     {
-     "locator": "L367",
+     "locator": "L366",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10179,7 +10161,7 @@
    "constraint": "1.2.1-r0",
    "evidence": [
     {
-     "locator": "L420",
+     "locator": "L419",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10191,6 +10173,24 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:apk/brotli-dev@1.2.1-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.12.0-r0",
+   "evidence": [
+    {
+     "locator": "L185",
+     "path": "docker/musl/Dockerfile"
+    }
+   ],
+   "from": "docker/musl:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.12.0-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/bubblewrap@0.12.0-r0#"
   },
   {
    "condition": null,
@@ -10215,7 +10215,7 @@
    "constraint": "1.34.9-r0",
    "evidence": [
     {
-     "locator": "L367",
+     "locator": "L366",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10233,7 +10233,7 @@
    "constraint": "1.34.9-r0",
    "evidence": [
     {
-     "locator": "L420",
+     "locator": "L419",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10281,6 +10281,24 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:apk/ca-certificates-bundle@20261020-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "4.2.3-r0",
+   "evidence": [
+    {
+     "locator": "L185",
+     "path": "docker/musl/Dockerfile"
+    }
+   ],
+   "from": "docker/musl:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.2.3-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/cmake@4.2.3-r0#"
   },
   {
    "condition": null,
@@ -10467,7 +10485,7 @@
    "constraint": "2.3.8-r0",
    "evidence": [
     {
-     "locator": "L367",
+     "locator": "L366",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10485,7 +10503,7 @@
    "constraint": "2.3.8-r0",
    "evidence": [
     {
-     "locator": "L420",
+     "locator": "L419",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10521,7 +10539,7 @@
    "constraint": "0.21.5-r3",
    "evidence": [
     {
-     "locator": "L367",
+     "locator": "L366",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10539,7 +10557,7 @@
    "constraint": "0.21.5-r3",
    "evidence": [
     {
-     "locator": "L420",
+     "locator": "L419",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10719,7 +10737,7 @@
    "constraint": "1.70.0-r0",
    "evidence": [
     {
-     "locator": "L367",
+     "locator": "L366",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10737,7 +10755,7 @@
    "constraint": "1.70.0-r0",
    "evidence": [
     {
-     "locator": "L420",
+     "locator": "L419",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10791,7 +10809,7 @@
    "constraint": "2.8.1-r0",
    "evidence": [
     {
-     "locator": "L367",
+     "locator": "L366",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10809,7 +10827,7 @@
    "constraint": "2.8.1-r0",
    "evidence": [
     {
-     "locator": "L420",
+     "locator": "L419",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10917,7 +10935,7 @@
    "constraint": "2.5.1-r0",
    "evidence": [
     {
-     "locator": "L346",
+     "locator": "L345",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10935,7 +10953,7 @@
    "constraint": "2.5.1-r0",
    "evidence": [
     {
-     "locator": "L367",
+     "locator": "L366",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10953,7 +10971,7 @@
    "constraint": "2.5.1-r0",
    "evidence": [
     {
-     "locator": "L420",
+     "locator": "L419",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10971,7 +10989,7 @@
    "constraint": "0.72.1-r1",
    "evidence": [
     {
-     "locator": "L367",
+     "locator": "L366",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -10989,7 +11007,7 @@
    "constraint": "0.72.1-r1",
    "evidence": [
     {
-     "locator": "L420",
+     "locator": "L419",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11133,7 +11151,7 @@
    "constraint": "1.4-r0",
    "evidence": [
     {
-     "locator": "L346",
+     "locator": "L345",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11151,7 +11169,7 @@
    "constraint": "1.4-r0",
    "evidence": [
     {
-     "locator": "L367",
+     "locator": "L366",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11169,7 +11187,7 @@
    "constraint": "1.4-r0",
    "evidence": [
     {
-     "locator": "L420",
+     "locator": "L419",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11241,7 +11259,7 @@
    "constraint": "1.6.0-r1",
    "evidence": [
     {
-     "locator": "L367",
+     "locator": "L366",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11259,7 +11277,7 @@
    "constraint": "1.6.0-r1",
    "evidence": [
     {
-     "locator": "L420",
+     "locator": "L419",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11385,7 +11403,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L346",
+     "locator": "L345",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11403,7 +11421,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L367",
+     "locator": "L366",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11421,7 +11439,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L420",
+     "locator": "L419",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11583,7 +11601,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L346",
+     "locator": "L345",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11601,7 +11619,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L367",
+     "locator": "L366",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11619,7 +11637,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L420",
+     "locator": "L419",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11637,7 +11655,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L228",
+     "locator": "L231",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11655,7 +11673,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L328",
+     "locator": "L327",
      "path": "docker/musl/Dockerfile"
     }
    ],
@@ -11864,7 +11882,7 @@
    "resolved_version": null,
    "scope": "build",
    "source_kind": "url",
-   "to": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl#library"
+   "to": "pkg:pypi/laputa-buildlib@0.13.0?checksum=sha256%3A5114239a80ddd3fced624d21704659d2b7bb6e4ca3079cc5601c4fce92fd1c60&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.13.0-py3-none-any.whl#library"
   },
   {
    "condition": null,
@@ -12858,7 +12876,7 @@
    "resolved_version": null,
    "scope": "build",
    "source_kind": "url",
-   "to": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl#library"
+   "to": "pkg:pypi/laputa-buildlib@0.13.0?checksum=sha256%3A5114239a80ddd3fced624d21704659d2b7bb6e4ca3079cc5601c4fce92fd1c60&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.13.0-py3-none-any.whl#library"
   },
   {
    "condition": null,
@@ -33873,19 +33891,19 @@
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "eef392abee6cf8a19c017c97e1eaf2425cd91bcd",
+   "blob": "88bb94a1dee9ada0bc7955725d18d403fe168ab4",
    "path": ".github/workflows/ci-regression.yml"
   },
   {
-   "blob": "e58e04cbb88b26f172f93006b131b4132e35cce5",
+   "blob": "320350608571381491032c97e57532476cc5acd5",
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "22fff5b102e74e2fa2007d68c40494bd2c709607",
+   "blob": "c4e34aee931c4a40a16a5adab27ecfe2ee896955",
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "eeb11b4dc5cadd82766943e6d78bb0a1744abe46",
+   "blob": "97b1725311411338beca96c79ceba219e9a9c536",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -33921,7 +33939,7 @@
    "path": "Cargo.toml"
   },
   {
-   "blob": "95f084157cefd2bda083948e5b06c7e1869cfbee",
+   "blob": "7aa3655d8955efcb7967ae3470242816655e6e4f",
    "path": "Makefile"
   },
   {
@@ -34025,7 +34043,7 @@
    "path": "deploy/check-pipeline-independence.sh"
   },
   {
-   "blob": "10477c79c5e636ff1ce020615751402c7fc42438",
+   "blob": "edcc9959c895aa4c63610cae618c6668ae3ac759",
    "path": "deploy/check-uv-pin.sh"
   },
   {
@@ -34053,24 +34071,20 @@
    "path": "deploy/musl-linux-image.sh"
   },
   {
-   "blob": "7d786b6766859bd0141526b5d33a124bce28e7a0",
+   "blob": "6dfc38f96df8ffb1138982b77ff4188f29060217",
    "path": "deploy/musl-linux.Dockerfile"
   },
   {
-   "blob": "a95d43bc4e88a682f67253d51bea94e380e91345",
+   "blob": "a3934d2d1e550b9847e47e2c22d73046a258896a",
    "path": "deploy/myoci-writer-container.sh"
   },
   {
-   "blob": "18a6166a3b82270480955335bc53ce9e4fef623e",
+   "blob": "8a46b5c4c510044f2064780146d1ce737d465b19",
    "path": "deploy/myoci-writer.sh"
   },
   {
    "blob": "193e3b399a6b3baa23875ff2ba03d157ff005b35",
    "path": "deploy/mypypi-container.sh"
-  },
-  {
-   "blob": "08912b868b5d39f912975840a1aa03803314bbb3",
-   "path": "deploy/mypypi-linux.Dockerfile"
   },
   {
    "blob": "cb3cb4df198236d3d405e968c4306da76e5e5c0c",
@@ -34133,7 +34147,7 @@
    "path": "deploy/test-oci-conformance-push.sh"
   },
   {
-   "blob": "150689a5499339258d6754e0c62f16cc2c246219",
+   "blob": "309a3c7fa48b8a9d1b8a5e153468b9d5399c4a53",
    "path": "deploy/test-oci-publish.sh"
   },
   {
@@ -34197,7 +34211,7 @@
    "path": "docker/darwin/test_static_providers.py"
   },
   {
-   "blob": "5e4f2901fed75aac8a168bbf79e07d78d7f40be3",
+   "blob": "a54aa3dbceea27a0b08acbd3c61a800f9f51cd41",
    "path": "docker/musl/Dockerfile"
   },
   {
@@ -34377,7 +34391,7 @@
    "path": "docker/owned-tools/bootstrap/buildlib-run"
   },
   {
-   "blob": "db262b044dad795884116ea3a254ba91c9f1bc8a",
+   "blob": "5ca8c17b0e07ca30bbf9844a1021a85199a0818a",
    "path": "docker/owned-tools/bootstrap/python.lock"
   },
   {
@@ -34409,7 +34423,7 @@
    "path": "fleet/policy/buildlib-bootstrap/buildlib-run"
   },
   {
-   "blob": "db262b044dad795884116ea3a254ba91c9f1bc8a",
+   "blob": "5ca8c17b0e07ca30bbf9844a1021a85199a0818a",
    "path": "fleet/policy/buildlib-bootstrap/python.lock"
   },
   {
@@ -34433,7 +34447,7 @@
    "path": "scripts/dev-tools"
   },
   {
-   "blob": "7d52a0026ea43f88a351df89409481449152548a",
+   "blob": "693e8a4b0813f456b57896637d41f091ab937dd8",
    "path": "scripts/owned-tools.py"
   },
   {
@@ -34469,7 +34483,7 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "ed3f329510508279a171ad00e2974aefd9fedd9c8c840d88ad8a766b02fd21ec",
+ "inputs_fingerprint": "1e2d8d475a77500598349d4d86e3338261d22ed9816d17f3a4893d6a8774e770",
  "instances": [
   {
    "commit": null,
@@ -34626,6 +34640,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "20261020-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/cmake",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/cmake@4.2.3-r0#",
+   "purl": "pkg:apk/cmake@4.2.3-r0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "4.2.3-r0"
   },
   {
    "commit": null,
@@ -38698,19 +38725,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/dnf",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/dnf#dockerfile",
-   "purl": "pkg:command/dnf",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/docker",
    "context": "shell",
    "first_party": false,
@@ -39713,6 +39727,19 @@
   {
    "commit": null,
    "component": "pkg:command/oras",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/oras#dockerfile",
+   "purl": "pkg:command/oras",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/oras",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/oras#shell",
@@ -40609,6 +40636,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/test-linux.sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/test-linux.sh#makefile",
+   "purl": "pkg:command/test-linux.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/test-oci-conformance-push.sh",
    "context": "makefile",
    "first_party": false,
@@ -41115,43 +41155,43 @@
    "version": "f87e5991a6d7451dcb8d9637bfbc97413f497069"
   },
   {
-   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
-   "component": "pkg:github/laputa-systems/buildlib#setup",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#",
-   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "git",
-   "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
-  },
-  {
-   "commit": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
+   "commit": "93bc21bee5531eab4793e7a66649767d8bdd4337",
    "component": "pkg:github/laputa-systems/buildlib#kache-restore",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#kache-restore#",
-   "purl": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#kache-restore",
+   "id": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#kache-restore#",
+   "purl": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#kache-restore",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "e17359d523dcc5eaa2639e675b98c40b3a17294d"
+   "version": "93bc21bee5531eab4793e7a66649767d8bdd4337"
   },
   {
-   "commit": "e17359d523dcc5eaa2639e675b98c40b3a17294d",
+   "commit": "93bc21bee5531eab4793e7a66649767d8bdd4337",
    "component": "pkg:github/laputa-systems/buildlib#kache-save",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#kache-save#",
-   "purl": "pkg:github/laputa-systems/buildlib@e17359d523dcc5eaa2639e675b98c40b3a17294d#kache-save",
+   "id": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#kache-save#",
+   "purl": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#kache-save",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "e17359d523dcc5eaa2639e675b98c40b3a17294d"
+   "version": "93bc21bee5531eab4793e7a66649767d8bdd4337"
+  },
+  {
+   "commit": "93bc21bee5531eab4793e7a66649767d8bdd4337",
+   "component": "pkg:github/laputa-systems/buildlib#setup",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@93bc21bee5531eab4793e7a66649767d8bdd4337#setup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/laputa-systems/buildlib",
+   "version": "93bc21bee5531eab4793e7a66649767d8bdd4337"
   },
   {
    "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
@@ -48672,13 +48712,13 @@
    "component": "pkg:pypi/laputa-buildlib",
    "context": "role=library",
    "first_party": false,
-   "id": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl#library",
-   "purl": "pkg:pypi/laputa-buildlib@0.10.0?checksum=sha256%3A9265054b6ae6fa9fb5255c3a0404ee00df070dc65c94516879594bfc4dd6cced&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.10.0-py3-none-any.whl",
+   "id": "pkg:pypi/laputa-buildlib@0.13.0?checksum=sha256%3A5114239a80ddd3fced624d21704659d2b7bb6e4ca3079cc5601c4fce92fd1c60&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.13.0-py3-none-any.whl#library",
+   "purl": "pkg:pypi/laputa-buildlib@0.13.0?checksum=sha256%3A5114239a80ddd3fced624d21704659d2b7bb6e4ca3079cc5601c4fce92fd1c60&download_url=https%3A%2F%2Fpypi.17166969.xyz%2Fcurrent%2Fwheels%2Flaputa_buildlib-0.13.0-py3-none-any.whl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "0.10.0"
+   "version": "0.13.0"
   },
   {
    "commit": null,
@@ -49046,19 +49086,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/dnf/bubblewrap",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/dnf/bubblewrap#",
-   "purl": "pkg:system/dnf/bubblewrap",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:toolchain/pnpm",
    "context": "",
    "first_party": false,
@@ -49112,43 +49139,31 @@
   },
   {
    "kind": "dynamic_value",
-   "locator": "L66",
+   "locator": "L50",
+   "message": "artifact URL 'https://github.com/oras-project/oras/releases/download/v1.3.6/oras_1.3.6_linux_$arch.tar.gz' is not literal",
+   "path": "deploy/musl-linux.Dockerfile"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L83",
    "message": "artifact URL 'https://registry.npmjs.org/@pnpm/exe.linux-$pnpm_arch-musl/-/exe.linux-$pnpm_arch-musl-12.20.0.tgz' is not literal",
    "path": "deploy/musl-linux.Dockerfile"
   },
   {
    "kind": "dynamic_value",
-   "locator": "L11",
-   "message": "artifact URL 'https://static.rust-lang.org/rustup/archive/1.29.3/$arch-unknown-linux-gnu/rustup-init' is not literal",
-   "path": "deploy/mypypi-linux.Dockerfile"
-  },
-  {
-   "kind": "dynamic_value",
-   "locator": "L2",
-   "message": "FROM image '${MANYLINUX_IMAGE}' is not literal",
-   "path": "deploy/mypypi-linux.Dockerfile"
-  },
-  {
-   "kind": "dynamic_value",
-   "locator": "L7",
-   "message": "artifact URL 'https://astral.sh/uv/$UV_VERSION/install.sh' is not literal",
-   "path": "deploy/mypypi-linux.Dockerfile"
-  },
-  {
-   "kind": "dynamic_value",
-   "locator": "L208",
+   "locator": "L211",
    "message": "artifact URL 'https://github.com/laputa-systems/llvm-prebuilt-musl/releases/download/llvm-musl-23.1.5-4c2254e/clang+llvm-23.1.5-${arch}-linux-musl.tar.xz' is not literal",
    "path": "docker/musl/Dockerfile"
   },
   {
    "kind": "dynamic_value",
-   "locator": "L256",
+   "locator": "L259",
    "message": "artifact URL 'https://github.com/joshuarli/mold/releases/download/mold-musl-3.0.0-cfb4aab/mold-3.0.0-${arch}-linux-musl.tar.gz' is not literal",
    "path": "docker/musl/Dockerfile"
   },
   {
    "kind": "dynamic_value",
-   "locator": "L278",
+   "locator": "L282",
    "message": "artifact URL 'https://static.rust-lang.org/rustup/archive/1.29.1/${arch}-unknown-linux-musl/rustup-init' is not literal",
    "path": "docker/musl/Dockerfile"
   },

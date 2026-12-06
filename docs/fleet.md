@@ -311,7 +311,9 @@ tools.lock.json` through the vendored `bootstrap/buildlib-run` shim, which needs
 Python. Both paths verify size and SHA-256 before extraction and need no other tool. The tool
 names, layouts and cache format are in buildlib's
 [tools reference](https://github.com/laputa-systems/buildlib/blob/main/docs/tools.md); the action
-pin lives in `fleet/policy/actions.toml`.
+pin lives in `fleet/policy/actions.toml`. The `buildlib-usage` rule holds the `setup`,
+`kache-restore` and `kache-save` steps of a tools-locked repository to that one pin, and its fixer
+moves all three together.
 
 An Alpine stage moves its C builds to the owned clang by dropping `gcc` (and `build-base`'s
 compiler) and linking `cc` to `/opt/laputa/bin/clang`: the owned llvm links with its own musl crt
@@ -490,6 +492,20 @@ Use `--rule` to select fixers and `--repo`/`--tag` to select repositories.
 ```sh
 uv run repomod fix --rule audit-upgrades
 ```
+
+Fix refuses to start when the policy or rule it would apply is not on the Stuff checkout's
+`origin` default branch: it fetches that branch and compares `repomod/`, `fleet/policy/`,
+`fleet/registries.toml`, `fleet/upgrades.toml` and `fleet/dependency-roles.toml` with the
+working tree, and names every file that differs. Merge the policy pull request and sync before
+rolling it out, so consumer pull requests never test policy that main does not have.
+
+A run leaves at most 8 repomod fix pull requests open across the catalog, counting the ones already
+open, so one rollout cannot queue CI in every repository at once. `--max-pull-requests N` lowers
+the cap; it cannot raise it. Branches past the cap stay local, each repository reports
+`held at the pull request cap`, and the run exits 1. To roll a fix out to more repositories,
+merge or close the open fix pull requests (`repomod merge` merges green ones) and rerun the same
+`repomod fix` command: it publishes the held branches in repository name order until the cap
+is reached again. Repeat until the run exits 0.
 
 See [policy development](policy-development.md) for rule behavior. Report problems in the
 [repomod issue tracker](https://github.com/joshuarli/repomod/issues).

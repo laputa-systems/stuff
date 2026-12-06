@@ -1033,7 +1033,7 @@
    "path": "tools/test-check-udev-consumer.sh"
   }
  ],
- "inputs_fingerprint": "7c39b69bf05121bff4bee491026bb33a69c05dc3e4694adc3a880f2ee138c28b",
+ "inputs_fingerprint": "00a2f7a005f8ae881c402360bca5259a313d99454a4c90bc6d9431c3789ae425",
  "instances": [
   {
    "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
