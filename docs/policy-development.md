@@ -660,6 +660,8 @@ template with a `make test` step; one without a `test` target, or with an existi
 manual finding. The rule covers every managed fork and reports unreadable workflows or
 undeterminable triggers as operational findings.
 
+`workflow-script-checkout` reports a workflow step whose `run:` executes or sources a repository script before any checkout step in the same job. It reads every workflow of every repository, forks included. A repository script is `./path`, a relative path with a script extension, a relative path given to `bash`, `sh`, `python`, `node`, `source` or `.`, or a path under `$GITHUB_WORKSPACE` or `${{ github.workspace }}`. Any `*/checkout` action counts as the checkout, as does a run step that calls `git clone`, `git checkout` or a similar git command. When the rule cannot tell that a path is in the repository, it does not report it. It skips absolute paths, `cd` targets, steps with another `working-directory` or a non-POSIX `shell`, and jobs that call a reusable workflow. It also skips a path that an earlier step or earlier line names, and every step after `download-artifact`, `cache`, or an extracting or downloading command. The rule is read-only and has no fixer.
+
 `fork-workflow-names` checks the names of all workflow files in a managed fork. GitHub
 status and workflow policy recognize the same names in
 `repomod/workflow_policy.py`. For forks, `gha-syntax` checks the test and lint workflow

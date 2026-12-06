@@ -42,6 +42,7 @@ from repomod.rules.shell_portability import shell_portability_rules
 from repomod.rules.template import template_rules
 from repomod.rules.tools_lock import tools_lock_rules
 from repomod.rules.typescript_standard import typescript_standard_rules
+from repomod.rules.workflow_checkout import workflow_checkout_rules
 from repomod.rules.workflow_redundancy import workflow_redundancy_rules
 from repomod.rules.workflow_settings import workflow_settings_rules
 from repomod.rules.workflows import fork_workflow_rules
@@ -89,6 +90,7 @@ def rules() -> tuple[Rule, ...]:
         *template_rules(),
         *tools_lock_rules(),
         *typescript_standard_rules(),
+        *workflow_checkout_rules(),
         *workflow_redundancy_rules(),
         *workflow_settings_rules(),
         *fork_workflow_rules(),
