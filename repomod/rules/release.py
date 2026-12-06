@@ -110,6 +110,24 @@ def _load_policy() -> dict[str, Any]:
         )
     ):
         raise RuntimeError("release-policy.toml has an invalid archive contract")
+    path_exemptions = archive.get("path_exemptions", [])
+    if not isinstance(path_exemptions, list) or any(
+        not isinstance(entry, dict)
+        or set(entry) != {"repository", "paths", "reason"}
+        or not isinstance(entry["repository"], str)
+        or len(entry["repository"].split("/")) != 2
+        or not all(entry["repository"].split("/"))
+        or not isinstance(entry["reason"], str)
+        or not entry["reason"].strip()
+        or not isinstance(entry["paths"], list)
+        or not entry["paths"]
+        or any(not isinstance(path, str) or not path or path.startswith("/") for path in entry["paths"])
+        for entry in path_exemptions
+    ):
+        raise RuntimeError(
+            "release-policy.toml archive.path_exemptions entries need an OWNER/REPO repository, "
+            "relative path globs and a reason"
+        )
     return value
 
 

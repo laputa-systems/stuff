@@ -3,13 +3,16 @@ from __future__ import annotations
 import fnmatch
 import re
 import tomllib
-from pathlib import Path
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
 
 from repomod.rules.release import _POLICY
 from repomod.rules.workflows import read_workflow_sources
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
 
 _RULE = "release-archive-format"
+_POLICY_FILE = "fleet/policy/release-policy.toml"
 _PUBLISH = re.compile(
     r"\bgh\s+release\s+(?:create|upload)\b|softprops/action-gh-release|cargo-dist|\bdist\s+(?:plan|build|host)\b",
     re.IGNORECASE,
@@ -25,6 +28,49 @@ _PY_TAR = re.compile(r"\btarfile\.open\s*\([^\n]*[,=]\s*['\"]w(?::[^'\"]*)?['\"]
 _PACKAGE_INSTALL = re.compile(r"\b(?:apk\s+add|apt(?:-get)?\s+install|brew\s+install|dnf\s+install)\b")
 _ASSET = re.compile(r"[^\s\"'`(),]+\.(?:zip|tar\.gz|tar\.zst|tgz|tar)(?![\w.])", re.IGNORECASE)
 
+
+@dataclass(frozen=True, slots=True)
+class PathExemption:
+    repository: str
+    paths: tuple[str, ...]
+    reason: str
+
+    def covers(self, path: str) -> bool:
+        target = PurePosixPath(path)
+        return any(target.full_match(pattern) for pattern in self.paths)
+
+
+_PATH_EXEMPTIONS = tuple(
+    PathExemption(entry["repository"], tuple(entry["paths"]), entry["reason"].strip())
+    for entry in _POLICY["archive"].get("path_exemptions", [])
+)
+
+
+def _apply_path_exemptions(
+    repository: Repository, findings: list[Finding], exemptions: Sequence[PathExemption]
+) -> list[Finding]:
+    name = str(repository.id).casefold()
+    own = [exemption for exemption in exemptions if exemption.repository.casefold() == name]
+    counts = [0] * len(own)
+    kept: list[Finding] = []
+    for finding in findings:
+        index = None
+        if finding.kind == "violation" and finding.file is not None:
+            index = next((position for position, exemption in enumerate(own) if exemption.covers(finding.file)), None)
+        if index is None:
+            kept.append(finding)
+        else:
+            counts[index] += 1
+    for exemption, count in zip(own, counts, strict=True):
+        scope = ", ".join(exemption.paths)
+        if count:
+            noun = "finding" if count == 1 else "findings"
+            message = f"{count} {noun} exempted under {scope}: {exemption.reason}"
+            kept.append(violation(repository, _RULE, _POLICY_FILE, message, severity="info"))
+        else:
+            message = f"stale exemption under {scope}: it exempts no finding; remove it ({exemption.reason})"
+            kept.append(violation(repository, _RULE, _POLICY_FILE, message, severity="warning"))
+    return kept
 
 
 def _exempt(repository: Repository, value: str) -> bool:
@@ -46,9 +92,15 @@ def _read(root: Path, relative: str) -> str | None:
         return None
 
 
-def _findings(root: Path, repository: Repository) -> list[Finding]:
+def _findings(
+    root: Path, repository: Repository, path_exemptions: Sequence[PathExemption] = _PATH_EXEMPTIONS
+) -> list[Finding]:
     if repository.private:
         return []
+    return _apply_path_exemptions(repository, _archive_findings(root, repository), path_exemptions)
+
+
+def _archive_findings(root: Path, repository: Repository) -> list[Finding]:
     workflows, problems = read_workflow_sources(root, repository)
     findings = [operational(repository, _RULE, path, message) for path, message in problems]
     release_sources = [(path, source) for path, source in workflows if _PUBLISH.search(source)]

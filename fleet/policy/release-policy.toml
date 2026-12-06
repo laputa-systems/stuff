@@ -31,11 +31,16 @@ pattern = "cpython-*-install_only_stripped.tar.gz"
 reason = "uv python install requires this layout"
 
 [[archive.exemptions]]
-repository = "joshuarli/pi-build"
-pattern = "agent-intercom-*.tgz"
-reason = "npm pack tarballs, an npm package format"
-
-[[archive.exemptions]]
 repository = "*"
 pattern = "*.whl"
 reason = "Python wheel format"
+
+[[archive.path_exemptions]]
+repository = "joshuarli/pi-build"
+paths = ["tools/pack.py"]
+reason = "tools/pack.py writes npm-pack tgz build inputs consumed by npm ci, not release archives"
+
+[[archive.path_exemptions]]
+repository = "laputa-systems/aeneas"
+paths = [".github/workflows/release.yml"]
+reason = "upstream-tracking fork; release.yml is upstream's verbatim and publishes upstream's tar.gz artifacts; the fork cuts no releases from it"
