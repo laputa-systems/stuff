@@ -13,7 +13,7 @@ RUN apk add --no-cache \
         curl=8.23.0-r0 \
         ca-certificates=20261020-r0 \
         tar=1.35-r5 \
-        xz=5.8.4-r0
+        xz=5.8.5-r0
 
 WORKDIR /src
 COPY bootstrap/ /src/bootstrap/
