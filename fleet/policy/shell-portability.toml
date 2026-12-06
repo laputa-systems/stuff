@@ -161,6 +161,11 @@ reassess = "When the fork's own changes add shell, or upstream adopts the portab
 reason = "Effectively upstream fork whose inherited build must stay unchanged: the non-portable shell is upstream's, and rewriting it would widen the fork's diff without a fleet consumer."
 reassess = "When the fork's own changes add shell, or upstream adopts the portable spellings."
 
+[exempt."laputa-systems/ccache"]
+reason = "test/suites/fileclone.bash is upstream ccache's test probe, unchanged from ccache/ccache master, asking whether the file system can clone files: GNU cp --reflink is the only way to ask from shell, and the suite is skipped where the probe fails, including on macOS."
+reassess = "If the fork changes the fileclone suite, or upstream probes cloning another way."
+paths = ["test/suites/fileclone.bash"]
+
 [exempt."joshuarli/bctl"]
 reason = "tests/bench/results/ and tests/qualification/results/ are dated evidence records: each keeps the exact scripts that produced its recorded results, so rewriting them would change the record rather than shell the repository runs. kernel/nanos/ is the merged upstream Nanos kernel tree, whose release and formatting scripts stay as upstream ships them."
 reassess = "If a recorded script is promoted into a maintained harness, or bctl takes ownership of the Nanos release scripts."
