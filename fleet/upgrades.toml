@@ -314,6 +314,22 @@ reason = "The Rust CPython overlay pins this fork by git revision"
 consumer = "laputa-systems/manganese"
 reason = "Second git-pin consumer with its own certificate validation tests"
 
+[repos."laputa-systems/expat-parity"]
+promotion = "git-pin"
+
+[repos."laputa-systems/expat-parity".tracking]
+strategy = "merge"
+upstream = "chemicalpeace/expat-parity"
+reason = "fork-diverged with 17 maintained commits; consumers pin a commit archive, so merging upstream preserves the history those pins resolve"
+
+[[repos."laputa-systems/expat-parity".canaries]]
+consumer = "laputa-systems/python-build"
+reason = "CPython's pyexpat links the expat-capi staticlib from the commit archive in sources.lock.json; the build rejects C Expat symbols and shared Expat"
+
+[[repos."laputa-systems/expat-parity".canaries]]
+consumer = "laputa-systems/cmake-build"
+reason = "cmake, ctest and cpack link the expat-capi staticlib from the commit archive in sources.lock.json on all three targets; the build rejects C Expat symbols and the bundled cmexpat, and the basic suite runs their XML readers"
+
 [repos."joshuarli/gh".tracking]
 strategy = "rebase"
 upstream = "cli/cli"
