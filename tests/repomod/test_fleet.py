@@ -106,8 +106,7 @@ def test_owner_scopes_offline(catalog_path: Path, monkeypatch: pytest.MonkeyPatc
     assert {"code": "environment_required", "ref": "dev-dri"} in campaigns["laputa-venus"]["reasons"]
     assert campaigns["stats-ns4"]["outcome"] == "accepted"
     assert not any(row["id"] == "stats-ns4" for row in rows["ready"]["items"])
-    assert {row["campaign"] for row in rows["conflicts"]["items"]} == {"usr-xsh", "bpoz-zxsh"}
-    assert all(row["sources"] for row in rows["conflicts"]["items"])
+    assert rows["conflicts"]["items"] == []
     assert reply["sources"]["campaign_reconciliation"]["complete"]
     assert reply["sources"]["campaign_reconciliation"]["errors"] == {}
     assert not reply["sources"]["open_prs"]["complete"]
@@ -130,6 +129,20 @@ def test_reconciliation_coverage_tracks_selected_campaigns(catalog_path: Path) -
         source = facts["sources"]["campaign_reconciliation"]
         assert source["errors"] == expected
         assert source["complete"] == (not expected)
+
+
+def test_reconciliation_reports_reviewed_conflict(catalog_path: Path) -> None:
+    intent = tomllib.loads(catalog_path.read_text())
+    review = intent["campaigns"]["usr-xsh"]["reconciliation"]
+    review["conflict"] = {"code": "fixture_disagreement", "detail": "Two reviewed sources disagree"}
+    request = normalize_snapshot({
+        "op": "snapshot", "freshness": "offline", "views": ["conflicts"],
+        "select": {"repos": ["joshuarli/usr"]},
+    }, inventory(intent))
+    facts, _ = collect(load_catalog(catalog_path), intent, request)
+    assert {row["campaign"] for row in facts["conflicts"]} == {"usr-xsh"}
+    assert all(row["sources"] for row in facts["conflicts"])
+    assert facts["sources"]["campaign_reconciliation"]["complete"]
 
 
 class FixtureTransport:

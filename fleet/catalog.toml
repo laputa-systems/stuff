@@ -60,11 +60,10 @@ evidence = [
 ]
 [campaigns.usr-xsh.reconciliation]
 sources = [
-  { ref = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", revision = "7163f88be94d9b0df38343b101c343788d087575" },
+  { ref = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", revision = "8001345fcc93437aab91d55e39d043a819cd1ee9" },
   { ref = "https://github.com/joshuarli/usr/blob/main/bootstrap/xsh-runtime.lock", revision = "8b55542a82b49128bd2718277b124b9428edba85" },
   { ref = "https://github.com/laputa-systems/xsh/releases/tag/release-5cafd2c0ba162a51e526c248c71a4af969303784", revision = "5cafd2c0ba162a51e526c248c71a4af969303784" },
 ]
-conflict = { code = "release_availability_conflict", detail = "Roadmap Status says the lock is empty. The lock pins published assets for three platforms. Release availability is not a blocker; desktop, full-home and real-service qualification remain open." }
 
 [campaigns.usr-fx]
 repositories = ["joshuarli/usr"]
@@ -73,7 +72,7 @@ objective = "Qualify runtime-independent bridge and FX"
 disposition = "paused"
 plan = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status"
 pause = { scope = "runtime-independent bridge and FX", reason = "Shelved; Pi remains", source = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", resume = "new explicit owner instruction" }
-reconciliation = { sources = [{ ref = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", revision = "7163f88be94d9b0df38343b101c343788d087575" }] }
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", revision = "8001345fcc93437aab91d55e39d043a819cd1ee9" }] }
 
 [campaigns.bpoz-zxsh]
 repositories = ["joshuarli/big-pile-of-zig"]
@@ -81,14 +80,17 @@ scope = "ZXSH parity Z3–Z5"
 objective = "Qualify remaining ZXSH parity gates"
 disposition = "active"
 plan = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md"
-next = "Identify the 22 remaining Z3 parity IDs at the merged revision before selecting the next slice"
-evidence = [{ stage = "integrated", source = "https://github.com/joshuarli/big-pile-of-zig/pull/22", revision = "b2416ffa6743ac73c551bb219ad47166234d9484", detail = "Z3 282/304, Z4 150/161; macOS gate was not run." }]
+next = "Close the nine remaining Z3 IDs in par-map-stop.xsh"
+evidence = [
+  { stage = "integrated", source = "https://github.com/joshuarli/big-pile-of-zig/pull/22", revision = "b2416ffa6743ac73c551bb219ad47166234d9484", detail = "Z3 282/304, Z4 150/161; macOS gate was not run." },
+  { stage = "integrated", source = "https://github.com/joshuarli/big-pile-of-zig/pull/23", revision = "9321970171b3de5e820bb82b27543af47a03aa2c", detail = "Linux: Z3 295/304, Z4 158/161; gate-z0 remains unrun on macOS. Neither milestone was accepted." },
+]
 [campaigns.bpoz-zxsh.reconciliation]
 sources = [
-  { ref = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md", revision = "329605638837c82574ec71d7827bc533e2096756" },
+  { ref = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md", revision = "c460b0eeecef51b180a84f940e995a350719b66a" },
   { ref = "https://github.com/joshuarli/big-pile-of-zig/pull/22", revision = "b2416ffa6743ac73c551bb219ad47166234d9484" },
+  { ref = "https://github.com/joshuarli/big-pile-of-zig/pull/23", revision = "9321970171b3de5e820bb82b27543af47a03aa2c" },
 ]
-conflict = { code = "milestone_reconciliation_needed", detail = "The roadmap still describes a pre-merge branch state. PR 22 integrated Z3–Z5 work on main but did not close Z3 or Z4, run the macOS-only gate, or establish Z5 acceptance." }
 
 [campaigns.stats-ns4]
 repositories = ["joshuarli/stats"]
