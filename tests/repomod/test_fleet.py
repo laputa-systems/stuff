@@ -113,6 +113,30 @@ def test_owner_scopes_offline(catalog_path: Path, monkeypatch: pytest.MonkeyPatc
     assert catalog_path.read_bytes() == before
 
 
+def test_management_exclusions_remain_visible_without_observations(
+    catalog_path: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+    excluded = {f"joshuarli/{name}" for name in ("SingleFile", "async-tar", "darkhttpd", "sentry", "single-file-cli")}
+    other = "joshuarli/aincrad2"
+    reply = dispatch(catalog_path, {
+        "schema": SCHEMA, "op": "snapshot", "freshness": "offline",
+        "select": {"repos": [other, *sorted(excluded)]},
+        "views": ["repositories", "ready", "blockers", "dependencies"],
+    })
+    rows = {row["id"]: row for row in reply["results"]["repositories"]["items"]}
+    for repo in excluded:
+        row = rows[repo]
+        assert row["management"] == row["readiness"] == "ignored"
+        assert row["archived"] is None
+        assert row["pause"] is None
+        assert row["tags"]
+        assert row["management_exclusion"]["reason"] == "the ones you cant resolve are out of scope"
+    assert set(reply["sources"]["github.metadata"]["errors"]) == {other}
+    assert excluded.isdisjoint(reply["sources"]["dependency_inventory"]["errors"])
+    assert reply["results"]["ready"]["items"] == reply["results"]["blockers"]["items"] == []
+
+
 def test_reconciliation_coverage_tracks_selected_campaigns(catalog_path: Path) -> None:
     intent = tomllib.loads(catalog_path.read_text())
     python = intent["campaigns"]["python-jit"]

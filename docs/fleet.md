@@ -83,8 +83,11 @@ Apply replaces only the named records. Copy the revision from `fleet validate
 ```
 
 An existing repository can use kind `repository` with a complete `tags`
-array. A policy uses `standing` and an optional scoped `pause`; a campaign
-requires an ID, repository IDs, scope, objective, disposition and plan.
+array. A policy uses `standing`, an optional scoped `pause`, and an optional
+`management_exclusion` with a reason and source. For `IGNORE` repositories,
+that decision keeps the record visible but skips GitHub metadata and planning
+observations. It does not mark the repository archived or pause its work.
+A campaign requires an ID, repository IDs, scope, objective, disposition and plan.
 An active campaign also needs `next`; a pause needs scope, reason, source
 and resume condition. Optional campaign fields include priority (1–100),
 public assignment, environment, prerequisite campaign IDs, and evidence

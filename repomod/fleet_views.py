@@ -40,6 +40,8 @@ def inventory(intent: dict[str, Any]) -> dict[str, dict[str, Any]]:
                 "pause": policy.get("pause"),
                 "overrides": overrides.get(repo.casefold(), {}),
             }
+            if management == "ignored" and "management_exclusion" in policy:
+                result[repo]["management_exclusion"] = policy["management_exclusion"]
     return result
 
 

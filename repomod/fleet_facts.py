@@ -9,7 +9,7 @@ from typing import Any
 from repomod import ghapi, github, paths
 from repomod.cmd.status import collect_status
 from repomod.fleet_intent import fingerprint
-from repomod.fleet_views import Snapshot
+from repomod.fleet_views import Snapshot, inventory
 from repomod.io import cache_file, read_json_object
 from repomod.run_cache import run_cache
 from repomod.types import Catalog, RemoteRepository, RepoId, Repository
@@ -156,9 +156,10 @@ def collect(
         name: data for name, data in campaigns.items() if selected.intersection(data["repositories"])
     }
     names = selected | {repo for data in relevant.values() for repo in data["repositories"]}
+    excluded = {name for name, row in inventory(intent).items() if "management_exclusion" in row}
     known = {str(repo.id): repo for repo in (*catalog.repositories, *catalog.ignored, *catalog.retired_checkouts)}
     repos = tuple(
-        known.get(name) or Repository(RepoId.parse(name), ()) for name in sorted(names, key=str.casefold)
+        known.get(name) or Repository(RepoId.parse(name), ()) for name in sorted(names - excluded, key=str.casefold)
     )
     facts: dict[str, Any] = {"sources": {}, "environments": {}}
     offline = request.freshness == "offline"
@@ -170,7 +171,7 @@ def collect(
             budget = ghapi.BudgetTransport(transport or ghapi.default_transport(), jobs=jobs, seconds=seconds)
             with github.request_client(ghapi.Client(budget, attempts=1)):
                 _collect_remote(facts, catalog, request, repos, now)
-        _planning(facts, request, selected)
+        _planning(facts, request, selected - excluded)
     facts["conflicts"], reconciliation = _reconciliation(relevant)
     if set(request.views) & {"brief", "campaigns", "ready", "blockers", "conflicts"}:
         facts["sources"]["campaign_reconciliation"] = reconciliation
