@@ -17,6 +17,26 @@ standing = "continuous"
 standing = "scoped-hold"
 pause = { scope = "feature and research work", reason = "Existing services, content, watches, backups, data preservation and necessary authorized maintenance remain in scope", source = "owner policy for fleet authority", resume = "new explicit owner instruction" }
 
+[policy."joshuarli/SingleFile"]
+standing = "unclassified"
+management_exclusion = { reason = "the ones you cant resolve are out of scope", source = "Joshua's fleet ledger decision" }
+
+[policy."joshuarli/async-tar"]
+standing = "unclassified"
+management_exclusion = { reason = "the ones you cant resolve are out of scope", source = "Joshua's fleet ledger decision" }
+
+[policy."joshuarli/darkhttpd"]
+standing = "unclassified"
+management_exclusion = { reason = "the ones you cant resolve are out of scope", source = "Joshua's fleet ledger decision" }
+
+[policy."joshuarli/sentry"]
+standing = "unclassified"
+management_exclusion = { reason = "the ones you cant resolve are out of scope", source = "Joshua's fleet ledger decision" }
+
+[policy."joshuarli/single-file-cli"]
+standing = "unclassified"
+management_exclusion = { reason = "the ones you cant resolve are out of scope", source = "Joshua's fleet ledger decision" }
+
 [campaigns.python-jit]
 repositories = ["laputa-systems/python-build"]
 scope = "Rust CPython JIT and Serc research"

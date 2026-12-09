@@ -108,10 +108,12 @@ def validate_intent(parsed: dict[str, Any], repositories: set[str]) -> None:
             raise ValueError(f"archived.{repo} must be true")
     for repo, value in policies.items():
         where = f"policy.{repo}"
-        data = record(value, where, {"standing", "pause"})
+        data = record(value, where, {"standing", "pause", "management_exclusion"})
         standing = choice(data.get("standing"), POLICIES, f"{where}.standing")
         if standing == "scoped-hold" or "pause" in data:
             _decision(data.get("pause"), f"{where}.pause", pause=True)
+        if "management_exclusion" in data:
+            _decision(data["management_exclusion"], f"{where}.management_exclusion", pause=False)
     for campaign, value in campaigns.items():
         where = f"campaigns.{campaign}"
         if not ID.fullmatch(campaign):
