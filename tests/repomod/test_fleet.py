@@ -108,8 +108,28 @@ def test_owner_scopes_offline(catalog_path: Path, monkeypatch: pytest.MonkeyPatc
     assert not any(row["id"] == "stats-ns4" for row in rows["ready"]["items"])
     assert {row["campaign"] for row in rows["conflicts"]["items"]} == {"usr-xsh", "bpoz-zxsh"}
     assert all(row["sources"] for row in rows["conflicts"]["items"])
+    assert reply["sources"]["campaign_reconciliation"]["complete"]
+    assert reply["sources"]["campaign_reconciliation"]["errors"] == {}
     assert not reply["sources"]["open_prs"]["complete"]
     assert catalog_path.read_bytes() == before
+
+
+def test_reconciliation_coverage_tracks_selected_campaigns(catalog_path: Path) -> None:
+    intent = tomllib.loads(catalog_path.read_text())
+    python = intent["campaigns"]["python-jit"]
+    python["reconciliation"] = {"unresolved": "roadmap not visible"}
+    del intent["campaigns"]["smolith-http"]["reconciliation"]
+    base = {"schema": SCHEMA, "op": "snapshot", "freshness": "offline", "views": ["campaigns", "conflicts"]}
+    for repo, expected in (
+        ("laputa-systems/python-build", {"python-jit": "roadmap not visible"}),
+        ("laputa-systems/smolith", {"smolith-http": "no reviewed campaign sources recorded"}),
+        ("joshuarli/usr", {}),
+    ):
+        request = normalize_snapshot({**base, "select": {"repos": [repo]}}, inventory(intent))
+        facts, _ = collect(load_catalog(catalog_path), intent, request)
+        source = facts["sources"]["campaign_reconciliation"]
+        assert source["errors"] == expected
+        assert source["complete"] == (not expected)
 
 
 class FixtureTransport:

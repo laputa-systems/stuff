@@ -78,6 +78,25 @@ def _decision(value: Any, where: str, *, pause: bool) -> None:
         string(data.get(key), f"{where}.{key}")
 
 
+def _validate_reconciliation(value: Any, where: str) -> None:
+    review = record(value, where, {"sources", "unresolved", "conflict"})
+    sources = review.get("sources", [])
+    if not isinstance(sources, list) or (not sources and "unresolved" not in review):
+        raise ValueError(f"{where} requires reviewed sources or an unresolved reason")
+    for value in sources:
+        source = record(value, f"{where}.sources", {"ref", "revision"})
+        for key in ("ref", "revision"):
+            string(source.get(key), f"{where}.sources.{key}")
+    if "unresolved" in review:
+        string(review["unresolved"], f"{where}.unresolved")
+    if "conflict" in review:
+        conflict = record(review["conflict"], f"{where}.conflict", {"code", "detail"})
+        if len(sources) < 2:
+            raise ValueError(f"{where}.conflict requires two sources")
+        for key in ("code", "detail"):
+            string(conflict.get(key), f"{where}.conflict.{key}")
+
+
 def validate_intent(parsed: dict[str, Any], repositories: set[str]) -> None:
     archived = record(parsed.get("archived", {}), "archived")
     policies = record(parsed.get("policy", {}), "policy")
@@ -99,7 +118,7 @@ def validate_intent(parsed: dict[str, Any], repositories: set[str]) -> None:
             raise ValueError(f"invalid campaign ID {campaign}")
         data = record(value, where, {
             "repositories", "objective", "disposition", "plan", "next", "priority", "environment",
-            "assignment", "requires", "pause", "outcome", "decision", "evidence", "scope",
+            "assignment", "requires", "pause", "outcome", "decision", "evidence", "scope", "reconciliation",
         })
         refs = strings(data.get("repositories"), f"{where}.repositories")
         if not refs or set(refs) - repositories:
@@ -118,6 +137,8 @@ def validate_intent(parsed: dict[str, Any], repositories: set[str]) -> None:
         for key in ("environment", "assignment"):
             if key in data:
                 string(data[key], f"{where}.{key}")
+        if "reconciliation" in data:
+            _validate_reconciliation(data["reconciliation"], f"{where}.reconciliation")
         if "priority" in data and (type(data["priority"]) is not int or not 1 <= data["priority"] <= 100):
             raise ValueError(f"{where}.priority must be an integer from 1 to 100")
         for dependency in strings(data.get("requires", []), f"{where}.requires"):
