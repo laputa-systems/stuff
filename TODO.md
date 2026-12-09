@@ -354,7 +354,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** Release archives / usr
 - **Where:** usr tools/sync/installer.py (bctl image names matching \.zip, ffmpeg runtime \.tar\.gz asset match), tools/sync/tools.lock.json; buildlib mold tar.gz fallback
-- **Problem:** usr still installs bctl .zip images. It already handles ffmpeg-build's current `release-<sha>` tar.xz runtime assets; its tar.gz selector is for legacy tags. usr and Stuff (#297) now pin mold-musl-3.0.0-967cac2 tar.xz, but aincrad2 (ignored by the fleet catalog) still downloads mold-musl-3.0.0-cfb4aab tar.gz in `scripts/setup-dev`. Owner: the usr and XSH session.
+- **Problem:** usr still installs bctl .zip images. It already handles ffmpeg-build's current `release-<sha>` tar.xz runtime assets; its tar.gz selector is for legacy tags. usr and Stuff (#297) now pin mold-musl-3.0.0-967cac2 tar.xz. The same migration for aincrad2 (ignored by the fleet catalog) is pushed at [`1260d70f`](https://github.com/joshuarli/aincrad2/commit/1260d70fbbc6859e3ebffb9a609b20f610e0fefb), not yet landed. Owner: the usr and XSH session.
 - **Recommendation:** Have the usr/XSH session move the bctl consumer after a tar.xz release exists and remove the legacy ffmpeg selector once no supported install path uses it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz. bctl release qualification is outside the cloud environment's scope.
 - **Fix with:** none
 - **Effort:** M
@@ -367,4 +367,3 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Have the test wait until the child reports its exec (for example by reading a readiness byte or polling /proc/PID/exe) before it kills, and loop the test 200 times to confirm.
 - **Fix with:** root-cause
 - **Effort:** S
-
