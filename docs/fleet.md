@@ -1,6 +1,107 @@
-# repomod
+# Fleet
 
 repomod checks repository policy across the `fleet/catalog.toml` fleet and opens pull requests for safe fixes.
+
+## Fleet authority: start here
+
+If you are coordinating the fleet (including Ada, the persistent coordinating Bot):
+
+1. Get one compound snapshot: `uv run fleet brief` for a compact overview, or
+   `uv run fleet show --json` for the full catalog ledger and observations.
+2. Pick one bounded eligible task. Use `uv run fleet ready` to inspect reasons
+   and check assignment, overlapping work, dependencies, and environment. A
+   continuous repository can take a concrete fix without a campaign; an idle
+   demand-driven repository does not invite speculative work.
+3. Read the owning repository's instructions and linked milestone plan. Check
+   for existing work; unknown liveness is not evidence that work is unstaffed.
+4. Execute through an already authorized workflow. A ledger entry never grants
+   authority to publish, deploy, restart services, dispatch work, or widen a scope.
+5. Verify and record one meaningful outcome or changed next step, with its
+   evidence. Keep private assignments and planning in a controlled source; Stuff
+   source files are public. Do not put private data here and rely on output filtering.
+
+Intent lives in `fleet/catalog.toml`. Management inclusion comes from the
+tags; archival is separate. Repository policies and linked campaigns describe
+portfolio intent; owning repositories retain detailed plans and acceptance
+procedures. Unknown policies stay unclassified. The starting migration is
+partial: it is not an exhaustive campaign inventory or a live assignment observer.
+Merged, qualified, published, adopted, and accepted are separate evidence stages.
+
+### Fleet v1 JSON interface
+
+`fleet api` reads exactly one JSON object on stdin and emits one JSON object
+on stdout. Diagnostics go to stderr. Exit codes: 0 for a response (including
+partial read coverage), 1 for local catalog/I/O failure, 2 for an invalid
+request, and 3 for a stale intent revision.
+
+```sh
+printf '%s\n' '{"schema":"stuff.fleet.request.v1","op":"snapshot","select":{"inventory":"all"},"views":["brief","repositories","campaigns","ready","blockers","conflicts","status"],"freshness":"offline"}' |
+  uv run fleet api
+uv run fleet show laputa-systems/python-build --freshness offline --json
+uv run fleet validate
+```
+
+Selection defaults to all catalogued repositories, including pending and
+ignored. Optional ID, owner and tag filters intersect; IDs and owners are
+case-insensitive, tags are exact. `inventory` also accepts `managed`,
+`ignored`, `pending`, and `archived`; the last means recorded archival.
+A selected campaign can span repositories outside the filter. Status
+only evaluates selected fleet-managed, nonarchived repositories. The
+`dependencies` and `upgrades` views reuse the tracked inventory and
+declared upgrade component IDs; use `repomod upgrades plan` for full plans.
+
+Each list result contains `items`, `total`, and nullable `next_offset`.
+`limit` (optional, positive) and `offset` (default zero) apply to each
+list independently after computation, without changing the brief totals.
+There is no implicit truncation of list results.
+`cached` (default) reuses fresh metadata and revision-matching status caches;
+`refresh` requests new remote observations; `offline` makes no network calls.
+The observation window is distinct from `as_of`; old observations do not
+become fresh when rendered. A snapshot is not globally atomic. Some facets
+are incomplete (for example, more than 20 open PRs, inaccessible GitHub
+records, missing environments, or sources not yet adopted). Reviewed
+reconciliation notes retain their source revisions, not live freshness.
+`repomod status --json` still emits its legacy bare list.
+
+Apply replaces only the named records. Copy the revision from `fleet validate
+--json` or a snapshot:
+
+```json
+{
+  "schema": "stuff.fleet.request.v1",
+  "op": "apply",
+  "expected_intent_revision": "sha256:<current revision>",
+  "changes": [
+    {"kind": "policy", "id": "laputa-systems/gluon", "desired": {"standing": "continuous"}}
+  ]
+}
+```
+
+An existing repository can use kind `repository` with a complete `tags`
+array. A policy uses `standing` and an optional scoped `pause`; a campaign
+requires an ID, repository IDs, scope, objective, disposition and plan.
+An active campaign also needs `next`; a pause needs scope, reason, source
+and resume condition. Optional campaign fields include priority (1–100),
+public assignment, environment, prerequisite campaign IDs, and evidence
+references. Closed records require decision provenance; accepted outcomes
+require accepted evidence. Omitted optional fields (not JSON null) are absent.
+Timestamp fields use timezone-qualified strings. Keep historical records by
+changing disposition, not by deleting IDs.
+
+The semantic revision covers tags, exemptions, archival records, policies
+and campaigns, not observation caches, workspace paths, or Stuff's Git HEAD.
+One cooperating-writer lock and atomic file replacement protect a local
+generation; separate worktrees reconcile through Git. Invalid or stale batches
+write nothing. Reapplying current intent is a no-op. Apply makes no external
+mutations.
+
+### XSH compatibility
+
+The conformance fixture in `tests/repomod/fleet-conformance.json` freezes
+intent, observations, request and time. Port pure policy/views first,
+then deterministic planning, then collectors and adapters; delegate
+legacy entrypoints only after parity. Verify each slice against the same
+fixtures on the actual pinned XSH runtime, not against its latest docs.
 
 ## Get started
 
@@ -28,11 +129,10 @@ Other owners use `OWNER/REPO`.
 
 ## Discover and add repositories
 
-`repomod discover` compares active GitHub repositories against `fleet/catalog.toml`. It removes
-catalogued entries GitHub reports as archived (including pending and `IGNORE` entries and any
-overrides), adds new repositories with empty tag arrays, and lists pending repositories and
-tracked entries missing from GitHub. Only entries confirmed archived are deleted; remote errors
-leave the catalog untouched. It checks every owner in the catalog unless you pass `--owner`.
+`repomod discover` compares active GitHub repositories against `fleet/catalog.toml`. In the
+v4 catalog it records archival without deleting tags, overrides, or campaign history, adds
+new repositories with empty tag arrays, and lists pending repositories and tracked entries
+missing from GitHub. It checks every configured owner unless you pass `--owner`.
 The command writes the catalog.
 
 ```sh
@@ -46,7 +146,8 @@ to exclude a repository from management and discovery; other tags can stay for l
 [tagging semantics](tagging.md) for tag meanings. Then fetch checkouts:
 
 Discovery's JSON output includes `pending`, `uncatalogued`
-(entries added in this run), `removed` (archived entries deleted in this run), and `missing`.
+(entries added in this run), `removed` (entries removed from active inventory by archival),
+and `missing`.
 If your catalog has a `[pending]` table from an earlier version, move each entry to its
 owner's `[repos."owner"]` table and remove the `[pending]` table.
 Move entries from an older `[ignored]` table to their owner sections and add `"IGNORE"` to their tags.
@@ -56,8 +157,8 @@ uv run repomod sync --dry-run
 uv run repomod sync
 ```
 
-Sync also removes archived checkouts when its removal guard passes, then marks their catalog
-entries `IGNORE`. Removal verifies publication of retained refs against live remotes and protects
+Sync also removes archived checkouts when its removal guard passes, then records archival
+separately from their tags. Removal verifies publication of retained refs against live remotes and protects
 nonignored untracked files, recovery refs, and shared worktree storage. See the
 [removal contract](fleet-design.md#checkout-removal).
 

@@ -10,7 +10,7 @@ from github_fakes import Call, FakeTransport, Replies, UseGitHub, install
 def github_api(monkeypatch: pytest.MonkeyPatch) -> UseGitHub:
     def use(replies: Replies) -> FakeTransport:
         client, transport = install(replies)
-        monkeypatch.setattr("repomod.github._client", lambda: client)
+        monkeypatch.setattr("repomod.github._default_client", lambda: client)
         return transport
 
     return use

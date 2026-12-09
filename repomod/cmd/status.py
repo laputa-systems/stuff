@@ -7,7 +7,6 @@ import shutil
 import sys
 import time
 from collections.abc import Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -19,6 +18,8 @@ from repomod.types import (
     Catalog,
     CiResult,
     GitStatus,
+    OpenPullRequest,
+    RemoteRepository,
     Repository,
     StatusArea,
     StatusItem,
@@ -471,8 +472,11 @@ def collect_status(
     *,
     offline: bool,
     refresh: bool,
+    remotes: dict[str, RemoteRepository] | None = None,
+    pull_requests: dict[str, tuple[list[OpenPullRequest], str | None]] | None = None,
+    observed_at: float | None = None,
 ) -> StatusReport:
-    with ThreadPoolExecutor(
+    with github.RequestPool(
         max_workers=min(32, max(1, 2 * len(repositories))), thread_name_prefix="repomod-status"
     ) as pool:
         checkout_futures = {
@@ -482,24 +486,28 @@ def collect_status(
             for repository in repositories
         }
         checkouts = {name: future.result() for name, future in checkout_futures.items()}
-        remotes_future = None if offline else pool.submit(github.remote_metadata, repositories)
-        pull_requests_future = (
-            None if offline else pool.submit(github.open_pull_requests, repositories)
+        remotes_future = (
+            None if offline or remotes is not None else pool.submit(github.remote_metadata, repositories)
         )
-        remotes = remotes_future.result() if remotes_future is not None else {}
+        pull_requests_future = (
+            None if offline or pull_requests is not None else pool.submit(github.open_pull_requests, repositories)
+        )
+        remotes = remotes_future.result() if remotes_future is not None else (remotes or {})
         ci_future = pool.submit(
-            github.ci_status, repositories, remotes, offline=offline, refresh=refresh
+            github.ci_status, repositories, remotes, offline=offline, refresh=refresh, now=observed_at,
         )
         releases_future = pool.submit(
-            github.release_status, repositories, remotes, offline=offline, refresh=refresh
+            github.release_status, repositories, remotes, offline=offline, refresh=refresh, now=observed_at,
         )
         upstreams_future = pool.submit(
-            github.upstream_status, repositories, remotes, offline=offline, refresh=refresh
+            github.upstream_status, repositories, remotes, offline=offline, refresh=refresh, now=observed_at,
         )
         ci = ci_future.result()
         releases = releases_future.result()
         upstreams = upstreams_future.result()
-        pull_requests = pull_requests_future.result() if pull_requests_future is not None else {}
+        pull_requests = (
+            pull_requests_future.result() if pull_requests_future is not None else (pull_requests or {})
+        )
     rows: list[dict[str, object]] = []
     for repository in repositories:
         name = str(repository.id)
@@ -508,7 +516,7 @@ def collect_status(
         ci_result = ci[name]
         release = releases.get(name)
         default_branch = remote.default_branch if remote else ci_result.default_branch
-        now = time.time()
+        now = time.time() if observed_at is None else observed_at
         unpushed_since = (
             oldest_unpushed_commit_time(local.path)
             if local.valid and local.ahead is not None and local.ahead > 0

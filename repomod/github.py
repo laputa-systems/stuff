@@ -4,12 +4,14 @@ import json
 import math
 import re
 import time
-from collections.abc import Callable, Collection
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections.abc import Callable, Collection, Generator
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
+from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field, replace
 from functools import cache
 from pathlib import Path
-from typing import Any, cast, get_args
+from typing import Any, cast, get_args, override
 from urllib.parse import quote, urlencode
 
 from repomod import ghapi
@@ -80,8 +82,35 @@ class FixPullRequest:
 
 
 @cache
-def _client() -> ghapi.Client:
+def _default_client() -> ghapi.Client:
     return ghapi.default_client()
+
+
+_REQUEST_CLIENT: ContextVar[ghapi.Client | None] = ContextVar("github_request_client", default=None)
+
+
+def _client() -> ghapi.Client:
+    return _REQUEST_CLIENT.get() or _default_client()
+
+
+@contextmanager
+def request_client(client: ghapi.Client) -> Generator[None]:
+    token = _REQUEST_CLIENT.set(client)
+    try:
+        yield
+    finally:
+        _REQUEST_CLIENT.reset(token)
+
+
+class RequestPool(ThreadPoolExecutor):
+    @override
+    def submit[T, **P](self, fn: Callable[P, T], /, *args: P.args, **kwargs: P.kwargs) -> Future[T]:
+        context = copy_context()
+
+        def invoke() -> T:
+            return context.run(fn, *args, **kwargs)
+
+        return super().submit(invoke)
 
 
 def _repo_path(repository: RepoId) -> str:
@@ -316,7 +345,7 @@ def _batches(items: tuple[Repository, ...], size: int = GRAPHQL_BATCH_SIZE) -> l
     return [items[offset : offset + size] for offset in range(0, len(items), size)]
 
 
-_BRANCH_TARGET = "name target { ... on Commit { oid } }"
+_BRANCH_TARGET = "name target { ... on Commit { oid committedDate } }"
 _REPOSITORY_METADATA = (
     f"isArchived isPrivate defaultBranchRef {{ {_BRANCH_TARGET} }} "
     f"parent {{ nameWithOwner defaultBranchRef {{ {_BRANCH_TARGET} }} }}"
@@ -348,7 +377,7 @@ def remote_metadata(
             on_batch_complete(1, 1)
         return found
     completed = 0
-    with ThreadPoolExecutor(
+    with RequestPool(
         max_workers=min(MAX_API_WORKERS, len(batches)), thread_name_prefix="repomod-github"
     ) as pool:
         for offset in range(0, len(batches), MAX_API_WORKERS):
@@ -368,17 +397,21 @@ def _remote_metadata_batch(batch: tuple[Repository, ...]) -> dict[str, RemoteRep
     query, aliases = _repository_query(batch)
     found: dict[str, RemoteRepository] = {}
     try:
-        data = query.send().data
+        result = query.send()
+        data = result.data
     except GitHubError as error:
         return {
             name: RemoteRepository(name, None, None, None, str(error))
             for name in aliases.values()
         }
+    alias_errors, global_errors = _graphql_errors(result, aliases)
     for alias, name in aliases.items():
+        failure = "; ".join(dict.fromkeys([*global_errors, *alias_errors.get(alias, [])])) or None
         value = data.get(alias)
         if value is None:
+            unavailable = failure if _REQUEST_CLIENT.get() is not None else None
             found[name] = RemoteRepository(
-                name, None, None, None, _REPOSITORY_INACCESSIBLE
+                name, None, None, None, unavailable or _REPOSITORY_INACCESSIBLE
             )
             continue
         try:
@@ -402,15 +435,18 @@ def _remote_metadata_batch(batch: tuple[Repository, ...]) -> dict[str, RemoteRep
                 private,
             )
             continue
+        target = branch["target"]
         found[name] = RemoteRepository(
             name,
             branch["name"],
             _commit_oid(branch),
             repository.get("isArchived"),
+            error=failure,
             parent=parent,
             parent_branch=parent_branch,
             parent_sha=parent_sha,
             private=private,
+            committed_at=target.get("committedDate") if target is not None else None,
         )
     return found
 
@@ -757,7 +793,7 @@ def _status_check_pages(
         return results, errors
     if len(batches) == 1:
         return _status_check_page(batches[0])
-    with ThreadPoolExecutor(
+    with RequestPool(
         max_workers=min(MAX_API_WORKERS, len(batches)), thread_name_prefix="repomod-ci"
     ) as pool:
         for offset in range(0, len(batches), MAX_API_WORKERS):
@@ -848,7 +884,7 @@ def _latest_workflow_statuses(
         return remote.default_branch if remote is not None else None
 
     branches = {str(repository.id): branch_of(repository) for repository in repositories}
-    with ThreadPoolExecutor(
+    with RequestPool(
         max_workers=min(MAX_API_WORKERS, len(repositories)), thread_name_prefix="repomod-workflows"
     ) as pool:
         futures = {
@@ -1060,7 +1096,7 @@ def ci_status(
         if (remote := remote_values.get(str(repo.id))) is not None and remote.sha is not None
     }
     if pending:
-        with ThreadPoolExecutor(max_workers=4, thread_name_prefix="repomod-status-api") as pool:
+        with RequestPool(max_workers=4, thread_name_prefix="repomod-status-api") as pool:
             checks_future = pool.submit(_status_check_pages, pending)
             workflows_future = pool.submit(_latest_workflow_statuses, tuple(query), remote_values)
             try:
@@ -1273,7 +1309,7 @@ def _compare_many(
     errors: dict[str, str] = {}
     if not pending:
         return results, errors
-    with ThreadPoolExecutor(
+    with RequestPool(
         max_workers=min(MAX_API_WORKERS, len(pending)), thread_name_prefix="repomod-upstream"
     ) as pool:
         futures = {
@@ -1658,7 +1694,7 @@ def release_status(
         pending.append((repository, remote))
     if pending:
         fetched: dict[str, dict[str, Any]] = {}
-        with ThreadPoolExecutor(
+        with RequestPool(
             max_workers=min(MAX_API_WORKERS, len(pending)), thread_name_prefix="repomod-release"
         ) as pool:
             futures = {
@@ -1908,20 +1944,27 @@ def _open_pull_requests_batch(
             repository.id.owner,
             repository.id.name,
             "pullRequests(states: OPEN, first: 20, orderBy: {field: CREATED_AT, direction: ASC}) "
-            "{ nodes { number url mergeable mergeStateStatus title isDraft } }",
+            "{ pageInfo { hasNextPage endCursor } nodes { number url mergeable mergeStateStatus title isDraft } }",
         )
     try:
-        data = _graphql_batch_data(query.send(), aliases)
+        result = query.send()
     except GitHubError as error:
         return {str(repository.id): ([], str(error)) for repository in batch }
     found: dict[str, tuple[list[OpenPullRequest], str | None]] = {}
+    alias_errors, global_errors = _graphql_errors(result, aliases)
     for alias, repository in by_alias.items():
         name = str(repository.id)
+        errors = [*global_errors, *alias_errors.get(alias, [])]
         try:
-            value = ghapi.parse(data.get(alias), ghapi.OpenPullRequestsRepository, f"pull requests for {name}")
+            value = ghapi.parse(result.data.get(alias), ghapi.OpenPullRequestsRepository, f"pull requests for {name}")
         except GitHubError:
-            found[name] = ([], "GitHub returned invalid pull request data")
+            found[name] = ([], "; ".join([*errors, "GitHub returned invalid pull request data"]))
             continue
+        page = value["pullRequests"].get("pageInfo")
+        if page is not None and page["hasNextPage"]:
+            errors.append("open pull request coverage is partial (first 20)")
+        elif page is None and _REQUEST_CLIENT.get() is not None:
+            errors.append("open pull request pagination is unverified")
         found[name] = (
             [
                 OpenPullRequest(
@@ -1934,7 +1977,7 @@ def _open_pull_requests_batch(
                 )
                 for node in value["pullRequests"]["nodes"]
             ],
-            None,
+            "; ".join(dict.fromkeys(errors)) or None,
         )
     return found
 
@@ -1948,7 +1991,7 @@ def open_pull_requests(
         return found
     if len(batches) == 1:
         return _open_pull_requests_batch(batches[0])
-    with ThreadPoolExecutor(
+    with RequestPool(
         max_workers=min(MAX_API_WORKERS, len(batches)), thread_name_prefix="repomod-github"
     ) as pool:
         futures = [pool.submit(_open_pull_requests_batch, batch) for batch in batches]

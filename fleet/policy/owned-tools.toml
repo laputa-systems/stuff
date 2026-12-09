@@ -370,6 +370,7 @@ ssh-keygen = { help = { source = "patches/openssh/0001-owned-help-footer.patch",
 [producers."laputa-systems/stuff"]
 
 [producers."laputa-systems/stuff".commands]
+fleet = { help = { source = "repomod/fleet_api.py", test = "tests/repomod/test_fleet.py" } }
 repomod = { help = { source = "repomod/cli.py", test = "tests/repomod/test_owned_tools.py" } }
 stuff = { help = { source = "crates/stuff/src/cli.rs", test = "crates/stuff/tests/cli.rs" }, record = ".local/state/dl/stuff" }
 

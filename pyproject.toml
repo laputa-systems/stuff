@@ -9,6 +9,7 @@ dependencies = [
 ]
 
 [project.scripts]
+fleet = "repomod.fleet_api:main"
 repomod = "repomod.cli:main"
 
 [build-system]
