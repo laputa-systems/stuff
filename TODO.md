@@ -133,6 +133,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Trim the ffmpeg, cups and avahi closures from the staged rootfs or replace them with builds that link no TLS library, then make the attribution audit fail on the tls-and-crypto-libs packages and verify the released guest archive with apk info and readelf NEEDED.
 - **Fix with:** none
 - **Effort:** M
+- **Blocked by:** bctl builds and guest qualification are outside the cloud environment's scope.
 
 ### STUF-194 · P2 · Threadripper's earlyoom can kill the Stuff guest
 
@@ -253,7 +254,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Replace certtool in prepare-certificates.sh with a pure-Python generator modeled on ctrs tests/client/testca.py (P-256 CA and an IP-SAN server leaf, two-day validity), run the WebMCP interop lane once against it, and close STUF-183. Out of scope here and tracked as STUF-148 ledger item 10 or vendored upstream code: laputa ntpd-rs/ntp-proto/test-keys/gen-cert.sh (vendored upstream) and laputa tests/pm/fixtures/trust-update/generate-tls-pki.sh (STUF-200); laputa #19 moved generate-fixtures.sh to the Graviola fixture signer.
 - **Fix with:** none
 - **Effort:** S
-- **Blocked by:** owner: restore GitHub Actions billing on the joshuarli account so bctl CI can run
+- **Blocked by:** bctl's WebMCP interop qualification is outside the cloud environment's scope. The last attempt also hit GitHub Actions billing on the joshuarli account.
 
 ### STUF-185 · P3 · The writer host still runs the glibc myoci writer image
 
@@ -353,8 +354,8 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** Release archives / usr
 - **Where:** usr tools/sync/installer.py (bctl image names matching \.zip, ffmpeg runtime \.tar\.gz asset match), tools/sync/tools.lock.json; buildlib mold tar.gz fallback
-- **Problem:** The release-archive standard is tar.xz. usr b726aa52 already moved tools/sync/tools.lock.json to the tar.xz mold release mold-musl-3.0.0-967cac2, but installer.py still matches bctl .zip images and the ffmpeg runtime .tar.gz asset, and buildlib keeps a mold tar.gz fallback that has no reason once no consumer pins mold tar.gz. Owner: the usr and XSH session.
-- **Recommendation:** Have the usr/XSH session move installer.py to tar.xz assets as bctl and ffmpeg-build publish them, then remove buildlib's mold tar.gz fallback once no lock pins mold tar.gz (Stuff docker/musl/Dockerfile and fleet/policy/musl-toolchain.toml still pin mold-musl-3.0.0-cfb4aab tar.gz).
+- **Problem:** usr still installs bctl .zip images. It already handles ffmpeg-build's current `release-<sha>` tar.xz runtime assets; its tar.gz selector is for legacy tags. usr and Stuff (#297) now pin mold-musl-3.0.0-967cac2 tar.xz, but aincrad2 (ignored by the fleet catalog) still downloads mold-musl-3.0.0-cfb4aab tar.gz in `scripts/setup-dev`. Owner: the usr and XSH session.
+- **Recommendation:** Have the usr/XSH session move the bctl consumer after a tar.xz release exists and remove the legacy ffmpeg selector once no supported install path uses it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz. bctl release qualification is outside the cloud environment's scope.
 - **Fix with:** none
 - **Effort:** M
 
