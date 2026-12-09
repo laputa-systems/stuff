@@ -75,6 +75,9 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 
 ## Fleet constraints
 
+Start with [Fleet authority: start here](docs/fleet.md#fleet-authority-start-here) when
+coordinating work across repositories. Use the owning repository's instructions for execution.
+
 Read [fleet operations](docs/fleet.md) and [fleet design](docs/fleet-design.md) before fleet work.
 Run `uv run repomod sync` first, then [check for existing work](docs/fleet.md#check-for-existing-work).
 Treat the catalog and canonical checkouts as user data. Never run `fix` against the live catalog

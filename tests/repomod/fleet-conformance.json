@@ -1,0 +1,51 @@
+{
+  "intent": {
+    "version": 4,
+    "repos": {"acme": {"tool": ["tool"], "build": ["build"], "spare": [], "excluded": ["IGNORE", "app"]}},
+    "campaigns": {
+      "accept": {
+        "repositories": ["acme/tool"],
+        "scope": "acceptance",
+        "objective": "qualify",
+        "disposition": "active",
+        "plan": "docs/roadmap.md#accept",
+        "next": "Run one device gate",
+        "environment": "device"
+      },
+      "prepare": {
+        "repositories": ["acme/tool", "acme/build"],
+        "scope": "offline fixture",
+        "objective": "prepare the sample",
+        "disposition": "active",
+        "plan": "docs/roadmap.md#prepare",
+        "next": "Generate one sample",
+        "priority": 10
+      }
+    }
+  },
+  "facts": {
+    "metadata": {"acme/tool": {"archived": false}, "acme/build": {"archived": false}},
+    "environments": {},
+    "sources": {}
+  },
+  "request": {
+    "schema": "stuff.fleet.request.v1",
+    "op": "snapshot",
+    "views": ["brief", "ready", "blockers"],
+    "freshness": "offline"
+  },
+  "as_of": "2026-01-01T00:00:00Z",
+  "expected": {
+    "brief": {
+      "repositories": {"unknown": 1, "continuous_without_task": 1, "pending": 1, "ignored": 1},
+      "management": {"managed": 2, "pending": 1, "ignored": 1},
+      "standing": {"unclassified": 3, "continuous": 1},
+      "campaigns": {"active": 2},
+      "ready": ["prepare"],
+      "blocked": 1,
+      "conflicts": 0
+    },
+    "ready": ["prepare"],
+    "blockers": {"accept": [{"code": "environment_required", "ref": "device"}]}
+  }
+}

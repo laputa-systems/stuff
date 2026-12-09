@@ -2,9 +2,7 @@
 
 repomod uses one curated catalog, canonical local Git checkouts, read-only GitHub status, and
 explicit repair and topic writes. Git records source changes. repomod has no status database or
-repair ledger. `repomod discover` deletes catalogued entries GitHub reports as archived, including
-pending and `IGNORE` entries and their overrides, so the catalog reflects reality without manual
-cleanup; only a confirmed `isArchived` result deletes, and remote errors never do.
+repair ledger. `repomod discover` records confirmed archival without deleting catalog history.
 
 ## State and ownership
 
@@ -12,7 +10,9 @@ cleanup; only a confirmed `isArchived` result deletes, and remote errors never d
 per-repository ignored rule codes. Version 3 adds the `ignore` override for stable lint IDs and `mdtool:CODE` documentation findings,
 with a required non-empty `ignore_reason` string that `repomod lint` prints for selected repositories.
 `REPOMOD_ROOT` overrides the configured root for one process. The catalog does not record branch
-state or lint results.
+state or lint results. Version 4 adds separate archival records, repository standing policies
+and linked campaigns. `fleet` computes views over this intent and independent observations;
+see the [fleet interface](fleet.md#fleet-v1-json-interface).
 
 An empty tag array in `[repos."owner"]` marks a pending repository. Adding at least one primary
 tag makes it managed. The `IGNORE` tag excludes a repository from management and discovery.
@@ -41,9 +41,10 @@ fetches that branch. It fast-forwards only a clean checkout on that branch when 
 move is safe. Dirty, detached, non-default, ahead, and divergent checkouts keep their files and
 local commits. A fetch may update the matching remote-tracking ref. GitHub is the source of truth
 for archival: when GitHub reports a catalogued repository as archived, sync removes its local
-checkout instead of cloning or fetching it and adds `IGNORE` to its entry, preserving tags and overrides, so later
-runs stop tracking it. The shared [checkout removal](#checkout-removal) inspection protects both
-archived sync and unforced GC. A checkout that cannot be safely removed stays tracked.
+checkout instead of cloning or fetching it and records archival separately from its tags and
+overrides. Discover may record archival before sync; such checkouts still use the same removal
+guard, only after GitHub reconfirms archival. General GC cannot bypass that route. A checkout
+that cannot be safely removed remains in place.
 Dry-run fetches GitHub metadata and inspects
 remote publication for archived checkouts but does not
 mutate checkouts; it reports what would be cloned, updated, removed, or untracked. For repositories that GitHub reports as forks of a parent, sync also

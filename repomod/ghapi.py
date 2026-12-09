@@ -12,6 +12,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from threading import BoundedSemaphore
 from typing import Literal, NotRequired, Protocol, TypedDict, cast
 from urllib.parse import quote, urlsplit
 
@@ -121,6 +122,9 @@ class GhTransport:
         return API_URL
 
     def send(self, method: str, path: str, body: bytes | None) -> Response:
+        return self.send_with_timeout(method, path, body, self.timeout)
+
+    def send_with_timeout(self, method: str, path: str, body: bytes | None, timeout: float) -> Response:
         command = [self.executable, "api", "--include", "--method", method, path]
         if body is not None:
             command += ["--input", "-"]
@@ -129,7 +133,7 @@ class GhTransport:
                 command,
                 input=body if body is not None else b"",
                 capture_output=True,
-                timeout=self.timeout,
+                timeout=timeout,
                 check=False,
             )
         except subprocess.TimeoutExpired as error:
@@ -164,6 +168,9 @@ class HttpTransport:
         return self._api_url
 
     def send(self, method: str, path: str, body: bytes | None) -> Response:
+        return self.send_with_timeout(method, path, body, self.timeout)
+
+    def send_with_timeout(self, method: str, path: str, body: bytes | None, timeout: float) -> Response:
         headers = {
             "Accept": "application/vnd.github+json",
             "User-Agent": "repomod-ghapi",
@@ -177,7 +184,7 @@ class HttpTransport:
             self._api_url + "/" + path.lstrip("/"), data=body, headers=headers, method=method
         )
         try:
-            with _OPENER.open(request, timeout=self.timeout) as reply:
+            with _OPENER.open(request, timeout=timeout) as reply:
                 return Response(reply.status, _lower_headers(reply.headers.items()), reply.read())
         except urllib.error.HTTPError as error:
             payload = error.read()
@@ -229,6 +236,35 @@ def default_transport() -> Transport:
     if shutil.which("gh") is not None:
         return GhTransport()
     return HttpTransport.from_environment()
+
+
+class BudgetTransport:
+    def __init__(self, transport: Transport, *, jobs: int, seconds: float) -> None:
+        self.transport = transport
+        self._permits = BoundedSemaphore(jobs)
+        self._deadline = time.monotonic() + seconds
+
+    @property
+    def name(self) -> str:
+        return self.transport.name
+
+    @property
+    def api_url(self) -> str:
+        return self.transport.api_url
+
+    def send(self, method: str, path: str, body: bytes | None) -> Response:
+        remaining = self._deadline - time.monotonic()
+        if remaining <= 0 or not self._permits.acquire(timeout=remaining):
+            raise TransportError("fleet GitHub request deadline exhausted", transient=False)
+        try:
+            remaining = self._deadline - time.monotonic()
+            if remaining <= 0:
+                raise TransportError("fleet GitHub request deadline exhausted", transient=False)
+            if isinstance(self.transport, (GhTransport, HttpTransport)):
+                return self.transport.send_with_timeout(method, path, body, min(remaining, self.transport.timeout))
+            return self.transport.send(method, path, body)
+        finally:
+            self._permits.release()
 
 
 def _retry_delay(response: Response, attempt: int) -> float | None:
@@ -745,6 +781,7 @@ class RollupRepository(TypedDict):
 
 class CommitOid(TypedDict):
     oid: NotRequired[str]
+    committedDate: NotRequired[str]
 
 
 class DefaultBranchRef(TypedDict):
@@ -791,6 +828,7 @@ class OpenPullRequestNode(TypedDict):
 
 class OpenPullRequestConnection(TypedDict):
     nodes: list[OpenPullRequestNode]
+    pageInfo: NotRequired[PageInfo]
 
 
 class OpenPullRequestsRepository(TypedDict):
