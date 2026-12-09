@@ -45,7 +45,7 @@ def _read_policy(path: Path) -> dict[str, Any]:
         raise ValueError(f'cannot load retention policy or catalog: {error}') from error
     if set(data) != {'version', 'mutation-lane', 'coverage-target', 'strict-profile'} or data['version'] != 1:
         raise ValueError('unknown or missing retention guarantee, or invalid version')
-    known = {str(repo.id) for repo in (*catalog.repositories, *catalog.ignored)}
+    known = {str(repo.id) for repo in (*catalog.repositories, *catalog.ignored, *catalog.retired_checkouts)}
     known.update(str(repo) for repo in catalog.pending)
     for guarantee in ('mutation-lane', 'coverage-target'):
         section = data[guarantee]

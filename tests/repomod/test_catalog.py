@@ -188,7 +188,7 @@ def test_repository_name_casing_is_preserved(tmp_path: Path) -> None:
     "contents",
     [
         (
-            'version = 4\n[workspace]\nroot = "~/repos"\npersonal_owner = "joshuarli"\n'
+            'version = 5\n[workspace]\nroot = "~/repos"\npersonal_owner = "joshuarli"\n'
             '[repos.joshuarli]\na = ["tool"]'
         ),
         (

@@ -239,7 +239,7 @@ def untrack_archived_repositories(
                 SyncResult(
                     result.repository,
                     "untracked",
-                    "marked IGNORE in catalog.toml (archived on GitHub)",
+                    "recorded in catalog.toml (archived on GitHub)",
                 )
             )
         else:

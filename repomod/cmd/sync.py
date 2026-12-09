@@ -18,7 +18,7 @@ def _sync(args: argparse.Namespace) -> int:
         flush=True,
     )
     remotes = github.remote_metadata(
-        repositories,
+        (*repositories, *catalog.retired_checkouts),
         on_batch_complete=lambda completed, total: common._progress(
             "GitHub metadata batches", completed, total
         ),
@@ -31,6 +31,10 @@ def _sync(args: argparse.Namespace) -> int:
     results = sync_repositories(
         catalog,
         remotes,
+        repositories=(*repositories, *(
+            repo for repo in catalog.retired_checkouts
+            if (remote := remotes.get(str(repo.id))) is not None and remote.archived is True
+        )),
         dry_run=args.dry_run,
         jobs=args.workers,
         on_complete=lambda completed, total, result: common._progress(

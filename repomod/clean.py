@@ -87,7 +87,7 @@ def _lock_id(catalog: Catalog, relative: Path) -> RepoId:
 
 def unreferenced_paths(catalog: Catalog) -> GarbagePaths:
     checkouts: set[tuple[str, ...]] = set()
-    for repo in catalog.repositories:
+    for repo in (*catalog.repositories, *catalog.retired_checkouts):
         try:
             relative = repository_path(catalog, repo).relative_to(catalog.root)
         except (CatalogError, OSError):
@@ -166,7 +166,7 @@ def gc_one(
                 )
             remote = origin_url(path)
             if remote is not None:
-                for repo in catalog.repositories:
+                for repo in (*catalog.repositories, *catalog.retired_checkouts):
                     if expected_origin(repo.id, remote):
                         return CleanResult(
                             label,
