@@ -21,13 +21,14 @@ def _discover(args: argparse.Namespace) -> int:
                 seen[key] = owner
         owner_names = sorted(seen.values(), key=str.casefold)
     else:
-        owners = [repo.id.owner for repo in (*catalog.repositories, *catalog.ignored)]
+        owners = list(catalog.owners)
+        owners.extend(repo.id.owner for repo in (*catalog.repositories, *catalog.ignored))
         owners.extend(repo.owner for repo in catalog.pending)
         owner_names = sorted({owner.casefold(): owner for owner in owners}.values(), key=str.casefold)
     found = github.discover(tuple(owner_names))
     selected_owners = {owner.casefold() for owner in owner_names}
     targets = tuple(
-        repo for repo in (*catalog.repositories, *catalog.ignored)
+        repo for repo in (*catalog.repositories, *catalog.ignored, *catalog.retired_checkouts)
         if repo.id.owner.casefold() in selected_owners
     ) + tuple(
         Repository(repo_id, ()) for repo_id in catalog.pending
@@ -35,7 +36,10 @@ def _discover(args: argparse.Namespace) -> int:
     )
     remotes = github.remote_metadata(targets) if targets else {}
     archived = sorted(
-        (name for name, remote in remotes.items() if remote.archived is True),
+        (
+            name for name, remote in remotes.items()
+            if remote.archived is True and (remote.error is None or remote.default_branch is None)
+        ),
         key=str.casefold,
     )
     removed = catalog_module.delete_repositories(catalog, archived) if archived else []
@@ -48,6 +52,8 @@ def _discover(args: argparse.Namespace) -> int:
     }
     discovered = {name.casefold(): name for name in found}
     known = set(catalogued)
+    known.update(str(repo.id).casefold() for repo in catalog.retired_checkouts)
+    known.update(removed_keys)
     known.update(
         str(repo.id).casefold() for repo in catalog.ignored
         if str(repo.id).casefold() not in removed_keys

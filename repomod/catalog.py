@@ -12,6 +12,7 @@ from functools import wraps
 from pathlib import Path
 from typing import Concatenate, cast
 
+from repomod.fleet_intent import validate_intent
 from repomod.types import Catalog, RepoId, Repository
 
 PRIMARY_TAGS = frozenset(
@@ -152,18 +153,31 @@ def _expand_root(value: str, environ: Mapping[str, str]) -> Path:
     return expanded.resolve(strict=False)
 
 
+def read_catalog(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError as error:
+        raise CatalogError(f"cannot read catalog {path}: {error}") from error
+
+
 def load_catalog(path: Path, environ: dict[str, str] | None = None) -> Catalog:
+    return parse_catalog(path, read_catalog(path), environ)
+
+
+def parse_catalog(path: Path, content: str, environ: dict[str, str] | None = None) -> Catalog:
     environment = os.environ if environ is None else environ
     try:
-        parsed = tomllib.loads(path.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError) as error:
+        parsed = tomllib.loads(content)
+    except tomllib.TOMLDecodeError as error:
         raise CatalogError(f"cannot read catalog {path}: {error}") from error
-    if set(parsed) - {"version", "workspace", "repos", "overrides"}:
-        unknown = sorted(set(parsed) - {"version", "workspace", "repos", "overrides"})
-        raise CatalogError(f"unknown catalog keys: {', '.join(unknown)}")
     version = parsed.get("version")
-    if type(version) is not int or version not in {1, 2, 3}:
-        raise CatalogError("catalog version must be 1, 2, or 3")
+    if type(version) is not int or version not in {1, 2, 3, 4}:
+        raise CatalogError("catalog version must be 1, 2, 3, or 4")
+    keys = {"version", "workspace", "repos", "overrides"}
+    if version >= 4:
+        keys |= {"archived", "policy", "campaigns"}
+    if unknown := sorted(set(parsed) - keys):
+        raise CatalogError(f"unknown catalog keys: {', '.join(unknown)}")
     workspace = parsed.get("workspace")
     if not isinstance(workspace, dict) or set(workspace) != {"root", "personal_owner"}:
         raise CatalogError("[workspace] must contain only root and personal_owner")
@@ -349,9 +363,19 @@ def load_catalog(path: Path, environ: dict[str, str] | None = None) -> Catalog:
         )
 
     root = _expand_root(workspace["root"], environment)
+    try:
+        validate_intent(parsed, set(ids.values()))
+    except ValueError as error:
+        raise CatalogError(str(error)) from error
+    archived = parsed.get("archived", {})
+    retired = tuple(repo for repo in repositories if str(repo.id) in archived)
+    repositories = [repo for repo in repositories if str(repo.id) not in archived]
     _validate_checkout_collisions(root, personal_owner, repositories)
     repositories.sort(key=lambda item: (item.id.owner.casefold(), item.id.name.casefold()))
-    return Catalog(path.resolve(), root, personal_owner, tuple(repositories), tuple(pending), tuple(ignored))
+    return Catalog(
+        path.resolve(), root, personal_owner, tuple(repositories), tuple(pending), tuple(ignored),
+        retired, tuple(sorted(owners.values(), key=str.casefold)),
+    )
 
 
 def _relative_parts(repo: Repository, personal_owner: str) -> tuple[str, ...]:
@@ -474,7 +498,10 @@ def find_repository(catalog: Catalog, value: str | None) -> Repository:
 @catalog_write
 def add_pending(catalog: Catalog, names: list[str]) -> list[str]:
     current = catalog
-    known = {str(repo.id).casefold() for repo in (*current.repositories, *current.ignored)}
+    known = {
+        str(repo.id).casefold()
+        for repo in (*current.repositories, *current.ignored, *current.retired_checkouts)
+    }
     known.update(str(repo).casefold() for repo in current.pending)
     added: list[str] = []
     for name in names:
@@ -492,6 +519,19 @@ def add_pending(catalog: Catalog, names: list[str]) -> list[str]:
     original = catalog.path.read_text(encoding="utf-8")
     updated = original
     owners = {owner.casefold(): owner for owner in tomllib.loads(original)["repos"]}
+    if tomllib.loads(original)["version"] >= 4:
+        import tomlkit
+
+        doc = tomlkit.parse(original)
+        for name in added:
+            repo_id = RepoId.parse(name)
+            owner = owners.setdefault(repo_id.owner.casefold(), repo_id.owner)
+            owner_table = doc["repos"].setdefault(owner, tomlkit.table())
+            owner_table[repo_id.name] = []
+        updated = doc.as_string()
+        parse_catalog(catalog.path, updated, {**os.environ, "REPOMOD_ROOT": str(catalog.root)})
+        atomic_write(catalog.path, updated)
+        return added
     for repo in current.ignored:
         owners.setdefault(repo.id.owner.casefold(), repo.id.owner)
     for name in added:
@@ -518,10 +558,26 @@ def _section_has_content(section: str) -> bool:
     return bool(section.strip())
 
 
+def _record_archive(catalog: Catalog, content: str, names: list[str]) -> list[str]:
+    import tomlkit
+
+    doc = tomlkit.parse(content)
+    archived = doc.setdefault("archived", tomlkit.table())
+    changed = sorted(set(names) - set(archived), key=str.casefold)
+    for name in changed:
+        archived[name] = True
+    if changed:
+        updated = doc.as_string()
+        parse_catalog(catalog.path, updated, {**os.environ, "REPOMOD_ROOT": str(catalog.root)})
+        atomic_write(catalog.path, updated)
+    return changed
+
+
 @catalog_write
 def delete_repositories(catalog: Catalog, names: list[str]) -> list[str]:
     known: dict[str, str] = {
-        str(repo.id).casefold(): str(repo.id) for repo in (*catalog.repositories, *catalog.ignored)
+        str(repo.id).casefold(): str(repo.id)
+        for repo in (*catalog.repositories, *catalog.ignored, *catalog.retired_checkouts)
     }
     known.update({str(repo).casefold(): str(repo) for repo in catalog.pending})
     wanted: list[RepoId] = []
@@ -541,6 +597,8 @@ def delete_repositories(catalog: Catalog, names: list[str]) -> list[str]:
     if not wanted:
         return []
     updated = catalog.path.read_text(encoding="utf-8")
+    if tomllib.loads(updated)["version"] >= 4:
+        return _record_archive(catalog, updated, [str(repo) for repo in wanted])
     for repo_id in wanted:
         owner_header = f'[repos."{_toml_string(repo_id.owner)}"]'
         header = re.search(rf"(?m)^{re.escape(owner_header)}[ \t]*$", updated)
@@ -587,9 +645,14 @@ def delete_repositories(catalog: Catalog, names: list[str]) -> list[str]:
 def remove_repository(catalog: Catalog, owner: str, name: str) -> bool:
     validate_identifier(owner, "owner")
     validate_identifier(name, "repository")
-    if not any(str(repo.id).casefold() == f"{owner}/{name}".casefold() for repo in catalog.repositories):
+    matches = [
+        repo for repo in catalog.repositories if str(repo.id).casefold() == f"{owner}/{name}".casefold()
+    ]
+    if not matches:
         return False
     original = catalog.path.read_text(encoding="utf-8")
+    if tomllib.loads(original)["version"] >= 4:
+        return bool(_record_archive(catalog, original, [str(matches[0].id)]))
     owner_header = f'[repos."{_toml_string(owner)}"]'
     owner_match = re.search(rf"(?m)^{re.escape(owner_header)}\s*$", original)
     if owner_match is None:

@@ -1,8 +1,120 @@
-version = 3
+version = 4
 
 [workspace]
 root = "~/repos"
 personal_owner = "joshuarli"
+
+[policy."laputa-systems/gluon"]
+standing = "continuous"
+
+[policy."laputa-systems/buildlib"]
+standing = "continuous"
+
+[policy."laputa-systems/smolith"]
+standing = "continuous"
+
+[policy."joshuarli/discover"]
+standing = "scoped-hold"
+pause = { scope = "feature and research work", reason = "Existing services, content, watches, backups, data preservation and necessary authorized maintenance remain in scope", source = "owner policy for fleet authority", resume = "new explicit owner instruction" }
+
+[campaigns.python-jit]
+repositories = ["laputa-systems/python-build"]
+scope = "Rust CPython JIT and Serc research"
+objective = "Research a Rust CPython JIT"
+disposition = "paused"
+plan = "https://github.com/laputa-systems/python-build/blob/main/docs/roadmap.md"
+pause = { scope = "Rust CPython JIT and Serc research only", reason = "Distribution, build, packaging, compatibility, security and release work remain eligible", source = "owner policy for fleet authority", resume = "new explicit owner instruction for this research" }
+
+[campaigns.smolith-http]
+repositories = ["laputa-systems/smolith"]
+scope = "Twelve Dollar HTTP and its benchmarking"
+objective = "Qualify the Twelve Dollar HTTP campaign"
+disposition = "retired"
+plan = "https://github.com/laputa-systems/smolith/blob/main/docs/roadmap.md"
+decision = { reason = "Retire this campaign, not useful library or consumer work", source = "owner policy for fleet authority" }
+
+[campaigns.laputa-venus]
+repositories = ["laputa-systems/laputa", "laputa-systems/tinyland", "laputa-systems/mdevd-rs"]
+scope = "LAP-51 Track F"
+objective = "Qualify Venus dma-buf and recovery"
+disposition = "active"
+plan = "https://github.com/laputa-systems/laputa/blob/main/docs/roadmap.md"
+next = "Qualify Venus dma-buf guest and measure the software path"
+environment = "dev-dri"
+evidence = [{ stage = "integrated", source = "https://github.com/laputa-systems/laputa/blob/main/docs/roadmap.md", revision = "539b679d043bee2195aea88d15c1bb5270ecb548", detail = "Roadmap records Tinyland dma-buf and mdevd-rs coldplug pins; guest qualification remains open." }]
+
+[campaigns.usr-xsh]
+repositories = ["joshuarli/usr"]
+scope = "XSH sync executor"
+objective = "Qualify the XSH sync executor without changing the default"
+disposition = "active"
+plan = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#campaign-xsh-sync-executor"
+next = "Qualify the native desktop default tool set (USR-183)"
+environment = "native-desktop"
+evidence = [
+  { stage = "published", source = "https://github.com/laputa-systems/xsh/releases/tag/release-5cafd2c0ba162a51e526c248c71a4af969303784", revision = "5cafd2c0ba162a51e526c248c71a4af969303784" },
+  { stage = "qualified", source = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#evidence", revision = "3454a818", detail = "Native Alpine scratch-home evidence only; not desktop, full-home or real-service acceptance." },
+]
+
+[campaigns.usr-fx]
+repositories = ["joshuarli/usr"]
+scope = "runtime-independent bridge and FX"
+objective = "Qualify runtime-independent bridge and FX"
+disposition = "paused"
+plan = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status"
+pause = { scope = "runtime-independent bridge and FX", reason = "Shelved; Pi remains", source = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", resume = "new explicit owner instruction" }
+
+[campaigns.bpoz-zxsh]
+repositories = ["joshuarli/big-pile-of-zig"]
+scope = "ZXSH parity Z3–Z5"
+objective = "Qualify remaining ZXSH parity gates"
+disposition = "active"
+plan = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md"
+next = "Reconcile remaining Z3 parity IDs with PR 22 before selecting a slice"
+evidence = [{ stage = "integrated", source = "https://github.com/joshuarli/big-pile-of-zig/pull/22", revision = "b2416ffa6743ac73c551bb219ad47166234d9484", detail = "Z3 282/304, Z4 150/161; macOS gate was not run." }]
+
+[campaigns.stats-ns4]
+repositories = ["joshuarli/stats"]
+scope = "NS4 native series reader"
+objective = "Qualify the native series reader"
+disposition = "completed"
+outcome = "accepted"
+plan = "https://github.com/joshuarli/stats/blob/main/docs/roadmap.md"
+decision = { reason = "Accepted on release attribution, correctness and rollback; no CPU speedup established", source = "https://github.com/joshuarli/stats/blob/main/docs/roadmap.md" }
+evidence = [{ stage = "accepted", source = "https://github.com/joshuarli/stats/blob/main/docs/roadmap.md", revision = "51ef502d24ec3d7c92e1c24e98d0948fd6395a69" }]
+
+[campaigns.stats-candidate]
+repositories = ["joshuarli/stats"]
+scope = "candidate qualification"
+objective = "Qualify the candidate separately from NS4 or P6–P9"
+disposition = "active"
+plan = "https://github.com/joshuarli/stats/blob/main/docs/roadmap.md#status"
+next = "Verify a passing candidate run after the missing beta dist-tag workaround"
+
+[campaigns.ctrs-compatibility]
+repositories = ["joshuarli/ctrs"]
+scope = "Docker compatibility"
+objective = "Close documented compatibility gaps"
+disposition = "active"
+plan = "https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#status"
+next = "Address CTRS-244 port-gateway failure on Linux with br_netfilter"
+environment = "linux-br-netfilter"
+
+[campaigns.ctrs-performance]
+repositories = ["joshuarli/ctrs"]
+scope = "performance campaign"
+objective = "Qualify performance separately from compatibility"
+disposition = "paused"
+plan = "https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md"
+pause = { scope = "performance campaign", reason = "Preserve the scoped hold while compatibility continues", source = "owner policy for fleet authority", resume = "new explicit owner instruction" }
+
+[campaigns.obscura-device-qualification]
+repositories = ["joshuarli/obscura"]
+scope = "Android device acceptance only"
+objective = "Confirm the next native acceptance gate on a suitable device"
+disposition = "proposed"
+plan = "https://github.com/joshuarli/obscura"
+environment = "android-device"
 
 [repos."joshuarli"]
 defuddle-rs = ["library", "tool", "rust"]

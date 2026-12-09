@@ -57,6 +57,8 @@ class Catalog:
     repositories: tuple[Repository, ...]
     pending: tuple[RepoId, ...] = ()
     ignored: tuple[Repository, ...] = ()
+    retired_checkouts: tuple[Repository, ...] = ()
+    owners: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,6 +180,7 @@ class RemoteRepository:
     parent_branch: str | None = None
     parent_sha: str | None = None
     private: bool | None = None
+    committed_at: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

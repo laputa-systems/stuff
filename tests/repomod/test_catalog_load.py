@@ -91,23 +91,23 @@ def test_unknown_top_level_keys_are_listed_sorted_and_known_keys_are_not(tmp_pat
     ("version", "accepted"),
     [
         ("1", True), ("2", True), ("3", True), ("0", False),
-        ("4", False), ('"1"', False), ("true", False), ("1.0", False),
+        ("4", True), ("5", False), ('"1"', False), ("true", False), ("1.0", False),
     ],
 )
-def test_only_integer_versions_one_to_three_load(tmp_path: Path, version: str, accepted: bool) -> None:
+def test_only_integer_versions_one_to_four_load(tmp_path: Path, version: str, accepted: bool) -> None:
     head = f'version = {version}\n[workspace]\nroot = "~/repos"\npersonal_owner = "me"\n'
     body = '[repos.acme]\ntool = ["tool"]\n'
 
     if accepted:
         assert len(load(tmp_path, body, head).repositories) == 1
     else:
-        assert refusal(tmp_path, body, head) == "catalog version must be 1, 2, or 3"
+        assert refusal(tmp_path, body, head) == "catalog version must be 1, 2, 3, or 4"
 
 
 def test_missing_version_is_refused(tmp_path: Path) -> None:
     head = '[workspace]\nroot = "~/repos"\npersonal_owner = "me"\n'
 
-    assert refusal(tmp_path, '[repos.acme]\ntool = ["tool"]\n', head) == "catalog version must be 1, 2, or 3"
+    assert refusal(tmp_path, '[repos.acme]\ntool = ["tool"]\n', head) == "catalog version must be 1, 2, 3, or 4"
 
 
 @pytest.mark.parametrize(
