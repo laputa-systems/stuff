@@ -60,7 +60,12 @@ The observation window is distinct from `as_of`; old observations do not
 become fresh when rendered. A snapshot is not globally atomic. Some facets
 are incomplete (for example, more than 20 open PRs, inaccessible GitHub
 records, missing environments, or sources not yet adopted). Reviewed
-reconciliation notes retain their source revisions, not live freshness.
+reconciliation records live on each campaign and retain source references
+and revisions, not live freshness. `campaign_reconciliation` is complete
+when every selected catalogued campaign has reviewed sources and none has
+an unresolved coverage reason. A reviewed disagreement still appears in
+`conflicts`; complete coverage does not mean all sources agree or that
+untracked campaigns were discovered.
 `repomod status --json` still emits its legacy bare list.
 
 Apply replaces only the named records. Copy the revision from `fleet validate

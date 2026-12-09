@@ -88,50 +88,26 @@ def _metadata(
     return metadata, remotes, _source(stable, errors, observed)
 
 
-def _reconciliation(
-    selected: set[str], campaigns: set[str],
-) -> list[dict[str, Any]]:
-    result = []
-    if "joshuarli/usr" in selected and "usr-xsh" in campaigns:
-        result.append({
-            "code": "release_availability_conflict",
-            "campaign": "usr-xsh",
-            "repository": "joshuarli/usr",
-            "detail": (
-                "Roadmap Status still says runtime lock is empty; executor State and the published release disagree."
-            ),
-            "sources": [
-                {
-                    "ref": "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status",
-                    "revision": "7163f88be94d9b0df38343b101c343788d087575",
-                },
-                {
-                    "ref": "https://github.com/laputa-systems/xsh/releases/tag/release-5cafd2c0ba162a51e526c248c71a4af969303784",
-                    "revision": "5cafd2c0ba162a51e526c248c71a4af969303784",
-                },
-            ],
-        })
-    if "joshuarli/big-pile-of-zig" in selected and "bpoz-zxsh" in campaigns:
-        result.append({
-            "code": "milestone_reconciliation_needed",
-            "campaign": "bpoz-zxsh",
-            "repository": "joshuarli/big-pile-of-zig",
-            "detail": (
-                "Roadmap's proposed Z5 and outstanding tickets need reconciliation with integrated PR 22; "
-                "integration did not pass all gates."
-            ),
-            "sources": [
-                {
-                    "ref": "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md",
-                    "revision": "329605638837c82574ec71d7827bc533e2096756",
-                },
-                {
-                    "ref": "https://github.com/joshuarli/big-pile-of-zig/pull/22",
-                    "revision": "b2416ffa6743ac73c551bb219ad47166234d9484",
-                },
-            ],
-        })
-    return result
+def _reconciliation(campaigns: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    conflicts = []
+    reviews = {}
+    errors = {}
+    for name, data in campaigns.items():
+        review = data.get("reconciliation")
+        if review is None:
+            errors[name] = "no reviewed campaign sources recorded"
+            continue
+        reviews[name] = review
+        if "unresolved" in review:
+            errors[name] = review["unresolved"]
+        if "conflict" in review:
+            conflicts.append({
+                **review["conflict"],
+                "campaign": name,
+                "repository": data["repositories"][0],
+                "sources": review["sources"],
+            })
+    return conflicts, _source(reviews, errors, [])
 
 
 def _planning(facts: dict[str, Any], request: Snapshot, selected: set[str]) -> None:
@@ -195,11 +171,9 @@ def collect(
             with github.request_client(ghapi.Client(budget, attempts=1)):
                 _collect_remote(facts, catalog, request, repos, now)
         _planning(facts, request, selected)
-    facts["conflicts"] = conflicts = _reconciliation(selected, set(relevant))
+    facts["conflicts"], reconciliation = _reconciliation(relevant)
     if set(request.views) & {"brief", "campaigns", "ready", "blockers", "conflicts"}:
-        facts["sources"]["campaign_reconciliation"] = _source(
-            conflicts, {"coverage": "selected reviewed sources only; not a live roadmap scan"}, [],
-        )
+        facts["sources"]["campaign_reconciliation"] = reconciliation
         required = {data["environment"] for data in relevant.values() if data.get("environment")}
         facts["sources"]["environment"] = _source({}, dict.fromkeys(required, "no environment observer"), [])
     return facts, utc(time.time())

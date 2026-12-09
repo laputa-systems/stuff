@@ -22,8 +22,9 @@ repositories = ["laputa-systems/python-build"]
 scope = "Rust CPython JIT and Serc research"
 objective = "Research a Rust CPython JIT"
 disposition = "paused"
-plan = "https://github.com/laputa-systems/python-build/blob/main/docs/roadmap.md"
+plan = "https://github.com/laputa-systems/python-build/blob/main/docs/roadmap.md#od26-2026-12-09-owner-pause-rust-cpython-research-indefinitely"
 pause = { scope = "Rust CPython JIT and Serc research only", reason = "Distribution, build, packaging, compatibility, security and release work remain eligible", source = "owner policy for fleet authority", resume = "new explicit owner instruction for this research" }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/python-build/blob/main/docs/roadmap.md", revision = "4eae33a7a35b471fda7e62b28f0b28d5dd98b791" }] }
 
 [campaigns.smolith-http]
 repositories = ["laputa-systems/smolith"]
@@ -32,16 +33,18 @@ objective = "Qualify the Twelve Dollar HTTP campaign"
 disposition = "retired"
 plan = "https://github.com/laputa-systems/smolith/blob/main/docs/roadmap.md"
 decision = { reason = "Retire this campaign, not useful library or consumer work", source = "owner policy for fleet authority" }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/smolith/blob/main/docs/roadmap.md", revision = "4c3c69b41b8005165bbb92b9e19be40b3cbf3b43" }] }
 
 [campaigns.laputa-venus]
 repositories = ["laputa-systems/laputa", "laputa-systems/tinyland", "laputa-systems/mdevd-rs"]
 scope = "LAP-51 Track F"
 objective = "Qualify Venus dma-buf and recovery"
 disposition = "active"
-plan = "https://github.com/laputa-systems/laputa/blob/main/docs/roadmap.md"
+plan = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md"
 next = "Qualify Venus dma-buf guest and measure the software path"
 environment = "dev-dri"
-evidence = [{ stage = "integrated", source = "https://github.com/laputa-systems/laputa/blob/main/docs/roadmap.md", revision = "539b679d043bee2195aea88d15c1bb5270ecb548", detail = "Roadmap records Tinyland dma-buf and mdevd-rs coldplug pins; guest qualification remains open." }]
+evidence = [{ stage = "integrated", source = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md", revision = "539b679d043bee2195aea88d15c1bb5270ecb548", detail = "Roadmap records Tinyland dma-buf and mdevd-rs coldplug pins; guest qualification remains open." }]
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md", revision = "539b679d043bee2195aea88d15c1bb5270ecb548" }] }
 
 [campaigns.usr-xsh]
 repositories = ["joshuarli/usr"]
@@ -55,6 +58,13 @@ evidence = [
   { stage = "published", source = "https://github.com/laputa-systems/xsh/releases/tag/release-5cafd2c0ba162a51e526c248c71a4af969303784", revision = "5cafd2c0ba162a51e526c248c71a4af969303784" },
   { stage = "qualified", source = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#evidence", revision = "3454a818", detail = "Native Alpine scratch-home evidence only; not desktop, full-home or real-service acceptance." },
 ]
+[campaigns.usr-xsh.reconciliation]
+sources = [
+  { ref = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", revision = "7163f88be94d9b0df38343b101c343788d087575" },
+  { ref = "https://github.com/joshuarli/usr/blob/main/bootstrap/xsh-runtime.lock", revision = "8b55542a82b49128bd2718277b124b9428edba85" },
+  { ref = "https://github.com/laputa-systems/xsh/releases/tag/release-5cafd2c0ba162a51e526c248c71a4af969303784", revision = "5cafd2c0ba162a51e526c248c71a4af969303784" },
+]
+conflict = { code = "release_availability_conflict", detail = "Roadmap Status says the lock is empty. The lock pins published assets for three platforms. Release availability is not a blocker; desktop, full-home and real-service qualification remain open." }
 
 [campaigns.usr-fx]
 repositories = ["joshuarli/usr"]
@@ -63,6 +73,7 @@ objective = "Qualify runtime-independent bridge and FX"
 disposition = "paused"
 plan = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status"
 pause = { scope = "runtime-independent bridge and FX", reason = "Shelved; Pi remains", source = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", resume = "new explicit owner instruction" }
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", revision = "7163f88be94d9b0df38343b101c343788d087575" }] }
 
 [campaigns.bpoz-zxsh]
 repositories = ["joshuarli/big-pile-of-zig"]
@@ -70,8 +81,14 @@ scope = "ZXSH parity Z3–Z5"
 objective = "Qualify remaining ZXSH parity gates"
 disposition = "active"
 plan = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md"
-next = "Reconcile remaining Z3 parity IDs with PR 22 before selecting a slice"
+next = "Identify the 22 remaining Z3 parity IDs at the merged revision before selecting the next slice"
 evidence = [{ stage = "integrated", source = "https://github.com/joshuarli/big-pile-of-zig/pull/22", revision = "b2416ffa6743ac73c551bb219ad47166234d9484", detail = "Z3 282/304, Z4 150/161; macOS gate was not run." }]
+[campaigns.bpoz-zxsh.reconciliation]
+sources = [
+  { ref = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md", revision = "329605638837c82574ec71d7827bc533e2096756" },
+  { ref = "https://github.com/joshuarli/big-pile-of-zig/pull/22", revision = "b2416ffa6743ac73c551bb219ad47166234d9484" },
+]
+conflict = { code = "milestone_reconciliation_needed", detail = "The roadmap still describes a pre-merge branch state. PR 22 integrated Z3–Z5 work on main but did not close Z3 or Z4, run the macOS-only gate, or establish Z5 acceptance." }
 
 [campaigns.stats-ns4]
 repositories = ["joshuarli/stats"]
@@ -79,17 +96,23 @@ scope = "NS4 native series reader"
 objective = "Qualify the native series reader"
 disposition = "completed"
 outcome = "accepted"
-plan = "https://github.com/joshuarli/stats/blob/main/docs/roadmap.md"
-decision = { reason = "Accepted on release attribution, correctness and rollback; no CPU speedup established", source = "https://github.com/joshuarli/stats/blob/main/docs/roadmap.md" }
-evidence = [{ stage = "accepted", source = "https://github.com/joshuarli/stats/blob/main/docs/roadmap.md", revision = "51ef502d24ec3d7c92e1c24e98d0948fd6395a69" }]
+plan = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md"
+decision = { reason = "Accepted on release attribution, correctness and rollback; no CPU speedup established", source = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md" }
+evidence = [{ stage = "accepted", source = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md", revision = "51ef502d24ec3d7c92e1c24e98d0948fd6395a69" }]
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md", revision = "51ef502d24ec3d7c92e1c24e98d0948fd6395a69" }] }
 
 [campaigns.stats-candidate]
 repositories = ["joshuarli/stats"]
 scope = "candidate qualification"
 objective = "Qualify the candidate separately from NS4 or P6–P9"
 disposition = "active"
-plan = "https://github.com/joshuarli/stats/blob/main/docs/roadmap.md#status"
+plan = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md#status"
 next = "Verify a passing candidate run after the missing beta dist-tag workaround"
+[campaigns.stats-candidate.reconciliation]
+sources = [
+  { ref = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md#status", revision = "51ef502d24ec3d7c92e1c24e98d0948fd6395a69" },
+  { ref = "https://github.com/joshuarli/stats/actions/runs/48144100309", revision = "dad7b26a4b6daba7846fb95198b6b79830e2a66b" },
+]
 
 [campaigns.ctrs-compatibility]
 repositories = ["joshuarli/ctrs"]
@@ -99,6 +122,7 @@ disposition = "active"
 plan = "https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#status"
 next = "Address CTRS-244 port-gateway failure on Linux with br_netfilter"
 environment = "linux-br-netfilter"
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#status", revision = "e7b15cc634149638f3592b59c3987ff7ab98d0b3" }] }
 
 [campaigns.ctrs-performance]
 repositories = ["joshuarli/ctrs"]
@@ -107,14 +131,16 @@ objective = "Qualify performance separately from compatibility"
 disposition = "paused"
 plan = "https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md"
 pause = { scope = "performance campaign", reason = "Preserve the scoped hold while compatibility continues", source = "owner policy for fleet authority", resume = "new explicit owner instruction" }
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md", revision = "e7b15cc634149638f3592b59c3987ff7ab98d0b3" }] }
 
 [campaigns.obscura-device-qualification]
 repositories = ["joshuarli/obscura"]
 scope = "Android device acceptance only"
 objective = "Confirm the next native acceptance gate on a suitable device"
 disposition = "proposed"
-plan = "https://github.com/joshuarli/obscura"
+plan = "https://github.com/joshuarli/obscura/blob/master/docs/roadmap.md"
 environment = "android-device"
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/obscura/blob/master/docs/roadmap.md", revision = "db55f2a72c7e483ad5e59f391cadd6145716f156" }] }
 
 [repos."joshuarli"]
 defuddle-rs = ["library", "tool", "rust"]
