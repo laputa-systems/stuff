@@ -124,13 +124,17 @@ def test_cached_fleet_metadata(xsh: str, freshness: str) -> None:
         "schema": SCHEMA, "op": "snapshot", "select": {"repos": [name]},
         "freshness": freshness, "views": ["repositories"],
     }
+    python_start = int(time.time())
     expected = dispatch(paths.CATALOG, request)
+    python_end = int(time.time())
+    xsh_start = int(time.time())
     run = run_xsh(xsh, ["api"], request)
+    xsh_end = int(time.time())
     assert run.returncode == 0, run.stderr
     actual = json.loads(run.stdout)
-    old_row = expected["results"]["repositories"]["items"][0]
-    new_row = actual["results"]["repositories"]["items"][0]
-    assert abs(old_row.pop("age_seconds") - new_row.pop("age_seconds")) <= 1
+    for response, start, end in ((expected, python_start, python_end), (actual, xsh_start, xsh_end)):
+        row = response["results"]["repositories"]["items"][0]
+        assert start - fetched_at <= row.pop("age_seconds") <= end - fetched_at
     assert_snapshot(actual, expected)
 
 
