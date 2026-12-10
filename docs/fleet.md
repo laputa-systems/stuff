@@ -131,12 +131,13 @@ mutations.
 
 ### XSH compatibility
 
-The installed `fleet` command dispatches `validate`, `brief`, `ready`, and
-`show` to XSH when it is on PATH. Set `REPOMOD_FLEET_ENGINE=python` to roll
-back those commands or `REPOMOD_FLEET_ENGINE=xsh` to require XSH. Without an
-engine override, a missing executable is reported before using Python.
-`fleet api` remains Python-owned regardless of the setting: apply still
-requires a compatible directory lock and comment-preserving TOML edits.
+The installed `fleet` command runs `validate`, `brief`, `ready`, `show`,
+and both `fleet api` operations (`snapshot` and `apply`) in XSH by default.
+Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback. A missing
+`xsh` on PATH is an error, not a trigger to retry in Python. Native apply
+locks the catalog directory using the same lock as Python and atomically
+replaces the catalog while preserving comments on retained entries.
+CI builds XSH at commit `30a551d1192466e874a650caff8c5e89e2f07189`.
 
 The installed `repomod` command has separate ownership. These invocations
 default to XSH; all other invocations remain Python-owned, including when
@@ -144,7 +145,7 @@ default to XSH; all other invocations remain Python-owned, including when
 
 | Command | XSH owns | Python retains |
 | --- | --- | --- |
-| `upgrades` | `validate`, `graph`, `plan`, `explain`, `baseline`, `check` | Manifests with TOML hold dates until the pinned codec supports them |
+| `upgrades` | `validate`, `graph`, `plan`, `explain`, `baseline`, `check`, including manifests with TOML hold dates | Rollback only |
 | `status` | `--offline --json` without `--checkout`, `--refresh`, or `--details` | Live observations, text output, and other options |
 | `tools` | `substitute` and `which --json` | `coverage` and text `which` |
 | `pins` | `refresh --only python` (including `--check`) | Actions, TypeScript, and musl pins, and refresh of all groups |

@@ -9,10 +9,16 @@ export type Component = {repository: Str, name: Str, paths: List[Str], products:
 export type Bootstrap = {name: Str, nodes: List[Str], seed: Str}
 
 ## An input or repository excluded by an explicit decision.
-export type Hold = {repository: Str, input: Str?, reason: Str, reassess: Str}
+export type Hold = {repository: Str, input: Str?, reason: Str, reassess: Str, expires: Str?}
 
 ## A declared rollout ordering.
 export type Rollout = {order: List[Str]}
+
+## A declared relationship with its provenance check.
+export type Edge = {provider: Str, consumer: Str, kind: Str, reason: Str, product: Str?, path: Str, contains: Str}
+
+## An observed relationship excluded for a specific input blob.
+export type Override = {consumer: Str, provider: Str, path: Str, input_blob: Str}
 
 ## Manifest fields consumed by graph assembly and planning.
 export type Manifest = {
@@ -21,10 +27,10 @@ export type Manifest = {
   foundational_consumers: Int,
   components: List[Component],
   repositories: values.Object,
-  edges: List[values.Object],
+  edges: List[Edge],
   bootstraps: List[Bootstrap],
   holds: List[Hold],
-  overrides: List[values.Object],
+  overrides: List[Override],
   rollouts: List[Rollout],
 }
 
@@ -161,15 +167,15 @@ pure validate_policies(repositories: values.Object) -> Result[Unit] {
   Ok()
 }
 
-pure validate_edges(edges: List[values.Object]) -> Result[Unit] {
+pure read_edges(edges: List[values.Object]) -> Result[List[Edge]] {
+  var result: List[Edge] = []
   for index, row in edges {
     let where = f"edges[{index}]"
     let required = ["provider", "consumer", "kind", "reason"]
     shape(row, where, [@required, "product", "evidence"], [@required, "evidence"])
-    for key in required {
-      let _ = required_text(row, key, where)?
-    }
-
+    let provider = required_text(row, "provider", where)?
+    let consumer = required_text(row, "consumer", where)?
+    let reason = required_text(row, "reason", where)?
     optional_text(row, "product", where)
     let kind = required_text(row, "kind", where)?
     fail f"{where}.kind: must be an ordering relationship" unless kind in [
@@ -181,12 +187,29 @@ pure validate_edges(edges: List[values.Object]) -> Result[Unit] {
     ]
     let evidence = values.table(row, "evidence")?
     shape(evidence, f"{where}.evidence", ["path", "contains"], ["path", "contains"])
-    for key in ["path", "contains"] {
-      let _ = required_text(evidence, key, f"{where}.evidence")?
-    }
+    let source = required_text(evidence, "path", f"{where}.evidence")?
+    let contains = required_text(evidence, "contains", f"{where}.evidence")?
+    result = [@result, {provider, consumer, kind, reason, product: values.text(row, "product"), path: source, contains}]
   }
 
-  Ok()
+  Ok(result)
+}
+
+pure read_overrides(rows: List[values.Object]) -> Result[List[Override]] {
+  var result: List[Override] = []
+  for index, row in rows {
+    let where = f"overrides[{index}]"
+    let fields = ["consumer", "path", "provider", "input_blob", "reason"]
+    shape(row, where, fields, fields)
+    let consumer = required_text(row, "consumer", where)?
+    let source = required_text(row, "path", where)?
+    let provider = required_text(row, "provider", where)?
+    let input_blob = required_text(row, "input_blob", where)?
+    let _ = required_text(row, "reason", where)?
+    result = [@result, {consumer, path: source, provider, input_blob}]
+  }
+
+  Ok(result)
 }
 
 pure read_bootstraps(rows: List[values.Object]) -> Result[List[Bootstrap]] {
@@ -210,7 +233,12 @@ pure read_holds(rows: List[values.Object]) -> Result[List[Hold]] {
     let where = f"holds[{index}]"
     let required = ["repository", "reason", "reassess"]
     shape(row, where, [@required, "input", "expires"], required)
-    fail f"{where}.expires: must be a TOML date such as 2027-01-31" when "expires" in row
+    let expires = values.text(row, "expires")
+    if "expires" in row {
+      fail f"{where}.expires: must be a TOML date such as 2027-01-31" unless expires != null
+        and rx"^[0-9]{4}-[0-9]{2}-[0-9]{2}$".matches(expires)
+    }
+
     optional_text(row, "input", where)
     holds = [
       @holds,
@@ -219,6 +247,7 @@ pure read_holds(rows: List[values.Object]) -> Result[List[Hold]] {
         input: values.text(row, "input"),
         reason: required_text(row, "reason", where)?,
         reassess: required_text(row, "reassess", where)?,
+        expires,
       },
     ]
   }
@@ -261,17 +290,8 @@ export pure decode(name: Str, source: Str) -> Result[Manifest, Error] {
   shape(defaults, "defaults", ["concurrency", "foundational_consumers"], [])
   let repositories = values.table(row, "repos")?
   validate_policies(repositories)
-  let edges = values.rows(row, "edges")?
-  validate_edges(edges)
-  let overrides = values.rows(row, "overrides")?
-  for index, override in overrides {
-    let where = f"overrides[{index}]"
-    let fields = ["consumer", "path", "provider", "input_blob", "reason"]
-    shape(override, where, fields, fields)
-    for key in fields {
-      let _ = required_text(override, key, where)?
-    }
-  }
+  let edges = read_edges(values.rows(row, "edges")?)?
+  let overrides = read_overrides(values.rows(row, "overrides")?)?
 
   Ok({
     name,

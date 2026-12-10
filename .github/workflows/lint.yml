@@ -50,23 +50,19 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: 0.13.7
-      - name: XSH fleet conformance
-        env:
-          XSH_RELEASE: release-087ac3551db12d6e4a313ee863e8dedfe0851216
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: laputa-systems/xsh
+          ref: 30a551d1192466e874a650caff8c5e89e2f07189
+          path: .work/xsh-source
+          persist-credentials: false
+      - name: Build pinned XSH and XSHT
+        working-directory: .work/xsh-source
         run: |
-          bin="$RUNNER_TEMP/xsh-bin"
-          mkdir -p "$bin"
-          for tool in xsh xsht; do
-            asset="$tool-$XSH_RELEASE-aarch64-linux-musl"
-            curl --proto '=https' --fail --silent --show-error --location \
-              "https://github.com/laputa-systems/xsh/releases/download/$XSH_RELEASE/$asset" --output "$bin/$tool"
-          done
-          sha256sum --check <<EOF
-          e197f844c8dccda984d1b31da22077f122392c7bbd45db9c48bc106ee9c3ee47  $bin/xsh
-          9144781107068a7ec53bb9ebe5f7303e614993517db9e1a8a4c80c8421879f81  $bin/xsht
-          EOF
-          chmod +x "$bin/xsh" "$bin/xsht"
-          export PATH="$bin:$PATH"
+          cargo build --release --locked -p xsh -p xsht --bin xsh --bin xsht
+          echo "$PWD/target/release" >> "$GITHUB_PATH"
+      - name: XSH fleet conformance
+        run: |
           xsht check xsh/
           xsht fmt --check xsh/
           xsht lint xsh/

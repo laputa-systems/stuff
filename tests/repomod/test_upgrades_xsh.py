@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -63,17 +64,66 @@ def test_installed_upgrades_dispatch(
     assert capfd.readouterr().out == ""
 
 
-def test_upgrades_with_toml_hold_dates_stay_python_owned(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+def test_installed_upgrades_with_toml_hold_dates(
+    xsh: str, tmp_path: Path, inputs: Inputs, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    manifest = tmp_path / "dated.toml"
-    manifest.write_text("[[holds]]\nexpires = 2027-01-31\n")
-    monkeypatch.setenv("PATH", str(tmp_path))
-    monkeypatch.setenv("REPOMOD_ENGINE", "xsh")
-    monkeypatch.setattr(sys, "argv", ["repomod", "upgrades", "validate", "--manifest", str(manifest)])
-    monkeypatch.setattr(cli, "_upgrades", lambda _: 42)
-    assert cli.main() == 42
-    assert capsys.readouterr().err == ""
+    manifest = inputs.manifest.path
+    manifest.write_text(manifest.read_text() + (
+        '[[holds]]\nrepository = "acme/a"\nreason = "pending review"\nreassess = "review"\nexpires = 2099-01-31\n'
+    ))
+    policy = load_manifest(manifest)
+    assert policy.holds[0].expires == datetime.date(2099, 1, 31)
+    expected = build_plan(
+        build(replace(inputs, manifest=policy)), policy, None, [parse_target("acme/a=1.2.3")], platform="linux",
+    ).to_json()
+    actual = run_xsh(xsh, ["plan", *options(inputs), "--target", "acme/a=1.2.3", "--platform", "linux"])
+    assert actual.returncode == 1, actual.stderr
+    assert json.loads(actual.stdout) == expected
+    marker = tmp_path / "ran-xsh"
+    launcher = tmp_path / "xsh"
+    launcher.write_text(f'#!/bin/sh\nprintf "%s" "$2" > "{marker}"\nexec "{xsh}" "$@"\n')
+    launcher.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
+    entrypoint = (
+        "import sys; from pathlib import Path; from repomod import cli, paths; "
+        "paths.CATALOG = Path(sys.argv.pop(1)); paths.INVENTORY = Path(sys.argv.pop(1)); "
+        "raise SystemExit(cli.main())"
+    )
+    installed = subprocess.run(
+        [sys.executable, "-c", entrypoint, inputs.catalog.path, inputs.inventory.path,
+         "upgrades", "validate", "--json", "--manifest", manifest], cwd=paths.ROOT,
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+    assert installed.returncode == 0, installed.stderr
+    assert marker.read_text() == "validate"
+
+
+@pytest.mark.parametrize("expires", ["123", "2027-01-31T12:00:00Z"])
+def test_invalid_hold_expiry(xsh: str, inputs: Inputs, expires: str) -> None:
+    path = inputs.manifest.path
+    path.write_text(path.read_text() + (
+        '[[holds]]\nrepository = "acme/a"\nreason = "pending review"\nreassess = "review"\n'
+        f"expires = {expires}\n"
+    ))
+    with pytest.raises(ValueError, match=r"holds\[0\].expires: must be a TOML date"):
+        load_manifest(path)
+    actual = run_xsh(xsh, ["validate", *options(inputs)])
+    assert actual.returncode == 1
+    assert "holds[0].expires: must be a TOML date" in actual.stderr
+
+
+def test_expired_hold(xsh: str, inputs: Inputs) -> None:
+    path = inputs.manifest.path
+    path.write_text(path.read_text() + (
+        '[[holds]]\nrepository = "acme/a"\nreason = "pending review"\nreassess = "review"\nexpires = 2000-01-01\n'
+    ))
+    expected = build(replace(inputs, manifest=load_manifest(path)))
+    actual = run_xsh(xsh, ["validate", *options(inputs)])
+    assert actual.returncode == 1
+    diagnostics = json.loads(actual.stdout)["diagnostics"]
+    expired = next(item for item in expected.diagnostics if item.where == "holds[0]")
+    assert {"level": expired.level, "where": expired.where, "message": expired.message} in diagnostics
 
 
 @pytest.mark.parametrize("operation", ["plan", "validate", "graph"])
@@ -202,6 +252,33 @@ def options(inputs: Inputs) -> list[str]:
         "--manifest", str(inputs.manifest.path), "--inventory", str(inputs.inventory.path),
         "--catalog", str(inputs.catalog.path), "--json",
     ]
+
+
+def test_nested_percent_escapes_in_inventory(xsh: str, inputs: Inputs) -> None:
+    path = inputs.inventory.path / "repos" / "acme" / "a.json"
+    document = json.loads(path.read_text())
+    document["instances"][0]["purl"] += "?check%73um=sha256%253Aa%2Bb%252Bc%20d"
+    path.write_text(json.dumps(document))
+    expected = build(replace(inputs, inventory=load_inventory(inputs.inventory.path)))
+    observed = next(edge for edge in expected.edges if edge.status == "observed")
+    assert observed.digests == ("a+b+c d",)
+    actual = run_xsh(xsh, ["graph", *options(inputs)])
+    assert actual.returncode == 0, actual.stderr
+    actual_edge = next(edge for edge in json.loads(actual.stdout)["edges"] if edge["status"] == "observed")
+    assert actual_edge["digests"] == list(observed.digests)
+
+
+def test_malformed_inventory_record(xsh: str, inputs: Inputs) -> None:
+    path = inputs.inventory.path / "repos" / "acme" / "a.json"
+    document = json.loads(path.read_text())
+    document["instances"][0]["version"] = 123
+    path.write_text(json.dumps(document))
+    with pytest.raises(ValueError, match="version is malformed"):
+        load_inventory(inputs.inventory.path)
+    actual = run_xsh(xsh, ["plan", *options(inputs)])
+    assert actual.returncode == 1
+    assert not actual.stdout
+    assert actual.stderr
 
 
 @pytest.mark.parametrize("consumer", ["acme/c", "acme/absent"])
