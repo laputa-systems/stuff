@@ -35,7 +35,8 @@ def run_xsh(xsh: str, args: list[str]) -> subprocess.CompletedProcess[str]:
 
 
 @pytest.mark.parametrize("operation", ["plan", "validate", "graph"])
-def test_production_commands(xsh: str, operation: str) -> None:
+def test_production_commands(xsh: str, operation: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("REPOMOD_ROOT", str(tmp_path))
     expected = subprocess.run(
         ["repomod", "upgrades", operation, "--json"], cwd=paths.ROOT, capture_output=True,
         text=True, timeout=60, check=True,
