@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 import tomllib
 from copy import deepcopy
@@ -23,6 +25,48 @@ from repomod.fleet_views import SCHEMA, inventory, normalize_snapshot, project
 
 XSH_FLEET = paths.ROOT / "xsh" / "fleet"
 FIXTURE = Path(__file__).with_name("fleet-conformance.json")
+
+
+@pytest.mark.parametrize("command", ["validate", "brief", "ready", "show"])
+def test_installed_fleet_dispatches_reads(
+    xsh: str, command: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    marker = tmp_path / "ran-xsh"
+    launcher = tmp_path / "xsh"
+    launcher.write_text(f'#!/bin/sh\nprintf "%s" "$2" > "{marker}"\nexec "{xsh}" "$@"\n')
+    launcher.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.delenv("REPOMOD_FLEET_ENGINE", raising=False)
+    flags = ["--json"] if command == "validate" else ["--json", "--freshness", "offline"]
+    args = [sys.executable, "-c", "from repomod.fleet_api import main; raise SystemExit(main())", command, *flags]
+    result = subprocess.run(args, cwd=paths.ROOT, capture_output=True, text=True, timeout=20, check=False)
+    assert result.returncode == 0, result.stderr
+    assert marker.read_text() == command
+    assert json.loads(result.stdout)["schema"] == "stuff.fleet.response.v1"
+    marker.unlink()
+    monkeypatch.setenv("REPOMOD_FLEET_ENGINE", "python")
+    rollback = subprocess.run(args, cwd=paths.ROOT, capture_output=True, text=True, timeout=20, check=False)
+    assert rollback.returncode == 0, rollback.stderr
+    assert not marker.exists()
+    assert json.loads(rollback.stdout)["schema"] == "stuff.fleet.response.v1"
+
+
+def test_api_stays_python_owned(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setenv("REPOMOD_FLEET_ENGINE", "xsh")
+    monkeypatch.setattr(sys, "argv", ["fleet", "api"])
+    monkeypatch.setattr(sys, "stdin", io.StringIO("{}"))
+    assert main() == 2
+    assert "api supports snapshot and apply" in capsys.readouterr().err
+
+
+def test_explicit_xsh_requires_executable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setenv("REPOMOD_FLEET_ENGINE", "xsh")
+    monkeypatch.setattr(sys, "argv", ["fleet", "validate", "--json"])
+    assert main() == 1
+    assert "requires xsh on PATH" in capsys.readouterr().err
 
 
 @pytest.fixture

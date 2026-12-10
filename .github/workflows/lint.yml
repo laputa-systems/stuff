@@ -71,7 +71,7 @@ jobs:
           xsht fmt --check xsh/
           xsht lint xsh/
           xsht test xsh/
-          uv run --group dev pytest tests/repomod/test_fleet_xsh.py tests/repomod/test_upgrades_xsh.py
+          uv run --group dev pytest tests/repomod/test_fleet_xsh.py tests/repomod/test_upgrades_xsh.py tests/repomod/test_repomod_xsh.py
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           version: 12.20.0
