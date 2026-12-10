@@ -212,6 +212,17 @@ export pure desired_state(data: intent.Object, request: intent.Object) -> Result
   }
 
   intent.validate_intent(data.set("policy", policy).set("campaigns", campaigns), repositories.keys())
+  for entry in plans {
+    let change = entry.value
+    if change.kind == "campaign" and ! ("pause" in change.desired) {
+      let previous = intent.object_at(intent.object_at(data, "campaigns")?, change.id)?
+      let decision = intent.field(change.desired, "decision")
+      let id = change.id
+      fail f"campaigns.{id} requires an explicit resumption decision to clear its pause" when "pause" in previous
+        and (decision is null or intent.fingerprint(decision)? == intent.fingerprint(intent.field(previous, "decision"))?)
+    }
+  }
+
   Ok(
     [
       change.value
@@ -237,7 +248,7 @@ pure apply(data: intent.Object, request: intent.Object, revision: Str) -> Result
 }
 
 ## Dispatch a request against local catalog intent and observations.
-export proc dispatch(file: Path, fleet: Path, value: Any) [fs, env, time, error] -> Result[Reply, Error] {
+export proc dispatch(file: Path, fleet: Path, value: Any) [fs, net, process, env, time, error] -> Result[Reply, Error] {
   let request = intent.record(value, "request")?
   let operation = intent.field(request, "op")
   let schema = intent.field(request, "schema").require(Str) ?? ""

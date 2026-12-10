@@ -133,18 +133,20 @@ pure campaign(
   row: intent.Object,
   all_campaigns: intent.Object,
   repos: Map[Str, intent.Object],
-  environments: intent.Object,
+  facts: intent.Object,
   conflicted: Bool,
 ) -> Result[intent.Object] {
+  let environments = intent.object_at(facts, "environments")?
+  let empty: List[Str] = []
+  let empty_drift: List[intent.Object] = []
+  let active = name in (facts.get("active_agents") ?? empty).require(List[Str])?
+  let drift = (intent.object_at(facts, "source_drift")?.get(name) ?? empty_drift).require(List[intent.Object])?
+  let prs = (intent.object_at(facts, "campaign_prs")?.get(name) ?? empty).require(List[Str])?
   let state = intent.field(row, "disposition").require(Str)?
   let environment = intent.field(row, "environment").require(Str?)?
   let environment_blocked = environment != null and ! (intent.field(environments, environment) is true)
   var reasons: List[Reason] = []
   if state == "active" {
-    if "pause" in row {
-      reasons = reasons + [reason("scope_review_required", name)]
-    }
-
     for repo in intent.field(row, "repositories").require(List[Str])? {
       let info = repos.get(repo)?
       let archived = intent.field(info, "archived")
@@ -162,7 +164,6 @@ pure campaign(
       }
     }
 
-    let empty: List[Str] = []
     let requires = row.get("requires") ?? empty
     for dependency in intent.sorted(requires.require()?) {
       let prerequisite = intent.object_at(all_campaigns, dependency)?
@@ -179,10 +180,20 @@ pure campaign(
       reasons = reasons + [reason("decision_needed", name)]
     }
 
+    if ! drift.is_empty() {
+      reasons = reasons + [reason("source_review_required", name)]
+    }
+
     let assignment = intent.field(row, "assignment").require(Str?)?
     if assignment != null {
       reasons = reasons + [reason("coordinate_assignment", assignment)]
     }
+
+    if active {
+      reasons = reasons + [reason("coordinate_agent", name)]
+    }
+
+    reasons = reasons + [reason("coordinate_pull_request", url) for url in prs]
   } else {
     let code = if state == "proposed" { "decision_needed" } else { state }
     reasons = [reason(code, name)]
@@ -192,10 +203,17 @@ pure campaign(
   }
 
   let readiness = if reasons.is_empty() { "ready" } else { reasons[0].code }
-  Ok(row.set("id", name).set("readiness", readiness).set("reasons", reasons).set("liveness", "unknown"))
+  Ok(
+    row.set("id", name)
+      .set("readiness", readiness)
+      .set("reasons", reasons)
+      .set("liveness", if active { "active" } else { "unknown" })
+      .set("source_drift", drift)
+      .set("overlapping_pull_requests", prs),
+  )
 }
 
-pure repository(row: intent.Object, observation: intent.Object) -> Result[intent.Object] {
+pure repository(row: intent.Object, observation: intent.Object, git: intent.Object?) -> Result[intent.Object] {
   let archived: Bool? = if intent.field(row, "recorded_archived") is true {
     true
   } else {
@@ -218,10 +236,29 @@ pure repository(row: intent.Object, observation: intent.Object) -> Result[intent
   } else {
     "unknown"
   }
+  let metadata_state = if "management_exclusion" in row {
+    "excluded"
+  } else if ! (intent.field(observation, "archived") is null) {
+    "observed"
+  } else if git != null {
+    "git_only"
+  } else if ! (intent.field(observation, "error") is null) and ! (intent.field(observation, "error") is "") {
+    "access_error"
+  } else {
+    "unknown"
+  }
   Ok(
     row.set("archived", archived)
       .set("private", intent.field(observation, "private"))
-      .set("head", intent.field(observation, "sha"))
+      .set(
+        "head",
+        if let Ok(head) = intent.field(observation, "sha").require(Str) {
+          if head != "" { head } else { intent.field(git ?? {}, "sha") }
+        } else {
+          intent.field(git ?? {}, "sha")
+        },
+      )
+      .set("metadata_state", metadata_state)
       .set("head_committed_at", intent.field(observation, "committed_at"))
       .set("observed_at", intent.field(observation, "observed_at"))
       .set("age_seconds", intent.field(observation, "age_seconds"))
@@ -264,15 +301,23 @@ export pure project(
   as_of: Str,
 ) -> Result[intent.Object, Error] {
   let metadata = intent.object_at(facts, "metadata")?
+  let availability = intent.object_at(facts, "git_availability")?
   let inventory_rows = inventory(data)?
   let repos = {
-    item.key: repository(item.value, intent.object_at(metadata, item.key)?)?
+    item.key: repository(
+      item.value,
+      intent.object_at(metadata, item.key)?,
+      if item.key in availability {
+        intent.object_at(availability, item.key)?
+      } else {
+        null
+      },
+    )?
     for item in inventory_rows
   }
   let selected = request.repositories
   let campaigns = intent.object_at(data, "campaigns")?
   let relevant = relevant_campaigns(data, selected)?
-  let environments = intent.object_at(facts, "environments")?
   let conflicts = facts_rows(facts, "conflicts")?
   let reported = [
     row
@@ -300,7 +345,7 @@ export pure project(
     {a_priority: intent.field(.value, "priority").require(Int) ?? 100, b_name: .key}
   } |> collect()
   let campaign_rows = [
-    campaign(item.key, item.value, campaigns, repos, environments, item.key in conflicted)?
+    campaign(item.key, item.value, campaigns, repos, facts, item.key in conflicted)?
     for item in order
   ]
   let ready = [row for row in campaign_rows if intent.field(row, "readiness") is "ready"]
@@ -320,6 +365,11 @@ export pure project(
     ready: ready_ids[0..if ready_ids.len() < 5 { ready_ids.len() } else { 5 }],
     blocked: blockers.len(),
     conflicts: ordered.len(),
+    staffed: [
+      intent.field(row, "id").require(Str)?
+      for row in campaign_rows
+      if ! (intent.field(row, "assignment") is null) or intent.field(row, "liveness") is "active"
+    ],
   }
   let lists: Map[Str, List[intent.Object]] = {
     repositories: repo_rows,

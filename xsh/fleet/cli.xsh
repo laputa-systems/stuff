@@ -86,6 +86,11 @@ proc render(body: intent.Object, names: List[Str]) [error, io] {
       let blocked = intent.field(result, "blocked").require(Int)?
       let conflicts = intent.field(result, "conflicts").require(Int)?
       print f"ready: {available}; blocked: {blocked}; conflicts: {conflicts}"
+      let staffed = intent.field(result, "staffed").require(List[Str])?
+      if ! staffed.is_empty() {
+        print f"staffed: {staffed.join(", ")}"
+      }
+
       let sources = intent.object_at(body, "sources")?
       let incomplete = [
         item.key
@@ -159,14 +164,14 @@ cli main(...unknown: List[Str]) [error, io] with {name: "fleet", help: help_text
   exit 2
 }
 
-cli main api(catalog = catalog_file()) [fs, env, time, error, io] with {
+cli main api(catalog = catalog_file()) [fs, net, process, env, time, error, io] with {
   name: "fleet api",
   help: "Read one fleet request on stdin and emit one JSON response.",
 } {
   execute(catalog, read_request(), true, [])
 }
 
-cli main validate(catalog = catalog_file(), machine = false) [fs, env, time, error, io] with {
+cli main validate(catalog = catalog_file(), machine = false) [fs, net, process, env, time, error, io] with {
   name: "fleet validate",
   help: "Validate local fleet intent without remote requests.",
   parameters: {machine: {form: "--json"}},
@@ -185,7 +190,7 @@ cli main brief(
   offset = 0,
   machine = false,
   ...repos: List[Str],
-) [fs, env, time, error, io] with {
+) [fs, net, process, env, time, error, io] with {
   name: "fleet brief",
   help: "Show a compact fleet briefing.",
   parameters: {
@@ -218,7 +223,7 @@ cli main show(
   offset = 0,
   machine = false,
   ...repos: List[Str],
-) [fs, env, time, error, io] with {
+) [fs, net, process, env, time, error, io] with {
   name: "fleet show",
   help: "Show all fleet views, including planning and source coverage.",
   parameters: {
@@ -251,7 +256,7 @@ cli main ready(
   offset = 0,
   machine = false,
   ...repos: List[Str],
-) [fs, env, time, error, io] with {
+) [fs, net, process, env, time, error, io] with {
   name: "fleet ready",
   help: "Show eligible campaigns and reasons remaining work is blocked.",
   parameters: {

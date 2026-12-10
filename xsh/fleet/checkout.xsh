@@ -1,0 +1,232 @@
+##! Read-only checkout observations from Git porcelain and reflogs.
+
+use intent
+
+## Local status and whether the checkout passed its Git and origin checks.
+export type Local = {
+  row: intent.Object,
+  valid_origin: Bool,
+  directory: Path,
+}
+
+const todo = "^### [A-Z][A-Z0-9]*-[0-9]+ · P[0-9]+ · .+$"
+
+pure origin_matches(name: Str, url: Str) -> Bool {
+  for prefix in ["https://github.com/", "ssh://git@github.com/", "ssh://github.com/", "git@github.com:"] {
+    if url.starts_with(prefix) {
+      let suffix = url[prefix.count_chars()..]
+      let without_git = (if suffix.ends_with(".git") { suffix[0..suffix.count_chars() - 4] } else { suffix }).lower()
+      return without_git == name.lower() or without_git == name.lower() + "/"
+    }
+  }
+
+  false
+}
+
+type GitOutput = {ok: Bool, stdout: Str, stderr: Str}
+
+proc git(directory: Path, args: List[Str]) -> Result[GitOutput] {
+  let result = run.capture --text --timeout=5s GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0 git -C \
+    $directory -c core.fsmonitor=false @args
+  Ok({ok: result.status.ok, stdout: result.stdout, stderr: result.stderr})
+}
+
+proc branch_time(directory: Path, name: Str) -> Int? {
+  guard let log = git(directory, ["reflog", "show", "--date=unix", "--format=%gd%x09%gs", "HEAD"]) else { return null }
+  return null unless log.ok
+  for line in log.stdout.split("\n") {
+    let fields = line.split("\t")
+    if fields.len() >= 2 and fields[1].starts_with("checkout: moving from ") and fields[1].ends_with(f" to {name}") {
+      let date = fields[0]
+      if let Ok(epoch) = date[6..date.count_chars() - 1].parse_uint() { return epoch }
+    }
+  }
+
+  null
+}
+
+proc unpushed_time(directory: Path) -> Result[Int?] {
+  let log = git(directory, ["log", "--format=%ct", "@{upstream}..HEAD"])?
+  fail "git log failed" unless log.ok
+  var oldest: Int? = null
+  for line in log.stdout.split("\n") {
+    if line != "" {
+      let observed = line as UInt
+      if oldest == null or observed < oldest {
+        oldest = observed
+      }
+    }
+  }
+
+  Ok(oldest)
+}
+
+pure days(at: Int?, now: Int) -> Int? {
+  return null when at == null
+  if now <= at { 0 } else { (now - at) / 86400 }
+}
+
+pure missing(directory: Path, state: Str, problem: Str?) -> Local {
+  let row: intent.Object = {
+    local: state,
+    stale_local_work: false,
+    branch_checked_out_at: null,
+    oldest_unpushed_commit_at: null,
+    branch: null,
+    staged: 0,
+    unstaged: 0,
+    untracked: 0,
+    ahead: null,
+    behind: null,
+    tracking_ref: null,
+    tracking_counts_are_last_fetched: true,
+    origin_valid: false,
+    local_error: problem,
+    dirty: false,
+    todo_items: 0,
+  }
+  {row, valid_origin: false, directory}
+}
+
+## Observe a catalog checkout without fetching, taking Git locks, or following checkout symlinks.
+export proc read(
+  data: intent.Object,
+  name: Str,
+  default_branch: Str?,
+  now: Int,
+) [fs, process, env, error] -> Result[Local, Error] {
+  let workspace = intent.object_at(data, "workspace")?
+  let root = e"REPOMOD_ROOT" ?? intent.field(workspace, "root").require(Str)?
+  let home = e"HOME" ?? ""
+  let base = if root == "~" { home } else if root.starts_with("~/") { home + root[1..] } else { root }
+  let parts = name.split("/")
+  let personal = intent.field(workspace, "personal_owner").require(Str)?
+  let segments = if personal.lower() == parts[0].lower() { [parts[1]] } else { parts }
+  var directory = fp"{base}"
+  for segment in segments {
+    directory = fp"{directory}/{segment}"
+    if directory.is_symlink() ?? false {
+      return Ok(missing(directory, "invalid", f"checkout path contains a symlink: {directory}"))
+    }
+  }
+
+  return Ok(missing(directory, "missing", null)) unless directory.exists() ?? false
+  let marker = fp"{directory}/.git"
+  let invalid = missing(directory, "invalid", "directory is not a valid Git checkout")
+  return Ok(invalid) when (marker.is_symlink() ?? false) or ! (marker.exists() ?? false)
+  let status = git(directory, ["status", "--porcelain=v2", "--untracked-files=all", "--branch", "-z"])?
+  if ! status.ok {
+    let inside = git(directory, ["rev-parse", "--is-inside-work-tree"])?
+    return Ok(invalid) unless inside.ok and inside.stdout.trim() == "true"
+    let problem = status.stderr.trim()
+    fail f"git status --porcelain=v2 failed: {problem}"
+  }
+
+  var branch = null
+  var tracking = null
+  var ahead = null
+  var behind = null
+  var staged = 0
+  var unstaged = 0
+  var untracked = 0
+  var rename = false
+  for record in status.stdout.split("\0") {
+    if rename {
+      rename = false
+    } else if record.starts_with("# branch.head ") {
+      let head = record[14..]
+      branch = if head == "(detached)" { null } else { head }
+    } else if record.starts_with("# branch.upstream ") {
+      tracking = record[18..]
+    } else if record.starts_with("# branch.ab ") {
+      let counts = record[12..].split(" ")
+      ahead = counts[0][1..] as UInt
+      behind = counts[1][1..] as UInt
+    } else if record.starts_with("? ") {
+      untracked = untracked + 1
+    } else if record.starts_with("1 ") or record.starts_with("2 ") or record.starts_with("u ") {
+      staged = staged + (if record[2..3] == "." { 0 } else { 1 })
+      unstaged = unstaged + (if record[3..4] == "." { 0 } else { 1 })
+      rename = record.starts_with("2 ")
+    }
+  }
+
+  if branch == null {
+    let head = git(directory, ["symbolic-ref", "--quiet", "--short", "HEAD"])?
+    if head.ok {
+      branch = head.stdout.trim()
+    }
+  }
+
+  let remote = git(directory, ["config", "--get-all", "remote.origin.url"])?
+  let urls = [line.trim() for line in remote.stdout.split("\n") if line.trim() != ""]
+  let origin_valid = remote.ok and urls.len() == 1 and origin_matches(name, urls[0])
+  let error = if origin_valid {
+    null
+  } else if ! remote.ok or urls.len() != 1 {
+    "origin is missing or has multiple URLs"
+  } else {
+    "origin does not match the catalogued GitHub repository"
+  }
+  let ahead_count = ahead ?? 0
+  let behind_count = behind ?? 0
+  let oldest = if ahead_count > 0 { unpushed_time(directory)? } else { null }
+  let since = if branch != null and branch != default_branch { branch_time(directory, branch) } else { null }
+  let unpushed_days = days(oldest, now)
+  let branch_days = days(since, now)
+  let dirty_count = staged + unstaged + untracked
+  var label = if ! origin_valid {
+    "invalid origin"
+  } else if branch == null {
+    "detached"
+  } else if dirty_count > 0 {
+    f"dirty ({dirty_count})"
+  } else if ahead_count > 0 and behind_count > 0 {
+    f"diverged {ahead_count}/{behind_count} (last fetch)"
+  } else if ahead_count > 0 {
+    f"ahead {ahead_count} (last fetch)"
+  } else if behind_count > 0 {
+    f"behind {behind_count} (last fetch)"
+  } else {
+    "clean"
+  }
+  if origin_valid and branch != null {
+    if unpushed_days != null {
+      label = label + f", oldest unpushed {unpushed_days}d"
+    }
+
+    if branch != default_branch {
+      label = label + f" on {branch}"
+      if branch_days != null {
+        label = label + f" for {branch_days}d"
+      }
+    }
+  }
+
+  let todo_file = fp"{directory}/TODO.md"
+  let pattern = regex.compile(todo)?
+  var todo_items = 0
+  if ! (todo_file.is_symlink() ?? false) and (todo_file.is_file() ?? false) {
+    todo_items = [line for line in todo_file.read_text()?.split("\n") if pattern.matches(line)].len()
+  }
+
+  let row: intent.Object = {
+    local: label,
+    stale_local_work: (branch_days ?? 0) >= 7 or (unpushed_days ?? 0) >= 7,
+    branch_checked_out_at: since,
+    oldest_unpushed_commit_at: oldest,
+    branch,
+    staged,
+    unstaged,
+    untracked,
+    ahead,
+    behind,
+    tracking_ref: tracking,
+    tracking_counts_are_last_fetched: true,
+    origin_valid,
+    local_error: error,
+    dirty: dirty_count > 0,
+    todo_items,
+  }
+  Ok({row, valid_origin: origin_valid, directory})
+}

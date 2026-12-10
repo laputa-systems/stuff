@@ -52,7 +52,7 @@ test plans_changed_tags [error] {
   assert api.desired_state(data, unchanged)?.len() == 0
 }
 
-test apply_conflict_and_brief_rendering [fs, process, env, time, error] { |ctx|
+test apply_conflict_and_brief_rendering [fs, net, process, env, time, error] { |ctx|
   let request: intent.Object = {
     schema: views.schema,
     op: "apply",

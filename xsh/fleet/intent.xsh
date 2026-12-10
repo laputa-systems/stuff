@@ -208,6 +208,7 @@ pure validate_campaign(name: Str, value: Any, repositories: List[Str], campaigns
     ["active", "cancelled", "completed", "paused", "proposed", "retired"],
     f"{where}.disposition",
   )?
+  fail f"{where} cannot be active with an unresolved pause" when state == "active" and "pause" in data
   if state == "active" or "next" in data {
     let _ = string(field(data, "next"), f"{where}.next")?
   }

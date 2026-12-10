@@ -50,6 +50,28 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: 0.13.7
+      - name: XSH fleet conformance
+        env:
+          XSH_RELEASE: release-087ac3551db12d6e4a313ee863e8dedfe0851216
+        run: |
+          bin="$RUNNER_TEMP/xsh-bin"
+          mkdir -p "$bin"
+          for tool in xsh xsht; do
+            asset="$tool-$XSH_RELEASE-aarch64-linux-musl"
+            curl --proto '=https' --fail --silent --show-error --location \
+              "https://github.com/laputa-systems/xsh/releases/download/$XSH_RELEASE/$asset" --output "$bin/$tool"
+          done
+          sha256sum --check <<EOF
+          e197f844c8dccda984d1b31da22077f122392c7bbd45db9c48bc106ee9c3ee47  $bin/xsh
+          9144781107068a7ec53bb9ebe5f7303e614993517db9e1a8a4c80c8421879f81  $bin/xsht
+          EOF
+          chmod +x "$bin/xsh" "$bin/xsht"
+          export PATH="$bin:$PATH"
+          xsht check xsh/
+          xsht fmt --check xsh/
+          xsht lint xsh/
+          xsht test xsh/
+          uv run --group dev pytest tests/repomod/test_fleet_xsh.py
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           version: 12.20.0
