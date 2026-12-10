@@ -23,8 +23,10 @@ If you are coordinating the fleet (including Ada, the persistent coordinating Bo
 Intent lives in `fleet/catalog.toml`. Management inclusion comes from the
 tags; archival is separate. Repository policies and linked campaigns describe
 portfolio intent; owning repositories retain detailed plans and acceptance
-procedures. Unknown policies stay unclassified. The starting migration is
-partial: it is not an exhaustive campaign inventory or a live assignment observer.
+procedures. Unknown policies stay unclassified. The curated portfolio does
+not discover new campaigns automatically. A public assignment keeps the
+campaign visible in the brief's `staffed` list and out of `ready`; it does
+not establish that the assignee is currently running.
 Merged, qualified, published, adopted, and accepted are separate evidence stages.
 
 ### Fleet v1 JSON interface
@@ -61,11 +63,33 @@ become fresh when rendered. A snapshot is not globally atomic. Some facets
 are incomplete (for example, more than 20 open PRs, inaccessible GitHub
 records, missing environments, or sources not yet adopted). Reviewed
 reconciliation records live on each campaign and retain source references
-and revisions, not live freshness. `campaign_reconciliation` is complete
+and revisions. `campaign_reconciliation` is complete
 when every selected catalogued campaign has reviewed sources and none has
 an unresolved coverage reason. A reviewed disagreement still appears in
 `conflicts`; complete coverage does not mean all sources agree or that
 untracked campaigns were discovered.
+`campaign_source_freshness` compares the reviewed and current GitHub
+file contents for branch-linked roadmap/evidence files (at whole-file
+granularity), and revisions for linked PRs, workflow runs and release tags.
+Changed sources appear on the campaign as `source_drift` and require review
+before new work. They are not semantic conflicts. Unreadable or unsupported
+sources, and remote sources not checked offline, leave freshness incomplete.
+
+The `environment` source probes the current machine, including accessible
+DRI render devices, Linux `br_netfilter`, a native desktop session, or an
+attached Android device. Run the campaign's actual qualification gate separately.
+`open_prs` reuses the status query, including drafts, and matches against
+linked PR URLs or exact ticket IDs in campaign scope, objective or next action.
+`agent_work` reads the local usr bridge's campaign list and uses exact
+ticket IDs from live owned jobs; it does not expose private session details.
+These are positive observations only. No match (or missing coverage) does
+not establish unassigned work. Check for overlap before execution.
+
+Repository `metadata_state` distinguishes API observations, Git-only
+reachability, access errors, explicit management exclusions and unknowns.
+The bounded read-only Git probe can report a default-branch head when the
+API cannot confirm archival; it cannot infer archival, visibility or
+deletion. A missing or inaccessible remote never removes a catalog entry.
 `repomod status --json` still emits its legacy bare list.
 
 Apply replaces only the named records. Copy the revision from `fleet validate

@@ -1,19 +1,22 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import threading
 import time
 import tomllib
 from pathlib import Path
+from typing import override
 
 import pytest
 
-from repomod import ghapi, paths
+from repomod import fleet_facts, fleet_observers, ghapi, github, paths
 from repomod.catalog import add_pending, delete_repositories, load_catalog, remove_repository
 from repomod.fleet_api import RevisionConflictError, dispatch, main
 from repomod.fleet_facts import collect
 from repomod.fleet_intent import intent_revision
 from repomod.fleet_views import SCHEMA, inventory, normalize_snapshot, project
+from repomod.types import OpenPullRequest, RemoteRepository
 
 
 def test_language_neutral_snapshot() -> None:
@@ -115,6 +118,7 @@ def test_owner_scopes_offline(catalog_path: Path, monkeypatch: pytest.MonkeyPatc
         pytest.fail("offline touched GitHub")
 
     monkeypatch.setattr(ghapi, "default_transport", forbidden)
+    monkeypatch.setattr(fleet_facts, "environments", lambda _: ({"dev-dri": False}, {}))
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
     before = catalog_path.read_bytes()
     reply = dispatch(catalog_path, {
@@ -138,6 +142,7 @@ def test_owner_scopes_offline(catalog_path: Path, monkeypatch: pytest.MonkeyPatc
     assert rows["conflicts"]["items"] == []
     assert reply["sources"]["campaign_reconciliation"]["complete"]
     assert reply["sources"]["campaign_reconciliation"]["errors"] == {}
+    assert not reply["sources"]["campaign_source_freshness"]["complete"]
     assert not reply["sources"]["open_prs"]["complete"]
     assert catalog_path.read_bytes() == before
 
@@ -237,6 +242,116 @@ class FixtureTransport:
         finally:
             with self._lock:
                 self.active -= 1
+
+
+def test_live_campaign_observations(catalog_path: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+    catalog = load_catalog(catalog_path)
+    intent = tomllib.loads(catalog_path.read_text())
+    source = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md"
+    campaign = intent["campaigns"]["laputa-venus"]
+    campaign["next"] = "Qualify LAP-51"
+    campaign["evidence"] = []
+    observed_ref = "https://github.com/laputa-systems/laputa/pull/10"
+    monkeypatch.setattr(fleet_facts, "environments", lambda required: (dict.fromkeys(required, True), {}))
+    monkeypatch.setattr(fleet_facts, "agent_work", lambda *a, **k: ({"laputa-venus"}, {}))
+    monkeypatch.setattr(github, "open_pull_requests", lambda repos: {
+        str(repo.id): ([
+            OpenPullRequest(10, observed_ref, "MERGEABLE", "CLEAN", "LAP-51 qualification", True),
+            OpenPullRequest(11, observed_ref + "1", "MERGEABLE", "CLEAN", "Unrelated launch work"),
+        ] if repo.id.name == "laputa" else [], None) for repo in repos
+    })
+
+    class RoadmapTransport(FixtureTransport):
+        def __init__(self) -> None:
+            super().__init__()
+            self.latest = "b" * 40
+
+        @override
+        def send(self, method: str, path: str, body: bytes | None) -> ghapi.Response:
+            if method == "GET":
+                assert path.startswith("repos/laputa-systems/laputa/contents/docs/roadmap.md?ref=")
+                sha = self.latest if path.endswith("=master") else "a" * 40
+                return ghapi.Response(200, {}, json.dumps({"sha": sha}).encode())
+            return super().send(method, path, body)
+
+    request = normalize_snapshot({
+        "views": ["brief", "campaigns", "ready", "conflicts"], "freshness": "refresh",
+        "select": {"repos": ["laputa-systems/laputa"]},
+    }, inventory(intent))
+    transport = RoadmapTransport()
+    facts, as_of = collect(catalog, intent, request, transport=transport)
+    assert facts["sources"]["campaign_source_freshness"]["complete"]
+    response = project(intent, intent_revision(intent), facts, request, as_of)["results"]
+    row = next(row for row in response["campaigns"]["items"] if row["id"] == "laputa-venus")
+    assert row["source_drift"] == [{"ref": source, "reviewed": "a" * 40, "observed": "b" * 40}]
+    assert row["overlapping_pull_requests"] == [observed_ref]
+    assert row["liveness"] == "active"
+    assert response["conflicts"]["items"] == []
+    assert response["ready"]["items"] == []
+    assert response["brief"]["staffed"] == ["laputa-venus"]
+
+    transport.latest = "a" * 40
+    monkeypatch.setattr(fleet_facts, "agent_work", lambda *a, **k: (set(), {"local": "unavailable"}))
+    monkeypatch.setattr(github, "open_pull_requests", lambda repos: {str(repo.id): ([], None) for repo in repos})
+    facts, as_of = collect(catalog, intent, request, transport=transport)
+    response = project(intent, intent_revision(intent), facts, request, as_of)["results"]
+    assert "laputa-venus" in [row["id"] for row in response["ready"]["items"]]
+    assert response["brief"]["staffed"] == []
+
+
+def test_git_observation_does_not_assert_archival_or_deletion(
+    catalog_path: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+    intent = tomllib.loads(catalog_path.read_text())
+    names = ("joshuarli/bctl", "joshuarli/agentctl")
+    monkeypatch.setattr(github, "remote_metadata", lambda repos: {
+        str(repo.id): RemoteRepository(str(repo.id), None, None, None, "GitHub API access error") for repo in repos
+    })
+
+    def ls_remote(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        assert kwargs["env"] == {"GIT_TERMINAL_PROMPT": "0"}
+        if args[-2].endswith("/bctl.git"):
+            return subprocess.CompletedProcess(args, 0, b"ref: refs/heads/main\tHEAD\n" + b"a" * 40 + b"\tHEAD\n", b"")
+        return subprocess.CompletedProcess(args, 128, b"", b"not found")
+
+    monkeypatch.setattr(fleet_observers.git, "run_git_bytes", ls_remote)
+    request = normalize_snapshot({
+        "views": ["repositories"], "freshness": "refresh", "select": {"repos": list(names)},
+    }, inventory(intent))
+    facts, as_of = collect(load_catalog(catalog_path), intent, request, transport=FixtureTransport())
+    assert not facts["sources"]["github.metadata"]["complete"]
+    assert not facts["sources"]["git.availability"]["complete"]
+    rows = project(intent, intent_revision(intent), facts, request, as_of)["results"]["repositories"]["items"]
+    rows = {row["id"]: row for row in rows}
+    assert rows[names[0]]["metadata_state"] == "git_only"
+    assert rows[names[0]]["head"] == "a" * 40
+    assert rows[names[1]]["metadata_state"] == "access_error"
+    assert all(row["archived"] is None for row in rows.values())
+
+
+def test_local_agent_observer_only_matches_live_owned_work(
+    catalog_path: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    catalog = load_catalog(catalog_path)
+    repo = next(repo for repo in catalog.repositories if repo.id.name == "ctrs")
+    monkeypatch.setattr(fleet_observers.shutil, "which", lambda _: "/bin/pi-subagent-bridge")
+    monkeypatch.setattr(fleet_observers.git, "validated_checkout", lambda *_: tmp_path)
+
+    def command(args: list[str], **_: object) -> str:
+        assert args == ["/bin/pi-subagent-bridge", "campaign", "list", "--json", str(tmp_path)]
+        return json.dumps([
+            {"title": "CTRS-200 live", "owner_active": True, "execution_state": "running"},
+            {"title": "CTRS-201 stale", "owner_active": False, "execution_state": "running"},
+            {"title": "CTRS-202 finished", "owner_active": True, "execution_state": "succeeded"},
+        ])
+
+    monkeypatch.setattr(fleet_observers, "_command", command)
+    campaigns = {str(n): {"repositories": [str(repo.id)], "scope": f"CTRS-{n}"} for n in range(200, 203)}
+    assert fleet_observers.agent_work(catalog, (repo,), campaigns, jobs=1, deadline=time.monotonic() + 5) == (
+        {"200"}, {},
+    )
 
 
 def test_collection_shares_metadata_and_budget(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

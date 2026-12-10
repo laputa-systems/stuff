@@ -102,9 +102,11 @@ def desired_state(intent: dict[str, Any], request: dict[str, Any]) -> dict[tuple
         if table != "campaigns":
             continue
         old = _existing(intent, table, target)
-        if old and "pause" in old and "pause" not in value:
-            if not value.get("decision") or value["decision"] == old.get("decision"):
-                raise ValueError(f"campaigns.{target} requires an explicit resumption decision to clear its pause")
+        if (
+            old and "pause" in old and "pause" not in value
+            and (not value.get("decision") or value["decision"] == old.get("decision"))
+        ):
+            raise ValueError(f"campaigns.{target} requires an explicit resumption decision to clear its pause")
     return {
         key: value for key, value in sorted(changes.items()) if _existing(intent, *key) != value
     }
@@ -186,6 +188,8 @@ def _render(response: dict[str, Any], args: argparse.Namespace) -> None:
             print(f"{key}: " + (", ".join(f"{name} {count}" for name, count in sorted(brief[key].items())) or "none"))
         ready = ", ".join(brief["ready"]) or "none"
         print(f"ready: {ready}; blocked: {brief['blocked']}; conflicts: {brief['conflicts']}")
+        if brief["staffed"]:
+            print(f"staffed: {', '.join(brief['staffed'])}")
         incomplete = [name for name, source in response["sources"].items() if not source["complete"]]
         if incomplete:
             print(f"incomplete: {', '.join(sorted(incomplete))}; see fleet show --json")

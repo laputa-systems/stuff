@@ -90,9 +90,14 @@ def _campaign(
     repos: dict[str, dict[str, Any]],
     environments: dict[str, Any],
     conflict: bool,
+    drift: list[dict[str, str]],
+    pull_requests: list[str],
+    active_agent: bool,
 ) -> dict[str, Any]:
     state = data["disposition"]
     blocked = []
+    assignment = data.get("assignment")
+    liveness = "active" if active_agent else "unknown"
     if state == "active":
         for repo in data["repositories"]:
             info = repos[repo]
@@ -111,8 +116,14 @@ def _campaign(
             blocked.append({"code": "environment_required", "ref": environment})
         if conflict:
             blocked.append({"code": "decision_needed", "ref": name})
-        if assignment := data.get("assignment"):
+        if drift:
+            blocked.append({"code": "source_review_required", "ref": name})
+        if assignment:
             blocked.append({"code": "coordinate_assignment", "ref": assignment})
+        if active_agent:
+            blocked.append({"code": "coordinate_agent", "ref": name})
+        if pull_requests:
+            blocked.extend({"code": "coordinate_pull_request", "ref": url} for url in pull_requests)
         readiness = blocked[0]["code"] if blocked else "ready"
     else:
         readiness = "decision_needed" if state == "proposed" else state
@@ -120,7 +131,10 @@ def _campaign(
         environment = data.get("environment")
         if state == "proposed" and environment and environments.get(environment) is not True:
             blocked.append({"code": "environment_required", "ref": environment})
-    return {**data, "id": name, "readiness": readiness, "reasons": blocked, "liveness": "unknown"}
+    return {
+        **data, "id": name, "readiness": readiness, "reasons": blocked, "liveness": liveness,
+        "source_drift": drift, "overlapping_pull_requests": pull_requests,
+    }
 
 
 def project(
@@ -134,14 +148,25 @@ def project(
     for repo, row in repos.items():
         remote = facts.get("metadata", {}).get(repo, {})
         observed = remote.get("archived")
+        git_remote = facts.get("git_availability", {}).get(repo)
         row.update(
             archived=True if row["recorded_archived"] else observed,
             private=remote.get("private"),
-            head=remote.get("sha"),
+            head=remote.get("sha") or (git_remote or {}).get("sha"),
             head_committed_at=remote.get("committed_at"),
             observed_at=remote.get("observed_at"),
             age_seconds=remote.get("age_seconds"),
         )
+        if "management_exclusion" in row:
+            row["metadata_state"] = "excluded"
+        elif observed is not None:
+            row["metadata_state"] = "observed"
+        elif git_remote is not None:
+            row["metadata_state"] = "git_only"
+        elif remote.get("error"):
+            row["metadata_state"] = "access_error"
+        else:
+            row["metadata_state"] = "unknown"
         if row["archived"] is True:
             readiness = "archived"
         elif row["management"] != "managed":
@@ -174,9 +199,12 @@ def project(
         entry.get("repository", ""), entry.get("campaign", ""), entry["code"], fingerprint(entry),
     ))
     conflicted = {row.get("campaign") for row in conflicts}
+    active_agents = set(facts.get("active_agents", []))
     campaign_rows = [
         _campaign(
             name, campaigns[name], campaigns, repos, facts.get("environments", {}), name in conflicted,
+            facts.get("source_drift", {}).get(name, []), facts.get("campaign_prs", {}).get(name, []),
+            name in active_agents,
         )
         for name in sorted(relevant, key=lambda name: (campaigns[name].get("priority", 100), name))
     ]
@@ -202,6 +230,7 @@ def project(
         "ready": ready_ids[:5],
         "blocked": len(blockers),
         "conflicts": len(conflicts),
+        "staffed": [row["id"] for row in campaign_rows if row.get("assignment") or row["liveness"] == "active"],
     }
     results: dict[str, Any] = {}
     for view in request.views:
