@@ -1,8 +1,11 @@
 ##! Native operational command policy tests.
 
+use deps
+use fix
 use fleet.checkout
 use fleet.intent
 use lint
+use release
 use status
 use sync
 use tools
@@ -47,4 +50,21 @@ test repo_integrity_reports_missing_git_metadata [fs, error] {
   assert rows.len() == 1
   assert rows[0].file == ".git"
   assert rows[0].kind == "violation"
+}
+
+test fix_refuses_read_only_rules {
+  assert fix.select_fixers(["repo-integrity"]) is Err(_)
+  assert fix.select_fixers([]) is Err(_)
+}
+
+test dependency_diff_rejects_an_unknown_revision [fs, process, error, io] {
+  let directory = fs.tempdir()?
+  defer { directory.close() }
+  assert deps.run_diff(directory.host_path()?, "missing-dependency-baseline", null, true) is Err(_)
+}
+
+test release_requires_workflow_dispatch_and_a_sha_tag {
+  assert release.dispatchable(r"workflow_dispatch: release-${GITHUB_SHA}")
+  assert ! release.dispatchable("workflow_dispatch: release-v1.0")
+  assert ! release.dispatchable(r"push: release-$GITHUB_SHA")
 }

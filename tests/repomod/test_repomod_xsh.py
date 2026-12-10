@@ -17,8 +17,14 @@ import pytest
 from git_helpers import git, make_remote
 
 from repomod import paths
+from repomod.catalog import load_catalog
+from repomod.cmd import deps as deps_cmd
 from repomod.cmd import pins
+from repomod.cmd import release as release_cmd
+from repomod.dependencies import diff as dependency_diff
+from repomod.dependencies import graph as dependency_graph
 from repomod.rules import python_standard
+from repomod.types import RemoteRepository
 
 CLI = paths.ROOT / "xsh" / "repomod" / "cli.xsh"
 
@@ -47,15 +53,24 @@ def run_oracle(catalog: Path, args: list[str]) -> subprocess.CompletedProcess[st
 
 
 @contextmanager
-def metadata_server(monkeypatch: pytest.MonkeyPatch, document: dict[str, object]) -> Generator[None]:
+def metadata_server(
+    monkeypatch: pytest.MonkeyPatch, document: dict[str, object],
+    *, rollup: dict[str, object] | None = None, release_status: int = 404,
+) -> Generator[None]:
     class Metadata(BaseHTTPRequestHandler):
         def do_POST(self) -> None:
-            self.rfile.read(int(self.headers["Content-Length"]))
-            payload = json.dumps({"data": document}).encode()
+            request = self.rfile.read(int(self.headers["Content-Length"]))
+            data = rollup if rollup is not None and b"statusCheckRollup" in request else document
+            payload = json.dumps({"data": data}).encode()
             self.send_response(200)
             self.send_header("Content-Length", str(len(payload)))
             self.end_headers()
             self.wfile.write(payload)
+
+        def do_GET(self) -> None:
+            status = release_status if "/releases/tags/" in self.path else 500
+            self.send_response(status)
+            self.end_headers()
 
         @override
         def log_message(self, format: str, *args: object) -> None:
@@ -123,6 +138,145 @@ def write_tool_catalog(catalog: Path, workspace: Path, tags: str = '"tool"', *, 
     if archived:
         source += '[archived]\n"acme/tool" = true\n'
     catalog.write_text(source)
+
+
+def test_deps_diff_matches_inventory_oracle(
+    xsh: str, tmp_path: Path, git_environment: None, capsys: pytest.CaptureFixture[str],
+) -> None:
+    git("init", cwd=tmp_path)
+    (tmp_path / "README").write_text("empty baseline")
+    git("add", "README", cwd=tmp_path)
+    git("commit", "-m", "empty", cwd=tmp_path)
+    inventory = tmp_path / "fleet/dependencies/v1"
+    repo_file = inventory / "repos/acme/tool.json"
+    repo_file.parent.mkdir(parents=True)
+
+    def snapshot(version: str) -> None:
+        component = "pkg:cargo/sample"
+        (inventory / "index.json").write_text(json.dumps({
+            "schema": 1, "repositories": {"acme/tool": {
+                "commit": version, "inputs_fingerprint": "fingerprint", "state": "complete",
+            }},
+        }))
+        repo_file.write_text(json.dumps({
+            "repository": "acme/tool", "tags": ["tool"], "inputs": [], "inputs_fingerprint": "fingerprint",
+            "components": [{"purl": component, "name": "sample", "display_name": "sample", "ecosystem": "cargo"}],
+            "instances": [{"id": version, "purl": f"{component}@{version}", "component": component,
+                           "version": version, "context": "", "source_kind": "registry", "first_party": False}],
+            "projects": [{"id": "project", "ecosystem": "cargo", "directory": "."}],
+            "edges": [{"from": "project", "to": version, "relation": "direct", "scope": "runtime",
+                       "optional": False, "constraint": ">=1.0", "source_kind": "registry", "resolution": "resolved"}],
+            "issues": [],
+        }))
+
+    snapshot("1.0")
+    git("add", "fleet", cwd=tmp_path)
+    git("commit", "-m", "inventory", cwd=tmp_path)
+    snapshot("2.0")
+    command = [xsh, str(CLI), "deps", "diff", "--root", str(tmp_path)]
+    for base, target in (("HEAD~1", "HEAD"), ("HEAD", "HEAD"), ("HEAD", None)):
+        value = dependency_diff.diff_inventory(tmp_path, inventory, from_rev=base, to_rev=target)
+        args = [*command, "--from", base, *(["--to", target] if target else [])]
+        actual = run([*args, "--json"])
+        assert actual.returncode == 0, actual.stderr
+        assert json.loads(actual.stdout) == dependency_diff.diff_dict(value)
+        actual = run(args)
+        assert actual.returncode == 0, actual.stderr
+        assert actual.stdout.splitlines() == dependency_diff.diff_text(value)
+    invalid = run([*command, "--from", "missing"])
+    assert invalid.returncode == 2
+    assert invalid.stderr == "repomod: unknown revision: missing\n"
+
+    catalog = tmp_path / "catalog.toml"
+    write_tool_catalog(catalog, tmp_path)
+    graph = dependency_graph.build_graph(dependency_graph.load_inventory(inventory), load_catalog(catalog))
+    why = [xsh, str(CLI), "deps", "why", "--root", str(tmp_path), "--catalog", str(catalog), "--repo", "tool"]
+    for package in ("cargo:SAMPLE@2.0", "npm:sample", "sample@0"):
+        query = dependency_graph.parse_query(package)
+        result = dependency_graph.why(graph, query, repositories=["acme/tool"])
+        actual = run([*why, package, "--json"])
+        assert actual.returncode == int(not result.paths), actual.stderr
+        assert json.loads(actual.stdout) == deps_cmd._why_dict(graph, result)
+        actual = run([*why, package])
+        deps_cmd._print_why(graph, result)
+        assert actual.stdout == capsys.readouterr().out
+    invalid = run([*why, "sample", "--max-paths", "0"])
+    assert (invalid.returncode, invalid.stderr) == (2, "repomod: max-paths must be at least one\n")
+
+
+@pytest.mark.parametrize("rule", ["repo-integrity", "repo-template", "owned-tool-support"])
+def test_fix_refuses_rules_without_native_fixers(
+    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, rule: str,
+) -> None:
+    catalog = tmp_path / "catalog.toml"
+    write_tool_catalog(catalog, tmp_path)
+    with metadata_server(monkeypatch, {"r0": github_repository("f" * 40)}):
+        actual = run([xsh, str(CLI), "fix", "--dry-run", "--catalog", str(catalog),
+                      "--owner", "acme", "--tag", "tool", "--rule", rule, "tool"])
+        if rule != "owned-tool-support":
+            expected = run_oracle(catalog, ["fix", "--repo", "tool", "--rule", rule])
+            assert (actual.returncode, actual.stdout, actual.stderr) == (
+                expected.returncode, expected.stdout, expected.stderr,
+            )
+        else:
+            assert actual.returncode == 2
+            assert "rules not supported by native lint: owned-tool-support" in actual.stderr
+    assert not (tmp_path / "tool").exists()
+
+
+@pytest.mark.parametrize(("scenario", "state"), [
+    ("no-workflow", "skipped"), ("dirty", "blocked"), ("red", "blocked"),
+    ("unreleased", "planned"), ("released", "exists"),
+])
+def test_release_read_only_preflight(
+    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git_environment: None, scenario: str, state: str,
+) -> None:
+    catalog_path = tmp_path / "catalog.toml"
+    write_tool_catalog(catalog_path, tmp_path)
+    checkout = tmp_path / "tool"
+    git("init", "--initial-branch=main", str(checkout))
+    git("remote", "add", "origin", "https://github.com/acme/tool.git", cwd=checkout)
+    if scenario != "no-workflow":
+        workflow = checkout / ".github/workflows/release.yml"
+        workflow.parent.mkdir(parents=True)
+        workflow.write_text("on: workflow_dispatch\nenv: {TAG: 'release-${{ github.sha }}'}\n")
+        git("add", ".github", cwd=checkout)
+    git("commit", "--allow-empty", "-m", "baseline", cwd=checkout)
+    sha = git("rev-parse", "HEAD", cwd=checkout)
+    if scenario == "dirty":
+        (checkout / "keep").write_text("local")
+    workflow_state = "FAILURE" if scenario == "red" else "SUCCESS"
+    rollup: dict[str, object] = {"r0": {"object": {"oid": sha, "statusCheckRollup": {"state": workflow_state}}}}
+    with metadata_server(
+        monkeypatch, {"r0": github_repository(sha)}, rollup=rollup,
+        release_status=200 if scenario == "released" else 404,
+    ):
+        args = [xsh, str(CLI), "release", "--dry-run", "--catalog", str(catalog_path), "tool"]
+        actual = run([*args, "--json"])
+        human = run(args)
+    assert actual.returncode == human.returncode == int(state == "blocked"), (actual.stderr, actual.stdout)
+    target = json.loads(actual.stdout)["targets"][0]
+    assert target["state"] == state
+    assert git("rev-parse", "HEAD", cwd=checkout) == sha
+    if scenario == "dirty":
+        assert target["detail"] == "checkout is dirty"
+        assert (checkout / "keep").read_text() == "local"
+        return
+    catalog = load_catalog(catalog_path)
+    oracle = release_cmd.ReleaseTarget(
+        repository=catalog.repositories[0], workflow=None, remote=RemoteRepository("acme/tool", "main", sha, False),
+        tag=None, state="skipped", detail="pending",
+    )
+    gate = f"CI on {sha[:12]} is failed" if scenario == "red" else None
+    monkeypatch.setattr(release_cmd, "_ci_gate_detail", lambda *_: gate)
+    monkeypatch.setattr(release_cmd.github, "release_tag_exists", lambda *_: scenario == "released")
+    monkeypatch.setattr(release_cmd, "_attach_run", lambda *_: False)
+    monkeypatch.setattr(release_cmd.github, "dispatch_workflow", lambda *_: None)
+    release_cmd._dispatch_target(catalog, oracle)
+    if oracle.state == "dispatched":
+        oracle.state = "planned"
+    assert human.stdout.splitlines()[0] == release_cmd._label(oracle)
+    assert (target["workflow"], target["tag"]) == (oracle.workflow, oracle.tag)
 
 
 def test_sync_applies_only_safe_changes(

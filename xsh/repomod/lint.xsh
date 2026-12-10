@@ -9,6 +9,13 @@ const available = ["repo-integrity", "repo-template"]
 const readmes = ["README.md", "README.rst", "README", "readme.md"]
 const metadata = ["Cargo.toml", "pyproject.toml", "package.json", "go.mod", "Package.swift", "Makefile", "justfile"]
 
+## Reject rules that the native policy engine does not implement.
+export pure validate_rules(rules: List[Str]) -> Result[Unit, Error] {
+  let unsupported = intent.sorted([rule for rule in set.from(rules) if ! (rule in available)])
+  fail f"rules not supported by native lint: {unsupported.join(", ")}" unless unsupported.is_empty()
+  Ok()
+}
+
 ## Selection filters for native lint.
 export type Filters = {repos: List[Str], owners: List[Str], tags: List[Str], rules: List[Str], include_private: Bool}
 
@@ -146,7 +153,11 @@ export proc check(
   Ok(rows)
 }
 
-pure select(inventory: Map[Str, intent.Object], filters: Filters) -> Result[List[Str]] {
+## Select catalogued repositories by explicit name, owner, and tag.
+export pure select(inventory: Map[Str, intent.Object], filters: Filters) -> Result[List[Str], Error] {
+  let unknown_tags = intent.sorted([tag for tag in set.from(filters.tags) if tag == "IGNORE" or ! (tag in intent.tags)])
+  fail f"unknown tags: {unknown_tags.join(", ")}" unless unknown_tags.is_empty()
+  fail "duplicate tags are not allowed" when set.from(filters.tags).len() != filters.tags.len()
   let managed = [
     row.key
     for row in inventory
@@ -183,11 +194,7 @@ export proc run_lint(
   machine: Bool,
   strict: Bool,
 ) [fs, net, env, error, io] -> Result[Int, Error] {
-  let unknown_tags = intent.sorted([tag for tag in set.from(filters.tags) if tag == "IGNORE" or ! (tag in intent.tags)])
-  fail f"unknown tags: {unknown_tags.join(", ")}" unless unknown_tags.is_empty()
-  fail "duplicate tags are not allowed" when set.from(filters.tags).len() != filters.tags.len()
-  let unsupported = intent.sorted([rule for rule in set.from(filters.rules) if ! (rule in available)])
-  fail f"rules not supported by native lint: {unsupported.join(", ")}" unless unsupported.is_empty()
+  validate_rules(filters.rules)
   let rules = if filters.rules.is_empty() { available } else { filters.rules }
   let inventory = views.inventory(data)?
   let selected = select(inventory, filters)?
