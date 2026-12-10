@@ -1,9 +1,12 @@
-##! Native status, synchronization planning, owned-tool queries and pin refresh.
+##! Native repomod operations.
 
+use deps
+use fix
 use fleet.api
 use fleet.intent
 use lint
 use pins
+use release
 use status
 use sync
 use tools
@@ -23,10 +26,153 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands: status, sync, lint, tools (which, coverage, substitute), and pins refresh.",
+  help: "Native repomod commands: status, sync, lint, fix, release, deps (diff, why), tools, and pins refresh.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
+}
+
+cli main deps diff(root = p".", base = "HEAD", target = "", machine = false) [fs, process, error, io] with {
+  name: "repomod deps diff",
+  help: "Compare tracked dependency inventories at Git revisions.",
+  parameters: {
+    base: {
+      form: "--from REV",
+    },
+    target: {
+      form: "--to REV",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  let revision = if target == "" { null } else { target }
+  let result = try { deps.run_diff(root, base, revision, machine)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+}
+
+cli main deps why(
+  package: Str,
+  root = p".",
+  catalog = catalog_file(),
+  explicit: List[Str] = [],
+  tags: List[Str] = [],
+  include_private = false,
+  max_paths = 20,
+  machine = false,
+) [fs, net, process, env, error, io] with {
+  name: "repomod deps why",
+  help: "Explain why a package appears in the tracked dependency inventory.",
+  parameters: {
+    explicit: {
+      form: "--repo REPO",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  let filters = lint.Filters(repos: explicit, owners: [], tags:, rules: [], include_private:)
+  let result = try { deps.run_why(root, api.load_catalog(catalog)?, filters, package, max_paths, machine)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  let code = result?
+  exit code
+}
+
+cli main fix(
+  catalog = catalog_file(),
+  dry_run = false,
+  explicit: List[Str] = [],
+  owners: List[Str] = [],
+  tags: List[Str] = [],
+  rules: List[Str] = [],
+  workers = 4,
+  ...repos: List[Str],
+) [fs, env, error, io] with {
+  name: "repomod fix",
+  help: "Validate fix selection. No native rules currently define a fixer.",
+  parameters: {
+    explicit: {
+      form: "--repo REPO",
+    },
+    owners: {
+      form: "--owner OWNER",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+    rules: {
+      form: "--rule RULE",
+    },
+  },
+} {
+  guard workers >= 1 else {
+    io.write_stderr("repomod: --workers must be at least one\n")
+    exit 2
+  }
+  let _ = dry_run
+  let result = try {
+    fix.preflight(
+      api.load_catalog(catalog)?,
+      lint.Filters(repos: repos + explicit, owners:, tags:, rules:, include_private: true),
+    )?
+  }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+}
+
+cli main release(
+  catalog = catalog_file(),
+  dry_run = false,
+  explicit: List[Str] = [],
+  owners: List[Str] = [],
+  tags: List[Str] = [],
+  machine = false,
+  ...repos: List[Str],
+) [fs, net, process, env, error, io] with {
+  name: "repomod release",
+  help: "Plan releases without dispatching workflows (requires --dry-run).",
+  parameters: {
+    explicit: {
+      form: "--repo REPO",
+    },
+    owners: {
+      form: "--owner OWNER",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  guard dry_run else {
+    io.write_stderr("repomod: native release requires --dry-run; no workflow was dispatched\n")
+    exit 2
+  }
+  let filters = lint.Filters(repos: repos + explicit, owners:, tags:, rules: [], include_private: true)
+  let result = try { release.run_release(api.load_catalog(catalog)?, filters, machine)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  let code = result?
+  exit code
 }
 
 cli main sync(catalog = catalog_file(), dry_run = false, workers = 4) [fs, net, process, env, error, io] with {
