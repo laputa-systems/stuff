@@ -171,6 +171,28 @@ def test_management_exclusions_remain_visible_without_observations(
     assert reply["results"]["ready"]["items"] == reply["results"]["blockers"]["items"] == []
 
 
+def test_curated_work_distinguishes_staffed_campaigns_and_closed_actions(catalog_path: Path) -> None:
+    intent = tomllib.loads(catalog_path.read_text())
+    repos = ["joshuarli/bctl", "joshuarli/crabc", "joshuarli/ctrs", "laputa-systems/node-build",
+             "laputa-systems/stuff", "laputa-systems/xsh"]
+    request = normalize_snapshot({
+        "views": ["brief", "campaigns", "ready"], "select": {"repos": repos},
+    }, inventory(intent))
+    facts = {"metadata": {name: {"archived": False} for name in repos}}
+    results = project(intent, intent_revision(intent), facts, request, "2026-12-09T00:00:00Z")["results"]
+    staffed = {
+        "bctl-reactor-rustification", "crabc-f3", "node-build-icu", "stuff-xsh-port", "xsh-structural-performance",
+    }
+    ready = {row["id"] for row in results["ready"]["items"]}
+    assert staffed <= set(results["brief"]["staffed"])
+    assert staffed.isdisjoint(ready)
+    assert {"ctrs-compatibility", "stuff-completion", "stuff-graviola"} <= ready
+    campaigns = {row["id"]: row for row in results["campaigns"]["items"]}
+    assert campaigns["stuff-native-host"]["readiness"] == campaigns["bctl-external-benchmarks"]["readiness"] == "paused"
+    assert campaigns["ctrs-compatibility"]["next"].endswith("(CTRS-248)")
+    assert campaigns["ctrs-compatibility"]["evidence"][0]["source"].endswith("/pull/62")
+
+
 def test_reconciliation_coverage_tracks_selected_campaigns(catalog_path: Path) -> None:
     intent = tomllib.loads(catalog_path.read_text())
     python = intent["campaigns"]["python-jit"]
