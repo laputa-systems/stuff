@@ -94,6 +94,7 @@ export proc read(
   name: Str,
   default_branch: Str?,
   now: Int,
+  override: Path? = null,
 ) [fs, process, env, error] -> Result[Local, Error] {
   let workspace = intent.object_at(data, "workspace")?
   let root = e"REPOMOD_ROOT" ?? intent.field(workspace, "root").require(Str)?
@@ -104,10 +105,15 @@ export proc read(
   let segments = if personal.lower() == parts[0].lower() { [parts[1]] } else { parts }
   var directory = fp"{base}"
   for segment in segments {
+    break when override != null
     directory = fp"{directory}/{segment}"
     if directory.is_symlink() ?? false {
       return Ok(missing(directory, "invalid", f"checkout path contains a symlink: {directory}"))
     }
+  }
+
+  if override != null {
+    directory = override
   }
 
   return Ok(missing(directory, "missing", null)) unless directory.exists() ?? false

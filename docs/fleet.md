@@ -131,6 +131,13 @@ mutations.
 
 ### XSH compatibility
 
+The installed `fleet` command dispatches `validate`, `brief`, `ready`, and
+`show` to XSH when it is on PATH. Set `REPOMOD_FLEET_ENGINE=python` to roll
+back those commands or `REPOMOD_FLEET_ENGINE=xsh` to require XSH. Without an
+engine override, a missing executable is reported before using Python.
+`fleet api` remains Python-owned regardless of the setting: apply still
+requires a compatible directory lock and comment-preserving TOML edits.
+
 The conformance fixture in `tests/repomod/fleet-conformance.json` freezes
 intent, observations, request and time. Port pure policy/views first,
 then deterministic planning, then collectors and adapters; delegate

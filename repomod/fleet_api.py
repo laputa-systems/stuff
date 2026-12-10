@@ -3,6 +3,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tomllib
 from collections.abc import Sequence
@@ -38,6 +40,7 @@ class RevisionConflictError(ValueError):
 
 _TABLES = {"policy": "policy", "campaign": "campaigns", "repository": "repos"}
 _KINDS = {table: kind for kind, table in _TABLES.items()}
+_COMMAND_ENGINES = {"api": "python", "validate": "xsh", "brief": "xsh", "ready": "xsh", "show": "xsh"}
 
 
 def _existing(intent: dict[str, Any], table: str, target: str) -> Any:
@@ -207,6 +210,42 @@ def _render(response: dict[str, Any], args: argparse.Namespace) -> None:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    if argv is None:
+        return _production(sys.argv[1:])
+    return _python_main(argv)
+
+
+def _production(argv: Sequence[str]) -> int:
+    command = next(iter(argv), "")
+    if _COMMAND_ENGINES.get(command) != "xsh":
+        return _python_main(argv)
+    engine = os.environ.get("REPOMOD_FLEET_ENGINE")
+    if engine == "python":
+        return _python_main(argv)
+    if engine not in (None, "xsh"):
+        print("fleet: REPOMOD_FLEET_ENGINE must be python or xsh", file=sys.stderr)
+        return 2
+    executable = shutil.which("xsh")
+    script = paths.ROOT / "xsh" / "fleet" / "cli.xsh"
+    if executable is None:
+        if engine == "xsh":
+            print("fleet: REPOMOD_FLEET_ENGINE=xsh requires xsh on PATH", file=sys.stderr)
+            return 1
+        print("fleet: xsh is not on PATH; using Python", file=sys.stderr)
+        return _python_main(argv)
+    try:
+        result = subprocess.run(
+            [executable, script, *argv],
+            env={**os.environ, "REPOMOD_CATALOG": str(paths.CATALOG)},
+            check=False,
+        )
+    except OSError as error:
+        print(f"fleet: cannot start xsh: {error}", file=sys.stderr)
+        return 1
+    return result.returncode if result.returncode >= 0 else 128 - result.returncode
+
+
+def _python_main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(
         prog="fleet", description="Inspect and update Stuff's fleet intent.",
         epilog=OWNED_TOOL_FOOTER, formatter_class=argparse.RawDescriptionHelpFormatter,

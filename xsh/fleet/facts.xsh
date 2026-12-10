@@ -105,13 +105,15 @@ pure age(row: intent.Object, now: Int) -> Int {
   if fetched > now { 0 } else { (now - fetched) / nanoseconds }
 }
 
-type StatusReport = {rows: List[intent.Object], coverage: intent.Object}
+## Status rows and source coverage from fleet observations.
+export type StatusReport = {rows: List[intent.Object], coverage: intent.Object}
 
 pure public_pull(pull: intent.Object) -> intent.Object {
   {key: intent.field(pull, key) for key in ["number", "url", "mergeable", "merge_state"]}
 }
 
-proc status_report(
+## Collect native checkout status and available GitHub observations.
+export proc status_report(
   data: intent.Object,
   inventory: Map[Str, intent.Object],
   targets: List[Str],
@@ -119,7 +121,8 @@ proc status_report(
   now: Int,
   offline: Bool,
   pulls: github.Pulls?,
-) -> Result[StatusReport] {
+  override: Path? = null,
+) [fs, process, env, time, error] -> Result[StatusReport, Error] {
   let ci = read_cache(cache_file("ci.json"))
   let releases = read_cache(cache_file("releases-v2.json"))
   let upstream = read_cache(cache_file("upstream.json"))
@@ -157,7 +160,7 @@ proc status_report(
     } else {
       null
     }
-    let local = checkout.read(data, name, default_branch, now / nanoseconds)?
+    let local = checkout.read(data, name, default_branch, now / nanoseconds, override)?
     let release = cached_latest(releases, name)
     let release_state = intent.field(release, "state").require(Str) ?? ""
     let release_hit = release_state in ["up-to-date", "behind", "diverged", "no-releases", "unknown"]
