@@ -142,9 +142,12 @@ scope = "Docker compatibility"
 objective = "Close documented compatibility gaps"
 disposition = "active"
 plan = "https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#status"
-next = "Address CTRS-244 port-gateway failure on Linux with br_netfilter"
-environment = "linux-br-netfilter"
-reconciliation = { sources = [{ ref = "https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#status", revision = "e7b15cc634149638f3592b59c3987ff7ab98d0b3" }] }
+next = "Reproduce the long buildx --load failure and compare with Docker on Linux (CTRS-248)"
+evidence = [{ stage = "integrated", source = "https://github.com/joshuarli/ctrs/pull/62", revision = "1c5b4cbca8317d52aaf52ff1fc48aafe05b44393", detail = "Merged CTRS-244 bridge hairpin fix." }]
+reconciliation = { sources = [
+  { ref = "https://github.com/joshuarli/ctrs/blob/main/TODO.md#ctrs-248--p3--buildx---load-from-a-docker-container-builder-fails-after-a-long-layer-export", revision = "0515a8c43ef1e83d6aab422159d8507996fa6538" },
+  { ref = "https://github.com/joshuarli/ctrs/pull/62", revision = "1c5b4cbca8317d52aaf52ff1fc48aafe05b44393" },
+] }
 
 [campaigns.ctrs-performance]
 repositories = ["joshuarli/ctrs"]
@@ -163,6 +166,92 @@ disposition = "proposed"
 plan = "https://github.com/joshuarli/obscura/blob/master/docs/roadmap.md"
 environment = "android-device"
 reconciliation = { sources = [{ ref = "https://github.com/joshuarli/obscura/blob/master/docs/roadmap.md", revision = "db55f2a72c7e483ad5e59f391cadd6145716f156" }] }
+
+[campaigns.xsh-structural-performance]
+repositories = ["laputa-systems/xsh"]
+scope = "Structural preparation, binding and call performance"
+objective = "Qualify structural improvements with equivalent semantics and real operational workloads"
+disposition = "active"
+plan = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#campaign-performance-and-profiling"
+next = "Qualify persistent prepared programs (XSH-229) in the operational workload matrix"
+assignment = "XSH performance campaign"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status", revision = "c5adca9e70b91225cb1becbac93cd33038eb0d9f" }] }
+
+[campaigns.bctl-reactor-rustification]
+repositories = ["joshuarli/bctl"]
+scope = "Reactor Rust ownership ports and architecture gates"
+objective = "Move Reactor ownership into Rust while preserving protected multiprocess behavior"
+disposition = "active"
+plan = "https://github.com/joshuarli/bctl/blob/main/docs/kernel/rust-adoption.md#immediate-work-x86_64-reactor-and-ferrite"
+next = "Qualify the merged arm64 ports in the next x86 batch on an idle host"
+assignment = "Reactor Rustification campaign"
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/bctl/blob/main/docs/roadmap.md#status", revision = "8d1c420030e0781a2370234d83abe7d0f62421a0" }] }
+
+[campaigns.bctl-external-benchmarks]
+repositories = ["joshuarli/bctl"]
+scope = "BCTL-44 external benchmark comparisons"
+objective = "Compare identical Hydrogen across runtimes and retain the native baseline"
+disposition = "paused"
+plan = "https://github.com/joshuarli/bctl/blob/main/docs/roadmap.md#campaign-external-benchmarks"
+pause = { scope = "External benchmark adapters and comparisons", reason = "Owner paused this campaign separately from Reactor ownership work", source = "https://github.com/joshuarli/bctl/blob/main/docs/roadmap.md#campaign-external-benchmarks", resume = "explicit owner instruction" }
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/bctl/blob/main/docs/roadmap.md#campaign-external-benchmarks", revision = "8d1c420030e0781a2370234d83abe7d0f62421a0" }] }
+
+[campaigns.crabc-f3]
+repositories = ["joshuarli/crabc"]
+scope = "F3 mallocng parity and qualification"
+objective = "Complete the feature and correctness gates on both native architectures"
+disposition = "active"
+plan = "https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#status"
+next = "Check the separately staffed x86_64 acceptance run and reconcile any incomplete gate"
+assignment = "crabc F3 acceptance campaign"
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#status", revision = "a4207de655bf75556c44821ecbdfe08ae0ae2579" }] }
+
+[campaigns.node-build-icu]
+repositories = ["laputa-systems/node-build"]
+scope = "I0–I7 ICU4X integration and ICU4C elimination"
+objective = "Replace ICU4C with qualified Rust and locked data across supported products"
+disposition = "active"
+plan = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#icu-icu4x-integration-and-icu4c-elimination-expands-fnd4"
+next = "Continue the I5 migration inventory and close the native and parity gaps from I3–I4"
+assignment = "node-build ICU campaign"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", revision = "372546f4c4289800ee428f72d565c06a3a5eb9f7" }] }
+
+[campaigns.stuff-completion]
+repositories = ["laputa-systems/stuff"]
+scope = "Fleet completion: foundations, owned tooling, CI, platform floor and releases"
+objective = "Close remaining roadmap work as implemented, merged, qualified and adopted"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#status"
+next = "Reconcile open foundation and platform gates before the combined fleet qualification"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#status", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
+
+[campaigns.stuff-graviola]
+repositories = ["laputa-systems/stuff"]
+scope = "STUF-148 owned crypto closure"
+objective = "Remove OpenSSL and other unapproved crypto libraries from shipped products and ordinary CI"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/TODO.md#stuf-148--p1--remove-openssl-from-fleet-products-images-and-ordinary-ci"
+next = "Reconcile STUF-180 and STUF-181 stock roots and package closures against the current audit"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/TODO.md", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
+
+[campaigns.stuff-native-host]
+repositories = ["laputa-systems/stuff"]
+scope = "Native host deployment follow-through and recovery"
+objective = "Close post-cutover GC, naming and acceptance without bypassing production gates"
+disposition = "paused"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-native-host"
+pause = { scope = "Live production changes", reason = "Post-cutover procedures require owner approval", source = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#status", resume = "owner authorizes the named live procedure" }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-native-host", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
+
+[campaigns.stuff-xsh-port]
+repositories = ["laputa-systems/stuff", "laputa-systems/xsh"]
+scope = "Incremental repomod migration to native XSH"
+objective = "Qualify and cut over fleet and repomod slices against the shared contract"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#xsh-compatibility"
+next = "Qualify an end-to-end brief, show and ready slice on the pinned XSH runtime"
+assignment = "Separate XSH migration lane"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#xsh-compatibility", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
 
 [repos."joshuarli"]
 defuddle-rs = ["library", "tool", "rust"]
