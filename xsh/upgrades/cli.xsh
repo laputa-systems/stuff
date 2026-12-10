@@ -98,7 +98,7 @@ cli main validate(
   catalog = catalog_file(),
   inventory_root = p"fleet/dependencies/v1",
   machine = false,
-) [fs, process, env, error, io] with {
+) [fs, process, env, time, error, io] with {
   name: "upgrades validate",
   help: "Validate the captured dependency inventory and upgrade manifest.",
   parameters: {
@@ -138,7 +138,7 @@ cli main graph(
   inventory_root = p"fleet/dependencies/v1",
   platform = "",
   machine = false,
-) [fs, process, env, error, io] with {
+) [fs, process, env, time, error, io] with {
   name: "upgrades graph",
   help: "Show provider-to-consumer edges, ordering, cycles and coverage.",
   parameters: {
@@ -213,7 +213,7 @@ cli main explain(
   catalog = catalog_file(),
   inventory_root = p"fleet/dependencies/v1",
   machine = false,
-) [fs, process, env, error, io] with {
+) [fs, process, env, time, error, io] with {
   name: "upgrades explain",
   help: "Explain recorded relationships between a producer and consumer.",
   parameters: {
@@ -284,7 +284,7 @@ cli main check(
   inventory_root = p"fleet/dependencies/v1",
   baseline_file = "",
   machine = false,
-) [fs, process, env, error, io] with {
+) [fs, process, env, time, error, io] with {
   name: "upgrades check",
   help: "Validate captured qualification evidence against a plan.",
   parameters: {
@@ -356,7 +356,7 @@ cli main plan(
   platform = "",
   discover = false,
   machine = false,
-) [fs, process, env, error, io] with {
+) [fs, process, env, time, error, io] with {
   name: "upgrades plan",
   help: "Order concrete upgrade targets using local dependency and baseline inputs.",
   parameters: {

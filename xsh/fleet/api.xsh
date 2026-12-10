@@ -141,7 +141,14 @@ pure validate_catalog(data: intent.Object, root: Str?) -> Result[Unit] {
 
 ## Decode and validate catalog intent before operational use.
 export proc load_catalog(file: Path) [fs, env, error] -> Result[intent.Object, Error] {
-  guard let raw = codec.read("toml", file) else { |problem|
+  guard let source = file.read_text() else { |problem|
+    fail f"cannot read catalog {file}: {problem.message}"
+  }
+  decode_catalog(file, source)
+}
+
+proc decode_catalog(file: Path, source: Str) -> Result[intent.Object, Error] {
+  guard let raw = codec.decode("toml", source) else { |problem|
     fail f"cannot read catalog {file}: {problem.message}"
   }
   let data = raw.require(intent.Object)?
@@ -235,17 +242,65 @@ export pure desired_state(data: intent.Object, request: intent.Object) -> Result
   )
 }
 
-pure apply(data: intent.Object, request: intent.Object, revision: Str) -> Result[Reply] {
+pure updated_catalog(data: intent.Object, changes: List[Change]) -> Result[intent.Object] {
+  var repos = intent.object_at(data, "repos")?
+  var policy = intent.object_at(data, "policy")?
+  var campaigns = intent.object_at(data, "campaigns")?
+  for change in changes {
+    if change.kind == "repository" {
+      let parts = change.id.split("/")
+      let owner = intent.object_at(repos, parts[0])?
+      repos = repos.set(parts[0], owner.set(parts[1], intent.field(change.desired, "tags")))
+    } else if change.kind == "policy" {
+      policy = policy.set(change.id, change.desired)
+    } else {
+      campaigns = campaigns.set(change.id, change.desired)
+    }
+  }
+
+  var updated = data.set("repos", repos)
+  updated = updated.set("policy", policy) when ! policy.is_empty()
+  updated = updated.set("campaigns", campaigns) when ! campaigns.is_empty()
+  Ok(updated)
+}
+
+proc apply_locked(file: Path, request: intent.Object) -> Result[Reply] {
+  guard let original = file.read_text() else { |problem|
+    return Ok(rejected(1, "catalog_error", f"cannot read catalog {file}: {problem.message}"))
+  }
+  guard let data = decode_catalog(file, original) else { |problem|
+    return Ok(rejected(1, "catalog_error", problem.message))
+  }
+  var revision = intent.intent_revision(data)?
   let _ = intent.record(request, "apply", ["schema", "op", "expected_intent_revision", "changes"])?
   let expected = intent.string(intent.field(request, "expected_intent_revision"), "expected_intent_revision")?
   return Ok(revision_conflict(revision)) when expected != revision
   let changes = desired_state(data, request)?
   if ! changes.is_empty() {
-    return Ok(rejected(1, "catalog_error", "XSH cannot safely acquire the catalog directory lock used by repomod"))
+    let updated = updated_catalog(data, changes)?
+    let output = codec.encode("toml", updated, source: original)?
+    revision = intent.intent_revision(decode_catalog(file, output)?)?
+    guard let _ = file.write_atomic(output) else { |problem|
+      return Ok(rejected(1, "catalog_error", problem.message))
+    }
   }
 
-  let empty: List[Change] = []
-  Ok(accepted({schema: views.response, op: "apply", intent_revision: revision, changed: false, changes: empty}))
+  let entries = [{kind: change.kind, id: change.id} for change in changes]
+  Ok(
+    accepted(
+      {schema: views.response, op: "apply", intent_revision: revision, changed: ! changes.is_empty(), changes: entries},
+    ),
+  )
+}
+
+proc apply(file: Path, request: intent.Object) -> Result[Reply] {
+  guard let lock = fs.lock(file.parent()) else { |problem|
+    return Ok(rejected(1, "catalog_error", problem.message))
+  }
+  let reply = with held = lock {
+    apply_locked(file, request)?
+  }?
+  Ok(reply)
 }
 
 ## Dispatch a request against local catalog intent and observations.
@@ -254,11 +309,11 @@ export proc dispatch(file: Path, fleet: Path, value: Any) [fs, net, process, env
   let operation = intent.field(request, "op")
   let schema = intent.field(request, "schema").require(Str) ?? ""
   fail f"expected {views.schema} with snapshot or apply operation" unless schema == views.schema and (operation is "snapshot" or operation is "apply" or operation is "validate")
+  return apply(file, request) when operation is "apply"
   guard let data = load_catalog(file) else { |problem|
     return Ok(rejected(1, "catalog_error", problem.message))
   }
   let revision = intent.intent_revision(data)?
-  return apply(data, request, revision) when operation is "apply"
 
   if operation is "validate" {
     return Ok(accepted({schema: views.response, op: "validate", intent_revision: revision, valid: true}))

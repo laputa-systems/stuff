@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import io
+import fcntl
 import json
 import os
 import re
@@ -19,6 +19,7 @@ from typing import Any
 import pytest
 
 from repomod import paths
+from repomod.catalog import atomic_write
 from repomod.fleet_api import desired_state, dispatch, main
 from repomod.fleet_intent import intent_revision
 from repomod.fleet_views import SCHEMA, inventory, normalize_snapshot, project
@@ -27,7 +28,7 @@ XSH_FLEET = paths.ROOT / "xsh" / "fleet"
 FIXTURE = Path(__file__).with_name("fleet-conformance.json")
 
 
-@pytest.mark.parametrize("command", ["validate", "brief", "ready", "show"])
+@pytest.mark.parametrize("command", ["validate", "brief", "ready", "show", "api"])
 def test_installed_fleet_dispatches_reads(
     xsh: str, command: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
 ) -> None:
@@ -37,34 +38,37 @@ def test_installed_fleet_dispatches_reads(
     launcher.chmod(0o755)
     monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.delenv("REPOMOD_FLEET_ENGINE", raising=False)
-    flags = ["--json"] if command == "validate" else ["--json", "--freshness", "offline"]
+    flags = [] if command == "api" else ["--json"]
+    if command not in {"api", "validate"}:
+        flags.extend(["--freshness", "offline"])
+    payload = json.dumps({"schema": SCHEMA, "op": "snapshot", "views": ["brief"], "freshness": "offline"})
     args = [sys.executable, "-c", "from repomod.fleet_api import main; raise SystemExit(main())", command, *flags]
-    result = subprocess.run(args, cwd=paths.ROOT, capture_output=True, text=True, timeout=20, check=False)
+    result = subprocess.run(
+        args, cwd=paths.ROOT, input=payload, capture_output=True, text=True, timeout=20, check=False,
+    )
     assert result.returncode == 0, result.stderr
     assert marker.read_text() == command
     assert json.loads(result.stdout)["schema"] == "stuff.fleet.response.v1"
     marker.unlink()
     monkeypatch.setenv("REPOMOD_FLEET_ENGINE", "python")
-    rollback = subprocess.run(args, cwd=paths.ROOT, capture_output=True, text=True, timeout=20, check=False)
+    rollback = subprocess.run(
+        args, cwd=paths.ROOT, input=payload, capture_output=True, text=True, timeout=20, check=False,
+    )
     assert rollback.returncode == 0, rollback.stderr
     assert not marker.exists()
     assert json.loads(rollback.stdout)["schema"] == "stuff.fleet.response.v1"
 
 
-def test_api_stays_python_owned(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    monkeypatch.setenv("REPOMOD_FLEET_ENGINE", "xsh")
-    monkeypatch.setattr(sys, "argv", ["fleet", "api"])
-    monkeypatch.setattr(sys, "stdin", io.StringIO("{}"))
-    assert main() == 2
-    assert "api supports snapshot and apply" in capsys.readouterr().err
-
-
-def test_explicit_xsh_requires_executable(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+@pytest.mark.parametrize("engine", [None, "xsh"])
+def test_fleet_apply_requires_xsh(
+    engine: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
 ) -> None:
     monkeypatch.setenv("PATH", str(tmp_path))
-    monkeypatch.setenv("REPOMOD_FLEET_ENGINE", "xsh")
-    monkeypatch.setattr(sys, "argv", ["fleet", "validate", "--json"])
+    if engine is None:
+        monkeypatch.delenv("REPOMOD_FLEET_ENGINE", raising=False)
+    else:
+        monkeypatch.setenv("REPOMOD_FLEET_ENGINE", engine)
+    monkeypatch.setattr(sys, "argv", ["fleet", "api"])
     assert main() == 1
     assert "requires xsh on PATH" in capsys.readouterr().err
 
@@ -249,10 +253,84 @@ def test_desired_state_and_revision_conflict(xsh: str, tmp_path: Path) -> None:
     run = run_xsh(xsh, ["api", "--catalog", str(catalog)], noop)
     assert run.returncode == 0, run.stderr
     assert json.loads(run.stdout) == dispatch(catalog, noop)
-    run = run_xsh(xsh, ["api", "--catalog", str(catalog)], request)
-    assert run.returncode == 1
-    assert json.loads(run.stdout)["error"]["code"] == "catalog_error"
     assert catalog.read_bytes() == before
+
+
+def test_installed_apply_matches_python(xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    before = '# fleet rationale\n' + paths.CATALOG.read_text().replace(
+        '[policy."laputa-systems/gluon"]\n', '[policy."laputa-systems/gluon"] # retained policy note\n',
+    )
+    catalog = tmp_path / "native.toml"
+    catalog.write_text(before)
+    oracle = tmp_path / "oracle.toml"
+    oracle.write_text(before)
+    data = tomllib.loads(before)
+    campaign = data["campaigns"]["python-jit"]
+    assert shutil.which("xsh") == xsh
+    request = {
+        "schema": SCHEMA, "op": "apply", "expected_intent_revision": intent_revision(data),
+        "changes": [
+            {"kind": "repository", "id": "laputa-systems/gluon", "desired": {"tags": ["tool"]}},
+            {"kind": "policy", "id": "laputa-systems/gluon", "desired": {"standing": "demand-driven"}},
+            {
+                "kind": "campaign", "id": "python-jit",
+                "desired": {**campaign, "objective": campaign["objective"] + " Update."},
+            },
+        ],
+    }
+    monkeypatch.delenv("REPOMOD_FLEET_ENGINE", raising=False)
+    launcher = (
+        "import sys; from pathlib import Path; from repomod import paths; "
+        "from repomod.fleet_api import main; paths.CATALOG = Path(sys.argv.pop(1)); raise SystemExit(main())"
+    )
+    args = [sys.executable, "-c", launcher]
+    native = subprocess.run(
+        [*args, str(catalog), "api"], input=json.dumps(request), cwd=paths.ROOT,
+        capture_output=True, text=True, timeout=20, check=False,
+    )
+    rollback = subprocess.run(
+        [*args, str(oracle), "api"], input=json.dumps(request), cwd=paths.ROOT,
+        env={**os.environ, "REPOMOD_FLEET_ENGINE": "python"},
+        capture_output=True, text=True, timeout=20, check=False,
+    )
+    assert native.returncode == rollback.returncode == 0, (native.stderr, rollback.stderr)
+    assert json.loads(native.stdout) == json.loads(rollback.stdout)
+    assert tomllib.loads(catalog.read_text()) == tomllib.loads(oracle.read_text())
+    assert "# fleet rationale" in catalog.read_text()
+    assert "# retained policy note" in catalog.read_text()
+
+
+def test_apply_waits_for_python_directory_lock(xsh: str, tmp_path: Path) -> None:
+    catalog = tmp_path / "catalog.toml"
+    before = paths.CATALOG.read_text()
+    catalog.write_text(before)
+    request_file = tmp_path / "request.json"
+    request_file.write_text(json.dumps({
+        "schema": SCHEMA, "op": "apply", "expected_intent_revision": intent_revision(tomllib.loads(before)),
+        "changes": [{"kind": "policy", "id": "laputa-systems/gluon", "desired": {"standing": "demand-driven"}}],
+    }))
+    updated = before.replace('gluon = ["tool", "rust"]', 'gluon = ["tool"]', 1)
+    revision = intent_revision(tomllib.loads(updated))
+    assert revision != intent_revision(tomllib.loads(before))
+    descriptor = os.open(tmp_path, os.O_RDONLY)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        with request_file.open() as stdin, subprocess.Popen(
+            [xsh, XSH_FLEET / "cli.xsh", "api", "--catalog", catalog], stdin=stdin,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=paths.ROOT, text=True,
+        ) as child:
+            try:
+                with pytest.raises(subprocess.TimeoutExpired):
+                    child.wait(timeout=1)
+                atomic_write(catalog, updated)
+            finally:
+                fcntl.flock(descriptor, fcntl.LOCK_UN)
+            stdout, stderr = child.communicate(timeout=10)
+        assert child.returncode == 3, stderr
+        assert json.loads(stdout)["error"]["current_intent_revision"] == revision
+        assert catalog.read_text() == updated
+    finally:
+        os.close(descriptor)
 
 
 def test_scoped_repository_pause_cannot_become_ready(xsh: str) -> None:

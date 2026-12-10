@@ -40,7 +40,7 @@ class RevisionConflictError(ValueError):
 
 _TABLES = {"policy": "policy", "campaign": "campaigns", "repository": "repos"}
 _KINDS = {table: kind for kind, table in _TABLES.items()}
-_COMMAND_ENGINES = {"api": "python", "validate": "xsh", "brief": "xsh", "ready": "xsh", "show": "xsh"}
+_COMMANDS = frozenset({"api", "validate", "brief", "ready", "show"})
 
 
 def _existing(intent: dict[str, Any], table: str, target: str) -> Any:
@@ -217,7 +217,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 def _production(argv: Sequence[str]) -> int:
     command = next(iter(argv), "")
-    if _COMMAND_ENGINES.get(command) != "xsh":
+    if command not in _COMMANDS:
         return _python_main(argv)
     engine = os.environ.get("REPOMOD_FLEET_ENGINE")
     if engine == "python":
@@ -228,11 +228,8 @@ def _production(argv: Sequence[str]) -> int:
     executable = shutil.which("xsh")
     script = paths.ROOT / "xsh" / "fleet" / "cli.xsh"
     if executable is None:
-        if engine == "xsh":
-            print("fleet: REPOMOD_FLEET_ENGINE=xsh requires xsh on PATH", file=sys.stderr)
-            return 1
-        print("fleet: xsh is not on PATH; using Python", file=sys.stderr)
-        return _python_main(argv)
+        print("fleet: this command requires xsh on PATH; set REPOMOD_FLEET_ENGINE=python to roll back", file=sys.stderr)
+        return 1
     try:
         result = subprocess.run(
             [executable, script, *argv],

@@ -1,7 +1,7 @@
 # Native fleet port
 
-Run from the Stuff repository root with the XSH release
-`release-087ac3551db12d6e4a313ee863e8dedfe0851216` on `PATH`:
+Run from the Stuff repository root with XSH built from commit
+`30a551d1192466e874a650caff8c5e89e2f07189` on `PATH`:
 
 ```sh
 xsh xsh/fleet/cli.xsh validate --json
@@ -18,13 +18,11 @@ For a snapshot, check `sources` even on exit 0; incomplete observations are not 
 that a repository or campaign has no work. Exit 1 means a local catalog or write error,
 2 means the request needs correction, and 3 means re-read intent before planning a new change.
 
-Python still owns the installed `fleet` entrypoint. The XSH entrypoint has no Python fallback.
+The installed `fleet` command uses XSH by default, with intentional rollback
+via `REPOMOD_FLEET_ENGINE=python`.
 XSH reads local Git status and the existing status caches. Online snapshots use the GitHub
 API for repository metadata, open pull requests, and reviewed sources. A metadata cache miss
 or `refresh` fetches metadata using `GH_TOKEN` or `GITHUB_TOKEN` if set; `offline` does not
 call GitHub. Live CI, release, upstream, and Git reachability observations are not yet
-ported. Changing `apply` requests fail closed: the
-Python mutators serialize on a lock of the catalog's parent directory, and the pinned XSH
-`fs.lock` does not open directories. A second lock file would not serialize against Python.
-The pinned TOML codec also does not round-trip comments. Keep Python as the writer until
-directory locking and comment-preserving updates are qualified.
+ported. Native `apply` takes the same catalog-directory lock as the Python
+mutators and writes changes atomically, preserving comments on retained TOML entries.

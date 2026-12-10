@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import argparse
-import datetime
 import os
 import shutil
 import subprocess
 import sys
-import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 from typing import override
@@ -545,23 +543,10 @@ def _checkout_option(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def _has_hold_date(file: Path) -> bool:
-    try:
-        with file.open("rb") as stream:
-            holds = tomllib.load(stream).get("holds")
-    except (OSError, ValueError):
-        return False
-    return isinstance(holds, list) and any(
-        isinstance(hold, dict) and isinstance(hold.get("expires"), datetime.date) for hold in holds
-    )
-
-
 def _native_module(args: argparse.Namespace) -> str | None:
     match args.command:
         case "upgrades":
-            if args.operation in _UPGRADE_OPERATIONS and (
-                args.operation == "baseline" or not _has_hold_date(args.manifest or upgrades_manifest_path())
-            ):
+            if args.operation in _UPGRADE_OPERATIONS:
                 return "upgrades"
         case "status":
             if args.offline and args.json and not (args.checkout or args.refresh or args.details):
