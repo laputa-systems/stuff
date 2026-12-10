@@ -98,6 +98,13 @@ def desired_state(intent: dict[str, Any], request: dict[str, Any]) -> dict[tuple
         if table != "repos":
             candidate[table][target] = value
     validate_intent(candidate, repos)
+    for (table, target), value in changes.items():
+        if table != "campaigns":
+            continue
+        old = _existing(intent, table, target)
+        if old and "pause" in old and "pause" not in value:
+            if not value.get("decision") or value["decision"] == old.get("decision"):
+                raise ValueError(f"campaigns.{target} requires an explicit resumption decision to clear its pause")
     return {
         key: value for key, value in sorted(changes.items()) if _existing(intent, *key) != value
     }
@@ -172,7 +179,7 @@ def _render(response: dict[str, Any], args: argparse.Namespace) -> None:
     if operation == "validate":
         print(f"valid catalog ({response['intent_revision']})")
         return
-    if operation == "brief":
+    if "brief" in response["results"]:
         brief = response["results"]["brief"]
         print(f"Fleet brief · {response['as_of']}")
         for key in ("management", "standing", "repositories", "campaigns"):
@@ -182,8 +189,9 @@ def _render(response: dict[str, Any], args: argparse.Namespace) -> None:
         incomplete = [name for name, source in response["sources"].items() if not source["complete"]]
         if incomplete:
             print(f"incomplete: {', '.join(sorted(incomplete))}; see fleet show --json")
-        return
     for view, result in response["results"].items():
+        if view == "brief":
+            continue
         if result["total"]:
             print(f"{view} ({result['total']}):")
             for row in result["items"]:

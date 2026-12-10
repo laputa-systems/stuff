@@ -89,7 +89,9 @@ that decision keeps the record visible but skips GitHub metadata and planning
 observations. It does not mark the repository archived or pause its work.
 A campaign requires an ID, repository IDs, scope, objective, disposition and plan.
 An active campaign also needs `next`; a pause needs scope, reason, source
-and resume condition. Optional campaign fields include priority (1–100),
+and resume condition. An active campaign cannot carry an unresolved pause.
+To resume, remove the pause and record a new `decision` with the reason and
+source of the authorization in the same change. Optional campaign fields include priority (1–100),
 public assignment, environment, prerequisite campaign IDs, and evidence
 references. Closed records require decision provenance; accepted outcomes
 require accepted evidence. Omitted optional fields (not JSON null) are absent.

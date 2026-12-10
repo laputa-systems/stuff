@@ -128,6 +128,8 @@ def validate_intent(parsed: dict[str, Any], repositories: set[str]) -> None:
         for key in ("objective", "plan", "scope"):
             string(data.get(key), f"{where}.{key}")
         state = choice(data.get("disposition"), DISPOSITIONS, f"{where}.disposition")
+        if state == "active" and "pause" in data:
+            raise ValueError(f"{where} cannot be active with an unresolved pause")
         if state == "active" or "next" in data:
             string(data.get("next"), f"{where}.next")
         if state == "paused" or "pause" in data:
