@@ -1,8 +1,11 @@
-##! Native status, owned-tool queries and pin refresh.
+##! Native status, synchronization planning, owned-tool queries and pin refresh.
 
+use fleet.api
 use fleet.intent
+use lint
 use pins
 use status
+use sync
 use tools
 
 proc catalog_file() -> Path {
@@ -20,10 +23,77 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands: status, tools (which, coverage, substitute), and pins refresh.",
+  help: "Native repomod commands: status, sync, lint, tools (which, coverage, substitute), and pins refresh.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
+}
+
+cli main sync(catalog = catalog_file(), dry_run = false, workers = 4) [fs, net, process, env, error, io] with {
+  name: "repomod sync",
+  help: "Synchronize checkouts, or report plans with --dry-run.",
+} {
+  guard workers >= 1 else {
+    io.write_stderr("repomod: jobs must be at least one\n")
+    exit 2
+  }
+
+  let result = try { sync.run_sync(api.load_catalog(catalog)?, dry_run)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  let code = result?
+  exit code
+}
+
+cli main lint(
+  catalog = catalog_file(),
+  explicit: List[Str] = [],
+  owners: List[Str] = [],
+  tags: List[Str] = [],
+  rules: List[Str] = [],
+  include_private = false,
+  workers = 16,
+  machine = false,
+  strict = false,
+  ...repos: List[Str],
+) [fs, net, env, error, io] with {
+  name: "repomod lint",
+  help: "Check native repository policies (repo-integrity and repo-template).",
+  parameters: {
+    explicit: {
+      form: "--repo REPO",
+    },
+    owners: {
+      form: "--owner OWNER",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+    rules: {
+      form: "--rule RULE",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  guard workers >= 1 else {
+    io.write_stderr("repomod: --workers must be at least one\n")
+    exit 2
+  }
+
+  let filters = lint.Filters(repos: repos + explicit, owners:, tags:, rules:, include_private:)
+  let result = try { lint.run_lint(api.load_catalog(catalog)?, filters, machine, strict)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  let code = result?
+  exit code
 }
 
 cli main status(

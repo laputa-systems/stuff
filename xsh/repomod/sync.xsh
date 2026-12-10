@@ -1,0 +1,289 @@
+##! Synchronize catalogued checkouts under the repomod repository lock.
+
+use fleet.checkout
+use fleet.github
+use fleet.intent
+use fleet.views
+use sync_git
+
+## A synchronization result in repository order.
+export type Outcome = {repository: Str, action: Str, message: Str, failed: Bool}
+
+pure outcome(repository: Str, action: Str, message: Str, failed = false) -> Outcome {
+  Outcome(repository:, action:, message:, failed: failed or action == "failed")
+}
+
+pure upstream(remote: intent.Object) -> Str {
+  if let Ok(parent) = intent.field(remote, "parent").require(Str) {
+    if let Ok(branch) = intent.field(remote, "parent_branch").require(Str) {
+      return f"; would ensure the upstream {parent} remote and fetch {branch}"
+    }
+  }
+
+  ""
+}
+
+## Interpret local checkout and remote metadata without applying any changes.
+export pure plan(repository: Str, local: checkout.Local, remote: intent.Object) -> Outcome {
+  let state = intent.field(local.row, "local")
+  let archived = intent.field(remote, "archived") is true
+  if state is "missing" {
+    if archived {
+      return outcome(repository, "skipped", "repository is archived; no checkout to remove")
+    }
+
+    return outcome(repository, "planned", f"would clone into {local.directory}{upstream(remote)}")
+  }
+
+  if ! local.valid_origin {
+    let problem = intent.field(local.row, "local_error").require(Str) ?? "invalid checkout"
+    return outcome(repository, "failed", problem)
+  }
+
+  if archived {
+    return outcome(repository, "failed", "archived checkout requires publication inspection")
+  }
+
+  outcome(
+    repository,
+    "planned",
+    "would fetch remote default branch and fast-forward only a clean checkout on it" + upstream(remote),
+  )
+}
+
+pure name_key(name: Str) -> Str { name.lower() }
+
+proc lock_path(data: intent.Object, name: Str) -> Result[Path] {
+  let parts = name.split("/")
+  let root = checkout.workspace_path(data)?
+  var directory = root
+  for segment in [".repomod", "locks", parts[0]] {
+    directory = fp"{directory}/{segment}"
+    fail f"repomod lock path contains a symlink: {directory}" when directory.is_symlink() ?? false
+  }
+
+  directory.mkdir()
+  let lock = fp"{directory}/{parts[1]}.lock"
+  fail f"repomod lock path contains a symlink: {lock}" when lock.is_symlink() ?? false
+  Ok(lock)
+}
+
+proc archived_checkout(
+  data: intent.Object,
+  name: Str,
+  local: checkout.Local,
+  dry: Bool,
+  recorded: Bool,
+) -> Result[Outcome] {
+  let state = intent.field(local.row, "local")
+  if state is "missing" {
+    return Ok(outcome(name, "skipped", "repository is archived; no checkout to remove"))
+  }
+
+  if ! local.valid_origin {
+    let problem = intent.field(local.row, "local_error").require(Str) ?? "invalid checkout"
+    let subject = if state is "invalid" { "path" } else { "checkout" }
+    return Ok(
+      if dry {
+        outcome(name, "failed", problem)
+      } else {
+        outcome(name, "skipped", f"{problem}; refusing to remove an unverified {subject}", true)
+      },
+    )
+  }
+
+  if let blocker = sync_git.removal_blocker(data, name, local)? {
+    return Ok(outcome(name, "skipped", f"{blocker}; refusing to remove archived checkout", true))
+  }
+
+  if dry {
+    return Ok(outcome(name, "planned", f"would remove archived checkout at {local.directory}"))
+  }
+
+  if ! recorded {
+    return Ok(
+      outcome(name, "failed", "cannot record archival safely with the pinned XSH catalog writer; checkout was not removed"),
+    )
+  }
+
+  local.directory.remove(missing_ok: false)
+  Ok(outcome(name, "removed", "removed archived checkout"))
+}
+
+proc update_upstream(directory: Path, parent: Str, branch: Str) -> Result[Str] {
+  fail "invalid GitHub upstream repository" unless rx"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$".matches(parent)
+  let url = f"https://github.com/{parent}.git"
+  let existing = sync_git.git(directory, ["config", "--get-all", "remote.upstream.url"]) ?? ""
+  let urls = [line.trim() for line in existing.split("\n") if line.trim() != ""]
+  var action = ""
+  if urls.is_empty() {
+    let _ = sync_git.git(directory, ["remote", "add", "upstream", url])?
+    action = "added and "
+  } else if urls != [url] {
+    let _ = sync_git.git(directory, ["remote", "set-url", "upstream", url])?
+    action = "repointed and "
+  }
+
+  for setting in [["promisor", "true"], ["partialclonefilter", "blob:none"], ["tagOpt", "--no-tags"]] {
+    let _ = sync_git.git(directory, ["config", f"remote.upstream.{setting[0]}", setting[1]])?
+  }
+
+  let _ = sync_git.git(
+    directory,
+    ["fetch", "--no-tags", "--filter=blob:none", "upstream", f"+refs/heads/{branch}:refs/remotes/upstream/{branch}"],
+  )?
+  Ok(f"; upstream {parent} {action}fetched")
+}
+
+proc upstream_note(directory: Path, remote: intent.Object) -> Str {
+  if let Ok(parent) = intent.field(remote, "parent").require(Str) {
+    if let Ok(branch) = intent.field(remote, "parent_branch").require(Str) {
+      let changed = update_upstream(directory, parent, branch)
+      if let Ok(note) = changed { return note }
+      if let Err(problem) = changed { return f"; upstream {parent} unavailable: {problem.message}" }
+    }
+  }
+
+  ""
+}
+
+proc synchronize(data: intent.Object, name: Str, remote: intent.Object, recorded: Bool) -> Result[Outcome] {
+  let _ = checkout.location(data, name)?
+  let lock = fs.lock(lock_path(data, name)?)?
+  defer { fs.unlock(lock) }
+  update_locked(data, name, remote, recorded)
+}
+
+proc update_locked(data: intent.Object, name: Str, remote: intent.Object, recorded: Bool) -> Result[Outcome] {
+  let local = checkout.read(data, name, null, 0)?
+  if intent.field(remote, "archived") is true {
+    return archived_checkout(data, name, local, false, recorded)
+  }
+
+  if let Ok(problem) = intent.field(remote, "error").require(Str) {
+    return Ok(outcome(name, "failed", problem))
+  }
+
+  fail "GitHub repository is unavailable" when remote.is_empty()
+  fail "GitHub did not confirm repository is active" unless intent.field(remote, "archived") is false
+  guard let branch = intent.field(remote, "default_branch").require(Str) else {
+    fail "GitHub did not report a default branch"
+  }
+  let directory = local.directory
+  if intent.field(local.row, "local") is "missing" {
+    sync_git.clone(directory, name, branch)
+    return Ok(outcome(name, "cloned", f"cloned {branch}{upstream_note(directory, remote)}"))
+  }
+
+  fail intent.field(local.row, "local_error").require(Str) ?? "invalid checkout origin" unless local.valid_origin
+  var notes = ""
+  if sync_git.shallow(directory) {
+    let completed = sync_git.git(
+      directory,
+      [
+        "fetch",
+        "--no-tags",
+        "--filter=blob:none",
+        "--unshallow",
+        "origin",
+        f"+refs/heads/{branch}:refs/remotes/origin/{branch}",
+      ],
+    )
+    if let Err(problem) = completed {
+      return Ok(outcome(name, "failed", f"could not complete history from shallow clone: {problem.message}"))
+    }
+
+    fail "could not complete history from shallow clone" when sync_git.shallow(directory)
+    notes = "; completed full history"
+  }
+
+  notes = notes + upstream_note(directory, remote)
+  let start = sync_git.head(directory)?
+  sync_git.fetch_default(directory, branch)
+  if intent.field(local.row, "dirty") is true {
+    return Ok(outcome(name, "fetched", f"worktree is dirty; checked out files were not changed{notes}"))
+  }
+
+  guard let current = intent.field(local.row, "branch").require(Str) else {
+    return Ok(outcome(name, "fetched", f"HEAD is detached; checked out files were not changed{notes}"))
+  }
+  if current != branch {
+    return Ok(outcome(name, "fetched", f"on branch {current}; default is {branch}{notes}"))
+  }
+
+  if start.lower() == (intent.field(remote, "sha").require(Str) ?? "").lower() {
+    return Ok(outcome(name, "current", f"already at GitHub's reported default branch tip{notes}"))
+  }
+
+  let message = sync_git.fast_forward(data, name, directory, branch, start)?
+  Ok(outcome(name, if message == "fast-forwarded" { "updated" } else { "fetched" }, message + notes))
+}
+
+proc observe(data: intent.Object, name: Str, remote: intent.Object, dry: Bool, recorded: Bool) -> Result[Outcome] {
+  guard dry else { return synchronize(data, name, remote, recorded) }
+  let local = checkout.read(data, name, null, 0)?
+  if intent.field(remote, "archived") is true {
+    return archived_checkout(data, name, local, true, recorded)
+  }
+
+  Ok(plan(name, local, remote))
+}
+
+proc result_for(data: intent.Object, name: Str, remote: intent.Object, dry: Bool, recorded: Bool) -> Outcome {
+  let result = observe(data, name, remote, dry, recorded)
+  if let Ok(row) = result { return row }
+  if let Err(problem) = result { return outcome(name, "failed", problem.message) }
+  outcome(name, "failed", "could not synchronize checkout")
+}
+
+## Synchronize the selected catalog or report a dry-run plan.
+export proc run_sync(data: intent.Object, dry: Bool) [fs, net, process, env, error, io] -> Result[Int, Error] {
+  let inventory = views.inventory(data)?
+  let managed = [
+    repo.key
+    for repo in inventory
+    if intent.field(repo.value, "management") is "managed"
+  ]
+  let active = [name for name in managed if ! (intent.field(inventory.get(name)?, "recorded_archived") is true)]
+  let retired = [name for name in managed if intent.field(inventory.get(name)?, "recorded_archived") is true]
+  io.write_stderr(f"Fetching GitHub metadata for {active.len()} repositories...\n")
+  let query = active + retired
+  let remotes = github.metadata(query, github.client())?
+  let batches = (query.len() + 19) / 20
+  var completed = 1
+  while completed <= batches {
+    io.write_stderr(f"GitHub metadata batches: {completed}/{batches} complete\n")
+    completed = completed + 1
+  }
+
+  io.write_stderr(f"Syncing {active.len()} repositories...\n")
+  let names = active + [name for name in retired if intent.field(intent.object_at(remotes, name)?, "archived") is true]
+    |> sort-by(name_key)
+    |> collect()
+  var rows = []
+  for index, name in names {
+    let result = result_for(data, name, intent.object_at(remotes, name)?, dry, name in retired)
+    rows = [@rows, result]
+    io.write_stderr(f"Repository progress: {index + 1}/{names.len()} complete ({name}: {result.action})\n")
+  }
+
+  for row in rows {
+    print f"{row.repository}: {row.action}: {row.message}"
+  }
+
+  var failed = ! [row for row in rows if row.failed].is_empty()
+  for row in rows {
+    if ! row.failed and intent.field(intent.object_at(remotes, row.repository)?, "archived") is true {
+      if dry {
+        print f"{row.repository}: planned: would untrack archived repository from catalog"
+      } else if row.repository in retired {
+        print f"{row.repository}: skipped: already untracked from catalog"
+      } else {
+        print f"{row.repository}: failed: cannot record archival safely with the pinned XSH catalog writer"
+        failed = true
+      }
+    }
+  }
+
+  Ok(if failed { 1 } else { 0 })
+}

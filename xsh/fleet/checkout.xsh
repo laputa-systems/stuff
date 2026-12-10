@@ -15,8 +15,13 @@ pure origin_matches(name: Str, url: Str) -> Bool {
   for prefix in ["https://github.com/", "ssh://git@github.com/", "ssh://github.com/", "git@github.com:"] {
     if url.starts_with(prefix) {
       let suffix = url[prefix.count_chars()..]
-      let without_git = (if suffix.ends_with(".git") { suffix[0..suffix.count_chars() - 4] } else { suffix }).lower()
-      return without_git == name.lower() or without_git == name.lower() + "/"
+      let without_git = if suffix.ends_with(".git") { suffix[0..suffix.count_chars() - 4] } else { suffix }
+      let repository = if without_git.ends_with("/") {
+        without_git[..without_git.count_chars() - 1]
+      } else {
+        without_git
+      }
+      return repository.lower() == name.lower()
     }
   }
 
@@ -88,6 +93,32 @@ pure missing(directory: Path, state: Str, problem: Str?) -> Local {
   {row, valid_origin: false, directory}
 }
 
+## Expand the workspace path using the same settings as checkout observation.
+export proc workspace_path(data: intent.Object) [env, error] -> Result[Path, Error] {
+  let workspace = intent.object_at(data, "workspace")?
+  let root = e"REPOMOD_ROOT" ?? intent.field(workspace, "root").require(Str)?
+  let home = e"HOME" ?? ""
+  let base = if root == "~" { home } else if root.starts_with("~/") { home + root[1..] } else { root }
+  Ok(fp"{base}")
+}
+
+## Resolve a checkout's catalog path without traversing a checkout symlink.
+export proc location(data: intent.Object, name: Str) [fs, env, error] -> Result[Path, Error] {
+  let workspace = intent.object_at(data, "workspace")?
+  let parts = name.split("/")
+  let personal = intent.field(workspace, "personal_owner").require(Str)?
+  let segments = if personal.lower() == parts[0].lower() { [parts[1]] } else { parts }
+  var directory = workspace_path(data)?
+  for segment in segments {
+    directory = fp"{directory}/{segment}"
+    if directory.is_symlink() ?? false {
+      fail f"checkout path contains a symlink: {directory}"
+    }
+  }
+
+  Ok(directory)
+}
+
 ## Observe a catalog checkout without fetching, taking Git locks, or following checkout symlinks.
 export proc read(
   data: intent.Object,
@@ -96,23 +127,18 @@ export proc read(
   now: Int,
   override: Path? = null,
 ) [fs, process, env, error] -> Result[Local, Error] {
-  let workspace = intent.object_at(data, "workspace")?
-  let root = e"REPOMOD_ROOT" ?? intent.field(workspace, "root").require(Str)?
-  let home = e"HOME" ?? ""
-  let base = if root == "~" { home } else if root.starts_with("~/") { home + root[1..] } else { root }
-  let parts = name.split("/")
-  let personal = intent.field(workspace, "personal_owner").require(Str)?
-  let segments = if personal.lower() == parts[0].lower() { [parts[1]] } else { parts }
-  var directory = fp"{base}"
-  for segment in segments {
-    break when override != null
-    directory = fp"{directory}/{segment}"
-    if directory.is_symlink() ?? false {
-      return Ok(missing(directory, "invalid", f"checkout path contains a symlink: {directory}"))
-    }
-  }
+  var directory = p"."
+  if override == null {
+    guard let found = location(data, name) else { |problem|
+      let prefix = "checkout path contains a symlink: "
+      if problem.message.starts_with(prefix) {
+        return Ok(missing(fp"{problem.message[prefix.count_chars()..]}", "invalid", problem.message))
+      }
 
-  if override != null {
+      fail problem.message
+    }
+    directory = found
+  } else {
     directory = override
   }
 

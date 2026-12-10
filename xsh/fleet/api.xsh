@@ -139,7 +139,8 @@ pure validate_catalog(data: intent.Object, root: Str?) -> Result[Unit] {
   intent.validate_intent(data, ids.keys())
 }
 
-proc load_catalog(file: Path) -> Result[intent.Object, Error] {
+## Decode and validate catalog intent before operational use.
+export proc load_catalog(file: Path) [fs, env, error] -> Result[intent.Object, Error] {
   guard let raw = codec.read("toml", file) else { |problem|
     fail f"cannot read catalog {file}: {problem.message}"
   }
