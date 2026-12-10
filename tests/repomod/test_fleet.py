@@ -81,6 +81,35 @@ def test_apply_is_atomic_and_revision_checked(catalog_path: Path) -> None:
     assert old == new
 
 
+def test_resume_requires_explicit_decision(catalog_path: Path) -> None:
+    before = catalog_path.read_bytes()
+    intent = tomllib.loads(before.decode())
+    campaign = intent["campaigns"]["python-jit"]
+    request = {"op": "apply", "schema": SCHEMA, "expected_intent_revision": intent_revision(intent)}
+    desired = {**campaign, "disposition": "active", "next": "Qualify the JIT"}
+    change = {"kind": "campaign", "id": "python-jit", "desired": desired}
+    with pytest.raises(ValueError, match="unresolved pause"):
+        dispatch(catalog_path, {**request, "changes": [change]})
+    del desired["pause"]
+    with pytest.raises(ValueError, match="explicit resumption decision"):
+        dispatch(catalog_path, {**request, "changes": [change]})
+    assert catalog_path.read_bytes() == before
+    desired["decision"] = {"reason": "Owner authorized resuming the scoped research", "source": "owner decision"}
+    assert dispatch(catalog_path, {**request, "changes": [change]})["changed"]
+
+
+def test_human_show(
+    catalog_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(paths, "CATALOG", catalog_path)
+    assert main(["show", "laputa-systems/python-build", "--freshness", "offline", "--limit", "1"]) == 0
+    output = capsys.readouterr().out
+    assert "Fleet brief" in output
+    assert "repositories (1):" in output
+    assert "campaigns (" in output
+    assert "python-jit" in output
+
+
 def test_owner_scopes_offline(catalog_path: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     def forbidden() -> ghapi.Transport:
         pytest.fail("offline touched GitHub")
