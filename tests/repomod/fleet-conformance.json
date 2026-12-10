@@ -20,12 +20,33 @@
         "plan": "docs/roadmap.md#prepare",
         "next": "Generate one sample",
         "priority": 10
+      },
+      "staffed": {
+        "repositories": ["acme/tool"],
+        "scope": "available device",
+        "objective": "qualify another device",
+        "disposition": "active",
+        "plan": "docs/roadmap.md#staffed",
+        "next": "Run another device gate",
+        "environment": "available-device",
+        "assignment": "Separate delivery lane"
+      },
+      "drift": {
+        "repositories": ["acme/tool"],
+        "scope": "update review",
+        "objective": "reconcile changed sources",
+        "disposition": "active",
+        "plan": "docs/roadmap.md#drift",
+        "next": "Check the new facts"
       }
     }
   },
   "facts": {
     "metadata": {"acme/tool": {"archived": false}, "acme/build": {"archived": false}},
-    "environments": {},
+    "environments": {"available-device": true},
+    "active_agents": ["staffed"],
+    "campaign_prs": {"staffed": ["https://github.com/acme/tool/pull/1"]},
+    "source_drift": {"drift": [{"ref": "docs/roadmap.md#drift", "reviewed": "aaaaaaa", "observed": "bbbbbbb"}]},
     "sources": {}
   },
   "request": {
@@ -40,12 +61,21 @@
       "repositories": {"unknown": 1, "continuous_without_task": 1, "pending": 1, "ignored": 1},
       "management": {"managed": 2, "pending": 1, "ignored": 1},
       "standing": {"unclassified": 3, "continuous": 1},
-      "campaigns": {"active": 2},
+      "campaigns": {"active": 4},
       "ready": ["prepare"],
-      "blocked": 1,
-      "conflicts": 0
+      "blocked": 3,
+      "conflicts": 0,
+      "staffed": ["staffed"]
     },
     "ready": ["prepare"],
-    "blockers": {"accept": [{"code": "environment_required", "ref": "device"}]}
+    "blockers": {
+      "accept": [{"code": "environment_required", "ref": "device"}],
+      "drift": [{"code": "source_review_required", "ref": "drift"}],
+      "staffed": [
+        {"code": "coordinate_assignment", "ref": "Separate delivery lane"},
+        {"code": "coordinate_agent", "ref": "staffed"},
+        {"code": "coordinate_pull_request", "ref": "https://github.com/acme/tool/pull/1"}
+      ]
+    }
   }
 }
