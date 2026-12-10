@@ -1,7 +1,10 @@
 ##! Native operational command policy tests.
 
+use fleet.checkout
 use fleet.intent
+use lint
 use status
+use sync
 use tools
 
 test substitutes_in_policy_order [error] {
@@ -27,4 +30,21 @@ test status_filters [error] {
   assert status.matches(failure, true, true)
   assert ! status.matches(clean, true, false)
   assert ! status.matches(exempt, false, true)
+}
+
+test sync_archived_checkout_fails_closed {
+  let row: intent.Object = {local: "clean"}
+  let local = checkout.Local(row:, valid_origin: true, directory: p"/workspace/tool")
+  let remote: intent.Object = {archived: true}
+  let result = sync.plan("acme/tool", local, remote)
+  assert result.failed
+  assert result.action == "failed"
+}
+
+test repo_integrity_reports_missing_git_metadata [fs, error] {
+  let directory = fs.tempdir()?
+  let rows = lint.check("acme/tool", directory.host_path()?, ["tool"], ["repo-integrity"])?
+  assert rows.len() == 1
+  assert rows[0].file == ".git"
+  assert rows[0].kind == "violation"
 }
