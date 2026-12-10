@@ -1,0 +1,259 @@
+##! Fleet request dispatch and desired-state computation.
+
+use facts
+use intent
+use views
+
+## The command status and its wire response.
+export type Reply = {status: Int, body: intent.Object}
+
+## Construct a structured failure response.
+export pure rejected(status: Int, code: Str, message: Str) -> Reply {
+  let body: intent.Object = {schema: views.response, error: {code, message}}
+  {status, body}
+}
+
+pure accepted(body: intent.Object) -> Reply {
+  {status: 0, body}
+}
+
+pure revision_conflict(current: Str) -> Reply {
+  let body: intent.Object = {
+    schema: views.response,
+    error: {
+      code: "revision_conflict",
+      message: "expected intent revision does not match the current catalog",
+      current_intent_revision: current,
+    },
+  }
+  {status: 3, body}
+}
+
+pure identifier(name: Str, kind: Str) -> Result[Unit] {
+  fail f"invalid {kind} '{name}'" when name in [".", ".."] or ! rx"^[A-Za-z0-9_.-]+$".matches(name)
+  Ok()
+}
+
+pure has_primary(tags: List[Str]) -> Bool {
+  ! [tag for tag in tags if tag in intent.primary_tags].is_empty()
+}
+
+pure validate_catalog(data: intent.Object, root: Str?) -> Result[Unit] {
+  let version = intent.field(data, "version")
+  fail "catalog version must be 1, 2, 3, or 4" unless version is 1 or version is 2 or version is 3 or version is 4
+  let base = ["version", "workspace", "repos", "overrides"]
+  let allowed = if version is 4 { [@base, "archived", "policy", "campaigns"] } else { base }
+  let unknown = [key for key in data.keys() if ! (key in allowed)]
+  fail f"unknown catalog keys: {unknown.join(", ")}" when ! unknown.is_empty()
+  let workspace = intent.object_at(data, "workspace") ?? {}
+  fail "[workspace] must contain only root and personal_owner" unless workspace.keys() == ["personal_owner", "root"]
+  let workspace_root = intent.field(workspace, "root")
+  let owner = intent.field(workspace, "personal_owner")
+  fail "workspace root and personal_owner must be strings" unless workspace_root is Str and owner is Str
+  identifier(owner, "owner")
+  let repos = intent.object_at(data, "repos") ?? {}
+  fail "[repos] must contain at least one owner" when repos.is_empty()
+  var owners: Map[Str, Str] = {}
+  var ids: Map[Str, List[Str]] = {}
+  var missing = []
+  for entry in repos {
+    let name = entry.key
+    identifier(name, "owner")
+    if let Ok(prior) = owners.get(name.lower()) {
+      fail f"duplicate owner ignoring case: '{name}' and '{prior}'"
+    }
+
+    owners = owners.set(name.lower(), name)
+    guard let entries = entry.value.require(intent.Object) else {
+      fail f"repositories for '{name}' must be a table"
+    }
+    var names: Map[Str, Str] = {}
+    for repo in entries {
+      identifier(repo.key, "repository")
+      let key = repo.key.lower()
+      if let Ok(prior) = names.get(key) {
+        fail f"duplicate repository ignoring case under {name}: '{repo.key}' and '{prior}'"
+      }
+
+      names = names.set(key, repo.key)
+      let id = f"{name}/{repo.key}"
+      fail f"tags for {id} must be an array" unless repo.value is List[Any]
+      guard let tags = repo.value.require(List[Str]) else { fail f"tags for {id} must be strings" }
+      let distinct = {tag: true for tag in tags}
+      fail f"duplicate tags for {id}" when distinct.len() != tags.len()
+      let unknown_tags = intent.sorted([tag for tag in tags if ! (tag in intent.tags)])
+      fail f"unknown tags for {id}: {unknown_tags.join(", ")}" when ! unknown_tags.is_empty()
+      fail f"{id}: fork-diverged requires the fork tag" when "fork-diverged" in tags and ! ("fork" in tags)
+      if ! tags.is_empty() and ! ("IGNORE" in tags) and ! has_primary(tags) {
+        missing = [@missing, f"{id} must have at least one primary tag"]
+      }
+
+      ids = ids.set(id, tags)
+    }
+  }
+
+  fail missing.join("\n") when ! missing.is_empty()
+  guard let overrides = intent.object_at(data, "overrides") else { fail "[overrides] must be a table" }
+  let managed = {[item.key.lower()]: true for item in ids if ! item.value.is_empty()}
+  for item in overrides {
+    let name = item.key
+    fail f"override refers to uncatalogued repository {name}" unless name.lower() in managed
+    guard let override = item.value.require(intent.Object) else {
+      fail f"override for {name} must be a non-empty table"
+    }
+    fail f"override for {name} must be a non-empty table" when override.is_empty()
+    let basic = ["autofix", "reason"]
+    let keys = if version is 1 or version is 2 { basic } else { [@basic, "ignore", "ignore_reason"] }
+    let extras = [key for key in override.keys() if ! (key in keys)]
+    fail f"override for {name} has unknown keys: {extras.join(", ")}" when ! extras.is_empty()
+    if intent.field(override, "autofix") is false {
+      guard let _ = intent.string(intent.field(override, "reason"), "reason") else {
+        fail f"override for {name} must disable autofix with a reason"
+      }
+    } else if "autofix" in override or "reason" in override {
+      fail f"override for {name} can only disable autofix with a reason"
+    }
+
+    let empty: List[Str] = []
+    let value = override.get("ignore") ?? empty
+    guard let ignore = value.require(List[Str]) else {
+      fail f"ignored rule codes for {name} must be an array of strings"
+    }
+    let unique = {code: true for code in ignore}
+    fail f"duplicate ignored rule codes for {name}" when unique.len() != ignore.len()
+    if ! ignore.is_empty() {
+      guard let _ = intent.string(intent.field(override, "ignore_reason"), "ignore_reason") else {
+        fail f"override for {name} must explain ignored rules with ignore_reason"
+      }
+    } else if "ignore" in override {
+      fail f"override for {name} must ignore at least one rule code"
+    } else if "ignore_reason" in override {
+      fail f"override for {name} has ignore_reason without ignore"
+    }
+  }
+
+  let configured = root ?? workspace_root
+  fail "workspace root must resolve to an absolute path" unless configured.starts_with("/") or configured == "~" or configured.starts_with(
+    "~/",
+  )
+  intent.validate_intent(data, ids.keys())
+}
+
+proc load_catalog(file: Path) -> Result[intent.Object, Error] {
+  guard let raw = codec.read("toml", file) else { |problem|
+    fail f"cannot read catalog {file}: {problem.message}"
+  }
+  let data = raw.require(intent.Object)?
+  let root: Str? = if let Ok(configured) = e"REPOMOD_ROOT" { configured } else { null }
+  validate_catalog(data, root)
+  Ok(data)
+}
+
+## A changed repository, policy, or campaign in a desired-state plan.
+export type Change = {kind: Str, id: Str, desired: intent.Object}
+
+pure existing(data: intent.Object, kind: Str, target: Str) -> Result[Any] {
+  if kind == "repository" {
+    let parts = target.split("/")
+    let repos = intent.object_at(data, "repos")?
+    let owner = intent.object_at(repos, parts[0])?
+    return Ok({tags: owner.get(parts[1])?})
+  }
+
+  let entries = intent.object_at(data, if kind == "campaign" { "campaigns" } else { "policy" })?
+  Ok(intent.field(entries, target))
+}
+
+## Compute changes relative to validated catalog intent.
+export pure desired_state(data: intent.Object, request: intent.Object) -> Result[List[Change], Error] {
+  let _ = intent.record(request, "apply", ["schema", "op", "expected_intent_revision", "changes"])?
+  let revision = intent.string(intent.field(request, "expected_intent_revision"), "expected_intent_revision")?
+  fail "expected intent revision does not match the current catalog" unless revision == intent.intent_revision(data)?
+  fail "apply requires catalog version 4" unless intent.field(data, "version") is 4
+  let raw = intent.field(request, "changes")
+  guard let changes = raw.require(List[Any]) else { fail "changes must be an array" }
+  let repositories = views.inventory(data)?
+  let overrides = intent.object_at(data, "overrides")?
+  let overridden = [name.lower() for name in overrides.keys()]
+  var plans: Map[Str, Change] = {}
+  var policy = intent.object_at(data, "policy")?
+  var campaigns = intent.object_at(data, "campaigns")?
+  for item in changes {
+    let row = intent.record(item, "change", ["kind", "id", "desired"])?
+    let kind = intent.string(intent.field(row, "kind"), "change.kind")?
+    let target = intent.string(intent.field(row, "id"), "change.id")?
+    var desired = intent.record(intent.field(row, "desired"), "change.desired")?
+    fail "change.kind must be policy, campaign, or repository" unless kind in ["policy", "campaign", "repository"]
+    fail f"unknown repository {target}" when kind != "campaign" and ! (target in repositories)
+    if kind == "repository" {
+      let _ = intent.record(desired, "repository desired state", ["tags"])?
+      let tags = intent.sorted(intent.strings(intent.field(desired, "tags"), "repository.tags")?)
+      fail f"{target} has unknown tags" when ! [tag for tag in tags if ! (tag in intent.tags)].is_empty()
+      fail f"{target}: fork-diverged requires the fork tag" when "fork-diverged" in tags and ! ("fork" in tags)
+      fail f"{target} requires a primary tag" when ! tags.is_empty() and ! ("IGNORE" in tags) and ! has_primary(tags)
+      fail f"{target} cannot be pending with existing overrides" when tags.is_empty() and target.lower() in overridden
+      let original = existing(data, kind, target)?.require(intent.Object)?
+      let previous = intent.field(original, "tags").require(List[Str])?
+      desired = if tags == intent.sorted(previous) { original } else { {tags} }
+    } else if kind == "campaign" {
+      campaigns = campaigns.set(target, desired)
+    } else {
+      policy = policy.set(target, desired)
+    }
+
+    let key = f"{kind}/{target}"
+    if let Ok(prior) = plans.get(key) {
+      fail f"conflicting desired states for {kind} {target}" unless intent.fingerprint(prior.desired)? == intent.fingerprint(
+        desired,
+      )?
+    }
+
+    plans = plans.set(key, {kind, id: target, desired})
+  }
+
+  intent.validate_intent(data.set("policy", policy).set("campaigns", campaigns), repositories.keys())
+  Ok(
+    [
+      change.value
+      for change in plans
+      if intent.fingerprint(change.value.desired)? != intent.fingerprint(
+        existing(data, change.value.kind, change.value.id)?,
+      )?
+    ],
+  )
+}
+
+pure apply(data: intent.Object, request: intent.Object, revision: Str) -> Result[Reply] {
+  let _ = intent.record(request, "apply", ["schema", "op", "expected_intent_revision", "changes"])?
+  let expected = intent.string(intent.field(request, "expected_intent_revision"), "expected_intent_revision")?
+  return Ok(revision_conflict(revision)) when expected != revision
+  let changes = desired_state(data, request)?
+  if ! changes.is_empty() {
+    return Ok(rejected(1, "catalog_error", "XSH cannot safely acquire the catalog directory lock used by repomod"))
+  }
+
+  let empty: List[Change] = []
+  Ok(accepted({schema: views.response, op: "apply", intent_revision: revision, changed: false, changes: empty}))
+}
+
+## Dispatch a request against local catalog intent and observations.
+export proc dispatch(file: Path, fleet: Path, value: Any) [fs, env, time, error] -> Result[Reply, Error] {
+  let request = intent.record(value, "request")?
+  let operation = intent.field(request, "op")
+  let schema = intent.field(request, "schema").require(Str) ?? ""
+  fail f"expected {views.schema} with snapshot or apply operation" unless schema == views.schema and (operation is "snapshot" or operation is "apply" or operation is "validate")
+  guard let data = load_catalog(file) else { |problem|
+    return Ok(rejected(1, "catalog_error", problem.message))
+  }
+  let revision = intent.intent_revision(data)?
+  return apply(data, request, revision) when operation is "apply"
+
+  if operation is "validate" {
+    return Ok(accepted({schema: views.response, op: "validate", intent_revision: revision, valid: true}))
+  }
+
+  let snapshot = views.normalize_snapshot(request, views.inventory(data)?)?
+  let observations = facts.collect(data, snapshot, fleet, time.now() * 1000000)?
+  let as_of = facts.timestamp(time.now() * 1000000)?
+  Ok(accepted(views.project(data, revision, observations, snapshot, as_of)?))
+}
