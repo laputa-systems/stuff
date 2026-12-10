@@ -1,0 +1,924 @@
+##! Assemble the upgrade graph from the committed dependency inventory.
+
+use graph
+use manifest
+use values
+
+const github = rx"^(git\+)?(https?://|ssh://git@|git@)(codeload\.)?github\.com[/:]"
+const repo_prefix = rx"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
+const package_separator = rx"[-_.]+"
+const words_separator = rx"[^A-Za-z0-9]+"
+const hexadecimal = "0123456789abcdef"
+
+type Captured = {
+  repo: Str,
+  tags: List[Str],
+  components: Map[Str, values.Object],
+  instances: Map[Str, values.Object],
+  edges: List[values.Object],
+  issues: List[values.Object],
+  blobs: Map[Str, Str],
+}
+
+type Providers = {
+  canonical: Map[Str, Str],
+  owners: Set[Str],
+  packages: Map[Str, Set[Str]],
+  products: Map[Str, Str],
+  images: Map[Str, Str],
+  substitutes: Map[Str, values.Object],
+}
+
+type Observed = {
+  edges: List[graph.Edge],
+  warnings: List[Str],
+  upstream: List[values.Object],
+  substitutes: Map[Str, values.Object],
+}
+
+pure words(name: Str) -> List[Str] {
+  [word for word in words_separator.replace(name.lower(), with: " ").split(" ") if ! (word in [
+    "",
+    "a",
+    "an",
+    "and",
+    "for",
+    "of",
+    "or",
+    "the",
+  ])]
+}
+
+pure substitute_rules(row: values.Object, name: Str) -> Result[Bool] {
+  let wanted = name.trim().lower()
+  let empty: List[Str] = []
+  for entry in values.table(row, "packages")? {
+    for rule in entry.value.require(List[Str])? {
+      return Ok(true) when rule.lower() == wanted
+      if rule.starts_with("^") {
+        if let Ok(pattern) = regex.compile(rule) {
+          return Ok(true) when pattern.matches(wanted)
+        }
+      }
+    }
+  }
+
+  let action = wanted.split("@")[0]
+  return Ok(true) when action in [rule.lower() for rule in (row.get("actions") ?? empty).require(List[Str])?]
+  let url = wanted.split("://")[-1]
+  for rule in (row.get("urls") ?? empty).require(List[Str])? {
+    let prefix = rule.lower()
+    return Ok(true) when url == prefix or url.starts_with(prefix + "/")
+  }
+
+  for entry in values.table(row, "manifests")? {
+    for rule in entry.value.require(List[Str])? {
+      let key = if entry.key == "npm" {
+        rule
+      } else if entry.key == "cargo" {
+        rule.lower().replace("_", with: "-")
+      } else {
+        package_key(rule)
+      }
+      let match_key = if entry.key == "npm" {
+        name
+      } else if entry.key == "cargo" {
+        wanted.replace("_", with: "-")
+      } else {
+        package_key(wanted)
+      }
+      return Ok(true) when key == match_key
+    }
+  }
+
+  let wanted_words = words(wanted)
+  let label = words(values.text(row, "label") ?? "")
+  Ok(! wanted_words.is_empty() and [word for word in wanted_words if ! (word in label)].is_empty())
+}
+
+pure node(component: manifest.Component) -> Str {
+  f"{component.repository}#{component.name}"
+}
+
+pure package_key(name: Str) -> Str {
+  package_separator.replace(name.lower(), with: "-")
+}
+
+pure split_fields(source: Str, separator: Str) -> Map[Str, Str] {
+  {[fields[0]]: fields[1..].join("=") for item in source.split(separator) for fields in [item.split("=")] if fields.len() > 1}
+}
+
+pure nibble(ch: Str) -> Int? {
+  let value = ch.lower()
+  var index = 0
+  while index < 16 {
+    return index when value == hexadecimal[index..index + 1]
+    index = index + 1
+  }
+
+  null
+}
+
+pure unquote(source: Str) -> Result[Str] {
+  return Ok(source) unless "%" in source or "+" in source
+  var parts = []
+  var index = 0
+  let input = source.replace("+", with: " ")
+  while index < input.count_chars() {
+    if input[index..index + 1] == "%" and index + 2 < input.count_chars() {
+      let hi = nibble(input[index + 1..index + 2])
+      let lo = nibble(input[index + 2..index + 3])
+      if hi != null and lo != null {
+        let code = hi * 16 + lo
+        parts = [@parts, bytes.pack_be(if code > 127 { code - 256 } else { code }, 1)?]
+        index = index + 3
+        continue
+      }
+    }
+
+    parts = [@parts, bytes.from_text(input[index..index + 1])]
+    index = index + 1
+  }
+
+  Ok(bytes.concat(parts) as Str)
+}
+
+pure qualifiers(purl: Str) -> Result[Map[Str, Str]] {
+  let query = purl.split("?")
+  return Ok({}) when query.len() < 2
+  Ok({entry.key: unquote(unquote(entry.value)?)? for entry in split_fields(query[1].split("#")[0], "&")})
+}
+
+pure trimmed_repo(url: Str) -> Str? {
+  guard github.matches(url) else {
+    return null
+  }
+  let tail = github.replace(url, with: "")
+  let matches = regex.find_bytes("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", bytes.from_text(tail), extended: true) ?? []
+  return null when matches.is_empty() or ! repo_prefix.matches(tail)
+  let name = tail[..matches[0].end]
+  if name.ends_with(".git") { name[..name.count_chars() - 4] } else { name }
+}
+
+pure registry_providers(rows: List[Captured]) -> Result[Map[Str, Set[Str]]] {
+  var by_package: Map[Str, Set[Str]] = {}
+  let empty: Set[Str] = set.empty()
+  let tags = {cargo: "crates-io", pypi: "pypi", npm: "npm"}
+  for repo in rows {
+    continue when "fork" in repo.tags
+    for entry in repo.instances {
+      let item = entry.value
+      if ! (values.field(item, "first_party") is true) or ! ((values.text(item, "source_kind") ?? "") in [
+        "workspace",
+        "path",
+      ]) {
+        continue
+      }
+
+      if let Ok(component) = repo.components.get(values.text(item, "component") ?? "") {
+        let ecosystem = values.text(component, "ecosystem") ?? ""
+        let item_key = package_key(values.text(component, "name") ?? "")
+        var registries = []
+        if let Ok(tag) = tags.get(ecosystem) {
+          if tag in repo.tags {
+            registries = [ecosystem]
+          }
+        }
+
+        if ecosystem in ["local", "pypi"] {
+          registries = [@registries, "stuff-wheel"]
+        }
+
+        for registry in registries {
+          let key = f"{registry}/{item_key}"
+          by_package = by_package.set(key, (by_package.get(key) ?? empty).add(repo.repo))
+        }
+      }
+    }
+  }
+
+  Ok(by_package)
+}
+
+type Provider = {repo: Str?, product: Str?, warning: Str?}
+
+pure owned(providers: Providers, candidate: Str, product: Str?) -> Provider {
+  let key = candidate.lower()
+  if ! (key.split("/")[0] in providers.owners) {
+    return {repo: null, product: null, warning: null}
+  }
+
+  if let Ok(repo) = providers.canonical.get(key) {
+    return {repo, product, warning: null}
+  }
+
+  {repo: null, product: null, warning: f"owned provider {candidate} is not catalogued"}
+}
+
+pure provider(
+  providers: Providers,
+  consumer: Str,
+  item: values.Object,
+  component: values.Object,
+  context: Map[Str, Str],
+  query: Map[Str, Str],
+  purl: Str,
+) -> Provider {
+  let ecosystem = values.text(component, "ecosystem") ?? ""
+  let name = values.text(component, "name") ?? ""
+  var product = null
+  if let Ok(value) = context.get("product") {
+    product = value
+  }
+
+  if ecosystem == "github" and purl.starts_with("pkg:github/") {
+    let fields = name.split("/")
+    if fields.len() >= 2 {
+      let fragment = purl.split("#")
+      if product == null and fragment.len() > 1 and fragment[1] != "" {
+        product = fragment[1]
+      }
+
+      return owned(providers, fields[..2].join("/"), product)
+    }
+  }
+
+  if ecosystem == "docker" {
+    let url = query.get("repository_url") ?? ""
+    let fields = url.split("://")
+    let reference = if fields.len() < 2 { name } else { fields[1].split("/")[0] + "/" + name }
+    if let Ok(owner) = providers.images.get(reference) {
+      return {repo: owner.split("#")[0], product: reference, warning: null}
+    }
+
+    return {repo: null, product: null, warning: null}
+  }
+
+  let urls = [
+    values.text(item, "repository_url") ?? "",
+    values.text(item, "vcs_url") ?? "",
+    query.get("download_url") ?? "",
+    query.get("vcs_url") ?? "",
+  ]
+  for url in urls {
+    let candidate = trimmed_repo(url)
+    if candidate != null {
+      return owned(providers, candidate, if name == "" { product } else { product ?? name })
+    }
+  }
+
+  if ecosystem in ["cargo", "pypi", "npm"] {
+    let key = package_key(name)
+    let empty: Set[Str] = set.empty()
+    let registry = providers.packages.get(f"{ecosystem}/{key}") ?? empty
+    var producers = registry.remove(consumer)
+    if ecosystem == "pypi" and "://pypi.17166969.xyz/" in (query.get("download_url") ?? "") {
+      let wheel = providers.packages.get(f"stuff-wheel/{key}") ?? empty
+      producers = set.from([@producers.to_list(), @wheel.remove(consumer).to_list()])
+    }
+
+    let names = producers.to_list()
+    return {repo: names[0], product: name, warning: null} when names.len() == 1
+    if names.len() > 1 {
+      return {
+        repo: null,
+        product: null,
+        warning: f"{ecosystem} package {name} has several producers: {names.join(", ")}",
+      }
+    }
+  }
+
+  {repo: null, product: null, warning: null}
+}
+
+pure consumer_node(repo: Str, source: Str, components: List[manifest.Component]) -> Str {
+  var best = repo
+  var length = 0
+  for component in components {
+    if component.repository == repo {
+      for prefix in component.paths {
+        let exact = if prefix.ends_with("/") { prefix[..prefix.count_chars() - 1] } else { prefix }
+        if (source == exact or source.starts_with(prefix)) and prefix.count_chars() > length {
+          best = node(component)
+          length = prefix.count_chars()
+        }
+      }
+    }
+  }
+
+  best
+}
+
+pure observed(repo: Captured, providers: Providers, policy: manifest.Manifest) -> Result[Observed] {
+  let empty: values.Object = {}
+  var edges: List[graph.Edge] = []
+  var warnings = []
+  var upstream: List[values.Object] = []
+  var substitutes: Map[Str, values.Object] = {}
+  var lookup: Map[Str, Str] = {}
+  for row in repo.edges {
+    guard let item = repo.instances.get(values.text(row, "to") ?? "") else { continue }
+    let context = split_fields(values.text(item, "context") ?? "", ";")
+    let role = context.get("role") ?? ""
+    continue when role == "reference"
+    let purl = values.text(item, "purl") ?? ""
+    let query = qualifiers(purl)?
+    let component = repo.components.get(values.text(item, "component") ?? "") ?? empty
+    let evidence = values.rows(row, "evidence")?
+    let first = if evidence.is_empty() { empty } else { evidence[0] }
+    let source = values.text(first, "path") ?? ""
+    let location = values.text(first, "locator") ?? ""
+    let found = provider(providers, repo.repo, item, component, context, query, purl)
+    let warning = found.warning
+    if warning != null {
+      warnings = [@warnings, f"warning: {repo.repo}:{source}: {warning}"]
+    }
+
+    let provider_repo = found.repo
+    if provider_repo == null {
+      if role in ["source", "bootstrap-oracle"] and ! component.is_empty() {
+        let item_name = values.text(component, "name") ?? ""
+        let upstream_row: values.Object = {
+          repository: repo.repo,
+          name: item_name,
+          version: values.text(item, "version"),
+          url: query.get("download_url") ?? purl,
+          role,
+          path: source,
+        }
+        upstream = [@upstream, upstream_row]
+      } else if (values.text(component, "ecosystem") ?? "") in ["apk", "system", "github"] {
+        let name = values.text(component, "name") ?? ""
+        if ! (name in lookup) {
+          let matches = [entry.key for entry in providers.substitutes if substitute_rules(entry.value, name)?]
+          lookup = lookup.set(name, if matches.len() == 1 { matches[0] } else { "" })
+        }
+
+        let producer = lookup.get(name)?
+        if producer != "" and producer != repo.repo {
+          let match_row: values.Object = {consumer: repo.repo, name, producer}
+          substitutes = substitutes.set(repo.repo + "\0" + name, match_row)
+        }
+      }
+
+      continue
+    }
+
+    let product = found.product
+    var producer = provider_repo
+    if product != null {
+      let owner = providers.products.get(product) ?? providers.images.get(product) ?? ""
+      if owner.split("#")[0] == provider_repo and owner != "" {
+        producer = owner
+      }
+    }
+
+    let consumer = consumer_node(repo.repo, source, policy.components)
+    continue when consumer == producer
+    let scope = values.text(row, "scope") ?? ""
+    let kind = if role == "bootstrap-oracle" {
+      "bootstrap"
+    } else if scope in ["test", "dev"] {
+      "test"
+    } else if scope in ["runtime", "peer"] {
+      "runtime"
+    } else {
+      "build"
+    }
+    let digests = set.from(
+      [
+        if value.starts_with("sha256:") { value[7..] } else { value }
+        for entry in query
+        for value in [entry.value]
+        if entry.key in ["checksum", "digest"]
+      ],
+    )
+      .to_list()
+    let condition = values.text(row, "condition")
+    let clauses = if condition == null { [] } else { [condition] }
+    let locator_fields = location.split(".assets.")
+    let locator = if "target" in context and locator_fields.len() > 1 {
+      locator_fields[..locator_fields.len() - 1].join(".assets.")
+    } else {
+      location
+    }
+    edges = [
+      @edges,
+      {
+        provider: producer,
+        consumer,
+        kind,
+        status: "observed",
+        product,
+        path: source,
+        locator,
+        resolved: values.text(item, "version"),
+        revision: values.text(item, "commit"),
+        digests,
+        conditions: clauses,
+        reason: null,
+      },
+    ]
+  }
+
+  Ok({edges, warnings, upstream, substitutes})
+}
+
+pure upstream_key(item: values.Object) -> Str {
+  [values.text(item, key) ?? "" for key in ["repository", "path", "name", "url"]].join("\0")
+}
+
+pure edge_key(edge: graph.Edge) -> Str {
+  [edge.provider, edge.consumer, edge.kind, edge.product ?? "", edge.path].join("\0")
+}
+
+pure merge(left: graph.Edge, right: graph.Edge) -> graph.Edge {
+  {
+    provider: left.provider,
+    consumer: left.consumer,
+    kind: left.kind,
+    status: left.status,
+    product: left.product,
+    path: left.path,
+    locator: set.from(left.locator.split(", ") + right.locator.split(", ")).to_list().join(", "),
+    resolved: left.resolved,
+    revision: left.revision,
+    reason: left.reason,
+    digests: set.from(left.digests + right.digests).to_list(),
+    conditions: set.from(left.conditions + right.conditions).to_list(),
+  }
+}
+
+proc capture(file: Path, repo: Str, tags: List[Str]) -> Result[Captured] {
+  let document = codec.read("json", file)?.require(values.Object)?
+  let components = {
+    [values.field(entry, "purl").require(Str)?]: entry
+    for entry in values.rows(document, "components")?
+  }
+  let instances = {[values.field(entry, "id").require(Str)?]: entry for entry in values.rows(document, "instances")?}
+  let blobs = {
+    [values.field(entry, "path").require(Str)?]: values.field(entry, "blob").require(Str)?
+    for entry in values.rows(document, "inputs")?
+  }
+  Ok({
+    repo,
+    tags,
+    components,
+    instances,
+    blobs,
+    edges: values.rows(document, "edges")?,
+    issues: values.rows(document, "issues")?,
+  })
+}
+
+pure coverage(
+  name: Str,
+  state: Str,
+  tags: List[Str],
+  held: Set[Str],
+  policy: values.Object,
+  issues: List[values.Object],
+) -> graph.Coverage {
+  let fork = if "fork" in tags and ! ("tracking" in policy) { "; fork without a tracking policy" } else { "" }
+  if "IGNORE" in tags {
+    return {repository: name, state: "excluded", detail: "catalog IGNORE tag", blocks_ordering: false}
+  }
+
+  if name in held {
+    return {repository: name, state: "held", detail: "whole-repository hold in the manifest", blocks_ordering: false}
+  }
+
+  if state == "" {
+    return {
+      repository: name,
+      state: "missing",
+      detail: "no inventory record; run repomod deps snapshot",
+      blocks_ordering: true,
+    }
+  }
+
+  if state == "unavailable" {
+    return {repository: name, state, detail: "checkout unavailable to the inventory", blocks_ordering: true}
+  }
+
+  if state == "failed" {
+    let errors = [
+      issue
+      for issue in issues
+      if (values.text(issue, "kind") ?? "") in [
+        "checkout_missing",
+        "origin_mismatch",
+        "default_ref_missing",
+        "git_failure",
+        "parse_error",
+        "lock_mismatch",
+      ]
+    ]
+    var detail = "failed"
+    if ! errors.is_empty() {
+      let location = values.text(errors[0], "path") ?? ""
+      let kind = values.text(errors[0], "kind") ?? ""
+      detail = f"{errors.len()} extraction errors, first: {location}: {kind}"
+    }
+
+    return {repository: name, state, detail: detail + fork, blocks_ordering: true}
+  }
+
+  if state == "partial" {
+    return {repository: name, state, detail: "covered with recorded extraction gaps" + fork, blocks_ordering: false}
+  }
+
+  {repository: name, state: "covered", detail: "complete" + fork, blocks_ordering: false}
+}
+
+proc policy_fingerprint(files: List[Path]) -> Result[Str] {
+  let zero = bytes.from_text("\0")
+  var parts = []
+  for file in files {
+    let contents = if file.exists() { file.read_bytes()? } else { bytes.from_text("<absent>") }
+    parts = [@parts, bytes.from_text(file.name()), zero, contents, zero]
+  }
+
+  Ok(hash.sha256(bytes.concat(parts)).hex())
+}
+
+pure require_node(nodes: Map[Str, Str], name: Str) -> Result[Unit] {
+  guard name in nodes else {
+    let fields = name.split("#")
+    fail f"{fields[0]} is not a catalogued repository" unless fields[0] in nodes
+    fail f"{fields[0]} has no component '{fields[1]}'"
+  }
+  Ok()
+}
+
+pure declared(policy: manifest.Manifest, nodes: Map[Str, Str]) -> Result[List[graph.Edge]] {
+  var edges: List[graph.Edge] = []
+  for row in policy.edges {
+    let producer = values.field(row, "provider").require(Str)?
+    let consumer = values.field(row, "consumer").require(Str)?
+    require_node(nodes, producer)
+    require_node(nodes, consumer)
+    fail "provider and consumer are the same node" when producer == consumer
+    let evidence = values.table(row, "evidence")?
+    let contains = values.field(evidence, "contains").require(Str)?
+    edges = [
+      @edges,
+      {
+        provider: producer,
+        consumer,
+        kind: values.field(row, "kind").require(Str)?,
+        status: "declared",
+        product: values.text(row, "product"),
+        path: values.field(evidence, "path").require(Str)?,
+        locator: f"contains '{contains}'",
+        resolved: null,
+        revision: null,
+        digests: [],
+        conditions: [],
+        reason: values.text(row, "reason"),
+      },
+    ]
+  }
+
+  for entry in policy.repositories {
+    require_node(nodes, entry.key)
+    for index, canary in values.rows(entry.value.require()?, "canaries")? {
+      let consumer = values.field(canary, "consumer").require(Str)?
+      require_node(nodes, consumer)
+      fail "a producer cannot be its own canary" when nodes.get(consumer)? == entry.key
+      let empty: List[Str] = []
+      let platforms = (canary.get("platforms") ?? empty).require(List[Str])?
+      edges = [
+        @edges,
+        {
+          provider: entry.key,
+          consumer,
+          kind: "canary",
+          status: "declared",
+          product: null,
+          path: policy.name,
+          locator: f"repos.{entry.key}.canaries[{index}]",
+          resolved: null,
+          revision: null,
+          conditions: [f"target == {platform}" for platform in platforms],
+          digests: [],
+          reason: values.text(canary, "reason"),
+        },
+      ]
+    }
+  }
+
+  Ok(edges)
+}
+
+pure apply_overrides(
+  policy: manifest.Manifest,
+  nodes: Map[Str, Str],
+  captures: List[Captured],
+  observed_edges: Map[Str, graph.Edge],
+) -> Result[Map[Str, graph.Edge]] {
+  let inputs = {item.repo: item.blobs for item in captures}
+  var edges = observed_edges
+  for index, override in policy.overrides {
+    let consumer = values.field(override, "consumer").require(Str)?
+    let producer = values.field(override, "provider").require(Str)?
+    require_node(nodes, consumer)
+    require_node(nodes, producer)
+    let source = values.field(override, "path").require(Str)?
+    let expected = values.field(override, "input_blob").require(Str)?
+    let empty: Map[Str, Str] = {}
+    let blob = (inputs.get(consumer) ?? empty).get(source) ?? "absent"
+    fail f"overrides[{index}]: stale: {source} in {consumer} is now blob {blob}, not {expected}; recheck the relationship and update or remove the override" when blob != expected
+    let keys = [
+      item.key
+      for item in edges
+      if item.value.path == source
+        and item.value.consumer.split("#")[0] == consumer and item.value.provider.split("#")[0] == producer
+    ]
+    fail f"overrides[{index}]: stale: no observed edge from {producer} to {consumer} at {source}" when keys.is_empty()
+    for key in keys {
+      edges = edges.remove(key)
+    }
+  }
+
+  Ok(edges)
+}
+
+proc committed_text(root: Str, personal_owner: Str, repository: Str, commit: Str, source: Str) -> Result[Str?] {
+  let fields = repository.split("/")
+  let folder = if fields[0].lower() == personal_owner.lower() {
+    fields[1]
+  } else {
+    let owner_dir = fp"{root}/{fields[0]}"
+    return Ok(null) when owner_dir.is_symlink()
+    repository
+  }
+  let checkout = fp"{root}/{folder}"
+  return Ok(null) when ! checkout.exists() or checkout.is_symlink()
+  let marker = fp"{checkout}/.git"
+  return Ok(null) when ! marker.exists() or marker.is_symlink()
+  let blob = f"{commit}:{source}"
+  let captured = run.capture --text --timeout=5s GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0 git -C $checkout cat-file \
+    blob $blob
+  Ok(if captured.status.ok { captured.stdout } else { null })
+}
+
+## Read a local catalog, inventory, and upgrade policy into the planning graph.
+export proc load(
+  catalog: Path,
+  index_root: Path,
+  manifest_file: Path,
+  policy: manifest.Manifest,
+) [fs, process, env, error] -> Result[graph.Graph, Error] {
+  let root = codec.read("toml", catalog)?.require(values.Object)?
+  let archived = values.table(root, "archived")?
+  let owners = values.table(root, "repos")?
+  var repo_tags: Map[Str, List[Str]] = {}
+  for owner in owners {
+    for item in owner.value.require(values.Object)? {
+      let name = f"{owner.key}/{item.key}"
+      let tags = item.value.require(List[Str])?
+      if ! tags.is_empty() and ("IGNORE" in tags or ! (name in archived)) {
+        repo_tags = repo_tags.set(name, tags)
+      }
+    }
+  }
+
+  let canonical = {[name.lower()]: name for name in repo_tags.keys()}
+  var repositories = {name: name for name in repo_tags.keys()}
+  for component in policy.components {
+    require_node(repositories, component.repository)
+    repositories = repositories.set(node(component), component.repository)
+  }
+
+  let index = codec.read("json", fp"{index_root}/index.json")?.require(values.Object)?
+  fail "cannot read dependency inventory index" unless values.field(index, "schema") is 1
+  let entries = values.table(index, "repositories")?
+  let held = set.from([hold.repository for hold in policy.holds if hold.input == null])
+  var captures: List[Captured] = []
+  var coverage_rows: Map[Str, graph.Coverage] = {}
+  for entry in repo_tags {
+    let name = entry.key
+    let record = values.table(entries, name)?
+    let repo_policy = values.table(policy.repositories, name)?
+    let state = values.text(record, "state") ?? ""
+    let empty_issues: List[values.Object] = []
+    var issues = empty_issues
+    if name in entries {
+      let captured = capture(fp"{index_root}/repos/{name}.json", name, entry.value)?
+      captures = [@captures, captured]
+      issues = captured.issues
+    }
+
+    coverage_rows = coverage_rows.set(name, coverage(name, state, entry.value, held, repo_policy, issues))
+  }
+
+  let parent = catalog.parent()
+  let tools = codec.read("toml", fp"{parent}/policy/owned-tools.toml")?.require(values.Object)?
+  let owned_names = values.field(tools, "owners").require(List[Str])?
+  let substitute_file = fp"{parent}/policy/owned-substitutes.toml"
+  var substitutes_policy: Map[Str, values.Object] = {}
+  if substitute_file.exists() {
+    let data = codec.read("toml", substitute_file)?.require(values.Object)?
+    substitutes_policy = {entry.key: entry.value.require(values.Object)? for entry in values.table(data, "producers")?}
+  }
+
+  let products = {
+    product: node(component)
+    for component in policy.components
+    for product in component.products
+  }
+  let images = {
+    image: node(component)
+    for component in policy.components
+    for image in component.images
+  }
+  let providers: Providers = Providers(
+    canonical:,
+    owners: set.from([owner.lower() for owner in owned_names]),
+    packages: registry_providers(captures)?,
+    products:,
+    images:,
+    substitutes: substitutes_policy,
+  )
+  var edges: Map[Str, graph.Edge] = {}
+  var unresolved: Set[Str] = set.empty()
+  var upstream: List[values.Object] = []
+  var substitutes: Map[Str, values.Object] = {}
+  for captured in captures {
+    let result = observed(captured, providers, policy)?
+    unresolved = set.from([@unresolved.to_list(), @result.warnings])
+    upstream = [@upstream, @result.upstream]
+    for entry in result.substitutes {
+      substitutes = substitutes.set(entry.key, entry.value)
+    }
+
+    for edge in result.edges {
+      let key = edge_key(edge)
+      let combined = if let Ok(previous) = edges.get(key) { merge(previous, edge) } else { edge }
+      edges = edges.set(key, combined)
+    }
+  }
+
+  edges = apply_overrides(policy, repositories, captures, edges)?
+  for bootstrap in policy.bootstraps {
+    for member in bootstrap.nodes {
+      require_node(repositories, member)
+    }
+  }
+
+  for hold in policy.holds {
+    require_node(repositories, hold.repository)
+  }
+
+  for rollout in policy.rollouts {
+    for member in rollout.order {
+      require_node(repositories, member)
+    }
+  }
+
+  var diagnostics: List[graph.Diagnostic] = []
+  let workspace = values.table(root, "workspace")?
+  var checkout_root = e"REPOMOD_ROOT" ?? values.text(workspace, "root") ?? ""
+  if checkout_root.starts_with("~/") {
+    checkout_root = (e"HOME" ?? "") + checkout_root[1..]
+  }
+
+  let personal = values.text(workspace, "personal_owner") ?? ""
+  var declared_index = 0
+  for edge in declared(policy, repositories)? {
+    if edge.kind != "canary" {
+      let consumer_repo = repositories.get(edge.consumer)?
+      let source = edge.path
+      let where = f"edges[{declared_index}]"
+      let contains = values.field(values.table(policy.edges[declared_index], "evidence")?, "contains").require(Str)?
+      let commit = values.text(values.table(entries, consumer_repo)?, "commit")
+      var content = null
+      if commit != null and checkout_root.starts_with("/") {
+        content = committed_text(checkout_root, personal, consumer_repo, commit, source)?
+      }
+
+      if content == null {
+        diagnostics = [
+          @diagnostics,
+          {
+            level: "warning",
+            where,
+            message: f"unverified: cannot read {source} from {consumer_repo}'s inventoried commit",
+          },
+        ]
+      } else if ! (contains in content) {
+        diagnostics = [
+          @diagnostics,
+          {level: "error", where, message: f"stale: {consumer_repo}:{source} no longer contains '{contains}'"},
+        ]
+        declared_index = declared_index + 1
+        continue
+      }
+
+      if ! [item for item in edges if item.value.provider == edge.provider and item.value.consumer == edge.consumer and item.value.kind == edge.kind and item.value.status == "observed"].is_empty() {
+        diagnostics = [
+          @diagnostics,
+          {
+            level: "warning",
+            where,
+            message: "redundant: the inventory already observes this relationship; remove the declaration",
+          },
+        ]
+      }
+
+      declared_index = declared_index + 1
+    }
+
+    edges = edges.set(edge_key(edge), edge)
+  }
+
+  let captured_by_repo = {item.repo: item for item in captures}
+  let producers = values.table(tools, "producers")?
+  for entry in policy.repositories {
+    let repo = entry.key
+    let tracking = values.table(entry.value.require()?, "tracking")?
+    let upstream_repo = values.text(tracking, "upstream")
+    let owned_upstream = values.text(values.table(producers, repo)?, "upstream")
+    if upstream_repo != null and owned_upstream != null and upstream_repo.lower() != owned_upstream.lower() {
+      diagnostics = [
+        @diagnostics,
+        {
+          level: "error",
+          where: f"repos.{repo}.tracking.upstream",
+          message: f"{upstream_repo} contradicts fleet/policy/owned-tools.toml upstream {owned_upstream}",
+        },
+      ]
+    }
+
+    let lock = values.text(tracking, "lock")
+    continue when lock == null
+    if let Ok(captured) = captured_by_repo.get(repo) {
+      guard lock in captured.blobs else {
+        diagnostics = [
+          @diagnostics,
+          {
+            level: "error",
+            where: f"repos.{repo}.tracking.lock",
+            message: f"{lock} is not a dependency input of {repo}",
+          },
+        ]
+        continue
+      }
+    }
+
+    let input_name = values.text(tracking, "input")
+    let commit = values.text(values.table(entries, repo)?, "commit")
+    continue when input_name == null or commit == null
+    var contents = null
+    if checkout_root.starts_with("/") {
+      contents = committed_text(checkout_root, personal, repo, commit, lock)?
+    }
+
+    let where = f"repos.{repo}.tracking.input"
+    if contents == null {
+      diagnostics = [@diagnostics, {level: "warning", where, message: f"unverified: cannot read {lock} from {repo}"}]
+    } else {
+      var lock_inputs: List[values.Object] = []
+      if let Ok(document) = codec.decode("json", contents) {
+        if let Ok(lock_data) = document.require(values.Object) {
+          if let Ok(rows) = values.rows(lock_data, "inputs") {
+            lock_inputs = rows
+          }
+        }
+      }
+
+      if ! (input_name in [values.text(row, "name") ?? "" for row in lock_inputs]) {
+        diagnostics = [@diagnostics, {level: "error", where, message: f"{lock} has no input named '{input_name}'"}]
+      }
+    }
+  }
+
+  let names = [
+    "owned-tools.toml",
+    "tools-lock.toml",
+    "buildlib.toml",
+    "owned-tools-image.toml",
+    "owned-substitutes.toml",
+  ]
+  let inventory_hashes = {entry.key: values.field(entry.value.require()?, "inputs_fingerprint") for entry in entries}
+  let fingerprints: Map[Str, Str] = {
+    inventory: values.fingerprint(inventory_hashes)?,
+    policy: policy_fingerprint([manifest_file, catalog, @[fp"{parent}/policy/{file}" for file in names]])?,
+  }
+  Ok({
+    repositories,
+    boundary: set.from([entry.key for entry in repo_tags if "IGNORE" in entry.value]),
+    edges: [entry.value for entry in edges],
+    coverage: coverage_rows,
+    unresolved: unresolved.to_list(),
+    fingerprints,
+    diagnostics,
+    upstream: sorted_upstream(upstream),
+    substitutions: [entry.value for entry in substitutes],
+  })
+}
+
+pure sorted_upstream(items: List[values.Object]) -> List[values.Object] {
+  items |> sort-by(upstream_key) |> collect()
+}
