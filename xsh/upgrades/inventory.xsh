@@ -650,13 +650,13 @@ proc committed_text(root: Str, personal_owner: Str, repository: Str, commit: Str
     fields[1]
   } else {
     let owner_dir = fp"{root}/{fields[0]}"
-    return Ok(null) when owner_dir.is_symlink()
+    return Ok(null) when ! (owner_dir.exists() ?? false) or (owner_dir.is_symlink() ?? true)
     repository
   }
   let checkout = fp"{root}/{folder}"
-  return Ok(null) when ! checkout.exists() or checkout.is_symlink()
+  return Ok(null) when ! (checkout.exists() ?? false) or (checkout.is_symlink() ?? true)
   let marker = fp"{checkout}/.git"
-  return Ok(null) when ! marker.exists() or marker.is_symlink()
+  return Ok(null) when ! (marker.exists() ?? false) or (marker.is_symlink() ?? true)
   let blob = f"{commit}:{source}"
   let captured = run.capture --text --timeout=5s GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0 git -C $checkout cat-file \
     blob $blob
