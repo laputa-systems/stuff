@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 import argparse
+import datetime
+import os
+import shutil
+import subprocess
 import sys
+import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 from typing import override
 
+from repomod import paths
 from repomod.catalog import CatalogError
 from repomod.cmd.ci import _ci
 from repomod.cmd.ci import register as register_ci
@@ -30,6 +36,10 @@ from repomod.cmd.upgrades import register as register_upgrades
 from repomod.git import GitError
 from repomod.github import RELEASE_STALE_COMMITS, GitHubError
 from repomod.policy import PolicyError
+from repomod.upgrades.manifest import default_path as upgrades_manifest_path
+
+_NATIVE_RULES = frozenset({"repo-integrity", "repo-template"})
+_UPGRADE_OPERATIONS = frozenset({"validate", "graph", "plan", "explain", "baseline", "check"})
 
 OWNED_TOOL_FOOTER = """\
 Maintained by Joshua Li: https://github.com/laputa-systems/stuff
@@ -138,6 +148,9 @@ def _parser() -> argparse.ArgumentParser:
         help="sync selected checkouts, repair policy violations, and open pull requests",
     )
     _filters(fix)
+    fix.add_argument("--dry-run", action="store_true", help="check native fix selection without modifying checkouts")
+    fix.add_argument("--owner", action="append", default=[], help="select a repository owner (native dry-run only)")
+    fix.add_argument("repos", nargs="*", metavar="REPO", help="select repositories (native dry-run only)")
     fix.add_argument(
         "--rule",
         action="append",
@@ -235,6 +248,12 @@ def _parser() -> argparse.ArgumentParser:
         ),
     )
     _filters(release)
+    release.add_argument(
+        "--dry-run", action="store_true", help="check selected repositories without dispatching releases",
+    )
+    release.add_argument("--json", action="store_true", help="write structured dry-run output to stdout")
+    release.add_argument("--owner", action="append", default=[], help="select a repository owner (dry-run only)")
+    release.add_argument("repos", nargs="*", metavar="REPO", help="select repositories (dry-run only)")
     release.add_argument(
         "--propagate",
         action="store_true",
@@ -526,6 +545,141 @@ def _checkout_option(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _has_hold_date(file: Path) -> bool:
+    try:
+        with file.open("rb") as stream:
+            holds = tomllib.load(stream).get("holds")
+    except (OSError, ValueError):
+        return False
+    return isinstance(holds, list) and any(
+        isinstance(hold, dict) and isinstance(hold.get("expires"), datetime.date) for hold in holds
+    )
+
+
+def _native_module(args: argparse.Namespace) -> str | None:
+    match args.command:
+        case "upgrades":
+            if args.operation in _UPGRADE_OPERATIONS and (
+                args.operation == "baseline" or not _has_hold_date(args.manifest or upgrades_manifest_path())
+            ):
+                return "upgrades"
+        case "status":
+            if args.offline and args.json and not (args.checkout or args.refresh or args.details):
+                return "repomod"
+        case "tools":
+            if args.operation == "substitute" or (args.operation == "which" and args.json):
+                return "repomod"
+        case "pins":
+            if args.operation == "refresh" and args.only == "python":
+                return "repomod"
+        case "sync":
+            if args.dry_run:
+                return "repomod"
+        case "lint":
+            if not args.checkout and args.rule and _NATIVE_RULES.issuperset(args.rule):
+                return "repomod"
+        case "deps":
+            if args.operation in {"diff", "why"}:
+                return "repomod"
+        case "fix":
+            if (
+                args.rule and _NATIVE_RULES.issuperset(args.rule)
+                and not (args.no_mirror or args.no_auto_merge) and args.max_pull_requests == PULL_REQUEST_CAP
+                and (args.dry_run or not (args.owner or args.repos))
+            ):
+                return "repomod"
+        case "release":
+            if (
+                args.dry_run and (args.repo or args.tag or args.owner or args.repos)
+                and not (args.propagate or args.consumer or args.no_mirror or args.no_auto_merge)
+                and args.workers == 4
+            ):
+                return "repomod"
+    return None
+
+
+def _native_arguments(args: argparse.Namespace, module: str) -> list[str]:
+    values = vars(args).copy()
+    command = values.pop("command")
+    operation = values.pop("operation", None)
+    arguments: list[str] = [command] if module == "repomod" else []
+    if operation is not None:
+        arguments.append(operation)
+    positional = values.pop("repos", [])
+    for key in ("command_name", "name", "package"):
+        if key in values:
+            positional.append(values.pop(key))
+    for key in ("no_mirror", "no_auto_merge", "max_pull_requests", "propagate", "consumer"):
+        values.pop(key, None)
+    if command == "release":
+        del values["workers"]
+    if command == "deps":
+        values["root"] = paths.ROOT
+    if command == "upgrades" and operation != "baseline":
+        values["manifest"] = values["manifest"] or upgrades_manifest_path()
+        values["inventory"] = paths.INVENTORY
+
+    for key, value in values.items():
+        flag = "--" + {"from_rev": "from", "to_rev": "to"}.get(key, key.replace("_", "-"))
+        if value is True:
+            arguments.append(flag)
+        elif value is not None and value is not False:
+            items = value if isinstance(value, list) else [value]
+            arguments.extend(f"{flag}={item}" for item in items)
+    if positional:
+        arguments.extend(["--", *positional])
+    return arguments
+
+
+def _run_xsh(args: argparse.Namespace, module: str) -> int:
+    executable = shutil.which("xsh")
+    if executable is None:
+        print(
+            "repomod: xsh is required on PATH for this command; set REPOMOD_ENGINE=python to roll back",
+            file=sys.stderr,
+        )
+        return 1
+    script = paths.ROOT / "xsh" / module / "cli.xsh"
+    try:
+        result = subprocess.run(
+            [executable, script, *_native_arguments(args, module)],
+            env={**os.environ, "REPOMOD_CATALOG": str(paths.CATALOG)},
+            check=False,
+        )
+    except OSError as error:
+        print(f"repomod: cannot start xsh: {error}", file=sys.stderr)
+        return 1
+    return result.returncode if result.returncode >= 0 else 128 - result.returncode
+
+
+def _python_main(args: argparse.Namespace) -> int:
+    if args.command in {"fix", "release"} and (
+        args.dry_run or args.owner or args.repos or (args.command == "release" and args.json)
+    ):
+        raise ValueError(f"{args.command}: these options require a supported native dry-run invocation")
+    dispatch = {
+        "status": _status,
+        "lint": _lint,
+        "fix": _fix,
+        "sync": _sync,
+        "pins": _pins,
+        "musl": _musl,
+        "push": _push,
+        "merge": _merge,
+        "release": _release,
+        "gc": _gc,
+        "clean": _clean,
+        "discover": _discover,
+        "deps": _deps,
+        "loc": _loc,
+        "tools": _tools,
+        "topics": _topics,
+        "upgrades": _upgrades,
+        "ci": _ci,
+    }
+    return dispatch[args.command](args)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = list(sys.argv[1:] if argv is None else argv)
     parser = _parser()
@@ -534,27 +688,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     args = parser.parse_args(arguments)
     try:
-        dispatch = {
-            "status": _status,
-            "lint": _lint,
-            "fix": _fix,
-            "sync": _sync,
-            "pins": _pins,
-            "musl": _musl,
-            "push": _push,
-            "merge": _merge,
-            "release": _release,
-            "gc": _gc,
-            "clean": _clean,
-            "discover": _discover,
-            "deps": _deps,
-            "loc": _loc,
-            "tools": _tools,
-            "topics": _topics,
-            "upgrades": _upgrades,
-            "ci": _ci,
-        }
-        return dispatch[args.command](args)
+        if argv is None:
+            engine = os.environ.get("REPOMOD_ENGINE")
+            if engine not in (None, "python", "xsh"):
+                raise ValueError("REPOMOD_ENGINE must be python or xsh")
+            if engine != "python" and (module := _native_module(args)) is not None:
+                return _run_xsh(args, module)
+        return _python_main(args)
     except (CatalogError, PolicyError, GitError, GitHubError, OSError, ValueError) as error:
         print(f"repomod: {error}", file=sys.stderr)
         return 2

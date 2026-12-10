@@ -2,13 +2,15 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
-from repomod import paths
+from repomod import cli, paths
 from repomod.catalog import load_catalog
 from repomod.dependencies.graph import load_inventory
 from repomod.upgrades import baseline, evidence
@@ -34,12 +36,52 @@ def run_xsh(xsh: str, args: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run([xsh, CLI, *args], cwd=paths.ROOT, capture_output=True, text=True, timeout=60, check=False)
 
 
+@pytest.mark.parametrize("command", [
+    "validate --json", "graph --json", "plan --json", "explain --producer acme/a --consumer acme/b",
+    "baseline --status status.json", "check --plan plan.json --evidence result.json",
+])
+def test_installed_upgrades_dispatch(
+    command: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str],
+) -> None:
+    launcher = tmp_path / "xsh"
+    launcher.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit 7\n')
+    launcher.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
+    monkeypatch.setattr(sys, "argv", ["repomod", "upgrades", *command.split()])
+    monkeypatch.setattr(cli, "_upgrades", lambda _: 42)
+    assert cli.main() == 7
+    arguments = capfd.readouterr().out.splitlines()
+    assert arguments[:2] == [str(CLI), command.split()[0]]
+    if command.startswith("baseline"):
+        assert arguments[2:] == ["--status=status.json"]
+    else:
+        assert f"--manifest={paths.FLEET / 'upgrades.toml'}" in arguments
+        assert f"--inventory={paths.INVENTORY}" in arguments
+    monkeypatch.setenv("REPOMOD_ENGINE", "python")
+    assert cli.main() == 42
+    assert capfd.readouterr().out == ""
+
+
+def test_upgrades_with_toml_hold_dates_stay_python_owned(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    manifest = tmp_path / "dated.toml"
+    manifest.write_text("[[holds]]\nexpires = 2027-01-31\n")
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setenv("REPOMOD_ENGINE", "xsh")
+    monkeypatch.setattr(sys, "argv", ["repomod", "upgrades", "validate", "--manifest", str(manifest)])
+    monkeypatch.setattr(cli, "_upgrades", lambda _: 42)
+    assert cli.main() == 42
+    assert capsys.readouterr().err == ""
+
+
 @pytest.mark.parametrize("operation", ["plan", "validate", "graph"])
 def test_production_commands(xsh: str, operation: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("REPOMOD_ROOT", str(tmp_path))
     expected = subprocess.run(
         ["repomod", "upgrades", operation, "--json"], cwd=paths.ROOT, capture_output=True,
-        text=True, timeout=60, check=True,
+        env={**os.environ, "REPOMOD_ENGINE": "python"}, text=True, timeout=60, check=True,
     )
     actual = run_xsh(xsh, [operation, "--json", "--catalog", str(paths.CATALOG)])
     assert actual.returncode == 0, actual.stderr
@@ -51,7 +93,7 @@ def test_missing_manifest(xsh: str, tmp_path: Path) -> None:
     args = ["validate", "--json", "--manifest", str(missing)]
     expected = subprocess.run(
         ["repomod", "upgrades", *args], cwd=paths.ROOT, capture_output=True,
-        text=True, timeout=60, check=False,
+        env={**os.environ, "REPOMOD_ENGINE": "python"}, text=True, timeout=60, check=False,
     )
     actual = run_xsh(xsh, args)
     assert actual.returncode == expected.returncode == 1

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -16,7 +17,7 @@ from typing import override
 import pytest
 from git_helpers import git, make_remote
 
-from repomod import paths
+from repomod import cli, paths
 from repomod.catalog import load_catalog
 from repomod.cmd import deps as deps_cmd
 from repomod.cmd import pins
@@ -37,8 +38,12 @@ def xsh() -> str:
     return executable
 
 
-def run(command: list[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(command, cwd=paths.ROOT, capture_output=True, text=True, timeout=30, check=False)
+def run(command: list[str], *, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(command, cwd=paths.ROOT, env=env, capture_output=True, text=True, timeout=30, check=False)
+
+
+def run_python(args: list[str], *, executable: str = "repomod") -> subprocess.CompletedProcess[str]:
+    return run([executable, *args], env={**os.environ, "REPOMOD_ENGINE": "python"})
 
 
 def run_oracle(catalog: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
@@ -47,9 +52,122 @@ def run_oracle(catalog: Path, args: list[str]) -> subprocess.CompletedProcess[st
         "import sys; from pathlib import Path; from repomod import paths, cli, ghapi, github\n"
         "paths.CATALOG = Path(sys.argv.pop(1))\n"
         "with github.request_client(ghapi.Client(ghapi.HttpTransport.from_environment())):\n"
-        "    raise SystemExit(cli.main())",
+        "    raise SystemExit(cli.main(sys.argv[1:]))",
         str(catalog), *args,
     ])
+
+
+@pytest.mark.parametrize(("command", "native"), [
+    ("status --offline --json --repo acme/tool", True),
+    ("status --json", False),
+    ("status --offline", False),
+    ("status --offline --json --checkout /tmp --repo acme/tool", False),
+    ("tools substitute ninja-build", True),
+    ("tools which ninja --json", True),
+    ("tools which ninja", False),
+    ("tools coverage --json", False),
+    ("pins refresh --check --only python", True),
+    ("pins refresh --only actions", False),
+    ("pins refresh --only typescript", False),
+    ("pins refresh --only musl", False),
+    ("pins refresh --check", False),
+    ("sync --dry-run", True),
+    ("sync", False),
+    ("lint --rule repo-template --rule repo-integrity --json", True),
+    ("lint --rule repo-template --rule owned-tool-support", False),
+    ("lint --rule repo-template --checkout /tmp --repo acme/tool", False),
+    ("lint", False),
+    ("deps diff", True),
+    ("deps why sample", True),
+    ("deps check", False),
+    ("deps report", False),
+    ("deps ownership", False),
+    ("fix --dry-run --rule repo-template --owner acme acme/tool", True),
+    ("fix --rule repo-integrity --repo acme/tool", True),
+    ("fix --rule owned-tool-support", False),
+    ("fix", False),
+    ("release --dry-run --repo acme/tool --json", True),
+    ("release --repo acme/tool --propagate", False),
+    ("release", False),
+])
+def test_production_command_ownership(
+    command: str, native: bool, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    capfd: pytest.CaptureFixture[str],
+) -> None:
+    args = command.split()
+    launcher = tmp_path / "xsh"
+    launcher.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit 7\n')
+    launcher.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setenv("REPOMOD_ENGINE", "xsh")
+    monkeypatch.setattr(sys, "argv", ["repomod", *args])
+    monkeypatch.setattr(cli, "_" + args[0], lambda _: 42)
+    assert cli.main() == (7 if native else 42)
+    captured = capfd.readouterr()
+    if native:
+        assert captured.out.splitlines()[:2] == [str(CLI), args[0]]
+    else:
+        assert captured.out == ""
+    assert captured.err == ""
+
+
+@pytest.mark.parametrize("engine", [None, "xsh", "python"])
+@pytest.mark.parametrize("available", [False, True])
+def test_installed_repomod_engine(
+    engine: str | None, available: bool, tmp_path: Path, capfd: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    if engine is None:
+        monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
+    else:
+        monkeypatch.setenv("REPOMOD_ENGINE", engine)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setattr(sys, "argv", ["repomod", "tools", "substitute", "ninja-build", "--js"])
+    monkeypatch.setattr(cli, "_tools", lambda _: 42)
+    if available:
+        launcher = tmp_path / "xsh"
+        launcher.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit 7\n')
+        launcher.chmod(0o755)
+    status = cli.main()
+    captured = capfd.readouterr()
+    if engine == "python":
+        assert (status, captured.out, captured.err) == (42, "", "")
+    elif available:
+        assert status == 7
+        assert captured.out.splitlines() == [str(CLI), "tools", "substitute", "--json", "--", "ninja-build"]
+        assert captured.err == ""
+    else:
+        assert (status, captured.out) == (1, "")
+        assert "xsh is required on PATH" in captured.err
+        assert "REPOMOD_ENGINE=python" in captured.err
+
+
+@pytest.mark.parametrize("engine", ["python", "xsh"])
+@pytest.mark.parametrize("command", ["fix --dry-run --rule owned-tool-support", "release --dry-run"])
+def test_native_dry_run_never_invokes_a_python_write(
+    engine: str, command: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    args = command.split()
+    monkeypatch.setenv("REPOMOD_ENGINE", engine)
+    monkeypatch.setattr(sys, "argv", ["repomod", *args])
+    monkeypatch.setattr(cli, "_" + args[0], lambda _: pytest.fail("dry-run reached the Python write handler"))
+    assert cli.main() == 2
+    assert "require a supported native dry-run invocation" in capsys.readouterr().err
+
+
+def test_installed_repomod_runs_native_substitute(xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    marker = tmp_path / "ran-xsh"
+    launcher = tmp_path / "xsh"
+    launcher.write_text(f'#!/bin/sh\nprintf "%s\\n" "$@" > "{marker}"\nexec "{xsh}" "$@"\n')
+    launcher.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
+    args = ["tools", "substitute", "ninja-build", "--json"]
+    actual = run(["repomod", *args])
+    expected = run_python(args)
+    assert actual.returncode == expected.returncode == 0, actual.stderr
+    assert json.loads(actual.stdout) == json.loads(expected.stdout)
+    assert marker.read_text().splitlines()[:3] == [str(CLI), "tools", "substitute"]
 
 
 @contextmanager
@@ -390,7 +508,7 @@ def test_offline_status(
     monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
     monkeypatch.setenv("REPOMOD_ROOT", str(tmp_path / "workspace"))
     args = ["status", "--offline", "--repo", repo, "--json", *filters]
-    expected = run(["repomod", *args])
+    expected = run_python(args)
     actual = run([xsh, str(CLI), *args])
     assert expected.returncode == actual.returncode == 0, (expected.stderr, actual.stderr)
     assert json.loads(actual.stdout) == json.loads(expected.stdout)
@@ -401,7 +519,7 @@ def test_offline_status_missing_visibility(
 ) -> None:
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
     args = ["status", "--offline", "--repo", "laputa-systems/python-build", "--json"]
-    expected = run(["repomod", *args])
+    expected = run_python(args)
     actual = run([xsh, str(CLI), *args])
     assert actual.returncode == expected.returncode == 2
     assert actual.stdout == expected.stdout == ""
@@ -414,7 +532,7 @@ def test_offline_status_missing_visibility(
 ])
 def test_tools_lookup(xsh: str, operation: str, name: str) -> None:
     args = ["tools", operation, name, "--json"]
-    expected = run(["repomod", *args])
+    expected = run_python(args)
     actual = run([xsh, str(CLI), *args])
     assert actual.returncode == expected.returncode, actual.stderr
     assert actual.stderr == expected.stderr
@@ -424,7 +542,7 @@ def test_tools_lookup(xsh: str, operation: str, name: str) -> None:
 def test_tools_static_coverage(xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("REPOMOD_ROOT", str(tmp_path))
     args = ["tools", "coverage", "--json"]
-    expected = run(["repomod", *args])
+    expected = run_python(args)
     actual = run([xsh, str(CLI), *args])
     assert actual.returncode == expected.returncode
     assert actual.stderr == expected.stderr
@@ -437,7 +555,7 @@ def test_owned_tool_missing_checkout(xsh: str, tmp_path: Path, monkeypatch: pyte
     monkeypatch.setenv("REPOMOD_ROOT", str(tmp_path))
     monkeypatch.setenv("PATH", str(tmp_path))
     args = ["tools", "which", "agentctl", "--json"]
-    expected = run([repomod, *args])
+    expected = run_python(args, executable=repomod)
     actual = run([xsh, str(CLI), *args])
     assert actual.returncode == expected.returncode == 1
     assert json.loads(actual.stdout) == json.loads(expected.stdout)
@@ -457,7 +575,7 @@ def test_owned_tool_install_record(xsh: str, tmp_path: Path, monkeypatch: pytest
     monkeypatch.setenv("REPOMOD_ROOT", str(tmp_path / "workspace"))
     monkeypatch.setenv("PATH", str(executables))
     args = ["tools", "which", "kache", "--json"]
-    expected = run([repomod, *args])
+    expected = run_python(args, executable=repomod)
     actual = run([xsh, str(CLI), *args])
     assert actual.returncode == expected.returncode == 1
     assert json.loads(actual.stdout) == json.loads(expected.stdout)

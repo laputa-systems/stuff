@@ -138,6 +138,28 @@ engine override, a missing executable is reported before using Python.
 `fleet api` remains Python-owned regardless of the setting: apply still
 requires a compatible directory lock and comment-preserving TOML edits.
 
+The installed `repomod` command has separate ownership. These invocations
+default to XSH; all other invocations remain Python-owned, including when
+`REPOMOD_ENGINE=xsh` is set.
+
+| Command | XSH owns | Python retains |
+| --- | --- | --- |
+| `upgrades` | `validate`, `graph`, `plan`, `explain`, `baseline`, `check` | Manifests with TOML hold dates until the pinned codec supports them |
+| `status` | `--offline --json` without `--checkout`, `--refresh`, or `--details` | Live observations, text output, and other options |
+| `tools` | `substitute` and `which --json` | `coverage` and text `which` |
+| `pins` | `refresh --only python` (including `--check`) | Actions, TypeScript, and musl pins, and refresh of all groups |
+| `sync` | `--dry-run` | Writes, including catalog changes when GitHub reports a new archival |
+| `lint` | Explicit `--rule repo-integrity` and/or `--rule repo-template`, without `--checkout` | Full or mixed rulesets and checkout overrides |
+| `deps` | `diff` and `why` | Other dependency operations |
+| `fix` | Explicit selection of only `repo-integrity` and/or `repo-template` with default publication settings; neither rule has an automatic fixer | All actual repairs and publication |
+| `release` | `--dry-run` with an explicit selector and no dispatch or propagation options | Actual release dispatch, stale-release selection, and propagation |
+
+Set `REPOMOD_ENGINE=python` to roll back to Python. For XSH-owned invocations,
+an unset engine or `REPOMOD_ENGINE=xsh` requires `xsh` on PATH. A missing
+executable or an XSH error never triggers an automatic retry in Python.
+The native-only release and fix dry-run options are rejected on rollback;
+they never run the corresponding Python write command.
+
 The conformance fixture in `tests/repomod/fleet-conformance.json` freezes
 intent, observations, request and time. Port pure policy/views first,
 then deterministic planning, then collectors and adapters; delegate
