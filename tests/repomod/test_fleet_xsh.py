@@ -107,10 +107,14 @@ def test_real_catalog(xsh: str, command: str, capsys: pytest.CaptureFixture[str]
 
 
 @pytest.mark.parametrize("freshness", ["offline", "cached"])
-def test_cached_fleet_metadata(xsh: str, freshness: str) -> None:
+def test_cached_fleet_metadata(xsh: str, freshness: str, tmp_path: Path) -> None:
+    catalog = tmp_path / "catalog.toml"
+    catalog.write_text(
+        'version = 4\n[workspace]\nroot = "/tmp"\npersonal_owner = "acme"\n[repos.acme]\ntool = ["tool"]\n'
+    )
     cache = Path(os.environ["XDG_CACHE_HOME"]) / "repomod"
     cache.mkdir(parents=True)
-    name = "laputa-systems/stuff"
+    name = "acme/tool"
     fetched_at = int(time.time()) - 9
     (cache / "fleet-metadata-v1.json").write_text(json.dumps({
         "version": 1,
@@ -125,10 +129,10 @@ def test_cached_fleet_metadata(xsh: str, freshness: str) -> None:
         "freshness": freshness, "views": ["repositories"],
     }
     python_start = int(time.time())
-    expected = dispatch(paths.CATALOG, request)
+    expected = dispatch(catalog, request)
     python_end = int(time.time())
     xsh_start = int(time.time())
-    run = run_xsh(xsh, ["api"], request)
+    run = run_xsh(xsh, ["api", "--catalog", str(catalog)], request)
     xsh_end = int(time.time())
     assert run.returncode == 0, run.stderr
     actual = json.loads(run.stdout)
