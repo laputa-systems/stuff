@@ -8,7 +8,10 @@ import subprocess
 import time
 import tomllib
 from copy import deepcopy
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from typing import Any
 
 import pytest
@@ -50,9 +53,23 @@ def run_xsh(
 def assert_snapshot(actual: dict[str, Any], expected: dict[str, Any]) -> None:
     assert actual["as_of"][:10] == expected["as_of"][:10]
     assert actual["snapshot_id"].startswith("sha256:")
-    assert {k: v for k, v in actual.items() if k not in {"as_of", "snapshot_id"}} == {
-        k: v for k, v in expected.items() if k not in {"as_of", "snapshot_id"}
-    }
+    stable = []
+    for response in (actual, expected):
+        response = deepcopy(response)
+        as_of = datetime.fromisoformat(response.pop("as_of"))
+        response.pop("snapshot_id")
+        observations = sorted({at for source in response["sources"].values() for at in source["observations"]})
+        assert response.pop("observation_window") == (
+            {"oldest": observations[0], "newest": observations[-1]} if observations else None
+        )
+        for facet in ("checkout", "environment", "agent_work"):
+            if facet in response["sources"]:
+                source = response["sources"][facet]
+                for at in source["observations"]:
+                    assert 0 <= (as_of - datetime.fromisoformat(at)).total_seconds() < 5
+                source["observations"] = bool(source["observations"])
+        stable.append(response)
+    assert stable[0] == stable[1]
 
 
 @pytest.mark.parametrize("variant", ["shared", "archive-and-ordering", "empty"])
@@ -78,8 +95,6 @@ def test_real_catalog(xsh: str, command: str, capsys: pytest.CaptureFixture[str]
     flags = ["--json"]
     if command != "validate":
         flags.extend(["--freshness", "offline"])
-    if command == "show":
-        flags.extend(["--inventory", "pending"])
     assert main([command, *flags]) == 0
     expected = json.loads(capsys.readouterr().out)
     run = run_xsh(xsh, [command, *flags])
@@ -188,16 +203,137 @@ def test_desired_state_and_revision_conflict(xsh: str, tmp_path: Path) -> None:
     assert catalog.read_bytes() == before
 
 
-def test_scoped_pause_cannot_become_ready(xsh: str) -> None:
+def test_scoped_repository_pause_cannot_become_ready(xsh: str) -> None:
     fixture = json.loads(FIXTURE.read_text())
-    scoped = deepcopy(fixture["intent"]["campaigns"]["prepare"])
+    scoped = {"standing": "scoped-hold"}
     scoped["pause"] = {"reason": "waiting", "scope": "this campaign", "source": "owner", "resume": "decision"}
-    fixture["intent"]["campaigns"]["prepare"] = scoped
+    fixture["intent"].setdefault("policy", {})["acme/build"] = scoped
     run = run_xsh(xsh, [], fixture, script="conformance_driver.xsh")
     assert run.returncode == 0, run.stderr
     results = json.loads(run.stdout)["results"]
     assert results["ready"]["items"] == []
-    assert results["blockers"]["items"][0]["reasons"] == [{"code": "scope_review_required", "ref": "prepare"}]
+    assert results["blockers"]["items"][0]["reasons"] == [{"code": "scope_review_required", "ref": "acme/build"}]
+
+
+def test_active_pause_requires_explicit_resumption(xsh: str, tmp_path: Path) -> None:
+    catalog = tmp_path / "catalog.toml"
+    declaration = """
+version = 4
+[workspace]
+root = "/tmp"
+personal_owner = "acme"
+[repos.acme]
+tool = ["tool"]
+[campaigns.release]
+repositories = ["acme/tool"]
+scope = "ACME-42 release"
+objective = "release"
+plan = "docs/plan.md"
+next = "run checks"
+disposition = "{}"
+[campaigns.release.pause]
+reason = "wait"
+scope = "release"
+source = "review"
+resume = "decision"
+"""
+    catalog.write_text(declaration.format("active"))
+    run = run_xsh(xsh, ["validate", "--json", "--catalog", str(catalog)])
+    assert run.returncode == 1
+    assert json.loads(run.stdout)["error"]["message"] == "campaigns.release cannot be active with an unresolved pause"
+    catalog.write_text(declaration.format("paused"))
+    data = tomllib.loads(catalog.read_text())
+    resumed = {k: v for k, v in data["campaigns"]["release"].items() if k != "pause"}
+    request = {
+        "schema": SCHEMA, "op": "apply", "expected_intent_revision": intent_revision(data),
+        "changes": [{"kind": "campaign", "id": "release", "desired": {**resumed, "disposition": "active"}}],
+    }
+    message = "campaigns.release requires an explicit resumption decision to clear its pause"
+    with pytest.raises(ValueError, match=re.escape(message)):
+        desired_state(data, request)
+    run = run_xsh(xsh, ["api", "--catalog", str(catalog)], request)
+    assert run.returncode == 2
+    assert json.loads(run.stdout)["error"]["message"] == message
+
+
+def test_local_checkout(xsh: str, tmp_path: Path) -> None:
+    checkout = tmp_path / "laputa-systems" / "stuff"
+    checkout.mkdir(parents=True)
+    for argv in (
+        ["init", "-b", "main"],
+        ["-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-m", "initial"],
+        ["remote", "add", "origin", "https://github.com/laputa-systems/stuff.git"],
+        ["checkout", "-b", "topic"],
+    ):
+        subprocess.run(["git", *argv], cwd=checkout, capture_output=True, check=True, timeout=5)
+    (checkout / "TODO.md").write_text("### TEST-1 · P1 · verify checkout parity\n")
+    request = {
+        "schema": SCHEMA, "op": "snapshot", "select": {"repos": ["laputa-systems/stuff"]},
+        "freshness": "offline", "views": ["status"],
+    }
+    expected = dispatch(paths.CATALOG, request)
+    run = run_xsh(xsh, ["api"], request)
+    assert run.returncode == 0, run.stderr
+    actual = json.loads(run.stdout)
+    assert_snapshot(actual, expected)
+    row = actual["results"]["status"]["items"][0]
+    assert row["local"] == "dirty (1) on topic for 0d"
+    assert row["todo_items"] == 1
+
+
+def test_live_metadata_refresh_and_cache(xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, str | None, str]] = []
+    sha = "a" * 40
+    repo = {
+        "isArchived": False, "isPrivate": False, "parent": None,
+        "defaultBranchRef": {"name": "main", "target": {"oid": sha, "committedDate": "2026-01-01T01:00:00Z"}},
+    }
+    responses = [{"data": {"r0": repo}}, {"data": {"r0": None}, "errors": [{"path": ["r0"], "message": "denied"}]}]
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            query = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["query"]
+            calls.append((self.path, self.headers.get("Authorization"), query))
+            data = json.dumps(responses[min(len(calls) - 1, 1)]).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            monkeypatch.setenv("GITHUB_API_URL", f"http://127.0.0.1:{server.server_port}")
+            monkeypatch.setenv("GH_TOKEN", "synthetic-test-token")
+            catalog = tmp_path / "catalog.toml"
+            catalog.write_text(
+                'version = 4\n[workspace]\nroot = "/tmp"\npersonal_owner = "acme"\n[repos.acme]\ntool = ["tool"]\n'
+            )
+            request = {
+                "schema": SCHEMA, "op": "snapshot", "views": ["repositories"], "freshness": "cached",
+            }
+
+            def snapshot(freshness: str) -> dict[str, Any]:
+                run = run_xsh(xsh, ["api", "--catalog", str(catalog)], {**request, "freshness": freshness})
+                assert run.returncode == 0, run.stderr
+                return json.loads(run.stdout)
+
+            for freshness in ("cached", "cached", "offline"):
+                observed = snapshot(freshness)
+                assert observed["sources"]["github.metadata"]["complete"]
+                assert observed["results"]["repositories"]["items"][0]["head"] == sha
+            assert len(calls) == 1
+            assert calls[0][:2] == ("/graphql", "Bearer synthetic-test-token")
+            assert 'r0: repository(owner: "acme", name: "tool")' in calls[0][2]
+            observed = snapshot("refresh")
+            assert observed["sources"]["github.metadata"]["errors"] == {"acme/tool": "denied"}
+            assert snapshot("offline")["results"]["repositories"]["items"][0]["head"] == sha
+            assert len(calls) == 2
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)
 
 
 def test_human_show_renders_brief_and_list(xsh: str) -> None:

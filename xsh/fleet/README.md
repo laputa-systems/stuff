@@ -19,8 +19,11 @@ that a repository or campaign has no work. Exit 1 means a local catalog or write
 2 means the request needs correction, and 3 means re-read intent before planning a new change.
 
 Python still owns the installed `fleet` entrypoint. The XSH entrypoint has no Python fallback.
-XSH reads cached repository metadata but does not fetch missing or stale entries. It does not
-yet collect checkout or status observations. Changing `apply` requests fail closed: the
+XSH reads local Git status and the existing status caches. Online snapshots use the GitHub
+API for repository metadata, open pull requests, and reviewed sources. A metadata cache miss
+or `refresh` fetches metadata using `GH_TOKEN` or `GITHUB_TOKEN` if set; `offline` does not
+call GitHub. Live CI, release, upstream, and Git reachability observations are not yet
+ported. Changing `apply` requests fail closed: the
 Python mutators serialize on a lock of the catalog's parent directory, and the pinned XSH
 `fs.lock` does not open directories. A second lock file would not serialize against Python.
 The pinned TOML codec also does not round-trip comments. Keep Python as the writer until
