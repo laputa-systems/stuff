@@ -238,6 +238,13 @@ named XSH tickets kept their existing readiness. One query packet supplied scope
 This qualifies the query handoff on the locked usr runtime only. Stuff's exact CI pin,
 accepted compact proof and any live cutover remain separate.
 
+The [accepted compact fixture](https://github.com/joshuarli/usr/blob/19efbb429db75d5b0eac5fa33550fc1346305427/tools/work/proof/README.md)
+uses one ticket file and regenerates proof from a separately approved immutable Git
+input. Pasted or mismatched proof is refused. This proves the shape for the registered
+inert check only. Before a real cutover, use an existing trusted CI source to bind
+the exact workflow, input revision, target, result and artifact bytes; do not
+make a second writable evidence log.
+
 ## Rollout
 
 1. **Read-only proof in usr.** Validate fixture records and emit compact `work ready`
