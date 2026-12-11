@@ -109,6 +109,11 @@ Preserve pauses and exclusions.
   Budget for CI, native hosts, and independent review, not just available workers. Replan
   after meaningful gate results, merges, or blockers. Inspect the complete diff and verify
   the required gates at the integration revision before declaring a lane done.
+- **Keep campaigns moving between sessions.** A stopped session is not a completed
+  campaign. On each terminal result, verify and integrate the slice, then start the
+  next disjoint ready slice. If it cannot run, record the actual blocker and what
+  would clear it; move capacity to other ready work. Reuse idle lanes rather than
+  open duplicates. Do not keep sessions busy with retries or paperwork alone.
 - **Use usr's tiers.** Read the current [usr orchestrate skill](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/skills/orchestrate/SKILL.md)
   for native model and effort pins. Use scout for bounded read-only work, mechanic for scoped
   repairs, worker for substantial well-specified work, and expert for difficult design or
@@ -131,6 +136,11 @@ Preserve pauses and exclusions.
   proved there. Pin the repo and required usr inputs, preflight the actual toolchain, and try
   narrow checkout-local setup fixes when they can unblock the lane. Use a suitable native
   host for host-only tests and fleet operations. Partial Cloud proof is not native qualification.
+- **Require static musl for owned Linux deliverables.** Check the packaged executable
+  and native helpers for no ELF interpreter or dynamic library dependency, and verify
+  their pinned musl link provenance. Container packaging or a bundled loader does not
+  count. Use the [existing release gate](docs/policy-development.md#static-musl-for-owned-linux-builds);
+  record noncompliant existing artifacts as producer migration work.
 - **Defer macOS-only work.** GitHub-hosted macOS runners are slow and hard to schedule;
   do not use them as the fleet's fallback or put independent work on hold for them. Keep
   Linux and portable lanes moving. Park macOS-only implementation and qualification until

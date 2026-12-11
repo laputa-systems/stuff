@@ -1,0 +1,275 @@
+# Git-native work tracking
+
+Status: active design and read-only implementation pilot (2026-12-11).
+
+## Decision
+
+Represent execution state with strict, versioned repository-local records. Git remains
+authoritative. Stuff projects those records across the fleet and owns fleet standing,
+exclusions and scheduling constraints; it does not duplicate a repository's ticket or
+campaign state. Reuse the existing `todo` JSON interface and dependency checks and
+[the fleet API](fleet.md#fleet-v1-json-interface). Do not add a hosted tracker, service,
+or authoritative database. Any SQLite index is optional, disposable, and keyed by the
+input revisions and schema version.
+
+Roadmaps become on-demand views. Markdown remains the right place for a design, RFC,
+operating instructions or a rationale, but not a second mutable queue or status ledger.
+Do not commit generated roadmaps by default. Keep today's readers and records until each
+migration is verified.
+
+## Small records, flat visibility
+
+All tracked work appears in one fleet queue. Repository and campaign are filters, not
+visibility boundaries. Do not build tracker ACLs, roles, private queues, issue-level
+sharing, nested workspaces, or approval workflows. Keep normal GitHub repository access
+and branch protections as they are; flat tracker visibility does not publish private repos
+or grant anyone more execution access.
+
+A title is enough to file a ticket. The tool supplies its stable ID and repository from
+the checkout. Leave scope, campaign, owner, priority overrides, dependencies and gate
+overrides absent until they carry real information. An untriaged ticket is visible, not
+runnable. Assignment is optional; carry an actual owner or reservation once it exists.
+Do not require a separate task plan or campaign for a standalone ticket.
+
+| Durable data | Minimum |
+| --- | --- |
+| Ticket | One versioned, tool-formatted file. Keep an explicit resolution on closure; add prerequisites only for real blockers. |
+| Campaign | Optional. Record the objective and any explicit hold or disposition once. Derive membership and progress from tickets. No hierarchy or second queue. |
+| Repository configuration | Reuse repository identity, existing policy and named checks. Add project-level configuration only for real defaults or overrides. |
+
+Gates, evidence and decisions are useful concepts, not three more mandatory files.
+Reference the owning repository's registered checks rather than restating them per ticket.
+On acceptance, have the tool capture the immutable CI or artifact reference and its verified
+inputs. Reuse receipts that already exist; store separate evidence only if there is no
+durable reference or it is useful to multiple tickets. Keep binding decisions on the
+record they change, with Git history and an optional rationale link. Never ask someone to
+recopy a revision, digest, owner or state already available from an authoritative source.
+
+Earlier inert fixtures use separate project, gate and evidence objects to test resolver
+behavior. That shape is not a requirement for filing, triaging or closing a live ticket.
+Use the fewest stored fields that preserve correct transitions.
+
+Keep old ticket IDs and references through migration. New independently created records
+must not race a global `Next` file: use collision-resistant repository-scoped IDs and
+validate uniqueness and resolution when integrating. If sequential display aliases
+are retained, allocate them only at a serialized integration boundary and never change
+an existing record's identity. Closed records retain explicit resolution and references.
+
+## Enforced semantics
+
+- Compute ready or blocked from prerequisites, dispositions, environment and required
+  gates. Missing, ambiguous, cyclic or inaccessible references are blockers, not evidence
+  of closure. A paused or retired campaign supplies no new eligible work.
+- Separate lifecycle, reachability and evidence. Presence of a patch or passing check on
+  another revision is not acceptance; skipped, incomplete and failed are not pass.
+  Require all mandatory gates for acceptance. Keep implementation, integration,
+  qualification, publication and adoption visibly distinct.
+- A qualifying receipt must match its declared source, scope, target and locked inputs.
+  Changing prose alone does not invalidate it; changing relevant inputs does. Derive
+  completion from accepted required work, not a manually entered percentage.
+- Durable state and temporary work leases are different. A Git record is not a
+  cross-machine lock. Do not offer `claim` until an authorized existing coordinator
+  proves atomic compare-and-set/renew/release, expiration and fencing across machines.
+  A conflict or unreachable authority remains unverified, not free work.
+- `verify` may resolve only a reviewed, registered gate on the intended trusted
+  checkout after permission checks. Reading a PR, ticket or remote record must not run
+  its suggested code, grant privileges, or change external state.
+
+## Pilot contract: local reader and fleet consumer
+
+The usr lane owns resolution. Stuff consumes a versioned readiness snapshot; it must
+not reimplement ticket readiness or scrape the Markdown roadmap. The first pilot is
+read-only and uses inert fixtures, not live campaign transitions.
+
+The legacy `todo` test accepts a missing local ID below `Next` as closed. The typed
+reader deliberately does not: during import, require a verified historical resolution
+or mark that dependency unresolved for review. Do not synthesize acceptances from
+counter gaps. Compare outputs across the migration with this named, tested difference
+rather than requiring the new system to reproduce the old false-ready result.
+
+- The repository key is `OWNER/REPO`; a ticket reference is an object
+  `{"repo":"OWNER/REPO","id":"PREFIX-n"}` (IDs are fixture or existing IDs in this
+  pilot). Each record's version and record kind are explicit. Use named gate IDs and
+  an explicit list of scope paths, never a command copied from a proposal.
+- A project snapshot contains `repo` and `revision`. Each ticket row contains
+  `ref`, `campaign`, `title`, `priority`, `state`, `scope`, `gate_ids`,
+  `depends_on` and a computed `readiness`. Readiness has a `status` of `ready`,
+  `blocked` or `not-eligible`, with stable machine-readable reason codes and
+  the affected reference where available. The envelope is
+  `{"schema":"work-snapshot/1","repo":...,"revision":...,"tickets":[...]}`.
+  Sort tickets by repository and ticket ID, not filesystem read order.
+- Open work can be ready *before* its own checks have run. Required gate definitions
+  must exist, and dependencies and campaign eligibility must resolve. Only an accepted
+  resolution may claim its own gates passed; receipts at a different source, target or
+  scope do not establish current acceptance. Missing or inaccessible repositories or
+  incomplete inputs must be visible in a blocked or invalid result, never represented
+  by a successful empty snapshot. Cycles and duplicate or malformed records invalidate
+  the affected project snapshot rather than manufacturing runnable work.
+- Exercise a ready item, an unaccepted and a missing dependency, a paused campaign,
+  stale evidence claiming acceptance, malformed/unknown fields and a cycle. A second
+  consumer fixture must prove Stuff preserves unavailable input and individual reason
+  codes. Any further fields beyond this minimum should start with a compatibility
+  discussion, not two incompatible implementations.
+
+### Cross-repository freshness
+
+In `work-snapshot/1`, the resolver may load multiple catalogs but the snapshot attests
+only to the primary catalog's declared revision. Matching the primary revision, or
+putting separately current snapshots next to each other, does not prove which
+dependency revisions the primary resolution used. V1 remains suitable for inspection.
+For the first single-repository cutover, reject dispatch when the ticket's prerequisite
+closure reaches outside the selected repository or cannot be fully checked. Make
+that condition visible without changing the reader's readiness result. Do not
+reimplement readiness in Stuff.
+
+Before cross-repository dispatch, bind each export to the complete verified input
+revision set and exact snapshot bytes (or use an equivalent versioned provenance
+contract). One required regression keeps A1 fixed: A1 resolved with B1's accepted
+prerequisite is ready; its old output paired with B2 emits no runnable A packet;
+fresh A1/B2 resolution reports a blocker after B2 invalidates that prerequisite.
+This is a source-reviewed gap, not an observed live dispatch.
+
+## Interaction: borrow the useful parts of Linear
+
+- **Cheap intake and fast triage.** Capture a small issue before the full scope is known,
+  then resolve it, mark it as a duplicate with a canonical reference, or defer it.
+  Untriaged work is visible but not runnable. Reuse the existing fast `todo` ergonomics;
+  don't require a complete project plan to report a bug.
+- **Presets, not new tables.** Take inspiration from Linear's
+  [filtered views](https://linear.app/docs/custom-views) and
+  [project milestones](https://linear.app/docs/project-milestones). Start with Triage,
+  Ready, Blocked, In review, and Recently accepted. A campaign view shows mandatory
+  tickets, the next gate and exceptions. A milestone is a named required gate or group
+  of tickets; add no parallel status field or hand-maintained progress bar.
+- **One packet for humans and agents.** The CLI prints a compact issue and expands
+  supporting references on demand. The JSON form contains the same facts, so a worker
+  can start from one bounded handoff and a human can review the same work without opening
+  a road map. Test the number of files and context bytes needed to pick up a ticket,
+  in addition to parser and graph correctness.
+
+Improve on the tracker where autonomous work needs it: `ready --explain` can show the
+first unmet prerequisite, the root cause, and exactly which revision, platform or missing
+receipt blocks action. Milestones have proof, not a manually flipped green status.
+Independent task claims require the separately proven lease authority. This is an
+interaction model, not an integration with Linear, a GUI requirement, or new work for
+the first read-only schema pilot. No cycles, sprint rituals or customizable statuses.
+
+## First handoff proof
+
+The [usr reader](https://github.com/joshuarli/usr/tree/0d97ca9eef521208d5e2a9eba1a75391faea5042/tools/work)
+and [Stuff replay](https://github.com/laputa-systems/stuff/blob/a1b3305aa748209166deaa5c91cf73d1d5a34d21/xsh/work-pilot/README.md#replay-the-usr-readers-snapshot)
+passed together on the locked usr XSH release `5cafd2c0` on Linux x86-64. Two independent
+offline runs were byte-identical. Stuff consumed the unmodified usr snapshot, emitted
+the two ready fixtures, and retained all six other rows' reasons and prerequisite refs.
+Stale or missing snapshots produced no runnable packets. The projected ticket ref was
+enough to get its scope, named gate and predecessor evidence through `work show`, without
+reading Markdown. Traces recorded no network calls, gate execution or file mutations.
+
+Both implementations are review branches. The exercise used inert records; it did not
+migrate a live campaign, qualify Stuff's exact CI runtime, or prove multi-machine claims.
+The [first real shadow replay](https://github.com/joshuarli/usr/blob/95ba3aa759e938e94094323fffed64d1e97bd09b/tools/work/shadow/README.md)
+used the prepared-program slice of XSH. Legacy `todo` listed five open tickets as ready;
+five proposed predecessor edges caused the typed view to suppress every runnable packet.
+Review of the frozen sources found related work, method-specific sequence and an ownership
+overlap, but no hard prerequisite for any of those five tickets. Do not import the
+proposals as blocking edges or infer acceptance from absent IDs. Keep related references
+and the Lane 89 ownership reservation separate. The [corrected shadow](https://github.com/joshuarli/usr/blob/250509a03c952c6541e16e5031810f09ae3b7ec8/tools/work/shadow/README.md#before-a-real-cutover)
+matched legacy readiness for all five open tickets in two byte-identical runs. It
+keeps the original false-blocking and counter-gap controls. The five packets are
+query results, not dispatch authority, shipping qualification or a live migration.
+For the first conversion, generate one migration check from a fresh owner revision.
+Compare ticket IDs, real ownership/reservations, explicitly evidenced closures and
+readiness with the old queue. Record the single authoritative source and the rollback
+point once in the cutover PR. Do not keep a second live manifest or require teams to
+maintain parallel trackers.
+
+The [single-repository dry run](https://github.com/joshuarli/usr/tree/1a87dd340cc017d6744d9d61cd09f8082a862a52/tools/work/cutover)
+now checks input bytes, record mappings and explicit acceptance. With A1 unchanged,
+the reader returned ready against B1 and blocked against B2; the dry run refused both
+direct and transitive external closures. It emitted no dispatch packets and made no
+writes. The [XSH inventory](https://github.com/joshuarli/usr/blob/1a87dd340cc017d6744d9d61cd09f8082a862a52/tools/work/cutover/xsh-inventory.json)
+leaves unverified history unclaimed and records the known reservation for review.
+Missing assignment on an open ticket is not a migration blocker. An absent historical
+ID needs proof only if claimed accepted or required by a migrating dependency.
+Cut over through one reviewed Git change, with a tested return to the legacy source.
+
+## Read-only portfolio proof
+
+The [saved-views pilot](https://github.com/laputa-systems/stuff/blob/7d540f34c284171f174f0ac24227be3440e1731c/xsh/work-pilot/PORTFOLIO.md)
+reuses the v1 snapshot for ready, blocked, and campaign inspection. The corrected
+XSH shadow displays five ready tickets; the rejected proposed-edge control displays
+five blockers and no query packet. Independent offline replays matched byte for byte.
+The optional packet is explicitly not dispatchable, including when a dependency's
+snapshot has advanced. Missing or stale snapshot inputs suppress views and packets.
+V1 campaign rows report observed counts only; disposition and accepted completion
+remain unknown, not guessed or inferred from closed tickets. This is a review branch
+qualified on the pinned usr Linux runtime, not Stuff's exact CI runtime.
+
+## Everyday workflow proof
+
+The [disposable write pilot](https://github.com/joshuarli/usr/blob/1905ff984c4acc224ec5d2f325e5c89412632da7/tools/work/everyday/README.md)
+created one ticket file from a title, showed it in flat triage, and closed a scoped
+fixture ticket by changing that file alone. Close ran a registered inert check and
+recorded proof without asking the author for hashes or a separate evidence file.
+Concurrent capture produced distinct IDs. Stale writes, duplicate identity,
+changed check inputs and pasted proof were rejected. These are local test worktrees,
+not a production writer or a cross-machine claim mechanism.
+
+### Compact snapshot contract for the next read-only pilot
+
+Keep existing `work-snapshot/1` bytes stable during the shadow. Compact records omit
+unknown fields; no artificial campaign or priority is stored. A `work-snapshot/2`
+query keeps the v1 shape and readiness vocabulary and changes only these row rules:
+`campaign` and `priority` are always present as strings or explicit `null`.
+An untriaged ticket uses `not-eligible` with reason code `untriaged` and its own ref.
+Empty `scope` and `gate_ids` mean none declared, not verification. V2 changes
+neither dependency freshness nor dispatch authorization. The writer and cutover
+stay off; retain only one long-term fleet contract once the shadow is over.
+A null campaign is visible under Ready or Triage as applicable, never assigned to
+a fake campaign or hidden. A campaign view counts only named campaigns.
+
+### Integrated compact replay
+
+[Stuff read both actual usr snapshots](https://github.com/laputa-systems/stuff/blob/08b48213e3f39ff5a0ee39e6e6df6510c59edbe5/xsh/work-pilot/PORTFOLIO.md#cross-repository-v2-evidence)
+unchanged in two byte-identical Linux replays. The title-only ticket appeared in Triage,
+the scoped standalone ticket in Ready without a campaign or priority, and the five
+named XSH tickets kept their existing readiness. One query packet supplied scope in
+313–410 bytes, with no follow-up file reads. Stale or missing inputs produced no packet.
+This qualifies the query handoff on the locked usr runtime only. Stuff's exact CI pin,
+accepted compact proof and any live cutover remain separate.
+
+The [accepted compact fixture](https://github.com/joshuarli/usr/blob/19efbb429db75d5b0eac5fa33550fc1346305427/tools/work/proof/README.md)
+uses one ticket file and regenerates proof from a separately approved immutable Git
+input. Pasted or mismatched proof is refused. This proves the shape for the registered
+inert check only. Before a real cutover, use an existing trusted CI source to bind
+the exact workflow, input revision, target, result and artifact bytes; do not
+make a second writable evidence log.
+
+## Rollout
+
+1. **Read-only proof in usr.** Validate fixture records and emit compact `work ready`
+   and `work show` JSON with exact ticket, prerequisites, safe scope, gate and necessary
+   references. Test determinism, missing/cyclic dependencies, paused campaigns and stale
+   evidence. Use XSH and actual pinned usr tools. Do not convert live tickets or claim
+   operational scheduling from this proof.
+2. **Shadow one substantial XSH campaign.** Import existing IDs and constraints, compare
+   every open/closed status and edge against the current `todo`/fleet oracle, and replay
+   ready/blocked/acceptance decisions on a trusted Linux fixture. Freeze one writer per
+   record during cutover; don't maintain two writable truths. Prove that a worker can
+   receive one packet, choose eligible work and verify it without reading a roadmap.
+3. **Integrate Stuff.** Aggregate reviewed default-branch records and read-only observations
+   with explicit freshness. Preserve portfolio intent, scoped holds and decision provenance.
+   Retire whole-file prose reconciliation only when typed semantic revisions cover the same
+   decisions and failure cases. Add progress views from accepted transitions, not a second
+   event log. Migrate write/verify and any supported claim workflows after the read-only proof.
+4. **Roll out, then delete.** Update usr campaign/orchestration skills to use the typed view,
+   migrate repositories in checked batches, and enforce schemas through the existing tools.
+   Retire legacy mutable Markdown state, duplicate catalog fields and old readers only when
+   consumers, history, and rollback have been verified. Keep the owner Mac and heavier
+   work subject to their existing gates.
+
+Do not add sprint bureaucracy, custom workflow engines, dashboard requirements or a new
+provider. Use filing a ticket from its title, figuring out why it is blocked, and closing
+it with verified CI proof as the everyday usability tests. A routine transition should
+change one authoritative record and should not require updating a roadmap, a fleet
+catalog entry, or a parallel log.
