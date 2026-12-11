@@ -100,7 +100,7 @@ scope = "ZXSH parity Z3–Z5"
 objective = "Qualify remaining ZXSH parity gates"
 disposition = "active"
 plan = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md"
-next = "Close the nine remaining Z3 IDs in par-map-stop.xsh"
+next = "Review the Linux Z3 and Z4 evidence, then qualify required remaining parity gates"
 evidence = [
   { stage = "integrated", source = "https://github.com/joshuarli/big-pile-of-zig/pull/22", revision = "b2416ffa6743ac73c551bb219ad47166234d9484", detail = "Z3 282/304, Z4 150/161; macOS gate was not run." },
   { stage = "integrated", source = "https://github.com/joshuarli/big-pile-of-zig/pull/23", revision = "9321970171b3de5e820bb82b27543af47a03aa2c", detail = "Linux: Z3 295/304, Z4 158/161; gate-z0 remains unrun on macOS. Neither milestone was accepted." },
@@ -142,7 +142,7 @@ scope = "Docker compatibility"
 objective = "Close documented compatibility gaps"
 disposition = "active"
 plan = "https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#status"
-next = "Reproduce the long buildx --load failure and compare with Docker on Linux (CTRS-248)"
+next = "Run the prepared paired large-layer buildx load proof with ready Linux engines (CTRS-248)"
 evidence = [{ stage = "integrated", source = "https://github.com/joshuarli/ctrs/pull/62", revision = "1c5b4cbca8317d52aaf52ff1fc48aafe05b44393", detail = "Merged CTRS-244 bridge hairpin fix." }]
 reconciliation = { sources = [
   { ref = "https://github.com/joshuarli/ctrs/blob/main/TODO.md#ctrs-248--p3--buildx---load-from-a-docker-container-builder-fails-after-a-long-layer-export", revision = "0515a8c43ef1e83d6aab422159d8507996fa6538" },
@@ -212,7 +212,7 @@ scope = "I0–I7 ICU4X integration and ICU4C elimination"
 objective = "Replace ICU4C with qualified Rust and locked data across supported products"
 disposition = "active"
 plan = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#icu-icu4x-integration-and-icu4c-elimination-expands-fnd4"
-next = "Continue the I5 migration inventory and close the native and parity gaps from I3–I4"
+next = "Continue assigned I5; use exact I6 symbol and external-data checks before dropping ICU4C"
 assignment = "node-build ICU campaign"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", revision = "372546f4c4289800ee428f72d565c06a3a5eb9f7" }] }
 
@@ -249,9 +249,78 @@ scope = "Incremental repomod migration to native XSH"
 objective = "Qualify and cut over fleet and repomod slices against the shared contract"
 disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#xsh-compatibility"
-next = "Qualify an end-to-end brief, show and ready slice on the pinned XSH runtime"
+next = "Qualify read-only brief, show and ready from an exact XSH artifact on clean Linux without Python"
 assignment = "Separate XSH migration lane"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#xsh-compatibility", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
+
+[campaigns.stuff-cloud-preflight]
+repositories = ["laputa-systems/stuff"]
+scope = "Repeatable XSH Cloud preflight and pinned usr skill receipts"
+objective = "Verify available prerequisites and distinguish selected skills from actual commands"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#fleet-execution-workstreams-2026-12-11"
+next = "Prove the XSH-first replacement for the preflight prototype on Linux"
+assignment = "Cloud preflight lane"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#fleet-execution-workstreams-2026-12-11", revision = "8d88709c470ad4c8c95347fa8d9d63b7a2b32125" }] }
+
+[campaigns.buildlib-standalone-xsh]
+repositories = ["laputa-systems/buildlib","joshuarli/usr"]
+scope = "Standalone module artifact and rollout into usr"
+objective = "Acquire a checked XSH module archive without a Python wheel"
+disposition = "active"
+plan = "https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#python-free-bootstrap-acquisition-and-rollout-plan"
+next = "Review the staged producer and verify the immutable archive before adopting the usr lock"
+assignment = "Buildlib bootstrap campaign"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#python-free-bootstrap-acquisition-and-rollout-plan", revision = "1d144faaf65c6a4e42fea448ca0803373f85b31c" }] }
+
+[campaigns.xsh-release-contract]
+repositories = ["laputa-systems/xsh"]
+scope = "Checker, lowering, verifier and execution-route release contract"
+objective = "Gate a bounded supported-source corpus on consistent verified execution"
+disposition = "active"
+plan = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status"
+next = "Extend the existing Linux soundness and route checks with a negative control"
+assignment = "XSH release correctness lane"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status", revision = "7ea298a806654fd0e9e4fdeee6703d7d160e0be8" }] }
+
+[campaigns.bpoz-borrow-checking]
+repositories = ["joshuarli/big-pile-of-zig"]
+scope = "Standalone Zig borrow checking independent of ZXSH parity"
+objective = "Prove one useful ownership contract with an isolated checker and Linux gate"
+disposition = "active"
+plan = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status"
+next = "Find the previous design or test one repository ownership boundary without modifying the ZXSH checker"
+assignment = "Standalone BPOZ borrow-checking lane"
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status", revision = "424c15ed36bc02e79fcfdfc9a86da8f409c1669d" }] }
+
+[campaigns.gluon-muon]
+repositories = ["laputa-systems/gluon"]
+scope = "GLU-41 independent Muon diagnostic comparison"
+objective = "Compare three Meson-compatible frontends on the same pinned Ninja"
+disposition = "active"
+plan = "https://github.com/laputa-systems/gluon/blob/main/TODO.md#glu-41--p3--run-muon-as-an-independent-meson-oracle"
+next = "Prove the small matched Linux fixture report and mismatch control"
+assignment = "Gluon Muon lane"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/gluon/blob/main/docs/roadmap.md#status", revision = "293764801d03aeae35edc1c99b93132f406c7814" }] }
+
+[campaigns.laputa-self-hosting]
+repositories = ["laputa-systems/laputa"]
+scope = "R10 one XSH-owned rebuild, stage, confirm and rollback path"
+objective = "Make the existing bounded successor proof routine and remove duplicate orchestration"
+disposition = "active"
+plan = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md#r10-close-the-self-hosting-loop"
+next = "Qualify the one-package receipt and rejection path, then an isolated Linux KVM A-to-B-to-A boot"
+assignment = "Laputa R10 lane"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md#r10-close-the-self-hosting-loop", revision = "103649495a925d0a0e4a537c4347231bc0d8256e" }] }
+
+[campaigns.toolbox-xsh]
+repositories = ["joshuarli/toolbox"]
+scope = "Incremental retirement of first-party Toolbox Python CLI paths"
+objective = "Prove portable command parity before native disk and Apple video ports"
+disposition = "proposed"
+plan = "https://github.com/joshuarli/toolbox/blob/master/docs/roadmap.md#planned-xsh-migration"
+next = "Choose a read-only portable command; leave the Mac-only entry points alone"
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/toolbox/blob/master/docs/roadmap.md#planned-xsh-migration", revision = "7d6b70368ec3f28b2601b577ff99cad4d8a738ae" }] }
 
 [repos."joshuarli"]
 defuddle-rs = ["library", "tool", "rust"]
