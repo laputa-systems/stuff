@@ -95,6 +95,24 @@ rather than requiring the new system to reproduce the old false-ready result.
   codes. Any further fields beyond this minimum should start with a compatibility
   discussion, not two incompatible implementations.
 
+### Cross-repository freshness
+
+In `work-snapshot/1`, the resolver may load multiple catalogs but the snapshot attests
+only to the primary catalog's declared revision. Matching the primary revision, or
+putting separately current snapshots next to each other, does not prove which
+dependency revisions the primary resolution used. V1 remains suitable for inspection.
+For the first single-repository cutover, reject dispatch when the ticket's prerequisite
+closure reaches outside the selected repository or cannot be fully checked. Make
+that condition visible without changing the reader's readiness result. Do not
+reimplement readiness in Stuff.
+
+Before cross-repository dispatch, bind each export to the complete verified input
+revision set and exact snapshot bytes (or use an equivalent versioned provenance
+contract). One required regression keeps A1 fixed: A1 resolved with B1's accepted
+prerequisite is ready; its old output paired with B2 emits no runnable A packet;
+fresh A1/B2 resolution reports a blocker after B2 invalidates that prerequisite.
+This is a source-reviewed gap, not an observed live dispatch.
+
 ## Interaction: borrow the useful parts of Linear
 
 - **Cheap intake and fast triage.** Capture a small issue before the full scope is known,
