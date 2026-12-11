@@ -165,6 +165,18 @@ Before converting a real campaign, review a manifest tied to a fresh owner revis
 with the durable ownership, explicit acceptance/evidence, and single-writer and
 rollback decisions.
 
+## Read-only portfolio proof
+
+The [saved-views pilot](https://github.com/laputa-systems/stuff/blob/7d540f34c284171f174f0ac24227be3440e1731c/xsh/work-pilot/PORTFOLIO.md)
+reuses the v1 snapshot for ready, blocked, and campaign inspection. The corrected
+XSH shadow displays five ready tickets; the rejected proposed-edge control displays
+five blockers and no query packet. Independent offline replays matched byte for byte.
+The optional packet is explicitly not dispatchable, including when a dependency's
+snapshot has advanced. Missing or stale snapshot inputs suppress views and packets.
+V1 campaign rows report observed counts only; disposition and accepted completion
+remain unknown, not guessed or inferred from closed tickets. This is a review branch
+qualified on the pinned usr Linux runtime, not Stuff's exact CI runtime.
+
 ## Rollout
 
 1. **Read-only proof in usr.** Validate fixture records and emit compact `work ready`
