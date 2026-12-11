@@ -5,8 +5,8 @@ stuff holds the infrastructure for every repository its owner maintains:
 - **Registries** (`crates/`, `deploy/`): four static registries share one Rust serving platform
   and the `stuff` publisher. The Python 3.11 standard-library `mycrates` package remains an
   archive/maintenance tool and publication parity oracle.
-- **Fleet** (`repomod/`, `fleet/`, `docker/musl/`): repomod, a Python 3.15 tool, manages the
-  repositories in `fleet/catalog.toml`. It syncs checkouts, checks policy and opens pull requests
+- **Fleet** (`repomod/`, `fleet/`, `docker/musl/`): repomod manages the repositories in
+  `fleet/catalog.toml` with native XSH routes and remaining Python-owned paths. It syncs checkouts, checks policy and opens pull requests
   for fixes, releases binaries, and keeps the dependency inventory in `fleet/dependencies/` with its
   dashboard. `fleet/policy/` holds its policy data and `docker/musl/` the fleet's musl toolchain
   image.
@@ -72,6 +72,23 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 - Stuff files use Apache-2.0; imported crates retain their license fields.
 - The fleet uses its own tools. Where an owned producer in `fleet/policy/owned-tools.toml` supplies a tool, consumers take that producer's release instead of the upstream package, and a gap in it is fixed in its repository rather than worked around with the upstream build. See [owned tools first](docs/fleet.md#owned-tools-first).
 - Preserve the library and execution boundaries in [shared in-process foundations](docs/fleet.md#shared-in-process-foundations).
+
+## Owned automation: XSH first
+
+Write new or substantially reworked first-party fleet automation in XSH, rather than Python
+or shell. Keep POSIX sh for the smallest entry point needed to acquire XSH or meet a
+required shell interface. Python is deprecated for owned automation; a fleet-wide ban is
+the end state, not a reason to break existing consumers, externally required tooling, or
+the fleet's Python distribution work.
+
+Migrate one callable slice at a time: inventory callers and supported targets, prove
+behavior and cold/warm bootstrap on the pinned XSH runtime, then promote it. After acceptance,
+remove the old Python entry points, dispatch flags, dependencies, and tests that exist only
+to support the retired path. Keep a temporary differential oracle or explicit rollback
+only while it proves a required gate; keep recovery in a known-good revision once the
+old runtime path is retired. Do not claim that a native backend eliminates Python if the
+launcher still imports it. A required native-platform proof stays pending until that platform
+is available. Stage any fleet-wide enforcement behind the remaining inventory and exceptions.
 
 ## Fleet coordination
 
