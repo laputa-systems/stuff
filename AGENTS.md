@@ -103,6 +103,13 @@ Preserve pauses and exclusions.
   effort explicitly and verify what actually ran. If the allocation is unavailable or
   unverified, keep the work with the coordinator or mark that lane unavailable. Never
   silently substitute a model or assume local usr hooks ran.
+- **Devin Cloud: Fusion only.** Select Fusion explicitly and let Devin's native harness
+  orchestrate; do not use the pi-subagent bridge, fall back to SWE-2.1/free mode, or change
+  usr's separate CLI settings. If Fusion cannot be selected, hold the lane. If Fusion was
+  explicitly selected but the effective mode is not visible, mark it unverified. The first
+  Devin Cloud session should check its effective mode in the session UI, API, or runtime
+  metadata, where available, and report the observed mode and evidence to the coordinator.
+  A requested setting alone does not verify the mode; stop if a non-Fusion mode is observed.
 - **Choose the environment for the gate.** Use Cloud for self-contained work that can be
   proved there. Pin the repo and required usr inputs, preflight the actual toolchain, and try
   narrow checkout-local setup fixes when they can unblock the lane. Use a suitable native
