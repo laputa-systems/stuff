@@ -9,6 +9,15 @@ hash_is() {
     [ "${checksum%% *}" = "$2" ] || fail "SHA-256 mismatch for $1"
 }
 
+check_checkout() {
+    checked=$(git rev-parse --verify HEAD) || fail 'missing Stuff source checkout'
+    [ "$checked" = "${GITHUB_SHA:-}" ] && [ "$checked" = "${GITHUB_WORKFLOW_SHA:-}" ] ||
+        fail 'Stuff checkout or workflow revision differs from the main push'
+    changes=$(git status --porcelain --untracked-files=all --ignored=matching -- \
+        .github/workflows/lint.yml xsh/work-pilot xsht-config.ini) || fail 'cannot inspect work-pilot scope'
+    [ -z "$changes" ] || fail 'work-pilot scope differs from the checkout'
+}
+
 [ "$#" -eq 3 ] ||
     fail 'usage: sh xsh/work-pilot/verify_linux.sh --ci XSH_SOURCE USR_CHECKOUT | --usr-proof BIN_DIR USR_CHECKOUT'
 mode=$1
@@ -17,7 +26,8 @@ usr=$(CDPATH='' cd -- "$3" && pwd -P) || fail 'usr checkout is missing'
 here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 cd "$here/../.."
 
-export LC_ALL=C XSH_PREPARED_CACHE=off GIT_NO_LAZY_FETCH=1 GIT_OPTIONAL_LOCKS=0
+export LC_ALL=C XSH_PREPARED_CACHE=off GIT_NO_LAZY_FETCH=1 GIT_NO_REPLACE_OBJECTS=1 GIT_OPTIONAL_LOCKS=0
+unset WORK_PILOT_RECEIPT
 host_os=$(uname -s)
 host_arch=$(uname -m)
 [ "$host_os" = Linux ] || fail "expected Linux, found $host_os"
@@ -62,9 +72,28 @@ producer=861ae6b7ecca226b0763070b88682b7322a8670d
 producer_pin=$(git -C "$usr" rev-parse HEAD) || fail 'missing usr checkout'
 [ "$producer_pin" = "$producer" ] || fail "usr checkout is $producer_pin, expected $producer"
 fixtures=$usr/tools/work/compact
-hash_is "$fixtures/standalone-v2.json" 8b3bc3c80f320435c89c648a23b7abf838a45b652ed24968c770582725b2cc0a
-hash_is "$fixtures/named-shadow-v2.json" 808572ee9ffbdc8a1543e2fb4d64c196a4423bf17c95721683c684f1fe7f7dfb
-sha256sum "$bindir/xsh" "$bindir/xsht"
+standalone_fixture=8b3bc3c80f320435c89c648a23b7abf838a45b652ed24968c770582725b2cc0a
+named_fixture=808572ee9ffbdc8a1543e2fb4d64c196a4423bf17c95721683c684f1fe7f7dfb
+hash_is "$fixtures/standalone-v2.json" "$standalone_fixture"
+hash_is "$fixtures/named-shadow-v2.json" "$named_fixture"
+xsh_hash=$(sha256sum < "$bindir/xsh")
+xsht_hash=$(sha256sum < "$bindir/xsht")
+printf '%s  %s\n' "${xsh_hash%% *}" "$bindir/xsh" "${xsht_hash%% *}" "$bindir/xsht"
+
+if [ "$mode" = --ci ] && [ "${GITHUB_REPOSITORY:-}" = laputa-systems/stuff ] &&
+    [ "${GITHUB_EVENT_NAME:-}" = push ] && [ "${GITHUB_REF:-}" = refs/heads/main ]; then
+    check_checkout
+    case "${RUNNER_TEMP:-}" in
+        /*) ;;
+        *) fail 'expected an absolute runner temporary directory' ;;
+    esac
+    WORK_PILOT_RECEIPT=$RUNNER_TEMP/stuff-work-pilot-acceptance.json
+    [ ! -e "$WORK_PILOT_RECEIPT" ] && [ ! -L "$WORK_PILOT_RECEIPT" ] || fail 'receipt path already exists'
+    export WORK_PILOT_RECEIPT
+    export WORK_PILOT_XSH_REVISION="$source_pin" WORK_PILOT_USR_REVISION="$producer_pin"
+    export WORK_PILOT_XSH_SHA256="${xsh_hash%% *}" WORK_PILOT_XSHT_SHA256="${xsht_hash%% *}"
+    export WORK_PILOT_STANDALONE_SHA256="$standalone_fixture" WORK_PILOT_NAMED_SHA256="$named_fixture"
+fi
 
 "$bindir/xsht" check xsh/work-pilot/
 "$bindir/xsht" fmt --check xsh/work-pilot/
@@ -78,4 +107,9 @@ for suite in projection portfolio compact; do
     esac
     "$bindir/xsht" test "$test_file"
 done
-exec "$bindir/xsh" xsh/work-pilot/verify_replay.xsh "$bindir/xsh" "$fixtures"
+if [ -n "${WORK_PILOT_RECEIPT:-}" ]; then
+    "$bindir/xsh" xsh/work-pilot/verify_replay.xsh "$bindir/xsh" "$fixtures"
+    check_checkout
+else
+    exec "$bindir/xsh" xsh/work-pilot/verify_replay.xsh "$bindir/xsh" "$fixtures"
+fi

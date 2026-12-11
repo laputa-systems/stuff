@@ -68,6 +68,7 @@ jobs:
           path: .work/work-pilot-usr
           persist-credentials: false
       - name: Verify the read-only work pilot
+        id: work-pilot
         run: sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-source .work/work-pilot-usr
       - name: XSH fleet conformance
         run: |
@@ -87,3 +88,14 @@ jobs:
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
+      - name: Retain work-pilot acceptance receipt
+        if: >-
+          ${{ success() && github.repository == 'laputa-systems/stuff' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          steps.work-pilot.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: work-pilot-acceptance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stuff-work-pilot-acceptance.json
+          if-no-files-found: error
+          retention-days: 30

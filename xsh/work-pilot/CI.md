@@ -7,10 +7,9 @@ a target override. [The successful main job](https://github.com/laputa-systems/s
 completed the build and XSH fleet conformance on that runner. Its artifacts
 list is empty. Use its native Linux ARM64 release binaries in the same job.
 
-## Proposed wiring
+## Exact-pin verification
 
-Place these steps immediately after the existing **Build pinned XSH and XSHT**
-step in the `lint` job. Keep the existing fleet conformance step. The usr
+These steps follow **Build pinned XSH and XSHT** in the `lint` job. The usr
 checkout supplies two pinned JSON fixtures only. The verification uses the
 binaries already built in the job and makes no network calls of its own.
 
@@ -37,8 +36,30 @@ The verifier checks the usr pin and raw fixture digests, then runs focused
 XSH check, format, lint, and the three pilot test suites. It also runs the
 portfolio CLI twice on each raw v2 snapshot with independently pinned
 revisions and checks the byte-stable reports, stale and missing inputs, and
-the absence of dispatch authority. The wiring is a review option. It has not
-run this replay on Stuff's exact ARM64 pin.
+the absence of dispatch authority. The
+[main run at `d0674912`](https://github.com/laputa-systems/stuff/actions/runs/48872979425/job/150294126427#step:11:1)
+passed this replay on Stuff's exact ARM64 pin.
+
+## Acceptance receipt
+
+On a successful Stuff `main` push, the existing job retains one
+`work-pilot-acceptance/1` JSON file for 30 days. Its artifact name includes the
+run ID and attempt. The receipt binds the checkout and workflow revision, clean declared scope,
+gate, pinned runtime and usr fixture inputs, executable
+digests, and SHA-256 of both verified reports. The outer `sha256` hashes the
+compact, sorted-key JSON payload as UTF-8, with no trailing newline.
+
+The offline `acceptance.check` seam validates the payload and an expected
+source, run ID and attempt. A future trusted reader must first authenticate
+the repo, workflow and selected successful job step, cross-check the inputs,
+and verify the downloaded artifact bytes against GitHub's artifact digest.
+Missing, expired or stale artifacts leave evidence unverified. The digest
+can bind a receipt at acceptance while the artifact is retained. Expiry
+removes that verification path. Compact acceptance still requires a real
+trusted run to upload the receipt and an independent reader to verify it.
+
+Run the disposable receipt controls with
+`xsht test xsh/work-pilot/acceptance_test.xsh`.
 
 ## Local proof
 

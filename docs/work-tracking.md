@@ -193,6 +193,17 @@ Missing assignment on an open ticket is not a migration blocker. An absent histo
 ID needs proof only if claimed accepted or required by a migrating dependency.
 Cut over through one reviewed Git change, with a tested return to the legacy source.
 
+The December 11 rehearsal verified legacy blob `6cfdf2848c7cf59215a3343476df2b93b2b55145`
+on [XSH `master` at `541d879a`](https://github.com/laputa-systems/xsh/blob/541d879ae71886788589539a78bfc61db65a39a3/TODO.md).
+Legacy `todo` found 77 open and 77 ready tickets at `Next: 347`. The five
+prepared-program tickets (XSH-233, XSH-305, XSH-310, XSH-311 and XSH-319) kept
+their exact IDs, titles, priorities, readiness and empty dependency sets.
+The dry run preserved Lane 89's reservation on XSH-305 and XSH-319.
+XSH-229, XSH-246 and XSH-308 stayed absent and unverified.
+Two runs returned byte-identical `dry-run-checked` receipts with
+`authority: none`. The disposable checkout discarded the candidate and
+restored byte-identical TODO content and legacy query output.
+
 ## Read-only portfolio proof
 
 The [saved-views pilot](https://github.com/laputa-systems/stuff/blob/7d540f34c284171f174f0ac24227be3440e1731c/xsh/work-pilot/PORTFOLIO.md)
@@ -247,6 +258,19 @@ input. Pasted or mismatched proof is refused. This proves the shape for the regi
 inert check only. Before a real cutover, use an existing trusted CI source to bind
 the exact workflow, input revision, target, result and artifact bytes; do not
 make a second writable evidence log.
+
+One disposable replay bound a real Stuff push to the gate
+`work-pilot-linux-arm64-query`. The authenticated [lint job, attempt 1, step 11](https://github.com/laputa-systems/stuff/actions/runs/48871640215/job/150289415432#step:11:1)
+checked out `f10066d635c4b90bf4fc66e77383280524b0b005` and passed 14 tests and
+both raw snapshot replays on native ARM64. The declared scope covered
+`.github/workflows/lint.yml`, `xsh/work-pilot` and `xsht-config.ini`. Missing
+authenticated evidence, wrong workflow, job, attempt, checkout, scope or input,
+a skipped step, and a newer revision with identical scoped trees were refused.
+The v1 reader also accepted a structurally matching pasted reference, so the
+caller must authenticate the source before handing evidence to it. Compact v2
+still refuses the embedded receipt without independent verification. This run
+uploaded no artifact. The proof relied on authenticated retained logs and a
+locally derived input digest, so production acceptance remains gated.
 
 ## Rollout
 
