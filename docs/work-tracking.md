@@ -17,21 +17,37 @@ operating instructions or a rationale, but not a second mutable queue or status 
 Do not commit generated roadmaps by default. Keep today's readers and records until each
 migration is verified.
 
-## Records and ownership
+## Small records, flat visibility
 
-The pilot uses canonical, tool-formatted JSON, one file per record under a small
-repository-local project directory. Identifier stability and small, reviewable diffs
-matter more than hand-authoring JSON. The first reader must reject unknown record
-versions and invalid field combinations; never guess from free-form prose.
+All tracked work appears in one fleet queue. Repository and campaign are filters, not
+visibility boundaries. Do not build tracker ACLs, roles, private queues, issue-level
+sharing, nested workspaces, or approval workflows. Keep normal GitHub repository access
+and branch protections as they are; flat tracker visibility does not publish private repos
+or grant anyone more execution access.
 
-| Record | Authoritative facts |
+A title is enough to file a ticket. The tool supplies its stable ID and repository from
+the checkout. Leave scope, campaign, owner, priority overrides, dependencies and gate
+overrides absent until they carry real information. An untriaged ticket is visible, not
+runnable. Assignment is optional; carry an actual owner or reservation once it exists.
+Do not require a separate task plan or campaign for a standalone ticket.
+
+| Durable data | Minimum |
 | --- | --- |
-| Project | Repository identity, record format and local execution policy; fleet inclusion stays with Stuff. |
-| Campaign | Stable ID, objective, scope, disposition and required ticket/gate IDs. A sequence is dependency edges, not a second queue. |
-| Ticket | Stable ID, campaign, priority, explicit lifecycle, technical scope, prerequisites, required capabilities and acceptance gate IDs. A todo is an unscheduled/open ticket. |
-| Gate | Stable ID, a named check handled by the owning repo, required environments and scope. Definitions are data, not arbitrary shell commands. |
-| Evidence | Gate ID, source revision and input digest, declared scope/environment/tool identity, result and an immutable artifact/CI reference when applicable. |
-| Decision | Stable ID, disposition change, actually authorized source and scope. Rationale may link to prose without making that prose executable state. |
+| Ticket | One versioned, tool-formatted file. Keep an explicit resolution on closure; add prerequisites only for real blockers. |
+| Campaign | Optional. Record the objective and any explicit hold or disposition once. Derive membership and progress from tickets. No hierarchy or second queue. |
+| Repository configuration | Reuse repository identity, existing policy and named checks. Add project-level configuration only for real defaults or overrides. |
+
+Gates, evidence and decisions are useful concepts, not three more mandatory files.
+Reference the owning repository's registered checks rather than restating them per ticket.
+On acceptance, have the tool capture the immutable CI or artifact reference and its verified
+inputs. Reuse receipts that already exist; store separate evidence only if there is no
+durable reference or it is useful to multiple tickets. Keep binding decisions on the
+record they change, with Git history and an optional rationale link. Never ask someone to
+recopy a revision, digest, owner or state already available from an authoritative source.
+
+Earlier inert fixtures use separate project, gate and evidence objects to test resolver
+behavior. That shape is not a requirement for filing, triaging or closing a live ticket.
+Use the fewest stored fields that preserve correct transitions.
 
 Keep old ticket IDs and references through migration. New independently created records
 must not race a global `Next` file: use collision-resistant repository-scoped IDs and
@@ -161,9 +177,11 @@ and the Lane 89 ownership reservation separate. The [corrected shadow](https://g
 matched legacy readiness for all five open tickets in two byte-identical runs. It
 keeps the original false-blocking and counter-gap controls. The five packets are
 query results, not dispatch authority, shipping qualification or a live migration.
-Before converting a real campaign, review a manifest tied to a fresh owner revision
-with the durable ownership, explicit acceptance/evidence, and single-writer and
-rollback decisions.
+For the first conversion, generate one migration check from a fresh owner revision.
+Compare ticket IDs, real ownership/reservations, explicitly evidenced closures and
+readiness with the old queue. Record the single authoritative source and the rollback
+point once in the cutover PR. Do not keep a second live manifest or require teams to
+maintain parallel trackers.
 
 ## Read-only portfolio proof
 
@@ -201,4 +219,7 @@ qualified on the pinned usr Linux runtime, not Stuff's exact CI runtime.
    work subject to their existing gates.
 
 Do not add sprint bureaucracy, custom workflow engines, dashboard requirements or a new
-provider to prove the format. Optimize for a small packet a weak worker can actually use.
+provider. Use filing a ticket from its title, figuring out why it is blocked, and closing
+it with verified CI proof as the everyday usability tests. A routine transition should
+change one authoritative record and should not require updating a roadmap, a fleet
+catalog entry, or a parallel log.
