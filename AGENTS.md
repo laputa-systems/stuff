@@ -114,6 +114,11 @@ Preserve pauses and exclusions.
   proved there. Pin the repo and required usr inputs, preflight the actual toolchain, and try
   narrow checkout-local setup fixes when they can unblock the lane. Use a suitable native
   host for host-only tests and fleet operations. Partial Cloud proof is not native qualification.
+- **Defer macOS-only work.** GitHub-hosted macOS runners are slow and hard to schedule;
+  do not use them as the fleet's fallback or put independent work on hold for them. Keep
+  Linux and portable lanes moving. Park macOS-only implementation and qualification until
+  the owner connects their macOS laptop. Record any required macOS gate as pending; this
+  does not waive existing checks or turn Linux proof into macOS qualification.
 
 Read [fleet operations](docs/fleet.md) and [fleet design](docs/fleet-design.md). Prefer the fleet
 CLI on the authorized canonical host for live observations. If it is unavailable, use an isolated
