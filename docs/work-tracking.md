@@ -228,6 +228,16 @@ stay off; retain only one long-term fleet contract once the shadow is over.
 A null campaign is visible under Ready or Triage as applicable, never assigned to
 a fake campaign or hidden. A campaign view counts only named campaigns.
 
+### Integrated compact replay
+
+[Stuff read both actual usr snapshots](https://github.com/laputa-systems/stuff/blob/08b48213e3f39ff5a0ee39e6e6df6510c59edbe5/xsh/work-pilot/PORTFOLIO.md#cross-repository-v2-evidence)
+unchanged in two byte-identical Linux replays. The title-only ticket appeared in Triage,
+the scoped standalone ticket in Ready without a campaign or priority, and the five
+named XSH tickets kept their existing readiness. One query packet supplied scope in
+313–410 bytes, with no follow-up file reads. Stale or missing inputs produced no packet.
+This qualifies the query handoff on the locked usr runtime only. Stuff's exact CI pin,
+accepted compact proof and any live cutover remain separate.
+
 ## Rollout
 
 1. **Read-only proof in usr.** Validate fixture records and emit compact `work ready`
