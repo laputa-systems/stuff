@@ -133,7 +133,14 @@ reading Markdown. Traces recorded no network calls, gate execution or file mutat
 
 Both implementations are review branches. The exercise used inert records; it did not
 migrate a live campaign, qualify Stuff's exact CI runtime, or prove multi-machine claims.
-Next, shadow one real campaign without changing its current writers.
+The [first real shadow replay](https://github.com/joshuarli/usr/blob/95ba3aa759e938e94094323fffed64d1e97bd09b/tools/work/shadow/README.md)
+used the prepared-program slice of XSH. Legacy `todo` listed five open tickets as ready;
+five proposed predecessor edges caused the typed view to suppress every runnable packet.
+Review of the frozen sources found related work, method-specific sequence and an ownership
+overlap, but no hard prerequisite for any of those five tickets. Do not import the
+proposals as blocking edges or infer acceptance from absent IDs. Keep related references
+and the Lane 89 ownership reservation separate. Replay the corrected mapping as a shadow;
+this is not dispatch authority, shipping qualification or a live migration.
 
 ## Rollout
 
