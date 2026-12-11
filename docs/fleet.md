@@ -167,6 +167,32 @@ then deterministic planning, then collectors and adapters; delegate
 legacy entrypoints only after parity. Verify each slice against the same
 fixtures on the actual pinned XSH runtime, not against its latest docs.
 
+
+### Python-free Linux qualification
+
+The direct XSH CLI is the subject of this gate, not the current `uv run fleet`
+Python console launcher. Track Linux x86-64 and arm64 separately. Start with a
+trusted native executable and its matching core from the exact pinned source
+revision above. Record producer, revision, target and digest, and refuse missing
+or mismatched inputs before execution. A successful compilation alone is not an
+available artifact: the current upstream CI runs retained no matching binaries.
+An existing Stuff lint run builds the pinned arm64 tools; retaining that exact
+output and provenance is a narrower next step than compiling again in each worker.
+
+1. Run the frozen `tests/repomod/fleet-conformance.json` request through
+   `xsh/fleet/conformance_driver.xsh`. Check brief, ready IDs, and blocker
+   codes and references. A changed reason must fail even when counts match.
+2. On a separate frozen scratch checkout, run native `brief`, `show` and
+   `ready` via `xsh/fleet/cli.xsh`, with both empty and known observation
+   caches. Require exact outputs/exits, no mutation, and an offline warm repeat.
+3. Observe exec and network behavior at the process boundary. Do not count the
+   run as Python-free if it invoked Python, uv, an installer, or a downloader;
+   do not count it as offline if network access was not prevented or observed.
+
+The fixture's receipt checks and changed-blocker negative control were tested
+on Linux x86-64. Neither architecture has a complete native receipt yet.
+Scratch coverage does not establish live liveness or readiness.
+
 ## Get started
 
 Use Python 3.15, [`uv`](https://docs.astral.sh/uv/), and Git. repomod calls GitHub through `gh api`
