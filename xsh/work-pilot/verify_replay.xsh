@@ -1,5 +1,7 @@
 ##! Verify the portfolio CLI against pinned usr stdout fixtures.
 
+use acceptance
+
 type Object = Map[Str, Any]
 
 type Fixture = {file: Str, repo: Str, revision: Str, ready: List[Str]}
@@ -35,7 +37,7 @@ pure rows(views: Object, name: Str) -> Result[List[Object]] {
   view.get("rows")?.require()
 }
 
-proc verify(runtime: Path, directory: Path, fixture: Fixture) {
+proc verify(runtime: Path, directory: Path, fixture: Fixture) -> Result[Str] {
   let declaration = fp"{directory}/manifest.json"
   manifest(declaration, fixture, fixture.revision, fixture.file)
   let first = render(runtime, declaration, 0)?
@@ -89,9 +91,10 @@ proc verify(runtime: Path, directory: Path, fixture: Fixture) {
   }
 
   print f"{fixture.file}: byte-stable query report, stale and missing controls refused"
+  Ok(bytes.from_text(first).sha256().hex())
 }
 
-cli main(runtime: Path, fixtures: Path) [fs, process, error, io] with {
+cli main(runtime: Path, fixtures: Path) [fs, process, env, error, io] with {
   name: "verify-work-pilot-replay",
   help: "Verify the pinned portfolio snapshots in a disposable directory.",
 } {
@@ -99,7 +102,13 @@ cli main(runtime: Path, fixtures: Path) [fs, process, error, io] with {
     let directory = scratch.host_path()?
     for fixture in [standalone, named] {
       fp"{fixtures}/{fixture.file}".copy(to: fp"{directory}/{fixture.file}")
-      verify(runtime, directory, fixture)
+    }
+
+    let standalone_report = verify(runtime, directory, standalone)?
+    let named_report = verify(runtime, directory, named)?
+    let receipt = env.get_or("WORK_PILOT_RECEIPT", "")?
+    if receipt != "" {
+      acceptance.retain(fp"{receipt}", {standalone_sha256: standalone_report, named_sha256: named_report})
     }
   }
 }
