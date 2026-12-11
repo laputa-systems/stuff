@@ -272,6 +272,7 @@ def test_live_campaign_observations(catalog_path: Path, monkeypatch: pytest.Monk
     intent = tomllib.loads(catalog_path.read_text())
     source = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md"
     campaign = intent["campaigns"]["laputa-venus"]
+    intent["campaigns"] = {"laputa-venus": campaign}
     campaign["next"] = "Qualify LAP-51"
     campaign["evidence"] = []
     observed_ref = "https://github.com/laputa-systems/laputa/pull/10"
@@ -320,6 +321,35 @@ def test_live_campaign_observations(catalog_path: Path, monkeypatch: pytest.Monk
     response = project(intent, intent_revision(intent), facts, request, as_of)["results"]
     assert "laputa-venus" in [row["id"] for row in response["ready"]["items"]]
     assert response["brief"]["staffed"] == []
+
+
+def test_second_laputa_campaign_does_not_change_venus_readiness(catalog_path: Path) -> None:
+    intent = tomllib.loads(catalog_path.read_text())
+    venus = intent["campaigns"]["laputa-venus"]
+    intent["campaigns"] = {"laputa-venus": venus}
+    request = normalize_snapshot({
+        "views": ["brief", "campaigns", "ready"], "select": {"repos": ["laputa-systems/laputa"]},
+    }, inventory(intent))
+    facts = {
+        "metadata": {name: {"archived": False} for name in venus["repositories"]},
+        "environments": {"dev-dri": True},
+    }
+
+    before = project(intent, intent_revision(intent), facts, request, "2026-12-11T00:00:00Z")["results"]
+    venus_before = before["campaigns"]["items"][0]
+    assert venus_before["readiness"] == "ready"
+    intent["campaigns"]["laputa-independent"] = {
+        "repositories": ["laputa-systems/laputa"], "scope": "Independent work", "objective": "Separate proof",
+        "disposition": "active", "assignment": "Another lane", "next": "Qualify independent work",
+        "plan": "https://example.invalid/independent-plan",
+        "reconciliation": {"sources": [{"ref": "https://example.invalid/independent-plan", "revision": "a" * 40}]},
+    }
+    after = project(intent, intent_revision(intent), facts, request, "2026-12-11T00:00:00Z")["results"]
+    rows = {row["id"]: row for row in after["campaigns"]["items"]}
+    assert rows["laputa-venus"] == venus_before
+    assert rows["laputa-independent"]["readiness"] == "coordinate_assignment"
+    assert [row["id"] for row in after["ready"]["items"]] == ["laputa-venus"]
+    assert after["brief"]["staffed"] == ["laputa-independent"]
 
 
 def test_git_observation_does_not_assert_archival_or_deletion(
