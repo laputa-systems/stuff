@@ -335,8 +335,8 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** repomod · rules
 - **Where:** repomod/rules/workflow_checkout.py, docs/policy-development.md, Stuff #290 (3df32ed7)
-- **Problem:** The rule reports repository scripts and local `uses: ./path` actions before checkout. Repair needs review of checkout inputs, conditions, step dependencies, and existing workspace contents.
-- **Recommendation:** Keep findings manual unless a validated plan can prove that moving checkout preserves the intended repository, ref, path, and step dependencies.
+- **Problem:** The rule reports repository scripts and local `uses: ./path` actions before checkout and distinguishes a later same-job checkout candidate from none. Repair still needs review of checkout inputs, conditions, step dependencies, and existing workspace contents. The historical shck and chromium-build preflight fixtures have no checkout in the affected job; checkouts in their build jobs cannot supply its workspace.
+- **Recommendation:** Keep findings manual unless a validated plan can prove that changing checkout preserves the intended repository, ref, path, conditions, and all relevant step and workspace effects. A later checkout cannot safely cross the reported arbitrary script or local action on workflow text alone.
 - **Fix with:** none
 - **Effort:** M
 

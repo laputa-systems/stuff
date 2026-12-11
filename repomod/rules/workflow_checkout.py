@@ -16,6 +16,9 @@ from repomod.types import Finding, Repository, Rule, TagPredicate, operational, 
 RULE = "workflow-script-checkout"
 MESSAGE = "workflow step runs a repository script before checkout"
 _LOCAL_ACTION_MESSAGE = "workflow step uses a local action before checkout"
+_REVIEW = "; review repository, ref, path, conditions, workspace, and step effects before adding or changing checkout"
+_LATER = "; a later checkout candidate is present in this job"
+_ABSENT = "; no later checkout candidate was recognized in this job"
 
 _STEPS = re.compile(r"^(?P<indent> +)steps:\s*$")
 _CHECKOUT_ACTION = re.compile(r"^[\w.-]+/checkout(?:@|$)")
@@ -285,19 +288,22 @@ def _job_findings(
     findings: list[Finding] = []
     prior = ""
     written_action_directories: set[str] = set()
+    # The scan stops at the first checkout, so any finding precedes every candidate.
+    later_checkout = any(_CHECKOUT_ACTION.match(step.keys.get("uses", "")) for step in steps)
+    guidance = (_LATER if later_checkout else _ABSENT) + _REVIEW
     for step in steps:
         action = step.keys.get("uses", "")
         if _CHECKOUT_ACTION.match(action) or _OPAQUE_ACTION.match(action):
             break
         if action.startswith("./") and action.removeprefix("./").rstrip("/") not in written_action_directories:
-            findings.append(violation(repository, RULE, path, _LOCAL_ACTION_MESSAGE, line=step.line))
+            findings.append(violation(repository, RULE, path, _LOCAL_ACTION_MESSAGE + guidance, line=step.line))
         if step.run is not None and _shell_step(step.keys, header, prelude):
             relative_unknown = _relative_base_unknown(step.keys, header, prelude)
             runs = _step_runs_script(step.run, prior, relative_unknown)
             if runs is None:
                 break
             if runs:
-                findings.append(violation(repository, RULE, path, MESSAGE, line=step.line))
+                findings.append(violation(repository, RULE, path, MESSAGE + guidance, line=step.line))
             if not relative_unknown:
                 directory = _written_action_directory(step.run, step.keys, header, prelude)
                 if directory is not None:
