@@ -17,7 +17,7 @@ from typing import override
 import pytest
 from git_helpers import git, make_remote
 
-from repomod import cli, paths
+from repomod import cli, github, paths
 from repomod.catalog import load_catalog
 from repomod.cmd import deps as deps_cmd
 from repomod.cmd import pins
@@ -143,7 +143,11 @@ def test_installed_repomod_engine(
 
 
 @pytest.mark.parametrize("engine", ["python", "xsh"])
-@pytest.mark.parametrize("command", ["fix --dry-run --rule owned-tool-support", "release --dry-run"])
+@pytest.mark.parametrize("command", [
+    "fix --dry-run --rule owned-tool-support",
+    "fix --dry-run --rule workflow-script-checkout",
+    "release --dry-run",
+])
 def test_native_dry_run_never_invokes_a_python_write(
     engine: str, command: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -256,6 +260,37 @@ def write_tool_catalog(catalog: Path, workspace: Path, tags: str = '"tool"', *, 
     if archived:
         source += '[archived]\n"acme/tool" = true\n'
     catalog.write_text(source)
+
+
+@pytest.mark.parametrize("engine", [None, "xsh", "python"])
+def test_workflow_checkout_lint_uses_python(
+    engine: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    catalog = tmp_path / "catalog.toml"
+    write_tool_catalog(catalog, tmp_path)
+    workflow = tmp_path / "tool/.github/workflows/release.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text(
+        "on: push\njobs:\n  release:\n    runs-on: ubuntu-latest\n    steps:\n"
+        "      - uses: ./.github/actions/gate\n      - uses: actions/checkout@pin\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(paths, "CATALOG", catalog)
+    monkeypatch.delenv("REPOMOD_ROOT", raising=False)
+    monkeypatch.setattr(github, "repository_visibility", lambda *args, **kwargs: {"acme/tool": False})
+    monkeypatch.setattr(cli, "_run_xsh", lambda *args: pytest.fail("workflow-script-checkout reached XSH"))
+    if engine is None:
+        monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
+    else:
+        monkeypatch.setenv("REPOMOD_ENGINE", engine)
+    monkeypatch.setattr(sys, "argv", ["repomod", "lint", "--rule", "workflow-script-checkout", "--json"])
+
+    assert cli.main() == 1
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert [(row["rule"], row["line"], row["fixable"]) for row in json.loads(captured.out)] == [
+        ("workflow-script-checkout", 6, False),
+    ]
 
 
 def test_deps_diff_matches_inventory_oracle(

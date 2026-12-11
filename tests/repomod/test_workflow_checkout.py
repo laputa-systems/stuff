@@ -10,6 +10,7 @@ from repomod.types import Finding, RepoId, Repository
 
 _RULE = "workflow-script-checkout"
 _MESSAGE = "workflow step runs a repository script before checkout"
+_ACTION_MESSAGE = "workflow step uses a local action before checkout"
 # Release workflows as they stood before and after joshuarli/shck#51 (merge e8dbe8f7) and
 # laputa-systems/chromium-build e97ae9e: the preflight job ran the green-CI gate script with no checkout.
 _FIXTURES = Path(__file__).parent / "fixtures" / "workflow_checkout"
@@ -120,6 +121,66 @@ def test_checkout_in_another_job_does_not_count(tmp_path: Path) -> None:
     )
 
     assert _lines(_findings(tmp_path)) == [(".github/workflows/ci.yml", 11, _MESSAGE)]
+
+
+@pytest.mark.parametrize("checkout", ["before", "after", "absent"])
+def test_local_action_needs_workspace_checkout(tmp_path: Path, checkout: str) -> None:
+    local = "      - run: echo gate\n      - name: Local gate\n        uses: './gate'\n"
+    checkout_step = "      - uses: actions/checkout@pin\n"
+    steps = (checkout_step if checkout == "before" else "") + local
+    if checkout == "after":
+        steps += checkout_step
+    _workflow(tmp_path, _job(steps))
+
+    findings = _findings(tmp_path)
+    assert _lines(findings) == ([] if checkout == "before" else [(".github/workflows/ci.yml", 7, _ACTION_MESSAGE)])
+    assert all(not finding.fixable for finding in findings)
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        "      - uses: $/.github/actions/gate\n"
+        "      - uses: owner/repo/path/to/action@pin\n"
+        "      - uses: docker://alpine:3.23\n",
+        "      - uses: actions/download-artifact@pin\n"
+        "      - uses: ./.github/actions/gate\n",
+        "      - run: |\n"
+        "          mkdir -p .github/actions/gate\n"
+        "          printf '%s\\n' '{runs: {using: composite, steps: []}}' > .github/actions/gate/action.yml\n"
+        "      - uses: ./.github/actions/gate\n",
+        "      - run: printf '%s\\n' '{\"runs\":{\"using\":\"composite\",\"steps\":[]}}' > ./action.yaml\n"
+        "      - uses: ./\n",
+    ],
+    ids=["checkout-free-actions", "downloaded-action", "generated-action", "generated-root-action"],
+)
+def test_actions_without_a_checkout_requirement_are_clean(tmp_path: Path, steps: str) -> None:
+    _workflow(tmp_path, _job(steps))
+
+    assert _findings(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "earlier",
+    [
+        "      - run: echo 'using .github/actions/gate/ later'\n",
+        "      - run: printf '%s' 'example > .github/actions/gate/action.yml'\n",
+        "      - run: printf '%s' 'test' > .github/actions/gate/readme.txt\n",
+        "      - run: printf '%s' 'test' > .github/actions/gate/child/action.yml\n",
+        "      - run: printf '%s' 'test' > .github/actions/gate/action.yml\n"
+        "        working-directory: elsewhere\n",
+        "      - if: ${{ false }}\n"
+        "        run: printf '%s' 'test' > .github/actions/gate/action.yml\n",
+        "      - run: >\n"
+        "          mkdir -p .github/actions/gate\n"
+        "          printf '%s' 'test' > .github/actions/gate/action.yml\n",
+    ],
+    ids=["log", "quoted-redirection", "wrong-file", "child-action", "other-directory", "conditional", "folded-run"],
+)
+def test_earlier_step_without_a_manifest_write_still_reports(tmp_path: Path, earlier: str) -> None:
+    _workflow(tmp_path, _job(earlier + "      - uses: ./.github/actions/gate\n"))
+
+    assert _lines(_findings(tmp_path)) == [(".github/workflows/ci.yml", 6 + earlier.count("\n"), _ACTION_MESSAGE)]
 
 
 @pytest.mark.parametrize(

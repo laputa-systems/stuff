@@ -1,4 +1,4 @@
-"""Workflow steps that run a repository script before the job checks the repository out."""
+"""Workflow steps that use repository scripts or actions before checkout."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from repomod.types import Finding, Repository, Rule, TagPredicate, operational, 
 
 RULE = "workflow-script-checkout"
 MESSAGE = "workflow step runs a repository script before checkout"
+_LOCAL_ACTION_MESSAGE = "workflow step uses a local action before checkout"
 
 _STEPS = re.compile(r"^(?P<indent> +)steps:\s*$")
 _CHECKOUT_ACTION = re.compile(r"^[\w.-]+/checkout(?:@|$)")
@@ -24,6 +25,11 @@ _OPAQUE_ACTION = re.compile(r"^actions/(?:download-artifact|cache(?:/restore)?)(
 _OPAQUE_COMMAND = re.compile(
     r"\b(?:git\s+(?:clone|checkout|init|worktree|switch|restore|archive)|tar\s+(?:-\w*x|x)|unzip|bsdtar|7z|"
     r"gh\s+(?:release|run)\s+download|wget|curl\s[^\n]*(?:-O\b|--remote-name)|rsync|cp\s+-\w*[rR]|ln\s)"
+)
+_ACTION_MANIFEST_WRITE = re.compile(
+    r"(?P<mkdir>mkdir -p [\w./-]+\n[ \t]*)?"
+    r"printf[ \t]+'[^'\n]*'[ \t]+'[^'\n]*'[ \t]*>[ \t]*(?:\./)?"
+    r"(?P<directory>(?:[\w.-]+/)*)action\.ya?ml"
 )
 _HEREDOC = re.compile(r"<<-?\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?")
 _EXPRESSION = re.compile(r"\$\{\{\s*([^}]*?)\s*\}\}")
@@ -259,6 +265,18 @@ def _step_runs_script(run: str, prior: str, relative_unknown: bool) -> bool | No
     return False
 
 
+def _written_action_directory(run: str, keys: dict[str, str], header: str, prelude: str) -> str | None:
+    write = _ACTION_MANIFEST_WRITE.fullmatch(run.strip())
+    if write is None or (write["mkdir"] is not None and not keys["run"].startswith("|")):
+        return None
+    shell = _scoped_value(keys, "shell", header, prelude)
+    if (shell is not None and shell not in _SHELLS) or "if" in keys or "continue-on-error" in keys:
+        return None
+    directory = write["directory"]
+    assert isinstance(directory, str)
+    return directory.rstrip("/")
+
+
 def _job_findings(
     repository: Repository, path: str, header: str, steps: list[_Step], prelude: str
 ) -> list[Finding]:
@@ -266,10 +284,13 @@ def _job_findings(
         return []
     findings: list[Finding] = []
     prior = ""
+    written_action_directories: set[str] = set()
     for step in steps:
         action = step.keys.get("uses", "")
         if _CHECKOUT_ACTION.match(action) or _OPAQUE_ACTION.match(action):
             break
+        if action.startswith("./") and action.removeprefix("./").rstrip("/") not in written_action_directories:
+            findings.append(violation(repository, RULE, path, _LOCAL_ACTION_MESSAGE, line=step.line))
         if step.run is not None and _shell_step(step.keys, header, prelude):
             relative_unknown = _relative_base_unknown(step.keys, header, prelude)
             runs = _step_runs_script(step.run, prior, relative_unknown)
@@ -277,6 +298,10 @@ def _job_findings(
                 break
             if runs:
                 findings.append(violation(repository, RULE, path, MESSAGE, line=step.line))
+            if not relative_unknown:
+                directory = _written_action_directory(step.run, step.keys, header, prelude)
+                if directory is not None:
+                    written_action_directories.add(directory)
         prior += "\n" + step.text
     return findings
 
@@ -306,7 +331,7 @@ def workflow_checkout_rules() -> tuple[Rule, ...]:
     return (
         Rule(
             RULE,
-            "Require a checkout before a workflow step runs a repository script",
+            "Require a checkout before a workflow step uses a repository script or local action",
             TagPredicate(),
             _script_checkout_findings,
             None,

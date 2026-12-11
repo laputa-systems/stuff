@@ -660,7 +660,27 @@ template with a `make test` step; one without a `test` target, or with an existi
 manual finding. The rule covers every managed fork and reports unreadable workflows or
 undeterminable triggers as operational findings.
 
-`workflow-script-checkout` reports a workflow step whose `run:` executes or sources a repository script before any checkout step in the same job. It reads every workflow of every repository, forks included. A repository script is `./path`, a relative path with a script extension, a relative path given to `bash`, `sh`, `python`, `node`, `source` or `.`, or a path under `$GITHUB_WORKSPACE` or `${{ github.workspace }}`. Any `*/checkout` action counts as the checkout, as does a run step that calls `git clone`, `git checkout` or a similar git command. When the rule cannot tell that a path is in the repository, it does not report it. It skips absolute paths, `cd` targets, steps with another `working-directory` or a non-POSIX `shell`, and jobs that call a reusable workflow. It also skips a path that an earlier step or earlier line names, and every step after `download-artifact`, `cache`, or an extracting or downloading command. The rule is read-only and has no fixer.
+`workflow-script-checkout` reports workflow steps that execute or source a repository script
+or use a workspace-relative `uses: ./path` action before checkout in the same job. It reads
+every workflow of every repository, forks included. Checkout-free `uses: $/path` references,
+remote and Docker actions, and job-level reusable workflow calls are outside the rule's scope.
+
+A repository script is `./path`, a relative path with a script extension, a relative path
+given to `bash`, `sh`, `python`, `node`, `source` or `.`, or a path under `$GITHUB_WORKSPACE`
+or `${{ github.workspace }}`. The rule skips ambiguous script paths, such as absolute paths,
+`cd` targets, steps with another `working-directory` or a non-POSIX `shell`, and paths named
+earlier in the job. For a generated local action, the rule recognizes an earlier workspace
+`run:` step with the default or a named POSIX shell and no `if` or `continue-on-error`. It
+recognizes a `printf` with a single-quoted format and value redirected to `action.yml` or
+`action.yaml` in that exact directory.
+A literal block may create the directory with `mkdir -p` first. Other generation patterns can
+still require manual review.
+
+Any `*/checkout` action counts as checkout. Git commands such as `git clone` and `git checkout`,
+`download-artifact`, `cache`, and extracting or downloading commands can also populate the
+workspace, so the rule stops checking the job after them. Findings require manual repair.
+Choosing where to place checkout depends on earlier steps and their outputs, conditions,
+checkout inputs such as `repository`, `ref` and `path`, and files already in the workspace.
 
 `fork-workflow-names` checks the names of all workflow files in a managed fork. GitHub
 status and workflow policy recognize the same names in

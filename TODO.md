@@ -331,12 +331,12 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-201 · P3 · workflow-script-checkout has no fixer and misses a local uses: ./ action before checkout
+### STUF-201 · P3 · workflow-script-checkout has no validated fixer
 
 - **Area:** repomod · rules
 - **Where:** repomod/rules/workflow_checkout.py, docs/policy-development.md, Stuff #290 (3df32ed7)
-- **Problem:** The rule reports a workflow step that runs a repository script before the job checks out the repository, the defect that made every release in 8 repositories fail (fd, rg, jaq, ast-grep, mactop, syncthing, chromium-build, rage). It has no fixer, so each finding needs a hand PR, and it does not report a local uses: ./path action that runs before the checkout, which fails the same way.
-- **Recommendation:** Add a validated fixer that moves (or inserts) the checkout step ahead of the first step that needs the tree, and extend the rule to treat a uses: ./ action as a repository script, with fixtures for both.
+- **Problem:** The rule reports repository scripts and local `uses: ./path` actions before checkout. Repair needs review of checkout inputs, conditions, step dependencies, and existing workspace contents.
+- **Recommendation:** Keep findings manual unless a validated plan can prove that moving checkout preserves the intended repository, ref, path, and step dependencies.
 - **Fix with:** none
 - **Effort:** M
 
