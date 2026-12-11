@@ -816,9 +816,9 @@ def test_verifier_accepts_a_clean_llvm_built_elf(tmp_path: Path) -> None:
     assert run_verifier(write_elf(tmp_path)).returncode == 0
 
 
-def packaged_elf(tmp_path: Path, *, elf_type: int = 2, entry: int = 64) -> Path:
+def packaged_elf(tmp_path: Path, *, elf_type: int = 2, entry: int = 64, needed: tuple[str, ...] = ()) -> Path:
     artifact = tmp_path / "artifact.elf"
-    payload = bytearray(build_elf())
+    payload = bytearray(build_elf(needed=needed))
     struct.pack_into("<H", payload, 16, elf_type)
     struct.pack_into("<Q", payload, 24, entry)
     artifact.write_bytes(payload)
@@ -851,19 +851,38 @@ def test_packaged_verifier_checks_the_executable_shape(
 def test_packaged_verifier_requires_matching_evidence(tmp_path: Path) -> None:
     artifact = packaged_elf(tmp_path)
     digest = sha256(artifact.read_bytes()).hexdigest()
-    missing = run_verifier("--machine", "x86_64", artifact)
+    missing_digest = run_verifier("--machine", "x86_64", artifact)
+    missing_machine = run_verifier("--sha256", digest, artifact)
     malformed = run_verifier("--machine", "x86_64", "--sha256", "z" * 64, artifact)
     wrong_digest = run_verifier("--machine", "x86_64", "--sha256", "0" * 64, artifact)
     wrong_machine = run_verifier("--machine", "aarch64", "--sha256", digest, artifact)
     directory = run_verifier("--machine", "x86_64", "--sha256", digest, tmp_path)
 
-    assert missing.returncode == malformed.returncode == 2
-    assert "--machine and --sha256 must be supplied together" in missing.stderr
+    assert missing_machine.returncode == missing_digest.returncode == malformed.returncode == 2
+    assert "--machine and --sha256 must be supplied together" in missing_digest.stderr
+    assert "--machine and --sha256 must be supplied together" in missing_machine.stderr
     assert "expected 64 hexadecimal digits" in malformed.stderr
     assert wrong_digest.returncode == wrong_machine.returncode == directory.returncode == 1
     assert "SHA-256 mismatch" in wrong_digest.stderr
     assert "expected aarch64, found x86_64" in wrong_machine.stderr
     assert "one explicit regular file" in directory.stderr
+
+
+@pytest.mark.parametrize("names", ["intact", "missing-table", "invalid-name-offset"])
+def test_packaged_verifier_rejects_the_dependency_tag(tmp_path: Path, names: str) -> None:
+    artifact = packaged_elf(tmp_path, needed=("libdependency.so",))
+    payload = bytearray(artifact.read_bytes())
+    dynamic_start = struct.unpack_from("<Q", payload, 128)[0]
+    if names == "missing-table":
+        struct.pack_into("<qQ", payload, dynamic_start + 16, 21, 0)
+    elif names == "invalid-name-offset":
+        struct.pack_into("<Q", payload, dynamic_start + 8, len(payload))
+    artifact.write_bytes(payload)
+    digest = sha256(payload).hexdigest()
+    result = run_verifier("--machine", "x86_64", "--sha256", digest, artifact)
+
+    assert result.returncode == 1
+    assert "declares a dynamic library dependency (DT_NEEDED)" in result.stderr
 
 
 @pytest.mark.parametrize(

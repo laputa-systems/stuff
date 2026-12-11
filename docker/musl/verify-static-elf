@@ -180,6 +180,8 @@ def check_elf(path, machine_name=None, checksum=None):
                     raise ValueError("invalid ELF dynamic segment")
             dynamic = dynamic_entries(data, offset, size, strict)
     dynamic = dynamic or []
+    if strict and any(tag == DT_NEEDED for tag, _value in dynamic):
+        raise ValueError("declares a dynamic library dependency (DT_NEEDED)")
     needed, sonames, table = dynamic_strings(data, headers, dynamic)
     for name in needed:
         reason = forbidden_library(name)
@@ -198,8 +200,6 @@ def check_elf(path, machine_name=None, checksum=None):
     if machine_name is not None:
         if MACHINES[machine] != machine_name:
             raise ValueError(f"expected {machine_name}, found {MACHINES[machine]}")
-        if any(tag == DT_NEEDED for tag, _value in dynamic):
-            raise ValueError("invalid ELF dependency names")
         check_executable(data, headers, dynamic, sonames)
     comments = gcc_comments(data)
     if comments:

@@ -89,7 +89,8 @@ artifacts in its prerelease job before publication.
 After extraction from a package, image or private release, producers can opt in to checking
 one named executable with `verify-static-elf --machine x86_64 --sha256 DIGEST PATH`. Supply the
 expected SHA-256 of the executable itself from the producer's evidence. The check requires the
-named machine and a file-backed executable entry point in an ELF executable or PIE. Repeat it
+named machine and a file-backed executable entry point in an ELF executable or PIE. A declared
+`DT_NEEDED` fails even if its library name metadata is missing or malformed. Repeat the check
 for every shipped executable and helper on both Linux architectures. Success reports static
 ELF structure and byte identity. Pinned musl link provenance and loader-free behavior require
 separate producer evidence. Existing prerelease smoke steps remain valid during adoption.
