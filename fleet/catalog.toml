@@ -262,7 +262,7 @@ disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#fleet-execution-workstreams-2026-12-11"
 next = "Prove the XSH-first replacement for the preflight prototype on Linux"
 assignment = "Cloud preflight lane"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#fleet-execution-workstreams-2026-12-11", revision = "53fc10587b15981da9364651c8e06706ce2ac47a" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#fleet-execution-workstreams-2026-12-11", revision = "9644f946875f41cf14cefd1355f96a68e318502f" }] }
 
 [campaigns.buildlib-standalone-xsh]
 repositories = ["laputa-systems/buildlib","joshuarli/usr"]
@@ -285,14 +285,18 @@ assignment = "XSH release correctness lane"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status", revision = "35ed8f791a6d2e8bf881d139f5277e5b71cd62a1" }] }
 
 [campaigns.bpoz-borrow-checking]
-repositories = ["joshuarli/big-pile-of-zig"]
-scope = "Standalone Zig borrow checking independent of ZXSH parity"
-objective = "Prove one useful ownership contract with an isolated checker and Linux gate"
+repositories = ["laputa-systems/zig-build", "joshuarli/big-pile-of-zig"]
+scope = "zig-build O7 ownership checker with BPOZ consumer fixtures; separate from ZXSH parity"
+objective = "Qualify the existing compiler's ownership checks against archived native fixture and client baselines"
 disposition = "active"
-plan = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status"
-next = "Find the previous design or test one repository ownership boundary without modifying the ZXSH checker"
-assignment = "Standalone BPOZ borrow-checking lane"
-reconciliation = { sources = [{ ref = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status", revision = "424c15ed36bc02e79fcfdfc9a86da8f409c1669d" }] }
+plan = "https://github.com/laputa-systems/zig-build/blob/master/docs/roadmap.md#status"
+next = "Recover and replay the version 18 fixture and client captures before any new exporter build"
+assignment = "Zig ownership O7 campaign"
+reconciliation = { sources = [
+  { ref = "https://github.com/laputa-systems/zig-build/blob/master/docs/roadmap.md#status", revision = "27c350dcab908c2992bb1f2138a8437ae1079780" },
+  { ref = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status", revision = "411af9990e01150cd0236bcdcb70e1d55483ac06" },
+] }
+
 
 [campaigns.gluon-muon]
 repositories = ["laputa-systems/gluon"]
