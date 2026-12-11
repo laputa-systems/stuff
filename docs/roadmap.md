@@ -4,6 +4,26 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
+### Fleet execution workstreams (2026-12-11)
+
+The catalog is the portfolio index; the linked repository owns the gate and handoff.
+Run independent Linux work in parallel. Do not schedule GitHub-hosted macOS as a fleet
+fallback; required Mac proof waits for the owner's connected laptop and is not waived.
+Keep paused heavy builds paused. Record exact revisions, platform and proof in the
+owning roadmap when a gate resolves; do not infer qualification from a merge.
+
+| Workstream | Owning record and next gate |
+| --- | --- |
+| Python-free fleet bootstrap and retirement | [Buildlib acquisition and rollout](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#python-free-bootstrap-acquisition-and-rollout-plan) → [usr XSH sync](https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#campaign-xsh-sync-executor) → [native fleet commands](fleet.md#xsh-compatibility). On clean Linux x86-64 and arm64: POSIX entry point, exact XSH and immutable module archive, `sync plan`, then read-only `fleet brief`, `show`, `ready` without Python or uv; repeat warm offline. Linux x86-64 wheel-free sync is proven on review branches; immutable publication, arm64, the exact native Stuff runtime, and required platform gates remain. Scratch results are not live fleet qualification. Only remove old paths after parity, caller migration, and a proved rollback. |
+| Codex Cloud preflight | [Cloud preflight review](https://github.com/laputa-systems/stuff/pull/317) is a prototype; use XSH with minimal POSIX bootstrap before adopting it. Verify the actual usr revision, named skill sources and tools; report skill instructions read separately from commands run. Do not claim Cloud-native hooks or subagent routing from manual reads. |
+| XSH release correctness | [XSH roadmap status](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status). Add one bounded check-to-verified-runtime route comparison to existing soundness checks; test that a missing or differing result fails. Lean, exact process-test draft and allocator qualification are separate; do not promote based on a partial pass. |
+| ZXSH port and standalone borrow checking | [BPOZ roadmap](https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status). Linux Z3/Z4 receipts are in review; ratchets and required native gates remain. Borrow checking is resumed in a separate lane around a scoped real ownership contract; do not rewrite shared checker paths ahead of parity. |
+| Gluon/Muon | [GLU-41](https://github.com/laputa-systems/gluon/blob/main/TODO.md#glu-41--p3--run-muon-as-an-independent-meson-oracle). Compare a small matched Linux corpus across three frontends on the same pinned Ninja; Muon is diagnostic, not a new required gate. |
+| CTRS Docker compatibility | [CTRS D2 long Linux buildx load](https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#d2-long-linux-buildx-load-checkpoint). A bounded fixture smoke is not engine qualification. Run the paired isolated Linux engines with prebuilt data, separate export and API-load paths, then qualify representative Compose workflows. |
+| Laputa self-hosting | [R10](https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md#r10-close-the-self-hosting-loop). Converge on a single XSH-owned rebuild, stage, confirm and rollback path; keep only real platform/tool boundaries. Qualify a normal one-package A→B→A and failure controls on Linux KVM, not a world rebuild. |
+| Node ICU | [I5–I6 inventory](https://github.com/laputa-systems/node-build/blob/main/docs/ICU-MIGRATION.md#i6-preflight-published-linux-baseline). The older x86-64 artifact is a negative control for static ICU4C detection. Continue the assigned I5 migration and prove exact I6 symbol closure and external ICU data behavior before removal or publishing. |
+| Toolbox XSH port | [Toolbox roadmap](https://github.com/joshuarli/toolbox/blob/master/docs/roadmap.md#planned-xsh-migration). Begin with a portable read-only command and verify CLI parity; native disk and Apple video work wait for the Mac. |
+
 **Completion campaign, started 2026-12-05.** The owner lifted the foundational-work-only restriction and asked for the whole roadmap to be finished: implemented, merged, qualified, published and adopted, or blocked with evidence. The coordinator reconciled every campaign against current revisions, PRs, releases and pins on 2026-12-05 and runs parallel lanes from that reconciliation. On a fresh session run `uv run repomod sync --workers 2` from canonical Stuff main, then check for existing work. Recover the last pre-campaign Status with `git show 505ebb33:docs/roadmap.md`.
 
 - **Hosts, 2026-12-05.** The owner released Threadripper (`ssh josh@threadripper`, 32 cores, 60 GiB) as a Linux amd64 build host. Sustained builds take a shared slot: `flock /tmp/stuff-build-slot-N.lock` (N = 1–3, containers capped at 8 CPUs and 16 GiB) on Threadripper, and the single `flock /tmp/stuff-build.lock` on lisa, whose disk is 95% full. Native linux/arm64 checks run in Docker on m1-max. Never build on the Mac or the Crabc ARM VM. On m1-max the docker CLI context points at a missing colima context, so set `DOCKER_HOST` to the ctrs socket there.
