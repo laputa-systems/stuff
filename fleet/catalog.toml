@@ -262,7 +262,7 @@ disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#fleet-execution-workstreams-2026-12-11"
 next = "Prove the XSH-first replacement for the preflight prototype on Linux"
 assignment = "Cloud preflight lane"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#fleet-execution-workstreams-2026-12-11", revision = "8d88709c470ad4c8c95347fa8d9d63b7a2b32125" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#fleet-execution-workstreams-2026-12-11", revision = "53fc10587b15981da9364651c8e06706ce2ac47a" }] }
 
 [campaigns.buildlib-standalone-xsh]
 repositories = ["laputa-systems/buildlib","joshuarli/usr"]
@@ -319,9 +319,9 @@ repositories = ["joshuarli/toolbox"]
 scope = "Incremental retirement of first-party Toolbox Python CLI paths"
 objective = "Prove portable command parity before native disk and Apple video ports"
 disposition = "proposed"
-plan = "https://github.com/joshuarli/toolbox/blob/master/docs/roadmap.md#planned-xsh-migration"
+plan = "https://github.com/joshuarli/toolbox/blob/main/docs/roadmap.md#planned-xsh-migration"
 next = "Choose a read-only portable command; leave the Mac-only entry points alone"
-reconciliation = { sources = [{ ref = "https://github.com/joshuarli/toolbox/blob/master/docs/roadmap.md#planned-xsh-migration", revision = "7d6b70368ec3f28b2601b577ff99cad4d8a738ae" }] }
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/toolbox/blob/main/docs/roadmap.md#planned-xsh-migration", revision = "7d6b70368ec3f28b2601b577ff99cad4d8a738ae" }] }
 
 [repos."joshuarli"]
 defuddle-rs = ["library", "tool", "rust"]
