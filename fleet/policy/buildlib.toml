@@ -123,17 +123,9 @@ reassess = "Reassess if the fork gains its own release or acquisition tooling."
 reason = "Upstream C++ fork built by CMake with upstream's CI scripts; it is not marked fork-diverged and has no Laputa-authored build tooling."
 reassess = "Reassess if the fork gains its own release or acquisition tooling."
 
-[exempt."laputa-systems/millipede"]
-reason = "Upstream Lean fork built by Lake and upstream's check scripts; it is not marked fork-diverged and has no release artifact."
-reassess = "Reassess if the fork gains its own release or acquisition tooling."
-
 [exempt."laputa-systems/turso"]
 reason = "Upstream Rust database fork built by cargo, Nix and upstream's dist workspace; it is not marked fork-diverged and has no Laputa-authored build tooling."
 reassess = "Reassess if the fork gains its own release or acquisition tooling."
-
-[exempt."laputa-systems/voxl"]
-reason = "Fork whose Nix shells and cargo publish own the build, with x264 and Xorg patches applied by Nix; it is not marked fork-diverged and buildlib models no Nix target."
-reassess = "Reassess if the fork's release packaging gains shared Python build tooling."
 
 [exempt."joshuarli/iac"]
 reason = "Declarative infrastructure inventory checked by a standard-library Python validator; it acquires no release artifact or toolchain and builds nothing for buildlib to own."
