@@ -89,6 +89,31 @@ read-only and uses inert fixtures, not live campaign transitions.
   codes. Any further fields beyond this minimum should start with a compatibility
   discussion, not two incompatible implementations.
 
+## Interaction: borrow the useful parts of Linear
+
+- **Cheap intake and fast triage.** Capture a small issue before the full scope is known,
+  then resolve it, mark it as a duplicate with a canonical reference, or defer it.
+  Untriaged work is visible but not runnable. Reuse the existing fast `todo` ergonomics;
+  don't require a complete project plan to report a bug.
+- **Presets, not new tables.** Take inspiration from Linear's
+  [filtered views](https://linear.app/docs/custom-views) and
+  [project milestones](https://linear.app/docs/project-milestones). Start with Triage,
+  Ready, Blocked, In review, and Recently accepted. A campaign view shows mandatory
+  tickets, the next gate and exceptions. A milestone is a named required gate or group
+  of tickets; add no parallel status field or hand-maintained progress bar.
+- **One packet for humans and agents.** The CLI prints a compact issue and expands
+  supporting references on demand. The JSON form contains the same facts, so a worker
+  can start from one bounded handoff and a human can review the same work without opening
+  a road map. Test the number of files and context bytes needed to pick up a ticket,
+  in addition to parser and graph correctness.
+
+Improve on the tracker where autonomous work needs it: `ready --explain` can show the
+first unmet prerequisite, the root cause, and exactly which revision, platform or missing
+receipt blocks action. Milestones have proof, not a manually flipped green status.
+Independent task claims require the separately proven lease authority. This is an
+interaction model, not an integration with Linear, a GUI requirement, or new work for
+the first read-only schema pilot. No cycles, sprint rituals or customizable statuses.
+
 ## Rollout
 
 1. **Read-only proof in usr.** Validate fixture records and emit compact `work ready`
