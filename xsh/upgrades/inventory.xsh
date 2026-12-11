@@ -240,6 +240,7 @@ pure provider(
     query.get("vcs_url") ?? "",
   ]
   for url in urls {
+    continue when url == ""
     let candidate = trimmed_repo(url)
     if candidate != null {
       return owned(providers, candidate, if name == "" { product } else { product ?? name })
