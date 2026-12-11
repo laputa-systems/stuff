@@ -75,6 +75,28 @@ to check freshness against an external expectation. Changing the manifest
 revision or removing the scratch snapshot makes the command exit 1 with
 no views or packet.
 
+### Cross-repository v2 evidence
+
+The [usr producer recipe](https://github.com/joshuarli/usr/blob/861ae6b7ecca226b0763070b88682b7322a8670d/tools/work/compact/README.md#replay)
+and the corrected shadow regenerated both raw snapshots on Linux using
+XSH `5cafd2c0`. The Stuff consumer at `da11afaa947877cc5f70aa65c734ef54c1f35d1f`
+read that stdout unchanged. Both raw snapshots matched the producer's
+committed bytes. Two independent offline runs also produced identical Stuff
+reports.
+
+| Snapshot | Expected revision from the source pin | Ready and Triage results | Report / query packet bytes |
+| --- | --- | --- | ---: |
+| Standalone | `306751c454af5f2898e980921de7a5a0f657aff8` | `WRK-1` ready with null campaign and priority. “A title is enough” in Triage. | 1,612 / 313 |
+| Corrected XSH shadow | `f4656e8e74c97c3d517bb743f34314e5a8d1ee91` | Five ready tickets in `xsh-structural-performance`, with an empty Triage view. | 2,954 / 410 |
+
+For this gate, use the table's expected revisions in the manifests rather
+than copying them from the emitted envelopes. A wrong revision or a missing
+snapshot exited 1 with no views or packet for each input. Both successful
+reports kept dispatch unauthorized. Byte counts include the trailing newline,
+with the packet measured as compact JSON. Getting scope required one report
+file and no follow-up reads of pilot inputs. Stuff's exact CI runtime
+`30a551d1` remains unverified.
+
 ## Replay the prepared-cache shadow
 
 Run the [usr shadow recipe](https://github.com/joshuarli/usr/blob/250509a03c952c6541e16e5031810f09ae3b7ec8/tools/work/shadow/README.md#replay)
