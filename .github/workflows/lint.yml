@@ -61,6 +61,14 @@ jobs:
         run: |
           cargo build --release --locked -p xsh -p xsht --bin xsh --bin xsht
           echo "$PWD/target/release" >> "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: joshuarli/usr
+          ref: 861ae6b7ecca226b0763070b88682b7322a8670d
+          path: .work/work-pilot-usr
+          persist-credentials: false
+      - name: Verify the read-only work pilot
+        run: sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-source .work/work-pilot-usr
       - name: XSH fleet conformance
         run: |
           xsht check xsh/

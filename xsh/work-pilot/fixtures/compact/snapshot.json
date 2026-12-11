@@ -1,0 +1,60 @@
+{
+  "schema": "work-snapshot/2",
+  "repo": "fixture/compact",
+  "revision": "cccccccccccccccccccccccccccccccccccccccc",
+  "tickets": [
+    {
+      "ref": {"repo": "fixture/compact", "id": "CP-1"},
+      "campaign": null,
+      "title": "Investigate intermittent parser startup",
+      "priority": null,
+      "state": "open",
+      "scope": [],
+      "gate_ids": [],
+      "depends_on": [],
+      "readiness": {
+        "status": "not-eligible",
+        "reasons": [{"code": "untriaged", "ref": {"repo": "fixture/compact", "id": "CP-1"}}]
+      }
+    },
+    {
+      "ref": {"repo": "fixture/compact", "id": "CP-2"},
+      "campaign": null,
+      "title": "Inspect the standalone parser",
+      "priority": "P2",
+      "state": "open",
+      "scope": ["src/parser.xsh"],
+      "gate_ids": ["parser-linux"],
+      "depends_on": [],
+      "readiness": {"status": "ready", "reasons": []}
+    },
+    {
+      "ref": {"repo": "fixture/compact", "id": "CP-3"},
+      "campaign": "transport",
+      "title": "Check the transport protocol",
+      "priority": null,
+      "state": "open",
+      "scope": ["src/transport.xsh"],
+      "gate_ids": ["transport-linux"],
+      "depends_on": [{"repo": "fixture/compact", "id": "CP-99"}],
+      "readiness": {
+        "status": "blocked",
+        "reasons": [{"code": "dependency-missing", "ref": {"repo": "fixture/compact", "id": "CP-99"}}]
+      }
+    },
+    {
+      "ref": {"repo": "fixture/compact", "id": "CP-4"},
+      "campaign": null,
+      "title": "Check the platform shim",
+      "priority": "P3",
+      "state": "open",
+      "scope": ["src/platform.xsh"],
+      "gate_ids": ["platform-native"],
+      "depends_on": [],
+      "readiness": {
+        "status": "blocked",
+        "reasons": [{"code": "capability-unavailable", "ref": {"repo": "fixture/compact", "id": "CP-4"}}]
+      }
+    }
+  ]
+}

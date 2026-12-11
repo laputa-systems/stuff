@@ -1,0 +1,9 @@
+{
+  "schema": "work-view-definitions/1",
+  "views": [
+    {"id": "triage", "kind": "triage"},
+    {"id": "ready", "kind": "ready"},
+    {"id": "blocked", "kind": "blocked"},
+    {"id": "campaigns", "kind": "campaign"}
+  ]
+}
