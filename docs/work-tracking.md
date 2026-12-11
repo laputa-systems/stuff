@@ -272,6 +272,20 @@ still refuses the embedded receipt without independent verification. This run
 uploaded no artifact. The proof relied on authenticated retained logs and a
 locally derived input digest, so production acceptance remains gated.
 
+The [first retained ARM64 receipt](https://github.com/laputa-systems/stuff/actions/runs/48887064611/job/150343560744)
+covered the same gate and scope at `e38a3e95a0528af069ef058705bcce1754a94363`.
+The read-only consumer verified attempt 1, gate step 11 and upload step 16,
+then matched the 861-byte archive for artifact `16575275670` to SHA-256
+`6e0924b7b7828d248232098c534b24806c786a2fe8cbfa12e7c190c220d8ece7`.
+Pinned XSH verified the payload and its input pins. GitHub listed expiry at
+2027-01-10 22:16:06 UTC. The result carries no ticket authority.
+
+The merged publisher checks the owned `main` push and exact checkout.
+Protected `main` was proposed as a consumer authorization guard. At
+verification GitHub reported that `main` was unprotected and had no active
+branch rules. Compact acceptance still needs independently verified source
+authority and a locked claim for the exact ticket and gate.
+
 ## Rollout
 
 1. **Read-only proof in usr.** Validate fixture records and emit compact `work ready`
