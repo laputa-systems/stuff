@@ -139,8 +139,13 @@ five proposed predecessor edges caused the typed view to suppress every runnable
 Review of the frozen sources found related work, method-specific sequence and an ownership
 overlap, but no hard prerequisite for any of those five tickets. Do not import the
 proposals as blocking edges or infer acceptance from absent IDs. Keep related references
-and the Lane 89 ownership reservation separate. Replay the corrected mapping as a shadow;
-this is not dispatch authority, shipping qualification or a live migration.
+and the Lane 89 ownership reservation separate. The [corrected shadow](https://github.com/joshuarli/usr/blob/250509a03c952c6541e16e5031810f09ae3b7ec8/tools/work/shadow/README.md#before-a-real-cutover)
+matched legacy readiness for all five open tickets in two byte-identical runs. It
+keeps the original false-blocking and counter-gap controls. The five packets are
+query results, not dispatch authority, shipping qualification or a live migration.
+Before converting a real campaign, review a manifest tied to a fresh owner revision
+with the durable ownership, explicit acceptance/evidence, and single-writer and
+rollback decisions.
 
 ## Rollout
 
