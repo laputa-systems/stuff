@@ -90,9 +90,9 @@ After extraction from a package, image or private release, producers can opt in 
 one named executable with `verify-static-elf --machine x86_64 --sha256 DIGEST PATH`. Supply the
 expected SHA-256 of the executable itself from the producer's evidence. The check requires the
 named machine and a file-backed executable entry point in an ELF executable or PIE. Repeat it
-for every shipped executable and helper on both Linux architectures. Existing prerelease smoke
-steps remain valid during adoption. Keep digest-linked musl provenance and required runtime
-qualification with the producer's evidence.
+for every shipped executable and helper on both Linux architectures. Success reports static
+ELF structure and byte identity. Pinned musl link provenance and loader-free behavior require
+separate producer evidence. Existing prerelease smoke steps remain valid during adoption.
 
 ### Static musl for owned Linux builds
 
@@ -128,6 +128,9 @@ existing gate to cover owned Linux deliverables beyond public tool prereleases;
 do not create a second verifier or say the fleet is green while artifacts remain
 unverified. No automatic release, production rollout, pin change, or destruction
 of old artifacts.
+
+The [first cohort](evidence/static-musl-cohort.md) records the exact sampled releases,
+ELF results, and remaining provenance and runtime gaps.
 
 `binary-release-notes` requires every public tool prerelease to publish a changelog. The
 notes list each commit from the newest non-draft release to the triggering SHA, oldest first, as

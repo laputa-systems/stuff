@@ -844,6 +844,8 @@ def test_packaged_verifier_checks_the_executable_shape(
     assert result.returncode == bool(error), result.stderr
     if error:
         assert error in result.stderr
+    else:
+        assert result.stdout == "verified static ELF and SHA-256 for x86_64\n"
 
 
 def test_packaged_verifier_requires_matching_evidence(tmp_path: Path) -> None:
@@ -862,6 +864,30 @@ def test_packaged_verifier_requires_matching_evidence(tmp_path: Path) -> None:
     assert "SHA-256 mismatch" in wrong_digest.stderr
     assert "expected aarch64, found x86_64" in wrong_machine.stderr
     assert "one explicit regular file" in directory.stderr
+
+
+@pytest.mark.parametrize(
+    ("malformed", "message"),
+    [("duplicate", "multiple ELF dynamic segments"), ("unterminated", "ELF dynamic segment has no DT_NULL")],
+)
+def test_packaged_verifier_rejects_malformed_dynamic_segments(tmp_path: Path, malformed: str, message: str) -> None:
+    artifact = packaged_elf(tmp_path)
+    payload = bytearray(artifact.read_bytes())
+    if malformed == "duplicate":
+        struct.pack_into("<Q", payload, 32, len(payload))
+        struct.pack_into("<H", payload, 56, 3)
+        payload.extend(payload[64:176] + payload[120:176])
+    else:
+        start = struct.unpack_from("<Q", payload, 128)[0]
+        size = struct.unpack_from("<Q", payload, 152)[0]
+        struct.pack_into("<qQ", payload, start + size - 16, 21, 0)
+    artifact.write_bytes(payload)
+    digest = sha256(payload).hexdigest()
+    strict = run_verifier("--machine", "x86_64", "--sha256", digest, artifact)
+
+    assert strict.returncode == 1
+    assert message in strict.stderr
+    assert run_verifier(artifact).returncode == 0
 
 
 def test_verifier_rejects_a_libgcc_s_dependency(tmp_path: Path) -> None:

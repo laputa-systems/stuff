@@ -74,15 +74,17 @@ def read_elf(data):
     return machine, headers
 
 
-def dynamic_entries(data, offset, size):
+def dynamic_entries(data, offset, size, strict=False):
     end = min(len(data), offset + size)
     entries = []
     while offset + 16 <= end:
         tag, value = struct.unpack_from("<qQ", data, offset)
         if tag == DT_NULL:
-            break
+            return entries
         entries.append((tag, value))
         offset += 16
+    if strict:
+        raise ValueError("ELF dynamic segment has no DT_NULL")
     return entries
 
 
@@ -169,12 +171,17 @@ def check_elf(path, machine_name=None, checksum=None):
     if parsed is None:
         raise NotElfError("not an ELF file")
     machine, headers = parsed
-    dynamic = []
+    strict = machine_name is not None
+    dynamic = None
     for kind, _flags, offset, _address, size in headers:
         if kind == PT_DYNAMIC:
-            if machine_name is not None and (offset + size > len(data) or size % 16):
-                raise ValueError("invalid ELF dynamic segment")
-            dynamic = dynamic_entries(data, offset, size)
+            if strict:
+                if dynamic is not None:
+                    raise ValueError("multiple ELF dynamic segments")
+                if offset + size > len(data) or size % 16:
+                    raise ValueError("invalid ELF dynamic segment")
+            dynamic = dynamic_entries(data, offset, size, strict)
+    dynamic = dynamic or []
     needed, sonames, table = dynamic_strings(data, headers, dynamic)
     for name in needed:
         reason = forbidden_library(name)
@@ -275,7 +282,10 @@ def main():
         error = trace_failure(args.trace)
         if error is not None:
             return fail(error)
-    print(f"verified {verified} ELF artifacts")
+    if args.machine is None:
+        print(f"verified {verified} ELF artifacts")
+    else:
+        print(f"verified static ELF and SHA-256 for {args.machine}")
     return 0
 
 
