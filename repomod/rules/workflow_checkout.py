@@ -1,4 +1,4 @@
-"""Workflow steps that run a repository script before the job checks the repository out."""
+"""Workflow steps that use repository scripts or actions before checkout."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from repomod.types import Finding, Repository, Rule, TagPredicate, operational, 
 
 RULE = "workflow-script-checkout"
 MESSAGE = "workflow step runs a repository script before checkout"
+_LOCAL_ACTION_MESSAGE = "workflow step uses a local action before checkout"
 
 _STEPS = re.compile(r"^(?P<indent> +)steps:\s*$")
 _CHECKOUT_ACTION = re.compile(r"^[\w.-]+/checkout(?:@|$)")
@@ -266,10 +267,14 @@ def _job_findings(
         return []
     findings: list[Finding] = []
     prior = ""
-    for step in steps:
+    for index, step in enumerate(steps):
         action = step.keys.get("uses", "")
         if _CHECKOUT_ACTION.match(action) or _OPAQUE_ACTION.match(action):
             break
+        if action.startswith("./"):
+            action_path = action.removeprefix("./").rstrip("/")
+            if not action_path or not any(f"{action_path}/" in (earlier.run or "") for earlier in steps[:index]):
+                findings.append(violation(repository, RULE, path, _LOCAL_ACTION_MESSAGE, line=step.line))
         if step.run is not None and _shell_step(step.keys, header, prelude):
             relative_unknown = _relative_base_unknown(step.keys, header, prelude)
             runs = _step_runs_script(step.run, prior, relative_unknown)
@@ -306,7 +311,7 @@ def workflow_checkout_rules() -> tuple[Rule, ...]:
     return (
         Rule(
             RULE,
-            "Require a checkout before a workflow step runs a repository script",
+            "Require a checkout before a workflow step uses a repository script or local action",
             TagPredicate(),
             _script_checkout_findings,
             None,
