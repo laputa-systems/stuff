@@ -97,10 +97,12 @@ Preserve pauses and exclusions.
   repairs, worker for substantial well-specified work, and expert for difficult design or
   independent review. Keep `god` Codex-native and exceptional. Choose by uncertainty and
   consequences, not task length; honor explicit owner overrides. In Codex CLI, use usr's
-  native tier pins and worktree rules. For Codex Cloud sessions, use the same role criteria,
-  request the approved model and effort explicitly, and verify what actually ran. If the
-  allocation is unavailable or unverified, keep the work with the coordinator or mark that
-  lane unavailable. Never silently substitute a model or assume local usr hooks ran.
+  native tier pins and worktree rules. Codex Cloud uses the same role criteria and tier
+  policy, with a temporary ceiling of GPT-6.2 Sol at High effort. No Astra in Cloud at any
+  tier; use Sol High for work that needs the highest Cloud allocation. Request model and
+  effort explicitly and verify what actually ran. If the allocation is unavailable or
+  unverified, keep the work with the coordinator or mark that lane unavailable. Never
+  silently substitute a model or assume local usr hooks ran.
 - **Choose the environment for the gate.** Use Cloud for self-contained work that can be
   proved there. Pin the repo and required usr inputs, preflight the actual toolchain, and try
   narrow checkout-local setup fixes when they can unblock the lane. Use a suitable native
