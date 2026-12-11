@@ -1,0 +1,5 @@
+{
+  "projects": [
+    {"repo": "fixture/compact", "revision": "cccccccccccccccccccccccccccccccccccccccc", "file": "snapshot.json"}
+  ]
+}

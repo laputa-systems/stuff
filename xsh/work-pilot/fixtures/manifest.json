@@ -1,0 +1,6 @@
+{
+  "projects": [
+    {"repo": "example/bravo", "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "file": "bravo.json"},
+    {"repo": "example/alpha", "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "file": "alpha.json"}
+  ]
+}

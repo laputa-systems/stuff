@@ -1,0 +1,14 @@
+{
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "ticket": {
+    "ref": {"repo": "example/alpha", "id": "ALPHA-1"},
+    "campaign": "transport",
+    "title": "Check the transport parser on Linux",
+    "priority": "P2",
+    "state": "open",
+    "scope": ["src/parser.xsh", "tests/parser.xsh"],
+    "gate_ids": ["parser-linux"],
+    "depends_on": [],
+    "readiness": {"status": "ready", "reasons": []}
+  }
+}

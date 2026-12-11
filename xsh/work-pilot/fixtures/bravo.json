@@ -1,0 +1,21 @@
+{
+  "schema": "work-snapshot/1",
+  "repo": "example/bravo",
+  "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tickets": [
+    {
+      "ref": {"repo": "example/bravo", "id": "BRAVO-4"},
+      "campaign": "storage",
+      "title": "Qualify the storage interface",
+      "priority": "P1",
+      "state": "open",
+      "scope": ["src/storage.xsh"],
+      "gate_ids": ["storage-linux"],
+      "depends_on": [],
+      "readiness": {
+        "status": "not-eligible",
+        "reasons": [{"code": "campaign_paused"}, {"code": "stale_evidence", "ref": {"repo": "example/bravo", "id": "BRAVO-4"}}]
+      }
+    }
+  ]
+}
