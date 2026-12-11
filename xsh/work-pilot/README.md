@@ -1,5 +1,8 @@
 # Work snapshot projection pilot
 
+See the [portfolio pilot](PORTFOLIO.md) for curated views and a query packet
+example using this same projection.
+
 Run from the Stuff repository root with the pinned pilot tools on `PATH`.
 
 ```sh
