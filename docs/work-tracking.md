@@ -193,6 +193,17 @@ Missing assignment on an open ticket is not a migration blocker. An absent histo
 ID needs proof only if claimed accepted or required by a migrating dependency.
 Cut over through one reviewed Git change, with a tested return to the legacy source.
 
+The December 11 rehearsal verified legacy blob `6cfdf2848c7cf59215a3343476df2b93b2b55145`
+on [XSH `master` at `541d879a`](https://github.com/laputa-systems/xsh/blob/541d879ae71886788589539a78bfc61db65a39a3/TODO.md).
+Legacy `todo` found 77 open and 77 ready tickets at `Next: 347`. The five
+prepared-program tickets (XSH-233, XSH-305, XSH-310, XSH-311 and XSH-319) kept
+their exact IDs, titles, priorities, readiness and empty dependency sets.
+The dry run preserved Lane 89's reservation on XSH-305 and XSH-319.
+XSH-229, XSH-246 and XSH-308 stayed absent and unverified.
+Two runs returned byte-identical `dry-run-checked` receipts with
+`authority: none`. The disposable checkout discarded the candidate and
+restored byte-identical TODO content and legacy query output.
+
 ## Read-only portfolio proof
 
 The [saved-views pilot](https://github.com/laputa-systems/stuff/blob/7d540f34c284171f174f0ac24227be3440e1731c/xsh/work-pilot/PORTFOLIO.md)
