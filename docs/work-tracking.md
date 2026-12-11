@@ -183,6 +183,16 @@ readiness with the old queue. Record the single authoritative source and the rol
 point once in the cutover PR. Do not keep a second live manifest or require teams to
 maintain parallel trackers.
 
+The [single-repository dry run](https://github.com/joshuarli/usr/tree/1a87dd340cc017d6744d9d61cd09f8082a862a52/tools/work/cutover)
+now checks input bytes, record mappings and explicit acceptance. With A1 unchanged,
+the reader returned ready against B1 and blocked against B2; the dry run refused both
+direct and transitive external closures. It emitted no dispatch packets and made no
+writes. The [XSH inventory](https://github.com/joshuarli/usr/blob/1a87dd340cc017d6744d9d61cd09f8082a862a52/tools/work/cutover/xsh-inventory.json)
+leaves unverified history unclaimed and records the known reservation for review.
+Missing assignment on an open ticket is not a migration blocker. An absent historical
+ID needs proof only if claimed accepted or required by a migrating dependency.
+Cut over through one reviewed Git change, with a tested return to the legacy source.
+
 ## Read-only portfolio proof
 
 The [saved-views pilot](https://github.com/laputa-systems/stuff/blob/7d540f34c284171f174f0ac24227be3440e1731c/xsh/work-pilot/PORTFOLIO.md)
