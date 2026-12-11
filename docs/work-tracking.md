@@ -59,6 +59,36 @@ an existing record's identity. Closed records retain explicit resolution and ref
   checkout after permission checks. Reading a PR, ticket or remote record must not run
   its suggested code, grant privileges, or change external state.
 
+## Pilot contract: local reader and fleet consumer
+
+The usr lane owns resolution. Stuff consumes a versioned readiness snapshot; it must
+not reimplement ticket readiness or scrape the Markdown roadmap. The first pilot is
+read-only and uses inert fixtures, not live campaign transitions.
+
+- The repository key is `OWNER/REPO`; a ticket reference is an object
+  `{"repo":"OWNER/REPO","id":"PREFIX-n"}` (IDs are fixture or existing IDs in this
+  pilot). Each record's version and record kind are explicit. Use named gate IDs and
+  an explicit list of scope paths, never a command copied from a proposal.
+- A project snapshot contains `repo` and `revision`. Each ticket row contains
+  `ref`, `campaign`, `title`, `priority`, `state`, `scope`, `gate_ids`,
+  `depends_on` and a computed `readiness`. Readiness has a `status` of `ready`,
+  `blocked` or `not-eligible`, with stable machine-readable reason codes and
+  the affected reference where available. The envelope is
+  `{"schema":"work-snapshot/1","repo":...,"revision":...,"tickets":[...]}`.
+  Sort tickets by repository and ticket ID, not filesystem read order.
+- Open work can be ready *before* its own checks have run. Required gate definitions
+  must exist, and dependencies and campaign eligibility must resolve. Only an accepted
+  resolution may claim its own gates passed; receipts at a different source, target or
+  scope do not establish current acceptance. Missing or inaccessible repositories or
+  incomplete inputs must be visible in a blocked or invalid result, never represented
+  by a successful empty snapshot. Cycles and duplicate or malformed records invalidate
+  the affected project snapshot rather than manufacturing runnable work.
+- Exercise a ready item, an unaccepted and a missing dependency, a paused campaign,
+  stale evidence claiming acceptance, malformed/unknown fields and a cycle. A second
+  consumer fixture must prove Stuff preserves unavailable input and individual reason
+  codes. Any further fields beyond this minimum should start with a compatibility
+  discussion, not two incompatible implementations.
+
 ## Rollout
 
 1. **Read-only proof in usr.** Validate fixture records and emit compact `work ready`
