@@ -65,6 +65,12 @@ The usr lane owns resolution. Stuff consumes a versioned readiness snapshot; it 
 not reimplement ticket readiness or scrape the Markdown roadmap. The first pilot is
 read-only and uses inert fixtures, not live campaign transitions.
 
+The legacy `todo` test accepts a missing local ID below `Next` as closed. The typed
+reader deliberately does not: during import, require a verified historical resolution
+or mark that dependency unresolved for review. Do not synthesize acceptances from
+counter gaps. Compare outputs across the migration with this named, tested difference
+rather than requiring the new system to reproduce the old false-ready result.
+
 - The repository key is `OWNER/REPO`; a ticket reference is an object
   `{"repo":"OWNER/REPO","id":"PREFIX-n"}` (IDs are fixture or existing IDs in this
   pilot). Each record's version and record kind are explicit. Use named gate IDs and
