@@ -4,13 +4,18 @@ import shutil
 from pathlib import Path
 
 import pytest
+from fix_helpers import git, initialize_repository
 
+from repomod.fix import fix_repository
 from repomod.rules import rules
 from repomod.types import Finding, RepoId, Repository
 
 _RULE = "workflow-script-checkout"
-_MESSAGE = "workflow step runs a repository script before checkout"
-_ACTION_MESSAGE = "workflow step uses a local action before checkout"
+_REVIEW = "; review repository, ref, path, conditions, workspace, and step effects before adding or changing checkout"
+_ABSENT = "; no later checkout candidate was recognized in this job"
+_LATER = "; a later checkout candidate is present in this job"
+_MESSAGE = "workflow step runs a repository script before checkout" + _ABSENT + _REVIEW
+_ACTION_MESSAGE = "workflow step uses a local action before checkout" + _ABSENT + _REVIEW
 # Release workflows as they stood before and after joshuarli/shck#51 (merge e8dbe8f7) and
 # laputa-systems/chromium-build e97ae9e: the preflight job ran the green-CI gate script with no checkout.
 _FIXTURES = Path(__file__).parent / "fixtures" / "workflow_checkout"
@@ -133,7 +138,8 @@ def test_local_action_needs_workspace_checkout(tmp_path: Path, checkout: str) ->
     _workflow(tmp_path, _job(steps))
 
     findings = _findings(tmp_path)
-    assert _lines(findings) == ([] if checkout == "before" else [(".github/workflows/ci.yml", 7, _ACTION_MESSAGE)])
+    message = _ACTION_MESSAGE.replace(_ABSENT, _LATER) if checkout == "after" else _ACTION_MESSAGE
+    assert _lines(findings) == ([] if checkout == "before" else [(".github/workflows/ci.yml", 7, message)])
     assert all(not finding.fixable for finding in findings)
 
 
@@ -276,3 +282,60 @@ def test_workflow_symlink_is_operational(tmp_path: Path) -> None:
     findings = _findings(tmp_path)
 
     assert [(finding.kind, finding.file) for finding in findings] == [("operational", ".github/workflows/ci.yml")]
+
+
+@pytest.mark.parametrize("intervening", [
+    "      - run: echo secret >> $GITHUB_ENV\n",
+    "      - id: config\n        run: echo ref=other >> $GITHUB_OUTPUT\n",
+    "      - uses: third-party/action@pin\n",
+    "      - if: ${{ always() }}\n        run: echo conditional\n",
+])
+def test_later_checkout_is_only_a_manual_candidate(tmp_path: Path, intervening: str) -> None:
+    _workflow(tmp_path, _job(
+        "      - run: ./gate.sh\n" + intervening
+        + "      - uses: actions/checkout@pin\n"
+          "        if: ${{ steps.config.outputs.ref != '' }}\n"
+          "        with:\n          repository: other/repo\n          ref: ${{ steps.config.outputs.ref }}\n"
+          "          path: nested\n"
+    ))
+    before = (tmp_path / ".github/workflows/ci.yml").read_bytes()
+    rule = next(rule for rule in rules() if rule.id == _RULE)
+    findings = _findings(tmp_path)
+    assert _lines(findings) == [(".github/workflows/ci.yml", 6, _MESSAGE.replace(_ABSENT, _LATER))]
+    assert all(not finding.fixable for finding in findings)
+    assert rule.fix is None
+    assert _findings(tmp_path) == findings
+    assert (tmp_path / ".github/workflows/ci.yml").read_bytes() == before
+
+
+def test_manual_fix_roundtrip_preserves_workflow(tmp_path: Path, git_environment: None) -> None:
+    catalog, repository, path, _ = initialize_repository(tmp_path)
+    _workflow(path, _job("      - run: ./gate.sh\n      - uses: actions/checkout@pin\n"))
+    workflow = path / ".github/workflows/ci.yml"
+    git("add", ".github/workflows/ci.yml", cwd=path)
+    git("commit", "-m", "add fixture", cwd=path)
+    git("push", cwd=path)
+    base = git("rev-parse", "HEAD", cwd=path).stdout.strip()
+    before = workflow.read_bytes()
+    rule = next(rule for rule in rules() if rule.id == _RULE)
+    for _ in range(2):
+        outcome = fix_repository(catalog, repository, (rule,), "main")
+        assert outcome.commits == []
+        assert outcome.branch is None
+        assert outcome.failures == [(_RULE, "policy violations need manual review: .github/workflows/ci.yml: "
+                                    + _MESSAGE.replace(_ABSENT, _LATER))]
+        assert workflow.read_bytes() == before
+        assert git("rev-parse", "HEAD", cwd=path).stdout.strip() == base
+        assert git("status", "--porcelain", cwd=path).stdout == ""
+
+
+def test_guidance_is_stable_when_step_lines_shift(tmp_path: Path) -> None:
+    steps = "      - run: ./gate.sh\n      - uses: actions/checkout@pin\n"
+    _workflow(tmp_path, _job(steps))
+    before = _findings(tmp_path)[0]
+    _workflow(tmp_path, _job("      - run: echo unrelated\n" + steps))
+    after = _findings(tmp_path)[0]
+    assert before.line is not None
+    assert after.line == before.line + 1
+    assert after.message == before.message == _MESSAGE.replace(_ABSENT, _LATER)
+    assert not after.fixable

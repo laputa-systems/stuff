@@ -679,8 +679,19 @@ still require manual review.
 Any `*/checkout` action counts as checkout. Git commands such as `git clone` and `git checkout`,
 `download-artifact`, `cache`, and extracting or downloading commands can also populate the
 workspace, so the rule stops checking the job after them. Findings require manual repair.
-Choosing where to place checkout depends on earlier steps and their outputs, conditions,
-checkout inputs such as `repository`, `ref` and `path`, and files already in the workspace.
+The diagnostic distinguishes a later checkout *candidate in the same job* from no recognized
+later candidate. A candidate is only a syntactic `*/checkout` step: it may be conditional,
+check out another repository or ref, use another path, or depend on prior step outputs. It is
+not a recommendation to move or copy that step. If there is no candidate, a checkout in
+another job does not provide this job's workspace.
+
+For each finding, inspect the failing step and its job, then choose the intended repository,
+ref, and workspace path. Review the candidate's inputs and condition, earlier and intervening
+steps' context, environment, outputs and workspace effects, and the behavior on failure or
+skip before manually adding or changing checkout. In particular, the reported script or local
+action itself can have unknown effects, so crossing it cannot be justified from workflow text
+alone. Rerun the rule after the manual edit and validate the workflow in the repository's own
+CI. The rule does not infer or apply a checkout edit.
 
 `fork-workflow-names` checks the names of all workflow files in a managed fork. GitHub
 status and workflow policy recognize the same names in
