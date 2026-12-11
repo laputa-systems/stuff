@@ -73,13 +73,43 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 - The fleet uses its own tools. Where an owned producer in `fleet/policy/owned-tools.toml` supplies a tool, consumers take that producer's release instead of the upstream package, and a gap in it is fixed in its repository rather than worked around with the upstream build. See [owned tools first](docs/fleet.md#owned-tools-first).
 - Preserve the library and execution boundaries in [shared in-process foundations](docs/fleet.md#shared-in-process-foundations).
 
-## Fleet constraints
+## Fleet coordination
 
-Start with [Fleet authority: start here](docs/fleet.md#fleet-authority-start-here) when
-coordinating work across repositories. Use the owning repository's instructions for execution.
+The coordinator owns prioritization, sequencing, model choice, and integration. Use
+[Fleet authority](docs/fleet.md#fleet-authority-start-here) for portfolio intent and the owning
+repo's roadmap and instructions for execution. Start with one batched snapshot, then use
+`fleet ready` to check prerequisites, blockers, and overlap. Reconcile that view with open PRs,
+assigned lanes, and any workers you can actually observe. Unknown liveness is not idle capacity.
+Preserve pauses and exclusions.
 
-Read [fleet operations](docs/fleet.md) and [fleet design](docs/fleet-design.md) before fleet work.
-Run `uv run repomod sync` first, then [check for existing work](docs/fleet.md#check-for-existing-work).
-Treat the catalog and canonical checkouts as user data. Never run `fix` against the live catalog
-while changing repomod.
-Keep rules read-only, fixers as validated file plans, and PR publication in the fix flow.
+- **Assign outcomes, not errands.** Give each session a coherent slice it can implement and
+  qualify end to end. Specify the ticket or milestone, exact base and branch/workspace,
+  writable scope, intended behavior, non-goals, proof commands and target platforms, when to
+  stop, and what the worker may publish. Carry forward failed approaches. Batch trivial work or
+  do it yourself; reserve separate investigation for uncertainty that could change the plan.
+- **Sequence for integration.** Settle shared contracts and unblock prerequisites first.
+  Run independent lanes in parallel with disjoint write scope; stage overlapping work serially.
+  Budget for CI, native hosts, and independent review, not just available workers. Replan
+  after meaningful gate results, merges, or blockers. Inspect the complete diff and verify
+  the required gates at the integration revision before declaring a lane done.
+- **Use usr's tiers.** Read the current [usr orchestrate skill](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/skills/orchestrate/SKILL.md)
+  for native model and effort pins. Use scout for bounded read-only work, mechanic for scoped
+  repairs, worker for substantial well-specified work, and expert for difficult design or
+  independent review. Keep `god` Codex-native and exceptional. Choose by uncertainty and
+  consequences, not task length; honor explicit owner overrides. In Codex CLI, use usr's
+  native tier pins and worktree rules. For Codex Cloud sessions, use the same role criteria,
+  request the approved model and effort explicitly, and verify what actually ran. If the
+  allocation is unavailable or unverified, keep the work with the coordinator or mark that
+  lane unavailable. Never silently substitute a model or assume local usr hooks ran.
+- **Choose the environment for the gate.** Use Cloud for self-contained work that can be
+  proved there. Pin the repo and required usr inputs, preflight the actual toolchain, and try
+  narrow checkout-local setup fixes when they can unblock the lane. Use a suitable native
+  host for host-only tests and fleet operations. Partial Cloud proof is not native qualification.
+
+Read [fleet operations](docs/fleet.md) and [fleet design](docs/fleet-design.md). Prefer the fleet
+CLI on the authorized canonical host for live observations. If it is unavailable, use an isolated
+read-only snapshot or GitHub observations and label the missing coverage. For authorized checkout
+maintenance, run `uv run repomod sync` from the canonical checkout's main worktree, then
+[check for existing work](docs/fleet.md#check-for-existing-work). A ledger entry grants no authority
+to dispatch, mutate live state, deploy, or publish. Never run `fix` against the live catalog while
+changing repomod. Keep rules read-only, fixers as validated file plans, and PR publication in the fix flow.
