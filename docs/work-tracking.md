@@ -202,8 +202,8 @@ five blockers and no query packet. Independent offline replays matched byte for 
 The optional packet is explicitly not dispatchable, including when a dependency's
 snapshot has advanced. Missing or stale snapshot inputs suppress views and packets.
 V1 campaign rows report observed counts only; disposition and accepted completion
-remain unknown, not guessed or inferred from closed tickets. This is a review branch
-qualified on the pinned usr Linux runtime, not Stuff's exact CI runtime.
+remain unknown, not guessed or inferred from closed tickets. This v1 witness used
+pinned usr Linux XSH; the integrated v2 replay also passed Stuff's native ARM64 pin below.
 
 ## Everyday workflow proof
 
@@ -235,8 +235,11 @@ unchanged in two byte-identical Linux replays. The title-only ticket appeared in
 the scoped standalone ticket in Ready without a campaign or priority, and the five
 named XSH tickets kept their existing readiness. One query packet supplied scope in
 313–410 bytes, with no follow-up file reads. Stale or missing inputs produced no packet.
-This qualifies the query handoff on the locked usr runtime only. Stuff's exact CI pin,
-accepted compact proof and any live cutover remain separate.
+The same query-only proof passed all 14 tests and both raw replays on Stuff's existing
+[ARM64 lint build](https://github.com/laputa-systems/stuff/actions/runs/48869541760)
+of exact XSH `30a551d1`. [PR #322](https://github.com/laputa-systems/stuff/pull/322)
+merged the read-only pilot after full CI. It adds no writer, dispatch or production
+cutover. The legacy tracker remains authoritative.
 
 The [accepted compact fixture](https://github.com/joshuarli/usr/blob/19efbb429db75d5b0eac5fa33550fc1346305427/tools/work/proof/README.md)
 uses one ticket file and regenerates proof from a separately approved immutable Git
