@@ -80,7 +80,7 @@ evidence = [
 ]
 [campaigns.usr-xsh.reconciliation]
 sources = [
-  { ref = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", revision = "8001345fcc93437aab91d55e39d043a819cd1ee9" },
+  { ref = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", revision = "a261099342cff23b6551ad8561daaf90cbbe5327" },
   { ref = "https://github.com/joshuarli/usr/blob/main/bootstrap/xsh-runtime.lock", revision = "8b55542a82b49128bd2718277b124b9428edba85" },
   { ref = "https://github.com/laputa-systems/xsh/releases/tag/release-5cafd2c0ba162a51e526c248c71a4af969303784", revision = "5cafd2c0ba162a51e526c248c71a4af969303784" },
 ]
@@ -107,7 +107,7 @@ evidence = [
 ]
 [campaigns.bpoz-zxsh.reconciliation]
 sources = [
-  { ref = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md", revision = "c460b0eeecef51b180a84f940e995a350719b66a" },
+  { ref = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md", revision = "424c15ed36bc02e79fcfdfc9a86da8f409c1669d" },
   { ref = "https://github.com/joshuarli/big-pile-of-zig/pull/22", revision = "b2416ffa6743ac73c551bb219ad47166234d9484" },
   { ref = "https://github.com/joshuarli/big-pile-of-zig/pull/23", revision = "9321970171b3de5e820bb82b27543af47a03aa2c" },
 ]
@@ -145,6 +145,7 @@ plan = "https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#status"
 next = "Run the prepared paired large-layer buildx load proof with ready Linux engines (CTRS-248)"
 evidence = [{ stage = "integrated", source = "https://github.com/joshuarli/ctrs/pull/62", revision = "1c5b4cbca8317d52aaf52ff1fc48aafe05b44393", detail = "Merged CTRS-244 bridge hairpin fix." }]
 reconciliation = { sources = [
+  { ref = "https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#d2-long-linux-buildx-load-checkpoint", revision = "4a80feb68badacabf079182407a76b2aef530e69" },
   { ref = "https://github.com/joshuarli/ctrs/blob/main/TODO.md#ctrs-248--p3--buildx---load-from-a-docker-container-builder-fails-after-a-long-layer-export", revision = "0515a8c43ef1e83d6aab422159d8507996fa6538" },
   { ref = "https://github.com/joshuarli/ctrs/pull/62", revision = "1c5b4cbca8317d52aaf52ff1fc48aafe05b44393" },
 ] }
@@ -214,7 +215,7 @@ disposition = "active"
 plan = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#icu-icu4x-integration-and-icu4c-elimination-expands-fnd4"
 next = "Continue assigned I5; use exact I6 symbol and external-data checks before dropping ICU4C"
 assignment = "node-build ICU campaign"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", revision = "372546f4c4289800ee428f72d565c06a3a5eb9f7" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", revision = "372546f4c4289800ee428f72d565c06a3a5eb9f7" }, { ref = "https://github.com/laputa-systems/node-build/blob/main/docs/ICU-MIGRATION.md#i6-preflight-published-linux-baseline", revision = "6ee72721aec0c16fd13ae43275236e5235198c28" }] }
 
 [campaigns.stuff-completion]
 repositories = ["laputa-systems/stuff"]
@@ -251,7 +252,7 @@ disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#xsh-compatibility"
 next = "Qualify read-only brief, show and ready from an exact XSH artifact on clean Linux without Python"
 assignment = "Separate XSH migration lane"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#xsh-compatibility", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#xsh-compatibility", revision = "49b572518d732212d8b3c3e74d606ed135ca74f0" }] }
 
 [campaigns.stuff-cloud-preflight]
 repositories = ["laputa-systems/stuff"]
@@ -281,7 +282,7 @@ disposition = "active"
 plan = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status"
 next = "Extend the existing Linux soundness and route checks with a negative control"
 assignment = "XSH release correctness lane"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status", revision = "7ea298a806654fd0e9e4fdeee6703d7d160e0be8" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status", revision = "35ed8f791a6d2e8bf881d139f5277e5b71cd62a1" }] }
 
 [campaigns.bpoz-borrow-checking]
 repositories = ["joshuarli/big-pile-of-zig"]
