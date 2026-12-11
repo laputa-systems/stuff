@@ -10,11 +10,12 @@ enum ViewKind: Str {
     Ready = "ready",
     Blocked = "blocked",
     Campaign = "campaign",
+    Triage = "triage",
 }
 
 type View = {kind: ViewKind, repo: Str?, campaign: Str?}
 
-type Row = {repo: Str, campaign: Str, state: Str, readiness: Str, source: Object}
+type Row = {repo: Str, campaign: Str?, state: Str, readiness: Str, source: Object}
 
 type Counts = {repo: Str, campaign: Str, readiness: Map[Str, Int], lifecycle: Map[Str, Int]}
 
@@ -73,18 +74,19 @@ pure includes(view: View, row: Row) -> Bool {
 pure campaign_counts(rows: List[Row]) -> Result[List[Object]] {
   var groups: Map[Str, Counts] = {}
   for row in rows {
-    let key = f"{row.repo}\0{row.campaign}"
+    guard let campaign = row.campaign else { continue }
+    let key = f"{row.repo}\0{campaign}"
     let empty: Map[Str, Int] = {}
     let readiness: Map[Str, Int] = {ready: 0, blocked: 0, "not-eligible": 0}
     let counts = groups.get(key) ?? Counts(
       repo: row.repo,
-      campaign: row.campaign,
+      campaign:,
       readiness:,
       lifecycle: empty,
     )
     let statuses = counts.readiness.set(row.readiness, (counts.readiness.get(row.readiness) ?? 0) + 1)
     let lifecycle = counts.lifecycle.set(row.state, (counts.lifecycle.get(row.state) ?? 0) + 1)
-    groups = groups.set(key, Counts(repo: row.repo, campaign: row.campaign, readiness: statuses, lifecycle:))
+    groups = groups.set(key, Counts(repo: row.repo, campaign:, readiness: statuses, lifecycle:))
   }
 
   Ok(
@@ -150,7 +152,7 @@ export proc render(manifest: Path, definitions: Path, query_view: Str) [fs, erro
   }
 
   let known = [project.get("repo")?.require(Str)? for project in projects]
-  let ids = views.keys() |> sort |> collect()
+  let ids = [item.key for item in views if item.value.kind != Triage or upstream.triage != null] |> sort |> collect()
   let missing: List[Object] = collect {
     for id in ids {
       let view = views.get(id)?
@@ -163,6 +165,7 @@ export proc render(manifest: Path, definitions: Path, query_view: Str) [fs, erro
 
   let ready = [describe(row)? for row in upstream.body.get("ready")?.require(List[Object])?]
   let blocked = [describe(row)? for row in upstream.body.get("blocked")?.require(List[Object])?]
+  let triage = [describe(row)? for row in upstream.triage ?? []]
   var rendered: Object = {}
   for id in ids {
     let view = views.get(id)?
@@ -170,6 +173,7 @@ export proc render(manifest: Path, definitions: Path, query_view: Str) [fs, erro
       Ready => [row.source for row in ready if includes(view, row)],
       Blocked => [row.source for row in blocked if includes(view, row)],
       Campaign => campaign_counts([row for row in ready + blocked if includes(view, row)])?,
+      Triage => [row.source for row in triage if includes(view, row)],
     }
     rendered = rendered.set(id, {kind: view.kind, rows: rows})
   }

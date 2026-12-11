@@ -20,7 +20,8 @@ The report checks freshness by exact revision equality. Use the
 for the shape of each project snapshot. The fixtures represent reader output for
 two illustrative projects.
 
-The CLI emits one `work-projection-pilot/1` JSON report. `ready` and `blocked`
+The CLI emits one `work-projection-pilot/1` JSON report for either input version.
+Packets are query results for inspection. `ready` and `blocked`
 are ordered by repository and ticket ID. `blocked` includes reader rows marked
 `not-eligible` and keeps their original readiness status and reason objects.
 `projects` lists the usable revisions. A complete report emits one packet per

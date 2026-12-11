@@ -94,7 +94,7 @@ test pilot_reports_unusable_snapshots_without_packets [fs, error] { |ctx|
   let bravo = fixture("bravo")?
   stage(root, "bravo", bravo.set("revision", "old"))
   assert_incomplete(manifest, "stale_snapshot")
-  stage(root, "bravo", bravo.set("schema", "work-snapshot/2"))
+  stage(root, "bravo", bravo.set("schema", "work-snapshot/3"))
   assert_incomplete(manifest, "unknown_snapshot_schema")
   stage(root, "bravo", bravo.set("repo", "example/other"))
   assert_incomplete(manifest, "mismatched_snapshot_repo")

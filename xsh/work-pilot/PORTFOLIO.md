@@ -1,18 +1,20 @@
 # Work portfolio pilot
 
 `views.json` defines reusable named presets. A preset has an `id`, one of
-`ready`, `blocked`, or `campaign` as its `kind`, and optional exact `repo`
+`triage`, `ready`, `blocked`, or `campaign` as its `kind`, and optional exact `repo`
 and `campaign` filters. Pass `--definitions PATH` to read another local
 `work-view-definitions/1` file. An explicit repository filter requires a
 snapshot for that repository.
 
 The ready and blocked views return the reader's ticket rows, including status,
 reason codes, and affected refs. The blocked view includes `not-eligible`
-rows. The campaign view counts observed ticket readiness and lifecycle by
-repository and campaign ID. V1 carries neither campaign disposition nor
-accepted completion, so `disposition` and `accepted_count` are null. A paused
-ticket's reason remains visible in the blocked view. A campaign with zero
-observed tickets has no row.
+rows. Triage lists the v2 rows with the reader's `untriaged` reason. A report
+with only v1 input retains its original view keys. Ready and Blocked retain
+standalone rows, including explicit nulls. The campaign view counts observed
+tickets with a named campaign by repository and campaign ID. The envelope
+carries neither campaign disposition nor accepted completion, so
+`disposition` and `accepted_count` are null. A paused ticket's reason remains
+visible in the blocked view. A campaign with zero observed tickets has no row.
 
 Exit 0 means the declared snapshots were verified against the manifest.
 Exit 1 means incomplete coverage. Exit 2 means invalid input or an invalid
@@ -42,9 +44,36 @@ open ticket. To inspect historical evidence, follow the accepted `WRK-6`
 prerequisite shown by `work show WRK-7`.
 
 The selected packet is for inspection. Every report sets
-`dispatch_authorized: false`. V1 stamps only the primary snapshot, so an
+`dispatch_authorized: false`. Both snapshot versions stamp only the primary project, so an
 external prerequisite in a ready row may have been resolved against different
 bytes than the dependency snapshot in the manifest.
+
+## Replay compact snapshots
+
+Use the same verified XSH release as in the [v1 replay](README.md#replay-the-usr-readers-snapshot).
+Run from the Stuff root. The checked-in input is an inert wire fixture. To
+replay a pinned usr v2 emitter, capture its stdout in a file and set
+`COMPACT_SNAPSHOT` to that file. Only the manifest is generated from the
+envelope. The snapshot itself is copied byte for byte.
+
+```sh
+set -eu
+source_snapshot=${COMPACT_SNAPSHOT:-xsh/work-pilot/fixtures/compact/snapshot.json}
+scratch=$(mktemp -d)
+cp "$source_snapshot" "$scratch/snapshot.json"
+cmp "$source_snapshot" "$scratch/snapshot.json"
+jq -c '{projects:[{repo, revision, file:"snapshot.json"}]}' \
+    "$scratch/snapshot.json" > "$scratch/manifest.json"
+XSH_PREPARED_CACHE=off "$WORK_XSH" xsh/work-pilot/portfolio_cli.xsh \
+    "$scratch/manifest.json" --query-packet ready
+```
+
+The inert fixture puts title-only `CP-1` in Triage and selects standalone
+`CP-2` for inspection. `transport` is the only named campaign. The generated
+manifest above is for wire replay. An independent expected revision is needed
+to check freshness against an external expectation. Changing the manifest
+revision or removing the scratch snapshot makes the command exit 1 with
+no views or packet.
 
 ## Replay the prepared-cache shadow
 
@@ -65,6 +94,7 @@ corrected arm shows five ready tickets and selects `XSH-233` for inspection.
 The shadow's ownership reservations and shipping gates remain with the
 owning campaign.
 
-Run `xsht test xsh/work-pilot/portfolio_test.xsh` and
+Run `xsht test xsh/work-pilot/compact_test.xsh`,
+`xsht test xsh/work-pilot/portfolio_test.xsh`, and
 `xsht test xsh/work-pilot/projection_test.xsh` with the usr-pinned XSHT.
 Stuff's exact CI runtime qualification remains pending.
