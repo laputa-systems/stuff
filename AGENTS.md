@@ -109,6 +109,11 @@ Preserve pauses and exclusions.
   Budget for CI, native hosts, and independent review, not just available workers. Replan
   after meaningful gate results, merges, or blockers. Inspect the complete diff and verify
   the required gates at the integration revision before declaring a lane done.
+- **Keep campaigns moving between sessions.** A stopped session is not a completed
+  campaign. On each terminal result, verify and integrate the slice, then start the
+  next disjoint ready slice. If it cannot run, record the actual blocker and what
+  would clear it; move capacity to other ready work. Reuse idle lanes rather than
+  open duplicates. Do not keep sessions busy with retries or paperwork alone.
 - **Use usr's tiers.** Read the current [usr orchestrate skill](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/skills/orchestrate/SKILL.md)
   for native model and effort pins. Use scout for bounded read-only work, mechanic for scoped
   repairs, worker for substantial well-specified work, and expert for difficult design or
