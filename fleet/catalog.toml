@@ -337,6 +337,16 @@ next = "Prove the isolated current harness and verify actual Luna Medium identit
 assignment = "XSH SX evaluation lane"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status", revision = "e213ddb3aa5918c509494dfbcb14407d3992ffb1" }] }
 
+[campaigns.typed-work-tracking]
+repositories = ["joshuarli/usr", "laputa-systems/stuff", "laputa-systems/xsh"]
+scope = "Versioned repo-local Git records for campaigns tickets gates evidence and decisions"
+objective = "Make readiness and verification machine-checkable without reading a prose roadmap"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md"
+next = "Prove one read-only XSH ticket handoff in usr fixtures before migrating live records"
+assignment = "Git-native work tracking campaign"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md", revision = "6fbd4f8868835a4cdd9a41f3ad9986a158aaf90b" }] }
+
 [repos."joshuarli"]
 defuddle-rs = ["library", "tool", "rust"]
 discover = ["app", "typescript"]
