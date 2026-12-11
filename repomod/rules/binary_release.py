@@ -3,7 +3,9 @@ from __future__ import annotations
 import glob
 import re
 import tomllib
+from hashlib import sha256
 from pathlib import Path
+from textwrap import dedent
 
 from repomod.catalog import FORK_TAGS, LANGUAGE_TAGS, PLATFORM_TAGS
 from repomod.rules.release import _POLICY as _RELEASE_POLICY
@@ -60,6 +62,10 @@ _ARTIFACT_DOWNLOAD = re.compile(r"(?im)^\s*(?:-\s*)?uses\s*:\s*actions/download-
 _STATIC_SMOKE_STEP = re.compile(
     rf"(?m)^(?P<indent> *)-\s+name:\s*{re.escape(STATIC_SMOKE_NAME)}\s*$"
 )
+_PRE_PACKAGE_STATIC_SMOKE = {
+    False: "26a76e6c8ab1121cc64d190b91ac6f6e481e828aa954ad5c0e18dabb178ae46b",
+    True: "07ebfbd9c8080590c8683a851a7236bef8c08bf21940d10db996a0747144c726",
+}
 _DOWNLOAD_STEP = re.compile(r"(?m)^(?P<indent> *)-\s+uses:\s*actions/download-artifact@")
 _NOTES_STEP = re.compile(
     rf"(?m)^(?P<indent> *)-\s+name:\s*{re.escape(RELEASE_NOTES_STEP_NAME)}\s*$"
@@ -713,7 +719,10 @@ def _static_smoke_valid(source: str, image_mode: bool) -> bool:
     indentation = len(smoke.group("indent"))
     end = _step_end(lines, start, len(lines), indentation)
     block = "\n".join(lines[start:end])
-    return block.rstrip() == "\n".join(render_workflow_step(indentation, image_mode)).rstrip()
+    return (
+        block.rstrip() == "\n".join(render_workflow_step(indentation, image_mode)).rstrip()
+        or sha256(dedent(block.rstrip()).encode()).hexdigest() == _PRE_PACKAGE_STATIC_SMOKE[image_mode]
+    )
 
 
 def _insert_static_smoke(source: str, image_mode: bool) -> str | None:

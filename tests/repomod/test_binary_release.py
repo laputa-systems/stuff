@@ -6,6 +6,7 @@ import struct
 import subprocess
 import sys
 from dataclasses import replace
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -813,6 +814,54 @@ def write_elf(
 
 def test_verifier_accepts_a_clean_llvm_built_elf(tmp_path: Path) -> None:
     assert run_verifier(write_elf(tmp_path)).returncode == 0
+
+
+def packaged_elf(tmp_path: Path, *, elf_type: int = 2, entry: int = 64) -> Path:
+    artifact = tmp_path / "artifact.elf"
+    payload = bytearray(build_elf())
+    struct.pack_into("<H", payload, 16, elf_type)
+    struct.pack_into("<Q", payload, 24, entry)
+    artifact.write_bytes(payload)
+    return artifact
+
+
+@pytest.mark.parametrize(
+    ("elf_type", "entry", "error"),
+    [
+        (2, 64, ""),
+        (3, 64, "not an ELF executable"),
+        (1, 0, "not an ELF executable"),
+        (2, 4096, "entry point is outside"),
+    ],
+)
+def test_packaged_verifier_checks_the_executable_shape(
+    tmp_path: Path, elf_type: int, entry: int, error: str,
+) -> None:
+    artifact = packaged_elf(tmp_path, elf_type=elf_type, entry=entry)
+    digest = sha256(artifact.read_bytes()).hexdigest()
+    result = run_verifier("--machine", "x86_64", "--sha256", digest, artifact)
+
+    assert result.returncode == bool(error), result.stderr
+    if error:
+        assert error in result.stderr
+
+
+def test_packaged_verifier_requires_matching_evidence(tmp_path: Path) -> None:
+    artifact = packaged_elf(tmp_path)
+    digest = sha256(artifact.read_bytes()).hexdigest()
+    missing = run_verifier("--machine", "x86_64", artifact)
+    malformed = run_verifier("--machine", "x86_64", "--sha256", "z" * 64, artifact)
+    wrong_digest = run_verifier("--machine", "x86_64", "--sha256", "0" * 64, artifact)
+    wrong_machine = run_verifier("--machine", "aarch64", "--sha256", digest, artifact)
+    directory = run_verifier("--machine", "x86_64", "--sha256", digest, tmp_path)
+
+    assert missing.returncode == malformed.returncode == 2
+    assert "--machine and --sha256 must be supplied together" in missing.stderr
+    assert "expected 64 hexadecimal digits" in malformed.stderr
+    assert wrong_digest.returncode == wrong_machine.returncode == directory.returncode == 1
+    assert "SHA-256 mismatch" in wrong_digest.stderr
+    assert "expected aarch64, found x86_64" in wrong_machine.stderr
+    assert "one explicit regular file" in directory.stderr
 
 
 def test_verifier_rejects_a_libgcc_s_dependency(tmp_path: Path) -> None:
