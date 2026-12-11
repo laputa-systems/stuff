@@ -119,6 +119,42 @@ fn tool_version(program: &str, environment: &Environment) -> Option<String> {
     tool_version_with_timeout(program, environment, 10)
 }
 
+// Test-only, per-thread diagnostics: never retain subprocess output or environment.
+#[cfg(test)]
+#[derive(Debug, PartialEq, Eq)]
+enum ProbeFailure {
+    Spawn { errno: Option<i32> },
+    Timeout,
+    Interrupted,
+    Exit { status: i32 },
+}
+
+#[cfg(test)]
+thread_local! {
+    static PROBE_FAILURE: std::cell::RefCell<Option<ProbeFailure>> = const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+fn record_probe_failure(result: &Result<mypypi::process_policy::Captured, mypypi::process_policy::RunError>) {
+    use mypypi::process_policy::RunError;
+    let failure = match result {
+        Ok(output) if output.success() => None,
+        Ok(output) => Some(ProbeFailure::Exit { status: output.status_code }),
+        Err(RunError::Spawn(message)) => {
+            // io::Error's display suffix is the only OS error information retained by RunError.
+            // Parse digits only; never expose the message, which could contain a path.
+            let errno = message.rsplit_once("(os error ")
+                .and_then(|(_, suffix)| suffix.strip_suffix(')'))
+                .filter(|digits| !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
+                .and_then(|digits| digits.parse().ok());
+            Some(ProbeFailure::Spawn { errno })
+        }
+        Err(RunError::Timeout { .. }) => Some(ProbeFailure::Timeout),
+        Err(RunError::Interrupted) => Some(ProbeFailure::Interrupted),
+    };
+    PROBE_FAILURE.with(|slot| *slot.borrow_mut() = failure);
+}
+
 fn tool_version_with_timeout(program: &str, environment: &Environment, timeout_secs: u64) -> Option<String> {
     let command = vec![program.to_string(), "--version".to_string()];
     let source = environment.variables().map(|(key, value)| (key.to_string(), value.to_string())).collect();
@@ -129,7 +165,10 @@ fn tool_version_with_timeout(program: &str, environment: &Environment, timeout_s
         }
     }
     variables.insert("RUSTUP_AUTO_INSTALL".to_string(), "0".to_string());
-    let result = mypypi::process_policy::run_capture(&command, None, &variables, None, timeout_secs).ok()?;
+    let result = mypypi::process_policy::run_capture(&command, None, &variables, None, timeout_secs);
+    #[cfg(test)]
+    record_probe_failure(&result);
+    let result = result.ok()?;
     result.success().then_some(result.stdout)
 }
 
@@ -321,10 +360,17 @@ mod tests {
         std::fs::write(&tool, format!("#!/bin/sh\n[ -z \"$STUFF_COORDINATOR_TOKEN\" ] || exit 1\n[ \"$RUSTUP_AUTO_INSTALL\" = 0 ] || exit 1\nprintf 'uv {}\\n'\n", mypypi::build::UV_VERSION)).unwrap();
         std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o700)).unwrap();
         let env = Environment::from_pairs([("PATH", "/usr/bin:/bin"), ("STUFF_COORDINATOR_TOKEN", "private")]);
-        let output = tool_version(tool.to_str().unwrap(), &env).unwrap();
+        let output = tool_version(tool.to_str().unwrap(), &env).unwrap_or_else(|| {
+            PROBE_FAILURE.with(|slot| panic!("tool probe failed: {:?}", *slot.borrow()))
+        });
         assert!(uv_version_matches(&output));
         assert!(!uv_version_matches("uv 0.0.0"));
-        assert!(tool_version("/does/not/exist", &env).is_none());
+        assert!(tool_version(dir.path().join("missing").to_str().unwrap(), &env).is_none());
+        PROBE_FAILURE.with(|slot| assert_eq!(*slot.borrow(), Some(ProbeFailure::Spawn { errno: Some(2) })));
+
+        std::fs::write(&tool, "#!/bin/sh\n[ -z \"$STUFF_COORDINATOR_TOKEN\" ] || exit 1\n[ \"$RUSTUP_AUTO_INSTALL\" = 0 ] || exit 1\nexit 42\n").unwrap();
+        assert!(tool_version(tool.to_str().unwrap(), &env).is_none());
+        PROBE_FAILURE.with(|slot| assert_eq!(*slot.borrow(), Some(ProbeFailure::Exit { status: 42 })));
     }
 
     #[test]
