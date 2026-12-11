@@ -149,13 +149,38 @@ def test_local_action_needs_workspace_checkout(tmp_path: Path, checkout: str) ->
         "          mkdir -p .github/actions/gate\n"
         "          printf '%s\\n' '{runs: {using: composite, steps: []}}' > .github/actions/gate/action.yml\n"
         "      - uses: ./.github/actions/gate\n",
+        "      - run: printf '%s\\n' '{\"runs\":{\"using\":\"composite\",\"steps\":[]}}' > ./action.yaml\n"
+        "      - uses: ./\n",
     ],
-    ids=["checkout-free-actions", "downloaded-action", "generated-action"],
+    ids=["checkout-free-actions", "downloaded-action", "generated-action", "generated-root-action"],
 )
 def test_actions_without_a_checkout_requirement_are_clean(tmp_path: Path, steps: str) -> None:
     _workflow(tmp_path, _job(steps))
 
     assert _findings(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "earlier",
+    [
+        "      - run: echo 'using .github/actions/gate/ later'\n",
+        "      - run: printf '%s' 'example > .github/actions/gate/action.yml'\n",
+        "      - run: printf '%s' 'test' > .github/actions/gate/readme.txt\n",
+        "      - run: printf '%s' 'test' > .github/actions/gate/child/action.yml\n",
+        "      - run: printf '%s' 'test' > .github/actions/gate/action.yml\n"
+        "        working-directory: elsewhere\n",
+        "      - if: ${{ false }}\n"
+        "        run: printf '%s' 'test' > .github/actions/gate/action.yml\n",
+        "      - run: >\n"
+        "          mkdir -p .github/actions/gate\n"
+        "          printf '%s' 'test' > .github/actions/gate/action.yml\n",
+    ],
+    ids=["log", "quoted-redirection", "wrong-file", "child-action", "other-directory", "conditional", "folded-run"],
+)
+def test_earlier_step_without_a_manifest_write_still_reports(tmp_path: Path, earlier: str) -> None:
+    _workflow(tmp_path, _job(earlier + "      - uses: ./.github/actions/gate\n"))
+
+    assert _lines(_findings(tmp_path)) == [(".github/workflows/ci.yml", 6 + earlier.count("\n"), _ACTION_MESSAGE)]
 
 
 @pytest.mark.parametrize(

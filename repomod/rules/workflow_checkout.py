@@ -26,6 +26,11 @@ _OPAQUE_COMMAND = re.compile(
     r"\b(?:git\s+(?:clone|checkout|init|worktree|switch|restore|archive)|tar\s+(?:-\w*x|x)|unzip|bsdtar|7z|"
     r"gh\s+(?:release|run)\s+download|wget|curl\s[^\n]*(?:-O\b|--remote-name)|rsync|cp\s+-\w*[rR]|ln\s)"
 )
+_ACTION_MANIFEST_WRITE = re.compile(
+    r"(?P<mkdir>mkdir -p [\w./-]+\n[ \t]*)?"
+    r"printf[ \t]+'[^'\n]*'[ \t]+'[^'\n]*'[ \t]*>[ \t]*(?:\./)?"
+    r"(?P<directory>(?:[\w.-]+/)*)action\.ya?ml"
+)
 _HEREDOC = re.compile(r"<<-?\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?")
 _EXPRESSION = re.compile(r"\$\{\{\s*([^}]*?)\s*\}\}")
 _WORKSPACE_PREFIXES = ("${GITHUB_WORKSPACE}/", "$GITHUB_WORKSPACE/")
@@ -260,6 +265,18 @@ def _step_runs_script(run: str, prior: str, relative_unknown: bool) -> bool | No
     return False
 
 
+def _written_action_directory(run: str, keys: dict[str, str], header: str, prelude: str) -> str | None:
+    write = _ACTION_MANIFEST_WRITE.fullmatch(run.strip())
+    if write is None or (write["mkdir"] is not None and not keys["run"].startswith("|")):
+        return None
+    shell = _scoped_value(keys, "shell", header, prelude)
+    if (shell is not None and shell not in _SHELLS) or "if" in keys or "continue-on-error" in keys:
+        return None
+    directory = write["directory"]
+    assert isinstance(directory, str)
+    return directory.rstrip("/")
+
+
 def _job_findings(
     repository: Repository, path: str, header: str, steps: list[_Step], prelude: str
 ) -> list[Finding]:
@@ -267,14 +284,13 @@ def _job_findings(
         return []
     findings: list[Finding] = []
     prior = ""
-    for index, step in enumerate(steps):
+    written_action_directories: set[str] = set()
+    for step in steps:
         action = step.keys.get("uses", "")
         if _CHECKOUT_ACTION.match(action) or _OPAQUE_ACTION.match(action):
             break
-        if action.startswith("./"):
-            action_path = action.removeprefix("./").rstrip("/")
-            if not action_path or not any(f"{action_path}/" in (earlier.run or "") for earlier in steps[:index]):
-                findings.append(violation(repository, RULE, path, _LOCAL_ACTION_MESSAGE, line=step.line))
+        if action.startswith("./") and action.removeprefix("./").rstrip("/") not in written_action_directories:
+            findings.append(violation(repository, RULE, path, _LOCAL_ACTION_MESSAGE, line=step.line))
         if step.run is not None and _shell_step(step.keys, header, prelude):
             relative_unknown = _relative_base_unknown(step.keys, header, prelude)
             runs = _step_runs_script(step.run, prior, relative_unknown)
@@ -282,6 +298,10 @@ def _job_findings(
                 break
             if runs:
                 findings.append(violation(repository, RULE, path, MESSAGE, line=step.line))
+            if not relative_unknown:
+                directory = _written_action_directory(step.run, step.keys, header, prelude)
+                if directory is not None:
+                    written_action_directories.add(directory)
         prior += "\n" + step.text
     return findings
 

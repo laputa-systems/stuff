@@ -669,8 +669,12 @@ A repository script is `./path`, a relative path with a script extension, a rela
 given to `bash`, `sh`, `python`, `node`, `source` or `.`, or a path under `$GITHUB_WORKSPACE`
 or `${{ github.workspace }}`. The rule skips ambiguous script paths, such as absolute paths,
 `cd` targets, steps with another `working-directory` or a non-POSIX `shell`, and paths named
-earlier in the job. The rule also skips a local action when an earlier `run:` mentions a path
-under its action directory, since that step may have populated it.
+earlier in the job. For a generated local action, the rule recognizes an earlier workspace
+`run:` step with the default or a named POSIX shell and no `if` or `continue-on-error`. It
+recognizes a `printf` with a single-quoted format and value redirected to `action.yml` or
+`action.yaml` in that exact directory.
+A literal block may create the directory with `mkdir -p` first. Other generation patterns can
+still require manual review.
 
 Any `*/checkout` action counts as checkout. Git commands such as `git clone` and `git checkout`,
 `download-artifact`, `cache`, and extracting or downloading commands can also populate the
