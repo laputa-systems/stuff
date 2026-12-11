@@ -44,8 +44,8 @@ passed this replay on Stuff's exact ARM64 pin.
 
 On a successful Stuff `main` push, the existing job retains one
 `work-pilot-acceptance/1` JSON file for 30 days. Its artifact name includes the
-run ID and attempt. The receipt binds the actual clean checkout and workflow
-revision, gate and scope, pinned runtime and usr fixture inputs, executable
+run ID and attempt. The receipt binds the checkout and workflow revision, clean declared scope,
+gate, pinned runtime and usr fixture inputs, executable
 digests, and SHA-256 of both verified reports. The outer `sha256` hashes the
 compact, sorted-key JSON payload as UTF-8, with no trailing newline.
 
