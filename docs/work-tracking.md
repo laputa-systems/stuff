@@ -120,6 +120,21 @@ Independent task claims require the separately proven lease authority. This is a
 interaction model, not an integration with Linear, a GUI requirement, or new work for
 the first read-only schema pilot. No cycles, sprint rituals or customizable statuses.
 
+## First handoff proof
+
+The [usr reader](https://github.com/joshuarli/usr/tree/0d97ca9eef521208d5e2a9eba1a75391faea5042/tools/work)
+and [Stuff replay](https://github.com/laputa-systems/stuff/blob/a1b3305aa748209166deaa5c91cf73d1d5a34d21/xsh/work-pilot/README.md#replay-the-usr-readers-snapshot)
+passed together on the locked usr XSH release `5cafd2c0` on Linux x86-64. Two independent
+offline runs were byte-identical. Stuff consumed the unmodified usr snapshot, emitted
+the two ready fixtures, and retained all six other rows' reasons and prerequisite refs.
+Stale or missing snapshots produced no runnable packets. The projected ticket ref was
+enough to get its scope, named gate and predecessor evidence through `work show`, without
+reading Markdown. Traces recorded no network calls, gate execution or file mutations.
+
+Both implementations are review branches. The exercise used inert records; it did not
+migrate a live campaign, qualify Stuff's exact CI runtime, or prove multi-machine claims.
+Next, shadow one real campaign without changing its current writers.
+
 ## Rollout
 
 1. **Read-only proof in usr.** Validate fixture records and emit compact `work ready`
