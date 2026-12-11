@@ -120,3 +120,6 @@ Run `xsht test xsh/work-pilot/compact_test.xsh`,
 `xsht test xsh/work-pilot/portfolio_test.xsh`, and
 `xsht test xsh/work-pilot/projection_test.xsh` with the usr-pinned XSHT.
 Stuff's exact CI runtime qualification remains pending.
+
+See [Linux CI verification](CI.md) for the focused verification entry point and
+the proposed reuse of the existing lint job's XSH build.
