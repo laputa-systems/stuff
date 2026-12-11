@@ -86,6 +86,41 @@ per Linux architecture; explicit artifact paths are checked individually. The ch
 a test keeps the image copy byte-identical. The fixer inserts the step when the workflow downloads
 artifacts in its prerelease job before publication.
 
+### Static musl for owned Linux builds
+
+Every Linux-native executable we build and ship must link musl statically. This
+includes main programs, interpreters, toolchain binaries, helpers and subprocesses,
+regardless of whether the product ships as an archive, package, container image,
+or private artifact. A dynamically linked musl executable is migration debt, not
+compliance. Bundling a loader, depending on Alpine, or making a launcher invoke
+a packaged loader does not satisfy the requirement. Non-Linux products keep their
+native linkage. Build-only upstream tools and third-party fixtures are not first-party
+deliverables and must not be relabeled to exempt a shipped helper.
+
+Verify the final packaged bytes, not just linker flags or an artifact name. Reuse
+`binary-release-static` and `verify-static-elf`; require the expected ELF machine,
+no `PT_INTERP` and no `DT_NEEDED` on shipped executables. Separately require pinned
+musl build/link evidence for the bytes checked; a static ELF by itself could have
+been built with another libc. Verify the package's actual entry points and helpers
+from a loader-free runtime and run the producer's normal behavior tests for each
+shipped Linux architecture. An archive-level checksum, static startup or a build
+on one architecture is not proof for the others.
+
+Do not classify shared-library plugins, object files or static archives as
+executables to make an ELF check pass. For a product that ships a necessary shared
+module, document and qualify its module/host ABI and dependency closure against the
+same no-host-libc requirement. If the static host cannot support that runtime
+contract, keep the producer migration open. Do not remove functionality, weaken
+sandboxing, or hide dynamic helpers to obtain a pass.
+
+New Linux deliverables and migrated producers must pass before promotion. Inventory
+already-published dynamic products and missing evidence in owning roadmaps, then
+migrate in checked batches without breaking consumers of old versions. Expand the
+existing gate to cover owned Linux deliverables beyond public tool prereleases;
+do not create a second verifier or say the fleet is green while artifacts remain
+unverified. No automatic release, production rollout, pin change, or destruction
+of old artifacts.
+
 `binary-release-notes` requires every public tool prerelease to publish a changelog. The
 notes list each commit from the newest non-draft release to the triggering SHA, oldest first, as
 `- <12-hex sha> <subject>`, and end with a compare link. The step builds them from the GitHub
