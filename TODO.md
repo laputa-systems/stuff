@@ -133,7 +133,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Trim the ffmpeg, cups and avahi closures from the staged rootfs or replace them with builds that link no TLS library, then make the attribution audit fail on the tls-and-crypto-libs packages and verify the released guest archive with apk info and readelf NEEDED.
 - **Fix with:** none
 - **Effort:** M
-- **Blocked by:** bctl builds and guest qualification are outside the cloud environment's scope.
+- **Blocked by:** external: bctl builds and guest qualification are outside the cloud environment's scope.
 
 ### STUF-194 · P2 · Threadripper's earlyoom can kill the Stuff guest
 
@@ -254,7 +254,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Replace certtool in prepare-certificates.sh with a pure-Python generator modeled on ctrs tests/client/testca.py (P-256 CA and an IP-SAN server leaf, two-day validity), run the WebMCP interop lane once against it, and close STUF-183. Out of scope here and tracked as STUF-148 ledger item 10 or vendored upstream code: laputa ntpd-rs/ntp-proto/test-keys/gen-cert.sh (vendored upstream) and laputa tests/pm/fixtures/trust-update/generate-tls-pki.sh (STUF-200); laputa #19 moved generate-fixtures.sh to the Graviola fixture signer.
 - **Fix with:** none
 - **Effort:** S
-- **Blocked by:** bctl's WebMCP interop qualification is outside the cloud environment's scope. The last attempt also hit GitHub Actions billing on the joshuarli account.
+- **Blocked by:** external: bctl's WebMCP interop qualification is outside the cloud environment's scope. The last attempt also hit GitHub Actions billing on the joshuarli account.
 
 ### STUF-185 · P3 · The writer host still runs the glibc myoci writer image
 
