@@ -327,6 +327,16 @@ plan = "https://github.com/joshuarli/toolbox/blob/main/docs/roadmap.md#planned-x
 next = "Choose a read-only portable command; leave the Mac-only entry points alone"
 reconciliation = { sources = [{ ref = "https://github.com/joshuarli/toolbox/blob/main/docs/roadmap.md#planned-xsh-migration", revision = "7d6b70368ec3f28b2601b577ff99cad4d8a738ae" }] }
 
+[campaigns.xsh-sx]
+repositories = ["laputa-systems/xsh"]
+scope = "SX clean-room authoring and compact XSH guide for Luna Medium"
+objective = "Measure first-shot XSH competitiveness against TypeScript with matched held-out tasks"
+disposition = "active"
+plan = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status"
+next = "Prove the isolated current harness and verify actual Luna Medium identity before scoring"
+assignment = "XSH SX evaluation lane"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status", revision = "e213ddb3aa5918c509494dfbcb14407d3992ffb1" }] }
+
 [repos."joshuarli"]
 defuddle-rs = ["library", "tool", "rust"]
 discover = ["app", "typescript"]
