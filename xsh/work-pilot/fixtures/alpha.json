@@ -1,0 +1,46 @@
+{
+  "schema": "work-snapshot/1",
+  "repo": "example/alpha",
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tickets": [
+    {
+      "ref": {"repo": "example/alpha", "id": "ALPHA-3"},
+      "campaign": "transport",
+      "title": "Qualify the writer",
+      "priority": "P2",
+      "state": "open",
+      "scope": ["src/writer.xsh"],
+      "gate_ids": ["writer-linux"],
+      "depends_on": [{"repo": "example/bravo", "id": "BRAVO-4"}],
+      "readiness": {
+        "status": "blocked",
+        "reasons": [{"code": "dependency_not_accepted", "ref": {"repo": "example/bravo", "id": "BRAVO-4"}}]
+      }
+    },
+    {
+      "ref": {"repo": "example/alpha", "id": "ALPHA-1"},
+      "campaign": "transport",
+      "title": "Check the transport parser on Linux",
+      "priority": "P2",
+      "state": "open",
+      "scope": ["src/parser.xsh", "tests/parser.xsh"],
+      "gate_ids": ["parser-linux"],
+      "depends_on": [],
+      "readiness": {"status": "ready", "reasons": []}
+    },
+    {
+      "ref": {"repo": "example/alpha", "id": "ALPHA-2"},
+      "campaign": "transport",
+      "title": "Check the cross-repo adapter",
+      "priority": "P2",
+      "state": "open",
+      "scope": ["src/adapter.xsh"],
+      "gate_ids": ["adapter-linux"],
+      "depends_on": [{"repo": "example/bravo", "id": "BRAVO-9"}],
+      "readiness": {
+        "status": "blocked",
+        "reasons": [{"code": "dependency_missing", "ref": {"repo": "example/bravo", "id": "BRAVO-9"}}]
+      }
+    }
+  ]
+}
