@@ -205,6 +205,29 @@ V1 campaign rows report observed counts only; disposition and accepted completio
 remain unknown, not guessed or inferred from closed tickets. This is a review branch
 qualified on the pinned usr Linux runtime, not Stuff's exact CI runtime.
 
+## Everyday workflow proof
+
+The [disposable write pilot](https://github.com/joshuarli/usr/blob/1905ff984c4acc224ec5d2f325e5c89412632da7/tools/work/everyday/README.md)
+created one ticket file from a title, showed it in flat triage, and closed a scoped
+fixture ticket by changing that file alone. Close ran a registered inert check and
+recorded proof without asking the author for hashes or a separate evidence file.
+Concurrent capture produced distinct IDs. Stale writes, duplicate identity,
+changed check inputs and pasted proof were rejected. These are local test worktrees,
+not a production writer or a cross-machine claim mechanism.
+
+### Compact snapshot contract for the next read-only pilot
+
+Keep existing `work-snapshot/1` bytes stable during the shadow. Compact records omit
+unknown fields; no artificial campaign or priority is stored. A `work-snapshot/2`
+query keeps the v1 shape and readiness vocabulary and changes only these row rules:
+`campaign` and `priority` are always present as strings or explicit `null`.
+An untriaged ticket uses `not-eligible` with reason code `untriaged` and its own ref.
+Empty `scope` and `gate_ids` mean none declared, not verification. V2 changes
+neither dependency freshness nor dispatch authorization. The writer and cutover
+stay off; retain only one long-term fleet contract once the shadow is over.
+A null campaign is visible under Ready or Triage as applicable, never assigned to
+a fake campaign or hidden. A campaign view counts only named campaigns.
+
 ## Rollout
 
 1. **Read-only proof in usr.** Validate fixture records and emit compact `work ready`
