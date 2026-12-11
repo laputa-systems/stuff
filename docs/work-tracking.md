@@ -248,6 +248,19 @@ inert check only. Before a real cutover, use an existing trusted CI source to bi
 the exact workflow, input revision, target, result and artifact bytes; do not
 make a second writable evidence log.
 
+One disposable replay bound a real Stuff push to the gate
+`work-pilot-linux-arm64-query`. The authenticated [lint job, attempt 1, step 11](https://github.com/laputa-systems/stuff/actions/runs/48871640215/job/150289415432#step:11:1)
+checked out `f10066d635c4b90bf4fc66e77383280524b0b005` and passed 14 tests and
+both raw snapshot replays on native ARM64. The declared scope covered
+`.github/workflows/lint.yml`, `xsh/work-pilot` and `xsht-config.ini`. Missing
+authenticated evidence, wrong workflow, job, attempt, checkout, scope or input,
+a skipped step, and a newer revision with identical scoped trees were refused.
+The v1 reader also accepted a structurally matching pasted reference, so the
+caller must authenticate the source before handing evidence to it. Compact v2
+still refuses the embedded receipt without independent verification. This run
+uploaded no artifact. The proof relied on authenticated retained logs and a
+locally derived input digest, so production acceptance remains gated.
+
 ## Rollout
 
 1. **Read-only proof in usr.** Validate fixture records and emit compact `work ready`
