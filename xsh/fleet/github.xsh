@@ -1,10 +1,11 @@
-##! Read-only GitHub GraphQL metadata observations.
+##! Read-only GitHub metadata observations: GraphQL first, REST when GraphQL does not answer.
 
 use intent
 
 const metadata_fields = "isArchived isPrivate defaultBranchRef {name target {... on Commit {oid committedDate}}} parent {nameWithOwner defaultBranchRef {name target {... on Commit {oid}}}}"
 const pr_fields = "pullRequests(states: OPEN, first: 20, orderBy: {field: CREATED_AT, direction: ASC}) {pageInfo {hasNextPage endCursor} nodes {number url mergeable mergeStateStatus title isDraft}}"
 const batch_size = 20
+const pull_limit = 20
 
 ## API origin and bearer credential using the Python transport's environment precedence.
 export type Client = {base: Str, token: Str}
@@ -88,7 +89,8 @@ pure query(names: List[Str], fields: Str) -> Result[Str] {
   codec.encode("json", {query: "query {" + clauses.join(" ") + "}"})
 }
 
-type Observation = {data: intent.Object, errors: List[Str]}
+## One repository's GraphQL-shaped data and the problems observed while reading it.
+export type Observation = {data: intent.Object, errors: List[Str]}
 
 pure parse(names: List[Str], body: Bytes, token: Str) -> Result[Map[Str, Observation]] {
   let response = codec.decode("json", body as Str)?.require(intent.Object)?
@@ -118,15 +120,17 @@ pure parse(names: List[Str], body: Bytes, token: Str) -> Result[Map[Str, Observa
       }
     }
 
-    let observation: Observation = {data: table(data, alias), errors: messages}
+    let observation: Observation = Observation(table(data, alias), messages)
     rows = rows.set(name, observation)
   }
 
   Ok(rows)
 }
 
-proc graphql(names: List[Str], connection: Client, fields: Str) -> Result[Map[Str, Observation]] {
-  return Ok({}) when names.is_empty()
+type Answer = {rows: Map[Str, Observation], unanswered: List[Str]}
+
+proc graphql(names: List[Str], connection: Client, fields: Str) -> Result[Answer] {
+  return Ok({rows: {}, unanswered: []}) when names.is_empty()
   let request_headers = [
     {name: "Content-Type", value: "application/json"},
   ] + headers(connection.token)
@@ -152,6 +156,7 @@ proc graphql(names: List[Str], connection: Client, fields: Str) -> Result[Map[St
   ]
   let replies = net.request_many({requests, concurrency: 8})?
   var rows: Map[Str, Observation] = {}
+  var unanswered = []
   for index, batch in batches {
     let reply = replies[index]
     var error = "GitHub GraphQL request failed"
@@ -175,6 +180,148 @@ proc graphql(names: List[Str], connection: Client, fields: Str) -> Result[Map[St
       let observation: Observation = {data: {}, errors: [error]}
       rows = rows.set(name, observation)
     }
+
+    unanswered = unanswered + batch
+  }
+
+  Ok({rows, unanswered})
+}
+
+## One REST reply: its HTTP status and decoded JSON, or the problem that prevented reading it.
+export type Reply = {status: Int, value: Any, problem: Str?}
+
+proc fetch(connection: Client, routes: List[Str]) -> Result[List[Reply]] {
+  return Ok([]) when routes.is_empty()
+  let request_headers = headers(connection.token)
+  let requests = [
+    {
+      method: "GET",
+      url: connection.base + "/" + route,
+      headers: request_headers,
+      timeout: 8s,
+      max_body_bytes: 1048576,
+      redirects: 0,
+    }
+    for route in routes
+  ]
+  let replies = net.request_many({requests, concurrency: 8})?
+  var rows: List[Reply] = []
+  for reply in replies {
+    var row: Reply = Reply(status: 0, value: null, problem: "GitHub REST request failed")
+    if let Ok(http) = reply {
+      row = {status: http.status, value: null, problem: f"GitHub HTTP {http.status}"}
+      if http.status == 200 {
+        row = {status: 200, value: null, problem: "GitHub REST response was invalid"}
+        if let Ok(text) = http.body.utf8() {
+          if let Ok(value) = codec.decode("json", text) {
+            row = {status: 200, value, problem: null}
+          }
+        }
+      }
+    }
+
+    rows = [@rows, row]
+  }
+
+  Ok(rows)
+}
+
+pure tip_route(name: Str) -> Str {
+  f"repos/{name}/commits?per_page=1"
+}
+
+pure tip(reply: Reply) -> intent.Object {
+  let commits = reply.value.require(List[intent.Object]) ?? []
+  return {} when commits.is_empty()
+  let commit = table(commits[0], "commit")
+  {oid: intent.field(commits[0], "sha"), committedDate: intent.field(table(commit, "committer"), "date")}
+}
+
+## Shape a REST repository document and its branch tips like the GraphQL repository node.
+## An unreadable parent tip leaves `parent_sha` unknown without failing the repository, as
+## GraphQL omits a parent it cannot read; Claude Cloud sessions cannot read unattached parents.
+export pure rest_repository(document: intent.Object, head: Reply, upstream: Reply) -> Observation {
+  var problems = []
+  var branch: Any = null
+  if head.status != 409 {
+    var target: intent.Object = {}
+    if head.problem == null {
+      target = tip(head)
+    } else {
+      problems = [@problems, head.problem + " reading the default branch"]
+    }
+
+    branch = {name: intent.field(document, "default_branch"), target}
+  }
+
+  let source = table(document, "parent")
+  var parent: Any = null
+  if ! source.is_empty() {
+    let target = if upstream.problem == null { tip(upstream) } else { {} }
+    parent = {
+      nameWithOwner: intent.field(source, "full_name"),
+      defaultBranchRef: {name: intent.field(source, "default_branch"), target},
+    }
+  }
+
+  {
+    data: {
+      isArchived: intent.field(document, "archived"),
+      isPrivate: intent.field(document, "private"),
+      defaultBranchRef: branch,
+      parent,
+    },
+    errors: problems,
+  }
+}
+
+proc rest_metadata(names: List[Str], connection: Client) -> Result[Map[Str, Observation]] {
+  return Ok({}) when names.is_empty()
+  let documents = fetch(connection, [f"repos/{name}" for name in names])?
+  var found: Map[Str, intent.Object] = {}
+  var rows: Map[Str, Observation] = {}
+  var routes = []
+  for index, name in names {
+    let reply = documents[index]
+    if reply.problem == null {
+      if let Ok(document) = reply.value.require(intent.Object) {
+        found = found.set(name, document)
+        let parent = intent.field(table(document, "parent"), "full_name").require(Str) ?? ""
+        for route in [tip_route(name), @if parent == "" { [] } else { [tip_route(parent)] }] {
+          if ! (route in routes) {
+            routes = [@routes, route]
+          }
+        }
+
+        continue
+      }
+    }
+
+    let problems = if reply.status == 404 { [] } else { [reply.problem ?? "GitHub REST response was invalid"] }
+    let observation: Observation = {data: {}, errors: problems}
+    rows = rows.set(name, observation)
+  }
+
+  let tips = fetch(connection, routes)?
+  let missing: Reply = Reply(status: 0, value: null, problem: "GitHub REST reply was missing")
+  var replies: Map[Str, Reply] = {}
+  for index, route in routes {
+    replies = replies.set(route, tips[index])
+  }
+
+  for item in found {
+    let parent = intent.field(table(item.value, "parent"), "full_name").require(Str) ?? ""
+    let upstream = replies.get(tip_route(parent)) ?? missing
+    rows = rows.set(item.key, rest_repository(item.value, replies.get(tip_route(item.key)) ?? missing, upstream))
+  }
+
+  Ok(rows)
+}
+
+pure combine(names: List[Str], answer: Answer, rest: Map[Str, Observation]) -> Result[Map[Str, Observation]] {
+  var rows: Map[Str, Observation] = {}
+  for name in names {
+    rows = rows.set(name, rest.get(name) ?? answer.rows.get(name)?)
   }
 
   Ok(rows)
@@ -182,7 +329,8 @@ proc graphql(names: List[Str], connection: Client, fields: Str) -> Result[Map[St
 
 ## Fetch metadata in bounded, ordered batches with explicit partial errors.
 export proc metadata(names: List[Str], connection: Client) [net, error] -> Result[intent.Object, Error] {
-  let observed = graphql(names, connection, metadata_fields)?
+  let answer = graphql(names, connection, metadata_fields)?
+  let observed = combine(names, answer, rest_metadata(answer.unanswered, connection)?)?
   let rows: intent.Object = {
     item.key: if item.value.data.is_empty() {
       unavailable(
@@ -234,9 +382,76 @@ pure pull_rows(raw: intent.Object) -> Result[List[intent.Object]] {
   Ok([pull(node)? for node in nodes])
 }
 
+## Shape a REST pull request list item and its detail like a GraphQL pull request node.
+export pure rest_pull(item: intent.Object, detail: Reply) -> intent.Object {
+  let empty: intent.Object = {}
+  let document = detail.value.require(intent.Object) ?? empty
+  let mergeable = intent.field(document, "mergeable")
+  let state = intent.field(document, "mergeable_state").require(Str) ?? ""
+  {
+    number: intent.field(item, "number"),
+    url: intent.field(item, "html_url"),
+    title: intent.field(item, "title"),
+    isDraft: intent.field(item, "draft"),
+    mergeable: if mergeable is true { "MERGEABLE" } else if mergeable is false { "CONFLICTING" } else { "UNKNOWN" },
+    mergeStateStatus: if state == "" { "UNKNOWN" } else { state.upper() },
+  }
+}
+
+## Shape one REST open pull request list like the GraphQL pullRequests connection.
+export pure rest_pulls_node(list: Reply, details: Map[Str, Reply], name: Str) -> Observation {
+  return {data: {}, errors: [list.problem]} when list.problem != null
+  let items = list.value.require(List[intent.Object]) ?? []
+  let shown = if items.len() > pull_limit { items[..pull_limit] } else { items }
+  let missing: Reply = Reply(status: 0, value: null, problem: "GitHub REST reply was missing")
+  let nodes = [
+    rest_pull(item, details.get(f"repos/{name}/pulls/{intent.field(item, "number").require(Int) ?? 0}") ?? missing)
+    for item in shown
+  ]
+  {
+    data: {pullRequests: {pageInfo: {hasNextPage: items.len() > pull_limit, endCursor: null}, nodes}},
+    errors: [],
+  }
+}
+
+proc rest_pulls(names: List[Str], connection: Client) -> Result[Map[Str, Observation]] {
+  return Ok({}) when names.is_empty()
+  let lists = fetch(
+    connection,
+    [
+      f"repos/{name}/pulls?state=open&sort=created&direction=asc&per_page={pull_limit + 1}"
+      for name in names
+    ],
+  )?
+  var routes = []
+  for index, name in names {
+    let items = lists[index].value.require(List[intent.Object]) ?? []
+    let shown = if items.len() > pull_limit { items[..pull_limit] } else { items }
+    for item in shown {
+      if let Ok(number) = intent.field(item, "number").require(Int) {
+        routes = [@routes, f"repos/{name}/pulls/{number}"]
+      }
+    }
+  }
+
+  let fetched = fetch(connection, routes)?
+  var details: Map[Str, Reply] = {}
+  for index, route in routes {
+    details = details.set(route, fetched[index])
+  }
+
+  var rows: Map[Str, Observation] = {}
+  for index, name in names {
+    rows = rows.set(name, rest_pulls_node(lists[index], details, name))
+  }
+
+  Ok(rows)
+}
+
 ## Fetch the first 20 open pull requests and distinguish partial coverage.
 export proc pull_requests(names: List[Str], connection: Client) [net, error] -> Result[Pulls, Error] {
-  let observed = graphql(names, connection, pr_fields)?
+  let answer = graphql(names, connection, pr_fields)?
+  let observed = combine(names, answer, rest_pulls(answer.unanswered, connection)?)?
   var rows: Map[Str, List[intent.Object]] = {}
   var errors: Map[Str, Str] = {}
   for item in observed {
@@ -293,4 +508,66 @@ export proc get(connection: Client, endpoints: List[Str]) [net, error] -> Result
   }
 
   Ok(documents)
+}
+
+## Combine REST commit statuses and check runs into GitHub's GraphQL rollup state, or null when none ran.
+export pure rollup(statuses: intent.Object, checks: intent.Object) -> Result[Str?, Error] {
+  let runs = intent.field(checks, "check_runs").require(List[intent.Object])?
+  let total = intent.field(checks, "total_count").require(Int)?
+  fail "GitHub reported more check runs than one page holds" when total > runs.len()
+  var states = []
+  let contexts = intent.field(statuses, "total_count").require(Int)?
+  if contexts > 0 {
+    let combined = intent.field(statuses, "state").require(Str)?
+    fail f"GitHub reported an unknown commit status state {combined}" unless combined in [
+      "success",
+      "failure",
+      "error",
+      "pending",
+    ]
+    states = [@states, combined.upper()]
+  }
+
+  for check_run in runs {
+    let status = intent.field(check_run, "status").require(Str)?
+    let conclusion = intent.field(check_run, "conclusion").require(Str) ?? ""
+    states = [
+      @states,
+      if status != "completed" {
+        "PENDING"
+      } else if conclusion in [
+        "success",
+        "neutral",
+        "skipped",
+      ] {
+        "SUCCESS"
+      } else {
+        "FAILURE"
+      },
+    ]
+  }
+
+  return Ok(null) when states.is_empty()
+  Ok(
+    if "FAILURE" in states or "ERROR" in states {
+      "FAILURE"
+    } else if "PENDING" in states {
+      "PENDING"
+    } else {
+      "SUCCESS"
+    },
+  )
+}
+
+## Read a commit's CI rollup through REST when GraphQL does not answer.
+export proc rest_rollup(connection: Client, repository: Str, sha: Str) [net, error] -> Result[Str?, Error] {
+  let replies = fetch(
+    connection,
+    [f"repos/{repository}/commits/{sha}/status", f"repos/{repository}/commits/{sha}/check-runs?per_page=100"],
+  )?
+  for reply in replies {
+    fail reply.problem when reply.problem != null
+  }
+
+  rollup(replies[0].value.require()?, replies[1].value.require()?)
 }

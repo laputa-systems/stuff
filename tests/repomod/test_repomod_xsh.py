@@ -12,8 +12,9 @@ from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from typing import override
+from typing import cast, override
 
+import github_rest_fake
 import pytest
 from git_helpers import git, make_remote
 
@@ -177,22 +178,40 @@ def test_installed_repomod_runs_native_substitute(xsh: str, tmp_path: Path, monk
 @contextmanager
 def metadata_server(
     monkeypatch: pytest.MonkeyPatch, document: dict[str, object],
-    *, rollup: dict[str, object] | None = None, release_status: int = 404,
-) -> Generator[None]:
+    *, rollup: dict[str, object] | None = None, release_status: int = 404, graphql: bool = True,
+) -> Generator[list[str]]:
+    """Serve acme/tool as alias r0. Without graphql, refuse GraphQL and serve the same data through REST."""
+    calls: list[str] = []
+
     class Metadata(BaseHTTPRequestHandler):
-        def do_POST(self) -> None:
-            request = self.rfile.read(int(self.headers["Content-Length"]))
-            data = rollup if rollup is not None and b"statusCheckRollup" in request else document
-            payload = json.dumps({"data": data}).encode()
-            self.send_response(200)
+        def send(self, status: int, body: object | None = None) -> None:
+            payload = b"" if body is None else json.dumps(body).encode()
+            self.send_response(status)
             self.send_header("Content-Length", str(len(payload)))
             self.end_headers()
             self.wfile.write(payload)
 
+        def do_POST(self) -> None:
+            calls.append(f"POST {self.path}")
+            request = self.rfile.read(int(self.headers["Content-Length"]))
+            if not graphql:
+                self.send(403, github_rest_fake.REFUSED)
+                return
+            data = rollup if rollup is not None and b"statusCheckRollup" in request else document
+            self.send(200, {"data": data})
+
         def do_GET(self) -> None:
-            status = release_status if "/releases/tags/" in self.path else 500
-            self.send_response(status)
-            self.end_headers()
+            calls.append(f"GET {self.path}")
+            if "/releases/tags/" in self.path:
+                self.send(release_status)
+            elif graphql:
+                self.send(500)
+            else:
+                node = dict(cast("dict[str, object]", document["r0"]))
+                if rollup is not None:
+                    commit = cast("dict[str, dict[str, object]]", rollup["r0"])["object"]
+                    node["statusCheckRollup"] = cast("dict[str, object]", commit["statusCheckRollup"])["state"]
+                self.send(*github_rest_fake.rest_reply(self.path, {"acme/tool": node}))
 
         @override
         def log_message(self, format: str, *args: object) -> None:
@@ -206,10 +225,13 @@ def metadata_server(
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            yield
+            yield calls
         finally:
             server.shutdown()
             thread.join()
+    if not graphql and calls:
+        assert calls[0] == "POST /graphql", calls
+        assert "GET /repos/acme/tool" in calls, calls
 
 
 def github_repository(sha: str, *, archived: bool = False) -> dict[str, object]:
@@ -221,9 +243,10 @@ def github_repository(sha: str, *, archived: bool = False) -> dict[str, object]:
     }
 
 
+@pytest.mark.parametrize("graphql", [True, False], ids=["graphql", "rest-fallback"])
 @pytest.mark.parametrize("checkout", ["empty", "missing", "dirty", "invalid", "archived"])
 def test_sync_dry_run(
-    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, checkout: str,
+    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, checkout: str, graphql: bool,
 ) -> None:
     target = tmp_path / "tool"
     if checkout in {"dirty", "invalid"}:
@@ -241,9 +264,11 @@ def test_sync_dry_run(
     if checkout != "empty":
         source += 'tool = ["tool"]\n'
     catalog.write_text(source)
-    with metadata_server(monkeypatch, {"r0": github_repository("f" * 40, archived=checkout == "archived")}):
-        args = ["sync", "--dry-run"]
+    document: dict[str, object] = {"r0": github_repository("f" * 40, archived=checkout == "archived")}
+    args = ["sync", "--dry-run"]
+    with metadata_server(monkeypatch, document):
         expected = run_oracle(catalog, args)
+    with metadata_server(monkeypatch, document, graphql=graphql):
         actual = run([xsh, str(CLI), *args, "--catalog", str(catalog)])
 
     assert actual.returncode == expected.returncode == (1 if checkout == "invalid" else 0)
@@ -377,12 +402,14 @@ def test_fix_refuses_rules_without_native_fixers(
     assert not (tmp_path / "tool").exists()
 
 
+@pytest.mark.parametrize("graphql", [True, False], ids=["graphql", "rest-fallback"])
 @pytest.mark.parametrize(("scenario", "state"), [
     ("no-workflow", "skipped"), ("dirty", "blocked"), ("red", "blocked"),
     ("unreleased", "planned"), ("released", "exists"),
 ])
 def test_release_read_only_preflight(
     xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git_environment: None, scenario: str, state: str,
+    graphql: bool,
 ) -> None:
     catalog_path = tmp_path / "catalog.toml"
     write_tool_catalog(catalog_path, tmp_path)
@@ -402,7 +429,7 @@ def test_release_read_only_preflight(
     rollup: dict[str, object] = {"r0": {"object": {"oid": sha, "statusCheckRollup": {"state": workflow_state}}}}
     with metadata_server(
         monkeypatch, {"r0": github_repository(sha)}, rollup=rollup,
-        release_status=200 if scenario == "released" else 404,
+        release_status=200 if scenario == "released" else 404, graphql=graphql,
     ):
         args = [xsh, str(CLI), "release", "--dry-run", "--catalog", str(catalog_path), "tool"]
         actual = run([*args, "--json"])
@@ -508,9 +535,10 @@ def test_sync_unrecorded_archive_is_left_intact(
     assert git("rev-parse", "HEAD", cwd=checkout) == sha
 
 
+@pytest.mark.parametrize("graphql", [True, False], ids=["graphql", "rest-fallback"])
 @pytest.mark.parametrize(("variant", "code"), [("missing", 1), ("healthy", 0), ("excluded", 0), ("operational", 2)])
 def test_lint_native_rules(
-    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, variant: str, code: int,
+    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, variant: str, code: int, graphql: bool,
 ) -> None:
     catalog = tmp_path / "catalog.toml"
     write_tool_catalog(catalog, tmp_path, '"extension"' if variant == "operational" else '"tool"')
@@ -524,6 +552,7 @@ def test_lint_native_rules(
     rules = ["--rule", "repo-template", "--rule", "repo-integrity", "--json", *filters]
     with metadata_server(monkeypatch, {"r0": github_repository("f" * 40)}):
         expected = run_oracle(catalog, ["lint", "--repo", "acme/tool", *rules])
+    with metadata_server(monkeypatch, {"r0": github_repository("f" * 40)}, graphql=graphql):
         actual = run([xsh, str(CLI), "lint", "--catalog", str(catalog), "--owner", "acme", *rules, "acme/tool"])
     assert actual.returncode == expected.returncode == code, (actual.stderr, expected.stderr)
     assert actual.stderr == expected.stderr

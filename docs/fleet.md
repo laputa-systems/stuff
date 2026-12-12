@@ -155,6 +155,11 @@ default to XSH; all other invocations remain Python-owned, including when
 | `fix` | Explicit selection of only `repo-integrity` and/or `repo-template` with default publication settings; neither rule has an automatic fixer | All actual repairs and publication |
 | `release` | `--dry-run` with an explicit selector and no dispatch or propagation options | Actual release dispatch, stale-release selection, and propagation |
 
+XSH reads GitHub metadata, open pull requests, and the release preflight's CI rollup
+through GraphQL first. When GraphQL is refused or does not answer, it reads the same facts
+through the REST API, for example in Claude Cloud sessions, which allow only REST. The
+Python engine has no REST fallback.
+
 Set `REPOMOD_ENGINE=python` to roll back to Python. For XSH-owned invocations,
 an unset engine or `REPOMOD_ENGINE=xsh` requires `xsh` on PATH. A missing
 executable or an XSH error never triggers an automatic retry in Python.

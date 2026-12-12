@@ -23,6 +23,9 @@ via `REPOMOD_FLEET_ENGINE=python`.
 XSH reads local Git status and the existing status caches. Online snapshots use the GitHub
 API for repository metadata, open pull requests, and reviewed sources. A metadata cache miss
 or `refresh` fetches metadata using `GH_TOKEN` or `GITHUB_TOKEN` if set; `offline` does not
-call GitHub. Live CI, release, upstream, and Git reachability observations are not yet
-ported. Native `apply` takes the same catalog-directory lock as the Python
-mutators and writes changes atomically, preserving comments on retained TOML entries.
+call GitHub. Metadata and open pull requests are read through GitHub GraphQL first. When
+a GraphQL batch is refused, fails, or returns an invalid response, the same repositories are
+read through the REST API instead, as in Claude Cloud sessions, which refuse GraphQL. Live
+CI, release, upstream, and Git reachability observations are not yet ported. Native `apply`
+takes the same catalog-directory lock as the Python mutators and writes changes atomically,
+preserving comments on retained TOML entries.
