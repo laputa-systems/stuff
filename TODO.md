@@ -21,15 +21,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: resume the deferred S3 backup work
 
-### STUF-135 · P1 · Qualify the macOS package for the Xsh fleet release
-
-- **Area:** Fleet release
-- **Where:** https://github.com/laputa-systems/xsh/actions/runs/46276492878, https://github.com/laputa-systems/xsh/commit/9fbe430f9b4a85b7ebb23575e1597fb253ca48a4, docs/roadmap.md
-- **Problem:** Release 804bd06c969b passed both Linux musl targets by attempt 2. The macOS packaging job still failed, so GitHub skipped prerelease creation. The August release predates this attempt and supplies no evidence for the current revision.
-- **Recommendation:** Inspect the remaining macOS packaging failure. When the default-branch tip passes CI with the private device fixture, dispatch uv run repomod release --repo laputa-systems/xsh and verify the published tag, checksums, and macOS products.
-- **Fix with:** fleet-release
-- **Effort:** M
-
 ### STUF-136 · P1 · Give Chromium an eligible macOS release runner with enough disk
 
 - **Area:** Fleet release
@@ -111,8 +102,8 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** Fleet images / TLS
 - **Where:** fleet/policy/musl-toolchain.toml [channels.stable]; the 37 Dockerfiles listed in docs/evidence/stuf148-crypto-audit-20261205.md#first-party-residuals-in-detail; python-build .github/workflows/release.yml runtime_image
-- **Problem:** Stock alpine:3.24.2 ships libssl3 and libcrypto3 because its apk-tools links them (probe 2026-12-05: apk info -e and ldd /sbin/apk), while the fleet Alpine root ships neither. 37 first-party Dockerfiles in 24 repositories still start from stock alpine or *-alpine images, including bctl's Hydrogen guest rootfs base and python-build's release smoke image, where a hidden libssl or libcrypto dependency would pass. The musl-toolchain lock still approves stock alpine:3.24.2 as the stable channel, so linux-musl-toolchain accepts these bases.
-- **Recommendation:** Repin each listed Dockerfile to oci.17166969.xyz/fleet/alpine (or the canonical musl image for toolchain stages), starting with shipped and release-qualification images (bctl Hydrogen, python-build release smoke), then teach linux-musl-toolchain to report stock Alpine bases outside named exemptions; propose any exemption to the owner rather than adding it.
+- **Problem:** Stock alpine:3.24.2 ships libssl3 and libcrypto3 because its apk-tools links them (probe 2026-12-05: apk info -e and ldd /sbin/apk), while the fleet Alpine root ships neither. On 2026-12-12 the imagestls lane moved the builders and test images of img, loc, lz, srv, tm, vault, e, diff-pretty, fastermod, rustybench, doas-rs, fz, llvm-prebuilt-musl, ffmpeg-build, ssh-build, ctrs, stats, big-pile-of-zig, vpn, laputa's mirror and ntpd-rs, and python-build's runtime stage and release smoke onto the fleet root; each repo's PR merged with green CI, and images that CI does not build were built locally on linux/arm64. Since Stuff #327, linux-musl-toolchain reports stock Alpine bases. Still on stock Alpine: python-build's Dockerfile toolchain stages and bootstrap lock (kept on purpose) and benchmarks/Dockerfile; laputa seed/Dockerfile.host-tools; xsh dev/verify/aeneas/extract.Dockerfile; two manganese oracle Dockerfiles; bctl's Hydrogen rootfs base and ref-* images; and Stuff's docker/musl/Dockerfile BASE_IMAGE and deploy/native/edge images. The musl-toolchain lock still approves stock alpine:3.24.2 as the stable channel.
+- **Recommendation:** Repin the remaining Dockerfiles, starting with bctl's Hydrogen rootfs base. Exemption candidates for the owner (none added): python-build's toolchain stages and bootstrap lock, laputa xinfra/fixtures/alpine, xsh crates/oxish-client/fixture, and bctl's reference images.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
@@ -366,4 +357,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The test failed once during the shadowdriver 0.1.0 work and passed on rerun. The likely cause is that it checks the descendant before the child has replaced its image with exec, so the process does not yet match.
 - **Recommendation:** Have the test wait until the child reports its exec (for example by reading a readiness byte or polling /proc/PID/exe) before it kills, and loop the test 200 times to confirm.
 - **Fix with:** root-cause
+- **Effort:** S
+
+### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
+
+- **Area:** CI / XSH migration
+- **Where:** .github/workflows/scripts/setup-npm.py, .github/workflows/ci.yml (ecosystem-smoke-macos)
+- **Problem:** Stuff #328 moved the macOS ecosystem smoke onto owned Node 26.14.0 and added setup-npm.py, in Python, to install the pinned npm, because the owned Node package ships no npm and the macOS job had no XSH. Owned automation is XSH-first, so this adds to the Python surface the migration has to retire.
+- **Recommendation:** Port setup-npm.py and its test to XSH once the macOS job acquires the pinned XSH through buildlib setup, and delete the Python script in the same change.
+- **Fix with:** none
 - **Effort:** S

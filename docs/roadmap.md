@@ -35,6 +35,47 @@ review branches. Until then do not treat old roadmap assignments as proof of
 publication or assume that their work vanished. No promotion, release, cleanup
 of worktrees, or push of machine-local secrets/scratch artifacts.
 
+**Reconciliation, 2026-12-12 (Mac connected).** Local Git state on this Mac,
+Threadripper and m1-max was reconciled against GitHub. Integrated,
+PR-concluded and already-published branches and clean worktrees were removed.
+Unique work was merged through PRs or pushed: Threadripper's to
+`park/threadripper/*` (including XSH `6495f114f` as
+`park/threadripper/lane89-unit-images`), m1-max's to `park/m1-max/*`, and the
+Mac's to named branches recorded in each owning repository's roadmap or TODO.
+Left local on purpose:
+
+- node-build's 21 `product/*` and `fix/*` branches and 3 stashes: GitHub push
+  protection reads fixture certificates in `08ef0f18` and `f38ba980` as Dropbox
+  tokens. Publishing needs the owner's false-positive approval; a bundle backup
+  is in `~/Library/Application Support/node-build-vacation/2026-12-03/`.
+- img `bld/adopt-buildlib`: two commits that only add `benchmarks/results/`
+  (623 files), which the published branch dropped. The owner keeps or deletes it.
+- Threadripper: the active XSH session's checkout; worktrees that week-old
+  kache-engine and bctl smoke daemons hold as their working directory (graviola
+  `node-c2c-stream`, bctl `async-enosys`, stuff `publication-candidate-proof`);
+  `~/qualification-evidence`, which crabc's roadmap cites; `~/scratch/ctrs-cutover`.
+- m1-max: big-pile-of-zig worktrees `bisect`, `bs-resync` and `cpio-fix` with
+  2026-12-11 commits, also pushed under `park/m1-max/`.
+
+Open PRs were merged when green, closed when delivered or superseded, or left
+open with a blocker comment. GitHub Actions jobs on joshuarli private
+repositories fail with "recent account payments have failed or your spending
+limit needs to be increased" (bctl #20–22, iac #3–4, obscura #4,
+github-actions-report #1 and #5): the owner restores billing, then reruns.
+Owner decisions: lexopt #1, voxl #1, the parked OpenSSH peer (graviola #16–18,
+ssh-build #30–32, SSHB-8), discover #48, pytest-parallel #32 and stats #37.
+Stuff branches published without a PR: `ci/publication-hosted-proof`
+(`a368a80c`), `feat/cargo-graviola-april` (`21ede1c0`) and
+`lane/owned-cmake-gluon` (`1cd4cff6`).
+
+Native macOS work: python-build #47 fixed by python-build #58; Stuff's macOS
+ecosystem smoke runs owned Node 26.14.0 (#328, qualified on macOS 27.2 arm64);
+kache #207 merged; XSH `release-087ac355`'s aarch64-apple-darwin xsh, xsht and
+xshi match SHA256SUMS and run natively, which closes STUF-135. Still waiting:
+CHB-38 (STUF-136) needs a macOS release runner with 80 GiB free (registering
+one needs `admin:org` and the owner's decision), and ffmpeg-build FFB-13 needs a
+gluon release containing `c9b2a7e` and a pin bump.
+
 **When the owner says "resume work" in Stuff:**
 
 1. Read this section, [fleet authority](fleet.md#fleet-authority-start-here),
@@ -378,7 +419,7 @@ Use the [fleet-release skill](../.agents/skills/fleet-release/SKILL.md) to resum
 
 - Verified 25 publications across 24 of the 26 selected repositories, including both Pi profiles. Seventeen `~/usr` install tasks completed with smoke checks: Stuff, diff-pretty, e, srv, fastermod, fz, View, Soulseek, Lz, Vault, Ish, Tm, Gluon, CPython, headless Pi, Bylaws and Img.
 - Bylaws 0.7.0 is installed through `~/usr` after verifying its published archive. [Bylaws release](https://github.com/joshuarli/swift-bylaws/actions/runs/46227106669)
-- Xsh `600f4b1ed563` fixes the signed device-number output found by the macOS release job. The exact high-bit device ID reproduced the bug locally and the fix passed 293 focused tests. Release revision `804bd06c969b` includes the fix, passed CI, and passed its Linux ARM64 release. macOS reported the expected device IDs and failed one test after writes to the shared `/dev/null` changed timestamps between samples. Linux x86-64 failed a timing-sensitive profiler comparison that passed on the prior x86-64 run and in default-branch CI. Both jobs were retried at the same revision. [STUF-135](../TODO.md#stuf-135--p1--qualify-the-macos-package-for-the-xsh-fleet-release) records the outcome. `9fbe430f9b4a` also replaces the shared character device with a private pseudo-terminal. Continuous writes reproduced the macOS fixture failure before the change and the fixed case passed on macOS and pinned Linux ARM64. [Release retry](https://github.com/laputa-systems/xsh/actions/runs/46276492878) · [Device-number fix](https://github.com/laputa-systems/xsh/commit/600f4b1ed56337c6996b39cfe65b4a158f5c78e1) · [Fixture fix](https://github.com/laputa-systems/xsh/commit/9fbe430f9b4a85b7ebb23575e1597fb253ca48a4)
+- Xsh `600f4b1ed563` fixes the signed device-number output found by the macOS release job. The exact high-bit device ID reproduced the bug locally and the fix passed 293 focused tests. Release revision `804bd06c969b` includes the fix, passed CI, and passed its Linux ARM64 release. macOS reported the expected device IDs and failed one test after writes to the shared `/dev/null` changed timestamps between samples. Linux x86-64 failed a timing-sensitive profiler comparison that passed on the prior x86-64 run and in default-branch CI. Both jobs were retried at the same revision. STUF-135 tracked the outcome until `release-087ac355` published the macOS products (closed 2026-12-12). `9fbe430f9b4a` also replaces the shared character device with a private pseudo-terminal. Continuous writes reproduced the macOS fixture failure before the change and the fixed case passed on macOS and pinned Linux ARM64. [Release retry](https://github.com/laputa-systems/xsh/actions/runs/46276492878) · [Device-number fix](https://github.com/laputa-systems/xsh/commit/600f4b1ed56337c6996b39cfe65b4a158f5c78e1) · [Fixture fix](https://github.com/laputa-systems/xsh/commit/9fbe430f9b4a85b7ebb23575e1597fb253ca48a4)
 - Img `8bdde4e2ec0f` published after a same-revision retry of the x86-64 release job that hit its timeout during compilation. The revision includes the package fix that reads the buildlib pin from `bootstrap/python.lock`. The published checksums matched the GitHub artifact digests, `sh sync tools img --json` installed the exact macOS binary, and the release verifier passed linkage and lossless image identity checks. [Img release run](https://github.com/joshuarli/img/actions/runs/46266182699) · [Published assets](https://github.com/joshuarli/img/releases/tag/release-8bdde4e2ec0f1665e9abe0406aa77224060c07d5)
 - Kache `274cd4812985` passed CI and published for all three targets. The published client and engine archives matched their checksums and reported `2.0.0-rc.2` in a macOS staging directory. The host sync Kache task repairs a missing or invalid installation and has no explicit targeted upgrade operation. [Kache release](https://github.com/joshuarli/kache/releases/tag/release-274cd48129859a47a5fabb5a9d8c23dca4e900ee)
 - The new CPython and headless Pi 1.5.0 releases are installed through `~/usr`. The Pi install passed 33 local tests and the host PR checks. The refreshed Node pin serves CI. [CPython and Node host pins](https://github.com/joshuarli/usr/pull/57) · [Pi host pin](https://github.com/joshuarli/usr/pull/58)
