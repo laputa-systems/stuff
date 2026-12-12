@@ -353,7 +353,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-207 · P3 · owned-tool-substitution misses `FROM owned-tools@<digest> AS name` pins
 
 - **Area:** fleet rules
-- **Where:** repomod `owned-tool-substitution` rule; examples: Stuff `docker/musl/Dockerfile`, cmake-build `docker/builder.Dockerfile`, xsh `Dockerfile.test` and `dev/verify/aeneas/extract.Dockerfile`, ffmpeg-build
+- **Where:** repomod `owned-tool-substitution` rule; examples: Stuff `docker/musl/Dockerfile`, cmake-build's builder Dockerfile, xsh `Dockerfile.test` and `dev/verify/aeneas/extract.Dockerfile`, ffmpeg-build
 - **Problem:** The rule reports owned-tools image digests copied into Dockerfiles, but not the named-stage form `FROM oci.17166969.xyz/owned-tools@sha256:… AS x`. On 2026-12-12, after owned-tools v10 (`sha256:cd325e1e…`, Stuff #331), those files still pinned v9 or older without a finding, so `repomod fix` cannot roll them forward.
 - **Recommendation:** Match `FROM <image>@<digest>` with an optional `AS <name>` (and `--platform`) in the rule's Dockerfile parser, with a test for each form. Moving Stuff's own musl Dockerfile also means republishing the musl toolchain image.
 - **Fix with:** repomod
