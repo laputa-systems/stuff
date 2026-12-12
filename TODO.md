@@ -46,10 +46,11 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet · musl toolchain
 - **Where:** `docker/musl/Dockerfile`, `fleet/policy/musl-toolchain.toml`, [Stuff #334](https://github.com/laputa-systems/stuff/pull/334), [Chromium E-RT-2](https://github.com/laputa-systems/chromium-build/pull/58)
 - **Problem:** The amd64 sysroot from image index `sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7` leaves the relocated table in `.data.rel.ro` writable at runtime despite `PT_GNU_RELRO`. The dynamic control maps its table read-only. The static Hydrogen helper and browser migration requires the hardening check to pass.
-- **Recommendation:** Complete the startup fix in #334 and qualify the resulting image on native amd64 and arm64. Check that the static fixture's relocated pointer works, the full RELRO pages are read-only, and the no-RELRO control stays writable. Publish the verified digest and update the policy pin so Chromium can repeat its package gates against the repaired CRT.
+- **Status:** Stuff #334 merged. The image `nightly-2026-11-09-11c4eb51` is published as `sha256:b546c5462504b0d4c30c5eef39e4b68ae46e9aee829db68e0ee09ea9b746b6d9`. The RELRO fixture, no-RELRO control, early-startup disassembly, and all three canaries passed on both native architectures. [Qualification evidence](https://github.com/laputa-systems/stuff/pull/334#issuecomment-7658550593)
+- **Recommendation:** Refresh the stable Alpine Python package pins and rerun `uv run repomod pins refresh --check --only musl`. Merge the image pin after the check passes so Chromium can repeat its package gates against the repaired CRT.
 - **Fix with:** none
 - **Effort:** M
-- **Blocked by:** Stuff #334
+- **Blocked by:** Stable Alpine `python3` moved from `3.14.10-r2` to `3.14.11-r0` on both architectures. The live musl pin check reports this drift on main and on the image pin.
 
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
