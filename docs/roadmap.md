@@ -6,14 +6,22 @@ This is the single plan for this repository: all current and future work, and th
 
 ### Resume work
 
-**Owner resumed work, 2026-12-11 16:37 PT.** The brief fleet-wide hold is lifted.
-Finish existing Cloud work first and reuse a proven session only for a ready,
-bounded slice. At wind-down all 13 visible previous task turns were terminal;
-host-side sessions and local changes were not visible. Recheck assignment,
-capacity and terminal results before dispatch. The weekly Cloud meter showed
-no headroom and no credits at resumption; an individual admission result is
-the test, not the meter alone. Avoid speculative starts or retry loops. The
-Threadripper, Mac and independent deployment/release holds still apply.
+**Closeout, 2026-12-11 16:39 PT.** The owner requested best-effort completion
+of existing Cloud work, then direct closeout on quota error. All 13 previously
+visible task turns were terminal. The one reused BPOZ session began a turn,
+then returned an explicit usage-limit error before producing any work. No
+further Cloud starts or retries. Host-side sessions and local changes remain
+unverified; no branches or worktrees were removed. Routine fleet polling is
+paused; the one-time read-only Laputa fixture expiry check remains scheduled.
+Hydrogen, Threadripper-dependent gates, Mac and release/deployment holds remain.
+
+Direct closeout verified the BPOZ merges and reconciled the
+[owning roadmap](https://github.com/joshuarli/big-pile-of-zig/commit/419fca40e55fd4a59d7c6fbf5ef8dc91df01f158).
+At runtime head `6645f428`, Linux CI and lint were green and structured evidence
+artifacts existed for both Linux architectures (CI run 48865044111).
+That is not a fresh full-inventory ratchet qualification. Preserve the current
+ratchet and native gate; do not treat closing-set coverage as a release pass.
+Use the checkpoint below for remaining work rather than reopening finished lanes.
 
 **When the owner says "resume work" in Stuff:**
 
