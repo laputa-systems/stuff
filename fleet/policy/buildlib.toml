@@ -123,6 +123,10 @@ reassess = "Reassess if the fork gains its own release or acquisition tooling."
 reason = "Upstream C++ fork built by CMake with upstream's CI scripts; it is not marked fork-diverged and has no Laputa-authored build tooling."
 reassess = "Reassess if the fork gains its own release or acquisition tooling."
 
+[exempt."laputa-systems/voxl"]
+reason = "Upstream Rust fork built by cargo and Nix; it is not marked fork-diverged and its only Laputa-authored code is the bctl encoder helper crate, which has no release or acquisition tooling of its own."
+reassess = "Reassess if the fork gains its own release or acquisition tooling."
+
 [exempt."laputa-systems/turso"]
 reason = "Upstream Rust database fork built by cargo, Nix and upstream's dist workspace; it is not marked fork-diverged and has no Laputa-authored build tooling."
 reassess = "Reassess if the fork gains its own release or acquisition tooling."
