@@ -1431,13 +1431,13 @@
   "exit": 1,
   "loose": false,
   "stderr": "",
-  "stdout": "nc: uncatalogued\n  repository: acme/nocatalog\n  url: https://github.com/acme/nocatalog\n  backlog: https://github.com/acme/nocatalog/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=uncatalogued\n  executable: state=unverified, path=/usr/bin/nc, resolved=/usr/bin/nc, candidates=['/usr/bin/nc'], detail=/usr/bin/nc is outside the managed <ROOT>/home/.local/bin\n"
+  "stdout": "nc: uncatalogued\n  repository: acme/nocatalog\n  url: https://github.com/acme/nocatalog\n  backlog: https://github.com/acme/nocatalog/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=uncatalogued\n  executable: state=unverified, path=<ROOT>/elsewhere/nc, resolved=<ROOT>/elsewhere/nc, candidates=['<ROOT>/elsewhere/nc', '/usr/bin/nc'], detail=<ROOT>/elsewhere/nc is outside the managed <ROOT>/home/.local/bin\n"
  },
  "which-uncatalogued-json": {
   "exit": 1,
   "loose": false,
   "stderr": "",
-  "stdout": "{\n  \"command\": \"nc\",\n  \"repository\": \"acme/nocatalog\",\n  \"url\": \"https://github.com/acme/nocatalog\",\n  \"upstream\": null,\n  \"sources\": [],\n  \"backlog\": \"https://github.com/acme/nocatalog/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/nocatalog/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"exempt\",\n  \"checkout\": {\n    \"state\": \"uncatalogued\",\n    \"path\": null\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"/usr/bin/nc\",\n    \"resolved\": \"/usr/bin/nc\",\n    \"candidates\": [\n      \"/usr/bin/nc\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"/usr/bin/nc is outside the managed <ROOT>/home/.local/bin\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"uncatalogued\"\n}\n"
+  "stdout": "{\n  \"command\": \"nc\",\n  \"repository\": \"acme/nocatalog\",\n  \"url\": \"https://github.com/acme/nocatalog\",\n  \"upstream\": null,\n  \"sources\": [],\n  \"backlog\": \"https://github.com/acme/nocatalog/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/nocatalog/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"exempt\",\n  \"checkout\": {\n    \"state\": \"uncatalogued\",\n    \"path\": null\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/elsewhere/nc\",\n    \"resolved\": \"<ROOT>/elsewhere/nc\",\n    \"candidates\": [\n      \"<ROOT>/elsewhere/nc\",\n      \"/usr/bin/nc\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"<ROOT>/elsewhere/nc is outside the managed <ROOT>/home/.local/bin\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"uncatalogued\"\n}\n"
  },
  "which-unknown": {
   "exit": 1,

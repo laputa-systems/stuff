@@ -237,6 +237,10 @@ def _nothing(world: World) -> None:
     pass
 
 
+def _outside_command(world: World) -> None:
+    world.executable(world.root / "elsewhere", "nc")
+
+
 def _tool_only(world: World) -> None:
     tool_checkout(world)
 
@@ -496,7 +500,7 @@ def _which_scenarios() -> list[Scenario]:
     result: list[Scenario] = []
     result += _which("unknown", "nosuch", _nothing)
     result += _which("ambiguous", "dup", _nothing)
-    result += _which("uncatalogued", "nc", _nothing)
+    result += _which("uncatalogued", "nc", _outside_command, path=("{bin}", "{root}/elsewhere"))
     result += _which("missing-checkout", "nochk", _nothing)
     result += _which("not-installed", "tool", _tool_only)
     result += _which("origin-mismatch", "tool", _origin("https://github.com/acme/else.git"))
