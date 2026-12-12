@@ -70,6 +70,28 @@ Manganese and heavy-build pauses, and all production/deployment boundaries.
 Routine merges still require exact evidence and scope; this handoff does not
 authorize deploys, publishes, access changes, spending or branch deletion.
 
+### Node runtime consolidation pass (2026-12-11)
+
+**Rule:** for fleet-owned build, CI, and deployment execution, use the same
+approved `laputa-systems/node-build` release and platform digests from the
+[Stuff tool lock](../.github/tools.lock.json). Do not substitute official
+upstream Node by matching the version string. Existing upstream compatibility
+matrices and frozen benchmark controls keep their exact identities; managed
+runtimes are tracked separately. The current owned Node 26.14.0 runs with
+dynamic musl; using it is not evidence of static-musl compliance. Do not
+promote a new product release or migrate a service just to change the pin.
+
+First pass scanned the 100-repo dependency index for Node tool, setup action
+and image references, then checked current source in 13 candidate repositories.
+The index has partial coverage; this is not a fleet-wide pass certificate.
+
+| Consumer | Verified source and next step |
+| --- | --- |
+| Stuff, usr, Bleep, Laputa UI dashboard, Shadowdriver, Buildlib smoke | Their locks select owned 26.14.0. Keep those exact assets, not a newly named byte-identical tag. Stuff Linux smoke already uses the owned binary. Its macOS smoke still selects upstream 26.12.1; replace and qualify when the owner connects a Mac. |
+| Extensions | Default CI selects upstream Node 22; old research runs used 24.22.3. [Pilot #32](https://github.com/joshuarli/extensions/pull/32) qualifies owned 26.14.0 in pinned Alpine userspace on both Linux architectures with frozen pnpm, typecheck, tests and lint. The mixed glibc host reproduces the [earlier native-binding failure](https://github.com/joshuarli/extensions/pull/30), even when both binding flavors are installed; the x86-64 musl binding itself loads. Keep the default browser check until an approved Hydrogen path can replace it. Do not provision that browser in research qualification or treat a skipped browser check as success. After portable qualification, bring the same Node selector to default and qualify real bundle/capture on the approved browser separately. |
+| Stats | [Release workflow](https://github.com/joshuarli/stats/blob/main/.github/workflows/release.yml) uses upstream setup-node for statsctl; the Node and Orange images use upstream Alpine/Bookworm bases. Qualify the statsctl build on pinned owned Node and separately qualify the exact native lib/workerd runtime tuple before preparing a service-image replacement. No release workflow or production rollout for this audit. |
+| Upstream or frozen controls | Preserve Turso's upstream N-API matrix and CTRS/XSH/Manganese benchmark/oracle images until an explicitly paired replacement is justified. The CTRS devcontainer Node image is a compatibility fixture, not the fleet runtime. Voxl remains ignored. |
+
 ### Fleet execution workstreams (2026-12-11)
 
 The catalog is the portfolio index; the linked repository owns the gate and handoff.
