@@ -33,7 +33,7 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - uses: laputa-systems/buildlib/setup@33193d4e6de02cd035fd4f8aff99b87e2f82eb86 # v0.14.0
+      - uses: laputa-systems/buildlib/setup@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
         with:
           tools: cpython
           lock: .github/tools.lock.json
