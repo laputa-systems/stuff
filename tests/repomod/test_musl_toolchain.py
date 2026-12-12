@@ -193,7 +193,7 @@ def test_seed_lock_loads_and_round_trips() -> None:
     assert lock.adapters["laputa-systems/zzz"].zig_version == "0.17.1"
     assert lock.image is not None
     assert lock.image.reference == "ghcr.io/joshuarli/musl-toolchain"
-    assert lock.image.digest == "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7"
+    assert lock.image.digest == "sha256:b546c5462504b0d4c30c5eef39e4b68ae46e9aee829db68e0ee09ea9b746b6d9"
     assert musl._parse_musl_toolchain(musl.render_musl_toolchain(lock)) == lock
 
 

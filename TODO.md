@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 209
+Next: 210
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -41,15 +41,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** L
 - **Blocked by:** STUF-180, STUF-181, STUF-182, STUF-183
 
-### STUF-208 · P1 · qualify and publish the static PIE RELRO fix
+### STUF-209 · P2 · Refresh the drifted Alpine python3 pin and republish the musl image
 
 - **Area:** Fleet · musl toolchain
-- **Where:** `docker/musl/Dockerfile`, `fleet/policy/musl-toolchain.toml`, [Stuff #334](https://github.com/laputa-systems/stuff/pull/334), [Chromium E-RT-2](https://github.com/laputa-systems/chromium-build/pull/58)
-- **Problem:** The amd64 sysroot from image index `sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7` leaves the relocated table in `.data.rel.ro` writable at runtime despite `PT_GNU_RELRO`. The dynamic control maps its table read-only. The static Hydrogen helper and browser migration requires the hardening check to pass.
-- **Recommendation:** Complete the startup fix in #334 and qualify the resulting image on native amd64 and arm64. Check that the static fixture's relocated pointer works, the full RELRO pages are read-only, and the no-RELRO control stays writable. Publish the verified digest and update the policy pin so Chromium can repeat its package gates against the repaired CRT.
+- **Where:** `fleet/policy/musl-toolchain.toml` (`python3` in both stable architecture tables), `docker/musl/Dockerfile`
+- **Problem:** Stable Alpine moved `python3` from `3.14.10-r2` to `3.14.11-r0` on both architectures, so `uv run repomod pins refresh --check --only musl` exits 1. The drift predates the static PIE RELRO image `sha256:b546c5462504b0d4c30c5eef39e4b68ae46e9aee829db68e0ee09ea9b746b6d9`, which was built and qualified against the `3.14.10-r2` lock ([evidence](https://github.com/laputa-systems/stuff/pull/334#issuecomment-7658550593)).
+- **Recommendation:** Run `pins refresh --only musl`, sync the Dockerfile's direct APK pins, rebuild with `repomod musl build` on native amd64 and arm64, publish a new index, and requalify the RELRO fixture and the `srv`, `tm` and `fdu` canaries before repinning `[image]`. Roll consumer digests only from that image.
 - **Fix with:** none
 - **Effort:** M
-- **Blocked by:** Stuff #334
 
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
