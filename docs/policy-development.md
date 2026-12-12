@@ -180,7 +180,9 @@ and replaced. Publishers that use `softprops/action-gh-release` are manual findi
 An image-mode builder, whose Dockerfile starts from the published canonical image by digest, must
 pass `--trace "$RUNNER_TEMP/linker-trace"` to the verifier. The trace must name the builder's
 `/usr/lib/libc.a` and CRT objects, and it must not contain a rustup self-contained path, a
-`rustlib` path, or a glibc path. Pinned-mode builders may omit the trace until they migrate. The
+prebuilt `rustlib` path, or a glibc path. A `rustlib` path counts as built by the link only when
+it is relative and stays inside the link directory, as in Chromium's in-tree
+`local_rustc_sysroot`, which compiles the standard library from source. Pinned-mode builders may omit the trace until they migrate. The
 verifier never executes a release artifact; the owner-run canary runs each repository's own smoke
 command on the target instead.
 
