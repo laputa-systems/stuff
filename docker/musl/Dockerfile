@@ -250,9 +250,11 @@ RUN case "$TARGETARCH" in \
     && make install \
     && stub_dir="/usr/lib/musl-crt/${arch}-unknown-linux-musl" \
     && for obj in libc.a crt1.o rcrt1.o Scrt1.o crti.o crtn.o; do \
-        cp "/opt/musl-llvm/lib/$obj" "/usr/lib/$obj"; \
+        cp "/opt/musl-llvm/lib/$obj" "/usr/lib/$obj" || exit 1; \
     done \
     && cp /usr/lib/rcrt1.o /opt/llvm-musl/lib/musl/rcrt1.o \
+    && cmp /opt/musl-llvm/lib/rcrt1.o /usr/lib/rcrt1.o \
+    && cmp /opt/musl-llvm/lib/rcrt1.o /opt/llvm-musl/lib/musl/rcrt1.o \
     && cp /opt/llvm-musl/lib/libunwind.a "$stub_dir/libunwind.a" \
     && for config in clang.cfg:none clang++.cfg:libunwind; do \
         printf '%s\n' "-B$stub_dir" "-L$stub_dir" --rtlib=compiler-rt "--unwindlib=${config#*:}" >> "/opt/llvm-musl/bin/${config%%:*}"; \
