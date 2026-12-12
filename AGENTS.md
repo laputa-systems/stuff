@@ -138,11 +138,15 @@ Preserve pauses and exclusions.
   Cloud does not sync usr's home, so no usr hooks run: read the pinned usr skills and
   report them apart from commands run. Attach repos under their current names (Stuff is
   `laputa-systems/stuff`); the old name serves Git but not the GitHub API, so no PR or CI.
-  The 2026-12-12 image was glibc Ubuntu 24.04 running as root. usr's pinned `xsh` is
-  static and runs through `xsh-run`, but Ubuntu's musl 1.2.4 is below `buildlib-run`'s
-  1.2.5 floor, so buildlib gates cannot run there; repomod lint and tests can. Tests
-  that rely on file modes to deny access fail as root; count those as host failures,
-  not regressions or proof.
+  Keep Cloud lanes independent of the host libc; installing host musl or picking another
+  image is not the fix for a gate. The 2026-12-12 image was glibc Ubuntu 24.04 running as
+  root. usr's pinned `xsh` is static and runs through `xsh-run`. `buildlib-run`'s musl
+  CPython needs a host musl loader at 1.2.5 or newer, and Ubuntu ships 1.2.4. That dynamic
+  dependency is what [static musl](docs/policy-development.md#static-musl-for-owned-linux-builds)
+  and the Python-free bootstrap in the [roadmap](docs/roadmap.md#fleet-execution-workstreams-2026-12-11)
+  remove, so buildlib gates wait on them; repomod lint and tests run there. Tests that
+  rely on file modes to deny access fail as root; count those as host failures, not
+  regressions or proof.
 - **Devin Cloud: Fusion only.** Select Fusion explicitly and let Devin's native harness
   orchestrate; do not use the pi-subagent bridge, fall back to SWE-2.1/free mode, or change
   usr's separate CLI settings. If Fusion cannot be selected, hold the lane. If Fusion was
