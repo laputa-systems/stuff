@@ -65,10 +65,15 @@ ENV CURL_COMMIT=${CURL_COMMIT}
 COPY build-curl.sh /build.sh
 RUN sh /build.sh
 
+FROM oci.17166969.xyz/owned-tools@sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021 AS graviola-python
+
 FROM build-curl AS verify-curl-tls
-RUN apk add --no-cache ca-certificates-bundle=20261020-r0 git=2.54.1-r0 openssl=3.5.10-r0
+COPY --from=graviola-python /opt/laputa/cpython /opt/laputa/cpython
+RUN apk add --no-cache ca-certificates-bundle=20261020-r0 git=2.54.1-r0
 ENV LD_LIBRARY_PATH=/install/usr/lib
 COPY verify-curl.sh /verify-curl.sh
+COPY verify-curl-server.py /verify-curl-server.py
+COPY tls-fixtures/ /tls-fixtures/
 RUN sh /verify-curl.sh
 
 FROM package-build AS build-coreutils
