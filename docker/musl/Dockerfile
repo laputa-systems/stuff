@@ -228,6 +228,8 @@ RUN for target in x86_64-unknown-linux-musl aarch64-unknown-linux-musl; do \
         done; \
     done
 
+COPY musl/0001-static-pie-relro.patch musl/test-static-pie-relro.c /tmp/
+
 RUN case "$TARGETARCH" in \
         amd64) arch=x86_64 ;; \
         arm64) arch=aarch64 ;; \
@@ -238,6 +240,7 @@ RUN case "$TARGETARCH" in \
     && mkdir /tmp/musl-src \
     && tar -xzf /tmp/musl.tar.gz -C /tmp/musl-src --strip-components=1 \
     && cd /tmp/musl-src \
+    && git apply /tmp/0001-static-pie-relro.patch \
     && CC=/opt/llvm-musl/bin/clang \
         AR=/opt/llvm-musl/bin/llvm-ar \
         RANLIB=/opt/llvm-musl/bin/llvm-ranlib \
@@ -249,12 +252,21 @@ RUN case "$TARGETARCH" in \
     && for obj in libc.a crt1.o rcrt1.o Scrt1.o crti.o crtn.o; do \
         cp "/opt/musl-llvm/lib/$obj" "/usr/lib/$obj"; \
     done \
+    && cp /usr/lib/rcrt1.o /opt/llvm-musl/lib/musl/rcrt1.o \
     && cp /opt/llvm-musl/lib/libunwind.a "$stub_dir/libunwind.a" \
     && for config in clang.cfg:none clang++.cfg:libunwind; do \
         printf '%s\n' "-B$stub_dir" "-L$stub_dir" --rtlib=compiler-rt "--unwindlib=${config#*:}" >> "/opt/llvm-musl/bin/${config%%:*}"; \
     done \
+    && /opt/llvm-musl/bin/clang -fuse-ld=lld -fPIE -static-pie -Wl,-z,relro \
+        /tmp/test-static-pie-relro.c -o /tmp/static-pie-relro \
+    && /tmp/static-pie-relro \
+    && /opt/llvm-musl/bin/clang -fuse-ld=lld -fPIE -static-pie -Wl,-z,norelro \
+        /tmp/test-static-pie-relro.c -o /tmp/static-pie-no-relro \
+    && /tmp/static-pie-no-relro no-relro \
     && cd / \
-    && rm -rf /tmp/musl.tar.gz /tmp/musl-src /opt/musl-llvm
+    && rm -rf /tmp/musl.tar.gz /tmp/musl-src /opt/musl-llvm \
+        /tmp/0001-static-pie-relro.patch /tmp/test-static-pie-relro.c \
+        /tmp/static-pie-relro /tmp/static-pie-no-relro
 
 RUN case "$TARGETARCH" in \
         amd64) arch=x86_64; sum="$MOLD_X86_64_SHA256" ;; \

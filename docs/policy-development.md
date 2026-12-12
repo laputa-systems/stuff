@@ -534,6 +534,14 @@ defaults and the image's `rust-toolchain.toml`, builds with the lock's build arg
 writes a local OCI layout. It prints the layout's manifest digest and has no push path. A
 failed build or a Dockerfile/lock mismatch exits nonzero without replacing the output.
 
+The Clang-built musl static PIE startup protects `PT_GNU_RELRO` after
+self-relocation and before C constructors run. The image installs the patched
+`rcrt1.o` in `/usr/lib` for sysroot consumers and in Clang's preferred
+`/opt/llvm-musl/lib/musl` directory. The `native-toolchain` stage
+checks the full page-aligned range through `/proc/self/maps` in a constructor
+and runs a second static PIE linked with `-z norelro`. A failed protection
+syscall aborts process startup before handing control to the application.
+
 For an Alpine root without the compiler or Rust toolchain, use the
 `alpine` target in the same Dockerfile. Its published multi-platform image is
 `oci.17166969.xyz/fleet/alpine:3.24.2-f47c67b7`. Pin consumers to the index digest in
