@@ -96,6 +96,13 @@ class Image:
 
 
 @dataclass(frozen=True, slots=True)
+class StockAlpineExemption:
+    repository: str
+    paths: tuple[str, ...]
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
 class MuslToolchain:
     upstream_version: str
     upstream_released: str
@@ -104,6 +111,7 @@ class MuslToolchain:
     adapters: dict[str, Adapter]
     image: Image | None
     alpine_image: Image | None
+    stock_alpine_exemptions: tuple[StockAlpineExemption, ...] = ()
 
     def channel(self, name: str) -> Channel:
         try:
@@ -306,6 +314,26 @@ def _optional_image(document: dict[str, Any], key: str) -> Image | None:
     )
 
 
+def _stock_alpine_exemptions(document: dict[str, Any]) -> tuple[StockAlpineExemption, ...]:
+    raw = document.get("stock_alpine_exemptions", [])
+    if not isinstance(raw, list):
+        raise ValueError("stock_alpine_exemptions must be an array of tables")
+    parsed: list[StockAlpineExemption] = []
+    for index, entry in enumerate(raw):
+        key = f"stock_alpine_exemptions[{index}]"
+        table = _object(entry, key)
+        _exact_keys(table, {"repository", "paths", "reason"}, key)
+        repository = _string(table["repository"], f"{key}.repository")
+        if repository.count("/") != 1 or any(not part for part in repository.split("/")):
+            raise ValueError(f"{key}.repository must be a repository id")
+        paths_value = table["paths"]
+        if not isinstance(paths_value, list) or not paths_value:
+            raise ValueError(f"{key}.paths must be a non-empty list")
+        paths = tuple(_relative_path(path, f"{key}.paths") for path in paths_value)
+        parsed.append(StockAlpineExemption(repository, paths, _string(table["reason"], f"{key}.reason")))
+    return tuple(parsed)
+
+
 def _parse_musl_toolchain(source: str) -> MuslToolchain:
     try:
         document = tomllib.loads(source)
@@ -314,7 +342,7 @@ def _parse_musl_toolchain(source: str) -> MuslToolchain:
     _schema_keys(
         document,
         {"version", "upstream", "channels", "toolchain", "adapters"},
-        {"image", "alpine_image"},
+        {"image", "alpine_image", "stock_alpine_exemptions"},
         "musl-toolchain.toml",
     )
     if type(document["version"]) is not int or document["version"] != 1:
@@ -341,6 +369,7 @@ def _parse_musl_toolchain(source: str) -> MuslToolchain:
         adapters=adapters,
         image=_optional_image(document, "image"),
         alpine_image=_optional_image(document, "alpine_image"),
+        stock_alpine_exemptions=_stock_alpine_exemptions(document),
     )
 
 
@@ -437,6 +466,12 @@ def render_musl_toolchain(lock: MuslToolchain) -> str:
     for key, image in (("image", lock.image), ("alpine_image", lock.alpine_image)):
         if image is not None:
             _table(lines, key, (("reference", image.reference), ("digest", image.digest)))
+    for exemption in lock.stock_alpine_exemptions:
+        lines.append("[[stock_alpine_exemptions]]")
+        lines.append(f"repository = {_quoted(exemption.repository)}")
+        lines.append(f"paths = [{', '.join(_quoted(path) for path in exemption.paths)}]")
+        lines.append(f"reason = {_quoted(exemption.reason)}")
+        lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
@@ -1029,6 +1064,52 @@ def _failure(
     return violation(repository, _RULE_ID, path, message, fixable=fixable, line=line)
 
 
+_STOCK_ALPINE = "stock Alpine base"
+
+
+def _stock_alpine_finding(
+    repository: Repository, fleet_base: Image, path: str, image: str, line: int | None = None
+) -> Finding:
+    message = (
+        f"{_STOCK_ALPINE} {image} ships libssl3 and libcrypto3, which its apk-tools links; "
+        f"start from the fleet Alpine root {fleet_base.reference}@{fleet_base.digest} "
+        "or the canonical musl image"
+    )
+    return violation(repository, _RULE_ID, path, message, severity="warning", line=line)
+
+
+def _apply_stock_alpine_exemptions(
+    repository: Repository, findings: list[Finding], exemptions: tuple[StockAlpineExemption, ...]
+) -> list[Finding]:
+    name = str(repository.id).casefold()
+    own = [exemption for exemption in exemptions if exemption.repository.casefold() == name]
+    counts = [0] * len(own)
+    kept: list[Finding] = []
+    for finding in findings:
+        index = None
+        if finding.message.startswith(_STOCK_ALPINE) and finding.file is not None:
+            index = next(
+                (position for position, exemption in enumerate(own) if finding.file in exemption.paths), None
+            )
+        if index is None:
+            kept.append(finding)
+        else:
+            counts[index] += 1
+    policy = "fleet/policy/musl-toolchain.toml"
+    for exemption, count in zip(own, counts, strict=True):
+        scope = ", ".join(exemption.paths)
+        if count:
+            noun = "finding" if count == 1 else "findings"
+            message = f"{count} stock Alpine {noun} exempted under {scope}: {exemption.reason}"
+            kept.append(violation(repository, _RULE_ID, policy, message, severity="info"))
+        else:
+            message = (
+                f"stale stock Alpine exemption under {scope}: it exempts no finding; remove it ({exemption.reason})"
+            )
+            kept.append(violation(repository, _RULE_ID, policy, message, severity="warning"))
+    return kept
+
+
 def _stage_check(
     repository: Repository,
     lock: MuslToolchain,
@@ -1103,6 +1184,8 @@ def _stage_check(
             )
         )
         return _Stage(image, tag, digest, platform, None, False), findings, edits
+    if lock.alpine_image is not None:
+        findings.append(_stock_alpine_finding(repository, lock.alpine_image, path, image, line.line))
     channel = "stable" if adapter is not None else _channel_from_tag(lock, tag)
     if digest is not None and _SHA256.fullmatch(digest) is None:
         findings.append(_failure(repository, path, f"base digest is not a sha256 digest: {digest}", line.line))
@@ -1686,6 +1769,8 @@ def _adapter_with_lock_findings(
                     "run the repository's bootstrap refresh",
                 )
             )
+        if lock.alpine_image is not None and linux.get("image_index_digest") == channel.index_digest:
+            findings.append(_stock_alpine_finding(repository, lock.alpine_image, adapter.lock, channel.image))
         if linux.get("image_index_digest") != channel.index_digest:
             findings.append(
                 _failure(
@@ -1761,11 +1846,14 @@ def _adapter_with_lock_findings(
         arguments = _arg_values(lines)
         base = _expand(arguments.get("BASE_IMAGE", ""), arguments)
         _, _, digest = _split_image(base)
-        approved = {channel.index_digest, *channel.manifests.values()}
+        stock = {channel.index_digest, *channel.manifests.values()}
+        approved = stock | ({lock.alpine_image.digest} if lock.alpine_image is not None else set())
         if digest not in approved:
             findings.append(
                 _failure(repository, "Dockerfile", "BASE_IMAGE digest is not approved; run update-lock")
             )
+        elif lock.alpine_image is not None and digest in stock:
+            findings.append(_stock_alpine_finding(repository, lock.alpine_image, "Dockerfile", base))
         for line in lines:
             match = _FROM.fullmatch(line.text)
             if match is None:
@@ -2079,6 +2167,11 @@ def _linux_musl_toolchain_findings(root: Path, repository: Repository) -> list[F
         lock = load_musl_toolchain()
     except (OSError, ValueError) as error:
         return [operational(repository, _RULE_ID, "musl-toolchain.toml", str(error))]
+    findings = _toolchain_findings(root, repository, lock)
+    return _apply_stock_alpine_exemptions(repository, findings, lock.stock_alpine_exemptions)
+
+
+def _toolchain_findings(root: Path, repository: Repository, lock: MuslToolchain) -> list[Finding]:
     workflows, problems = read_workflow_sources(root, repository)
     findings = [operational(repository, _RULE_ID, path, message) for path, message in problems]
     findings.extend(_workflow_edge_findings(repository, workflows))
