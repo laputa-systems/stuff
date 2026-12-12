@@ -706,6 +706,27 @@ def test_verifier_rejects_a_glibc_library_directory_in_the_trace(tmp_path: Path,
     assert "linker trace contains a non-builder path: -linux-gnu/" in result.stderr
 
 
+@pytest.mark.parametrize(
+    ("std", "accepted"),
+    [
+        ("local_rustc_sysroot/lib/rustlib/x86_64-unknown-linux-musl/lib/libstd_std.rlib(std.rcgu.o)", True),
+        ("/opt/rust/lib/rustlib/x86_64-unknown-linux-musl/lib/libstd-0123.rlib(std.rcgu.o)", False),
+        ("../../src/third_party/rust-toolchain/lib/rustlib/x86_64-unknown-linux-musl/lib/libstd-0123.rlib", False),
+    ],
+)
+def test_verifier_accepts_only_a_rust_std_built_in_the_link_directory(
+    tmp_path: Path, std: str, accepted: bool
+) -> None:
+    trace = tmp_path / "trace.txt"
+    trace.write_text(f"/usr/lib/libc.a\nclang_rt.crtbegin.o\n{std}\n", encoding="utf-8")
+
+    result = run_verifier("--trace", trace, STATIC_FIXTURES / "static-x86_64.elf")
+
+    assert result.returncode == (0 if accepted else 1)
+    if not accepted:
+        assert "linker trace contains a non-builder path: /rustlib/" in result.stderr
+
+
 def test_verifier_step_names_no_glibc_target_triple() -> None:
     step = "\n".join(static_elf.render_workflow_step(6, image_mode=True))
 
