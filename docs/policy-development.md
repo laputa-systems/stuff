@@ -95,6 +95,39 @@ for every shipped executable and helper on both Linux architectures. Success rep
 ELF structure and byte identity. Pinned musl link provenance and loader-free behavior require
 separate producer evidence. Existing prerelease smoke steps remain valid during adoption.
 
+### No glibc in fleet-controlled Linux environments
+
+Owned Linux build stages, CI test userspace, tool bootstraps, base images,
+containers, and deployed services must use musl end to end. A musl executable
+running its tests on a glibc host does not qualify the test environment: tools
+can choose native libraries by host libc instead of the selected executable.
+Install build/test dependencies from the approved musl image and package locks;
+exclude GNU/glibc prebuilt targets, `gcompat`, and separate glibc loaders from
+those environments. This rule is separate from the static requirement below:
+Alpine or a dynamic musl test dependency is not evidence that a shipped product
+links statically.
+
+The intended end state is a musl-native runner for owned Linux CI. During the
+transition, provider runner control planes that cannot yet be replaced may only
+orchestrate a pinned musl guest/container. Record any remaining host-side owned
+bootstrap as migration debt; move tool acquisition, builds, packaging, and
+tests inside the musl boundary rather than adopting the host as an oracle.
+Keep externally mandated upstream compatibility checks and historical
+benchmarks isolated from the owned build and release paths. Where an owned
+check still depends on glibc, retire that dependency or prove a matched musl
+replacement before removing the control; it is not an enduring exception.
+No host OS replacement or service rollout is authorized by this policy.
+
+Start with the existing toolchain and static-ELF gates. Inventory the real
+execution stages and final image, verify both architecture manifests and
+installed package/ELF evidence, and run each consumer's normal tests using the
+actual selected toolchain. Detect the dynamic interpreter, shared dependency
+closure and GNU symbol requirements rather than relying on image names or a
+version string. Add a glibc negative control before claiming enforcement.
+Track remaining sources in the [fleet roadmap](roadmap.md#node-runtime-consolidation-pass);
+do not call a fleet-wide migration complete until owned consumers and runners
+are verified. Leave production switches to the separate rollout process.
+
 ### Static musl for owned Linux builds
 
 Every Linux-native executable we build and ship must link musl statically. This
