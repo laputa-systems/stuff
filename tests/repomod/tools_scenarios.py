@@ -146,7 +146,12 @@ class World:
 
     def git(self, *arguments: str, cwd: Path) -> str:
         result = subprocess.run(
-            ["git", *arguments], cwd=cwd, env={**os.environ, **self.env()}, capture_output=True, text=True, check=True,
+            ["git", *arguments],
+            cwd=cwd,
+            env={**os.environ, **self.env()},
+            capture_output=True,
+            text=True,
+            check=True,
         )
         return result.stdout.strip()
 
@@ -219,7 +224,9 @@ def record_digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _which(name: str, command: str, setup: Callable[[World], None], *, loose: bool = False, path: tuple[str, ...] = ("{bin}",)) -> list[Scenario]:
+def _which(
+    name: str, command: str, setup: Callable[[World], None], *, loose: bool = False, path: tuple[str, ...] = ("{bin}",)
+) -> list[Scenario]:
     return [
         Scenario(f"which-{name}", ("tools", "which", command), setup, loose, path),
         Scenario(f"which-{name}-json", ("tools", "which", command, "--json"), setup, loose, path),
@@ -472,7 +479,9 @@ def _helper(world: World) -> None:
 
 
 def _archived_producer(world: World) -> None:
-    world.write_catalog(template=CATALOG_TEMPLATE.replace('"acme/retired" = true', '"acme/retired" = true\n"acme/nocheckout" = true'))
+    world.write_catalog(
+        template=CATALOG_TEMPLATE.replace('"acme/retired" = true', '"acme/retired" = true\n"acme/nocheckout" = true')
+    )
 
 
 def _ignored_producer(world: World) -> None:
@@ -535,7 +544,12 @@ def _which_scenarios() -> list[Scenario]:
     result += _which("shadowed", "tool", _shadowed, path=("{root}/shadow", "{bin}"))
     result += _which("unmanaged-only", "tool", _unmanaged_only, path=("{root}/elsewhere-bin",))
     result += _which("alt-launcher-dir", "tool-alt", _alt_launcher, path=("{home}/.alt/bin",))
-    result += _which("noise-candidates", "tool", _noise_candidates, path=("{root}/noise", "{root}/dirs", "{root}/dangling", "{bin}", "{bin}/", "", "{home}/./.local/bin"))
+    result += _which(
+        "noise-candidates",
+        "tool",
+        _noise_candidates,
+        path=("{root}/noise", "{root}/dirs", "{root}/dangling", "{bin}", "{bin}/", "", "{home}/./.local/bin"),
+    )
     result += _which("xdg-state", "tool", _xdg_state)
     result += _which("archived-producer", "nochk", _archived_producer)
     result += _which("ignored-producer", "nochk", _ignored_producer)
@@ -543,7 +557,7 @@ def _which_scenarios() -> list[Scenario]:
     return result
 
 
-INSTALLER = '''
+INSTALLER = """
 REPO = "acme/media-build"
 OTHER = "someone/else"
 
@@ -558,7 +572,7 @@ def install_release(prog):
 def install_lz():
     fetch("https://github.com/acme/lz/releases.atom")
     fetch("https://github.com/upstream/fd/releases/latest")
-'''
+"""
 
 INSTALLER_MIXED = '''
 """Docstring naming acme/doc-only and https://github.com/acme/in-doc/blob."""
@@ -586,14 +600,26 @@ class Holder:
         return {"meth": "other"}, {"meth2": "acme"}
 '''
 
-USR_POLICY = '[producers."acme/usr"]\ninstaller = "tools/installer.py"\nbin = ["bin"]\n\n[producers."acme/usr".commands]\nusr-cmd = { exempt = "runner" }\n\n'
+USR_POLICY = (
+    '[producers."acme/usr"]\ninstaller = "tools/installer.py"\nbin = ["bin"]\n\n'
+    '[producers."acme/usr".commands]\nusr-cmd = { exempt = "runner" }\n\n'
+)
 
 
-def _installer(text: str | bytes | None, *, directory: bool = False, usr_in_catalog: bool = True, extra_policy: str = "") -> Callable[[World], None]:
+def _installer(
+    text: str | bytes | None, *, directory: bool = False, usr_in_catalog: bool = True, extra_policy: str = ""
+) -> Callable[[World], None]:
     def setup(world: World) -> None:
         world.write_policy(POLICY_BASE.replace("[not_applicable]", USR_POLICY + extra_policy + "[not_applicable]"))
         if usr_in_catalog:
-            world.write_catalog(template=CATALOG_TEMPLATE.replace('src = ["library", "rust"]', 'src = ["library", "rust"]\nusr = ["config"]\nmedia-build = ["tool"]\nlz = ["IGNORE", "tool"]\nrenamed = ["tool"]\ninstalled = ["tool"]\nshort-rs = ["library"]'))
+            world.write_catalog(
+                template=CATALOG_TEMPLATE.replace(
+                    'src = ["library", "rust"]',
+                    'src = ["library", "rust"]\nusr = ["config"]\nmedia-build = ["tool"]\n'
+                    'lz = ["IGNORE", "tool"]\nrenamed = ["tool"]\ninstalled = ["tool"]\n'
+                    'short-rs = ["library"]',
+                )
+            )
         installer = world.work / "usr" / "tools" / "installer.py"
         if directory:
             installer.mkdir(parents=True)
@@ -631,12 +657,14 @@ def _coverage_scenarios() -> list[Scenario]:
 
     def blanket(world: World) -> None:
         world.write_catalog(
-            template=CATALOG_TEMPLATE + '\n[overrides."acme/tool"]\nignore = ["owned-tool-support"]\nignore_reason = "skip"\n'
+            template=CATALOG_TEMPLATE
+            + '\n[overrides."acme/tool"]\nignore = ["owned-tool-support"]\nignore_reason = "skip"\n'
         )
 
     def blanket_ignored(world: World) -> None:
         world.write_catalog(
-            template=CATALOG_TEMPLATE + '\n[overrides."acme/old"]\nignore = ["owned-tool-support"]\nignore_reason = "skip"\n'
+            template=CATALOG_TEMPLATE
+            + '\n[overrides."acme/old"]\nignore = ["owned-tool-support"]\nignore_reason = "skip"\n'
         )
         world.write_policy(POLICY_BASE + '\n[producers."acme/old".commands]\nolder = { exempt = "x" }\n')
 
@@ -647,25 +675,33 @@ def _coverage_scenarios() -> list[Scenario]:
         world.write_policy(
             POLICY_HEAD
             + '\n[producers."acme/tool".commands]\ntool = { exempt = "x" }\n\n'
-            + '[producers."acme/dual-a".commands]\ndual = { exempt = "x" }\n\n[producers."acme/nocheckout".commands]\nn = { exempt = "x" }\n\n'
-            + '[producers."other/dual-b".commands]\ndualb = { exempt = "x" }\n\n[producers."other/helper".commands]\nh = { exempt = "x" }\n\n'
-            + '[not_applicable]\n"acme/site" = "web"\n"acme/shell" = "config"\n"other/marketing" = "web"\n"other/unlisted" = "system"\n'
+            + '[producers."acme/dual-a".commands]\ndual = { exempt = "x" }\n\n'
+            + '[producers."acme/nocheckout".commands]\nn = { exempt = "x" }\n\n'
+            + '[producers."other/dual-b".commands]\ndualb = { exempt = "x" }\n\n'
+            + '[producers."other/helper".commands]\nh = { exempt = "x" }\n\n'
+            + '[not_applicable]\n"acme/site" = "web"\n"acme/shell" = "config"\n'
+            + '"other/marketing" = "web"\n"other/unlisted" = "system"\n'
         )
 
     def mixed_case(world: World) -> None:
         world.write_policy(
             POLICY_HEAD
-            + '\n[producers."Acme/Tool".commands]\nthing = { exempt = "x" }\n\n[not_applicable]\n"ACME/site" = "web"\n"acme/Shell" = "z"\n'
+            + '\n[producers."Acme/Tool".commands]\nthing = { exempt = "x" }\n\n[not_applicable]\n'
+            + '"ACME/site" = "web"\n"acme/Shell" = "z"\n'
         )
 
     def order(world: World) -> None:
         world.write_policy(
             POLICY_HEAD
-            + '\n[producers."acme/tool".commands]\n"b.x" = { gap = "g1" }\n"b-y" = { exempt = "e" }\na = { help = { source = "s", test = "t" } }\nz = { gap = "g2" }\n\n[not_applicable]\n"other/marketing" = "m"\n"acme/site" = "s"\n'
+            + '\n[producers."acme/tool".commands]\n"b.x" = { gap = "g1" }\n'
+            + '"b-y" = { exempt = "e" }\na = { help = { source = "s", test = "t" } }\n'
+            + 'z = { gap = "g2" }\n\n[not_applicable]\n"other/marketing" = "m"\n"acme/site" = "s"\n'
         )
 
     def dup_not_applicable(world: World) -> None:
-        world.write_policy(POLICY_BASE.replace('[not_applicable]', '[not_applicable]\n"acme/tool-x" = "x"\n"acme/tool" = "x"'))
+        world.write_policy(
+            POLICY_BASE.replace("[not_applicable]", '[not_applicable]\n"acme/tool-x" = "x"\n"acme/tool" = "x"')
+        )
 
     result: list[Scenario] = []
     result += variant("base", _nothing)
@@ -686,7 +722,13 @@ def _coverage_scenarios() -> list[Scenario]:
     result += variant("installer-directory", _installer(None, directory=True))
     result += variant("installer-uncatalogued", _installer(INSTALLER, usr_in_catalog=False))
     result += variant("installer-symlinked-checkout", _usr_symlink)
-    result += variant("installer-not-utf8", _installer(b"\xff\xfe = 1", ), loose=True)
+    result += variant(
+        "installer-not-utf8",
+        _installer(
+            b"\xff\xfe = 1",
+        ),
+        loose=True,
+    )
     return result
 
 
@@ -719,44 +761,132 @@ def _policy_errors() -> list[Scenario]:
         ("symlink", symlinked, False),
         ("absent", absent, True),
         ("syntax", raw("version = = 1\n"), True),
-        ("missing-key", raw(POLICY_HEAD.replace('maintainer = "Acme Maintainer"\n', "") + "[producers]\n[not_applicable]\n"), False),
+        (
+            "missing-key",
+            raw(POLICY_HEAD.replace('maintainer = "Acme Maintainer"\n', "") + "[producers]\n[not_applicable]\n"),
+            False,
+        ),
         ("extra-key", raw(POLICY_BASE + "\nextra = 1\n"), False),
         ("version", mutate("version = 1", "version = 2"), False),
         ("owners-empty", mutate('owners = ["acme", "other"]', "owners = []"), False),
         ("owners-types", mutate('owners = ["acme", "other"]', "owners = [1]"), False),
         ("owners-scalar", mutate('owners = ["acme", "other"]', 'owners = "acme"'), False),
         ("producers-table", raw(POLICY_HEAD.replace("[producers]", "") + "producers = 1\n[not_applicable]\n"), False),
-        ("producer-key", mutate('[producers."acme/dual-a".commands]', '[producers."acme/dual-a".commands]\n[producers."acme".commands]\nx = { exempt = "x" }\n[producers."acme/dual-a".commands.dummy]'), False),
-        ("producer-outside", mutate('[producers."other/helper".commands]', '[producers."stranger/helper".commands]'), False),
+        (
+            "producer-key",
+            mutate(
+                '[producers."acme/dual-a".commands]',
+                '[producers."acme/dual-a".commands]\n[producers."acme".commands]\n'
+                'x = { exempt = "x" }\n[producers."acme/dual-a".commands.dummy]',
+            ),
+            False,
+        ),
+        (
+            "producer-outside",
+            mutate('[producers."other/helper".commands]', '[producers."stranger/helper".commands]'),
+            False,
+        ),
         ("producer-keys", mutate('upstream = "up/tool"', 'upstream = "up/tool"\nbogus = 1'), False),
-        ("producer-no-commands", mutate('[producers."acme/nocheckout".commands]\nnochk = { exempt = "never cloned" }', '[producers."acme/nocheckout"]\nupstream = "a/b"'), False),
-        ("commands-empty", mutate('[producers."acme/nocheckout".commands]\nnochk = { exempt = "never cloned" }', '[producers."acme/nocheckout".commands]'), False),
+        (
+            "producer-no-commands",
+            mutate(
+                '[producers."acme/nocheckout".commands]\nnochk = { exempt = "never cloned" }',
+                '[producers."acme/nocheckout"]\nupstream = "a/b"',
+            ),
+            False,
+        ),
+        (
+            "commands-empty",
+            mutate(
+                '[producers."acme/nocheckout".commands]\nnochk = { exempt = "never cloned" }',
+                '[producers."acme/nocheckout".commands]',
+            ),
+            False,
+        ),
         ("sources-scalar", mutate('sources = ["acme/tool-fork", "other/tool-fork"]', 'sources = "x"'), False),
         ("sources-entry", mutate('sources = ["acme/tool-fork", "other/tool-fork"]', 'sources = ["nofork"]'), False),
         ("bin-scalar", mutate('upstream = "up/tool"', 'upstream = "up/tool"\nbin = "x"'), False),
         ("bin-entry", mutate('upstream = "up/tool"', 'upstream = "up/tool"\nbin = ["../x"]'), False),
-        ("installer-absolute", mutate('upstream = "up/tool"', 'upstream = "up/tool"\ninstaller = "/etc/passwd"'), False),
+        (
+            "installer-absolute",
+            mutate('upstream = "up/tool"', 'upstream = "up/tool"\ninstaller = "/etc/passwd"'),
+            False,
+        ),
         ("upstream-bad", mutate('upstream = "up/tool"', 'upstream = "uptool"'), False),
         ("upstream-multiline", mutate('upstream = "up/tool"', 'upstream = """up\n/tool"""'), False),
         ("command-name", mutate("tool-alt =", '"bad name" ='), False),
-        ("command-keys", mutate('tool-alt = { exempt = "companion", launcher_dir = ".alt/bin" }', 'tool-alt = { exempt = "companion", bogus = 1 }'), False),
-        ("command-none", mutate('tool-alt = { exempt = "companion", launcher_dir = ".alt/bin" }', 'tool-alt = { launcher_dir = ".alt/bin" }'), False),
-        ("command-two", mutate('tool-alt = { exempt = "companion", launcher_dir = ".alt/bin" }', 'tool-alt = { exempt = "companion", gap = "x" }'), False),
-        ("command-not-table", mutate('tool-alt = { exempt = "companion", launcher_dir = ".alt/bin" }', 'tool-alt = "x"'), False),
-        ("help-keys", mutate('tool = { help = { source = "src/help.rs", test = "tests/help.rs" } }', 'tool = { help = { source = "src/help.rs" } }'), False),
-        ("help-not-table", mutate('tool = { help = { source = "src/help.rs", test = "tests/help.rs" } }', 'tool = { help = "x" }'), False),
-        ("help-path", mutate('tool = { help = { source = "src/help.rs", test = "tests/help.rs" } }', 'tool = { help = { source = "./src/help.rs", test = "tests/help.rs" } }'), False),
+        (
+            "command-keys",
+            mutate(
+                'tool-alt = { exempt = "companion", launcher_dir = ".alt/bin" }',
+                'tool-alt = { exempt = "companion", bogus = 1 }',
+            ),
+            False,
+        ),
+        (
+            "command-none",
+            mutate(
+                'tool-alt = { exempt = "companion", launcher_dir = ".alt/bin" }',
+                'tool-alt = { launcher_dir = ".alt/bin" }',
+            ),
+            False,
+        ),
+        (
+            "command-two",
+            mutate(
+                'tool-alt = { exempt = "companion", launcher_dir = ".alt/bin" }',
+                'tool-alt = { exempt = "companion", gap = "x" }',
+            ),
+            False,
+        ),
+        (
+            "command-not-table",
+            mutate('tool-alt = { exempt = "companion", launcher_dir = ".alt/bin" }', 'tool-alt = "x"'),
+            False,
+        ),
+        (
+            "help-keys",
+            mutate(
+                'tool = { help = { source = "src/help.rs", test = "tests/help.rs" } }',
+                'tool = { help = { source = "src/help.rs" } }',
+            ),
+            False,
+        ),
+        (
+            "help-not-table",
+            mutate('tool = { help = { source = "src/help.rs", test = "tests/help.rs" } }', 'tool = { help = "x" }'),
+            False,
+        ),
+        (
+            "help-path",
+            mutate(
+                'tool = { help = { source = "src/help.rs", test = "tests/help.rs" } }',
+                'tool = { help = { source = "./src/help.rs", test = "tests/help.rs" } }',
+            ),
+            False,
+        ),
         ("record-absolute", mutate('record = ".local/state/dl/tool-record"', 'record = "/abs"'), False),
         ("launcher-dotdot", mutate('launcher_dir = ".alt/bin"', 'launcher_dir = "a/../b"'), False),
         ("launcher-trailing", mutate('launcher_dir = ".alt/bin"', 'launcher_dir = ".alt/bin/"'), False),
         ("gap-empty", mutate('gap = "help is generated upstream"', 'gap = " "'), False),
         ("installed-from-bad", mutate('installed_from = "up/tool"', 'installed_from = "up"'), False),
-        ("exempt-table", mutate('[not_applicable]\n"acme/site" = "web application"\n"other/marketing" = "static site"', '[not_applicable]\n"acme/site" = 3'), False),
+        (
+            "exempt-table",
+            mutate(
+                '[not_applicable]\n"acme/site" = "web application"\n"other/marketing" = "static site"',
+                '[not_applicable]\n"acme/site" = 3',
+            ),
+            False,
+        ),
         ("exempt-key", mutate('"acme/site" = "web application"', '"acmesite" = "web application"'), False),
-        ("exempt-overlap", mutate('[not_applicable]', '[not_applicable]\n"acme/tool" = "overlap"'), False),
+        ("exempt-overlap", mutate("[not_applicable]", '[not_applicable]\n"acme/tool" = "overlap"'), False),
         ("maintainer-blank", mutate('maintainer = "Acme Maintainer"', 'maintainer = ""'), False),
         ("procedure-type", mutate('procedure = "https://example.test/procedure"', "procedure = 1"), False),
-        ("manifest-path", mutate('install_manifest = ".local/state/sync/dl-owned.verified.json"', 'install_manifest = "../x"'), False),
+        (
+            "manifest-path",
+            mutate('install_manifest = ".local/state/sync/dl-owned.verified.json"', 'install_manifest = "../x"'),
+            False,
+        ),
     ]
     result: list[Scenario] = []
     for name, setup, loose in cases:
@@ -780,12 +910,18 @@ def _catalog_errors() -> list[Scenario]:
         ("absent", absent, True),
         ("syntax", raw("version = = 4"), True),
         ("version", raw("version = 9\n"), False),
-        ("no-workspace", raw("version = 4\n[repos.acme]\ntool = [\"tool\"]\n"), False),
+        ("no-workspace", raw('version = 4\n[repos.acme]\ntool = ["tool"]\n'), False),
         ("unknown-tag", raw(header + '[repos.acme]\ntool = ["tool", "bogus"]\n'), False),
         ("no-primary", raw(header + '[repos.acme]\ntool = ["rust"]\n'), False),
         ("duplicate-tag", raw(header + '[repos.acme]\ntool = ["tool", "tool"]\n'), False),
         ("no-repos", raw(header), False),
-        ("relative-root", raw('version = 4\n[workspace]\nroot = "relative"\npersonal_owner = "acme"\n[repos.acme]\ntool = ["tool"]\n'), False),
+        (
+            "relative-root",
+            raw(
+                'version = 4\n[workspace]\nroot = "relative"\npersonal_owner = "acme"\n[repos.acme]\ntool = ["tool"]\n'
+            ),
+            False,
+        ),
     ]
     result: list[Scenario] = []
     for name, setup, loose in cases:

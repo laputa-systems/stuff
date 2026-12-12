@@ -92,8 +92,6 @@ ignore = [
 "repomod/fixers/*.py" = ["ALL"]
 # the benchmark wraps module functions to time the real pipeline
 "bench/deps_perf.py" = ["B010"]
-# frozen scenario tables hold whole policy and catalog fixtures per row
-"tests/repomod/tools_scenarios.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["repomod"]

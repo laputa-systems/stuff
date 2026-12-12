@@ -102,6 +102,7 @@ def test_production_command_ownership(
     monkeypatch.setenv("PATH", str(tmp_path))
     monkeypatch.setenv("REPOMOD_ENGINE", "xsh")
     monkeypatch.setattr(sys, "argv", ["repomod", *args])
+    assert native or hasattr(cli, "_" + args[0])
     monkeypatch.setattr(cli, "_" + args[0], lambda _: 42, raising=False)
     assert cli.main() == (7 if native else 42)
     captured = capfd.readouterr()
