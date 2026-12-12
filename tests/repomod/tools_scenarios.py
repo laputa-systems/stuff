@@ -48,7 +48,7 @@ dup = { exempt = "first" }
 dup = { exempt = "second" }
 
 [producers."acme/nocatalog".commands]
-nc = { exempt = "not catalogued" }
+outside-tool = { exempt = "not catalogued" }
 
 [producers."acme/nocheckout".commands]
 nochk = { exempt = "never cloned" }
@@ -238,7 +238,7 @@ def _nothing(world: World) -> None:
 
 
 def _outside_command(world: World) -> None:
-    world.executable(world.root / "elsewhere", "nc")
+    world.executable(world.root / "elsewhere", "outside-tool")
 
 
 def _tool_only(world: World) -> None:
@@ -500,7 +500,7 @@ def _which_scenarios() -> list[Scenario]:
     result: list[Scenario] = []
     result += _which("unknown", "nosuch", _nothing)
     result += _which("ambiguous", "dup", _nothing)
-    result += _which("uncatalogued", "nc", _outside_command, path=("{bin}", "{root}/elsewhere"))
+    result += _which("uncatalogued", "outside-tool", _outside_command, path=("{bin}", "{root}/elsewhere"))
     result += _which("missing-checkout", "nochk", _nothing)
     result += _which("not-installed", "tool", _tool_only)
     result += _which("origin-mismatch", "tool", _origin("https://github.com/acme/else.git"))
