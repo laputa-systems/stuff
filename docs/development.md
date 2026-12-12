@@ -76,6 +76,58 @@ buildlib's receipt. CI runs the same check, `scripts/owned-tools.py prove`, afte
 receipt the setup action writes to `$RUNNER_TEMP/laputa-tools/selected.json` exists and records the
 same selection.
 
+## Read-only Cloud preflight
+
+For a Codex Cloud Linux task, supply a local usr checkout and its **full commit SHA**; use the
+actual skills relevant to the task. This standalone Python 3.11+ command uses only the standard
+library and does not download, install, sync a home, run hooks, or read credentials:
+
+```sh
+python3 -B scripts/cloud-preflight.py \
+  --usr /workspace/usr --usr-rev FULL_40_CHARACTER_SHA \
+  --skill orchestrate --skill todo --print-skills \
+  --require-bin git --require-bin uv --require-bin cargo \
+  --locked cpython --locked kache --locked kache-engine
+```
+
+The JSON receipt contains verified `HEAD` and verified bytes of each selected `SKILL.md`;
+`--print-skills` includes the entry instructions, otherwise the receipt gives their absolute
+paths and SHA-256s. Path checks describe the files at invocation time; use the printed bytes
+when another process might change the checkout. It does not validate other usr files or
+referenced skill resources, apply a skill, attest a model, or activate native hooks. Read the entry and referenced resources as
+needed and record actual application separately. The checkout must already exist at that exact
+SHA; no branch or implicit latest ref is accepted. Names are single usr skill names, not paths.
+
+Supply `--asset TOOL=/absolute/path/to/archive` for a selected `--locked` tool to compare an
+existing archive's size and SHA-256 to the unchanged `.github/tools.lock.json` at Stuff HEAD.
+The receipt records the Stuff commit and lock digest. Without the archive the pin
+is **unverified**; a missing supplied file is **missing**, and a match is **verified**. This
+checks archive bytes only, not installed executables, the musl loader, or runtime floors. PATH
+probes report missing or present-but-unverified without executing binaries or printing PATH.
+Use the lock and `scripts/dev-tools` only when separately authorized to prepare tools; the
+preflight does not run the installer. The current Python interpreter is reported independently
+from whether it matches `.python-version`.
+
+The receipt's `executed_commands` is empty: selecting or printing a skill does not apply it.
+Run any skill command separately after verifying its own source and prerequisites, and record
+that execution separately. For example, the pinned usr `todo` launcher supports read-only
+`todo list --json` against a checkout's `TODO.md`; a malformed backlog causes it to fail. Verify
+the launcher's tracked source and module against the same SHA and check for module shadowing
+before running it. Do that on a checkout nobody else is changing. For example, from the usr
+checkout root, with `USR_SHA` set to the same full SHA used above:
+
+```sh
+test "$(git rev-parse HEAD)" = "$USR_SHA" &&
+  git diff --exit-code "$USR_SHA" -- dotfiles/base/.local/bin/todo tools/todo/src/todo.py &&
+  test ! -e tools/todo/src/todo && test ! -d tools/todo/src/__pycache__ &&
+  python3 -I -B dotfiles/base/.local/bin/todo list --json
+```
+
+Invalid input exits 2; operating-system and timeout failures exit 1. Failures do not produce a
+receipt. No probe contacts a live fleet or
+changes a repository. A verified host is a Linux kernel observation, not native musl or macOS
+qualification. Missing and unverified results are not passes for later gates.
+
 ## Serve a local site
 
 `stuff-server` serves a site directory downloaded from a registry:
