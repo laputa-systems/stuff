@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+use super::adopt::UpstreamRecord;
 use super::model::CRATES_IO_SOURCE;
 use super::publish::Publisher;
 use super::render::{self, CargoUrls};
@@ -48,6 +49,14 @@ pub struct PublishServer {
 
 impl PublishServer {
     pub fn start(config: ServerConfig) -> Result<Self, PublishError> {
+        Self::start_seeded(config, Vec::new(), Vec::new())
+    }
+
+    pub(super) fn start_seeded(
+        config: ServerConfig,
+        native: Vec<NativeRecord>,
+        upstream: Vec<UpstreamRecord>,
+    ) -> Result<Self, PublishError> {
         let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(|error| {
             PublishError::Config(format!("could not bind the loopback publish server: {error}"))
         })?;
@@ -67,6 +76,8 @@ impl PublishServer {
             token: config.token,
             base_url: base_url.clone(),
             limits: config.limits,
+            native,
+            upstream,
         });
         let worker = std::thread::Builder::new()
             .name("stuff-cargo-publish".to_string())
@@ -126,6 +137,8 @@ struct Context {
     token: String,
     base_url: String,
     limits: Limits,
+    native: Vec<NativeRecord>,
+    upstream: Vec<UpstreamRecord>,
 }
 
 fn accept_loop(listener: TcpListener, context: Arc<Context>, shutdown: Arc<AtomicBool>) {
@@ -407,7 +420,7 @@ fn publish_upload(context: &Context, staged: &wire::StagedUpload) -> Result<(), 
             context.urls.clone(),
             context.auth_required,
         )
-        .publish()?;
+        .publish_seeded(&context.native, &context.upstream)?;
         Ok(())
     })
 }
