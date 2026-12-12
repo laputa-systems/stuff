@@ -14,8 +14,9 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from typing import Any
+from typing import Any, override
 
+import github_rest_fake
 import pytest
 
 from repomod import paths
@@ -464,6 +465,113 @@ def test_live_metadata_refresh_and_cache(xsh: str, tmp_path: Path, monkeypatch: 
         finally:
             server.shutdown()
             thread.join(timeout=5)
+
+
+def github_node(sha: str, **fields: object) -> dict[str, Any]:
+    return {
+        "isArchived": False, "isPrivate": False, "parent": None,
+        "defaultBranchRef": {"name": "main", "target": {"oid": sha, "committedDate": "2026-01-01T01:00:00Z"}},
+        **fields,
+    }
+
+
+def github_pull(number: int, mergeable: str, state: str) -> dict[str, object]:
+    return {
+        "number": number, "url": f"https://github.com/acme/tool/pull/{number}", "title": f"change {number}",
+        "isDraft": number == 2, "mergeable": mergeable, "mergeStateStatus": state,
+    }
+
+
+def test_live_status_reads_rest_when_graphql_is_refused(
+    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    upstream = github_node("c" * 40)
+    upstream["defaultBranchRef"]["name"] = "trunk"
+    repositories = {
+        "acme/tool": github_node("a" * 40, pullRequests=[
+            github_pull(1, "CONFLICTING", "DIRTY"), github_pull(2, "MERGEABLE", "CLEAN"),
+        ]),
+        "acme/fork": github_node("b" * 40, isPrivate=True, parent={
+            "nameWithOwner": "upstream/fork", "defaultBranchRef": upstream["defaultBranchRef"],
+        }),
+        "upstream/fork": upstream,
+    }
+
+    def graphql_data(query: str) -> dict[str, object]:
+        data: dict[str, object] = {}
+        for alias, owner, name in re.findall(r'(r\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)', query):
+            node = repositories[f"{owner}/{name}"]
+            if "pullRequests" in query:
+                pulls = node.get("pullRequests", [])
+                data[alias] = {"pullRequests": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": pulls}}
+            else:
+                data[alias] = {key: value for key, value in node.items() if key != "pullRequests"}
+        return data
+
+    catalog = tmp_path / "catalog.toml"
+    catalog.write_text(
+        'version = 4\n[workspace]\nroot = "/tmp"\npersonal_owner = "acme"\n'
+        '[repos.acme]\ntool = ["tool"]\nfork = ["tool", "fork"]\n'
+    )
+    request = {"schema": SCHEMA, "op": "snapshot", "views": ["status", "repositories"], "freshness": "refresh"}
+
+    def snapshot(graphql: bool) -> tuple[dict[str, Any], list[str]]:
+        calls: list[str] = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def send(self, status: int, body: object) -> None:
+                payload = json.dumps(body).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+            def do_POST(self) -> None:
+                query = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["query"]
+                calls.append(f"POST {self.path}")
+                if graphql:
+                    self.send(200, {"data": graphql_data(query)})
+                else:
+                    self.send(403, github_rest_fake.REFUSED)
+
+            def do_GET(self) -> None:
+                calls.append(f"GET {self.path}")
+                self.send(*github_rest_fake.rest_reply(self.path, repositories))
+
+            @override
+            def log_message(self, format: str, *args: object) -> None:
+                pass
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                monkeypatch.setenv("GITHUB_API_URL", f"http://127.0.0.1:{server.server_port}")
+                run = run_xsh(xsh, ["api", "--catalog", str(catalog)], request)
+            finally:
+                server.shutdown()
+                thread.join(timeout=5)
+        assert run.returncode == 0, run.stderr
+        return json.loads(run.stdout), calls
+
+    primary, primary_calls = snapshot(graphql=True)
+    fallback, fallback_calls = snapshot(graphql=False)
+    assert {call.split()[0] for call in primary_calls} == {"POST"}
+    assert fallback_calls.count("POST /graphql") == 2
+    for call in ("GET /repos/acme/fork", "GET /repos/upstream/fork/commits?per_page=1", "GET /repos/acme/tool/pulls/1"):
+        assert call in fallback_calls
+    for facet in ("github.metadata", "open_prs"):
+        assert fallback["sources"][facet]["complete"], fallback["sources"][facet]
+    assert fallback["sources"]["open_prs"]["fingerprint"] == primary["sources"]["open_prs"]["fingerprint"]
+    for response in (primary, fallback):
+        for row in response["results"]["repositories"]["items"]:
+            row.pop("observed_at")
+    assert fallback["results"] == primary["results"]
+    status = {row["repository"]: row for row in fallback["results"]["status"]["items"]}
+    assert [(pull["number"], pull["mergeable"]) for pull in status["acme/tool"]["open_prs"]] == [
+        (1, "CONFLICTING"), (2, "MERGEABLE"),
+    ]
 
 
 def test_human_show_renders_brief_and_list(xsh: str) -> None:

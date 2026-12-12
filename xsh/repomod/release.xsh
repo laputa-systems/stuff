@@ -57,23 +57,38 @@ proc request(connection: github.Client, route: Str, query: Str?) -> Result[Respo
   Ok({status: response.status, body: response.body})
 }
 
-proc ci_state(connection: github.Client, repository: Str, sha: Str) -> Result[Str] {
-  let parts = repository.split("/")
-  let owner = codec.encode("json", parts[0])?
-  let name = codec.encode("json", parts[1])?
-  let revision = codec.encode("json", sha)?
-  let query = f"{{ r0: repository(owner: {owner}, name: {name}) {{ object(oid: {revision}) {{ ... on Commit {{ oid statusCheckRollup {{ state }} }} }} }} }}"
-  let response = request(connection, "graphql", query)?
-  fail f"HTTP {response.status}" when response.status != 200
-  let reply = codec.decode("json", response.body as Str)?.require(intent.Object)?
+pure graphql_rollup(body: Bytes, sha: Str) -> Result[Str?] {
+  let reply = codec.decode("json", body as Str)?.require(intent.Object)?
   fail "GitHub returned check rollup errors" when ! (intent.field(reply, "errors").require(List[Any]) ?? []).is_empty()
   let data = intent.object_at(reply, "data")?
   let repo = intent.object_at(data, "r0")?
   let commit = intent.object_at(repo, "object")?
   fail "CI result is not for the default branch tip" unless intent.field(commit, "oid") == sha
   let rollup = intent.object_at(commit, "statusCheckRollup")?
-  return Ok("none") when rollup.is_empty()
-  let state = intent.field(rollup, "state").require(Str)?
+  return Ok(null) when rollup.is_empty()
+  Ok(intent.field(rollup, "state").require(Str)?)
+}
+
+proc ci_state(connection: github.Client, repository: Str, sha: Str) -> Result[Str] {
+  let parts = repository.split("/")
+  let owner = codec.encode("json", parts[0])?
+  let name = codec.encode("json", parts[1])?
+  let revision = codec.encode("json", sha)?
+  let query = f"{{ r0: repository(owner: {owner}, name: {name}) {{ object(oid: {revision}) {{ ... on Commit {{ oid statusCheckRollup {{ state }} }} }} }} }}"
+  var answered = false
+  var state = null
+  if let Ok(response) = request(connection, "graphql", query) {
+    if response.status == 200 {
+      answered = true
+      state = graphql_rollup(response.body, sha)?
+    }
+  }
+
+  if ! answered {
+    state = github.rest_rollup(connection, repository, sha)?
+  }
+
+  return Ok("none") when state == null
   Ok(
     if state == "SUCCESS" {
       "passed"
