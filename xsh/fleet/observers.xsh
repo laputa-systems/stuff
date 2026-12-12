@@ -265,8 +265,9 @@ export type Work = {active: List[Str], errors: Map[Str, Str]}
 ## Extract the coordination tickets from campaign or work descriptions.
 export pure tickets(value: Str) -> Result[List[Str], Error] {
   let text = bytes.from_text(value)
-  let matches = regex.find_bytes("\\b[A-Z][A-Z0-9]+-[0-9]+\\b", text, extended: true)?
-  Ok([text[found.start..found.end] as Str for found in matches])
+  let ticket = rx"^[A-Z][A-Z0-9]+-[0-9]+$"
+  let matches = regex.find_bytes("[A-Za-z0-9_]*[A-Z][A-Z0-9]+-[0-9]+[A-Za-z0-9_]*", text, extended: true)?
+  Ok([text[found.start..found.end] as Str for found in matches if ticket.matches(text[found.start..found.end] as Str)])
 }
 
 pure campaign_tickets(campaign: intent.Object) -> Result[List[Str]] {
