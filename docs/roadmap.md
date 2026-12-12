@@ -133,7 +133,9 @@ gluon release containing `c9b2a7e` and a pin bump.
 
 The catalog stays the portfolio index; owning repos own execution evidence.
 Preserve the IGNORE dispositions (including Voxl, Millipede and bbtree), the
-Manganese and heavy-build pauses, and all production/deployment boundaries.
+heavy-build pause, and all production/deployment boundaries. The owner resumed
+Manganese on 2026-12-12 and approved its work only on Threadripper; run no
+Manganese lane on another host or in Cloud.
 Routine merges still require exact evidence and scope; this handoff does not
 authorize deploys, publishes, access changes, spending or branch deletion.
 
