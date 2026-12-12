@@ -96,11 +96,13 @@ stats #71 (candidate qualification green; the npm mirror's stale dist-tags are
 STUF-206), buildlib #100, asterinas #10 (Linux cgroup v2 teardown backend for the
 qualification harness, independently reviewed) and node-build #134 (staging
 `3de10a2` qualified on x86_64 musl: 375 raw failures in 930 cases, no
-regressions against ARM64, OpenSSL still linked before U1). Waiting on the owner:
-Threadripper root setup for a delegated `/sys/fs/cgroup/qualification`, without
-which asterinas guests cannot run there (XF-05A `feat/xf05a-inode-transaction`
-at `6a462280` resumes at its retry condition 3), and confirmation that
-qualification guests run on Threadripper rather than the Mac (asterinas O1).
+regressions against ARM64, OpenSSL still linked before U1). The owner approved the
+Threadripper root setup and confirmed Threadripper as the asterinas guest host
+(O1): `/etc/local.d/qualification-cgroup.start` now creates the delegated
+`/sys/fs/cgroup/qualification` at boot (asterinas #11). The bare-host selftest
+then detected 129 of 131 controls; the two misses come from the review's
+outlived-process-group check and are being fixed before XF-05A
+(`feat/xf05a-inode-transaction` at `6a462280`) resumes at its retry condition 3.
 Running: crabc F3 acceptance run 2 on Lisa at `564477104` (tmux `crabc-f3`,
 log under `~/qualification-evidence/crabc/564477104…-acceptance-2/`), node-build
 x86_64 baselines and retirement proofs, and Chromium CHB-38 run 48971800597 on
