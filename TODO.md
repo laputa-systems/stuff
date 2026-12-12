@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 208
+Next: 209
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -40,6 +40,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 - **Blocked by:** STUF-180, STUF-181, STUF-182, STUF-183
+
+### STUF-208 · P1 · qualify and publish the static PIE RELRO fix
+
+- **Area:** Fleet · musl toolchain
+- **Where:** `docker/musl/Dockerfile`, `fleet/policy/musl-toolchain.toml`, [Stuff #334](https://github.com/laputa-systems/stuff/pull/334), [Chromium E-RT-2](https://github.com/laputa-systems/chromium-build/pull/58)
+- **Problem:** The amd64 sysroot from image index `sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7` leaves the relocated table in `.data.rel.ro` writable at runtime despite `PT_GNU_RELRO`. The dynamic control maps its table read-only. The static Hydrogen helper and browser migration requires the hardening check to pass.
+- **Recommendation:** Complete the startup fix in #334 and qualify the resulting image on native amd64 and arm64. Check that the static fixture's relocated pointer works, the full RELRO pages are read-only, and the no-RELRO control stays writable. Publish the verified digest and update the policy pin so Chromium can repeat its package gates against the repaired CRT.
+- **Fix with:** none
+- **Effort:** M
+- **Blocked by:** Stuff #334
 
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
