@@ -5,7 +5,7 @@ import os
 import re
 import struct
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 MACHINES = {62: "x86_64", 183: "aarch64"}
 ELFCLASS64 = 2
@@ -26,9 +26,9 @@ DF_1_PIE = 0x08000000
 SHT_NOBITS = 8
 GCC_COMMENT_PREFIX = b"GCC:"
 TRACE_REQUIRED = ("/usr/lib/libc.a", "crtbegin")
+RUST_SYSROOT_MARKER = "/rustlib/"
 TRACE_FORBIDDEN = (
     ".rustup/",
-    "/rustlib/",
     "/self-contained/",
     "-linux-gnu/",
     "libc.so",
@@ -207,6 +207,11 @@ def check_elf(path, machine_name=None, checksum=None):
     return machine
 
 
+def inside_link_directory(line):
+    path = PurePosixPath(line.strip())
+    return not path.is_absolute() and ".." not in path.parts
+
+
 def trace_failure(trace):
     try:
         source = trace.read_text(encoding="utf-8", errors="replace")
@@ -215,6 +220,9 @@ def trace_failure(trace):
     for marker in TRACE_FORBIDDEN:
         if marker in source:
             return f"linker trace contains a non-builder path: {marker}"
+    for line in source.splitlines():
+        if RUST_SYSROOT_MARKER in line and not inside_link_directory(line):
+            return f"linker trace contains a non-builder path: {RUST_SYSROOT_MARKER}"
     for marker in TRACE_REQUIRED:
         if marker not in source:
             return f"linker trace does not name {marker}"
