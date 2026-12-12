@@ -117,6 +117,14 @@ Preserve pauses and exclusions.
   next disjoint ready slice. If it cannot run, record the actual blocker and what
   would clear it; move capacity to other ready work. Reuse idle lanes rather than
   open duplicates. Do not keep sessions busy with retries or paperwork alone.
+- **Publish each lane before handoff, pause, or retirement.** Record the owned worktree
+  and destination in the brief. Review and commit only the lane scope, then use
+  [usr campaign closeout](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/skills/orchestrate/references/campaigns.md)
+  to push the exact clean branch and verify its SHA on origin. Blocked work goes
+  to its own branch, not integration. Push and verify the integration and roadmap
+  commits too. A local commit, a stale tracking ref, or an inaccessible host is
+  not a published handoff. Keep the worktree and record the blocker if publishing
+  fails; never force-push, sweep unrelated refs, or commit scratch or secrets.
 - **Use usr's tiers.** Read the current [usr orchestrate skill](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/skills/orchestrate/SKILL.md)
   for native model and effort pins. Use scout for bounded read-only work, mechanic for scoped
   repairs, worker for substantial well-specified work, and expert for difficult design or
