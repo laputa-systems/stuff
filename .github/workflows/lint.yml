@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/xsh
-          ref: 30a551d1192466e874a650caff8c5e89e2f07189
+          ref: e60163ca5089894c8401657dc70e9d30424f1e51
           path: .work/xsh-source
           persist-credentials: false
       - name: Build pinned XSH and XSHT
