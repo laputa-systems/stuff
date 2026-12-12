@@ -23,6 +23,18 @@ That is not a fresh full-inventory ratchet qualification. Preserve the current
 ratchet and native gate; do not treat closing-set coverage as a release pass.
 Use the checkpoint below for remaining work rather than reopening finished lanes.
 
+**Push audit, 2026-12-11 17:22 PT.** Verified the published primary refs and the
+review refs for Extensions browser/PDF, usr scratch capture and historical proof,
+Stuff receipt trust notes, Laputa's typed successor, and Chromium/Git-build
+musl work. No unpublished project work was found in the reachable coordinator
+checkout. Host-local work is not covered: in particular, XSH's roadmap names
+`perf/lane89-unit-images` at `6495f114f`, but neither the branch nor that
+revision resolved in its GitHub remote during this check. On an authorized
+host, recover actual worktrees and inspect outstanding commits before pushing
+review branches. Until then do not treat old roadmap assignments as proof of
+publication or assume that their work vanished. No promotion, release, cleanup
+of worktrees, or push of machine-local secrets/scratch artifacts.
+
 **When the owner says "resume work" in Stuff:**
 
 1. Read this section, [fleet authority](fleet.md#fleet-authority-start-here),
