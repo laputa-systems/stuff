@@ -147,7 +147,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | --- | --- | --- |
 | `upgrades` | `validate`, `graph`, `plan`, `explain`, `baseline`, `check`, including manifests with TOML hold dates | Rollback only |
 | `status` | `--offline --json` without `--checkout`, `--refresh`, or `--details` | Live observations, text output, and other options |
-| `tools` | `substitute` and `which --json` | `coverage` and text `which` |
+| `tools` | `substitute`, `which` (text and `--json`) and `coverage` (text and `--json`) | Nothing: the Python command is retired and has no rollback |
 | `pins` | `refresh --only python` (including `--check`) | Actions, TypeScript, and musl pins, and refresh of all groups |
 | `sync` | `--dry-run` | Writes, including catalog changes when GitHub reports a new archival |
 | `lint` | Explicit `--rule repo-integrity` and/or `--rule repo-template`, without `--checkout` | Full or mixed rulesets and checkout overrides |
@@ -164,7 +164,9 @@ Set `REPOMOD_ENGINE=python` to roll back to Python. For XSH-owned invocations,
 an unset engine or `REPOMOD_ENGINE=xsh` requires `xsh` on PATH. A missing
 executable or an XSH error never triggers an automatic retry in Python.
 The native-only release and fix dry-run options are rejected on rollback;
-they never run the corresponding Python write command.
+they never run the corresponding Python write command. `repomod tools` has no Python
+engine: with `REPOMOD_ENGINE=python` it fails with an error, and a missing `xsh` is an error
+without a rollback hint. Recover a broken XSH runtime with `repomod/which.py`, below.
 
 The conformance fixture in `tests/repomod/fleet-conformance.json` freezes
 intent, observations, request and time. Port pure policy/views first,
@@ -657,8 +659,16 @@ Otherwise `status` is one of:
 | `upstream-install` | Verified, but usr installs the upstream build, not the owned fork |
 
 `repomod tools coverage` lists every owned repository as `implemented`, `gap`, `not-applicable`,
-`missing`, or `error`, and exits 1 until all are implemented or not applicable. See
+`missing`, or `error`, and exits 1 until all are implemented or not applicable. `--json` returns the
+same rows with their commands. The installer inventory comes from a static scan of the producer's
+`installer` source in XSH (`xsh/repomod/pyscan.xsh`), which does not run Python. See
 [owned-tool support](policy-development.md#owned-tool-support).
+
+`tests/repomod/tools-golden.json` freezes the output (exit code, stdout and stderr) of
+`which` and `coverage` over the scenarios in `tests/repomod/tools_scenarios.py`. It was recorded from
+the Python implementation before it was removed and is replayed against XSH by
+`tests/repomod/test_tools_xsh.py`. Messages that carry a TOML, JSON or operating-system parser detail
+are compared up to that detail.
 
 The [owned-tool CLI standard](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/standards/design-cli.md#owned-tools)
 requires the maintainer footer in primary help and terminal version output.
@@ -670,7 +680,7 @@ uv run repomod tools which kache --json
 uv run repomod tools coverage
 ```
 
-`repomod/which.py` is the same lookup without the project environment. It imports only the
+`repomod/which.py` is the same lookup in Python without the project environment, kept as the recovery path for a broken XSH install. It imports only the
 standard library, so any Python 3.15 runs it with no `uv` synchronization or network, including
 when the development tools are broken:
 

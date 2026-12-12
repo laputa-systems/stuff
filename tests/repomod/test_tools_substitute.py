@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import subprocess
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
 from repomod import paths, substitutes
-from repomod.cli import main
 
 _POLICY = r"""version = 1
 
@@ -60,98 +63,68 @@ cargo = ["sccache"]
 """
 
 
+CLI = paths.ROOT / "xsh" / "repomod" / "cli.xsh"
+
+
 @pytest.fixture
-def substitute_policy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    directory = tmp_path / "policy"
-    directory.mkdir()
+def substitute(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[..., subprocess.CompletedProcess[str]]:
+    executable = shutil.which("xsh")
+    if executable is None:
+        pytest.skip("install the pinned XSH release and add xsh to PATH")
+    directory = tmp_path / "fleet" / "policy"
+    directory.mkdir(parents=True)
     (directory / "owned-substitutes.toml").write_text(_POLICY, encoding="utf-8")
     monkeypatch.setattr(paths, "POLICY", directory)
+    environment = {**os.environ, "REPOMOD_CATALOG": str(tmp_path / "fleet" / "catalog.toml")}
+
+    def run(*arguments: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [executable, str(CLI), "tools", "substitute", *arguments],
+            env=environment, capture_output=True, text=True, timeout=60, check=False,
+        )
+
+    return run
 
 
-def test_package_match_is_case_insensitive_and_one_line_per_producer(
-    substitute_policy: None, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize(("name", "expected"), [
+    ("NINJA-BUILD", "acme/gluon\tpackage:apk\tninja-build\n"),
+    ("clang-18", "acme/llvm\tpackage:apt\tclang-18\n"),
+    ("Actions/Setup-Node@v4", "acme/node-build\taction\tactions/setup-node\n"),
+    ("https://nodejs.org/dist/v22/node.tar.xz", "acme/node-build\turl\tnodejs.org\n"),
+    ("openssh", "acme/ssh\tlabel\tOpenSSH\n"),
+    ("pytest-xdist", "acme/pytest-parallel\tmanifest:pypi\tpytest-xdist\n"),
+    ("Pytest_Xdist", "acme/pytest-parallel\tmanifest:pypi\tpytest-xdist\n"),
+    ("CRITERION", "acme/rustybench\tmanifest:cargo\tcriterion\n"),
+    ("sccache", "acme/kache\tpackage:apt\tsccache\n"),
+])
+def test_substitute_matches_and_agrees_with_the_python_library(
+    substitute: Callable[..., subprocess.CompletedProcess[str]], name: str, expected: str
 ) -> None:
-    assert main(["tools", "substitute", "NINJA-BUILD"]) == 0
-    assert capsys.readouterr().out == "acme/gluon\tpackage:apk\tninja-build\n"
+    result = substitute(name)
+    assert (result.returncode, result.stdout, result.stderr) == (0, expected, "")
+    assert [f"{match.producer}\t{match.kind}\t{match.matched}\n" for match in substitutes.lookup(name)] == [expected]
 
 
-def test_regex_package_match_reports_the_package_name(
-    substitute_policy: None, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert main(["tools", "substitute", "clang-18"]) == 0
-    assert capsys.readouterr().out == "acme/llvm\tpackage:apt\tclang-18\n"
-
-
-def test_action_match_accepts_a_ref(
-    substitute_policy: None, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert main(["tools", "substitute", "Actions/Setup-Node@v4"]) == 0
-    assert capsys.readouterr().out == "acme/node-build\taction\tactions/setup-node\n"
-
-
-def test_url_prefix_match(
-    substitute_policy: None, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert main(["tools", "substitute", "https://nodejs.org/dist/v22/node.tar.xz"]) == 0
-    assert capsys.readouterr().out == "acme/node-build\turl\tnodejs.org\n"
-
-
-def test_label_match(
-    substitute_policy: None, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert main(["tools", "substitute", "openssh"]) == 0
-    assert capsys.readouterr().out == "acme/ssh\tlabel\tOpenSSH\n"
-
-
+@pytest.mark.parametrize("name", ["definitely-not-a-substitute", "serde_derive"])
 def test_no_match_exits_one_with_a_stderr_message(
-    substitute_policy: None, capsys: pytest.CaptureFixture[str]
+    substitute: Callable[..., subprocess.CompletedProcess[str]], name: str
 ) -> None:
-    assert main(["tools", "substitute", "definitely-not-a-substitute"]) == 1
-    captured = capsys.readouterr()
-    assert captured.out == ""
-    assert "no owned substitute" in captured.err
+    result = substitute(name)
+    assert (result.returncode, result.stdout) == (1, "")
+    assert result.stderr == f"repomod: no owned substitute for '{name}'\n"
+    assert substitutes.lookup(name) == []
 
 
+@pytest.mark.parametrize(("name", "expected"), [
+    ("actions/setup-node@v4", [{"kind": "action", "matched": "actions/setup-node", "producer": "acme/node-build"}]),
+    ("divan", [{"kind": "manifest:cargo", "matched": "divan", "producer": "acme/rustybench"}]),
+])
 def test_json_shape(
-    substitute_policy: None, capsys: pytest.CaptureFixture[str]
+    substitute: Callable[..., subprocess.CompletedProcess[str]], name: str, expected: list[dict[str, str]]
 ) -> None:
-    assert main(["tools", "substitute", "actions/setup-node@v4", "--json"]) == 0
-    assert json.loads(capsys.readouterr().out) == [
-        {"kind": "action", "matched": "actions/setup-node", "producer": "acme/node-build"}
-    ]
-
-
-def test_manifest_match_reports_the_ecosystem(
-    substitute_policy: None, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert main(["tools", "substitute", "pytest-xdist"]) == 0
-    assert capsys.readouterr().out == "acme/pytest-parallel\tmanifest:pypi\tpytest-xdist\n"
-
-
-def test_manifest_match_normalizes_names(
-    substitute_policy: None, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert main(["tools", "substitute", "Pytest_Xdist"]) == 0
-    assert capsys.readouterr().out == "acme/pytest-parallel\tmanifest:pypi\tpytest-xdist\n"
-    assert main(["tools", "substitute", "serde_derive"]) == 1
-    assert main(["tools", "substitute", "CRITERION"]) == 0
-    assert capsys.readouterr().out == "acme/rustybench\tmanifest:cargo\tcriterion\n"
-
-
-def test_manifest_lookup_uses_json_shape(
-    substitute_policy: None, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert main(["tools", "substitute", "divan", "--json"]) == 0
-    assert json.loads(capsys.readouterr().out) == [
-        {"kind": "manifest:cargo", "matched": "divan", "producer": "acme/rustybench"}
-    ]
-
-
-def test_package_match_wins_over_manifest_for_shared_names(
-    substitute_policy: None, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert main(["tools", "substitute", "sccache"]) == 0
-    assert capsys.readouterr().out == "acme/kache\tpackage:apt\tsccache\n"
+    result = substitute(name, "--json")
+    assert result.returncode == 0
+    assert json.loads(result.stdout) == expected
 
 
 def test_fleet_doc_generated_table_matches_the_policy() -> None:
