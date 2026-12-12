@@ -132,7 +132,7 @@ gluon release containing `c9b2a7e` and a pin bump.
 | 2. Research CLI/MCP and bzip | [Extensions campaign](https://github.com/joshuarli/extensions/blob/campaign/research-cloud/docs/roadmap.md#status) offline acceptance: 875 passed, two browser skips, synthetic pilot qualified. [Threadripper hold](https://github.com/joshuarli/extensions/commit/c579a764c43d0aef13590c2c2f623964ca877244) stands; Helium is retired. Find the owner-built Hydrogen prebuilt already recorded on Threadripper and qualify a Cloud-accessible artifact with exact digest/sidecars, static musl, ordinary sandbox and capture. Host/KVM proof is not Cloud proof. Approved isolated public PDF extraction and verified search/capture egress are separate gates. Only then run and independently sample the actual bzip packet and changed-only expansion; no third-party browser, fresh Chromium build or repeated offline replay. |
 
 The catalog stays the portfolio index; owning repos own execution evidence.
-Preserve the IGNORE dispositions (including Voxl, Millipede and bbtree), the
+Preserve the IGNORE dispositions (including Millipede and bbtree; Voxl is managed again since 2026-12-12 and must meet fork policy), the
 heavy-build pause, and all production/deployment boundaries. The owner resumed
 Manganese on 2026-12-12 and approved its work only on Threadripper; run no
 Manganese lane on another host or in Cloud.
