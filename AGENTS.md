@@ -92,6 +92,9 @@ is available. Stage any fleet-wide enforcement behind the remaining inventory an
 
 ## Fleet coordination
 
+If the owner says **resume work**, start at [Resume work](docs/roadmap.md#resume-work).
+An owner hold there overrides automatic lane continuation and older in-flight notes.
+
 The coordinator owns prioritization, sequencing, model choice, and integration. Use
 [Fleet authority](docs/fleet.md#fleet-authority-start-here) for portfolio intent and the owning
 repo's roadmap and instructions for execution. Start with one batched snapshot, then use

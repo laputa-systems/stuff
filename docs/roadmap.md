@@ -4,6 +4,66 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
+### Resume work
+
+**Owner-ordered wind-down, 2026-12-11 16:35 PT.** Do not start, retry, merge or
+auto-dispatch campaign lanes during the hold. This Status supersedes the older
+in-flight notes below. The 13 visible prior Cloud/Work task turns checked had
+finished; no native subagent remained active. The fleet coordinator could not
+inspect the owner's hosts, so host-side sessions, local changes and liveness
+are **unverified**, not stopped. Routine fleet polling, Hydrogen and the pending
+Laputa trust follow-up are paused on the coordinator side; independent watches,
+normal repository CI, deployment and services are not part of this wind-down.
+At the checkpoint, Cloud Work/Codex had no weekly headroom or credits showing.
+Recheck capacity rather than assuming it reset or inferring a failure from a
+completed session. No branches or worktrees were removed.
+
+**When the owner says "resume work" in Stuff:**
+
+1. Read this section, [fleet authority](fleet.md#fleet-authority-start-here),
+   `fleet/catalog.toml` and the owning repo's current instructions and milestone.
+   Start with one read-only batched snapshot and `fleet ready` if available;
+   from anywhere without the canonical host, use GitHub heads, PRs and CI, and
+   label live-worker visibility unknown. Check existing assignments and abandoned
+   drafts before claiming scope. Never treat an empty session/PR view as idle.
+2. Reconcile this checkpoint against live Git. Preserve review branches and
+   exact receipts; do not rerun green proofs unless their inputs/gates changed.
+   Keep unrelated holds in force. Do not resume polls or writers just because a
+   computer connected. On explicit resume, re-enable only still-useful checks;
+   the Laputa fixture enters its 30-day expiry lead on 2027-01-30 (expires
+   2027-03-01 16:31 UTC unless superseded).
+3. Take the first substantial, unclaimed, provable Linux/portable slices below.
+   Land evidence-backed integrations before opening more overlapping work.
+   Use disjoint write scopes and independent replay; keep design and integration
+   with the coordinator. Read pinned usr skills and prove tool execution; Codex
+   Cloud max stays Sol 6.2 High, explicitly verified, no Astra or silent fallback.
+   Codex CLI follows usr tiers (Astra 6.3 config is already merged in
+   [usr #85](https://github.com/joshuarli/usr/pull/85)); Devin Cloud is Fusion
+   only. No model changes to bypass a safety check.
+4. Threadripper is the next authorized-connection prerequisite for the
+   saved-input Linux KVM and quiet-host gates. Confirm the actual host/KVM,
+   input digests and outstanding jobs before using it. Do not start heavy
+   builds or publications from this handoff. macOS stays deferred until the owner
+   connects their Mac; no GitHub-hosted Mac fallback. A passing Linux gate does
+   not waive a native Mac gate.
+
+| Resume order | State at wind-down and next acceptance gate |
+| --- | --- |
+| 1. Git-native work tracking | Stuff [#322](https://github.com/laputa-systems/stuff/pull/322) and [usr #87](https://github.com/joshuarli/usr/pull/87) are read-only; [#324](https://github.com/laputa-systems/stuff/pull/324) verified a compact CI receipt (main lint run 48887064611, artifact 16575275670, expires 2027-01-10). The [title-only scratch writer](https://github.com/joshuarli/usr/commit/3b12d6e45414c64bd3b6005dd9918ad95f7acdd3) and [historical evidence replay](https://github.com/joshuarli/usr/commit/d86d29c22e29b97b7ace518691fbe511f0431a85) are review-only. The five-ticket XSH shadow rehearsal did not change authority. Next: reconcile evidence and prove one isolated round trip, with a trusted exact workflow/source/scope binding. No production closure, claims, live migration, settings changes or dispatch through the pilot. Keep flat visible work and no tracker ACLs or duplicate ledgers. |
+| 1. Python retirement and Cloud setup | Buildlib [#99](https://github.com/laputa-systems/buildlib/pull/99) shipped opt-in XSH setup, with Python still the default and rollback oracle. Clean wheel-free Linux x86-64 scratch sync is not publication or arm64 proof. Next: pin the immutable modules and prove both Linux arches, cold and warm offline through usr sync and the actual Stuff read-only fleet path. See [Buildlib](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md) and [Cloud preflight #317](https://github.com/laputa-systems/stuff/pull/317); the captured descendant after cancellation remains an open correctness gate. Remove old paths only after caller migration, parity and rollback. Toolbox portable read-only commands can be carved out independently; disk and Apple video wait for Mac. |
+| 1. XSH correctness and SX | [Focused route evidence](https://github.com/laputa-systems/xsh/commit/541d879ae71886788589539a78bfc61db65a39a3) is not a release gate. Keep process cancellation, native proof and checker/runtime contract separate. SX has offline controls, not live Luna results; verify real Luna Medium admission, first-shot cleanroom XSH vs TypeScript, matched resources and held-out tasks, then optimize the guide against measured failures. See [XSH status](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status). |
+| 1. BPOZ / ownership and Gluon | Reconcile [BPOZ Status](https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status) and PRs 27/28 first. Z3/Z4 and composed Linux receipts are separate from stored baseline ratchets and native qualification. Resume standalone borrow checking in [zig-build O7](https://github.com/laputa-systems/zig-build/blob/master/docs/roadmap.md#status), using bounded BPOZ consumer fixtures without a second checker. GLU-41 is independent: pin Muon, Meson and one Ninja; include disagreement and injected mismatch. |
+| 1. Static musl and Node ICU | [Stuff #323](https://github.com/laputa-systems/stuff/pull/323) adds the packaged-ELF/provenance verifier; policy applies to owned Linux executables/helpers. Loader bundles, dynamic helpers and historical provenance aren't passes. Keep Git-build's already-static archive replay as a control; Chromium helper-first and CPython extension ABI work are not full product qualification. [Node #132](https://github.com/laputa-systems/node-build/pull/132) is I6 part 1; do not duplicate assigned I5. [#133](https://github.com/laputa-systems/node-build/pull/133) passed a real SQLite/FTS5 canary on a **dynamic** owned Node. Next: exact current symbol/link map, pinned full-data stock oracle, both external-data entry points, native addon proof and independent loader-free qualification per Linux arch before pin or release changes. |
+| 2. XSH performance and malloc | [Prepared programs and evaluator changes landed](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status). Laputa catalog/plan used 12%/16% fewer instructions in verification builds; no fresh release wall-time claim. [Bun-derived allocator #82](https://github.com/laputa-systems/xsh/pull/82) is merged opt-in; Linux defaults to mimalloc. Bursty idle RSS and large JSON were promising; fleet planner roughly flat. Minor startup delta is acceptable; on connected Threadripper prioritize same-source release pairs for real Laputa, Stuff/repomod and usr/bootstrap, with exact output, sustained and idle RSS, CPU, wall, THP/options and faults. Do not change host settings for timing. macOS has a System baseline and remains deferred; Asterinas-enabled xshi is outside this switch. A positive xsh/xsht result alone cannot delete mimalloc everywhere. |
+| 2. Laputa AELF, Reactor and CTRS native | [Laputa #22](https://github.com/laputa-systems/laputa/pull/22) receipt guard is merged; [typed successor](https://github.com/laputa-systems/laputa/commit/f1e1f93) passed VM-free tests, not live activation. Rebase/reconcile it, then use saved inputs for Linux KVM A→B→A with failed health controls, fallback, explicit confirmation and rollback, checking original hashes. Keep the necessary platform boundaries and no production rollout. Check [bctl owner notes](https://github.com/joshuarli/bctl/blob/main/docs/roadmap.md) before any Reactor batches; preserve native gates. For [CTRS-248](https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#d2-long-linux-buildx-load-checkpoint), run paired engines on one authorized host, identical Buildx/BuildKit and separate file export/direct load before claiming long-layer --load parity. |
+| 2. Research CLI/MCP and bzip | [Extensions campaign](https://github.com/joshuarli/extensions/blob/campaign/research-cloud/docs/roadmap.md#status) offline acceptance: 875 passed, two browser skips, synthetic pilot qualified. [Threadripper hold](https://github.com/joshuarli/extensions/commit/c579a764c43d0aef13590c2c2f623964ca877244) stands; Helium is retired. Find the owner-built Hydrogen prebuilt already recorded on Threadripper and qualify a Cloud-accessible artifact with exact digest/sidecars, static musl, ordinary sandbox and capture. Host/KVM proof is not Cloud proof. Approved isolated public PDF extraction and verified search/capture egress are separate gates. Only then run and independently sample the actual bzip packet and changed-only expansion; no third-party browser, fresh Chromium build or repeated offline replay. |
+
+The catalog stays the portfolio index; owning repos own execution evidence.
+Preserve the IGNORE dispositions (including Voxl, Millipede and bbtree), the
+Manganese and heavy-build pauses, and all production/deployment boundaries.
+Routine merges still require exact evidence and scope; this handoff does not
+authorize deploys, publishes, access changes, spending or branch deletion.
+
 ### Fleet execution workstreams (2026-12-11)
 
 The catalog is the portfolio index; the linked repository owns the gate and handoff.
