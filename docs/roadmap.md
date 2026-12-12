@@ -70,6 +70,32 @@ Manganese and heavy-build pauses, and all production/deployment boundaries.
 Routine merges still require exact evidence and scope; this handoff does not
 authorize deploys, publishes, access changes, spending or branch deletion.
 
+### Eliminate glibc from fleet execution
+
+The owner confirmed the [no-glibc fleet policy](policy-development.md#no-glibc-in-fleet-controlled-linux-environments)
+applies to owned CI and build userspace, tool bootstrap, images and deployed
+services, not only published binaries. The existing static-musl release gate
+remains mandatory. Do not promote a package solely because it uses musl.
+
+1. Close the native Alpine Node pilot in Extensions and record both arch
+   receipts. [PR #32](https://github.com/joshuarli/extensions/pull/32) now retains
+   the exact Info-ZIP test dependency after the BusyBox oracle failure. Move its
+   remaining Ubuntu-side bootstrap into musl before calling the job fully
+   migrated. Keep Hydrogen and real browser qualification on their separate
+   gates; no substitute Chromium and no coverage waiver.
+2. Eliminate glibc first in owned build and test paths with no deployment
+   effects: Pi bootstrap and Stats statsctl; verify exact native modules and
+   dependencies. Inventory host-side setup steps separately from the musl test
+   payload. Keep external compatibility controls out of fleet build inputs.
+3. Prepare Stats and other owned service image replacements in isolation;
+   inspect actual base and final filesystem on both Linux architectures and
+   run the application with identical inputs and rollback checks. No rollout
+   before separate authorization. Then make owned Linux CI runner userspace
+   musl-native and remove provider bootstrap debt from the transitional jobs.
+4. Enforce at existing toolchain/static-ELF boundaries, with a probe that
+   rejects a glibc artifact and a glibc-backed image. No second verifier and no
+   clean-fleet claim without inventory coverage and exact evidence.
+
 ### Node runtime consolidation pass (2026-12-11)
 
 **Rule:** for fleet-owned build, CI, and deployment execution, use the same
