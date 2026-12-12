@@ -197,3 +197,8 @@ digest = "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f
 [alpine_image]
 reference = "oci.17166969.xyz/fleet/alpine"
 digest = "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4"
+
+[[stock_alpine_exemptions]]
+repository = "laputa-systems/python-build"
+paths = ["bootstrap.lock.json"]
+reason = "the toolchain stages bootstrap the owned CPython from stock Alpine; the packaged interpreter is checked on the fleet Alpine root, which ships no OpenSSL"

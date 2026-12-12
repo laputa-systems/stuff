@@ -931,6 +931,16 @@ uv run repomod merge --dry-run
 uv run repomod merge
 ```
 
+### Private repositories merge without hosted CI
+
+GitHub Actions does not run on the owner's private `joshuarli` repositories. Jobs fail before
+they start, with the annotation "recent account payments have failed or your spending limit needs
+to be increased". These repositories stay private; never make one public to get CI. Do not block
+a private repository's pull request on hosted CI. Run the repository's own gates locally or on a
+suitable host, record the commands and results in the pull request body, and merge with a merge
+commit. A failed check carrying the billing annotation is not a test result. Public repositories
+keep their CI gates.
+
 ## Release
 
 Ordinary pull-request and push CI must not wait for `xcode-27`. macOS checks are opt-in before

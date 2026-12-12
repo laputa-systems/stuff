@@ -44,12 +44,6 @@ Unique work was merged through PRs or pushed: Threadripper's to
 Mac's to named branches recorded in each owning repository's roadmap or TODO.
 Left local on purpose:
 
-- node-build's 21 `product/*` and `fix/*` branches and 3 stashes: GitHub push
-  protection reads fixture certificates in `08ef0f18` and `f38ba980` as Dropbox
-  tokens. Publishing needs the owner's false-positive approval; a bundle backup
-  is in `~/Library/Application Support/node-build-vacation/2026-12-03/`.
-- img `bld/adopt-buildlib`: two commits that only add `benchmarks/results/`
-  (623 files), which the published branch dropped. The owner keeps or deletes it.
 - Threadripper: the active XSH session's checkout; worktrees that week-old
   kache-engine and bctl smoke daemons hold as their working directory (graviola
   `node-c2c-stream`, bctl `async-enosys`, stuff `publication-candidate-proof`);
@@ -58,12 +52,26 @@ Left local on purpose:
   2026-12-11 commits, also pushed under `park/m1-max/`.
 
 Open PRs were merged when green, closed when delivered or superseded, or left
-open with a blocker comment. GitHub Actions jobs on joshuarli private
-repositories fail with "recent account payments have failed or your spending
-limit needs to be increased" (bctl #20–22, iac #3–4, obscura #4,
-github-actions-report #1 and #5): the owner restores billing, then reruns.
-Owner decisions: lexopt #1, voxl #1, the parked OpenSSH peer (graviola #16–18,
-ssh-build #30–32, SSHB-8), discover #48, pytest-parallel #32 and stats #37.
+open with a blocker comment.
+
+**Owner decisions, 2026-12-12.** Private `joshuarli` repositories stay private
+and merge without hosted CI
+([fleet](fleet.md#private-repositories-merge-without-hosted-ci)): bctl #20–22,
+iac #3–4, obscura #4, github-actions-report #1 and #5 merged, and discover #48
+(STUF-91) merged at `1f998fd2` after local verification. Its 8 artists Node
+test failures also fail on main: its ffmpeg wrapper hardcodes
+`/opt/homebrew/bin/ffmpeg`. voxl #1 merged because bctl's opt-in H.264 path and
+bctl's appliance doc use its `voxl-frame-encoder` helper. voxl main was
+already red on rustfmt and the Web job, and the new `encoder/` crate adds
+rustfmt diffs. Closed with branches kept: lexopt #1 (no consumer), stats #37
+and pytest-parallel #32 (stale mutation trials), and the OpenSSH peer drafts
+graviola #16–18 and ssh-build #30–32, so the STUF-148 interop-peer decision
+stands and SSHB-8 stays parked. The Graviola PRs whose commits are already
+pinned into the fork's main stay closed. node-build push protection was
+bypassed as a false positive (PEM certificate fixtures). Its 21 branches are
+pushed, and its 3 stashes are under `park/mac/stash-*`. img's local
+`bld/adopt-buildlib` was deleted: it held only generated benchmark output, and
+img #13 merged. The stock Alpine exemptions are in STUF-180.
 Stuff branches published without a PR: `ci/publication-hosted-proof`
 (`a368a80c`), `feat/cargo-graviola-april` (`21ede1c0`) and
 `lane/owned-cmake-gluon` (`1cd4cff6`).
@@ -72,8 +80,10 @@ Native macOS work: python-build #47 fixed by python-build #58; Stuff's macOS
 ecosystem smoke runs owned Node 26.14.0 (#328, qualified on macOS 27.2 arm64);
 kache #207 merged; XSH `release-087ac355`'s aarch64-apple-darwin xsh, xsht and
 xshi match SHA256SUMS and run natively, which closes STUF-135. Still waiting:
-CHB-38 (STUF-136) needs a macOS release runner with 80 GiB free (registering
-one needs `admin:org` and the owner's decision), and ffmpeg-build FFB-13 needs a
+CHB-38 (STUF-136): the owner approved m1-max (229 GiB free) as the release
+host. A just-in-time, repository-level ephemeral runner is used because the
+repository is public and the token lacks `admin:org`; the work is on
+chromium-build `ci/chb-38-m1-max-runner`, and ffmpeg-build FFB-13 needs a
 gluon release containing `c9b2a7e` and a pin bump.
 
 **When the owner says "resume work" in Stuff:**

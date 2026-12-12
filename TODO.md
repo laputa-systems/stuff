@@ -103,7 +103,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet images / TLS
 - **Where:** fleet/policy/musl-toolchain.toml [channels.stable]; the 37 Dockerfiles listed in docs/evidence/stuf148-crypto-audit-20261205.md#first-party-residuals-in-detail; python-build .github/workflows/release.yml runtime_image
 - **Problem:** Stock alpine:3.24.2 ships libssl3 and libcrypto3 because its apk-tools links them (probe 2026-12-05: apk info -e and ldd /sbin/apk), while the fleet Alpine root ships neither. On 2026-12-12 the imagestls lane moved the builders and test images of img, loc, lz, srv, tm, vault, e, diff-pretty, fastermod, rustybench, doas-rs, fz, llvm-prebuilt-musl, ffmpeg-build, ssh-build, ctrs, stats, big-pile-of-zig, vpn, laputa's mirror and ntpd-rs, and python-build's runtime stage and release smoke onto the fleet root; each repo's PR merged with green CI, and images that CI does not build were built locally on linux/arm64. Since Stuff #327, linux-musl-toolchain reports stock Alpine bases. Still on stock Alpine: python-build's Dockerfile toolchain stages and bootstrap lock (kept on purpose) and benchmarks/Dockerfile; laputa seed/Dockerfile.host-tools; xsh dev/verify/aeneas/extract.Dockerfile; two manganese oracle Dockerfiles; bctl's Hydrogen rootfs base and ref-* images; and Stuff's docker/musl/Dockerfile BASE_IMAGE and deploy/native/edge images. The musl-toolchain lock still approves stock alpine:3.24.2 as the stable channel.
-- **Recommendation:** Repin the remaining Dockerfiles, starting with bctl's Hydrogen rootfs base. Exemption candidates for the owner (none added): python-build's toolchain stages and bootstrap lock, laputa xinfra/fixtures/alpine, xsh crates/oxish-client/fixture, and bctl's reference images.
+- **Recommendation:** Repin the remaining Dockerfiles, starting with bctl's Hydrogen rootfs base. The owner approved exemptions (2026-12-12) for python-build's toolchain stages and bootstrap lock, laputa xinfra/fixtures/alpine, xsh crates/oxish-client/fixture, and bctl's reference images. [[stock_alpine_exemptions]] in musl-toolchain.toml carries python-build bootstrap.lock.json, the only one linux-musl-toolchain reports today. Add an entry for each of the others when the rule reports it. Everything else still gets repinned, including xsh dev/verify/aeneas/extract.Dockerfile.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
@@ -241,11 +241,11 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** Fleet tests / TLS
 - **Where:** joshuarli/bctl tests/interop/webmcp/prepare-certificates.sh
-- **Problem:** bctl's WebMCP interop fixture script makes its CA and server certificates with GnuTLS certtool. The other STUF-183 cases are done: ctrs #61 (20257f3c) mints its client-harness certificates in pure Python and drops Alpine openssl from the qualification devbox, laputa #18 (847be50a) signs the repo-snapshot fixtures with the Graviola fixture signer, asterinas #7 (c7f79f51) generates the boot pad with an owned SplitMix64 generator instead of LibreSSL, and hickory-dns #8 (61ccb42f, release/laputa-0.26) generates its test certificates with rcgen and a notAfter of 4096-01-01. bctl was skipped because GitHub Actions on the joshuarli account refuses to start its jobs (billing).
+- **Problem:** bctl's WebMCP interop fixture script makes its CA and server certificates with GnuTLS certtool. The other STUF-183 cases are done: ctrs #61 (20257f3c) mints its client-harness certificates in pure Python and drops Alpine openssl from the qualification devbox, laputa #18 (847be50a) signs the repo-snapshot fixtures with the Graviola fixture signer, asterinas #7 (c7f79f51) generates the boot pad with an owned SplitMix64 generator instead of LibreSSL, and hickory-dns #8 (61ccb42f, release/laputa-0.26) generates its test certificates with rcgen and a notAfter of 4096-01-01. bctl is still open; as a private repository it merges on local verification (docs/fleet.md#private-repositories-merge-without-hosted-ci).
 - **Recommendation:** Replace certtool in prepare-certificates.sh with a pure-Python generator modeled on ctrs tests/client/testca.py (P-256 CA and an IP-SAN server leaf, two-day validity), run the WebMCP interop lane once against it, and close STUF-183. Out of scope here and tracked as STUF-148 ledger item 10 or vendored upstream code: laputa ntpd-rs/ntp-proto/test-keys/gen-cert.sh (vendored upstream) and laputa tests/pm/fixtures/trust-update/generate-tls-pki.sh (STUF-200); laputa #19 moved generate-fixtures.sh to the Graviola fixture signer.
 - **Fix with:** none
 - **Effort:** S
-- **Blocked by:** external: bctl's WebMCP interop qualification is outside the cloud environment's scope. The last attempt also hit GitHub Actions billing on the joshuarli account.
+- **Blocked by:** external: bctl's WebMCP interop qualification needs a native host; it is outside the cloud environment's scope.
 
 ### STUF-185 · P3 · The writer host still runs the glibc myoci writer image
 
@@ -271,7 +271,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** Platform floor / discover
 - **Where:** joshuarli/discover pnpm-workspace.yaml (supportedArchitectures libc); its lint workflow on the glibc runner
-- **Problem:** discover sets pnpm libc: [musl] per the usr standard, so pnpm on the glibc lint runner installs no usable native binding and the lint job fails; the Actions billing block hides the failure. The other 10 pnpm projects keep the host default, as Stuff #240 does.
+- **Problem:** discover sets pnpm libc: [musl] per the usr standard, so pnpm on the glibc lint runner installs no usable native binding and the lint job fails; the job never runs because private repositories have no hosted CI (docs/fleet.md#private-repositories-merge-without-hosted-ci). The other 10 pnpm projects keep the host default, as Stuff #240 does.
 - **Recommendation:** Coordinator decision 2026-12-05 (owner may overrule): drop libc: [musl] from discover to match the other 10 pnpm projects, when discover resumes after its rearchitecture.
 - **Fix with:** none
 - **Effort:** S
