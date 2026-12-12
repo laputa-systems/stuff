@@ -408,10 +408,6 @@ reassess = "When the fork adds benchmarks of its own, or upstream adopts rustybe
 reason = "Effectively upstream fork whose inherited build must stay unchanged: conformance/dns-test/src/docker/ede-dot-com/Dockerfile and unbound.Dockerfile are upstream's byte-identical conformance images, and moving their apt toolchains to the owned clang would widen the fork's diff without a fleet consumer."
 reassess = "When the fork carries conformance changes of its own."
 
-[exempt."laputa-systems/voxl".producers."laputa-systems/node-build"]
-reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/ci.yml is upstream's unchanged workflow file, and moving its setup-node web tooling job to owned node would widen the fork's diff without a fleet consumer."
-reassess = "When the fork owns this workflow with changes of its own."
-
 [exempt."joshuarli/crabc".producers."laputa-systems/git-build"]
 reason = "crabc's target Dockerfiles are pinned inputs to its recorded ABI and compatibility evidence alongside compat/upstreams.toml, and they rebuild only through a crabc lane procedure with a re-pin of the evidence chain; the roadmap is paused, so moving their apk git to the owned release is a lane decision rather than a fleet fix."
 reassess = "When a crabc lane rebuilds and re-pins the target images."
