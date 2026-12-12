@@ -488,6 +488,24 @@ add `[exempt."owner/repo".producers."producer/id"]` entries with a `reason` draw
 grounds above and a `reassess` condition; an exemption that matches no finding is itself a
 finding. Each shipped exemption names its producer gap in a `TODO.md` ticket.
 
+### Third-party code licenses
+
+Treat third-party code without a license grant as all rights reserved. The
+fleet may read the code, study its design, and write independent
+implementations of its ideas. Copying, vendoring, forking and modifying, or
+shipping binaries built from the code requires the author to add a license
+or confirm one in writing. Get the owner's consent for that project before
+asking the author for a license or posting elsewhere outside the owner's
+namespaces. [GitHub's repository licensing guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+describes the default rights.
+
+An explicit license in author-supplied package metadata, such as the
+[`license` field in `Cargo.toml`](https://doc.rust-lang.org/cargo/reference/manifest.html#the-license-and-license-file-fields),
+counts as a grant for the code it covers even when there is no license file.
+A maintained fork should carry a matching `LICENSE` file and retain the
+original copyright notices. Check separately any companion code outside
+the package's declared scope.
+
 ### Acquiring owned tools
 
 A consumer pins the owned tools it needs in a `tools.lock.json` and installs them with buildlib.
