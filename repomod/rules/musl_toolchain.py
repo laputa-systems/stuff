@@ -10,6 +10,7 @@ import urllib.request
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
+from dataclasses import field as dataclass_field
 from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
@@ -22,7 +23,7 @@ from repomod.io import read_json_object
 from repomod.rules.binary_release import _release_kind, has_binary_release_contract
 from repomod.rules.workflows import read_workflow_sources
 from repomod.run_cache import cached
-from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
+from repomod.types import Finding, RepoId, Repository, Rule, TagPredicate, operational, violation
 from repomod.workflow_policy import job_container_images, workflow_jobs
 
 _SHA256 = re.compile(r"sha256:[0-9a-f]{64}\Z")
@@ -112,6 +113,7 @@ class MuslToolchain:
     image: Image | None
     alpine_image: Image | None
     stock_alpine_exemptions: tuple[StockAlpineExemption, ...] = ()
+    owner_rebuilds: dict[RepoId, dict[str, str]] = dataclass_field(default_factory=dict)
 
     def channel(self, name: str) -> Channel:
         try:
@@ -334,6 +336,17 @@ def _stock_alpine_exemptions(document: dict[str, Any]) -> tuple[StockAlpineExemp
     return tuple(parsed)
 
 
+def _owner_rebuilds(document: dict[str, Any]) -> dict[RepoId, dict[str, str]]:
+    repositories = _object(document.get("owner_rebuilds", {}), "owner_rebuilds")
+    return {
+        RepoId.parse(repository): {
+            _relative_path(path, f"owner_rebuilds.{repository}"): _string(reason, f"owner_rebuilds.{repository}.{path}")
+            for path, reason in _object(entries, f"owner_rebuilds.{repository}").items()
+        }
+        for repository, entries in repositories.items()
+    }
+
+
 def _parse_musl_toolchain(source: str) -> MuslToolchain:
     try:
         document = tomllib.loads(source)
@@ -342,7 +355,7 @@ def _parse_musl_toolchain(source: str) -> MuslToolchain:
     _schema_keys(
         document,
         {"version", "upstream", "channels", "toolchain", "adapters"},
-        {"image", "alpine_image", "stock_alpine_exemptions"},
+        {"image", "alpine_image", "stock_alpine_exemptions", "owner_rebuilds"},
         "musl-toolchain.toml",
     )
     if type(document["version"]) is not int or document["version"] != 1:
@@ -370,6 +383,7 @@ def _parse_musl_toolchain(source: str) -> MuslToolchain:
         image=_optional_image(document, "image"),
         alpine_image=_optional_image(document, "alpine_image"),
         stock_alpine_exemptions=_stock_alpine_exemptions(document),
+        owner_rebuilds=_owner_rebuilds(document),
     )
 
 
@@ -466,6 +480,8 @@ def render_musl_toolchain(lock: MuslToolchain) -> str:
     for key, image in (("image", lock.image), ("alpine_image", lock.alpine_image)):
         if image is not None:
             _table(lines, key, (("reference", image.reference), ("digest", image.digest)))
+    for repository, entries in lock.owner_rebuilds.items():
+        _table(lines, f"owner_rebuilds.{_quoted(str(repository))}", tuple(entries.items()))
     for exemption in lock.stock_alpine_exemptions:
         lines.append("[[stock_alpine_exemptions]]")
         lines.append(f"repository = {_quoted(exemption.repository)}")
@@ -721,6 +737,7 @@ _IGNORED_DIRECTORIES = frozenset(
         ".venv",
         "build",
         "dist",
+        "fixtures",
         "node_modules",
         "target",
         "testdata",
@@ -844,17 +861,29 @@ def _expand(value: str, arguments: dict[str, str]) -> str:
     return _VARIABLE.sub(replacement, value)
 
 
+def _arg_default(line: _LogicalLine) -> tuple[str, str, int] | None:
+    match = _ARG.fullmatch(line.text)
+    if match is None:
+        return None
+    value = match.group("value")
+    if not isinstance(value, str):
+        return None
+    raw = value.strip()
+    start = match.start("value") + len(value) - len(value.lstrip())
+    if raw[:1] in {'"', "'"} and raw[-1:] == raw[:1]:
+        raw = raw[1:-1]
+        start += 1
+    name = match.group("name")
+    assert isinstance(name, str)
+    return (name, raw, start) if raw else None
+
+
 def _arg_values(lines: list[_LogicalLine]) -> dict[str, str]:
     values: dict[str, str] = {}
     for line in lines:
-        match = _ARG.fullmatch(line.text)
-        if match is None:
-            continue
-        raw = (match.group("value") or "").strip()
-        if raw[:1] in {'"', "'"} and raw[-1:] == raw[:1]:
-            raw = raw[1:-1]
-        if raw:
-            values[match.group("name")] = _expand(raw, values)
+        if default := _arg_default(line):
+            name, raw, _ = default
+            values[name] = _expand(raw, values)
     return values
 
 
@@ -1117,6 +1146,7 @@ def _stage_check(
     line: _LogicalLine,
     match: re.Match[str],
     arguments: dict[str, str],
+    image_defaults: dict[str, tuple[str, tuple[int, int] | None]],
     adapter: Adapter | None,
 ) -> tuple[_Stage, list[Finding], list[tuple[int, int, str]]]:
     findings: list[Finding] = []
@@ -1124,13 +1154,19 @@ def _stage_check(
     options = match.group("options") or ""
     platform_match = re.search(r"--platform=(\S+)", options)
     platform = platform_match.group(1) if platform_match is not None else None
-    image = _expand(match.group("image"), arguments)
+    token = match.group("image")
+    image = _expand(token, arguments)
     image_span = line.span(match.start("image"), match.end("image"))
     if "$" in image:
         findings.append(_failure(repository, path, "base image uses an unresolved build argument", line.line))
         return _Stage(image, None, None, platform, None, False), findings, edits
     repo, tag, digest = _split_image(image)
     if lock.image is not None and repo.casefold() == lock.image.reference.casefold():
+        if "$" in token:
+            variable = _VARIABLE.fullmatch(token)
+            name = (variable.group("braced") or variable.group("bare")) if variable else ""
+            default = image_defaults.get(name)
+            image_span = default[1] if default is not None and default[0] == image else None
         if digest != lock.image.digest:
             findings.append(
                 _failure(
@@ -1318,6 +1354,15 @@ def _analyze_dockerfile(
         return _Analysis([operational(repository, _RULE_ID, relative, f"cannot read Dockerfile: {error}")], [])
     lines = _logical_lines(source)
     arguments = _arg_values(lines)
+    first_stage = next((index for index, line in enumerate(lines) if _FROM.fullmatch(line.text)), len(lines))
+    global_lines = lines[:first_stage]
+    image_arguments = _arg_values(global_lines)
+    image_defaults = {
+        name: (raw, line.span(start, start + len(raw)))
+        for line in global_lines
+        if (default := _arg_default(line)) is not None
+        for name, raw, start in (default,)
+    }
     findings: list[Finding] = []
     edits: list[tuple[int, int, str]] = []
     package_edits: list[tuple[int, int, str]] = []
@@ -1327,12 +1372,12 @@ def _analyze_dockerfile(
     for line in lines:
         from_match = _FROM.fullmatch(line.text)
         if from_match is not None:
-            parent = _expand(from_match.group("image"), arguments).casefold()
+            parent = _expand(from_match.group("image"), image_arguments).casefold()
             if parent in named_stages:
                 stage = named_stages[parent]
             else:
                 stage, stage_findings, stage_edits = _stage_check(
-                    repository, lock, relative, line, from_match, arguments, adapter
+                    repository, lock, relative, line, from_match, image_arguments, image_defaults, adapter
                 )
                 findings.extend(stage_findings)
                 edits.extend(stage_edits)
@@ -1455,6 +1500,17 @@ def _analyze_dockerfile(
         findings.append(
             _failure(repository, relative, "musl builder must verify every remote toolchain archive with sha256")
         )
+    reason = lock.owner_rebuilds.get(repository.id, {}).get(relative)
+    if reason is not None:
+        reason = f"owner rebuild required: {reason}"
+    elif _DOCKERFILE_NAME.fullmatch(path.name) is None:
+        reason = "Dockerfile path requires a manual update"
+    if reason is not None:
+        findings = [
+            replace(finding, fixable=False, message=f"{finding.message}; {reason}") if finding.fixable else finding
+            for finding in findings
+        ]
+        edits = []
     return _Analysis(findings, edits)
 
 
@@ -1470,7 +1526,7 @@ def _relative_path_from_reference(root: Path, value: str) -> Path | None:
         path = root / candidate
     try:
         resolved = path.resolve(strict=False)
-        if not resolved.is_relative_to(root.resolve()):
+        if resolved.relative_to(root.resolve()) != path.relative_to(root):
             return None
     except (OSError, ValueError):
         return None
@@ -1552,13 +1608,11 @@ def _candidate_dockerfiles(root: Path, references: set[Path]) -> list[Path]:
     candidates: set[Path] = set()
     for directory, names, filenames in fs_index.walk(root):
         current = Path(directory)
-        relative = current.relative_to(root)
         names[:] = sorted(
             name
             for name in names
             if name not in _IGNORED_DIRECTORIES
             and not (current / name).is_symlink()
-            and not (relative == Path("tests") and name == "fixtures")
         )
         for filename in filenames:
             path = current / filename
@@ -2215,15 +2269,8 @@ def _toolchain_findings(root: Path, repository: Repository, lock: MuslToolchain)
     return unique
 
 
-def _fixable_dockerfile(path: Path, root: Path) -> bool:
-    name = path.name
-    if name == "Dockerfile" or name.startswith("Dockerfile."):
-        return path.parent == root
-    return name.endswith(".Dockerfile")
-
-
 def _apply_edits(source: str, edits: list[tuple[int, int, str]]) -> str:
-    for start, end, replacement in sorted(edits, key=lambda edit: edit[0], reverse=True):
+    for start, end, replacement in sorted(set(edits), reverse=True):
         source = source[:start] + replacement + source[end:]
     return source
 
@@ -2282,8 +2329,6 @@ def _linux_musl_toolchain_fix(root: Path, repository: Repository) -> dict[str, s
     require_table = adapter is None or adapter.kind != "git-build"
     plan: dict[str, str] = {}
     for path in dockerfiles:
-        if not _fixable_dockerfile(path, root):
-            continue
         if not _dockerfile_in_scope(path, references):
             continue
         analysis = _analyze_dockerfile(repository, lock, root, path, adapter, require_table)
@@ -2417,10 +2462,9 @@ def musl_toolchain_rules() -> tuple[Rule, ...]:
             _linux_musl_toolchain_fix,
             "fix(musl): align builders with the approved toolchain lock",
             (
-                "Dockerfile",
-                "Dockerfile.*",
-                "*.Dockerfile",
-                "docker/*.Dockerfile",
+                "**/Dockerfile",
+                "**/Dockerfile.*",
+                "**/*.Dockerfile",
                 ".github/workflows/*.yml",
                 ".github/workflows/*.yaml",
             ),

@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 
 import pytest
 
 from repomod import alpine_repository
+from repomod.fix import _write_plan
 from repomod.rules import musl_toolchain as musl
 from repomod.types import Finding, RepoId, Repository
 
@@ -334,6 +336,109 @@ def test_canonical_image_stage_is_exempt_and_checked(
 
     assert messages(findings) == [f"canonical builder image must use the approved digest {CANONICAL_DIGEST}"]
     assert findings[0].fixable is True
+
+
+@pytest.mark.parametrize(
+    ("repo_id", "expected_paths"),
+    [
+        ("joshuarli/big-pile-of-zig", {"tests/peers/ssh/Dockerfile.openssh"}),
+        ("joshuarli/play", {"docker/linux/Dockerfile"}),
+        ("laputa-systems/smolith", {"benchmarks/twelve-dollar/linux/Dockerfile.box"}),
+        ("laputa-systems/tinyland", {"Dockerfile.test", "tinyland/harness/wlcs/Dockerfile"}),
+        ("laputa-systems/stuff", {"deploy/musl-linux.Dockerfile", "docker/musl/Dockerfile"}),
+    ],
+)
+def test_rollout_fixes_all_stale_builder_pins(
+    tmp_path: Path, repo_id: str, expected_paths: set[str]
+) -> None:
+    root = tmp_path / "repo"
+    shutil.copytree(FIXTURES / "rollout" / RepoId.parse(repo_id).name, root)
+    repo = repository(name=repo_id)
+    (rule,) = musl.musl_toolchain_rules()
+    assert rule.fix is not None
+    image = musl.load_musl_toolchain().image
+    assert image is not None
+
+    assert {finding.file for finding in rule.check(root, repo) if finding.fixable} == expected_paths
+    plan = rule.fix(root, repo)
+
+    assert set(plan) == expected_paths
+    for path, source in plan.items():
+        original = (root / path).read_text(encoding="utf-8")
+        assert source == re.sub(
+            rf"{re.escape(image.reference)}@sha256:[0-9a-f]{{64}}",
+            f"{image.reference}@{image.digest}",
+            original,
+        )
+    assert set(_write_plan(root, plan, rule.allowed_paths)) == expected_paths
+    assert rule.check(root, repo) == []
+    assert rule.fix(root, repo) == {}
+
+
+def test_rollout_reports_xshs_locked_dockerfile_for_owner_rebuild(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    shutil.copytree(FIXTURES / "rollout" / "xsh", root)
+    repo = repository(name="laputa-systems/xsh")
+    (rule,) = musl.musl_toolchain_rules()
+    assert rule.fix is not None
+    lock = musl.load_musl_toolchain()
+    assert musl._parse_musl_toolchain(musl.render_musl_toolchain(lock)) == lock
+
+    (finding,) = rule.check(root, repo)
+
+    assert finding.file == "Dockerfile.test"
+    assert finding.severity == "error"
+    assert "owner rebuild required" in finding.message
+    assert "repin dev/images.lock" in finding.message
+    assert not finding.fixable
+    assert rule.fix(root, repo) == {}
+
+
+def test_canonical_image_from_composed_argument_requires_manual_update(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = bare_repo(
+        tmp_path,
+        f"ARG DIGEST={STABLE_INDEX}\nFROM ghcr.io/acme/musl-toolchain@${{DIGEST}}\n",
+    )
+
+    (finding,) = check(monkeypatch, root, image=True)
+
+    assert "canonical builder image" in finding.message
+    assert not finding.fixable
+    assert musl._linux_musl_toolchain_fix(root, repository()) == {}
+
+
+def test_rollout_fixtures_are_outside_the_recursive_scan(tmp_path: Path) -> None:
+    fixture_dir = tmp_path / "tests" / "repomod" / "fixtures"
+    shutil.copytree(FIXTURES / "rollout", fixture_dir)
+    (rule,) = musl.musl_toolchain_rules()
+    assert rule.fix is not None
+
+    assert rule.check(tmp_path, repository()) == []
+    assert rule.fix(tmp_path, repository()) == {}
+
+
+def test_workflow_builder_with_nonstandard_name_requires_manual_update(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    builder = tmp_path / "docker" / "Containerfile"
+    builder.parent.mkdir()
+    builder.write_text(f"FROM ghcr.io/acme/musl-toolchain@{STABLE_INDEX}\n", encoding="utf-8")
+    workflow = tmp_path / ".github" / "workflows" / "ci.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text(
+        "jobs:\n  build:\n    steps:\n"
+        "      - run: docker build -f docker/Containerfile --build-arg TARGET=x86_64-unknown-linux-musl .\n",
+        encoding="utf-8",
+    )
+
+    (finding,) = check(monkeypatch, tmp_path, image=True)
+
+    assert finding.file == "docker/Containerfile"
+    assert "path requires a manual update" in finding.message
+    assert not finding.fixable
+    assert musl._linux_musl_toolchain_fix(tmp_path, repository()) == {}
 
 
 def test_fleet_alpine_fix_preserves_the_repository_and_checks_packages(
