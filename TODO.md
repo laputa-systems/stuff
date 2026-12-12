@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 207
+Next: 208
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -349,6 +349,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Have the usr/XSH session move the bctl consumer after a tar.xz release exists and remove the legacy ffmpeg selector once no supported install path uses it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz. bctl release qualification is outside the cloud environment's scope.
 - **Fix with:** none
 - **Effort:** M
+
+### STUF-207 · P3 · owned-tool-substitution misses `FROM owned-tools@<digest> AS name` pins
+
+- **Area:** fleet rules
+- **Where:** repomod `owned-tool-substitution` rule; examples: Stuff `docker/musl/Dockerfile`, cmake-build `docker/builder.Dockerfile`, xsh `Dockerfile.test` and `dev/verify/aeneas/extract.Dockerfile`, ffmpeg-build
+- **Problem:** The rule reports owned-tools image digests copied into Dockerfiles, but not the named-stage form `FROM oci.17166969.xyz/owned-tools@sha256:… AS x`. On 2026-12-12, after owned-tools v10 (`sha256:cd325e1e…`, Stuff #331), those files still pinned v9 or older without a finding, so `repomod fix` cannot roll them forward.
+- **Recommendation:** Match `FROM <image>@<digest>` with an optional `AS <name>` (and `--platform`) in the rule's Dockerfile parser, with a test for each form. Moving Stuff's own musl Dockerfile also means republishing the musl toolchain image.
+- **Fix with:** repomod
+- **Effort:** S
 
 ### STUF-206 · P3 · Mirrored npm packuments carry stale or empty dist-tags
 
