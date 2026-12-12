@@ -94,7 +94,14 @@ remains mandatory. Do not promote a package solely because it uses musl.
    campaign at `42fad4c6`; both Linux architectures passed the unchanged archive
    test under pinned Info-ZIP. Move its
    remaining Ubuntu-side bootstrap into musl before calling the job fully
-   migrated. Keep Hydrogen and real browser qualification on their separate
+   migrated. Do not convert both jobs wholesale to `container: alpine`: the
+   [runner packaging](https://github.com/actions/runner/blob/main/src/Misc/externals.sh#L166-L174)
+   supplies Alpine Node for its JavaScript actions on x64, not arm64. Moving
+   owned Node onto PATH does not change the injected runtimes used by checkout
+   or Buildlib's cache action. First move the locked installer and pnpm fetch
+   into the pinned Alpine container, retaining the existing Info-ZIP test and
+   both architectures. Treat provider transport and post-actions as migration
+   debt until independently verified on arm64. Keep Hydrogen and real browser qualification on their separate
    gates; no substitute Chromium and no coverage waiver.
 2. Eliminate glibc first in owned build and test paths with no deployment
    effects: Pi bootstrap and Stats statsctl; verify exact native modules and
