@@ -1,8 +1,10 @@
 ##! Resolve owned tools and substitution policy.
 
-use fleet.checkout
 use fleet.intent
-use fleet.views
+use jsonout
+use ownedpolicy
+use pyscan
+use which
 
 const split_words = rx"[^a-z0-9]+"
 const package_separators = rx"[-_.]+"
@@ -10,8 +12,7 @@ const action_ref = rx"^([a-z0-9_.-]+/[a-z0-9_.-]+)@[^/\s]+$"
 const url_ref = rx"^(?:[a-z][a-z0-9+.-]*://|//)?(?:[^/@?#]+@)?([^/:?#]+)(?::[0-9]+)?([^?#]*)"
 const trailing_slashes = rx"/+$"
 const git_suffix = rx"\.git$"
-const digest_line = rx"^([0-9a-f]{64})  (\S+)$"
-const release_tag = rx"^release-[0-9a-f]{40}$"
+const executable_tags = ["app", "build", "cloudflare", "config", "extension", "system", "tool"]
 
 ## The first policy rule matching an input for one producer.
 export type Match = {producer: Str, kind: Str, matched: Str}
@@ -123,286 +124,178 @@ export pure substitute(source: Str, name: Str) -> Result[List[Match], Error] {
   Ok(result)
 }
 
-proc candidates(command: Str) -> List[Path] {
-  let search = e"PATH" ?? ""
-  var result = []
-  for directory in search.split(":") {
-    continue when directory == ""
-    let candidate = fp"{directory}/{command}"
-    if (candidate.is_file() ?? false) and (candidate.executable() ?? false) and ! (candidate in result) {
-      result = [@result, candidate]
-    }
-  }
-
-  result
-}
-
-type Evidence = {detail: Str, verified: Bool, revision: Str?}
-
-proc install_record(record: Path, command: Str, resolved: Path) -> Result[Evidence] {
-  let read = record.read_text()
-  if let Err(_) = read {
-    return Ok(Evidence(detail: f"no install record at {record}", verified: false, revision: null))
-  }
-
-  let source = read?
-  let lines = source.split("\n")
-  var digest = ""
-  for line in lines[1..] {
-    let fields = digest_line.captures(line)
-    if fields.len() > 2 and fields[2] == command {
-      digest = fields[1]
-    }
-  }
-
-  return Ok(Evidence(detail: f"install record {record} lists no sha256 for {command}", verified: false, revision: null)) when digest == ""
-  let file = resolved.read_bytes()
-  if let Err(_) = file {
-    return Ok(Evidence(detail: f"cannot read {resolved}", verified: false, revision: null))
-  }
-
-  return Ok(Evidence(detail: f"{resolved} does not match the sha256 in {record}", verified: false, revision: null)) when hash.sha256(
-    file?,
-  )
-    .hex() != digest
-  let revision = if release_tag.matches(lines[0]) { lines[0] } else { null }
-  Ok(Evidence(detail: f"sha256 matches {record}", verified: true, revision:))
-}
-
-## Resolve ownership without running the named executable.
-export proc which(
-  data: intent.Object,
-  policy: intent.Object,
-  command: Str,
-) [fs, process, env, error] -> Result[intent.Object, Error] {
-  let inventory = views.inventory(data)?
-  let producers = intent.object_at(policy, "producers")?
-  let names = [
-    entry.key
-    for entry in producers
-    if command in intent.object_at(entry.value.require()?, "commands")?
-  ]
-  return Ok({command, status: "unknown", detail: "no owned producer declares this command"}) when names.is_empty()
-  return Ok({command, status: "ambiguous", producers: names}) when names.len() > 1
-  let repository = names[0]
-  let producer = intent.object_at(producers, repository)?
-  let entry = intent.object_at(intent.object_at(producer, "commands")?, command)?
-  let help = if "help" in entry { "help" } else if "gap" in entry { "gap" } else { "exempt" }
-  let url = f"https://github.com/{repository}"
-  let catalogue = [
-    item.key
-    for item in inventory
-    if item.key.lower() == repository.lower() and intent.field(item.value, "management") != "pending"
-  ]
-  var checkout_state = "uncatalogued"
-  var observed: intent.Object = {state: checkout_state, path: null}
-  if ! catalogue.is_empty() {
-    let local = checkout.read(data, catalogue[0], null, 0)?
-    let local_state = intent.field(local.row, "local").require(Str)?
-    checkout_state = if local_state in ["missing", "invalid"] {
-      "missing"
-    } else if local.valid_origin {
-      "present"
-    } else {
-      "origin-mismatch"
-    }
-    observed = {state: checkout_state, path: f"{local.directory}"}
-    if checkout_state != "missing" {
-      let origin = run.capture --text --timeout=5s git -C ${local.directory} config --get remote.origin.url
-      observed = observed.set("origin", if origin.status.ok { origin.stdout.trim() } else { null })
-    }
-  }
-
-  let found = candidates(command)
-  var executable_state = "not-installed"
-  var executable: intent.Object = {state: executable_state}
-  if ! found.is_empty() {
-    let home = e"HOME" ?? ""
-    let bin = intent.field(entry, "launcher_dir").require(Str) ?? ".local/bin"
-    let managed = fp"{home}/{bin}"
-    let first = found[0]
-    let resolved = first.resolve()?
-    let shadowed = first.parent() != managed and ! [candidate for candidate in found if candidate.parent() == managed].is_empty()
-    executable_state = if shadowed { "shadowed" } else { "unverified" }
-    var detail = null
-    var evidence = null
-    var revision = null
-    if ! shadowed {
-      if first.parent() != managed {
-        detail = f"{first} is outside the managed {managed}"
-      } else if let Ok(record) = intent.field(entry, "record").require(Str) {
-        let result = install_record(fp"{home}/{record}", command, resolved)?
-        detail = result.detail
-        revision = result.revision
-        if result.verified {
-          evidence = "install-record"
-          executable_state = if intent.field(entry, "installed_from") == null { "verified" } else { "upstream-install" }
-        }
-      } else {
-        let manifest = intent.field(policy, "install_manifest").require(Str)?
-        let filename = fp"{home}/{manifest}"
-        detail = if filename.exists() ?? false {
-          "installation manifest fingerprint was not verified"
-        } else {
-          f"no install manifest at {filename}"
-        }
-      }
-    }
-
-    executable = {
-      state: executable_state,
-      path: f"{first}",
-      resolved: f"{resolved}",
-      candidates: [f"{candidate}" for candidate in found],
-      detail,
-      evidence,
-      work_tree: null,
-      revision,
-      revision_source: if revision == null { null } else { "install-record" },
-      installed_from: intent.field(entry, "installed_from"),
-    }
-  }
-
-  let status = if checkout_state == "missing" {
-    "missing-checkout"
-  } else if checkout_state != "present" {
-    checkout_state
-  } else if executable_state == "verified" {
-    "owned"
-  } else {
-    executable_state
-  }
-  Ok({
-    command,
-    status,
-    repository,
-    url,
-    help,
-    executable,
-    checkout: observed,
-    upstream: intent.field(producer, "upstream"),
-    sources: strings(producer, "sources")?,
-    backlog: f"{url}/blob/HEAD/TODO.md",
-    agents: f"{url}/blob/HEAD/AGENTS.md",
-    procedure: intent.field(policy, "procedure"),
-  })
-}
-
 ## A repository's static support coverage.
 export type Coverage = {repository: Str, state: Str, detail: Str, commands: List[Str]}
 
-pure coverage_row(repository: Str, state: Str, detail: Str, commands: List[Str]) -> Coverage {
+## What the installer inventory yielded: repositories, or why there are none.
+export type Installed = {repositories: List[pyscan.Reference], problem: Str?}
+
+pure report_row(repository: Str, state: Str, detail: Str, commands: List[Str]) -> Coverage {
   {repository, state, detail, commands}
 }
 
-pure coverage_key(row: Coverage) -> Str { row.repository.lower() }
+pure coverage_key(item: Coverage) -> Str { item.repository.lower() }
 
-## Report an unavailable installer inventory instead of treating the catalog as complete.
-export proc missing_installer(
-  data: intent.Object,
-  policy: intent.Object,
-) [fs, process, env, error] -> Result[Str?, Error] {
-  let inventory = views.inventory(data)?
-  for producer in intent.object_at(policy, "producers")? {
-    let record = producer.value.require(intent.Object)?
-    if let Ok(installer) = intent.field(record, "installer").require(Str) {
-      guard producer.key in inventory else {
-        return Ok(f"{producer.key} is not catalogued")
-      }
-
-      let local = checkout.read(data, producer.key, null, 0)?
-      let source = fp"{local.directory}/{installer}"
-      if ! (source.exists() ?? false) {
-        return Ok(f"cannot read {producer.key} installer: [Errno 2] No such file or directory: '{source}'")
-      }
-    }
-  }
-
-  Ok(null)
+pure exemption_name(item: ownedpolicy.Exemption) -> Str {
+  let parts = item.repo.split("/")
+  parts[0] + "\0" + parts[1] + "\0" + item.reason
 }
 
-## Check catalog and command declarations for static support coverage.
-export pure coverage(data: intent.Object, policy: intent.Object) -> Result[List[Coverage], Error] {
-  let catalog = views.inventory(data)?
-  let inventory = {
-    [row.key.lower()]: row.value
-    for row in catalog
-    if ! (intent.field(row.value, "management") is "pending")
-      and (! (intent.field(row.value, "recorded_archived") is true) or intent.field(row.value, "management") is "ignored")
+pure reference_name(item: pyscan.Reference) -> Str { f"{item.owner}/{item.name}" }
+
+proc installer_error(problem: Error, file: Path) -> Str {
+  let text = problem.message
+  if ! (file.exists() ?? false) {
+    return f"[Errno 2] No such file or directory: {ownedpolicy.repr(f"{file}")}"
   }
-  let producers = intent.object_at(policy, "producers")?
-  let exempt = intent.object_at(policy, "not_applicable")?
-  let owners = [owner.lower() for owner in strings(policy, "owners")?]
-  let declared = [name.lower() for name in producers.keys() + exempt.keys()]
-  let commands = {row.key: intent.object_at(row.value.require()?, "commands")? for row in producers}
-  let all = [
-    name
-    for row in commands
-    for name in row.value.keys()
-  ]
-  let empty: intent.Object = {}
+
+  if file.is_dir() ?? false {
+    return f"[Errno 21] Is a directory: {ownedpolicy.repr(f"{file}")}"
+  }
+
+  text
+}
+
+## Read the repositories usr's installer names, as the Python inventory did.
+export proc installed(data: intent.Object, policy: ownedpolicy.Policy) [fs, env, error] -> Result[Installed, Error] {
+  let rows = which.catalogued(data)?
+  for producer in policy.producers {
+    guard let installer = producer.installer else { continue }
+    guard let entry = rows.get(producer.repo.lower()) else {
+      return Ok({repositories: [], problem: f"{producer.repo} is not catalogued"})
+    }
+
+    let located = try { which.repository_path(data, entry.id)? }
+    guard let directory = located else { |problem|
+      return Ok({repositories: [], problem: f"cannot read {producer.repo} installer: {problem.message}"})
+    }
+
+    let file = fp"{directory}/{installer}"
+    let source = file.read_text()
+    guard let text = source else { |problem|
+      return Ok({repositories: [], problem: f"cannot read {producer.repo} installer: {installer_error(problem, file)}"})
+    }
+
+    return Ok({repositories: pyscan.repositories(text, policy.owners), problem: null})
+  }
+
+  Ok({repositories: [], problem: null})
+}
+
+## Account for every owned repository's help and support coverage.
+export pure coverage(
+  data: intent.Object,
+  policy: ownedpolicy.Policy,
+  installed: List[pyscan.Reference],
+) -> Result[List[Coverage], Error] {
+  let rows = which.catalogued(data)?
+  let nothing: which.Catalogued = which.Catalogued(id: "", managed: false, tags: [], ignores: [])
+  let installed_keys = [reference_name(item).lower() for item in installed]
+  var owners: Map[List[Str]] = {}
+  for producer in policy.producers {
+    for entry in producer.commands {
+      owners = owners.set(entry.name, [@owners.get(entry.name) ?? [], producer.repo])
+    }
+  }
+
+  var handled = []
   var result: List[Coverage] = []
-  for row in commands {
-    let name = row.key
-    let keys = row.value.keys() |> sort |> collect()
-    let duplicate = [item for item in keys if [candidate for candidate in all if item == candidate].len() > 1]
-    let repo = inventory.get(name.lower()) ?? empty
-    let override = intent.object_at(repo, "overrides")?
-    let ignored = strings(override, "ignore")?
-    let gaps = [
-      f"{item.key}: {intent.field(item.value.require()?, "gap").require(Str)?}"
-      for item in row.value
-      if "gap" in item.value.require(intent.Object)?
-    ]
-    let helped = [item.key for item in row.value if "help" in item.value.require(intent.Object)?]
-    let exemptions = [item.key for item in row.value if "exempt" in item.value.require(intent.Object)?]
-    let entry = if repo.is_empty() {
-      coverage_row(name, "error", "producer is not in fleet/catalog.toml", keys)
-    } else if ! duplicate.is_empty() {
-      coverage_row(name, "error", "ambiguous commands: " + duplicate.join(", "), keys)
-    } else if "owned-tool-support" in ignored {
-      coverage_row(name, "error", "catalog override ignores owned-tool-support", keys)
+  for producer in policy.producers {
+    let key = producer.repo.lower()
+    handled += [key]
+    let names = [entry.name for entry in producer.commands]
+    let duplicates = [name for name in names if (owners.get(name) ?? []).len() > 1] |> sort |> collect()
+    let gaps = [f"{entry.name}: {entry.support}" for entry in producer.commands if entry.status == "gap"]
+    let helped = [entry.name for entry in producer.commands if entry.status == "help"]
+    let exempt = [entry.name for entry in producer.commands if entry.status == "exempt"]
+    let known = key in rows
+    let catalog = rows.get(key) ?? nothing
+    let blanket = catalog.managed and "owned-tool-support" in catalog.ignores
+    let item = if ! known {
+      report_row(producer.repo, "error", "producer is not in fleet/catalog.toml", names)
+    } else if ! duplicates.is_empty() {
+      report_row(producer.repo, "error", "ambiguous commands: " + duplicates.join(", "), names)
+    } else if blanket {
+      report_row(producer.repo, "error", "catalog override ignores owned-tool-support", names)
     } else if ! gaps.is_empty() {
-      coverage_row(name, "gap", gaps.join("; "), keys)
+      report_row(producer.repo, "gap", gaps.join("; "), names)
     } else {
       let supported = if helped.is_empty() { "no commands" } else { helped.join(", ") }
-      let suffix = if exemptions.is_empty() { "" } else { "; exempt: " + exemptions.join(", ") }
-      coverage_row(
-        name,
+      let suffix = if exempt.is_empty() { "" } else { "; exempt: " + exempt.join(", ") }
+      report_row(
+        producer.repo,
         "implemented",
         f"help declared for {supported}{suffix} (static; built help is proven by the tool's tests)",
-        keys,
+        names,
       )
     }
-    result = [@result, entry]
+    result += [item]
   }
 
-  for row in exempt {
-    let known = row.key.lower() in inventory
-    let reason = row.value.require(Str)?
-    let entry = if known {
-      coverage_row(row.key, "not-applicable", reason, [])
+  for exemption in (policy.not_applicable |> sort-by(exemption_name) |> collect()) {
+    let key = exemption.repo.lower()
+    handled += [key]
+    let item = if ! (key in rows) {
+      report_row(exemption.repo, "error", "not-applicable entry is not in fleet/catalog.toml", [])
+    } else if key in installed_keys {
+      report_row(exemption.repo, "error", "usr installs it, so it cannot be not applicable", [])
     } else {
-      coverage_row(row.key, "error", "not-applicable entry is not in fleet/catalog.toml", [])
+      report_row(exemption.repo, "not-applicable", exemption.reason, [])
     }
-    result = [@result, entry]
+    result += [item]
   }
 
-  for row in inventory {
-    continue when row.key in declared or ! (row.key.split("/")[0] in owners)
-    let name = intent.field(row.value, "id").require(Str)?
-    let tags = strings(row.value, "tags")?
-    let primary = ["app", "build", "cloudflare", "config", "extension", "system", "tool"]
-    let required = ! [tag for tag in tags if tag in primary].is_empty()
-    let entry = if intent.field(row.value, "management") is "ignored" {
-      coverage_row(name, "not-applicable", "ignored in the catalog and not installed by usr", [])
-    } else if ! required {
-      coverage_row(name, "not-applicable", "library without an executable", [])
+  let keys = rows.keys() |> sort |> collect()
+  for key in keys {
+    let entry = rows.get(key)?
+    continue when key in handled or ! (entry.id.split("/")[0].lower() in policy.owners)
+    let needs = ! [tag for tag in entry.tags if tag in executable_tags].is_empty()
+    let item = if key in installed_keys {
+      report_row(entry.id, "missing", "usr installs it but owned-tools.toml has no producer entry", [])
+    } else if ! entry.managed {
+      report_row(entry.id, "not-applicable", "ignored in the catalog and not installed by usr", [])
+    } else if ! needs {
+      report_row(entry.id, "not-applicable", "library without an executable", [])
     } else {
-      coverage_row(name, "missing", "declare its commands or a not_applicable reason", [])
+      report_row(entry.id, "missing", "declare its commands or a not_applicable reason", [])
     }
-    result = [@result, entry]
+    result += [item]
+  }
+
+  for item in installed {
+    let name = reference_name(item)
+    if ! (name.lower() in rows) and ! (name.lower() in handled) {
+      result += [report_row(name, "missing", "usr installs it but it is not in fleet/catalog.toml", [])]
+    }
   }
 
   Ok(result |> sort-by(coverage_key) |> collect())
+}
+
+pure covered(item: Coverage) -> Bool {
+  item.state == "implemented" or item.state == "not-applicable"
+}
+
+## Render the coverage like Python's json.dumps(indent=2).
+export pure coverage_json(items: List[Coverage]) -> Str {
+  jsonout.array(
+    0,
+    [
+      jsonout.object(
+        1,
+        [
+          jsonout.Member(key: "repository", value: jsonout.string(item.repository)),
+          jsonout.Member(key: "state", value: jsonout.string(item.state)),
+          jsonout.Member(key: "detail", value: jsonout.string(item.detail)),
+          jsonout.Member(key: "commands", value: jsonout.strings(2, item.commands)),
+        ],
+      )
+      for item in items
+    ],
+  )
+}
+
+## Whether every entry is implemented or not applicable.
+export pure all_covered(items: List[Coverage]) -> Bool {
+  [item for item in items if ! covered(item)].is_empty()
 }

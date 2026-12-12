@@ -31,7 +31,7 @@ unset WORK_PILOT_RECEIPT
 host_os=$(uname -s)
 host_arch=$(uname -m)
 [ "$host_os" = Linux ] || fail "expected Linux, found $host_os"
-ci_pin=30a551d1192466e874a650caff8c5e89e2f07189
+ci_pin=e60163ca5089894c8401657dc70e9d30424f1e51
 proof_pin=5cafd2c0ba162a51e526c248c71a4af969303784
 
 case "$mode" in

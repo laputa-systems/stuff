@@ -1,10 +1,10 @@
 # Linux CI verification
 
 The existing Stuff `lint` job on `ubuntu-26.04-arm` checks out XSH
-`30a551d1192466e874a650caff8c5e89e2f07189`, then runs
+`e60163ca5089894c8401657dc70e9d30424f1e51`, then runs
 `cargo build --release --locked -p xsh -p xsht --bin xsh --bin xsht` without
-a target override. [The successful main job](https://github.com/laputa-systems/stuff/actions/runs/48865312245/job/150266874619)
-completed the build and XSH fleet conformance on that runner. Its artifacts
+a target override. [The earlier successful main job, built at XSH `30a551d1`,](https://github.com/laputa-systems/stuff/actions/runs/48865312245/job/150266874619)
+completed the build and XSH fleet conformance on that runner; the new pin is qualified by its own CI run. Its artifacts
 list is empty. Use its native Linux ARM64 release binaries in the same job.
 
 ## Exact-pin verification

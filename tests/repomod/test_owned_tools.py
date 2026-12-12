@@ -11,9 +11,10 @@ import pytest
 
 from repomod import owned_tools, paths
 from repomod.catalog import load_catalog
-from repomod.owned_tools import coverage, installer_repositories, load_owned_tools, which
+from repomod.owned_tools import installer_repositories, load_owned_tools, which
 from repomod.rules import rules
 from repomod.types import Finding, RepoId, Repository
+from repomod.which import run as run_which
 
 FOOTER = "Maintained by Joshua Li: https://github.com/acme/tool"
 HEADER = (
@@ -228,54 +229,6 @@ def catalog_file(tmp_path: Path, extra: str = "") -> Path:
         encoding="utf-8",
     )
     return path
-
-
-def test_coverage_accounts_for_ignored_installed_and_ambiguous_tools(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    write_policy(
-        tmp_path,
-        monkeypatch,
-        '[producers."acme/tool".commands]\ntool = { help = { source = "a", test = "b" } }\n\n'
-        '[producers."acme/ghost".commands]\nghost = { gap = "x" }\n\n'
-        '[not_applicable]\n"acme/site" = "web application"\n',
-    )
-    catalog = load_catalog(catalog_file(tmp_path), {"HOME": str(tmp_path)})
-    entries = {
-        entry.repository: (entry.state, entry.detail)
-        for entry in coverage(catalog, load_owned_tools(), [RepoId("acme", "installed"), RepoId("acme", "private")])
-    }
-    assert entries["acme/tool"][0] == "implemented"
-    assert "static" in entries["acme/tool"][1]
-    assert entries["acme/ghost"] == ("error", "producer is not in fleet/catalog.toml")
-    assert entries["acme/lib"] == ("not-applicable", "library without an executable")
-    assert entries["acme/new"] == ("missing", "declare its commands or a not_applicable reason")
-    assert entries["acme/old"] == ("not-applicable", "ignored in the catalog and not installed by usr")
-    assert entries["acme/installed"] == ("missing", "usr installs it but owned-tools.toml has no producer entry")
-    assert entries["acme/private"] == ("missing", "usr installs it but it is not in fleet/catalog.toml")
-    assert entries["acme/site"] == ("not-applicable", "web application")
-
-
-def test_coverage_reports_duplicate_commands_and_blanket_overrides(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    write_policy(
-        tmp_path,
-        monkeypatch,
-        '[producers."acme/tool".commands]\ntool = { gap = "x" }\n\n'
-        '[producers."acme/new".commands]\ntool = { gap = "x" }\n\n[not_applicable]\n',
-    )
-    catalog = load_catalog(catalog_file(tmp_path), {"HOME": str(tmp_path)})
-    states = {entry.repository: entry.detail for entry in coverage(catalog, load_owned_tools())}
-    assert states["acme/tool"] == "ambiguous commands: tool"
-    write_policy(tmp_path, monkeypatch, '[producers."acme/tool".commands]\ntool = { gap = "x" }\n\n[not_applicable]\n')
-    path = catalog_file(
-        tmp_path,
-        '\n[overrides."acme/tool"]\nignore = ["owned-tool-support"]\nignore_reason = "skip"\n',
-    )
-    catalog = load_catalog(path, {"HOME": str(tmp_path)})
-    states = {entry.repository: entry.detail for entry in coverage(catalog, load_owned_tools())}
-    assert states["acme/tool"] == "catalog override ignores owned-tool-support"
 
 
 def git(*args: str, cwd: Path) -> None:
@@ -506,7 +459,7 @@ def test_repomod_primary_help_names_the_maintained_repository(capsys: pytest.Cap
         "standing instructions. Release only when needed to deliver the verified fix.\n"
         "Procedure: https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/instructions/owned-tools.md"
     )
-    assert main(["tools", "which", "no-such-owned-command", "--json"]) == 1
+    assert run_which("no-such-owned-command", True) == 1
     output = capsys.readouterr().out
     assert "Maintained by" not in output
     assert '"status": "unknown"' in output
