@@ -44,10 +44,14 @@ Unique work was merged through PRs or pushed: Threadripper's to
 Mac's to named branches recorded in each owning repository's roadmap or TODO.
 Left local on purpose:
 
-- Threadripper: the active XSH session's checkout; worktrees that week-old
-  kache-engine and bctl smoke daemons hold as their working directory (graviola
-  `node-c2c-stream`, bctl `async-enosys`, stuff `publication-candidate-proof`);
-  `~/qualification-evidence`, which crabc's roadmap cites; `~/scratch/ctrs-cutover`.
+- Threadripper: the active XSH session's checkout. On 2026-12-12 the week-old
+  kache-engine and bctl smoke daemons were stopped and their worktrees removed.
+  graviola `node-c2c-stream` and stuff `publication-candidate-proof` held
+  uncommitted work, now parked as `park/threadripper/node-c2c-stream`
+  (`4ffc3133`) and `park/threadripper/publication-candidate-proof` (`fcce3abc`).
+  bctl `qualify/async-enosys` was already on origin. `~/scratch/ctrs-cutover`
+  (cutover done) and Threadripper's `~/qualification-evidence` were deleted;
+  crabc's roadmap cites Lisa's copy, not this one.
 - m1-max: big-pile-of-zig worktrees `bisect`, `bs-resync` and `cpio-fix` with
   2026-12-11 commits, also pushed under `park/m1-max/`.
 
