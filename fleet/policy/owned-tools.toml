@@ -199,7 +199,6 @@ mpdl = { exempt = "personal host or media helper, not an agent-facing tool" }
 perf-gate-ready = { help = { source = "dotfiles/base/.local/bin/perf-gate-ready", test = "dotfiles/owned-help-test.sh" } }
 pi-subagent-bridge = { help = { source = "tools/pi-subagent-bridge/src/cli.ts", test = "tools/pi-subagent-bridge/test/cli.test.ts" } }
 pi-subagent-bridge-reload = { help = { source = "dotfiles/base/.local/bin/pi-subagent-bridge-reload", test = "tools/pi-subagent-bridge/test/cli.test.ts" } }
-pinact = { help = { source = "tools/pinact/src/pinact/pinning.py", test = "tools/pinact/test_pinact.py" } }
 pk = { help = { source = "dotfiles/base/.local/bin/pk", test = "dotfiles/owned-help-test.sh" } }
 power-policy = { exempt = "personal host or media helper, not an agent-facing tool" }
 reset-agent-home = { help = { source = "dotfiles/base/.local/bin/reset-agent-home", test = "dotfiles/owned-help-test.sh" } }
@@ -217,6 +216,7 @@ unbound-reload = { exempt = "personal host or media helper, not an agent-facing 
 "uninstall-asahi.py" = { exempt = "personal host or media helper, not an agent-facing tool" }
 usage = { help = { source = "tools/usage/src/usage", test = "tools/usage/tests/test_usage.py" } }
 vdl = { exempt = "personal host or media helper, not an agent-facing tool" }
+workflow-lint = { help = { source = "tools/workflow-lint/src/main.xsh", test = "tools/workflow-lint/check.xsh" } }
 worktree-create = { help = { source = "dotfiles/base/.local/bin/worktree-create", test = "dotfiles/owned-help-test.sh" } }
 worktree-remove = { help = { source = "dotfiles/base/.local/bin/worktree-remove", test = "dotfiles/owned-help-test.sh" } }
 worktree-retire = { help = { source = "dotfiles/base/.local/bin/worktree-retire", test = "dotfiles/worktree-retire-test.py" } }

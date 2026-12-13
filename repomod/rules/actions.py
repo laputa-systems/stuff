@@ -7,19 +7,30 @@ import shutil
 import subprocess
 import tomllib
 import uuid
+from collections.abc import Iterator
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
-from urllib.parse import unquote
+
+from ruamel.yaml import YAML
+from ruamel.yaml.error import YAMLError
+from ruamel.yaml.nodes import MappingNode, ScalarNode, SequenceNode
 
 from repomod import fs_index, paths
-from repomod.catalog import write_if_changed
+from repomod.catalog import atomic_write, write_if_changed
 from repomod.git import GitError, run_git
 from repomod.github import action_tags_many, resolve_tags_many
 from repomod.rules.workflows import workflow_files
 from repomod.run_cache import cached
-from repomod.types import Finding, Repository, Rule, Severity, TagPredicate, operational, violation
+from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
 from repomod.workflow_policy import FORK_CI_WORKFLOW_NAMES
 
+_WORKFLOWS = Path(".github/workflows")
+_LOCK = _WORKFLOWS / "actions.lock"
+_RULE = "gha-syntax"
+_REMOTE_USE = re.compile(r"(?P<name>[\w.-]+/[\w.-]+(?:/[^@\s]+)?)@(?P<ref>[^@\s]+)\Z", re.ASCII)
+_VERSION_COMMENT = re.compile(r"[ \t]+#[ \t]*v[0-9][\w.+-]*(?=[ \t\r\n]|$)[ \t]*")
+_RUST_CHANNEL_REFS = frozenset({"stable", "beta", "nightly"})
 _SHA = re.compile(r"[0-9a-f]{40}\Z", re.IGNORECASE)
 _VERSION = re.compile(r"v([0-9]+)(?:\.([0-9]+))?(?:\.([0-9]+))?\Z")
 _VERSION_CHANNEL = re.compile(r"v([0-9]+)\Z")
@@ -129,76 +140,33 @@ def _render_pins(pins: dict[str, Pin]) -> str:
     return "\n".join(lines)
 
 
+def _workflow_path(path: Path) -> bool:
+    return path.parent == _WORKFLOWS and path.suffix.casefold() in {".yml", ".yaml"}
+
+
+class LintProfile(StrEnum):
+    DEFAULT = "default"
+    CORRECTNESS = "correctness"
+
+
 def _validate_workflows(
     root: Path, repository: Repository, changed: tuple[str, ...]
 ) -> list[str]:
-    workflow_paths = tuple(
-        relative
+    files = [
+        root / relative
         for relative in changed
-        if Path(relative).name.casefold() in {"action.yml", "action.yaml"}
-        or (
-            Path(relative).parent == Path(".github") / "workflows"
-            and Path(relative).suffix.casefold() in {".yml", ".yaml"}
-        )
-    )
-    if not workflow_paths:
-        return []
-    executable = shutil.which("pinact")
-    if executable is None:
-        return [
-            "pinact is required to validate modified GitHub Actions files; "
-            "install pinact"
-        ]
-    try:
-        result = subprocess.run(
-            [
-                executable,
-                "lint",
-                "--profile=correctness",
-                "--format=json",
-                "--catalog",
-                str(actions_file()),
-                "--",
-                *[str(root / path) for path in workflow_paths],
-            ],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=120,
-            check=False,
-        )
-    except subprocess.TimeoutExpired:
-        return ["pinact timed out while validating modified GitHub Actions files"]
-    except OSError as error:
-        return [f"cannot run pinact: {error}"]
-    if result.returncode == 0:
-        return []
-    if result.returncode != 1:
-        return [result.stderr.strip() or result.stdout.strip() or "pinact rejected modified files"]
-    try:
-        findings = json.loads(result.stdout)
-    except json.JSONDecodeError:
-        findings = None
-    if isinstance(findings, list):
-        messages = [
-            f"{finding.get('filepath', 'file')}:{finding.get('line', 1)}: "
-            f"{finding.get('id', 'pinact')}: {finding.get('message', 'invalid file')}"
-            for finding in findings
-            if isinstance(finding, dict) and _finding_severity(finding) == "error"
-        ]
-        if messages:
-            return messages
-        return []
-    return [result.stderr.strip() or result.stdout.strip() or "pinact rejected modified files"]
-
-
-def _finding_severity(finding: dict[str, object]) -> Severity:
-    severity = finding.get("severity")
-    if severity == "warning":
-        return "warning"
-    if severity == "info":
-        return "info"
-    return "error"
+        if _workflow_path(Path(relative)) or Path(relative).name.casefold() in {"action.yml", "action.yaml"}
+    ]
+    if _LOCK.as_posix() in changed:
+        candidates, problems = _action_tool_files(root, repository)
+        if problems:
+            return [f"{path}: {message}" for path, message in problems]
+        files = sorted(set(files) | {path for path in candidates if _workflow_path(path.relative_to(root))})
+    return [
+        f"{finding.file}:{finding.line or 1}: {finding.message}"
+        for finding in _workflow_lint_findings(root, repository, files, profile=LintProfile.CORRECTNESS)
+        if finding.severity == "error"
+    ]
 
 
 def _action_tool_files(
@@ -208,7 +176,16 @@ def _action_tool_files(
     files = set(workflows)
     if "fork" in repository.tags:
         ci_files = [path for path in files if path.stem.casefold() in FORK_CI_WORKFLOW_NAMES]
-        return sorted(ci_files, key=lambda path: path.relative_to(root).as_posix().casefold()), problems
+        files = set(ci_files)
+    else:
+        files.update(_composite_action_files(root))
+    lock = root / _LOCK
+    if lock.is_symlink():
+        problems.append((_LOCK.as_posix(), "GitHub Actions lockfile symlinks are not followed"))
+    return sorted(files, key=lambda path: path.relative_to(root).as_posix().casefold()), problems
+
+
+def _composite_action_files(root: Path) -> Iterator[Path]:
     skipped_directories = {
         ".cache",
         ".git",
@@ -235,69 +212,22 @@ def _action_tool_files(
             if filename.casefold() in {"action.yml", "action.yaml"}:
                 path = current / filename
                 if not path.is_symlink() and path.is_file():
-                    files.add(path)
-    for relative in (".github/dependabot.yml", ".github/dependabot.yaml", ".github/workflows/actions.lock"):
-        path = root / relative
-        if path.is_symlink():
-            problems.append((relative, "GitHub Actions configuration symlinks are not followed"))
-        elif path.is_file():
-            files.add(path)
-    return sorted(files, key=lambda path: path.relative_to(root).as_posix().casefold()), problems
+                    yield path
 
 
-def _tool_file_arguments(root: Path, files: list[Path]) -> list[str]:
-    return [str(path.relative_to(root)) for path in files]
-
-
-def _tool_relative_path(root: Path, value: str) -> str | None:
-    value = unquote(value)
-    path = Path(value)
-    candidate = path if path.is_absolute() else root / path
-    try:
-        resolved = candidate.resolve(strict=False)
-        if not resolved.is_relative_to(root.resolve()):
-            return None
-        return candidate.relative_to(root).as_posix()
-    except (OSError, ValueError):
-        return None
-
-
-def _pinact_lint_findings(
-    root: Path, repository: Repository, files: list[Path]
+def _workflow_lint_findings(
+    root: Path, repository: Repository, files: list[Path], *, profile: LintProfile = LintProfile.DEFAULT
 ) -> list[Finding]:
-    rule_id = "gha-syntax"
-    workflow_and_action_files = [
-        path
-        for path in files
-        if path.name.casefold() in {"action.yml", "action.yaml"}
-        or (
-            path.parent == root / ".github" / "workflows"
-            and path.suffix.casefold() in {".yml", ".yaml"}
-        )
-    ]
-    if not workflow_and_action_files:
+    if not files:
         return []
-    executable = shutil.which("pinact")
+    executable = shutil.which("workflow-lint")
     if executable is None:
-        return [
-            operational(
-                repository,
-                rule_id,
-                ".github/workflows",
-                "pinact is required for GitHub Actions checks; install pinact",
-            )
-        ]
+        return [operational(repository, _RULE, str(_WORKFLOWS), "workflow-lint is required on PATH")]
     try:
         result = subprocess.run(
             [
-                executable,
-                "lint",
-                "--profile=default",
-                "--format=json",
-                "--catalog",
-                str(actions_file()),
-                "--",
-                *_tool_file_arguments(root, workflow_and_action_files),
+                executable, f"--profile={profile}", "--format=json", "--",
+                *(path.relative_to(root).as_posix() for path in files),
             ],
             cwd=root,
             capture_output=True,
@@ -305,92 +235,314 @@ def _pinact_lint_findings(
             timeout=120,
             check=False,
         )
+        if result.returncode not in {0, 1}:
+            raise ValueError(result.stderr.strip() or f"workflow-lint exited {result.returncode}")
+        return _decode_lint_findings(repository, files, root, result.stdout, result.returncode)
     except subprocess.TimeoutExpired:
-        return [
-            operational(
-                repository,
-                rule_id,
-                ".github/workflows",
-                "pinact timed out while checking GitHub Actions files",
-            )
-        ]
-    except OSError as error:
-        return [
-            operational(
-                repository,
-                rule_id,
-                ".github/workflows",
-                f"cannot run pinact: {error}",
-            )
-        ]
-    if result.returncode not in {0, 1}:
-        return [
-            operational(
-                repository,
-                rule_id,
-                ".github/workflows",
-                result.stderr.strip() or result.stdout.strip() or f"pinact exited {result.returncode}",
-            )
-        ]
-    try:
-        parsed = json.loads(result.stdout)
-    except json.JSONDecodeError as error:
-        return [
-            operational(
-                repository,
-                rule_id,
-                ".github/workflows",
-                f"pinact returned invalid JSON: {error}",
-            )
-        ]
-    if not isinstance(parsed, list):
-        return [
-            operational(
-                repository,
-                rule_id,
-                ".github/workflows",
-                "pinact returned an invalid finding list",
-            )
-        ]
+        message = "workflow-lint timed out while checking GitHub Actions files"
+    except (OSError, ValueError) as error:
+        message = f"workflow-lint could not check GitHub Actions files: {error}"
+    return [operational(repository, _RULE, str(_WORKFLOWS), message)]
+
+
+def _decode_lint_findings(
+    repository: Repository, files: list[Path], root: Path, output: str, status: int
+) -> list[Finding]:
+    parsed = json.loads(output)
+    if not isinstance(parsed, list) or bool(parsed) != (status == 1):
+        raise ValueError("invalid workflow-lint finding list")
+    targets = {path.relative_to(root).as_posix() for path in files}
     findings = []
     for item in parsed:
-        if not isinstance(item, dict):
-            return [
-                operational(
-                    repository,
-                    rule_id,
-                    ".github/workflows",
-                    "pinact returned an invalid finding record",
+        match item:
+            case {
+                "filepath": str(relative), "id": str(code), "message": str(message),
+                "line": int(line), "column": int(column), "severity": str(severity),
+                "fixable": bool(),
+            } if relative in targets and severity in ("error", "warning", "info"):
+                findings.append(
+                    violation(
+                        repository, _RULE, relative, f"workflow-lint {code}: {message}",
+                        line=line, column=column, code=code, severity=severity,
+                    )
                 )
-            ]
-        item_rule = item.get("id")
-        if item_rule == "concurrency-limits":
-            continue
-        file_value = item.get("filepath")
-        relative = _tool_relative_path(root, file_value) if isinstance(file_value, str) else None
-        if relative is None:
-            return [
-                operational(
-                    repository,
-                    rule_id,
-                    ".github/workflows",
-                    "pinact reported a path outside the repository",
-                )
-            ]
-        message = item.get("message")
-        line_number = item.get("line")
-        location = f"line {line_number}: " if isinstance(line_number, int) else ""
-        findings.append(
-            violation(
-                repository,
-                rule_id,
-                relative,
-                f"{location}pinact {item_rule}: {message if isinstance(message, str) else 'finding'}",
-                severity=_finding_severity(item),
-                fixable=isinstance(item_rule, str) and item.get("fixable") is True,
-            )
-        )
+            case _:
+                raise ValueError("invalid workflow-lint finding record")
     return findings
+
+
+class ApprovalFinding(StrEnum):
+    UNKNOWN_ACTION = "unknown-action"
+    MISSING_LOCK_PIN = "missing-lock-pin"
+    MISMATCHED_PIN = "mismatched-pin"
+
+
+@dataclass(frozen=True, slots=True)
+class ActionUse:
+    mapping: MappingNode
+    key: ScalarNode
+    node: ScalarNode
+    name: str
+    action: str
+    ref: str
+    lockable: bool
+
+    @property
+    def lock_key(self) -> str:
+        return f"{self.action}@{self.ref}"
+
+    @property
+    def needs_toolchain_input(self) -> bool:
+        return self.name.lower() == "dtolnay/rust-toolchain" and self.ref in _RUST_CHANNEL_REFS
+
+    @property
+    def rewritable(self) -> bool:
+        return bool(
+            self.node.anchor is None
+            and not self.mapping.flow_style
+            and self.node.style in (None, "'", '"')
+            and self.key.end_mark.index < self.node.start_mark.index
+            and self.node.start_mark.line == self.node.end_mark.line
+        )
+
+
+def _fields(node: object, name: str) -> Iterator[object]:
+    if isinstance(node, MappingNode):
+        for key, value in node.value:
+            if isinstance(key, ScalarNode) and key.value == name:
+                yield value
+
+
+def _step_maps(node: object) -> Iterator[object]:
+    for steps in _fields(node, "steps"):
+        if isinstance(steps, SequenceNode):
+            yield from steps.value
+
+
+def _invocations(document: object, workflow: bool) -> Iterator[tuple[object, bool]]:
+    if workflow:
+        for jobs in _fields(document, "jobs"):
+            if isinstance(jobs, MappingNode):
+                for _, job in jobs.value:
+                    yield job, False
+                    for step in _step_maps(job):
+                        yield step, True
+    else:
+        for runs in _fields(document, "runs"):
+            for step in _step_maps(runs):
+                yield step, False
+
+
+def _action_uses(source: str, workflow: bool) -> Iterator[ActionUse]:
+    for document in YAML().compose_all(source):
+        for mapping, lockable in _invocations(document, workflow):
+            if not isinstance(mapping, MappingNode):
+                continue
+            for key, node in mapping.value:
+                if not (isinstance(key, ScalarNode) and key.value == "uses" and isinstance(node, ScalarNode)):
+                    continue
+                spec = node.value
+                if spec.startswith(("./", "docker://")) or "${{" in spec:
+                    continue
+                match = _REMOTE_USE.fullmatch(spec)
+                if match is not None:
+                    name, ref = match.groups()
+                    action = "/".join(name.split("/")[:2]).lower()
+                    yield ActionUse(mapping, key, node, name, action, ref, lockable)
+
+
+@dataclass(frozen=True, slots=True)
+class ActionLock:
+    commits: dict[str, str]
+    workflows: dict[str, frozenset[str]]
+
+
+def _read_action_lock(root: Path) -> ActionLock:
+    path = root / _LOCK
+    try:
+        if any((root / part).is_symlink() for part in (Path(".github"), _WORKFLOWS, _LOCK)):
+            raise ValueError("lockfile path contains a symlink")
+        if path.exists() and not path.is_file():
+            raise ValueError("expected a regular lockfile")
+        try:
+            source = path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return ActionLock({}, {})
+        document = YAML(typ="safe").load(source)
+        if not isinstance(document, dict) or document.get("version") != "v0.0.3":
+            raise ValueError("expected a v0.0.3 lockfile")
+        dependencies = document.get("dependencies", {})
+        workflows = document.get("workflows", {})
+        if not isinstance(dependencies, dict) or not isinstance(workflows, dict):
+            raise ValueError("expected dependencies and workflows mappings")
+        commits = {}
+        for key, entry in dependencies.items():
+            commit = entry.get("commit") if isinstance(entry, dict) else None
+            if (
+                not isinstance(key, str)
+                or not isinstance(commit, str)
+                or not commit.startswith("sha1-")
+                or not _SHA.fullmatch(commit[5:])
+            ):
+                raise ValueError(f"invalid dependency commit for {key!r}")
+            commits[key] = commit[5:].lower()
+        coverage: dict[str, frozenset[str]] = {}
+        for workflow, keys in workflows.items():
+            if not isinstance(workflow, str) or not isinstance(keys, list):
+                raise ValueError(f"invalid dependency list for {workflow!r}")
+            valid_keys: set[str] = set()
+            for key in keys:
+                if not isinstance(key, str) or key not in commits:
+                    raise ValueError(f"invalid dependency in {workflow!r}: {key!r}")
+                valid_keys.add(key)
+            coverage[workflow] = frozenset(valid_keys)
+        return ActionLock(commits, coverage)
+    except (OSError, ValueError, YAMLError) as error:
+        raise ValueError(f"cannot read {_LOCK}: {error}") from error
+
+
+def _approval_issue(
+    use: ActionUse, pin: Pin | None, lock: ActionLock, relative: str
+) -> tuple[ApprovalFinding, str] | None:
+    if pin is None:
+        return ApprovalFinding.UNKNOWN_ACTION, f"no approved pin for {use.action}"
+    if _SHA.fullmatch(use.ref):
+        commit = use.ref.lower()
+    elif not use.lockable:
+        return ApprovalFinding.MISSING_LOCK_PIN, f"{use.node.value} requires an inline SHA"
+    elif use.lock_key not in lock.workflows.get(relative, ()):
+        return ApprovalFinding.MISSING_LOCK_PIN, f"{use.node.value} has no lock pin for this workflow"
+    else:
+        commit = lock.commits[use.lock_key]
+    if commit != pin.sha:
+        return (
+            ApprovalFinding.MISMATCHED_PIN,
+            f"{use.node.value} resolves to {commit}, expected approved SHA {pin.sha}",
+        )
+    return None
+
+
+def _approval_findings(
+    root: Path, repository: Repository, files: list[Path]
+) -> list[Finding]:
+    try:
+        pins = load_pins()
+        lock = _read_action_lock(root)
+    except ValueError as error:
+        return [operational(repository, _RULE, None, str(error))]
+    findings = []
+    for path in files:
+        relative = path.relative_to(root)
+        try:
+            uses = list(_action_uses(path.read_text(encoding="utf-8"), _workflow_path(relative)))
+        except YAMLError:
+            continue
+        except (OSError, UnicodeError) as error:
+            findings.append(operational(repository, _RULE, str(relative), str(error)))
+            continue
+        for use in uses:
+            issue = _approval_issue(use, pins.get(use.action), lock, relative.as_posix())
+            if issue is not None:
+                kind, message = issue
+                findings.append(
+                    violation(
+                        repository, _RULE, relative.as_posix(), message,
+                        code=kind.value, line=use.node.start_mark.line + 1,
+                        column=use.node.start_mark.column + 1,
+                        fixable=kind != ApprovalFinding.UNKNOWN_ACTION and use.rewritable,
+                    )
+                )
+    return findings
+
+
+def _rewrite_action_uses(path: Path, workflow: bool, pins: dict[str, Pin]) -> bool:
+    source = path.read_bytes().decode("utf-8")
+    edits: dict[int, tuple[int, str]] = {}
+    lock_needed = False
+    for use in _action_uses(source, workflow):
+        pin = pins.get(use.action)
+        if pin is None or not use.rewritable:
+            continue
+        lock_needed |= use.lockable
+        ref = pin.version if use.lockable else pin.sha
+        if ref == use.ref:
+            continue
+        if use.needs_toolchain_input:
+            insertion = _toolchain_input_insertion(source, use)
+            if insertion is not None:
+                index, text = insertion
+                edits[index] = index, text
+        start = use.node.start_mark.index
+        end = use.node.end_mark.index
+        quote = use.node.style or ""
+        replacement = f"{quote}{use.name}@{ref}{quote}"
+        if use.lockable and _SHA.fullmatch(use.ref):
+            version_comment = _VERSION_COMMENT.match(source, end)
+            if version_comment is not None:
+                end = version_comment.end()
+                remainder = source[end:end + 1]
+                if remainder == "#":
+                    replacement += "  "
+                elif remainder not in ("", "\r", "\n"):
+                    replacement += "  # "
+        edits[start] = end, replacement
+    if edits:
+        for start, (end, replacement) in sorted(edits.items(), reverse=True):
+            source = source[:start] + replacement + source[end:]
+        atomic_write(path, source)
+    return lock_needed
+
+
+def _toolchain_input_insertion(source: str, use: ActionUse) -> tuple[int, str] | None:
+    newline = "\r\n" if "\r\n" in source else "\n"
+    for inputs in _fields(use.mapping, "with"):
+        if any(_fields(inputs, "toolchain")):
+            return None
+        if isinstance(inputs, MappingNode) and inputs.flow_style and inputs.anchor is None:
+            opening = source.index("{", inputs.start_mark.index, inputs.end_mark.index)
+            separator = ", " if inputs.value else ""
+            return opening + 1, f"toolchain: {use.ref}{separator}"
+        if isinstance(inputs, MappingNode) and inputs.value and inputs.anchor is None:
+            key, _ = inputs.value[0]
+            column = key.start_mark.column
+            return int(key.start_mark.index), f"toolchain: {use.ref}{newline}{' ' * column}"
+        raise GitError("set an explicit dtolnay/rust-toolchain toolchain input before updating its pin")
+
+    column = use.key.start_mark.column
+    end = source.find("\n", use.node.end_mark.index)
+    index = len(source) if end == -1 else end + 1
+    prefix = newline if end == -1 else ""
+    return index, f"{prefix}{' ' * column}with:{newline}{' ' * (column + 2)}toolchain: {use.ref}{newline}"
+
+
+def _generate_action_lock(root: Path, workflows: list[str], pins: dict[str, Pin]) -> None:
+    gh = shutil.which("gh")
+    if gh is None:
+        raise GitError("gh with actions-lock support is required to fix GitHub Actions workflows")
+    try:
+        auth = subprocess.run(
+            [gh, "auth", "token"], cwd=root, capture_output=True, text=True,
+            timeout=30, check=False,
+        )
+        token = auth.stdout.strip()
+        if auth.returncode or not token:
+            raise GitError("gh auth token failed while preparing to lock GitHub Actions workflows")
+        result = subprocess.run(
+            [gh, "actions-lock", "--no-narrow", "--no-interactive", "--ignore-local-actions", *workflows],
+            cwd=root, env={**os.environ, "GH_TOKEN": token, "GH_ACTIONS_LOCK_REPO_ROOT": str(root)},
+            capture_output=True, timeout=120, check=False,
+        )
+    except subprocess.TimeoutExpired:
+        raise GitError("gh timed out while locking GitHub Actions workflows") from None
+    if result.returncode:
+        raise GitError(f"gh actions-lock failed with exit status {result.returncode}")
+    lock = _read_action_lock(root)
+    for key, commit in sorted(lock.commits.items()):
+        pin = pins.get(key.split("@", 1)[0].lower())
+        if pin is not None and commit != pin.sha:
+            raise GitError(f"{_LOCK}: {key} resolved to {commit}, expected approved SHA {pin.sha}")
+    if not (root / _LOCK).is_file():
+        raise GitError(f"gh actions-lock did not produce {_LOCK}")
 
 
 def _changed_tool_paths(root: Path, allowed: set[str]) -> dict[str, str]:
@@ -414,15 +566,13 @@ def _changed_tool_paths(root: Path, allowed: set[str]) -> dict[str, str]:
         if relative not in allowed:
             raise GitError(f"GitHub Actions fixer changed an undeclared file: {relative}")
         changed.add(relative)
-        if "R" in state or "C" in state:
-            index += 1
     plan = {}
     for relative in sorted(changed, key=str.casefold):
         path = root / relative
         if path.is_symlink() or not path.is_file():
             raise GitError(f"GitHub Actions fixer changed a non-regular file: {relative}")
         try:
-            plan[relative] = path.read_text(encoding="utf-8")
+            plan[relative] = path.read_bytes().decode("utf-8")
         except (OSError, UnicodeError) as error:
             raise GitError(f"cannot read GitHub Actions fixer output {relative}: {error}") from error
     return plan
@@ -432,20 +582,9 @@ def _general_actions_fix(root: Path, repository: Repository) -> dict[str, str]:
     files, problems = _action_tool_files(root, repository)
     if problems:
         raise GitError("; ".join(f"{path}: {message}" for path, message in problems))
-    pinact_files = [
-        path
-        for path in files
-        if path.name.casefold() in {"action.yml", "action.yaml"}
-        or (
-            path.parent == root / ".github" / "workflows"
-            and path.suffix.casefold() in {".yml", ".yaml"}
-        )
-    ]
-    if not pinact_files:
+    if not files:
         return {}
-    pinact = shutil.which("pinact")
-    if pinact is None:
-        raise GitError("pinact is required to fix GitHub Actions files")
+    pins = load_pins()
     scratch_parent = Path(os.environ.get(
         "TMPDIR", str(paths.SCRATCH)
     ))
@@ -459,28 +598,24 @@ def _general_actions_fix(root: Path, repository: Repository) -> dict[str, str]:
     try:
         run_git(["worktree", "add", "--detach", str(scratch), "HEAD"], cwd=root)
         added = True
-        relative_files = _tool_file_arguments(root, pinact_files)
-        result = subprocess.run(
-            [
-                pinact,
-                "fix",
-                "--catalog",
-                str(actions_file()),
-                "--upgrade",
-                "--",
-                *relative_files,
-            ],
-            cwd=scratch,
-            capture_output=True,
-            text=True,
-            timeout=120,
-            check=False,
-        )
-        if result.returncode not in {0, 1}:
-            raise GitError(
-                result.stderr.strip() or result.stdout.strip() or f"pinact exited {result.returncode}"
-            )
         allowed = {path.relative_to(root).as_posix() for path in files}
+        workflows = []
+        for relative in sorted(allowed):
+            try:
+                if _rewrite_action_uses(scratch / relative, _workflow_path(Path(relative)), pins):
+                    workflows.append(relative)
+            except YAMLError as error:
+                raise GitError(f"cannot rewrite {relative}: {error}") from error
+        if workflows:
+            _generate_action_lock(scratch, workflows, pins)
+            allowed.add(_LOCK.as_posix())
+        scratch_files = [scratch / path.relative_to(root) for path in files]
+        remaining = [
+            finding for finding in _approval_findings(scratch, repository, scratch_files)
+            if finding.fixable or finding.kind == "operational"
+        ]
+        if remaining:
+            raise GitError("; ".join(f"{finding.file}: {finding.message}" for finding in remaining))
         plan = _changed_tool_paths(scratch, allowed)
     except BaseException as error:
         failure = error
@@ -510,9 +645,10 @@ def _syntax_findings(root: Path, repository: Repository) -> list[Finding]:
     findings = [
         operational(repository, "gha-syntax", path, message) for path, message in problems
     ]
-    if not files:
+    if not files or any(path == _LOCK.as_posix() for path, _ in problems):
         return findings
-    findings.extend(_pinact_lint_findings(root, repository, files))
+    findings.extend(_workflow_lint_findings(root, repository, files))
+    findings.extend(_approval_findings(root, repository, files))
     return findings
 
 
@@ -520,7 +656,7 @@ def action_rules() -> tuple[Rule, ...]:
     return (
         Rule(
             "gha-syntax",
-            "Check and repair GitHub Actions files with pinact",
+            "Check GitHub Actions syntax and repair unapproved action pins",
             TagPredicate(),
             _syntax_findings,
             _general_actions_fix,
@@ -529,8 +665,6 @@ def action_rules() -> tuple[Rule, ...]:
                 ".github/workflows/*.yml",
                 ".github/workflows/*.yaml",
                 ".github/workflows/actions.lock",
-                ".github/dependabot.yml",
-                ".github/dependabot.yaml",
                 "**/action.yml",
                 "**/action.yaml",
                 "action.yml",

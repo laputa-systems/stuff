@@ -2,28 +2,17 @@ from __future__ import annotations
 
 import json
 import os
-import shlex
-import subprocess
-import sys
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
 
 import pytest
 from github_fakes import UseGitHub
 
-from repomod import cli, github
-from repomod.cmd import common as cmd_common
-from repomod.github import AutoMergeSkipped, FixPullRequest
+from repomod import github
+from repomod.git import GitError, run_git
 from repomod.rules import actions, release
 from repomod.rules.workflows import workflow_files
-from repomod.types import (
-    Catalog,
-    Finding,
-    RemoteRepository,
-    RepoId,
-    Repository,
-)
+from repomod.types import Finding, RepoId, Repository
 
 
 def repository(tags: tuple[str, ...] = ("tool",)) -> Repository:
@@ -78,492 +67,241 @@ def test_action_symlink_parent_and_dynamic_reference_are_reported(
     assert problems == [(".github", "workflow parent directory is a symlink")]
 
 
-def test_pinact_is_required_for_workflow_fixer_validation(
-    tmp_path: Path, monkeypatch
+def test_workflow_lint_validation_blocks_only_errors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(actions.shutil, "which", lambda _: None)
+    path = write_workflow(tmp_path, "jobs: {}\n")
+    relative = path.relative_to(tmp_path).as_posix()
+    monkeypatch.setattr(actions.shutil, "which", lambda _: "/bin/workflow-lint")
 
-    errors = actions._validate_workflows(
-        tmp_path,
-        repository(),
-        (".github/workflows/ci.yml",),
-    )
+    def lint(argv: list[str], **_kwargs: object) -> SimpleNamespace:
+        assert argv == ["/bin/workflow-lint", "--profile=correctness", "--format=json", "--", relative]
+        return SimpleNamespace(
+            returncode=1,
+            stdout=json.dumps([
+                {"filepath": relative, "line": 1, "column": 1, "id": "warning",
+                 "severity": "warning", "message": "review", "fixable": False},
+                {"filepath": relative, "line": 2, "column": 3, "id": "invalid-uses",
+                 "severity": "error", "message": "bad reference", "fixable": False},
+            ]),
+        )
 
-    assert errors == [
-        "pinact is required to validate modified GitHub Actions files; "
-        "install pinact"
+    monkeypatch.setattr(actions.subprocess, "run", lint)
+
+    assert actions._validate_workflows(tmp_path, repository(), (relative,)) == [
+        f"{relative}:2: workflow-lint invalid-uses: bad reference"
     ]
 
 
-def test_pinact_workflow_validation_only_blocks_errors(
-    tmp_path: Path,
-    monkeypatch,
+@pytest.mark.parametrize(
+    ("status", "output"), [(2, ""), (1, "{}"), (1, "[]"), (0, "not JSON")]
+)
+def test_workflow_lint_operational_failures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, status: int, output: str
 ) -> None:
-    monkeypatch.setattr(actions.shutil, "which", lambda _: "/bin/pinact")
-    results = iter(
-        [
-            SimpleNamespace(
-                returncode=1,
-                stdout=json.dumps(
-                    [
-                        {
-                            "filepath": ".github/workflows/ci.yml",
-                            "line": 3,
-                            "column": 9,
-                            "id": "pinact-note",
-                            "severity": "info",
-                            "message": "informational finding",
-                            "fixable": False,
-                        }
-                    ]
-                ),
-                stderr="",
-            ),
-            SimpleNamespace(
-                returncode=1,
-                stdout=json.dumps(
-                    [
-                        {
-                            "filepath": ".github/workflows/ci.yml",
-                            "line": 3,
-                            "column": 1,
-                            "id": "yaml-syntax",
-                            "severity": "error",
-                            "message": "invalid YAML: bad mapping",
-                            "fixable": False,
-                        }
-                    ]
-                ),
-                stderr="",
-            ),
-        ]
-    )
-    captured: dict[str, Any] = {}
-
-    def fake_run(*args: Any, **kwargs: Any) -> SimpleNamespace:
-        captured["args"] = list(args[0])
-        captured["cwd"] = kwargs.get("cwd")
-        return next(results)
-
-    monkeypatch.setattr(actions.subprocess, "run", fake_run)
-
-    assert actions._validate_workflows(tmp_path, repository(), (".github/workflows/ci.yml",)) == []
-    assert actions._validate_workflows(tmp_path, repository(), (".github/workflows/ci.yml",)) == [
-        ".github/workflows/ci.yml:3: yaml-syntax: invalid YAML: bad mapping"
-    ]
-    assert captured["args"][:4] == ["/bin/pinact", "lint", "--profile=correctness", "--format=json"]
-    assert captured["args"][4:6] == ["--catalog", str(actions.actions_file())]
-    assert "--no-online" not in captured["args"]
-    assert captured["cwd"] == tmp_path
-
-
-def test_workflow_validation_filters_non_workflow_changes(
-    tmp_path: Path,
-    monkeypatch,
-) -> None:
-    monkeypatch.setattr(actions.shutil, "which", lambda _: "/bin/pinact")
-    captured: dict[str, Any] = {}
-
-    def fake_run(*args: Any, **kwargs: Any) -> SimpleNamespace:
-        captured["args"] = list(args[0])
-        return SimpleNamespace(returncode=0, stdout="[]", stderr="")
-
-    monkeypatch.setattr(actions.subprocess, "run", fake_run)
-
-    errors = actions._validate_workflows(
-        tmp_path,
-        repository(),
-        (
-            ".github/workflows/ci.yml",
-            ".github/workflows/actions.lock",
-            ".github/dependabot.yml",
-            "README.md",
-            "action.yaml",
-        ),
+    path = write_workflow(tmp_path, "jobs: {}\n")
+    monkeypatch.setattr(actions.shutil, "which", lambda _: "/bin/workflow-lint")
+    monkeypatch.setattr(
+        actions.subprocess, "run",
+        lambda *_, **__: SimpleNamespace(returncode=status, stdout=output, stderr=""),
     )
 
-    assert errors == []
-    assert captured["args"][-2:] == [
-        str(tmp_path / ".github/workflows/ci.yml"),
-        str(tmp_path / "action.yaml"),
-    ]
+    findings = actions._workflow_lint_findings(tmp_path, repository(), [path])
+
+    assert len(findings) == 1
+    assert findings[0].kind == "operational"
+    assert not findings[0].fixable
 
 
-def test_general_actions_fixer_uses_pinact_in_tmp_worktree(
-    tmp_path: Path,
-    monkeypatch,
-) -> None:
-    root = tmp_path / "repo"
-    root.mkdir()
-    workflow = write_workflow(
-        root,
-        "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
-        "      - uses: ./local-action\n"
-        "      - run: echo \"::set-output name=foo::bar\"\n",
-    )
-
-    def git(*arguments: str) -> None:
-        subprocess.run(["git", *arguments], cwd=root, check=True,
-                       capture_output=True, text=True)
-
-    git("init", "--initial-branch=main")
-    git("config", "user.name", "Test User")
-    git("config", "user.email", "test@example.invalid")
-    git("add", ".github/workflows/ci.yaml")
-    git("commit", "-m", "add workflow")
-
-    scratch = tmp_path / "scratch"
-    call_path = tmp_path / "pinact-call.json"
+@pytest.fixture
+def approved_catalog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     catalog = tmp_path / "actions.toml"
     write_pins(catalog)
     monkeypatch.setattr(actions, "actions_file", lambda: catalog)
-    executable = tmp_path / "bin" / "pinact"
-    executable.parent.mkdir()
-    executable.write_text(
-        f"#!{sys.executable}\n"
-        "import json, os, sys\n"
-        "from pathlib import Path\n"
-        "arguments = sys.argv[1:]\n"
-        "Path(os.environ['PINACT_CALL']).write_text(json.dumps({\n"
-        "    'arguments': arguments, 'cwd': os.getcwd()}), encoding='utf-8')\n"
-        "if arguments[0] == 'fix':\n"
-        "    assert '--pin' not in arguments\n"
-        "    assert arguments[1:3] == ['--catalog', os.environ['PINACT_CATALOG']]\n"
-        "    path = Path(arguments[-1])\n"
-        "    source = path.read_text(encoding='utf-8')\n"
-        "    path.write_text(source.replace(\n"
-        "        'echo \"::set-output name=foo::bar\"',\n"
-        "        'echo \"foo=bar\" >> \"$GITHUB_OUTPUT\"'), encoding='utf-8')\n"
-        "    raise SystemExit(1)\n"
-        "if arguments[0] == 'lint':\n"
-        "    print('[]')\n"
-        "    raise SystemExit(0)\n"
-        "raise SystemExit(2)\n",
-        encoding="utf-8",
+
+
+def _checkout_workflow(ref: str, *, action: str = "actions/checkout") -> str:
+    return (
+        "name: CI\non: push\njobs:\n  test:\n    runs-on: ubuntu-26.04\n    steps:\n"
+        f"      - uses: {action}@{ref}\n"
+        "        with:\n          persist-credentials: false\n"
     )
-    executable.chmod(0o755)
-    monkeypatch.setattr(
-        actions.shutil,
-        "which",
-        lambda name: str(executable) if name == "pinact" else None,
+
+
+def _checkout_lock(commit: str, *, workflow: str = "ci.yaml") -> str:
+    return (
+        "version: 'v0.0.3'\nworkflows:\n"
+        f"    '.github/workflows/{workflow}':\n        - 'actions/checkout@v4.4.0'\n"
+        "dependencies:\n    'actions/checkout@v4.4.0':\n"
+        f"        ref: 'v4.4.0'\n        commit: 'sha1-{commit}'\n"
+        "        owner_id: 44036562\n        repo_id: 197814629\n"
     )
-    monkeypatch.setenv("TMPDIR", str(scratch))
-    monkeypatch.setenv("PINACT_CALL", str(call_path))
-    monkeypatch.setenv("PINACT_CATALOG", str(catalog))
-
-    plan = actions._general_actions_fix(root, repository())
-
-    assert plan == {
-        ".github/workflows/ci.yaml": workflow.read_text(encoding="utf-8").replace(
-            'echo "::set-output name=foo::bar"',
-            'echo "foo=bar" >> "$GITHUB_OUTPUT"',
-        )
-    }
-    call = json.loads(call_path.read_text(encoding="utf-8"))
-    assert call["arguments"] == [
-        "fix",
-        "--catalog",
-        str(catalog),
-        "--upgrade",
-        "--",
-        ".github/workflows/ci.yaml",
-    ]
-    assert Path(call["cwd"]).is_relative_to(scratch)
-    assert list(scratch.iterdir()) == []
 
 
-def test_pinact_lint_reports_rule_ids_with_fixable_and_skips_settings_owned_rules(
-    tmp_path: Path,
-    monkeypatch,
+@pytest.mark.parametrize(
+    ("action", "ref", "lock", "expected"),
+    [
+        ("actions/checkout", "v4.4.0", _checkout_lock("a" * 40), None),
+        ("actions/checkout", "v4.4.0", _checkout_lock("c" * 40), actions.ApprovalFinding.MISMATCHED_PIN),
+        ("actions/checkout", "v4.4.0", _checkout_lock("a" * 40, workflow="other.yml"),
+         actions.ApprovalFinding.MISSING_LOCK_PIN),
+        ("actions/checkout", "a" * 40, None, None),
+        ("other/action", "a" * 40, None, actions.ApprovalFinding.UNKNOWN_ACTION),
+    ],
+)
+def test_gha_catalog_approval(
+    tmp_path: Path, approved_catalog: None, action: str, ref: str, lock: str | None,
+    expected: actions.ApprovalFinding | None,
 ) -> None:
-    workflow = write_workflow(tmp_path, "jobs: {}\n")
-    monkeypatch.setattr(actions.shutil, "which", lambda _: "/bin/pinact")
-    findings = [
-        {
-            "filepath": ".github/workflows/ci.yaml",
-            "line": 4,
-            "column": 9,
-            "id": "unpinned-uses",
-            "severity": "error",
-            "message": "actions/checkout@v4 is not pinned to an immutable commit SHA",
-            "fixable": True,
-        },
-        {
-            "filepath": ".github/workflows/ci.yaml",
-            "line": 1,
-            "column": 1,
-            "id": "yaml-syntax",
-            "severity": "error",
-            "message": "invalid YAML: bad mapping",
-            "fixable": False,
-        },
-        {
-            "filepath": ".github/workflows/ci.yaml",
-            "line": 2,
-            "column": 1,
-            "id": "concurrency-limits",
-            "severity": "error",
-            "message": "owned by gha-settings",
-            "fixable": False,
-        },
-        {
-            "filepath": ".github/workflows/ci.yaml",
-            "line": 3,
-            "column": 5,
-            "id": "pinact-note",
-            "severity": "info",
-            "message": "informational finding",
-            "fixable": False,
-        },
-    ]
-    captured: dict[str, Any] = {}
+    workflow = write_workflow(tmp_path, _checkout_workflow(ref, action=action))
+    if lock is not None:
+        (workflow.parent / "actions.lock").write_text(lock, encoding="utf-8")
 
-    def fake_run(*args: Any, **kwargs: Any) -> SimpleNamespace:
-        captured["args"] = list(args[0])
-        captured["cwd"] = kwargs.get("cwd")
-        return SimpleNamespace(returncode=1, stdout=json.dumps(findings), stderr="")
+    findings = actions._approval_findings(tmp_path, repository(), [workflow])
 
-    monkeypatch.setattr(actions.subprocess, "run", fake_run)
-
-    results = actions._pinact_lint_findings(tmp_path, repository(), [workflow])
-
-    assert [finding.fixable for finding in results] == [True, False, False]
-    assert results[0].message == (
-        "line 4: pinact unpinned-uses: "
-        "actions/checkout@v4 is not pinned to an immutable commit SHA"
-    )
-    assert results[1].message == "line 1: pinact yaml-syntax: invalid YAML: bad mapping"
-    assert results[2].severity == "info"
-    argv = captured["args"]
-    assert argv[:4] == ["/bin/pinact", "lint", "--profile=default", "--format=json"]
-    assert argv[4:6] == ["--catalog", str(actions.actions_file())]
-    assert "--no-online" not in argv
-    assert captured["cwd"] == tmp_path
-
-
-def test_pinact_rule_uses_real_launcher_for_security_and_fixing(
-    tmp_path: Path,
-    monkeypatch,
-    capsys,
-) -> None:
-    pinact_launcher = os.environ.get("PINACT_LAUNCHER")
-    if pinact_launcher is None:
-        pytest.skip("PINACT_LAUNCHER is required for the cross-repository integration test")
-
-    executable = tmp_path / "bin" / "pinact"
-    executable.parent.mkdir()
-    executable.write_text(
-        "#!/bin/sh\n"
-        f"exec {shlex.quote(sys.executable)} -I {shlex.quote(pinact_launcher)} \"$@\"\n",
-        encoding="utf-8",
-    )
-    executable.chmod(0o755)
-    monkeypatch.setenv("PATH", f"{executable.parent}{os.pathsep}{os.environ['PATH']}")
-    monkeypatch.setenv("TMPDIR", str(tmp_path / ".work" / "tmp"))
-
-    workspace = tmp_path / "workspace"
-    lint_repository = Repository(RepoId("acme", "lint-demo"), ("tool",))
-    fix_repository = Repository(RepoId("acme", "fix-demo"), ("tool",))
-    catalog = Catalog(
-        tmp_path / "catalog.toml",
-        workspace,
-        "personal",
-        (lint_repository, fix_repository),
-    )
-    monkeypatch.setattr(cmd_common, "default_catalog", lambda: catalog)
-
-    lint_root = workspace / "acme" / "lint-demo"
-    write_workflow(
-        lint_root,
-        "on:\n"
-        "  pull_request_target:\n"
-        "permissions: {}\n"
-        "jobs:\n"
-        "  build:\n"
-        "    runs-on: ubuntu-latest\n"
-        "    permissions:\n"
-        "      contents: write\n"
-        "    steps:\n"
-        "      - uses: actions/checkout@v7\n"
-        "      - run: echo \"${{ github.event.pull_request.title }}\"\n",
-    )
-    for arguments in (
-        ["git", "init", "--initial-branch=main"],
-        ["git", "config", "user.name", "Test User"],
-        ["git", "config", "user.email", "test@example.invalid"],
-        ["git", "add", ".github/workflows/ci.yaml"],
-        ["git", "commit", "-m", "add workflow"],
-    ):
-        subprocess.run(arguments, cwd=lint_root, check=True, capture_output=True, text=True)
-    assert cli.main(
-        ["lint", "--repo", "acme/lint-demo", "--rule", "gha-syntax", "--json"]
-    ) == 1
-    lint_records = json.loads(capsys.readouterr().out)
-    lint_messages = "\n".join(record["message"] for record in lint_records)
-    assert "pinact dangerous-trigger" in lint_messages
-    assert "pinact checkout-credentials" in lint_messages
-
-    fix_root = workspace / "acme" / "fix-demo"
-    fix_root.mkdir()
-    fix_workflow = write_workflow(
-        fix_root,
-        'on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n'
-        '    steps:\n      - uses: actions/checkout@v7\n'
-        '      - run: echo "::set-output name=value::hello"\n',
-    )
-    for arguments in (
-        ["git", "init", "--initial-branch=main"],
-        ["git", "config", "user.name", "Test User"],
-        ["git", "config", "user.email", "test@example.invalid"],
-        ["git", "remote", "add", "origin", "https://github.com/acme/fix-demo.git"],
-        ["git", "add", ".github/workflows/ci.yaml"],
-        ["git", "commit", "-m", "add workflow"],
-    ):
-        subprocess.run(arguments, cwd=fix_root, check=True, capture_output=True, text=True)
-
-    head = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=fix_root, check=True, capture_output=True, text=True
-    ).stdout.strip()
-    monkeypatch.setattr(
-        github,
-        "remote_metadata",
-        lambda repositories: {
-            str(repo.id): RemoteRepository(str(repo.id), "main", head, False)
-            for repo in repositories
-        },
-    )
-    pushed: dict[str, str] = {}
-
-    def push_fix(_repo, _path, branch, _default_branch, _base_head, _branch_head):
-        pushed["branch"] = branch
-        return "pushed", None
-
-    monkeypatch.setattr("repomod.fix.push_fix_branch", push_fix)
-    monkeypatch.setattr(
-        "repomod.github.ensure_fix_pull_request",
-        lambda *_, **__: FixPullRequest(
-            "https://example.invalid/1", AutoMergeSkipped("integration test")
-        ),
-    )
-    assert cli.main(
-        ["fix", "--repo", "acme/fix-demo", "--rule", "gha-syntax", "--workers", "1"]
-    ) == 0
-    capsys.readouterr()
-    fixed_workflow = subprocess.run(
-        ["git", "show", f"{pushed['branch']}:.github/workflows/ci.yaml"],
-        cwd=fix_root,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
-
-    assert "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1" in (
-        fixed_workflow
-    )
-    assert "GITHUB_OUTPUT" in fixed_workflow
-    assert "::set-output" not in fixed_workflow
-    assert "::set-output" in fix_workflow.read_text(encoding="utf-8")
-
-
-def test_pinact_lint_maps_tool_failures_to_operational_findings(
-    tmp_path: Path,
-    monkeypatch,
-) -> None:
-    def _fixed_run(case: SimpleNamespace) -> Any:
-        def fake_run(*args: Any, **kwargs: Any) -> SimpleNamespace:
-            return case
-
-        return fake_run
-
-    workflow = write_workflow(tmp_path, "jobs: {}\n")
-    repo = repository()
-
-    monkeypatch.setattr(actions.shutil, "which", lambda _: None)
-    assert actions._pinact_lint_findings(tmp_path, repo, [workflow])[0].kind == "operational"
-
-    monkeypatch.setattr(actions.shutil, "which", lambda _: "/bin/pinact")
-
-    def timeout(*args: Any, **kwargs: Any) -> SimpleNamespace:
-        raise subprocess.TimeoutExpired(cmd=args[0], timeout=120)
-
-    monkeypatch.setattr(actions.subprocess, "run", timeout)
-    findings = actions._pinact_lint_findings(tmp_path, repo, [workflow])
-    assert findings[0].kind == "operational"
-    assert "timed out" in findings[0].message
-
-    cases = [
-        SimpleNamespace(returncode=2, stdout="", stderr="pinact: boom"),
-        SimpleNamespace(returncode=1, stdout="not json", stderr=""),
-        SimpleNamespace(returncode=1, stdout=json.dumps({"id": "unpinned-uses"}), stderr=""),
-        SimpleNamespace(returncode=1, stdout=json.dumps([37]), stderr=""),
-        SimpleNamespace(
-            returncode=1,
-            stdout=json.dumps(
-                [
-                    {
-                        "filepath": "../outside.yml",
-                        "line": 1,
-                        "column": 1,
-                        "id": "unpinned-uses",
-                        "severity": "error",
-                        "message": "escape",
-                        "fixable": True,
-                    }
-                ]
-            ),
-            stderr="",
-        ),
-    ]
-    for case in cases:
-        monkeypatch.setattr(
-            actions.subprocess, "run", _fixed_run(case)
-        )
-        findings = actions._pinact_lint_findings(tmp_path, repo, [workflow])
+    if expected is None:
+        assert findings == []
+    else:
         assert len(findings) == 1
-        assert findings[0].kind == "operational"
+        assert findings[0].code == expected.value
+        assert findings[0].line == 7
+        assert findings[0].fixable is (expected != actions.ApprovalFinding.UNKNOWN_ACTION)
 
 
-def test_pinact_lint_scopes_to_workflows_and_action_files(
-    tmp_path: Path,
-    monkeypatch,
+def test_gha_syntax_with_real_workflow_lint(
+    tmp_path: Path, approved_catalog: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    workflow = write_workflow(tmp_path, "jobs: {}\n")
-    action_file = tmp_path / "action.yml"
-    action_file.write_text("runs: {}\n", encoding="utf-8")
-    dependabot = tmp_path / ".github" / "dependabot.yml"
-    dependabot.write_text("version: 2\n", encoding="utf-8")
-    lock = tmp_path / ".github" / "workflows" / "actions.lock"
-    lock.write_text("pinned\n", encoding="utf-8")
-    monkeypatch.setattr(actions.shutil, "which", lambda _: "/bin/pinact")
-    captured: dict[str, list[str]] = {}
+    launcher = os.environ.get("WORKFLOW_LINT_LAUNCHER")
+    if launcher is None:
+        pytest.skip("set WORKFLOW_LINT_LAUNCHER to the lock-aware workflow-lint executable")
+    monkeypatch.setenv("PATH", f"{Path(launcher).parent}{os.pathsep}{os.environ['PATH']}")
+    run_git(["init"], cwd=tmp_path)
+    workflow = write_workflow(tmp_path, _checkout_workflow("v4.4.0"))
+    lock = workflow.parent / "actions.lock"
+    lock.write_text(_checkout_lock("a" * 40), encoding="utf-8")
 
-    def fake_run(*args: Any, **kwargs: Any) -> SimpleNamespace:
-        captured["args"] = list(args[0])
-        return SimpleNamespace(returncode=0, stdout="[]", stderr="")
+    assert actions._syntax_findings(tmp_path, repository()) == []
 
-    monkeypatch.setattr(actions.subprocess, "run", fake_run)
-
-    assert actions._pinact_lint_findings(
-        tmp_path, repository(), [workflow, action_file, dependabot, lock]
-    ) == []
-    assert captured["args"] == [
-        "/bin/pinact",
-        "lint",
-        "--profile=default",
-        "--format=json",
-        "--catalog",
-        str(actions.actions_file()),
-        "--",
-        ".github/workflows/ci.yaml",
-        "action.yml",
+    lock.write_text(_checkout_lock("c" * 40), encoding="utf-8")
+    assert [finding.code for finding in actions._syntax_findings(tmp_path, repository())] == [
+        "mismatched-pin"
     ]
 
-    monkeypatch.setattr(
-        actions.subprocess,
-        "run",
-        lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("must not shell out")),
+    lock.unlink()
+    assert {finding.code for finding in actions._syntax_findings(tmp_path, repository())} == {
+        "unpinned-uses", "missing-lock-pin",
+    }
+    workflow.write_text(
+        _checkout_workflow("a" * 40).replace("on: push", "on: pull_request_target"),
+        encoding="utf-8",
     )
-    assert actions._pinact_lint_findings(tmp_path, repository(), [dependabot, lock]) == []
+    assert actions._syntax_findings(tmp_path, repository()) == []
+    workflow.write_text(
+        workflow.read_text(encoding="utf-8").replace("persist-credentials: false", "persist-credentials: true"),
+        encoding="utf-8",
+    )
+    assert "checkout-credentials" in {
+        finding.code for finding in actions._syntax_findings(tmp_path, repository())
+    }
+
+
+@pytest.mark.parametrize("drift", [None, "direct", "transitive"])
+def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
+    tmp_path: Path, approved_catalog: None, monkeypatch: pytest.MonkeyPatch, drift: str | None
+) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    original = _checkout_workflow("c" * 40).replace(
+        "actions/checkout@" + "c" * 40, f"'actions/checkout@{'c' * 40}' # v4.2.0"
+    )
+    workflow = write_workflow(root, original)
+    composite = root / "action.yml"
+    composite.write_text(
+        "name: composite\nruns:\n  using: composite\n  steps:\n"
+        "    - uses: actions/setup-python/path@v5\n"
+        "    - uses: docker://example/image\n"
+        "    - uses: ./local\n"
+        "    - run: |\n        uses: actions/setup-python@v5\n"
+        "      shell: sh\n",
+        encoding="utf-8",
+    )
+    run_git(["init"], cwd=root)
+    run_git(["add", "."], cwd=root)
+    run_git(["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+             "commit", "-m", "fixture"], cwd=root)
+    scratch = tmp_path / "scratch"
+    monkeypatch.setenv("TMPDIR", str(scratch))
+    binary = tmp_path / "bin"
+    binary.mkdir()
+    gh = binary / "gh"
+    generated_lock = _checkout_lock("c" * 40 if drift == "direct" else "a" * 40)
+    if drift == "transitive":
+        generated_lock += (
+            "        uses: ['actions/setup-python@v5.6.0']\n"
+            "    'actions/setup-python@v5.6.0':\n"
+            "        ref: 'v5.6.0'\n"
+            f"        commit: 'sha1-{'c' * 40}'\n"
+            "        owner_id: 44036562\n        repo_id: 1\n"
+        )
+    gh.write_text(
+        "#!/bin/sh\nset -eu\n"
+        "if [ \"$*\" = 'auth token' ]; then printf '%s\\n' fixture-token; exit; fi\n"
+        "[ \"$GH_TOKEN\" = fixture-token ]\n"
+        "[ \"$*\" = 'actions-lock --no-narrow --no-interactive --ignore-local-actions .github/workflows/ci.yaml' ]\n"
+        "[ \"$PWD\" != \"$FIXTURE_ROOT\" ]\n"
+        "[ \"$GH_ACTIONS_LOCK_REPO_ROOT\" = \"$PWD\" ]\n"
+        "cat > .github/workflows/actions.lock <<'LOCK'\n"
+        + generated_lock
+        + "LOCK\n",
+        encoding="utf-8",
+    )
+    gh.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{binary}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("FIXTURE_ROOT", str(root))
+
+    if drift is None:
+        plan = actions._general_actions_fix(root, repository())
+
+        assert plan == {
+            ".github/workflows/ci.yaml": original.replace(
+                f"'actions/checkout@{'c' * 40}' # v4.2.0", "'actions/checkout@v4.4.0'"
+            ),
+            ".github/workflows/actions.lock": generated_lock,
+            "action.yml": composite.read_text(encoding="utf-8").replace(
+                "actions/setup-python/path@v5", "actions/setup-python/path@" + "b" * 40
+            ),
+        }
+    else:
+        with pytest.raises(GitError, match="expected approved SHA"):
+            actions._general_actions_fix(root, repository())
+
+    assert run_git(["status", "--porcelain"], cwd=root).stdout == ""
+    assert list(scratch.iterdir()) == []
+    assert workflow.read_text(encoding="utf-8") == original
+    assert not (workflow.parent / "actions.lock").exists()
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("", "        with:\n          toolchain: nightly\n"),
+        ("        with:\n          components: clippy\n",
+         "        with:\n          toolchain: nightly\n          components: clippy\n"),
+        ("        with: {components: clippy}\n",
+         "        with: {toolchain: nightly, components: clippy}\n"),
+        ("        with: {toolchain: stable}\n", "        with: {toolchain: stable}\n"),
+    ],
+)
+def test_rewrite_preserves_rust_toolchain_selection(tmp_path: Path, before: str, after: str) -> None:
+    workflow = write_workflow(
+        tmp_path, _checkout_workflow("nightly", action="dtolnay/rust-toolchain").split("        with:")[0] + before
+    )
+    pins = {"dtolnay/rust-toolchain": actions.Pin("v1", "v1", "a" * 40)}
+
+    assert actions._rewrite_action_uses(workflow, True, pins)
+    assert workflow.read_text(encoding="utf-8").endswith(
+        f"      - uses: dtolnay/rust-toolchain@v1\n{after}"
+    )
 
 
 def test_pin_refresh_selects_latest_major_channel(
@@ -991,6 +729,6 @@ def test_gha_syntax_validates_owned_fork_workflows(tmp_path: Path, monkeypatch: 
         validated.extend(files)
         return []
 
-    monkeypatch.setattr(actions, "_pinact_lint_findings", lint)
+    monkeypatch.setattr(actions, "_workflow_lint_findings", lint)
     assert actions._syntax_findings(tmp_path, repository(("tool", "fork"))) == []
     assert validated == [owned]
