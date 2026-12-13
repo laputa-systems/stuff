@@ -249,15 +249,20 @@ their edits.
 For each direct remote `uses:` reference, repomod checks approval against
 `fleet/policy/actions.toml`. An inline SHA passes if it equals the approved SHA. A tag
 in a workflow step passes if the workflow lists it in `.github/workflows/actions.lock`
-and the dependency resolves to the approved SHA. Missing approval requires catalog review.
+and the dependency resolves to the approved SHA, provided the catalog version is a full
+release tag distinct from its channel. Actions with moving catalog versions require an
+approved inline SHA. Missing approval requires catalog review.
 Local paths and Docker references are outside the catalog check.
 
-Repomod fixers that write action pins use the catalog version for workflow steps,
-preserve action subpaths, and remove old inline version annotations. Composite steps and
-remote reusable workflow calls use the approved inline SHA. The fixers share an authenticated
+Repomod fixers use the catalog release tag for eligible workflow steps, preserve action
+subpaths, and remove old inline version annotations when moving a pin into the lockfile.
+Workflow steps with moving catalog versions, composite steps, and remote reusable workflow
+calls use the approved inline SHA. The fixers share an authenticated
 `gh actions-lock` step in a detached scratch worktree under `.work/tmp` or the configured
-`TMPDIR`. Lock generation rejects a catalog dependency that resolves to a different commit
-and refuses to move an existing dependency without catalog approval. Repomod validates the
+`TMPDIR`. Lock generation verifies the direct dependencies listed under `workflows:`
+against the catalog and refuses to move an existing direct dependency without approval.
+The lockfile records transitive dependencies at the refs selected by their parent actions.
+Existing lock coverage for workflows outside the fix is preserved. Repomod validates the
 resulting workflow and lockfile changes as a file plan before committing them. Lint runs
 offline and lockfile generation uses GitHub.
 
@@ -312,7 +317,8 @@ at runtime are outside the static check. Findings are warnings.
 pytest-xdist `-n`, because a serial run does not install the runner's socket network guard. A serial
 `PYTEST_ADDOPTS` or `tool.pytest.ini_options.addopts` is reported the same way. The rule reads
 workflow `run` steps with their `working-directory` and `PYTEST_ADDOPTS`, the root Makefile `test`
-and `test-ci` recipes with their literal prerequisites, and shell scripts those commands invoke.
+and `test-ci` recipes with their literal prerequisites, and shell scripts those commands invoke
+through checkout-relative paths that resolve inside the worktree.
 The producer's own repository is skipped. Dynamic working directories and environment, Make
 includes or `eval`, invalid `pyproject.toml`, and unreadable scripts are operational findings.
 Commands hidden in container images, tox or nox, shell functions and variables, and reusable

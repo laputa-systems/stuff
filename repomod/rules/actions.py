@@ -35,6 +35,12 @@ _RUST_CHANNEL_REFS = frozenset({"stable", "beta", "nightly"})
 _SHA = re.compile(r"[0-9a-f]{40}\Z", re.IGNORECASE)
 _VERSION = re.compile(r"v([0-9]+)(?:\.([0-9]+))?(?:\.([0-9]+))?\Z")
 _VERSION_CHANNEL = re.compile(r"v([0-9]+)\Z")
+_FULL_RELEASE_TAG = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+\Z")
+
+
+class LockPolicy(StrEnum):
+    RELEASE_TAG = "release-tag"
+    INLINE_SHA = "inline-sha"
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,8 +49,15 @@ class Pin:
     version: str
     sha: str
 
+    @property
+    def lock_policy(self) -> LockPolicy:
+        if self.version != self.channel and _FULL_RELEASE_TAG.fullmatch(self.version):
+            return LockPolicy.RELEASE_TAG
+        return LockPolicy.INLINE_SHA
+
     def action_ref(self, name: str, *, lockable: bool) -> str:
-        return f"{name}@{self.version if lockable else self.sha}"
+        ref = self.version if lockable and self.lock_policy is LockPolicy.RELEASE_TAG else self.sha
+        return f"{name}@{ref}"
 
 
 def actions_file() -> Path:
@@ -385,6 +398,10 @@ class ActionLock:
     commits: dict[str, str]
     workflows: dict[str, frozenset[str]]
 
+    @property
+    def direct_keys(self) -> frozenset[str]:
+        return frozenset(key for keys in self.workflows.values() for key in keys)
+
 
 def _read_action_lock(root: Path) -> ActionLock:
     path = root / _LOCK
@@ -437,7 +454,7 @@ def _approval_issue(
         return ApprovalFinding.UNKNOWN_ACTION, f"no approved pin for {use.action}"
     if _SHA.fullmatch(use.ref):
         commit = use.ref.lower()
-    elif not use.lockable:
+    elif not use.lockable or pin.lock_policy is LockPolicy.INLINE_SHA:
         return ApprovalFinding.MISSING_LOCK_PIN, f"{use.spec} requires an inline SHA"
     elif use.lock_key not in lock.workflows.get(relative, ()):
         return ApprovalFinding.MISSING_LOCK_PIN, f"{use.spec} has no lock pin for this workflow"
@@ -512,7 +529,8 @@ def rewrite_action_uses(
         pin = pins.get(reference.action)
         if pin is None or not use.rewritable:
             continue
-        lock_needed |= reference.lockable
+        use_lock = reference.lockable and pin.lock_policy is LockPolicy.RELEASE_TAG
+        lock_needed |= use_lock
         pinned = reference.pinned(pin)
         if pinned == reference.spec:
             continue
@@ -525,7 +543,7 @@ def rewrite_action_uses(
         end = use.node.end_mark.index
         quote = use.node.style or ""
         replacement = f"{quote}{pinned}{quote}"
-        if reference.lockable and _SHA.fullmatch(reference.ref):
+        if use_lock and _SHA.fullmatch(reference.ref):
             version_comment = _VERSION_COMMENT.match(source, end)
             if version_comment is not None:
                 end = version_comment.end()
@@ -570,8 +588,8 @@ def _generate_action_lock(root: Path, workflows: list[str], pins: dict[str, Pin]
     previous = _read_action_lock(root)
     options = ["--no-narrow", "--no-interactive", "--ignore-local-actions"]
     if any(
-        (pin := pins.get(key.partition("@")[0].lower())) is not None and commit != pin.sha
-        for key, commit in previous.commits.items()
+        (pin := pins.get(key.partition("@")[0].lower())) is not None and previous.commits[key] != pin.sha
+        for key in previous.direct_keys
     ):
         options.append("--accept-moved")
     try:
@@ -592,7 +610,8 @@ def _generate_action_lock(root: Path, workflows: list[str], pins: dict[str, Pin]
     if result.returncode:
         raise GitError(f"gh actions-lock failed with exit status {result.returncode}")
     lock = _read_action_lock(root)
-    for key, commit in sorted(lock.commits.items()):
+    for key in sorted(lock.direct_keys):
+        commit = lock.commits[key]
         pin = pins.get(key.partition("@")[0].lower())
         if pin is not None and commit != pin.sha:
             raise GitError(f"{_LOCK}: {key} resolved to {commit}, expected approved SHA {pin.sha}")
@@ -717,7 +736,7 @@ def _general_actions_fix(root: Path, repository: Repository) -> dict[str, str]:
     targets = {path.relative_to(root).as_posix() for path in files}
 
     def prepare(scratch: Path) -> None:
-        _read_action_lock(scratch)
+        previous = _read_action_lock(scratch)
         workflows = []
         for relative in sorted(targets):
             path = scratch / relative
@@ -728,7 +747,7 @@ def _general_actions_fix(root: Path, repository: Repository) -> dict[str, str]:
                 raise GitError(f"cannot rewrite {relative}: {error}") from error
             if rewritten != source:
                 atomic_write(path, rewritten)
-            if lock_needed:
+            if lock_needed or (rewritten != source and relative in previous.workflows):
                 workflows.append(relative)
         if workflows:
             _generate_action_lock(scratch, workflows, pins)

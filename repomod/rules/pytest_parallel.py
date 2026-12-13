@@ -192,10 +192,10 @@ def _script_path(tokens: list[str], directory: str, root: Path) -> Path | None:
     if candidate is None or _DYNAMIC.search(candidate) or candidate.startswith("/"):
         return None
     relative = posixpath.normpath(posixpath.join(directory, candidate))
-    if relative == ".." or relative.startswith("../"):
+    if relative == ".." or relative.startswith(("../", "/")):
         return None
     path = root / relative
-    if path.is_symlink() or not path.is_file():
+    if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(root.resolve()):
         return None
     return path
 
