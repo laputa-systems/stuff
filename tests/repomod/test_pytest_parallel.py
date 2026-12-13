@@ -136,6 +136,22 @@ def test_a_test_script_is_followed(tmp_path: Path) -> None:
     assert [(finding.file, finding.severity) for finding in findings] == [("scripts/test.sh", "warning")]
 
 
+@pytest.mark.parametrize("symlink", [False, True])
+def test_workflow_cannot_scan_a_script_outside_the_checkout(tmp_path: Path, symlink: bool) -> None:
+    root = tmp_path / "checkout"
+    root.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "test.sh").write_text("uv run pytest --serial\n", encoding="utf-8")
+    directory = outside.as_posix()
+    if symlink:
+        directory = "linked"
+        (root / directory).symlink_to(outside, target_is_directory=True)
+    _workflow(root, f"      - run: ./test.sh\n        working-directory: {directory}\n")
+
+    assert _findings(root) == []
+
+
 def test_a_subproject_uses_its_own_pyproject(tmp_path: Path) -> None:
     _pyproject(tmp_path)
     _makefile(tmp_path, "\tcd py && uv run pytest")

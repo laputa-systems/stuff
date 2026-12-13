@@ -206,7 +206,7 @@ def test_gha_syntax_with_real_workflow_lint(
     }
 
 
-@pytest.mark.parametrize("drift", [None, "direct", "transitive"])
+@pytest.mark.parametrize("drift", [None, "direct", "transitive", "unrelated-coverage"])
 def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
     tmp_path: Path, approved_catalog: None, monkeypatch: pytest.MonkeyPatch, drift: str | None
 ) -> None:
@@ -228,24 +228,33 @@ def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
         "      shell: sh\n",
         encoding="utf-8",
     )
-    run_git(["init"], cwd=root)
-    run_git(["add", "."], cwd=root)
-    run_git(["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
-             "commit", "-m", "fixture"], cwd=root)
     scratch = tmp_path / "scratch"
     monkeypatch.setenv("TMPDIR", str(scratch))
     binary = tmp_path / "bin"
     binary.mkdir()
     gh = binary / "gh"
+    lockfile = workflow.parent / "actions.lock"
+    previous_lock = None
     generated_lock = _checkout_lock("c" * 40 if drift == "direct" else "a" * 40)
     if drift == "transitive":
+        sha = "c" * 40
+        key = f"actions/setup-python@{sha}"
         generated_lock += (
-            "        uses: ['actions/setup-python@v5.6.0']\n"
-            "    'actions/setup-python@v5.6.0':\n"
-            "        ref: 'v5.6.0'\n"
-            f"        commit: 'sha1-{'c' * 40}'\n"
+            f"        uses: ['{key}']\n"
+            f"    '{key}':\n"
+            f"        ref: '{sha}'\n"
+            f"        commit: 'sha1-{sha}'\n"
             "        owner_id: 44036562\n        repo_id: 1\n"
         )
+        previous_lock = generated_lock
+    elif drift == "unrelated-coverage":
+        previous_lock = _checkout_lock("a" * 40, workflow="untouched.yml")
+    if previous_lock is not None:
+        lockfile.write_text(previous_lock, encoding="utf-8")
+    run_git(["init"], cwd=root)
+    run_git(["add", "."], cwd=root)
+    run_git(["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+             "commit", "-m", "fixture"], cwd=root)
     gh.write_text(
         "#!/bin/sh\nset -eu\n"
         "if [ \"$*\" = 'auth token' ]; then printf '%s\\n' fixture-token; exit; fi\n"
@@ -262,7 +271,7 @@ def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
     monkeypatch.setenv("PATH", f"{binary}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.setenv("FIXTURE_ROOT", str(root))
 
-    if drift is None:
+    if drift in (None, "transitive"):
         plan = actions._general_actions_fix(root, repository())
 
         assert plan == {
@@ -271,19 +280,20 @@ def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
             ).replace(
                 reusable, "actions/setup-python/.github/workflows/ci.yml@" + "b" * 40
             ),
-            ".github/workflows/actions.lock": generated_lock,
             "action.yml": composite.read_text(encoding="utf-8").replace(
                 "actions/setup-python/path@v5", "actions/setup-python/path@" + "b" * 40
             ),
+            **({actions.ACTION_LOCK_PATH: generated_lock} if previous_lock is None else {}),
         }
     else:
-        with pytest.raises(GitError, match="expected approved SHA"):
+        message = "expected approved SHA" if drift == "direct" else "changed lock coverage for"
+        with pytest.raises(GitError, match=message):
             actions._general_actions_fix(root, repository())
 
     assert run_git(["status", "--porcelain"], cwd=root).stdout == ""
     assert list(scratch.iterdir()) == []
     assert workflow.read_text(encoding="utf-8") == original
-    assert not (workflow.parent / "actions.lock").exists()
+    assert (lockfile.read_text(encoding="utf-8") if lockfile.exists() else None) == previous_lock
 
 
 @pytest.mark.usefixtures("offline_action_lock", "git_environment")
@@ -338,10 +348,42 @@ def test_rewrite_preserves_rust_toolchain_selection(tmp_path: Path, before: str,
     pins = {"dtolnay/rust-toolchain": actions.Pin("v1", "v1", "a" * 40)}
 
     rewritten, lock_needed = actions.rewrite_action_uses(workflow.read_text(encoding="utf-8"), True, pins)
-    assert lock_needed
+    assert not lock_needed
     assert rewritten.endswith(
-        f"      - uses: dtolnay/rust-toolchain@v1\n{after}"
+        f"      - uses: dtolnay/rust-toolchain@{'a' * 40}\n{after}"
     )
+
+
+@pytest.mark.parametrize("version", ["v1", "v1.2"])
+def test_moving_catalog_tags_require_inline_shas_even_in_a_matching_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str,
+) -> None:
+    action = "dtolnay/rust-toolchain"
+    sha = "a" * 40
+    catalog = tmp_path / "actions.toml"
+    catalog.write_text(
+        f'[actions."{action}"]\nchannel = "v1"\nversion = "{version}"\nsha = "{sha}"\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(actions, "actions_file", lambda: catalog)
+    workflow = write_workflow(tmp_path, _checkout_workflow(version, action=action))
+    (workflow.parent / "actions.lock").write_text(
+        _checkout_lock(sha).replace("actions/checkout", action).replace("v4.4.0", version),
+        encoding="utf-8",
+    )
+    pins = actions.load_pins()
+    pin = pins[action]
+    assert pin.lock_policy is actions.LockPolicy.INLINE_SHA
+    assert actions.workflow_action(action, pin) == f"{action}@{sha}"
+    [finding] = actions._approval_findings(tmp_path, repository(), [workflow])
+    assert finding.fixable
+    assert finding.message == f"{action}@{version} requires an inline SHA"
+
+    rewritten, lock_needed = actions.rewrite_action_uses(workflow.read_text(encoding="utf-8"), True, pins)
+    assert not lock_needed
+    assert rewritten == _checkout_workflow(sha, action=action)
+    workflow.write_text(rewritten, encoding="utf-8")
+    assert actions._approval_findings(tmp_path, repository(), [workflow]) == []
 
 
 def test_pin_refresh_selects_latest_major_channel(
