@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tomllib
 import uuid
+from collections import defaultdict
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
@@ -26,6 +27,7 @@ from repomod.types import Finding, Repository, Rule, TagPredicate, operational, 
 from repomod.workflow_policy import FORK_CI_WORKFLOW_NAMES
 
 _WORKFLOWS = Path(".github/workflows")
+_LOCAL_ACTIONS = Path(".github/actions")
 _LOCK = _WORKFLOWS / "actions.lock"
 ACTION_LOCK_PATH = _LOCK.as_posix()
 _RULE = "gha-syntax"
@@ -292,6 +294,7 @@ class ApprovalFinding(StrEnum):
     UNKNOWN_ACTION = "unknown-action"
     MISSING_LOCK_PIN = "missing-lock-pin"
     MISMATCHED_PIN = "mismatched-pin"
+    UNMIGRATED_LOCAL_ACTION = "unmigrated-local-action"
 
 
 @dataclass(frozen=True, slots=True)
@@ -321,7 +324,7 @@ def workflow_action(name: str, pin: Pin) -> str:
 
 
 def parse_action_ref(value: object, *, lockable: bool) -> ActionRef | None:
-    if isinstance(value, str) and "${{" not in value and not value.startswith(("./", "docker://")):
+    if isinstance(value, str) and "${{" not in value and not value.startswith(("./", "$/", "docker://")):
         match = _REMOTE_USE.fullmatch(value)
         if match is not None:
             return ActionRef(match[1], match[2], lockable)
@@ -329,18 +332,10 @@ def parse_action_ref(value: object, *, lockable: bool) -> ActionRef | None:
 
 
 @dataclass(frozen=True, slots=True)
-class ActionUse:
-    reference: ActionRef
+class UsesScalar:
     mapping: MappingNode
     key: ScalarNode
     node: ScalarNode
-
-    @property
-    def needs_toolchain_input(self) -> bool:
-        return (
-            self.reference.name.lower() == "dtolnay/rust-toolchain"
-            and self.reference.ref in _RUST_CHANNEL_REFS
-        )
 
     @property
     def rewritable(self) -> bool:
@@ -350,6 +345,27 @@ class ActionUse:
             and self.node.style in (None, "'", '"')
             and self.key.end_mark.index < self.node.start_mark.index
             and self.node.start_mark.line == self.node.end_mark.line
+        )
+
+    @property
+    def local_directory(self) -> Path | None:
+        value = self.node.value
+        if value.startswith(("./", "$/")) and "${{" not in value:
+            path = value[2:]
+            if not any(part in {"", ".", ".."} for part in path.split("/")):
+                return Path(path)
+        return None
+
+
+@dataclass(frozen=True, slots=True)
+class ActionUse(UsesScalar):
+    reference: ActionRef
+
+    @property
+    def needs_toolchain_input(self) -> bool:
+        return (
+            self.reference.name.lower() == "dtolnay/rust-toolchain"
+            and self.reference.ref in _RUST_CHANNEL_REFS
         )
 
 
@@ -380,7 +396,7 @@ def _invocations(document: object, workflow: bool) -> Iterator[tuple[object, boo
                 yield step, False
 
 
-def action_uses(source: str, workflow: bool) -> Iterator[ActionUse]:
+def _uses_scalars(source: str, workflow: bool) -> Iterator[tuple[UsesScalar, bool]]:
     for document in YAML().compose_all(source):
         for mapping, lockable in _invocations(document, workflow):
             if not isinstance(mapping, MappingNode):
@@ -388,9 +404,85 @@ def action_uses(source: str, workflow: bool) -> Iterator[ActionUse]:
             for key, node in mapping.value:
                 if not (isinstance(key, ScalarNode) and key.value == "uses" and isinstance(node, ScalarNode)):
                     continue
-                reference = parse_action_ref(node.value, lockable=lockable)
-                if reference is not None:
-                    yield ActionUse(reference, mapping, key, node)
+                yield UsesScalar(mapping, key, node), lockable
+
+
+def action_uses(source: str, workflow: bool) -> Iterator[ActionUse]:
+    for use, lockable in _uses_scalars(source, workflow):
+        reference = parse_action_ref(use.node.value, lockable=lockable)
+        if reference is not None:
+            yield ActionUse(use.mapping, use.key, use.node, reference)
+
+
+@dataclass(frozen=True, slots=True)
+class LocalActions:
+    uses: dict[Path, list[UsesScalar]]
+    metadata: dict[Path, Path]
+    callers: dict[Path, set[Path]]
+    remote_dependencies: set[Path]
+
+    @classmethod
+    def read(cls, sources: dict[Path, str]) -> LocalActions:
+        metadata: dict[Path, Path] = {}
+        for path in sources:
+            if not _workflow_path(path) and (path.parent not in metadata or path.name == "action.yml"):
+                metadata[path.parent] = path
+        action_files = set(metadata.values())
+        uses: dict[Path, list[UsesScalar]] = defaultdict(list)
+        callers: dict[Path, set[Path]] = defaultdict(set)
+        remote_dependencies: set[Path] = set()
+        for path, source in sources.items():
+            for use, lockable in _uses_scalars(source, _workflow_path(path)):
+                directory = use.local_directory
+                if directory is not None:
+                    uses[path].append(use)
+                    if (target := metadata.get(directory)) is not None:
+                        callers[target].add(path)
+                elif path in action_files and parse_action_ref(use.node.value, lockable=lockable) is not None:
+                    remote_dependencies.add(path)
+        return cls(uses, metadata, callers, remote_dependencies)
+
+    def affected_files(self, changed: set[Path]) -> set[Path]:
+        affected = set(changed)
+        pending = list(changed)
+        while pending:
+            for caller in self.callers.get(pending.pop(), ()):
+                if caller not in affected:
+                    affected.add(caller)
+                    pending.append(caller)
+        return affected
+
+    def migrations(self) -> Iterator[tuple[Path, UsesScalar]]:
+        lockable_actions = self.affected_files(self.remote_dependencies)
+        for path, uses in self.uses.items():
+            for use in uses:
+                directory = use.local_directory
+                if (
+                    directory is not None
+                    and self.metadata.get(directory) in lockable_actions
+                    and use.node.value.startswith("./")
+                ):
+                    yield path, use
+
+
+def _can_migrate_local_use(path: Path, use: UsesScalar) -> bool:
+    return use.rewritable and (_workflow_path(path) or path.is_relative_to(_LOCAL_ACTIONS))
+
+
+def _rewrite_local_uses(source: str, uses: list[UsesScalar]) -> str:
+    edits = {}
+    for use in uses:
+        start, end = use.node.start_mark.index, use.node.end_mark.index
+        quote = use.node.style or ""
+        raw = source[start:end]
+        if raw.startswith(f"{quote}./"):
+            replacement = f"{quote}$/{raw[len(quote) + 2:]}"
+        else:
+            replacement = json.dumps(f"$/{use.node.value[2:]}", ensure_ascii=False)
+        edits[start] = end, replacement
+    for start, (end, replacement) in sorted(edits.items(), reverse=True):
+        source = source[:start] + replacement + source[end:]
+    return source
 
 
 @dataclass(frozen=True, slots=True)
@@ -493,15 +585,18 @@ def _approval_findings(
     except ValueError as error:
         return [operational(repository, _RULE, None, str(error))]
     findings = []
+    sources = {}
     for path in files:
         relative = path.relative_to(root)
         try:
-            uses = list(action_uses(path.read_text(encoding="utf-8"), _workflow_path(relative)))
+            source = path.read_text(encoding="utf-8")
+            uses = list(action_uses(source, _workflow_path(relative)))
         except YAMLError:
             continue
         except (OSError, UnicodeError) as error:
             findings.append(operational(repository, _RULE, str(relative), str(error)))
             continue
+        sources[relative] = source
         for use in uses:
             issue = pins.issue(use.reference, relative.as_posix())
             if issue is not None:
@@ -514,6 +609,18 @@ def _approval_findings(
                         fixable=kind != ApprovalFinding.UNKNOWN_ACTION and use.rewritable,
                     )
                 )
+    if (root / _LOCK).is_file():
+        for path, use in LocalActions.read(sources).migrations():
+            value = use.node.value
+            findings.append(
+                violation(
+                    repository, _RULE, path.as_posix(),
+                    f"{value} uses remote actions. Migrate to $/{value[2:]} for lockfile coverage.",
+                    code=ApprovalFinding.UNMIGRATED_LOCAL_ACTION.value,
+                    line=use.node.start_mark.line + 1, column=use.node.start_mark.column + 1,
+                    fixable=_can_migrate_local_use(path, use),
+                )
+            )
     return findings
 
 
@@ -581,12 +688,15 @@ def _toolchain_input_insertion(source: str, use: ActionUse) -> tuple[int, str] |
     return index, f"{prefix}{' ' * column}with:{newline}{' ' * (column + 2)}toolchain: {ref}{newline}"
 
 
-def _generate_action_lock(root: Path, workflows: list[str], pins: dict[str, Pin]) -> ActionLock:
+def _generate_action_lock(
+    root: Path, workflows: list[str], pins: dict[str, Pin], *, migrate_local_actions: bool = False
+) -> ActionLock:
     gh = shutil.which("gh")
     if gh is None:
         raise GitError("gh with actions-lock support is required to fix GitHub Actions workflows")
     previous = _read_action_lock(root)
-    options = ["--no-narrow", "--no-interactive", "--ignore-local-actions"]
+    local_actions = "--migrate-local-actions" if migrate_local_actions else "--ignore-local-actions"
+    options = ["--no-narrow", "--no-interactive", local_actions]
     if any(
         (pin := pins.get(key.partition("@")[0].lower())) is not None and previous.commits[key] != pin.sha
         for key in previous.direct_keys
@@ -737,20 +847,47 @@ def _general_actions_fix(root: Path, repository: Repository) -> dict[str, str]:
 
     def prepare(scratch: Path) -> None:
         previous = _read_action_lock(scratch)
-        workflows = []
+        workflows: set[Path] = set()
+        changed_actions: set[Path] = set()
+        sources: dict[Path, str] = {}
         for relative in sorted(targets):
+            relative_path = Path(relative)
+            workflow = _workflow_path(relative_path)
             path = scratch / relative
             source = path.read_bytes().decode("utf-8")
             try:
-                rewritten, lock_needed = rewrite_action_uses(source, _workflow_path(Path(relative)), pins)
+                rewritten, lock_needed = rewrite_action_uses(source, workflow, pins)
             except YAMLError as error:
                 raise GitError(f"cannot rewrite {relative}: {error}") from error
             if rewritten != source:
                 atomic_write(path, rewritten)
+                if not workflow:
+                    changed_actions.add(relative_path)
             if lock_needed or (rewritten != source and relative in previous.workflows):
-                workflows.append(relative)
+                workflows.add(relative_path)
+            sources[relative_path] = rewritten
+        if workflows or (scratch / _LOCK).is_file():
+            local = LocalActions.read(sources)
+            workflows.update(
+                path for path, use in local.migrations() if _workflow_path(path) and use.rewritable
+            )
+            for path, uses in local.uses.items():
+                if not path.is_relative_to(_LOCAL_ACTIONS):
+                    continue
+                nested = [
+                    use for use in uses if use.node.value.startswith("./") and use.rewritable
+                ]
+                if nested:
+                    atomic_write(scratch / path, _rewrite_local_uses(sources[path], nested))
+                    changed_actions.add(path)
+            affected = local.affected_files(changed_actions)
+            if not (scratch / _LOCK).is_file():
+                affected.update(local.affected_files(local.remote_dependencies))
+            workflows.update(path for path in affected if _workflow_path(path))
         if workflows:
-            _generate_action_lock(scratch, workflows, pins)
+            _generate_action_lock(
+                scratch, sorted(path.as_posix() for path in workflows), pins, migrate_local_actions=True,
+            )
         remaining = [
             finding for finding in _approval_findings(scratch, repository, [scratch / path for path in targets])
             if finding.fixable or finding.kind == "operational"

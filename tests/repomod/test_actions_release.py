@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from action_lock_fakes import write_action_lock
 from github_fakes import UseGitHub
 
 from repomod import github
@@ -139,6 +140,111 @@ def _checkout_lock(commit: str, *, workflow: str = "ci.yaml") -> str:
     )
 
 
+def _write_local_action(root: Path, relative: str, step: str) -> Path:
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"name: Local\nruns:\n  using: composite\n  steps:\n    - {step}\n", encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize(("locked", "remote"), [(True, True), (True, False), (False, True)])
+def test_gha_local_actions_require_migration_only_for_locked_remote_dependencies(
+    tmp_path: Path, approved_catalog: None, monkeypatch: pytest.MonkeyPatch, locked: bool, remote: bool,
+) -> None:
+    monkeypatch.setattr(actions, "_workflow_lint_findings", lambda *args, **kwargs: [])
+    workflow = _checkout_workflow("a" * 40) + "      - uses: ./.github/actions/outer\n"
+    path = write_workflow(tmp_path, workflow)
+    outer = ".github/actions/outer/action.yml"
+    _write_local_action(tmp_path, outer, 'uses: "./.github/actions/inner"')
+    inner = ".github/actions/inner/action.yaml"
+    step = f"uses: actions/setup-python@{'b' * 40}" if remote else "run: echo local\n      shell: sh"
+    member = _write_local_action(tmp_path, inner, step)
+    if locked:
+        write_action_lock(tmp_path, {})
+
+    findings = actions.action_rules()[0].check(tmp_path, repository())
+
+    if locked and remote:
+        assert {(item.file, item.code, item.fixable) for item in findings} == {
+            (path.relative_to(tmp_path).as_posix(), "unmigrated-local-action", True),
+            (outer, "unmigrated-local-action", True),
+        }
+        assert all("Migrate to $/.github/actions/" in item.message for item in findings)
+        member.write_text(member.read_text(encoding="utf-8").replace("b" * 40, "c" * 40), encoding="utf-8")
+        assert any(
+            item.file == inner and item.code == "mismatched-pin"
+            for item in actions.action_rules()[0].check(tmp_path, repository())
+        )
+    else:
+        assert findings == []
+
+
+@pytest.mark.usefixtures("git_environment")
+@pytest.mark.parametrize("prefix", ["./", "$/"])
+def test_gha_fixer_migrates_workflow_and_nested_local_action_in_one_plan(
+    tmp_path: Path, approved_catalog: None, monkeypatch: pytest.MonkeyPatch, prefix: str,
+) -> None:
+    root = tmp_path / "repo"
+    workflow = write_workflow(
+        root, _checkout_workflow("a" * 40) + f"      - uses: {prefix}.github/actions/outer\n",
+    )
+    relative = workflow.relative_to(root).as_posix()
+    outer = ".github/actions/outer/action.yml"
+    _write_local_action(root, outer, 'uses: "./.github/actions/inner" # nested')
+    _write_local_action(root, ".github/actions/inner/action.yaml", "uses: actions/setup-python@v5")
+    write_action_lock(root, {})
+    run_git(["init"], cwd=root)
+    run_git(["add", "."], cwd=root)
+    run_git(["commit", "-m", "fixture"], cwd=root)
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "scratch"))
+    nested_sha = "b" * 40
+    nested_key = f"actions/setup-python@{nested_sha}"
+    migrated_workflow = workflow.read_text(encoding="utf-8").replace("./.github/actions/", "$/.github/actions/")
+
+    def generate(
+        scratch: Path, workflows: list[str], pins: dict[str, actions.Pin], *, migrate_local_actions: bool = False
+    ) -> actions.ActionLock:
+        assert workflows == [relative]
+        assert migrate_local_actions
+        assert 'uses: "$/.github/actions/inner" # nested' in (scratch / outer).read_text(encoding="utf-8")
+        assert f"uses: {nested_key}" in (scratch / ".github/actions/inner/action.yaml").read_text(encoding="utf-8")
+        (scratch / relative).write_text(migrated_workflow, encoding="utf-8")
+        write_action_lock(scratch, {relative: {nested_key: pins["actions/setup-python"].sha}})
+        return actions._read_action_lock(scratch)
+
+    validated = set()
+
+    def lint(
+        root: Path, _repository: Repository, files: list[Path], *,
+        profile: actions.LintProfile = actions.LintProfile.DEFAULT,
+    ) -> list[Finding]:
+        if profile is actions.LintProfile.CORRECTNESS:
+            validated.update(path.relative_to(root).as_posix() for path in files)
+        return []
+
+    monkeypatch.setattr(actions, "_generate_action_lock", generate)
+    monkeypatch.setattr(actions, "_workflow_lint_findings", lint)
+    commit, error = _fix_one_rule(root, repository(), actions.action_rules()[0])
+
+    assert error is None
+    assert commit is not None
+    assert workflow.read_text(encoding="utf-8") == migrated_workflow
+    assert validated == {relative, outer, ".github/actions/inner/action.yaml"}
+    assert actions._read_action_lock(root).workflows[relative] == {nested_key}
+    assert actions.action_rules()[0].check(root, repository()) == []
+
+
+def test_commit_relative_uses_are_excluded_from_remote_pin_rewrites() -> None:
+    value = "$/owner/action@local"
+    source = f"runs:\n  steps:\n    - uses: {value}\n"
+
+    assert actions.parse_action_ref(value, lockable=True) is None
+    assert list(actions.action_uses(source, workflow=False)) == []
+    assert actions.rewrite_action_uses(source, False, {"owner/action": actions.Pin("v1", "v1", "a" * 40)}) == (
+        source, False,
+    )
+
+
 @pytest.mark.parametrize(
     ("action", "ref", "lock", "expected"),
     [
@@ -206,7 +312,7 @@ def test_gha_syntax_with_real_workflow_lint(
     }
 
 
-@pytest.mark.parametrize("drift", [None, "direct", "transitive", "unrelated-coverage"])
+@pytest.mark.parametrize("drift", [None, "direct", "transitive", "unrelated-coverage", "undeclared-file"])
 def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
     tmp_path: Path, approved_catalog: None, monkeypatch: pytest.MonkeyPatch, drift: str | None
 ) -> None:
@@ -259,12 +365,13 @@ def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
         "#!/bin/sh\nset -eu\n"
         "if [ \"$*\" = 'auth token' ]; then printf '%s\\n' fixture-token; exit; fi\n"
         "[ \"$GH_TOKEN\" = fixture-token ]\n"
-        "[ \"$*\" = 'actions-lock --no-narrow --no-interactive --ignore-local-actions .github/workflows/ci.yaml' ]\n"
+        "[ \"$*\" = 'actions-lock --no-narrow --no-interactive --migrate-local-actions .github/workflows/ci.yaml' ]\n"
         "[ \"$PWD\" != \"$FIXTURE_ROOT\" ]\n"
         "[ \"$GH_ACTIONS_LOCK_REPO_ROOT\" = \"$PWD\" ]\n"
         "cat > .github/workflows/actions.lock <<'LOCK'\n"
         + generated_lock
-        + "LOCK\n",
+        + "LOCK\n"
+        + ("printf '%s\\n' surprise > undeclared.txt\n" if drift == "undeclared-file" else ""),
         encoding="utf-8",
     )
     gh.chmod(0o755)
@@ -286,7 +393,11 @@ def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
             **({actions.ACTION_LOCK_PATH: generated_lock} if previous_lock is None else {}),
         }
     else:
-        message = "expected approved SHA" if drift == "direct" else "changed lock coverage for"
+        message = {
+            "direct": "expected approved SHA",
+            "unrelated-coverage": "changed lock coverage for",
+            "undeclared-file": "changed an undeclared file",
+        }[drift]
         with pytest.raises(GitError, match=message):
             actions._general_actions_fix(root, repository())
 

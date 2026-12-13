@@ -242,11 +242,12 @@ tracked outputs stay manual findings.
 ## GitHub Actions lockfiles
 
 Keep usr's [lock-aware workflow-lint](https://github.com/joshuarli/usr/blob/5a2b3b29fec74461775a1846c5165cfb6439c694/tools/workflow-lint/README.md)
-on `PATH`. The `gha-syntax` rule runs `workflow-lint --profile=default --format=json` on
+on `PATH` with support for `$/` local references. The `gha-syntax` rule runs
+`workflow-lint --profile=default --format=json` on
 workflows and action metadata. Workflow fixers use the `correctness` profile to validate
 their edits.
 
-For each direct remote `uses:` reference, repomod checks approval against
+For each remote `uses:` reference in a workflow or composite action file, repomod checks approval against
 `fleet/policy/actions.toml`. An inline SHA passes if it equals the approved SHA. A tag
 in a workflow step passes if the workflow lists it in `.github/workflows/actions.lock`
 and the dependency resolves to the approved SHA, provided the catalog version is a full
@@ -254,16 +255,24 @@ release tag distinct from its channel. Actions with moving catalog versions requ
 approved inline SHA. Missing approval requires catalog review.
 Local paths and Docker references are outside the catalog check.
 
+In repositories with `.github/workflows/actions.lock`, `gha-syntax` flags `./` calls
+to local actions that invoke remote actions directly or through other local actions.
+Use `$/` to run the local action from the workflow's commit and include its remote
+dependencies in the lock. Local actions with no remote dependencies do not require migration.
+
 Repomod fixers use the catalog release tag for eligible workflow steps, preserve action
 subpaths, and remove old inline version annotations when moving a pin into the lockfile.
 Workflow steps with moving catalog versions, composite steps, and remote reusable workflow
 calls use the approved inline SHA. The fixers share an authenticated
 `gh actions-lock` step in a detached scratch worktree under `.work/tmp` or the configured
-`TMPDIR`. Lock generation verifies the direct dependencies listed under `workflows:`
-against the catalog and refuses to move an existing direct dependency without approval.
+`TMPDIR`. The `gha-syntax` fixer rewrites nested `./` calls in `.github/actions/`
+action metadata before passing `--migrate-local-actions` to update workflow references
+and regenerate the lock for affected workflows. Lock generation verifies the direct
+dependencies listed under `workflows:` against the catalog and refuses to move an
+existing direct dependency without approval.
 The lockfile records transitive dependencies at the refs selected by their parent actions.
 Existing lock coverage for workflows outside the fix is preserved. Repomod validates the
-resulting workflow and lockfile changes as a file plan before committing them. Lint runs
+resulting workflow, action metadata, and lockfile changes as a file plan before committing them. Lint runs
 offline and lockfile generation uses GitHub.
 
 `gha-lint-workflow` requires every repository to have `.github/workflows/lint.yml` (or

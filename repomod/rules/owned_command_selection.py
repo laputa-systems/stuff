@@ -34,6 +34,7 @@ _POLICY = "fleet/policy/owned-tools.toml"
 _BUILDLIB = "laputa-systems/buildlib"
 _LOCK = ".github/tools.lock.json"
 _SETUP = "laputa-systems/buildlib/setup"
+_LOCAL_SETUP = ("./setup", "$/setup")
 _TOOL_ALIASES = {
     "clang": "llvm",
     "ld.mold": "mold",
@@ -94,7 +95,7 @@ def _selection(step: dict[Any, Any], repository: Repository) -> tuple[str, str] 
     uses = step.get("uses")
     if not isinstance(uses, str) or "if" in step or step.get("continue-on-error", False) is not False:
         return None
-    local_buildlib = uses == "./setup" and str(repository.id) == _BUILDLIB
+    local_buildlib = uses in _LOCAL_SETUP and str(repository.id) == _BUILDLIB
     reference = parse_action_ref(uses, lockable=True)
     if not local_buildlib and (reference is None or reference.name.lower() != _SETUP):
         return None
@@ -113,7 +114,7 @@ def _installed_tools(
 ) -> dict[str, object]:
     selection = _selection(step, repository)
     if selection is None or (
-        step["uses"] != "./setup" and not pins.approves_step(step["uses"], _SETUP, path)
+        step["uses"] not in _LOCAL_SETUP and not pins.approves_step(step["uses"], _SETUP, path)
     ):
         return {}
     tools, filename = selection
@@ -282,7 +283,7 @@ def _plan_job(
         index for index, step in enumerate(steps)
         if isinstance(step, dict)
         and isinstance(uses := step.get("uses"), str)
-        and (uses.casefold().startswith(f"{_SETUP}@") or uses == "./setup")
+        and (uses.casefold().startswith(f"{_SETUP}@") or uses in _LOCAL_SETUP)
     ]
     if not setups:
         if not any(_checkout(step) for step in steps[:first]):

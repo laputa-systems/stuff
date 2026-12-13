@@ -242,9 +242,9 @@ def _uses_edge(
             )
         )
         return
-    if text.startswith(("./", "../")):
+    if text.startswith(("./", "$/", "../")):
         ref = _Ref(
-            text.removeprefix("./"),
+            text[2:] if text.startswith(("./", "$/")) else text,
             None,
             Ecosystem.LOCAL,
             SourceKind.VENDORED if vendored else SourceKind.PATH,
