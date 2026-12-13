@@ -433,6 +433,8 @@ def _source_present(root: Path, patterns: tuple[str, ...], suffixes: frozenset[s
                 continue
             if candidate.suffix.casefold() == ".go" and candidate.name.endswith("_test.go"):
                 continue
+            if candidate.name == "build.rs":
+                continue
             relative = candidate.relative_to(root)
             if any(part in _IGNORED_SOURCE_PARTS for part in relative.parts):
                 continue
@@ -477,6 +479,7 @@ def _rust_source_present(root: Path, *, nested_manifests: bool = True) -> bool:
         patterns = tuple(
             prefix + pattern
             for pattern in (
+                "*.rs",
                 "src/*.rs",
                 "src/*/*.rs",
                 "src/bin/*.rs",
@@ -588,7 +591,7 @@ def _language_sources_uncached(root: Path, *, nested_manifests: bool = True) -> 
         frozenset({".bash", ".sh"}),
     ):
         observed.add("shell")
-    if _source_present(root, ("*.xsh", "src/*.xsh", "src/*/*.xsh", "scripts/*.xsh", "bin/*.xsh"), frozenset({".xsh"})):
+    if _source_present(root, ("*.xsh", "*/*.xsh", "*/*/*.xsh", "*/*/*/*.xsh"), frozenset({".xsh"})):
         observed.add("xsh")
     return observed
 

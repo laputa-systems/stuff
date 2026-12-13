@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 211
+Next: 212
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -10,6 +10,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Cargo publish 403** (`PUT .../crates-io/gi/ml/gimli: HTTP 403: forbidden`): the owner authorized the write path on 2026-12-03. A retry no longer hit the 403. It conflicted on a stale local promoted-generation pointer instead, fixed in 175586bed1b. The mirror backlog (435 crates, 87 npm, 4 pypi as of 2026-11-14) is being published.
 - **Mirror pollution**: 2006-era packages remain on the mirror, unactioned.
 ## Tickets
+
+### STUF-211 · P4 · Keep language detection out of ignored build inputs
+
+- **Area:** Fleet rules
+- **Where:** `repomod/rules/languages.py` (`_source_present`, `_rust_manifests`)
+- **Problem:** Detection walks the working tree, including gitignored directories. git-build fetches upstream Git into an ignored `src/`, whose Cargo manifest makes the rule report Rust source and, since a managed manifest then exists, no shell source. The finding depends on whether a build has run in the checkout.
+- **Recommendation:** Read candidates from `git ls-files` (or skip paths `git check-ignore` reports) so only tracked files count. Add a test with an ignored nested Cargo manifest.
+- **Fix with:** repomod
+- **Effort:** S
 
 ### STUF-210 · P3 · Port the GitHub Actions policy rule and fixer to XSH
 
