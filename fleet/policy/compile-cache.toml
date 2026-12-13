@@ -123,20 +123,6 @@ reason = "test.yml is upstream hickory-dns's own workflow and this job runs on u
 reassess = "Reassess if the fork replaces upstream's workflows with its own, as asterinas did."
 
 [[exempt]]
-repository = "laputa-systems/voxl"
-file = ".github/workflows/ci.yml"
-job = "macos"
-reason = "ci.yml is upstream voxl's own workflow, and this job runs on macos-latest (macOS 26), where buildlib setup refuses to install kache; moving it to a fleet runner and adding cache steps would conflict with every upstream merge of the file."
-reassess = "Reassess if the fork replaces upstream's workflows with its own."
-
-[[exempt]]
-repository = "laputa-systems/voxl"
-file = ".github/workflows/ci.yml"
-job = "windows"
-reason = "ci.yml is upstream voxl's own workflow, and this job runs on windows-latest, which the buildlib kache actions do not support."
-reassess = "Reassess if buildlib gains Windows support for kache or the fork replaces upstream's workflows."
-
-[[exempt]]
 repository = "laputa-systems/asterinas"
 file = ".github/workflows/ci.yml"
 job = "firecracker"

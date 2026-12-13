@@ -555,6 +555,11 @@ fn write_interdependent_workspace(root: &Path) -> PathBuf {
             "stuff-interdependent-top",
             "stuff-interdependent-base = { version = \"0.1.0\", path = \"../stuff-interdependent-base\" }\n",
         ),
+        (
+            "stuff-interdependent-leaf",
+            "stuff-interdependent-base = { version = \"0.1.0\", path = \"../stuff-interdependent-base\" }\n\
+             stuff-interdependent-top = { version = \"0.1.0\", path = \"../stuff-interdependent-top\" }\n",
+        ),
     ] {
         let dir = root.join(name);
         fs::create_dir_all(dir.join("src")).expect("create crate source");
@@ -569,25 +574,28 @@ fn write_interdependent_workspace(root: &Path) -> PathBuf {
     }
     fs::write(
         root.join("Cargo.toml"),
-        "[workspace]\nmembers = [\"stuff-interdependent-base\", \"stuff-interdependent-top\"]\nresolver = \"2\"\n",
+        "[workspace]\nmembers = [\"stuff-interdependent-base\", \"stuff-interdependent-top\", \"stuff-interdependent-leaf\"]\nresolver = \"2\"\n",
     )
     .expect("write workspace manifest");
     root.join("Cargo.toml")
 }
 
-fn replace_crates_io_with_an_empty_mirror(work: &Path) {
-    let cargo_home = work.join("cache/cargo/cargo-home");
+fn write_empty_mirror_config(work: &Path, config_dir: &Path) {
     let mirror = work.join("empty-mirror");
     fs::create_dir_all(&mirror).expect("create empty mirror");
-    fs::create_dir_all(&cargo_home).expect("create cargo home");
+    fs::create_dir_all(config_dir).expect("create cargo config directory");
     fs::write(
-        cargo_home.join("config.toml"),
+        config_dir.join("config.toml"),
         format!(
             "[source.crates-io]\nreplace-with = \"empty-mirror\"\n\n[source.empty-mirror]\ndirectory = {}\n",
             json_string(&mirror.display().to_string())
         ),
     )
     .expect("write cargo config");
+}
+
+fn replace_crates_io_with_an_empty_mirror(work: &Path) {
+    write_empty_mirror_config(work, &work.join("cache/cargo/cargo-home"));
 }
 
 fn interdependent_request(manifest: &Path) -> Request {
@@ -602,6 +610,65 @@ fn interdependent_request(manifest: &Path) -> Request {
         }),
         options: Options::default(),
     }
+}
+
+fn dry_run_with_published_workspace_dependency(packages: &[&str], expected: &[&str]) {
+    let work = scratch_root();
+    let fake = FakeS3::start_verified();
+    let environment = environment(work.path(), &fake);
+    write_config(work.path());
+    let workspace = work.path().join("workspace");
+    let manifest = write_interdependent_workspace(&workspace);
+    write_empty_mirror_config(work.path(), &workspace.join(".cargo"));
+    let mut request = interdependent_request(&manifest);
+    let Request::Publish { request: PublishRequest::Cargo(cargo), .. } = &mut request else {
+        unreachable!();
+    };
+    cargo.packages.pop();
+    stuff::publish::run(request, &environment).expect("seed the fake registry");
+    fs::remove_dir_all(work.path().join("state/cargo/native"))
+        .expect("resolve package metadata from the fake registry");
+
+    let base_source = workspace.join("stuff-interdependent-base/src/lib.rs");
+    fs::write(&base_source, "compile_error!(\"unreleased workspace source\");\n")
+        .expect("break the local copy of the published dependency");
+    let top_source = workspace.join("stuff-interdependent-top/src/lib.rs");
+    fs::write(&top_source, "pub use stuff_interdependent_base::present;\n")
+        .expect("use the published dependency");
+    let before = fake.requests().len();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_stuff"));
+    command
+        .current_dir(workspace)
+        .env_clear()
+        .envs(environment.variables())
+        .args(["publish", "cargo", "--registry", REGISTRY, "--dry-run", "--json"]);
+    for package in packages {
+        command.args(["-p", package]);
+    }
+    let output = command.output().expect("run the Cargo publication dry run");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(output.status.success(), "{stdout}\n{}", String::from_utf8_lossy(&output.stderr));
+    let outcome: Value = deser_json::from_str(&stdout).expect("dry run JSON");
+    let packages = outcome.as_map().unwrap().get("packages").unwrap().as_seq().unwrap();
+    let ids: Vec<_> = packages.iter().map(|package| package.as_str().unwrap()).collect();
+    assert_eq!(ids, expected);
+    assert_eq!(mutation_count(&fake, before), 0);
+}
+
+#[test]
+fn published_workspace_dependency_is_skipped_before_verification() {
+    dry_run_with_published_workspace_dependency(
+        &["stuff-interdependent-base", "stuff-interdependent-top", "stuff-interdependent-leaf"],
+        &["stuff-interdependent-leaf@0.1.0", "stuff-interdependent-top@0.1.0"],
+    );
+}
+
+#[test]
+fn published_workspace_dependency_resolves_for_a_single_selected_crate() {
+    dry_run_with_published_workspace_dependency(
+        &["stuff-interdependent-top"],
+        &["stuff-interdependent-top@0.1.0"],
+    );
 }
 
 #[test]
@@ -651,7 +718,6 @@ fn crates_released_together_verify_against_each_other_instead_of_the_mirror() {
     assert_eq!(
         outcome.packages,
         vec![
-            "stuff-interdependent-base@0.0.5".to_string(),
             "stuff-interdependent-base@0.1.0".to_string(),
             "stuff-interdependent-top@0.1.0".to_string(),
         ]

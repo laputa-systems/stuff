@@ -490,6 +490,24 @@ add `[exempt."owner/repo".producers."producer/id"]` entries with a `reason` draw
 grounds above and a `reassess` condition; an exemption that matches no finding is itself a
 finding. Each shipped exemption names its producer gap in a `TODO.md` ticket.
 
+### Third-party code licenses
+
+Treat third-party code without a license grant as all rights reserved. The
+fleet may read the code, study its design, and write independent
+implementations of its ideas. Copying, vendoring, forking and modifying, or
+shipping binaries built from the code requires the author to add a license
+or confirm one in writing. Get the owner's consent for that project before
+asking the author for a license or posting elsewhere outside the owner's
+namespaces. [GitHub's repository licensing guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+describes the default rights.
+
+An explicit license in author-supplied package metadata, such as the
+[`license` field in `Cargo.toml`](https://doc.rust-lang.org/cargo/reference/manifest.html#the-license-and-license-file-fields),
+counts as a grant for the code it covers even when there is no license file.
+A maintained fork should carry a matching `LICENSE` file and retain the
+original copyright notices. Check separately any companion code outside
+the package's declared scope.
+
 ### Acquiring owned tools
 
 A consumer pins the owned tools it needs in a `tools.lock.json` and installs them with buildlib.
@@ -979,6 +997,32 @@ uv run repomod release --repo acme/tool
 `--propagate` then opens pull requests that move every consumer's pins of a green release: Cargo
 requirements, git revisions and locks, `sources.lock.json` release assets and source archives, and
 approved `tools.lock.json` entries. See [release hand-off](upgrades.md#release-hand-off).
+
+### Cut the release by hand when hosted CI stalls
+
+Hosted CI is a convenience, not a gate on shipping. If a needed release has not published within
+about an hour for a reason that is not a defect, cut it by hand instead of waiting longer. This
+applies to every repository. Qualifying reasons include queued or unavailable runners, a
+preflight that cannot see green CI because the default branch moves faster than CI finishes,
+billing failures, and slow hosted macOS scheduling. A failing test, build or validation step is a
+defect: fix it rather than working around it.
+
+1. Pick a commit on the default branch that has passed its gates. That means green CI on that exact
+   commit, or, for a private repository, local gates recorded as for a merge. It need not be the
+   current tip.
+2. Follow the repository's own release workflow step by step, with the same build commands,
+   flags, environment, packaging, validation and checksums. The assets, their names, the
+   `release-<sha>` tag and the prerelease setting must match what the workflow would have
+   published, so consumers cannot tell the difference.
+3. Build each target on an owned host for that platform, under the usual host rules. The
+   [static musl gate](policy-development.md#static-musl-for-owned-linux-builds) still applies to
+   Linux artifacts.
+4. Create the tag on the chosen commit, then publish with
+   `gh release create <tag> <assets> --prerelease --verify-tag`, or with whatever release mode the
+   workflow uses.
+5. In the release notes, record the hosts and commands and every workflow step you skipped,
+   with the evidence that covers it, such as the CI run that already ran the same suite on the
+   commit. Do not also dispatch the hosted workflow for the same commit.
 
 ## Dependency upgrades
 

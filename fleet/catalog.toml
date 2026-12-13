@@ -365,7 +365,7 @@ finances = ["IGNORE"]
 genesis = ["IGNORE"]
 ghostty = ["app", "zig", "fork"]
 kache = ["tool", "rust"]
-niceforge = ["IGNORE", "app", "rust", "typescript"]
+niceforge = ["app", "go", "javascript", "rust", "typescript"]
 play = ["tool", "rust"]
 slsk = ["tool", "rust", "fork", "fork-diverged"]
 stats = ["app", "javascript", "rust", "typescript", "exempt-ci"]
@@ -479,6 +479,7 @@ asterinas = ["system", "rust", "fork", "fork-diverged"]
 aeneas = ["tool", "fork"]
 graviola = ["library", "rust", "fork"]
 voxl = ["tool", "rust", "typescript", "fork"]
+oxwifid = ["tool", "rust", "linux", "fork"]
 cargo-mutants = ["tool", "rust", "fork"]
 ccache = ["tool", "cpp", "fork"]
 leveldb-rs = ["library", "rust", "fork"]
@@ -517,6 +518,10 @@ ignore_reason = "Kernel fork rebased onto upstream Asterinas: Laputa builds it o
 [overrides."joshuarli/swift-bylaws"]
 ignore = ["make-lint-target", "rust-toolchain"]
 ignore_reason = "The Rust and TypeScript sources are upstream editor extensions outside this fork's CLI; Zed builds its extension with its own toolchain."
+
+[overrides."joshuarli/niceforge"]
+ignore = ["audit-lock", "gha-lint-workflow", "gha-test-workflow"]
+ignore_reason = "The repository stays private and records local Make gate results in pull requests under the fleet's private-repository policy. audit-lock requires a separate web/pnpm-lock.yaml even though web is a root pnpm workspace member. The local bootstrap gates verify the real checked-in pnpm locks with frozen installs. Reassess audit-lock when its workspace discovery recognizes members."
 
 [overrides."joshuarli/ghostty"]
 ignore = ["binary-release-tags"]

@@ -1,5 +1,6 @@
 repositories = [
   "joshuarli/discover",
+  "joshuarli/niceforge",
   "joshuarli/stats",
   "joshuarli/stuff",
   "joshuarli/tansu",

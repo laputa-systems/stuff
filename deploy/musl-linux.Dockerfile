@@ -3,7 +3,7 @@
 # build context is the staging directory deploy/musl-linux-image.sh fills with this file's COPY
 # sources, so the Node pin is read from .github/tools.lock.json and the uv pin from
 # deploy/uv-version.
-FROM ghcr.io/joshuarli/musl-toolchain@sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7
+FROM ghcr.io/joshuarli/musl-toolchain@sha256:c0219cb1f54adf5f28879ca646b21363ef2a0aefcd0b5d08654712ef061454c6
 
 # bubblewrap is mypypi's Linux execution boundary and patchelf is auditwheel's. No owned producer
 # ships either.
@@ -61,7 +61,7 @@ RUN set -eu; \
 
 # Owned musl Node from node-build, installed by buildlib at the revision CI pins, from the release
 # .github/tools.lock.json records. node-build ships no npm.
-ADD --checksum=sha256:5674ad14e6c6c2072dfaaa14caa0cbeb4bbd68740f99bb44710e64a29f701d67 https://codeload.github.com/laputa-systems/buildlib/tar.gz/33193d4e6de02cd035fd4f8aff99b87e2f82eb86 /tmp/buildlib.tar.gz
+ADD --checksum=sha256:0142ae5a9d5673799d030d785d3b02e02fe20c36a1b13ce651fa021e2a3d56e2 https://codeload.github.com/laputa-systems/buildlib/tar.gz/251b059ba139c87f4e0b7c41ada8b852d32357c4 /tmp/buildlib.tar.gz
 COPY tools.lock.json /tmp/tools.lock.json
 RUN set -eu; \
     mkdir /tmp/buildlib; \

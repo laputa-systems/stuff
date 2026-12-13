@@ -408,10 +408,6 @@ reassess = "When the fork adds benchmarks of its own, or upstream adopts rustybe
 reason = "Effectively upstream fork whose inherited build must stay unchanged: conformance/dns-test/src/docker/ede-dot-com/Dockerfile and unbound.Dockerfile are upstream's byte-identical conformance images, and moving their apt toolchains to the owned clang would widen the fork's diff without a fleet consumer."
 reassess = "When the fork carries conformance changes of its own."
 
-[exempt."laputa-systems/voxl".producers."laputa-systems/node-build"]
-reason = "Effectively upstream fork whose inherited build must stay unchanged: .github/workflows/ci.yml is upstream's unchanged workflow file, and moving its setup-node web tooling job to owned node would widen the fork's diff without a fleet consumer."
-reassess = "When the fork owns this workflow with changes of its own."
-
 [exempt."joshuarli/crabc".producers."laputa-systems/git-build"]
 reason = "crabc's target Dockerfiles are pinned inputs to its recorded ABI and compatibility evidence alongside compat/upstreams.toml, and they rebuild only through a crabc lane procedure with a re-pin of the evidence chain; the roadmap is paused, so moving their apk git to the owned release is a lane decision rather than a fleet fix."
 reassess = "When a crabc lane rebuilds and re-pins the target images."
@@ -447,3 +443,19 @@ reassess = "When the T05 link contract is requalified on owned inputs."
 [exempt."laputa-systems/manganese".producers."joshuarli/shck"]
 reason = "shuck is a clean-room ShellCheck reimplementation with its own rule codes, not a drop-in binary, and it has no fleet-approved release in fleet/policy/tools-lock.toml, so there is no approved acquisition path; moving make lint to it is a lint migration that revalidates the script corpus, not a package substitution."
 reassess = "When shuck is approved in the fleet tools lock and make lint is revalidated against it."
+
+[exempt."joshuarli/niceforge".producers."laputa-systems/git-build"]
+reason = "The pinned Debian SmolVM guest recipes provision their guest-side Git from Debian to retain the guest image's distro tool contract. The x86-64 host containers and forge build use owned Git."
+reassess = "When the Debian guest recipes move to a fleet-controlled base image."
+
+[exempt."joshuarli/niceforge".producers."laputa-systems/python-build"]
+reason = "The pinned Debian SmolVM guest recipes provision their guest-side Python from Debian. The x86-64 host containers use owned CPython."
+reassess = "When the Debian guest recipes move to a fleet-controlled base image."
+
+[exempt."joshuarli/niceforge".producers."laputa-systems/node-build"]
+reason = "The Debian development and forge builders run the workbench toolchain in-process. Owned musl Node cannot load the GNU N-API bindings selected by Rolldown and Oxlint on glibc hosts, as tracked by node-build NODE-6. The checked Debian builders retain their verified GNU Node distribution."
+reassess = "When node-build NODE-6 provides a compatible runtime or the Debian workbench builds have qualified an owned musl build path."
+
+[exempt."joshuarli/niceforge".producers."laputa-systems/llvm-prebuilt-musl"]
+reason = "The pinned nested SmolVM Debian guest and the Debian Rust workflow material install the distro compiler for their GNU guest environment. The host containers and firmware link use owned LLVM."
+reassess = "When the Debian guest images adopt a fleet compiler and qualify their GNU linking contract."

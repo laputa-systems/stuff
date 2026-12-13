@@ -451,3 +451,4 @@ voxl = { help = { source = "src/owned.footer", test = "tests/owned_help.rs" } }
 "joshuarli/iac" = "deployed-infrastructure repository whose iac command runs from its checkout; usr installs no iac launcher"
 "joshuarli/niceforge" = "self-hosted forge and CI services run from a checkout; no installed command"
 "laputa-systems/laputa" = "operating-system image; the commands it ships belong to their own producers"
+"laputa-systems/oxwifid" = "Wi-Fi daemon fork not yet released or installed; adoption waits on Laputa LAP-16's audit and qualification"

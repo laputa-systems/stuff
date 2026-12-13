@@ -1,0 +1,2 @@
+FROM ghcr.io/joshuarli/musl-toolchain@sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7 AS build
+RUN apk add --no-cache zlib-dev zlib-static

@@ -55,7 +55,7 @@ pub fn publish(
     })?;
     reset_directory(&server_site)?;
     let published_store = Store::new(&layout.state_dir);
-    published_store
+    let (native, upstream) = published_store
         .with_lock(|| {
             let native = merge_native(
                 published_store.load_native_records()?,
@@ -80,19 +80,30 @@ pub fn publish(
             }
             .run()
             .map_err(publish_to_rejection)
-            .map(drop)
+            .map(|_| (native, upstream))
         })
         .map_err(rejection_error)?;
 
-    let server = PublishServer::start(ServerConfig {
-        state_dir: work_state.clone(),
-        published_state_dir: layout.state_dir.clone(),
-        site_dir: server_site,
-        urls: config.cargo.urls(),
-        auth_required: false,
-        token: generate_token(),
-        limits: Limits::default(),
-    })?;
+    let indexed_versions: FxHashMap<_, _> = native
+        .iter()
+        .map(|record| {
+            let entry = &record.entry;
+            ((entry.name.clone(), entry.vers.clone()), entry.yanked)
+        })
+        .collect();
+    let server = PublishServer::start_seeded(
+        ServerConfig {
+            state_dir: work_state.clone(),
+            published_state_dir: layout.state_dir.clone(),
+            site_dir: server_site,
+            urls: config.cargo.urls(),
+            auth_required: false,
+            token: generate_token(),
+            limits: Limits::default(),
+        },
+        native,
+        upstream,
+    )?;
     let command = CargoPublishCommand {
         manifest_path: request.manifest_path.as_deref(),
         registry,
@@ -114,20 +125,38 @@ pub fn publish(
             )));
         }
     };
-    let mut released_earlier: Vec<(String, String)> = Vec::new();
+    let mut available: Vec<_> = indexed_versions
+        .iter()
+        .filter(|((name, _), yanked)| !**yanked && workspace.versions.contains_key(name))
+        .map(|(id, _)| id.clone())
+        .collect();
+    available.sort();
     let mut published = Ok(());
+    let mut selected = Vec::new();
     for package in &request.packages {
-        published = command.run(package, &released_earlier);
-        if published.is_err() {
-            break;
+        let member = crate_name_of(package)
+            .and_then(|name| workspace.versions.get_key_value(name))
+            .map(|(name, version)| (name.clone(), version.clone()));
+        let indexed = member.as_ref().is_some_and(|id| indexed_versions.contains_key(id));
+        let skip = indexed && member.as_ref().is_some_and(|(_, version)| {
+            package.split_once('@').is_none_or(|(_, requested)| requested == version)
+        });
+        if !skip {
+            published = command.run(package, &available);
+            if published.is_err() {
+                break;
+            }
         }
-        if let Some(name) = crate_name_of(package)
-            && let Some(version) = workspace.versions.get(name)
-        {
-            released_earlier.push((name.to_string(), version.clone()));
+        if let Some(id) = member {
+            if !indexed && !available.contains(&id) {
+                available.push(id.clone());
+            }
+            selected.push(id);
         }
     }
-    if let Some(bytes) = lock_before {
+    if let Some(bytes) = lock_before
+        && fs::read(&lockfile).as_ref().ok() != Some(&bytes)
+    {
         let restored = fs::write(&lockfile, bytes).map_err(|error| {
             PublishError::Config(format!("could not restore {}: {error}", lockfile.display()))
         });
@@ -148,7 +177,21 @@ pub fn publish(
             store: &store,
             work_store: work_store.as_ref(),
         },
-        |native, _| package_ids(native, &request.packages),
+        |native, live| {
+            let mut ids: Vec<_> = native
+                .iter()
+                .filter(|record| {
+                    let entry = &record.entry;
+                    selected.iter().any(|(name, version)| name == &entry.name && version == &entry.vers)
+                        && !live.native().iter().any(|record| {
+                            record.entry.name == entry.name && record.entry.vers == entry.vers
+                        })
+                })
+                .map(|record| format!("{}@{}", record.entry.name, record.entry.vers))
+                .collect();
+            ids.sort();
+            ids
+        },
     )
 }
 
@@ -227,7 +270,7 @@ pub(super) struct Generation<'a> {
 pub(super) fn publish_generation(
     pending: Pending,
     generation: Generation<'_>,
-    packages: impl Fn(&[NativeRecord], &[UpstreamRecord]) -> Vec<String>,
+    packages: impl Fn(&[NativeRecord], &LiveSnapshot) -> Vec<String>,
 ) -> Result<Outcome, PublishError> {
     let Generation { config, shared, site_dir, store, work_store } = generation;
     let mut blob_stores = vec![store.clone()];
@@ -249,7 +292,7 @@ pub(super) fn publish_generation(
                     .map_err(publish_to_rejection)?;
                 let upstream = merge_upstream(local_upstream, live.upstream().to_vec())
                     .map_err(publish_to_rejection)?;
-                published = packages(&native, &upstream);
+                published = packages(&native, &live);
                 SiteBuild {
                     snapshot: pending.snapshot(),
                     shared,
@@ -273,21 +316,6 @@ pub(super) fn publish_generation(
     let mut outcome = report.outcome();
     outcome.packages = published;
     Ok(outcome)
-}
-
-fn package_ids(native: &[NativeRecord], requested: &[String]) -> Vec<String> {
-    let mut ids: Vec<String> = native
-        .iter()
-        .filter(|record| {
-            requested
-                .iter()
-                .any(|name| name.eq_ignore_ascii_case(&record.entry.name))
-        })
-        .map(|record| format!("{}@{}", record.entry.name, record.entry.vers))
-        .collect();
-    ids.sort();
-    ids.dedup();
-    ids
 }
 
 struct SiteBuild<'a> {
@@ -483,7 +511,7 @@ impl CargoPublishCommand<'_> {
         Ok(Workspace { root, versions })
     }
 
-    fn run(&self, package: &str, released_earlier: &[(String, String)]) -> Result<(), PublishError> {
+    fn run(&self, package: &str, available: &[(String, String)]) -> Result<(), PublishError> {
         let registry = self.registry;
         let mut command = Command::new("cargo");
         command
@@ -494,12 +522,16 @@ impl CargoPublishCommand<'_> {
             .arg(registry)
             .arg("-p")
             .arg(package);
-        for (name, version) in released_earlier {
-            command
-                .arg("--config")
-                .arg(format!("patch.crates-io.{name}.registry=\"{PATCH_REGISTRY}\""))
-                .arg("--config")
-                .arg(format!("patch.crates-io.{name}.version=\"={version}\""));
+        for (index, (name, version)) in available.iter().enumerate() {
+            let key = format!("patch.crates-io.stuff-publish-{index}");
+            command.args([
+                "--config",
+                &format!("{key}.package=\"{name}\""),
+                "--config",
+                &format!("{key}.registry=\"{PATCH_REGISTRY}\""),
+                "--config",
+                &format!("{key}.version=\"={version}\""),
+            ]);
         }
         if let Some(manifest_path) = self.manifest_path {
             command.arg("--manifest-path").arg(manifest_path);

@@ -90,6 +90,25 @@ repository is public and the token lacks `admin:org`; the work is on
 chromium-build `ci/chb-38-m1-max-runner`, and ffmpeg-build FFB-13 needs a
 gluon release containing `c9b2a7e` and a pin bump.
 
+**Coordinator run, 2026-12-12.** Merged: voxl #5 (the fork is Stuff-compliant:
+no formatter, its own lint and test workflows; stale voxl exemptions removed),
+stats #71 (candidate qualification green; the npm mirror's stale dist-tags are
+STUF-206), buildlib #100, asterinas #10 (Linux cgroup v2 teardown backend for the
+qualification harness, independently reviewed) and node-build #134 (staging
+`3de10a2` qualified on x86_64 musl: 375 raw failures in 930 cases, no
+regressions against ARM64, OpenSSL still linked before U1). The owner approved the
+Threadripper root setup and confirmed Threadripper as the asterinas guest host
+(O1): `/etc/local.d/qualification-cgroup.start` now creates the delegated
+`/sys/fs/cgroup/qualification` at boot (asterinas #11). The bare-host selftest
+then detected 129 of 131 controls; the two misses come from the review's
+outlived-process-group check and are being fixed before XF-05A
+(`feat/xf05a-inode-transaction` at `6a462280`) resumes at its retry condition 3.
+Running: crabc F3 acceptance run 2 on Lisa at `564477104` (tmux `crabc-f3`,
+log under `~/qualification-evidence/crabc/564477104…-acceptance-2/`), node-build
+x86_64 baselines and retirement proofs, and Chromium CHB-38 run 48971800597 on
+m1-max. Queued for m1-max after Chromium: bctl's parked Reactor lanes and
+node-build's ARM64 qualification.
+
 **When the owner says "resume work" in Stuff:**
 
 1. Read this section, [fleet authority](fleet.md#fleet-authority-start-here),
@@ -122,7 +141,7 @@ gluon release containing `c9b2a7e` and a pin bump.
 | Resume order | State at wind-down and next acceptance gate |
 | --- | --- |
 | 1. Git-native work tracking | Stuff [#322](https://github.com/laputa-systems/stuff/pull/322) and [usr #87](https://github.com/joshuarli/usr/pull/87) are read-only; [#324](https://github.com/laputa-systems/stuff/pull/324) verified a compact CI receipt (main lint run 48887064611, artifact 16575275670, expires 2027-01-10). The [title-only scratch writer](https://github.com/joshuarli/usr/commit/3b12d6e45414c64bd3b6005dd9918ad95f7acdd3) and [historical evidence replay](https://github.com/joshuarli/usr/commit/d86d29c22e29b97b7ace518691fbe511f0431a85) are review-only. The five-ticket XSH shadow rehearsal did not change authority. Next: reconcile evidence and prove one isolated round trip, with a trusted exact workflow/source/scope binding. No production closure, claims, live migration, settings changes or dispatch through the pilot. Keep flat visible work and no tracker ACLs or duplicate ledgers. |
-| 1. Python retirement and Cloud setup | Buildlib [#99](https://github.com/laputa-systems/buildlib/pull/99) shipped opt-in XSH setup, with Python still the default and rollback oracle. Clean wheel-free Linux x86-64 scratch sync is not publication or arm64 proof. Next: pin the immutable modules and prove both Linux arches, cold and warm offline through usr sync and the actual Stuff read-only fleet path. See [Buildlib](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md) and [Cloud preflight #317](https://github.com/laputa-systems/stuff/pull/317); the captured descendant after cancellation remains an open correctness gate. Remove old paths only after caller migration, parity and rollback. Toolbox portable read-only commands can be carved out independently; disk and Apple video wait for Mac. |
+| 1. Python retirement and Cloud setup | Buildlib [#99](https://github.com/laputa-systems/buildlib/pull/99) shipped opt-in XSH setup, with Python still the default and rollback oracle. Clean wheel-free Linux x86-64 scratch sync is not publication or arm64 proof. Buildlib [#100](https://github.com/laputa-systems/buildlib/pull/100) published the immutable module archive [`release-aaf451d0`](https://github.com/laputa-systems/buildlib/releases/tag/release-aaf451d01ff8573a6e2d8c468299a827bdbb4986) (`buildlib-xsh.zip`, 54,694 bytes, SHA-256 `ae3d003e…`, reproducible on Linux x86-64 and macOS arm64) and pins XSH `e60163ca`; immutable releases are now enabled on buildlib. The owner chose XSH `e60163ca` as the fleet pin, but its release (run 48976712338) fails in the x86_64 musl package job on [xsh#102](https://github.com/laputa-systems/xsh/issues/102), which the XSH sessions own. Stuff [#329](https://github.com/laputa-systems/stuff/pull/329) moves all of `repomod tools` to XSH (248/248 byte-identical against the retired Python) and Stuff CI to `e60163ca`; it is held until usr pins an XSH release at or after `e60163ca`, because the current host XSH rejects its modules. Next: that release, then usr cold and warm offline proof on both Linux arches through the published archive, then the actual Stuff read-only fleet path. See [Buildlib](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md) and [Cloud preflight #317](https://github.com/laputa-systems/stuff/pull/317); the captured descendant after cancellation remains an open correctness gate. Remove old paths only after caller migration, parity and rollback. Toolbox portable read-only commands can be carved out independently; disk and Apple video wait for Mac. |
 | 1. XSH correctness and SX | [Focused route evidence](https://github.com/laputa-systems/xsh/commit/541d879ae71886788589539a78bfc61db65a39a3) is not a release gate. Keep process cancellation, native proof and checker/runtime contract separate. SX has offline controls, not live Luna results; verify real Luna Medium admission, first-shot cleanroom XSH vs TypeScript, matched resources and held-out tasks, then optimize the guide against measured failures. See [XSH status](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status). |
 | 1. BPOZ / ownership and Gluon | Reconcile [BPOZ Status](https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status) and merged PRs 27/28 first. Z3/Z4 and composed Linux receipts are separate from stored baseline ratchets and native qualification. Resume standalone borrow checking in [zig-build O7](https://github.com/laputa-systems/zig-build/blob/master/docs/roadmap.md#status), using bounded BPOZ consumer fixtures without a second checker. GLU-41 is independent: pin Muon, Meson and one Ninja; include disagreement and injected mismatch. |
 | 1. Static musl and Node ICU | [Stuff #323](https://github.com/laputa-systems/stuff/pull/323) adds the packaged-ELF/provenance verifier; policy applies to owned Linux executables/helpers. Loader bundles, dynamic helpers and historical provenance aren't passes. Keep Git-build's already-static archive replay as a control; Chromium helper-first and CPython extension ABI work are not full product qualification. [Node #132](https://github.com/laputa-systems/node-build/pull/132) is I6 part 1; do not duplicate assigned I5. [#133](https://github.com/laputa-systems/node-build/pull/133) passed a real SQLite/FTS5 canary on a **dynamic** owned Node. Next: exact current symbol/link map, pinned full-data stock oracle, both external-data entry points, native addon proof and independent loader-free qualification per Linux arch before pin or release changes. |
@@ -209,7 +228,7 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
 | Static musl for owned Linux builds | [Fleet requirement and existing verifier](policy-development.md#static-musl-for-owned-linux-builds). Inventory final executables and helpers in public/private releases, packages and images, including both Linux architectures. Start with Chromium, Node and CPython; use already-static outputs as positive controls. Qualify producer behavior before updating consumer pins. |
 | Research CLI/MCP | [Extensions research roadmap](https://github.com/joshuarli/extensions/blob/campaign/research-cloud/docs/roadmap.md#status). Build one typed CLI and MCP core entirely in Codex Cloud, reuse the owner's sandboxed prebuilt Chromium, and independently verify the live bzip pilot. The owning roadmap holds the gates and status. |
 | Git-native work tracking | [Typed work-tracking design](work-tracking.md). First prove a no-roadmap `work ready`/`work show` packet in usr XSH fixtures, then shadow one real XSH campaign before Stuff aggregates the repo-local records. Current roadmaps and todo readers remain authoritative until cutover; do not add a hosted tracker. |
-| Python-free fleet bootstrap and retirement | [Buildlib acquisition and rollout](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#python-free-bootstrap-acquisition-and-rollout-plan) → [usr XSH sync](https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#campaign-xsh-sync-executor) → [native fleet commands](fleet.md#xsh-compatibility). On clean Linux x86-64 and arm64: POSIX entry point, exact XSH and immutable module archive, `sync plan`, then read-only `fleet brief`, `show`, `ready` without Python or uv; repeat warm offline. Linux x86-64 wheel-free sync is proven on review branches; immutable publication, arm64, the exact native Stuff runtime, and required platform gates remain. Scratch results are not live fleet qualification. Only remove old paths after parity, caller migration, and a proved rollback. |
+| Python-free fleet bootstrap and retirement | **Owner priority, 2026-12-12: port owned automation from Python to XSH.** This coordinator owns everything outside `~/usr` and the XSH repository, which other sessions own. Live lanes: buildlib's standalone module archive (`xsh/module-archive`) and Stuff `repomod tools` (`port/xsh-tools`). Build-repo scripts wait on buildlib; toolbox and iac are independent. No published XSH release contains `30a551d1`, the commit Stuff CI builds from source, so native `fleet` commands fail on every host that uses usr's `5cafd2c0` pin. Cut an XSH release once its `master` is green, then move usr, Stuff CI and buildlib to that one pin. [Buildlib acquisition and rollout](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#python-free-bootstrap-acquisition-and-rollout-plan) → [usr XSH sync](https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#campaign-xsh-sync-executor) → [native fleet commands](fleet.md#xsh-compatibility). On clean Linux x86-64 and arm64: POSIX entry point, exact XSH and immutable module archive, `sync plan`, then read-only `fleet brief`, `show`, `ready` without Python or uv; repeat warm offline. Linux x86-64 wheel-free sync is proven on review branches; immutable publication, arm64, the exact native Stuff runtime, and required platform gates remain. Scratch results are not live fleet qualification. Only remove old paths after parity, caller migration, and a proved rollback. |
 | Codex Cloud preflight | [Cloud preflight review](https://github.com/laputa-systems/stuff/pull/317) is a prototype; use XSH with minimal POSIX bootstrap before adopting it. Verify the actual usr revision, named skill sources and tools; report skill instructions read separately from commands run. Do not claim Cloud-native hooks or subagent routing from manual reads. The current usr-pinned XSH returned failure but left a descendant after SIGINT in the portable preflight control; the conversion stays blocked until cancellation cleans the whole owned process tree. |
 | Claude Cloud preflight | First lane, 2026-12-12, at Stuff `58938f11` and usr `840c6b94`: session metadata showed Opus 5.5 at high effort; usr skills were read by hand and no usr hooks ran. `make repomod-lint` passed and `make repomod-test` passed 2640 with 94 skipped. `cargo test --locked --workspace --no-fail-fast` passed 872 and failed two host-bound tests: myoci `r2_staging_is_removed_when_blob_copy_fails` runs as root, and mypypi `requires_native_runner` sees a glibc host outside the platform floor. PR 317's prototype ran (exit 0) and verified the usr HEAD and skill bytes; its musl loader and locked assets stayed unverified. usr's pinned `xsh` (`5ba7b2e8`) verified and ran through `xsh-run`, whose own test failed one mode-based case as root. `buildlib-run`'s musl CPython needs a host musl loader at 1.2.5 or newer, and Ubuntu ships 1.2.4. That is a dynamic host dependency, not an image gap: Cloud lanes stay independent of the host libc, and buildlib gates wait on [static musl](policy-development.md#static-musl-for-owned-linux-builds) and the Python-free fleet bootstrap above. Until then, Claude Cloud takes only work provable without buildlib. |
 | XSH release correctness | [XSH roadmap status](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status). Add one bounded check-to-verified-runtime route comparison to existing soundness checks; test that a missing or differing result fails. Lean, exact process-test draft and allocator qualification are separate; do not promote based on a partial pass. |
@@ -296,6 +315,7 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
     - **Release gates:** the release workflows of fd #35, rg #27, jaq #29, ast-grep #11, mactop #15, syncthing #14, chromium-build #53 and rage #20 ran the green-CI gate script before checking out the repository, so every release attempt would have failed. All eight are fixed; no release has run a fixed gate yet. cmake-build #159 and gh #22 fixed the same defect. #290 (`3df32ed7`) adds the read-only `workflow-script-checkout` rule (error severity, every repository and workflow), which reports 0 findings on the 100 non-IGNORE default branches.
     - **cmake-build release:** `release-e1ea9105` (prerelease from main `e1ea910`) includes PL3 #160 and PL4 #161, after release workflow repairs #159 and #163 (musl loader for the release job). On all three targets cmake, ctest and cpack report `rustls-ffi/0.15.7/rustls/0.23.46/graviola`, with no aws_lc or OpenSSL-family symbol; `verify-static-elf` passes on 6 ELFs and SHA256SUMS verify.
     - **buildlib:** 0.14.0 is released: tag `v0.14.0` on `33193d4e` (buildlib #94), wheel `laputa_buildlib-0.14.0-py3-none-any.whl` sha256 `92daf7a3…` on the Stuff PyPI registry. It adds the shuck tool (joshuarli/shck, with a shellcheck link) and requires `sha256sum` in the bootstrap, with no shasum fallback. #288 (`e3d829ed`) approves it and locks shuck at `release-18874625`. Lane fleetRoll rolls it out with at most 4 open PRs until the XSH release is cut. usr stays on 0.13.0 until its XSH executor qualification is done, then moves `bootstrap/python.lock`, `bootstrap/xsh-library.lock` and its three action pins together. gh: joshuarli/gh #21 and #22 publish `release-2ebe3acf` with SHA256SUMS, which passes buildlib's lock, install and receipt on the three floor targets (the arm64 Linux binary was not executed). buildlib #95 (`abbf568a`) adds the gh ToolSpec, which is unreleased.
+      - 0.15.0 is released: tag `v0.15.0` on `251b059b` (buildlib #102), wheel `laputa_buildlib-0.15.0-py3-none-any.whl` sha256 `4049f36b…` (73,460 bytes) on the Stuff PyPI registry. Stuff's policy, workflows, musl Dockerfile and owned-tools bootstrap approve it; rolling it out to fleet repos is not started.
     - **repomod guards:** #283 (`51e98124`): `fix` publishes only with merged policy and caps open fix PRs with `--max-pull-requests` 1..8 (branches past the cap stay local and the run exits 1). It replaces a stale `repomod/fix*` branch whose commits are all fixers' and otherwise fails naming the branch. The runner fixer keeps a job's architecture, PARSER_VERSION is 11 with a digest guard test, the buildlib setup-pin fixer moves `kache-restore` and `kache-save` with `setup`, and `compile-cache` no longer flags Stuff. #287 (`0309ab4d`): `repomod ci check` explains queueing only when asked. STUF-165, STUF-188 and STUF-190 are closed.
     - **Registry:** #272 (`bc57eafc`) runs the myoci writer container on the musl image (STUF-167). #278 (`52ea370e`) saves the remote-held blob list so `myoci verify --state-dir` accounts for blobs held only in the bucket (STUF-187), pins oras 1.3.6 by checksum and runs `make test-oci-publish-linux` in the pipeline-independence job; no arm64 CI job runs the script. #279 (`ade08da4`) makes `repomod deps mirror` read only the lockfiles Git sees, and #285 (`274b5ed6`) skips and lists a `uv.lock` whose requires-python admits no CPython 3.15, which removed the onnxruntime, magika, markitdown and pygit2 holds. #284 (`2de3c066`) publishes first-party platform wheels through `stuff publish pypi --wheel`. shadowdriver 0.1.0 (cp315-abi3, three floor targets) is published, toolbox #37 uses it, and #289 (`aa3ffa74`) lifts the shadowdriver hold.
     - **STUF-148:** STUF-183's fixture cases are done except bctl: ctrs #61, laputa #18, asterinas #7 and hickory-dns #8 (on `release/laputa-0.26`); #286 (`b52fe4ee`) narrows the ticket. Ledger item 10: laputa #19 (`5732098d`) signs the trust-update fixtures with the Graviola fixture signer. asterinas #8 (`a86441ea`) pins klint `3b092315` (STUF-166), builds cargo-udeps with fat LTO over Graviola staticlibs with renamed internal symbols (STUF-162) and replaces the osdk image's apt curl, git and wget with the Graviola curl and the owned git, proven on x86_64 and arm64. The [ledger](evidence/stuf148-openssl-ledger.md) records both.
@@ -1099,6 +1119,88 @@ Rules stay read-only and fixers stay validated file plans in their owning module
 ### Reference
 
 [Fleet policy](fleet.md), [policy development](policy-development.md), [build repository contracts](build-repos.md), `~/usr` `platform`, `portability` and `os-boundaries` standards.
+
+## Campaign: CI independence
+
+### Goal and state
+
+Owner-approved on 2026-12-12. Own the fleet's CI execution in two steps. First,
+smolrunners runs the existing GitHub Actions jobs in disposable SmolVM guests on
+owned hosts. Later, Niceforge CI runs the same verification without GitHub
+executing the job. `joshuarli/niceforge` (private) becomes the monorepo for the
+owned CI stack, with `joshuarli/smolrunners` imported under `smolrunners/` and
+its history preserved. State: P0 started 2026-12-13. Niceforge and smolrunners
+are still `IGNORE` in `fleet/catalog.toml` until P1.
+
+### Decisions
+
+- **Two engines, one repository.** Niceforge CI and smolrunners stay independent
+  consumers of shared runner infrastructure and keep separately deployable
+  binaries. Niceforge does not take on GitHub job semantics. smolrunners does not
+  depend on Niceforge's compiler, forge, checkpoints or database.
+- **No rewrite at import.** smolrunners is imported nearly unchanged. Shared
+  libraries are extracted only in P4, after their overlapping implementations and
+  semantic differences are identified. Shared host-side infrastructure is written
+  in Rust; the TypeScript controller consumes a narrow typed native interface.
+- **Deployment belongs to IaC.** Niceforge owns application builds, schemas,
+  artifacts and app-specific activation. smolrunners owns job VM lifecycle and
+  capacity. IaC owns standing-service deployment, upgrade, rollback, recovery and
+  placement through its schema-2 artifact contract. Stuff owns repository policy,
+  dependencies and releases; usr owns host provisioning. The iac LIFE session
+  owns the IaC side of P2 and the iac roadmap entry.
+- **Fleet hosts as they are.** The pilot runs on Threadripper's Alpine/OpenRC
+  host. Debian stays the guest image and is not required on the host.
+- **One SmolVM distribution, after an inventory.** Niceforge carries 21 patches
+  on SmolVM v1.34.2; smolrunners uses v1.36.0 unmodified. The smolrunners pilot
+  is not moved onto the patched runtime. In P4 each patch is dispositioned
+  (upstream already, owned fork, move above the VM layer, delete with evidence,
+  or keep with a contract). No `laputa-systems/smolvm` repository exists yet;
+  creating it is part of P4.
+- **Provider-agnostic verification.** Workflow YAML orchestrates; build and
+  verification live in repository commands (make, buildlib, XSH) that run the
+  same way locally, on smolrunners and in Niceforge CI.
+- **Historical smolrunners VM results are not qualification.** Some earlier VM
+  tests ran stale binaries; only results after the synchronization fix count.
+
+### Sequence
+
+| Phase | Work | Gate |
+| --- | --- | --- |
+| P0 | Import smolrunners into Niceforge with history; one root build interface, roadmap and TODO; no runtime redesign | Pre-import and post-import component checks agree |
+| P1 | Readmit Niceforge to the fleet: remove `IGNORE`, run the repomod audit, reconcile owned tools, buildlib, registries, Rust, frontend and verification | Applicable fleet checks are clean, with exceptions recorded |
+| P2 | First live smolrunners pilot on Threadripper as an IaC-managed deployment with the GitHub App and the official runner | Success, failure, cancellation, live metrics and exact resource cleanup |
+| P3 | Real fleet workloads (kache first, then XSH and build repositories) through smolrunners labels; CPU/RAM profiles; Docker networking, caching, concurrency and capacity enforcement | Repeatable label-only migration with measured improvement over GitHub-hosted runners |
+| P4 | Shared execution infrastructure: one SmolVM distribution, telemetry, image preparation, host supervision, storage and capacity primitives | Both engines keep their independently verified behavior and duplicates are removed |
+| P5 | Niceforge native CI runs the fleet's verification commands; compare with GitHub Actions; push-triggered execution and recovery | A representative repository verifies normally without GitHub executing the job |
+| P6 | Niceforge becomes authoritative for selected repositories; GitHub stays as mirror, PR integration and status | Builds and verification continue during a GitHub Actions outage |
+
+P2 preparation overlaps P1. Native Alpine guests, a smaller replacement for
+GitHub's runner, checkpoint optimization and a shared cache system are not
+prerequisites for P3.
+
+### Acceptance
+
+P3 measures GitHub-hosted against owned execution for queue-to-start latency, VM
+startup, toolchain acquisition, cold and warm compilation, CPU saturation, RAM
+high-water mark and total fleet throughput. The objective is more agents and
+repositories making progress at once, not only faster single jobs.
+
+### Needs environment
+
+- P2: a GitHub App key and a disposable private repository from the owner
+  (smolrunners' [pilot runbook](https://github.com/joshuarli/smolrunners/blob/main/docs/pilot.md)),
+  and the hardened IaC lifecycle contract on iac master.
+- Niceforge's second-host qualification (NICE-52), host sleep fail-stop (NICE-18)
+  and checkpoint capacity on Threadripper (NICE-73) remain open.
+
+### Execution boundary and non-goals
+
+- The standalone smolrunners repository becomes read-only history only after the
+  import is verified. Its history is preserved throughout.
+- No new temporary bootstrap: Niceforge adopts the fleet's accepted buildlib,
+  Python-free bootstrap and static-musl capabilities as they land.
+- Threadripper builds take a `flock /tmp/stuff-build-slot-N.lock` slot and at
+  most 8 CPUs. Avoid heavy IO there until IaC re-evaluates its risk.
 
 ## Later
 

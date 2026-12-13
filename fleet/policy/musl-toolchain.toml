@@ -62,7 +62,7 @@ pcre2-dev = "10.49-r0"
 perl = "5.42.3-r0"
 pkgconf = "2.5.1-r0"
 rust-bindgen = "0.72.1-r1"
-python3 = "3.14.10-r2"
+python3 = "3.14.11-r0"
 strace = "6.19-r1"
 tar = "1.35-r5"
 tzdata = "2026f-r0"
@@ -121,7 +121,7 @@ pcre2-dev = "10.49-r0"
 perl = "5.42.3-r0"
 pkgconf = "2.5.1-r0"
 rust-bindgen = "0.72.1-r1"
-python3 = "3.14.10-r2"
+python3 = "3.14.11-r0"
 strace = "6.19-r1"
 tar = "1.35-r5"
 tzdata = "2026f-r0"
@@ -192,11 +192,14 @@ zig_archive_sha256 = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7
 
 [image]
 reference = "ghcr.io/joshuarli/musl-toolchain"
-digest = "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7"
+digest = "sha256:c0219cb1f54adf5f28879ca646b21363ef2a0aefcd0b5d08654712ef061454c6"
 
 [alpine_image]
 reference = "oci.17166969.xyz/fleet/alpine"
 digest = "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4"
+
+[owner_rebuilds."laputa-systems/xsh"]
+"Dockerfile.test" = "run cargo dev image build, publish the layout, and repin dev/images.lock"
 
 [[stock_alpine_exemptions]]
 repository = "laputa-systems/python-build"

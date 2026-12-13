@@ -3,7 +3,10 @@ use std::path::{Path, PathBuf};
 
 use stuff_store::{HashAlg, Site, sync_dir, sync_immutable_file, write_file_durable};
 
+use super::adopt::{NativeRecord, UpstreamRecord};
 use super::render::{CargoUrls, Rendered, render, sha256_hex};
+use super::run::publish_to_rejection;
+use super::snapshot::{merge_native, merge_upstream};
 use super::store::Store;
 use super::{Rejection, RejectionKind};
 
@@ -36,6 +39,14 @@ impl<'a> Publisher<'a> {
     }
 
     pub fn publish(&self) -> Result<PublishOutcome, Rejection> {
+        self.publish_seeded(&[], &[])
+    }
+
+    pub(super) fn publish_seeded(
+        &self,
+        native_seed: &[NativeRecord],
+        upstream_seed: &[UpstreamRecord],
+    ) -> Result<PublishOutcome, Rejection> {
         let site = Site::new(self.site_dir.clone());
         site.recover_staging().map_err(store_error)?;
         site.check_no_symlinks_in_path().map_err(store_error)?;
@@ -65,6 +76,8 @@ impl<'a> Publisher<'a> {
             .map_err(store_error)?;
         }
 
+        let native = merge_native(native, native_seed.to_vec()).map_err(publish_to_rejection)?;
+        let upstream = merge_upstream(upstream, upstream_seed.to_vec()).map_err(publish_to_rejection)?;
         let rendered = render(&native, &upstream, &self.urls, self.auth_required)?;
         let activation = site
             .publish(

@@ -180,7 +180,9 @@ and replaced. Publishers that use `softprops/action-gh-release` are manual findi
 An image-mode builder, whose Dockerfile starts from the published canonical image by digest, must
 pass `--trace "$RUNNER_TEMP/linker-trace"` to the verifier. The trace must name the builder's
 `/usr/lib/libc.a` and CRT objects, and it must not contain a rustup self-contained path, a
-`rustlib` path, or a glibc path. Pinned-mode builders may omit the trace until they migrate. The
+prebuilt `rustlib` path, or a glibc path. A `rustlib` path counts as built by the link only when
+it is relative and stays inside the link directory, as in Chromium's in-tree
+`local_rustc_sysroot`, which compiles the standard library from source. Pinned-mode builders may omit the trace until they migrate. The
 verifier never executes a release artifact; the owner-run canary runs each repository's own smoke
 command on the target instead.
 
@@ -492,10 +494,22 @@ fixed automatically, because moving a stage can change what its `apk add` resolv
 Exemptions are owner decisions.
 
 The fixer rewrites the base digest and exact package versions in conventional builders and
-tansu, preserving formatting, comments, and multi-stage structure. It only edits packages when
-every package in the file has an approved version. It may rewrite the `node-build` workflow's
+tansu, preserving formatting, comments, and multi-stage structure. It accepts `Dockerfile`,
+`Dockerfile.*`, and `*.Dockerfile` at any depth in the rule's scan. For a canonical image
+set through a single global build argument with a literal default, the fixer updates the
+default so the stage still accepts build-argument overrides. It only edits packages when
+every package in the file has an approved version.
+
+An `[owner_rebuilds."OWNER/REPO"]` table maps exact repository-relative Dockerfile paths
+to rebuild instructions for consumers that lock those files. Lint still reports stale pins
+and includes the owner instructions. For example, XSH's CI checks the hash of
+`Dockerfile.test` in `dev/images.lock`.
+
+The fixer may rewrite the `node-build` workflow's
 `apk add` line when every package there is approved, and it adds the approved checksum to the
-`zzz` download. Bespoke lock mismatches stay manual.
+`zzz` download. Bespoke lock mismatches stay manual. The dependency inventory records the
+pins on each consumer's synced default branch and is refreshed with
+[`repomod deps snapshot`](dependency-inventory.md#deps-snapshot).
 
 ## Alpine package repository
 
@@ -531,6 +545,14 @@ its direct `apk` packages must equal the approved stable versions for both archi
 defaults and the image's `rust-toolchain.toml`, builds with the lock's build arguments, and
 writes a local OCI layout. It prints the layout's manifest digest and has no push path. A
 failed build or a Dockerfile/lock mismatch exits nonzero without replacing the output.
+
+The Clang-built musl static PIE startup protects `PT_GNU_RELRO` after
+self-relocation and before C constructors run. The image installs the patched
+`rcrt1.o` in `/usr/lib` for sysroot consumers and in Clang's preferred
+`/opt/llvm-musl/lib/musl` directory. The `native-toolchain` stage
+checks the full page-aligned range through `/proc/self/maps` in a constructor
+and runs a second static PIE linked with `-z norelro`. A failed protection
+syscall aborts process startup before handing control to the application.
 
 For an Alpine root without the compiler or Rust toolchain, use the
 `alpine` target in the same Dockerfile. Its published multi-platform image is
