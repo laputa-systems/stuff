@@ -519,6 +519,10 @@ ignore_reason = "Kernel fork rebased onto upstream Asterinas: Laputa builds it o
 ignore = ["make-lint-target", "rust-toolchain"]
 ignore_reason = "The Rust and TypeScript sources are upstream editor extensions outside this fork's CLI; Zed builds its extension with its own toolchain."
 
+[overrides."joshuarli/niceforge"]
+ignore = ["audit-lock", "gha-lint-workflow", "gha-test-workflow"]
+ignore_reason = "The repository stays private and records local Make gate results in pull requests under the fleet's private-repository policy. audit-lock requires a separate web/pnpm-lock.yaml even though web is a root pnpm workspace member. The local bootstrap gates verify the real checked-in pnpm locks with frozen installs. Reassess audit-lock when its workspace discovery recognizes members."
+
 [overrides."joshuarli/ghostty"]
 ignore = ["binary-release-tags"]
 ignore_reason = "Ghostty Custom is an app: its release ships a macOS disk image and Laputa tarballs rather than the standard tool binary contract."

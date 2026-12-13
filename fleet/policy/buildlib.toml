@@ -55,6 +55,10 @@ bootstrap = true
 entrypoints = ["tools/setup.py"]
 bootstrap = false
 
+[enrolled."joshuarli/niceforge"]
+entrypoints = ["scripts/build_smolvm_host.py", "smolrunners/scripts/setup-dev", "smolrunners/scripts/fetch-inputs.py"]
+bootstrap = true
+
 [exempt."joshuarli/usr"]
 reason = "Deferred: usr owns the vendored buildlib bootstrap, the linux-capsule skill, and the install surface, which need integrator review before adoption."
 reassess = "Reassess when the integrator reconciles shared bootstrap and skill ownership."
