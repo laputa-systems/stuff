@@ -50,17 +50,8 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: 0.13.7
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: laputa-systems/xsh
-          ref: e60163ca5089894c8401657dc70e9d30424f1e51
-          path: .work/xsh-source
-          persist-credentials: false
-      - name: Build pinned XSH and XSHT
-        working-directory: .work/xsh-source
-        run: |
-          cargo build --release --locked -p xsh -p xsht --bin xsh --bin xsht
-          echo "$PWD/target/release" >> "$GITHUB_PATH"
+      - name: Install pinned XSH release
+        run: sh xsh/work-pilot/verify_linux.sh --install-ci .work/xsh-release
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: joshuarli/usr
@@ -69,7 +60,7 @@ jobs:
           persist-credentials: false
       - name: Verify the read-only work pilot
         id: work-pilot
-        run: sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-source .work/work-pilot-usr
+        run: sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-release .work/work-pilot-usr
       - name: XSH fleet conformance
         run: |
           xsht check xsh/

@@ -1,7 +1,7 @@
 # Native fleet port
 
-Run from the Stuff repository root with XSH built from commit
-`e60163ca5089894c8401657dc70e9d30424f1e51` on `PATH`:
+Run from the Stuff repository root with XSH and XSHT from
+`release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8` on `PATH`:
 
 ```sh
 xsh xsh/fleet/cli.xsh validate --json

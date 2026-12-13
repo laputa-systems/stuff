@@ -137,7 +137,7 @@ Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback. A missing
 `xsh` on PATH is an error, not a trigger to retry in Python. Native apply
 locks the catalog directory using the same lock as Python and atomically
 replaces the catalog while preserving comments on retained entries.
-CI builds XSH at commit `e60163ca5089894c8401657dc70e9d30424f1e51`.
+CI uses the checksum-verified XSH release `release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8`.
 
 The installed `repomod` command has separate ownership. These invocations
 default to XSH; all other invocations remain Python-owned, including when
