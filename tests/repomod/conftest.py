@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import shutil
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from action_lock_fakes import write_action_lock
 from github_fakes import Call, FakeTransport, Replies, UseGitHub, install
 
 
@@ -52,3 +55,40 @@ def git_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     monkeypatch.setenv("GIT_TERMINAL_PROMPT", "0")
     monkeypatch.setenv("HOME", str(home))
+
+
+@pytest.fixture
+def offline_action_lock(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> None:
+    from repomod.git import run_git
+    from repomod.rules import actions
+
+    scratch_plan = actions._scratch_action_plan
+    monkeypatch.setenv("TMPDIR", str(tmp_path_factory.mktemp("action-lock-scratch")))
+
+    def snapshot(root: Path, allowed: set[str], prepare: Callable[[Path], None]) -> dict[str, str]:
+        fixture = tmp_path_factory.mktemp("action-lock") / "repo"
+        shutil.copytree(root, fixture, symlinks=True, ignore=shutil.ignore_patterns(".git"))
+        run_git(["init"], cwd=fixture)
+        run_git(["add", "."], cwd=fixture)
+        run_git(
+            ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+             "commit", "--allow-empty", "-m", "fixture"],
+            cwd=fixture,
+        )
+        return scratch_plan(fixture, allowed, prepare)
+
+    def generate(root: Path, workflows: list[str], pins: dict[str, actions.Pin]) -> actions.ActionLock:
+        lock = actions._read_action_lock(root)
+        entries = {path: {key: lock.commits[key] for key in keys} for path, keys in lock.workflows.items()}
+        for path in workflows:
+            entries[path] = {}
+            for use in actions.action_uses((root / path).read_text(encoding="utf-8"), workflow=True):
+                reference = use.reference
+                pin = pins.get(reference.action)
+                if reference.lockable and pin is not None and pin.version == reference.ref:
+                    entries[path][reference.lock_key] = pin.sha
+        write_action_lock(root, entries)
+        return actions._read_action_lock(root)
+
+    monkeypatch.setattr(actions, "_scratch_action_plan", snapshot)
+    monkeypatch.setattr(actions, "_generate_action_lock", generate)

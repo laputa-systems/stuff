@@ -14,8 +14,16 @@ from ruamel.yaml.error import YAMLError
 
 from repomod import buildlib_pins
 from repomod.owned_tools import load_owned_tools
-from repomod.rules.actions import Pin, _validate_workflows, load_pins
-from repomod.rules.compile_cache import _rewrite_setup_pins
+from repomod.rules.actions import (
+    ACTION_LOCK_PATH,
+    ActionPins,
+    Pin,
+    _validate_workflows,
+    lock_workflow_plan,
+    parse_action_ref,
+    rewrite_action_uses,
+    workflow_action,
+)
 from repomod.rules.tools_lock import _load_policy as _approved_tools
 from repomod.rules.workflows import read_workflow_sources
 from repomod.run_cache import cached
@@ -25,8 +33,7 @@ _RULE = "owned-command-selection"
 _POLICY = "fleet/policy/owned-tools.toml"
 _BUILDLIB = "laputa-systems/buildlib"
 _LOCK = ".github/tools.lock.json"
-_SETUP = re.compile(r"laputa-systems/buildlib/setup@[0-9a-f]{40}\Z", re.IGNORECASE)
-_SETUP_PREFIX = "laputa-systems/buildlib/setup@"
+_SETUP = "laputa-systems/buildlib/setup"
 _TOOL_ALIASES = {
     "clang": "llvm",
     "ld.mold": "mold",
@@ -88,7 +95,8 @@ def _selection(step: dict[Any, Any], repository: Repository) -> tuple[str, str] 
     if not isinstance(uses, str) or "if" in step or step.get("continue-on-error", False) is not False:
         return None
     local_buildlib = uses == "./setup" and str(repository.id) == _BUILDLIB
-    if not local_buildlib and _SETUP.fullmatch(uses) is None:
+    reference = parse_action_ref(uses, lockable=True)
+    if not local_buildlib and (reference is None or reference.name.lower() != _SETUP):
         return None
     settings = step.get("with")
     if not isinstance(settings, dict):
@@ -100,9 +108,13 @@ def _selection(step: dict[Any, Any], repository: Repository) -> tuple[str, str] 
     return tools, filename
 
 
-def _installed_tools(root: Path, step: dict[Any, Any], repository: Repository) -> dict[str, object]:
+def _installed_tools(
+    root: Path, step: dict[Any, Any], repository: Repository, pins: ActionPins, path: str
+) -> dict[str, object]:
     selection = _selection(step, repository)
-    if selection is None:
+    if selection is None or (
+        step["uses"] != "./setup" and not pins.approves_step(step["uses"], _SETUP, path)
+    ):
         return {}
     tools, filename = selection
     locked = cached(("owned-command-lock", root, filename), lambda: _locked_tools(root, filename))
@@ -160,6 +172,7 @@ def _job_gaps(
     job: dict[str, Any],
     owners: dict[str, str],
     approved: dict[str, dict[str, Any]],
+    pins: ActionPins,
 ) -> _Job | None:
     steps = job.get("steps")
     if "container" in job or not isinstance(steps, list):
@@ -169,7 +182,7 @@ def _job_gaps(
     for index, step in enumerate(steps):
         if not isinstance(step, dict):
             continue
-        installed.update(_installed_tools(root, step, repository))
+        installed.update(_installed_tools(root, step, repository, pins, path))
         command = step.get("run")
         if not isinstance(command, str):
             continue
@@ -269,7 +282,7 @@ def _plan_job(
         index for index, step in enumerate(steps)
         if isinstance(step, dict)
         and isinstance(uses := step.get("uses"), str)
-        and (uses.casefold().startswith(_SETUP_PREFIX) or uses == "./setup")
+        and (uses.casefold().startswith(f"{_SETUP}@") or uses == "./setup")
     ]
     if not setups:
         if not any(_checkout(step) for step in steps[:first]):
@@ -281,7 +294,7 @@ def _plan_job(
         return "the job's buildlib/setup step runs after the command; move it by hand"
     selection = _selection(steps[setups[0]], repository)
     if selection is None:
-        return "the job's buildlib/setup step is conditional, unpinned or has no literal tools input"
+        return "the job's buildlib/setup step is conditional, invalid or has no literal tools input"
     if selection[1] != _LOCK:
         return f"the job's buildlib/setup step reads {selection[1]}, not {_LOCK}"
     listed = selection[0].split()
@@ -305,6 +318,7 @@ def _rewrite(source: str, edits: dict[str, _Edit], pin: Pin) -> str | None:
     if not isinstance(jobs, CommentedMap):
         return None
     lines = source.splitlines(keepends=True)
+    setup_use = workflow_action(_SETUP, pin)
     changes: list[tuple[int, int, int, list[str]]] = []
     for name, edit in edits.items():
         job = jobs.get(name)
@@ -323,7 +337,7 @@ def _rewrite(source: str, edits: dict[str, _Edit], pin: Pin) -> str | None:
                 start -= 1
             end = _line_ending(lines[line])
             block = [
-                f"{indent}- uses: {_SETUP_PREFIX}{pin.sha} # {pin.version}{end}",
+                f"{indent}- uses: {setup_use}{end}",
                 f"{indent}  with:{end}",
                 f"{indent}    tools: {' '.join(edit.tools)}{end}",
                 f"{indent}    lock: {_LOCK}{end}",
@@ -331,7 +345,7 @@ def _rewrite(source: str, edits: dict[str, _Edit], pin: Pin) -> str | None:
             changes.append((start, start, 0, block))
             expected_steps.insert(
                 edit.step,
-                {"uses": f"{_SETUP_PREFIX}{pin.sha}", "with": {"tools": " ".join(edit.tools), "lock": _LOCK}},
+                {"uses": setup_use, "with": {"tools": " ".join(edit.tools), "lock": _LOCK}},
             )
             continue
         settings = steps[edit.step].get("with")
@@ -348,12 +362,15 @@ def _rewrite(source: str, edits: dict[str, _Edit], pin: Pin) -> str | None:
         expected_steps[edit.step]["with"]["tools"] = updated
     for start, stop, _, block in sorted(changes, key=lambda change: (change[0], change[2]), reverse=True):
         lines[start:stop] = block
-    rewritten = _rewrite_setup_pins("".join(lines), pin)
     for job in expected["jobs"].values():
         for step in job.get("steps", []) if isinstance(job, dict) else []:
-            if isinstance(step, dict) and isinstance(uses := step.get("uses"), str) and _SETUP.fullmatch(uses):
-                step["uses"] = f"{_SETUP_PREFIX}{pin.sha}"
+            reference = parse_action_ref(step.get("uses"), lockable=True) if isinstance(step, dict) else None
+            if reference is not None and reference.name.lower() == _SETUP:
+                step["uses"] = reference.pinned(pin)
     try:
+        rewritten, _ = rewrite_action_uses(
+            "".join(lines), True, {_BUILDLIB: pin}, names=frozenset({_SETUP})
+        )
         if YAML(typ="safe").load(rewritten) != expected:
             return None
     except YAMLError:
@@ -393,6 +410,7 @@ def _analyze(root: Path, repository: Repository) -> _Analysis:
     try:
         policy = cached(("owned-command-selection",), load_owned_tools)
         approved = _approved_tools()
+        action_pins = ActionPins.read(root)
     except ValueError as error:
         return _Analysis([operational(repository, _RULE, _POLICY, str(error))], {})
     # A producer with `bin` directories (usr) installs dev-host launchers, not release archives buildlib can lock;
@@ -417,13 +435,15 @@ def _analyze(root: Path, repository: Repository) -> _Analysis:
             continue
         documents[path] = document
         for name, job in document["jobs"].items():
-            if isinstance(job, dict) and (gaps := _job_gaps(root, repository, path, name, job, owners, approved)):
+            if isinstance(job, dict) and (
+                gaps := _job_gaps(root, repository, path, name, job, owners, approved, action_pins)
+            ):
                 jobs.append(gaps)
 
     reasons: dict[tuple[str, str, str], str] = {}
     edits: dict[str, dict[str, _Edit]] = {}
     refusal = _repository_refusal(repository, bool(findings))
-    pin = load_pins().get(_BUILDLIB)
+    pin = action_pins.pins.get(_BUILDLIB)
     lock = _lock_document(root)
     if refusal is None and pin is None:
         refusal = f"fleet/policy/actions.toml has no {_BUILDLIB} pin"
@@ -511,7 +531,7 @@ def _check(root: Path, repository: Repository) -> list[Finding]:
 
 
 def _fix(root: Path, repository: Repository) -> dict[str, str]:
-    return _analyze(root, repository).plan
+    return lock_workflow_plan(root, _analyze(root, repository).plan)
 
 
 def owned_command_selection_rules() -> tuple[Rule, ...]:
@@ -523,7 +543,7 @@ def owned_command_selection_rules() -> tuple[Rule, ...]:
             _check,
             _fix,
             "ci(tools): select owned commands through buildlib setup",
-            (_LOCK, ".github/workflows/*.yml", ".github/workflows/*.yaml"),
+            (_LOCK, ACTION_LOCK_PATH, ".github/workflows/*.yml", ".github/workflows/*.yaml"),
             _validate_workflows,
         ),
     )

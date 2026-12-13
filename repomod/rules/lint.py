@@ -7,7 +7,7 @@ from pathlib import Path
 
 from repomod.git import GitError
 from repomod.owned_python import environment_lines, lock_plan, render_lock, setup_step_lines
-from repomod.rules.actions import _validate_workflows, load_pins
+from repomod.rules.actions import ACTION_LOCK_PATH, _validate_workflows, load_pins, lock_workflow_plan, workflow_action
 from repomod.rules.consistency import _declared_make_targets
 from repomod.rules.languages import _language_sources
 from repomod.rules.python_standard import load_approved_python_tool_versions
@@ -111,7 +111,7 @@ def _setup_steps(languages: set[str], *, owned_python: bool = False) -> list[str
             steps.extend(setup_step_lines("      ", owned))
         steps.extend(
             [
-                f"      - uses: astral-sh/setup-uv@{setup.sha} # {setup.version}",
+                f'      - uses: {workflow_action("astral-sh/setup-uv", setup)}',
                 "        with:",
                 f"          version: {uv}",
             ]
@@ -128,7 +128,7 @@ def _setup_steps(languages: set[str], *, owned_python: bool = False) -> list[str
             raise GitError(f"cannot template the lint workflow: {error}") from error
         steps.extend(
             [
-                f"      - uses: pnpm/setup@{setup.sha} # {setup.version}",
+                f'      - uses: {workflow_action("pnpm/setup", setup)}',
                 "        with:",
                 f"          version: {tools.pnpm}",
                 f"          runtime: node@{tools.node}",
@@ -188,7 +188,7 @@ def workflow_source(
         "    permissions:",
         "      contents: read",
         "    steps:",
-        f"      - uses: actions/checkout@{checkout.sha} # {checkout.version}",
+        f'      - uses: {workflow_action("actions/checkout", checkout)}',
         "        with:",
         "          persist-credentials: false",
         *_setup_steps(languages, owned_python=owned_python),
@@ -217,7 +217,7 @@ def _lint_workflow_fix(root: Path, repository: Repository) -> dict[str, str]:
     }
     if "python" in languages:
         plan.update(lock_plan(root))
-    return plan
+    return lock_workflow_plan(root, plan)
 
 
 def _root_makefile(root: Path) -> Path | None:
@@ -433,7 +433,7 @@ def lint_rules() -> tuple[Rule, ...]:
             _gha_lint_workflow_findings,
             _lint_workflow_fix,
             "chore(repomod): add lint workflow",
-            (".github/workflows/lint.yml", ".github/tools.lock.json"),
+            (".github/workflows/lint.yml", ".github/tools.lock.json", ACTION_LOCK_PATH),
             _validate_workflows,
         ),
         Rule(

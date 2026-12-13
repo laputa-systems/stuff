@@ -9,9 +9,20 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from repomod import buildlib_pins, owned_python, paths
+from ruamel.yaml.error import YAMLError
+
+from repomod import buildlib_pins, paths
 from repomod.catalog import load_catalog
 from repomod.io import read_json_object, safe_relative
+from repomod.rules.actions import (
+    ACTION_LOCK_PATH,
+    ActionPins,
+    ActionUse,
+    _validate_workflows,
+    action_uses,
+    lock_workflow_plan,
+    rewrite_action_uses,
+)
 from repomod.rules.workflows import workflow_files
 from repomod.types import Finding, RepoId, Repository, Rule, TagPredicate, operational, violation
 
@@ -20,10 +31,8 @@ _POLICY = 'fleet/policy/buildlib.toml'
 _ACTIONS_POLICY = 'fleet/policy/actions.toml'
 _TOOLS_LOCK = '.github/tools.lock.json'
 _BOOTSTRAP = ('buildlib-run', 'python.lock')
-_SETUP_USES = re.compile(
-    r'^[ \t]*(?:-[ \t]+)?uses:[ \t]+laputa-systems/buildlib/'
-    r'(?P<action>setup|kache-restore|kache-save)@(?P<tail>[^\r\n]*)'
-)
+_SETUP = 'laputa-systems/buildlib/setup'
+_BUILDLIB_ACTIONS = frozenset({_SETUP, 'laputa-systems/buildlib/kache-restore', 'laputa-systems/buildlib/kache-save'})
 _SHA256 = re.compile(r'[0-9a-f]{64}')
 _DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
 _PACKAGE = re.compile(r'laputa-buildlib(\[[^\]]*\])?(?:[=<>!~@;\s]|$)', re.IGNORECASE)
@@ -529,99 +538,63 @@ def _unknown_repositories(anchor: Repository, policy: Policy, known: frozenset[s
     return findings
 
 
-def _approved_setup_pin() -> str:
-    pin = owned_python.buildlib_setup_pin()
-    return f'{pin.sha} # {pin.version}'
-
-
-def _setup_steps(
+def _setup_workflows(
     root: Path, repository: Repository
-) -> list[tuple[str, int, str]]:
+) -> tuple[list[tuple[str, str, list[ActionUse]]], list[Finding]]:
     if not (root / _TOOLS_LOCK).is_file():
-        return []
-    files, _problems = workflow_files(root, repository)
-    steps: list[tuple[str, int, str]] = []
+        return [], []
+    files, problems = workflow_files(root, repository)
+    findings = [operational(repository, _RULE, path, message) for path, message in problems]
+    workflows = []
     for path in files:
-        try:
-            text = path.read_text(encoding='utf-8')
-        except (OSError, UnicodeError):
-            continue
         relative = path.relative_to(root).as_posix()
-        for number, line in enumerate(text.splitlines(), 1):
-            if _SETUP_USES.match(line):
-                steps.append((relative, number, line))
-    return steps
+        try:
+            source = path.read_bytes().decode('utf-8')
+            uses = [
+                use for use in action_uses(source, workflow=True)
+                if use.reference.name.lower() in _BUILDLIB_ACTIONS
+            ]
+        except (OSError, UnicodeError, YAMLError) as error:
+            findings.append(operational(repository, _RULE, relative, f'cannot inspect workflow: {error}'))
+            continue
+        if uses:
+            workflows.append((relative, source, uses))
+    return workflows, findings
 
 
 def _setup_pin_findings(
-    repository: Repository, steps: list[tuple[str, int, str]]
+    root: Path, repository: Repository, workflows: list[tuple[str, str, list[ActionUse]]]
 ) -> list[Finding]:
     try:
-        approved = _approved_setup_pin()
+        pins = ActionPins.read(root)
     except ValueError as error:
         return [operational(repository, _RULE, _ACTIONS_POLICY, str(error))]
-    findings: list[Finding] = []
-    for relative, number, line in steps:
-        match = _SETUP_USES.match(line)
-        tail = match.group('tail').strip() if match is not None else ''
-        if tail == approved:
-            continue
-        found = tail.split('#', 1)[0].strip() or tail
-        action = match.group('action') if match is not None else 'setup'
-        findings.append(violation(
-            repository, _RULE, relative,
-            f'buildlib {action} action must use the approved pin '
-            f'laputa-systems/buildlib/{action}@{approved}; found {found}',
-            line=number,
-            fixable=True,
-        ))
+    findings = []
+    for relative, _source, uses in workflows:
+        for use in uses:
+            issue = pins.issue(use.reference, relative)
+            if issue is None:
+                continue
+            kind, message = issue
+            findings.append(violation(
+                repository, _RULE, relative, message,
+                line=use.node.start_mark.line + 1,
+                code=kind.value,
+                fixable=use.rewritable and use.reference.action in pins.pins,
+            ))
     return findings
 
 
-def _rewrite_setup_line(line: str, approved: str) -> str | None:
-    match = _SETUP_USES.match(line)
-    if match is None:
-        return None
-    body = line.rstrip('\r\n')
-    ending = line[len(body):]
-    return f'{line[:match.start("tail")]}{approved}{ending}'
-
-
 def _tools_fix(root: Path, repository: Repository) -> dict[str, str]:
-    steps = _setup_steps(root, repository)
-    if not steps:
+    workflows, _problems = _setup_workflows(root, repository)
+    if not workflows:
         return {}
-    try:
-        approved = _approved_setup_pin()
-    except ValueError:
-        return {}
-    files, _problems = workflow_files(root, repository)
-    wanted = {relative for relative, _number, _line in steps}
-    plan: dict[str, str] = {}
-    for path in files:
-        relative = path.relative_to(root).as_posix()
-        if relative not in wanted:
-            continue
-        try:
-            text = path.read_text(encoding='utf-8')
-        except (OSError, UnicodeError):
-            continue
-        output: list[str] = []
-        changed = False
-        for line in text.splitlines(keepends=True):
-            match = _SETUP_USES.match(line.rstrip('\r\n'))
-            if match is not None and match.group('tail').strip() == approved:
-                output.append(line)
-                continue
-            rewritten = _rewrite_setup_line(line, approved)
-            if rewritten is not None and rewritten != line:
-                changed = True
-                output.append(rewritten)
-            else:
-                output.append(line)
-        if changed:
-            plan[relative] = ''.join(output)
-    return plan
+    pins = ActionPins.read(root)
+    plan = {}
+    for relative, source, uses in workflows:
+        if any(use.rewritable and pins.issue(use.reference, relative) is not None for use in uses):
+            plan[relative], _ = rewrite_action_uses(source, True, pins.pins, names=_BUILDLIB_ACTIONS)
+    return lock_workflow_plan(root, plan)
 
 
 def _classifications(policy: Policy, name: str) -> list[str]:
@@ -646,10 +619,12 @@ def _check(root: Path, repository: Repository) -> list[Finding]:
     if known and name == min(known, key=str.casefold):
         findings.extend(_unknown_repositories(repository, policy, known))
     classifications = _classifications(policy, name)
-    steps = _setup_steps(root, repository)
+    workflows, problems = _setup_workflows(root, repository)
+    if 'enrolled' not in classifications:
+        findings.extend(problems)
     adopted = any(
-        (match := _SETUP_USES.match(line)) is not None and match.group('action') == 'setup'
-        for _relative, _number, line in steps
+        use.reference.name.lower() == _SETUP
+        for _relative, _source, uses in workflows for use in uses
     )
     if 'exempt' in classifications and ('enrolled' in classifications or adopted):
         basis = (
@@ -671,7 +646,7 @@ def _check(root: Path, repository: Repository) -> list[Finding]:
     if 'enrolled' in classifications:
         findings.extend(_enrolled(root, repository, policy.enrolled[name], policy))
     elif adopted:
-        findings.extend(_setup_pin_findings(repository, steps))
+        findings.extend(_setup_pin_findings(root, repository, workflows))
     elif 'exempt' in classifications:
         findings.extend(_exempt(repository, policy.exempt[name]))
     elif 'assess' in classifications:
@@ -976,6 +951,8 @@ def buildlib_rules() -> tuple[Rule, ...]:
                 'bootstrap/python.lock',
                 '.github/workflows/*.yml',
                 '.github/workflows/*.yaml',
+                ACTION_LOCK_PATH,
             ),
+            _validate_workflows,
         ),
     )

@@ -6,11 +6,15 @@ import sys
 from pathlib import Path
 
 import pytest
+from action_lock_fakes import write_action_lock
 from ruamel.yaml import YAML
 
 from repomod.git import GitError
-from repomod.rules import deslop, retention
+from repomod.rules import actions, deslop, retention
+from repomod.rules.actions import Pin
 from repomod.types import RepoId, Repository
+
+pytestmark = pytest.mark.usefixtures("offline_action_lock")
 
 CARGO = '[lints.rust]\nunsafe_code = "forbid"\n'
 TODO_CLOSED = '# TODO-DESLOP\n\n## Tickets\n\n### DSLP-5 · P3 · Dead code\n'
@@ -63,6 +67,12 @@ def _register(monkeypatch: pytest.MonkeyPatch, repo: Repository, *, registered: 
 
 @pytest.fixture
 def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Repository]:
+    monkeypatch.setattr(actions, "load_pins", lambda: {
+        "actions/checkout": Pin("v4", "v4.0.0", "a" * 40),
+        "taiki-e/install-action": Pin("v2", "v2.0.0", "b" * 40),
+        "astral-sh/setup-uv": Pin("v6", "v6.0.0", "b" * 40),
+    })
+    monkeypatch.setattr(deslop, "load_pins", actions.load_pins)
     repo = Repository(RepoId('laputa-systems', 'fakecrate'), ('tool', 'rust'))
     _register(monkeypatch, repo)
     (tmp_path / 'Cargo.toml').write_text(CARGO)
@@ -74,6 +84,35 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Repo
     workflows.mkdir(parents=True)
     (workflows / 'ci.yml').write_text(WORKFLOW_MUTANTS)
     return tmp_path, repo
+
+
+
+@pytest.mark.parametrize(
+    ("form", "accepted"), [("locked", True), ("drift", False), ("missing", False), ("inline", True)],
+)
+def test_deslop_checks_mutation_workflow_action_approval(
+    project: tuple[Path, Repository], form: str, accepted: bool,
+) -> None:
+    root, repo = project
+    relative = ".github/workflows/ci.yml"
+    workflow = root / relative
+    source = workflow.read_text(encoding="utf-8")
+    names = ("actions/checkout", "taiki-e/install-action")
+    entries = {}
+    if form != "inline":
+        for name in names:
+            pin = actions.load_pins()[name]
+            source = source.replace(f"{name}@{pin.sha}", f"{name}@{pin.version}")
+            if name == "actions/checkout" and form == "missing":
+                continue
+            commit = "c" * 40 if name == "actions/checkout" and form == "drift" else pin.sha
+            entries[f"{name}@{pin.version}"] = commit
+        write_action_lock(root, {relative: entries})
+    workflow.write_text(source, encoding="utf-8")
+
+    findings = deslop._mutants_diff_lane(root, repo)
+
+    assert len(findings) == (0 if accepted else 1)
 
 
 def test_hardened_repository_is_clean(project: tuple[Path, Repository]) -> None:
@@ -213,6 +252,7 @@ def test_fixer_writes_the_reference_gate(project: tuple[Path, Repository]) -> No
         'scripts/test_mutants_gate.py',
         'Makefile',
         '.github/workflows/ci.yml',
+        actions.ACTION_LOCK_PATH,
     }
     _apply_plan(root, plan)
     assert not (root / '.cargo/mutants-gate.toml').exists()

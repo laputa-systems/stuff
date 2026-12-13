@@ -4,13 +4,18 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from action_lock_fakes import write_action_lock
 
-from repomod.rules import rules
+from repomod.rules import actions, rules
+from repomod.rules.actions import ACTION_LOCK_PATH, Pin
 from repomod.types import Finding, FixPlan, RepoId, Repository
 
-_RESTORE = "      - uses: laputa-systems/buildlib/kache-restore@pin\n"
-_SAVE = "      - uses: laputa-systems/buildlib/kache-save@pin\n"
+pytestmark = pytest.mark.usefixtures("offline_action_lock")
+
 _PIN_SHA = "b" * 40
+_VERSION = "v0.5.0"
+_RESTORE = f"      - uses: laputa-systems/buildlib/kache-restore@{_PIN_SHA}\n"
+_SAVE = f"      - uses: laputa-systems/buildlib/kache-save@{_PIN_SHA}\n"
 _OLD_SHA = "c" * 40
 _CHECKOUT_SHA = "d" * 40
 _CHECKOUT = f"actions/checkout@{_CHECKOUT_SHA}"
@@ -21,12 +26,14 @@ _PINS = {
 }
 
 
+@pytest.fixture(autouse=True)
+def cache_action_pin(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(actions, "load_pins", lambda: {"laputa-systems/buildlib": Pin("v0", _VERSION, _PIN_SHA)})
+
+
 def _pin_fixer(monkeypatch: pytest.MonkeyPatch) -> Callable[[Path, Repository], FixPlan]:
     from repomod.rules import compile_cache
-    from repomod.rules.actions import Pin
 
-    pin = Pin("v0", "v0.5.0", _PIN_SHA)
-    monkeypatch.setattr(compile_cache, "load_pins", lambda: {"laputa-systems/buildlib": pin})
     monkeypatch.setattr(compile_cache, "_approved_tools", lambda: _PINS)
     fix = next(rule for rule in rules() if rule.id == "compile-cache").fix
     assert fix is not None
@@ -174,6 +181,22 @@ def test_compile_cache_accepts_restore_before_and_save_after_all_builds(tmp_path
     assert _findings(tmp_path, steps, makefile="build:\n\tcargo build\n") == []
 
 
+@pytest.mark.parametrize(
+    ("ref", "locked", "accepted"),
+    [(_VERSION, _PIN_SHA, True), (_VERSION, _OLD_SHA, False), (_VERSION, None, False), (_PIN_SHA, None, True)],
+)
+def test_compile_cache_requires_approved_restore_and_save(
+    tmp_path: Path, ref: str, locked: str | None, accepted: bool
+) -> None:
+    if locked is not None:
+        write_action_lock(tmp_path, {".github/workflows/ci.yml": {f"laputa-systems/buildlib@{_VERSION}": locked}})
+    steps = _RESTORE + "      - run: cargo test --locked\n" + _SAVE
+
+    findings = _findings(tmp_path, steps.replace(_PIN_SHA, ref))
+
+    assert len(findings) == (0 if accepted else 1)
+
+
 @pytest.mark.parametrize("save", ["", _SAVE + "        if: ${{ false }}\n"])
 def test_compile_cache_reports_a_make_build_without_an_unconditional_save(tmp_path: Path, save: str) -> None:
     steps = _RESTORE + "      - run: make test\n" + save
@@ -205,15 +228,11 @@ def test_compile_cache_fixer_pins_actions_and_tools_and_preserves_order(
     import json
 
     from repomod.rules import compile_cache
-    from repomod.rules.actions import Pin
 
-    sha = "b" * 40
-    pin = Pin("v0", "v0.5.0", sha)
     pins = {
         "kache": {"repository": "joshuarli/kache", "tag": "release-pair", "product": "kache"},
         "kache-engine": {"repository": "joshuarli/kache", "tag": "release-pair", "product": "kache-engine"},
     }
-    monkeypatch.setattr(compile_cache, "load_pins", lambda: {"laputa-systems/buildlib": pin})
     monkeypatch.setattr(compile_cache, "_approved_tools", lambda: pins)
     checkout = "      - uses: actions/checkout@pin\n"
     cargo = "      - run: cargo test --locked\n"
@@ -225,13 +244,13 @@ def test_compile_cache_fixer_pins_actions_and_tools_and_preserves_order(
     plan = rule.fix(tmp_path, repo)
 
     lock = ".github/tools.lock.json"
-    assert set(plan) == {path, lock}
+    assert set(plan) == {path, lock, ACTION_LOCK_PATH}
     assert json.loads(plan[lock]) == {"schema": 1, "tools": pins}
-    assert plan[path].index(checkout) < plan[path].index(f"setup@{sha}")
-    assert plan[path].index(f"kache-restore@{sha}") < plan[path].index(cargo)
-    assert plan[path].index(cargo) < plan[path].index(f"kache-save@{sha}")
+    assert plan[path].index(checkout) < plan[path].index(f"setup@{_VERSION}")
+    assert plan[path].index(f"kache-restore@{_VERSION}") < plan[path].index(cargo)
+    assert plan[path].index(cargo) < plan[path].index(f"kache-save@{_VERSION}")
     for action in ("setup", "kache-restore", "kache-save"):
-        assert f"buildlib/{action}@{sha} # v0.5.0" in plan[path]
+        assert f"buildlib/{action}@{_VERSION}" in plan[path]
     assert "steps.repomod-kache.outputs.key" in plan[path]
     for filename, content in plan.items():
         (tmp_path / filename).write_text(content, encoding="utf-8")
@@ -242,7 +261,7 @@ def test_compile_cache_fixer_pins_actions_and_tools_and_preserves_order(
     make = "      - run: make test\n"
     assert _findings(tmp_path, checkout + make, makefile="test:\n\tcargo test --locked\n")[0].fixable
     make_plan = rule.fix(tmp_path, repo)[path]
-    assert make_plan.index(f"kache-restore@{sha}") < make_plan.index(make)
+    assert make_plan.index(f"kache-restore@{_VERSION}") < make_plan.index(make)
 
     cross_target = "      - run: cargo test --target x86_64-unknown-linux-musl\n"
     assert not _findings(tmp_path, checkout + cross_target)[0].fixable
@@ -258,8 +277,8 @@ def test_compile_cache_fixer_bumps_a_stale_setup_pin_when_it_writes_the_lock(
     plan = fix(tmp_path, Repository(RepoId("owner", "repo"), ("tool", "rust")))
     updated = plan[".github/workflows/pinned.yml"]
 
-    assert set(plan) == {".github/workflows/ci.yml", ".github/workflows/pinned.yml", _LOCK}
-    assert f"      - uses: laputa-systems/buildlib/setup@{_PIN_SHA} # v0.5.0\n" in updated
+    assert set(plan) == {".github/workflows/ci.yml", ".github/workflows/pinned.yml", _LOCK, ACTION_LOCK_PATH}
+    assert f"      - uses: laputa-systems/buildlib/setup@{_VERSION}\n" in updated
     assert _OLD_SHA not in updated
 
 
@@ -296,13 +315,13 @@ def test_compile_cache_fixer_bumps_only_the_setup_action(
     plan = fix(tmp_path, Repository(RepoId("owner", "repo"), ("tool", "rust")))
     updated = plan[".github/workflows/pinned.yml"]
 
-    assert set(plan) == {".github/workflows/ci.yml", ".github/workflows/pinned.yml", _LOCK}
-    assert f"laputa-systems/buildlib/setup@{_PIN_SHA} # v0.5.0" in updated
+    assert set(plan) == {".github/workflows/ci.yml", ".github/workflows/pinned.yml", _LOCK, ACTION_LOCK_PATH}
+    assert f"laputa-systems/buildlib/setup@{_VERSION}" in updated
     assert f"laputa-systems/buildlib/kache-restore@{_OLD_SHA} # v0.3.2" in updated
     assert f"      - uses: {_CHECKOUT}\n" in updated
 
 
-def test_compile_cache_fixer_changes_only_the_setup_sha_without_a_version_comment(
+def test_compile_cache_fixer_rewrites_a_bare_setup_sha_to_a_locked_tag(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fix = _pin_fixer(monkeypatch)
@@ -312,6 +331,6 @@ def test_compile_cache_fixer_changes_only_the_setup_sha_without_a_version_commen
         ".github/workflows/pinned.yml"
     ]
 
-    assert f"      - uses: laputa-systems/buildlib/setup@{_PIN_SHA}\n" in updated
-    assert f"setup@{_PIN_SHA} #" not in updated
+    assert f"      - uses: laputa-systems/buildlib/setup@{_VERSION}\n" in updated
+    assert f"setup@{_VERSION} #" not in updated
     assert _OLD_SHA not in updated

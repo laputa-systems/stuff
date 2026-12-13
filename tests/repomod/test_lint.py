@@ -2,8 +2,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from repomod.policy import validate_ignored_rules
 from repomod.rules import rules
+from repomod.rules.actions import ACTION_LOCK_PATH
 from repomod.rules.lint import (
     _gha_lint_workflow_findings,
     _lint_workflow_fix,
@@ -11,6 +14,8 @@ from repomod.rules.lint import (
     workflow_source,
 )
 from repomod.types import RepoId, Repository
+
+pytestmark = pytest.mark.usefixtures("offline_action_lock")
 
 
 def repository(*tags: str) -> Repository:
@@ -35,7 +40,7 @@ def test_missing_lint_workflow_is_fixable_and_template_runs_make_lint(
     ]
 
     plan = _lint_workflow_fix(tmp_path, project)
-    assert set(plan) == {".github/workflows/lint.yml"}
+    assert set(plan) == {".github/workflows/lint.yml", ACTION_LOCK_PATH}
     apply_plan(tmp_path, plan)
 
     assert _gha_lint_workflow_findings(tmp_path, project) == []

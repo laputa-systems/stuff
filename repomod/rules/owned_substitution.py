@@ -19,6 +19,7 @@ from repomod import (
 )
 from repomod.catalog import load_catalog_cached
 from repomod.owned_tools import load_owned_tools
+from repomod.rules.actions import ACTION_LOCK_PATH, Pin, lock_workflow_plan
 from repomod.run_cache import cached
 from repomod.substitutes import Exemption, Policy, ProducerSub
 from repomod.types import Finding, RepoId, Repository, Rule, TagPredicate, operational, violation
@@ -556,7 +557,7 @@ def _semantic_policy_findings(
     return findings
 
 
-def _fix_context(root: Path) -> tuple[str, object] | None:
+def _fix_context(root: Path) -> tuple[str, Pin] | None:
     try:
         entry = owned_python.approved_cpython()
         minor = owned_python.cpython_minor(entry)
@@ -692,7 +693,7 @@ def _dockerfile_fix(root: Path, repository: Repository) -> dict[str, str]:
 def _fix(root: Path, repository: Repository) -> dict[str, str]:
     plan = _workflow_fix(root, repository)
     plan.update(_dockerfile_fix(root, repository))
-    return plan
+    return lock_workflow_plan(root, plan)
 
 
 def _check(root: Path, repository: Repository) -> list[Finding]:
@@ -814,6 +815,7 @@ def owned_substitution_rules() -> tuple[Rule, ...]:
                 ".github/workflows/*.yml",
                 ".github/workflows/*.yaml",
                 ".github/tools.lock.json",
+                ACTION_LOCK_PATH,
                 "*Dockerfile*",
                 "*dockerfile*",
                 "*DOCKERFILE*",

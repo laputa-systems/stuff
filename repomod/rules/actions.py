@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import tomllib
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -27,6 +27,7 @@ from repomod.workflow_policy import FORK_CI_WORKFLOW_NAMES
 
 _WORKFLOWS = Path(".github/workflows")
 _LOCK = _WORKFLOWS / "actions.lock"
+ACTION_LOCK_PATH = _LOCK.as_posix()
 _RULE = "gha-syntax"
 _REMOTE_USE = re.compile(r"(?P<name>[\w.-]+/[\w.-]+(?:/[^@\s]+)?)@(?P<ref>[^@\s]+)\Z", re.ASCII)
 _VERSION_COMMENT = re.compile(r"[ \t]+#[ \t]*v[0-9][\w.+-]*(?=[ \t\r\n]|$)[ \t]*")
@@ -41,6 +42,9 @@ class Pin:
     channel: str
     version: str
     sha: str
+
+    def action_ref(self, name: str, *, lockable: bool) -> str:
+        return f"{name}@{self.version if lockable else self.sha}"
 
 
 def actions_file() -> Path:
@@ -278,22 +282,52 @@ class ApprovalFinding(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
-class ActionUse:
-    mapping: MappingNode
-    key: ScalarNode
-    node: ScalarNode
+class ActionRef:
     name: str
-    action: str
     ref: str
     lockable: bool
+
+    @property
+    def action(self) -> str:
+        return "/".join(self.name.split("/")[:2]).lower()
+
+    @property
+    def spec(self) -> str:
+        return f"{self.name}@{self.ref}"
 
     @property
     def lock_key(self) -> str:
         return f"{self.action}@{self.ref}"
 
+    def pinned(self, pin: Pin) -> str:
+        return pin.action_ref(self.name, lockable=self.lockable)
+
+
+def workflow_action(name: str, pin: Pin) -> str:
+    return pin.action_ref(name, lockable=True)
+
+
+def parse_action_ref(value: object, *, lockable: bool) -> ActionRef | None:
+    if isinstance(value, str) and "${{" not in value and not value.startswith(("./", "docker://")):
+        match = _REMOTE_USE.fullmatch(value)
+        if match is not None:
+            return ActionRef(match[1], match[2], lockable)
+    return None
+
+
+@dataclass(frozen=True, slots=True)
+class ActionUse:
+    reference: ActionRef
+    mapping: MappingNode
+    key: ScalarNode
+    node: ScalarNode
+
     @property
     def needs_toolchain_input(self) -> bool:
-        return self.name.lower() == "dtolnay/rust-toolchain" and self.ref in _RUST_CHANNEL_REFS
+        return (
+            self.reference.name.lower() == "dtolnay/rust-toolchain"
+            and self.reference.ref in _RUST_CHANNEL_REFS
+        )
 
     @property
     def rewritable(self) -> bool:
@@ -333,7 +367,7 @@ def _invocations(document: object, workflow: bool) -> Iterator[tuple[object, boo
                 yield step, False
 
 
-def _action_uses(source: str, workflow: bool) -> Iterator[ActionUse]:
+def action_uses(source: str, workflow: bool) -> Iterator[ActionUse]:
     for document in YAML().compose_all(source):
         for mapping, lockable in _invocations(document, workflow):
             if not isinstance(mapping, MappingNode):
@@ -341,14 +375,9 @@ def _action_uses(source: str, workflow: bool) -> Iterator[ActionUse]:
             for key, node in mapping.value:
                 if not (isinstance(key, ScalarNode) and key.value == "uses" and isinstance(node, ScalarNode)):
                     continue
-                spec = node.value
-                if spec.startswith(("./", "docker://")) or "${{" in spec:
-                    continue
-                match = _REMOTE_USE.fullmatch(spec)
-                if match is not None:
-                    name, ref = match.groups()
-                    action = "/".join(name.split("/")[:2]).lower()
-                    yield ActionUse(mapping, key, node, name, action, ref, lockable)
+                reference = parse_action_ref(node.value, lockable=lockable)
+                if reference is not None:
+                    yield ActionUse(reference, mapping, key, node)
 
 
 @dataclass(frozen=True, slots=True)
@@ -402,46 +431,62 @@ def _read_action_lock(root: Path) -> ActionLock:
 
 
 def _approval_issue(
-    use: ActionUse, pin: Pin | None, lock: ActionLock, relative: str
+    use: ActionRef, pin: Pin | None, lock: ActionLock, relative: str
 ) -> tuple[ApprovalFinding, str] | None:
     if pin is None:
         return ApprovalFinding.UNKNOWN_ACTION, f"no approved pin for {use.action}"
     if _SHA.fullmatch(use.ref):
         commit = use.ref.lower()
     elif not use.lockable:
-        return ApprovalFinding.MISSING_LOCK_PIN, f"{use.node.value} requires an inline SHA"
+        return ApprovalFinding.MISSING_LOCK_PIN, f"{use.spec} requires an inline SHA"
     elif use.lock_key not in lock.workflows.get(relative, ()):
-        return ApprovalFinding.MISSING_LOCK_PIN, f"{use.node.value} has no lock pin for this workflow"
+        return ApprovalFinding.MISSING_LOCK_PIN, f"{use.spec} has no lock pin for this workflow"
     else:
         commit = lock.commits[use.lock_key]
     if commit != pin.sha:
         return (
             ApprovalFinding.MISMATCHED_PIN,
-            f"{use.node.value} resolves to {commit}, expected approved SHA {pin.sha}",
+            f"{use.spec} resolves to {commit}, expected approved SHA {pin.sha}",
         )
     return None
+
+
+@dataclass(frozen=True, slots=True)
+class ActionPins:
+    pins: dict[str, Pin]
+    lock: ActionLock
+
+    @classmethod
+    def read(cls, root: Path) -> ActionPins:
+        return cls(load_pins(), _read_action_lock(root))
+
+    def issue(self, use: ActionRef, path: str) -> tuple[ApprovalFinding, str] | None:
+        return _approval_issue(use, self.pins.get(use.action), self.lock, path)
+
+    def approves_step(self, value: object, name: str, path: str) -> bool:
+        use = parse_action_ref(value, lockable=True)
+        return use is not None and use.name.lower() == name and self.issue(use, path) is None
 
 
 def _approval_findings(
     root: Path, repository: Repository, files: list[Path]
 ) -> list[Finding]:
     try:
-        pins = load_pins()
-        lock = _read_action_lock(root)
+        pins = ActionPins.read(root)
     except ValueError as error:
         return [operational(repository, _RULE, None, str(error))]
     findings = []
     for path in files:
         relative = path.relative_to(root)
         try:
-            uses = list(_action_uses(path.read_text(encoding="utf-8"), _workflow_path(relative)))
+            uses = list(action_uses(path.read_text(encoding="utf-8"), _workflow_path(relative)))
         except YAMLError:
             continue
         except (OSError, UnicodeError) as error:
             findings.append(operational(repository, _RULE, str(relative), str(error)))
             continue
         for use in uses:
-            issue = _approval_issue(use, pins.get(use.action), lock, relative.as_posix())
+            issue = pins.issue(use.reference, relative.as_posix())
             if issue is not None:
                 kind, message = issue
                 findings.append(
@@ -455,17 +500,21 @@ def _approval_findings(
     return findings
 
 
-def _rewrite_action_uses(path: Path, workflow: bool, pins: dict[str, Pin]) -> bool:
-    source = path.read_bytes().decode("utf-8")
+def rewrite_action_uses(
+    source: str, workflow: bool, pins: dict[str, Pin], *, names: frozenset[str] | None = None
+) -> tuple[str, bool]:
     edits: dict[int, tuple[int, str]] = {}
     lock_needed = False
-    for use in _action_uses(source, workflow):
-        pin = pins.get(use.action)
+    for use in action_uses(source, workflow):
+        reference = use.reference
+        if names is not None and reference.name.lower() not in names:
+            continue
+        pin = pins.get(reference.action)
         if pin is None or not use.rewritable:
             continue
-        lock_needed |= use.lockable
-        ref = pin.version if use.lockable else pin.sha
-        if ref == use.ref:
+        lock_needed |= reference.lockable
+        pinned = reference.pinned(pin)
+        if pinned == reference.spec:
             continue
         if use.needs_toolchain_input:
             insertion = _toolchain_input_insertion(source, use)
@@ -475,8 +524,8 @@ def _rewrite_action_uses(path: Path, workflow: bool, pins: dict[str, Pin]) -> bo
         start = use.node.start_mark.index
         end = use.node.end_mark.index
         quote = use.node.style or ""
-        replacement = f"{quote}{use.name}@{ref}{quote}"
-        if use.lockable and _SHA.fullmatch(use.ref):
+        replacement = f"{quote}{pinned}{quote}"
+        if reference.lockable and _SHA.fullmatch(reference.ref):
             version_comment = _VERSION_COMMENT.match(source, end)
             if version_comment is not None:
                 end = version_comment.end()
@@ -486,39 +535,45 @@ def _rewrite_action_uses(path: Path, workflow: bool, pins: dict[str, Pin]) -> bo
                 elif remainder not in ("", "\r", "\n"):
                     replacement += "  # "
         edits[start] = end, replacement
-    if edits:
-        for start, (end, replacement) in sorted(edits.items(), reverse=True):
-            source = source[:start] + replacement + source[end:]
-        atomic_write(path, source)
-    return lock_needed
+    for start, (end, replacement) in sorted(edits.items(), reverse=True):
+        source = source[:start] + replacement + source[end:]
+    return source, lock_needed
 
 
 def _toolchain_input_insertion(source: str, use: ActionUse) -> tuple[int, str] | None:
     newline = "\r\n" if "\r\n" in source else "\n"
+    ref = use.reference.ref
     for inputs in _fields(use.mapping, "with"):
         if any(_fields(inputs, "toolchain")):
             return None
         if isinstance(inputs, MappingNode) and inputs.flow_style and inputs.anchor is None:
             opening = source.index("{", inputs.start_mark.index, inputs.end_mark.index)
             separator = ", " if inputs.value else ""
-            return opening + 1, f"toolchain: {use.ref}{separator}"
+            return opening + 1, f"toolchain: {ref}{separator}"
         if isinstance(inputs, MappingNode) and inputs.value and inputs.anchor is None:
             key, _ = inputs.value[0]
             column = key.start_mark.column
-            return int(key.start_mark.index), f"toolchain: {use.ref}{newline}{' ' * column}"
+            return int(key.start_mark.index), f"toolchain: {ref}{newline}{' ' * column}"
         raise GitError("set an explicit dtolnay/rust-toolchain toolchain input before updating its pin")
 
     column = use.key.start_mark.column
     end = source.find("\n", use.node.end_mark.index)
     index = len(source) if end == -1 else end + 1
     prefix = newline if end == -1 else ""
-    return index, f"{prefix}{' ' * column}with:{newline}{' ' * (column + 2)}toolchain: {use.ref}{newline}"
+    return index, f"{prefix}{' ' * column}with:{newline}{' ' * (column + 2)}toolchain: {ref}{newline}"
 
 
-def _generate_action_lock(root: Path, workflows: list[str], pins: dict[str, Pin]) -> None:
+def _generate_action_lock(root: Path, workflows: list[str], pins: dict[str, Pin]) -> ActionLock:
     gh = shutil.which("gh")
     if gh is None:
         raise GitError("gh with actions-lock support is required to fix GitHub Actions workflows")
+    previous = _read_action_lock(root)
+    options = ["--no-narrow", "--no-interactive", "--ignore-local-actions"]
+    if any(
+        (pin := pins.get(key.partition("@")[0].lower())) is not None and commit != pin.sha
+        for key, commit in previous.commits.items()
+    ):
+        options.append("--accept-moved")
     try:
         auth = subprocess.run(
             [gh, "auth", "token"], cwd=root, capture_output=True, text=True,
@@ -528,7 +583,7 @@ def _generate_action_lock(root: Path, workflows: list[str], pins: dict[str, Pin]
         if auth.returncode or not token:
             raise GitError("gh auth token failed while preparing to lock GitHub Actions workflows")
         result = subprocess.run(
-            [gh, "actions-lock", "--no-narrow", "--no-interactive", "--ignore-local-actions", *workflows],
+            [gh, "actions-lock", *options, *workflows],
             cwd=root, env={**os.environ, "GH_TOKEN": token, "GH_ACTIONS_LOCK_REPO_ROOT": str(root)},
             capture_output=True, timeout=120, check=False,
         )
@@ -538,11 +593,17 @@ def _generate_action_lock(root: Path, workflows: list[str], pins: dict[str, Pin]
         raise GitError(f"gh actions-lock failed with exit status {result.returncode}")
     lock = _read_action_lock(root)
     for key, commit in sorted(lock.commits.items()):
-        pin = pins.get(key.split("@", 1)[0].lower())
+        pin = pins.get(key.partition("@")[0].lower())
         if pin is not None and commit != pin.sha:
             raise GitError(f"{_LOCK}: {key} resolved to {commit}, expected approved SHA {pin.sha}")
+        if pin is None and key in previous.commits and commit != previous.commits[key]:
+            raise GitError(f"{_LOCK}: {key} changed without a catalog approval")
     if not (root / _LOCK).is_file():
         raise GitError(f"gh actions-lock did not produce {_LOCK}")
+    for relative, keys in previous.workflows.items():
+        if relative not in workflows and lock.workflows.get(relative) != keys:
+            raise GitError(f"gh actions-lock changed lock coverage for {relative}")
+    return lock
 
 
 def _changed_tool_paths(root: Path, allowed: set[str]) -> dict[str, str]:
@@ -578,13 +639,9 @@ def _changed_tool_paths(root: Path, allowed: set[str]) -> dict[str, str]:
     return plan
 
 
-def _general_actions_fix(root: Path, repository: Repository) -> dict[str, str]:
-    files, problems = _action_tool_files(root, repository)
-    if problems:
-        raise GitError("; ".join(f"{path}: {message}" for path, message in problems))
-    if not files:
-        return {}
-    pins = load_pins()
+def _scratch_action_plan(
+    root: Path, allowed: set[str], prepare: Callable[[Path], None]
+) -> dict[str, str]:
     scratch_parent = Path(os.environ.get(
         "TMPDIR", str(paths.SCRATCH)
     ))
@@ -598,24 +655,7 @@ def _general_actions_fix(root: Path, repository: Repository) -> dict[str, str]:
     try:
         run_git(["worktree", "add", "--detach", str(scratch), "HEAD"], cwd=root)
         added = True
-        allowed = {path.relative_to(root).as_posix() for path in files}
-        workflows = []
-        for relative in sorted(allowed):
-            try:
-                if _rewrite_action_uses(scratch / relative, _workflow_path(Path(relative)), pins):
-                    workflows.append(relative)
-            except YAMLError as error:
-                raise GitError(f"cannot rewrite {relative}: {error}") from error
-        if workflows:
-            _generate_action_lock(scratch, workflows, pins)
-            allowed.add(_LOCK.as_posix())
-        scratch_files = [scratch / path.relative_to(root) for path in files]
-        remaining = [
-            finding for finding in _approval_findings(scratch, repository, scratch_files)
-            if finding.fixable or finding.kind == "operational"
-        ]
-        if remaining:
-            raise GitError("; ".join(f"{finding.file}: {finding.message}" for finding in remaining))
+        prepare(scratch)
         plan = _changed_tool_paths(scratch, allowed)
     except BaseException as error:
         failure = error
@@ -638,6 +678,68 @@ def _general_actions_fix(root: Path, repository: Repository) -> dict[str, str]:
     if cleanup_error is not None:
         raise GitError(f"scratch cleanup failed: {cleanup_error}")
     return plan
+
+
+def lock_workflow_plan(root: Path, plan: dict[str, str]) -> dict[str, str]:
+    workflows = sorted(relative for relative in plan if _workflow_path(Path(relative)))
+    if not workflows:
+        return plan
+    pins = load_pins()
+
+    def prepare(scratch: Path) -> None:
+        _read_action_lock(scratch)
+        for relative in workflows:
+            atomic_write(scratch / relative, plan[relative])
+        approved = ActionPins(pins, _generate_action_lock(scratch, workflows, pins))
+        for relative in workflows:
+            if (scratch / relative).read_bytes().decode("utf-8") != plan[relative]:
+                raise GitError(f"gh actions-lock unexpectedly rewrote {relative}")
+            for use in action_uses(plan[relative], workflow=True):
+                reference = use.reference
+                pin = pins.get(reference.action)
+                if (
+                    reference.lockable and pin is not None and reference.ref == pin.version
+                    and (issue := approved.issue(reference, relative)) is not None
+                ):
+                    raise GitError(f"{relative}: {issue[1]}")
+
+    locked = _scratch_action_plan(root, {*workflows, ACTION_LOCK_PATH}, prepare)
+    return {**plan, **locked}
+
+
+def _general_actions_fix(root: Path, repository: Repository) -> dict[str, str]:
+    files, problems = _action_tool_files(root, repository)
+    if problems:
+        raise GitError("; ".join(f"{path}: {message}" for path, message in problems))
+    if not files:
+        return {}
+    pins = load_pins()
+    targets = {path.relative_to(root).as_posix() for path in files}
+
+    def prepare(scratch: Path) -> None:
+        _read_action_lock(scratch)
+        workflows = []
+        for relative in sorted(targets):
+            path = scratch / relative
+            source = path.read_bytes().decode("utf-8")
+            try:
+                rewritten, lock_needed = rewrite_action_uses(source, _workflow_path(Path(relative)), pins)
+            except YAMLError as error:
+                raise GitError(f"cannot rewrite {relative}: {error}") from error
+            if rewritten != source:
+                atomic_write(path, rewritten)
+            if lock_needed:
+                workflows.append(relative)
+        if workflows:
+            _generate_action_lock(scratch, workflows, pins)
+        remaining = [
+            finding for finding in _approval_findings(scratch, repository, [scratch / path for path in targets])
+            if finding.fixable or finding.kind == "operational"
+        ]
+        if remaining:
+            raise GitError("; ".join(f"{finding.file}: {finding.message}" for finding in remaining))
+
+    return _scratch_action_plan(root, {*targets, ACTION_LOCK_PATH}, prepare)
 
 
 def _syntax_findings(root: Path, repository: Repository) -> list[Finding]:

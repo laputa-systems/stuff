@@ -9,7 +9,7 @@ from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
 from repomod.git import GitError
-from repomod.rules.actions import _validate_workflows
+from repomod.rules.actions import ACTION_LOCK_PATH, _validate_workflows, lock_workflow_plan
 from repomod.rules.consistency import _declared_make_targets
 from repomod.rules.languages import _language_sources
 from repomod.rules.lint import _root_makefile, workflow_source
@@ -253,11 +253,11 @@ def _ci_workflow_fix(root: Path, repository: Repository) -> dict[str, str]:
         return {}
     if any((root / ".github" / "workflows" / name).exists() for name in _CI_WORKFLOW_NAMES):
         raise GitError("ci workflow appeared while planning the fix")
-    return {
+    return lock_workflow_plan(root, {
         ".github/workflows/ci.yml": workflow_source(
             root, _language_sources(root), name="ci", step="test", target="test"
         )
-    }
+    })
 
 
 def ci_workflow_rules() -> tuple[Rule, ...]:
@@ -269,7 +269,7 @@ def ci_workflow_rules() -> tuple[Rule, ...]:
             _ci_workflow_findings,
             _ci_workflow_fix,
             "ci(repomod): run make test on pull requests",
-            (".github/workflows/ci.yml",),
+            (".github/workflows/ci.yml", ACTION_LOCK_PATH),
             _validate_workflows,
         ),
     )

@@ -5,10 +5,13 @@ import json
 from pathlib import Path
 
 import pytest
+from action_lock_fakes import write_action_lock
 
-from repomod.rules import buildlib
+from repomod.rules import actions, buildlib
 from repomod.rules import rules as registered_rules
 from repomod.types import RepoId, Repository
+
+pytestmark = pytest.mark.usefixtures("offline_action_lock")
 
 WHEEL = 'laputa_buildlib-0.2.0-py3-none-any.whl'
 WHEEL_SHA = 'aaee620f0478544b1d32075b44de48e69bbcbd8b974d5f599d037494d59f4b4a'
@@ -321,6 +324,7 @@ def test_rule_registers_a_pin_fixer_limited_to_pin_files() -> None:
         'bootstrap/python.lock',
         '.github/workflows/*.yml',
         '.github/workflows/*.yaml',
+        actions.ACTION_LOCK_PATH,
     )
 
 
@@ -730,38 +734,48 @@ def test_tools_adoption_needs_a_setup_step(
     assert 'unclassified buildlib disposition' in findings[0].message
 
 
-def test_tools_adoption_wrong_pin_is_a_fixable_violation(
+def test_tools_adoption_reports_unparseable_workflows(
     project: tuple[Path, Repository, Path],
 ) -> None:
     root, repository, policy = project
     _write_policy(policy, _policy_text())
-    _write_actions(policy)
-    workflow = _adopt_tools(root, ref='v0.3.1')
+    workflow = _adopt_tools(root)
+    workflow.write_text(workflow.read_text(encoding='utf-8') + 'invalid: [\n', encoding='utf-8')
+
     findings = buildlib._check(root, repository)
-    matched = [
-        finding for finding in findings
-        if 'must use the approved pin' in finding.message
+
+    assert [(f.file, f.rule) for f in findings if f.kind == 'operational'] == [
+        ('.github/workflows/lint.yml', 'buildlib-usage')
     ]
-    assert len(matched) == 1
-    assert matched[0].kind == 'violation'
-    assert matched[0].fixable
-    assert matched[0].file == '.github/workflows/lint.yml'
-    assert matched[0].line == 7
-    assert f'@{PIN_SHA} # {PIN_VERSION}' in matched[0].message
-    assert workflow.is_file()
 
 
-def test_tools_adoption_unapproved_sha_is_a_fixable_violation(
-    project: tuple[Path, Repository, Path],
+@pytest.mark.parametrize(
+    ('ref', 'locked', 'issue'),
+    [
+        (PIN_VERSION, PIN_SHA, None),
+        (PIN_VERSION, 'f' * 40, actions.ApprovalFinding.MISMATCHED_PIN),
+        (PIN_VERSION, None, actions.ApprovalFinding.MISSING_LOCK_PIN),
+        (PIN_SHA, None, None),
+        ('f' * 40, None, actions.ApprovalFinding.MISMATCHED_PIN),
+    ],
+)
+def test_tools_adoption_checks_action_approval(
+    project: tuple[Path, Repository, Path], ref: str, locked: str | None, issue: actions.ApprovalFinding | None,
 ) -> None:
     root, repository, policy = project
     _write_policy(policy, _policy_text())
     _write_actions(policy)
-    _adopt_tools(root, ref='f' * 40)
+    workflow = _adopt_tools(root, ref=ref)
+    relative = workflow.relative_to(root).as_posix()
+    if locked is not None:
+        write_action_lock(root, {relative: {f'laputa-systems/buildlib@{PIN_VERSION}': locked}})
+
     findings = buildlib._check(root, repository)
-    matched = [finding for finding in findings if 'must use the approved pin' in finding.message]
-    assert len(matched) == 1
-    assert matched[0].fixable
+
+    if issue is None:
+        assert findings == []
+    else:
+        assert [(f.code, f.file, f.line, f.fixable) for f in findings] == [(issue, relative, 7, True)]
 
 
 def test_tools_fix_rewrites_the_pin_line(
@@ -772,9 +786,10 @@ def test_tools_fix_rewrites_the_pin_line(
     _write_actions(policy)
     workflow = _adopt_tools(root, ref='v0.3.1')
     plan = buildlib._fix(root, repository)
-    expected = _setup_workflow()
-    assert plan == {'.github/workflows/lint.yml': expected}
+    assert plan['.github/workflows/lint.yml'] == _setup_workflow(PIN_VERSION)
+    assert set(plan) == {'.github/workflows/lint.yml', actions.ACTION_LOCK_PATH}
     workflow.write_text(plan['.github/workflows/lint.yml'], encoding='utf-8')
+    (root / actions.ACTION_LOCK_PATH).write_text(plan[actions.ACTION_LOCK_PATH], encoding='utf-8')
     assert not any(finding.fixable for finding in buildlib._check(root, repository))
 
 
@@ -798,17 +813,17 @@ def test_tools_fix_moves_the_kache_pins_with_the_setup_pin(
     )
     workflow.write_text(_setup_workflow('v0.3.1') + kache, encoding='utf-8')
 
-    messages = [finding.message for finding in buildlib._check(root, repository) if finding.fixable]
+    findings = [finding for finding in buildlib._check(root, repository) if finding.fixable]
     plan = buildlib._fix(root, repository)
 
-    assert [message.split(';')[0] for message in messages] == [
-        f'buildlib {action} action must use the approved pin laputa-systems/buildlib/{action}@{PIN_SHA} # {PIN_VERSION}'
-        for action in ('setup', 'kache-restore', 'kache-save')
+    assert [finding.code for finding in findings] == [
+        actions.ApprovalFinding.MISSING_LOCK_PIN,
+        actions.ApprovalFinding.MISMATCHED_PIN,
+        actions.ApprovalFinding.MISMATCHED_PIN,
     ]
-    assert plan == {
-        '.github/workflows/lint.yml': _setup_workflow() + kache.replace(old, f'{PIN_SHA} # {PIN_VERSION}')
-    }
+    assert plan['.github/workflows/lint.yml'] == _setup_workflow(PIN_VERSION) + kache.replace(old, PIN_VERSION)
     workflow.write_text(plan['.github/workflows/lint.yml'], encoding='utf-8')
+    (root / actions.ACTION_LOCK_PATH).write_text(plan[actions.ACTION_LOCK_PATH], encoding='utf-8')
     assert not any(finding.fixable for finding in buildlib._check(root, repository))
 
 

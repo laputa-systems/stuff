@@ -9,6 +9,7 @@ import pytest
 from github_fakes import UseGitHub
 
 from repomod import github
+from repomod.fix import _fix_one_rule
 from repomod.git import GitError, run_git
 from repomod.rules import actions, release
 from repomod.rules.workflows import workflow_files
@@ -214,6 +215,8 @@ def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
     original = _checkout_workflow("c" * 40).replace(
         "actions/checkout@" + "c" * 40, f"'actions/checkout@{'c' * 40}' # v4.2.0"
     )
+    reusable = "actions/setup-python/.github/workflows/ci.yml@v5"
+    original += f"  reusable:\n    uses: {reusable}\n"
     workflow = write_workflow(root, original)
     composite = root / "action.yml"
     composite.write_text(
@@ -265,6 +268,8 @@ def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
         assert plan == {
             ".github/workflows/ci.yaml": original.replace(
                 f"'actions/checkout@{'c' * 40}' # v4.2.0", "'actions/checkout@v4.4.0'"
+            ).replace(
+                reusable, "actions/setup-python/.github/workflows/ci.yml@" + "b" * 40
             ),
             ".github/workflows/actions.lock": generated_lock,
             "action.yml": composite.read_text(encoding="utf-8").replace(
@@ -279,6 +284,40 @@ def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
     assert list(scratch.iterdir()) == []
     assert workflow.read_text(encoding="utf-8") == original
     assert not (workflow.parent / "actions.lock").exists()
+
+
+@pytest.mark.usefixtures("offline_action_lock", "git_environment")
+def test_gha_fix_passes_buildlib_post_fix_policy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = Repository(RepoId("joshuarli", "bleep"), ("app", "cloudflare", "typescript"))
+    pins = {
+        "actions/checkout": actions.Pin("v4", "v4.4.0", "a" * 40),
+        "laputa-systems/buildlib": actions.Pin("v0", "v0.15.0", "b" * 40),
+    }
+    monkeypatch.setattr(actions, "load_pins", lambda: pins)
+    monkeypatch.setattr(actions, "_workflow_lint_findings", lambda *args, **kwargs: [])
+    root = tmp_path / "bleep"
+    checkout = _checkout_workflow("c" * 40)
+    buildlib = (
+        "      - uses: laputa-systems/buildlib/setup@" + "b" * 40 + " # v0.15.0\n"
+        "        with:\n          tools: node\n          lock: .github/tools.lock.json\n"
+    )
+    workflow = write_workflow(root, checkout + buildlib)
+    workflow = workflow.rename(workflow.with_name("lint.yml"))
+    (root / ".github" / "tools.lock.json").write_text('{"schema": 1, "tools": {}}\n', encoding="utf-8")
+    run_git(["init"], cwd=root)
+    run_git(["add", "."], cwd=root)
+    run_git(["commit", "-m", "fixture"], cwd=root)
+
+    commit, error = _fix_one_rule(root, repo, actions.action_rules()[0])
+
+    assert error is None
+    assert commit is not None
+    assert "uses: laputa-systems/buildlib/setup@v0.15.0\n" in workflow.read_text(encoding="utf-8")
+    lock = actions._read_action_lock(root)
+    assert lock.commits["laputa-systems/buildlib@v0.15.0"] == "b" * 40
+    assert "laputa-systems/buildlib@v0.15.0" in lock.workflows[".github/workflows/lint.yml"]
 
 
 @pytest.mark.parametrize(
@@ -298,8 +337,9 @@ def test_rewrite_preserves_rust_toolchain_selection(tmp_path: Path, before: str,
     )
     pins = {"dtolnay/rust-toolchain": actions.Pin("v1", "v1", "a" * 40)}
 
-    assert actions._rewrite_action_uses(workflow, True, pins)
-    assert workflow.read_text(encoding="utf-8").endswith(
+    rewritten, lock_needed = actions.rewrite_action_uses(workflow.read_text(encoding="utf-8"), True, pins)
+    assert lock_needed
+    assert rewritten.endswith(
         f"      - uses: dtolnay/rust-toolchain@v1\n{after}"
     )
 
