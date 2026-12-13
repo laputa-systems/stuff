@@ -9,8 +9,11 @@ import pytest
 from repomod import paths
 from repomod.fix import _write_plan
 from repomod.rules import owned_substitution, tools_lock
+from repomod.rules.actions import ACTION_LOCK_PATH, ActionPins
 from repomod.rules.lint import _lint_workflow_fix
 from repomod.types import RepoId, Repository
+
+pytestmark = pytest.mark.usefixtures("offline_action_lock")
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "owned_python"
 FROZEN_POLICY = Path(__file__).resolve().parent / "fixtures" / "tools_lock" / "policy"
@@ -69,7 +72,14 @@ def test_pattern_a_workflows_rewrite_byte_exact(tmp_path: Path) -> None:
         plan = rule.fix(root, REPOSITORY)
         assert plan
         _write_plan(root, plan, rule.allowed_paths)
-        assert _tree(root) == _tree(FIXTURES / "after" / name)
+        tree = _tree(root)
+        del tree[ACTION_LOCK_PATH]
+        assert tree == _tree(FIXTURES / "after" / name)
+        pins = ActionPins.read(root)
+        for relative in REWRITTEN[name]:
+            assert pins.approves_step(
+                "laputa-systems/buildlib/setup@v0.3.1", "laputa-systems/buildlib/setup", relative
+            )
         remaining = rule.check(root, REPOSITORY)
         assert not any(finding.fixable for finding in remaining)
         assert not any(
@@ -114,7 +124,7 @@ def test_lint_workflow_fix_uses_the_owned_python_form(tmp_path: Path) -> None:
 
     plan = _lint_workflow_fix(tmp_path, REPOSITORY)
 
-    assert set(plan) == {".github/workflows/lint.yml", ".github/tools.lock.json"}
+    assert set(plan) == {".github/workflows/lint.yml", ".github/tools.lock.json", ACTION_LOCK_PATH}
     rendered = plan[".github/workflows/lint.yml"]
     assert "laputa-systems/buildlib/setup@" in rendered
     assert "tools: cpython" in rendered
@@ -147,5 +157,5 @@ def test_lint_workflow_fix_without_python_skips_the_lock(tmp_path: Path) -> None
 
     plan = _lint_workflow_fix(tmp_path, REPOSITORY)
 
-    assert set(plan) == {".github/workflows/lint.yml"}
+    assert set(plan) == {".github/workflows/lint.yml", ACTION_LOCK_PATH}
     assert "buildlib/setup" not in plan[".github/workflows/lint.yml"]

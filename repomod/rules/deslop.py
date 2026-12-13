@@ -27,7 +27,14 @@ from ruamel.yaml.error import YAMLError
 
 from repomod import paths
 from repomod.git import GitError
-from repomod.rules.actions import load_pins
+from repomod.rules.actions import (
+    ACTION_LOCK_PATH,
+    Pin,
+    _validate_workflows,
+    load_pins,
+    lock_workflow_plan,
+    workflow_action,
+)
 from repomod.rules.ci_workflow import _make_command, _trigger_problem
 from repomod.rules.consistency import _declared_make_targets
 from repomod.rules.retention import _check, _mutation, _registered, _targets
@@ -281,7 +288,7 @@ _MAKEFILE_BLOCK = (
 )
 
 
-def _mutants_job(checkout_sha: str, checkout_version: str, install_sha: str, install_version: str, pin: str) -> str:
+def _mutants_job(checkout: Pin, install: Pin, pin: str) -> str:
     return (
         '  mutants:\n'
         '    name: mutants\n'
@@ -289,11 +296,11 @@ def _mutants_job(checkout_sha: str, checkout_version: str, install_sha: str, ins
         '    permissions:\n'
         '      contents: read\n'
         '    steps:\n'
-        f'      - uses: actions/checkout@{checkout_sha} # {checkout_version}\n'
+        f'      - uses: {workflow_action("actions/checkout", checkout)}\n'
         '        with:\n'
         '          persist-credentials: false\n'
         '          fetch-depth: 0\n'
-        f'      - uses: taiki-e/install-action@{install_sha} # {install_version}\n'
+        f'      - uses: {workflow_action("taiki-e/install-action", install)}\n'
         '        with:\n'
         f'          tool: cargo-mutants@{pin}\n'
         '      - name: mutants\n'
@@ -347,7 +354,7 @@ def _mutants_fix(root: Path, repository: Repository) -> dict[str, str]:
     checkout, install = pins.get('actions/checkout'), pins.get('taiki-e/install-action')
     if checkout is None or install is None:
         raise GitError('actions.toml is missing the actions/checkout or taiki-e/install-action pin')
-    jobs = _mutants_job(checkout.sha, checkout.version, install.sha, install.version, pin)
+    jobs = _mutants_job(checkout, install, pin)
     for path, source in sources:
         try:
             doc = YAML(typ='safe').load(source)
@@ -362,13 +369,11 @@ def _mutants_fix(root: Path, repository: Repository) -> dict[str, str]:
         if fixed is None:
             raise GitError(f'cannot insert the mutants job into {path}')
         plan[path] = fixed
-        return plan
+        return lock_workflow_plan(root, plan)
     raise GitError('cannot determine the pull_request workflow to hold the mutants job')
 
 
 def deslop_rules() -> tuple[Rule, ...]:
-    from repomod.rules.actions import _validate_workflows
-
     return (
         Rule(
             'make-coverage-target',
@@ -390,6 +395,7 @@ def deslop_rules() -> tuple[Rule, ...]:
                 'Makefile',
                 '.github/workflows/*.yml',
                 '.github/workflows/*.yaml',
+                ACTION_LOCK_PATH,
                 'scripts/mutants_gate.py',
                 'scripts/test_mutants_gate.py',
             ),

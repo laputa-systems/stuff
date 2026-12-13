@@ -3,13 +3,20 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from action_lock_fakes import write_action_lock
 
-from repomod.rules import retention
+from repomod.rules import actions, retention
+from repomod.rules.actions import Pin
 from repomod.types import RepoId, Repository
 
 
 @pytest.fixture
 def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Repository]:
+    monkeypatch.setattr(actions, "load_pins", lambda: {
+        "actions/checkout": Pin("v4", "v4.0.0", "a" * 40),
+        "taiki-e/install-action": Pin("v2", "v2.0.0", "b" * 40),
+        "astral-sh/setup-uv": Pin("v6", "v6.0.0", "b" * 40),
+    })
     repo = Repository(RepoId('laputa-systems', 'srv'), ('tool', 'rust'))
     policy = {
         'mutation-lane': {'repositories': [str(repo.id)]},
@@ -31,6 +38,43 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Repo
         '      - run: make mutants-diff BASE="origin/$BASE_REF"\n'
     )
     return tmp_path, repo
+
+
+@pytest.mark.parametrize("python_job", [False, True])
+@pytest.mark.parametrize(
+    ("form", "accepted"), [("locked", True), ("drift", False), ("missing", False), ("inline", True)],
+)
+def test_retention_checks_mutation_workflow_action_approval(
+    project: tuple[Path, Repository], form: str, accepted: bool, python_job: bool,
+) -> None:
+    root, repo = project
+    relative = ".github/workflows/ci.yml"
+    workflow = root / relative
+    source = workflow.read_text(encoding="utf-8")
+    if python_job:
+        repo = Repository(repo.id, ("python",))
+        (root / "pyproject.toml").write_text('[dependency-groups]\ndev = ["mutmut==3.8.1"]\n')
+        (root / "uv.lock").write_text('[[package]]\nname = "mutmut"\nversion = "3.8.1"\n')
+        source = source.replace("taiki-e/install-action", "astral-sh/setup-uv").replace(
+            "tool: cargo-mutants@27.1.0", "version: 0.13.7",
+        )
+
+    names = ("actions/checkout", ("astral-sh/setup-uv" if python_job else "taiki-e/install-action"))
+    entries = {}
+    if form != "inline":
+        for name in names:
+            pin = actions.load_pins()[name]
+            source = source.replace(f"{name}@{pin.sha}", f"{name}@{pin.version}")
+            if name == "actions/checkout" and form == "missing":
+                continue
+            commit = "c" * 40 if name == "actions/checkout" and form == "drift" else pin.sha
+            entries[f"{name}@{pin.version}"] = commit
+        write_action_lock(root, {relative: entries})
+    workflow.write_text(source, encoding="utf-8")
+
+    findings = retention._check(root, repo, "mutation-lane")
+
+    assert len(findings) == (0 if accepted else 1)
 
 
 def test_removing_repository_files_does_not_remove_retention(project: tuple[Path, Repository]) -> None:

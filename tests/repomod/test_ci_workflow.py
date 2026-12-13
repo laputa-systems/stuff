@@ -2,9 +2,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
+from repomod.rules.actions import ACTION_LOCK_PATH
 from repomod.rules.ci_workflow import _ci_workflow_findings, _ci_workflow_fix
 from repomod.rules.workflows import fork_workflow_rules
 from repomod.types import RepoId, Repository
+
+pytestmark = pytest.mark.usefixtures("offline_action_lock")
 
 PULL_REQUEST = "on:\n  pull_request:\njobs:\n  ci:\n    runs-on: ubuntu-26.04-arm\n    steps:\n"
 
@@ -75,7 +80,7 @@ def test_missing_ci_workflow_is_fixed_with_a_make_test_workflow(tmp_path: Path) 
 
     assert found(tmp_path, repository()) == [(".github/workflows/ci.yml", True)]
     plan = _ci_workflow_fix(tmp_path, repository())
-    assert set(plan) == {".github/workflows/ci.yml"}
+    assert set(plan) == {".github/workflows/ci.yml", ACTION_LOCK_PATH}
     rendered = plan[".github/workflows/ci.yml"]
     assert "  pull_request:\n" in rendered
     assert "run: make test\n" in rendered

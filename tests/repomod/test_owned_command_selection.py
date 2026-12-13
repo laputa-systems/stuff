@@ -4,10 +4,14 @@ import json
 from pathlib import Path
 
 import pytest
+from action_lock_fakes import write_action_lock
 
-from repomod.rules import rules
+from repomod.rules import actions, rules
+from repomod.rules.actions import Pin
 from repomod.rules.tools_lock import _load_policy
 from repomod.types import Finding, RepoId, Repository, Rule
+
+pytestmark = pytest.mark.usefixtures("offline_action_lock")
 
 _SHA = "a" * 40
 _WORKFLOW = "on: pull_request\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n"
@@ -18,6 +22,11 @@ _SETUP = (
     "          lock: .github/tools.lock.json\n"
 )
 _COMMANDS = "      - run: |\n          git rev-parse HEAD\n          clang --version\n          python3 -V\n"
+
+
+@pytest.fixture(autouse=True)
+def buildlib_action_pin(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(actions, "load_pins", lambda: {"laputa-systems/buildlib": Pin("v0", "v0.15.0", _SHA)})
 
 
 def _findings(root: Path, steps: str, *, lock: bool = False) -> list[Finding]:
@@ -37,6 +46,21 @@ def test_pinned_buildlib_setup_must_precede_owned_command(tmp_path: Path) -> Non
     findings = _findings(tmp_path, _COMMANDS + _SETUP)
     assert [finding.message.split()[3] for finding in findings] == ["clang", "git", "python3"]
     assert all(finding.severity == "warning" for finding in findings)
+
+
+@pytest.mark.parametrize(
+    ("ref", "locked", "accepted"),
+    [("v0.15.0", _SHA, True), ("v0.15.0", "b" * 40, False), ("v0.15.0", None, False), (_SHA, None, True)],
+)
+def test_setup_requires_the_approved_action_commit(
+    tmp_path: Path, ref: str, locked: str | None, accepted: bool
+) -> None:
+    if locked is not None:
+        write_action_lock(tmp_path, {".github/workflows/ci.yml": {"laputa-systems/buildlib@v0.15.0": locked}})
+
+    findings = _findings(tmp_path, _SETUP.replace(_SHA, ref) + _COMMANDS, lock=True)
+
+    assert len(findings) == (0 if accepted else 3)
 
 
 @pytest.mark.parametrize("setup", [
@@ -107,10 +131,8 @@ def _rule() -> Rule:
     return next(rule for rule in rules() if rule.id == "owned-command-selection")
 
 
-def _buildlib_pin():
-    from repomod.rules.actions import load_pins
-
-    return load_pins()["laputa-systems/buildlib"]
+def _buildlib_pin() -> Pin:
+    return actions.load_pins()["laputa-systems/buildlib"]
 
 
 def _write(root: Path, files: dict[str, str]) -> None:
@@ -165,13 +187,14 @@ def test_fixer_inserts_setup_before_the_first_command_and_locks_the_tool(tmp_pat
     assert plan == {
         ".github/workflows/ci.yml": workflow.replace(
             "      # The node tests\n",
-            f"      - uses: laputa-systems/buildlib/setup@{pin.sha} # {pin.version}\n"
+            f"      - uses: laputa-systems/buildlib/setup@{pin.version}\n"
             "        with:\n"
             "          tools: cpython node\n"
             "          lock: .github/tools.lock.json\n"
             "      # The node tests\n",
         ),
         ".github/tools.lock.json": _lock("cpython", "node"),
+        actions.ACTION_LOCK_PATH: plan[actions.ACTION_LOCK_PATH],
     }
     assert _rule().check(tmp_path, _REPOSITORY) == []
     assert _plan(tmp_path) == {}
@@ -204,27 +227,30 @@ def test_fixer_extends_an_earlier_setup_and_bumps_its_pin_across_jobs(tmp_path: 
     assert [(finding.message.split()[1], finding.message.split()[3], finding.fixable) for finding in findings] == [
         ("'extend'", "git", True),
         ("'insert'", "jaq", True),
+        ("'selected'", "git", True),
         ("'unpinned'", "gh", False),
     ]
-    assert findings[2].message.endswith(
+    assert findings[-1].message.endswith(
         "with no approved buildlib pin for joshuarli/gh; "
         "manual: buildlib has no gh tool; add one and approve a joshuarli/gh release first"
     )
     plan = _apply(tmp_path)
 
     expected = (
-        workflow.replace(old, pin.sha).replace("# v0.1.0", f"# {pin.version}")
+        workflow.replace(f"{old} # v0.1.0", pin.version)
         .replace("tools: kache\n", "tools: kache git\n", 1)
         .replace(
             "      - run: jaq",
-            f"      - uses: laputa-systems/buildlib/setup@{pin.sha} # {pin.version}\n"
+            f"      - uses: laputa-systems/buildlib/setup@{pin.version}\n"
             "        with:\n"
             "          tools: jaq\n"
             "          lock: .github/tools.lock.json\n"
             "      - run: jaq",
         )
     )
-    assert plan == {".github/workflows/ci.yml": expected, ".github/tools.lock.json": _lock("git", "jaq", "kache")}
+    assert plan[".github/workflows/ci.yml"] == expected
+    assert plan[".github/tools.lock.json"] == _lock("git", "jaq", "kache")
+    assert set(plan) == {".github/workflows/ci.yml", ".github/tools.lock.json", actions.ACTION_LOCK_PATH}
     assert [finding.message.split()[3] for finding in _rule().check(tmp_path, _REPOSITORY)] == ["gh"]
     assert _plan(tmp_path) == {}
 

@@ -13,7 +13,15 @@ from ruamel.yaml.comments import CommentedMap, CommentedSeq
 from ruamel.yaml.error import YAMLError
 
 from repomod import paths
-from repomod.rules.actions import Pin, _validate_workflows, load_pins
+from repomod.rules.actions import (
+    ACTION_LOCK_PATH,
+    ActionPins,
+    Pin,
+    _validate_workflows,
+    lock_workflow_plan,
+    rewrite_action_uses,
+    workflow_action,
+)
 from repomod.rules.consistency import _make_targets
 from repomod.rules.lint import _makefile_parts, _root_makefile
 from repomod.rules.tools_lock import _load_policy as _approved_tools
@@ -40,12 +48,6 @@ _CUSTOM_CARGO = re.compile(r"(?:^|\s)--(?:target|config)(?:\s|=|$)")
 _MAKE_INDIRECTION = re.compile(r"(?m)^\s*(?:-?include|sinclude)\s|\$\(eval\b|\b(?:RUSTC_WRAPPER|KACHE_CACHE_DIR)\b")
 _PLAIN_MAKE = re.compile(r"make ([A-Za-z0-9_-]+)")
 _YAML_ALIAS = re.compile(r"(?:^|\s)[&*][A-Za-z0-9_-]+")
-_SETUP_USES = re.compile(
-    r"^(?P<prefix>[ \t]*(?:-[ \t]+)?uses:[ \t]+"
-    rf"{re.escape(_SETUP)}@)(?P<sha>[0-9a-f]{{40}})(?P<tail>[^\r\n]*)$",
-    re.IGNORECASE | re.MULTILINE,
-)
-_SETUP_VERSION = re.compile(r"(?P<head>[ \t]+#[ \t]*)v[0-9]+\.[0-9]+\.[0-9]+(?P<trailing>[ \t]*)$")
 _CARGO = re.compile(
     r"(?:^|[;&|])\s*[@+-]?(?:[A-Za-z_][A-Za-z_0-9]*=\S+\s+)*"
     r"(?:cargo|musl-cargo|\$\(CARGO\))\s+(?:\+\S+\s+)?"
@@ -144,12 +146,9 @@ def _cargo_make_targets(source: str) -> set[str]:
         builds.update(dependents)
 
 
-def _cache_step(step: dict[str, object], action: str) -> bool:
-    uses = step.get("uses")
+def _cache_step(step: dict[str, object], action: str, pins: ActionPins, path: str) -> bool:
     return (
-        isinstance(uses, str)
-        and uses.partition("@")[0] == action
-        and "@" in uses
+        pins.approves_step(step.get("uses"), action, path)
         and "if" not in step
         and step.get("continue-on-error", False) is False
     )
@@ -171,9 +170,7 @@ def _yaml_text(yaml: YAML, document: CommentedMap) -> str:
 
 
 def _action_step(action: str, pin: Pin, settings: dict[str, str]) -> CommentedMap:
-    step = CommentedMap({"uses": f"laputa-systems/buildlib/{action}@{pin.sha}", "with": settings})
-    step.yaml_add_eol_comment(pin.version, "uses", column=0)
-    return step
+    return CommentedMap({"uses": workflow_action(action, pin), "with": settings})
 
 
 def _simple_cargo(command: str) -> bool:
@@ -282,10 +279,10 @@ def _rewrite_workflow(source: str, pin: Pin, make_targets: set[str]) -> tuple[st
             continue
         if any(step.get("id") == _CACHE_ID for step in steps):
             continue
-        setup = _action_step("setup", pin, {"tools": "kache", "lock": _LOCK})
-        restore = _action_step("kache-restore", pin, {"target": "native"})
+        setup = _action_step(_SETUP, pin, {"tools": "kache", "lock": _LOCK})
+        restore = _action_step(_RESTORE, pin, {"target": "native"})
         restore.insert(0, "id", _CACHE_ID)
-        save = _action_step("kache-save", pin, {
+        save = _action_step(_SAVE, pin, {
             "key": f"${{{{ steps.{_CACHE_ID}.outputs.key }}}}",
             "cache-hit": f"${{{{ steps.{_CACHE_ID}.outputs.cache-hit }}}}",
         })
@@ -296,25 +293,14 @@ def _rewrite_workflow(source: str, pin: Pin, make_targets: set[str]) -> tuple[st
     return (_yaml_text(yaml, document), repaired) if repaired else (source, repaired)
 
 
-def _rewrite_setup_pins(source: str, pin: Pin) -> str:
-    def replace(match: re.Match[str]) -> str:
-        tail = match["tail"]
-        version = _SETUP_VERSION.search(tail)
-        if version is not None:
-            tail = f"{tail[:version.start()]}{version['head']}{pin.version}{version['trailing']}"
-        return f"{match['prefix']}{pin.sha}{tail}"
-
-    return _SETUP_USES.sub(replace, source)
-
-
-def _repair_config(root: Path, repository: Repository) -> tuple[Pin, str] | None:
+def _repair_config(root: Path, repository: Repository, pins: ActionPins) -> tuple[Pin, str] | None:
     if str(repository.id) in _MANUAL_REPOS or (root / ".github").is_symlink():
         return None
     path = root / _LOCK
     if path.is_symlink():
         return None
     try:
-        pin = load_pins().get("laputa-systems/buildlib")
+        pin = pins.pins.get("laputa-systems/buildlib")
         approved = _approved_tools()
         document = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"schema": 1, "tools": {}}
     except (OSError, UnicodeError, ValueError):
@@ -333,7 +319,10 @@ def _repair_config(root: Path, repository: Repository) -> tuple[Pin, str] | None
 
 
 def _fix(root: Path, repository: Repository) -> dict[str, str]:
-    if not (root / "Cargo.toml").is_file() or (config := _repair_config(root, repository)) is None:
+    if not (root / "Cargo.toml").is_file():
+        return {}
+    config = _repair_config(root, repository, ActionPins.read(root))
+    if config is None:
         return {}
     pin, lock = config
     sources, problems = read_workflow_sources(root, repository)
@@ -348,11 +337,16 @@ def _fix(root: Path, repository: Repository) -> dict[str, str]:
     if plan:
         for path, source in sources:
             current = plan.get(path, source)
-            rewritten = _rewrite_setup_pins(current, pin)
+            try:
+                rewritten, _ = rewrite_action_uses(
+                    current, True, {"laputa-systems/buildlib": pin}, names=frozenset({_SETUP})
+                )
+            except YAMLError:
+                continue
             if rewritten != current:
                 plan[path] = rewritten
         plan[_LOCK] = lock
-    return plan
+    return lock_workflow_plan(root, plan)
 
 
 def _check(root: Path, repository: Repository) -> list[Finding]:
@@ -372,9 +366,13 @@ def _check(root: Path, repository: Repository) -> list[Finding]:
         except (OSError, UnicodeError) as error:
             return [operational(repository, _RULE, makefile.name, f"cannot read Make recipes: {error}")]
 
+    try:
+        pins = ActionPins.read(root)
+    except ValueError as error:
+        return [operational(repository, _RULE, None, str(error))]
     sources, problems = read_workflow_sources(root, repository)
     findings = [operational(repository, _RULE, file, message) for file, message in problems]
-    config = _repair_config(root, repository)
+    config = _repair_config(root, repository, pins)
     make_targets = set() if config is None else _simple_make_targets(root)
     yaml = YAML(typ="safe")
     for path, source in sources:
@@ -395,8 +393,8 @@ def _check(root: Path, repository: Repository) -> list[Finding]:
             compiling = [index for index, step in enumerate(steps) if _compiles(step, cargo_targets)]
             if not compiling:
                 continue
-            if any(_cache_step(step, _RESTORE) for step in steps[:compiling[0]]) and any(
-                _cache_step(step, _SAVE) for step in steps[compiling[-1] + 1:]
+            if any(_cache_step(step, _RESTORE, pins, path) for step in steps[:compiling[0]]) and any(
+                _cache_step(step, _SAVE, pins, path) for step in steps[compiling[-1] + 1:]
             ):
                 continue
             exempt = [index for index, item in enumerate(exemptions) if item.covers(path, str(name))]
@@ -423,7 +421,7 @@ def compile_cache_rules() -> tuple[Rule, ...]:
             _check,
             _fix,
             "ci(kache): persist the rust compilation cache",
-            (_LOCK, ".github/workflows/*.yml", ".github/workflows/*.yaml"),
+            (_LOCK, ACTION_LOCK_PATH, ".github/workflows/*.yml", ".github/workflows/*.yaml"),
             _validate_workflows,
         ),
     )

@@ -4,7 +4,10 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from repomod.rules.actions import Pin
 
 LOCK_PATH = ".github/tools.lock.json"
 ENVIRONMENT = (
@@ -56,7 +59,7 @@ def cpython_minor(entry: dict[str, Any]) -> str:
     return f"{parts[0]}.{parts[1]}"
 
 
-def buildlib_setup_pin() -> Any:
+def buildlib_setup_pin() -> Pin:
     from repomod.rules.actions import load_pins
 
     pin = load_pins().get("laputa-systems/buildlib")
@@ -65,9 +68,12 @@ def buildlib_setup_pin() -> Any:
     return pin
 
 
-def setup_step_lines(indent: str, pin: Any) -> list[str]:
+def setup_step_lines(indent: str, pin: Pin) -> list[str]:
+    from repomod.rules.actions import workflow_action
+
+    use = workflow_action("laputa-systems/buildlib/setup", pin)
     return [
-        f"{indent}- uses: laputa-systems/buildlib/setup@{pin.sha} # {pin.version}",
+        f"{indent}- uses: {use}",
         f"{indent}  with:",
         f"{indent}    tools: cpython",
         f"{indent}    lock: {LOCK_PATH}",
@@ -229,7 +235,7 @@ def _merge_env(text: str) -> str | None:
     return None if inserted is None else "".join(inserted)
 
 
-def rewrite_workflow(text: str, minor: str, pin: Any) -> Rewrite | None:
+def rewrite_workflow(text: str, minor: str, pin: Pin) -> Rewrite | None:
     lines = text.splitlines(keepends=True)
     sites = _sites(lines, minor)
     if not sites:

@@ -11,6 +11,7 @@ from ruamel.yaml.error import YAMLError
 from repomod import paths
 from repomod.catalog import load_catalog_cached
 from repomod.dependencies.adapters.cargo import _excluded
+from repomod.rules.actions import ActionPins
 from repomod.rules.ci_workflow import _step_problem, _trigger_problem
 from repomod.rules.consistency import _declared_make_targets
 from repomod.rules.languages import _rust_manifests
@@ -96,7 +97,15 @@ def _mutation(root: Path, repository: Repository, rule: str = 'mutation-lane', p
         findings.extend(_locked_mutmut(root, repository, rule))
     sources, problems = read_workflow_sources(root)
     findings.extend(operational(repository, rule, path, message) for path, message in problems)
+    if not sources:
+        pins = None
+    else:
+        try:
+            pins = ActionPins.read(root)
+        except ValueError as error:
+            return [*findings, operational(repository, rule, None, str(error))]
     for path, source in sources:
+        assert pins is not None
         try:
             doc = YAML(typ='safe').load(source)
         except YAMLError as error:
@@ -124,8 +133,7 @@ def _mutation(root: Path, repository: Repository, rule: str = 'mutation-lane', p
                     if 'if' not in item and item.get('continue-on-error', False) is False
                 ]
                 checkout = any(
-                    isinstance(item.get('uses'), str)
-                    and re.fullmatch(r'actions/checkout@[0-9a-f]{40}', item['uses'])
+                    pins.approves_step(item.get('uses'), 'actions/checkout', path)
                     and isinstance(item.get('with'), dict) and item['with'].get('fetch-depth') == 0
                     for item in setup
                 )
@@ -135,16 +143,14 @@ def _mutation(root: Path, repository: Repository, rule: str = 'mutation-lane', p
                 )
                 if python_job:
                     tool = any(
-                        isinstance(item.get('uses'), str)
-                        and re.fullmatch(r'astral-sh/setup-uv@[0-9a-f]{40}', item['uses'])
+                        pins.approves_step(item.get('uses'), 'astral-sh/setup-uv', path)
                         and isinstance(item.get('with'), dict)
                         and re.fullmatch(r'\d+\.\d+\.\d+', str(item['with'].get('version', '')))
                         for item in setup
                     )
                 else:
                     tool = any(
-                        isinstance(item.get('uses'), str)
-                        and re.fullmatch(r'taiki-e/install-action@[0-9a-f]{40}', item['uses'])
+                        pins.approves_step(item.get('uses'), 'taiki-e/install-action', path)
                         and isinstance(item.get('with'), dict)
                         and re.fullmatch(tool_pattern, str(item['with'].get('tool', '')))
                         for item in setup

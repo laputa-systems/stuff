@@ -252,13 +252,14 @@ in a workflow step passes if the workflow lists it in `.github/workflows/actions
 and the dependency resolves to the approved SHA. Missing approval requires catalog review.
 Local paths and Docker references are outside the catalog check.
 
-The fixer rewrites approved workflow step references to the catalog version, preserves
-action subpaths, and removes the old inline version annotations. Composite steps and
-remote reusable workflow calls use the approved inline SHA. The fixer runs authenticated
-`gh actions-lock` in a detached scratch worktree under `.work/tmp` or the configured
-`TMPDIR`. It aborts if any generated dependency for a catalog action resolves to a
-different commit. Repomod validates the resulting workflow and lockfile changes as a
-file plan before committing them. Lint runs offline and lockfile generation uses GitHub.
+Repomod fixers that write action pins use the catalog version for workflow steps,
+preserve action subpaths, and remove old inline version annotations. Composite steps and
+remote reusable workflow calls use the approved inline SHA. The fixers share an authenticated
+`gh actions-lock` step in a detached scratch worktree under `.work/tmp` or the configured
+`TMPDIR`. Lock generation rejects a catalog dependency that resolves to a different commit
+and refuses to move an existing dependency without catalog approval. Repomod validates the
+resulting workflow and lockfile changes as a file plan before committing them. Lint runs
+offline and lockfile generation uses GitHub.
 
 `gha-lint-workflow` requires every repository to have `.github/workflows/lint.yml` (or
 `lint.yaml`) that runs `make lint`. Its fixer creates the workflow from a template pinned to the
