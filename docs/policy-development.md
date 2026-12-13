@@ -856,6 +856,8 @@ release, to check out with full history, and to pass `BASE_REF` through `env`
 the `BASE ?= origin/main`, `mutants-selftest`, and `mutants-diff` Makefile block, and the srv job
 inserted as the first job after the workflow's `jobs:` key; a repository without a
 pull_request workflow keeps the tooling but needs a test workflow first (`gha-test-workflow`).
+It also upgrades byte-for-byte copies of the previous reference script and self-test to
+classify `.github/workflows/actions.lock` as irrelevant to mutation selection.
 
 The fixer never writes a mutation scope. Blocking mutation covers a small scope around an
 important contract, so the repository declares it in `.cargo/mutants-gate.toml`: `scope`, an

@@ -16,6 +16,7 @@ owns the registrations and adopted strict typing settings.
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import importlib.util
 import re
 import tomllib
@@ -45,6 +46,10 @@ _POLICY = 'fleet/policy/rust-tools.toml'
 _RETENTION = 'fleet/policy/retention.toml'
 _GATE_CONFIG = '.cargo/mutants-gate.toml'
 _FIXERS = Path(__file__).resolve().parent.parent / 'fixers'
+_LEGACY_GATE_DIGESTS = {
+    'mutants_gate.py': '54f0f541c22140ac3e6370eac56329fd93d9e50fcf2ece6c64a33d4309dd3b30',
+    'test_mutants_gate.py': '9a30582600fb9d6d732acbf86cb6effff6e7177b5f8053c5cd51d10bc25c73f8',
+}
 
 
 def _covered(repository: Repository) -> bool:
@@ -260,6 +265,16 @@ def _mutants_diff_lane(root: Path, repository: Repository) -> list[Finding]:
         )
     marked.extend(_base_ref_findings(root, repository))
     marked.extend(_gate_declaration(root, repository))
+    try:
+        legacy_gate = _has_legacy_gate_copy(root)
+    except OSError as error:
+        marked.append(operational(repository, 'mutants-diff-lane', 'scripts', str(error)))
+    else:
+        if legacy_gate:
+            marked.append(violation(
+                repository, 'mutants-diff-lane', 'scripts/mutants_gate.py',
+                f'reference mutation gate does not classify {ACTION_LOCK_PATH}', fixable=True,
+            ))
     return marked
 
 
@@ -274,6 +289,16 @@ def _gate_source(name: str) -> str:
         return (_FIXERS / name).read_text(encoding='utf-8')
     except (OSError, UnicodeError) as error:
         raise ValueError(f'mutants gate template {name} unreadable: {error}') from error
+
+
+def _has_legacy_gate_copy(root: Path) -> bool:
+    for name, digest in _LEGACY_GATE_DIGESTS.items():
+        path = root / 'scripts' / name
+        if path.is_symlink() or not path.is_file():
+            return False
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            return False
+    return True
 
 
 _MAKEFILE_BLOCK = (
@@ -331,12 +356,13 @@ def _mutants_fix(root: Path, repository: Repository) -> dict[str, str]:
     lane = _pr_workflow_mutants_job(root)
     try:
         pin = _tool_pin('cargo-mutants')
-    except ValueError as error:
+        legacy_gate = _has_legacy_gate_copy(root)
+    except (OSError, ValueError) as error:
         raise GitError(str(error)) from error
     plan: dict[str, str] = {}
-    for name in ('mutants_gate.py', 'test_mutants_gate.py'):
+    for name in _LEGACY_GATE_DIGESTS:
         target = root / 'scripts' / name
-        if not target.exists():
+        if legacy_gate or not target.exists():
             plan[f'scripts/{name}'] = _gate_source(name)
     makefile = root / 'Makefile'
     if not _has_target(root, 'mutants-diff'):
