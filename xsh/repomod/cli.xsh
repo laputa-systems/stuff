@@ -5,11 +5,13 @@ use fix
 use fleet.api
 use fleet.intent
 use lint
+use ownedpolicy
 use pins
 use release
 use status
 use sync
 use tools
+use which
 
 proc catalog_file() -> Path {
   fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
@@ -318,48 +320,54 @@ cli main tools which(command_name: Str, catalog = catalog_file(), machine = fals
   help: "Resolve a command to its producer without running the executable.",
   parameters: {machine: {form: "--json"}},
 } {
-  let policy = codec.read("toml", fp"{catalog.parent()}/policy/owned-tools.toml")?.require(intent.Object)?
-  let found = tools.which(read_catalog(catalog)?, policy, command_name)?
-  let state = intent.field(found, "status").require(Str)?
-  if machine {
-    json_output(found)
-  } else {
-    print f"{command_name}: {state}"
-    for key in ["repository", "url", "upstream", "backlog", "procedure"] {
-      if let Ok(value) = intent.field(found, key).require(Str) {
-        print f"  {key}: {value}"
-      }
-    }
-
-    if let Ok(producers) = intent.field(found, "producers").require(List[Str]) {
-      print f"  producers: {producers.join(", ")}"
-    }
+  let result = try {
+    let data = api.load_catalog(catalog)?
+    let policy = ownedpolicy.load(fp"{catalog.parent()}/policy/owned-tools.toml")?
+    which.resolve(data, policy, command_name)?
+  }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
   }
 
-  exit 1 when state != "owned"
+  let report = result?
+  if machine {
+    print which.render_json(report)
+  } else {
+    for line in which.render_text(report) { print $line }
+  }
+
+  exit 1 unless report.status == "owned"
   Ok()
 }
 
 cli main tools coverage(catalog = catalog_file(), machine = false) [fs, process, env, error, io] with {
   name: "repomod tools coverage",
-  help: "Report static owned-tool support declarations.",
+  help: "Account for every owned repository's help and support coverage.",
   parameters: {machine: {form: "--json"}},
 } {
-  let policy = codec.read("toml", fp"{catalog.parent()}/policy/owned-tools.toml")?.require(intent.Object)?
-  let data = read_catalog(catalog)?
-  let rows = tools.coverage(data, policy)?
-  let installer_error = tools.missing_installer(data, policy)?
+  let result = try {
+    let data = api.load_catalog(catalog)?
+    let policy = ownedpolicy.load(fp"{catalog.parent()}/policy/owned-tools.toml")?
+    let found = tools.installed(data, policy)?
+    {rows: tools.coverage(data, policy, found.repositories)?, problem: found.problem}
+  }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  let report = result?
   if machine {
-    json_output(rows)
+    print tools.coverage_json(report.rows)
   } else {
-    for row in rows { print f"{row.repository}: {row.state}: {row.detail}" }
-    if installer_error != null {
-      print f"installer inventory unavailable: {installer_error}"
+    for row in report.rows { print f"{row.repository}: {row.state}: {row.detail}" }
+    if let problem = report.problem {
+      print f"installer inventory unavailable: {problem}"
     }
   }
 
-  exit 1 when installer_error != null
-  exit 1 unless [row for row in rows if ! (row.state in ["implemented", "not-applicable"])].is_empty()
+  exit 1 when report.problem != null or ! tools.all_covered(report.rows)
   Ok()
 }
 

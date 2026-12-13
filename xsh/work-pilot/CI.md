@@ -1,17 +1,14 @@
 # Linux CI verification
 
-The existing Stuff `lint` job on `ubuntu-26.04-arm` checks out XSH
-`30a551d1192466e874a650caff8c5e89e2f07189`, then runs
-`cargo build --release --locked -p xsh -p xsht --bin xsh --bin xsht` without
-a target override. [The successful main job](https://github.com/laputa-systems/stuff/actions/runs/48865312245/job/150266874619)
-completed the build and XSH fleet conformance on that runner. Its artifacts
-list is empty. Use its native Linux ARM64 release binaries in the same job.
+The Stuff `lint` job on `ubuntu-26.04-arm` downloads the Linux ARM64 archive
+from XSH `release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8` and checks it
+against the pinned digest from the release's `SHA256SUMS` before extraction.
 
 ## Exact-pin verification
 
-These steps follow **Build pinned XSH and XSHT** in the `lint` job. The usr
-checkout supplies two pinned JSON fixtures only. The verification uses the
-binaries already built in the job and makes no network calls of its own.
+These steps follow **Install pinned XSH release** in the `lint` job. The usr
+checkout supplies two pinned JSON fixtures. The verifier uses the extracted
+release binaries and makes no network calls of its own.
 
 ```yaml
 - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -21,16 +18,12 @@ binaries already built in the job and makes no network calls of its own.
     path: .work/work-pilot-usr
     persist-credentials: false
 - name: Verify the read-only work pilot
-  run: sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-source .work/work-pilot-usr
+  run: sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-release .work/work-pilot-usr
 ```
 
-The verifier checks the runner and workflow identity, exact clean XSH
-checkout, native ELF machine and expected release paths. It logs both binary
-SHA-256 digests. Provenance comes from the trusted build step immediately
-before verification. A checkout SHA alone does not authenticate a binary
-copied from elsewhere. Separate-job reuse would need both retained executable
-bytes with verified digests, the source revision, the Rust toolchain and
-target, and the producing job and locked release command.
+The verifier checks runner and workflow identity, native ELF machine, and
+the individual pinned SHA-256 digests of the XSH and XSHT release binaries.
+It records both binary digests for the acceptance receipt.
 
 The verifier checks the usr pin and raw fixture digests, then runs focused
 XSH check, format, lint, and the three pilot test suites. It also runs the

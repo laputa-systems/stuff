@@ -1,5 +1,5 @@
 #!/bin/sh
-# Verify the query pilot with an already provisioned Linux runtime.
+# Provision the pinned CI runtime and verify the query pilot on Linux.
 set -eu
 
 fail() { printf 'work-pilot: %s\n' "$*" >&2; exit 2; }
@@ -18,10 +18,24 @@ check_checkout() {
     [ -z "$changes" ] || fail 'work-pilot scope differs from the checkout'
 }
 
+ci_pin=439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8
+if [ "$#" -eq 2 ] && [ "$1" = --install-ci ]; then
+    : "${GITHUB_PATH:?GITHUB_PATH is required}"
+    mkdir -p "$2"
+    cd "$2"
+    archive=xsh-release-$ci_pin-aarch64-unknown-linux-musl.tar.xz
+    curl --fail --silent --show-error --location --max-time 120 --output "$archive" \
+        "https://github.com/laputa-systems/xsh/releases/download/release-$ci_pin/$archive"
+    hash_is "$archive" 9db88f1415c1da5050133127ac6c5c13d24b645222b6e54307d2edc3bd1147af
+    tar -xJf "$archive"
+    printf '%s\n' "$PWD" >> "$GITHUB_PATH"
+    exit 0
+fi
+
 [ "$#" -eq 3 ] ||
-    fail 'usage: sh xsh/work-pilot/verify_linux.sh --ci XSH_SOURCE USR_CHECKOUT | --usr-proof BIN_DIR USR_CHECKOUT'
+    fail 'usage: verify_linux.sh --install-ci BIN_DIR or --ci|--usr-proof BIN_DIR USR_CHECKOUT'
 mode=$1
-runtime=$(CDPATH='' cd -- "$2" && pwd -P) || fail 'runtime directory is missing'
+bindir=$(CDPATH='' cd -- "$2" && pwd -P) || fail 'runtime directory is missing'
 usr=$(CDPATH='' cd -- "$3" && pwd -P) || fail 'usr checkout is missing'
 here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 cd "$here/../.."
@@ -31,7 +45,6 @@ unset WORK_PILOT_RECEIPT
 host_os=$(uname -s)
 host_arch=$(uname -m)
 [ "$host_os" = Linux ] || fail "expected Linux, found $host_os"
-ci_pin=30a551d1192466e874a650caff8c5e89e2f07189
 proof_pin=5cafd2c0ba162a51e526c248c71a4af969303784
 
 case "$mode" in
@@ -43,24 +56,21 @@ case "$mode" in
             laputa-systems/stuff/.github/workflows/lint.yml@*) ;;
             *) fail 'exact-pin mode requires Stuff .github/workflows/lint.yml' ;;
         esac
-        source_pin=$(git -C "$runtime" rev-parse HEAD) || fail 'missing XSH source checkout'
-        [ "$source_pin" = "$ci_pin" ] || fail "XSH source is $source_pin, expected $ci_pin"
-        git -C "$runtime" diff --quiet HEAD -- || fail 'XSH source has tracked changes'
-        bindir=$runtime/target/release
         for binary in xsh xsht; do
             tool=$bindir/$binary
-            [ -f "$tool" ] && [ -x "$tool" ] && [ ! -L "$tool" ] || fail "missing same-job release executable $binary"
+            [ -f "$tool" ] && [ -x "$tool" ] && [ ! -L "$tool" ] || fail "missing release executable $binary"
             header=$(readelf -h "$tool") || fail "cannot inspect $binary"
             case "$header" in
                 *Machine:*AArch64*) ;;
                 *) fail "$binary is not an AArch64 ELF executable" ;;
             esac
         done
-        printf 'Runtime: Stuff CI %s, Linux %s, same-job release profile\n' "$source_pin" "$host_arch"
+        hash_is "$bindir/xsh" ffffd60131e20fe51cd0e5d54697c62ec3900f36c229dff45d73d7909049416e
+        hash_is "$bindir/xsht" 4748804215993991a46ffa90c798c3eea723182734f80f85c16274b7c73d43b1
+        printf 'Runtime: Stuff CI %s, Linux %s, published release\n' "$ci_pin" "$host_arch"
         ;;
     --usr-proof)
         [ "$host_arch" = x86_64 ] || fail 'the usr proof pins are for Linux x86-64'
-        bindir=$runtime
         hash_is "$bindir/xsh" 5ba7b2e8a5eadfd5e9da28a4b0c489ac2c4b418a2cbc2f091147c6751d33547a
         hash_is "$bindir/xsht" e72a7fcb667559ac05a27ef177dbbcfd8c1f5ddac0e583a04aea502f31502801
         printf 'Runtime: usr %s, Linux %s, proof only\n' "$proof_pin" "$host_arch"
@@ -90,7 +100,7 @@ if [ "$mode" = --ci ] && [ "${GITHUB_REPOSITORY:-}" = laputa-systems/stuff ] &&
     WORK_PILOT_RECEIPT=$RUNNER_TEMP/stuff-work-pilot-acceptance.json
     [ ! -e "$WORK_PILOT_RECEIPT" ] && [ ! -L "$WORK_PILOT_RECEIPT" ] || fail 'receipt path already exists'
     export WORK_PILOT_RECEIPT
-    export WORK_PILOT_XSH_REVISION="$source_pin" WORK_PILOT_USR_REVISION="$producer_pin"
+    export WORK_PILOT_XSH_REVISION="$ci_pin" WORK_PILOT_USR_REVISION="$producer_pin"
     export WORK_PILOT_XSH_SHA256="${xsh_hash%% *}" WORK_PILOT_XSHT_SHA256="${xsht_hash%% *}"
     export WORK_PILOT_STANDALONE_SHA256="$standalone_fixture" WORK_PILOT_NAMED_SHA256="$named_fixture"
 fi

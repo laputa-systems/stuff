@@ -1,0 +1,1490 @@
+{
+ "catalog-error-absent-coverage": {
+  "exit": 2,
+  "loose": true,
+  "stderr": "repomod: cannot read catalog <ROOT>/fleet/catalog.toml: <detail>\n",
+  "stdout": ""
+ },
+ "catalog-error-absent-which": {
+  "exit": 2,
+  "loose": true,
+  "stderr": "repomod: cannot read catalog <ROOT>/fleet/catalog.toml: <detail>\n",
+  "stdout": ""
+ },
+ "catalog-error-duplicate-tag-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: duplicate tags for acme/tool\n",
+  "stdout": ""
+ },
+ "catalog-error-duplicate-tag-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: duplicate tags for acme/tool\n",
+  "stdout": ""
+ },
+ "catalog-error-no-primary-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: acme/tool must have at least one primary tag\n",
+  "stdout": ""
+ },
+ "catalog-error-no-primary-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: acme/tool must have at least one primary tag\n",
+  "stdout": ""
+ },
+ "catalog-error-no-repos-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: [repos] must contain at least one owner\n",
+  "stdout": ""
+ },
+ "catalog-error-no-repos-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: [repos] must contain at least one owner\n",
+  "stdout": ""
+ },
+ "catalog-error-no-workspace-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: [workspace] must contain only root and personal_owner\n",
+  "stdout": ""
+ },
+ "catalog-error-no-workspace-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: [workspace] must contain only root and personal_owner\n",
+  "stdout": ""
+ },
+ "catalog-error-relative-root-coverage": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: producer is not in fleet/catalog.toml\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: error: producer is not in fleet/catalog.toml\nacme/site: error: not-applicable entry is not in fleet/catalog.toml\nacme/tool: gap: tool-gap: help is generated upstream\nother/dual-b: error: producer is not in fleet/catalog.toml\nother/helper: error: producer is not in fleet/catalog.toml\nother/marketing: error: not-applicable entry is not in fleet/catalog.toml\n"
+ },
+ "catalog-error-relative-root-which": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: missing-checkout\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=missing, path=<ROOT>/work/tool\n  executable: state=not-installed\n"
+ },
+ "catalog-error-syntax-coverage": {
+  "exit": 2,
+  "loose": true,
+  "stderr": "repomod: cannot read catalog <ROOT>/fleet/catalog.toml: <detail>\n",
+  "stdout": ""
+ },
+ "catalog-error-syntax-which": {
+  "exit": 2,
+  "loose": true,
+  "stderr": "repomod: cannot read catalog <ROOT>/fleet/catalog.toml: <detail>\n",
+  "stdout": ""
+ },
+ "catalog-error-unknown-tag-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: unknown tags for acme/tool: bogus\n",
+  "stdout": ""
+ },
+ "catalog-error-unknown-tag-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: unknown tags for acme/tool: bogus\n",
+  "stdout": ""
+ },
+ "catalog-error-version-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: catalog version must be 1, 2, 3, or 4\n",
+  "stdout": ""
+ },
+ "catalog-error-version-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: catalog version must be 1, 2, 3, or 4\n",
+  "stdout": ""
+ },
+ "coverage-all-covered": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: implemented: help declared for no commands; exempt: dual (static; built help is proven by the tool's tests)\nacme/nocheckout: implemented: help declared for no commands; exempt: n (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/shell: not-applicable: config\nacme/site: not-applicable: web\nacme/src: not-applicable: library without an executable\nacme/tool: implemented: help declared for no commands; exempt: tool (static; built help is proven by the tool's tests)\nother/dual-b: implemented: help declared for no commands; exempt: dualb (static; built help is proven by the tool's tests)\nother/helper: implemented: help declared for no commands; exempt: h (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: web\nother/unlisted: not-applicable: system\n"
+ },
+ "coverage-all-covered-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: dual (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"dual\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: n (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"n\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"config\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: tool (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"tool\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: dualb (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"dualb\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: h (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"h\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"system\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-archived-producer": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: error: producer is not in fleet/catalog.toml\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\n"
+ },
+ "coverage-archived-producer-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-base": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\n"
+ },
+ "coverage-base-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-blanket-ignored-producer": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: implemented: help declared for no commands; exempt: older (static; built help is proven by the tool's tests)\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\n"
+ },
+ "coverage-blanket-ignored-producer-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: older (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"older\"\n    ]\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-blanket-override": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: error: catalog override ignores owned-tool-support\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\n"
+ },
+ "coverage-blanket-override-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"error\",\n    \"detail\": \"catalog override ignores owned-tool-support\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-ignored-producer": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\n"
+ },
+ "coverage-ignored-producer-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-installer": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/installed: missing: declare its commands or a not_applicable reason\nacme/lz: missing: usr installs it but owned-tools.toml has no producer entry\nacme/media-build: missing: usr installs it but owned-tools.toml has no producer entry\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/renamed: missing: usr installs it but owned-tools.toml has no producer entry\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/short-rs: missing: usr installs it but owned-tools.toml has no producer entry\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nacme/usr: implemented: help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\n"
+ },
+ "coverage-installer-absent": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/installed: missing: declare its commands or a not_applicable reason\nacme/lz: not-applicable: ignored in the catalog and not installed by usr\nacme/media-build: missing: declare its commands or a not_applicable reason\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/renamed: missing: declare its commands or a not_applicable reason\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/short-rs: not-applicable: library without an executable\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nacme/usr: implemented: help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\ninstaller inventory unavailable: cannot read acme/usr installer: [Errno 2] No such file or directory: '<ROOT>/work/usr/tools/installer.py'\n"
+ },
+ "coverage-installer-absent-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/installed\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/lz\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/media-build\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/renamed\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/short-rs\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"acme/usr\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"usr-cmd\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-installer-directory": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/installed: missing: declare its commands or a not_applicable reason\nacme/lz: not-applicable: ignored in the catalog and not installed by usr\nacme/media-build: missing: declare its commands or a not_applicable reason\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/renamed: missing: declare its commands or a not_applicable reason\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/short-rs: not-applicable: library without an executable\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nacme/usr: implemented: help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\ninstaller inventory unavailable: cannot read acme/usr installer: [Errno 21] Is a directory: '<ROOT>/work/usr/tools/installer.py'\n"
+ },
+ "coverage-installer-directory-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/installed\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/lz\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/media-build\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/renamed\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/short-rs\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"acme/usr\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"usr-cmd\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-installer-empty": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/installed: missing: declare its commands or a not_applicable reason\nacme/lz: not-applicable: ignored in the catalog and not installed by usr\nacme/media-build: missing: declare its commands or a not_applicable reason\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/renamed: missing: declare its commands or a not_applicable reason\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/short-rs: not-applicable: library without an executable\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nacme/usr: implemented: help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\n"
+ },
+ "coverage-installer-empty-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/installed\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/lz\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/media-build\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/renamed\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/short-rs\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"acme/usr\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"usr-cmd\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-installer-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/installed\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/lz\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but owned-tools.toml has no producer entry\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/media-build\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but owned-tools.toml has no producer entry\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/renamed\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but owned-tools.toml has no producer entry\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/short-rs\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but owned-tools.toml has no producer entry\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"acme/usr\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"usr-cmd\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-installer-mixed": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/comp-a: missing: usr installs it but it is not in fleet/catalog.toml\nacme/comp-b: missing: usr installs it but it is not in fleet/catalog.toml\nacme/dual-a: error: ambiguous commands: dup\nacme/escaped: missing: usr installs it but it is not in fleet/catalog.toml\nacme/glued: missing: usr installs it but it is not in fleet/catalog.toml\nacme/in-doc: missing: usr installs it but it is not in fleet/catalog.toml\nacme/in-expr: missing: usr installs it but it is not in fleet/catalog.toml\nacme/installed: missing: usr installs it but owned-tools.toml has no producer entry\nacme/joined: missing: usr installs it but it is not in fleet/catalog.toml\nacme/linecont: missing: usr installs it but it is not in fleet/catalog.toml\nacme/lz: not-applicable: ignored in the catalog and not installed by usr\nacme/media-build: missing: declare its commands or a not_applicable reason\nacme/meth2: missing: usr installs it but it is not in fleet/catalog.toml\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/renamed: missing: declare its commands or a not_applicable reason\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/short-rs: not-applicable: library without an executable\nacme/site: error: usr installs it, so it cannot be not applicable\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nacme/usr: implemented: help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\nacme/x: missing: usr installs it but it is not in fleet/catalog.toml\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/meth: missing: usr installs it but it is not in fleet/catalog.toml\nother/unlisted: missing: declare its commands or a not_applicable reason\nother/y: missing: usr installs it but it is not in fleet/catalog.toml\n"
+ },
+ "coverage-installer-mixed-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/comp-a\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but it is not in fleet/catalog.toml\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/comp-b\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but it is not in fleet/catalog.toml\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/escaped\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but it is not in fleet/catalog.toml\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/glued\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but it is not in fleet/catalog.toml\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/in-doc\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but it is not in fleet/catalog.toml\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/in-expr\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but it is not in fleet/catalog.toml\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/installed\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but owned-tools.toml has no producer entry\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/joined\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but it is not in fleet/catalog.toml\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/linecont\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but it is not in fleet/catalog.toml\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/lz\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/media-build\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/meth2\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but it is not in fleet/catalog.toml\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/renamed\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/short-rs\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"error\",\n    \"detail\": \"usr installs it, so it cannot be not applicable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"acme/usr\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"usr-cmd\"\n    ]\n  },\n  {\n    \"repository\": \"acme/x\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but it is not in fleet/catalog.toml\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/meth\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but it is not in fleet/catalog.toml\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/y\",\n    \"state\": \"missing\",\n    \"detail\": \"usr installs it but it is not in fleet/catalog.toml\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-installer-not-utf8": {
+  "exit": 1,
+  "loose": true,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/installed: missing: declare its commands or a not_applicable reason\nacme/lz: not-applicable: ignored in the catalog and not installed by usr\nacme/media-build: missing: declare its commands or a not_applicable reason\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/renamed: missing: declare its commands or a not_applicable reason\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/short-rs: not-applicable: library without an executable\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nacme/usr: implemented: help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\ninstaller inventory unavailable: cannot read acme/usr installer: <detail>\n"
+ },
+ "coverage-installer-not-utf8-json": {
+  "exit": 1,
+  "loose": true,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/installed\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/lz\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/media-build\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/renamed\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/short-rs\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"acme/usr\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"usr-cmd\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-installer-symlinked-checkout": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/installed: missing: declare its commands or a not_applicable reason\nacme/lz: not-applicable: ignored in the catalog and not installed by usr\nacme/media-build: missing: declare its commands or a not_applicable reason\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/renamed: missing: declare its commands or a not_applicable reason\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/short-rs: not-applicable: library without an executable\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nacme/usr: implemented: help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\ninstaller inventory unavailable: cannot read acme/usr installer: checkout path contains a symlink: <ROOT>/work/usr\n"
+ },
+ "coverage-installer-symlinked-checkout-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/installed\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/lz\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/media-build\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/renamed\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/short-rs\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"acme/usr\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: usr-cmd (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"usr-cmd\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-installer-uncatalogued": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nacme/usr: error: producer is not in fleet/catalog.toml\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\ninstaller inventory unavailable: acme/usr is not catalogued\n"
+ },
+ "coverage-installer-uncatalogued-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"acme/usr\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"usr-cmd\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-mixed-case": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: missing: declare its commands or a not_applicable reason\nacme/nocheckout: missing: declare its commands or a not_applicable reason\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/Shell: not-applicable: z\nACME/site: not-applicable: web\nacme/src: not-applicable: library without an executable\nAcme/Tool: implemented: help declared for no commands; exempt: thing (static; built help is proven by the tool's tests)\nother/dual-b: missing: declare its commands or a not_applicable reason\nother/helper: missing: declare its commands or a not_applicable reason\nother/marketing: missing: declare its commands or a not_applicable reason\nother/unlisted: missing: declare its commands or a not_applicable reason\n"
+ },
+ "coverage-mixed-case-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/Shell\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"z\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"ACME/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"Acme/Tool\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: thing (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"thing\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-no-gaps": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: implemented: help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: implemented: help declared for tool, tool-record, tool-up; exempt: tool-alt (static; built help is proven by the tool's tests)\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\n"
+ },
+ "coverage-no-gaps-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for no commands; exempt: nochk (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for tool, tool-record, tool-up; exempt: tool-alt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-ordering": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: missing: declare its commands or a not_applicable reason\nacme/nocheckout: missing: declare its commands or a not_applicable reason\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/site: not-applicable: s\nacme/src: not-applicable: library without an executable\nacme/tool: gap: b.x: g1; z: g2\nother/dual-b: missing: declare its commands or a not_applicable reason\nother/helper: missing: declare its commands or a not_applicable reason\nother/marketing: not-applicable: m\nother/unlisted: missing: declare its commands or a not_applicable reason\n"
+ },
+ "coverage-ordering-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"s\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"b.x: g1; z: g2\",\n    \"commands\": [\n      \"a\",\n      \"b-y\",\n      \"b.x\",\n      \"z\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"m\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-pending-producer": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "acme/dual-a: error: ambiguous commands: dup\nacme/nocatalog: error: producer is not in fleet/catalog.toml\nacme/nocheckout: error: producer is not in fleet/catalog.toml\nacme/old: not-applicable: ignored in the catalog and not installed by usr\nacme/shell: missing: declare its commands or a not_applicable reason\nacme/site: not-applicable: web application\nacme/src: not-applicable: library without an executable\nacme/tool: gap: tool-gap: help is generated upstream\nother/dual-b: error: ambiguous commands: dup\nother/helper: implemented: help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\nother/marketing: not-applicable: static site\nother/unlisted: missing: declare its commands or a not_applicable reason\n"
+ },
+ "coverage-pending-producer-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"repository\": \"acme/dual-a\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocatalog\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"outside-tool\"\n    ]\n  },\n  {\n    \"repository\": \"acme/nocheckout\",\n    \"state\": \"error\",\n    \"detail\": \"producer is not in fleet/catalog.toml\",\n    \"commands\": [\n      \"nochk\"\n    ]\n  },\n  {\n    \"repository\": \"acme/old\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"ignored in the catalog and not installed by usr\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/shell\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/site\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"web application\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/src\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"library without an executable\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"acme/tool\",\n    \"state\": \"gap\",\n    \"detail\": \"tool-gap: help is generated upstream\",\n    \"commands\": [\n      \"tool\",\n      \"tool-alt\",\n      \"tool-gap\",\n      \"tool-record\",\n      \"tool-up\"\n    ]\n  },\n  {\n    \"repository\": \"other/dual-b\",\n    \"state\": \"error\",\n    \"detail\": \"ambiguous commands: dup\",\n    \"commands\": [\n      \"dup\"\n    ]\n  },\n  {\n    \"repository\": \"other/helper\",\n    \"state\": \"implemented\",\n    \"detail\": \"help declared for helper; exempt: helper-exempt (static; built help is proven by the tool's tests)\",\n    \"commands\": [\n      \"helper\",\n      \"helper-exempt\"\n    ]\n  },\n  {\n    \"repository\": \"other/marketing\",\n    \"state\": \"not-applicable\",\n    \"detail\": \"static site\",\n    \"commands\": []\n  },\n  {\n    \"repository\": \"other/unlisted\",\n    \"state\": \"missing\",\n    \"detail\": \"declare its commands or a not_applicable reason\",\n    \"commands\": []\n  }\n]\n"
+ },
+ "coverage-producer-also-exempt": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml lists producers as not applicable: acme/tool\n",
+  "stdout": ""
+ },
+ "coverage-producer-also-exempt-json": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml lists producers as not applicable: acme/tool\n",
+  "stdout": ""
+ },
+ "policy-error-absent-coverage": {
+  "exit": 2,
+  "loose": true,
+  "stderr": "repomod: cannot read owned-tools policy at <ROOT>/fleet/policy/owned-tools.toml: <detail>\n",
+  "stdout": ""
+ },
+ "policy-error-absent-which": {
+  "exit": 2,
+  "loose": true,
+  "stderr": "repomod: cannot read owned-tools policy at <ROOT>/fleet/policy/owned-tools.toml: <detail>\n",
+  "stdout": ""
+ },
+ "policy-error-bin-entry-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.bin must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-bin-entry-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.bin must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-bin-scalar-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.bin must be a list\n",
+  "stdout": ""
+ },
+ "policy-error-bin-scalar-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.bin must be a list\n",
+  "stdout": ""
+ },
+ "policy-error-command-keys-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-alt accepts only exempt, gap, help, installed_from, launcher_dir, record\n",
+  "stdout": ""
+ },
+ "policy-error-command-keys-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-alt accepts only exempt, gap, help, installed_from, launcher_dir, record\n",
+  "stdout": ""
+ },
+ "policy-error-command-name-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.bad name is not a valid command name\n",
+  "stdout": ""
+ },
+ "policy-error-command-name-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.bad name is not a valid command name\n",
+  "stdout": ""
+ },
+ "policy-error-command-none-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-alt must declare exactly one of help, gap, or exempt\n",
+  "stdout": ""
+ },
+ "policy-error-command-none-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-alt must declare exactly one of help, gap, or exempt\n",
+  "stdout": ""
+ },
+ "policy-error-command-not-table-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-alt accepts only exempt, gap, help, installed_from, launcher_dir, record\n",
+  "stdout": ""
+ },
+ "policy-error-command-not-table-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-alt accepts only exempt, gap, help, installed_from, launcher_dir, record\n",
+  "stdout": ""
+ },
+ "policy-error-command-two-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-alt must declare exactly one of help, gap, or exempt\n",
+  "stdout": ""
+ },
+ "policy-error-command-two-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-alt must declare exactly one of help, gap, or exempt\n",
+  "stdout": ""
+ },
+ "policy-error-commands-empty-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/nocheckout.commands must be a nonempty table\n",
+  "stdout": ""
+ },
+ "policy-error-commands-empty-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/nocheckout.commands must be a nonempty table\n",
+  "stdout": ""
+ },
+ "policy-error-exempt-key-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml not_applicable 'acmesite': expected OWNER/REPO, got 'acmesite'\n",
+  "stdout": ""
+ },
+ "policy-error-exempt-key-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml not_applicable 'acmesite': expected OWNER/REPO, got 'acmesite'\n",
+  "stdout": ""
+ },
+ "policy-error-exempt-overlap-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml lists producers as not applicable: acme/tool\n",
+  "stdout": ""
+ },
+ "policy-error-exempt-overlap-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml lists producers as not applicable: acme/tool\n",
+  "stdout": ""
+ },
+ "policy-error-exempt-table-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml not_applicable.acme/site must be a nonempty single-line string\n",
+  "stdout": ""
+ },
+ "policy-error-exempt-table-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml not_applicable.acme/site must be a nonempty single-line string\n",
+  "stdout": ""
+ },
+ "policy-error-extra-key-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml not_applicable 'extra': expected OWNER/REPO, got 'extra'\n",
+  "stdout": ""
+ },
+ "policy-error-extra-key-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml not_applicable 'extra': expected OWNER/REPO, got 'extra'\n",
+  "stdout": ""
+ },
+ "policy-error-gap-empty-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-gap.gap must be a nonempty single-line string\n",
+  "stdout": ""
+ },
+ "policy-error-gap-empty-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-gap.gap must be a nonempty single-line string\n",
+  "stdout": ""
+ },
+ "policy-error-help-keys-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool.help must contain exactly source and test\n",
+  "stdout": ""
+ },
+ "policy-error-help-keys-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool.help must contain exactly source and test\n",
+  "stdout": ""
+ },
+ "policy-error-help-not-table-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool.help must contain exactly source and test\n",
+  "stdout": ""
+ },
+ "policy-error-help-not-table-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool.help must contain exactly source and test\n",
+  "stdout": ""
+ },
+ "policy-error-help-path-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool.help.source must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-help-path-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool.help.source must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-installed-from-bad-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-up.installed_from: expected OWNER/REPO, got 'up'\n",
+  "stdout": ""
+ },
+ "policy-error-installed-from-bad-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-up.installed_from: expected OWNER/REPO, got 'up'\n",
+  "stdout": ""
+ },
+ "policy-error-installer-absolute-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.installer must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-installer-absolute-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.installer must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-launcher-dotdot-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-alt.launcher_dir must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-launcher-dotdot-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-alt.launcher_dir must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-launcher-trailing-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-alt.launcher_dir must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-launcher-trailing-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-alt.launcher_dir must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-maintainer-blank-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml maintainer must be a nonempty single-line string\n",
+  "stdout": ""
+ },
+ "policy-error-maintainer-blank-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml maintainer must be a nonempty single-line string\n",
+  "stdout": ""
+ },
+ "policy-error-manifest-path-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml install_manifest must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-manifest-path-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml install_manifest must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-missing-key-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml must contain exactly install_manifest, maintainer, not_applicable, owners, procedure, producers, version\n",
+  "stdout": ""
+ },
+ "policy-error-missing-key-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml must contain exactly install_manifest, maintainer, not_applicable, owners, procedure, producers, version\n",
+  "stdout": ""
+ },
+ "policy-error-owners-empty-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml owners must be a nonempty list of strings\n",
+  "stdout": ""
+ },
+ "policy-error-owners-empty-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml owners must be a nonempty list of strings\n",
+  "stdout": ""
+ },
+ "policy-error-owners-scalar-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml owners must be a nonempty list of strings\n",
+  "stdout": ""
+ },
+ "policy-error-owners-scalar-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml owners must be a nonempty list of strings\n",
+  "stdout": ""
+ },
+ "policy-error-owners-types-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml owners must be a nonempty list of strings\n",
+  "stdout": ""
+ },
+ "policy-error-owners-types-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml owners must be a nonempty list of strings\n",
+  "stdout": ""
+ },
+ "policy-error-procedure-type-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml procedure must be a nonempty single-line string\n",
+  "stdout": ""
+ },
+ "policy-error-procedure-type-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml procedure must be a nonempty single-line string\n",
+  "stdout": ""
+ },
+ "policy-error-producer-key-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producer 'acme': expected OWNER/REPO, got 'acme'\n",
+  "stdout": ""
+ },
+ "policy-error-producer-key-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producer 'acme': expected OWNER/REPO, got 'acme'\n",
+  "stdout": ""
+ },
+ "policy-error-producer-keys-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool needs commands and accepts only bin, commands, installer, sources, upstream\n",
+  "stdout": ""
+ },
+ "policy-error-producer-keys-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool needs commands and accepts only bin, commands, installer, sources, upstream\n",
+  "stdout": ""
+ },
+ "policy-error-producer-no-commands-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/nocheckout needs commands and accepts only bin, commands, installer, sources, upstream\n",
+  "stdout": ""
+ },
+ "policy-error-producer-no-commands-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/nocheckout needs commands and accepts only bin, commands, installer, sources, upstream\n",
+  "stdout": ""
+ },
+ "policy-error-producer-outside-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producer stranger/helper is outside the owned namespaces\n",
+  "stdout": ""
+ },
+ "policy-error-producer-outside-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producer stranger/helper is outside the owned namespaces\n",
+  "stdout": ""
+ },
+ "policy-error-producers-table-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml [producers] must be a table\n",
+  "stdout": ""
+ },
+ "policy-error-producers-table-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml [producers] must be a table\n",
+  "stdout": ""
+ },
+ "policy-error-record-absolute-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-record.record must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-record-absolute-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.commands.tool-record.record must be a normalized repository-relative path\n",
+  "stdout": ""
+ },
+ "policy-error-sources-entry-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.sources: expected OWNER/REPO, got 'nofork'\n",
+  "stdout": ""
+ },
+ "policy-error-sources-entry-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.sources: expected OWNER/REPO, got 'nofork'\n",
+  "stdout": ""
+ },
+ "policy-error-sources-scalar-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.sources must be a list\n",
+  "stdout": ""
+ },
+ "policy-error-sources-scalar-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.sources must be a list\n",
+  "stdout": ""
+ },
+ "policy-error-symlink-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools policy is a symlink: <ROOT>/fleet/policy/owned-tools.toml\n",
+  "stdout": ""
+ },
+ "policy-error-symlink-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools policy is a symlink: <ROOT>/fleet/policy/owned-tools.toml\n",
+  "stdout": ""
+ },
+ "policy-error-syntax-coverage": {
+  "exit": 2,
+  "loose": true,
+  "stderr": "repomod: cannot read owned-tools policy at <ROOT>/fleet/policy/owned-tools.toml: <detail>\n",
+  "stdout": ""
+ },
+ "policy-error-syntax-which": {
+  "exit": 2,
+  "loose": true,
+  "stderr": "repomod: cannot read owned-tools policy at <ROOT>/fleet/policy/owned-tools.toml: <detail>\n",
+  "stdout": ""
+ },
+ "policy-error-upstream-bad-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.upstream: expected OWNER/REPO, got 'uptool'\n",
+  "stdout": ""
+ },
+ "policy-error-upstream-bad-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.upstream: expected OWNER/REPO, got 'uptool'\n",
+  "stdout": ""
+ },
+ "policy-error-upstream-multiline-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.upstream: owned-tools.toml producers.acme/tool.upstream must be a nonempty single-line string\n",
+  "stdout": ""
+ },
+ "policy-error-upstream-multiline-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml producers.acme/tool.upstream: owned-tools.toml producers.acme/tool.upstream must be a nonempty single-line string\n",
+  "stdout": ""
+ },
+ "policy-error-version-coverage": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml version must be 1\n",
+  "stdout": ""
+ },
+ "policy-error-version-which": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: owned-tools.toml version must be 1\n",
+  "stdout": ""
+ },
+ "which-alt-launcher-dir": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool-alt: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.alt/bin/tool-alt, resolved=<ROOT>/home/.alt/bin/tool-alt, candidates=['<ROOT>/home/.alt/bin/tool-alt'], evidence=installer-manifest, detail=fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\n"
+ },
+ "which-alt-launcher-dir-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool-alt\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"exempt\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.alt/bin/tool-alt\",\n    \"resolved\": \"<ROOT>/home/.alt/bin/tool-alt\",\n    \"candidates\": [\n      \"<ROOT>/home/.alt/bin/tool-alt\"\n    ],\n    \"evidence\": \"installer-manifest\",\n    \"detail\": \"fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-ambiguous": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "dup: ambiguous\n  producers: acme/dual-a, other/dual-b\n"
+ },
+ "which-ambiguous-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"dup\",\n  \"status\": \"ambiguous\",\n  \"producers\": [\n    \"acme/dual-a\",\n    \"other/dual-b\"\n  ]\n}\n"
+ },
+ "which-archived-producer": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "nochk: uncatalogued\n  repository: acme/nocheckout\n  url: https://github.com/acme/nocheckout\n  backlog: https://github.com/acme/nocheckout/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=uncatalogued\n  executable: state=not-installed\n"
+ },
+ "which-archived-producer-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"nochk\",\n  \"repository\": \"acme/nocheckout\",\n  \"url\": \"https://github.com/acme/nocheckout\",\n  \"upstream\": null,\n  \"sources\": [],\n  \"backlog\": \"https://github.com/acme/nocheckout/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/nocheckout/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"exempt\",\n  \"checkout\": {\n    \"state\": \"uncatalogued\",\n    \"path\": null\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"uncatalogued\"\n}\n"
+ },
+ "which-checkout-symlink": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: checkout path contains a symlink: <ROOT>/work/tool\n",
+  "stdout": ""
+ },
+ "which-checkout-symlink-json": {
+  "exit": 2,
+  "loose": false,
+  "stderr": "repomod: checkout path contains a symlink: <ROOT>/work/tool\n",
+  "stdout": ""
+ },
+ "which-git-symlink": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: missing-checkout\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=missing, path=<ROOT>/work/tool\n  executable: state=not-installed\n"
+ },
+ "which-git-symlink-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"missing\",\n    \"path\": \"<ROOT>/work/tool\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"missing-checkout\"\n}\n"
+ },
+ "which-ignored-producer": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "nochk: missing-checkout\n  repository: acme/nocheckout\n  url: https://github.com/acme/nocheckout\n  backlog: https://github.com/acme/nocheckout/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=missing, path=<ROOT>/work/nocheckout\n  executable: state=not-installed\n"
+ },
+ "which-ignored-producer-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"nochk\",\n  \"repository\": \"acme/nocheckout\",\n  \"url\": \"https://github.com/acme/nocheckout\",\n  \"upstream\": null,\n  \"sources\": [],\n  \"backlog\": \"https://github.com/acme/nocheckout/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/nocheckout/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"exempt\",\n  \"checkout\": {\n    \"state\": \"missing\",\n    \"path\": \"<ROOT>/work/nocheckout\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"missing-checkout\"\n}\n"
+ },
+ "which-manifest-absent": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], detail=no install manifest at <ROOT>/home/.local/state/sync/dl-owned.verified.json\n"
+ },
+ "which-manifest-absent-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"no install manifest at <ROOT>/home/.local/state/sync/dl-owned.verified.json\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-manifest-bad-revision": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], evidence=installer-manifest, detail=fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\n"
+ },
+ "which-manifest-bad-revision-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": \"installer-manifest\",\n    \"detail\": \"fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-manifest-broken-json": {
+  "exit": 1,
+  "loose": true,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], detail=cannot read install manifest <ROOT>/home/.local/state/sync/dl-owned.verified.json: <detail>\n"
+ },
+ "which-manifest-broken-json-json": {
+  "exit": 1,
+  "loose": true,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"cannot read install manifest <ROOT>/home/.local/state/sync/dl-owned.verified.json: <detail>\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-manifest-covered-changed": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/share/tool-bundle/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], detail=<ROOT>/home/.local/share/tool-bundle changed since it was installed\n"
+ },
+ "which-manifest-covered-changed-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/share/tool-bundle/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"<ROOT>/home/.local/share/tool-bundle changed since it was installed\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-manifest-covered-directory": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/share/tool-bundle/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], evidence=installer-manifest, detail=fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json, revision=release-cccccccccccccccccccccccccccccccccccccccc, revision_source=install-record\n"
+ },
+ "which-manifest-covered-directory-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/share/tool-bundle/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": \"installer-manifest\",\n    \"detail\": \"fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\",\n    \"work_tree\": null,\n    \"revision\": \"release-cccccccccccccccccccccccccccccccccccccccc\",\n    \"revision_source\": \"install-record\",\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-manifest-covered-missing": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/share/tool-bundle/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], detail=<ROOT>/home/.local/share/tool-bundle/bin/tool is not covered by the install manifest\n"
+ },
+ "which-manifest-covered-missing-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/share/tool-bundle/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"<ROOT>/home/.local/share/tool-bundle/bin/tool is not covered by the install manifest\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-manifest-inline-record": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], evidence=installer-manifest, detail=fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json, revision=release-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, revision_source=install-record\n"
+ },
+ "which-manifest-inline-record-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": \"installer-manifest\",\n    \"detail\": \"fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\",\n    \"work_tree\": null,\n    \"revision\": \"release-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\n    \"revision_source\": \"install-record\",\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-manifest-invalid-entry": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], detail=install manifest <ROOT>/home/.local/state/sync/dl-owned.verified.json has invalid entries\n"
+ },
+ "which-manifest-invalid-entry-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"install manifest <ROOT>/home/.local/state/sync/dl-owned.verified.json has invalid entries\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-manifest-no-revision": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], evidence=installer-manifest, detail=fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\n"
+ },
+ "which-manifest-no-revision-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": \"installer-manifest\",\n    \"detail\": \"fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-manifest-not-object": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], detail=install manifest <ROOT>/home/.local/state/sync/dl-owned.verified.json is not schema 1\n"
+ },
+ "which-manifest-not-object-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"install manifest <ROOT>/home/.local/state/sync/dl-owned.verified.json is not schema 1\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-manifest-other-entry": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], detail=<ROOT>/home/.local/bin/tool is not in the install manifest\n"
+ },
+ "which-manifest-other-entry-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"<ROOT>/home/.local/bin/tool is not in the install manifest\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-manifest-schema": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], detail=install manifest <ROOT>/home/.local/state/sync/dl-owned.verified.json is not schema 1\n"
+ },
+ "which-manifest-schema-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"install manifest <ROOT>/home/.local/state/sync/dl-owned.verified.json is not schema 1\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-manifest-stale": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], detail=<ROOT>/home/.local/bin/tool changed since it was installed\n"
+ },
+ "which-manifest-stale-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"<ROOT>/home/.local/bin/tool changed since it was installed\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-manifest-symlink": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], detail=install manifest <ROOT>/home/.local/state/sync/dl-owned.verified.json is a symlink\n"
+ },
+ "which-manifest-symlink-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"install manifest <ROOT>/home/.local/state/sync/dl-owned.verified.json is a symlink\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-manifest-valid": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], evidence=installer-manifest, detail=fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json, revision=release-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, revision_source=install-record\n"
+ },
+ "which-manifest-valid-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": \"installer-manifest\",\n    \"detail\": \"fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\",\n    \"work_tree\": null,\n    \"revision\": \"release-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n    \"revision_source\": \"install-record\",\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-missing-checkout": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "nochk: missing-checkout\n  repository: acme/nocheckout\n  url: https://github.com/acme/nocheckout\n  backlog: https://github.com/acme/nocheckout/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=missing, path=<ROOT>/work/nocheckout\n  executable: state=not-installed\n"
+ },
+ "which-missing-checkout-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"nochk\",\n  \"repository\": \"acme/nocheckout\",\n  \"url\": \"https://github.com/acme/nocheckout\",\n  \"upstream\": null,\n  \"sources\": [],\n  \"backlog\": \"https://github.com/acme/nocheckout/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/nocheckout/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"exempt\",\n  \"checkout\": {\n    \"state\": \"missing\",\n    \"path\": \"<ROOT>/work/nocheckout\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"missing-checkout\"\n}\n"
+ },
+ "which-noise-candidates": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/work/tool/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], evidence=source-link, detail=tracked bin/tool in <ROOT>/work/tool, work_tree=<ROOT>/work/tool, revision=04a1f7ab0b9f24e085b83d004af575c51074dbdf, revision_source=work-tree-head\n"
+ },
+ "which-noise-candidates-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/work/tool/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": \"source-link\",\n    \"detail\": \"tracked bin/tool in <ROOT>/work/tool\",\n    \"work_tree\": \"<ROOT>/work/tool\",\n    \"revision\": \"04a1f7ab0b9f24e085b83d004af575c51074dbdf\",\n    \"revision_source\": \"work-tree-head\",\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-not-a-checkout": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: missing-checkout\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=missing, path=<ROOT>/work/tool\n  executable: state=not-installed\n"
+ },
+ "which-not-a-checkout-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"missing\",\n    \"path\": \"<ROOT>/work/tool\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"missing-checkout\"\n}\n"
+ },
+ "which-not-installed": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: not-installed\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=not-installed\n"
+ },
+ "which-not-installed-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"not-installed\"\n}\n"
+ },
+ "which-origin-http": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: origin-mismatch\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=origin-mismatch, path=<ROOT>/work/tool, origin=http://github.com/acme/tool\n  executable: state=not-installed\n"
+ },
+ "which-origin-http-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"origin-mismatch\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"http://github.com/acme/tool\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"origin-mismatch\"\n}\n"
+ },
+ "which-origin-mismatch": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: origin-mismatch\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=origin-mismatch, path=<ROOT>/work/tool, origin=https://github.com/acme/else.git\n  executable: state=not-installed\n"
+ },
+ "which-origin-mismatch-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"origin-mismatch\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/else.git\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"origin-mismatch\"\n}\n"
+ },
+ "which-origin-none": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: origin-mismatch\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=origin-mismatch, path=<ROOT>/work/tool\n  executable: state=not-installed\n"
+ },
+ "which-origin-none-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"origin-mismatch\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": null\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"origin-mismatch\"\n}\n"
+ },
+ "which-origin-other-host": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: origin-mismatch\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=origin-mismatch, path=<ROOT>/work/tool, origin=https://example.com/acme/tool\n  executable: state=not-installed\n"
+ },
+ "which-origin-other-host-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"origin-mismatch\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://example.com/acme/tool\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"origin-mismatch\"\n}\n"
+ },
+ "which-origin-port": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: origin-mismatch\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=origin-mismatch, path=<ROOT>/work/tool, origin=https://github.com:443/acme/tool\n  executable: state=not-installed\n"
+ },
+ "which-origin-port-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"origin-mismatch\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com:443/acme/tool\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"origin-mismatch\"\n}\n"
+ },
+ "which-origin-query": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: origin-mismatch\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=origin-mismatch, path=<ROOT>/work/tool, origin=https://github.com/acme/tool?x=1\n  executable: state=not-installed\n"
+ },
+ "which-origin-query-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"origin-mismatch\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool?x=1\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"origin-mismatch\"\n}\n"
+ },
+ "which-origin-ssh": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: not-installed\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=git@github.com:acme/tool.git\n  executable: state=not-installed\n"
+ },
+ "which-origin-ssh-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"git@github.com:acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"not-installed\"\n}\n"
+ },
+ "which-origin-ssh-url": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: not-installed\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=ssh://git@github.com/Acme/Tool\n  executable: state=not-installed\n"
+ },
+ "which-origin-ssh-url-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"ssh://git@github.com/Acme/Tool\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"not-installed\"\n}\n"
+ },
+ "which-origin-two-urls": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: origin-mismatch\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=origin-mismatch, path=<ROOT>/work/tool\n  executable: state=not-installed\n"
+ },
+ "which-origin-two-urls-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"origin-mismatch\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": null\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"origin-mismatch\"\n}\n"
+ },
+ "which-origin-userinfo": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: origin-mismatch\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=origin-mismatch, path=<ROOT>/work/tool, origin=https://user@github.com/acme/tool\n  executable: state=not-installed\n"
+ },
+ "which-origin-userinfo-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"origin-mismatch\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://user@github.com/acme/tool\"\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"origin-mismatch\"\n}\n"
+ },
+ "which-other-owner-checkout": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "helper: owned\n  repository: other/helper\n  url: https://github.com/other/helper\n  backlog: https://github.com/other/helper/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/other/helper, origin=https://github.com/other/helper.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/helper, resolved=<ROOT>/home/.local/bin/helper, candidates=['<ROOT>/home/.local/bin/helper'], evidence=installer-manifest, detail=fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\n"
+ },
+ "which-other-owner-checkout-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"helper\",\n  \"repository\": \"other/helper\",\n  \"url\": \"https://github.com/other/helper\",\n  \"upstream\": null,\n  \"sources\": [],\n  \"backlog\": \"https://github.com/other/helper/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/other/helper/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/other/helper\",\n    \"origin\": \"https://github.com/other/helper.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/helper\",\n    \"resolved\": \"<ROOT>/home/.local/bin/helper\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/helper\"\n    ],\n    \"evidence\": \"installer-manifest\",\n    \"detail\": \"fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-pending-producer": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "nochk: uncatalogued\n  repository: acme/nocheckout\n  url: https://github.com/acme/nocheckout\n  backlog: https://github.com/acme/nocheckout/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=uncatalogued\n  executable: state=not-installed\n"
+ },
+ "which-pending-producer-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"nochk\",\n  \"repository\": \"acme/nocheckout\",\n  \"url\": \"https://github.com/acme/nocheckout\",\n  \"upstream\": null,\n  \"sources\": [],\n  \"backlog\": \"https://github.com/acme/nocheckout/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/nocheckout/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"exempt\",\n  \"checkout\": {\n    \"state\": \"uncatalogued\",\n    \"path\": null\n  },\n  \"executable\": {\n    \"state\": \"not-installed\"\n  },\n  \"status\": \"uncatalogued\"\n}\n"
+ },
+ "which-record-absent": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool-record: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool-record, resolved=<ROOT>/home/.local/bin/tool-record, candidates=['<ROOT>/home/.local/bin/tool-record'], detail=no install record at <ROOT>/home/.local/state/dl/tool-record\n"
+ },
+ "which-record-absent-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool-record\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool-record\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"no install record at <ROOT>/home/.local/state/dl/tool-record\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-record-crlf": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool-record: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/tool-record, resolved=<ROOT>/home/.local/bin/tool-record, candidates=['<ROOT>/home/.local/bin/tool-record'], evidence=install-record, detail=sha256 matches <ROOT>/home/.local/state/dl/tool-record, revision=release-dddddddddddddddddddddddddddddddddddddddd, revision_source=install-record\n"
+ },
+ "which-record-crlf-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool-record\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool-record\"\n    ],\n    \"evidence\": \"install-record\",\n    \"detail\": \"sha256 matches <ROOT>/home/.local/state/dl/tool-record\",\n    \"work_tree\": null,\n    \"revision\": \"release-dddddddddddddddddddddddddddddddddddddddd\",\n    \"revision_source\": \"install-record\",\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-record-empty": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool-record: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool-record, resolved=<ROOT>/home/.local/bin/tool-record, candidates=['<ROOT>/home/.local/bin/tool-record'], detail=install record <ROOT>/home/.local/state/dl/tool-record lists no sha256 for tool-record\n"
+ },
+ "which-record-empty-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool-record\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool-record\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"install record <ROOT>/home/.local/state/dl/tool-record lists no sha256 for tool-record\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-record-mismatch": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool-record: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool-record, resolved=<ROOT>/home/.local/bin/tool-record, candidates=['<ROOT>/home/.local/bin/tool-record'], detail=<ROOT>/home/.local/bin/tool-record does not match the sha256 in <ROOT>/home/.local/state/dl/tool-record\n"
+ },
+ "which-record-mismatch-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool-record\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool-record\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"<ROOT>/home/.local/bin/tool-record does not match the sha256 in <ROOT>/home/.local/state/dl/tool-record\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-record-no-tag": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool-record: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/tool-record, resolved=<ROOT>/home/.local/bin/tool-record, candidates=['<ROOT>/home/.local/bin/tool-record'], evidence=install-record, detail=sha256 matches <ROOT>/home/.local/state/dl/tool-record\n"
+ },
+ "which-record-no-tag-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool-record\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool-record\"\n    ],\n    \"evidence\": \"install-record\",\n    \"detail\": \"sha256 matches <ROOT>/home/.local/state/dl/tool-record\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-record-other-command": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool-record: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool-record, resolved=<ROOT>/home/.local/bin/tool-record, candidates=['<ROOT>/home/.local/bin/tool-record'], detail=install record <ROOT>/home/.local/state/dl/tool-record lists no sha256 for tool-record\n"
+ },
+ "which-record-other-command-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool-record\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool-record\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"install record <ROOT>/home/.local/state/dl/tool-record lists no sha256 for tool-record\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-record-valid": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool-record: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/tool-record, resolved=<ROOT>/home/.local/bin/tool-record, candidates=['<ROOT>/home/.local/bin/tool-record'], evidence=install-record, detail=sha256 matches <ROOT>/home/.local/state/dl/tool-record, revision=release-dddddddddddddddddddddddddddddddddddddddd, revision_source=install-record\n"
+ },
+ "which-record-valid-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool-record\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool-record\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool-record\"\n    ],\n    \"evidence\": \"install-record\",\n    \"detail\": \"sha256 matches <ROOT>/home/.local/state/dl/tool-record\",\n    \"work_tree\": null,\n    \"revision\": \"release-dddddddddddddddddddddddddddddddddddddddd\",\n    \"revision_source\": \"install-record\",\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-shadowed": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: shadowed\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=shadowed, path=<ROOT>/shadow/tool, resolved=<ROOT>/shadow/tool, candidates=['<ROOT>/shadow/tool', '<ROOT>/home/.local/bin/tool']\n"
+ },
+ "which-shadowed-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"shadowed\",\n    \"path\": \"<ROOT>/shadow/tool\",\n    \"resolved\": \"<ROOT>/shadow/tool\",\n    \"candidates\": [\n      \"<ROOT>/shadow/tool\",\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": null,\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"shadowed\"\n}\n"
+ },
+ "which-source-link-clean": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/work/tool/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], evidence=source-link, detail=tracked bin/tool in <ROOT>/work/tool, work_tree=<ROOT>/work/tool, revision=04a1f7ab0b9f24e085b83d004af575c51074dbdf, revision_source=work-tree-head\n"
+ },
+ "which-source-link-clean-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/work/tool/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": \"source-link\",\n    \"detail\": \"tracked bin/tool in <ROOT>/work/tool\",\n    \"work_tree\": \"<ROOT>/work/tool\",\n    \"revision\": \"04a1f7ab0b9f24e085b83d004af575c51074dbdf\",\n    \"revision_source\": \"work-tree-head\",\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-source-link-foreign-origin": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/work/foreign/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], detail=no install manifest at <ROOT>/home/.local/state/sync/dl-owned.verified.json\n"
+ },
+ "which-source-link-foreign-origin-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/work/foreign/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"no install manifest at <ROOT>/home/.local/state/sync/dl-owned.verified.json\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-source-link-modified": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/work/tool/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], evidence=source-link, detail=tracked bin/tool in <ROOT>/work/tool differs from HEAD, work_tree=<ROOT>/work/tool\n"
+ },
+ "which-source-link-modified-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/work/tool/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": \"source-link\",\n    \"detail\": \"tracked bin/tool in <ROOT>/work/tool differs from HEAD\",\n    \"work_tree\": \"<ROOT>/work/tool\",\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ },
+ "which-source-link-no-origin": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/work/bare/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], detail=no install manifest at <ROOT>/home/.local/state/sync/dl-owned.verified.json\n"
+ },
+ "which-source-link-no-origin-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/work/bare/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"no install manifest at <ROOT>/home/.local/state/sync/dl-owned.verified.json\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-source-link-untracked": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/work/tool/bin/extra, candidates=['<ROOT>/home/.local/bin/tool'], detail=<ROOT>/work/tool/bin/extra is not tracked in <ROOT>/work/tool\n"
+ },
+ "which-source-link-untracked-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/work/tool/bin/extra\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"<ROOT>/work/tool/bin/extra is not tracked in <ROOT>/work/tool\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-uncatalogued": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "outside-tool: uncatalogued\n  repository: acme/nocatalog\n  url: https://github.com/acme/nocatalog\n  backlog: https://github.com/acme/nocatalog/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=uncatalogued\n  executable: state=unverified, path=<ROOT>/elsewhere/outside-tool, resolved=<ROOT>/elsewhere/outside-tool, candidates=['<ROOT>/elsewhere/outside-tool'], detail=<ROOT>/elsewhere/outside-tool is outside the managed <ROOT>/home/.local/bin\n"
+ },
+ "which-uncatalogued-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"outside-tool\",\n  \"repository\": \"acme/nocatalog\",\n  \"url\": \"https://github.com/acme/nocatalog\",\n  \"upstream\": null,\n  \"sources\": [],\n  \"backlog\": \"https://github.com/acme/nocatalog/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/nocatalog/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"exempt\",\n  \"checkout\": {\n    \"state\": \"uncatalogued\",\n    \"path\": null\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/elsewhere/outside-tool\",\n    \"resolved\": \"<ROOT>/elsewhere/outside-tool\",\n    \"candidates\": [\n      \"<ROOT>/elsewhere/outside-tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"<ROOT>/elsewhere/outside-tool is outside the managed <ROOT>/home/.local/bin\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"uncatalogued\"\n}\n"
+ },
+ "which-unknown": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "nosuch: unknown\n"
+ },
+ "which-unknown-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"nosuch\",\n  \"status\": \"unknown\",\n  \"detail\": \"no owned producer declares this command\"\n}\n"
+ },
+ "which-unmanaged-only": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: unverified\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=unverified, path=<ROOT>/elsewhere-bin/tool, resolved=<ROOT>/elsewhere-bin/tool, candidates=['<ROOT>/elsewhere-bin/tool'], detail=<ROOT>/elsewhere-bin/tool is outside the managed <ROOT>/home/.local/bin\n"
+ },
+ "which-unmanaged-only-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"unverified\",\n    \"path\": \"<ROOT>/elsewhere-bin/tool\",\n    \"resolved\": \"<ROOT>/elsewhere-bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/elsewhere-bin/tool\"\n    ],\n    \"evidence\": null,\n    \"detail\": \"<ROOT>/elsewhere-bin/tool is outside the managed <ROOT>/home/.local/bin\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": null\n  },\n  \"status\": \"unverified\"\n}\n"
+ },
+ "which-upstream-install": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool-up: upstream-install\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=upstream-install, path=<ROOT>/home/.local/bin/tool-up, resolved=<ROOT>/home/.local/bin/tool-up, candidates=['<ROOT>/home/.local/bin/tool-up'], evidence=installer-manifest, detail=fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json, installed_from=up/tool\n"
+ },
+ "which-upstream-install-json": {
+  "exit": 1,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool-up\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"upstream-install\",\n    \"path\": \"<ROOT>/home/.local/bin/tool-up\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool-up\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool-up\"\n    ],\n    \"evidence\": \"installer-manifest\",\n    \"detail\": \"fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\",\n    \"work_tree\": null,\n    \"revision\": null,\n    \"revision_source\": null,\n    \"installed_from\": \"up/tool\"\n  },\n  \"status\": \"upstream-install\"\n}\n"
+ },
+ "which-xdg-state": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "tool: owned\n  repository: acme/tool\n  url: https://github.com/acme/tool\n  upstream: up/tool\n  backlog: https://github.com/acme/tool/blob/HEAD/TODO.md\n  procedure: https://example.test/procedure\n  checkout: state=present, path=<ROOT>/work/tool, origin=https://github.com/acme/tool.git\n  executable: state=verified, path=<ROOT>/home/.local/bin/tool, resolved=<ROOT>/home/.local/bin/tool, candidates=['<ROOT>/home/.local/bin/tool'], evidence=installer-manifest, detail=fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json, revision=release-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee, revision_source=install-record\n"
+ },
+ "which-xdg-state-json": {
+  "exit": 0,
+  "loose": false,
+  "stderr": "",
+  "stdout": "{\n  \"command\": \"tool\",\n  \"repository\": \"acme/tool\",\n  \"url\": \"https://github.com/acme/tool\",\n  \"upstream\": \"up/tool\",\n  \"sources\": [\n    \"acme/tool-fork\",\n    \"other/tool-fork\"\n  ],\n  \"backlog\": \"https://github.com/acme/tool/blob/HEAD/TODO.md\",\n  \"agents\": \"https://github.com/acme/tool/blob/HEAD/AGENTS.md\",\n  \"procedure\": \"https://example.test/procedure\",\n  \"help\": \"help\",\n  \"checkout\": {\n    \"state\": \"present\",\n    \"path\": \"<ROOT>/work/tool\",\n    \"origin\": \"https://github.com/acme/tool.git\"\n  },\n  \"executable\": {\n    \"state\": \"verified\",\n    \"path\": \"<ROOT>/home/.local/bin/tool\",\n    \"resolved\": \"<ROOT>/home/.local/bin/tool\",\n    \"candidates\": [\n      \"<ROOT>/home/.local/bin/tool\"\n    ],\n    \"evidence\": \"installer-manifest\",\n    \"detail\": \"fingerprint matches <ROOT>/home/.local/state/sync/dl-owned.verified.json\",\n    \"work_tree\": null,\n    \"revision\": \"release-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\n    \"revision_source\": \"install-record\",\n    \"installed_from\": null\n  },\n  \"status\": \"owned\"\n}\n"
+ }
+}

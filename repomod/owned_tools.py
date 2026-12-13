@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from repomod import paths
-from repomod.catalog import PRIMARY_TAGS, CatalogError, repository_path
+from repomod.catalog import PRIMARY_TAGS, repository_path
 from repomod.git import (
     GitError,
     expected_origin,
@@ -273,99 +273,10 @@ def tracked_commands(root: Path, directories: Iterable[str]) -> tuple[str, ...]:
     return tuple(sorted(commands))
 
 
-CoverageState = Literal["implemented", "gap", "not-applicable", "missing", "error"]
-
-
-@dataclass(frozen=True, slots=True)
-class CoverageEntry:
-    repository: str
-    state: CoverageState
-    detail: str
-    commands: tuple[str, ...] = ()
-
-
 def _catalog_entries(catalog: Catalog) -> dict[str, tuple[Repository, bool]]:
     values = {str(repo.id).casefold(): (repo, True) for repo in catalog.repositories}
     values.update({str(repo.id).casefold(): (repo, False) for repo in catalog.ignored})
     return values
-
-
-def coverage(catalog: Catalog, policy: OwnedTools, installed: Iterable[RepoId] = ()) -> tuple[CoverageEntry, ...]:
-    entries: list[CoverageEntry] = []
-
-    def add(repo: object, state: CoverageState, detail: str, commands: tuple[str, ...] = ()) -> None:
-        entries.append(CoverageEntry(str(repo), state, detail, commands))
-
-    catalogued = _catalog_entries(catalog)
-    installed_keys = {str(repo).casefold() for repo in installed}
-    blanket = {str(repo.id).casefold() for repo in catalog.repositories if RULE_ID in repo.ignored_rules}
-    owners: dict[str, list[str]] = {}
-    for producer in policy.producers:
-        for command in producer.commands:
-            owners.setdefault(command.name, []).append(str(producer.repo))
-    handled: set[str] = set()
-    for producer in policy.producers:
-        key = str(producer.repo).casefold()
-        handled.add(key)
-        names = tuple(command.name for command in producer.commands)
-        duplicates = sorted(name for name in names if len(owners[name]) > 1)
-        gaps = [f"{command.name}: {command.support}" for command in producer.commands if command.status == "gap"]
-        if key not in catalogued:
-            add(producer.repo, "error", "producer is not in fleet/catalog.toml", names)
-        elif duplicates:
-            add(producer.repo, "error", "ambiguous commands: " + ", ".join(duplicates), names)
-        elif key in blanket:
-            add(producer.repo, "error", f"catalog override ignores {RULE_ID}", names)
-        elif gaps:
-            add(producer.repo, "gap", "; ".join(gaps), names)
-        else:
-            helped = [command.name for command in producer.commands if command.status == "help"]
-            exempt = [command.name for command in producer.commands if command.status == "exempt"]
-            detail = "help declared for " + (", ".join(helped) or "no commands")
-            if exempt:
-                detail += "; exempt: " + ", ".join(exempt)
-            add(producer.repo, "implemented", detail + " (static; built help is proven by the tool's tests)", names)
-    for repo, reason in sorted(policy.not_applicable.items()):
-        key = str(repo).casefold()
-        handled.add(key)
-        if key not in catalogued:
-            add(repo, "error", "not-applicable entry is not in fleet/catalog.toml")
-        elif key in installed_keys:
-            add(repo, "error", "usr installs it, so it cannot be not applicable")
-        else:
-            add(repo, "not-applicable", reason)
-    for key, (repo, managed) in sorted(catalogued.items()):
-        if key in handled or not policy.owned(repo.id):
-            continue
-        if key in installed_keys:
-            add(repo.id, "missing", "usr installs it but owned-tools.toml has no producer entry")
-        elif not managed:
-            add(repo.id, "not-applicable", "ignored in the catalog and not installed by usr")
-        elif not needs_coverage(repo):
-            add(repo.id, "not-applicable", "library without an executable")
-        else:
-            add(repo.id, "missing", "declare its commands or a not_applicable reason")
-    entries.extend(
-        CoverageEntry(str(repo), "missing", "usr installs it but it is not in fleet/catalog.toml")
-        for repo in sorted(installed)
-        if str(repo).casefold() not in catalogued and str(repo).casefold() not in handled
-    )
-    return tuple(sorted(entries, key=lambda entry: entry.repository.casefold()))
-
-
-def usr_installed(catalog: Catalog, policy: OwnedTools) -> tuple[tuple[RepoId, ...], str | None]:
-    for producer in policy.producers:
-        if producer.installer is None:
-            continue
-        entry = _catalog_entries(catalog).get(str(producer.repo).casefold())
-        if entry is None:
-            return (), f"{producer.repo} is not catalogued"
-        try:
-            source = (repository_path(catalog, entry[0]) / producer.installer).read_text(encoding="utf-8")
-        except (OSError, UnicodeError, CatalogError) as error:
-            return (), f"cannot read {producer.repo} installer: {error}"
-        return installer_repositories(source, policy.owners), None
-    return (), None
 
 
 ExecutableState = Literal["verified", "upstream-install", "unverified", "shadowed", "not-installed"]
@@ -647,18 +558,3 @@ def which(
     else:
         result["status"] = "owned"
     return result
-
-
-def coverage_json(entries: Iterable[CoverageEntry]) -> str:
-    return json.dumps(
-        [
-            {
-                "repository": entry.repository,
-                "state": entry.state,
-                "detail": entry.detail,
-                "commands": list(entry.commands),
-            }
-            for entry in entries
-        ],
-        indent=2,
-    )

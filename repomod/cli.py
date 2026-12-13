@@ -27,7 +27,6 @@ from repomod.cmd.push import _push
 from repomod.cmd.release import _release
 from repomod.cmd.status import _status
 from repomod.cmd.sync import _sync
-from repomod.cmd.tools import _tools
 from repomod.cmd.topics import _topics
 from repomod.cmd.upgrades import _upgrades
 from repomod.cmd.upgrades import register as register_upgrades
@@ -552,8 +551,7 @@ def _native_module(args: argparse.Namespace) -> str | None:
             if args.offline and args.json and not (args.checkout or args.refresh or args.details):
                 return "repomod"
         case "tools":
-            if args.operation == "substitute" or (args.operation == "which" and args.json):
-                return "repomod"
+            return "repomod"
         case "pins":
             if args.operation == "refresh" and args.only == "python":
                 return "repomod"
@@ -619,10 +617,8 @@ def _native_arguments(args: argparse.Namespace, module: str) -> list[str]:
 def _run_xsh(args: argparse.Namespace, module: str) -> int:
     executable = shutil.which("xsh")
     if executable is None:
-        print(
-            "repomod: xsh is required on PATH for this command; set REPOMOD_ENGINE=python to roll back",
-            file=sys.stderr,
-        )
+        rollback = "" if args.command == "tools" else "; set REPOMOD_ENGINE=python to roll back"
+        print(f"repomod: xsh is required on PATH for this command{rollback}", file=sys.stderr)
         return 1
     script = paths.ROOT / "xsh" / module / "cli.xsh"
     try:
@@ -642,6 +638,8 @@ def _python_main(args: argparse.Namespace) -> int:
         args.dry_run or args.owner or args.repos or (args.command == "release" and args.json)
     ):
         raise ValueError(f"{args.command}: these options require a supported native dry-run invocation")
+    if args.command == "tools":
+        raise ValueError("tools runs only in XSH: install the pinned xsh on PATH and do not set REPOMOD_ENGINE=python")
     dispatch = {
         "status": _status,
         "lint": _lint,
@@ -657,7 +655,6 @@ def _python_main(args: argparse.Namespace) -> int:
         "discover": _discover,
         "deps": _deps,
         "loc": _loc,
-        "tools": _tools,
         "topics": _topics,
         "upgrades": _upgrades,
         "ci": _ci,
