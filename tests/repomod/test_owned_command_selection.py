@@ -22,6 +22,7 @@ _SETUP = (
     "          lock: .github/tools.lock.json\n"
 )
 _COMMANDS = "      - run: |\n          git rev-parse HEAD\n          clang --version\n          python3 -V\n"
+_TEST_REPOSITORY = RepoId("owner", "repo")
 
 
 @pytest.fixture(autouse=True)
@@ -29,7 +30,9 @@ def buildlib_action_pin(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(actions, "load_pins", lambda: {"laputa-systems/buildlib": Pin("v0", "v0.15.0", _SHA)})
 
 
-def _findings(root: Path, steps: str, *, lock: bool = False) -> list[Finding]:
+def _findings(
+    root: Path, steps: str, *, lock: bool = False, repo: RepoId = _TEST_REPOSITORY,
+) -> list[Finding]:
     path = root / ".github" / "workflows" / "ci.yml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(_WORKFLOW + steps, encoding="utf-8")
@@ -38,7 +41,7 @@ def _findings(root: Path, steps: str, *, lock: bool = False) -> list[Finding]:
         document = {"schema": 1, "tools": {tool: approved[tool] for tool in ("git", "llvm", "cpython")}}
         (root / ".github" / "tools.lock.json").write_text(json.dumps(document), encoding="utf-8")
     rule = next(rule for rule in rules() if rule.id == "owned-command-selection")
-    return rule.check(root, Repository(RepoId("owner", "repo"), ("tool",)))
+    return rule.check(root, Repository(repo, ("tool",)))
 
 
 def test_pinned_buildlib_setup_must_precede_owned_command(tmp_path: Path) -> None:
@@ -46,6 +49,14 @@ def test_pinned_buildlib_setup_must_precede_owned_command(tmp_path: Path) -> Non
     findings = _findings(tmp_path, _COMMANDS + _SETUP)
     assert [finding.message.split()[3] for finding in findings] == ["clang", "git", "python3"]
     assert all(finding.severity == "warning" for finding in findings)
+
+
+@pytest.mark.parametrize("uses", ["./setup", "$/setup"])
+def test_buildlib_can_select_its_own_setup_action(tmp_path: Path, uses: str) -> None:
+    steps = _SETUP.replace(f"laputa-systems/buildlib/setup@{_SHA}", uses) + _COMMANDS
+
+    assert _findings(tmp_path, steps, lock=True, repo=RepoId("laputa-systems", "buildlib")) == []
+    assert len(_findings(tmp_path, steps, lock=True)) == 3
 
 
 @pytest.mark.parametrize(

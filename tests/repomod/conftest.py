@@ -77,7 +77,9 @@ def offline_action_lock(tmp_path_factory: pytest.TempPathFactory, monkeypatch: p
         )
         return scratch_plan(fixture, allowed, prepare)
 
-    def generate(root: Path, workflows: list[str], pins: dict[str, actions.Pin]) -> actions.ActionLock:
+    def generate(
+        root: Path, workflows: list[str], pins: dict[str, actions.Pin], *, migrate_local_actions: bool = False
+    ) -> actions.ActionLock:
         lock = actions._read_action_lock(root)
         entries = {path: {key: lock.commits[key] for key in keys} for path, keys in lock.workflows.items()}
         for path in workflows:

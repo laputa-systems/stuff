@@ -80,6 +80,7 @@ def test_workflow_actions_are_resolved_with_comments() -> None:
         f"      - uses: actions/checkout@{SHA} # v4.1.0\n"
         "      - uses: dtolnay/rust-toolchain@stable\n"
         "      - uses: ./.github/actions/local\n"
+        "      - uses: $/.github/actions/local\n"
         "      - uses: docker://alpine:3.18\n"
     )
     result = _extract(ActionsAdapter(), {".github/workflows/ci.yml": workflow})
@@ -98,6 +99,7 @@ def test_workflow_actions_are_resolved_with_comments() -> None:
     local = _instances(result, ".github/actions/local", Ecosystem.LOCAL)[0]
     assert local.source_kind is SourceKind.PATH
     assert local.first_party is True
+    assert len(_direct(result, ".github/actions/local", Ecosystem.LOCAL)) == 2
 
     image = _instances(result, "alpine", Ecosystem.DOCKER)[0]
     assert image.version == "3.18"
