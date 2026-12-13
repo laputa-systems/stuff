@@ -661,6 +661,7 @@ dependencies = [
  "rawzip",
  "sha1",
  "sha2",
+ "stuff-catalog",
  "stuff-store",
  "tar",
  "tempfile",
