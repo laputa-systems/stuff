@@ -316,6 +316,26 @@ def test_scripts_are_project_languages_without_a_managed_manifest(tmp_path: Path
     assert _language_sources(tmp_path) == {"shell", "python"}
 
 
+def test_rust_source_beside_a_workspace_member_manifest_is_detected(tmp_path: Path) -> None:
+    _write(tmp_path / "Cargo.toml", '[workspace]\nmembers = ["cli"]\n')
+    _write(tmp_path / "cli" / "Cargo.toml", '[package]\nname = "cli"\n\n[[bin]]\nname = "cli"\npath = "main.rs"\n')
+    _write(tmp_path / "cli" / "build.rs")
+    assert "rust" not in _language_sources(tmp_path, nested_manifests=False)
+
+    _write(tmp_path / "cli" / "main.rs")
+    assert "rust" in _language_sources(tmp_path, nested_manifests=False)
+
+
+def test_xsh_source_is_found_in_any_top_level_directory(tmp_path: Path) -> None:
+    _write(tmp_path / "lib" / "adapters" / "aws.xsh")
+    assert _language_sources(tmp_path) == {"xsh"}
+
+    tests_only = tmp_path / "tests-only"
+    _write(tests_only / "tests" / "xsh" / "smoke.xsh")
+    _write(tests_only / "a" / "b" / "c" / "d" / "deep.xsh")
+    assert _language_sources(tests_only) == set()
+
+
 def test_python_counts_beside_other_manifests_only_with_a_pyproject(tmp_path: Path) -> None:
     _cargo_package(tmp_path, "demo", binary=False)
     _write(tmp_path / "src" / "demo" / "module.py")
