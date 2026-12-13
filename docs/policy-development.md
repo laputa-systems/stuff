@@ -494,10 +494,22 @@ fixed automatically, because moving a stage can change what its `apk add` resolv
 Exemptions are owner decisions.
 
 The fixer rewrites the base digest and exact package versions in conventional builders and
-tansu, preserving formatting, comments, and multi-stage structure. It only edits packages when
-every package in the file has an approved version. It may rewrite the `node-build` workflow's
+tansu, preserving formatting, comments, and multi-stage structure. It accepts `Dockerfile`,
+`Dockerfile.*`, and `*.Dockerfile` at any depth in the rule's scan. For a canonical image
+set through a single global build argument with a literal default, the fixer updates the
+default so the stage still accepts build-argument overrides. It only edits packages when
+every package in the file has an approved version.
+
+An `[owner_rebuilds."OWNER/REPO"]` table maps exact repository-relative Dockerfile paths
+to rebuild instructions for consumers that lock those files. Lint still reports stale pins
+and includes the owner instructions. For example, XSH's CI checks the hash of
+`Dockerfile.test` in `dev/images.lock`.
+
+The fixer may rewrite the `node-build` workflow's
 `apk add` line when every package there is approved, and it adds the approved checksum to the
-`zzz` download. Bespoke lock mismatches stay manual.
+`zzz` download. Bespoke lock mismatches stay manual. The dependency inventory records the
+pins on each consumer's synced default branch and is refreshed with
+[`repomod deps snapshot`](dependency-inventory.md#deps-snapshot).
 
 ## Alpine package repository
 

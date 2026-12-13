@@ -198,6 +198,9 @@ digest = "sha256:c0219cb1f54adf5f28879ca646b21363ef2a0aefcd0b5d08654712ef061454c
 reference = "oci.17166969.xyz/fleet/alpine"
 digest = "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4"
 
+[owner_rebuilds."laputa-systems/xsh"]
+"Dockerfile.test" = "run cargo dev image build, publish the layout, and repin dev/images.lock"
+
 [[stock_alpine_exemptions]]
 repository = "laputa-systems/python-build"
 paths = ["bootstrap.lock.json"]
