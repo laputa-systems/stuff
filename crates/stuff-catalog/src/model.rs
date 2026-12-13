@@ -472,7 +472,8 @@ pub fn parse_catalog_json(text: &str) -> Result<Catalog, String> {
 
 fn parse_mirror_catalog(map: &deser_value::Map) -> Result<Catalog, String> {
     let keys = ["artifacts", "baseUrl", "generation", "packages", "registry", "renderer", "schemaVersion"];
-    if map.len() != keys.len() || keys.iter().any(|key| map.get(*key).is_none()) {
+    let alpine = map.get("alpine").map(parse_mirror_alpine).transpose()?;
+    if map.len() != keys.len() + usize::from(alpine.is_some()) || keys.iter().any(|key| map.get(*key).is_none()) {
         return Err("mirror catalog has unknown or missing fields".to_string());
     }
     let null = deser_value::Value::from(deser_value::Kind::Null);
@@ -492,6 +493,37 @@ fn parse_mirror_catalog(map: &deser_value::Map) -> Result<Catalog, String> {
     let generation = map.get("generation").unwrap_or(&null).as_str().unwrap_or("");
     if generation.is_empty() {
         return Err("mirror catalog generation must not be empty".to_string());
+    }
+    if let Some(alpine) = alpine.as_ref() {
+        if alpine.branch.is_empty() || alpine.key.name.is_empty() || alpine.key.file.is_empty() || !is_sha256(alpine.key.sha256) {
+            return Err("mirror catalog alpine key metadata is invalid".to_string());
+        }
+        if alpine.renderer == 0 || alpine.repositories.is_empty() {
+            return Err("mirror catalog alpine renderer and repositories must be present".to_string());
+        }
+        for repository_value in alpine.repositories {
+            let repository = parse_mirror_alpine_repository(repository_value)?;
+            if repository.name.is_empty()
+                || repository.arch.is_empty()
+                || repository.index.file.is_empty()
+                || repository.index.bytes == 0
+                || !is_sha256(repository.index.sha256)
+            {
+                return Err("mirror catalog alpine repository metadata is invalid".to_string());
+            }
+            for package_value in repository.packages {
+                let package = parse_mirror_alpine_package(package_value)?;
+                if package.name.is_empty()
+                    || package.version.is_empty()
+                    || package.file.is_empty()
+                    || package.upstream.is_empty()
+                    || package.bytes == 0
+                    || !is_sha256(package.sha256)
+                {
+                    return Err("mirror catalog alpine package metadata is invalid".to_string());
+                }
+            }
+        }
     }
     let packages = map.get("packages").unwrap_or(&null).as_seq()
         .ok_or_else(|| "mirror catalog packages must be an array".to_string())?;
@@ -548,6 +580,119 @@ fn parse_mirror_catalog(map: &deser_value::Map) -> Result<Catalog, String> {
     let mut sorted = parsed;
     sorted.sort_by(|a, b| (a.name.as_str(), a.source.as_deref()).cmp(&(b.name.as_str(), b.source.as_deref())));
     Ok(Catalog { schema_version: 1, registry: Registry::Mirror, generation: generation.to_string(), packages: sorted })
+}
+
+struct MirrorAlpineCatalog<'catalog> {
+    branch: &'catalog str,
+    key: MirrorAlpineKey<'catalog>,
+    renderer: u64,
+    repositories: &'catalog deser_value::Seq,
+}
+
+struct MirrorAlpineKey<'catalog> {
+    file: &'catalog str,
+    name: &'catalog str,
+    sha256: &'catalog str,
+}
+
+struct MirrorAlpineRepository<'catalog> {
+    arch: &'catalog str,
+    index: MirrorAlpineIndex<'catalog>,
+    name: &'catalog str,
+    packages: &'catalog deser_value::Seq,
+}
+
+struct MirrorAlpineIndex<'catalog> {
+    bytes: u64,
+    file: &'catalog str,
+    sha256: &'catalog str,
+}
+
+struct MirrorAlpinePackage<'catalog> {
+    bytes: u64,
+    file: &'catalog str,
+    name: &'catalog str,
+    sha256: &'catalog str,
+    upstream: &'catalog str,
+    version: &'catalog str,
+}
+
+fn mirror_object<'a>(value: &'a deser_value::Value, label: &str, keys: &[&str]) -> Result<&'a deser_value::Map, String> {
+    let object = value.as_map().ok_or_else(|| format!("{label} must be an object"))?;
+    if object.len() != keys.len() || keys.iter().any(|key| object.get(*key).is_none()) {
+        return Err(format!("{label} has unknown or missing fields"));
+    }
+    Ok(object)
+}
+
+fn mirror_field<'a>(map: &'a deser_value::Map, key: &str, label: &str) -> Result<&'a deser_value::Value, String> {
+    map.get(key).ok_or_else(|| format!("{label} is missing {key}"))
+}
+
+fn mirror_string<'catalog>(map: &'catalog deser_value::Map, key: &str, label: &str) -> Result<&'catalog str, String> {
+    map.get(key).and_then(|value| value.as_str()).ok_or_else(|| format!("{label} {key} must be a string"))
+}
+
+fn mirror_u64(map: &deser_value::Map, key: &str, label: &str) -> Result<u64, String> {
+    map.get(key).and_then(|value| value.as_u64()).ok_or_else(|| format!("{label} {key} must be a non-negative integer"))
+}
+
+fn mirror_array<'catalog>(map: &'catalog deser_value::Map, key: &str, label: &str) -> Result<&'catalog deser_value::Seq, String> {
+    map.get(key).and_then(|value| value.as_seq()).ok_or_else(|| format!("{label} {key} must be an array"))
+}
+
+fn parse_mirror_alpine<'catalog>(value: &'catalog deser_value::Value) -> Result<MirrorAlpineCatalog<'catalog>, String> {
+    let label = "mirror catalog alpine";
+    let map = mirror_object(value, label, &["branch", "key", "renderer", "repositories"])?;
+    let key = mirror_object(mirror_field(map, "key", label)?, "mirror catalog alpine key", &["file", "name", "sha256"])?;
+    let repositories = mirror_array(map, "repositories", label)?;
+    Ok(MirrorAlpineCatalog {
+        branch: mirror_string(map, "branch", label)?,
+        key: MirrorAlpineKey {
+            file: mirror_string(key, "file", "mirror catalog alpine key")?,
+            name: mirror_string(key, "name", "mirror catalog alpine key")?,
+            sha256: mirror_string(key, "sha256", "mirror catalog alpine key")?,
+        },
+        renderer: mirror_u64(map, "renderer", label)?,
+        repositories,
+    })
+}
+
+fn parse_mirror_alpine_repository<'catalog>(value: &'catalog deser_value::Value) -> Result<MirrorAlpineRepository<'catalog>, String> {
+    let label = "mirror catalog alpine repository";
+    let map = mirror_object(value, label, &["arch", "index", "packages", "repository"])?;
+    let index = mirror_object(
+        mirror_field(map, "index", label)?,
+        "mirror catalog alpine index",
+        &["bytes", "file", "sha256"],
+    )?;
+    Ok(MirrorAlpineRepository {
+        arch: mirror_string(map, "arch", label)?,
+        index: MirrorAlpineIndex {
+            bytes: mirror_u64(index, "bytes", "mirror catalog alpine index")?,
+            file: mirror_string(index, "file", "mirror catalog alpine index")?,
+            sha256: mirror_string(index, "sha256", "mirror catalog alpine index")?,
+        },
+        name: mirror_string(map, "repository", label)?,
+        packages: mirror_array(map, "packages", label)?,
+    })
+}
+
+fn parse_mirror_alpine_package<'catalog>(value: &'catalog deser_value::Value) -> Result<MirrorAlpinePackage<'catalog>, String> {
+    let label = "mirror catalog alpine package";
+    let map = mirror_object(value, label, &["bytes", "file", "name", "sha256", "upstream", "version"])?;
+    Ok(MirrorAlpinePackage {
+        bytes: mirror_u64(map, "bytes", label)?,
+        file: mirror_string(map, "file", label)?,
+        name: mirror_string(map, "name", label)?,
+        sha256: mirror_string(map, "sha256", label)?,
+        upstream: mirror_string(map, "upstream", label)?,
+        version: mirror_string(map, "version", label)?,
+    })
+}
+
+fn is_sha256(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
 #[derive(Default)]

@@ -208,6 +208,17 @@ fn the_generation_serves_every_index_the_packages_and_the_public_key() {
 }
 
 #[test]
+fn the_builder_mirror_catalog_with_alpine_parses_in_stuff_catalog() {
+    let root = tempfile::tempdir().unwrap();
+    let built = build_into(root.path());
+    let catalog = stuff_catalog::parse_catalog_json(&built.catalog).unwrap();
+    assert_eq!(catalog.registry, stuff_catalog::Registry::Mirror);
+    assert!(catalog.packages.iter().any(|package| package.name == "alpine/v3.24/main/x86_64/busybox-binsh"));
+    let unknown_alpine_key = built.catalog.replace("\"branch\": \"v3.24\"", "\"branch\": \"v3.24\", \"unknown\": true");
+    assert!(stuff_catalog::parse_catalog_json(&unknown_alpine_key).is_err());
+}
+
+#[test]
 fn rebuilding_the_same_inputs_reproduces_the_generation_byte_for_byte() {
     let first = tempfile::tempdir().unwrap();
     let second = tempfile::tempdir().unwrap();
