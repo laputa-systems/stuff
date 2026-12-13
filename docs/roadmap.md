@@ -1120,6 +1120,88 @@ Rules stay read-only and fixers stay validated file plans in their owning module
 
 [Fleet policy](fleet.md), [policy development](policy-development.md), [build repository contracts](build-repos.md), `~/usr` `platform`, `portability` and `os-boundaries` standards.
 
+## Campaign: CI independence
+
+### Goal and state
+
+Owner-approved on 2026-12-12. Own the fleet's CI execution in two steps. First,
+smolrunners runs the existing GitHub Actions jobs in disposable SmolVM guests on
+owned hosts. Later, Niceforge CI runs the same verification without GitHub
+executing the job. `joshuarli/niceforge` (private) becomes the monorepo for the
+owned CI stack, with `joshuarli/smolrunners` imported under `smolrunners/` and
+its history preserved. State: P0 started 2026-12-13. Niceforge and smolrunners
+are still `IGNORE` in `fleet/catalog.toml` until P1.
+
+### Decisions
+
+- **Two engines, one repository.** Niceforge CI and smolrunners stay independent
+  consumers of shared runner infrastructure and keep separately deployable
+  binaries. Niceforge does not take on GitHub job semantics. smolrunners does not
+  depend on Niceforge's compiler, forge, checkpoints or database.
+- **No rewrite at import.** smolrunners is imported nearly unchanged. Shared
+  libraries are extracted only in P4, after their overlapping implementations and
+  semantic differences are identified. Shared host-side infrastructure is written
+  in Rust; the TypeScript controller consumes a narrow typed native interface.
+- **Deployment belongs to IaC.** Niceforge owns application builds, schemas,
+  artifacts and app-specific activation. smolrunners owns job VM lifecycle and
+  capacity. IaC owns standing-service deployment, upgrade, rollback, recovery and
+  placement through its schema-2 artifact contract. Stuff owns repository policy,
+  dependencies and releases; usr owns host provisioning. The iac LIFE session
+  owns the IaC side of P2 and the iac roadmap entry.
+- **Fleet hosts as they are.** The pilot runs on Threadripper's Alpine/OpenRC
+  host. Debian stays the guest image and is not required on the host.
+- **One SmolVM distribution, after an inventory.** Niceforge carries 21 patches
+  on SmolVM v1.34.2; smolrunners uses v1.36.0 unmodified. The smolrunners pilot
+  is not moved onto the patched runtime. In P4 each patch is dispositioned
+  (upstream already, owned fork, move above the VM layer, delete with evidence,
+  or keep with a contract). No `laputa-systems/smolvm` repository exists yet;
+  creating it is part of P4.
+- **Provider-agnostic verification.** Workflow YAML orchestrates; build and
+  verification live in repository commands (make, buildlib, XSH) that run the
+  same way locally, on smolrunners and in Niceforge CI.
+- **Historical smolrunners VM results are not qualification.** Some earlier VM
+  tests ran stale binaries; only results after the synchronization fix count.
+
+### Sequence
+
+| Phase | Work | Gate |
+| --- | --- | --- |
+| P0 | Import smolrunners into Niceforge with history; one root build interface, roadmap and TODO; no runtime redesign | Pre-import and post-import component checks agree |
+| P1 | Readmit Niceforge to the fleet: remove `IGNORE`, run the repomod audit, reconcile owned tools, buildlib, registries, Rust, frontend and verification | Applicable fleet checks are clean, with exceptions recorded |
+| P2 | First live smolrunners pilot on Threadripper as an IaC-managed deployment with the GitHub App and the official runner | Success, failure, cancellation, live metrics and exact resource cleanup |
+| P3 | Real fleet workloads (kache first, then XSH and build repositories) through smolrunners labels; CPU/RAM profiles; Docker networking, caching, concurrency and capacity enforcement | Repeatable label-only migration with measured improvement over GitHub-hosted runners |
+| P4 | Shared execution infrastructure: one SmolVM distribution, telemetry, image preparation, host supervision, storage and capacity primitives | Both engines keep their independently verified behavior and duplicates are removed |
+| P5 | Niceforge native CI runs the fleet's verification commands; compare with GitHub Actions; push-triggered execution and recovery | A representative repository verifies normally without GitHub executing the job |
+| P6 | Niceforge becomes authoritative for selected repositories; GitHub stays as mirror, PR integration and status | Builds and verification continue during a GitHub Actions outage |
+
+P2 preparation overlaps P1. Native Alpine guests, a smaller replacement for
+GitHub's runner, checkpoint optimization and a shared cache system are not
+prerequisites for P3.
+
+### Acceptance
+
+P3 measures GitHub-hosted against owned execution for queue-to-start latency, VM
+startup, toolchain acquisition, cold and warm compilation, CPU saturation, RAM
+high-water mark and total fleet throughput. The objective is more agents and
+repositories making progress at once, not only faster single jobs.
+
+### Needs environment
+
+- P2: a GitHub App key and a disposable private repository from the owner
+  (smolrunners' [pilot runbook](https://github.com/joshuarli/smolrunners/blob/main/docs/pilot.md)),
+  and the hardened IaC lifecycle contract on iac master.
+- Niceforge's second-host qualification (NICE-52), host sleep fail-stop (NICE-18)
+  and checkpoint capacity on Threadripper (NICE-73) remain open.
+
+### Execution boundary and non-goals
+
+- The standalone smolrunners repository becomes read-only history only after the
+  import is verified. Its history is preserved throughout.
+- No new temporary bootstrap: Niceforge adopts the fleet's accepted buildlib,
+  Python-free bootstrap and static-musl capabilities as they land.
+- Threadripper builds take a `flock /tmp/stuff-build-slot-N.lock` slot and at
+  most 8 CPUs. Avoid heavy IO there until IaC re-evaluates its risk.
+
 ## Later
 
 - STUF-91: finish the stable Solid 2.0 consumer upgrade when its registry and VM prerequisites are met; Discover remains excluded during rearchitecture.
