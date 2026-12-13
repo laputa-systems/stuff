@@ -988,6 +988,32 @@ uv run repomod release --repo acme/tool
 requirements, git revisions and locks, `sources.lock.json` release assets and source archives, and
 approved `tools.lock.json` entries. See [release hand-off](upgrades.md#release-hand-off).
 
+### Cut the release by hand when hosted CI stalls
+
+Hosted CI is a convenience, not a gate on shipping. If a needed release has not published within
+about an hour for a reason that is not a defect, cut it by hand instead of waiting longer. This
+applies to every repository. Qualifying reasons include queued or unavailable runners, a
+preflight that cannot see green CI because the default branch moves faster than CI finishes,
+billing failures, and slow hosted macOS scheduling. A failing test, build or validation step is a
+defect: fix it rather than working around it.
+
+1. Pick a commit on the default branch that has passed its gates. That means green CI on that exact
+   commit, or, for a private repository, local gates recorded as for a merge. It need not be the
+   current tip.
+2. Follow the repository's own release workflow step by step, with the same build commands,
+   flags, environment, packaging, validation and checksums. The assets, their names, the
+   `release-<sha>` tag and the prerelease setting must match what the workflow would have
+   published, so consumers cannot tell the difference.
+3. Build each target on an owned host for that platform, under the usual host rules. The
+   [static musl gate](policy-development.md#static-musl-for-owned-linux-builds) still applies to
+   Linux artifacts.
+4. Create the tag on the chosen commit, then publish with
+   `gh release create <tag> <assets> --prerelease --verify-tag`, or with whatever release mode the
+   workflow uses.
+5. In the release notes, record the hosts and commands and every workflow step you skipped,
+   with the evidence that covers it, such as the CI run that already ran the same suite on the
+   commit. Do not also dispatch the hosted workflow for the same commit.
+
 ## Dependency upgrades
 
 The `audit-upgrades` rule reports locked direct dependencies that lag their registry.
