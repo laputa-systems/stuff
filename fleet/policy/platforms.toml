@@ -289,3 +289,18 @@ paths = ["repomod/rules/binary_release.py", "repomod/rules/musl_toolchain.py"]
 repository = "laputa-systems/stuff"
 reason = "Tests for the rules that refuse excluded platforms: their fixtures name excluded targets and conditionals so the tests can prove each one is reported or kept out of generated output."
 paths = ["tests/repomod/test_binary_release.py", "tests/repomod/test_linux_musl_toolchain.py", "tests/repomod/test_platform_support.py"]
+
+[[exempt]]
+repository = "joshuarli/niceforge"
+reason = "The pinned Debian builder and its acceptance tests name the Debian host Rust triples for the SmolVM guest build. These triples describe the isolated Debian toolchain."
+paths = ["scripts/build_smolvm_debian.py", "scripts/test_build_smolvm_host.py"]
+
+[[exempt]]
+repository = "joshuarli/niceforge"
+reason = "The owned Clang wrappers explicitly select the GNU ABI of the pinned Debian build containers for native host components. The triple describes the isolated build environment."
+paths = ["scripts/forge-deploy.Dockerfile", "scripts/x86-64-host.sh", "smolrunners/scripts/x86-64-host.sh"]
+
+[[exempt]]
+repository = "joshuarli/niceforge"
+reason = "The tests name foreign targets as rejected inputs, unsupported execution platforms or unmatched OCI manifest entries."
+paths = ["scripts/test_update_smolvm.py", "smolrunners/tests/test_fetch_inputs.py", "tests/compiler-parity.test.ts", "tests/native-activation.test.ts"]
