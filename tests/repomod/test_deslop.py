@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import re
 import subprocess
 import sys
@@ -322,6 +323,32 @@ def test_gate_template_selftest_passes() -> None:
         capture_output=True, text=True, check=False,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_fixer_updates_only_the_unmodified_legacy_gate_pair(
+    project: tuple[Path, Repository], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, repo = project
+    legacy = {'mutants_gate.py': 'LEGACY_GATE = True\n', 'test_mutants_gate.py': 'LEGACY_SELFTEST = True\n'}
+    monkeypatch.setattr(deslop, '_LEGACY_GATE_DIGESTS', {
+        name: hashlib.sha256(source.encode()).hexdigest() for name, source in legacy.items()
+    })
+    _apply_plan(root, {f'scripts/{name}': source for name, source in legacy.items()})
+
+    findings = deslop._mutants_diff_lane(root, repo)
+    assert [(f.file, f.fixable) for f in findings] == [('scripts/mutants_gate.py', True)]
+    plan = deslop._mutants_fix(root, repo)
+    assert plan == {f'scripts/{name}': deslop._gate_source(name) for name in legacy}
+    _apply_plan(root, plan)
+    assert deslop._mutants_diff_lane(root, repo) == []
+    assert deslop._mutants_fix(root, repo) == {}
+
+    _apply_plan(root, {
+        'scripts/mutants_gate.py': legacy['mutants_gate.py'],
+        'scripts/test_mutants_gate.py': legacy['test_mutants_gate.py'] + '\n',
+    })
+    assert deslop._mutants_diff_lane(root, repo) == []
+    assert deslop._mutants_fix(root, repo) == {}
 
 
 def test_fixer_preserves_existing_gate(project: tuple[Path, Repository]) -> None:
