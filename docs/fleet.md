@@ -202,8 +202,10 @@ Scratch coverage does not establish live liveness or readiness.
 
 Use Python 3.15, [`uv`](https://docs.astral.sh/uv/), and Git. repomod calls GitHub through `gh api`
 when `gh` is on `PATH`, so authenticate it with `gh auth login`. Without `gh`, it calls the API
-directly with the token in `GH_TOKEN` or `GITHUB_TOKEN`. Keep `pinact` on `PATH` for GitHub Actions
-checks and fixes, and provide the read-only documentation auditor at `~/.local/bin/mdtool`.
+directly with the token in `GH_TOKEN` or `GITHUB_TOKEN`. Keep usr's lock-aware `workflow-lint`
+on `PATH` for GitHub Actions checks. Workflow lockfile fixes also require authenticated
+`gh` with the `actions-lock` command. Provide the read-only documentation auditor at
+`~/.local/bin/mdtool`.
 
 From the stuff checkout:
 
@@ -726,8 +728,8 @@ is reached again. Repeat until the run exits 0.
 See [policy development](policy-development.md) for rule behavior. Report problems in the
 [repomod issue tracker](https://github.com/joshuarli/repomod/issues).
 
-See [GitHub Actions integration](policy-development.md#github-actions-with-pinact) for the
-Pinact checker, approved catalog, and fix-plan flow.
+See [GitHub Actions integration](policy-development.md#github-actions-lockfiles) for
+validation, catalog approval, and lockfile fixes.
 
 ## Pins
 

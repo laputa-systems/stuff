@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 210
+Next: 211
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -10,6 +10,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Cargo publish 403** (`PUT .../crates-io/gi/ml/gimli: HTTP 403: forbidden`): the owner authorized the write path on 2026-12-03. A retry no longer hit the 403. It conflicted on a stale local promoted-generation pointer instead, fixed in 175586bed1b. The mirror backlog (435 crates, 87 npm, 4 pypi as of 2026-11-14) is being published.
 - **Mirror pollution**: 2006-era packages remain on the mirror, unactioned.
 ## Tickets
+
+### STUF-210 · P3 · Port the GitHub Actions policy rule and fixer to XSH
+
+- **Area:** Fleet rules / XSH migration
+- **Where:** `repomod/rules/actions.py`, `xsh/repomod/lint.xsh`, `tests/repomod/test_actions_release.py`
+- **Problem:** The native lint path covers repository integrity and templates. GitHub Actions approval and its validated fix plan still run through Python.
+- **Recommendation:** Port the whole `gha-syntax` rule when native repomod can apply validated fix plans. Prove parity for inline and locked pins, the workflow-lint profiles, and scratch-worktree cleanup when lock resolution disagrees with the catalog. Retire the Python rule after the native path passes those checks.
+- **Fix with:** repomod
+- **Effort:** M
 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 

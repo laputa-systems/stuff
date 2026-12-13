@@ -193,7 +193,7 @@ and fake GitHub responses. Follow the commands in [AGENTS.md](../AGENTS.md).
 
 `gha-settings` requires the shared concurrency group (G001), cancellation
 (G002), and `bash -euo pipefail {0}` defaults (G003) in every GitHub workflow.
-Its fixer inserts or corrects those root blocks and validates the result with Pinact.
+Its fixer inserts or corrects those root blocks and validates the result with `workflow-lint`.
 Findings carry the file, line, column, and code; `lint` prints the
 `file line:col CODE` format and each code's description as a legend. `gha-triggers`
 requires `push` to scope branches to the local default branch whenever `pull_request`
@@ -211,9 +211,8 @@ Moving a job to ARM is a manual change, because a fixer cannot tell whether the 
 runs x86 code. An ARM label on a job or matrix entry that mentions `linux/amd64` is reported and
 moved to `ubuntu-26.04`, because an ARM runner cannot execute those images. Both runner rules skip
 repositories tagged `fork`, which keep their upstream workflows.
-`gha-syntax` validates GitHub Actions files offline with Pinact's default profile and the
-explicit `fleet/policy/actions.toml` catalog. Its fixer returns a catalog-backed Pinact plan from a disposable
-worktree; repomod keeps validation and repository writes.
+`gha-syntax` validates GitHub Actions files offline with `workflow-lint` and checks direct
+action refs against `fleet/policy/actions.toml`.
 `no-formatters` rejects formatter
 commands, formatter dependencies, and formatter configuration files. Ruff lint commands such as
 `ruff check` remain allowed. Ruff's format command and format configuration are banned. The rule
@@ -240,21 +239,27 @@ require in-repository patterns for them. Its fixer appends missing language patt
 a regular or absent root `.gitignore`, preserving existing content; a symlinked `.gitignore` and
 tracked outputs stay manual findings.
 
-## GitHub Actions with Pinact
+## GitHub Actions lockfiles
 
-Keep `pinact` on `PATH` when running repomod checks and fixes. `gha-syntax` runs
-`pinact lint --profile=default --format=json --catalog actions.toml` on workflow and action
-metadata files. The other GitHub Actions fixers validate their planned changes with
-`pinact lint --profile=correctness --format=json --catalog actions.toml`. The catalog path is explicit; repomod's `fleet/policy/actions.toml` owns approval policy, and
-catalog-backed linting and fixing make no network requests.
-The former `gha-pin` and `gha-version` rule IDs are consolidated into `gha-syntax`.
+Keep usr's [lock-aware workflow-lint](https://github.com/joshuarli/usr/blob/5a2b3b29fec74461775a1846c5165cfb6439c694/tools/workflow-lint/README.md)
+on `PATH`. The `gha-syntax` rule runs `workflow-lint --profile=default --format=json` on
+workflows and action metadata. Workflow fixers use the `correctness` profile to validate
+their edits.
 
-The `gha-syntax` fixer selects only workflow and action metadata files. It runs Pinact's
-catalog-backed `fix` in a detached worktree under the repository's `.work/tmp` directory by
-default, honoring an explicitly set `TMPDIR`, and returns changed file contents as a normal
-repomod file plan. Repomod checks the plan's allowed paths and policy postconditions, then owns
-per-rule commits, push decisions, pull requests, and cleanup. The canonical checkout is not the
-Pinact write target.
+For each direct remote `uses:` reference, repomod checks approval against
+`fleet/policy/actions.toml`. An inline SHA passes if it equals the approved SHA. A tag
+in a workflow step passes if the workflow lists it in `.github/workflows/actions.lock`
+and the dependency resolves to the approved SHA. Missing approval requires catalog review.
+Local paths and Docker references are outside the catalog check.
+
+The fixer rewrites approved workflow step references to the catalog version, preserves
+action subpaths, and removes the old inline version annotations. Composite steps and
+remote reusable workflow calls use the approved inline SHA. The fixer runs authenticated
+`gh actions-lock` in a detached scratch worktree under `.work/tmp` or the configured
+`TMPDIR`. It aborts if any generated dependency for a catalog action resolves to a
+different commit. Repomod validates the resulting workflow and lockfile changes as a
+file plan before committing them. Lint runs offline and lockfile generation uses GitHub.
+
 `gha-lint-workflow` requires every repository to have `.github/workflows/lint.yml` (or
 `lint.yaml`) that runs `make lint`. Its fixer creates the workflow from a template pinned to the
 current `fleet/policy/actions.toml` checkout when it is missing, provisioning the lint toolchain from the
@@ -368,15 +373,8 @@ checkout before the command, a setup step that is repeated, conditional, later t
 or reads another lock, a lock that pins another release (run the `tools-lock` fixer first), and
 buildlib's own workflows. A repository with a workflow it cannot read or parse gets no plan.
 
-Catalog-backed fixes preserve action subpaths, refuse major changes and downgrades, and do not
-treat an unlabeled SHA as approval. The bounded checker is not a complete implementation of
-GitHub's workflow validator; dynamic and unsupported syntax remain outside its coverage claims.
-See the [Pinact guide](https://github.com/joshuarli/usr/blob/main/tools/pinact/README.md) and its
-[compatibility report](https://github.com/joshuarli/usr/blob/main/tools/pinact/docs/compatibility.md).
-
-`pins refresh` fetches stable releases and commit SHAs for `fleet/policy/actions.toml`. Pinact's catalog-backed
-fixer updates references and version comments only within an identifiable major; major changes and
-unlabeled SHAs still need review. `--only actions|python|typescript|musl` restricts the run to one
+`pins refresh` fetches stable releases and commit SHAs for `fleet/policy/actions.toml`.
+`--only actions|python|typescript|musl` restricts the run to one
 pin domain, and `--check` reports the files that would change without writing them (exit 1 on
 drift). A failing fetch or malformed source exits 2 and writes nothing.
 
