@@ -135,11 +135,18 @@ mutations.
 The installed `fleet` command runs `validate`, `brief`, `ready`, `show`,
 both `fleet api` operations (`snapshot` and `apply`) and
 [`claim`](#claiming-issues-and-pull-requests) in XSH by default.
-Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback; `claim` has no Python engine. A missing
-`xsh` on PATH is an error, not a trigger to retry in Python. Native apply
-locks the catalog directory using the same lock as Python and atomically
+Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback; `claim` has no Python engine. Native
+apply locks the catalog directory using the same lock as Python and atomically
 replaces the catalog while preserving comments on retained entries.
-CI uses the checksum-verified XSH release `release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8`.
+
+`fleet` and `repomod` run XSH with the release pinned in
+[`fleet/xsh-runtime.toml`](../fleet/xsh-runtime.toml), never an `xsh` from `PATH`. The first XSH
+command downloads the host's asset (x86-64 or arm64 Linux, or arm64 macOS) from the public XSH
+release to `repomod/xsh/<sha256>/xsh` under `${XDG_CACHE_HOME:-~/.cache}`, or to `<sha256>/xsh`
+under `REPOMOD_XSH_CACHE` when that is set. Every run checks the cached file's size and SHA-256 and
+downloads it again if they differ. A failed download or check, or any other host, is an error
+that names the rollback; it never triggers a retry in Python. CI installs the same release through
+`xsh/work-pilot/verify_linux.sh`, and a test holds the two pins equal.
 
 The installed `repomod` command has separate ownership. These invocations
 default to XSH; all other invocations remain Python-owned, including when
@@ -175,11 +182,11 @@ reports progress and results after each group, in name order, where the Python e
 each repository as it finishes. Final output, exit codes, checkouts and catalog edits match.
 
 Set `REPOMOD_ENGINE=python` to roll back to Python. For XSH-owned invocations,
-an unset engine or `REPOMOD_ENGINE=xsh` requires `xsh` on PATH. A missing
-executable or an XSH error never triggers an automatic retry in Python.
+an unset engine or `REPOMOD_ENGINE=xsh` runs the [pinned runtime](#xsh-compatibility). An
+unavailable runtime or an XSH error never triggers an automatic retry in Python.
 The native-only release and fix dry-run options are rejected on rollback;
 they never run the corresponding Python write command. `repomod tools` has no Python
-engine: with `REPOMOD_ENGINE=python` it fails with an error, and a missing `xsh` is an error
+engine: with `REPOMOD_ENGINE=python` it fails with an error, and an unavailable runtime is an error
 without a rollback hint. Recover a broken XSH runtime with `repomod/which.py`, below.
 
 The conformance fixture in `tests/repomod/fleet-conformance.json` freezes
@@ -374,8 +381,7 @@ uv run repomod sync --dry-run
 uv run repomod sync
 ```
 
-`sync` runs in XSH, so it needs the pinned `xsh` on `PATH`
-([XSH compatibility](#xsh-compatibility)). Sync also removes archived checkouts when its removal guard passes, then records archival
+`sync` runs in XSH with the [pinned runtime](#xsh-compatibility). Sync also removes archived checkouts when its removal guard passes, then records archival
 separately from their tags. Removal verifies publication of retained refs against live remotes and protects
 nonignored untracked files, recovery refs, and shared worktree storage. See the
 [removal contract](fleet-design.md#checkout-removal).
@@ -470,7 +476,7 @@ uv run fleet claim gc OWNER/REPO     # delete dead claims, mark expired ones
 ```
 
 A target is `OWNER/REPO#NUMBER` or an issue or pull request URL. `fleet claim` runs only in XSH,
-so `xsh` must be on `PATH`, and it reads `GH_TOKEN` or `GITHUB_TOKEN`. `--json` prints the result
+with the [pinned runtime](#xsh-compatibility), and it reads `GH_TOKEN` or `GITHUB_TOKEN`. `--json` prints the result
 for a program; for a single target it carries `result`, `target`, `live`, `claim` and
 `mirror_error`.
 

@@ -2,14 +2,13 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 from typing import override
 
-from repomod import paths
+from repomod import paths, xsh_runtime
 from repomod.catalog import CatalogError
 from repomod.cmd.ci import _ci
 from repomod.cmd.ci import register as register_ci
@@ -609,10 +608,11 @@ def _native_arguments(args: argparse.Namespace, module: str) -> list[str]:
 
 
 def _run_xsh(args: argparse.Namespace, module: str) -> int:
-    executable = shutil.which("xsh")
-    if executable is None:
+    try:
+        executable = xsh_runtime.executable()
+    except xsh_runtime.XshRuntimeError as error:
         rollback = "" if args.command == "tools" else "; set REPOMOD_ENGINE=python to roll back"
-        print(f"repomod: xsh is required on PATH for this command{rollback}", file=sys.stderr)
+        print(f"repomod: {error}{rollback}", file=sys.stderr)
         return 1
     script = paths.ROOT / "xsh" / module / "cli.xsh"
     try:
@@ -633,7 +633,7 @@ def _python_main(args: argparse.Namespace) -> int:
     ):
         raise ValueError(f"{args.command}: these options require a supported native dry-run invocation")
     if args.command == "tools":
-        raise ValueError("tools runs only in XSH: install the pinned xsh on PATH and do not set REPOMOD_ENGINE=python")
+        raise ValueError("tools runs only in XSH: unset REPOMOD_ENGINE")
     dispatch = {
         "status": _status,
         "lint": _lint,

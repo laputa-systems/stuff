@@ -20,7 +20,7 @@ import github_rest_fake
 import pytest
 from exposed_origin import exposed_origin
 
-from repomod import paths
+from repomod import paths, xsh_runtime
 from repomod.catalog import atomic_write
 from repomod.fleet_api import desired_state, dispatch, main
 from repomod.fleet_intent import intent_revision
@@ -35,16 +35,20 @@ def test_installed_fleet_dispatches_reads(
     xsh: str, command: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
 ) -> None:
     marker = tmp_path / "ran-xsh"
-    launcher = tmp_path / "xsh"
+    launcher = tmp_path / "pinned-xsh"
     launcher.write_text(f'#!/bin/sh\nprintf "%s" "$2" > "{marker}"\nexec "{xsh}" "$@"\n')
     launcher.chmod(0o755)
-    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.delenv("REPOMOD_FLEET_ENGINE", raising=False)
     flags = [] if command == "api" else ["--json"]
     if command not in {"api", "validate"}:
         flags.extend(["--freshness", "offline"])
     payload = json.dumps({"schema": SCHEMA, "op": "snapshot", "views": ["brief"], "freshness": "offline"})
-    args = [sys.executable, "-c", "from repomod.fleet_api import main; raise SystemExit(main())", command, *flags]
+    code = (
+        "import sys; from pathlib import Path; from repomod import xsh_runtime; from repomod.fleet_api import main\n"
+        "launcher = Path(sys.argv.pop(1)); xsh_runtime.executable = lambda: launcher\n"
+        "raise SystemExit(main())"
+    )
+    args = [sys.executable, "-c", code, str(launcher), command, *flags]
     result = subprocess.run(
         args, cwd=paths.ROOT, input=payload, capture_output=True, text=True, timeout=20, check=False,
     )
@@ -63,16 +67,19 @@ def test_installed_fleet_dispatches_reads(
 
 @pytest.mark.parametrize("engine", [None, "xsh"])
 def test_fleet_apply_requires_xsh(
-    engine: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    engine: str | None, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setenv("PATH", str(tmp_path))
+    def unavailable() -> Path:
+        raise xsh_runtime.XshRuntimeError("no runtime here")
+
+    monkeypatch.setattr(xsh_runtime, "executable", unavailable)
     if engine is None:
         monkeypatch.delenv("REPOMOD_FLEET_ENGINE", raising=False)
     else:
         monkeypatch.setenv("REPOMOD_FLEET_ENGINE", engine)
     monkeypatch.setattr(sys, "argv", ["fleet", "api"])
     assert main() == 1
-    assert "requires xsh on PATH" in capsys.readouterr().err
+    assert capsys.readouterr().err == "fleet: no runtime here; set REPOMOD_FLEET_ENGINE=python to roll back\n"
 
 
 @pytest.fixture

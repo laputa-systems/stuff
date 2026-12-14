@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import hashlib
 import json
 import os
+import platform
 import pty
 import re
 import select
@@ -14,6 +16,7 @@ import sys
 import tempfile
 import termios
 import time
+import tomllib
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -28,7 +31,7 @@ import pytest
 from exposed_origin import exposed_origin
 from git_helpers import git, make_parent, make_remote
 
-from repomod import cli, github, paths, substitutes
+from repomod import cli, fleet_api, github, paths, substitutes, xsh_runtime
 from repomod.catalog import load_catalog, remove_repository
 from repomod.cmd import deps as deps_cmd
 from repomod.cmd import pins
@@ -68,6 +71,30 @@ def run_oracle(catalog: Path, args: list[str]) -> subprocess.CompletedProcess[st
         "    raise SystemExit(cli.main(sys.argv[1:]))",
         str(catalog), *args,
     ])
+
+
+def echo_runtime(monkeypatch: pytest.MonkeyPatch, directory: Path) -> None:
+    """Make the pinned runtime a script that prints its arguments and exits 7."""
+    launcher = directory / "pinned-xsh"
+    launcher.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit 7\n')
+    launcher.chmod(0o755)
+    monkeypatch.setattr(xsh_runtime, "executable", lambda: launcher)
+
+
+def missing_runtime(monkeypatch: pytest.MonkeyPatch) -> None:
+    def unavailable() -> Path:
+        raise xsh_runtime.XshRuntimeError("no runtime here")
+
+    monkeypatch.setattr(xsh_runtime, "executable", unavailable)
+
+
+def poisoned_path_xsh(directory: Path) -> Path:
+    """Write an xsh that records being run and fails; prepend its directory to PATH to use it."""
+    marker = directory / "ran-path-xsh"
+    launcher = directory / "xsh"
+    launcher.write_text(f'#!/bin/sh\ntouch "{marker}"\nexit 99\n')
+    launcher.chmod(0o755)
+    return marker
 
 
 @pytest.mark.parametrize(("command", "native"), [
@@ -110,10 +137,7 @@ def test_production_command_ownership(
     capfd: pytest.CaptureFixture[str],
 ) -> None:
     args = command.split()
-    launcher = tmp_path / "xsh"
-    launcher.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit 7\n')
-    launcher.chmod(0o755)
-    monkeypatch.setenv("PATH", str(tmp_path))
+    echo_runtime(monkeypatch, tmp_path)
     monkeypatch.setenv("REPOMOD_ENGINE", "xsh")
     monkeypatch.setattr(sys, "argv", ["repomod", *args])
     assert native or hasattr(cli, "_" + args[0])
@@ -137,13 +161,12 @@ def test_installed_repomod_engine(
         monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
     else:
         monkeypatch.setenv("REPOMOD_ENGINE", engine)
-    monkeypatch.setenv("PATH", str(tmp_path))
     monkeypatch.setattr(sys, "argv", ["repomod", "pins", "refresh", "--check", "--only", "python"])
     monkeypatch.setattr(cli, "_pins", lambda _: 42)
     if available:
-        launcher = tmp_path / "xsh"
-        launcher.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit 7\n')
-        launcher.chmod(0o755)
+        echo_runtime(monkeypatch, tmp_path)
+    else:
+        missing_runtime(monkeypatch)
     status = cli.main()
     captured = capfd.readouterr()
     if engine == "python":
@@ -154,8 +177,7 @@ def test_installed_repomod_engine(
         assert captured.err == ""
     else:
         assert (status, captured.out) == (1, "")
-        assert "xsh is required on PATH" in captured.err
-        assert "REPOMOD_ENGINE=python" in captured.err
+        assert captured.err == "repomod: no runtime here; set REPOMOD_ENGINE=python to roll back\n"
 
 
 @pytest.mark.parametrize("engine", ["python", "xsh"])
@@ -176,10 +198,7 @@ def test_native_dry_run_never_invokes_a_python_write(
 
 
 def test_installed_repomod_runs_native_substitute(xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    marker = tmp_path / "ran-xsh"
-    launcher = tmp_path / "xsh"
-    launcher.write_text(f'#!/bin/sh\nprintf "%s\\n" "$@" > "{marker}"\nexec "{xsh}" "$@"\n')
-    launcher.chmod(0o755)
+    marker = poisoned_path_xsh(tmp_path)
     monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
     args = ["tools", "substitute", "ninja-build", "--json"]
@@ -189,7 +208,7 @@ def test_installed_repomod_runs_native_substitute(xsh: str, tmp_path: Path, monk
         {"producer": match.producer, "kind": match.kind, "matched": match.matched}
         for match in substitutes.lookup("ninja-build")
     ]
-    assert marker.read_text().splitlines()[:3] == [str(CLI), "tools", "substitute"]
+    assert not marker.exists()
 
 
 @contextmanager
@@ -600,10 +619,7 @@ def test_tools_run_only_in_xsh(
     command: str, expected: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
     capfd: pytest.CaptureFixture[str],
 ) -> None:
-    launcher = tmp_path / "xsh"
-    launcher.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit 7\n')
-    launcher.chmod(0o755)
-    monkeypatch.setenv("PATH", str(tmp_path))
+    echo_runtime(monkeypatch, tmp_path)
     monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
     monkeypatch.setattr(sys, "argv", ["repomod", *command.split()])
     assert cli.main() == 7
@@ -618,14 +634,14 @@ def test_tools_without_xsh_have_no_python_rollback(
         monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
     else:
         monkeypatch.setenv("REPOMOD_ENGINE", engine)
-    monkeypatch.setenv("PATH", str(tmp_path))
+    missing_runtime(monkeypatch)
     monkeypatch.setattr(sys, "argv", ["repomod", "tools", "coverage"])
     status = cli.main()
     captured = capsys.readouterr()
     assert captured.out == ""
     if engine is None:
         assert status == 1
-        assert captured.err == "repomod: xsh is required on PATH for this command\n"
+        assert captured.err == "repomod: no runtime here\n"
     else:
         assert status == 2
         assert "tools runs only in XSH" in captured.err
@@ -1658,3 +1674,129 @@ def terminal_stderr(command: list[str]) -> str:
             process.kill()
             process.wait()
     return output.decode()
+
+
+@pytest.fixture
+def pin_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[PinServer]:
+    """Serve a stand-in runtime and point the pin and cache at it."""
+    served = PinServer(tmp_path)
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            served.requests += 1
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(served.body)))
+            self.end_headers()
+            self.wfile.write(served.body)
+
+        @override
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            served.pin(f"http://127.0.0.1:{server.server_port}/xsh", served.body)
+            monkeypatch.setattr(paths, "XSH_RUNTIME", served.manifest)
+            monkeypatch.setenv("REPOMOD_XSH_CACHE", str(served.cache))
+            monkeypatch.setenv("no_proxy", "127.0.0.1")
+            yield served
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+class PinServer:
+    def __init__(self, directory: Path) -> None:
+        self.manifest = directory / "xsh-runtime.toml"
+        self.cache = directory / "runtime-cache"
+        self.body = b"#!/bin/sh\nexit 0\n"
+        self.requests = 0
+
+    def pin(self, url: str, content: bytes) -> None:
+        digest = hashlib.sha256(content).hexdigest()
+        self.manifest.write_text(
+            f'revision = "test"\n[targets.{xsh_runtime.host_target()}]\nurl = "{url}"\n'
+            f'size = {len(content)}\nsha256 = "{digest}"\n'
+        )
+
+    def cached(self) -> list[Path]:
+        return sorted(path for path in self.cache.rglob("*") if path.is_file())
+
+
+def test_pinned_runtime_downloads_once_and_reuses_the_verified_copy(
+    pin_server: PinServer, capsys: pytest.CaptureFixture[str],
+) -> None:
+    cold = xsh_runtime.executable()
+    assert "downloading XSH release-test" in capsys.readouterr().err
+    warm = xsh_runtime.executable()
+
+    assert (warm, pin_server.requests, pin_server.cached()) == (cold, 1, [cold])
+    assert cold.read_bytes() == pin_server.body
+    assert os.access(cold, os.X_OK)
+    assert capsys.readouterr().err == ""
+
+
+def test_pinned_runtime_replaces_a_cached_copy_that_no_longer_matches(pin_server: PinServer) -> None:
+    cached = xsh_runtime.executable()
+    cached.write_bytes(b"x" * len(pin_server.body))
+
+    assert xsh_runtime.executable().read_bytes() == pin_server.body
+    assert pin_server.requests == 2
+
+
+@pytest.mark.parametrize("served", [b"#!/bin/sh\nexit 1\n", b"short", b"#!/bin/sh\nexit 0\n# longer\n"])
+def test_pinned_runtime_refuses_a_download_that_differs_from_the_pin(pin_server: PinServer, served: bytes) -> None:
+    pin_server.body = served
+
+    with pytest.raises(xsh_runtime.XshRuntimeError, match="does not match its pinned size and SHA-256"):
+        xsh_runtime.executable()
+
+    assert pin_server.cached() == []
+
+
+@pytest.mark.parametrize(("entry", "rollback"), [
+    ("repomod", "REPOMOD_ENGINE=python"), ("fleet", "REPOMOD_FLEET_ENGINE=python"),
+])
+def test_unavailable_runtime_names_the_rollback_and_ignores_path(
+    entry: str, rollback: str, pin_server: PinServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    pin_server.pin("http://127.0.0.1:1/xsh", pin_server.body)
+    marker = poisoned_path_xsh(tmp_path)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
+    monkeypatch.delenv("REPOMOD_FLEET_ENGINE", raising=False)
+    arguments = ["status", "--offline"] if entry == "repomod" else ["brief"]
+    monkeypatch.setattr(sys, "argv", [entry, *arguments])
+
+    status = cli.main() if entry == "repomod" else fleet_api.main()
+
+    error = capsys.readouterr().err
+    assert status == 1
+    assert f"{entry}: cannot get XSH release-test from http://127.0.0.1:1/xsh" in error
+    assert error.endswith(f"; set {rollback} to roll back\n")
+    assert not marker.exists()
+
+
+def test_unsupported_host_has_no_pinned_runtime(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(platform, "machine", lambda: "riscv64")
+
+    with pytest.raises(xsh_runtime.XshRuntimeError, match=r"no pinned XSH release for .* riscv64"):
+        xsh_runtime.executable()
+
+
+def test_runtime_pin_covers_each_host_and_matches_ci() -> None:
+    pin = tomllib.loads(paths.XSH_RUNTIME.read_text())
+    revision = pin["revision"]
+
+    assert sorted(pin["targets"]) == ["aarch64-apple-darwin", "aarch64-linux-musl", "x86_64-linux-musl"]
+    for target, asset in pin["targets"].items():
+        assert asset["url"] == (
+            f"https://github.com/laputa-systems/xsh/releases/download/release-{revision}/"
+            f"xsh-release-{revision}-{target}"
+        )
+    verify = (paths.ROOT / "xsh" / "work-pilot" / "verify_linux.sh").read_text()
+    assert f"\nci_pin={revision}\n" in verify
+    assert f"\nci_xsh_sha256={pin['targets']['aarch64-linux-musl']['sha256']}\n" in verify
