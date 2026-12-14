@@ -60,6 +60,13 @@ The shim provisions only Python and the wheel. Each repository keeps a small ide
 and a development doc listing each package's consumer. Keep native-only commands usable without
 an interpreter download.
 
+Buildlib also releases its standalone XSH modules as `buildlib-xsh.zip` with `SHA256SUMS` and the
+consumer lock rows on the immutable `release-<sha>` pre-release. A consumer that runs the XSH task
+runner pins that archive URL, byte count, SHA-256 and module digests in a lock file, verifies and
+extracts it under `.work/`, and runs the entry script through the repository's pinned XSH runtime;
+it never vendors the modules. Stuff keeps that lock in `tests/tasks/buildlib-xsh.lock` and its
+entry point in `tests/tasks/buildlib-xsh`.
+
 ### Owned toolchain inputs
 
 Build tools are inputs like sources. When an owned producer supplies one (gluon for Meson and

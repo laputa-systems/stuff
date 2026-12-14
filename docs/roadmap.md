@@ -1166,6 +1166,25 @@ because both touch the XSH entries): `tasks --json`, `plan <task> --json` and `r
 over `check_graph.xsh`, with `lint` and guarded `clean` as the pilots. Its PR carries the
 inventory and Make parity table. The Stuff pilot (TASK2) starts after TASK1 merges.
 
+**TASK2, Stuff lint task pilot (2026-12-14, branch `feat/task-runner-stuff-pilot`):** Stuff's
+`fleet/tasks.xsh` declares `clippy`, `repomod-lint` (`ruff` then `ty`), `ts-lint` (`install`
+then `run lint`) and the `lint` closure, with shared `cargo-target`, `uv-environment` and
+`worker-dependencies` resources. `tests/tasks/buildlib-xsh` verifies and runs the published immutable
+Buildlib `release-48dfb74caf32a0703128f6e26416df064c8bd805` module archive
+(`buildlib-xsh.zip`, 218432 bytes, SHA-256 `0ffdbf57…`) through Stuff's pinned XSH runtime;
+`tests/tasks/buildlib-xsh.lock` carries the archive and module digests. `tests/tasks/parity`
+proves the old Make targets and direct runner agree on selected steps, within-target order,
+tool output, success, injected failure, SIGINT/SIGTERM (130/143), `make -n`, `make -j`,
+`make repomod-lint ts-lint`, variable overrides and warm offline runs; `make repomod-lint`
+exits 0. Warm medians on this Mac: `repomod-lint` 228 ms old versus 342 ms new; `lint` 826 ms
+old versus 988 ms new (three runs each after warm-up; the launcher's pinned-asset verification
+is most of the delta). **Decision: no Make shim.** Old Make recipes stay because the proof
+shows output/status differences (Make echoes only non-`@` recipes and normalizes failures to
+2; the runner echoes every command, returns the failing step status and keeps running
+independent steps after a serial Make failure), and first-use module acquisition breaks
+offline runs just as Buildlib's XSH launcher does. `sh tests/tasks/parity` reruns the parity
+table and timings.
+
 Move owned phony workflow orchestration to [Buildlib's XSH task campaign](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims),
 not file graphs to a Make interpreter. Existing Make targets remain the
 [public build-repo contract](build-repos.md). Keep Cargo, GN, Ninja, genuine Make

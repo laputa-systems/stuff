@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+sh "$here/buildlib-xsh" tasks --json >/dev/null
+xsh=$(sh "$here/pinned-xsh" --print-executable)
+exec "$xsh" "$here/parity.xsh" "$xsh" "$@"
