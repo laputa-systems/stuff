@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 212
+Next: 213
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -10,24 +10,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Cargo publish 403** (`PUT .../crates-io/gi/ml/gimli: HTTP 403: forbidden`): the owner authorized the write path on 2026-12-03. A retry no longer hit the 403. It conflicted on a stale local promoted-generation pointer instead, fixed in 175586bed1b. The mirror backlog (435 crates, 87 npm, 4 pypi as of 2026-11-14) is being published.
 - **Mirror pollution**: 2006-era packages remain on the mirror, unactioned.
 ## Tickets
-
-### STUF-211 · P4 · Keep language detection out of ignored build inputs
-
-- **Area:** Fleet rules
-- **Where:** `repomod/rules/languages.py` (`_source_present`, `_rust_manifests`)
-- **Problem:** Detection walks the working tree, including gitignored directories. git-build fetches upstream Git into an ignored `src/`, whose Cargo manifest makes the rule report Rust source and, since a managed manifest then exists, no shell source. The finding depends on whether a build has run in the checkout.
-- **Recommendation:** Read candidates from `git ls-files` (or skip paths `git check-ignore` reports) so only tracked files count. Add a test with an ignored nested Cargo manifest.
-- **Fix with:** repomod
-- **Effort:** S
-
-### STUF-210 · P3 · Port the GitHub Actions policy rule and fixer to XSH
-
-- **Area:** Fleet rules / XSH migration
-- **Where:** `repomod/rules/actions.py`, `xsh/repomod/lint.xsh`, `tests/repomod/test_actions_release.py`
-- **Problem:** The native lint path covers repository integrity and templates. GitHub Actions approval and its validated fix plan still run through Python.
-- **Recommendation:** Port the whole `gha-syntax` rule when native repomod can apply validated fix plans. Prove parity for inline and locked pins, the workflow-lint profiles, and scratch-worktree cleanup when lock resolution disagrees with the catalog. Retire the Python rule after the native path passes those checks.
-- **Fix with:** repomod
-- **Effort:** M
 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
@@ -368,6 +350,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
+### STUF-206 · P3 · Mirrored npm packuments carry stale or empty dist-tags
+
+- **Area:** npm registry
+- **Where:** crates/mynpm (packument generation for mirrored packages); https://npm.17166969.xyz/current/@cloudflare%2fvite-plugin
+- **Problem:** A mirrored packument's `dist-tags` describe only the versions the mirror acquired, not upstream's channels. On 2026-12-12 `@cloudflare/vite-plugin` had empty dist-tags and 2 versions (upstream: `latest` 2.0.3, 937 versions); `@cloudflare/vitest-plugin` served `latest` 1.10.3 (upstream 1.11.3); `cf` served `latest` 1.0.0-rc.7 (upstream 1.1.0). A consumer that asks the mirror for a channel silently gets an older version, and a group resolved partly from the mirror and partly upstream splits its Miniflare graph; joshuarli/stats #71 worked around this by resolving the whole candidate group from one registry.
+- **Recommendation:** Decide the mirror's channel contract: either omit dist-tags for mirrored packages so channel queries fail and fall back upstream explicitly, or record the upstream tag value at acquisition time and serve a tag only when its target version is mirrored. Document the choice in crates/mynpm/README.md and test both a stale and an absent tag.
+- **Fix with:** mynpm
+- **Effort:** S
+
 ### STUF-207 · P3 · owned-tool-substitution misses `FROM owned-tools@<digest> AS name` pins
 
 - **Area:** fleet rules
@@ -377,13 +368,22 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** repomod
 - **Effort:** S
 
-### STUF-206 · P3 · Mirrored npm packuments carry stale or empty dist-tags
+### STUF-210 · P3 · Port the GitHub Actions policy rule and fixer to XSH
 
-- **Area:** npm registry
-- **Where:** crates/mynpm (packument generation for mirrored packages); https://npm.17166969.xyz/current/@cloudflare%2fvite-plugin
-- **Problem:** A mirrored packument's `dist-tags` describe only the versions the mirror acquired, not upstream's channels. On 2026-12-12 `@cloudflare/vite-plugin` had empty dist-tags and 2 versions (upstream: `latest` 2.0.3, 937 versions); `@cloudflare/vitest-plugin` served `latest` 1.10.3 (upstream 1.11.3); `cf` served `latest` 1.0.0-rc.7 (upstream 1.1.0). A consumer that asks the mirror for a channel silently gets an older version, and a group resolved partly from the mirror and partly upstream splits its Miniflare graph; joshuarli/stats #71 worked around this by resolving the whole candidate group from one registry.
-- **Recommendation:** Decide the mirror's channel contract: either omit dist-tags for mirrored packages so channel queries fail and fall back upstream explicitly, or record the upstream tag value at acquisition time and serve a tag only when its target version is mirrored. Document the choice in crates/mynpm/README.md and test both a stale and an absent tag.
-- **Fix with:** mynpm
+- **Area:** Fleet rules / XSH migration
+- **Where:** `repomod/rules/actions.py`, `xsh/repomod/lint.xsh`, `tests/repomod/test_actions_release.py`
+- **Problem:** The native lint path covers repository integrity and templates. GitHub Actions approval and its validated fix plan still run through Python.
+- **Recommendation:** Port the whole `gha-syntax` rule when native repomod can apply validated fix plans. Prove parity for inline and locked pins, the workflow-lint profiles, and scratch-worktree cleanup when lock resolution disagrees with the catalog. Retire the Python rule after the native path passes those checks.
+- **Fix with:** repomod
+- **Effort:** M
+
+### STUF-212 · P3 · fleet api apply writes a new campaign pause as a trailing table the Python catalog reader rejects
+
+- **Area:** fleet
+- **Where:** xsh/fleet/api.xsh (apply writer), repomod/catalog.py (parse_catalog)
+- **Problem:** Applying a campaign change that adds a pause (laputa-systems/stuff#364) wrote it as a [campaigns.xsh-sx.pause] table at the end of fleet/catalog.toml, after [archived]. fleet validate accepted it, but tests/repomod/test_repomod_xsh.py::test_archive_record_matches_python_on_the_fleet_catalog failed in CI with "campaigns.xsh-sx.pause must be an object". The inline form every other pause uses passes.
+- **Recommendation:** Make the apply writer emit a new nested table inline (or within its parent table), as existing records are written, and add a test that applies a campaign pause and then runs the Python catalog reader on the result.
+- **Fix with:** Reproduce by applying the xsh-sx pause from #364 against the pre-merge catalog, then run the archive-record parity test.
 - **Effort:** S
 
 ### STUF-204 · P4 · shadowdriver's verified_descendant_kill_terminates_matching_process may race spawn and exec
@@ -403,3 +403,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Port setup-npm.py and its test to XSH once the macOS job acquires the pinned XSH through buildlib setup, and delete the Python script in the same change.
 - **Fix with:** none
 - **Effort:** S
+
+### STUF-211 · P4 · Keep language detection out of ignored build inputs
+
+- **Area:** Fleet rules
+- **Where:** `repomod/rules/languages.py` (`_source_present`, `_rust_manifests`)
+- **Problem:** Detection walks the working tree, including gitignored directories. git-build fetches upstream Git into an ignored `src/`, whose Cargo manifest makes the rule report Rust source and, since a managed manifest then exists, no shell source. The finding depends on whether a build has run in the checkout.
+- **Recommendation:** Read candidates from `git ls-files` (or skip paths `git check-ignore` reports) so only tracked files count. Add a test with an ignored nested Cargo manifest.
+- **Fix with:** repomod
+- **Effort:** S
+
