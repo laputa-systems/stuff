@@ -674,7 +674,7 @@ pure verb(call: Call) -> Str {
   if call.query == null { "GET" } else { "POST" }
 }
 
-pure answered(call: Call, status: Int, body: Bytes) -> Response {
+pure call_response(call: Call, status: Int, body: Bytes) -> Response {
   if status < 200 or status >= 300 {
     let problem = f"GitHub {verb(call)} {call.path}: HTTP {status}: {failure_text(body)}"
     return {value: null, error: redact(problem), status}
@@ -729,7 +729,7 @@ export proc exchange(connection: Client, calls: List[Call]) [net, time, error] -
       var delay = null
       if let Ok(http) = reply {
         delay = retry_delay(http.status, http.headers, attempt)
-        finished = finished.set(f"{index}", answered(call, http.status, http.body))
+        finished = finished.set(f"{index}", call_response(call, http.status, http.body))
       } else if let Err(problem) = reply {
         delay = retry_pauses[attempt]
         let failure = f"GitHub {verb(call)} {call.path}: {problem.message}"
