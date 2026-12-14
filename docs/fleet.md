@@ -165,6 +165,8 @@ check results only through GraphQL, so where GraphQL is refused those rows repor
 Both engines share the status caches under `${XDG_CACHE_HOME:-~/.cache}/repomod/`, so a rollback
 keeps them. XSH takes the token from `GH_TOKEN` or `GITHUB_TOKEN`; without either it asks
 `gh auth token`, but only for the public API, never for a `GITHUB_API_URL` origin.
+Every XSH command refuses to send a token to a plain-HTTP `GITHUB_API_URL` unless its host is
+`127.0.0.1`, `[::1]` or `localhost`.
 
 Set `REPOMOD_ENGINE=python` to roll back to Python. For XSH-owned invocations,
 an unset engine or `REPOMOD_ENGINE=xsh` requires `xsh` on PATH. A missing

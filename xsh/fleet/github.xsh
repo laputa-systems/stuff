@@ -4,6 +4,7 @@ use intent
 
 const metadata_fields = "isArchived isPrivate defaultBranchRef {name target {... on Commit {oid committedDate}}} parent {nameWithOwner defaultBranchRef {name target {... on Commit {oid}}}}"
 const pr_fields = "pullRequests(states: OPEN, first: 20, orderBy: {field: CREATED_AT, direction: ASC}) {pageInfo {hasNextPage endCursor} nodes {number url mergeable mergeStateStatus title isDraft}}"
+const loopback_hosts = ["127.0.0.1", "[::1]", "localhost"]
 const batch_size = 20
 const pull_limit = 20
 
@@ -47,12 +48,35 @@ export proc client() [process, env] -> Client {
   {base, token: auth}
 }
 
-type Header = {name: Str, value: Str}
+## Whether a bearer token may be sent to this API origin: HTTPS, or plain HTTP to a loopback
+## host. Userinfo and backslashes are refused because clients disagree about the host they name.
+export pure carries_token(base: Str) -> Bool {
+  return true when base.starts_with("https://")
+  return false unless base.starts_with("http://")
+  let authority = base["http://".count_chars()..].split("/")[0]
+  return false when "@" in authority or "\\" in authority
 
-pure headers(token: Str) -> List[Header] {
-  [
-    {name: "Accept", value: "application/vnd.github+json"},
-  ] + (if token == "" { [] } else { [{name: "Authorization", value: "Bearer " + token}] })
+  let host = if authority.starts_with("[") { authority.split("]")[0] + "]" } else { authority.split(":")[0] }
+  return false unless host.lower() in loopback_hosts
+  let port = authority[host.count_chars()..]
+  rx"^(:[0-9]*)?$".matches(port)
+}
+
+## One request header.
+export type Header = {name: Str, value: Str}
+
+## The only source of the `Authorization` header: empty without a token, and an error for an
+## origin that would expose one. Every request that sends the token builds its headers here.
+export pure authorization(connection: Client) -> Result[List[Header], Error] {
+  return Ok([]) when connection.token == ""
+  fail f"refusing to send a GitHub token to {redact(connection.base)}; the API URL must use https" unless carries_token(
+    connection.base,
+  )
+  Ok([{name: "Authorization", value: "Bearer " + connection.token}])
+}
+
+pure headers(connection: Client) -> Result[List[Header]] {
+  Ok([{name: "Accept", value: "application/vnd.github+json"}] + authorization(connection)?)
 }
 
 pure unavailable(name: Str, problem: Str) -> intent.Object {
@@ -157,7 +181,7 @@ proc graphql(names: List[Str], connection: Client, fields: Str) -> Result[Answer
   return Ok({rows: {}, unanswered: []}) when names.is_empty()
   let request_headers = [
     {name: "Content-Type", value: "application/json"},
-  ] + headers(connection.token)
+  ] + headers(connection)?
   var batches = []
   var start = 0
   while start < names.len() {
@@ -216,7 +240,7 @@ export type Reply = {status: Int, value: Any, problem: Str?}
 
 proc fetch(connection: Client, routes: List[Str]) -> Result[List[Reply]] {
   return Ok([]) when routes.is_empty()
-  let request_headers = headers(connection.token)
+  let request_headers = headers(connection)?
   let requests = [
     {
       method: "GET",
@@ -512,7 +536,7 @@ export proc pull_requests(names: List[Str], connection: Client) [net, error] -> 
 ## Read bounded GitHub REST documents, preserving partial errors for the caller.
 export proc get(connection: Client, endpoints: List[Str]) [net, error] -> Result[Map[Str, Any], Error] {
   return Ok({}) when endpoints.is_empty()
-  let request_headers = headers(connection.token)
+  let request_headers = headers(connection)?
   let requests = [
     {
       method: "GET",
@@ -670,7 +694,7 @@ proc wire(connection: Client, call: Call) -> Result[Record] {
   let sent = [
     {name: "User-Agent", value: "repomod-ghapi"},
     {name: "X-GitHub-Api-Version", value: "2022-11-28"},
-  ] + headers(connection.token)
+  ] + headers(connection)?
   let target = f"{connection.base}/{call.path}"
   if call.query == null {
     return Ok({method: "GET", url: target, headers: sent, timeout: 30s, max_body_bytes: 33554432, redirects: 3})

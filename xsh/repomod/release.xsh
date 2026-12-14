@@ -39,8 +39,7 @@ pure outcome(initial: Target, state: Str, detail: Str, branch: Str? = null, tag:
 }
 
 proc request(connection: github.Client, route: Str, query: Str?) -> Result[Response] {
-  var headers = [{name: "Accept", value: "application/vnd.github+json"}]
-  if connection.token != "" { headers = [@headers, {name: "Authorization", value: "Bearer " + connection.token}] }
+  var headers = [{name: "Accept", value: "application/vnd.github+json"}] + github.authorization(connection)?
   let address = connection.base + "/" + route
   if query == null {
     let response = net.request(

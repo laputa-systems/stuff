@@ -25,6 +25,7 @@ from urllib.parse import unquote
 
 import github_rest_fake
 import pytest
+from exposed_origin import exposed_origin
 from git_helpers import git, make_remote
 
 from repomod import cli, github, paths, substitutes
@@ -1214,3 +1215,40 @@ def test_launcher_runs_status_natively(status_world: StatusWorld, monkeypatch: p
         actual = run(launcher, env=status_world.environment("xsh", {"PATH": path}))
     assert expected.returncode == actual.returncode == 0, (expected.stderr, actual.stderr)
     assert (ageless(actual.stdout), actual.stderr) == (ageless(expected.stdout), expected.stderr)
+
+
+@pytest.mark.parametrize("command", [
+    ["status", "--repo", "tool"],
+    ["lint", "--rule", "repo-template", "--owner", "acme"],
+    ["release", "--dry-run", "--repo", "tool"],
+    ["sync", "--dry-run"],
+    ["deps", "why", "sample"],
+    ["pins", "refresh", "--only", "actions", "--check"],
+], ids=["status", "lint", "release", "sync", "deps-why", "pins-refresh"])
+def test_commands_never_send_a_token_over_exposed_http(
+    xsh: str, command: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    catalog = tmp_path / "catalog.toml"
+    write_tool_catalog(catalog, tmp_path)
+    (tmp_path / "policy").mkdir()
+    (tmp_path / "policy/actions.toml").write_text(
+        f'[actions."acme/action"]\nversion = "v1.0.0"\nchannel = "v1"\nsha = "{"a" * 40}"\n'
+    )
+    inventory = tmp_path / "fleet/dependencies/v1"
+    (inventory / "repos/acme").mkdir(parents=True)
+    (inventory / "index.json").write_text(json.dumps({"schema": 1, "repositories": {"acme/tool": {
+        "commit": "1", "inputs_fingerprint": "f", "state": "complete",
+    }}}))
+    (inventory / "repos/acme/tool.json").write_text(json.dumps({
+        "repository": "acme/tool", "tags": ["tool"], "inputs": [], "inputs_fingerprint": "f",
+        "components": [], "instances": [], "projects": [], "edges": [], "issues": [],
+    }))
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    arguments = [*command, "--catalog", str(catalog)]
+    if command[:2] == ["deps", "why"]:
+        arguments += ["--root", str(tmp_path)]
+    with exposed_origin(monkeypatch) as (origin, received):
+        actual = run([xsh, str(CLI), *arguments])
+    assert received == []
+    assert actual.returncode == 2, (actual.stdout, actual.stderr)
+    assert f"refusing to send a GitHub token to {origin}; the API URL must use https" in actual.stderr

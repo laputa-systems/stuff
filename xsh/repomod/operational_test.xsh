@@ -3,6 +3,7 @@
 use deps
 use fix
 use fleet.checkout
+use fleet.github
 use fleet.intent
 use lint
 use release
@@ -69,9 +70,9 @@ test release_requires_workflow_dispatch_and_a_sha_tag {
   assert ! release.dispatchable(r"push: release-$GITHUB_SHA")
 }
 
-test status_token_origins [error] {
+test github_token_origins [error] {
   for allowed in ["https://api.github.com", "http://127.0.0.1:8080", "http://[::1]:9/api", "http://localhost/api"] {
-    assert status.carries_token(allowed)
+    assert github.carries_token(allowed)
   }
 
   for refused in [
@@ -79,7 +80,15 @@ test status_token_origins [error] {
     "http://localhost:80@evil.example",
     "http://127.0.0.1.evil.example",
     "http://[::1]evil.example",
+    "http://localhost:evil.example",
   ] {
-    assert ! status.carries_token(refused)
+    assert ! github.carries_token(refused)
+  }
+
+  let secret = github.authorization(github.Client(base: "http://user:hunter2@127.0.0.1", token: "t"))
+  if let Err(problem) = secret {
+    assert ! ("hunter2" in problem.message)
+  } else {
+    assert false
   }
 }

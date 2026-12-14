@@ -18,6 +18,7 @@ from typing import Any, override
 
 import github_rest_fake
 import pytest
+from exposed_origin import exposed_origin
 
 from repomod import paths
 from repomod.catalog import atomic_write
@@ -580,3 +581,24 @@ def test_human_show_renders_brief_and_list(xsh: str) -> None:
     assert "Fleet brief · " in run.stdout
     assert "repositories (" in run.stdout
     assert "next offset: 1" in run.stdout
+
+
+@pytest.mark.parametrize("command", ["api", "brief", "show", "ready"])
+def test_commands_never_send_a_token_over_exposed_http(
+    xsh: str, command: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    catalog = tmp_path / "catalog.toml"
+    catalog.write_text(
+        'version = 4\n[workspace]\nroot = "/tmp"\npersonal_owner = "acme"\n[repos.acme]\ntool = ["tool"]\n'
+    )
+    request = None
+    arguments = [command, "--catalog", str(catalog)]
+    if command == "api":
+        request = {"schema": SCHEMA, "op": "snapshot", "views": ["repositories"], "freshness": "refresh"}
+    else:
+        arguments += ["--freshness", "refresh"]
+    with exposed_origin(monkeypatch) as (origin, received):
+        actual = run_xsh(xsh, arguments, request)
+    assert received == []
+    assert actual.returncode == 2, (actual.stdout, actual.stderr)
+    assert f"refusing to send a GitHub token to {origin}; the API URL must use https" in actual.stdout + actual.stderr
