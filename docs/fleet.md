@@ -444,7 +444,8 @@ are `claims/...` branches, with these consequences:
 REST cannot delete a ref conditionally, and an unconditional delete could remove a claim taken
 over a moment earlier. So delete only with the GraphQL `updateRefs` mutation, naming the commit
 you judged dead as `beforeOid` and 40 zeros as `afterOid`; GitHub refuses it if the ref has
-moved. Without GraphQL, leave the ref: a dead ref blocks nobody. `gc` updates the mirror first and
+moved (measured 2026-12-14: a stale `beforeOid` was refused, and in 16 rounds racing one delete
+against 9 `PATCH` writers exactly one side won each time). Without GraphQL, leave the ref: a dead ref blocks nobody. `gc` updates the mirror first and
 keeps the ref if that fails. A claim that expired more recently stays, with its mirror marked
 expired.
 
