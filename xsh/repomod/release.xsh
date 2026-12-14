@@ -4,7 +4,7 @@ use fleet.checkout
 use fleet.github
 use fleet.intent
 use fleet.views
-use lint
+use selection
 use sync_git
 
 const workflow_names = ["release.yml", "release.yaml", "prerelease.yml", "prerelease.yaml"]
@@ -163,11 +163,11 @@ proc plan(data: intent.Object, name: Str, remote: intent.Object, connection: git
 ## Run release preflight for explicitly selected repositories.
 export proc run_release(
   data: intent.Object,
-  filters: lint.Filters,
+  filters: selection.Filters,
   machine: Bool,
 ) [fs, net, process, env, error, io] -> Result[Int, Error] {
   fail "native release planning requires an explicit repository, owner, or tag" when filters.repos.is_empty() and filters.owners.is_empty() and filters.tags.is_empty()
-  let names = lint.select(views.inventory(data)?, filters)?
+  let names = selection.repositories(views.inventory(data)?, filters)?
   let connection = github.client()
   let remotes = github.metadata(names, connection)?
   var targets: List[Target] = []

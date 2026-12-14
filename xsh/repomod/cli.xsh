@@ -8,6 +8,7 @@ use lint
 use ownedpolicy
 use pins
 use release
+use selection
 use status
 use sync
 use tools
@@ -81,7 +82,7 @@ cli main deps why(
     },
   },
 } {
-  let filters = lint.Filters(repos: explicit, owners: [], tags:, rules: [], include_private:)
+  let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private:)
   let result = try { deps.run_why(root, api.load_catalog(catalog)?, filters, package, max_paths, machine)? }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
@@ -127,7 +128,7 @@ cli main fix(
   let result = try {
     fix.preflight(
       api.load_catalog(catalog)?,
-      lint.Filters(repos: repos + explicit, owners:, tags:, rules:, include_private: true),
+      selection.Filters(repos: repos + explicit, owners:, tags:, rules:, include_private: true),
     )?
   }
   if let Err(problem) = result {
@@ -166,7 +167,7 @@ cli main release(
     io.write_stderr("repomod: native release requires --dry-run; no workflow was dispatched\n")
     exit 2
   }
-  let filters = lint.Filters(repos: repos + explicit, owners:, tags:, rules: [], include_private: true)
+  let filters = selection.Filters(repos: repos + explicit, owners:, tags:, rules: [], include_private: true)
   let result = try { release.run_release(api.load_catalog(catalog)?, filters, machine)? }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
@@ -233,7 +234,7 @@ cli main lint(
     exit 2
   }
 
-  let filters = lint.Filters(repos: repos + explicit, owners:, tags:, rules:, include_private:)
+  let filters = selection.Filters(repos: repos + explicit, owners:, tags:, rules:, include_private:)
   let result = try { lint.run_lint(api.load_catalog(catalog)?, filters, machine, strict)? }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
