@@ -11,7 +11,10 @@ Laputa, crabc, Asterinas, Forge, the ZXSH second implementation in big-pile-of-z
 (staffed by a Claude session on m1-max), and the work that serves them, including
 Python to XSH ports across owned repositories. This coordinator owns XSH releases. It also
 owns the [CI independence](#campaign-ci-independence) campaign: it is outside the XSH
-universe but adds owned CI capacity. Manganese, bctl and Reactor are paused until a new owner instruction,
+universe but adds owned CI capacity. It also owns Chromium-build's
+[Kache campaign](https://github.com/laputa-systems/chromium-build/blob/master/docs/roadmap.md#campaign-kache-across-the-chromium-build)
+on m1-max (KC1, KC2, KC4, KC5 for macOS); KC3, the Linux GN integration, waits so
+Threadripper is not overloaded. Manganese, bctl and Reactor are paused until a new owner instruction,
 even though they dogfood Forge; `fleet/catalog.toml` records the pauses. Their
 parked branches stay as they are: Manganese `lane/download-cancel` (`2b76325a`)
 and `lane/webgl-validation` (`ff5db2b7`). Main is at `e2a0e37b`, which includes

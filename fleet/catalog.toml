@@ -271,6 +271,16 @@ next = "P2-IaC through iac's command boundary and P2-musl x86-64 Alpine runner; 
 assignment = "Stuff fleet coordinator (owner direction 2026-12-14)"
 reconciliation = { sources = [{ ref = "https://github.com/joshuarli/niceforge/blob/master/docs/roadmap.md", revision = "0783a272abe5c30f9638a34e7e307725c600fb6d" }] }
 
+[campaigns.chromium-kache]
+repositories = ["laputa-systems/chromium-build", "joshuarli/kache"]
+scope = "Kache as the qualified Chromium compiler cache on native macOS; Linux GN integration (KC3) held"
+objective = "Qualify owned Kache across the Chromium build with real build-time and disk benefits"
+disposition = "active"
+plan = "https://github.com/laputa-systems/chromium-build/blob/master/docs/roadmap.md#campaign-kache-across-the-chromium-build"
+next = "KC1 inventory, KC2 acquisition, KC4 macOS integration and KC5 macOS correctness on m1-max"
+assignment = "Stuff fleet coordinator (owner direction 2026-12-14)"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/chromium-build/blob/master/docs/roadmap.md", revision = "0c46d5d1fff1000f65d45acbc11ee38a42328d70" }] }
+
 [campaigns.stuff-cloud-preflight]
 repositories = ["laputa-systems/stuff"]
 scope = "Repeatable XSH Cloud preflight and pinned usr skill receipts"
