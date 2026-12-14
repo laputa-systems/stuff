@@ -84,7 +84,7 @@ export proc fast_forward(
 ) [fs, process, env, error] -> Result[Str, Error] {
   let target = f"refs/remotes/origin/{branch}"
   if ancestor(directory, start, target) {
-    let current = checkout.read(data, name, branch, 0)?
+    let current = checkout.read(data, name, branch, 0, limit: 120s)?
     let snapshot = git(
       directory,
       ["-c", "core.fsmonitor=false", "status", "--porcelain=v2", "--untracked-files=all", "--branch", "-z"],
@@ -229,7 +229,7 @@ export proc removal_blocker(
     return Ok(blocker)
   }
 
-  let observed = checkout.read(data, name, null, 0)?
+  let observed = checkout.read(data, name, null, 0, limit: 120s)?
   if ! observed.valid_origin or observed.row != current.row or observed.directory != directory or removal_state(
     directory,
   )? != before {

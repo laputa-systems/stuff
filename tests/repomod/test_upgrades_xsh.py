@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from repomod import cli, paths
+from repomod import cli, paths, xsh_runtime
 from repomod.catalog import load_catalog
 from repomod.dependencies.graph import load_inventory
 from repomod.upgrades import baseline, evidence
@@ -47,7 +47,7 @@ def test_installed_upgrades_dispatch(
     launcher = tmp_path / "xsh"
     launcher.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit 7\n')
     launcher.chmod(0o755)
-    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setattr(xsh_runtime, "executable", lambda: launcher)
     monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
     monkeypatch.setattr(sys, "argv", ["repomod", "upgrades", *command.split()])
     monkeypatch.setattr(cli, "_upgrades", lambda _: 42)
@@ -83,15 +83,15 @@ def test_installed_upgrades_with_toml_hold_dates(
     launcher = tmp_path / "xsh"
     launcher.write_text(f'#!/bin/sh\nprintf "%s" "$2" > "{marker}"\nexec "{xsh}" "$@"\n')
     launcher.chmod(0o755)
-    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
     entrypoint = (
-        "import sys; from pathlib import Path; from repomod import cli, paths; "
+        "import sys; from pathlib import Path; from repomod import cli, paths, xsh_runtime; "
+        "launcher = Path(sys.argv.pop(1)); xsh_runtime.executable = lambda: launcher; "
         "paths.CATALOG = Path(sys.argv.pop(1)); paths.INVENTORY = Path(sys.argv.pop(1)); "
         "raise SystemExit(cli.main())"
     )
     installed = subprocess.run(
-        [sys.executable, "-c", entrypoint, inputs.catalog.path, inputs.inventory.path,
+        [sys.executable, "-c", entrypoint, launcher, inputs.catalog.path, inputs.inventory.path,
          "upgrades", "validate", "--json", "--manifest", manifest], cwd=paths.ROOT,
         capture_output=True, text=True, timeout=60, check=False,
     )

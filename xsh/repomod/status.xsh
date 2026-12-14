@@ -13,7 +13,6 @@ const escape = "\u{1b}"
 const nanoseconds = 1000000000
 const visibility_ttl = 3600
 const release_stale_commits = 10
-const loopback_hosts = ["127.0.0.1", "[::1]", "localhost"]
 
 ## The status command's options. `checkout_override` needs one selected repository.
 export type Options = {
@@ -85,20 +84,6 @@ proc visibility(names: List[Str], remotes: intent.Object, offline: Bool, now: In
   Ok({private})
 }
 
-## Whether a bearer token may be sent to this API origin: HTTPS, or plain HTTP to a loopback
-## host. Userinfo and backslashes are refused because clients disagree about the host they name.
-export pure carries_token(base: Str) -> Bool {
-  return true when base.starts_with("https://")
-  return false unless base.starts_with("http://")
-  let authority = base["http://".count_chars()..].split("/")[0]
-  return false when "@" in authority or "\\" in authority
-
-  let host = if authority.starts_with("[") { authority.split("]")[0] + "]" } else { authority.split(":")[0] }
-  return false unless host.lower() in loopback_hosts
-  let port = authority[host.count_chars()..]
-  port == "" or port.starts_with(":")
-}
-
 ## Observe the selected repositories without fetching from Git remotes.
 export proc collect(
   data: intent.Object,
@@ -112,10 +97,10 @@ export proc collect(
   var remotes: intent.Object = {}
   if ! offline and ! selected.is_empty() {
     connection = github.client()
-    let base = connection.base
-    let refusal = f"cannot read the visibility of {selected[0]}: " + f"refusing to send a GitHub token to {base}; "
-      + "the API URL must use https"
-    fail refusal when connection.token != "" and ! carries_token(base)
+    if let Err(problem) = github.authorization(connection) {
+      fail f"cannot read the visibility of {selected[0]}: {problem.message}"
+    }
+
     remotes = github.metadata(selected, connection, hidden_is_inaccessible: true)?
   }
 

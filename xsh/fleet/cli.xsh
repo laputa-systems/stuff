@@ -6,6 +6,7 @@ use github
 use intent
 use views
 
+const json_token = rx"\x22(?:\\.|[^\\\x22])*\x22|[,:]|[^\x22,:]+"
 const help_text = """
   usage: fleet COMMAND [OPTIONS]
 
@@ -66,6 +67,14 @@ pure summary(brief: intent.Object, key: Str) -> Result[Str] {
   Ok(if entries.is_empty() { "none" } else { entries.join(", ") })
 }
 
+pure spaced(wire: Str) -> Str {
+  let parts = [
+    if found.text == "," or found.text == ":" { found.text + " " } else { found.text }
+    for found in json_token.find(wire)
+  ]
+  parts.join("")
+}
+
 proc render(body: intent.Object, names: List[Str]) [error, io] {
   if intent.field(body, "op") is "validate" {
     let revision = intent.field(body, "intent_revision").require(Str)?
@@ -112,7 +121,7 @@ proc render(body: intent.Object, names: List[Str]) [error, io] {
 
       print f"{name} ({total}):"
       for row in intent.field(result, "items").require(List[Any])? {
-        let wire = codec.encode("json", row)?
+        let wire = spaced(codec.encode("json", row)?)
         print f"  {wire}"
       }
 
