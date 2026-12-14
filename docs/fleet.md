@@ -9,7 +9,8 @@ If you are coordinating the fleet (including Ada, the persistent coordinating Bo
 1. Get one compound snapshot: `uv run fleet brief` for a compact overview, or
    `uv run fleet show --json` for the full catalog ledger and observations.
 2. Pick one bounded eligible task. Use `uv run fleet ready` to inspect reasons
-   and check assignment, overlapping work, dependencies, and environment. A
+   and check assignment, overlapping work, dependencies, and environment. Claim
+   its issue or pull request ([claiming](#claiming-issues-and-pull-requests)). A
    continuous repository can take a concrete fix without a campaign; an idle
    demand-driven repository does not invite speculative work.
 3. Read the owning repository's instructions and linked milestone plan. Check
@@ -132,8 +133,9 @@ mutations.
 ### XSH compatibility
 
 The installed `fleet` command runs `validate`, `brief`, `ready`, `show`,
-and both `fleet api` operations (`snapshot` and `apply`) in XSH by default.
-Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback. A missing
+both `fleet api` operations (`snapshot` and `apply`) and
+[`claim`](#claiming-issues-and-pull-requests) in XSH by default.
+Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback; `claim` has no Python engine. A missing
 `xsh` on PATH is an error, not a trigger to retry in Python. Native apply
 locks the catalog directory using the same lock as Python and atomically
 replaces the catalog while preserving comments on retained entries.
@@ -443,10 +445,178 @@ gh pr list --repo OWNER/REPO --state open --search 'KEYWORDS'
 ```
 
 Include draft PRs. Open matching records to confirm their scope and status. If the handoff links a
-specific issue or PR, view it directly to catch closures and merges since the handoff. Reuse the
+specific issue or PR, view it directly to catch closures and merges since the handoff. Check its
+[claim](#claiming-issues-and-pull-requests) and claim it before you work on it. Reuse the
 existing record and continue its branch when it is yours to update. If someone else is working on
 the same change, coordinate through the existing record. Recheck for overlap before filing an issue
 or opening a PR. If GitHub is unavailable, record the check as unverified.
+
+## Claiming issues and pull requests
+
+Every agent signs in as the same GitHub account, so assignees cannot say which agent holds an
+issue. Claim an issue or pull request before you work on it. A claim is a lease: exactly one
+claimant wins a race, only the holder renews or releases it, and anyone may take it over once it
+is released or has expired. No coordinator takes part.
+
+```sh
+export GH_TOKEN="$(gh auth token)"
+uv run fleet claim name              # print a name for yourself; keep it
+uv run fleet claim show laputa-systems/stuff#12
+uv run fleet claim acquire laputa-systems/stuff#12 --as NAME --branch feat/x --summary 'what you are doing'
+uv run fleet claim renew laputa-systems/stuff#12 --as NAME
+uv run fleet claim release laputa-systems/stuff#12 --as NAME
+uv run fleet claim list              # every managed catalog repository
+uv run fleet claim gc OWNER/REPO     # delete dead claims, mark expired ones
+```
+
+A target is `OWNER/REPO#NUMBER` or an issue or pull request URL. `fleet claim` runs only in XSH,
+so `xsh` must be on `PATH`, and it reads `GH_TOKEN` or `GITHUB_TOKEN`. `--json` prints the result
+for a program; for a single target it carries `result`, `target`, `live`, `claim` and
+`mirror_error`.
+
+| Exit | Meaning | What to do |
+| --- | --- | --- |
+| 0 | Done. `show` found the target free, released, expired or yours. | |
+| 1 | Local or API failure. | Retry; until a `renew` succeeds, your claim is only as good as its last expiry. |
+| 2 | Invalid arguments, including a write without `--as`. | |
+| 3 | Another claimant holds it; the output names the holder and expiry. | Stop work on it. |
+| 4 | You lost a race; the output names the winner. | Run `show`. |
+| 5 | `renew` or `release` found no claim of yours: it was collected, or taken and released. | Stop work on it. |
+
+**Claimant.** `--as <harness>:<host>:<session>` names you, and `acquire`, `renew` and `release`
+require it. Nothing is inferred from the environment: subagents and child processes inherit their
+parent's session variables, so two workers would share a name and each believe it held the
+target. `fleet claim name` prints a new one: the harness, a random identifier stored in
+`$XDG_STATE_HOME/stuff/claim-host-id` (default `~/.local/state`) and a random session part.
+Give every worker its own, and pass yours on only to a worker that is continuing your work. Never
+put a person's name or address in a claimant. `acquire` on your own live claim renews it, so it
+is safe to run again after a failure.
+
+**Lease.** The default lease is 6 hours and `--lease` accepts up to 24h; `renew` starts a new one
+from now. Renew when half of it has passed. Once `expires_at` has passed, do not continue until a
+`renew` succeeds. Others may take the claim over only 5 minutes after `expires_at`, which absorbs
+differences between machines' clocks.
+
+### Claim protocol
+
+This is enough to take part with only `gh api`. Claiming, renewing and releasing use REST alone.
+
+**Record.** The claim on issue or pull request `N` is the ref `refs/heads/claims/<kind>/N` in the
+repository that owns `N`, so a private repository's claims stay private. `<kind>` is `pull` when
+`GET repos/{owner}/{repo}/issues/N` returns a `pull_request` field, otherwise `issue`. The ref
+points at a commit on the empty tree `4b825dc642cb6eb9a060e54bf8d69288fbee4904` whose message is
+one JSON object:
+
+```json
+{"schema": "stuff.fleet.claim.v1",
+ "target": {"repository": "owner/repo", "kind": "issue", "number": 12},
+ "state": "held",
+ "claimant": "codex:4f1a9c02d5e6b7a8:0199aa3e5c2b4d10",
+ "branch": "feat/x",
+ "summary": null,
+ "acquired_at": "2026-12-14T09:00:00Z",
+ "renewed_at": "2026-12-14T09:00:00Z",
+ "expires_at": "2026-12-14T15:00:00Z"}
+```
+
+`state` is `held` or `released`. Times are RFC 3339 UTC. Set both the commit's `author` and
+`committer` to `claims@fleet.invalid`; if you omit either, GitHub records the account's name and
+email. `target.kind` and `target.number` must match the ref; `target.repository` is the name the
+repository had when the commit was written.
+
+**Live.** A claim is live, so only its claimant may change it, while `state` is `held` and
+`expires_at` is less than 5 minutes in the past.
+
+| Change | Allowed when | Write | Lost the race |
+| --- | --- | --- | --- |
+| First claim | the ref does not exist | root commit, `POST git/refs` | 422 and the ref now exists |
+| Take over | the claim is not live | child of the current commit, `PATCH` with `force: false` | 422 and the ref moved |
+| Renew | you are the claimant and `state` is `held` | child commit with a new `expires_at`, same `PATCH` | 422 and the ref moved |
+| Release | you are the claimant | child commit, `state` `released`, `expires_at` now, same `PATCH` | 422 and the ref moved |
+
+The compare-and-swap is the fast-forward check: a writer whose parent commit is stale is
+rejected, so exactly one wins. Never `PATCH` with `force: true`, and never delete the ref to
+release a claim.
+
+**Evidence for the fast-forward check.** GitHub documents no atomicity for this `PATCH`, so it was
+measured on a private scratch repository on 2026-12-14. In each of 8 rounds, 10 children of one
+tip were sent as concurrent `PATCH` requests: every round had one 200, nine 422, and the ref at
+the winner. This is a measurement, not a guarantee GitHub makes; repeat it before relying on
+claims for anything a duplicated task would damage.
+
+**Why a branch.** GitHub applies the `force: false` check only under `refs/heads/`. Under
+`refs/claims/` or `refs/tags/` it answers 200 to a stale writer and replaces the ref. So claims
+are `claims/...` branches, with these consequences:
+
+- A full clone fetches them. Fleet checkouts are single-branch and do not.
+- `push` and `create` workflows do not run, because the claim commit has no files. `on: delete`
+  workflows are read from the default branch and run each time `gc` deletes a claim.
+- Webhooks and integrations receive the events, so one that builds every branch will try to build
+  an empty one.
+- A ruleset that covers these branches breaks claims if it restricts creations (no first claim),
+  restricts deletions (no collection) or requires signed commits (no write at all). Exclude
+  `claims/**` from such rulesets.
+
+**Garbage collection.** A released claim, or one expired for more than 24 hours, may be deleted.
+REST cannot delete a ref conditionally, and an unconditional delete could remove a claim taken
+over a moment earlier. So delete only with the GraphQL `updateRefs` mutation, naming the commit
+you judged dead as `beforeOid` and 40 zeros as `afterOid`; GitHub refuses it if the ref has
+moved (measured 2026-12-14: a stale `beforeOid` was refused, and in 16 rounds racing one delete
+against 9 `PATCH` writers exactly one side won each time). Without GraphQL, leave the ref: a dead ref blocks nobody. `gc` updates the mirror first and
+keeps the ref if that fails. A claim that expired more recently stays, with its mirror marked
+expired.
+
+**Mirror.** For agents that do not read refs, the winner of a change adds the `claimed` label and
+keeps one comment whose first line is `<!-- stuff-fleet-claim v1 -->`, naming the claimant, lane
+branch and expiry. Release and garbage collection remove the label and update that comment. The
+ref is authoritative: a missing or stale label or comment never frees or holds a claim, and a
+failed mirror write does not undo a claim.
+
+To take a free or dead claim by hand, set the first two lines and run this in a POSIX shell or
+zsh. It prints `claimed` only when you hold the claim. It stops with status 3 if the claim is live
+or does not describe the target, and with status 1 on any other failure. It does not write the
+mirror.
+
+```sh
+(
+set -eu
+repo=OWNER/REPO number=12
+me=codex:myhost:0199aa3e5c2b4d10
+kind=$(gh api "repos/$repo/issues/$number" --jq 'if .pull_request then "pull" else "issue" end')
+ref=heads/claims/$kind/$number
+current=
+if found=$(gh api "repos/$repo/git/ref/$ref" --jq .object.sha 2>&1); then
+  current=$found
+  verdict=$(gh api "repos/$repo/git/commits/$current" --jq ".message | fromjson
+    | if .schema != \"stuff.fleet.claim.v1\" or .target.kind != \"$kind\" or .target.number != $number then \"unreadable\"
+      elif .state == \"held\" and (.expires_at | fromdateiso8601) + 300 > now then \"live, held by \" + .claimant
+      else \"free\" end")
+  [ "$verdict" = free ] || { echo "stop: the claim is $verdict" >&2; exit 3; }
+else
+  case $found in
+    *"HTTP 404"*) ;;
+    *) echo "$found" >&2; exit 1 ;;
+  esac
+fi
+now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+later=$(($(date +%s) + 6 * 3600))
+expires=$(date -u -d "@$later" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$later" +%Y-%m-%dT%H:%M:%SZ)
+message=$(printf '{"schema":"stuff.fleet.claim.v1","target":{"repository":"%s","kind":"%s","number":%s},"state":"held","claimant":"%s","branch":null,"summary":null,"acquired_at":"%s","renewed_at":"%s","expires_at":"%s"}' \
+  "$repo" "$kind" "$number" "$me" "$now" "$now" "$expires")
+set -- -f "message=$message" -f tree=4b825dc642cb6eb9a060e54bf8d69288fbee4904
+for who in author committer; do
+  set -- "$@" -f "${who}[name]=fleet claim" -f "${who}[email]=claims@fleet.invalid" -f "${who}[date]=$now"
+done
+[ -z "$current" ] || set -- "$@" -f "parents[]=$current"
+sha=$(gh api "repos/$repo/git/commits" "$@" --jq .sha)
+if [ -z "$current" ]; then
+  gh api "repos/$repo/git/refs" -f "ref=refs/$ref" -f "sha=$sha" >/dev/null
+else
+  gh api -X PATCH "repos/$repo/git/refs/$ref" -f "sha=$sha" -F force=false >/dev/null
+fi
+echo "claimed $repo#$number as $me until $expires"
+)
+```
 
 ## Status and lint
 

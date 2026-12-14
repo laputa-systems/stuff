@@ -629,3 +629,15 @@ def test_commands_never_send_a_token_over_exposed_http(
     assert received == []
     assert actual.returncode == 2, (actual.stdout, actual.stderr)
     assert f"refusing to send a GitHub token to {origin}; the API URL must use https" in actual.stdout + actual.stderr
+
+
+@pytest.mark.parametrize("operation", ["show", "acquire"])
+def test_claim_never_sends_a_token_over_exposed_http(
+    xsh: str, operation: str, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    arguments = ["claim", operation, "acme/tool#1", "--as", "test:host:session"]
+    with exposed_origin(monkeypatch) as (origin, received):
+        actual = run_xsh(xsh, arguments)
+    assert received == []
+    assert actual.returncode != 0, (actual.stdout, actual.stderr)
+    assert f"refusing to send a GitHub token to {origin}; the API URL must use https" in actual.stdout + actual.stderr

@@ -14,6 +14,11 @@ state or lint results. Version 4 adds separate archival records, repository stan
 and linked campaigns. `fleet` computes views over this intent and independent observations;
 see the [fleet interface](fleet.md#fleet-v1-json-interface).
 
+Who is working on an issue or pull request is not catalog intent. It lives in a claim ref in the
+repository that owns the item, so it changes without a catalog commit, stays as private as that
+repository, and is arbitrated by GitHub's fast-forward check instead of a lock or a coordinator.
+`xsh/fleet/claims.xsh` owns it; see the [claim protocol](fleet.md#claiming-issues-and-pull-requests).
+
 An empty tag array in `[repos."owner"]` marks a pending repository. Adding at least one primary
 tag makes it managed. The `IGNORE` tag excludes a repository from management and discovery.
 
