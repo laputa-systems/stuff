@@ -156,6 +156,24 @@ def test_real_catalog(xsh: str, command: str, capsys: pytest.CaptureFixture[str]
         assert_snapshot(actual, expected)
 
 
+def stable_text(output: str) -> str:
+    output = re.sub(r"\d{4}-\d\d-\d\dT[\d:.]+(Z|\+00:00)", "TIME", output)
+    output = re.sub(r'"observations": ?\[[^]]*\]', '"observations": []', output)
+    output = re.sub(r'"snapshot_id": ?"sha256:[0-9a-f]+"', '"snapshot_id": "ID"', output)
+    output = re.sub(r'age_seconds": \d+', 'age_seconds": 0', output)
+    return re.sub(r"cached \d+[smhd] ", "cached AGE ", output)
+
+
+@pytest.mark.parametrize("command", ["validate", "brief", "ready", "show"])
+def test_real_catalog_text(xsh: str, command: str, capsys: pytest.CaptureFixture[str]) -> None:
+    flags = [] if command == "validate" else ["--freshness", "offline"]
+    assert main([command, *flags]) == 0
+    expected = capsys.readouterr().out
+    run = run_xsh(xsh, [command, *flags])
+    assert run.returncode == 0, run.stderr
+    assert stable_text(run.stdout) == stable_text(expected)
+
+
 @pytest.mark.parametrize("freshness", ["offline", "cached"])
 def test_cached_fleet_metadata(xsh: str, freshness: str, tmp_path: Path) -> None:
     catalog = tmp_path / "catalog.toml"
