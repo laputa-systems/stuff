@@ -12,7 +12,7 @@ if args.len() == 0 {
 }
 let xsh = args[0]
 let script = f"{root}/fleet/tasks.xsh"
-let launcher = f"{here}/buildlib-xsh"
+let launcher = f"{root}/fleet/buildlib-tasks"
 let scratch = fp"{root}/.work/tasks-parity"
 let bin = fp"{scratch}/bin"
 let call_log = fp"{scratch}/calls.log"
@@ -103,7 +103,7 @@ proc make_run(arguments: List[Str], extra: Map[Str]) [fs, process, env, error] -
 }
 
 proc runner_run(arguments: List[Str], extra: Map[Str]) [fs, process, env, error] -> Result[Run] {
-  capture([xsh, script, "--"].extend(arguments), root, extra)
+  capture([launcher, script].extend(arguments), root, extra)
 }
 
 proc clear_log() [fs, error] -> Result[Unit] {
@@ -412,7 +412,7 @@ if clippy_fail_diff {
 let offline_env: Map[Str] = {}
 let fake_proxy = offline_env.set("HTTPS_PROXY", "http://127.0.0.1:9").set("HTTP_PROXY", "http://127.0.0.1:9").set("ALL_PROXY", "http://127.0.0.1:9")
 clear_log()?
-let warm_offline = capture(["sh", launcher, "plan", "repomod-lint", "--json"], root, fake_proxy)?
+let warm_offline = capture([launcher, script, "plan", "repomod-lint", "--json"], root, fake_proxy)?
 let offline_ok = passed(warm_offline.code == 0, "warm direct runner works offline",
   f"code={warm_offline.code} stderr={warm_offline.stderr}")
 if offline_ok {
@@ -485,11 +485,11 @@ let sig_ready = fp"{scratch}/signals.ready"
 clear_log()?
 let old_int = signal_case("make", ["make", "repomod-lint"], "INT", sig_ready, "ruff")?
 clear_log()?
-let new_int = signal_case(xsh, [xsh, script, "--", "run", "repomod-lint"], "INT", sig_ready, "ruff")?
+let new_int = signal_case(launcher, [launcher, script, "run", "repomod-lint"], "INT", sig_ready, "ruff")?
 clear_log()?
 let old_term = signal_case("make", ["make", "repomod-lint"], "TERM", sig_ready, "ruff")?
 clear_log()?
-let new_term = signal_case(xsh, [xsh, script, "--", "run", "repomod-lint"], "TERM", sig_ready, "ruff")?
+let new_term = signal_case(launcher, [launcher, script, "run", "repomod-lint"], "TERM", sig_ready, "ruff")?
 let signals_ok = passed(old_int == 130 and new_int == 130 and old_term == 143 and new_term == 143,
   "SIGINT/SIGTERM statuses agree",
   f"INT old={old_int} new={new_int}; TERM old={old_term} new={new_term}")
@@ -500,9 +500,9 @@ if signals_ok {
 var timing_rows: List[Str] = []
 if !skip_timing {
   let real_old_repomod = timed_plain(["make", "repomod-lint"])?
-  let real_new_repomod = timed_plain(["sh", launcher, "run", "repomod-lint"])?
+  let real_new_repomod = timed_plain([launcher, script, "run", "repomod-lint"])?
   let real_old_lint = timed_plain(["make", "lint"])?
-  let real_new_lint = timed_plain(["sh", launcher, "run", "lint"])?
+  let real_new_lint = timed_plain([launcher, script, "run", "lint"])?
   let real_ok = passed(real_old_repomod.code == 0 and real_new_repomod.code == 0 and
     real_old_lint.code == 0 and real_new_lint.code == 0,
     "real make and direct runner lint runs exit 0",
@@ -517,9 +517,9 @@ if !skip_timing {
   var new_lint_samples: List[Int] = []
   for i in range(3) {
     old_repomod_samples += [timed_plain(["make", "repomod-lint"])?.ms]
-    new_repomod_samples += [timed_plain(["sh", launcher, "run", "repomod-lint"])?.ms]
+    new_repomod_samples += [timed_plain([launcher, script, "run", "repomod-lint"])?.ms]
     old_lint_samples += [timed_plain(["make", "lint"])?.ms]
-    new_lint_samples += [timed_plain(["sh", launcher, "run", "lint"])?.ms]
+    new_lint_samples += [timed_plain([launcher, script, "run", "lint"])?.ms]
   }
   timing_rows += [f"| `repomod-lint` | {show_samples(old_repomod_samples)} | {median3(old_repomod_samples)} | {show_samples(new_repomod_samples)} | {median3(new_repomod_samples)} |"]
   timing_rows += [f"| `lint` | {show_samples(old_lint_samples)} | {median3(old_lint_samples)} | {show_samples(new_lint_samples)} | {median3(new_lint_samples)} |"]

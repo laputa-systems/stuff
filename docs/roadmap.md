@@ -1168,30 +1168,32 @@ over `check_graph.xsh`, with `lint` and guarded `clean` as the pilots. Its PR ca
 inventory and Make parity table. TASK1 merged as [Buildlib #109](https://github.com/laputa-systems/buildlib/pull/109)
 (`48dfb74c`, published as pre-release `release-48dfb74c…`).
 
-**TASK2 result (2026-12-14), parked as evidence in draft [Stuff #365](https://github.com/laputa-systems/stuff/pull/365)**
+**TASK2 result (2026-12-14), in [Stuff #365](https://github.com/laputa-systems/stuff/pull/365)**
 (branch `feat/task-runner-stuff-pilot`, head `13069e13`). Stuff's `lint` closure as a task catalog
 matches old Make on selected steps, order, success, Ctrl-C/SIGTERM, `-n`, `-j`, multi-goal and
 overrides (18 checks, macOS arm64 only), but differs on recipe echo, failure status (Make
-normalizes to 2) and continuing independent steps after a failure, and is slower warm
-(`repomod-lint` 228 ms vs 342 ms median of 3). Decision: no Make shim; old recipes stay. Not
-merged because Buildlib ships no consumer entry: the PR's hand-written launcher re-implements
-archive download and verification and needs Python to unzip. **Next (TASK2b, Buildlib):** ship a
-consumer entry that runs a repository's own catalog against pinned Buildlib modules and the
-pinned XSH runtime without Python, then reduce Stuff's pilot to its catalog plus that pin.
+normalizes to 2) and continuing independent steps after a failure, and is slower warm.
+Decision: no Make shim; old recipes stay. The pilot's first pass used a hand-written launcher
+that re-implemented archive download and verification and needed Python to unzip, so it was
+not merged. **TASK2b (Buildlib):** [Buildlib #110](https://github.com/laputa-systems/buildlib/pull/110)
+merged as `936cf2c0`, published as pre-release `release-936cf2c0…`, shipping the
+`bootstrap/buildlib-tasks` consumer entry and release-note runtime, archive and module lock rows.
 
 **TASK2, Stuff lint task pilot (2026-12-14, branch `feat/task-runner-stuff-pilot`):** Stuff's
 `fleet/tasks.xsh` declares `clippy`, `repomod-lint` (`ruff` then `ty`), `ts-lint` (`install`
 then `run lint`) and the `lint` closure, with shared `cargo-target`, `uv-environment` and
-`worker-dependencies` resources. `tests/tasks/buildlib-xsh` verifies and runs the published immutable
-Buildlib `release-48dfb74caf32a0703128f6e26416df064c8bd805` module archive
-(`buildlib-xsh.zip`, 218432 bytes, SHA-256 `0ffdbf57…`) through Stuff's pinned XSH runtime;
-`tests/tasks/buildlib-xsh.lock` carries the archive and module digests. `tests/tasks/parity`
-proves the old Make targets and direct runner agree on selected steps, within-target order,
-tool output, success, injected failure, SIGINT/SIGTERM (130/143), `make -n`, `make -j`,
-`make repomod-lint ts-lint`, variable overrides and warm offline runs; `make repomod-lint`
-exits 0. Warm medians on this Mac: `repomod-lint` 228 ms old versus 342 ms new; `lint` 826 ms
-old versus 988 ms new (three runs each after warm-up; the launcher's pinned-asset verification
-is most of the delta). **Decision: no Make shim.** Old Make recipes stay because the proof
+`worker-dependencies` resources. The pilot now consumes the Buildlib entry: `fleet/buildlib-tasks`
+is vendored verbatim from Buildlib `936cf2c0` and `fleet/buildlib-tasks.lock` carries the
+release's pinned XSH runtime, archive and module rows. Running `fleet/buildlib-tasks
+fleet/tasks.xsh` with `tasks --json`, `plan lint --json`, `run repomod-lint` or `run lint`
+verifies and acquires the pinned runtime and module archive into
+`${XDG_CACHE_HOME:-$HOME/.cache}/buildlib-xsh` without Python; warm runs verify the cache and
+work offline. `tests/tasks/parity` proves the old Make targets and the entry agree on selected
+steps, within-target order, tool output, success,
+injected failure, SIGINT/SIGTERM (130/143), `make -n`, `make -j`, `make repomod-lint ts-lint`,
+variable overrides and warm offline runs; `make repomod-lint` exits 0. Warm medians on this
+Mac: `repomod-lint` 264 ms old versus 351 ms new; `lint` 863 ms old versus 992 ms new (three
+runs each after warm-up). **Decision: no Make shim.** Old Make recipes stay because the proof
 shows output/status differences (Make echoes only non-`@` recipes and normalizes failures to
 2; the runner echoes every command, returns the failing step status and keeps running
 independent steps after a serial Make failure), and first-use module acquisition breaks

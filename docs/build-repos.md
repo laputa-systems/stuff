@@ -62,10 +62,13 @@ an interpreter download.
 
 Buildlib also releases its standalone XSH modules as `buildlib-xsh.zip` with `SHA256SUMS` and the
 consumer lock rows on the immutable `release-<sha>` pre-release. A consumer that runs the XSH task
-runner pins that archive URL, byte count, SHA-256 and module digests in a lock file, verifies and
-extracts it under `.work/`, and runs the entry script through the repository's pinned XSH runtime;
-it never vendors the modules. Stuff keeps that lock in `tests/tasks/buildlib-xsh.lock` and its
-entry point in `tests/tasks/buildlib-xsh`.
+runner copies Buildlib's `bootstrap/buildlib-tasks` entry verbatim and pins the release's XSH
+runtime, archive URL, byte count, SHA-256 and module digests in a lock file beside it. The entry
+verifies the runtime and archive, extracts the modules with the pinned runtime without Python,
+verifies every module digest, and publishes them under `${XDG_CACHE_HOME:-$HOME/.cache}/buildlib-xsh`
+(or `$RUNNER_TEMP/buildlib-xsh`); warm runs verify the cache and need no network. It never vendors
+the modules. Stuff keeps the entry in `fleet/buildlib-tasks` and the lock in
+`fleet/buildlib-tasks.lock`.
 
 ### Owned toolchain inputs
 
