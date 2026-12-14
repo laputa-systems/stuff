@@ -189,7 +189,7 @@ export type SourceReview = {rows: List[intent.Object], errors: Map[Str, Str], dr
 export proc source_review(
   campaigns: Map[Str, intent.Object],
   offline: Bool,
-) [net, env, error] -> Result[SourceReview, Error] {
+) [net, process, env, error] -> Result[SourceReview, Error] {
   let message = if offline { "source revision not checked offline" } else { "reviewed source revision unavailable" }
   var sources: Map[Str, Reference] = {}
   var by_campaign: Map[Str, List[Str]] = {}

@@ -1,17 +1,27 @@
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
+import pty
+import re
+import select
 import shutil
+import struct
 import subprocess
 import sys
+import tempfile
+import termios
+import time
 from collections.abc import Generator
 from contextlib import contextmanager
+from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from typing import cast, override
+from typing import Any, cast, override
+from urllib.parse import unquote
 
 import github_rest_fake
 import pytest
@@ -59,9 +69,10 @@ def run_oracle(catalog: Path, args: list[str]) -> subprocess.CompletedProcess[st
 
 @pytest.mark.parametrize(("command", "native"), [
     ("status --offline --json --repo acme/tool", True),
-    ("status --json", False),
-    ("status --offline", False),
-    ("status --offline --json --checkout /tmp --repo acme/tool", False),
+    ("status --json", True),
+    ("status", True),
+    ("status --offline", True),
+    ("status --offline --json --checkout /tmp --repo acme/tool", True),
     ("tools substitute ninja-build", True),
     ("tools which ninja --json", True),
     ("tools which ninja", True),
@@ -684,3 +695,522 @@ def test_python_pins(
     assert actual.returncode == expected_code, actual.stderr
     assert (actual.stdout, actual.stderr) == (expected.out, expected.err)
     assert target.read_text() == expected_source
+
+
+STATUS_ORACLE = (
+    "import sys; from pathlib import Path; from repomod import paths, cli\n"
+    "paths.CATALOG = Path(sys.argv.pop(1))\n"
+    "raise SystemExit(cli.main(sys.argv[1:]))"
+)
+STATUS_NAMES = ("app", "broken", "lib", "secret", "tool", "upstreamed", "widget", "wild")
+STATUS_SHAS = {name: f"{index + 1:x}" * 40 for index, name in enumerate(STATUS_NAMES)}
+PARENT_SHA = "f" * 40
+RELEASE_SHA = "e" * 40
+STATUS_CACHE_FILES = ("ci.json", "releases-v2.json", "upstream.json", "visibility.json")
+
+
+def check_run(
+    name: str, conclusion: str | None, *, status: str = "COMPLETED", suite: int = 10, run: int | None = 100,
+    attempt: int = 1, workflow: str = "ci", app: str = "GitHub Actions", completed: str | None = "2026-10-20T12:01:00Z",
+) -> dict[str, object]:
+    workflow_run = None if run is None else {
+        "databaseId": run, "runNumber": 1, "runAttempt": attempt, "workflow": {"name": workflow},
+    }
+    return {
+        "__typename": "CheckRun", "databaseId": 1, "name": name, "status": status, "conclusion": conclusion,
+        "startedAt": "2026-10-20T12:00:00Z", "completedAt": completed,
+        "detailsUrl": f"https://github.invalid/checks/{name}",
+        "checkSuite": {"databaseId": suite, "app": {"databaseId": 15368, "slug": "a", "name": app},
+                       "workflowRun": workflow_run},
+    }
+
+
+def status_context(context: str, state: str, creator: str | None, updated: str) -> dict[str, object]:
+    return {
+        "__typename": "StatusContext", "context": context, "state": state, "targetUrl": None,
+        "createdAt": "2026-10-21T12:00:00Z", "updatedAt": updated,
+        "creator": None if creator is None else {"__typename": "Bot", "login": creator},
+    }
+
+
+def workflow_run(identity: int, name: str, conclusion: str | None, **fields: object) -> dict[str, object]:
+    value: dict[str, object] = {
+        "id": identity, "name": name, "workflow_id": identity, "path": f".github/workflows/{name.lower()}.yml",
+        "run_number": 1, "run_attempt": 1, "event": "push", "status": "completed", "conclusion": conclusion,
+        "head_sha": "a" * 40, "head_branch": "main", "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:01:00Z", "run_started_at": "2026-01-01T00:00:00Z",
+        "html_url": f"https://github.invalid/runs/{identity}", "url": f"https://api.github.invalid/runs/{identity}",
+        "pull_requests": [],
+    }
+    value.update(fields)
+    return value
+
+
+def release(tag: str, target: str, *, draft: bool = False, prerelease: bool = False) -> dict[str, object]:
+    return {
+        "tag_name": tag, "target_commitish": target, "html_url": f"https://github.invalid/releases/{tag}",
+        "published_at": "2026-01-01T00:00:00Z", "draft": draft, "prerelease": prerelease,
+    }
+
+
+def pull(number: int, mergeable: str) -> dict[str, object]:
+    return {
+        "number": number, "url": f"https://github.invalid/pull/{number}", "mergeable": mergeable,
+        "mergeStateStatus": "DIRTY" if mergeable == "CONFLICTING" else "CLEAN", "title": "t", "isDraft": False,
+    }
+
+
+@dataclass
+class StatusGitHub:
+    """GitHub as `status` reads it. Repositories absent from `repositories` are answered with null."""
+
+    repositories: dict[str, dict[str, Any]] = field(default_factory=dict)
+    failures: dict[str, list[tuple[int, object]]] = field(default_factory=dict)
+    calls: list[str] = field(default_factory=list)
+
+    def node(self, name: str) -> dict[str, object] | None:
+        repository = self.repositories.get(name)
+        if repository is None:
+            return None
+        parent = repository.get("parent")
+        return {
+            "isArchived": False,
+            "isPrivate": repository.get("private", False),
+            "defaultBranchRef": {
+                "name": "main",
+                "target": {"oid": STATUS_SHAS[name.split("/")[1]], "committedDate": "2026-01-01T00:00:00Z"},
+            },
+            "parent": None if parent is None else {
+                "nameWithOwner": parent,
+                "defaultBranchRef": {"name": "release/1.x", "target": {"oid": PARENT_SHA}},
+            },
+        }
+
+    def graphql(self, query: str) -> dict[str, object]:
+        data: dict[str, object] = {}
+        errors: list[dict[str, object]] = []
+        pattern = r'(r\d+): repository\(owner: ("[^"]+"|\$\w+), name: ("[^"]+"|\$\w+)\)'
+        found = list(re.finditer(pattern, query))
+        for index, match in enumerate(found):
+            alias, owner, name = match.group(1), json.loads(match.group(2)), json.loads(match.group(3))
+            full = f"{owner}/{name}"
+            selection = query[match.end():found[index + 1].start() if index + 1 < len(found) else len(query)]
+            if "pullRequests" in selection:
+                pulls = self.repositories.get(full, {}).get("pulls", [])
+                data[alias] = {"pullRequests": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": pulls}}
+            elif "statusCheckRollup" in selection:
+                after = re.search(r"after: (null|\"[^\"]*\"|\$\w+)", selection)
+                assert after is not None
+                pages = self.repositories[full].get("checks")
+                if pages is None:
+                    data[alias] = {"object": {"statusCheckRollup": None}}
+                    continue
+                if isinstance(pages, str):
+                    data[alias] = {"object": {"statusCheckRollup": None}}
+                    errors.append({"message": pages, "path": [alias, "object"]})
+                    continue
+                number = 0 if after.group(1) == "null" else int(json.loads(after.group(1)))
+                more = number + 1 < len(pages)
+                data[alias] = {"object": {"statusCheckRollup": {"contexts": {
+                    "totalCount": len(pages[number]),
+                    "pageInfo": {"hasNextPage": more, "endCursor": str(number + 1) if more else None},
+                    "nodes": pages[number],
+                }}}}
+            else:
+                data[alias] = self.node(full)
+                if data[alias] is None:
+                    errors.append({"message": f"Could not resolve to a Repository with the name '{full}'.",
+                                   "path": [alias]})
+        return {"data": data, "errors": errors} if errors else {"data": data}
+
+    def rest(self, path: str) -> tuple[int, object]:
+        if self.failures.get(path, []):
+            return self.failures[path].pop(0)
+        compare = re.fullmatch(r"repos/([^/]+/[^/]+)/compare/(.+)\.\.\.(.+)", path)
+        if compare:
+            repository = self.repositories.get(compare.group(1), {})
+            key = f"{unquote(compare.group(2))}...{unquote(compare.group(3))}"
+            if key not in repository.get("compare", {}):
+                return 404, {"message": "No common ancestor"}
+            status, ahead, behind = repository["compare"][key]
+            return 200, {"status": status, "ahead_by": ahead, "behind_by": behind, "total_commits": ahead}
+        match = re.fullmatch(r"repos/([^/]+/[^/]+)/([^?]+?)(?:\?.*)?", path)
+        assert match, path
+        repository = self.repositories.get(match.group(1), {})
+        route = match.group(2)
+        if route == "actions/runs":
+            runs = repository.get("runs", [])
+            if isinstance(runs, int):
+                return runs, {"message": "Server Error"}
+            return 200, {"total_count": len(runs), "workflow_runs": runs}
+        if route == "releases":
+            return 200, repository.get("releases", [])
+        if route == "tags":
+            return 200, [{"name": name} for name in repository.get("tags", [])]
+        if route.startswith("commits/"):
+            sha = repository.get("commits", {}).get(unquote(route.removeprefix("commits/")))
+            return (200, {"sha": sha}) if sha else (404, {"message": "No commit found"})
+        return 404, {"message": "Not Found"}
+
+
+def status_github() -> StatusGitHub:
+    up_to_date = {f"{RELEASE_SHA}...{STATUS_SHAS['app']}": ("identical", 0, 0)}
+    return StatusGitHub({
+        "acme/app": {
+            "checks": [[check_run("build", "SUCCESS")]],
+            "runs": [workflow_run(1, "ci", "success")],
+            "releases": [release("v1.0.0", RELEASE_SHA)],
+            "compare": up_to_date,
+        },
+        "acme/lib": {
+            "checks": [
+                [
+                    check_run("build", "FAILURE", attempt=1),
+                    check_run("build", "SUCCESS", suite=11, attempt=2),
+                    status_context("deploy preview", "SUCCESS", "deploy", "2026-10-21T12:00:00Z"),
+                ],
+                [
+                    status_context("deploy preview", "FAILURE", "deploy", "2026-10-22T12:00:00Z"),
+                    status_context("scan", "PENDING", None, "2026-10-22T12:00:00Z"),
+                    check_run("External", "NEUTRAL", run=None, app="Other"),
+                ],
+            ],
+            "runs": [
+                workflow_run(3, "test", "failure"),
+                workflow_run(2, "Lint", "success"),
+                workflow_run(4, "nightly", None, status="in_progress"),
+                workflow_run(5, "nightly", "failure", workflow_id=4, run_number=0),
+                workflow_run(6, "docs", "cancelled", head_branch="topic"),
+            ],
+            "releases": [release("v9.9.9", "main", draft=True), release("v2.0.0/rc 1", "main", prerelease=True)],
+            "commits": {"v2.0.0/rc 1": RELEASE_SHA},
+            "compare": {f"{RELEASE_SHA}...{STATUS_SHAS['lib']}": ("ahead", 12, 0)},
+            "pulls": [pull(7, "CONFLICTING"), pull(8, "MERGEABLE")],
+        },
+        "acme/secret": {"private": True, "checks": [[check_run("build", "FAILURE")]]},
+        "acme/tool": {
+            "checks": None,
+            "tags": ["nightly", "h12-web-v0.8.0"],
+            "compare": {f"h12-web-v0.8.0...{STATUS_SHAS['tool']}": ("diverged", 4, 1)},
+        },
+        "acme/upstreamed": {
+            "parent": "up/stream",
+            "checks": [[
+                check_run("ci", "SUCCESS", workflow="ci"),
+                check_run("nightly", "FAILURE", suite=12, run=101, workflow="nightly"),
+                check_run("external", "FAILURE", run=None),
+            ]],
+            "runs": [workflow_run(1, "ci", "success"), workflow_run(2, "nightly", "failure")],
+        },
+        "up/stream": {"compare": {"release/1.x...acme:main": ("diverged", 1, 3)}},
+        "acme/widget": {"checks": "query resource limit exceeded", "runs": 500},
+        "acme/wild": {"parent": "up/unrelated", "checks": [[check_run("build", "CANCELLED")]]},
+    })
+
+
+@contextmanager
+def serve_status(fake: StatusGitHub, monkeypatch: pytest.MonkeyPatch) -> Generator[None]:
+    class Handler(BaseHTTPRequestHandler):
+        def send(self, status: int, body: object) -> None:
+            payload = json.dumps(body).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Retry-After", "0")
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def do_POST(self) -> None:
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            fake.calls.append("POST graphql")
+            query = body["query"]
+            for key, value in (body.get("variables") or {}).items():
+                query = re.sub(rf"(?<=[:] )\${key}\b", json.dumps(value), query)
+            self.send(200, fake.graphql(query))
+
+        def do_GET(self) -> None:
+            path = self.path.lstrip("/")
+            fake.calls.append(f"GET {path}")
+            self.send(*fake.rest(path))
+
+        @override
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, monkeypatch.context() as context:
+        context.setenv("GITHUB_API_URL", f"http://127.0.0.1:{server.server_port}")
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+@dataclass
+class StatusWorld:
+    xsh: str
+    catalog: Path
+    workspace: Path
+    root: Path
+
+    def cache(self, engine: str) -> Path:
+        return self.root / engine / "repomod"
+
+    def environment(self, engine: str, extra: dict[str, str]) -> dict[str, str]:
+        kept = {key: value for key, value in os.environ.items() if key not in {
+            "GH_TOKEN", "GITHUB_TOKEN", "NO_COLOR", "CLICOLOR", "COLUMNS", "REPOMOD_ROOT", "REPOMOD_ENGINE",
+        }}
+        return {
+            **kept, "PATH": str(self.root / "bin"), "XDG_CACHE_HOME": str(self.root / engine),
+            "REPOMOD_CATALOG": str(self.catalog), "TERM": "xterm", **extra,
+        }
+
+    def command(self, engine: str, args: list[str]) -> list[str]:
+        if engine == "python":
+            return [sys.executable, "-c", STATUS_ORACLE, str(self.catalog), "status", *args]
+        return [self.xsh, str(CLI), "status", *args]
+
+    def run(self, engine: str, args: list[str], **extra: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            self.command(engine, args), cwd=paths.ROOT, env=self.environment(engine, extra),
+            capture_output=True, text=True, timeout=60, check=False,
+        )
+
+    def terminal(self, engine: str, args: list[str], columns: int, **extra: str) -> str:
+        leader, follower = pty.openpty()
+        output = b""
+        with os.fdopen(leader, "rb", buffering=0) as screen, tempfile.TemporaryFile() as errors:
+            with os.fdopen(follower, "wb", buffering=0) as device:
+                fcntl.ioctl(device, termios.TIOCSWINSZ, struct.pack("HHHH", 24, columns, 0, 0))
+                process = subprocess.Popen(
+                    self.command(engine, args), cwd=paths.ROOT, env=self.environment(engine, extra),
+                    stdout=device, stderr=errors,
+                )
+            try:
+                deadline = time.monotonic() + 60
+                while select.select([screen], [], [], max(0, deadline - time.monotonic()))[0]:
+                    try:
+                        chunk = os.read(screen.fileno(), 4096)
+                    except OSError:
+                        break
+                    if not chunk:
+                        break
+                    output += chunk
+                process.wait(timeout=max(0, deadline - time.monotonic()))
+            finally:
+                process.kill()
+                process.wait()
+            errors.seek(0)
+            assert process.returncode == 0, errors.read()
+        return output.decode()
+
+
+@pytest.fixture
+def status_world(xsh: str, tmp_path: Path, git_environment: None) -> StatusWorld:
+    bin_directory = tmp_path / "bin"
+    bin_directory.mkdir()
+    executable = shutil.which("git")
+    assert executable is not None
+    (bin_directory / "git").symlink_to(executable)
+    workspace = tmp_path / "workspace"
+    catalog = tmp_path / "catalog.toml"
+    tags = {"lib": '"library"', "upstreamed": '"tool", "fork"', "app": '"app"'}
+    entries = "".join(f"{name} = [{tags.get(name, chr(34) + 'tool' + chr(34))}]\n" for name in (*STATUS_NAMES, "gone"))
+    catalog.write_text(
+        f'version = 4\n[workspace]\nroot = "{workspace}"\npersonal_owner = "acme"\n[repos.acme]\n{entries}',
+        encoding="utf-8",
+    )
+    checkout = workspace / "lib"
+    git("init", "--initial-branch=main", str(checkout))
+    git("remote", "add", "origin", "https://github.com/acme/lib.git", cwd=checkout)
+    git("commit", "--allow-empty", "-m", "baseline", cwd=checkout)
+    git("checkout", "-b", "topic", cwd=checkout)
+    (checkout / "TODO.md").write_text("### LIB-1 · P2 · keep parity\n")
+    return StatusWorld(xsh, catalog, workspace, tmp_path)
+
+
+def ageless(text: str) -> str:
+    text = re.sub(r"cached \d+s", "cached Ns", text)
+    return re.sub(r'("(?:ci_)?age_seconds":)[1-9]\d*', r"\g<1>0", text)
+
+
+def cache_contents(status_world: StatusWorld, engine: str) -> dict[str, object]:
+    contents = {}
+    for name in STATUS_CACHE_FILES:
+        file = status_world.cache(engine) / name
+        if file.exists():
+            document = json.loads(file.read_text())
+            for entry in document["entries"].values():
+                fetched_at = entry.pop("fetched_at")
+                assert abs(fetched_at - time.time()) < 3600
+                for check in entry.get("checks", []):
+                    check.setdefault("workflow_name", None)
+            contents[name] = document
+    return contents
+
+
+def assert_same_status(status_world: StatusWorld, args: list[str], **extra: str) -> str:
+    expected = status_world.run("python", args, **extra)
+    actual = status_world.run("xsh", args, **extra)
+    assert (actual.returncode, ageless(actual.stdout), ageless(actual.stderr)) == (
+        expected.returncode, ageless(expected.stdout), ageless(expected.stderr),
+    )
+    return actual.stdout
+
+
+LIVE_STATUS = [
+    ["--json"],
+    [],
+    ["--details"],
+    ["--include-private", "--json"],
+    ["--include-private", "--details"],
+    ["--failed", "--json"],
+    ["--dirty", "--json"],
+    ["--tag", "library", "--tag", "app", "--json"],
+    ["--repo", "secret", "--repo", "acme/lib", "--json"],
+    ["--repo", "lib", "--refresh", "--details"],
+]
+
+
+@pytest.mark.parametrize("args", LIVE_STATUS, ids=[" ".join(args) or "text" for args in LIVE_STATUS])
+def test_live_status(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch, args: list[str]) -> None:
+    with serve_status(status_github(), monkeypatch):
+        assert_same_status(status_world, args)
+        assert cache_contents(status_world, "xsh") == cache_contents(status_world, "python")
+        assert_same_status(status_world, args)
+
+
+def test_live_status_observes_what_the_fake_serves(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = status_github()
+    with serve_status(fake, monkeypatch):
+        result = status_world.run("xsh", ["--json"])
+    assert result.returncode == 0, result.stderr
+    rows = {row["repository"]: row for row in json.loads(result.stdout)}
+    assert sorted(rows) == [
+        "acme/app", "acme/broken", "acme/gone", "acme/lib", "acme/tool", "acme/upstreamed", "acme/widget", "acme/wild",
+    ]
+    assert (rows["acme/app"]["ci_state"], rows["acme/app"]["release"]["state"]) == ("passed", "up-to-date")
+    assert (rows["acme/lib"]["ci_state"], rows["acme/lib"]["release"]["commits_since"]) == ("failed", 12)
+    assert rows["acme/lib"]["release"]["tag"] == "v2.0.0/rc 1"
+    assert [item["name"] for item in rows["acme/lib"]["workflows"]] == ["Lint", "nightly", "test"]
+    assert rows["acme/upstreamed"]["ci_state"] == "passed"
+    assert [item["name"] for item in rows["acme/upstreamed"]["workflows"]] == ["ci"]
+    assert rows["acme/upstreamed"]["upstream"]["behind_by"] == 3
+    assert rows["acme/wild"]["upstream"]["state"] == "unknown"
+    assert rows["acme/widget"]["ci_error"].startswith("query resource limit exceeded; GitHub GET repos/acme/widget/")
+    assert rows["acme/gone"]["default_branch"] is None
+
+
+def test_cached_status_crosses_engines(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+    with serve_status(status_github(), monkeypatch):
+        for engine in ("python", "xsh"):
+            assert status_world.run(engine, ["--include-private", "--json"]).returncode == 0
+    python_cache, xsh_cache = status_world.cache("python"), status_world.cache("xsh")
+    shutil.copytree(xsh_cache, status_world.root / "swap")
+    shutil.rmtree(xsh_cache)
+    shutil.copytree(python_cache, xsh_cache)
+    shutil.rmtree(python_cache)
+    shutil.copytree(status_world.root / "swap", python_cache)
+    for args in (["--json"], [], ["--details", "--include-private"], ["--failed"], ["--refresh", "--json"]):
+        assert_same_status(status_world, ["--offline", *args])
+
+
+def test_stale_status_when_github_stops_answering(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = status_github()
+    with serve_status(fake, monkeypatch):
+        for engine in ("python", "xsh"):
+            assert status_world.run(engine, ["--json"]).returncode == 0
+        for name in list(fake.repositories):
+            fake.repositories[name]["checks"] = "rollup unavailable"
+            fake.repositories[name]["runs"] = 500
+        assert_same_status(status_world, ["--refresh", "--json"])
+        fake.repositories.pop("acme/lib")
+        assert_same_status(status_world, ["--json"])
+        assert_same_status(status_world, ["--details"])
+
+
+def test_transient_errors_are_retried(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = "repos/acme/app/releases?per_page=20"
+    for engine in ("python", "xsh"):
+        fake = status_github()
+        fake.failures[path] = [(502, {"message": "Bad Gateway"}), (503, {"message": "Unavailable"})]
+        with serve_status(fake, monkeypatch):
+            result = status_world.run(engine, ["--repo", "app", "--json"])
+        assert result.returncode == 0, result.stderr
+        assert json.loads(result.stdout)[0]["release"]["state"] == "up-to-date"
+        assert fake.calls.count(f"GET {path}") == 3
+
+
+@pytest.mark.parametrize("columns", [30, 52, 200])
+def test_terminal_text(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch, columns: int) -> None:
+    with serve_status(status_github(), monkeypatch):
+        expected = status_world.terminal("python", ["--include-private"], columns)
+        actual = status_world.terminal("xsh", ["--include-private"], columns)
+        assert "\x1b[36macme/lib\x1b[0m" in expected
+        assert ageless(actual) == ageless(expected)
+        for extra in ({"NO_COLOR": ""}, {"TERM": "dumb"}, {"CLICOLOR": "0"}, {"COLUMNS": "61"}):
+            assert ageless(status_world.terminal("xsh", [], columns, **extra)) == ageless(
+                status_world.terminal("python", [], columns, **extra)
+            )
+
+
+def test_explicit_checkout(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    other = tmp_path / "other"
+    git("init", "--initial-branch=main", str(other))
+    git("remote", "add", "origin", "git@github.com:acme/app.git", cwd=other)
+    link = tmp_path / "link"
+    link.symlink_to(other)
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    with serve_status(status_github(), monkeypatch):
+        assert_same_status(status_world, ["--repo", "app", "--checkout", str(other), "--json"])
+        assert_same_status(status_world, ["--repo", "app", "--checkout", f"{plain}/../other", "--json"])
+        for checkout, repo in ((link, "app"), (plain, "app"), (other, "lib"), (tmp_path / "absent", "app")):
+            assert_same_status(status_world, ["--repo", repo, "--checkout", str(checkout)])
+        assert_same_status(status_world, ["--checkout", str(other)])
+        assert_same_status(status_world, ["--repo", "app", "--repo", "lib", "--checkout", str(other)])
+
+
+@pytest.mark.parametrize("args", [
+    ["--repo", "nothing"],
+    ["--tag", "nonsense"],
+    ["--tag", "tool", "--tag", "tool"],
+    ["--offline"],
+    ["--repo", "a/b/c"],
+    ["--repo", ".."],
+], ids=[
+    "unknown-repository", "unknown-tag", "duplicate-tag", "offline-without-cache", "too-many-segments", "dot-name",
+])
+def test_refused_selections(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch, args: list[str]) -> None:
+    with serve_status(status_github(), monkeypatch):
+        assert_same_status(status_world, args)
+        assert status_world.run("xsh", args).returncode == 2
+
+
+def test_token_is_not_sent_over_plain_http(status_world: StatusWorld) -> None:
+    for engine in ("python", "xsh"):
+        result = status_world.run(engine, ["--json"], GH_TOKEN="secret", GITHUB_API_URL="http://github.invalid")
+        assert (result.returncode, result.stderr) == (
+            2,
+            "repomod: cannot read the visibility of acme/app: refusing to send a GitHub token to "
+            "http://github.invalid; the API URL must use https\n",
+        )
+
+
+def test_launcher_runs_status_natively(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+    args = ["--repo", "lib", "--tag", "library", "--details", "--include-private", "--refresh"]
+    launcher = [
+        sys.executable, "-c",
+        "import sys; from pathlib import Path; from repomod import paths, cli\n"
+        "paths.CATALOG = Path(sys.argv.pop(1))\n"
+        "raise SystemExit(cli.main())",
+        str(status_world.catalog), "status", *args,
+    ]
+    path = f"{status_world.root / 'bin'}{os.pathsep}{Path(status_world.xsh).parent}"
+    with serve_status(status_github(), monkeypatch):
+        expected = status_world.run("xsh", args)
+        actual = run(launcher, env=status_world.environment("xsh", {"PATH": path}))
+    assert expected.returncode == actual.returncode == 0, (expected.stderr, actual.stderr)
+    assert (ageless(actual.stdout), actual.stderr) == (ageless(expected.stdout), expected.stderr)

@@ -3,7 +3,7 @@
 use fleet.github
 use fleet.intent
 use fleet.views
-use lint
+use selection
 use sync_git
 
 const inventory = "fleet/dependencies/v1"
@@ -655,14 +655,14 @@ proc render_why(query: Query, result: Explanation) {
 export proc run_why(
   root: Path,
   data: intent.Object,
-  filters: lint.Filters,
+  filters: selection.Filters,
   package: Str,
   cap: Int,
   machine: Bool,
 ) [fs, net, process, env, error, io] -> Result[Int, Error] {
   fail "max-paths must be at least one" when cap < 1
   let query = parse_query(package)?
-  let candidates = lint.select(views.inventory(data)?, filters)?
+  let candidates = selection.repositories(views.inventory(data)?, filters)?
   let loaded = load(root, null)?
   fail f"dependency inventory not found: {root}/{inventory}/index.json" unless loaded.present
   let available = [name for name in candidates if name in loaded.repositories]

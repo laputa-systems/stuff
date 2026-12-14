@@ -7,14 +7,38 @@ const pr_fields = "pullRequests(states: OPEN, first: 20, orderBy: {field: CREATE
 const batch_size = 20
 const pull_limit = 20
 
+## The error reported for a repository that GitHub answered about without showing it.
+export const inaccessible = "repository not found or not accessible"
+
+const attempts = 3
+const retryable = [429, 500, 502, 503, 504]
+const retry_pauses = [250, 500, 1000]
+const rollup_fields = "totalCount pageInfo { hasNextPage endCursor } nodes { __typename "
+  + "... on CheckRun { databaseId name status conclusion startedAt completedAt detailsUrl "
+  + "checkSuite { databaseId app { databaseId slug name } "
+  + "workflowRun { databaseId runNumber runAttempt workflow { name } } } } "
+  + "... on StatusContext { context state targetUrl createdAt updatedAt creator { __typename login } } }"
+const rollup_pages = 20
+
 ## API origin and bearer credential using the Python transport's environment precedence.
 export type Client = {base: Str, token: Str}
 
-## Read the GitHub API settings without starting a process or contacting GitHub.
-export proc client() [env] -> Client {
+## Read the GitHub API settings and, for the public API without a token variable, the `gh`
+## login that the Python transport uses. A configured API origin never receives that login.
+export proc client() [process, env] -> Client {
   let token = e"GH_TOKEN" ?? ""
-  let auth = if token == "" { e"GITHUB_TOKEN" ?? "" } else { token }
+  var auth = if token == "" { e"GITHUB_TOKEN" ?? "" } else { token }
   let configured = e"GITHUB_API_URL" ?? ""
+  if auth == "" and configured == "" {
+    if let Ok(executable) = process.which("gh") {
+      if let Ok(login) = try run.capture --text --timeout=10s $executable auth token {
+        if login.status.ok {
+          auth = login.stdout.trim()
+        }
+      }
+    }
+  }
+
   var base = if configured == "" { "https://api.github.com" } else { configured }
   while base.ends_with("/") {
     base = base[..base.count_chars() - 1]
@@ -327,16 +351,22 @@ pure combine(names: List[Str], answer: Answer, rest: Map[Str, Observation]) -> R
   Ok(rows)
 }
 
-## Fetch metadata in bounded, ordered batches with explicit partial errors.
-export proc metadata(names: List[Str], connection: Client) [net, error] -> Result[intent.Object, Error] {
+## Fetch metadata in bounded, ordered batches with explicit partial errors. With
+## `hidden_is_inaccessible`, a repository GraphQL answered with no data reports `inaccessible`
+## instead of the GraphQL message, as the Python status command does.
+export proc metadata(
+  names: List[Str],
+  connection: Client,
+  hidden_is_inaccessible = false,
+) [net, error] -> Result[intent.Object, Error] {
   let answer = graphql(names, connection, metadata_fields)?
   let observed = combine(names, answer, rest_metadata(answer.unanswered, connection)?)?
   let rows: intent.Object = {
     item.key: if item.value.data.is_empty() {
       unavailable(
         item.key,
-        if item.value.errors.is_empty() {
-          "repository not found or not accessible"
+        if item.value.errors.is_empty() or (hidden_is_inaccessible and ! (item.key in answer.unanswered)) {
+          inaccessible
         } else {
           item.value.errors.join("; ")
         },
@@ -354,6 +384,7 @@ export proc metadata(names: List[Str], connection: Client) [net, error] -> Resul
     }
     for item in observed
   }
+
   Ok(rows)
 }
 
@@ -570,4 +601,346 @@ export proc rest_rollup(connection: Client, repository: Str, sha: Str) [net, err
   }
 
   rollup(replies[0].value.require()?, replies[1].value.require()?)
+}
+
+## One GitHub exchange: a GET path, or a GraphQL query posted to it.
+export type Call = {path: Str, query: Str?}
+
+## GitHub's decoded reply, or the problem in the Python transport's words. Status 0 means no reply.
+export type Response = {value: Any, error: Str?, status: Int}
+
+pure header_value(sent: List[Header], wanted: Str) -> Str? {
+  for item in sent {
+    return item.value when item.name.lower() == wanted
+  }
+
+  null
+}
+
+pure retry_delay(status: Int, received: List[Header], attempt: Int) -> Int? {
+  let after = header_value(received, "retry-after")
+  let limited = status == 403 and (after != null or header_value(received, "x-ratelimit-remaining") is "0")
+  return null unless status in retryable or limited
+  var delay = retry_pauses[attempt]
+  if after != null {
+    if let Ok(seconds) = after.parse_uint() {
+      delay = seconds * 1000
+    }
+  }
+
+  if delay > 60000 { null } else { delay }
+}
+
+pure failure_text(body: Bytes) -> Str {
+  guard let decoded = body.utf8() else { return "" }
+  if let Ok(value) = codec.decode("json", decoded) {
+    let document = value.require(intent.Object) ?? {}
+    return intent.field(document, "message").require(Str) ?? ""
+  }
+
+  let trimmed = decoded.trim()
+  if trimmed.count_chars() > 200 { trimmed[..200] } else { trimmed }
+}
+
+pure redact(message: Str) -> Str {
+  rx"(https?://)[^/@\s]+@".replace(message, with: r"""${1}[redacted]@""")
+}
+
+pure verb(call: Call) -> Str {
+  if call.query == null { "GET" } else { "POST" }
+}
+
+pure answered(call: Call, status: Int, body: Bytes) -> Response {
+  if status < 200 or status >= 300 {
+    let problem = f"GitHub {verb(call)} {call.path}: HTTP {status}: {failure_text(body)}"
+    return {value: null, error: redact(problem), status}
+  }
+
+  if let Ok(decoded) = body.utf8() {
+    return {value: null, error: null, status} when decoded.trim() == ""
+    if let Ok(value) = codec.decode("json", decoded) {
+      return {value, error: null, status}
+    }
+  }
+
+  {value: null, error: "GitHub returned malformed JSON", status}
+}
+
+proc wire(connection: Client, call: Call) -> Result[Record] {
+  let sent = [
+    {name: "User-Agent", value: "repomod-ghapi"},
+    {name: "X-GitHub-Api-Version", value: "2022-11-28"},
+  ] + headers(connection.token)
+  let target = f"{connection.base}/{call.path}"
+  if call.query == null {
+    return Ok({method: "GET", url: target, headers: sent, timeout: 30s, max_body_bytes: 33554432, redirects: 3})
+  }
+
+  Ok(
+    {
+      method: "POST",
+      url: target,
+      headers: sent + [{name: "Content-Type", value: "application/json"}],
+      body_text: codec.encode("json", {query: call.query})?,
+      timeout: 30s,
+      max_body_bytes: 33554432,
+      redirects: 0,
+    },
+  )
+}
+
+## Send calls with bounded concurrency and the Python client's retry policy, preserving order.
+export proc exchange(connection: Client, calls: List[Call]) [net, time, error] -> Result[List[Response], Error] {
+  var finished: Map[Str, Response] = {}
+  var waiting = [index for index in range(calls.len())]
+  for attempt in range(attempts) {
+    break when waiting.is_empty()
+    let requests = [wire(connection, calls[index])? for index in waiting]
+    let replies = net.request_many({requests, concurrency: 16})?
+    var again = []
+    var pause = 0
+    for position, index in waiting {
+      let call = calls[index]
+      let reply = replies[position]
+      var delay = null
+      if let Ok(http) = reply {
+        delay = retry_delay(http.status, http.headers, attempt)
+        finished = finished.set(f"{index}", answered(call, http.status, http.body))
+      } else if let Err(problem) = reply {
+        delay = retry_pauses[attempt]
+        let failure = f"GitHub {verb(call)} {call.path}: {problem.message}"
+        finished = finished.set(f"{index}", Response(value: null, error: redact(failure), status: 0))
+      }
+
+      if delay != null and attempt < attempts - 1 {
+        again = [@again, index]
+        if delay > pause {
+          pause = delay
+        }
+      }
+    }
+
+    waiting = again
+    if ! waiting.is_empty() {
+      time.sleep(time.millis(pause))
+    }
+  }
+
+  Ok([finished.get(f"{index}")? for index in range(calls.len())])
+}
+
+## One check run or commit status from a commit's rollup.
+export type Check = {
+  name: Str,
+  state: Str,
+  url: Str?,
+  source: Str?,
+  updated_at: Str?,
+  suite: Str?,
+  run: Str?,
+  attempt: Int?,
+  workflow_name: Str?,
+}
+
+## Checks per repository; a repository with a partial or failed read is listed in `errors`.
+export type Rollups = {checks: Map[Str, List[Check]], errors: Map[Str, Str]}
+
+pure string_field(value: Any) -> Str? {
+  if let Ok(found) = value.require(Str) { found } else { null }
+}
+
+pure first_of(preferred: Str?, fallback: Str?) -> Str? {
+  if preferred == null { fallback } else { preferred }
+}
+
+pure database_id(node: intent.Object) -> Str? {
+  if let Ok(identity) = intent.field(node, "databaseId").require(Int) { f"{identity}" } else { null }
+}
+
+pure check_result(node: intent.Object) -> Result[Check] {
+  if intent.field(node, "__typename") is "CheckRun" {
+    let suite = table(node, "checkSuite")
+    let workflow_run = table(suite, "workflowRun")
+    let outcome = string_field(intent.field(node, "conclusion")) ?? intent.field(node, "status").require(Str)?
+    let attempt: Int? = if let Ok(value) = intent.field(workflow_run, "runAttempt").require(Int) { value } else { null }
+    let completed = string_field(intent.field(node, "completedAt"))
+    let started = string_field(intent.field(node, "startedAt"))
+    return Ok(
+      Check(
+        name: intent.field(node, "name").require()?,
+        state: outcome.lower(),
+        url: string_field(intent.field(node, "detailsUrl")),
+        source: string_field(intent.field(table(suite, "app"), "name")),
+        updated_at: first_of(completed, started),
+        suite: database_id(suite),
+        run: database_id(workflow_run),
+        attempt:,
+        workflow_name: string_field(intent.field(table(workflow_run, "workflow"), "name")),
+      ),
+    )
+  }
+
+  let creator = string_field(intent.field(table(node, "creator"), "login")) ?? "unknown"
+  let updated = string_field(intent.field(node, "updatedAt"))
+  let created = string_field(intent.field(node, "createdAt"))
+  Ok(
+    Check(
+      name: intent.field(node, "context").require()?,
+      state: intent.field(node, "state").require(Str)?.lower(),
+      url: string_field(intent.field(node, "targetUrl")),
+      source: f"status:{creator}",
+      updated_at: first_of(updated, created),
+      suite: null,
+      run: null,
+      attempt: null,
+      workflow_name: null,
+    ),
+  )
+}
+
+type Commit = {name: Str, sha: Str}
+
+pure rollup_query(batch: List[Commit], cursors: Map[Str, Str]) -> Result[Str] {
+  var clauses = []
+  for index, commit in batch {
+    let parts = commit.name.split("/")
+    let owner = codec.encode("json", parts[0])?
+    let repo = codec.encode("json", parts[1])?
+    let target = codec.encode("json", commit.sha)?
+    let after = if commit.name in cursors { codec.encode("json", cursors.get(commit.name)?)? } else { "null" }
+    let opening = f"r{index}: repository(owner: {owner}, name: {repo}) " + f"{{ object(oid: {target}) "
+    let contexts = "{ ... on Commit { statusCheckRollup { contexts(first: 100, after: " + f"{after}) "
+    clauses = [@clauses, opening + contexts + "{ " + rollup_fields + " } } } } }"]
+  }
+
+  Ok("query { " + clauses.join(" ") + " }")
+}
+
+type Page = {checks: List[Check], next: Str?, error: Str?}
+
+pure rollup_page(name: Str, raw: Any) -> Page {
+  let none: List[Check] = []
+  let invalid = Page(checks: none, next: null, error: f"GitHub returned an invalid status checks for {name}")
+  let missing = Page(checks: none, next: null, error: "GitHub did not return the requested commit")
+  return missing when raw == null
+  guard let found_repository = raw.require(intent.Object) else { return invalid }
+  let target = intent.field(found_repository, "object")
+  return missing when target == null
+  guard let commit = target.require(intent.Object) else { return invalid }
+  let summary = intent.field(commit, "statusCheckRollup")
+  return Page(checks: none, next: null, error: null) when summary == null
+  let contexts = table(summary.require(intent.Object) ?? {}, "contexts")
+  guard let nodes = intent.field(contexts, "nodes").require(List[intent.Object]) else { return invalid }
+  var checks: List[Check] = []
+  for node in nodes {
+    guard let found = check_result(node) else { return invalid }
+    checks = [@checks, found]
+  }
+
+  let page = table(contexts, "pageInfo")
+  return Page(checks:, next: null, error: null) unless intent.field(page, "hasNextPage") is true
+  let cursor = string_field(intent.field(page, "endCursor")) ?? ""
+  if cursor == "" {
+    Page(checks:, next: null, error: "GitHub returned an invalid check pagination cursor")
+  } else {
+    Page(checks:, next: cursor, error: null)
+  }
+}
+
+pure root_errors(errors: List[intent.Object], alias: Str, aliases: List[Str]) -> Str? {
+  var messages = []
+  for row in errors {
+    let entry_path = intent.field(row, "path").require(List[Any]) ?? []
+    let root = if entry_path.is_empty() { "" } else { entry_path[0].require(Str) ?? "" }
+    if root == alias or ! (root in aliases) {
+      let message = redact(intent.field(row, "message").require(Str) ?? "")
+      if ! (message in messages) {
+        messages = [@messages, message]
+      }
+    }
+  }
+
+  if messages.is_empty() { null } else { messages.join("; ") }
+}
+
+type CheckOrder = {a: Str, b: Str, c: Str}
+
+pure check_order(check: Check) -> CheckOrder {
+  CheckOrder(a: check.name.lower(), b: check.state, c: check.updated_at ?? "")
+}
+
+## Read every check context of each repository's commit, in batches of 20 and up to 20 pages.
+export proc check_contexts(connection: Client, commits: Map[Str, Str]) [net, time, error] -> Result[Rollups, Error] {
+  var checks: Map[Str, List[Check]] = {}
+  var errors: Map[Str, Str] = {}
+  var cursors: Map[Str, Str] = {}
+  var active = [Commit(name: item.key, sha: item.value) for item in commits]
+  for commit in active {
+    let none: List[Check] = []
+    checks = checks.set(commit.name, none)
+  }
+
+  for _ in range(rollup_pages) {
+    break when active.is_empty()
+    var batches = []
+    var start = 0
+    while start < active.len() {
+      let end = if start + batch_size < active.len() { start + batch_size } else { active.len() }
+      batches = [@batches, active[start..end]]
+      start = end
+    }
+
+    let calls = [Call(path: "graphql", query: rollup_query(batch, cursors)?) for batch in batches]
+    let answers = exchange(connection, calls)?
+    var more = []
+    for position, batch in batches {
+      let answer = answers[position]
+      let response = answer.value.require(intent.Object) ?? {}
+      let data = table(response, "data")
+      let no_errors: List[intent.Object] = []
+      let reported = intent.field(response, "errors").require(List[intent.Object]) ?? no_errors
+      var request_error = answer.error
+      if request_error == null and data.is_empty() {
+        let messages = [intent.field(row, "message").require(Str) ?? "" for row in reported]
+        let joined = if messages.is_empty() { "GraphQL returned no data" } else { messages.join("; ") }
+        request_error = redact("GitHub GraphQL: " + joined)
+      }
+
+      let aliases = [f"r{index}" for index in range(batch.len())]
+      for index, commit in batch {
+        guard request_error == null else {
+          errors = errors.set(commit.name, request_error)
+          continue
+        }
+
+        let failed = root_errors(reported, f"r{index}", aliases)
+        if failed != null {
+          errors = errors.set(commit.name, failed)
+          continue
+        }
+
+        let page = rollup_page(commit.name, intent.field(data, f"r{index}"))
+        checks = checks.set(commit.name, checks.get(commit.name)? + page.checks)
+        if page.error != null {
+          errors = errors.set(commit.name, page.error)
+        } else if page.next != null {
+          cursors = cursors.set(commit.name, page.next)
+          more = [@more, commit]
+        }
+      }
+    }
+
+    active = more
+  }
+
+  for commit in active {
+    errors = errors.set(commit.name, "GitHub check pagination exceeded 2,000 results")
+  }
+
+  let ordered: Map[Str, List[Check]] = {
+    item.key: item.value |> sort-by(check_order) |> collect()
+    for item in checks
+  }
+
+  Ok({checks: ordered, errors})
 }

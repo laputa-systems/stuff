@@ -68,3 +68,18 @@ test release_requires_workflow_dispatch_and_a_sha_tag {
   assert ! release.dispatchable("workflow_dispatch: release-v1.0")
   assert ! release.dispatchable(r"push: release-$GITHUB_SHA")
 }
+
+test status_token_origins [error] {
+  for allowed in ["https://api.github.com", "http://127.0.0.1:8080", "http://[::1]:9/api", "http://localhost/api"] {
+    assert status.carries_token(allowed)
+  }
+
+  for refused in [
+    "http://github.invalid",
+    "http://localhost:80@evil.example",
+    "http://127.0.0.1.evil.example",
+    "http://[::1]evil.example",
+  ] {
+    assert ! status.carries_token(refused)
+  }
+}

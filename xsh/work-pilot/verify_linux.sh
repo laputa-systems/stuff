@@ -18,7 +18,12 @@ check_checkout() {
     [ -z "$changes" ] || fail 'work-pilot scope differs from the checkout'
 }
 
+# A runtime bump replaces these four values together: the release commit, its
+# aarch64 musl archive, and the xsh and xsht binaries inside that archive.
 ci_pin=439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8
+ci_archive_sha256=9db88f1415c1da5050133127ac6c5c13d24b645222b6e54307d2edc3bd1147af
+ci_xsh_sha256=ffffd60131e20fe51cd0e5d54697c62ec3900f36c229dff45d73d7909049416e
+ci_xsht_sha256=4748804215993991a46ffa90c798c3eea723182734f80f85c16274b7c73d43b1
 if [ "$#" -eq 2 ] && [ "$1" = --install-ci ]; then
     : "${GITHUB_PATH:?GITHUB_PATH is required}"
     mkdir -p "$2"
@@ -26,7 +31,7 @@ if [ "$#" -eq 2 ] && [ "$1" = --install-ci ]; then
     archive=xsh-release-$ci_pin-aarch64-unknown-linux-musl.tar.xz
     curl --fail --silent --show-error --location --max-time 120 --output "$archive" \
         "https://github.com/laputa-systems/xsh/releases/download/release-$ci_pin/$archive"
-    hash_is "$archive" 9db88f1415c1da5050133127ac6c5c13d24b645222b6e54307d2edc3bd1147af
+    hash_is "$archive" "$ci_archive_sha256"
     tar -xJf "$archive"
     printf '%s\n' "$PWD" >> "$GITHUB_PATH"
     exit 0
@@ -65,8 +70,8 @@ case "$mode" in
                 *) fail "$binary is not an AArch64 ELF executable" ;;
             esac
         done
-        hash_is "$bindir/xsh" ffffd60131e20fe51cd0e5d54697c62ec3900f36c229dff45d73d7909049416e
-        hash_is "$bindir/xsht" 4748804215993991a46ffa90c798c3eea723182734f80f85c16274b7c73d43b1
+        hash_is "$bindir/xsh" "$ci_xsh_sha256"
+        hash_is "$bindir/xsht" "$ci_xsht_sha256"
         printf 'Runtime: Stuff CI %s, Linux %s, published release\n' "$ci_pin" "$host_arch"
         ;;
     --usr-proof)

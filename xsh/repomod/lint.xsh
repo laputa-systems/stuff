@@ -4,6 +4,7 @@ use fleet.checkout
 use fleet.github
 use fleet.intent
 use fleet.views
+use selection
 
 const available = ["repo-integrity", "repo-template"]
 const readmes = ["README.md", "README.rst", "README", "readme.md"]
@@ -15,9 +16,6 @@ export pure validate_rules(rules: List[Str]) -> Result[Unit, Error] {
   fail f"rules not supported by native lint: {unsupported.join(", ")}" unless unsupported.is_empty()
   Ok()
 }
-
-## Selection filters for native lint.
-export type Filters = {repos: List[Str], owners: List[Str], tags: List[Str], rules: List[Str], include_private: Bool}
 
 ## A rule violation or operational finding in the Python wire format.
 export type Finding = {
@@ -153,51 +151,17 @@ export proc check(
   Ok(rows)
 }
 
-## Select catalogued repositories by explicit name, owner, and tag.
-export pure select(inventory: Map[Str, intent.Object], filters: Filters) -> Result[List[Str], Error] {
-  let unknown_tags = intent.sorted([tag for tag in set.from(filters.tags) if tag == "IGNORE" or ! (tag in intent.tags)])
-  fail f"unknown tags: {unknown_tags.join(", ")}" unless unknown_tags.is_empty()
-  fail "duplicate tags are not allowed" when set.from(filters.tags).len() != filters.tags.len()
-  let managed = [
-    row.key
-    for row in inventory
-    if intent.field(row.value, "management") is "managed" and ! (intent.field(row.value, "recorded_archived") is true)
-  ]
-  var names = []
-  for raw in filters.repos {
-    let requested = raw.lower()
-    let candidates = [name for name in managed if requested in [name.lower(), name.split("/")[1].lower()]]
-    fail f"repository is not catalogued: {raw}" when candidates.is_empty()
-    fail f"ambiguous repository '{raw}': {candidates.join(", ")}" when candidates.len() > 1
-    names = [@names, candidates[0]]
-  }
-
-  let selected = if filters.repos.is_empty() { managed } else { names }
-  let owners = [owner.lower() for owner in filters.owners]
-  Ok(
-    [
-      name
-      for name in selected
-      if (owners.is_empty() or name.split("/")[0].lower() in owners)
-        and (filters.tags.is_empty() or overlap(
-          filters.tags,
-          intent.field(inventory.get(name)?, "tags").require()?,
-        ))
-    ],
-  )
-}
-
 ## Evaluate native rules and emit exactly the findings available to this engine.
 export proc run_lint(
   data: intent.Object,
-  filters: Filters,
+  filters: selection.Filters,
   machine: Bool,
   strict: Bool,
 ) [fs, net, env, error, io] -> Result[Int, Error] {
   validate_rules(filters.rules)
   let rules = if filters.rules.is_empty() { available } else { filters.rules }
   let inventory = views.inventory(data)?
-  let selected = select(inventory, filters)?
+  let selected = selection.repositories(inventory, filters)?
   let remotes = github.metadata(selected, github.client())?
   var rows = []
   var ignored = []
