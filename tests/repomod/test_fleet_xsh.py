@@ -919,6 +919,14 @@ def test_prs_has_no_python_engine(monkeypatch: pytest.MonkeyPatch, capsys: pytes
     assert capsys.readouterr().err == "fleet: prs has no Python engine; unset REPOMOD_FLEET_ENGINE\n"
 
 
+def test_changes_has_no_python_engine(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setenv("REPOMOD_FLEET_ENGINE", "python")
+    monkeypatch.setattr(sys, "argv", ["fleet", "changes"])
+
+    assert main() == 1
+    assert capsys.readouterr().err == "fleet: changes has no Python engine; unset REPOMOD_FLEET_ENGINE\n"
+
+
 @pytest.mark.parametrize(("arguments", "message"), [
     (["acme/old"], "not a managed repository: acme/old"),
     (["--stale-hours", "0"], "--stale-hours must be at least 1"),

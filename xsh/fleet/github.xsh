@@ -353,6 +353,73 @@ export proc fetch_pages(connection: Client, routes: List[Str]) [net, error] -> R
   Ok(replies)
 }
 
+pure object_page(connection: Client, status: Int, fields: List[Header], body: Bytes) -> Result[Listed] {
+  fail f"GitHub HTTP {status}" unless status == 200
+  let document = codec.decode("json", body as Str)?.require(intent.Object)?
+  let rows: List[Any] = intent.field(document, "items").require(List[Any])?
+  var next = null
+  for header in fields {
+    if header.name.lower() == "link" {
+      next = next_link(header.value)
+    }
+  }
+
+  fail "GitHub linked a page outside its API" when next != null and ! next.starts_with(connection.base + "/")
+  Ok({rows, next})
+}
+
+## Read one GitHub search route, following every `Link: rel="next"` page and combining its items.
+export proc fetch_search(connection: Client, route: Str) [net, error] -> Result[Reply, Error] {
+  let request_headers = headers(connection)?
+  var reply = net.request({
+    method: "GET",
+    url: connection.base + "/" + route,
+    headers: request_headers,
+    timeout: 8s,
+    max_body_bytes: 10485760,
+    redirects: 0,
+  })
+  var all: List[Any] = []
+  var row: Reply = Reply(status: 0, value: null, problem: "GitHub search request failed")
+  for index in range(page_limit) {
+    guard let http = reply else {
+      row = {status: 0, value: null, problem: "GitHub REST request failed"}
+      break
+    }
+    let read = object_page(connection, http.status, http.headers, http.body)
+    guard let page = read else { |problem|
+      row = {status: http.status, value: null, problem: problem.message}
+      break
+    }
+    var document: intent.Object = {}
+    if index == 0 {
+      let decoded = codec.decode("json", http.body as Str)
+      if let Ok(value) = decoded {
+        if let Ok(found) = value.require(intent.Object) {
+          document = found
+        }
+      }
+    }
+
+    all = all + page.rows
+    if page.next == null {
+      row = {status: http.status, value: document.set("items", all), problem: null}
+      break
+    }
+
+    reply = net.request({
+      method: "GET",
+      url: page.next,
+      headers: request_headers,
+      timeout: 8s,
+      max_body_bytes: 10485760,
+      redirects: 0,
+    })
+  }
+
+  Ok(row)
+}
+
 ## Send one GraphQL mutation. Null means GitHub applied it; otherwise the reason it did not.
 export proc mutate(connection: Client, query: Str, variables: intent.Object) [net, error] -> Result[Str?, Error] {
   let body: intent.Object = {query, variables}

@@ -97,10 +97,11 @@ An owner hold there overrides automatic lane continuation and older in-flight no
 
 The coordinator owns prioritization, sequencing, model choice, and integration. Use
 [Fleet authority](docs/fleet.md#fleet-authority-start-here) for portfolio intent and the owning
-repo's roadmap and instructions for execution. Start with one batched snapshot, then use
-`fleet ready` to check prerequisites, blockers, and overlap. Reconcile that view with open PRs,
-assigned lanes, and any workers you can actually observe. Unknown liveness is not idle capacity.
-Preserve pauses and exclusions.
+repo's roadmap and instructions for execution. Start with one batched snapshot. Before
+dispatching, coordinators run `uv run fleet changes --as NAME --check`, read the feed, then
+`--ack`. Use `fleet ready` to check prerequisites, blockers, and overlap. Reconcile that view
+with open PRs, assigned lanes, and any workers you can actually observe. Unknown liveness is not
+idle capacity. Preserve pauses and exclusions.
 
 - **Assign outcomes, not errands.** Give each session a coherent slice it can implement and
   qualify end to end. Specify the ticket or milestone, exact base and branch/workspace,

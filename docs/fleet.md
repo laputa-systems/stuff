@@ -136,8 +136,9 @@ mutations.
 
 The installed `fleet` command runs `validate`, `brief`, `ready`, `show`,
 both `fleet api` operations (`snapshot` and `apply`),
-[`prs`](#open-pull-requests) and [`claim`](#claiming-issues-and-pull-requests) in XSH by default.
-Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback; `prs` and `claim` have no Python engine,
+[`prs`](#open-pull-requests), [`changes`](#fleet-changes) and
+[`claim`](#claiming-issues-and-pull-requests) in XSH by default.
+Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback; `prs`, `changes` and `claim` have no Python engine,
 and the Python `brief` reports no pull request count. Native
 apply locks the catalog directory using the same lock as Python and atomically
 replaces the catalog while preserving comments on retained entries.
@@ -674,6 +675,63 @@ refused request or API origin.
 
 `--json` prints `stuff.fleet.pulls.v1`: `as_of`, `stale_hours`, `repositories` (in scope),
 `observed` (with an observation), `counts`, `errors` by repository, and `pulls`.
+
+## Fleet changes
+
+A coordinator cannot see what other agents changed since it last looked. `fleet changes` is a
+read-only delta feed of external fleet activity: pull requests and issues opened, merged,
+closed or marked ready; default-branch commits touching coordination files (`docs/roadmap.md`,
+`TODO.md`, `AGENTS.md`, `ROADMAP.md`, `docs/**/roadmap*.md`); releases published; and claims
+acquired, taken over, released or expired. It never writes GitHub or the catalog.
+
+```sh
+uv run fleet changes --as NAME                  # everything since the cursor, or 24 hours
+uv run fleet changes --as NAME --check          # gate before dispatch
+uv run fleet changes --as NAME --json
+uv run fleet changes --as NAME --since 2026-12-14T00:00:00Z laputa-systems/stuff
+uv run fleet changes --as NAME --ack            # advance the cursor after review
+```
+
+The selection is the same as `fleet prs`: the managed, unarchived catalog repositories, narrowed
+by positional repositories, `--owner` or `--tag`. `--as` is required and uses the
+[claimant format](#claiming-issues-and-pull-requests). The cursor is stored per claimant at
+`${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json`; it records the last
+acknowledged `as_of` and the canonical selection filter. Without a cursor or `--since`, the
+window is the last 24 hours. `--since RFC3339` overrides the cursor for that read only. `--ack`
+advances the cursor to the read's `as_of` only when the read had no repository errors; otherwise
+it refuses with exit 11 and leaves the cursor unchanged. The write is atomic. Because the filter
+is stored with the cursor, `--ack` with a different filter is refused with exit 12; a cursor
+acked for one repository or tag never silently covers another. Use the same filter to advance
+it, or a new claimant name for a different scope.
+
+Issues and pull requests come from one GitHub search per owner (`updated:>SINCE`), filtered to
+the selected repositories and classified by their timestamps; an item that was only updated is
+not reported. Ready events come from the pull request timeline. Default-branch commits are read
+only for repositories whose `pushed_at` is after the window start, listed by owner push time
+first; one commits read per pushed repository finds commits since the window and only those
+touching coordination files are reported with their files. Releases come from each selected
+repository. Claims are read through `fleet claim`'s protocol.
+
+Text output is grouped by repository, newest first, with a one-line count header. Errors are
+listed per repository in `errors` (stderr in text output); as with `fleet prs`, exit 0 does not
+mean the read was complete.
+
+| Exit | Meaning | What to do |
+| --- | --- | --- |
+| 0 | Report, possibly with incomplete observations; or `--check` found no unacknowledged changes. | Inspect `errors`/stderr before relying on completeness. |
+| 1 | Local, cursor or API failure. | Retry or repair local state. |
+| 2 | Invalid arguments, claimant, or `--since`. | Correct the request. |
+| 10 | `--check` found unacknowledged changes. | Read the feed, then `--ack` after reviewing. |
+| 11 | `--ack` refused because the read was incomplete; cursor unchanged. | Clear the errors and read again. |
+| 12 | `--ack` refused because the filter differs from the cursor scope; cursor unchanged. | Reuse the cursor's filter or a new claimant. |
+
+`--json` prints `stuff.fleet.changes.v1`: `as_of`, `since`, `cursor` (`before` and `after`
+acknowledged times, or null), `repositories` in scope, `counts` by kind, `errors` by repository,
+and `changes`, each row `{repository, kind, time, ref, title, url}` with `files` on commit rows.
+`kind` is one of `pr_opened`, `pr_merged`, `pr_closed`, `pr_ready`, `issue_opened`,
+`issue_closed`, `commit`, `release`, `claim_acquired`, `claim_taken_over`, `claim_released` or
+`claim_expired`. `ref` is `#NUMBER` for issues and pull requests, the commit SHA or the release
+tag. `fleet changes` is XSH-only and has no Python engine.
 
 ## Status and lint
 

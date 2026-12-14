@@ -26,6 +26,7 @@ type World = {
   next_id: Int,
   base: Str,
   page: Int,
+  changes: intent.Object,
 }
 
 type Request = {method: Str, path: Str, token: Str, body: intent.Object}
@@ -176,7 +177,18 @@ pure git_route(world: World, repository: Str, parts: List[Str], query: Str, requ
 
   if kind == "commits" {
     return Ok(refuse(world, 404, "Not Found")) when parts[1] not in world.commits
-    return Ok(answer(world, 200, {sha: parts[1], message: world.commits.get(parts[1])?.message}))
+    let found = world.commits.get(parts[1])?
+    return Ok(
+      answer(
+        world,
+        200,
+        {
+          sha: parts[1],
+          message: found.message,
+          parents: [{sha: parent} for parent in found.parents],
+        },
+      ),
+    )
   }
 
   if kind == "ref" {
@@ -194,6 +206,11 @@ pure git_route(world: World, repository: Str, parts: List[Str], query: Str, requ
 }
 
 pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, request: Request) -> Result[Served] {
+  if parts.len() >= 2 and parts[1] == "timeline" {
+    let number = parts[0] as Int
+    return Ok(answer(world, 200, timeline_route(world, repository, number)))
+  }
+
   if parts[0] == "comments" {
     let id = parts[1] as Int
     let body = intent.field(request.body, "body").require(Str)?
@@ -263,7 +280,177 @@ pure control(world: World, request: Request) -> Result[Served] {
     next.broken = intent.field(request.body, "broken").require(Str)?
   }
 
+  if "changes" in request.body {
+    if let Ok(found) = intent.field(request.body, "changes").require(intent.Object) {
+      next.changes = found
+    }
+  }
+
   Ok(answer(next, 200, {}))
+}
+
+pure query_value(query: Str, name: Str) -> Str {
+  for pair in query.split("&") {
+    let fields = pair.split("=")
+    if fields[0] == name and fields.len() > 1 {
+      return fields[1]
+    }
+  }
+
+  ""
+}
+
+pure changes_rows(world: World, key: Str) -> List[intent.Object] {
+  intent.field(world.changes, key).require(List[intent.Object]) ?? []
+}
+
+pure changes_text(raw: intent.Object, key: Str) -> Str? {
+  if let Ok(found) = intent.field(raw, key).require(Str) { found } else { null }
+}
+
+pure search_item(world: World, raw: intent.Object) -> intent.Object {
+  let repository = changes_text(raw, "repository") ?? ""
+  let number = intent.field(raw, "number").require(Int) ?? 0
+  let pull = intent.field(raw, "pull") is true
+  let title = changes_text(raw, "title") ?? f"Item {number}"
+  let kind_word = if pull { "pull" } else { "issues" }
+  let page = changes_text(raw, "url") ?? f"https://github.com/{repository}/{kind_word}/{number}"
+  let created = changes_text(raw, "created_at") ?? ""
+  let updated = changes_text(raw, "updated_at") ?? created
+  let closed = changes_text(raw, "closed_at")
+  let merged = changes_text(raw, "merged_at")
+  var item: intent.Object = {
+    number,
+    title,
+    html_url: page,
+    repository_url: f"{world.base}/repos/{repository}",
+    url: f"{world.base}/repos/{repository}/issues/{number}",
+    state: if closed == null { "open" } else { "closed" },
+    created_at: created,
+    updated_at: updated,
+    closed_at: closed,
+  }
+  if pull {
+    item = item.set("draft", intent.field(raw, "draft") is true)
+    item = item.set(
+      "pull_request",
+      {
+        url: f"{world.base}/repos/{repository}/pulls/{number}",
+        html_url: page,
+        merged_at: merged,
+      },
+    )
+  }
+
+  item
+}
+
+pure search_route(world: World) -> Served {
+  let items = [search_item(world, raw) for raw in changes_rows(world, "issues")]
+  answer(world, 200, {total_count: items.len(), incomplete_results: false, items})
+}
+
+pure repos_route(world: World, owner: Str?) -> List[intent.Object] {
+  var rows: List[intent.Object] = []
+  for raw in changes_rows(world, "repos") {
+    let full = changes_text(raw, "full_name") ?? ""
+    if owner == null or full.starts_with((owner ?? "") + "/") {
+      rows = [@rows, raw]
+    }
+  }
+
+  rows
+}
+
+pure commit_list(world: World, repository: Str, since: Str) -> List[intent.Object] {
+  var rows: List[intent.Object] = []
+  for raw in changes_rows(world, "commits") {
+    continue unless changes_text(raw, "repository") == repository
+    let date = changes_text(raw, "date") ?? ""
+    continue when since != "" and date < since
+    let sha = changes_text(raw, "sha") ?? ""
+    rows = [
+      @rows,
+      {
+        sha,
+        html_url: f"https://github.com/{repository}/commit/{sha}",
+        commit: {
+          message: changes_text(raw, "message") ?? "",
+          author: {
+            date,
+          },
+          committer: {
+            date,
+          },
+        },
+      },
+    ]
+  }
+
+  rows
+}
+
+pure commit_detail(world: World, repository: Str, sha: Str) -> Served {
+  for raw in changes_rows(world, "commits") {
+    if changes_text(raw, "repository") == repository and changes_text(raw, "sha") == sha {
+      let date = changes_text(raw, "date") ?? ""
+      let files = [{filename: name} for name in intent.field(raw, "files").require(List[Str]) ?? []]
+      return answer(
+        world,
+        200,
+        {
+          sha,
+          html_url: f"https://github.com/{repository}/commit/{sha}",
+          commit: {
+            message: changes_text(raw, "message") ?? "",
+            author: {
+              date,
+            },
+            committer: {
+              date,
+            },
+          },
+          files,
+        },
+      )
+    }
+  }
+
+  refuse(world, 404, "Not Found")
+}
+
+pure releases_route(world: World, repository: Str) -> List[intent.Object] {
+  var rows: List[intent.Object] = []
+  for raw in changes_rows(world, "releases") {
+    continue unless changes_text(raw, "repository") == repository
+    let tag = changes_text(raw, "tag_name") ?? ""
+    rows = [
+      @rows,
+      {
+        tag_name: tag,
+        name: changes_text(raw, "name") ?? tag,
+        published_at: changes_text(raw, "published_at"),
+        draft: intent.field(raw, "draft") is true,
+        html_url: changes_text(raw, "html_url") ?? f"https://github.com/{repository}/releases/tag/{tag}",
+      },
+    ]
+  }
+
+  rows
+}
+
+pure timeline_route(world: World, repository: Str, number: Int) -> List[intent.Object] {
+  var rows: List[intent.Object] = []
+  for raw in changes_rows(world, "timelines") {
+    if changes_text(raw, "repository") == repository and (intent.field(raw, "number").require(Int) ?? 0) == number {
+      let ready = changes_text(raw, "ready_at")
+      if ready != null {
+        rows = [@rows, {event: "ready_for_review", created_at: ready}]
+      }
+    }
+  }
+
+  rows
 }
 
 pure route(world: World, request: Request) -> Result[Served] {
@@ -283,6 +470,7 @@ pure route(world: World, request: Request) -> Result[Served] {
           marks: world.marks,
           notes: world.notes,
           log: world.log,
+          changes: world.changes,
         },
       ),
     )
@@ -296,11 +484,39 @@ pure route(world: World, request: Request) -> Result[Served] {
   }
 
   return Ok(update_refs(next, request)?) when parts == ["graphql"]
+  return Ok(search_route(next)) when parts == ["search", "issues"]
+  if parts.len() == 3 and parts[0] == "orgs" and parts[2] == "repos" {
+    return Ok(answer(next, 200, repos_route(next, parts[1])))
+  }
+
+  if parts.len() == 3 and parts[0] == "users" and parts[2] == "repos" {
+    return Ok(answer(next, 200, repos_route(next, parts[1])))
+  }
+
+  if parts == ["user", "repos"] {
+    return Ok(answer(next, 200, repos_route(next, null)))
+  }
+
   return Ok(refuse(next, 404, "Not Found")) when parts.len() < 3 or parts[0] != "repos"
   let repository = f"{parts[1]}/{parts[2]}"
   return Ok(answer(next, 200, {node_id: f"R:{repository}"})) when parts.len() == 3
   let section = parts[3]
   let rest = parts[4..]
+  if section == "commits" {
+    if rest.len() == 1 {
+      let since = query_value(query, "since")
+      return Ok(answer(next, 200, commit_list(next, repository, since)))
+    }
+
+    if rest.len() == 2 {
+      return Ok(commit_detail(next, repository, rest[1]))
+    }
+  }
+
+  if section == "releases" {
+    return Ok(answer(next, 200, releases_route(next, repository)))
+  }
+
   return Ok(git_route(next, repository, rest, query, request)?) when section == "git"
   return Ok(issue_route(next, repository, rest, query, request)?) when section == "issues"
   if section == "labels" {
@@ -392,6 +608,7 @@ cli main(port_file: Path) {
     next_id: 0,
     base: f"http://127.0.0.1:{port}",
     page: 0,
+    changes: {},
   )
   var waiting: List[Waiting] = []
   while true {
