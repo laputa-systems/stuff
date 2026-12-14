@@ -19,6 +19,7 @@ from typing import Any, override
 import github_rest_fake
 import pytest
 from exposed_origin import exposed_origin
+from fleet_pulls_fake import TOKEN, Pull, World, claim, serve
 
 from repomod import paths, xsh_runtime
 from repomod.catalog import atomic_write
@@ -617,7 +618,7 @@ def test_human_show_renders_brief_and_list(xsh: str) -> None:
     assert "next offset: 1" in run.stdout
 
 
-@pytest.mark.parametrize("command", ["api", "brief", "show", "ready"])
+@pytest.mark.parametrize("command", ["api", "brief", "show", "ready", "prs"])
 def test_commands_never_send_a_token_over_exposed_http(
     xsh: str, command: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -648,3 +649,314 @@ def test_claim_never_sends_a_token_over_exposed_http(
     assert received == []
     assert actual.returncode != 0, (actual.stdout, actual.stderr)
     assert f"refusing to send a GitHub token to {origin}; the API URL must use https" in actual.stdout + actual.stderr
+
+
+@pytest.fixture
+def pulls_catalog(tmp_path: Path) -> Path:
+    catalog = tmp_path / "pulls-catalog.toml"
+    catalog.write_text(
+        'version = 4\n[workspace]\nroot = "/tmp"\npersonal_owner = "acme"\n'
+        '[repos.acme]\ntool = ["tool"]\nlib = ["library"]\nold = ["tool"]\nskip = ["IGNORE"]\n'
+        '[archived]\n"acme/old" = true\n'
+    )
+    return catalog
+
+
+def pull_world() -> World:
+    return World(
+        pulls={"acme/tool": [
+            Pull(1),
+            Pull(2, rollup="FAILURE", mergeable="CONFLICTING", pushed_hours=30),
+            Pull(3, draft=True, pushed_hours=48),
+            Pull(4, rollup=None),
+            Pull(5, rollup="PENDING", recorded_push=False),
+        ]},
+        claims={"acme/tool": [
+            claim(4, hours=-2, claimant="claude:host:gone"),
+            claim(40, kind="issue", claimant="codex:host:lane", branch="lane/5"),
+            claim(1, state="released"),
+        ]},
+    )
+
+
+def run_prs(xsh: str, catalog: Path, *arguments: str) -> dict[str, Any]:
+    run = run_xsh(xsh, ["prs", "--catalog", str(catalog), "--json", *arguments])
+    assert run.returncode == 0, (run.stdout, run.stderr)
+    return json.loads(run.stdout)
+
+
+def pull_summary(row: dict[str, Any]) -> tuple[object, ...]:
+    held = row["claim"]
+    return (
+        row["repository"], row["number"], row["ci"], row["mergeable"], row["draft"], row["needs"],
+        None if held is None else (held["claimant"], held["live"], held["number"], held["kind"]),
+        row["push_source"], round(row["since_push_seconds"] / 3600),
+    )
+
+
+EXPECTED_PULLS = [
+    ("acme/tool", 1, "green", "MERGEABLE", False, ["ready_to_merge"], None, "push", 1),
+    ("acme/tool", 2, "red", "CONFLICTING", False, ["needs_base_merge", "needs_fix", "stale"], None, "push", 30),
+    ("acme/tool", 4, "none", "MERGEABLE", False, ["claim_expired", "unchecked"],
+     ("claude:host:gone", False, 4, "pull"), "push", 1),
+    ("acme/tool", 3, "green", "MERGEABLE", True, ["stale"], None, "push", 48),
+    ("acme/tool", 5, "pending", "MERGEABLE", False, [], ("codex:host:lane", True, 40, "issue"), "commit", 1),
+]
+
+
+@pytest.mark.parametrize("transport", ["graphql", "rest"])
+def test_prs_reports_what_each_pull_request_needs(
+    xsh: str, transport: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with serve(pull_world(), monkeypatch) as world:
+        world.refuse_graphql = transport == "rest"
+        report = run_prs(xsh, pulls_catalog, "--freshness", "refresh")
+
+    assert [pull_summary(row) for row in report["pulls"]] == EXPECTED_PULLS
+    assert report["counts"] == {
+        "open": 5, "ready_to_merge": 1, "needs_base_merge": 1, "needs_fix": 1, "claim_expired": 1,
+        "unchecked": 1, "stale": 2,
+    }
+    assert (report["schema"], report["repositories"], report["observed"], report["errors"]) == (
+        "stuff.fleet.pulls.v1", 2, 2, {},
+    )
+    # Every request is authenticated and reads: GraphQL queries are the only POSTs.
+    assert {token for _, _, token in world.requests} == {f"Bearer {TOKEN}"}
+    assert {(method, path) for method, path, _ in world.requests if method != "GET"} == {("POST", "/graphql")}
+    assert all(query.startswith("query {") for query in world.queries)
+    assert not any("acme/old" in path or "acme/skip" in path for _, path, _ in world.requests)
+
+
+def test_prs_cache_answers_without_the_network(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    empty = run_prs(xsh, pulls_catalog, "--freshness", "offline")
+    assert (empty["observed"], empty["pulls"]) == (0, [])
+    assert empty["errors"] == dict.fromkeys(("acme/lib", "acme/tool"), "no cached pull request observation")
+
+    with serve(pull_world(), monkeypatch) as world:
+        fetched = run_prs(xsh, pulls_catalog)
+        requests = len(world.requests)
+        cached = run_prs(xsh, pulls_catalog)
+        offline = run_prs(xsh, pulls_catalog, "--freshness", "offline")
+        # Reasons are derived when read, so the threshold applies to cached observations.
+        patient = run_prs(xsh, pulls_catalog, "--freshness", "offline", "--stale-hours", "40")
+        assert len(world.requests) == requests
+        run_prs(xsh, pulls_catalog, "--freshness", "refresh")
+        assert len(world.requests) == 2 * requests
+
+    assert [pull_summary(row) for row in fetched["pulls"]] == EXPECTED_PULLS
+    for report in (cached, offline):
+        assert [pull_summary(row) for row in report["pulls"]] == EXPECTED_PULLS
+    assert {row["number"] for row in patient["pulls"] if "stale" in row["needs"]} == {3}
+
+
+def test_prs_keeps_the_last_observation_when_github_fails(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with serve(pull_world(), monkeypatch) as world:
+        run_prs(xsh, pulls_catalog)
+        world.broken = True
+        report = run_prs(xsh, pulls_catalog, "--freshness", "refresh")
+
+    assert [pull_summary(row) for row in report["pulls"]] == EXPECTED_PULLS
+    assert sorted(report["errors"]) == ["acme/lib", "acme/tool"]
+    assert all(error.endswith("; showing the cached observation") for error in report["errors"].values())
+
+
+def test_prs_prefers_a_partial_read_to_an_older_observation(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with serve(World(pulls={"acme/tool": [Pull(1)]}), monkeypatch) as world:
+        run_prs(xsh, pulls_catalog)
+        world.pulls["acme/tool"] = [Pull(1, rollup="FAILURE")]
+        world.broken_claims = True
+        report = run_prs(xsh, pulls_catalog, "--freshness", "refresh")
+
+    assert [(row["ci"], row["needs"]) for row in report["pulls"]] == [("red", ["needs_fix"])]
+    assert report["errors"] == {"acme/tool": "claims unread: GitHub HTTP 500"}
+
+
+def test_prs_names_the_checks_it_could_not_read(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = World(pulls={"acme/tool": [Pull(1)]}, refuse_graphql=True, broken_checks=True)
+    with serve(world, monkeypatch):
+        report = run_prs(xsh, pulls_catalog)
+
+    assert [(row["ci"], row["needs"]) for row in report["pulls"]] == [("unknown", [])]
+    assert report["errors"] == {"acme/tool": "checks unread: #1"}
+
+
+def test_prs_reads_again_while_mergeability_is_still_unknown(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with serve(World(pulls={"acme/tool": [Pull(1, mergeable="UNKNOWN")]}), monkeypatch) as world:
+        first = run_prs(xsh, pulls_catalog)
+        queries = len(world.queries)
+        run_prs(xsh, pulls_catalog)
+
+    assert first["errors"] == {"acme/tool": "mergeability not computed yet: #1"}
+    assert [(row["mergeable"], row["needs"]) for row in first["pulls"]] == [("UNKNOWN", [])]
+    assert len(world.queries) > queries
+
+
+def test_prs_asks_again_while_github_computes_mergeability(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with serve(World(pulls={"acme/tool": [Pull(1, first_mergeable="UNKNOWN")]}), monkeypatch) as world:
+        report = run_prs(xsh, pulls_catalog)
+
+    assert [(row["mergeable"], row["needs"]) for row in report["pulls"]] == [("MERGEABLE", ["ready_to_merge"])]
+    assert len(world.queries) == 2
+    assert "acme/lib" not in world.queries[1]
+
+
+def test_prs_does_not_read_refused_checks_as_no_checks(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with serve(World(pulls={"acme/tool": [Pull(1)]}, hidden_checks=True), monkeypatch):
+        report = run_prs(xsh, pulls_catalog)
+
+    assert [(row["ci"], row["needs"]) for row in report["pulls"]] == [("unknown", [])]
+    assert report["errors"] == {"acme/tool": "checks are not accessible"}
+
+
+def test_prs_text_is_one_safe_line_per_pull_request(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = pull_world()
+    world.pulls["acme/tool"][0].title = "Fix \x1b[31mred\u202e text"
+    with serve(world, monkeypatch):
+        run = run_xsh(xsh, ["prs", "--catalog", str(pulls_catalog)])
+
+    assert run.returncode == 0, run.stderr
+    header, *lines = run.stdout.splitlines()
+    assert header.startswith("Open pull requests · ")
+    assert header.endswith(" · 5 in 2 of 2 repositories read")
+    assert lines[0] == (
+        "ready_to_merge  acme/tool#1  ci green  mergeable  open 2h  pushed 1h ago  unclaimed  Fix  [31mred  text"
+    )
+    assert lines[2].startswith("claim_expired,unchecked  acme/tool#4  ci none ")
+    assert "claimed by claude:host:gone (expired)" in lines[2]
+    assert "stale  acme/tool#3" in lines[3]
+    assert "  draft  Change 3" in lines[3]
+    assert lines[4].startswith("-  acme/tool#5  ci pending  mergeable  open 2h  committed 1h ago  claimed by codex")
+
+
+def test_prs_reports_unread_claims_and_retries_them(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with serve(pull_world(), monkeypatch) as world:
+        world.broken_claims = True
+        unread = run_prs(xsh, pulls_catalog)
+        world.broken_claims = False
+        read = run_prs(xsh, pulls_catalog)
+
+    assert unread["errors"] == {"acme/tool": "claims unread: GitHub HTTP 500"}
+    assert [row["claim"] for row in unread["pulls"]] == [None] * 5
+    assert [pull_summary(row) for row in read["pulls"]] == EXPECTED_PULLS
+
+
+def test_prs_lists_pull_requests_beside_a_claim_it_cannot_date(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    broken = {**claim(1), "expires_at": "soon"}
+    with serve(World(pulls={"acme/tool": [Pull(1)]}, claims={"acme/tool": [broken]}), monkeypatch):
+        report = run_prs(xsh, pulls_catalog)
+
+    assert [(row["claim"], row["needs"]) for row in report["pulls"]] == [(None, ["ready_to_merge"])]
+    assert report["errors"] == {"acme/tool": "claims unread: 'soon' is not an RFC 3339 UTC time"}
+
+
+def test_brief_survives_pull_requests_it_cannot_report(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with serve(World(pulls={"acme/tool": [Pull(1, created="yesterday")]}), monkeypatch):
+        brief = run_xsh(xsh, ["brief", "--catalog", str(pulls_catalog), "--freshness", "refresh"])
+        listing = run_xsh(xsh, ["prs", "--catalog", str(pulls_catalog), "--freshness", "refresh"])
+
+    assert brief.returncode == 0, brief.stderr
+    assert "\nrepositories: " in brief.stdout
+    assert "pull_requests" not in brief.stdout
+    assert brief.stderr == "fleet brief: pull requests unread: 'yesterday' is not an RFC 3339 UTC time\n"
+    assert listing.returncode == 2
+    assert "is not an RFC 3339 UTC time" in listing.stderr
+
+
+def test_prs_keeps_a_fork_branch_apart_from_a_lane_of_the_same_name(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = World(
+        pulls={"acme/tool": [Pull(5, fork="outside/tool")]},
+        claims={"acme/tool": [claim(40, kind="issue", branch="lane/5")]},
+    )
+    with serve(world, monkeypatch):
+        report = run_prs(xsh, pulls_catalog)
+
+    assert [(row["claim"], row["push_source"]) for row in report["pulls"]] == [(None, "commit")]
+    assert any(path.startswith("/repos/outside/tool/activity?") for _, path, _ in world.requests)
+
+
+def test_prs_says_when_a_repository_has_more_than_it_reads(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with serve(World(pulls={"acme/tool": [Pull(number) for number in range(1, 52)]}), monkeypatch) as world:
+        fetched = run_prs(xsh, pulls_catalog)
+        world.refuse_graphql = True
+        rest = run_prs(xsh, pulls_catalog, "--freshness", "refresh")
+
+    for report in (fetched, rest):
+        assert report["counts"]["open"] == 50
+        assert report["errors"] == {"acme/tool": "open pull request coverage is partial (first 50)"}
+
+
+def test_prs_has_no_python_engine(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setenv("REPOMOD_FLEET_ENGINE", "python")
+    monkeypatch.setattr(sys, "argv", ["fleet", "prs"])
+
+    assert main() == 1
+    assert capsys.readouterr().err == "fleet: prs has no Python engine; unset REPOMOD_FLEET_ENGINE\n"
+
+
+@pytest.mark.parametrize(("arguments", "message"), [
+    (["acme/old"], "not a managed repository: acme/old"),
+    (["--stale-hours", "0"], "--stale-hours must be at least 1"),
+])
+def test_prs_rejects_requests_it_cannot_answer(
+    xsh: str, pulls_catalog: Path, arguments: list[str], message: str,
+) -> None:
+    run = run_xsh(xsh, ["prs", "--catalog", str(pulls_catalog), "--freshness", "offline", *arguments])
+
+    assert (run.returncode, run.stdout) == (2, "")
+    assert message in run.stderr
+
+
+def test_prs_exits_one_for_a_catalog_it_cannot_read(xsh: str, tmp_path: Path) -> None:
+    run = run_xsh(xsh, ["prs", "--catalog", str(tmp_path / "absent.toml")])
+
+    assert (run.returncode, run.stdout) == (1, "")
+    assert "cannot read catalog" in run.stderr
+
+
+def test_brief_counts_open_pull_requests(
+    xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def brief(*arguments: str) -> str:
+        run = run_xsh(xsh, ["brief", "--catalog", str(pulls_catalog), *arguments])
+        assert run.returncode == 0, run.stderr
+        return run.stdout
+
+    # With nothing observed there is no count to report, as with the Python engine.
+    assert "pull_requests" not in brief("--freshness", "offline")
+    with serve(pull_world(), monkeypatch):
+        live = json.loads(brief("--freshness", "refresh", "--json"))
+        text = brief()
+
+    counts = {
+        "open": 5, "ready_to_merge": 1, "needs_base_merge": 1, "needs_fix": 1, "claim_expired": 1,
+        "unchecked": 1, "stale": 2,
+    }
+    assert live["results"]["brief"]["pull_requests"] == counts
+    assert "\npull_requests: " + ", ".join(f"{key} {counts[key]}" for key in sorted(counts)) + "\n" in text
+    assert json.loads(brief("--freshness", "offline", "--json"))["results"]["brief"]["pull_requests"] == counts

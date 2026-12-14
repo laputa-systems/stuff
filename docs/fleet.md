@@ -7,7 +7,9 @@ repomod checks repository policy across the `fleet/catalog.toml` fleet and opens
 If you are coordinating the fleet (including Ada, the persistent coordinating Bot):
 
 1. Get one compound snapshot: `uv run fleet brief` for a compact overview, or
-   `uv run fleet show --json` for the full catalog ledger and observations.
+   `uv run fleet show --json` for the full catalog ledger and observations. Then
+   run `uv run fleet prs` and merge or repair what
+   [open pull requests](#open-pull-requests) are waiting on before you start more work.
 2. Pick one bounded eligible task. Use `uv run fleet ready` to inspect reasons
    and check assignment, overlapping work, dependencies, and environment. Claim
    its issue or pull request ([claiming](#claiming-issues-and-pull-requests)). A
@@ -133,9 +135,10 @@ mutations.
 ### XSH compatibility
 
 The installed `fleet` command runs `validate`, `brief`, `ready`, `show`,
-both `fleet api` operations (`snapshot` and `apply`) and
-[`claim`](#claiming-issues-and-pull-requests) in XSH by default.
-Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback; `claim` has no Python engine. Native
+both `fleet api` operations (`snapshot` and `apply`),
+[`prs`](#open-pull-requests) and [`claim`](#claiming-issues-and-pull-requests) in XSH by default.
+Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback; `prs` and `claim` have no Python engine,
+and the Python `brief` reports no pull request count. Native
 apply locks the catalog directory using the same lock as Python and atomically
 replaces the catalog while preserving comments on retained entries.
 
@@ -623,6 +626,52 @@ fi
 echo "claimed $repo#$number as $me until $expires"
 )
 ```
+
+## Open pull requests
+
+A lane can finish, leave its pull request green, and stop. `fleet prs` lists every open pull
+request in the managed, unarchived catalog repositories with what each one needs next, so none
+waits unnoticed. It only reads: it never merges, comments or changes a claim.
+
+```sh
+uv run fleet prs                          # every managed repository
+uv run fleet prs laputa-systems/stuff     # or --owner and --tag, as for fleet brief
+uv run fleet prs --stale-hours 6 --json
+```
+
+Each row has the CI result of the head commit (`green`, `red`, `pending`, `none`, or `unknown`
+when it could not be read), mergeability, draft state, age, time since the last push, the claim,
+and these reasons. Rows are listed by their first reason, in this order:
+
+| Reason | When | What to do |
+| --- | --- | --- |
+| `ready_to_merge` | CI green, mergeable, not a draft | Review and merge it. |
+| `needs_base_merge` | Conflicting with its base | Merge the base into the branch. |
+| `needs_fix` | CI red | Fix the branch. |
+| `claim_expired` | Its claim is held but past expiry and grace | Take it over or ask the holder. |
+| `unchecked` | No checks ran, mergeable, not a draft | Verify it locally; [private repositories](#private-repositories-merge-without-hosted-ci) merge this way. |
+| `stale` | No push for 24 hours, or `--stale-hours` | Find out whether anyone is still on it. |
+
+The claim is the one on the pull request. Without one, it is a claim on an issue whose
+`--branch` is the pull request's head branch in the same repository. GitHub no longer reports
+when a commit was pushed, so the push time comes from repository activity; when that cannot be
+read, the row shows the head commit's date as `committed`.
+
+`fleet brief` adds a `pull_requests` line that counts `open` rows and each reason, with
+`incomplete` for repositories that could not be fully read. It uses 24 hours for `stale` and
+follows its own `--freshness`; offline with nothing cached, it has no line.
+
+Observations are cached in `${XDG_CACHE_HOME:-~/.cache}/repomod/fleet-prs-v1.json`. `cached`, the
+default, reads GitHub for observations older than five minutes, `refresh` for all of them, and
+`offline` never does. A repository whose pull requests cannot be listed keeps its last
+observation. One that was read only in part (claims, checks, mergeability or push time) shows the
+new rows without caching them. Both are listed under `errors` (stderr in text output), so exit 0
+does not mean the list is complete. At
+most 50 open pull requests per repository are read. Exit 1 means a catalog error and exit 2 a
+refused request or API origin.
+
+`--json` prints `stuff.fleet.pulls.v1`: `as_of`, `stale_hours`, `repositories` (in scope),
+`observed` (with an observation), `counts`, `errors` by repository, and `pulls`.
 
 ## Status and lint
 

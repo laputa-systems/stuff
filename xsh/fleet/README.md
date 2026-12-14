@@ -9,6 +9,7 @@ xsh xsh/fleet/cli.xsh brief --freshness offline
 xsh xsh/fleet/cli.xsh ready --freshness offline --owner laputa-systems --json
 xsh xsh/fleet/cli.xsh show --freshness offline --limit 10 --json
 xsh xsh/fleet/cli.xsh claim show laputa-systems/stuff#12
+xsh xsh/fleet/cli.xsh prs --freshness offline --json
 xsht test xsh/
 uv run --group dev pytest tests/repomod/test_fleet_xsh.py
 ```

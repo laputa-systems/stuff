@@ -1015,7 +1015,8 @@ pure rollup_page(name: Str, raw: Any) -> Page {
   }
 }
 
-pure root_errors(errors: List[intent.Object], alias: Str, aliases: List[Str]) -> Str? {
+## The messages of one aliased root field's errors, including errors that name no alias.
+export pure root_errors(errors: List[intent.Object], alias: Str, aliases: List[Str]) -> Str? {
   var messages = []
   for row in errors {
     let entry_path = intent.field(row, "path").require(List[Any]) ?? []

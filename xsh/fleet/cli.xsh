@@ -4,6 +4,7 @@ use api
 use claims
 use github
 use intent
+use pulls
 use views
 
 const json_token = rx"\x22(?:\\.|[^\\\x22])*\x22|[,:]|[^\x22,:]+"
@@ -15,6 +16,7 @@ const help_text = """
   brief     Summarize the fleet
   show      Display complete fleet views
   ready     Display ready campaigns and blockers
+  prs       List open pull requests and what each needs (fleet prs --help)
   claim     Claim GitHub issues and pull requests (fleet claim --help)
 
   Run fleet COMMAND --help for options. --catalog PATH overrides
@@ -88,7 +90,8 @@ proc render(body: intent.Object, names: List[Str]) [error, io] {
     if name == "brief" {
       let as_of = intent.field(body, "as_of").require(Str)?
       print f"Fleet brief · {as_of}"
-      for key in ["management", "standing", "repositories", "campaigns"] {
+      let counted = if "pull_requests" in result { ["pull_requests"] } else { [] }
+      for key in ["management", "standing", "repositories", "campaigns", @counted] {
         let line = summary(result, key)?
         print f"{key}: {line}"
       }
@@ -152,10 +155,60 @@ proc output(reply: api.Reply, machine: Bool, names: List[Str]) [error, io] {
   Ok()
 }
 
-proc execute(file: Path, request: Result[intent.Object, Error], machine: Bool, names: List[Str]) {
+# The repositories whose pull requests are worth reading: the managed, unarchived part of a
+# selection.
+proc pull_scope(inventory: Map[Str, intent.Object], selected: List[Str]) -> Result[List[Str]] {
+  var names = []
+  for name in selected {
+    let row = inventory.get(name)?
+    if intent.field(row, "management") is "managed" and intent.field(row, "recorded_archived") is false {
+      names = [@names, name]
+    }
+  }
+
+  Ok(names)
+}
+
+# Add the pull request count to a brief. It is left out only when nothing is known: offline
+# with no cached observation, or an empty selection.
+proc with_pulls(file: Path, request: intent.Object, reply: api.Reply) -> Result[api.Reply] {
+  let inventory = views.inventory(api.load_catalog(file)?)?
+  let chosen = views.normalize_snapshot(request, inventory)?
+  let names = pull_scope(inventory, chosen.repositories)?
+  return Ok(reply) when names.is_empty()
+
+  let report = pulls.report(names, chosen.freshness, pulls.default_stale_hours)?
+  return Ok(reply) when chosen.freshness == "offline" and report.observed == 0
+
+  var counts = report.counts
+  let incomplete = [name for name in names if name in report.errors].len()
+  if incomplete > 0 {
+    counts = counts.set("incomplete", incomplete)
+  }
+
+  var results = intent.object_at(reply.body, "results")?
+  let brief = intent.object_at(results, "brief")?
+  results = results.set("brief", brief.set("pull_requests", counts))
+  Ok({status: reply.status, body: reply.body.set("results", results)})
+}
+
+# The count is an addition to the brief, so failing to read it must not lose the rest.
+proc brief_with_pulls(file: Path, request: intent.Object, reply: api.Reply) -> api.Reply {
+  let added = with_pulls(file, request, reply)
+  if let Ok(found) = added {
+    return found
+  } else if let Err(problem) = added {
+    io.write_stderr(f"fleet brief: pull requests unread: {printable(problem.message)}\n")
+  }
+
+  reply
+}
+
+proc execute(file: Path, request: Result[intent.Object, Error], machine: Bool, names: List[Str], count_pulls = false) {
   let result = try {
     let value = request?
-    api.dispatch(file, p"fleet", value)?
+    let answered = api.dispatch(file, p"fleet", value)?
+    if count_pulls and answered.status == 0 { brief_with_pulls(file, value, answered) } else { answered }
   }
   let reply = if let Ok(response) = result {
     response
@@ -222,7 +275,7 @@ cli main brief(
 } {
   let names = ["brief"]
   let limit: Int? = if limits.is_empty() { null } else { limits[-1] }
-  execute(catalog, Ok(snapshot(names, repos, inventory, owners, tags, freshness, limit, offset)), machine, names)
+  execute(catalog, Ok(snapshot(names, repos, inventory, owners, tags, freshness, limit, offset)), machine, names, true)
 }
 
 cli main show(
@@ -289,6 +342,96 @@ cli main ready(
   let names = ["ready", "blockers"]
   let limit: Int? = if limits.is_empty() { null } else { limits[-1] }
   execute(catalog, Ok(snapshot(names, repos, inventory, owners, tags, freshness, limit, offset)), machine, names)
+}
+
+pure elapsed(seconds: Int?) -> Str {
+  return "unknown" when seconds == null
+  return f"{seconds / 60}m" when seconds < 3600
+  return f"{seconds / 3600}h" when seconds < 172800
+  f"{seconds / 86400}d"
+}
+
+# Titles, branches and claimant names are written by others; control and direction
+# characters must not reach a terminal.
+pure printable(value: Str) -> Str {
+  rx"[\x00-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]".replace(value, with: " ")
+}
+
+pure pull_line(row: intent.Object) -> Result[Str] {
+  let repository = intent.field(row, "repository").require(Str)?
+  let number = intent.field(row, "number").require(Int)?
+  let reasons = intent.field(row, "needs").require(List[Str])?
+  let action = if reasons.is_empty() { "-" } else { reasons.join(",") }
+  let ci = intent.field(row, "ci").require(Str)?
+  let mergeable = intent.field(row, "mergeable").require(Str)?.lower()
+  let age = elapsed(intent.field(row, "age_seconds").require()?)
+  let pushed = if intent.field(row, "push_source") is "commit" { "committed" } else { "pushed" }
+  let idle = elapsed(intent.field(row, "since_push_seconds").require()?)
+  let draft = if intent.field(row, "draft") is true { "draft  " } else { "" }
+  var claimed = "unclaimed"
+  if let Ok(claim) = intent.field(row, "claim").require(intent.Object) {
+    let claimant = printable(intent.field(claim, "claimant").require()?)
+    let expired = if intent.field(claim, "live") is false { " (expired)" } else { "" }
+    claimed = f"claimed by {claimant}{expired}"
+  }
+
+  let title = printable(intent.field(row, "title").require()?)
+  let state = f"ci {ci}  {mergeable}  open {age}  {pushed} {idle} ago"
+  Ok(f"{action}  {repository}#{number}  {state}  {claimed}  {draft}{title}")
+}
+
+type Gathered = {report: pulls.Report, as_of: Str, repositories: Int}
+
+proc gather_pulls(data: intent.Object, request: intent.Object, stale_hours: Int) -> Result[Gathered] {
+  fail "--stale-hours must be at least 1" when stale_hours < 1
+  let inventory = views.inventory(data)?
+  let chosen = views.normalize_snapshot(request, inventory)?
+  let names = pull_scope(inventory, chosen.repositories)?
+  let named = intent.field(intent.object_at(request, "select")?, "repos").require(List[Str])?
+  let unmanaged = [name for name in chosen.repositories if ! named.is_empty() and ! (name in names)]
+  fail f"not a managed repository: {unmanaged.join(", ")}" when ! unmanaged.is_empty()
+  let report = pulls.report(names, chosen.freshness, stale_hours)?
+  Ok({report, as_of: claims.stamp(time.now() / 1000)?, repositories: names.len()})
+}
+
+proc prs_report(file: Path, request: intent.Object, stale_hours: Int, machine: Bool) {
+  guard let data = api.load_catalog(file) else { |problem|
+    io.write_stderr(f"fleet prs: {printable(problem.message)}\n")
+    exit 1
+  }
+  let gathered = gather_pulls(data, request, stale_hours)
+  guard let done = gathered else { |problem|
+    io.write_stderr(f"fleet prs: {printable(problem.message)}\n")
+    exit 2
+  }
+
+  let report = done.report
+  if machine {
+    let body: intent.Object = {
+      schema: pulls.schema,
+      as_of: done.as_of,
+      stale_hours,
+      repositories: done.repositories,
+      observed: report.observed,
+      counts: report.counts,
+      pulls: report.rows,
+      errors: report.errors,
+    }
+    print (codec.encode("json", body)?)
+    return
+  }
+
+  for failure in report.errors {
+    io.write_stderr(f"fleet prs: {failure.key}: {printable(failure.value)}\n")
+  }
+
+  let total = report.rows.len()
+  print f"Open pull requests · {done.as_of} · {total} in {report.observed} of {done.repositories} repositories read"
+  for row in report.rows {
+    print (pull_line(row)?)
+  }
+
+  Ok()
 }
 
 const claim_help = """
@@ -573,6 +716,36 @@ proc run_name(machine: Bool) {
   } else {
     print $claimant
   }
+}
+
+cli main prs(
+  catalog = catalog_file(),
+  owners: List[Str] = [],
+  tags: List[Str] = [],
+  freshness = "cached",
+  stale_hours = pulls.default_stale_hours,
+  machine = false,
+  ...repos: List[Str],
+) [fs, net, process, env, time, error, io] with {
+  name: "fleet prs",
+  help: "List open pull requests in managed repositories and what each one needs next. Read-only.",
+  parameters: {
+    machine: {
+      form: "--json",
+    },
+    owners: {
+      form: "--owner OWNER",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+    stale_hours: {
+      form: "--stale-hours HOURS",
+    },
+  },
+} {
+  let request = snapshot(["brief"], repos, "all", owners, tags, freshness, null, 0)
+  prs_report(catalog, request, stale_hours, machine)
 }
 
 cli main claim(...unknown: List[Str]) [error, io] with {name: "fleet claim", help: claim_help} {
