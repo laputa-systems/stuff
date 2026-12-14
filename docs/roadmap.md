@@ -7,8 +7,9 @@ This is the single plan for this repository: all current and future work, and th
 ### Resume work
 
 **Owner focus, 2026-12-14.** Invest only in the Laputa and XSH universe: XSH,
-Laputa, crabc, Asterinas, Forge and the work that serves them (usr's port to XSH
-included). Manganese, bctl and Reactor are paused until a new owner instruction,
+Laputa, crabc, Asterinas, Forge, the ZXSH second implementation in big-pile-of-zig
+(staffed by a Claude session on m1-max), and the work that serves them, including
+Python to XSH ports across owned repositories. This coordinator owns XSH releases. Manganese, bctl and Reactor are paused until a new owner instruction,
 even though they dogfood Forge; `fleet/catalog.toml` records the pauses. Their
 parked branches stay as they are: Manganese `lane/download-cancel` (`2b76325a`)
 and `lane/webgl-validation` (`ff5db2b7`). Main is at `e2a0e37b`, which includes
