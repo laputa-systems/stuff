@@ -215,7 +215,7 @@ cli main checkouts(catalog = catalog_file(), workers = 4, ...repos: List[Str]) [
   help: "Synchronize the named checkouts for a fix or release; results other than current go to stderr.",
 } {
   guard workers >= 1 else {
-    io.write_stderr("repomod: jobs must be at least one\n")
+    io.write_stderr("repomod: checkouts: --workers must be at least one\n")
     exit 2
   }
 

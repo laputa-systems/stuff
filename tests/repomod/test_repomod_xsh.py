@@ -1609,7 +1609,6 @@ def wait_for_lock_waiter(locked: Path, process: subprocess.Popen[str]) -> None:
     raise AssertionError("sync never waited for the lock")
 
 
-@pytest.mark.skipif(not Path("/proc/locks").exists(), reason="lock waiters are observed through /proc/locks")
 def checkouts(
     twins: Twins, capfd: pytest.CaptureFixture[str], side: Side, document: dict[str, object], engine: str | None
 ) -> tuple[bool, str]:
@@ -1728,6 +1727,7 @@ def test_fix_and_release_stop_when_xsh_cannot_synchronize(
         checkout_sync.sync_checkouts(loaded, {}, loaded.repositories, jobs=4)
 
 
+@pytest.mark.skipif(not Path("/proc/locks").exists(), reason="lock waiters are observed through /proc/locks")
 @pytest.mark.parametrize("lock", ["repository", "catalog"])
 def test_sync_waits_for_locks_python_holds(twins: Twins, lock: str) -> None:
     side = twins.native
@@ -2211,3 +2211,25 @@ def test_propagate_reads_its_releases_from_xsh(
     assert handed["None"] == handed["python"]
     assert [row[1] for row in handed["None"]] == ["exists", "skipped", "blocked"]
     assert releases.writes() == []
+
+
+def test_propagate_refuses_a_state_it_does_not_know(
+    releases: ReleaseWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    releases.github.add("acme/tool")
+    catalog = load_catalog(releases.catalog())
+    row = {
+        "repository": "acme/tool", "state": "running", "detail": "", "workflow": None, "branch": "main", "sha": None,
+        "remote_error": None, "run_id": None, "run_url": None,
+    }
+
+    def run(_purpose: str, _command: str, *options: str) -> int:
+        outcomes = next(option for option in options if option.startswith("--outcomes="))
+        Path(outcomes.removeprefix("--outcomes=")).write_text(json.dumps([row]))
+        return 0
+
+    monkeypatch.setattr(release_cmd.native, "run", run)
+    args = argparse.Namespace(repo=["tool"], tag=[])
+
+    with pytest.raises(GitError, match="XSH reported a release as running"):
+        release_cmd._native_releases(catalog, catalog.repositories, args)

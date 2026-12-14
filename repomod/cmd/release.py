@@ -35,6 +35,9 @@ _STATE_FAILED = "failed"
 _STATE_SKIPPED = "skipped"
 _STATE_ERROR = "error"
 _STATE_BLOCKED = "blocked"
+_FINISHED_STATES = frozenset(
+    {_STATE_EXISTS, _STATE_PASSED, _STATE_FAILED, _STATE_SKIPPED, _STATE_ERROR, _STATE_BLOCKED}
+)
 
 
 @dataclass(slots=True)
@@ -54,14 +57,7 @@ class ReleaseTarget:
 
     @property
     def done(self) -> bool:
-        return self.state in {
-            _STATE_EXISTS,
-            _STATE_PASSED,
-            _STATE_FAILED,
-            _STATE_SKIPPED,
-            _STATE_ERROR,
-            _STATE_BLOCKED,
-        }
+        return self.state in _FINISHED_STATES
 
 
 def _release_workflow(catalog, repository: Repository) -> str | None:
@@ -333,6 +329,9 @@ def _native_releases(
             *(f"--tag={value}" for value in args.tag),
         )
         rows = json.loads(outcomes.read_text(encoding="utf-8"))
+    unfinished = sorted({str(row["state"]) for row in rows} - _FINISHED_STATES)
+    if unfinished:
+        raise GitError(f"cannot release: XSH reported a release as {', '.join(unfinished)}")
     return [
         ReleaseTarget(
             repository=selected[row["repository"]],
