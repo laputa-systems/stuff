@@ -378,7 +378,7 @@ The default lease is 6 hours; `--lease` accepts up to 24h. `renew` starts a new 
 
 This is enough to take part with only `gh api`. All calls are REST.
 
-**Record.** The claim on issue or pull request `N` is the ref `refs/claims/<kind>/N` in the
+**Record.** The claim on issue or pull request `N` is the ref `refs/heads/claims/<kind>/N` in the
 repository that owns `N`, so a private repository's claims stay private. `<kind>` is `pull` when
 `GET repos/{owner}/{repo}/issues/N` returns a `pull_request` field, otherwise `issue`. The ref
 points at a commit on the empty tree `4b825dc642cb6eb9a060e54bf8d69288fbee4904` whose message is
@@ -399,6 +399,13 @@ one JSON object:
 `state` is `held` or `released`. Times are RFC 3339 UTC. Set both the commit's `author` and
 `committer` to `claims@fleet.invalid`; if you omit either, GitHub records the account's name and
 email.
+
+**Why a branch.** The claim ref must stay under `refs/heads/`: GitHub applies the
+`force: false` fast-forward check only there. Under `refs/claims/` or `refs/tags/` it answers 200
+to a stale writer and replaces the ref (observed 2026-12-14). So claims appear as `claims/...`
+branches: a full clone fetches them, `create` and `delete` workflows see them, and a ruleset that
+covers every branch must let agents write them. Fleet checkouts are single-branch and do not fetch
+them. A claim commit has no files, so it carries no workflow to run on `push`.
 
 **Live.** A claim is live while `state` is `held` and `expires_at` is in the future.
 
@@ -430,7 +437,7 @@ and stop if it is live.
 ```sh
 repo=OWNER/REPO number=12 me=codex:myhost:session
 kind=$(gh api "repos/$repo/issues/$number" --jq 'if .pull_request then "pull" else "issue" end')
-ref=claims/$kind/$number
+ref=heads/claims/$kind/$number
 if current=$(gh api "repos/$repo/git/ref/$ref" --jq .object.sha); then
   gh api "repos/$repo/git/commits/$current" --jq .message   # stop here if it is live
 else

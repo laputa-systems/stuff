@@ -1,7 +1,8 @@
 ##! A loopback stand-in for the GitHub REST routes that claims use, for native tests.
 ##!
-##! Refs move as GitHub moves them: creating an existing ref is refused, and an update without
-##! `force` must be a fast-forward. Numbers below 500 are issues, numbers below 900 are pull
+##! Refs move as GitHub moves them: creating an existing ref is refused in every namespace, but
+##! only a ref under `refs/heads/` refuses an update without `force` that is not a
+##! fast-forward. Numbers below 500 are issues, numbers below 900 are pull
 ##! requests, and higher numbers do not exist. `POST _fake/control` injects a competing
 ##! writer, holds ref reads until several arrive, or breaks routes.
 
@@ -101,7 +102,8 @@ pure write_ref(world: World, repository: Str, name: Str, request: Request) -> Re
 
   return Ok(refuse(next, 422, "Reference does not exist")) when key not in next.refs
   let forced = intent.field(request.body, "force") is true
-  return Ok(refuse(next, 422, "Update is not a fast forward")) when ! forced and ! descends(
+  let checked = name.starts_with("heads/") and ! forced
+  return Ok(refuse(next, 422, "Update is not a fast forward")) when checked and ! descends(
     next,
     sha,
     next.refs.get(key)?,
@@ -135,10 +137,11 @@ pure git_route(world: World, repository: Str, parts: List[Str], request: Request
   }
 
   if kind == "matching-refs" {
+    let prefix = parts[1..].join("/")
     var rows: List[intent.Object] = []
     for row in world.refs {
       let fields = row.key.split(" ")
-      if fields[0] == repository {
+      if fields[0] == repository and fields[1].starts_with(prefix) {
         rows = [@rows, reference(fields[1], row.value)]
       }
     }

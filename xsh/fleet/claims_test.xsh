@@ -162,11 +162,11 @@ test acquiring_a_free_target_records_and_mirrors_the_claim { |ctx|
   assert outcome.status == 0 and outcome.result == .Acquired
   assert outcome.mirror_error == null
 
-  let commit = recorded(fake, "acme/tool claims/issue/7")?
+  let commit = recorded(fake, "acme/tool heads/claims/issue/7")?
   assert intent.field(commit, "tree") == "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
   assert intent.field(commit, "parents").require(List[Str])?.is_empty()
   assert intent.field(intent.object_at(commit, "author")?, "email") == "claims@fleet.invalid"
-  let claim = stored(fake, "acme/tool claims/issue/7")?
+  let claim = stored(fake, "acme/tool heads/claims/issue/7")?
   assert claim.claimant == alice and claim.state == .Held
   assert claim.acquired_at == claims.stamp(now)?
   assert claim.expires_at == claims.stamp(now + claims.default_lease)?
@@ -184,7 +184,7 @@ test acquiring_a_free_target_records_and_mirrors_the_claim { |ctx|
   assert claims.show(fake, issue(8), bob, now)?.result == .Free
 
   let _ = acquire(fake, 501, bob, now)?
-  assert stored(fake, "acme/tool claims/pull/501")?.target.kind == .Pull
+  assert stored(fake, "acme/tool heads/claims/pull/501")?.target.kind == .Pull
   assert acquire(fake, 901, bob, now) is Err(_)
 }
 
@@ -198,7 +198,7 @@ test only_the_holder_can_change_a_live_claim { |ctx|
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let fake = client_for(await_port(port_file)?)
-  let key = "acme/tool claims/issue/7"
+  let key = "acme/tool heads/claims/issue/7"
 
   let lane = claims.Lane(branch: "feat/x", summary: null)
   let _ = claims.acquire(fake, issue(7), alice, claims.default_lease, lane, now)?
@@ -236,7 +236,7 @@ test release_frees_the_target_and_clears_the_label { |ctx|
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let fake = client_for(await_port(port_file)?)
-  let key = "acme/tool claims/issue/7"
+  let key = "acme/tool heads/claims/issue/7"
 
   let _ = acquire(fake, 7, alice, now)?
   let released = claims.release(fake, issue(7), alice, now + 60)?
@@ -274,7 +274,7 @@ test an_expired_claim_can_be_taken_over { |ctx|
   assert claims.show(fake, issue(7), bob, expiry)?.result == .Expired
   let taken = acquire(fake, 7, bob, expiry)?
   assert taken.status == 0 and taken.result == .TakenOver
-  assert stored(fake, "acme/tool claims/issue/7")?.claimant == bob
+  assert stored(fake, "acme/tool heads/claims/issue/7")?.claimant == bob
   assert claims.renew(fake, issue(7), alice, hour, no_lane(), expiry + 1)?.status == 3
   assert claims.release(fake, issue(7), alice, expiry + 1)?.status == 3
 
@@ -298,7 +298,7 @@ test a_writer_that_lost_the_race_changes_nothing { |ctx|
   let created = acquire(fake, 1, alice, now)?
   assert created.status == 4 and created.result == .LostRace
   assert created.claim.require(claims.Claim)?.claimant == carol
-  assert stored(fake, "acme/tool claims/issue/1")?.claimant == carol
+  assert stored(fake, "acme/tool heads/claims/issue/1")?.claimant == carol
   assert seen(fake)?.notes.is_empty()
 
   let _ = acquire(fake, 2, alice, now)?
@@ -306,7 +306,7 @@ test a_writer_that_lost_the_race_changes_nothing { |ctx|
   control(fake, {competitor: competing(carol, 2, now + 100)?})
   let renewal = claims.renew(fake, issue(2), alice, hour, no_lane(), now + 100)?
   assert renewal.status == 4
-  assert stored(fake, "acme/tool claims/issue/2")?.claimant == carol
+  assert stored(fake, "acme/tool heads/claims/issue/2")?.claimant == carol
   assert only_note(fake)? == notes
 
   control(fake, {competitor: competing(carol, 2, now + 2 * day)?})
@@ -316,7 +316,7 @@ test a_writer_that_lost_the_race_changes_nothing { |ctx|
   let _ = acquire(fake, 3, alice, now)?
   control(fake, {competitor: competing(carol, 3, now + 100)?})
   assert claims.release(fake, issue(3), alice, now + 100)?.status == 4
-  assert stored(fake, "acme/tool claims/issue/3")?.state == .Held
+  assert stored(fake, "acme/tool heads/claims/issue/3")?.state == .Held
 }
 
 test a_failed_mirror_or_an_unreadable_claim_never_frees_a_target { |ctx|
@@ -338,10 +338,10 @@ test a_failed_mirror_or_an_unreadable_claim_never_frees_a_target { |ctx|
   let foreign: intent.Object = {message: "not a claim", tree: "t", parents: [], author: {name: "x"}}
   let commit = github.send(fake, "POST", "repos/acme/tool/git/commits", foreign)?
   let sha: Str = intent.field(commit.value.require()?, "sha").require()?
-  let reference: intent.Object = {ref: "refs/claims/issue/9", sha}
+  let reference: intent.Object = {ref: "refs/heads/claims/issue/9", sha}
   assert github.send(fake, "POST", "repos/acme/tool/git/refs", reference)?.problem == null
   assert acquire(fake, 9, bob, now + 2 * day) is Err(_)
-  assert seen(fake)?.refs.get("acme/tool claims/issue/9")? == sha
+  assert seen(fake)?.refs.get("acme/tool heads/claims/issue/9")? == sha
 
   let listing = claims.list(fake, ["acme/tool"])?
   assert [tip.claim.target.number for tip in listing.tips] == [7]
@@ -373,7 +373,7 @@ test gc_deletes_dead_claims_and_marks_expired_ones { |ctx|
   assert summary == ["1 collected", "3 expired", "4 collected"]
 
   let state = seen(fake)?
-  assert state.refs.keys() == ["acme/tool claims/issue/2", "acme/tool claims/issue/3"]
+  assert state.refs.keys() == ["acme/tool heads/claims/issue/2", "acme/tool heads/claims/issue/3"]
   assert state.marks.get("acme/tool#2")? == ["claimed"]
   for number in [1, 3, 4] {
     assert state.marks.get(f"acme/tool#{number}")?.is_empty(), f"label left on {number}"
@@ -413,11 +413,11 @@ test gc_reports_a_failed_claim_and_finishes_the_others { |ctx|
   }
 
   let listing = claims.list(fake, ["acme/tool"])?
-  control(fake, {broken: "git/refs/claims/issue/1"})
+  control(fake, {broken: "git/refs/heads/claims/issue/1"})
   let sweep = claims.gc(fake, listing.tips, "gc:test:1", now)?
   assert [outcome.subject.number for outcome in sweep.outcomes] == [2]
   assert sweep.errors.keys() == ["acme/tool#1"]
-  assert seen(fake)?.refs.keys() == ["acme/tool claims/issue/1"]
+  assert seen(fake)?.refs.keys() == ["acme/tool heads/claims/issue/1"]
 }
 
 test gc_keeps_a_claim_taken_over_while_it_ran { |ctx|
@@ -438,7 +438,7 @@ test gc_keeps_a_claim_taken_over_while_it_ran { |ctx|
   let outcomes = claims.gc(fake, listing.tips, "gc:test:1", now)?.outcomes
   let lost: List[claims.Verdict] = [.LostRace]
   assert [outcome.result for outcome in outcomes] == lost
-  assert stored(fake, "acme/tool claims/issue/1")?.claimant == carol
+  assert stored(fake, "acme/tool heads/claims/issue/1")?.claimant == carol
   assert [line for line in seen(fake)?.log if line.starts_with("DELETE") and "/git/" in line].is_empty()
 }
 
@@ -470,7 +470,7 @@ test two_concurrent_cli_acquires_have_exactly_one_winner { |ctx|
       assert intent.field(intent.object_at(body, "claim")?, "claimant") == winner
     }
 
-    assert stored(fake, "acme/tool claims/issue/7")?.claimant == winner
+    assert stored(fake, "acme/tool heads/claims/issue/7")?.claimant == winner
     assert seen(fake)?.notes.len() == 1
 
     let held = run.capture --text ${ctx.xsh_bin} $entry claim acquire "acme/tool#7" --as $loser

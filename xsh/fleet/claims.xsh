@@ -1,4 +1,4 @@
-##! Ownership claims on GitHub issues and pull requests, held in `refs/claims/<kind>/<number>`.
+##! Ownership claims on GitHub issues and pull requests, held in `refs/heads/claims/<kind>/<number>`.
 ##! The ref is authoritative and moves only by fast-forward; the label and comment mirror it.
 
 use github
@@ -19,6 +19,10 @@ export const max_lease = 86400
 const gc_grace = 86400
 const gc_hold = 300
 const empty_tree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+# GitHub refuses a non-fast-forward `force: false` update only under `refs/heads/`; anywhere
+# else a stale writer silently replaces the ref.
+const namespace = "heads/claims"
 const marker = "<!-- stuff-fleet-claim v1 -->"
 const label = "claimed"
 const comment_pages = 20
@@ -191,7 +195,7 @@ export proc is_live(claim: Claim, now: Int) [time, error] -> Result[Bool, Error]
 }
 
 pure ref_name(subject: Subject) -> Str {
-  f"claims/{subject.kind}/{subject.number}"
+  f"{namespace}/{subject.kind}/{subject.number}"
 }
 
 pure same_subject(left: Subject, right: Subject) -> Bool {
@@ -548,7 +552,7 @@ export type Listing = {tips: List[Tip], errors: Map[Str, Str]}
 type Found = {subject: Subject, sha: Str}
 
 pure claim_ref(repository: Str, row: intent.Object) -> Result[Found?] {
-  let form = rx"^refs/claims/(issue|pull)/([1-9][0-9]{0,9})$"
+  let form = rx"^refs/heads/claims/(issue|pull)/([1-9][0-9]{0,9})$"
   let name = text_field(row, "ref")?
   return Ok(null) when ! form.matches(name)
   let parts = form.captures(name)
@@ -559,7 +563,7 @@ pure claim_ref(repository: Str, row: intent.Object) -> Result[Found?] {
 
 ## List every claim ref in the repositories, including released and expired ones.
 export proc list(connection: github.Client, repositories: List[Str]) [net, error] -> Result[Listing, Error] {
-  let replies = github.fetch(connection, [f"repos/{name}/git/matching-refs/claims/" for name in repositories])?
+  let replies = github.fetch(connection, [f"repos/{name}/git/matching-refs/{namespace}/" for name in repositories])?
   var tips: List[Tip] = []
   var errors: Map[Str, Str] = {}
   for index, repository in repositories {
