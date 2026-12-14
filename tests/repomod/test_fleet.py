@@ -57,7 +57,7 @@ def test_migration_and_writers_keep_history(catalog_path: Path) -> None:
     assert now["campaigns"] == initial["campaigns"]
     assert now["repos"] == {**initial["repos"], "laputa-systems": {**initial["repos"]["laputa-systems"], "new": []}}
     assert {str(repo.id) for repo in load_catalog(catalog_path).retired_checkouts} == {
-        "laputa-systems/python-build", "laputa-systems/smolith",
+        *initial.get("archived", {}), "laputa-systems/python-build", "laputa-systems/smolith",
     }
 
 
