@@ -359,7 +359,7 @@ for a program; for a single target it carries `result`, `target`, `live`, `claim
 | Exit | Meaning |
 | --- | --- |
 | 0 | Done. `show` found the target free, released, expired or yours. |
-| 1 | Local or API failure, or `renew`/`release` of a claim you do not hold. |
+| 1 | Local or API failure, or `renew`/`release` when you hold no claim and nobody else holds a live one. |
 | 2 | Invalid arguments. |
 | 3 | Another claimant holds it; the output names the holder and expiry. |
 | 4 | You lost a race; the output names the winner. |

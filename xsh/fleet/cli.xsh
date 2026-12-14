@@ -302,7 +302,7 @@ const claim_help = """
   --json             machine-readable output
 
   Needs GH_TOKEN or GITHUB_TOKEN to write.
-  Exit 0: done. Exit 1: local or API failure, or you do not hold the claim.
+  Exit 0: done. Exit 1: local or API failure, or there is no claim of yours.
   Exit 2: usage. Exit 3: held by another live claimant. Exit 4: lost a race.
   """
 
