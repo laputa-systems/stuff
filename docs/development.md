@@ -76,6 +76,45 @@ buildlib's receipt. CI runs the same check, `scripts/owned-tools.py prove`, afte
 receipt the setup action writes to `$RUNNER_TEMP/laputa-tools/selected.json` exists and records the
 same selection.
 
+## Read-only Cloud preflight
+
+Use the checksum-verified XSH version pinned by the fleet and trusted system
+Git (Linux, `/usr/bin/git` with `GIT_NO_LAZY_FETCH` support). Run from the Stuff
+checkout with an existing, stable, owned usr checkout and its full commit SHA:
+
+```sh
+xsh xsh/cloud-preflight/cli.xsh /workspace/usr "$USR_SHA" \
+  --skills orchestrate --skills todo --print-skills \
+  --require-bins git --locked kache
+```
+
+The JSON receipt verifies the selected regular `SKILL.md` bytes against Git's
+pinned blobs. It does not apply the instructions, verify resources they reference,
+activate hooks, or attest the model. Without `--print-skills`, read the paths in
+the same unchanged checkout; the hashes identify the bytes verified. The
+`executed_commands` list is empty because no skill command runs.
+
+The optional `--assets TOOL=/absolute/path` checks a local regular archive
+against the size and SHA-256 in the tracked Stuff tool lock at HEAD, for the
+specified `--target` (default `x86_64-unknown-linux-musl`). The receipt records
+the lock digest and distinguishes verified, missing and unverified. Mismatched
+bytes fail without a receipt. This does not qualify the installed runtime or
+native libc. Archive hashing is bounded to 128 MiB; this is not an installer.
+PATH detection never executes the discovered tools.
+
+Only fixed local Git plumbing is spawned (`rev-parse`, `ls-tree`, `cat-file`).
+The entry point uses a clean environment, does not run pagers, hooks, filters,
+or fsmonitor, and disables lazy fetch and Git protocols. It accepts ordinary
+owned, non-promisor checkouts, not arbitrary repositories supplied by other
+parties or repos being concurrently modified. No downloads, credentials, home
+writes, fleet calls or skill commands are involved. SIGINT and SIGTERM on the
+pinned Linux XSH were checked with the sole Git child blocked: no receipt and
+the child was reaped. This does not qualify cancellation of arbitrary process
+trees.
+
+Replay the local fixture with
+`sh xsh/cloud-preflight/smoke.sh /absolute/path/to/pinned/xsh`.
+
 ## Serve a local site
 
 `stuff-server` serves a site directory downloaded from a registry:
