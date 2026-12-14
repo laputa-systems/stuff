@@ -565,11 +565,12 @@ def _native_module(args: argparse.Namespace) -> str | None:
             ):
                 return "repomod"
         case "release":
-            if (
-                args.dry_run and (args.repo or args.tag or args.owner or args.repos)
-                and not (args.propagate or args.consumer or args.no_mirror or args.no_auto_merge)
-                and args.workers == 4
-            ):
+            if args.propagate or args.consumer or args.no_mirror or args.no_auto_merge:
+                return None
+            if args.dry_run:
+                if (args.repo or args.tag or args.owner or args.repos) and args.workers == 4:
+                    return "repomod"
+            elif not (args.owner or args.repos or args.json):
                 return "repomod"
     return None
 
@@ -587,8 +588,6 @@ def _native_arguments(args: argparse.Namespace, module: str) -> list[str]:
             positional.append(values.pop(key))
     for key in ("no_mirror", "no_auto_merge", "max_pull_requests", "propagate", "consumer"):
         values.pop(key, None)
-    if command == "release":
-        del values["workers"]
     if command == "deps":
         values["root"] = paths.ROOT
     if command == "upgrades" and operation != "baseline":

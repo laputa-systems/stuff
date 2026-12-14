@@ -12,7 +12,6 @@ use selection
 const escape = "\u{1b}"
 const nanoseconds = 1000000000
 const visibility_ttl = 3600
-const release_stale_commits = 10
 
 ## The status command's options. `checkout_override` needs one selected repository.
 export type Options = {
@@ -292,7 +291,7 @@ pure release_item(release: intent.Object) -> Item? {
   let state = string(release, "state") ?? "unknown"
   let commits = integer(release, "commits_since")
   let failed = intent.field(release, "error") != null or state == "unknown"
-  return null unless failed or state == "diverged" or (state == "behind" and (commits ?? 0) >= release_stale_commits)
+  return null unless failed or state == "diverged" or (state == "behind" and (commits ?? 0) >= remote_status.release_stale_commits)
   let suffix = cached_suffix(release)
   let tag = string(release, "tag") ?? ""
   let name = if intent.field(release, "prerelease") is true { f"{tag} (prerelease)" } else { tag }
@@ -374,11 +373,17 @@ pure status_items(row: intent.Object) -> List[Item] {
   items
 }
 
+## Whether standard output takes color, by the same rules as the Python engine.
+export proc color_enabled() [process, env] -> Bool {
+  let color = unix.isatty(fd: 1) and (e"TERM" ?? "") != "dumb" and (e"NO_COLOR" ?? "\0unset") == "\0unset"
+    and (e"CLICOLOR" ?? "") != "0"
+  color
+}
+
 type Terminal = {color: Bool, width: Int}
 
 proc terminal() -> Terminal {
-  let color = unix.isatty(fd: 1) and (e"TERM" ?? "") != "dumb" and (e"NO_COLOR" ?? "\0unset") == "\0unset"
-    and (e"CLICOLOR" ?? "") != "0"
+  let color = color_enabled()
   var columns = (e"COLUMNS" ?? "").parse_int() ?? 0
   if columns <= 0 {
     if let Ok(size) = unix.window_size(fd: 1) {

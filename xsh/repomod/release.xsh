@@ -17,7 +17,8 @@ export pure dispatchable(source: Str) -> Bool {
   )
 }
 
-proc workflow(directory: Path) -> Str? {
+## The checkout's first release workflow that manual dispatch can drive, or null.
+export proc workflow(directory: Path) -> Str? {
   for name in workflow_names {
     let file = fp"{directory}/.github/workflows/{name}"
     if (file.is_file() ?? false) and ! (file.is_symlink() ?? false) {

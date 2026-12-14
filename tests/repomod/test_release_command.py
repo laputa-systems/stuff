@@ -271,6 +271,8 @@ def use_fleet(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, ci: CiState = 
         '[package]\nname = "bystander"\nversion = "0.1.0"\n\n[dependencies]\nserde = "1"\n', encoding="utf-8"
     )
     (repos / "laputa-systems" / "gluon").mkdir(parents=True)
+    # These cover the hand-off and the rollback dispatch; test_repomod_xsh covers dispatch in XSH.
+    monkeypatch.setenv("REPOMOD_ENGINE", "python")
     names = ("acme/ptytest", "acme/consumer", "acme/bystander", "laputa-systems/gluon")
     remotes = {name: RemoteRepository(name, "main", "a" * 40, False) for name in names}
     monkeypatch.setattr(github, "remote_metadata", lambda repositories: remotes)
@@ -283,9 +285,9 @@ def use_fleet(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, ci: CiState = 
     )
     recorded = Propagation()
 
-    def sync(catalog, remotes, *, repositories, jobs):
+    def sync(catalog, remotes, repositories, *, jobs):
         recorded.synced.extend(str(repository.id) for repository in repositories)
-        return []
+        return False
 
     def mirror_crates(packages, **_):
         recorded.mirrored.extend(packages)
@@ -295,7 +297,7 @@ def use_fleet(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, ci: CiState = 
         recorded.fixes.append((repositories, fixers, options))
         return 0
 
-    monkeypatch.setattr(release_cmd, "sync_repositories", sync)
+    monkeypatch.setattr(release_cmd.checkout_sync, "sync_checkouts", sync)
     monkeypatch.setattr(release_cmd.mirror, "mirror_crates", mirror_crates)
     monkeypatch.setattr(
         release_cmd.audit,

@@ -161,11 +161,11 @@ default to XSH; all other invocations remain Python-owned, including when
 | `status` | All invocations: live and cached observations, text and `--json` output, `--details`, and `--checkout` | Rollback only; `deps render --status`, dependency previews and the fleet rollback snapshot still call the Python observers |
 | `tools` | `substitute`, `which` (text and `--json`) and `coverage` (text and `--json`) | Nothing: the Python command is retired and has no rollback |
 | `pins` | `refresh --only python` (including `--check`) | Actions, TypeScript, and musl pins, and refresh of all groups |
-| `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | Rollback only; `fix` and `release` still call the Python sync |
+| `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | Rollback only. `fix` and `release --propagate` synchronize their selected checkouts through XSH too |
 | `lint` | Explicit `--rule repo-integrity` and/or `--rule repo-template`, without `--checkout` | Full or mixed rulesets and checkout overrides |
 | `deps` | `diff` and `why` | Other dependency operations |
 | `fix` | Explicit selection of only `repo-integrity` and/or `repo-template` with default publication settings; neither rule has an automatic fixer | All actual repairs and publication |
-| `release` | `--dry-run` with an explicit selector and no dispatch or propagation options | Actual release dispatch, stale-release selection, and propagation |
+| `release` | Dispatch, stale-release selection, the CI gate and polling; `--dry-run` with an explicit selector | The `--propagate` hand-off, which takes its releases from the XSH dispatch; rollback |
 
 XSH reads GitHub metadata, open pull requests, and the release preflight's CI rollup
 through GraphQL first. When GraphQL is refused or does not answer, it reads the same facts
@@ -174,6 +174,8 @@ Python engine has no REST fallback.
 
 `status` reads Actions runs, releases, tags and comparisons through REST, and default-branch
 check results only through GraphQL, so where GraphQL is refused those rows report a CI error.
+`release` gates dispatch on those same check results, so there it dispatches nothing; only
+`release --dry-run` reads the rollup over REST.
 Both engines share the status caches under `${XDG_CACHE_HOME:-~/.cache}/repomod/`, so a rollback
 keeps them. XSH takes the token from `GH_TOKEN` or `GITHUB_TOKEN`; without either it asks
 `gh auth token`, but only for the public API, never for a `GITHUB_API_URL` origin.

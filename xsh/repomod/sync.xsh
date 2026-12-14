@@ -258,6 +258,29 @@ proc untrack(catalog: Path, name: Str, dry: Bool) -> Outcome {
   outcome(name, "failed", "could not update the catalog")
 }
 
+## Synchronize only the named checkouts, for a fix or release that owns the selection. Results
+## other than current go to stderr, archived repositories stay in the catalog, and a failure exits 1.
+export proc run_checkouts(
+  data: intent.Object,
+  names: List[Str],
+  workers: Int,
+) [fs, net, process, env, error, io] -> Result[Int, Error] {
+  let remotes = github.metadata(names, github.client())?
+  var queued: List[Job] = []
+  let ordered = names |> sort-by(name_key) |> collect()
+  for name in ordered {
+    queued = [@queued, {name, remote: intent.object_at(remotes, name)?}]
+  }
+
+  let jobs = if workers < max_workers { workers } else { max_workers }
+  let rows = queued |> par-map(jobs:) { |job| result_for(data, job, false) } |> collect()
+  for row in rows {
+    io.write_stderr(f"{row.repository}: sync {row.action}: {row.message}\n") when row.action != "current"
+  }
+
+  Ok(if [row for row in rows if row.failed].is_empty() { 0 } else { 1 })
+}
+
 ## Synchronize the selected catalog or report a dry-run plan. Progress is reported after each
 ## group of `2 * workers` repositories, because parallel results arrive a group at a time.
 export proc run_sync(

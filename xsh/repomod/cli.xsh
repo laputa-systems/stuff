@@ -1,6 +1,7 @@
 ##! Native repomod operations.
 
 use deps
+use dispatch
 use fix
 use fleet.api
 use fleet.intent
@@ -144,10 +145,12 @@ cli main release(
   owners: List[Str] = [],
   tags: List[Str] = [],
   machine = false,
+  workers = 4,
+  outcomes = "",
   ...repos: List[Str],
-) [fs, net, process, env, error, io] with {
+) [fs, net, process, env, time, error, io] with {
   name: "repomod release",
-  help: "Plan releases without dispatching workflows (requires --dry-run).",
+  help: "Dispatch release workflows and wait for them, or plan them with --dry-run.",
   parameters: {
     explicit: {
       form: "--repo REPO",
@@ -163,12 +166,22 @@ cli main release(
     },
   },
 } {
-  guard dry_run else {
-    io.write_stderr("repomod: native release requires --dry-run; no workflow was dispatched\n")
+  guard workers >= 1 else {
+    io.write_stderr("repomod: release: --workers must be at least one; see repomod release -h\n")
     exit 2
   }
+
+  let preflight_only = ! owners.is_empty() or ! repos.is_empty() or machine
+  if ! dry_run and preflight_only {
+    io.write_stderr("repomod: release: these options require a supported native dry-run invocation\n")
+    exit 2
+  }
+
   let filters = selection.Filters(repos: repos + explicit, owners:, tags:, rules: [], include_private: true)
-  let result = try { release.run_release(api.load_catalog(catalog)?, filters, machine)? }
+  let result = try {
+    let data = api.load_catalog(catalog)?
+    if dry_run { release.run_release(data, filters, machine)? } else { dispatch.run_dispatch(data, filters, outcomes)? }
+  }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
@@ -188,6 +201,25 @@ cli main sync(catalog = catalog_file(), dry_run = false, workers = 4) [fs, net, 
   }
 
   let result = try { sync.run_sync(api.load_catalog(catalog)?, catalog, dry_run, workers)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  let code = result?
+  exit code
+}
+
+cli main checkouts(catalog = catalog_file(), workers = 4, ...repos: List[Str]) [fs, net, process, env, error, io] with {
+  name: "repomod checkouts",
+  help: "Synchronize the named checkouts for a fix or release; results other than current go to stderr.",
+} {
+  guard workers >= 1 else {
+    io.write_stderr("repomod: checkouts: --workers must be at least one\n")
+    exit 2
+  }
+
+  let result = try { sync.run_checkouts(api.load_catalog(catalog)?, repos, workers)? }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
