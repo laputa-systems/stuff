@@ -360,6 +360,7 @@ scope = "SX clean-room authoring and compact XSH guide for Luna Medium"
 objective = "Measure first-shot XSH competitiveness against TypeScript with matched held-out tasks"
 disposition = "paused"
 plan = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status"
+pause = { scope = "all code mode evaluation work", reason = "The owner resumes it explicitly; the roadmap Status records the next steps in order (wrong-program classification and forgiveness check, then repair hints and token cost, then pre4)", source = "owner instruction, 2026-12-14", resume = "new explicit owner instruction" }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status", revision = "3794f002b0031a3d19dd12bfbb6b40fc2e23dd36" }] }
 
 [campaigns.typed-work-tracking]
@@ -614,9 +615,3 @@ ignore_reason = "twice is a byte-compatible port of the frozen C oracle: its Gra
 
 [archived]
 "joshuarli/bleep" = true
-
-[campaigns.xsh-sx.pause]
-reason = "The owner resumes it explicitly; the roadmap Status records the next steps in order (wrong-program classification and forgiveness check, then repair hints and token cost, then pre4)"
-resume = "new explicit owner instruction"
-scope = "all code mode evaluation work"
-source = "owner instruction, 2026-12-14"
