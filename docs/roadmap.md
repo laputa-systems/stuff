@@ -217,11 +217,12 @@ Buildlib bootstrap and workflow enforcement slices.
 
 Start the [Crabc-owned static runtime slice](https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#consumer-owned-static-runtime-p0) now for XSH and selected Laputa userspace on Linux and Asterinas. First pin the retained symbol and provider closure and add clock/descriptor assumption tests; harden only the boundaries exercised by those consumers. Compare named hot paths against a same-codegen musl control on a fixed kernel, then replay exact candidate bytes on the existing guests. Crabc owns libc; XSH supplies the real workload; Asterinas owns kernel ABI behavior. Laputa may preview a qualifying guest, not switch the base image. The existing no-glibc/static-musl fleet floor and release defaults stay unchanged. This is not a fleet-wide libc migration or a second qualification harness.
 
-Keep [Laputa Rustix](https://github.com/laputa-systems/rustix/blob/main/AGENTS.md#xsh-and-crabc) on the typed Linux kernel boundary and
-Crabc on the libc boundary. The [XSH consumer witness](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#crabc-linked-xsh-on-asterinas) checks
-both paths in the same program and records which provider each path reaches.
-Keep the raw Rustix backend in the default comparison. A libc-only clock or
-descriptor test is not proof for XSH paths that go directly to the kernel.
+Co-develop [Laputa Rustix](https://github.com/laputa-systems/rustix/blob/main/AGENTS.md#xsh-and-crabc) and Crabc for owned XSH/Laputa userspace:
+keep Rustix's typed API but route it through Crabc where practical. Qualify
+the existing libc backend in the [XSH gate](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#crabc-linked-xsh-on-asterinas) before touching shipping
+defaults. Raw Rustix + musl is the baseline, libc Rustix + musl isolates the
+routing change, and libc Rustix + Crabc isolates the runtime change; retain
+named exceptions where an actual workload needs them.
 
 ### Node runtime consolidation pass (2026-12-11)
 
