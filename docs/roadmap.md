@@ -6,6 +6,8 @@ This is the single plan for this repository: all current and future work, and th
 
 ### Resume work
 
+**Forge priority, 2026-12-14.** Full native Asterinas compiler-builtins archive coverage is off the Laputa/XSH critical path. Preserve the [last reviewed checkpoint](https://github.com/laputa-systems/forge/commit/0feb2d653ea9dd4a120f48ec6eecec519dd8ea10) without promoting it. Keep LLVM as the Asterinas baseline. Prioritize a real Laputa workload booting on Asterinas and maintain the Forge fork for XSH and scoped compiler dogfood. Resume exhaustive archive work only for a named workload need or measured toolchain payoff.
+
 **Owner focus, 2026-12-14.** Invest only in the Laputa and XSH universe: XSH,
 Laputa, crabc, Asterinas, Forge, the ZXSH second implementation in big-pile-of-zig
 (staffed by a Claude session on m1-max), and the work that serves them, including
