@@ -31,16 +31,18 @@ import pytest
 from exposed_origin import exposed_origin
 from git_helpers import git, make_parent, make_remote
 
-from repomod import cli, fleet_api, github, paths, substitutes, xsh_runtime
+from repomod import checkout_sync, cli, fleet_api, github, paths, substitutes, xsh_runtime
 from repomod.catalog import load_catalog, remove_repository
 from repomod.cmd import deps as deps_cmd
+from repomod.cmd import fix as fix_cmd
 from repomod.cmd import pins
 from repomod.cmd import release as release_cmd
 from repomod.dependencies import diff as dependency_diff
 from repomod.dependencies import graph as dependency_graph
-from repomod.git import repository_lock
+from repomod.fix import FixOutcome
+from repomod.git import GitError, repository_lock
 from repomod.rules import python_standard
-from repomod.types import RemoteRepository, RepoId
+from repomod.types import RemoteRepository, RepoId, Repository
 
 CLI = paths.ROOT / "xsh" / "repomod" / "cli.xsh"
 UPSTREAM_URL = "https://github.com/acme/upstream.git"
@@ -1587,6 +1589,124 @@ def wait_for_lock_waiter(locked: Path, process: subprocess.Popen[str]) -> None:
 
 
 @pytest.mark.skipif(not Path("/proc/locks").exists(), reason="lock waiters are observed through /proc/locks")
+def checkouts(
+    twins: Twins, capfd: pytest.CaptureFixture[str], side: Side, document: dict[str, object], engine: str | None
+) -> tuple[bool, str]:
+    """Synchronize one side's checkout the way fix and release do, and return the failure flag and report."""
+    catalog = load_catalog(side.catalog)
+    remote = cast("dict[str, Any]", document["r0"])
+    remotes = {
+        "acme/tool": RemoteRepository(
+            "acme/tool", "main", remote["defaultBranchRef"]["target"]["oid"], remote["isArchived"],
+        )
+    }
+    with metadata_server(twins.monkeypatch, document), twins.monkeypatch.context() as context:
+        if engine is None:
+            context.delenv("REPOMOD_ENGINE", raising=False)
+            context.setattr(xsh_runtime, "executable", lambda: Path(twins.xsh))
+        else:
+            context.setenv("REPOMOD_ENGINE", engine)
+        capfd.readouterr()
+        failed = checkout_sync.sync_checkouts(catalog, remotes, catalog.repositories, jobs=2)
+    output = capfd.readouterr()
+    assert output.out == ""
+    return failed, output.err
+
+
+@pytest.mark.parametrize(
+    ("setup", "archived", "failed", "message"),
+    [
+        (current, False, False, ""),
+        (ahead, False, False, "acme/tool: sync fetched: local branch is ahead of the remote default branch"),
+        (shallow, False, False, "acme/tool: sync updated: fast-forwarded; completed full history"),
+        (invalid, False, True, "acme/tool: sync failed: directory is not a valid Git checkout"),
+        (fetch_failure, False, True, "acme/tool: sync failed: git fetch --no-tags failed"),
+        (current, True, False, "acme/tool: sync removed: removed archived checkout"),
+    ],
+)
+def test_fix_and_release_synchronize_named_checkouts(
+    twins: Twins,
+    capfd: pytest.CaptureFixture[str],
+    setup: Callable[[Twins], None],
+    archived: bool,
+    failed: bool,
+    message: str,
+) -> None:
+    setup(twins)
+    document = twins.document(archived=archived)
+
+    expected = checkouts(twins, capfd, twins.python, document, "python")
+    actual = checkouts(twins, capfd, twins.native, document, None)
+
+    assert actual[0] is failed is expected[0]
+    assert stable(actual[1], twins.native) == stable(expected[1], twins.python)
+    assert actual[1].startswith(message) if message else actual[1] == ""
+    assert state(twins.native) == state(twins.python)
+    assert "archived" not in twins.native.catalog.read_text(), "a fix or release records no archival"
+
+
+def test_fix_synchronizes_selected_checkouts_through_xsh_before_fixing(
+    twins: Twins, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> None:
+    twins.clone()
+    head = twins.commit("remote update")
+    side = twins.native
+    catalog = load_catalog(side.catalog)
+    observed: dict[str, str] = {}
+
+    def fix_repository(_catalog: object, repository: Repository, *_: object) -> FixOutcome:
+        observed["head"] = git("rev-parse", "HEAD", cwd=side.checkout)
+        return FixOutcome(str(repository.id))
+
+    monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
+    monkeypatch.setattr(fix_cmd.common, "default_catalog", lambda: catalog)
+    monkeypatch.setattr(fix_cmd.common, "with_visibility", lambda repositories: repositories)
+    monkeypatch.setattr(
+        fix_cmd.github,
+        "remote_metadata",
+        lambda _: {"acme/tool": RemoteRepository("acme/tool", "main", head, False)},
+    )
+    monkeypatch.setattr(fix_cmd.fix_engine, "fix_repository", fix_repository)
+    monkeypatch.setattr(fix_cmd.fix_engine, "unpublished_policy", lambda root: ("origin/main", ()))
+    monkeypatch.setattr(xsh_runtime, "executable", lambda: Path(twins.xsh))
+
+    with metadata_server(monkeypatch, twins.document()):
+        status = fix_cmd._fix(argparse.Namespace(
+            repo=[], tag=[], rule=[], workers=1, no_mirror=True, no_auto_merge=False, max_pull_requests=8,
+        ))
+
+    assert status == 0
+    assert observed["head"] == head
+    assert "acme/tool: sync updated: fast-forwarded" in capfd.readouterr().err
+
+
+def test_fix_and_release_select_no_checkouts_without_starting_xsh(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    catalog = tmp_path / "catalog.toml"
+    catalog.write_text(f'version = 4\n[workspace]\nroot = "{tmp_path}"\npersonal_owner = "acme"\n[repos.acme]\n')
+    monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
+    monkeypatch.setattr(xsh_runtime, "executable", lambda: pytest.fail("started XSH for an empty selection"))
+
+    assert checkout_sync.sync_checkouts(load_catalog(catalog), {}, (), jobs=4) is False
+
+
+@pytest.mark.parametrize("failure", ["runtime", "exit"])
+def test_fix_and_release_stop_when_xsh_cannot_synchronize(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    catalog = tmp_path / "catalog.toml"
+    catalog.write_text(
+        f'version = 4\n[workspace]\nroot = "{tmp_path}"\npersonal_owner = "acme"\n[repos.acme]\ntool = ["tool"]\n'
+    )
+    monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
+    (missing_runtime if failure == "runtime" else lambda patch: echo_runtime(patch, tmp_path))(monkeypatch)
+    loaded = load_catalog(catalog)
+
+    with pytest.raises(GitError, match="set REPOMOD_ENGINE=python to roll back"):
+        checkout_sync.sync_checkouts(loaded, {}, loaded.repositories, jobs=4)
+
+
 @pytest.mark.parametrize("lock", ["repository", "catalog"])
 def test_sync_waits_for_locks_python_holds(twins: Twins, lock: str) -> None:
     side = twins.native

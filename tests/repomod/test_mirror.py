@@ -504,7 +504,7 @@ def test_fix_mirrors_before_upgrading_unless_told_not_to(
             str(repo.id): RemoteRepository(str(repo.id), "main", "a" * 40, False) for repo in repositories
         },
     )
-    monkeypatch.setattr(fix_command, "sync_repositories", lambda *args, **kwargs: [])
+    monkeypatch.setattr(fix_command.checkout_sync, "sync_checkouts", lambda *args, **kwargs: False)
     monkeypatch.setattr("repomod.fix.unpublished_policy", lambda root: ("origin/main", ()))
     monkeypatch.setattr(
         "repomod.fix.fix_repository", lambda catalog, repository, *args: FixOutcome(str(repository.id))

@@ -197,6 +197,25 @@ cli main sync(catalog = catalog_file(), dry_run = false, workers = 4) [fs, net, 
   exit code
 }
 
+cli main checkouts(catalog = catalog_file(), workers = 4, ...repos: List[Str]) [fs, net, process, env, error, io] with {
+  name: "repomod checkouts",
+  help: "Synchronize the named checkouts for a fix or release; results other than current go to stderr.",
+} {
+  guard workers >= 1 else {
+    io.write_stderr("repomod: jobs must be at least one\n")
+    exit 2
+  }
+
+  let result = try { sync.run_checkouts(api.load_catalog(catalog)?, repos, workers)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  let code = result?
+  exit code
+}
+
 cli main lint(
   catalog = catalog_file(),
   explicit: List[Str] = [],

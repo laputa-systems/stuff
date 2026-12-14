@@ -6,12 +6,11 @@ import sys
 import time
 from dataclasses import dataclass
 
-from repomod import audit, ghapi, github, handoff, mirror
+from repomod import audit, checkout_sync, ghapi, github, handoff, mirror
 from repomod.catalog import repository_path
 from repomod.dependencies.model import Ecosystem
 from repomod.git import GitError
 from repomod.rules.registry_sources import load_registry_policy
-from repomod.sync import sync_repositories
 from repomod.types import Catalog, RemoteRepository, Repository
 from repomod.workflow_policy import has_sha_release_tag
 
@@ -403,13 +402,9 @@ def _hand_off(catalog: Catalog, target: ReleaseTarget, args: argparse.Namespace)
         if repository.id != producer_repository.id
     )
     remotes = github.remote_metadata((producer_repository, *candidates))
-    failed = False
-    for result in sync_repositories(
-        catalog, remotes, repositories=(producer_repository, *candidates), jobs=args.workers
-    ):
-        if result.action != "current":
-            print(f"{result.repository}: sync {result.action}: {result.message}", file=sys.stderr)
-        failed |= result.failed
+    failed = checkout_sync.sync_checkouts(
+        catalog, remotes, (producer_repository, *candidates), jobs=args.workers
+    )
     try:
         producer = handoff.producer_of(repository_path(catalog, producer_repository), producer_repository, tools)
     except (OSError, UnicodeError, ValueError) as error:

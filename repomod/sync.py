@@ -1,3 +1,5 @@
+"""Python checkout synchronization, kept as the `REPOMOD_ENGINE=python` rollback."""
+
 from __future__ import annotations
 
 import shutil

@@ -161,7 +161,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | `status` | All invocations: live and cached observations, text and `--json` output, `--details`, and `--checkout` | Rollback only; `deps render --status`, dependency previews and the fleet rollback snapshot still call the Python observers |
 | `tools` | `substitute`, `which` (text and `--json`) and `coverage` (text and `--json`) | Nothing: the Python command is retired and has no rollback |
 | `pins` | `refresh --only python` (including `--check`) | Actions, TypeScript, and musl pins, and refresh of all groups |
-| `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | Rollback only; `fix` and `release` still call the Python sync |
+| `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | Rollback only. `fix` and `release --propagate` synchronize their selected checkouts through XSH too |
 | `lint` | Explicit `--rule repo-integrity` and/or `--rule repo-template`, without `--checkout` | Full or mixed rulesets and checkout overrides |
 | `deps` | `diff` and `why` | Other dependency operations |
 | `fix` | Explicit selection of only `repo-integrity` and/or `repo-template` with default publication settings; neither rule has an automatic fixer | All actual repairs and publication |

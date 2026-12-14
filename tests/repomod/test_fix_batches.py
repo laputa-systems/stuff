@@ -82,7 +82,7 @@ def test_fix_refuses_before_any_work_when_policy_is_unmerged(
         raise AssertionError("fix touched GitHub or checkouts before checking its policy")
 
     monkeypatch.setattr(command.github, "remote_metadata", unexpected)
-    monkeypatch.setattr(command, "sync_repositories", unexpected)
+    monkeypatch.setattr(command.checkout_sync, "sync_checkouts", unexpected)
 
     with pytest.raises(PolicyError) as raised:
         command.run_fixes(catalog, (repository,), (), workers=1, mirror=False, auto_merge=False, selected=True)
@@ -109,7 +109,7 @@ def test_publication_stops_at_the_pull_request_cap_and_names_what_waits(
     }
     monkeypatch.setattr(command.fix_engine, "unpublished_policy", lambda root: ("origin/main", ()))
     monkeypatch.setattr(command.github, "remote_metadata", lambda repos: remotes)
-    monkeypatch.setattr(command, "sync_repositories", lambda *args, **kwargs: [])
+    monkeypatch.setattr(command.checkout_sync, "sync_checkouts", lambda *args, **kwargs: False)
 
     def fix_repository(catalog: Catalog, repository: Repository, *args: object) -> FixOutcome:
         index = selected.index(repository)

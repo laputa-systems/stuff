@@ -38,7 +38,7 @@ def test_fix_publishes_only_from_unchanged_canonical_checkout(
     monkeypatch.setattr(command.policy, "validate_ignored_rules", lambda repos: None)
     monkeypatch.setattr(command.policy, "selected_rules", lambda **kwargs: (rule,))
     monkeypatch.setattr(command.github, "remote_metadata", lambda repos: {str(repository.id): remote})
-    monkeypatch.setattr(command, "sync_repositories", lambda *args, **kwargs: [])
+    monkeypatch.setattr(command.checkout_sync, "sync_checkouts", lambda *args, **kwargs: False)
     monkeypatch.setattr(
         command.fix_engine, "_policy_findings", lambda root, repo, extra: tuple(extra.check(root, repo))
     )
@@ -96,7 +96,7 @@ def test_fix_forwards_the_auto_merge_hold_to_pull_request_publication(
     monkeypatch.setattr(command.policy, "validate_ignored_rules", lambda repos: None)
     monkeypatch.setattr(command.policy, "selected_rules", lambda **kwargs: (rule,))
     monkeypatch.setattr(command.github, "remote_metadata", lambda repos: {str(repository.id): remote})
-    monkeypatch.setattr(command, "sync_repositories", lambda *args, **kwargs: [])
+    monkeypatch.setattr(command.checkout_sync, "sync_checkouts", lambda *args, **kwargs: False)
     monkeypatch.setattr(
         command.fix_engine, "_policy_findings", lambda root, repo, extra: tuple(extra.check(root, repo))
     )
@@ -146,7 +146,7 @@ def test_an_interrupt_lets_running_fixes_finish_and_starts_no_others(
         for repository in repositories
     }
     monkeypatch.setattr(command.github, "remote_metadata", lambda repos: remotes)
-    monkeypatch.setattr(command, "sync_repositories", lambda *args, **kwargs: [])
+    monkeypatch.setattr(command.checkout_sync, "sync_checkouts", lambda *args, **kwargs: False)
     started = threading.Event()
     release = threading.Event()
     fixed: list[str] = []

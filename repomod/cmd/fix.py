@@ -6,9 +6,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from repomod import catalog as catalog_module
+from repomod import checkout_sync, git, github, paths, policy
 from repomod import fix as fix_engine
-from repomod import git, github, paths, policy
-from repomod.sync import sync_repositories
 from repomod.types import Catalog, Repository, Rule
 
 from . import common
@@ -135,16 +134,7 @@ def run_fixes(
         if (remote := remotes.get(str(repository.id))) is not None
         and remote.archived is not True
     )
-    sync_failed = False
-    for result in sync_repositories(
-        catalog, remotes, repositories=sync_targets, jobs=workers
-    ):
-        if result.action != "current":
-            print(
-                f"{result.repository}: sync {result.action}: {result.message}",
-                file=sys.stderr,
-            )
-        sync_failed |= result.failed
+    sync_failed = checkout_sync.sync_checkouts(catalog, remotes, sync_targets, jobs=workers)
     remotes = github.remote_metadata(repositories)
     outcomes: list[fix_engine.FixOutcome] = []
     mirror_failed = False
