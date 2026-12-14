@@ -291,19 +291,21 @@ const claim_help = """
   show TARGET     Report who holds a target
   list [REPO...]  List claims; default: every managed catalog repository
   gc [REPO...]    Delete dead claims and mark expired ones
+  name            Print a new claimant name for --as
 
   TARGET is OWNER/REPO#NUMBER or an issue or pull request URL.
 
-  --as ID            <harness>:<host>:<session>; default from FLEET_CLAIMANT or
-                     the harness session variable
+  --as ID            <harness>:<host>:<session> naming you; required by acquire,
+                     renew and release. Keep one per worker.
   --lease DURATION   such as 90m or 6h (default 6h, maximum 24h)
   --branch NAME      lane branch shown to others
   --summary TEXT     one line shown to others
   --json             machine-readable output
 
   Needs GH_TOKEN or GITHUB_TOKEN to write.
-  Exit 0: done. Exit 1: local or API failure, or there is no claim of yours.
-  Exit 2: usage. Exit 3: held by another live claimant. Exit 4: lost a race.
+  Exit 0: done. Exit 1: local or API failure; retry. Exit 2: usage.
+  Exit 3: held by another live claimant. Exit 4: lost a race.
+  Exit 5: you hold no claim to renew or release.
   """
 
 enum Operation { Acquire, Renew, Release, Show }
@@ -336,12 +338,9 @@ proc claim_request(
   var chosen = null
   if claimant != "" {
     chosen = claims.claimant_name(claimant)?
-  } else if operation == Show {
-    if let Ok(found) = claims.default_claimant() {
-      chosen = found
-    }
   } else {
-    chosen = claims.default_claimant()?
+    # Sessions and subagents share their environment, so no name is inferred from it.
+    fail "pass --as to name yourself; `fleet claim name` prints a new name to keep" unless operation == Show
   }
 
   Ok(
@@ -511,25 +510,12 @@ proc run_list(file: Path, named: List[Str], machine: Bool) {
   exit 1 when ! report.errors.is_empty()
 }
 
-proc run_gc(file: Path, named: List[Str], claimant: Str, machine: Bool) {
+proc run_gc(file: Path, named: List[Str], machine: Bool) {
   check_names(named, machine)
-  var collector = f"gc:unattended:{time.now()}"
-  if claimant != "" {
-    let checked = claims.claimant_name(claimant)
-    guard let value = checked else { |problem|
-      claim_abort(2, problem.message, machine)
-      return
-    }
-
-    collector = value
-  } else if let Ok(found) = claims.default_claimant() {
-    collector = found
-  }
-
   let attempt = try {
     let connection = token_client()?
     let listing = claims.list(connection, claim_repositories(file, named)?)?
-    let sweep = claims.gc(connection, listing.tips, collector, clock())?
+    let sweep = claims.gc(connection, listing.tips, clock())?
     var errors = listing.errors
     for failure in sweep.errors {
       errors = errors.set(failure.key, failure.value)
@@ -563,6 +549,21 @@ proc run_gc(file: Path, named: List[Str], claimant: Str, machine: Bool) {
   }
 
   exit 1 when ! report.errors.is_empty()
+}
+
+proc run_name(machine: Bool) {
+  let made = claims.new_claimant()
+  guard let claimant = made else { |problem|
+    claim_abort(1, problem.message, machine)
+    return
+  }
+
+  if machine {
+    let body: intent.Object = {schema: claims.result_schema, claimant}
+    print (codec.encode("json", body)?)
+  } else {
+    print $claimant
+  }
 }
 
 cli main claim(...unknown: List[Str]) [error, io] with {name: "fleet claim", help: claim_help} {
@@ -680,20 +681,20 @@ cli main claim list(
 
 cli main claim gc(
   catalog = catalog_file(),
-  claimant = "",
   machine = false,
   ...repos: List[Str],
 ) [fs, net, process, env, time, error, io] with {
   name: "fleet claim gc",
   help: "Delete released and long-expired claims and mark expired ones on their issues.",
-  parameters: {
-    claimant: {
-      form: "--as CLAIMANT",
-    },
-    machine: {
-      form: "--json",
-    },
-  },
+  parameters: {machine: {form: "--json"}},
 } {
-  run_gc(catalog, repos, claimant, machine)
+  run_gc(catalog, repos, machine)
+}
+
+cli main claim name(machine = false) [fs, env, error, io] with {
+  name: "fleet claim name",
+  help: "Print a new claimant name for --as.",
+  parameters: {machine: {form: "--json"}},
+} {
+  run_name(machine)
 }

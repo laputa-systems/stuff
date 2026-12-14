@@ -7,6 +7,7 @@ const metadata_fields = "isArchived isPrivate defaultBranchRef {name target {...
 const pr_fields = "pullRequests(states: OPEN, first: 20, orderBy: {field: CREATED_AT, direction: ASC}) {pageInfo {hasNextPage endCursor} nodes {number url mergeable mergeStateStatus title isDraft}}"
 const batch_size = 20
 const pull_limit = 20
+const page_limit = 100
 
 ## API origin and bearer credential using the Python transport's environment precedence.
 export type Client = {base: Str, token: Str}
@@ -226,6 +227,98 @@ export proc fetch(connection: Client, routes: List[Str]) [net, error] -> Result[
   }
 
   Ok(rows)
+}
+
+type Listed = {rows: List[Any], next: Str?}
+
+pure next_link(value: Str) -> Str? {
+  let form = rx"""<([^<>]+)>;\s*rel="next"[^,]*"""
+  if form.matches(value) { form.captures(value)[1] } else { null }
+}
+
+# The next page is followed only on the API origin, so the credential goes nowhere else.
+pure listed(connection: Client, status: Int, fields: List[Header], body: Bytes) -> Result[Listed] {
+  fail f"GitHub HTTP {status}" unless status == 200
+  let rows: List[Any] = codec.decode("json", body as Str)?.require()?
+  var next = null
+  for header in fields {
+    if header.name.lower() == "link" {
+      next = next_link(header.value)
+    }
+  }
+
+  fail "GitHub linked a page outside its API" when next != null and ! next.starts_with(connection.base + "/")
+  Ok({rows, next})
+}
+
+## Read REST list routes, following every `Link: rel="next"` page. First pages are read
+## concurrently; each reply's value is the whole list, in request order.
+export proc fetch_pages(connection: Client, routes: List[Str]) [net, error] -> Result[List[Reply], Error] {
+  return Ok([]) when routes.is_empty()
+  let request_headers = headers(connection.token)
+  let requests = [
+    {
+      method: "GET",
+      url: connection.base + "/" + route,
+      headers: request_headers,
+      timeout: 8s,
+      max_body_bytes: 10485760,
+      redirects: 0,
+    }
+    for route in routes
+  ]
+  let firsts = net.request_many({requests, concurrency: 8})?
+  var replies: List[Reply] = []
+  for first in firsts {
+    var reply = first
+    var rows: List[Any] = []
+    var row: Reply = Reply(status: 0, value: null, problem: "GitHub listed more pages than this reads")
+    for _ in range(page_limit) {
+      guard let http = reply else {
+        row = {status: 0, value: null, problem: "GitHub REST request failed"}
+        break
+      }
+      let read = listed(connection, http.status, http.headers, http.body)
+      guard let page = read else { |problem|
+        row = {status: http.status, value: null, problem: problem.message}
+        break
+      }
+      rows = rows + page.rows
+      if page.next == null {
+        row = {status: 200, value: rows, problem: null}
+        break
+      }
+
+      reply = net.request({
+        method: "GET",
+        url: page.next,
+        headers: request_headers,
+        timeout: 8s,
+        max_body_bytes: 10485760,
+        redirects: 0,
+      })
+    }
+
+    replies = [@replies, row]
+  }
+
+  Ok(replies)
+}
+
+## Send one GraphQL mutation. Null means GitHub applied it; otherwise the reason it did not.
+export proc mutate(connection: Client, query: Str, variables: intent.Object) [net, error] -> Result[Str?, Error] {
+  let body: intent.Object = {query, variables}
+  let reply = send(connection, "POST", "graphql", body)?
+  return Ok(reply.problem) when reply.problem != null
+
+  let document: intent.Object = reply.value.require()?
+  return Ok(null) when "errors" not in document
+
+  let errors: List[intent.Object] = intent.field(document, "errors").require()?
+  let messages = [intent.field(row, "message").require(Str) ?? "unknown error" for row in errors]
+  let text = messages.join("; ")
+  let redacted = if connection.token == "" { text } else { text.replace(connection.token, with: "[redacted]") }
+  Ok(f"GitHub GraphQL: {redacted}")
 }
 
 pure refusal(connection: Client, status: Int, body: Bytes) -> Str {

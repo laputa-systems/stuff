@@ -2,9 +2,10 @@
 ##!
 ##! Refs move as GitHub moves them: creating an existing ref is refused in every namespace, but
 ##! only a ref under `refs/heads/` refuses an update without `force` that is not a
-##! fast-forward. Numbers below 500 are issues, numbers below 900 are pull
-##! requests, and higher numbers do not exist. `POST _fake/control` injects a competing
-##! writer, holds ref reads until several arrive, or breaks routes.
+##! fast-forward. GraphQL `updateRefs` deletes a ref only while `beforeOid` still matches it.
+##! Matching refs are paged with `Link` headers. Numbers below 500 are issues, numbers below 900
+##! are pull requests, and higher numbers do not exist. `POST _fake/control` injects a competing
+##! writer, holds ref reads until several arrive, shrinks pages, or breaks routes.
 
 use intent
 
@@ -23,11 +24,13 @@ type World = {
   broken: Str?,
   barrier: Int,
   next_id: Int,
+  base: Str,
+  page: Int,
 }
 
 type Request = {method: Str, path: Str, token: Str, body: intent.Object}
 
-type Response = {status: Int, value: Any}
+type Response = {status: Int, value: Any, link: Str?}
 
 type Served = {world: World, response: Response}
 
@@ -36,7 +39,7 @@ type Waiting = {fd: Int, response: Response}
 type Stored = {world: World, sha: Str}
 
 pure answer(world: World, status: Int, value: Any) -> Served {
-  Served(world:, response: Response(status:, value:))
+  Served(world:, response: Response(status:, value:, link: null))
 }
 
 pure refuse(world: World, status: Int, message: Str) -> Served {
@@ -82,14 +85,8 @@ pure compete(world: World, key: Str, message: Str) -> Result[World] {
 pure write_ref(world: World, repository: Str, name: Str, request: Request) -> Result[Served] {
   let key = f"{repository} {name}"
   var next = world
-  if next.competitor != null and request.method != "DELETE" {
+  if next.competitor != null {
     next = compete(next, key, next.competitor)?
-  }
-
-  if request.method == "DELETE" {
-    return Ok(refuse(next, 422, "Reference does not exist")) when key not in next.refs
-    next.refs = next.refs.remove(key)
-    return Ok(answer(next, 204, null))
   }
 
   let sha = intent.field(request.body, "sha").require(Str)?
@@ -112,7 +109,60 @@ pure write_ref(world: World, repository: Str, name: Str, request: Request) -> Re
   Ok(answer(next, 200, reference(name, sha)))
 }
 
-pure git_route(world: World, repository: Str, parts: List[Str], request: Request) -> Result[Served] {
+pure update_refs(world: World, request: Request) -> Result[Served] {
+  let input = intent.object_at(intent.object_at(request.body, "variables")?, "input")?
+  let repository = intent.field(input, "repositoryId").require(Str)?[2..]
+  let update = intent.field(input, "refUpdates").require(List[intent.Object])?[0]
+  let key = f"{repository} {intent.field(update, "name").require(Str)?[5..]}"
+  var next = world
+  if next.competitor != null {
+    next = compete(next, key, next.competitor)?
+  }
+
+  let before = intent.field(update, "beforeOid").require(Str)?
+  if key not in next.refs or next.refs.get(key)? != before {
+    let errors = [{message: "Something went wrong while executing your query."}]
+    return Ok(answer(next, 200, {errors}))
+  }
+
+  fail "only deletion is modelled" unless intent.field(update, "afterOid") == "0000000000000000000000000000000000000000"
+  next.refs = next.refs.remove(key)
+  Ok(answer(next, 200, {data: {updateRefs: {clientMutationId: null}}}))
+}
+
+pure matching(world: World, repository: Str, parts: List[Str], query: Str) -> Result[Served] {
+  let prefix = parts[1..].join("/")
+  var rows: List[intent.Object] = []
+  for row in world.refs {
+    let fields = row.key.split(" ")
+    if fields[0] == repository and fields[1].starts_with(prefix) {
+      rows = [@rows, reference(fields[1], row.value)]
+    }
+  }
+
+  var page = 1
+  var size = 30
+  for pair in query.split("&") {
+    let fields = pair.split("=")
+    if fields[0] == "per_page" {
+      size = fields[1] as Int
+    } else if fields[0] == "page" {
+      page = fields[1] as Int
+    }
+  }
+
+  let shown = if world.page > 0 and world.page < size { world.page } else { size }
+  let start = (page - 1) * shown
+  var served = answer(world, 200, rows[start..start + shown])
+  if start + shown < rows.len() {
+    let following = f"{world.base}/repos/{repository}/git/matching-refs/{prefix}/"
+    served.response.link = f"<{following}?per_page={size}&page={page + 1}>; rel=\"next\""
+  }
+
+  Ok(served)
+}
+
+pure git_route(world: World, repository: Str, parts: List[Str], query: Str, request: Request) -> Result[Served] {
   let kind = parts[0]
   if kind == "commits" and request.method == "POST" {
     let message = intent.field(request.body, "message").require(Str)?
@@ -136,18 +186,7 @@ pure git_route(world: World, repository: Str, parts: List[Str], request: Request
     return Ok(answer(world, 200, reference(name, world.refs.get(key)?)))
   }
 
-  if kind == "matching-refs" {
-    let prefix = parts[1..].join("/")
-    var rows: List[intent.Object] = []
-    for row in world.refs {
-      let fields = row.key.split(" ")
-      if fields[0] == repository and fields[1].starts_with(prefix) {
-        rows = [@rows, reference(fields[1], row.value)]
-      }
-    }
-
-    return Ok(answer(world, 200, rows))
-  }
+  return Ok(matching(world, repository, parts, query)?) when kind == "matching-refs"
 
   return Ok(write_ref(world, repository, parts[1..].join("/"), request)?) when kind == "refs" and parts.len() > 1
   return Ok(write_ref(world, repository, intent.field(request.body, "ref").require(Str)?[5..], request)?) when kind == "refs"
@@ -199,10 +238,10 @@ pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, re
     return Ok(answer(next, 201, {id: next.next_id, body}))
   }
 
-  let matching = [note for note in world.notes if note.repository == repository and note.number == number]
+  let posted = [note for note in world.notes if note.repository == repository and note.number == number]
   let page = if "page=" in query { query.split("page=")[-1] as Int } else { 1 }
   let start = (page - 1) * 100
-  let rows = [{id: note.id, body: note.body} for note in matching]
+  let rows = [{id: note.id, body: note.body} for note in posted]
   Ok(answer(world, 200, rows[start..start + 100]))
 }
 
@@ -214,6 +253,10 @@ pure control(world: World, request: Request) -> Result[Served] {
 
   if "barrier" in request.body {
     next.barrier = intent.field(request.body, "barrier").require(Int)?
+  }
+
+  if "page" in request.body {
+    next.page = intent.field(request.body, "page").require(Int)?
   }
 
   if "broken" in request.body {
@@ -252,11 +295,13 @@ pure route(world: World, request: Request) -> Result[Served] {
     return Ok(refuse(next, 500, "injected failure"))
   }
 
-  return Ok(refuse(next, 404, "Not Found")) when parts.len() < 4 or parts[0] != "repos"
+  return Ok(update_refs(next, request)?) when parts == ["graphql"]
+  return Ok(refuse(next, 404, "Not Found")) when parts.len() < 3 or parts[0] != "repos"
   let repository = f"{parts[1]}/{parts[2]}"
+  return Ok(answer(next, 200, {node_id: f"R:{repository}"})) when parts.len() == 3
   let section = parts[3]
   let rest = parts[4..]
-  return Ok(git_route(next, repository, rest, request)?) when section == "git"
+  return Ok(git_route(next, repository, rest, query, request)?) when section == "git"
   return Ok(issue_route(next, repository, rest, query, request)?) when section == "issues"
   if section == "labels" {
     if request.method == "POST" {
@@ -316,8 +361,9 @@ proc receive(fd: Int) -> Result[Request] {
 proc reply(fd: Int, response: Response) {
   let body = if response.status == 204 { "" } else { codec.encode("json", response.value)? }
   let size = bytes.from_text(body).len()
+  let link = if response.link == null { "" } else { f"Link: {response.link}\r\n" }
   let wire = bytes.from_text(
-    f"HTTP/1.1 {response.status} Fake\r\nContent-Type: application/json\r\nContent-Length: {size}\r\nConnection: close\r\n\r\n{body}",
+    f"HTTP/1.1 {response.status} Fake\r\nContent-Type: application/json\r\n{link}Content-Length: {size}\r\nConnection: close\r\n\r\n{body}",
   )
   var sent = 0
   while sent < wire.len() {
@@ -344,6 +390,8 @@ cli main(port_file: Path) {
     broken: null,
     barrier: 0,
     next_id: 0,
+    base: f"http://127.0.0.1:{port}",
+    page: 0,
   )
   var waiting: List[Waiting] = []
   while true {

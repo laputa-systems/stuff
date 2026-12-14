@@ -1,5 +1,6 @@
 ##! Ownership claims on GitHub issues and pull requests, held in `refs/heads/claims/<kind>/<number>`.
-##! The ref is authoritative and moves only by fast-forward; the label and comment mirror it.
+##! The ref is authoritative. It moves only by fast-forward and is deleted only by compare-and-swap;
+##! the label and comment mirror it.
 
 use github
 use intent
@@ -16,8 +17,10 @@ export const default_lease = 21600
 ## The longest lease, in seconds.
 export const max_lease = 86400
 
+## Seconds past expiry before anyone else may take a claim over, to absorb clock differences.
+export const takeover_grace = 300
+
 const gc_grace = 86400
-const gc_hold = 300
 const empty_tree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 # GitHub refuses a non-fast-forward `force: false` update only under `refs/heads/`; anywhere
@@ -26,6 +29,8 @@ const namespace = "heads/claims"
 const marker = "<!-- stuff-fleet-claim v1 -->"
 const label = "claimed"
 const comment_pages = 20
+const no_commit = "0000000000000000000000000000000000000000"
+const delete_mutation = "mutation($input: UpdateRefsInput!) { updateRefs(input: $input) { clientMutationId } }"
 const protocol_url = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#claiming-issues-and-pull-requests"
 const session_variables = [
   {harness: "claude", name: "CLAUDE_CODE_SESSION_ID"},
@@ -80,8 +85,6 @@ export type Tip = {sha: Str, claim: Claim}
 
 ## What the caller asks to record on the lane it holds. Null keeps the recorded value.
 export type Lane = {branch: Str?, summary: Str?}
-
-type Session = {harness: Str, session: Str}
 
 ## The result of one operation on one target; `status` is the process exit code.
 export type Outcome = {
@@ -146,24 +149,33 @@ export pure lane_text(text: Str, name: Str) -> Result[Str, Error] {
   Ok(text)
 }
 
-## Name this agent from `FLEET_CLAIMANT` or the one harness session variable that is set.
-## The host is a digest so that a host name carrying a person's name is never published.
-export proc default_claimant() [env, error] -> Result[Str, Error] {
-  let chosen = e"FLEET_CLAIMANT" ?? ""
-  return claimant_name(chosen) when chosen != ""
+proc random_hex() -> Result[Str] {
+  Ok(hash.sha256(random.bytes(32)?).hex()[..16])
+}
 
-  var found: List[Session] = []
-  for variable in session_variables {
-    let session = env.get(variable.name) ?? ""
-    if session != "" {
-      found = [@found, {harness: variable.harness, session}]
-    }
+# A random identifier kept on this machine, so claims from one host can be told apart without
+# publishing anything derived from its name.
+proc host_id(state: Path) -> Result[Str] {
+  let file = fp"{state}/stuff/claim-host-id"
+  if file.exists() {
+    let stored = file.read_text()?.trim()
+    return Ok(stored) when rx"^[0-9a-f]{16}$".matches(stored)
   }
 
-  fail "no harness session variable is set; pass --as <harness>:<host>:<session>" when found.is_empty()
-  fail "more than one harness session variable is set; pass --as <harness>:<host>:<session>" when found.len() > 1
-  let host = hash.sha256(bytes.from_text(system.hostname()?)).hex()[..8]
-  claimant_name(f"{found[0].harness}:{host}:{found[0].session}")
+  file.parent().mkdir()
+  file.write_atomic(f"{random_hex()?}\n")
+  Ok(file.read_text()?.trim())
+}
+
+## Make a claimant name that no other caller has. Its session part is random, not the harness
+## session, which subagents and child processes inherit.
+export proc new_claimant() [fs, env, error] -> Result[Str, Error] {
+  let found = [variable.harness for variable in session_variables if (env.get(variable.name) ?? "") != ""]
+  let harness = if found.len() == 1 { found[0] } else { "agent" }
+  let configured = e"XDG_STATE_HOME" ?? ""
+  let home = e"HOME"?
+  let state = if configured == "" { fp"{home}/.local/state" } else { fp"{configured}" }
+  claimant_name(f"{harness}:{host_id(state)?}:{random_hex()?}")
 }
 
 ## Format epoch seconds as the RFC 3339 UTC form claims store.
@@ -188,18 +200,15 @@ export proc epoch(text: Str) [time, error] -> Result[Int, Error] {
   Ok(nanoseconds / 1000000000)
 }
 
-## A claim is live while it is held and its lease has not run out.
+## A claim is live, so only its holder may change it, while it is held and until the takeover
+## grace after its expiry has passed.
 export proc is_live(claim: Claim, now: Int) [time, error] -> Result[Bool, Error] {
   return Ok(false) when claim.state == .Released
-  Ok(epoch(claim.expires_at)? > now)
+  Ok(epoch(claim.expires_at)? + takeover_grace > now)
 }
 
 pure ref_name(subject: Subject) -> Str {
   f"{namespace}/{subject.kind}/{subject.number}"
-}
-
-pure same_subject(left: Subject, right: Subject) -> Bool {
-  left.repository.lower() == right.repository.lower() and left.kind == right.kind and left.number == right.number
 }
 
 proc expect(reply: github.Reply, action: Str) -> Result[Any] {
@@ -236,11 +245,12 @@ proc read_commit(connection: github.Client, subject: Subject, sha: Str) -> Resul
   guard let claim = decoded else {
     fail f"unreadable claim at refs/{ref_name(subject)} in {subject.repository}; remove it by hand"
   }
-  fail f"unreadable claim at refs/{ref_name(subject)} in {subject.repository}: it does not describe this target" unless claim.schema == schema and same_subject(
-    claim.target,
-    subject,
-  )
-  Ok(claim)
+  let described = claim.target.kind == subject.kind and claim.target.number == subject.number
+  fail f"unreadable claim at refs/{ref_name(subject)} in {subject.repository}: it does not describe this target" unless claim.schema == schema and described
+  # The ref already places the claim; the recorded repository name is stale after a rename.
+  var current = claim
+  current.target = subject
+  Ok(current)
 }
 
 ## Read the current claim, or null when the target has never been claimed or was collected.
@@ -311,7 +321,7 @@ pure comment_body(claim: Claim, live: Bool) -> Str {
     lines = [@lines, f"- Summary: {inline(claim.summary)}"]
   }
 
-  let command = inline(f"fleet claim acquire {target}")
+  let command = inline(f"fleet claim acquire {target} --as NAME")
   let reference = inline(f"refs/{ref_name(claim.target)}")
   lines = [@lines, f"- Check or claim: {command}", f"- Authoritative record: {reference} ([protocol]({protocol_url}))"]
   lines.join("\n") + "\n"
@@ -477,7 +487,7 @@ proc not_holding(subject: Subject, current: Tip?, now: Int) -> Result[Outcome] {
     return refused(3, .Busy, subject, current, now) when is_live(current.claim, now)
   }
 
-  refused(1, .NotHolder, subject, current, now)
+  refused(5, .NotHolder, subject, current, now)
 }
 
 ## Extend this claimant's claim. An expired claim can be renewed until someone takes it over.
@@ -563,7 +573,8 @@ pure claim_ref(repository: Str, row: intent.Object) -> Result[Found?] {
 
 ## List every claim ref in the repositories, including released and expired ones.
 export proc list(connection: github.Client, repositories: List[Str]) [net, error] -> Result[Listing, Error] {
-  let replies = github.fetch(connection, [f"repos/{name}/git/matching-refs/{namespace}/" for name in repositories])?
+  let routes = [f"repos/{name}/git/matching-refs/{namespace}/?per_page=100" for name in repositories]
+  let replies = github.fetch_pages(connection, routes)?
   var tips: List[Tip] = []
   var errors: Map[Str, Str] = {}
   for index, repository in repositories {
@@ -593,46 +604,38 @@ export proc list(connection: github.Client, repositories: List[Str]) [net, error
   Ok(Listing(tips:, errors:))
 }
 
-# Deleting a ref has no compare-and-swap, so the collector first takes the claim with one.
-# Nobody else can take it over while its mirror is cleared and the ref is deleted.
-proc collect(connection: github.Client, tip: Tip, collector: Str, now: Int) -> Result[Outcome] {
+# REST cannot delete a ref conditionally, so this is the one GraphQL write: it deletes the ref
+# only while it still points at `parent`. False means the claim moved or is already gone.
+proc drop_ref(connection: github.Client, subject: Subject, parent: Str) -> Result[Bool] {
+  let found = github.send(connection, "GET", f"repos/{subject.repository}")?
+  let repository = text_field(object(expect(found, f"reading {subject.repository}")?)?, "node_id")?
+  let update = {name: f"refs/{ref_name(subject)}", beforeOid: parent, afterOid: no_commit, force: false}
+  let input: intent.Object = {repositoryId: repository, refUpdates: [update]}
+  let refusal = github.mutate(connection, delete_mutation, {input})?
+  return Ok(true) when refusal == null
+
+  let current = read(connection, subject)?
+  return Ok(false) when current == null
+  return Ok(false) when current.sha != parent
+
+  fail f"{refusal} deleting refs/{ref_name(subject)}"
+}
+
+# The mirror is written first: if that fails the ref stays, and the next pass tries again.
+proc collect(connection: github.Client, tip: Tip, now: Int) -> Result[Outcome] {
   let subject = tip.claim.target
-  let at = stamp(now)?
-  var hold = tip.claim
-  hold.state = .Held
-  hold.claimant = collector
-  hold.branch = null
-  hold.summary = "garbage collection"
-  hold.acquired_at = at
-  hold.renewed_at = at
-  hold.expires_at = stamp(now + gc_hold)?
-  let sha = commit(connection, hold, [tip.sha])?
-  return refused(4, .LostRace, subject, read(connection, subject)?, now) when ! advance(
-    connection,
-    subject,
-    sha,
-    tip.sha,
-  )
-
-  let cleared = try {
-    project(connection, tip.claim, false)?
-  }
-  var mirror_error = null
-  if let Err(problem) = cleared {
-    mirror_error = problem.message
-  }
-
-  let route = f"repos/{subject.repository}/git/refs/{ref_name(subject)}"
-  let _ = expect(github.send(connection, "DELETE", route)?, f"deleting refs/{ref_name(subject)}")?
-  Ok(Outcome(status: 0, result: .Collected, subject:, claim: tip.claim, live: false, mirror_error:))
+  let mirror_error = mirrored(connection, subject, now)?
+  fail f"kept refs/{ref_name(subject)}: its mirror was not updated: {mirror_error}" when mirror_error != null
+  return refused(4, .LostRace, subject, read(connection, subject)?, now) when ! drop_ref(connection, subject, tip.sha)
+  Ok(Outcome(status: 0, result: .Collected, subject:, claim: tip.claim, live: false, mirror_error: null))
 }
 
 ## What a collection pass did, and the claims it could not finish.
 export type Sweep = {outcomes: List[Outcome], errors: Map[Str, Str]}
 
-proc sweep_one(connection: github.Client, tip: Tip, collector: Str, now: Int) -> Result[Outcome?] {
+proc sweep_one(connection: github.Client, tip: Tip, now: Int) -> Result[Outcome?] {
   let claim = tip.claim
-  return Ok(collect(connection, tip, collector, now)?) when claim.state == .Released or epoch(claim.expires_at)? + gc_grace <= now
+  return Ok(collect(connection, tip, now)?) when claim.state == .Released or epoch(claim.expires_at)? + gc_grace <= now
   return Ok(null) when is_live(claim, now)
 
   let mirror_error = mirrored(connection, claim.target, now)?
@@ -642,17 +645,12 @@ proc sweep_one(connection: github.Client, tip: Tip, collector: Str, now: Int) ->
 ## Delete released and long-expired claims, and mark newer expired claims as expired on
 ## their issues. Live claims are left alone and not reported. One claim failing does not
 ## stop the others.
-export proc gc(
-  connection: github.Client,
-  tips: List[Tip],
-  collector: Str,
-  now: Int,
-) [net, time, error] -> Result[Sweep, Error] {
+export proc gc(connection: github.Client, tips: List[Tip], now: Int) [net, time, error] -> Result[Sweep, Error] {
   var outcomes: List[Outcome] = []
   var errors: Map[Str, Str] = {}
   for tip in tips {
     let swept = try {
-      sweep_one(connection, tip, collector, now)?
+      sweep_one(connection, tip, now)?
     }
     if let Ok(outcome) = swept {
       if outcome != null {
