@@ -217,11 +217,12 @@ Buildlib bootstrap and workflow enforcement slices.
 
 Start the [Crabc-owned static runtime slice](https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#consumer-owned-static-runtime-p0) now for XSH and selected Laputa userspace on Linux and Asterinas. First pin the retained symbol and provider closure and add clock/descriptor assumption tests; harden only the boundaries exercised by those consumers. Compare named hot paths against a same-codegen musl control on a fixed kernel, then replay exact candidate bytes on the existing guests. Crabc owns libc; XSH supplies the real workload; Asterinas owns kernel ABI behavior. Laputa may preview a qualifying guest, not switch the base image. The existing no-glibc/static-musl fleet floor and release defaults stay unchanged. This is not a fleet-wide libc migration or a second qualification harness.
 
-Keep [Laputa Rustix](https://github.com/laputa-systems/rustix/blob/main/AGENTS.md#xsh-and-crabc) on the typed Linux kernel boundary and
-Crabc on the libc boundary. The [XSH consumer witness](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#crabc-linked-xsh-on-asterinas) checks
-both paths in the same program and records which provider each path reaches.
-Keep the raw Rustix backend in the default comparison. A libc-only clock or
-descriptor test is not proof for XSH paths that go directly to the kernel.
+Co-develop [Laputa Rustix](https://github.com/laputa-systems/rustix/blob/main/AGENTS.md#xsh-and-crabc) and Crabc for owned XSH/Laputa userspace:
+keep Rustix's typed API but route it through Crabc where practical. Qualify
+the existing libc backend in the [XSH gate](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#crabc-linked-xsh-on-asterinas) before touching shipping
+defaults. Raw Rustix + musl is the baseline, libc Rustix + musl isolates the
+routing change, and libc Rustix + Crabc isolates the runtime change; retain
+named exceptions where an actual workload needs them.
 
 ### Node runtime consolidation pass (2026-12-11)
 
@@ -1164,7 +1165,19 @@ Rules stay read-only and fixers stay validated file plans in their owning module
 (branch `feat/task-runner-pilot`, based on [Buildlib #107](https://github.com/laputa-systems/buildlib/pull/107)
 because both touch the XSH entries): `tasks --json`, `plan <task> --json` and `run <task>`
 over `check_graph.xsh`, with `lint` and guarded `clean` as the pilots. Its PR carries the
-inventory and Make parity table. The Stuff pilot (TASK2) starts after TASK1 merges.
+inventory and Make parity table. TASK1 merged as [Buildlib #109](https://github.com/laputa-systems/buildlib/pull/109)
+(`48dfb74c`, published as pre-release `release-48dfb74c…`).
+
+**TASK2 result (2026-12-14), parked as evidence in draft [Stuff #365](https://github.com/laputa-systems/stuff/pull/365)**
+(branch `feat/task-runner-stuff-pilot`, head `13069e13`). Stuff's `lint` closure as a task catalog
+matches old Make on selected steps, order, success, Ctrl-C/SIGTERM, `-n`, `-j`, multi-goal and
+overrides (18 checks, macOS arm64 only), but differs on recipe echo, failure status (Make
+normalizes to 2) and continuing independent steps after a failure, and is slower warm
+(`repomod-lint` 228 ms vs 342 ms median of 3). Decision: no Make shim; old recipes stay. Not
+merged because Buildlib ships no consumer entry: the PR's hand-written launcher re-implements
+archive download and verification and needs Python to unzip. **Next (TASK2b, Buildlib):** ship a
+consumer entry that runs a repository's own catalog against pinned Buildlib modules and the
+pinned XSH runtime without Python, then reduce Stuff's pilot to its catalog plus that pin.
 
 **TASK2, Stuff lint task pilot (2026-12-14, branch `feat/task-runner-stuff-pilot`):** Stuff's
 `fleet/tasks.xsh` declares `clippy`, `repomod-lint` (`ruff` then `ty`), `ts-lint` (`install`
