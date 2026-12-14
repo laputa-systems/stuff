@@ -18,6 +18,10 @@ For a snapshot, check `sources` even on exit 0; incomplete observations are not 
 that a repository or campaign has no work. Exit 1 means a local catalog or write error,
 2 means the request needs correction, and 3 means re-read intent before planning a new change.
 
+`qualify.xsh RUNTIME OUTPUT` checks `brief`, `show` and `ready` offline from one runtime; the
+[Python-free Linux qualification](../../docs/fleet.md#python-free-linux-qualification) runs it
+in a container without Python.
+
 The installed `fleet` command uses XSH by default, with intentional rollback
 via `REPOMOD_FLEET_ENGINE=python`.
 XSH reads local Git status and the existing status caches. Online snapshots use the GitHub

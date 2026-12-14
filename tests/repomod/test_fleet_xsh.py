@@ -174,6 +174,15 @@ def test_real_catalog_text(xsh: str, command: str, capsys: pytest.CaptureFixture
     assert stable_text(run.stdout) == stable_text(expected)
 
 
+def test_fleet_qualification(xsh: str, tmp_path: Path) -> None:
+    run = subprocess.run(
+        [xsh, XSH_FLEET / "qualify.xsh", xsh, tmp_path / "qualification"],
+        cwd=paths.ROOT, capture_output=True, text=True, check=False, timeout=180,
+    )
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.endswith("qualification: passed\n")
+
+
 @pytest.mark.parametrize("freshness", ["offline", "cached"])
 def test_cached_fleet_metadata(xsh: str, freshness: str, tmp_path: Path) -> None:
     catalog = tmp_path / "catalog.toml"
