@@ -213,6 +213,10 @@ Buildlib bootstrap and workflow enforcement slices.
    rejects a glibc artifact and a glibc-backed image. No second verifier and no
    clean-fleet claim without inventory coverage and exact evidence.
 
+### Consumer-owned Crabc runtime (P0)
+
+Start the [Crabc-owned static runtime slice](https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#consumer-owned-static-runtime-p0) now for XSH and selected Laputa userspace on Linux and Asterinas. First pin the retained symbol and provider closure and add clock/descriptor assumption tests; harden only the boundaries exercised by those consumers. Compare named hot paths against a same-codegen musl control on a fixed kernel, then replay exact candidate bytes on the existing guests. Crabc owns libc; XSH supplies the real workload; Asterinas owns kernel ABI behavior. Laputa may preview a qualifying guest, not switch the base image. The existing no-glibc/static-musl fleet floor and release defaults stay unchanged. This is not a fleet-wide libc migration or a second qualification harness.
+
 ### Node runtime consolidation pass (2026-12-11)
 
 **Rule:** for fleet-owned build, CI, and deployment execution, use the same
