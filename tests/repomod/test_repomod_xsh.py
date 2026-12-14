@@ -14,7 +14,7 @@ import sys
 import tempfile
 import termios
 import time
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -26,19 +26,21 @@ from urllib.parse import unquote
 import github_rest_fake
 import pytest
 from exposed_origin import exposed_origin
-from git_helpers import git, make_remote
+from git_helpers import git, make_parent, make_remote
 
 from repomod import cli, github, paths, substitutes
-from repomod.catalog import load_catalog
+from repomod.catalog import load_catalog, remove_repository
 from repomod.cmd import deps as deps_cmd
 from repomod.cmd import pins
 from repomod.cmd import release as release_cmd
 from repomod.dependencies import diff as dependency_diff
 from repomod.dependencies import graph as dependency_graph
+from repomod.git import repository_lock
 from repomod.rules import python_standard
-from repomod.types import RemoteRepository
+from repomod.types import RemoteRepository, RepoId
 
 CLI = paths.ROOT / "xsh" / "repomod" / "cli.xsh"
+UPSTREAM_URL = "https://github.com/acme/upstream.git"
 
 
 @pytest.fixture
@@ -85,7 +87,7 @@ def run_oracle(catalog: Path, args: list[str]) -> subprocess.CompletedProcess[st
     ("pins refresh --only musl", False),
     ("pins refresh --check", False),
     ("sync --dry-run", True),
-    ("sync", False),
+    ("sync", True),
     ("lint --rule repo-template --rule repo-integrity --json", True),
     ("lint --rule repo-template --rule owned-tool-support", False),
     ("lint --rule repo-template --checkout /tmp --repo acme/tool", False),
@@ -530,24 +532,6 @@ def test_sync_applies_only_safe_changes(
         git("worktree", "remove", str(checkout.parent / "linked"), cwd=checkout)
     synchronize("removed", third, archived=True)
     assert not xsh_checkout.exists()
-
-
-def test_sync_unrecorded_archive_is_left_intact(
-    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git_environment: None,
-) -> None:
-    _, seed, url = make_remote(tmp_path)
-    catalog = tmp_path / "catalog.toml"
-    write_tool_catalog(catalog, tmp_path)
-    source = catalog.read_bytes()
-    checkout = tmp_path / "tool"
-    git("clone", url, str(checkout))
-    sha = git("rev-parse", "HEAD", cwd=seed)
-    with metadata_server(monkeypatch, {"r0": github_repository(sha, archived=True)}):
-        actual = run([xsh, str(CLI), "sync", "--catalog", str(catalog)])
-    assert actual.returncode == 1
-    assert "cannot record archival safely" in actual.stdout
-    assert catalog.read_bytes() == source
-    assert git("rev-parse", "HEAD", cwd=checkout) == sha
 
 
 @pytest.mark.parametrize("graphql", [True, False], ids=["graphql", "rest-fallback"])
@@ -1252,3 +1236,425 @@ def test_commands_never_send_a_token_over_exposed_http(
     assert received == []
     assert actual.returncode == 2, (actual.stdout, actual.stderr)
     assert f"refusing to send a GitHub token to {origin}; the API URL must use https" in actual.stderr
+
+
+def add_config(text: str) -> None:
+    with Path(os.environ["GIT_CONFIG_GLOBAL"]).open("a", encoding="utf-8") as config:
+        config.write(text)
+
+
+@dataclass(frozen=True)
+class Side:
+    root: Path
+    catalog: Path
+
+    @property
+    def checkout(self) -> Path:
+        return self.root / "tool"
+
+
+class Twins:
+    """One remote, observed by a Python workspace and an XSH workspace with identical catalogs."""
+
+    def __init__(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, xsh: str) -> None:
+        self.tmp_path = tmp_path
+        self.monkeypatch = monkeypatch
+        self.xsh = xsh
+        self.bare, self.seed, self.url = make_remote(tmp_path)
+        self.python = self.side("python")
+        self.native = self.side("xsh")
+
+    def side(self, name: str) -> Side:
+        root = self.tmp_path / name
+        root.mkdir()
+        catalog = self.tmp_path / f"{name}.toml"
+        catalog.write_text(
+            f'# fleet rationale\nversion = 4\n[workspace]\nroot = "{root}"\npersonal_owner = "acme"\n'
+            '[repos.acme]\ntool = ["tool"] # kept\n',
+        )
+        return Side(root, catalog)
+
+    def sides(self) -> tuple[Side, Side]:
+        return self.python, self.native
+
+    def commit(self, text: str) -> str:
+        (self.seed / "README.md").write_text(text)
+        git("commit", "-am", text, cwd=self.seed)
+        git("push", "origin", "main", cwd=self.seed)
+        return self.tip()
+
+    def tip(self) -> str:
+        return git("rev-parse", "HEAD", cwd=self.seed)
+
+    def clone(self, *options: str) -> None:
+        for side in self.sides():
+            git("clone", "-q", *options, self.url, str(side.checkout))
+
+    def document(self, *, archived: bool = False, parent: str | None = None) -> dict[str, object]:
+        repository = github_repository(self.tip(), archived=archived)
+        if parent is not None:
+            repository["parent"] = {
+                "nameWithOwner": "acme/upstream",
+                "defaultBranchRef": {"name": "main", "target": {"oid": parent}},
+            }
+        return {"r0": repository}
+
+    def sync(self, document: dict[str, object]) -> str:
+        with metadata_server(self.monkeypatch, document):
+            expected = run_oracle(self.python.catalog, ["sync"])
+            actual = run([self.xsh, str(CLI), "sync", "--catalog", str(self.native.catalog)])
+        assert actual.returncode == expected.returncode, (actual.stdout, actual.stderr, expected.stderr)
+        assert stable(actual.stdout, self.native) == stable(expected.stdout, self.python), expected.stdout
+        assert stable(actual.stderr, self.native) == stable(expected.stderr, self.python)
+        assert state(self.native) == state(self.python)
+        return actual.stdout
+
+
+def stable(output: str, side: Side) -> str:
+    output = output.replace(str(side.root), "ROOT")
+    return re.sub(r"Cloning into '[^']*'", "Cloning into STAGING", output)
+
+
+def state(side: Side) -> dict[str, object]:
+    catalog = side.catalog.read_text().replace(str(side.root), "ROOT")
+    checkout = side.checkout
+    if not (checkout / ".git").exists():
+        return {"catalog": catalog, "present": checkout.exists()}
+    return {
+        "catalog": catalog,
+        "head": git("rev-parse", "HEAD", cwd=checkout),
+        "branch": git("branch", "--show-current", cwd=checkout),
+        "refs": git("for-each-ref", "--format=%(refname) %(objectname)", cwd=checkout),
+        "config": sorted(
+            line for line in git("config", "--local", "--list", cwd=checkout).splitlines()
+            if line.startswith(("remote.", "branch."))
+        ),
+        "shallow": git("rev-parse", "--is-shallow-repository", cwd=checkout),
+        "dirty": git("status", "--porcelain", cwd=checkout),
+        "scratch": sorted(path.name for path in side.root.iterdir() if path.name not in {"tool", ".repomod"}),
+    }
+
+
+@pytest.fixture
+def twins(xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git_environment: None) -> Twins:
+    return Twins(tmp_path, monkeypatch, xsh)
+
+
+def ahead(twins: Twins) -> None:
+    twins.clone()
+    for side in twins.sides():
+        git("commit", "--allow-empty", "-q", "-m", "local", "--date=2026-01-01T00:00:00Z", cwd=side.checkout)
+
+
+def diverged(twins: Twins) -> None:
+    ahead(twins)
+    twins.commit("remote")
+
+
+def detached(twins: Twins) -> None:
+    twins.clone()
+    twins.commit("remote")
+    for side in twins.sides():
+        git("checkout", "-q", "--detach", cwd=side.checkout)
+
+
+def other_branch(twins: Twins) -> None:
+    twins.clone()
+    twins.commit("remote")
+    for side in twins.sides():
+        git("checkout", "-q", "-b", "feature", cwd=side.checkout)
+
+
+def shallow(twins: Twins) -> None:
+    twins.commit("second")
+    twins.clone("--depth=1")
+    twins.commit("third")
+
+
+def unshallow_failure(twins: Twins) -> None:
+    shallow(twins)
+    shutil.rmtree(twins.bare)
+
+
+def fetch_failure(twins: Twins) -> None:
+    twins.clone()
+    shutil.rmtree(twins.bare)
+
+
+def clone_failure(twins: Twins) -> None:
+    shutil.rmtree(twins.bare)
+
+
+def invalid(twins: Twins) -> None:
+    for side in twins.sides():
+        side.checkout.mkdir()
+
+
+def wrong_origin(twins: Twins) -> None:
+    twins.clone()
+    for side in twins.sides():
+        git("remote", "set-url", "origin", "https://github.com/acme/other.git", cwd=side.checkout)
+
+
+def current(twins: Twins) -> None:
+    twins.clone()
+
+
+@pytest.mark.parametrize(
+    ("setup", "message"),
+    [
+        (current, "current: already at GitHub's reported default branch tip"),
+        (ahead, "fetched: local branch is ahead of the remote default branch"),
+        (diverged, "fetched: local and remote default branches have diverged or ancestry is unknown"),
+        (detached, "fetched: HEAD is detached"),
+        (other_branch, "fetched: on branch feature; default is main"),
+        (shallow, "updated: fast-forwarded; completed full history"),
+        (unshallow_failure, "failed: could not complete history from shallow clone"),
+        (fetch_failure, "failed: git fetch --no-tags failed"),
+        (clone_failure, "failed: git clone --filter=blob:none failed"),
+        (invalid, "failed: directory is not a valid Git checkout"),
+        (wrong_origin, "failed: origin does not match the catalogued GitHub repository"),
+    ],
+)
+def test_sync_checkout_states(twins: Twins, setup: Callable[[Twins], None], message: str) -> None:
+    setup(twins)
+
+    assert f"acme/tool: {message}" in twins.sync(twins.document())
+
+
+@pytest.mark.parametrize("case", ["clone", "add", "repoint", "fetched", "unavailable"])
+def test_sync_upstream_remote(twins: Twins, case: str) -> None:
+    bare, parent_sha = make_parent(twins.tmp_path)
+    source = twins.tmp_path / "missing.git" if case == "unavailable" else bare
+    add_config(f'\n[url "file://{source}"]\n\tinsteadOf = {UPSTREAM_URL}\n')
+    if case != "clone":
+        twins.clone()
+    for side in twins.sides():
+        if case == "repoint":
+            git("remote", "add", "upstream", "https://github.com/acme/elsewhere.git", cwd=side.checkout)
+        if case == "fetched":
+            git("remote", "add", "upstream", UPSTREAM_URL, cwd=side.checkout)
+    expected = {
+        "clone": "cloned main; upstream acme/upstream added and fetched",
+        "add": "upstream acme/upstream added and fetched",
+        "repoint": "upstream acme/upstream repointed and fetched",
+        "fetched": "upstream acme/upstream fetched",
+        "unavailable": "upstream acme/upstream unavailable: git fetch --no-tags failed",
+    }
+
+    assert expected[case] in twins.sync(twins.document(parent=parent_sha))
+
+
+def test_sync_records_archival_in_the_catalog(twins: Twins) -> None:
+    twins.clone()
+
+    output = twins.sync(twins.document(archived=True))
+
+    assert "acme/tool: removed: removed archived checkout" in output
+    assert "acme/tool: untracked: recorded in catalog.toml (archived on GitHub)" in output
+    for side in twins.sides():
+        assert not side.checkout.exists()
+        assert side.catalog.read_text().startswith("# fleet rationale\n")
+        assert '"acme/tool" = true' in side.catalog.read_text()
+    again = twins.sync(twins.document(archived=True))
+    assert "acme/tool: skipped: already untracked from catalog" in again
+
+
+@pytest.mark.parametrize("table", ["existing", "absent"])
+def test_archive_record_matches_python_on_the_fleet_catalog(
+    xsh: str, table: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source = paths.CATALOG.read_text()
+    if table == "absent":
+        source = source[: source.index("\n[archived]\n") + 1]
+    name = str(load_catalog(paths.CATALOG).repositories[-1].id)
+    oracle, native = tmp_path / "python" / "catalog.toml", tmp_path / "xsh" / "catalog.toml"
+    for path in (oracle, native):
+        path.parent.mkdir()
+        path.write_text(source)
+    driver = tmp_path / "record.xsh"
+    driver.write_text(
+        "use fleet.api\n\ncli main(catalog: Path, name: Str) [fs, env, error, io] with {\n"
+        '  name: "record",\n  help: "record",\n} {\n  print f"{api.record_archived(catalog, name)?}"\n}\n'
+    )
+    monkeypatch.setenv("XSH_MODULE_PATH", str(paths.ROOT / "xsh"))
+    owner, repository = name.split("/")
+
+    assert remove_repository(load_catalog(oracle), owner, repository) is True
+    actual = run([xsh, str(driver), str(native), name])
+
+    assert (actual.returncode, actual.stdout) == (0, "true\n"), actual.stderr
+    assert native.read_text() == oracle.read_text()
+    assert native.read_text() != source
+
+
+def test_sync_keeps_an_unrecorded_archive_it_cannot_remove(twins: Twins) -> None:
+    twins.clone()
+    for side in twins.sides():
+        (side.checkout / "keep").write_text("untracked work")
+    before = twins.native.catalog.read_text()
+
+    output = twins.sync(twins.document(archived=True))
+
+    assert "acme/tool: skipped: checkout has uncommitted changes; refusing to remove archived checkout" in output
+    assert "untrack" not in output
+    assert twins.native.catalog.read_text() == before
+
+
+def test_sync_leaves_a_branch_switched_during_fetch(twins: Twins, monkeypatch: pytest.MonkeyPatch) -> None:
+    twins.clone()
+    for side in twins.sides():
+        git("branch", "feature", cwd=side.checkout)
+    start = twins.tip()
+    twins.commit("remote")
+    real = shutil.which("git")
+    wrapper = twins.tmp_path / "bin" / "git"
+    wrapper.parent.mkdir()
+    wrapper.write_text(
+        f'#!/bin/sh\nif [ "$1" = -C ]; then target=$2; else target=$PWD; fi\n"{real}" "$@"\ncode=$?\n'
+        f'case "$*" in *"fetch --no-tags origin"*) "{real}" -C "$target" checkout -q feature ;; esac\nexit $code\n',
+    )
+    wrapper.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{wrapper.parent}{os.pathsep}{os.environ['PATH']}")
+
+    assert "acme/tool: fetched: checkout changed during sync" in twins.sync(twins.document())
+    for side in twins.sides():
+        assert git("rev-parse", "HEAD", cwd=side.checkout) == start
+
+
+def test_sync_runs_repositories_in_parallel_and_reports_them_in_order(
+    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git_environment: None,
+) -> None:
+    names = ["one", "two", "three", "four", "five"]
+    heads: dict[str, str] = {}
+    for name in names:
+        _, seed, _ = make_remote(tmp_path, name)
+        heads[name] = git("rev-parse", "HEAD", cwd=seed)
+    entries = "".join(f'{name} = ["tool"]\n' for name in names)
+    ordered = sorted(names)
+    document: dict[str, object] = {
+        f"r{index}": github_repository(heads[name]) for index, name in enumerate(names)
+    }
+    results: dict[str, tuple[str, list[str]]] = {}
+    for engine in ("python", "xsh"):
+        root = tmp_path / engine
+        catalog = tmp_path / f"{engine}.toml"
+        header = f'version = 4\n[workspace]\nroot = "{root}"\npersonal_owner = "acme"\n[repos.acme]\n'
+        catalog.write_text(header + entries)
+        with metadata_server(monkeypatch, document):
+            if engine == "python":
+                result = run_oracle(catalog, ["sync", "--workers", "2"])
+            else:
+                result = run([xsh, str(CLI), "sync", "--workers", "2", "--catalog", str(catalog)])
+        assert result.returncode == 0, (result.stdout, result.stderr)
+        progress = sorted(
+            re.sub(r"\d+/5", "N/5", line)
+            for line in result.stderr.splitlines() if line.startswith("Repository progress")
+        )
+        results[engine] = (result.stdout, progress)
+        for name in names:
+            assert git("rev-parse", "HEAD", cwd=root / name) == heads[name]
+    assert results["xsh"] == results["python"]
+    assert [line.split(":")[0] for line in results["xsh"][0].splitlines()] == [f"acme/{name}" for name in ordered]
+
+
+def wait_for_lock_waiter(locked: Path, process: subprocess.Popen[str]) -> None:
+    """Return once the kernel lists a process blocked on the file or directory's flock."""
+    inode = f":{locked.stat().st_ino} "
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        if any(" -> " in line and inode in line for line in Path("/proc/locks").read_text().splitlines()):
+            return
+        assert process.poll() is None, "sync finished without waiting for the lock"
+        time.sleep(0.05)
+    raise AssertionError("sync never waited for the lock")
+
+
+@pytest.mark.skipif(not Path("/proc/locks").exists(), reason="lock waiters are observed through /proc/locks")
+@pytest.mark.parametrize("lock", ["repository", "catalog"])
+def test_sync_waits_for_locks_python_holds(twins: Twins, lock: str) -> None:
+    side = twins.native
+    twins.clone()
+    before = side.catalog.read_text()
+    document = twins.document(archived=lock == "catalog")
+    with metadata_server(twins.monkeypatch, document):
+        if lock == "repository":
+            twins.commit("remote")
+            held = repository_lock(side.root, RepoId("acme", "tool"))
+            locked = side.root / ".repomod" / "locks" / "acme" / "tool.lock"
+        else:
+            held = directory_lock(side.catalog.parent)
+            locked = side.catalog.parent
+        head = git("rev-parse", "HEAD", cwd=side.checkout)
+        with held:
+            process = subprocess.Popen(
+                [twins.xsh, str(CLI), "sync", "--catalog", str(side.catalog)],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            )
+            try:
+                wait_for_lock_waiter(locked, process)
+                assert side.catalog.read_text() == before
+                if lock == "repository":
+                    assert git("rev-parse", "HEAD", cwd=side.checkout) == head
+            except BaseException:
+                process.kill()
+                process.wait()
+                raise
+        try:
+            stdout, stderr = process.communicate(timeout=30)
+        finally:
+            process.kill()
+            process.wait()
+    assert process.returncode == 0, (stdout, stderr)
+
+
+@contextmanager
+def directory_lock(directory: Path) -> Generator[None]:
+    descriptor = os.open(directory, os.O_RDONLY)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(descriptor)
+
+
+def test_sync_redraws_progress_on_a_terminal(twins: Twins) -> None:
+    twins.clone()
+    screens: dict[str, str] = {}
+    with metadata_server(twins.monkeypatch, twins.document()):
+        for engine, side in (("python", twins.python), ("xsh", twins.native)):
+            command = (
+                [sys.executable, "-c",
+                 "import sys; from pathlib import Path; from repomod import paths, cli, ghapi, github\n"
+                 f"paths.CATALOG = Path({str(side.catalog)!r})\n"
+                 "with github.request_client(ghapi.Client(ghapi.HttpTransport.from_environment())):\n"
+                 "    raise SystemExit(cli.main(['sync']))"]
+                if engine == "python" else [twins.xsh, str(CLI), "sync", "--catalog", str(side.catalog)]
+            )
+            screens[engine] = terminal_stderr(command)
+    assert screens["xsh"] == screens["python"]
+    assert "\r" in screens["xsh"]
+    assert "\x1b[K" in screens["xsh"]
+
+
+def terminal_stderr(command: list[str]) -> str:
+    leader, follower = pty.openpty()
+    output = b""
+    with os.fdopen(leader, "rb", buffering=0) as screen:
+        with os.fdopen(follower, "wb", buffering=0) as device:
+            process = subprocess.Popen(command, cwd=paths.ROOT, stdout=subprocess.DEVNULL, stderr=device)
+        try:
+            deadline = time.monotonic() + 30
+            while select.select([screen], [], [], max(0, deadline - time.monotonic()))[0]:
+                try:
+                    chunk = os.read(screen.fileno(), 4096)
+                except OSError:
+                    break
+                if not chunk:
+                    break
+                output += chunk
+            assert process.wait(timeout=30) == 0, output
+        finally:
+            process.kill()
+            process.wait()
+    return output.decode()

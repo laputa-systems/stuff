@@ -1,13 +1,19 @@
 ##! Synchronize catalogued checkouts under the repomod repository lock.
 
+use fleet.api
 use fleet.checkout
 use fleet.github
 use fleet.intent
 use fleet.views
 use sync_git
 
+const git_limit = 120s
+const max_workers = 32
+
 ## A synchronization result in repository order.
 export type Outcome = {repository: Str, action: Str, message: Str, failed: Bool}
+
+type Job = {name: Str, remote: intent.Object}
 
 pure outcome(repository: Str, action: Str, message: Str, failed = false) -> Outcome {
   Outcome(repository:, action:, message:, failed: failed or action == "failed")
@@ -68,13 +74,7 @@ proc lock_path(data: intent.Object, name: Str) -> Result[Path] {
   Ok(lock)
 }
 
-proc archived_checkout(
-  data: intent.Object,
-  name: Str,
-  local: checkout.Local,
-  dry: Bool,
-  recorded: Bool,
-) -> Result[Outcome] {
+proc archived_checkout(data: intent.Object, name: Str, local: checkout.Local, dry: Bool) -> Result[Outcome] {
   let state = intent.field(local.row, "local")
   if state is "missing" {
     return Ok(outcome(name, "skipped", "repository is archived; no checkout to remove"))
@@ -98,12 +98,6 @@ proc archived_checkout(
 
   if dry {
     return Ok(outcome(name, "planned", f"would remove archived checkout at {local.directory}"))
-  }
-
-  if ! recorded {
-    return Ok(
-      outcome(name, "failed", "cannot record archival safely with the pinned XSH catalog writer; checkout was not removed"),
-    )
   }
 
   local.directory.remove(missing_ok: false)
@@ -147,17 +141,17 @@ proc upstream_note(directory: Path, remote: intent.Object) -> Str {
   ""
 }
 
-proc synchronize(data: intent.Object, name: Str, remote: intent.Object, recorded: Bool) -> Result[Outcome] {
+proc synchronize(data: intent.Object, name: Str, remote: intent.Object) -> Result[Outcome] {
   let _ = checkout.location(data, name)?
   let lock = fs.lock(lock_path(data, name)?)?
   defer { fs.unlock(lock) }
-  update_locked(data, name, remote, recorded)
+  update_locked(data, name, remote)
 }
 
-proc update_locked(data: intent.Object, name: Str, remote: intent.Object, recorded: Bool) -> Result[Outcome] {
-  let local = checkout.read(data, name, null, 0)?
+proc update_locked(data: intent.Object, name: Str, remote: intent.Object) -> Result[Outcome] {
+  let local = checkout.read(data, name, null, 0, limit: git_limit)?
   if intent.field(remote, "archived") is true {
-    return archived_checkout(data, name, local, false, recorded)
+    return archived_checkout(data, name, local, false)
   }
 
   if let Ok(problem) = intent.field(remote, "error").require(Str) {
@@ -219,25 +213,59 @@ proc update_locked(data: intent.Object, name: Str, remote: intent.Object, record
   Ok(outcome(name, if message == "fast-forwarded" { "updated" } else { "fetched" }, message + notes))
 }
 
-proc observe(data: intent.Object, name: Str, remote: intent.Object, dry: Bool, recorded: Bool) -> Result[Outcome] {
-  guard dry else { return synchronize(data, name, remote, recorded) }
-  let local = checkout.read(data, name, null, 0)?
+proc observe(data: intent.Object, name: Str, remote: intent.Object, dry: Bool) -> Result[Outcome] {
+  guard dry else { return synchronize(data, name, remote) }
+  let local = checkout.read(data, name, null, 0, limit: git_limit)?
   if intent.field(remote, "archived") is true {
-    return archived_checkout(data, name, local, true, recorded)
+    return archived_checkout(data, name, local, true)
   }
 
   Ok(plan(name, local, remote))
 }
 
-proc result_for(data: intent.Object, name: Str, remote: intent.Object, dry: Bool, recorded: Bool) -> Outcome {
-  let result = observe(data, name, remote, dry, recorded)
+proc result_for(data: intent.Object, job: Job, dry: Bool) -> Outcome {
+  let result = observe(data, job.name, job.remote, dry)
   if let Ok(row) = result { return row }
-  if let Err(problem) = result { return outcome(name, "failed", problem.message) }
-  outcome(name, "failed", "could not synchronize checkout")
+  if let Err(problem) = result { return outcome(job.name, "failed", problem.message) }
+  outcome(job.name, "failed", "could not synchronize checkout")
 }
 
-## Synchronize the selected catalog or report a dry-run plan.
-export proc run_sync(data: intent.Object, dry: Bool) [fs, net, process, env, error, io] -> Result[Int, Error] {
+proc progress(stage: Str, completed: Int, total: Int, detail: Str, terminal: Bool) {
+  let message = f"{stage}: {completed}/{total} complete{detail}"
+  if terminal {
+    io.write_stderr("\r" + message + "\u{1b}[K")
+    io.write_stderr("\n") when completed == total
+  } else {
+    io.write_stderr(message + "\n")
+  }
+}
+
+proc untrack(catalog: Path, name: Str, dry: Bool) -> Outcome {
+  if dry {
+    return outcome(name, "planned", "would untrack archived repository from catalog")
+  }
+
+  let recorded = api.record_archived(catalog, name)
+  if let Ok(changed) = recorded {
+    return if changed {
+      outcome(name, "untracked", "recorded in catalog.toml (archived on GitHub)")
+    } else {
+      outcome(name, "skipped", "already untracked from catalog")
+    }
+  }
+
+  if let Err(problem) = recorded { return outcome(name, "failed", problem.message) }
+  outcome(name, "failed", "could not update the catalog")
+}
+
+## Synchronize the selected catalog or report a dry-run plan. Progress is reported after each
+## group of `2 * workers` repositories, because parallel results arrive a group at a time.
+export proc run_sync(
+  data: intent.Object,
+  catalog: Path,
+  dry: Bool,
+  workers: Int,
+) [fs, net, process, env, error, io] -> Result[Int, Error] {
   let inventory = views.inventory(data)?
   let managed = [
     repo.key
@@ -246,13 +274,14 @@ export proc run_sync(data: intent.Object, dry: Bool) [fs, net, process, env, err
   ]
   let active = [name for name in managed if ! (intent.field(inventory.get(name)?, "recorded_archived") is true)]
   let retired = [name for name in managed if intent.field(inventory.get(name)?, "recorded_archived") is true]
+  let terminal = unix.isatty(fd: 2)
   io.write_stderr(f"Fetching GitHub metadata for {active.len()} repositories...\n")
   let query = active + retired
   let remotes = github.metadata(query, github.client())?
   let batches = (query.len() + 19) / 20
   var completed = 1
   while completed <= batches {
-    io.write_stderr(f"GitHub metadata batches: {completed}/{batches} complete\n")
+    progress("GitHub metadata batches", completed, batches, "", terminal)
     completed = completed + 1
   }
 
@@ -260,30 +289,38 @@ export proc run_sync(data: intent.Object, dry: Bool) [fs, net, process, env, err
   let names = active + [name for name in retired if intent.field(intent.object_at(remotes, name)?, "archived") is true]
     |> sort-by(name_key)
     |> collect()
-  var rows = []
-  for index, name in names {
-    let result = result_for(data, name, intent.object_at(remotes, name)?, dry, name in retired)
-    rows = [@rows, result]
-    io.write_stderr(f"Repository progress: {index + 1}/{names.len()} complete ({name}: {result.action})\n")
+  var queued: List[Job] = []
+  for name in names {
+    queued = [@queued, {name, remote: intent.object_at(remotes, name)?}]
+  }
+
+  let jobs = if workers < max_workers { workers } else { max_workers }
+  var rows: List[Outcome] = []
+  var offset = 0
+  while offset < queued.len() {
+    let end = if offset + 2 * jobs < queued.len() { offset + 2 * jobs } else { queued.len() }
+    let finished = queued[offset..end] |> par-map(jobs:) { |job| result_for(data, job, dry) } |> collect()
+    for row in finished {
+      rows = [@rows, row]
+      progress("Repository progress", rows.len(), names.len(), f" ({row.repository}: {row.action})", terminal)
+    }
+
+    offset = end
   }
 
   for row in rows {
     print f"{row.repository}: {row.action}: {row.message}"
   }
 
-  var failed = ! [row for row in rows if row.failed].is_empty()
-  for row in rows {
-    if ! row.failed and intent.field(intent.object_at(remotes, row.repository)?, "archived") is true {
-      if dry {
-        print f"{row.repository}: planned: would untrack archived repository from catalog"
-      } else if row.repository in retired {
-        print f"{row.repository}: skipped: already untracked from catalog"
-      } else {
-        print f"{row.repository}: failed: cannot record archival safely with the pinned XSH catalog writer"
-        failed = true
-      }
-    }
+  let untracked = [
+    untrack(catalog, row.repository, dry)
+    for row in rows
+    if ! row.failed and intent.field(intent.object_at(remotes, row.repository)?, "archived") is true
+  ]
+  for row in untracked {
+    print f"{row.repository}: {row.action}: {row.message}"
   }
 
+  let failed = ! [row for row in rows + untracked if row.failed].is_empty()
   Ok(if failed { 1 } else { 0 })
 }

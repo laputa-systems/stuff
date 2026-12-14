@@ -547,13 +547,10 @@ def _native_module(args: argparse.Namespace) -> str | None:
         case "upgrades":
             if args.operation in _UPGRADE_OPERATIONS:
                 return "upgrades"
-        case "status" | "tools":
+        case "status" | "sync" | "tools":
             return "repomod"
         case "pins":
             if args.operation == "refresh" and args.only == "python":
-                return "repomod"
-        case "sync":
-            if args.dry_run:
                 return "repomod"
         case "lint":
             if not args.checkout and args.rule and _NATIVE_RULES.issuperset(args.rule):

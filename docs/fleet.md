@@ -149,7 +149,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | `status` | All invocations: live and cached observations, text and `--json` output, `--details`, and `--checkout` | Rollback only; `deps render --status`, dependency previews and the fleet rollback snapshot still call the Python observers |
 | `tools` | `substitute`, `which` (text and `--json`) and `coverage` (text and `--json`) | Nothing: the Python command is retired and has no rollback |
 | `pins` | `refresh --only python` (including `--check`) | Actions, TypeScript, and musl pins, and refresh of all groups |
-| `sync` | `--dry-run` | Writes, including catalog changes when GitHub reports a new archival |
+| `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | Rollback only; `fix` and `release` still call the Python sync |
 | `lint` | Explicit `--rule repo-integrity` and/or `--rule repo-template`, without `--checkout` | Full or mixed rulesets and checkout overrides |
 | `deps` | `diff` and `why` | Other dependency operations |
 | `fix` | Explicit selection of only `repo-integrity` and/or `repo-template` with default publication settings; neither rule has an automatic fixer | All actual repairs and publication |
@@ -167,6 +167,10 @@ keeps them. XSH takes the token from `GH_TOKEN` or `GITHUB_TOKEN`; without eithe
 `gh auth token`, but only for the public API, never for a `GITHUB_API_URL` origin.
 Every XSH command refuses to send a token to a plain-HTTP `GITHUB_API_URL` unless its host is
 `127.0.0.1`, `[::1]` or `localhost`.
+
+`sync` runs up to `--workers` repositories at once, in groups of twice that number. It
+reports progress and results after each group, in name order, where the Python engine reports
+each repository as it finishes. Final output, exit codes, checkouts and catalog edits match.
 
 Set `REPOMOD_ENGINE=python` to roll back to Python. For XSH-owned invocations,
 an unset engine or `REPOMOD_ENGINE=xsh` requires `xsh` on PATH. A missing
@@ -368,7 +372,8 @@ uv run repomod sync --dry-run
 uv run repomod sync
 ```
 
-Sync also removes archived checkouts when its removal guard passes, then records archival
+`sync` runs in XSH, so it needs the pinned `xsh` on `PATH`
+([XSH compatibility](#xsh-compatibility)). Sync also removes archived checkouts when its removal guard passes, then records archival
 separately from their tags. Removal verifies publication of retained refs against live remotes and protects
 nonignored untracked files, recovery refs, and shared worktree storage. See the
 [removal contract](fleet-design.md#checkout-removal).

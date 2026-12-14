@@ -293,6 +293,41 @@ proc apply_locked(file: Path, request: intent.Object) -> Result[Reply] {
   )
 }
 
+proc record_locked(file: Path, name: Str) -> Result[Bool] {
+  let original = file.read_text()?
+  let data = decode_catalog(file, original)?
+  let managed = [
+    repo.key
+    for repo in views.inventory(data)?
+    if repo.key.lower() == name.lower() and intent.field(repo.value, "management") is "managed"
+      and ! (intent.field(repo.value, "recorded_archived") is true)
+  ]
+  return Ok(false) when managed.is_empty()
+
+  let output = if "archived" in data {
+    let archived = intent.object_at(data, "archived")?
+    codec.encode("toml", data.set("archived", archived.set(managed[0], true)), source: original)?
+  } else {
+    # The TOML encoder places a new table among the existing ones; Python appends it.
+    let key = codec.encode("json", managed[0])?
+    let gap = if original.ends_with("\n\n") { "" } else { "\n" }
+    f"{original}{gap}[archived]\n{key} = true\n"
+  }
+  let _ = decode_catalog(file, output)?
+  file.write_atomic(output)
+  Ok(true)
+}
+
+## Record one archived repository in the catalog's `[archived]` table, under the catalog lock
+## and keeping comments. False means the reloaded catalog no longer tracks it.
+export proc record_archived(file: Path, name: Str) [fs, env, error] -> Result[Bool, Error] {
+  let lock = fs.lock(file.parent())?
+  let recorded = with held = lock {
+    record_locked(file, name)?
+  }?
+  Ok(recorded)
+}
+
 proc apply(file: Path, request: intent.Object) -> Result[Reply] {
   guard let lock = fs.lock(file.parent()) else { |problem|
     return Ok(rejected(1, "catalog_error", problem.message))
