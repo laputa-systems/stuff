@@ -40,7 +40,8 @@ class RevisionConflictError(ValueError):
 
 _TABLES = {"policy": "policy", "campaign": "campaigns", "repository": "repos"}
 _KINDS = {table: kind for kind, table in _TABLES.items()}
-_COMMANDS = frozenset({"api", "validate", "brief", "ready", "show"})
+_COMMANDS = frozenset({"api", "validate", "brief", "ready", "show", "claim"})
+_XSH_ONLY = frozenset({"claim"})
 
 
 def _existing(intent: dict[str, Any], table: str, target: str) -> Any:
@@ -221,6 +222,9 @@ def _production(argv: Sequence[str]) -> int:
         return _python_main(argv)
     engine = os.environ.get("REPOMOD_FLEET_ENGINE")
     if engine == "python":
+        if command in _XSH_ONLY:
+            print(f"fleet: {command} has no Python engine; unset REPOMOD_FLEET_ENGINE", file=sys.stderr)
+            return 1
         return _python_main(argv)
     if engine not in (None, "xsh"):
         print("fleet: REPOMOD_FLEET_ENGINE must be python or xsh", file=sys.stderr)
@@ -228,7 +232,8 @@ def _production(argv: Sequence[str]) -> int:
     executable = shutil.which("xsh")
     script = paths.ROOT / "xsh" / "fleet" / "cli.xsh"
     if executable is None:
-        print("fleet: this command requires xsh on PATH; set REPOMOD_FLEET_ENGINE=python to roll back", file=sys.stderr)
+        rollback = "" if command in _XSH_ONLY else "; set REPOMOD_FLEET_ENGINE=python to roll back"
+        print(f"fleet: this command requires xsh on PATH{rollback}", file=sys.stderr)
         return 1
     try:
         result = subprocess.run(
@@ -248,6 +253,7 @@ def _python_main(argv: Sequence[str]) -> int:
         epilog=OWNED_TOOL_FOOTER, formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("claim", help="claim GitHub issues and pull requests (fleet claim --help)")
     commands.add_parser("api", help="read one JSON request from stdin")
     validate = commands.add_parser("validate", help="validate local intent without network calls")
     validate.add_argument("--json", action="store_true")

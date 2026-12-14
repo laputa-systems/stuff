@@ -1,4 +1,5 @@
-##! Read-only GitHub metadata observations: GraphQL first, REST when GraphQL does not answer.
+##! GitHub API access: metadata observations (GraphQL first, REST when GraphQL does not answer)
+##! and single REST reads and writes.
 
 use intent
 
@@ -190,7 +191,8 @@ proc graphql(names: List[Str], connection: Client, fields: Str) -> Result[Answer
 ## One REST reply: its HTTP status and decoded JSON, or the problem that prevented reading it.
 export type Reply = {status: Int, value: Any, problem: Str?}
 
-proc fetch(connection: Client, routes: List[Str]) -> Result[List[Reply]] {
+## Read REST routes concurrently, reporting each route's status and problem in request order.
+export proc fetch(connection: Client, routes: List[Str]) [net, error] -> Result[List[Reply], Error] {
   return Ok([]) when routes.is_empty()
   let request_headers = headers(connection.token)
   let requests = [
@@ -224,6 +226,55 @@ proc fetch(connection: Client, routes: List[Str]) -> Result[List[Reply]] {
   }
 
   Ok(rows)
+}
+
+pure refusal(connection: Client, status: Int, body: Bytes) -> Str {
+  let empty: intent.Object = {}
+  let document = codec.decode("json", body.utf8() ?? "") ?? empty
+  let message = intent.field(document.require(intent.Object) ?? empty, "message").require(Str) ?? ""
+  return f"GitHub HTTP {status}" when message == ""
+
+  let redacted = if connection.token == "" { message } else { message.replace(connection.token, with: "[redacted]") }
+  f"GitHub HTTP {status}: {redacted}"
+}
+
+## Send one REST request. Any 2xx status is success; other statuses and transport failures
+## come back in `problem` so the caller can tell a refused write from an unanswered one.
+export proc send(
+  connection: Client,
+  method: Str,
+  route: Str,
+  body: intent.Object? = null,
+) [net, error] -> Result[Reply, Error] {
+  let url = connection.base + "/" + route
+  let request_headers = headers(connection.token)
+  let answered = if body == null {
+    net.request({method, url, headers: request_headers, timeout: 15s, max_body_bytes: 1048576, redirects: 0})
+  } else {
+    net.request({
+      method,
+      url,
+      headers: [@request_headers, {name: "Content-Type", value: "application/json"}],
+      body_text: codec.encode("json", body)?,
+      timeout: 15s,
+      max_body_bytes: 1048576,
+      redirects: 0,
+    })
+  }
+  guard let http = answered else {
+    return Ok(Reply(status: 0, value: null, problem: "GitHub REST request failed"))
+  }
+  if http.status < 200 or http.status > 299 {
+    return Ok(Reply(status: http.status, value: null, problem: refusal(connection, http.status, http.body)))
+  }
+
+  return Ok(Reply(status: http.status, value: null, problem: null)) when http.body.is_empty()
+
+  let decoded = codec.decode("json", http.body.utf8() ?? "")
+  guard let value = decoded else {
+    return Ok(Reply(status: http.status, value: null, problem: "GitHub REST response was invalid"))
+  }
+  Ok(Reply(status: http.status, value:, problem: null))
 }
 
 pure tip_route(name: Str) -> Str {

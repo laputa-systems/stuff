@@ -1,6 +1,8 @@
-##! Inspect Stuff's fleet intent using offline or cached observations.
+##! Inspect Stuff's fleet intent using offline or cached observations, and claim GitHub work.
 
 use api
+use claims
+use github
 use intent
 use views
 
@@ -12,6 +14,7 @@ const help_text = """
   brief     Summarize the fleet
   show      Display complete fleet views
   ready     Display ready campaigns and blockers
+  claim     Claim GitHub issues and pull requests (fleet claim --help)
 
   Run fleet COMMAND --help for options. --catalog PATH overrides
   REPOMOD_CATALOG (default: fleet/catalog.toml).
@@ -277,4 +280,420 @@ cli main ready(
   let names = ["ready", "blockers"]
   let limit: Int? = if limits.is_empty() { null } else { limits[-1] }
   execute(catalog, Ok(snapshot(names, repos, inventory, owners, tags, freshness, limit, offset)), machine, names)
+}
+
+const claim_help = """
+  usage: fleet claim COMMAND [OPTIONS]
+
+  acquire TARGET  Claim a free, released or expired issue or pull request
+  renew TARGET    Extend your claim
+  release TARGET  Give up your claim
+  show TARGET     Report who holds a target
+  list [REPO...]  List claims; default: every managed catalog repository
+  gc [REPO...]    Delete dead claims and mark expired ones
+
+  TARGET is OWNER/REPO#NUMBER or an issue or pull request URL.
+
+  --as ID            <harness>:<host>:<session>; default from FLEET_CLAIMANT or
+                     the harness session variable
+  --lease DURATION   such as 90m or 6h (default 6h, maximum 24h)
+  --branch NAME      lane branch shown to others
+  --summary TEXT     one line shown to others
+  --json             machine-readable output
+
+  Needs GH_TOKEN or GITHUB_TOKEN to write.
+  Exit 0: done. Exit 1: local or API failure, or you do not hold the claim.
+  Exit 2: usage. Exit 3: held by another live claimant. Exit 4: lost a race.
+  """
+
+enum Operation { Acquire, Renew, Release, Show }
+
+type Request = {target: claims.Target, claimant: Str?, lease: Int, lane: claims.Lane}
+
+proc claim_abort(status: Int, message: Str, machine: Bool) {
+  io.write_stderr(f"fleet claim: {message}\n")
+  if machine {
+    let body: intent.Object = {schema: claims.result_schema, result: "error", error: message}
+    print (codec.encode("json", body)?)
+  }
+
+  exit status
+}
+
+pure given(text: Str, name: Str) -> Result[Str?] {
+  return Ok(null) when text == ""
+  Ok(claims.lane_text(text, name)?)
+}
+
+proc claim_request(
+  operation: Operation,
+  target: Str,
+  claimant: Str,
+  lease: Str,
+  branch: Str,
+  note: Str,
+) -> Result[Request] {
+  var chosen = null
+  if claimant != "" {
+    chosen = claims.claimant_name(claimant)?
+  } else if operation == Show {
+    if let Ok(found) = claims.default_claimant() {
+      chosen = found
+    }
+  } else {
+    chosen = claims.default_claimant()?
+  }
+
+  Ok(
+    Request(
+      target: claims.parse_target(target)?,
+      claimant: chosen,
+      lease: claims.parse_lease(lease)?,
+      lane: claims.Lane(branch: given(branch, "--branch")?, summary: given(note, "--summary")?),
+    ),
+  )
+}
+
+proc token_client() -> Result[github.Client] {
+  let connection = github.client()
+  fail "set GH_TOKEN or GITHUB_TOKEN to write claims" when connection.token == ""
+  Ok(connection)
+}
+
+proc clock() -> Int {
+  time.now() / 1000
+}
+
+proc perform(operation: Operation, request: Request) -> Result[claims.Outcome] {
+  let target = request.target
+  if operation == Show {
+    return Ok(claims.show(github.client(), target, request.claimant, clock())?)
+  }
+
+  let connection = token_client()?
+  let claimant = request.claimant ?? ""
+  if operation == Acquire {
+    return Ok(claims.acquire(connection, target, claimant, request.lease, request.lane, clock())?)
+  }
+
+  if operation == Renew {
+    return Ok(claims.renew(connection, target, claimant, request.lease, request.lane, clock())?)
+  }
+
+  Ok(claims.release(connection, target, claimant, clock())?)
+}
+
+pure holder_line(claim: claims.Claim) -> Str {
+  let branch = if claim.branch == null { "" } else { f" on {claim.branch}" }
+  f"{claim.claimant} until {claim.expires_at}{branch}"
+}
+
+pure sentence(outcome: claims.Outcome) -> Str {
+  let target = f"{outcome.subject.repository}#{outcome.subject.number}"
+  let holder = if outcome.claim == null { "nobody" } else { holder_line(outcome.claim) }
+  match outcome.result {
+    claims.Acquired => f"acquired {target}: {holder}"
+    claims.Renewed => f"renewed {target}: {holder}"
+    claims.TakenOver => f"took over {target}: {holder}"
+    claims.Yours => f"{target} is yours: {holder}"
+    claims.Busy => f"{target} is held by {holder}"
+    claims.LostRace => f"lost the race for {target}: {holder}"
+    claims.NotHolder => f"you do not hold {target}; acquire it first"
+    claims.GaveUp => f"{target} is released"
+    claims.Free => f"{target} is not claimed"
+    claims.Expired => f"{target} has an expired claim: {holder}"
+    claims.Collected => f"collected the claim on {target}"
+  }
+}
+
+pure outcome_body(outcome: claims.Outcome) -> intent.Object {
+  {
+    schema: claims.result_schema,
+    result: outcome.result,
+    target: outcome.subject,
+    live: outcome.live,
+    claim: outcome.claim,
+    mirror_error: outcome.mirror_error,
+  }
+}
+
+proc warn_mirror(outcome: claims.Outcome) {
+  if outcome.mirror_error != null {
+    io.write_stderr(
+      f"fleet claim: the ref is authoritative, but the label or comment on {outcome.subject.repository}#{outcome.subject.number} was not updated: {outcome.mirror_error}\n",
+    )
+  }
+}
+
+proc run_claim(operation: Operation, target: Str, claimant: Str, lease: Str, branch: Str, note: Str, machine: Bool) {
+  let parsed = claim_request(operation, target, claimant, lease, branch, note)
+  guard let request = parsed else { |problem|
+    claim_abort(2, problem.message, machine)
+    return
+  }
+
+  let performed = perform(operation, request)
+  guard let outcome = performed else { |problem|
+    claim_abort(1, problem.message, machine)
+    return
+  }
+
+  warn_mirror(outcome)
+  if machine {
+    print (codec.encode("json", outcome_body(outcome))?)
+  } else {
+    print sentence(outcome)
+  }
+
+  exit outcome.status
+}
+
+proc check_names(named: List[Str], machine: Bool) {
+  for name in named {
+    if let Err(problem) = claims.repository_name(name) {
+      claim_abort(2, problem.message, machine)
+    }
+  }
+}
+
+proc claim_repositories(file: Path, named: List[Str]) -> Result[List[Str]] {
+  return Ok(named) when ! named.is_empty()
+  let inventory = views.inventory(api.load_catalog(file)?)?
+  Ok(
+    [
+      row.key
+      for row in inventory
+      if intent.field(row.value, "management") is "managed" and intent.field(row.value, "recorded_archived") is false
+    ],
+  )
+}
+
+proc run_list(file: Path, named: List[Str], machine: Bool) {
+  check_names(named, machine)
+  let attempt = try {
+    let listing = claims.list(github.client(), claim_repositories(file, named)?)?
+    var rows: List[intent.Object] = []
+    var lines = []
+    let now = clock()
+    for tip in listing.tips {
+      let claim = tip.claim
+      let live = claims.is_live(claim, now)?
+      let status = if claim.state == .Released { "released" } else if live { "live" } else { "expired" }
+      rows = [@rows, {live, claim}]
+      lines = [
+        @lines,
+        f"{claim.target.repository}#{claim.target.number}  {claim.target.kind}  {status}  {holder_line(claim)}",
+      ]
+    }
+
+    {rows, lines, errors: listing.errors}
+  }
+  guard let report = attempt else { |problem|
+    claim_abort(1, problem.message, machine)
+    return
+  }
+
+  for failure in report.errors {
+    io.write_stderr(f"fleet claim: {failure.key}: {failure.value}\n")
+  }
+
+  if machine {
+    let body: intent.Object = {schema: claims.result_schema, claims: report.rows, errors: report.errors}
+    print (codec.encode("json", body)?)
+  } else if report.lines.is_empty() {
+    print "no claims"
+  } else {
+    for line in report.lines {
+      print $line
+    }
+  }
+
+  exit 1 when ! report.errors.is_empty()
+}
+
+proc run_gc(file: Path, named: List[Str], claimant: Str, machine: Bool) {
+  check_names(named, machine)
+  var collector = f"gc:unattended:{time.now()}"
+  if claimant != "" {
+    let checked = claims.claimant_name(claimant)
+    guard let value = checked else { |problem|
+      claim_abort(2, problem.message, machine)
+      return
+    }
+
+    collector = value
+  } else if let Ok(found) = claims.default_claimant() {
+    collector = found
+  }
+
+  let attempt = try {
+    let connection = token_client()?
+    let listing = claims.list(connection, claim_repositories(file, named)?)?
+    let sweep = claims.gc(connection, listing.tips, collector, clock())?
+    var errors = listing.errors
+    for failure in sweep.errors {
+      errors = errors.set(failure.key, failure.value)
+    }
+
+    {outcomes: sweep.outcomes, errors}
+  }
+  guard let report = attempt else { |problem|
+    claim_abort(1, problem.message, machine)
+    return
+  }
+
+  for failure in report.errors {
+    io.write_stderr(f"fleet claim: {failure.key}: {failure.value}\n")
+  }
+
+  for outcome in report.outcomes {
+    warn_mirror(outcome)
+  }
+
+  if machine {
+    let rows = [outcome_body(outcome) for outcome in report.outcomes]
+    let body: intent.Object = {schema: claims.result_schema, outcomes: rows, errors: report.errors}
+    print (codec.encode("json", body)?)
+  } else if report.outcomes.is_empty() {
+    print "nothing to collect"
+  } else {
+    for outcome in report.outcomes {
+      print sentence(outcome)
+    }
+  }
+
+  exit 1 when ! report.errors.is_empty()
+}
+
+cli main claim(...unknown: List[Str]) [error, io] with {name: "fleet claim", help: claim_help} {
+  io.write_stderr(claim_help + "\n")
+  if ! unknown.is_empty() {
+    io.write_stderr(f"fleet claim: unknown command {unknown[0]}\n")
+  }
+
+  exit 2
+}
+
+cli main claim acquire(
+  target: Str,
+  claimant = "",
+  lease = "6h",
+  branch = "",
+  note = "",
+  machine = false,
+) [fs, net, process, env, time, error, io] with {
+  name: "fleet claim acquire",
+  help: "Claim a free, released or expired issue or pull request.",
+  parameters: {
+    claimant: {
+      form: "--as CLAIMANT",
+    },
+    lease: {
+      form: "--lease DURATION",
+    },
+    branch: {
+      form: "--branch NAME",
+    },
+    note: {
+      form: "--summary TEXT",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  run_claim(Acquire, target, claimant, lease, branch, note, machine)
+}
+
+cli main claim renew(
+  target: Str,
+  claimant = "",
+  lease = "6h",
+  branch = "",
+  note = "",
+  machine = false,
+) [fs, net, process, env, time, error, io] with {
+  name: "fleet claim renew",
+  help: "Extend your claim.",
+  parameters: {
+    claimant: {
+      form: "--as CLAIMANT",
+    },
+    lease: {
+      form: "--lease DURATION",
+    },
+    branch: {
+      form: "--branch NAME",
+    },
+    note: {
+      form: "--summary TEXT",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  run_claim(Renew, target, claimant, lease, branch, note, machine)
+}
+
+cli main claim release(target: Str, claimant = "", machine = false) [fs, net, process, env, time, error, io] with {
+  name: "fleet claim release",
+  help: "Give up your claim.",
+  parameters: {
+    claimant: {
+      form: "--as CLAIMANT",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  run_claim(Release, target, claimant, "6h", "", "", machine)
+}
+
+cli main claim show(target: Str, claimant = "", machine = false) [fs, net, process, env, time, error, io] with {
+  name: "fleet claim show",
+  help: "Report who holds an issue or pull request.",
+  parameters: {
+    claimant: {
+      form: "--as CLAIMANT",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  run_claim(Show, target, claimant, "6h", "", "", machine)
+}
+
+cli main claim list(
+  catalog = catalog_file(),
+  machine = false,
+  ...repos: List[Str],
+) [fs, net, process, env, time, error, io] with {
+  name: "fleet claim list",
+  help: "List claims in the named repositories or in every managed catalog repository.",
+  parameters: {machine: {form: "--json"}},
+} {
+  run_list(catalog, repos, machine)
+}
+
+cli main claim gc(
+  catalog = catalog_file(),
+  claimant = "",
+  machine = false,
+  ...repos: List[Str],
+) [fs, net, process, env, time, error, io] with {
+  name: "fleet claim gc",
+  help: "Delete released and long-expired claims and mark expired ones on their issues.",
+  parameters: {
+    claimant: {
+      form: "--as CLAIMANT",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  run_gc(catalog, repos, claimant, machine)
 }
