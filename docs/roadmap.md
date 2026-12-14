@@ -6,6 +6,8 @@ This is the single plan for this repository: all current and future work, and th
 
 ### Resume work
 
+**Immediate fleet task work (2026-12-14).** [Buildlib tasks and thin Make shims](#campaign-buildlib-tasks-and-thin-make-shims) starts with a small Buildlib producer pilot, then Stuff, without changing existing `make` callsites or interrupting GitHub Actions work.
+
 **Forge priority, 2026-12-14.** Full native Asterinas compiler-builtins archive coverage is off the Laputa/XSH critical path. Preserve the [last reviewed checkpoint](https://github.com/laputa-systems/forge/commit/0feb2d653ea9dd4a120f48ec6eecec519dd8ea10) without promoting it. Keep LLVM as the Asterinas baseline. Prioritize a real Laputa workload booting on Asterinas and maintain the Forge fork for XSH and scoped compiler dogfood. Resume exhaustive archive work only for a named workload need or measured toolchain payoff. [Forge #10](https://github.com/laputa-systems/forge/pull/10) stages all 47 upstream commits and the leaner fork without rewriting main. Buildlib/rustc pins stay unchanged. Pinned x86-64 musl target and freestanding/CPUID checks pass; review, hosted checks and actual consumer qualification precede production changes.
 
 **Owner focus, 2026-12-14.** Invest only in the Laputa and XSH universe: XSH,
@@ -429,6 +431,8 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 
 | ID | Campaign | Owned files | Prerequisites | Acceptance command or evidence |
 | --- | --- | --- | --- | --- |
+| TASK-F1 | Buildlib tasks and thin Make shims | Buildlib pilot, Stuff `repomod-lint` and selected `lint` closure | Buildlib TASK1 | Existing Make names, callsite semantics and tests remain intact. Direct XSH task plan is read-only and the warm path works offline. |
+| TASK-F2 | Buildlib tasks and thin Make shims | Qualified consumers and existing repomod workflow checks | TASK-F1; matched performance and rollback | Inventory first, then report drift for migrated repositories only. No blanket Make ban or automatic conversion of unknown recipes. |
 | CI1 | CI optimization | `repomod/ci.py`, `repomod/cmd/ci.py`, `fleet/ci/v1/` | None | `uv run repomod ci rank --json` ranks every catalogued repository from saved data offline. `repomod ci snapshot` writes public-repository aggregates whose `git diff` shows fleet progress |
 | CI2 | CI optimization | `~/usr` `optimize-ci` skill | CI1 | The skill names the fleet ranking, the language standards, owned-tools-first and the before/after report, and every command in it runs |
 | CI3 | CI optimization | `repomod/rules/` CI rules, `fleet/policy/` | CI2 | `uv run repomod lint --rule <ci rules>` reports Python test suites without pytest-parallel or its network guard, unmarked network tests, test jobs with network access, and caches that are read but never written |
@@ -1142,6 +1146,30 @@ Rules stay read-only and fixers stay validated file plans in their owning module
 ### Reference
 
 [Fleet policy](fleet.md), [policy development](policy-development.md), [build repository contracts](build-repos.md), `~/usr` `platform`, `portability` and `os-boundaries` standards.
+
+## Campaign: Buildlib tasks and thin Make shims
+
+Move owned phony workflow orchestration to [Buildlib's XSH task campaign](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims),
+not file graphs to a Make interpreter. Existing Make targets remain the
+[public build-repo contract](build-repos.md). Keep Cargo, GN, Ninja, genuine Make
+file rules and vendored build systems intact. IaC still owns deployment.
+
+1. Inventory with existing repomod data and small targeted reads. Classify
+   Make entry points, actual file/timestamp rules, recursive builds, variable
+   forwarding, and rollout or other side effects. Buildlib's `lint` and
+   guarded `clean` go first. In Stuff, pilot `repomod-lint` and the `lint`
+   dependency closure, not publishing or deploy. Keep original required checks.
+2. Prove old Make vs shim vs direct task for existing CI and local calls:
+   goals, overrides, output, failure, cancellation, default goal, supported
+   multi-goal and Make parallel/dry-run behavior, and rollback. Compare native
+   timings on equivalent work before rolling out. Treat XSH's existing
+   `dev/main.xsh` dispatcher as precedent, not another mandatory rewrite.
+   Defer Chromium-build to a named bounded gate once the first two pilots pass
+   and coordinate with the existing Kache lane.
+3. Keep the first shims small and reviewed; generate them only if actual drift
+   warrants it. After two pilots, add a report-only repomod check for migrated
+   targets. Enforce only verified contracts repo by repo. Do not touch
+   vendored rules or automate conversion where Make semantics are unproven.
 
 ## Campaign: GitHub Actions
 
