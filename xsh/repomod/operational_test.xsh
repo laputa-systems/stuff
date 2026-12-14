@@ -1,6 +1,7 @@
 ##! Native operational command policy tests.
 
 use deps
+use dispatch
 use fix
 use fleet.checkout
 use fleet.github
@@ -91,4 +92,82 @@ test github_token_origins [error] {
   } else {
     assert false
   }
+}
+
+pure pending_release() -> dispatch.Release {
+  dispatch.Release(
+    repository: "acme/tool",
+    state: "dispatched",
+    detail: "release-abc on main",
+    workflow: "release.yml",
+    branch: "main",
+    sha: "abc",
+    remote_error: null,
+    run_id: null,
+    run_url: null,
+  )
+}
+
+pure workflow_run(status: Str, conclusion: Str? = null) -> dispatch.Run {
+  dispatch.Run(id: 7, status:, conclusion:, html_url: "https://github.invalid/runs/7", head_sha: "abc")
+}
+
+test release_waits_for_its_run_and_gives_up {
+  let pending = pending_release()
+  assert dispatch.appeared(pending, null, false) == pending
+  let lost = dispatch.appeared(pending, null, true)
+  assert [lost.state, lost.detail] == ["error", "dispatched but workflow run did not appear"]
+  let found = dispatch.appeared(pending, workflow_run("queued"), true)
+  assert [found.state, found.detail] == ["running", "release-abc run 7"]
+  assert found.run_id == 7
+}
+
+test release_attaches_only_to_a_usable_run {
+  let pending = pending_release()
+  for conclusion in ["failure", "cancelled"] {
+    let spent = dispatch.attached(pending, workflow_run("completed", conclusion))
+    assert [spent.state, spent.detail] == [pending.state, pending.detail]
+    assert spent.run_url == "https://github.invalid/runs/7"
+  }
+
+  let going = dispatch.attached(pending, workflow_run("in_progress"))
+  assert [going.state, going.detail] == ["running", "release-abc in_progress"]
+  let done = dispatch.attached(pending, workflow_run("completed", "Success"))
+  assert [done.state, done.detail] == ["running", "release-abc run completed"]
+}
+
+test release_finishes_from_its_run {
+  let running = {...pending_release(), state: "running", detail: "release-abc queued", run_id: 7}
+  let same = dispatch.polled(running, workflow_run("queued"))
+  assert [same.state, same.detail] == ["running", "release-abc queued"]
+  assert ! dispatch.finished(same.state)
+  let passed = dispatch.polled(running, workflow_run("completed", "success"))
+  assert [passed.state, passed.detail] == ["passed", "release-abc"]
+  let failed = dispatch.polled(running, workflow_run("completed", "Timed_Out"))
+  assert [failed.state, failed.detail] == ["failed", "release-abc timed_out"]
+  let unknown = dispatch.polled(running, workflow_run("completed"))
+  assert unknown.detail == "release-abc unknown"
+  assert dispatch.finished(passed.state) and dispatch.finished(failed.state)
+  assert dispatch.label(passed) == "passed     acme/tool  release-abc  https://github.invalid/runs/7"
+}
+
+test release_requires_passed_ci_on_the_tip {
+  let tip = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  assert dispatch.gate(null, tip, "passed", tip) == null
+  for state in ["failed", "pending", "none"] {
+    assert dispatch.gate(null, tip, state, tip) == f"CI on aaaaaaaaaaaa is {state}"
+  }
+
+  assert dispatch.gate(null, "b", "passed", tip) == "CI result is not for the default branch tip"
+  assert dispatch.gate("API down", tip, "passed", tip) == "CI unavailable: API down"
+}
+
+test release_selects_only_old_releases {
+  for row in [["behind", "10", "yes"], ["diverged", "64", "yes"], ["behind", "9", "no"], ["up-to-date", "0", "no"]] {
+    let found: intent.Object = {state: row[0], commits_since: row[1] as Int}
+    assert dispatch.stale(found) == (row[2] == "yes")
+  }
+
+  let unreleased: intent.Object = {state: "no-releases", commits_since: null}
+  assert ! dispatch.stale(unreleased)
 }

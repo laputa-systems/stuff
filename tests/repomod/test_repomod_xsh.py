@@ -31,7 +31,7 @@ import pytest
 from exposed_origin import exposed_origin
 from git_helpers import git, make_parent, make_remote
 
-from repomod import checkout_sync, cli, fleet_api, github, paths, substitutes, xsh_runtime
+from repomod import checkout_sync, cli, fleet_api, ghapi, github, paths, substitutes, xsh_runtime
 from repomod.catalog import load_catalog, remove_repository
 from repomod.cmd import deps as deps_cmd
 from repomod.cmd import fix as fix_cmd
@@ -132,7 +132,10 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("fix", False),
     ("release --dry-run --repo acme/tool --json", True),
     ("release --repo acme/tool --propagate", False),
-    ("release", False),
+    ("release --consumer acme/tool", False),
+    ("release --no-mirror", False),
+    ("release", True),
+    ("release --repo acme/tool --tag rust --workers 2", True),
 ])
 def test_production_command_ownership(
     command: str, native: bool, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
@@ -187,6 +190,8 @@ def test_installed_repomod_engine(
     "fix --dry-run --rule owned-tool-support",
     "fix --dry-run --rule workflow-script-checkout",
     "release --dry-run",
+    "release --repo acme/tool --json",
+    "release acme/tool",
 ])
 def test_native_dry_run_never_invokes_a_python_write(
     engine: str, command: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
@@ -789,6 +794,9 @@ class StatusGitHub:
             },
         }
 
+    def post(self, path: str) -> tuple[int, object]:
+        return 404, {"message": "Not Found"}
+
     def graphql(self, query: str) -> dict[str, object]:
         data: dict[str, object] = {}
         errors: list[dict[str, object]] = []
@@ -925,6 +933,16 @@ def serve_status(fake: StatusGitHub, monkeypatch: pytest.MonkeyPatch) -> Generat
 
         def do_POST(self) -> None:
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            path = self.path.lstrip("/")
+            if path != "graphql":
+                fake.calls.append(f"POST {path} {json.dumps(body)}")
+                status, answer = fake.post(path)
+                if status == 204:
+                    self.send_response(204)
+                    self.end_headers()
+                else:
+                    self.send(status, answer)
+                return
             fake.calls.append("POST graphql")
             query = body["query"]
             for key, value in (body.get("variables") or {}).items():
@@ -982,32 +1000,34 @@ class StatusWorld:
         )
 
     def terminal(self, engine: str, args: list[str], columns: int, **extra: str) -> str:
-        leader, follower = pty.openpty()
-        output = b""
-        with os.fdopen(leader, "rb", buffering=0) as screen, tempfile.TemporaryFile() as errors:
-            with os.fdopen(follower, "wb", buffering=0) as device:
-                fcntl.ioctl(device, termios.TIOCSWINSZ, struct.pack("HHHH", 24, columns, 0, 0))
-                process = subprocess.Popen(
-                    self.command(engine, args), cwd=paths.ROOT, env=self.environment(engine, extra),
-                    stdout=device, stderr=errors,
-                )
-            try:
-                deadline = time.monotonic() + 60
-                while select.select([screen], [], [], max(0, deadline - time.monotonic()))[0]:
-                    try:
-                        chunk = os.read(screen.fileno(), 4096)
-                    except OSError:
-                        break
-                    if not chunk:
-                        break
-                    output += chunk
-                process.wait(timeout=max(0, deadline - time.monotonic()))
-            finally:
-                process.kill()
-                process.wait()
-            errors.seek(0)
-            assert process.returncode == 0, errors.read()
-        return output.decode()
+        return on_terminal(self.command(engine, args), self.environment(engine, extra), columns)
+
+
+def on_terminal(command: list[str], env: dict[str, str], columns: int) -> str:
+    """Run a command that must succeed with a pseudoterminal as standard output, and return what it drew."""
+    leader, follower = pty.openpty()
+    output = b""
+    with os.fdopen(leader, "rb", buffering=0) as screen, tempfile.TemporaryFile() as errors:
+        with os.fdopen(follower, "wb", buffering=0) as device:
+            fcntl.ioctl(device, termios.TIOCSWINSZ, struct.pack("HHHH", 24, columns, 0, 0))
+            process = subprocess.Popen(command, cwd=paths.ROOT, env=env, stdout=device, stderr=errors)
+        try:
+            deadline = time.monotonic() + 60
+            while select.select([screen], [], [], max(0, deadline - time.monotonic()))[0]:
+                try:
+                    chunk = os.read(screen.fileno(), 4096)
+                except OSError:
+                    break
+                if not chunk:
+                    break
+                output += chunk
+            process.wait(timeout=max(0, deadline - time.monotonic()))
+        finally:
+            process.kill()
+            process.wait()
+        errors.seek(0)
+        assert process.returncode == 0, errors.read()
+    return output.decode()
 
 
 @pytest.fixture
@@ -1223,10 +1243,11 @@ def test_launcher_runs_status_natively(status_world: StatusWorld, monkeypatch: p
     ["status", "--repo", "tool"],
     ["lint", "--rule", "repo-template", "--owner", "acme"],
     ["release", "--dry-run", "--repo", "tool"],
+    ["release", "--repo", "tool"],
     ["sync", "--dry-run"],
     ["deps", "why", "sample"],
     ["pins", "refresh", "--only", "actions", "--check"],
-], ids=["status", "lint", "release", "sync", "deps-why", "pins-refresh"])
+], ids=["status", "lint", "release", "release-dispatch", "sync", "deps-why", "pins-refresh"])
 def test_commands_never_send_a_token_over_exposed_http(
     xsh: str, command: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1920,3 +1941,273 @@ def test_runtime_pin_covers_each_host_and_matches_ci() -> None:
     verify = (paths.ROOT / "xsh" / "work-pilot" / "verify_linux.sh").read_text()
     assert f"\nci_pin={revision}\n" in verify
     assert f"\nci_xsh_sha256={pin['targets']['aarch64-linux-musl']['sha256']}\n" in verify
+
+
+COMMIT_TAG_WORKFLOW = "on: workflow_dispatch\nenv: {TAG: 'release-${{ github.sha }}'}\n"
+RELEASE_ORACLE = (
+    "import sys; from pathlib import Path; from repomod import paths, cli, ghapi, github\n"
+    "from repomod.cmd import release\n"
+    "paths.CATALOG = Path(sys.argv.pop(1)); release._POLL_INTERVAL_SECONDS = 0\n"
+    "with github.request_client(ghapi.Client(ghapi.HttpTransport.from_environment())):\n"
+    "    raise SystemExit(cli.main(sys.argv[1:]))"
+)
+
+
+@dataclass
+class ReleaseGitHub(StatusGitHub):
+    """GitHub as `release` reads and writes it. A dispatch makes the repository's `run` listed."""
+
+    shas: dict[str, str] = field(default_factory=dict)
+    dispatched: set[str] = field(default_factory=set)
+
+    def add(self, name: str, **repository: object) -> None:
+        self.shas[name] = f"{len(self.shas) + 1:040x}"
+        self.repositories[name] = {
+            "checks": [[check_run("build", "SUCCESS")]], "runs": [workflow_run(1, "ci", "success")], **repository,
+        }
+
+    @override
+    def node(self, name: str) -> dict[str, object] | None:
+        if name not in self.shas:
+            return None
+        return github_repository(self.shas[name])
+
+    def release_run(self, name: str, status: str, conclusion: str | None) -> dict[str, object]:
+        return workflow_run(
+            int(self.shas[name], 16) + 100, "release", conclusion, status=status, head_sha=self.shas[name],
+            html_url=f"https://github.invalid/{name}/actions/runs/1",
+        )
+
+    @override
+    def rest(self, path: str) -> tuple[int, object]:
+        if self.failures.get(path, []):
+            return self.failures[path].pop(0)
+        match = re.fullmatch(r"repos/([^/]+/[^/]+)/(.+)", path)
+        assert match, path
+        name, route = match.group(1), match.group(2)
+        repository = self.repositories.get(name, {})
+        if route.startswith("releases/tags/"):
+            status = cast(int, repository.get("tag_status", 404))
+            return status, {} if status == 200 else {"message": "Not Found" if status == 404 else "Server Error"}
+        if route.startswith("actions/workflows/"):
+            # Newest first: a dispatched run precedes the one already listed.
+            found = [repository.get("appears") if name in self.dispatched else None, repository.get("listed")]
+            runs = [self.release_run(name, *run) for run in found if run is not None]
+            return 200, {"total_count": len(runs), "workflow_runs": runs}
+        if re.fullmatch(r"actions/runs/\d+", route):
+            return 200, self.release_run(name, *repository.get("finishes", ("completed", "success")))
+        return super().rest(path)
+
+    @override
+    def post(self, path: str) -> tuple[int, object]:
+        name = "/".join(path.split("/")[1:3])
+        status = cast(int, self.repositories[name].get("dispatch_status", 204))
+        if status == 204:
+            self.dispatched.add(name)
+        return status, {"message": "Resource not accessible by integration"}
+
+
+@dataclass
+class ReleaseWorld:
+    xsh: str
+    root: Path
+    github: ReleaseGitHub
+
+    def catalog(self) -> Path:
+        catalog = self.root / "catalog.toml"
+        names = sorted(name.split("/")[1] for name in self.github.repositories if name.startswith("acme/"))
+        entries = "".join(
+            f'{name} = [{chr(34) + "tool" + chr(34)}{", " + chr(34) + "fork" + chr(34) if name == "forked" else ""}]\n'
+            for name in names
+        )
+        catalog.write_text(
+            f'version = 4\n[workspace]\nroot = "{self.root / "workspace"}"\npersonal_owner = "acme"\n'
+            f"[repos.acme]\n{entries}",
+        )
+        for full, repository in self.github.repositories.items():
+            source = repository.get("workflow", COMMIT_TAG_WORKFLOW)
+            if source is not None:
+                workflows = self.root / "workspace" / full.split("/")[1] / ".github" / "workflows"
+                workflows.mkdir(parents=True, exist_ok=True)
+                (workflows / "release.yml").write_text(source)
+        return catalog
+
+    def environment(self, engine: str) -> dict[str, str]:
+        kept = {key: value for key, value in os.environ.items() if key not in {
+            "GH_TOKEN", "GITHUB_TOKEN", "NO_COLOR", "CLICOLOR", "REPOMOD_ROOT", "REPOMOD_ENGINE",
+        }}
+        return {**kept, "XDG_CACHE_HOME": str(self.root / engine), "TERM": "xterm"}
+
+    def command(self, engine: str, args: list[str]) -> list[str]:
+        if engine == "python":
+            return [sys.executable, "-c", RELEASE_ORACLE, str(self.catalog()), "release", *args]
+        return [self.xsh, str(CLI), "release", "--catalog", str(self.catalog()), *args]
+
+    def writes(self) -> list[str]:
+        return [call for call in self.github.calls if call.startswith("POST ") and call != "POST graphql"]
+
+    def both(self, args: list[str]) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+        """Run both engines from the same GitHub state and require the same output and the same writes."""
+        results = []
+        for engine in ("python", "xsh"):
+            self.github.calls.clear()
+            self.github.dispatched.clear()
+            completed = subprocess.run(
+                self.command(engine, args), cwd=paths.ROOT, env=self.environment(engine), capture_output=True,
+                text=True, timeout=90, check=False,
+            )
+            results.append((completed, self.writes()))
+            (self.root / f"{engine}.out").write_text(completed.stdout + completed.stderr)
+        (expected, expected_writes), (actual, writes) = results
+        assert (actual.returncode, actual.stdout, actual.stderr) == (
+            expected.returncode, expected.stdout, expected.stderr,
+        ), (actual.stderr, expected.stderr)
+        assert writes == expected_writes
+        return actual, writes
+
+
+@pytest.fixture
+def releases(xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[ReleaseWorld]:
+    world = ReleaseWorld(xsh, tmp_path, ReleaseGitHub())
+    with serve_status(world.github, monkeypatch):
+        yield world
+
+
+def test_release_blocks_and_reports_without_dispatching(releases: ReleaseWorld) -> None:
+    add = releases.github.add
+    add("acme/published", tag_status=200)
+    add("acme/red", checks=[[check_run("build", "FAILURE")]])
+    add("acme/waiting", checks=[[status_context("scan", "PENDING", None, "2026-10-22T12:00:00Z")]])
+    add("acme/unchecked", checks=None, runs=[])
+    add("acme/unreadable", checks="query resource limit exceeded")
+    add("acme/broken", tag_status=500)
+    add("acme/refused", dispatch_status=403)
+    add("acme/plain", workflow=None)
+    add("acme/untagged", workflow="on: workflow_dispatch\njobs: {release: {steps: [{run: gh release create v1}]}}\n")
+    add("acme/forked", checks=[[check_run("external", "FAILURE", run=None), check_run("ci", "FAILURE", workflow="ci")]])
+
+    result, writes = releases.both(["--repo", "published", "--repo", "red"])
+    assert (result.returncode, writes) == (1, [])
+    names = [name.split("/")[1] for name in releases.github.repositories]
+    result, writes = releases.both([value for name in names for value in ("--repo", name)])
+
+    lines = {line.split()[1]: line.split()[0] for line in result.stdout.splitlines() if not line.startswith("summary")}
+    assert lines == {
+        "acme/published": "exists", "acme/red": "blocked", "acme/waiting": "blocked", "acme/unchecked": "blocked",
+        "acme/unreadable": "blocked", "acme/broken": "error", "acme/refused": "error", "acme/plain": "skipped",
+        "acme/untagged": "skipped", "acme/forked": "blocked",
+    }
+    assert result.stdout.splitlines()[-1] == "summary: ok 1; failed 7; skipped 2"
+    assert [write.split()[1] for write in writes] == [
+        "repos/acme/refused/actions/workflows/release.yml/dispatches",
+    ]
+
+
+def test_release_dispatches_waits_and_finishes(releases: ReleaseWorld) -> None:
+    add = releases.github.add
+    add("acme/fresh", appears=("queued", None))
+    add("acme/going", listed=("in_progress", None), finishes=("completed", "failure"))
+    add("acme/green", listed=("completed", "success"))
+    add("acme/retried", listed=("completed", "failure"), appears=("queued", None))
+
+    result, writes = releases.both(["--repo", "fresh", "--repo", "going", "--repo", "green", "--repo", "retried"])
+
+    assert result.returncode == 1, result.stdout
+    assert "failed     acme/going  release-" in result.stdout
+    assert result.stdout.splitlines()[-1] == "summary: ok 3; failed 1; skipped 0"
+    assert [write.split(" ", 2)[1:] for write in writes] == [
+        ["repos/acme/fresh/actions/workflows/release.yml/dispatches", '{"ref": "main"}'],
+        ["repos/acme/retried/actions/workflows/release.yml/dispatches", '{"ref": "main"}'],
+    ]
+
+
+def test_release_redraws_its_lines_on_a_terminal(releases: ReleaseWorld) -> None:
+    releases.github.add("acme/going", listed=("completed", "success"))
+    releases.github.add("acme/published", tag_status=200)
+    args = ["--repo", "going", "--repo", "published"]
+
+    expected = on_terminal(releases.command("python", args), releases.environment("python"), 100)
+    actual = on_terminal(releases.command("xsh", args), releases.environment("xsh"), 100)
+
+    assert actual == expected
+    assert "\x1b[2A" in actual
+    assert "\x1b[32mpassed     acme/going" in actual
+
+
+@pytest.mark.parametrize("selection", [[], ["--tag", "tool"]], ids=["stale", "tag"])
+def test_release_without_selectors_targets_only_stale_releases(
+    releases: ReleaseWorld, selection: list[str]
+) -> None:
+    add = releases.github.add
+    released = "d" * 40
+    for name, comparison in (("old", ("ahead", 12, 0)), ("fresh", ("identical", 0, 0)), ("near", ("ahead", 9, 0))):
+        add(f"acme/{name}", releases=[release("v1", released)], tag_status=200)
+        sha = releases.github.shas[f"acme/{name}"]
+        releases.github.repositories[f"acme/{name}"]["compare"] = {f"{released}...{sha}": comparison}
+    add("acme/empty", tag_status=200)
+
+    result, writes = releases.both(selection)
+
+    assert (result.returncode, writes) == (0, [])
+    selected = [line.split()[1] for line in result.stdout.splitlines()[:-1]]
+    if selection:
+        assert selected == ["acme/empty", "acme/fresh", "acme/near", "acme/old"]
+        assert result.stderr == ""
+    else:
+        assert selected == ["acme/old"]
+        assert result.stderr == "release: 1 of 4 repositories have a release at least 10 commits behind\n"
+
+
+@pytest.mark.parametrize("args", [["--workers", "0"], ["--repo", "missing"], ["--tag", "nonsense"]])
+def test_release_rejects_what_it_cannot_select(releases: ReleaseWorld, args: list[str]) -> None:
+    releases.github.add("acme/tool")
+
+    result, writes = releases.both(args)
+
+    assert (result.returncode, writes, result.stdout) == (2, [], "")
+
+
+def test_propagate_reads_its_releases_from_xsh(
+    releases: ReleaseWorld, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> None:
+    releases.github.add("acme/published", tag_status=200)
+    releases.github.add("acme/plain", workflow=None)
+    releases.github.add("acme/red", checks=[[check_run("build", "FAILURE")]])
+    catalog = load_catalog(releases.catalog())
+    monkeypatch.setattr(release_cmd.common, "default_catalog", lambda: catalog)
+    monkeypatch.setattr(xsh_runtime, "executable", lambda: Path(releases.xsh))
+    args = argparse.Namespace(
+        repo=["published", "plain", "red"], tag=[], propagate=True, consumer=[], workers=1, no_mirror=False,
+        no_auto_merge=False,
+    )
+    handed: dict[str, list[tuple[object, ...]]] = {}
+    for engine in (None, "python"):
+        if engine is None:
+            monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
+        else:
+            monkeypatch.setenv("REPOMOD_ENGINE", engine)
+        monkeypatch.setenv("XDG_CACHE_HOME", str(releases.root / f"cache-{engine}"))
+        seen: list[tuple[object, ...]] = []
+
+        def hand_off(
+            _catalog: object, target: release_cmd.ReleaseTarget, _args: object,
+            seen: list[tuple[object, ...]] = seen,
+        ) -> bool:
+            remote = target.remote
+            assert remote is not None
+            seen.append((
+                target.repository, target.state, target.detail, target.workflow, remote.sha, remote.default_branch,
+                remote.error,
+            ))
+            return False
+
+        monkeypatch.setattr(release_cmd, "_hand_off", hand_off)
+        capfd.readouterr()
+        with github.request_client(ghapi.Client(ghapi.HttpTransport.from_environment())):
+            assert release_cmd._release(args) == 1
+        assert capfd.readouterr().out.splitlines()[-1] == "summary: ok 1; failed 1; skipped 1"
+        handed[str(engine)] = seen
+
+    assert handed["None"] == handed["python"]
+    assert [row[1] for row in handed["None"]] == ["exists", "skipped", "blocked"]
+    assert releases.writes() == []

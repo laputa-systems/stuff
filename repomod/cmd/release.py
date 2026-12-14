@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
-from repomod import audit, checkout_sync, ghapi, github, handoff, mirror
+from repomod import audit, checkout_sync, ghapi, github, handoff, mirror, native
 from repomod.catalog import repository_path
 from repomod.dependencies.model import Ecosystem
 from repomod.git import GitError
@@ -301,6 +304,53 @@ def _release(args: argparse.Namespace) -> int:
         )
     catalog = common.default_catalog()
     repositories = common.select_repositories(catalog, args.repo, args.tag)
+    # XSH owns dispatch; a release without --propagate reaches this only under the rollback.
+    if args.propagate and not native.rolled_back():
+        targets = _native_releases(catalog, repositories, args)
+    else:
+        targets = _dispatch_releases(catalog, repositories, args)
+    failed = any(target.state in {_STATE_FAILED, _STATE_ERROR, _STATE_BLOCKED} for target in targets)
+    handoff_failed = False
+    if args.propagate:
+        for target in targets:
+            handoff_failed |= _hand_off(catalog, target, args)
+    return 1 if failed or handoff_failed else 0
+
+
+def _native_releases(
+    catalog: Catalog, repositories: tuple[Repository, ...], args: argparse.Namespace
+) -> list[ReleaseTarget]:
+    """Dispatch and wait in XSH, and read back each release for the hand-off."""
+    selected = {str(repository.id): repository for repository in repositories}
+    with tempfile.TemporaryDirectory(prefix="repomod-release-") as scratch:
+        outcomes = Path(scratch) / "releases.json"
+        native.run(
+            "release",
+            "release",
+            f"--catalog={catalog.path}",
+            f"--outcomes={outcomes}",
+            *(f"--repo={value}" for value in args.repo),
+            *(f"--tag={value}" for value in args.tag),
+        )
+        rows = json.loads(outcomes.read_text(encoding="utf-8"))
+    return [
+        ReleaseTarget(
+            repository=selected[row["repository"]],
+            workflow=row["workflow"],
+            remote=RemoteRepository(row["repository"], row["branch"], row["sha"], None, row["remote_error"]),
+            tag=None if row["sha"] is None else f"release-{row['sha']}",
+            state=row["state"],
+            detail=row["detail"],
+            run_id=row["run_id"],
+            run_url=row["run_url"],
+        )
+        for row in rows
+    ]
+
+
+def _dispatch_releases(
+    catalog: Catalog, repositories: tuple[Repository, ...], args: argparse.Namespace
+) -> list[ReleaseTarget]:
     remotes = github.remote_metadata(repositories)
     if not args.repo and not args.tag:
         releases = github.release_status(repositories, remotes)
@@ -355,11 +405,7 @@ def _release(args: argparse.Namespace) -> int:
     )
     skipped = sum(1 for target in targets if target.state == _STATE_SKIPPED)
     print(f"summary: ok {passed}; failed {failed}; skipped {skipped}")
-    handoff_failed = False
-    if args.propagate:
-        for target in targets:
-            handoff_failed |= _hand_off(catalog, target, args)
-    return 1 if failed or handoff_failed else 0
+    return targets
 
 
 def _released_revision(target: ReleaseTarget) -> str | None:

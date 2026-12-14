@@ -25,6 +25,9 @@ const no_release_cache = "no cached release result"
 const unreserved = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~"
 const hex_digits = "0123456789ABCDEF"
 
+## A release this many commits behind its default branch has fallen behind.
+export const release_stale_commits = 10
+
 ## A workflow's latest run on the observed branch.
 export type Workflow = {name: Str, state: Str, url: Str?, path: Str?}
 
@@ -533,7 +536,8 @@ pure joined(messages: List[Str?]) -> Str? {
   if found.is_empty() { null } else { found.join("; ") }
 }
 
-proc live_ci(
+## Observe default-branch CI, refreshing the shared cache.
+export proc live_ci(
   connection: github.Client,
   names: List[Str],
   forks: Set[Str],
@@ -869,7 +873,8 @@ proc fetch_releases(
   Ok(found)
 }
 
-proc live_releases(
+## Observe each repository's latest release against its default branch, through the shared cache.
+export proc live_releases(
   connection: github.Client,
   names: List[Str],
   remotes: intent.Object,
