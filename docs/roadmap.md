@@ -1143,6 +1143,8 @@ Rules stay read-only and fixers stay validated file plans in their owning module
 
 ## Campaign: GitHub Actions
 
+**Active, 2026-12-14 (Dot coordinator).** [Buildlib #108](https://github.com/laputa-systems/buildlib/pull/108) is the producer canary: native XSH plus static kache on x86-64 and arm64 without runner package provisioning. Local x86-64 exact-artifact install, warm no-fetch and corrupt-cache controls passed; hosted cold install and exact cache restore on both architectures are pending. No default change. After the producer gate, pilot Stuff’s existing `ci.yml` Rust job (use its pinned musl recipe with bubblewrap) and XSH’s existing `ci.yml` test job (keep Forge cache and the pinned test image) on both architectures in non-required jobs first. Dynamic CPython belongs inside the musl payload; keep hosted checkout and cache transport separate from qualification.
+
 Move job-time provisioning for fleet-owned Linux build/test workflows into
 Buildlib and pinned musl environments. Keep required checks, artifact behavior
 and trust boundaries intact; reuse the current tool locks, caches and CI timing
