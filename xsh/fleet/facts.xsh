@@ -1,9 +1,11 @@
 ##! Local fleet observations and partial source coverage.
 
+use cache
 use checkout
 use github
 use intent
 use observers
+use remote_status
 use views
 
 const ttl = 300
@@ -35,75 +37,11 @@ pure source(data: Any, errors: Map[Str, Str], observations: List[Str]) -> Result
   })
 }
 
-type Cached = {entries: intent.Object, problem: Str?}
-
 type Metadata = {rows: intent.Object, coverage: intent.Object}
 
 type Reconciliation = {conflicts: List[intent.Object], coverage: intent.Object}
 
 type Planning = {rows: List[intent.Object], coverage: intent.Object}
-
-proc cache_file(name: Str) -> Path {
-  let home = e"HOME" ?? ""
-  let root = e"XDG_CACHE_HOME" ?? home + "/.cache"
-  fp"{root}/repomod/{name}"
-}
-
-proc read_cache(file: Path) -> Cached {
-  let empty: intent.Object = {}
-  let result = codec.read("json", file)
-  if let Err(problem) = result {
-    return {entries: empty, problem: null} when problem is NotFound
-
-    return {entries: empty, problem: f"CI cache is unreadable: {problem.message}"}
-  } else {
-    if let Ok(data) = result {
-      if let Ok(table) = data.require(intent.Object) {
-        if intent.field(table, "version") is 1 {
-          let raw = intent.field(table, "entries")
-          if let Ok(entries) = raw.require(intent.Object) {
-            return {entries, problem: null}
-          }
-        }
-      }
-    }
-  }
-
-  {entries: empty, problem: "CI cache has an unsupported format"}
-}
-
-pure epoch_ns(raw: Any) -> Int {
-  if let Ok(seconds) = raw.require(Int) {
-    return seconds * nanoseconds when seconds >= 0 and seconds < 9223372036
-  } else if let Ok(seconds) = raw.require(Float) {
-    return (seconds * 1000000000.0).floor() ?? -1
-  }
-
-  -1
-}
-
-pure cached_latest(cache: Cached, name: Str) -> intent.Object {
-  var latest: intent.Object = {}
-  var latest_at = -1
-  for item in cache.entries {
-    if item.key.starts_with(name + "@") {
-      if let Ok(row) = item.value.require(intent.Object) {
-        let fetched = epoch_ns(intent.field(row, "fetched_at"))
-        if fetched > latest_at {
-          latest = row
-          latest_at = fetched
-        }
-      }
-    }
-  }
-
-  latest
-}
-
-pure age(row: intent.Object, now: Int) -> Int {
-  let fetched = epoch_ns(intent.field(row, "fetched_at"))
-  if fetched > now { 0 } else { (now - fetched) / nanoseconds }
-}
 
 ## Status rows and source coverage from fleet observations.
 export type StatusReport = {rows: List[intent.Object], coverage: intent.Object}
@@ -112,7 +50,39 @@ pure public_pull(pull: intent.Object) -> intent.Object {
   {key: intent.field(pull, key) for key in ["number", "url", "mergeable", "merge_state"]}
 }
 
-## Collect native checkout status and available GitHub observations.
+proc unobserved(
+  inventory: Map[Str, intent.Object],
+  targets: List[Str],
+  remotes: intent.Object,
+  now: Int,
+  offline: Bool,
+) -> Result[remote_status.Observed, Error] {
+  var forks: Set[Str] = set.empty()
+  for name in targets {
+    if "fork" in intent.field(inventory.get(name)?, "tags").require(List[Str])? {
+      forks = forks.add(name)
+    }
+  }
+
+  var observed = remote_status.offline(targets, forks, false, now)?
+  return Ok(observed) when offline
+  let ci_cache = cache.read(cache.file("ci.json"))
+  let release_cache = cache.read(cache.file("releases-v2.json"))
+  for name in targets {
+    let remote = intent.object_at(remotes, name)?
+    let error = intent.field(remote, "error").require(Str) ?? "current remote default branch or HEAD is unavailable"
+    observed = {
+      ci: observed.ci.set(name, remote_status.stale_ci(ci_cache, name, name in forks, error, now)),
+      releases: observed.releases.set(name, remote_status.stale_release(release_cache, name, null, error, now)),
+      upstream: observed.upstream.remove(name),
+    }
+  }
+
+  Ok(observed)
+}
+
+## Collect native checkout status around GitHub observations. Without `observed`, CI,
+## releases and upstreams come from the caches.
 export proc status_report(
   data: intent.Object,
   inventory: Map[Str, intent.Object],
@@ -122,108 +92,24 @@ export proc status_report(
   offline: Bool,
   pulls: github.Pulls?,
   override: Path? = null,
+  observed: remote_status.Observed? = null,
 ) [fs, process, env, time, error] -> Result[StatusReport, Error] {
-  let ci = read_cache(cache_file("ci.json"))
-  let releases = read_cache(cache_file("releases-v2.json"))
-  let upstream = read_cache(cache_file("upstream.json"))
-  let ci_states = ["passed", "failed", "pending", "cancelled", "skipped", "neutral", "none", "unknown", "stale"]
+  let remote_rows: remote_status.Observed = observed ?? unobserved(inventory, targets, remotes, now, offline)?
   var rows: List[intent.Object] = []
   for name in targets {
     let tags = intent.field(inventory.get(name)?, "tags").require(List[Str])?
     let remote = intent.object_at(remotes, name)?
-    let cached = cached_latest(ci, name)
-    let usable = ! cached.is_empty() and (! ("fork" in tags) or intent.field(cached, "fork_check_source") is "fork-workflows-v2")
-    let remote_error = intent.field(remote, "error").require(Str) ?? "current remote default branch or HEAD is unavailable"
-    let ci_error = if offline { if usable { null } else { ci.problem ?? "no cached CI result" } } else { remote_error }
-    let reported = intent.field(cached, "state").require(Str) ?? ""
-    let state = if ! usable {
-      "unknown"
-    } else if ! offline {
-      "stale"
-    } else if reported in ci_states {
-      reported
-    } else {
-      "unknown"
-    }
-    let ci_age = if usable { age(cached, now) } else { null }
-    let ci_sha = if usable { intent.field(cached, "sha").require(Str?)? } else { null }
-    let ci_label = if ci_age != null {
-      let sha = ci_sha ?? "unknown"
-      f"{state} cached {ci_age}s sha {sha[0..if sha.count_chars() < 12 { sha.count_chars() } else { 12 }]}"
-    } else {
-      state
-    }
+    let ci = remote_rows.ci.get(name)?
     let default_branch = if ! remote.is_empty() {
       intent.field(remote, "default_branch").require(Str?)?
-    } else if usable {
-      intent.field(cached, "default_branch").require(Str?)?
     } else {
-      null
+      ci.default_branch
     }
     let local = checkout.read(data, name, default_branch, now / nanoseconds, override)?
-    let release = cached_latest(releases, name)
-    let release_state = intent.field(release, "state").require(Str) ?? ""
-    let release_hit = release_state in ["up-to-date", "behind", "diverged", "no-releases", "unknown"]
-      and (intent.field(release, "commits_since") is null or intent.field(release, "commits_since") is Int)
-    let release_row: intent.Object = if release_hit {
-      let strings: intent.Object = {
-        key: if let Ok(value) = intent.field(release, key).require(Str) { value } else { null }
-        for key in ["tag", "release_sha", "url", "published_at", "head_sha"]
-      }
-      strings.set("state", release_state)
-        .set("cached", true)
-        .set("age_seconds", age(release, now))
-        .set("commits_since", intent.field(release, "commits_since"))
-        .set("prerelease", intent.field(release, "prerelease") is true)
-        .set("error", if offline { intent.field(release, "error") } else { remote_error })
-    } else {
-      {
-        tag: null,
-        release_sha: null,
-        url: null,
-        published_at: null,
-        head_sha: null,
-        commits_since: null,
-        state: "unknown",
-        cached: false,
-        age_seconds: null,
-        prerelease: false,
-        error: if offline { "no cached release result" } else { remote_error },
-      }
-    }
-    let parent = cached_latest(upstream, name)
-    let parent_state = intent.field(parent, "state").require(Str) ?? ""
-    let parent_name = intent.field(parent, "parent").require(Str) ?? ""
-    let upstream_row: Any = if offline and parent_name != "" and parent_state in [
-      "identical",
-      "ahead",
-      "behind",
-      "diverged",
-      "unknown",
-    ]
-      and intent.field(parent, "behind_by") is Int and intent.field(parent, "ahead_by") is Int {
-      let stable: intent.Object = {
-        key: intent.field(parent, key)
-        for key in ["parent", "parent_branch", "parent_sha", "behind_by", "ahead_by", "state"]
-      }
-      stable.set("cached", true).set("age_seconds", age(parent, now)).set("error", null)
-    } else {
+    let workflows: Any = if ci.workflows == null {
       null
-    }
-    let workflows: Any = if usable and intent.field(cached, "workflow_source") is "actions-runs-v4" {
-      if let Ok(items) = intent.field(cached, "workflows").require(List[intent.Object]) {
-        [{name: intent.field(item, "name"), state: intent.field(item, "state"), url: intent.field(item, "url")} for item in items if intent.field(
-          item,
-          "name",
-        ) is Str and (intent.field(item, "state").require(Str) ?? "") in ci_states if intent.field(item, "url") is null or intent.field(
-          item,
-          "url",
-        ) is Str]
-      } else {
-        null
-      }
     } else {
-      null
+      [{name: item.name, state: item.state, url: item.url} for item in ci.workflows]
     }
     let local_row: intent.Object = local.row
     let all_pulls: Any = if pulls == null {
@@ -238,23 +124,24 @@ export proc status_report(
     } else {
       null
     }
+    let upstream_row: Any = if name in remote_rows.upstream { remote_rows.upstream.get(name)? } else { null }
     rows = [
       @rows,
       local_row.set("repository", name)
         .set("default_branch", default_branch)
         .set("default_sha", intent.field(remote, "sha"))
-        .set("ci", ci_label)
-        .set("ci_state", state)
-        .set("ci_sha", ci_sha)
-        .set("ci_cached", usable)
-        .set("ci_age_seconds", ci_age)
-        .set("ci_error", ci_error)
+        .set("ci", remote_status.ci_label(ci))
+        .set("ci_state", ci.state)
+        .set("ci_sha", ci.sha)
+        .set("ci_cached", ci.cached)
+        .set("ci_age_seconds", ci.age)
+        .set("ci_error", ci.error)
         .set("ci_exempt", "exempt-ci" in tags)
         .set("workflows", workflows)
         .set("open_prs", all_pulls)
         .set("prs_error", pull_error)
         .set("upstream", upstream_row)
-        .set("release", release_row),
+        .set("release", remote_rows.releases.get(name)?),
     ]
   }
 
@@ -315,8 +202,8 @@ proc metadata(
   names: List[Str],
   freshness: Str,
   now: Int,
-) [fs, net, env, time, error] -> Result[Metadata, Error] {
-  let cache = read_cache(file)
+) [fs, net, process, env, time, error] -> Result[Metadata, Error] {
+  let cached = cache.read(file)
   var rows: intent.Object = {}
   var stable: intent.Object = {}
   var errors: Map[Str, Str] = {}
@@ -324,9 +211,9 @@ proc metadata(
   var needed = []
   for name in names {
     if freshness != "refresh" {
-      let entry = intent.object_at(cache.entries, name) ?? {}
+      let entry = intent.object_at(cached.entries, name) ?? {}
       let raw = intent.field(entry, "fetched_at")
-      let fetched = epoch_ns(raw)
+      let fetched = cache.epoch_ns(raw)
       if fetched >= 0 and fetched <= now and (freshness == "offline" or now - fetched < ttl * nanoseconds) {
         let remote = intent.object_at(entry, "remote") ?? {}
         let missing = [key for key in ["repository", "default_branch", "sha", "archived"] if ! (key in remote)]
@@ -349,7 +236,7 @@ proc metadata(
     }
 
     if freshness == "offline" {
-      errors = errors.set(name, cache.problem ?? "no cached repository metadata")
+      errors = errors.set(name, cached.problem ?? "no cached repository metadata")
     } else {
       needed = [@needed, name]
     }
@@ -360,7 +247,7 @@ proc metadata(
     let epoch = time.now() * 1000000
     let at = utc(epoch)?
     observations = [@observations, at]
-    var entries = cache.entries
+    var entries = cached.entries
     var changed = false
     for entry in fetched {
       let remote = entry.value.require(intent.Object)?
@@ -379,10 +266,7 @@ proc metadata(
     }
 
     if changed {
-      let written = try {
-        file.parent().mkdir()
-        file.write_atomic(codec.encode("json", {version: 1, entries})? + "\n")
-      }
+      let written = try { cache.write(file, entries)? }
       if let Err(problem) = written {
         errors = errors.set("cache", problem.message)
       }
@@ -495,7 +379,7 @@ export proc collect(
   var facts: intent.Object = {environments: empty, conflicts: observations.conflicts}
   var sources: intent.Object = {}
   if ! [name for name in request.views if ! (name in views.extra_views)].is_empty() {
-    let remote = metadata(cache_file("fleet-metadata-v1.json"), [row.value for row in by_id], request.freshness, now)?
+    let remote = metadata(cache.file("fleet-metadata-v1.json"), [row.value for row in by_id], request.freshness, now)?
     sources = sources.set("github.metadata", remote.coverage)
     facts = facts.set("metadata", remote.rows)
   }

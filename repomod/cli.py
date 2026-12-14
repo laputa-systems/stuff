@@ -547,10 +547,7 @@ def _native_module(args: argparse.Namespace) -> str | None:
         case "upgrades":
             if args.operation in _UPGRADE_OPERATIONS:
                 return "upgrades"
-        case "status":
-            if args.offline and args.json and not (args.checkout or args.refresh or args.details):
-                return "repomod"
-        case "tools":
+        case "status" | "tools":
             return "repomod"
         case "pins":
             if args.operation == "refresh" and args.only == "python":

@@ -146,7 +146,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | Command | XSH owns | Python retains |
 | --- | --- | --- |
 | `upgrades` | `validate`, `graph`, `plan`, `explain`, `baseline`, `check`, including manifests with TOML hold dates | Rollback only |
-| `status` | `--offline --json` without `--checkout`, `--refresh`, or `--details` | Live observations, text output, and other options |
+| `status` | All invocations: live and cached observations, text and `--json` output, `--details`, and `--checkout` | Rollback only; `deps render --status`, dependency previews and the fleet rollback snapshot still call the Python observers |
 | `tools` | `substitute`, `which` (text and `--json`) and `coverage` (text and `--json`) | Nothing: the Python command is retired and has no rollback |
 | `pins` | `refresh --only python` (including `--check`) | Actions, TypeScript, and musl pins, and refresh of all groups |
 | `sync` | `--dry-run` | Writes, including catalog changes when GitHub reports a new archival |
@@ -159,6 +159,12 @@ XSH reads GitHub metadata, open pull requests, and the release preflight's CI ro
 through GraphQL first. When GraphQL is refused or does not answer, it reads the same facts
 through the REST API, for example in Claude Cloud sessions, which allow only REST. The
 Python engine has no REST fallback.
+
+`status` reads Actions runs, releases, tags and comparisons through REST, and default-branch
+check results only through GraphQL, so where GraphQL is refused those rows report a CI error.
+Both engines share the status caches under `${XDG_CACHE_HOME:-~/.cache}/repomod/`, so a rollback
+keeps them. XSH takes the token from `GH_TOKEN` or `GITHUB_TOKEN`; without either it asks
+`gh auth token`, but only for the public API, never for a `GITHUB_API_URL` origin.
 
 Set `REPOMOD_ENGINE=python` to roll back to Python. For XSH-owned invocations,
 an unset engine or `REPOMOD_ENGINE=xsh` requires `xsh` on PATH. A missing

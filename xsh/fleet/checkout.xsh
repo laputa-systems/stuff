@@ -119,6 +119,27 @@ export proc location(data: intent.Object, name: Str) [fs, env, error] -> Result[
   Ok(directory)
 }
 
+## Accept an explicit checkout only when it is this repository's Git work tree, reached without symlinks.
+export proc validated(requested: Path, name: Str) [fs, process, error] -> Result[Path, Error] {
+  let absolute = path.absolute(requested)?
+  var component = ""
+  for segment in f"{absolute}".split("/") {
+    continue when segment == ""
+
+    component = f"{component}/{segment}"
+    fail f"checkout path contains a symlink: {component}" when fp"{component}".is_symlink() ?? false
+  }
+
+  fail f"checkout is not a directory: {absolute}" unless absolute.is_dir() ?? false
+  let inside = git(absolute, ["rev-parse", "--is-inside-work-tree"])?
+  fail f"checkout is not a Git work tree: {absolute}" unless inside.ok and inside.stdout.trim() == "true"
+  let remote = git(absolute, ["config", "--get-all", "remote.origin.url"])?
+  let urls = [line.trim() for line in remote.stdout.split("\n") if line.trim() != ""]
+  fail f"checkout origin does not match {name}: {absolute}" unless remote.ok and urls.len() == 1
+    and origin_matches(name, urls[0])
+  Ok(absolute)
+}
+
 ## Observe a catalog checkout without fetching, taking Git locks, or following checkout symlinks.
 export proc read(
   data: intent.Object,
