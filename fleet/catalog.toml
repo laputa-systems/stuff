@@ -17,6 +17,14 @@ standing = "continuous"
 standing = "scoped-hold"
 pause = { scope = "feature and research work", reason = "Existing services, content, watches, backups, data preservation and necessary authorized maintenance remain in scope", source = "owner policy for fleet authority", resume = "new explicit owner instruction" }
 
+[policy."laputa-systems/manganese"]
+standing = "scoped-hold"
+pause = { scope = "all Manganese work", reason = "Owner focus on the Laputa and XSH universe (XSH, Laputa, crabc, Asterinas, Forge); heavy dogfooding apps wait", source = "owner instruction to the fleet coordinator, 2026-12-14", resume = "new explicit owner instruction" }
+
+[policy."joshuarli/bctl"]
+standing = "scoped-hold"
+pause = { scope = "all bctl and Reactor work", reason = "Owner focus on the Laputa and XSH universe (XSH, Laputa, crabc, Asterinas, Forge); heavy dogfooding apps wait", source = "owner instruction to the fleet coordinator, 2026-12-14", resume = "new explicit owner instruction" }
+
 [policy."joshuarli/SingleFile"]
 standing = "unclassified"
 management_exclusion = { reason = "the ones you cant resolve are out of scope", source = "Joshua's fleet ledger decision" }
@@ -182,10 +190,9 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blo
 repositories = ["joshuarli/bctl"]
 scope = "Reactor Rust ownership ports and architecture gates"
 objective = "Move Reactor ownership into Rust while preserving protected multiprocess behavior"
-disposition = "active"
+disposition = "paused"
 plan = "https://github.com/joshuarli/bctl/blob/main/docs/kernel/rust-adoption.md#immediate-work-x86_64-reactor-and-ferrite"
-next = "Qualify the merged arm64 ports in the next x86 batch on an idle host"
-assignment = "Reactor Rustification campaign"
+pause = { scope = "all Reactor and bctl work", reason = "Owner focus on the Laputa and XSH universe (XSH, Laputa, crabc, Asterinas, Forge); heavy dogfooding apps wait", source = "owner instruction to the fleet coordinator, 2026-12-14", resume = "new explicit owner instruction" }
 reconciliation = { sources = [{ ref = "https://github.com/joshuarli/bctl/blob/main/docs/roadmap.md#status", revision = "8d1c420030e0781a2370234d83abe7d0f62421a0" }] }
 
 [campaigns.bctl-external-benchmarks]
