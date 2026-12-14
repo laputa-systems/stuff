@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from pathlib import Path
 
 import pytest
 from action_lock_fakes import write_action_lock
 from github_fakes import Call, FakeTransport, Replies, UseGitHub, install
+
+from repomod import xsh_runtime
 
 
 @pytest.fixture
@@ -94,3 +96,18 @@ def offline_action_lock(tmp_path_factory: pytest.TempPathFactory, monkeypatch: p
 
     monkeypatch.setattr(actions, "_scratch_action_plan", snapshot)
     monkeypatch.setattr(actions, "_generate_action_lock", generate)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def pinned_xsh_cache(tmp_path_factory: pytest.TempPathFactory) -> Generator[None]:
+    """Seed the runtime cache from a PATH xsh that is the pinned release, so tests need no download."""
+    found = shutil.which("xsh")
+    with pytest.MonkeyPatch.context() as context:
+        if found is not None:
+            asset = xsh_runtime.pinned_asset()
+            if xsh_runtime.matches(Path(found), asset):
+                cache = tmp_path_factory.mktemp("xsh-runtime")
+                (cache / asset.sha256).mkdir()
+                shutil.copy(found, cache / asset.sha256 / "xsh")
+                context.setenv("REPOMOD_XSH_CACHE", str(cache))
+        yield

@@ -187,7 +187,7 @@ cli main sync(catalog = catalog_file(), dry_run = false, workers = 4) [fs, net, 
     exit 2
   }
 
-  let result = try { sync.run_sync(api.load_catalog(catalog)?, dry_run)? }
+  let result = try { sync.run_sync(api.load_catalog(catalog)?, catalog, dry_run, workers)? }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2

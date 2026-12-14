@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tomllib
@@ -13,7 +12,7 @@ from typing import Any
 
 import tomlkit
 
-from repomod import paths
+from repomod import paths, xsh_runtime
 from repomod.catalog import (
     PRIMARY_TAGS,
     REPOSITORY_IGNORE,
@@ -229,11 +228,12 @@ def _production(argv: Sequence[str]) -> int:
     if engine not in (None, "xsh"):
         print("fleet: REPOMOD_FLEET_ENGINE must be python or xsh", file=sys.stderr)
         return 2
-    executable = shutil.which("xsh")
     script = paths.ROOT / "xsh" / "fleet" / "cli.xsh"
-    if executable is None:
+    try:
+        executable = xsh_runtime.executable()
+    except xsh_runtime.XshRuntimeError as error:
         rollback = "" if command in _XSH_ONLY else "; set REPOMOD_FLEET_ENGINE=python to roll back"
-        print(f"fleet: this command requires xsh on PATH{rollback}", file=sys.stderr)
+        print(f"fleet: {error}{rollback}", file=sys.stderr)
         return 1
     try:
         result = subprocess.run(

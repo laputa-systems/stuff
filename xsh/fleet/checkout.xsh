@@ -30,9 +30,9 @@ pure origin_matches(name: Str, url: Str) -> Bool {
 
 type GitOutput = {ok: Bool, stdout: Str, stderr: Str}
 
-proc git(directory: Path, args: List[Str]) -> Result[GitOutput] {
-  let result = run.capture --text --timeout=5s GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0 git -C \
-    $directory -c core.fsmonitor=false @args
+proc git(directory: Path, args: List[Str], limit = 5s) -> Result[GitOutput] {
+  let result = run.capture --text --timeout=limit GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0 git \
+    -C $directory -c core.fsmonitor=false @args
   Ok({ok: result.status.ok, stdout: result.stdout, stderr: result.stderr})
 }
 
@@ -147,6 +147,7 @@ export proc read(
   default_branch: Str?,
   now: Int,
   override: Path? = null,
+  limit = 5s,
 ) [fs, process, env, error] -> Result[Local, Error] {
   var directory = p"."
   if override == null {
@@ -167,7 +168,8 @@ export proc read(
   let marker = fp"{directory}/.git"
   let invalid = missing(directory, "invalid", "directory is not a valid Git checkout")
   return Ok(invalid) when (marker.is_symlink() ?? false) or ! (marker.exists() ?? false)
-  let status = git(directory, ["status", "--porcelain=v2", "--untracked-files=all", "--branch", "-z"])?
+  let porcelain = ["status", "--porcelain=v2", "--untracked-files=all", "--branch", "-z"]
+  let status = git(directory, porcelain, limit)?
   if ! status.ok {
     let inside = git(directory, ["rev-parse", "--is-inside-work-tree"])?
     return Ok(invalid) unless inside.ok and inside.stdout.trim() == "true"

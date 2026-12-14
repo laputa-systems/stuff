@@ -18,8 +18,9 @@ from typing import Any, override
 
 import github_rest_fake
 import pytest
+from exposed_origin import exposed_origin
 
-from repomod import paths
+from repomod import paths, xsh_runtime
 from repomod.catalog import atomic_write
 from repomod.fleet_api import desired_state, dispatch, main
 from repomod.fleet_intent import intent_revision
@@ -34,16 +35,20 @@ def test_installed_fleet_dispatches_reads(
     xsh: str, command: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
 ) -> None:
     marker = tmp_path / "ran-xsh"
-    launcher = tmp_path / "xsh"
+    launcher = tmp_path / "pinned-xsh"
     launcher.write_text(f'#!/bin/sh\nprintf "%s" "$2" > "{marker}"\nexec "{xsh}" "$@"\n')
     launcher.chmod(0o755)
-    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.delenv("REPOMOD_FLEET_ENGINE", raising=False)
     flags = [] if command == "api" else ["--json"]
     if command not in {"api", "validate"}:
         flags.extend(["--freshness", "offline"])
     payload = json.dumps({"schema": SCHEMA, "op": "snapshot", "views": ["brief"], "freshness": "offline"})
-    args = [sys.executable, "-c", "from repomod.fleet_api import main; raise SystemExit(main())", command, *flags]
+    code = (
+        "import sys; from pathlib import Path; from repomod import xsh_runtime; from repomod.fleet_api import main\n"
+        "launcher = Path(sys.argv.pop(1)); xsh_runtime.executable = lambda: launcher\n"
+        "raise SystemExit(main())"
+    )
+    args = [sys.executable, "-c", code, str(launcher), command, *flags]
     result = subprocess.run(
         args, cwd=paths.ROOT, input=payload, capture_output=True, text=True, timeout=20, check=False,
     )
@@ -62,16 +67,19 @@ def test_installed_fleet_dispatches_reads(
 
 @pytest.mark.parametrize("engine", [None, "xsh"])
 def test_fleet_apply_requires_xsh(
-    engine: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    engine: str | None, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setenv("PATH", str(tmp_path))
+    def unavailable() -> Path:
+        raise xsh_runtime.XshRuntimeError("no runtime here")
+
+    monkeypatch.setattr(xsh_runtime, "executable", unavailable)
     if engine is None:
         monkeypatch.delenv("REPOMOD_FLEET_ENGINE", raising=False)
     else:
         monkeypatch.setenv("REPOMOD_FLEET_ENGINE", engine)
     monkeypatch.setattr(sys, "argv", ["fleet", "api"])
     assert main() == 1
-    assert "requires xsh on PATH" in capsys.readouterr().err
+    assert capsys.readouterr().err == "fleet: no runtime here; set REPOMOD_FLEET_ENGINE=python to roll back\n"
 
 
 @pytest.fixture
@@ -153,6 +161,33 @@ def test_real_catalog(xsh: str, command: str, capsys: pytest.CaptureFixture[str]
         assert actual == expected
     else:
         assert_snapshot(actual, expected)
+
+
+def stable_text(output: str) -> str:
+    output = re.sub(r"\d{4}-\d\d-\d\dT[\d:.]+(Z|\+00:00)", "TIME", output)
+    output = re.sub(r'"observations": ?\[[^]]*\]', '"observations": []', output)
+    output = re.sub(r'"snapshot_id": ?"sha256:[0-9a-f]+"', '"snapshot_id": "ID"', output)
+    output = re.sub(r'age_seconds": \d+', 'age_seconds": 0', output)
+    return re.sub(r"cached \d+[smhd] ", "cached AGE ", output)
+
+
+@pytest.mark.parametrize("command", ["validate", "brief", "ready", "show"])
+def test_real_catalog_text(xsh: str, command: str, capsys: pytest.CaptureFixture[str]) -> None:
+    flags = [] if command == "validate" else ["--freshness", "offline"]
+    assert main([command, *flags]) == 0
+    expected = capsys.readouterr().out
+    run = run_xsh(xsh, [command, *flags])
+    assert run.returncode == 0, run.stderr
+    assert stable_text(run.stdout) == stable_text(expected)
+
+
+def test_fleet_qualification(xsh: str, tmp_path: Path) -> None:
+    run = subprocess.run(
+        [xsh, XSH_FLEET / "qualify.xsh", xsh, tmp_path / "qualification"],
+        cwd=paths.ROOT, capture_output=True, text=True, check=False, timeout=180,
+    )
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.endswith("qualification: passed\n")
 
 
 @pytest.mark.parametrize("freshness", ["offline", "cached"])
@@ -580,3 +615,36 @@ def test_human_show_renders_brief_and_list(xsh: str) -> None:
     assert "Fleet brief · " in run.stdout
     assert "repositories (" in run.stdout
     assert "next offset: 1" in run.stdout
+
+
+@pytest.mark.parametrize("command", ["api", "brief", "show", "ready"])
+def test_commands_never_send_a_token_over_exposed_http(
+    xsh: str, command: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    catalog = tmp_path / "catalog.toml"
+    catalog.write_text(
+        'version = 4\n[workspace]\nroot = "/tmp"\npersonal_owner = "acme"\n[repos.acme]\ntool = ["tool"]\n'
+    )
+    request = None
+    arguments = [command, "--catalog", str(catalog)]
+    if command == "api":
+        request = {"schema": SCHEMA, "op": "snapshot", "views": ["repositories"], "freshness": "refresh"}
+    else:
+        arguments += ["--freshness", "refresh"]
+    with exposed_origin(monkeypatch) as (origin, received):
+        actual = run_xsh(xsh, arguments, request)
+    assert received == []
+    assert actual.returncode == 2, (actual.stdout, actual.stderr)
+    assert f"refusing to send a GitHub token to {origin}; the API URL must use https" in actual.stdout + actual.stderr
+
+
+@pytest.mark.parametrize("operation", ["show", "acquire"])
+def test_claim_never_sends_a_token_over_exposed_http(
+    xsh: str, operation: str, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    arguments = ["claim", operation, "acme/tool#1", "--as", "test:host:session"]
+    with exposed_origin(monkeypatch) as (origin, received):
+        actual = run_xsh(xsh, arguments)
+    assert received == []
+    assert actual.returncode != 0, (actual.stdout, actual.stderr)
+    assert f"refusing to send a GitHub token to {origin}; the API URL must use https" in actual.stdout + actual.stderr
