@@ -436,6 +436,7 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | OS4 | Owned stack integration | `docker/owned-tools/`, stuff CI | OS1 | Publishing the owned-tools image runs a whole-stack smoke test: a real Rust project builds and tests through kache with owned git, LLVM and mold inside the image, and a failure blocks the image's approval |
 | CI6 | CI optimization | `joshuarli/kache` setup action (or buildlib `setup` with `tools: kache`), `repomod/rules/`, consumer workflows through `repomod fix` | CI3 | One reusable action restores and saves a kache store keyed by `Cargo.lock`, `rust-toolchain.toml` and target, and proves it was written; a CI3 rule reports a job that compiles Rust or C/C++ without a persisted compile cache; the fleet's findings (38 of 62 Rust repositories had none on 2026-11-30) reach zero through `fix` |
 | CI7 | CI optimization | `repomod/ci.py`, `repomod/cmd/ci.py` | CI1 | `repomod ci rank` separates flaky commits (a failed run that passed on rerun of the same SHA) from real failures and ranks repositories by flake rate as well as speed; CI5's gate uses it so a flaky regression is not reported as a slow one |
+| CI8 | CI optimization | Buildlib setup, fleet-owned reusable actions, repomod workflow rules | CI1 measurement, OS2 locked tools, no-glibc pilot | Cold and warm native Linux canaries on both arches use the locked tools with no job-time distro provisioning. Only independently measured, behavior-preserving wins enter fleet defaults. Enforce after the report-only inventory and pilot pass. |
 | OS5 | Owned stack integration | `docker/owned-tools/`, consumer Linux CI workflows | OS4 | Linux CI jobs that build their own toolchain image start from the owned-tools image pulled by digest; a consumer's image build step shrinks to its own layers, and an image change is qualified by those consumers' CI |
 | OS6 | Owned stack integration | `fleet/upgrades.toml` canaries, `docs/stack.md` | OS1 | Every loop in [the stack](stack.md#how-the-loops-close) names its canary and the CI job that closes it; the missing ones are declared or recorded as gaps: kache → Chromium/bctl, zig-build → tf, ffmpeg-build → play, graviola → python-build, and mold's consumers |
 | OS7 | Owned stack integration | A non-required job in a container-heavy consumer's CI | None | One consumer's container tests run through ctrs as a non-blocking CI job, and its failures are filed in ctrs, so CI exercises the engine the owner's hosts default to without risking required checks |
@@ -539,6 +540,50 @@ rust-fontconfig, and View have merged cache changes with job-level evidence.
   4. Read each attempt's step times from `gh api repos/OWNER/REPO/actions/runs/RUN/attempts/N/jobs`.
 
   The `optimize-ci` skill in `~/usr` lists the silent cache failures found so far; read it before any cache change.
+
+### CI8: Buildlib-first Linux CI
+
+Buildlib's [setup action](https://github.com/laputa-systems/buildlib/blob/main/setup/action.yml)
+already caches installed locked tools and records the selected executables.
+Its Ubuntu musl-loader install still invokes `apt-get` before cache restore.
+Improve this action and the fleet's existing reusable CI entry points rather
+than adding a second provisioning or caching stack. This work complements
+[CI independence](#campaign-ci-independence); runner capacity is a separate
+problem. It follows the [no-glibc migration](#eliminate-glibc-from-fleet-execution).
+
+1. **Baseline and remove the bootstrap dependency.** Inventory package installs
+   in owned consumer workflows, shared actions and scripts they call. Separate
+   job-time provisioning from pinned image producer recipes and upstream
+   compatibility controls. Pilot Stuff plus one build-heavy consumer on Linux
+   x86-64 and arm64, using a qualified digest-pinned musl environment or a
+   qualified static bootstrap. Reuse Buildlib's tool cache and the separate
+   kache/Forge caches. Remove the loader shim on these paths; prove cold install,
+   exact warm hit, cache miss, corrupt-entry handling, native offline warm
+   install, and that the expected locked binaries are actually selected.
+   Record any hosted runner/action transport separately; do not count a musl
+   payload as a musl-native runner.
+2. **Test narrowly.** Treat
+   [github-actions-hacks](https://github.com/lockyer-labs/github-actions-hacks)
+   as ideas, not a dependency. Try job-scoped parallel checkout with the same
+   Git pin, fetch scope, submodules and worktree contents, and only where checkout
+   is material. Do not pursue apt tuning. Keep trim/writeback changes out of the
+   shared action; consider them only as isolated experiments on disposable
+   hosted runners if measured disk churn warrants it. Docker tuning is limited
+   to jobs where image work is on the critical path; no daemon-wide defaults or
+   tuning on persistent/self-hosted machines. Compare one change at a time on
+   the same commit, runner class/arch and cache state over repeated paired jobs;
+   record cold/warm step and critical-path times, runner minutes, cache I/O and
+   failures separately from queueing. Keep only repeatable end-to-end wins that
+   preserve outputs, checks, resource headroom and isolation.
+3. **Enforce after migration.** Pin the winning reusable action changes and
+   verify both pilot jobs without job-time distro package installs. Extend the
+   existing repomod workflow rules, starting in report-only mode and covering
+   workflow steps, reusable actions and referenced setup scripts. Reject
+   package-manager provisioning of owned CI build inputs once the supported
+   replacement passes; no blind fixer. Keep explicit, scoped distinctions for
+   pinned image producer recipes, upstream controls and temporary provider
+   bootstrap debt. Require pass/fail fixtures and native canary evidence before
+   enforcement. Unmeasured tweaks never become fleet defaults.
 
 ### Step 1: ghostty warm measurement (CI4)
 
