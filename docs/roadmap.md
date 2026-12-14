@@ -18,7 +18,8 @@ owns the [CI independence](#campaign-ci-independence) campaign: it is outside th
 universe but adds owned CI capacity. It also owns Chromium-build's
 [Kache campaign](https://github.com/laputa-systems/chromium-build/blob/master/docs/roadmap.md#campaign-kache-across-the-chromium-build)
 on m1-max (KC1, KC2, KC4, KC5 for macOS); KC3, the Linux GN integration, waits so
-Threadripper is not overloaded. Manganese, bctl and Reactor are paused until a new owner instruction,
+Threadripper is not overloaded. This coordinator also owns crabc and its Asterinas follow-ups after the crabc
+session stopped (2026-12-14). Manganese, bctl and Reactor are paused until a new owner instruction,
 even though they dogfood Forge; `fleet/catalog.toml` records the pauses. Their
 parked branches stay as they are: Manganese `lane/download-cancel` (`2b76325a`)
 and `lane/webgl-validation` (`ff5db2b7`). Main is at `e2a0e37b`, which includes
@@ -1148,6 +1149,12 @@ Rules stay read-only and fixers stay validated file plans in their owning module
 [Fleet policy](fleet.md), [policy development](policy-development.md), [build repository contracts](build-repos.md), `~/usr` `platform`, `portability` and `os-boundaries` standards.
 
 ## Campaign: Buildlib tasks and thin Make shims
+
+**Active, 2026-12-14 (XSH coordinator owns it).** TASK1 runs in Buildlib on Threadripper
+(branch `feat/task-runner-pilot`, based on [Buildlib #107](https://github.com/laputa-systems/buildlib/pull/107)
+because both touch the XSH entries): `tasks --json`, `plan <task> --json` and `run <task>`
+over `check_graph.xsh`, with `lint` and guarded `clean` as the pilots. Its PR carries the
+inventory and Make parity table. The Stuff pilot (TASK2) starts after TASK1 merges.
 
 Move owned phony workflow orchestration to [Buildlib's XSH task campaign](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims),
 not file graphs to a Make interpreter. Existing Make targets remain the
