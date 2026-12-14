@@ -186,13 +186,11 @@ fixtures on the actual pinned XSH runtime, not against its latest docs.
 ### Python-free Linux qualification
 
 The direct XSH CLI is the subject of this gate, not the current `uv run fleet`
-Python console launcher. Track Linux x86-64 and arm64 separately. Start with a
-trusted native executable and its matching core from the exact pinned source
-revision above. Record producer, revision, target and digest, and refuse missing
-or mismatched inputs before execution. A successful compilation alone is not an
-available artifact: the current upstream CI runs retained no matching binaries.
-An existing Stuff lint run builds the pinned arm64 tools; retaining that exact
-output and provenance is a narrower next step than compiling again in each worker.
+Python console launcher. Track Linux x86-64 and arm64 separately. Start with the
+pinned release's static executable, check its digest before execution, and record
+producer, revision, target and digest. `xsh/fleet/qualify.xsh RUNTIME OUTPUT`,
+run from a frozen checkout root with `REPOMOD_ROOT` naming a frozen workspace,
+performs steps 1 and 2.
 
 1. Run the frozen `tests/repomod/fleet-conformance.json` request through
    `xsh/fleet/conformance_driver.xsh`. Check brief, ready IDs, and blocker
@@ -204,9 +202,115 @@ output and provenance is a narrower next step than compiling again in each worke
    run as Python-free if it invoked Python, uv, an installer, or a downloader;
    do not count it as offline if network access was not prevented or observed.
 
-The fixture's receipt checks and changed-blocker negative control were tested
-on Linux x86-64. Neither architecture has a complete native receipt yet.
-Scratch coverage does not establish live liveness or readiness.
+Linux x86-64 has a native receipt, below. Linux arm64 is pending: the release
+publishes an arm64 executable, but no arm64 host has run the gate. The receipt
+proves offline reads of synthetic observation caches. It does not establish live
+liveness or readiness.
+
+#### x86-64 receipt, 2026-12-14
+
+| Input | Value |
+| --- | --- |
+| Stuff revision | `3b6825cadd45cd9fcf54ba8d61898f6d1020ccc2` |
+| XSH producer | `laputa-systems/xsh` release `release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8` |
+| Target | `x86_64-linux-musl`, static, 31,393,232 bytes |
+| SHA-256 | `3d19fbd5fed823e9cc2b2b8abf39b3c8774d1784c218ce02d374e4040fd4bc2b` |
+| Container image | Alpine 3.24.2 plus `git` 2.54.1 and `strace` 6.19 |
+
+The container held no core archive: these reads load none. Run from the root of a
+Stuff checkout that contains the revision:
+
+```sh
+set -eu
+revision=3b6825cadd45cd9fcf54ba8d61898f6d1020ccc2
+mkdir -p .work/tmp
+q=$(mktemp -d "$PWD/.work/tmp/pyfree.XXXXXX")
+release=release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8
+runtime=xsh-$release-x86_64-linux-musl
+mkdir "$q/artifact" "$q/image" "$q/out" "$q/workspace"
+
+curl -fsSL -o "$q/artifact/$runtime" "https://github.com/laputa-systems/xsh/releases/download/$release/$runtime"
+echo "3d19fbd5fed823e9cc2b2b8abf39b3c8774d1784c218ce02d374e4040fd4bc2b  $q/artifact/$runtime" | sha256sum -c
+chmod +x "$q/artifact/$runtime"
+
+printf '%s\n' 'FROM alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6' \
+  'RUN apk add --no-cache git strace' > "$q/image/Dockerfile"
+docker build -q -t stuff-pyfree:local "$q/image"
+
+git clone -q --no-hardlinks . "$q/checkout"
+git -C "$q/checkout" checkout -q --detach "$revision"
+
+repo=$q/workspace/laputa-systems/stuff
+mkdir -p "$repo"
+git -C "$repo" init -q -b main
+printf '# TODO\n\n- one open item\n' > "$repo/TODO.md"
+git -C "$repo" add TODO.md
+GIT_AUTHOR_DATE=2026-01-01T00:00:00Z GIT_COMMITTER_DATE=2026-01-01T00:00:00Z \
+  git -C "$repo" -c user.name=qualify -c user.email=qualify@example.invalid commit -qm fixture
+git -C "$repo" remote add origin https://github.com/laputa-systems/stuff.git
+printf 'uncommitted\n' > "$repo/dirty.txt"
+
+docker run --rm --network none --cap-add SYS_PTRACE --user "$(id -u):$(id -g)" \
+  -v "$q/checkout:/q/checkout:ro" -v "$q/workspace:/q/workspace:ro" \
+  -v "$q/artifact/$runtime:/q/xsh:ro" -v "$q/out:/q/out" \
+  -e REPOMOD_ROOT=/q/workspace -e HOME=/q/out -w /q/checkout stuff-pyfree:local sh -c '
+    for tool in python3 python uv pip; do ! command -v "$tool" || exit 1; done
+    echo "no python3, python, uv or pip on PATH"
+    ip -o link | cut -d: -f2
+    git --version
+    strace -V | head -1
+    strace -f -qq -e trace=execve,execveat,connect -o /q/out/trace /q/xsh xsh/fleet/qualify.xsh /q/xsh /q/out/run'
+echo "exit $?"
+
+echo "programs executed:"
+sed -nE 's/.*execve(at)?\("([^"]+)".*/\2/p' "$q/out/trace" | sort | uniq -c
+echo "connect calls: $(grep -c 'connect(' "$q/out/trace" || true)"
+git -C "$q/checkout" status --porcelain | wc -l
+git -C "$repo" status --porcelain
+```
+
+Output, without the digest check's path line and the image ID:
+
+```text
+no python3, python, uv or pip on PATH
+ lo
+git version 2.54.1
+strace -- version 6.19
+conformance: brief, ready IDs and blocker codes and references match
+negative control: a changed blocker reference differs
+empty-brief.text: exit 0, warm repeat identical, sha256 1495d7b5dd7f8fc62e31d3db544ed07b6f32c3db0f444997846a80fe48b60deb
+empty-brief.json: exit 0, warm repeat identical, sha256 3b166feec08614553274a9f64a3725d73567d28ef7a797d40a89b2eade64e848
+empty-show.text: exit 0, warm repeat identical, sha256 3238daa6eb0f7dd734e956d22e132d24220db000471a747532e9ec3cac30abcb
+empty-show.json: exit 0, warm repeat identical, sha256 cac19296f9a5e73234f373b558b34f4519b805ae686e1cb510f675ea0dc66308
+empty-ready.text: exit 0, warm repeat identical, sha256 14a091ebee3c42885ad83fde690b45e2ceed3acd4dea3248ef1e80db1b49c4fa
+empty-ready.json: exit 0, warm repeat identical, sha256 d75427962263f64286dc8e558be945fce9a039cddb9c32c5697d7b8f1a2afd39
+known-brief.text: exit 0, warm repeat identical, sha256 6c389e2b505143c031e8b361639051f9e8ad9d78e04f8e27fa7cf02f3b6de907
+known-brief.json: exit 0, warm repeat identical, sha256 749c91752e42384757f455a44f112efd91ce3e04df2f2fbbe0e0e362f7bdd0a6
+known-show.text: exit 0, warm repeat identical, sha256 abf848cad6f8d85cd79d5c5b886a65d65a1f61ec88c7958c0bbc13d0bd5553bf
+known-show.json: exit 0, warm repeat identical, sha256 aa7c605eb69187a5abbb7068fff8483e2b670f91d5f7474d6ea730cfbfa5e526
+known-ready.text: exit 0, warm repeat identical, sha256 0e6ff1a9eeceff7fd24434f303b0d32de7bdf7bbfb899c1c519499e966838ad6
+known-ready.json: exit 0, warm repeat identical, sha256 48d689ff877fa4736541b1e7a73ec3ef47910d7f4f9a1ccb5c51f5efce631f39
+observation caches: known head observed, neither cache changed
+qualification: passed
+exit 0
+programs executed:
+     27 /q/xsh
+     92 /usr/bin/git
+connect calls: 0
+0
+?? dirty.txt
+```
+
+The `known-*` digests differ from the `empty-*` ones because the seeded metadata
+and CI entry reach each view. The digests are of outputs with observation times, ages and snapshot IDs
+replaced, so a repeat at the same revision prints the same values. The workspace
+keeps only its own `dirty.txt` change, and the checkout none.
+
+Outside the gate, the Python engine rendered the same twelve reads in a second
+container of the same image, with the same checkout, workspace and caches, plus a
+read-only CPython 3.15.2 and the locked packages. With the same values replaced,
+all twelve outputs were identical. CI keeps that comparison for the empty cache in
+`test_real_catalog` and `test_real_catalog_text`.
 
 ## Get started
 
