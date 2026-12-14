@@ -258,7 +258,7 @@ objective = "Qualify and cut over fleet and repomod slices against the shared co
 disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#xsh-compatibility"
 next = "Qualify read-only brief, show and ready from an exact XSH artifact on clean Linux without Python"
-assignment = "Separate XSH migration lane"
+assignment = "Stuff fleet coordinator (owner handoff 2026-12-14)"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#xsh-compatibility", revision = "49b572518d732212d8b3c3e74d606ed135ca74f0" }] }
 
 [campaigns.stuff-cloud-preflight]
@@ -278,7 +278,7 @@ objective = "Acquire a checked XSH module archive without a Python wheel"
 disposition = "active"
 plan = "https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#python-free-bootstrap-acquisition-and-rollout-plan"
 next = "Review the staged producer and verify the immutable archive before adopting the usr lock"
-assignment = "Buildlib bootstrap campaign"
+assignment = "Stuff fleet coordinator (owner handoff 2026-12-14)"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#python-free-bootstrap-acquisition-and-rollout-plan", revision = "1d144faaf65c6a4e42fea448ca0803373f85b31c" }] }
 
 [campaigns.xsh-release-contract]
