@@ -1165,7 +1165,19 @@ Rules stay read-only and fixers stay validated file plans in their owning module
 (branch `feat/task-runner-pilot`, based on [Buildlib #107](https://github.com/laputa-systems/buildlib/pull/107)
 because both touch the XSH entries): `tasks --json`, `plan <task> --json` and `run <task>`
 over `check_graph.xsh`, with `lint` and guarded `clean` as the pilots. Its PR carries the
-inventory and Make parity table. The Stuff pilot (TASK2) starts after TASK1 merges.
+inventory and Make parity table. TASK1 merged as [Buildlib #109](https://github.com/laputa-systems/buildlib/pull/109)
+(`48dfb74c`, published as pre-release `release-48dfb74c…`).
+
+**TASK2 result (2026-12-14), parked as evidence in draft [Stuff #365](https://github.com/laputa-systems/stuff/pull/365)**
+(branch `feat/task-runner-stuff-pilot`, head `13069e13`). Stuff's `lint` closure as a task catalog
+matches old Make on selected steps, order, success, Ctrl-C/SIGTERM, `-n`, `-j`, multi-goal and
+overrides (18 checks, macOS arm64 only), but differs on recipe echo, failure status (Make
+normalizes to 2) and continuing independent steps after a failure, and is slower warm
+(`repomod-lint` 228 ms vs 342 ms median of 3). Decision: no Make shim; old recipes stay. Not
+merged because Buildlib ships no consumer entry: the PR's hand-written launcher re-implements
+archive download and verification and needs Python to unzip. **Next (TASK2b, Buildlib):** ship a
+consumer entry that runs a repository's own catalog against pinned Buildlib modules and the
+pinned XSH runtime without Python, then reduce Stuff's pilot to its catalog plus that pin.
 
 Move owned phony workflow orchestration to [Buildlib's XSH task campaign](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims),
 not file graphs to a Make interpreter. Existing Make targets remain the
