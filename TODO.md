@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 216
+Next: 218
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -376,6 +376,42 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** Reproduce by applying the xsh-sx pause from #364 against the pre-merge catalog, then run the archive-record parity test.
 - **Effort:** S
 
+### STUF-213 · P3 · fleet claim migrate can outrank a newer v2 claim or shorten a renewed one
+
+- **Area:** Fleet claims
+- **Where:** xsh/fleet/claims.xsh, migrate edit path (rewrite of a v1-marked comment) and its rerun path
+- **Problem:** When migrate rewrites an old v1 comment into a v2 claim, it re-checks only the top claim afterward. A v1 comment has a low id, so the rewritten claim outranks a v2 claim posted between migrate's first read and its edit. That v2 claimant believes it acquired the claim but loses to the migrated one. Separately, a rerun that finds a live v2 comment from the same claimant returns without updating it, then deletes the ref. If the ref was renewed after the comment was written, the claim ends at the older expiry.
+- **Recommendation:** After the edit, fail if the re-read shows any other claimant's live claim. On a rerun, copy the ref's later expiry into the existing v2 comment before deleting the ref.
+- **Fix with:** durable-state
+- **Effort:** S
+
+### STUF-215 · P3 · fleet todo sync gaps found in review and the first backfill
+
+- **Area:** Fleet TODO issue mirrors
+- **Where:** xsh/fleet/todo_issues.xsh, xsh/fleet/claims_fake_github.xsh, xsh/fleet/claims_test.xsh
+- **Problem:** The GitHub issue list lags behind a create: right after the laputa backfill applied LAP-98 as #58, an immediate dry run planned to create LAP-98 again, and a second run 20 s later saw it. A rerun started straight after an apply (for example after a secondary rate-limit stop) can therefore open a duplicate mirror. The apply lock is per host, so two hosts can race the same way. `resolve` matches mirror markers outside the backlog's Prefix. The fake GitHub attaches labels with the requested case instead of the existing label's case, and no test covers a lowercase-labelled out-of-Prefix issue. Repositories without a local checkout (about 30 of 158 in the 2026-12-15 run) are reported as failed rather than skipped.
+- **Recommendation:** Before each create, re-query the marker with the issue search API, or keep a per-run record of created IDs and refuse to create one twice within a lag window. Limit `resolve` to the backlog Prefix. Make the fake return the existing label's case, and add the out-of-Prefix lowercase test. Report a missing checkout as skipped with its reason.
+- **Fix with:** durable-state
+- **Effort:** S
+
+### STUF-216 · P3 · Run Gluon file hashing and wrap verification in process
+
+- **Area:** Fleet utility audit / Gluon
+- **Where:** laputa-systems/gluon crates/meson/src/modules/fs.rs and crates/meson/src/wrap.rs; Stuff FND0
+- **Problem:** Meson fs.hash and wrap verification invoke checksum utilities after Gluon is already running; this adds avoidable executables to native and minimal musl builds.
+- **Recommendation:** Share a streaming checksum implementation for both paths. Preserve all fs.hash algorithm names, wrap SHA-256 mismatch/refusal and errors; test with checksum utilities absent and keep the independent oracle.
+- **Fix with:** none
+- **Effort:** M
+
+### STUF-217 · P3 · Remove redundant checksum subprocesses from the XSH CI image preflight after bootstrap
+
+- **Area:** Fleet utility audit / XSH
+- **Where:** laputa-systems/xsh .github/workflows/ci.yml, dev/bootstrap/xsh-run, dev/ci_container.xsh and dev/images.lock; Stuff FND0
+- **Problem:** The Linux CI image recipe verification uses a separate host checksum command. Replacing it at the wrong layer would weaken the initial interpreter trust check or permit a pull before verifying the recipe.
+- **Recommendation:** Reuse the verified XSH runtime and native SHA-256 only after the interpreter has passed its existing independent bootstrap checks. Keep image pin/refusals and verify stale or modified recipe rejection before any image pull.
+- **Fix with:** none
+- **Effort:** S
+
 ### STUF-204 · P4 · shadowdriver's verified_descendant_kill_terminates_matching_process may race spawn and exec
 
 - **Area:** shadowdriver / tests
@@ -403,15 +439,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** repomod
 - **Effort:** S
 
-### STUF-213 · P3 · fleet claim migrate can outrank a newer v2 claim or shorten a renewed one
-
-- **Area:** Fleet claims
-- **Where:** xsh/fleet/claims.xsh, migrate edit path (rewrite of a v1-marked comment) and its rerun path
-- **Problem:** When migrate rewrites an old v1 comment into a v2 claim, it re-checks only the top claim afterward. A v1 comment has a low id, so the rewritten claim outranks a v2 claim posted between migrate's first read and its edit. That v2 claimant believes it acquired the claim but loses to the migrated one. Separately, a rerun that finds a live v2 comment from the same claimant returns without updating it, then deletes the ref. If the ref was renewed after the comment was written, the claim ends at the older expiry.
-- **Recommendation:** After the edit, fail if the re-read shows any other claimant's live claim. On a rerun, copy the ref's later expiry into the existing v2 comment before deleting the ref.
-- **Fix with:** durable-state
-- **Effort:** S
-
 ### STUF-214 · P4 · Claim lease cap trusts the client-written renewed_at
 
 - **Area:** Fleet claims
@@ -421,11 +448,3 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** durable-state
 - **Effort:** S
 
-### STUF-215 · P3 · fleet todo sync gaps found in review and the first backfill
-
-- **Area:** Fleet TODO issue mirrors
-- **Where:** xsh/fleet/todo_issues.xsh, xsh/fleet/claims_fake_github.xsh, xsh/fleet/claims_test.xsh
-- **Problem:** The GitHub issue list lags behind a create: right after the laputa backfill applied LAP-98 as #58, an immediate dry run planned to create LAP-98 again, and a second run 20 s later saw it. A rerun started straight after an apply (for example after a secondary rate-limit stop) can therefore open a duplicate mirror. The apply lock is per host, so two hosts can race the same way. `resolve` matches mirror markers outside the backlog's Prefix. The fake GitHub attaches labels with the requested case instead of the existing label's case, and no test covers a lowercase-labelled out-of-Prefix issue. Repositories without a local checkout (about 30 of 158 in the 2026-12-15 run) are reported as failed rather than skipped.
-- **Recommendation:** Before each create, re-query the marker with the issue search API, or keep a per-run record of created IDs and refuse to create one twice within a lag window. Limit `resolve` to the backlog Prefix. Make the fake return the existing label's case, and add the out-of-Prefix lowercase test. Report a missing checkout as skipped with its reason.
-- **Fix with:** durable-state
-- **Effort:** S
