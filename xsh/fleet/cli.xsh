@@ -6,6 +6,7 @@ use claims
 use github
 use intent
 use pulls
+use todo_issues
 use views
 
 const json_token = rx"\x22(?:\\.|[^\\\x22])*\x22|[,:]|[^\x22,:]+"
@@ -20,6 +21,7 @@ const help_text = """
   prs       List open pull requests and what each needs (fleet prs --help)
   changes   Report fleet changes since a cursor (fleet changes --help)
   claim     Claim GitHub issues and pull requests (fleet claim --help)
+  todo      Mirror TODO.md tickets to GitHub issues (fleet todo sync --help)
 
   Run fleet COMMAND --help for options. --catalog PATH overrides
   REPOMOD_CATALOG (default: fleet/catalog.toml).
@@ -822,7 +824,7 @@ const claim_help = """
   migrate [REPO...] [--dry-run]  Convert legacy claim refs to v2 claim comments
   name            Print a new claimant name for --as
 
-  TARGET is OWNER/REPO#NUMBER or an issue or pull request URL.
+  TARGET is OWNER/REPO#NUMBER, OWNER/REPO#TICKET-ID or an issue or pull request URL.
 
   --as ID            <harness>:<host>:<session> naming you; required by acquire,
                      renew and release. Keep one per worker.
@@ -840,7 +842,15 @@ const claim_help = """
 
 enum Operation { Acquire, Renew, Release, Show }
 
-type Request = {target: claims.Target, claimant: Str?, lease: Int, lane: claims.Lane}
+enum ClaimTarget { GitHubTarget(claims.Target), TicketIssue(todo_issues.TicketTarget) }
+
+type Request = {target: ClaimTarget, claimant: Str?, lease: Int, lane: claims.Lane}
+
+pure claim_target(target: Str) -> Result[ClaimTarget] {
+  let ticket = todo_issues.parse_target(target)?
+  return Ok(TicketIssue(ticket)) when ticket != null
+  Ok(GitHubTarget(claims.parse_target(target)?))
+}
 
 proc claim_abort(status: Int, message: Str, machine: Bool) {
   io.write_stderr(f"fleet claim: {message}\n")
@@ -875,10 +885,10 @@ proc claim_request(
 
   Ok(
     Request(
-      target: claims.parse_target(target)?,
-      claimant: chosen,
-      lease: claims.parse_lease(lease)?,
-      lane: claims.Lane(branch: given(branch, "--branch")?, summary: given(note, "--summary")?),
+      claim_target(target)?,
+      chosen,
+      claims.parse_lease(lease)?,
+      claims.Lane(branch: given(branch, "--branch")?, summary: given(note, "--summary")?),
     ),
   )
 }
@@ -894,12 +904,15 @@ proc clock() -> Int {
 }
 
 proc perform(operation: Operation, request: Request) -> Result[claims.Outcome] {
-  let target = request.target
+  let connection = if operation == Show { github.client() } else { token_client()? }
+  let target = match request.target {
+    GitHubTarget(numeric) => numeric,
+    TicketIssue(ticket) => todo_issues.resolve(connection, ticket.repository, ticket.id)?,
+  }
   if operation == Show {
-    return Ok(claims.show(github.client(), target, request.claimant, clock())?)
+    return Ok(claims.show(connection, target, request.claimant, clock())?)
   }
 
-  let connection = token_client()?
   let claimant = request.claimant ?? ""
   if operation == Acquire {
     return Ok(claims.acquire(connection, target, claimant, request.lease, request.lane, clock())?)
@@ -1333,4 +1346,104 @@ cli main claim name(machine = false) [fs, env, error, io] with {
   parameters: {machine: {form: "--json"}},
 } {
   run_name(machine)
+}
+
+proc todo_sync(catalog: Path, repos: List[Str], all_repos: Bool, apply: Bool) -> Result[todo_issues.RunReport] {
+  let data = api.load_catalog(catalog)?
+  let inventory = views.inventory(data)?
+  let archived = [row.key.lower() for row in inventory if intent.field(row.value, "recorded_archived") is true]
+  let selected = if all_repos { [row.key for row in inventory] } else { repos }
+  var names = []
+  var folded = []
+  for repo in selected {
+    let name = claims.repository_name(repo)?
+    let key = name.lower()
+    if key not in folded {
+      names = [@names, name]
+      folded = [@folded, key]
+    }
+  }
+
+  let connection = github.client()
+  fail "set GH_TOKEN or GITHUB_TOKEN, or sign in with gh auth login" when connection.token == ""
+  todo_issues.sync(connection, data, names, archived, apply)
+}
+
+proc todo_line(name: Str, ids: List[Str]) {
+  let detail = if ids.is_empty() { "" } else { "  " + ids.join(", ") }
+  print f"  {name} {ids.len()}{detail}"
+}
+
+proc render_todo(report: todo_issues.RunReport, apply: Bool) {
+  print (if apply { "TODO issue sync" } else { "TODO issue sync dry run" })
+  for row in report.repositories {
+    if let reason = row.skipped {
+      print f"{row.repository} skipped: {reason}"
+      continue
+    }
+
+    let revision = row.revision ?? ""
+    print f"{row.repository} {revision}"
+    todo_line("create", row.create)
+    todo_line("update", row.update)
+    todo_line("reopen", row.reopen)
+    todo_line("close", row.close)
+    todo_line("unchanged", row.unchanged)
+    print f"  failed {row.failed.len()}"
+    for problem in row.failed {
+      print f"    {problem}"
+    }
+
+    for written in row.applied {
+      let id = written.id ?? ""
+      let number = if let issue = written.issue { f"#{issue}" } else { "" }
+      print f"  applied {written.action} {id} {number}"
+    }
+  }
+}
+
+cli main todo sync(
+  catalog = catalog_file(),
+  repos: List[Str] = [],
+  all_repos = false,
+  apply = false,
+  machine = false,
+) [fs, net, process, env, time, error, io] with {
+  name: "fleet todo sync",
+  help: "Mirror the published TODO.md to GitHub issues. Use --repo OWNER/NAME (repeatable) or --all. Dry run unless --apply.",
+  parameters: {
+    repos: {
+      form: "--repo REPO",
+    },
+    all_repos: {
+      form: "--all",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  if all_repos == ! repos.is_empty() {
+    io.write_stderr("fleet todo sync: pass --repo OWNER/NAME or --all\n")
+    exit 2
+  }
+
+  let synced = todo_sync(catalog, repos, all_repos, apply)
+  guard let report = synced else { |problem|
+    if machine {
+      print (codec.encode("json", {error: problem.message})?)
+    } else {
+      io.write_stderr(f"fleet todo sync: {problem.message}\n")
+    }
+
+    exit 1
+  }
+
+  if machine {
+    print (codec.encode("json", {dry_run: ! apply, repositories: report.repositories, stopped: report.stopped})?)
+  } else {
+    render_todo(report, apply)
+  }
+
+  exit 1 when report.stopped or ! [row for row in report.repositories if ! row.failed.is_empty()].is_empty()
 }

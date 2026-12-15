@@ -41,6 +41,8 @@ type World = {
   base: Str,
   page: Int,
   changes: intent.Object,
+  issues: Map[Str, intent.Object],
+  statuses: Map[Str, List[Int]],
 }
 
 type Request = {method: Str, path: Str, token: Str, body: intent.Object}
@@ -206,7 +208,56 @@ pure add_note(world: World, repository: Str, number: Str, request: intent.Object
   Ok(next)
 }
 
+pure issue_card(world: World, key: Str, card: intent.Object) -> intent.Object {
+  let labels = [{name} for name in world.marks.get(key) ?? []]
+  card.set("labels", labels)
+}
+
+pure mirror_issues(world: World, repository: Str, query: Str, request: Request) -> Result[Served] {
+  if request.method == "POST" {
+    let previous = [
+      intent.field(row.value, "number").require(Int)?
+      for row in world.issues
+      if row.key.starts_with(repository + "#")
+    ]
+    var number = 1
+    for existing in previous {
+      number = existing + 1 when number <= existing
+    }
+
+    let key = f"{repository}#{number}"
+    let issue: intent.Object = {
+      number,
+      state: "open",
+      author_association: "NONE",
+      user: {login: "fleet-bot"},
+      title: intent.field(request.body, "title").require(Str)?,
+      body: intent.field(request.body, "body").require(Str)?,
+    }
+    var next = world
+    next.marks[key] = intent.field(request.body, "labels").require(List[Str])?
+    next.issues[key] = issue
+    return Ok(answer(next, 201, issue_card(next, key, issue)))
+  }
+
+  let rows = [
+    issue_card(world, entry.key, entry.value)
+    for entry in world.issues
+    if entry.key.starts_with(repository + "#") and query_value(query, "labels") in (world.marks.get(entry.key) ?? [])
+  ]
+  let size = if world.page > 0 { world.page } else { 100 }
+  let page = query_value(query, "page").parse_uint() ?? 1
+  let start = (page - 1) * size
+  var served = answer(world, 200, rows[start..start + size])
+  if start + size < rows.len() {
+    served.response.link = f"<{world.base}/repos/{repository}/issues?state=all&labels=todo&per_page=100&page={page + 1}>; rel=\"next\""
+  }
+
+  Ok(served)
+}
+
 pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, request: Request) -> Result[Served] {
+  return mirror_issues(world, repository, query, request) when parts.is_empty()
   if parts[0] == "comments" {
     let id = parts[1] as Int
     if request.method == "DELETE" {
@@ -235,6 +286,20 @@ pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, re
   let number = parts[0]
   let target = f"{repository}#{number}"
   if parts.len() == 1 {
+    if let Ok(current) = world.issues.get(target) {
+      var next = world
+      var issue = current
+      if request.method == "PATCH" {
+        for field in request.body {
+          issue = issue.set(field.key, field.value)
+        }
+
+        next.issues[target] = issue
+      }
+
+      return Ok(answer(next, 200, issue_card(next, target, issue)))
+    }
+
     let value = number as Int
     return Ok(refuse(world, 404, "Not Found")) when value >= 900
     let issue: intent.Object = {number: value}
@@ -293,6 +358,18 @@ pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, re
 
 pure control(world: World, request: Request) -> Result[Served] {
   var next = world
+  if "issues" in request.body {
+    let seeds = intent.field(request.body, "issues").require(Map[Str, intent.Object])?
+    for issue in seeds {
+      next.issues[issue.key] = issue.value
+      next.marks[issue.key] = intent.field(issue.value, "labels").require(List[Str])?
+    }
+  }
+
+  if "statuses" in request.body {
+    next.statuses = intent.field(request.body, "statuses").require()?
+  }
+
   if "barrier" in request.body {
     next.barrier = intent.field(request.body, "barrier").require(Int)?
   }
@@ -690,6 +767,7 @@ pure route(world: World, request: Request) -> Result[Served] {
           notes: world.notes,
           log: world.log,
           changes: world.changes,
+          issues: world.issues,
         },
       ),
     )
@@ -697,7 +775,16 @@ pure route(world: World, request: Request) -> Result[Served] {
 
   return Ok(refuse(world, 401, "Bad credentials")) when request.token != "Bearer test-token"
   var next = world
-  next.log = [@next.log, f"{request.method} {request.path}"]
+  let event = f"{request.method} {request.path}"
+  next.log = [@next.log, event]
+  let statuses = next.statuses.get(event) ?? []
+  if ! statuses.is_empty() {
+    next.statuses[event] = statuses[1..]
+    let status = statuses[0]
+    let message = if status == 429 { "secondary rate limit" } else { "injected refusal" }
+    return Ok(refuse(next, status, message))
+  }
+
   if next.broken != null and next.broken in request.path {
     return Ok(refuse(next, 500, "injected failure"))
   }
@@ -713,7 +800,22 @@ pure route(world: World, request: Request) -> Result[Served] {
   return Ok(search_route(next, query)) when parts == ["search", "issues"]
   return Ok(refuse(next, 404, "Not Found")) when parts.len() < 3 or parts[0] != "repos"
   let repository = f"{parts[1]}/{parts[2]}"
-  return Ok(answer(next, 200, {node_id: f"R:{repository}"})) when parts.len() == 3
+  if parts.len() == 3 {
+    let configured = repository_config(next, repository) ?? {}
+    return Ok(
+      answer(
+        next,
+        200,
+        {
+          node_id: f"R:{repository}",
+          default_branch: "main",
+          archived: intent.field(configured, "archived").require(Bool) ?? false,
+          has_issues: intent.field(configured, "has_issues").require(Bool) ?? true,
+        },
+      ),
+    )
+  }
+
   let section = parts[3]
   let rest = parts[4..]
   if section == "compare" and rest.len() == 1 {
@@ -786,7 +888,9 @@ proc reply(fd: Int, response: Response) {
     date = f"Date: {value}\r\n"
   }
 
-  let limit = if response.status in [403, 429] { "Retry-After: 0\r\n" } else { "" }
+  let error_row = response.value.require(intent.Object) ?? {}
+  let limited = response.status == 429 or intent.field(error_row, "message") is "rate limited"
+  let limit = if limited { "Retry-After: 0\r\n" } else { "" }
   let wire = bytes.from_text(
     f"HTTP/1.1 {response.status} Fake\r\nContent-Type: application/json\r\n{link}{date}{limit}Content-Length: {size}\r\nConnection: close\r\n\r\n{body}",
   )
@@ -822,6 +926,8 @@ cli main(port_file: Path) {
     base: f"http://127.0.0.1:{port}",
     page: 0,
     changes: {},
+    issues: {},
+    statuses: {},
   )
   var waiting: List[Waiting] = []
   while true {

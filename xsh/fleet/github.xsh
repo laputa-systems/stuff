@@ -319,6 +319,7 @@ export proc fetch_pages(
   connection: Client,
   routes: List[Str],
   items_key: Str? = null,
+  respect_limits = false,
 ) [net, time, error] -> Result[List[Reply], Error] {
   return Ok([]) when routes.is_empty()
   let request_headers = headers(connection)?
@@ -345,7 +346,11 @@ export proc fetch_pages(
       for attempt in range(attempts - 1) {
         guard let limited = reply else { break }
         break unless limited.status in [403, 429]
-        let delay = retry_delay(limited.status, limited.headers, attempt)
+        let delay = if respect_limits {
+          content_retry_delay(limited.status, limited.headers, limited.body, attempt, time.now())
+        } else {
+          retry_delay(limited.status, limited.headers, attempt)
+        }
         guard let pause = delay else { break }
         time.sleep(time.millis(pause))
         reply = net.request(request)
@@ -432,35 +437,70 @@ export proc send(
   route: Str,
   body: intent.Object? = null,
 ) [net, error] -> Result[Reply, Error] {
+  let answered = net.request(rest_request(connection, method, route, body)?)
+  guard let http = answered else { return Ok(transport_failure()) }
+  Ok(rest_reply(connection, http.status, http.body))
+}
+
+## Send a REST request for a serial issue mirror. Pace writes and retry only explicit
+## rate-limit refusals, which GitHub returned before accepting the mutation.
+export proc send_serial(
+  connection: Client,
+  method: Str,
+  route: Str,
+  body: intent.Object? = null,
+) [net, time, error] -> Result[Reply, Error] {
+  let request = rest_request(connection, method, route, body)?
+  if method != "GET" {
+    time.sleep(1s)
+  }
+
+  var answered = net.request(request)
+  for attempt in range(attempts - 1) {
+    guard let http = answered else { break }
+    let delay = content_retry_delay(http.status, http.headers, http.body, attempt, time.now())
+    guard let pause = delay else { break }
+    time.sleep(time.millis(if method != "GET" and pause < 1000 { 1000 } else { pause }))
+    answered = net.request(request)
+  }
+
+  guard let http = answered else { return Ok(transport_failure()) }
+  Ok(rest_reply(connection, http.status, http.body))
+}
+
+pure rest_request(connection: Client, method: Str, route: Str, body: intent.Object?) -> Result[Record] {
   let url = connection.base + "/" + route
   let request_headers = headers(connection)?
-  let answered = if body == null {
-    net.request({method, url, headers: request_headers, timeout: 15s, max_body_bytes: 1048576, redirects: 0})
-  } else {
-    net.request({
-      method,
-      url,
-      headers: [@request_headers, {name: "Content-Type", value: "application/json"}],
-      body_text: codec.encode("json", body)?,
-      timeout: 15s,
-      max_body_bytes: 1048576,
-      redirects: 0,
-    })
-  }
-  guard let http = answered else {
-    return Ok(Reply(status: 0, value: null, problem: "GitHub REST request failed"))
-  }
-  if http.status < 200 or http.status > 299 {
-    return Ok(Reply(status: http.status, value: null, problem: refusal(connection, http.status, http.body)))
+  if body == null {
+    return Ok({method, url, headers: request_headers, timeout: 15s, max_body_bytes: 1048576, redirects: 0})
   }
 
-  return Ok(Reply(status: http.status, value: null, problem: null)) when http.body.is_empty()
+  Ok({
+    method,
+    url,
+    headers: [@request_headers, {name: "Content-Type", value: "application/json"}],
+    body_text: codec.encode("json", body)?,
+    timeout: 15s,
+    max_body_bytes: 1048576,
+    redirects: 0,
+  })
+}
 
-  let decoded = codec.decode("json", http.body.utf8() ?? "")
+pure transport_failure() -> Reply {
+  Reply(status: 0, value: null, problem: "GitHub REST request failed")
+}
+
+pure rest_reply(connection: Client, status: Int, body: Bytes) -> Reply {
+  if status < 200 or status > 299 {
+    return Reply(status, value: null, problem: refusal(connection, status, body))
+  }
+
+  return Reply(status, value: null, problem: null) when body.is_empty()
+  let decoded = codec.decode("json", body.utf8() ?? "")
   guard let value = decoded else {
-    return Ok(Reply(status: http.status, value: null, problem: "GitHub REST response was invalid"))
+    return Reply(status, value: null, problem: "GitHub REST response was invalid")
   }
-  Ok(Reply(status: http.status, value:, problem: null))
+  Reply(status, value:, problem: null)
 }
 
 pure tip_route(name: Str) -> Str {
@@ -889,6 +929,25 @@ pure retry_delay(status: Int, received: List[Header], attempt: Int) -> Int? {
   }
 
   if delay > 60000 { null } else { delay }
+}
+
+pure content_retry_delay(status: Int, received: List[Header], body: Bytes, attempt: Int, now: Int) -> Int? {
+  return null unless status in [403, 429]
+  let after = header_value(received, "retry-after")
+  let exhausted = header_value(received, "x-ratelimit-remaining") is "0"
+  let message = failure_text(body).lower()
+  return null unless status == 429 or after != null or exhausted or "rate limit" in message
+  if let Ok(seconds) = (after ?? "").parse_uint() {
+    return seconds * 1000
+  }
+
+  if exhausted {
+    let reset = (header_value(received, "x-ratelimit-reset") ?? "").parse_uint() ?? 0
+    let delay = reset * 1000 - now
+    return delay + 1000 when delay >= 0
+  }
+
+  60000 * (attempt + 1)
 }
 
 pure failure_text(body: Bytes) -> Str {

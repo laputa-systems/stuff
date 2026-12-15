@@ -28,9 +28,11 @@ pure origin_matches(name: Str, url: Str) -> Bool {
   false
 }
 
-type GitOutput = {ok: Bool, stdout: Str, stderr: Str}
+## Exit status and output of a Git command in the selected checkout.
+export type GitOutput = {ok: Bool, stdout: Str, stderr: Str}
 
-proc git(directory: Path, args: List[Str], limit = 5s) -> Result[GitOutput] {
+## Run Git plumbing with locks, prompts and lazy fetches disabled.
+export proc git(directory: Path, args: List[Str], limit = 5s) -> Result[GitOutput, Error] {
   let result = run.capture --text --timeout=limit GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0 git \
     -C $directory -c core.fsmonitor=false @args
   Ok({ok: result.status.ok, stdout: result.stdout, stderr: result.stderr})

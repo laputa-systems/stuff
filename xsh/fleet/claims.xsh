@@ -383,7 +383,8 @@ proc viewer_login(connection: github.Client) -> Result[Str] {
   Ok(intent.field(row, "login").require(Str) ?? "")
 }
 
-pure trusted_row(row: intent.Object, viewer: Str) -> Bool {
+## Apply the claim author trust rule to a GitHub REST item.
+export pure trusted_row(row: intent.Object, viewer: Str) -> Bool {
   let user_row = intent.field(row, "user").require(intent.Object) ?? {}
   trusted(
     intent.field(row, "author_association").require(Str) ?? "",
