@@ -28,12 +28,13 @@ Threadripper. Each repository's own roadmap holds the lane list and gates.
 
 **TODO issue mirrors, 2026-12-15 (owner).** TODO.md stays the source of truth;
 `fleet todo sync` mirrors every ticket to a `todo`-labelled GitHub issue so the claim
-protocol covers tickets. The backfill created 746 issues across the fleet and a
-follow-up dry run plans no creates, updates or closes. Not mirrored: about 30
-catalog repositories without a checkout on Threadripper, repositories with issues
-disabled or no TODO.md (skipped by design), `joshuarli/gcsf` (GitHub REST failure)
-and `laputa-systems/tm` (its GitHub head was not fetchable). GitHub's secondary
-limit stopped the first run after 513 creates; a rerun an hour later resumed it.
+protocol covers tickets. The backfill created 746 issues across the fleet, and a
+second pass created 77 more once agentctl, aincrad2, nanoshop and tm were
+fetched. Each mirrored issue also carries its ticket's `p0`–`p4` priority label.
+Repositories with issues disabled or no TODO.md are skipped by design, and about 26
+catalog repositories have no checkout on Threadripper. The stale `gcsf` catalog
+entry, an old name for `gdrive-fuse`, was removed. GitHub's secondary limit
+stopped the first run after 513 creates; a rerun an hour later resumed it.
 Coordinator lanes claim the tickets they work, for example `joshuarli/bctl#47` and
 `#53` for the fs-times lane. Follow-ups are in STUF-215.
 
