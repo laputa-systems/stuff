@@ -53,9 +53,10 @@ const changes_help = r"""
   ${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json with its scope and
   repository heads. The pending record is beside it as <claimant>.pending.json. --since is
   refused with --ack, and --ack refuses a pending read whose window starts after the stored
-  cursor. A cursor whose scope differs from the selection is ignored and the read uses the
-  last 24 hours, with a note. Delete the cursor to re-baseline it. Read-only: GitHub and the
-  catalog are never written.
+  cursor, even when that cursor's scope differs from the pending read. A cursor whose scope
+  differs from the selection is ignored for the read window and the read uses the last 24
+  hours, with a note. To recover, delete the cursor, or pass --since no later than the old
+  cursor's as_of. Read-only: GitHub and the catalog are never written.
   Exit 0: report, possibly with incomplete observations; or ack done.
   Exit 1: local or API failure; --check saw a read error.
   Exit 2: usage. Exit 4: --ack refused. Exit 10: --check found changes.

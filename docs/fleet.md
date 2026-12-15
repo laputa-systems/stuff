@@ -709,16 +709,21 @@ cursor cannot be acknowledged over the unread interval.
 
 `--since RFC3339` overrides the window for a read only (any RFC 3339 offset is accepted) and is
 refused with `--ack` as a flag. Without a cursor or `--since`, the window is the last 24 hours. A
-cursor whose stored filter differs from the current selection is not borrowed: reads and
-`--check` use the 24 hour default and report a note (`notes` in JSON, stderr in text). The
-settling margin is 120 seconds: `as_of` is GitHub's `Date` response header minus 120 seconds
+cursor whose stored filter differs from the current selection is not borrowed for the read
+window: reads and `--check` use the 24 hour default and report a note (`notes` in JSON, stderr
+in text). `--ack` still compares the pending window start against that stored cursor's `as_of`
+and refuses a window that starts after it; recover by deleting the cursor, or by passing
+`--since` no later than the old cursor's `as_of`. The settling margin is 120 seconds: `as_of` is
+the earliest GitHub `Date` response header across the read's state batches minus 120 seconds
 (local time when GitHub omits the header) and the half-open window is `(since, as_of]`. Search
 uses `updated:>=since` and every classification timestamp is filtered into that window.
 
 A stale or unusable cursor is recovered by deleting `<claimant>.json` and
 `<claimant>.pending.json`; the next read starts a fresh 24-hour window, records the current
 heads as its baseline and makes no compare calls. This also recovers a cursor written with an
-older schema, which the current reader rejects as unsupported.
+older schema, which the current reader rejects as unsupported. To keep an acknowledged
+interval when the stored cursor's scope differs, pass `--since` no later than the old cursor's
+`as_of` instead of deleting it.
 
 Each read costs one batched GraphQL state query per 20 selected repositories (head, latest 10
 releases, and claim refs with tip and parent messages), one search per owner (paginated by 100
@@ -729,11 +734,14 @@ head. A measured pass over 98 repositories took 13 API calls and about 7.5 secon
 per-commit, per-release or per-claim calls; baselining a repository with no stored head makes no
 compare call. A compare covering 300 or more files is an error for that repository and produces
 no partial event; commit totals come from `total_commits`, so a long range whose returned commit
-list is capped is still reported with its full count. A non-`ahead` compare is reported as
+list is capped is still reported with its full count and timestamped at the read's `as_of`
+rather than the last returned commit. A non-`ahead` compare is reported as
 `default_branch_rewritten`, not an error. The 10 newest releases by creation time are filtered
-by publication time; if GitHub reports more releases and the oldest returned release does not
-prove the rest fall before the window, releases for that repository are an error rather than a
-silent truncation.
+by publication time. GitHub orders releases by creation time, which follows the tag commit
+rather than publish time; the feed assumes releases are published in creation order and can
+miss a release created for an older commit that is published inside the window. If GitHub
+reports more releases and the oldest returned release's publish time is not before the window,
+releases for that repository are an error rather than a silent truncation.
 
 Text output is grouped by repository, newest first, with a one-line count header. Errors are
 listed per repository in `errors` (stderr in text output); as with `fleet prs`, exit 0 on a

@@ -378,6 +378,18 @@ proc parse_state(repository: Str, node: intent.Object) -> Result[StateRead] {
   Ok(StateRead(repository:, head:, releases:, releases_more:, claims: claims_list, error: null))
 }
 
+pure earliest(left: Int?, right: Int?) -> Int? {
+  if let first = left {
+    if let second = right {
+      return if first < second { first } else { second }
+    }
+
+    return first
+  }
+
+  right
+}
+
 ## Read batched repository state, returning GitHub's Date header when it reports one.
 export proc repository_states(connection: github.Client, names: List[Str]) -> Result[StateBatch, Error] {
   var batches = []
@@ -391,10 +403,7 @@ export proc repository_states(connection: github.Client, names: List[Str]) -> Re
   var date = null
   for position, batch in batches {
     let answer = answers[position]
-    if date == null and answer.date != null {
-      date = answer.date
-    }
-
+    date = earliest(date, answer.date)
     var response: intent.Object = {}
     if let Ok(found) = answer.value.require(intent.Object) {
       response = found
@@ -689,7 +698,7 @@ proc compare_events(
     continue when touched.is_empty()
     let ordered = touched |> sort |> collect()
     var stamp_value = as_of
-    if ! commits.is_empty() {
+    if total <= commits.len() and ! commits.is_empty() {
       let last = commits[-1]
       let committed = pulls.text(pulls.child(pulls.child(last, "commit"), "committer"), "date")
       if committed != null {

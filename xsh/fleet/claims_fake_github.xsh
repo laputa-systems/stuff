@@ -525,11 +525,31 @@ pure graphql_nodes(world: World, query: Str) -> intent.Object {
   {data}
 }
 
+pure repository_date(world: World, query: Str) -> Str? {
+  let alias_form = rx"""(r\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)"""
+  let configured: intent.Object = intent.field(world.changes, "repository_dates").require(intent.Object) ?? {}
+  for hit in alias_form.find(query) {
+    let parts = alias_form.captures(hit.text)
+    let repository = f"{parts[2]}/{parts[3]}"
+    if let Ok(found) = intent.field(configured, repository).require(Str) {
+      return found
+    }
+  }
+
+  null
+}
+
 pure graphql_route(world: World, request: Request) -> Result[Served] {
   let query = changes_text(request.body, "query") ?? ""
   return update_refs(world, request) when "updateRefs" in query
   return Ok(answer(world, 200, graphql_nodes(world, query))) when "node(id:" in query
-  Ok(answer(world, 200, graphql_repositories(world, query)))
+  var served = answer(world, 200, graphql_repositories(world, query))
+  let date = repository_date(world, query)
+  if let found = date {
+    served.response.date = found
+  }
+
+  Ok(served)
 }
 
 pure compare_route(world: World, repository: Str, spec: Str) -> Served {

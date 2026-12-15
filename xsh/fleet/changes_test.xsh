@@ -69,6 +69,17 @@ skip = ["IGNORE"]
   Ok(file)
 }
 
+proc write_named_catalog(root: Path, names: List[Str]) -> Result[Path] {
+  let file = fp"{root}/catalog.toml"
+  let rows = [f"{name.split("/")[1]} = ['tool']" for name in names]
+  file.write_atomic(
+    "version = 4\n[workspace]\nroot = \"/tmp\"\npersonal_owner = \"acme\"\n[repos.acme]\n"
+      + rows.join("\n")
+      + "\n",
+  )
+  Ok(file)
+}
+
 proc run_changes(entry: Path, catalog: Path, port: Str, xsh_bin: Path, args: List[Str]) -> Result[Ran] {
   let overlay = {
     GITHUB_API_URL: f"http://127.0.0.1:{port}",
@@ -397,6 +408,67 @@ test compare_counts_from_total_commits_and_only_file_truncation_is_an_error { |c
   assert "compare truncated" in (pulls.text(errors, lib) ?? "")
   let pending = codec.read("json", state_file(root, ".pending.json"))?.require(changes.Pending)?
   assert ! pending.complete
+}
+
+test capped_compare_uses_the_read_time_not_the_last_returned_commit { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  control(fake, {changes: base_changes([tool, lib])})
+  let first = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  let as_of = intent.field(parse(first)?, "as_of").require(Str)?
+  assert run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", as_of, "--json"])?.code == 0
+
+  var world = base_changes([tool, lib])
+  world = world.set("repos", [repo_row(tool, "newtool"), repo_row(lib, "oldhead")])
+  world = world.set(
+    "compares",
+    [
+      compare_row(
+        tool,
+        "oldhead",
+        "newtool",
+        {
+          status: "ahead",
+          total_commits: 300,
+          commits: [
+            {
+              sha: "c1",
+              commit: {
+                message: "oldest returned",
+                committer: {
+                  date: "2020-01-01T00:00:00Z",
+                },
+              },
+            },
+          ],
+          files: [
+            {
+              filename: "TODO.md",
+            },
+          ],
+        },
+      ),
+    ],
+  )
+  control(fake, {changes: world})
+  let second = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert second.code == 0, second.stderr
+  let body = parse(second)?
+  let rows = rows_of(second)?
+  assert rows.len() == 1, codec.encode("json", rows)?
+  assert intent.field(rows[0], "repository") == tool
+  assert intent.field(rows[0], "count") == 300
+  assert intent.field(rows[0], "time") == intent.field(body, "as_of")
 }
 
 test force_push_is_reported_as_default_branch_rewritten { |ctx|
@@ -759,7 +831,7 @@ test ack_refuses_a_read_started_after_the_cursor { |ctx|
   let acked = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", as_of, "--json"])?
   assert acked.code == 0, acked.stderr
 
-  let later = claims.stamp(changes.parse_stamp(as_of)? + 3600)?
+  let later = claims.stamp(changes.parse_stamp(as_of)? + 1)?
   let read = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--since", later, "--json"])?
   assert read.code == 0, read.stderr
   let body = parse(read)?
@@ -887,6 +959,34 @@ test as_of_uses_the_server_date_header { |ctx|
   let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
   assert ran.code == 0, ran.stderr
   let body = parse(ran)?
+  assert intent.field(body, "as_of") == expected
+}
+
+test as_of_uses_the_earliest_date_across_state_batches { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "changes")?
+  let names = [f"acme/r{100 + index}" for index in range(21)]
+  let catalog = write_named_catalog(root, names)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let late = "Wed, 02 Jan 2030 03:04:05 GMT"
+  let early = "Tue, 01 Jan 2030 03:04:05 GMT"
+  var world = base_changes(names)
+  world = world.set("repository_dates", {"acme/r100": late, "acme/r120": early})
+  control(fake, {changes: world})
+  let epoch = time.from_calendar(2030, 1, 1, hour: 3, minute: 4, second: 5, utc: true)? / 1000000000
+  let expected = claims.stamp(epoch - changes.settling_margin)?
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert ran.code == 0, ran.stderr
+  let body = parse(ran)?
+  assert intent.object_at(body, "errors")?.is_empty()
   assert intent.field(body, "as_of") == expected
 }
 
