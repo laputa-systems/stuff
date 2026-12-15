@@ -39,7 +39,7 @@ process ban or treat a lack of literal matches as cleared.
 
 ## Checksum follow-up beyond Rust
 
-[XSH #280](https://github.com/laputa-systems/xsh/pull/280) exposed a scope gap:
+[XSH #280](https://github.com/laputa-systems/xsh/pull/280), merged as `8902ee42`, exposed a scope gap:
 the original scan looked for Rust process call sites and did not count XSH
 `run.text` or shell/CI wrappers. In this PR, the
 [parallel artifact benchmark](https://github.com/laputa-systems/xsh/blob/95112b91934e1bd7c5c266f2df01a374769eb181/dev/performance/par_map.xsh#L329-L344)
@@ -61,6 +61,15 @@ commands under test; don't count them as migration targets. Preserve the
 exact expected digest, file/stream bytes, and failure behavior. The 207
 matches above remain the original Rust-only baseline, not a fleet-wide
 checksum count.
+
+First dynamic-wrapper candidate: upstream Gluon's
+[`fs.hash`](https://github.com/laputa-systems/gluon/blob/40136e984382e3c7d51620721d711c91afb8c88f/crates/meson/src/modules/fs.rs#L261-L305)
+selects an executable from the requested algorithm, then passes that
+variable to `Command::new`. It buffers the entire file, and on spawn failure
+returns a placeholder string instead of a digest. A streaming in-process
+implementation belongs in Gluon rather than Laputa's vendored copy. Check
+Meson parity across MD5, SHA-1, SHA-256 and SHA-512, unreadable input and
+unsupported algorithms, and run the actual CLI without checksum tools.
 
 ## Direct libc calls → Rustix
 
