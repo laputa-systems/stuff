@@ -34,7 +34,6 @@ const label = "claimed"
 const namespace = "heads/claims"
 const no_commit = "0000000000000000000000000000000000000000"
 const delete_mutation = "mutation($input: UpdateRefsInput!) { updateRefs(input: $input) { clientMutationId } }"
-const protocol_url = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#claiming-issues-and-pull-requests"
 const session_variables = [
   {harness: "claude", name: "CLAUDE_CODE_SESSION_ID"},
   {harness: "codex", name: "CODEX_THREAD_ID"},
@@ -257,7 +256,6 @@ pure claim_record(claim: Claim) -> Recorded {
 
 ## Build the v2 claim comment body for a claim.
 export proc comment_body(claim: Claim) -> Result[Str, Error] {
-  let target = f"{claim.target.repository}#{claim.target.number}"
   let headline = f"**Claimed** by {inline(claim.claimant)} until {inline(claim.expires_at)}."
   var lines = [marker, headline, ""]
   if claim.branch != null {
@@ -268,11 +266,31 @@ export proc comment_body(claim: Claim) -> Result[Str, Error] {
     lines = [@lines, f"- Summary: {inline(claim.summary)}"]
   }
 
-  let command = inline(f"fleet claim acquire {target} --as NAME")
-  lines = [@lines, f"- Check or claim: {command}", f"- Protocol: {protocol_url}", "", "```json"]
+  lines = [@lines, "", "```json"]
   let payload = codec.encode("json", claim_record(claim))?
-  let finished = [@lines, payload, "```", ""]
+  let finished = [@lines, payload, "```", "", @protocol(claim.target), ""]
   Ok(finished.join("\n"))
+}
+
+pure protocol(target: Subject) -> List[Str] {
+  let repo = target.repository
+  let item = f"{target.repository}#{target.number}"
+  let comments = f"repos/{repo}/issues/{target.number}/comments"
+  let labels = f"repos/{repo}/issues/{target.number}/labels"
+  [
+    "<details><summary>Claim protocol</summary>",
+    "",
+    "This comment is a lease on this item. Do not work on it unless the claim names you or has expired.",
+    "",
+    f"- **Fleet CLI** (stuff checkout, `GH_TOKEN` set): `uv run fleet claim acquire|renew|release|show {item} --as NAME`. Get NAME once from `uv run fleet claim name` (`harness:host:session`, never a person). Exit 3: someone else holds it; exit 5: you no longer hold it. Stop work on either.",
+    f"- **Live claims:** comments starting with `{marker}` by an `OWNER`, `MEMBER` or `COLLABORATOR`, with `state` `held` and `expires_at` (capped at `renewed_at` + 24h) plus 5 minutes still ahead. The live comment with the lowest id holds the item.",
+    f"- **Acquire:** list `gh api --paginate '{comments}?per_page=100'`. If another claimant holds it, stop. Otherwise post this comment with your claimant and times: `gh api -X POST {comments} -F body=@claim.md --jq .id`. Re-list until your comment appears, wait a few seconds and list again. If a lower id is live, delete yours: `gh api -X DELETE repos/{repo}/issues/comments/ID`. If you win, add the label (`gh api -X POST {labels} -f 'labels[]=claimed'`) and delete older expired claim comments.",
+    f"- **Renew** after half the lease (default 6h, at most 24h): `gh api -X PATCH repos/{repo}/issues/comments/ID -F body=@claim.md` with new `renewed_at` and `expires_at`, keeping `acquired_at`. Renewal works until 150 seconds past `expires_at`; past `expires_at`, stop until a renewal succeeds.",
+    f"- **Release:** delete your comment. If no live claim remains, `gh api -X DELETE {labels}/claimed`.",
+    "- **Take over** only after `expires_at` plus 5 minutes: acquire as above.",
+    "",
+    "</details>",
+  ]
 }
 
 ## Read a v2 claim from a marker comment on `subject`, or null when the body is not a claim comment.

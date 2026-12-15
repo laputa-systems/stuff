@@ -236,7 +236,7 @@ test acquiring_a_free_target_records_its_comment_and_label { |ctx|
   assert seen(fake)?.marks.get("acme/tool#7")? == ["claimed"]
   let body = only_note(fake)?
   assert body.starts_with("<!-- stuff-fleet-claim v2 -->\n")
-  let command = "`fleet claim acquire acme/tool#7 --as NAME`"
+  let command = "<details><summary>Claim protocol</summary>"
   for part in [alice, claim.expires_at, "`feat/x`", "`fix 'it', thanks @someone`", command, "```json"] {
     assert part in body, part
   }
@@ -526,6 +526,17 @@ proc claim_body(number: Int, claimant: Str, start: Int, expires: Int) -> Result[
       expires_at: claims.stamp(expires)?,
     ),
   )
+}
+
+test a_claim_comment_carries_its_protocol_and_reads_back {
+  let body = claim_body(7, alice, now, now + hour)?
+  assert "https://" not in body
+  assert "gh api -X POST repos/acme/tool/issues/7/comments -F body=@claim.md" in body
+  assert "uv run fleet claim acquire|renew|release|show acme/tool#7" in body
+  guard let claim = claims.read_claim(claims.Subject("acme/tool", .Issue, 7), body)? else {
+    fail "the rendered comment does not read back as a claim"
+  }
+  assert claim.claimant == alice and claim.state == .Held
 }
 
 test untrusted_claims_are_ignored_and_trusted_expiry_is_bounded { |ctx|
