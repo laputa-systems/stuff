@@ -1,18 +1,18 @@
 # The XSH release `repomod` and `fleet` run, one asset per supported host. Replace the revision,
 # URLs, sizes and digests together; xsh/work-pilot/verify_linux.sh pins the same release for CI.
-revision = "439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8"
+revision = "a9b1734fa817c90c79a9cfc93c350408751c9e1e"
 
 [targets.aarch64-apple-darwin]
-url = "https://github.com/laputa-systems/xsh/releases/download/release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8/xsh-release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8-aarch64-apple-darwin"
-size = 22373520
-sha256 = "fe8c8db6d663ebcc7f37b7d004f90a1e5a4823cfdf6ee50291da7d78cd7b2be9"
+url = "https://github.com/laputa-systems/xsh/releases/download/release-a9b1734fa817c90c79a9cfc93c350408751c9e1e/xsh-release-a9b1734fa817c90c79a9cfc93c350408751c9e1e-aarch64-apple-darwin"
+size = 22869792
+sha256 = "e0808e88ca9383eb6ea8c630cac423e16dda62294929f72209fd9260b1f535a7"
 
 [targets.aarch64-linux-musl]
-url = "https://github.com/laputa-systems/xsh/releases/download/release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8/xsh-release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8-aarch64-linux-musl"
-size = 25839456
-sha256 = "ffffd60131e20fe51cd0e5d54697c62ec3900f36c229dff45d73d7909049416e"
+url = "https://github.com/laputa-systems/xsh/releases/download/release-a9b1734fa817c90c79a9cfc93c350408751c9e1e/xsh-release-a9b1734fa817c90c79a9cfc93c350408751c9e1e-aarch64-linux-musl"
+size = 26198192
+sha256 = "9c78c658af7f64b10cbbb6e0c0f975bc47d44d7db6017fffb81a105eabf1e130"
 
 [targets.x86_64-linux-musl]
-url = "https://github.com/laputa-systems/xsh/releases/download/release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8/xsh-release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8-x86_64-linux-musl"
-size = 31393232
-sha256 = "3d19fbd5fed823e9cc2b2b8abf39b3c8774d1784c218ce02d374e4040fd4bc2b"
+url = "https://github.com/laputa-systems/xsh/releases/download/release-a9b1734fa817c90c79a9cfc93c350408751c9e1e/xsh-release-a9b1734fa817c90c79a9cfc93c350408751c9e1e-x86_64-linux-musl"
+size = 31692504
+sha256 = "81363e00226064c606fdf2102ee7f04b588f59b70668a6192ea6594cb75cabd0"
