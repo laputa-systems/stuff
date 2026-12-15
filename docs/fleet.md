@@ -517,7 +517,7 @@ a late renewal from landing as a takeover begins. A comment expired for more tha
 ### Mirroring TODO.md tickets
 
 `TODO.md` is the backlog. To make its tickets claimable, preview the issues Fleet would
-create, update, reopen or close.
+create, update, reopen, relabel or close.
 
 ```sh
 xsh xsh/fleet/cli.xsh todo sync --repo laputa-systems/stuff
@@ -533,13 +533,21 @@ that return HTTP 404 from GitHub are skipped.
 
 After reviewing the plan, add `--apply` to write it. Applies that share the repomod cache use
 the same lock. An apply exits if another holds the lock. Fleet identifies each mirror by its
-case-insensitive `todo` label, ticket marker and trusted issue author. Fleet reports duplicate
-mirrors and markers outside the backlog's `Prefix` and leaves those issues alone. Removing a
-ticket closes its issue as completed and records the backlog revision in a comment. Restoring
-the ticket reopens the issue. Claiming by ticket ID requires an open mirror. Edit ticket
-content in `TODO.md`. The issue body links to the ticket on the default branch. Existing claim
-comments and labels stay on the issue. Use `--json` to read per-repository plans and the writes
-confirmed by GitHub.
+case-insensitive `todo` label, ticket marker and trusted issue author.
+
+Each current ticket's mirror carries one priority label, `p0` through `p4`, matching the
+ticket's `P0` through `P4` priority. Fleet creates missing repository labels in lowercase
+and reuses existing labels case-insensitively. The plan reports missing or stale priority
+labels under `relabel`. A relabel preserves `claimed` and other labels outside the priority
+set. Fleet skips a ticket if its reported priority is invalid. A `P0` ticket requires a
+`todo` CLI that accepts `P0` headings.
+
+Fleet reports duplicate mirrors and markers outside the backlog's `Prefix` and leaves those
+issues alone. Removing a ticket closes its issue as completed and records the backlog
+revision in a comment. Restoring the ticket reopens the issue. Claiming by ticket ID requires
+an open mirror. Edit ticket content in `TODO.md`. The issue body links to the ticket on the
+default branch. Existing claim comments and labels stay on the issue. Use `--json` to read
+per-repository plans and the writes confirmed by GitHub.
 
 ### Claim protocol
 

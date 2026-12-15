@@ -1387,6 +1387,7 @@ proc render_todo(report: todo_issues.RunReport, apply: Bool) {
     todo_line("create", row.create)
     todo_line("update", row.update)
     todo_line("reopen", row.reopen)
+    todo_line("relabel", row.relabel)
     todo_line("close", row.close)
     todo_line("unchanged", row.unchanged)
     print f"  failed {row.failed.len()}"
