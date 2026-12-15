@@ -88,7 +88,12 @@ Do not treat skipped paths or unmatched wrappers as clean.
    and [Lint](https://github.com/laputa-systems/xsh/blob/8902ee42b750fc932b272cd6ca9d334bbb2a1609/.github/workflows/lint.yml#L41-L44)
    duplicate the same `Dockerfile.test` digest check. Share an XSH check via
    the existing trusted host launcher, before Docker uses the image;
-   leave the launcher’s own runtime verification independent.
+   leave the launcher’s own runtime verification independent. Landed in
+   [XSH #447](https://github.com/laputa-systems/xsh/pull/447) at `b9b9a9b6`.
+   Both Test and Lint use the shared preflight. Matching, changed and missing
+   inputs were covered; the pinned runtime is still authenticated by the
+   external bootstrap hash. The [exact hosted Test](https://github.com/laputa-systems/xsh/actions/runs/49597773427)
+   and [Lint](https://github.com/laputa-systems/xsh/actions/runs/49597773460) passed.
 3. **Conditional Stuff candidate:**
    [pipeline isolation snapshots](https://github.com/laputa-systems/stuff/blob/ddd2b3752b951dd0057f7dcd26f31dd910f9ca10/deploy/check-pipeline-independence.sh#L21-L41)
    fork once per file. Move the whole stable snapshot loop only when the
