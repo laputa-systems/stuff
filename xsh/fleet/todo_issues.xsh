@@ -18,21 +18,32 @@ const field_labels: Map[Str, Str] = {
   design: "Design",
 }
 const field_order = ["area", "where", "problem", "recommendation", "fix_with", "effort", "design"]
+enum MirrorLabel: Str {
+  Todo = "todo",
+  P0 = "p0",
+  P1 = "p1",
+  P2 = "p2",
+  P3 = "p3",
+  P4 = "p4",
+}
 
 error SyncError = Interrupted
 
-type Ticket = {id: Str, title: Str, body: Str}
+type Ticket = {id: Str, title: Str, body: Str, priority: MirrorLabel?, priority_text: Str}
 
 type Backlog = {prefix: Str, tickets: List[Ticket]}
 
-type Issue = {number: Int, title: Str, body: Str, closed: Bool, ambiguous: Bool}
+type Issue = {number: Int, title: Str, body: Str, closed: Bool, ambiguous: Bool, priorities: List[Str]}
 
-type Action = {verb: Verb, id: Str, number: Int?, payload: intent.Object}
+type Labels = {add: List[MirrorLabel], remove: List[Str]}
+
+type Action = {verb: Verb, id: Str, number: Int?, payload: intent.Object, labels: Labels?}
 
 enum Verb: Str {
     Create = "create",
     Update = "update",
     Reopen = "reopen",
+    Relabel = "relabel",
     Close = "close",
     Unchanged = "unchanged",
 }
@@ -50,6 +61,7 @@ export type Report = {
   create: List[Str],
   update: List[Str],
   reopen: List[Str],
+  relabel: List[Str],
   close: List[Str],
   unchanged: List[Str],
   failed: List[Str],
@@ -67,6 +79,7 @@ pure empty_report(repository: Str) -> Report {
     create: [],
     update: [],
     reopen: [],
+    relabel: [],
     close: [],
     unchanged: [],
     failed: [],
@@ -78,9 +91,21 @@ pure text_at(row: intent.Object, key: Str) -> Result[Str] {
   intent.field(row, key).require()
 }
 
+pure priority_label(priority: Str) -> MirrorLabel? {
+  match priority {
+    "P0" => .P0
+    "P1" => .P1
+    "P2" => .P2
+    "P3" => .P3
+    "P4" => .P4
+    else => null
+  }
+}
+
 pure render_ticket(repository: Str, branch: Str, id: Str, row: intent.Object) -> Result[Ticket] {
   fail f"todo show returned a different ID for {id}" unless text_at(row, "id")? == id
-  let title = f"{id} · {text_at(row, "priority")?} · {text_at(row, "title")?}"
+  let priority_text = text_at(row, "priority") ?? ""
+  let title = f"{id} · {priority_text} · {text_at(row, "title")?}"
   var fields = [
     f"- **{field_labels.get(key)?}:** {text_at(row, key)?}"
     for key in field_order
@@ -97,7 +122,7 @@ pure render_ticket(repository: Str, branch: Str, id: Str, row: intent.Object) ->
   let body = rendered + f"\n\n[TODO.md]({source})\n\n"
     + "Edit TODO.md, not this issue; fleet todo sync overwrites it.\n\n"
     + f"<!-- fleet-todo: {id} -->"
-  Ok(Ticket(id:, title:, body:))
+  Ok(Ticket(id:, title:, body:, priority: priority_label(priority_text), priority_text:))
 }
 
 proc read_todo(args: List[Str]) -> Result[intent.Object] {
@@ -149,7 +174,8 @@ proc mirrored(connection: github.Client, repository: Str, login: Str) -> Result[
   for row in rows {
     continue when "pull_request" in row or ! claims.trusted_row(row, login)
     let labels = intent.field(row, "labels").require(List[intent.Object])?
-    continue unless "todo" in [(intent.field(label, "name").require(Str) ?? "").lower() for label in labels]
+    let names = [intent.field(label, "name").require(Str) ?? "" for label in labels]
+    continue unless "todo" in [name.lower() for name in names]
     let body = intent.field(row, "body").require(Str) ?? ""
     let ids = intent.sorted([marker.captures(hit.text)[1] for hit in marker.find(body)])
     continue when ids.is_empty()
@@ -161,6 +187,7 @@ proc mirrored(connection: github.Client, repository: Str, login: Str) -> Result[
       body:,
       closed: state == "closed",
       ambiguous: ids.len() > 1,
+      priorities: [name for name in names if priority_label(name.upper()) != null],
     )
     for id in ids {
       let previous = found.get(id) ?? []
@@ -220,10 +247,16 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
 
   var actions: List[Action] = []
   for ticket in source.tickets {
+    guard let label = ticket.priority else {
+      errors = [@errors, f"{ticket.id}: invalid priority {ticket.priority_text}; expected P0–P4"]
+      continue
+    }
+
     let existing = issues.get(ticket.id) ?? []
     let content: intent.Object = {title: ticket.title, body: ticket.body}
     if existing.is_empty() {
-      actions = [@actions, Action(.Create, ticket.id, null, content)]
+      let labels = Labels(add: [.Todo, label], remove: [])
+      actions = [@actions, Action(.Create, ticket.id, null, content, labels:)]
       continue
     }
 
@@ -239,15 +272,21 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
     }
 
     if ! changes.is_empty() {
-      actions = [@actions, Action(.Update, ticket.id, current.number, changes)]
+      actions = [@actions, Action(.Update, ticket.id, current.number, changes, labels: null)]
     }
 
     if current.closed {
-      actions = [@actions, Action(.Reopen, ticket.id, current.number, {state: "open"})]
+      let reopen: intent.Object = {state: "open"}
+      actions = [@actions, Action(.Reopen, ticket.id, current.number, reopen, labels: null)]
     }
 
-    if changes.is_empty() and ! current.closed {
-      actions = [@actions, Action(.Unchanged, ticket.id, current.number, {})]
+    let remove = [name for name in current.priorities if priority_label(name.upper()) != label]
+    let add = if remove.len() == current.priorities.len() { [label] } else { [] }
+    if ! add.is_empty() or ! remove.is_empty() {
+      let labels = Labels(add:, remove:)
+      actions = [@actions, Action(.Relabel, ticket.id, current.number, {}, labels:)]
+    } else if changes.is_empty() and ! current.closed {
+      actions = [@actions, Action(.Unchanged, ticket.id, current.number, {}, labels: null)]
     }
   }
 
@@ -256,40 +295,52 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
     continue when entry.key in ids or ! entry.key.starts_with(source.prefix + "-") or conflict(entry.key, entry.value) != null
     let issue = entry.value[0]
     if ! issue.closed {
-      actions = [@actions, Action(.Close, entry.key, issue.number, {state: "closed", state_reason: "completed"})]
+      let close: intent.Object = {state: "closed", state_reason: "completed"}
+      actions = [@actions, Action(.Close, entry.key, issue.number, close, labels: null)]
     }
   }
 
   Plan(actions:, errors:)
 }
 
-proc todo_label(connection: github.Client, route: Str) -> Result[Str?] {
+proc repository_labels(connection: github.Client, route: Str) -> Result[Map[Str, Str]] {
   let rows = list_rows(connection, route + "?per_page=100")?
+  var labels: Map[Str, Str] = {}
   for row in rows {
     let name = text_at(row, "name")?
-    return Ok(name) when name.lower() == "todo"
+    labels = labels.set(name.lower(), name)
   }
 
-  Ok(null)
+  Ok(labels)
 }
 
 type Label = {name: Str, created: Bool}
 
-proc ensure_label(connection: github.Client, route: Str) -> Result[Label] {
-  if let existing = todo_label(connection, route)? {
-    return Ok(Label(existing, false))
+proc create_label(connection: github.Client, route: Str, label: MirrorLabel) -> Result[Label] {
+  let name = f"{label}"
+  let color = match label {
+    Todo => "ededed"
+    P0 => "b60205"
+    P1 => "d93f0b"
+    P2 => "fbca04"
+    P3 => "fef2c0"
+    P4 => "fff9e6"
   }
-
-  let payload: intent.Object = {name: "todo", color: "ededed"}
+  let payload: intent.Object = {name, color}
   let made = github.send_serial(connection, "POST", route, payload)?
   if made.status == 422 {
-    if let existing = todo_label(connection, route)? {
-      return Ok(Label(existing, false))
+    let found = github.send_serial(connection, "GET", f"{route}/{name}")?
+    if found.problem == null {
+      let existing = text_at(found.value.require()?, "name")?
+      return Ok(Label(existing, false)) when existing.lower() == name
+    }
+    if blocked(found) {
+      let _ = checked(found)?
     }
   }
 
   let _ = checked(made)?
-  Ok(Label("todo", true))
+  Ok(Label(name, true))
 }
 
 proc record_removal(connection: github.Client, route: Str, revision: Str, login: Str) -> Result[Bool] {
@@ -304,15 +355,30 @@ proc record_removal(connection: github.Client, route: Str, revision: Str, login:
   Ok(true)
 }
 
-proc change(connection: github.Client, route: Str, action: Action, label: Str) -> Result[Int] {
+proc change(connection: github.Client, route: Str, action: Action, labels: Map[Str, Str]) -> Result[Int] {
+  let label_change = action.labels ?? Labels(add: [], remove: [])
+  let add = [labels.get(f"{label}")? for label in label_change.add]
   if action.verb == .Create {
-    let payload = action.payload.set("labels", [label])
+    let payload = action.payload.set("labels", add)
     let made = checked(github.send_serial(connection, "POST", route, payload)?)?.require(intent.Object)?
     return Ok(intent.field(made, "number").require()?)
   }
 
   guard let number = action.number else { fail f"{action.id}: missing issue number" }
-  let _ = checked(github.send_serial(connection, "PATCH", f"{route}/{number}", action.payload)?)?
+  if action.verb == .Relabel {
+    let issue_labels = f"{route}/{number}/labels"
+    if ! add.is_empty() {
+      let payload: intent.Object = {labels: add}
+      let _ = checked(github.send_serial(connection, "POST", issue_labels, payload)?)?
+    }
+    for label in label_change.remove {
+      let removed = github.send_serial(connection, "DELETE", f"{issue_labels}/{label}")?
+      continue when removed.status == 404
+      let _ = checked(removed)?
+    }
+  } else {
+    let _ = checked(github.send_serial(connection, "PATCH", f"{route}/{number}", action.payload)?)?
+  }
   Ok(number)
 }
 
@@ -334,16 +400,31 @@ proc apply_plan(
 ) -> RepoRun {
   var result = report
   let issues = f"repos/{report.repository}/issues"
-  var label = "todo"
-  if ! report.create.is_empty() {
-    let ready = ensure_label(connection, f"repos/{report.repository}/labels")
-    guard let ensured = ready else { |problem|
+  var needed: List[MirrorLabel] = []
+  for action in actions {
+    if let labels = action.labels {
+      needed = [@needed, @labels.add]
+    }
+  }
+  var labels: Map[Str, Str] = {}
+  if ! needed.is_empty() {
+    let route = f"repos/{report.repository}/labels"
+    guard let existing = repository_labels(connection, route) else { |problem|
       result.failed = [@result.failed, problem.message]
       return RepoRun(result, halted(problem))
     }
-    label = ensured.name
-    if ensured.created {
-      result.applied = [@result.applied, Applied(action: "create todo label", id: null, issue: null)]
+    labels = existing
+    for label in needed {
+      let name = f"{label}"
+      continue when name in labels
+      guard let ensured = create_label(connection, route, label) else { |problem|
+        result.failed = [@result.failed, problem.message]
+        return RepoRun(result, halted(problem))
+      }
+      labels = labels.set(name, ensured.name)
+      if ensured.created {
+        result.applied = [@result.applied, Applied(action: f"create {name} label", id: null, issue: null)]
+      }
     }
   }
 
@@ -361,7 +442,7 @@ proc apply_plan(
       }
     }
 
-    let changed = change(connection, issues, action, label)
+    let changed = change(connection, issues, action, labels)
     guard let number = changed else { |problem|
       result.failed = [@result.failed, f"{action.id}: {problem.message}"]
       return RepoRun(result, halted(problem))
@@ -427,6 +508,7 @@ proc repository_report(
   report.create = [action.id for action in found.actions if action.verb == .Create]
   report.update = [action.id for action in found.actions if action.verb == .Update]
   report.reopen = [action.id for action in found.actions if action.verb == .Reopen]
+  report.relabel = [action.id for action in found.actions if action.verb == .Relabel]
   report.close = [action.id for action in found.actions if action.verb == .Close]
   report.unchanged = [action.id for action in found.actions if action.verb == .Unchanged]
   report.failed = found.errors

@@ -1058,7 +1058,14 @@ test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |c
   assert missing.code == 1 and "fleet todo sync --repo acme/tool" in missing.stderr
   let made = mirror(fake, catalog, true)?
   assert made.create == ["ABC-1"] and made.failed.is_empty()
-  assert mirror_writes(fake)? == ["POST /repos/acme/tool/labels", "POST /repos/acme/tool/issues"]
+  let created = [
+    "POST /repos/acme/tool/labels",
+    "POST /repos/acme/tool/labels",
+    "POST /repos/acme/tool/issues",
+  ]
+  assert mirror_writes(fake)? == created
+  assert seen(fake)?.marks.get("acme/tool#1")? == ["todo", "p2"]
+  assert [line for line in seen(fake)?.log if line == "GET /repos/acme/tool/labels?per_page=100"].len() == 1
   let wire = issue_document(fake, 1)?
   assert intent.field(wire, "title") is "ABC-1 · P2 · Fix `it`!"
   let body = intent.field(wire, "body").require(Str)?
@@ -1079,7 +1086,7 @@ test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |c
   assert rewound.failed == [f"origin/main at {rewind_to} does not match GitHub branch head {revision}"]
   assert rewound.close.is_empty() and rewound.applied.is_empty()
   assert intent.field(issue_document(fake, 1)?, "state") is "open"
-  assert mirror_writes(fake)?.len() == 2
+  assert mirror_writes(fake)? == created
 
   let _ = fixture_git(directory, ["commit", "--allow-empty", "-m", "Unrelated commit"])?
   let advanced = publish_head(fake, directory)?
@@ -1087,7 +1094,30 @@ test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |c
   assert already.revision == advanced and advanced != revision
   assert already.update.is_empty()
   assert already.unchanged == ["ABC-1"] and already.applied.is_empty()
-  assert mirror_writes(fake)?.len() == 2
+  assert mirror_writes(fake)? == created
+
+  let removed_label = github.send(fake, "DELETE", "repos/acme/tool/issues/1/labels/p2")?
+  assert removed_label.problem == null
+  let before_backfill = mirror_writes(fake)?
+  let sync_args = ["todo", "sync", "--repo", "acme/tool", "--catalog", f"{catalog_path}"]
+  let dry_backfill = cli_run(entry, port, root, ctx.xsh_bin, sync_args)?
+  assert dry_backfill.code == 0 and "relabel 1  ABC-1" in dry_backfill.stdout, dry_backfill.stderr
+  let dry_json = cli_run(entry, port, root, ctx.xsh_bin, [@sync_args, "--json"])?
+  assert dry_json.code == 0, dry_json.stderr
+  let backfill_plan = codec.decode("json", dry_json.stdout)?.require(intent.Object)?
+  let backfill_rows = intent.field(backfill_plan, "repositories").require(List[todo_issues.Report])?
+  assert backfill_rows[0].relabel == ["ABC-1"] and backfill_rows[0].unchanged.is_empty()
+  assert mirror_writes(fake)? == before_backfill
+
+  let backfill = mirror(fake, catalog, true)?
+  assert backfill.failed.is_empty() and backfill.relabel == ["ABC-1"] and backfill.unchanged.is_empty()
+  assert backfill.applied == [todo_issues.Applied(action: "relabel", id: "ABC-1", issue: 1)]
+  assert seen(fake)?.marks.get("acme/tool#1")? == ["todo", "p2"]
+  let backfilled = [@before_backfill, "POST /repos/acme/tool/issues/1/labels"]
+  assert mirror_writes(fake)? == backfilled
+  let repeated = mirror(fake, catalog, true)?
+  assert repeated.unchanged == ["ABC-1"] and repeated.relabel.is_empty() and repeated.applied.is_empty()
+  assert mirror_writes(fake)? == backfilled
 
   let claimant = ["--as", alice, "--json"]
   let acquired = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", "acme/tool#ABC-1", @claimant])?
@@ -1102,8 +1132,27 @@ test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |c
   let updated = mirror(fake, catalog, true)?
   assert updated.update == ["ABC-1"] and updated.applied.len() == 1
   assert intent.field(issue_document(fake, 1)?, "title") is "ABC-1 · P2 · Fix the proof"
-  assert seen(fake)?.marks.get("acme/tool#1")? == ["todo", "claimed"]
+  assert seen(fake)?.marks.get("acme/tool#1")? == ["todo", "p2", "claimed"]
   assert stored(fake, 1)? == claim_before
+
+  let other_label: intent.Object = {labels: ["help wanted"]}
+  assert github.send(fake, "POST", "repos/acme/tool/issues/1/labels", other_label)?.problem == null
+  let before_priority_change = mirror_writes(fake)?
+  let _ = publish_todo(fake, root, todo_text.replace("P2", with: "P1"))?
+  let changed_priority = mirror(fake, catalog, true)?
+  assert changed_priority.failed.is_empty()
+  assert changed_priority.update == ["ABC-1"] and changed_priority.relabel == ["ABC-1"]
+  assert changed_priority.unchanged.is_empty()
+  assert intent.field(issue_document(fake, 1)?, "title") is "ABC-1 · P1 · Fix `it`!"
+  assert seen(fake)?.marks.get("acme/tool#1")? == ["todo", "claimed", "help wanted", "p1"]
+  assert stored(fake, 1)? == claim_before
+  assert mirror_writes(fake)? == [
+    @before_priority_change,
+    "POST /repos/acme/tool/labels",
+    "PATCH /repos/acme/tool/issues/1",
+    "POST /repos/acme/tool/issues/1/labels",
+    "DELETE /repos/acme/tool/issues/1/labels/p2",
+  ]
 
   let absent = publish_todo(fake, root, empty_todo)?
   control(fake, {statuses: {"PATCH /repos/acme/tool/issues/1": [403]}})
@@ -1124,11 +1173,11 @@ test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |c
   assert refused.code == 1 and "acme/tool#ABC-1 is mirrored by closed issue #1" in refused.stderr
   assert mirror_writes(fake)? == writes
 
-  let _ = publish_todo(fake, root, todo_text)?
+  let _ = publish_todo(fake, root, todo_text.replace("P2", with: "P1"))?
   let came_back = mirror(fake, catalog, true)?
   assert came_back.reopen == ["ABC-1"] and intent.field(issue_document(fake, 1)?, "state") is "open"
   let release = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "release", "acme/tool#ABC-1", @claimant])?
-  assert release.code == 0 and seen(fake)?.marks.get("acme/tool#1")? == ["todo"], release.stderr
+  assert release.code == 0 and seen(fake)?.marks.get("acme/tool#1")? == ["todo", "help wanted", "p1"], release.stderr
 }
 
 pure mirror_seed(number: Int, id: Str, association: Str) -> intent.Object {
@@ -1228,6 +1277,14 @@ test todo_sync_fails_closed_on_invalid_backlog_and_retries_rate_limited_writes {
   assert invalid.close.is_empty() and mirror_writes(fake)?.is_empty()
   assert intent.field(issue_document(fake, 9)?, "state") is "open"
 
+  let bad_priority = todo_text.replace("Next: 2", with: "Next: 3").replace("ABC-1 · P2", with: "ABC-2 · P9")
+  let _ = publish_todo(fake, root, bad_priority)?
+  let rejected = mirror(fake, catalog, true)?
+  assert rejected.failed.len() == 1
+  assert rejected.create.is_empty() and rejected.update.is_empty() and rejected.relabel.is_empty()
+  assert rejected.close.is_empty() and mirror_writes(fake)?.is_empty()
+  assert intent.field(issue_document(fake, 9)?, "state") is "open"
+
   let _ = fixture_git(fp"{root}/tool", ["rm", "TODO.md"])?
   let _ = fixture_git(fp"{root}/tool", ["commit", "-m", "remove backlog"])?
   let _ = publish_head(fake, fp"{root}/tool")?
@@ -1242,6 +1299,7 @@ test todo_sync_fails_closed_on_invalid_backlog_and_retries_rate_limited_writes {
   assert applied.failed.is_empty() and applied.create == ["ABC-1"] and applied.close == ["ABC-2"]
   let writes = mirror_writes(fake)?
   assert writes == [
+    "POST /repos/acme/tool/labels",
     "POST /repos/acme/tool/labels",
     "POST /repos/acme/tool/issues",
     "POST /repos/acme/tool/issues",
@@ -1260,20 +1318,28 @@ test todo_sync_reuses_mixed_case_labels_and_preserves_foreign_prefix_issues { |c
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let fake = client_for(await_port(port_file)?)
   let catalog = todo_checkout(root)?
-  let _ = publish_todo(fake, root, todo_text)?
+  let _ = publish_todo(fake, root, todo_text.replace("P2", with: "P1"))?
   let label: intent.Object = {name: "ToDo", color: "ededed"}
   assert github.send(fake, "POST", "repos/acme/tool/labels", label)?.problem == null
+  let priority: intent.Object = {name: "P1", color: "d93f0b"}
+  assert github.send(fake, "POST", "repos/acme/tool/labels", priority)?.problem == null
   let foreign = mirror_seed(20, "ABCD-1", "OWNER").set("labels", ["ToDo"])
   control(fake, {issues: {"acme/tool#20": foreign}})
   let applied = mirror(fake, catalog, true)?
   assert applied.failed == ["ABCD-1: fleet-todo marker is outside backlog Prefix ABC"]
   assert applied.create == ["ABC-1"] and applied.close.is_empty()
   assert intent.field(issue_document(fake, 20)?, "state") is "open"
-  assert seen(fake)?.marks.get("acme/tool#21")? == ["ToDo"]
-  assert mirror_writes(fake)? == ["POST /repos/acme/tool/labels", "POST /repos/acme/tool/issues"]
+  assert seen(fake)?.marks.get("acme/tool#21")? == ["ToDo", "P1"]
+  let writes = [
+    "POST /repos/acme/tool/labels",
+    "POST /repos/acme/tool/labels",
+    "POST /repos/acme/tool/issues",
+  ]
+  assert mirror_writes(fake)? == writes
   assert todo_issues.resolve(fake, "acme/tool", "ABC-1")? == issue(21)
   let repeated = mirror(fake, catalog, true)?
-  assert repeated.unchanged == ["ABC-1"] and repeated.applied.is_empty()
+  assert repeated.unchanged == ["ABC-1"] and repeated.relabel.is_empty() and repeated.applied.is_empty()
+  assert mirror_writes(fake)? == writes
 }
 
 test todo_sync_all_skips_absent_backlogs_and_repositories_but_fails_on_missing_checkouts { |ctx|
@@ -1349,5 +1415,9 @@ test todo_sync_apply_rejects_concurrent_runs_and_releases_the_lock { |ctx|
   assert first.code == 0 and "applied create ABC-1 #1" in first.stdout
   let second = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--apply"])?
   assert second.code == 0 and "unchanged 1  ABC-1" in second.stdout
-  assert mirror_writes(fake)? == ["POST /repos/acme/tool/labels", "POST /repos/acme/tool/issues"]
+  assert mirror_writes(fake)? == [
+    "POST /repos/acme/tool/labels",
+    "POST /repos/acme/tool/labels",
+    "POST /repos/acme/tool/issues",
+  ]
 }
