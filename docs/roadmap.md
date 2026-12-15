@@ -874,11 +874,12 @@ OS callsites; preserve their data and provider contracts.
 
 [Stuff #370](https://github.com/laputa-systems/stuff/pull/370) removed standalone `jq` from release preflight using the existing `gh`.
 Exact Linux CI, real-`gh` fixture and closed-PATH preflight passed; the full
-musl CI experiment remains separate. Next, replace checksum subprocesses in
-VPN's xtask and shadowdriver with streaming SHA-256
-(no extraction changes); use Rustix in Kache's runtime-directory checks,
-preserving ownership, symlink and mode refusals. Exercise each real entry
-point without the retired helper. Keep `mdevd-rs` behind guest coldplug proof.
+musl CI experiment remains separate. [VPN #14](https://github.com/joshuarli/vpn/pull/14)
+and [shadowdriver #27](https://github.com/joshuarli/shadowdriver/pull/27) now stream
+SHA-256 in-process; native checks passed without checksum utilities and the
+image tag and archive extraction stayed unchanged. Kache's [native musl checks](https://github.com/joshuarli/kache/actions/runs/49457137302)
+passed for its Rustix runtime-directory candidate, including ownership, symlink
+and mode behavior. Keep `mdevd-rs` behind guest coldplug proof.
 
 1. **FND1, qualify the XSH library boundary.** Make the existing packages consumable through a
    versioned source/release contract. Resolve ctrs's borrowed-reader needs without buffering the
