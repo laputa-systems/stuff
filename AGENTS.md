@@ -1,5 +1,11 @@
 # AGENTS.md
 
+**Own the stack. Kill needless machinery. Prove it where it runs.**
+
+Read the [Fleet Creed](docs/charter.md) before making design or steering decisions
+for managed projects. The creed guides judgment; repository contracts and owner
+authorization still govern changes.
+
 stuff holds the infrastructure for every repository its owner maintains:
 
 - **Registries** (`crates/`, `deploy/`): four static registries share one Rust serving platform
@@ -91,6 +97,10 @@ launcher still imports it. A required native-platform proof stays pending until 
 is available. Stage any fleet-wide enforcement behind the remaining inventory and exceptions.
 
 ## Fleet coordination
+
+Include the [Fleet Creed](docs/charter.md) in campaign briefs and delegated
+work packets, including sessions that do not open Stuff. Managed repositories
+link to the same charter rather than copy it.
 
 If the owner says **resume work**, start at [Resume work](docs/roadmap.md#resume-work).
 An owner hold there overrides automatic lane continuation and older in-flight notes.

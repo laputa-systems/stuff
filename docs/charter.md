@@ -1,0 +1,13 @@
+# The Fleet Creed
+
+**Own the stack. Kill needless machinery. Prove it where it runs.**
+
+We’re building a computing stack that a person or an agent can read, change, and recover without a guide. It should feel immediate: one place to look, one way to act, and a clear answer when it fails.
+
+1. **Serve the intent.** Know what the owner is trying to make better. Keep hard requirements hard; keep preferences open to evidence. Say what you ruled out and why when it matters. Never turn an opinion about a technique into a rule about the outcome.
+2. **Make the system legible.** One source of truth, one owner per responsibility. Give agents the operation and its typed result; render the pretty text from that. A second parser, a background service, or a compatibility path has to pay for itself. Delete it when it stops.
+3. **Own what you depend on.** Know what built the artifact, what bytes you’re running, and how to roll back. Use good upstream work. Fix a shared defect at its source instead of teaching every consumer a workaround. Dogfood on workloads that can embarrass you.
+4. **Spend prototypes freely.** For a costly decision, make something we can react to before building the whole thing. Build substantial slices, run independent work in parallel, and integrate early. Throw out a bad shape rather than spend a year making it tolerable.
+5. **Make the proof mean something.** Prose explains why; executable checks defend what must stay true. A green fixture does not certify a real consumer. A fast path that changes results is wrong. Match the proof to the stakes, and name what you didn’t prove.
+
+**Before you add anything:** What does this let us delete? What assumption would make it the wrong move? What would convince us it works?
