@@ -1,22 +1,19 @@
 name: Native musl qualification
 
 on:
-  workflow_dispatch:
-    inputs:
-      architecture:
-        description: Native Linux architecture
-        type: choice
-        default: amd64
-        options:
-          - amd64
-          - arm64
+  push:
+    branches: [qualification/gha1-choice-pair-20261215]
 
 permissions:
   contents: read
 
 jobs:
   qualify:
-    runs-on: ${{ inputs.architecture == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    runs-on: ${{ matrix.architecture == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [amd64, arm64]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,7 +29,7 @@ jobs:
       - name: Check the locked musl payload with a cold owned-tool store
         shell: bash -euo pipefail {0}
         env:
-          NATIVE_ARCH: ${{ inputs.architecture }}
+          NATIVE_ARCH: ${{ matrix.architecture }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           for file in deploy/musl-linux.Dockerfile deploy/musl-linux-image.sh deploy/uv-version deploy/mypypi-repair-versions deploy/provision-mypypi-repair.sh deploy/fetch-npm-tarball.py .github/tools.lock.json; do
