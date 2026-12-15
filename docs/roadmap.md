@@ -847,6 +847,8 @@ review on likely replacements; no build or test per repo just to inventory.
    inventory tooling once examples justify a report-only rule; no
    blanket spawn ban, enforcement expansion or new lint framework.
 
+The [managed Rust source sweep](evidence/rust-utility-callsite-audit.md) checked 117 eligible catalog repos plus Forge, including mixed-language repos missed by the Rust tag. It records the smaller set of credible replacements and four repos with source samples rather than full scans.
+
 First pass (pinned source, not an exhaustive callgraph): Stuff
 `7c3465ce`, XSH `2619f816`, Laputa `0ea0c420`, ctrs `7af09051`.
 [Stuff #369](https://github.com/laputa-systems/stuff/pull/369) removes
