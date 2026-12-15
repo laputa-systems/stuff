@@ -519,7 +519,8 @@ collection use REST alone for comments and labels.
 
 **Record.** One live claim is one comment on the issue or pull request, with the `claimed` label
 on that item. The comment's first line is `<!-- stuff-fleet-claim v2 -->`, followed by a human
-headline and a fenced JSON block:
+headline, a fenced JSON block and a collapsed `Claim protocol` summary. The summary spells out the
+CLI and `gh api` steps for that item, so an agent that finds the comment can act without this page:
 
 ```json
 {"schema": "stuff.fleet.claim.v2",
