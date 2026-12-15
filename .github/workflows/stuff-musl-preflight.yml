@@ -19,6 +19,19 @@ jobs:
           ref: 251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
           path: .work/buildlib-source
           persist-credentials: false
+      - name: Stage the fixture's static jq without installing runner packages
+        run: |
+          set -eu
+          mkdir -p .work/musl-preflight-tools
+          jq=.work/musl-preflight-tools/jq
+          curl --proto '=https' --tlsv1.2 -fsSL https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-linux-amd64 -o "$jq"
+          printf '%s  %s\n' 020468de7539ce70ef1bceaf7cde2e8c4f2ca6c3afb84642aabc5c97d9fc2a0d "$jq" | sha256sum -c
+          readelf -lW "$jq" > "$jq.segments"
+          readelf -dW "$jq" > "$jq.dynamic"
+          if grep -Eq 'INTERP' "$jq.segments" || grep -Eq 'NEEDED' "$jq.dynamic"; then
+            exit 1
+          fi
+          chmod 0755 "$jq"
       - name: Run the existing Linux test commands inside the fleet musl image
         run: |
           test "$(uname -m)" = x86_64
@@ -36,6 +49,9 @@ jobs:
             eval "$selection"
             python3 scripts/owned-tools.py prove cpython git kache --cache "$cache" --buildlib-receipt "$receipt"
             export RUSTC_WRAPPER=kache KACHE_CACHE_DIR="$PWD/.work/linux/qualification-kache"
+            export PATH="$PWD/.work/musl-preflight-tools:$PATH"
+            test "$(command -v jq)" = "$PWD/.work/musl-preflight-tools/jq"
+            jq --version
             uv --version
             cargo clippy --locked --all-targets -- -D warnings
             make test
