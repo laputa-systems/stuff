@@ -104,10 +104,22 @@ def test_real_gh_rejects_invalid_ci_and_ignores_only_optional_runs(tmp_path: Pat
                 (None, 1, "invalid CI run list"),
                 ({}, 1, "invalid CI run list"),
                 (b"{}", 1, "invalid CI run list"),
+                ({"workflow_runs": [SUCCESS]}, 1, "invalid CI run count"),
+                ({"total_count": "1", "workflow_runs": [SUCCESS]}, 1, "invalid CI run count"),
+                ({"total_count": -1, "workflow_runs": []}, 1, "invalid CI run count"),
+                ({"total_count": 1.5, "workflow_runs": [SUCCESS]}, 1, "invalid CI run count"),
+                ({"total_count": 2, "workflow_runs": [SUCCESS]}, 1, "invalid incomplete CI run page"),
+                ({"total_count": 101, "workflow_runs": [SUCCESS] * 100}, 0, "green"),
                 (b"green", 1, "invalid character"),
             ]
             for data, expected, message in cases:
-                payload = data if isinstance(data, bytes) else json.dumps({"workflow_runs": data}).encode()
+                if isinstance(data, bytes):
+                    payload = data
+                else:
+                    body = data if isinstance(data, dict) and "workflow_runs" in data else {
+                        "workflow_runs": data, "total_count": len(data) if isinstance(data, list) else 0,
+                    }
+                    payload = json.dumps(body).encode()
                 result = subprocess.run(
                     ["/bin/sh", str(SCRIPT)], env=env, capture_output=True, text=True, timeout=10, check=False,
                 )
