@@ -53,6 +53,42 @@ jobs:
             test "$(command -v jq)" = "$PWD/.work/musl-preflight-tools/jq"
             jq --version
             uv --version
+            # Compare only a synthetic child group we create, not other processes.
+            # The reference killpg is cleanup and a diagnostic, not a product patch.
+            python3 - << "PY"
+          import os
+          import signal
+          import subprocess
+          import sys
+
+          print("fixture /bin/kill =", os.path.realpath("/bin/kill"), flush=True)
+          with subprocess.Popen(
+              [sys.executable, "-c", "import signal; signal.signal(signal.SIGTERM, signal.SIG_IGN); print(1, flush=True); signal.pause()"],
+              start_new_session=True, stdout=subprocess.PIPE, text=True,
+          ) as child:
+              try:
+                  if child.stdout.readline().strip() != "1" or os.getpgid(child.pid) != child.pid:
+                      raise RuntimeError("fixture did not start an isolated process group")
+                  for name, args in (
+                      ("current group TERM", ["-s", "TERM", "--", f"-{child.pid}"]),
+                      ("current group probe", ["-s", "0", "--", f"-{child.pid}"]),
+                      ("group probe without separator", ["-s", "0", f"-{child.pid}"]),
+                  ):
+                      probe = subprocess.run(["/bin/kill", *args], capture_output=True, text=True, timeout=2)
+                      print(f"{name}: status={probe.returncode}, diagnostic={probe.stderr.strip()!r}", flush=True)
+                  os.killpg(child.pid, 0)
+                  killed = subprocess.run(["/bin/kill", "-s", "KILL", "--", f"-{child.pid}"], capture_output=True, text=True, timeout=2)
+                  print(f"current group KILL: status={killed.returncode}, diagnostic={killed.stderr.strip()!r}", flush=True)
+                  try:
+                      print(f"exact group KILL child status={child.wait(timeout=1)}", flush=True)
+                  except subprocess.TimeoutExpired:
+                      print("exact group KILL left fixture alive", flush=True)
+              finally:
+                  if child.poll() is None:
+                      os.killpg(child.pid, signal.SIGKILL)
+                      child.wait(timeout=2)
+          PY
+            cargo test --locked -p mynpm --lib process::tests::a_descendant_ignoring_term_is_killed -- --exact --nocapture
             cargo clippy --locked --all-targets -- -D warnings
             make test
             cargo test --locked -p myoci --test mirror
