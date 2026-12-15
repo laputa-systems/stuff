@@ -50,8 +50,9 @@ const changes_help = r"""
   Every read writes a pending record. Review its output, then run
   `fleet changes --as NAME --ack AS_OF` with the printed as_of and the same filter to
   advance the cursor. The cursor is stored at
-  ${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json with its scope and
-  repository heads. The pending record is beside it as <claimant>.pending.json. --since is
+  ${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json with its scope,
+  repository heads and claim comment baseline. The pending record is beside it as
+  <claimant>.pending.json. --since is
   refused with --ack, and --ack refuses a pending read whose window starts after the stored
   cursor, even when that cursor's scope differs from the pending read. A cursor whose scope
   differs from the selection is ignored for the read window and the read uses the last 24
@@ -556,6 +557,7 @@ proc changes_ack(name: Str, wanted: changes.Scope, state: Str, ack: Str, machine
     scope: record.scope,
     as_of: record.as_of,
     heads: record.heads,
+    claims: record.claims,
   )
   let written = changes.write_cursor(location, next)
   guard let _ = written else { |problem|
@@ -656,7 +658,7 @@ proc changes_report(
   guard let opened = opened_result else { |problem|
     let failed = changes.write_pending(
       pending_path,
-      changes.Pending(as_of: local_as_of, since: local_since, scope: wanted, complete: false, heads: {}),
+      changes.Pending(as_of: local_as_of, since: local_since, scope: wanted, complete: false, heads: {}, claims: {}),
     )
     let _ = failed
     io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
@@ -679,11 +681,19 @@ proc changes_report(
     io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
     exit 1
   }
-  let result = changes.report(connection, selection, opened.reads, window.since, as_of_epoch, window.heads)
+  let result = changes.report(
+    connection,
+    selection,
+    opened.reads,
+    window.since,
+    as_of_epoch,
+    window.heads,
+    window.claims,
+  )
   guard let found = result else { |problem|
     let failed = changes.write_pending(
       pending_path,
-      changes.Pending(as_of:, since: since_stamp, scope: wanted, complete: false, heads: {}),
+      changes.Pending(as_of:, since: since_stamp, scope: wanted, complete: false, heads: {}, claims: {}),
     )
     let _ = failed
     io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
@@ -695,6 +705,7 @@ proc changes_report(
     scope: wanted,
     complete: found.errors.is_empty(),
     heads: found.heads,
+    claims: found.claims,
   )
   let saved = changes.write_pending(pending_path, pending)
   guard let _ = saved else { |problem|
@@ -807,7 +818,8 @@ const claim_help = """
   release TARGET  Give up your claim
   show TARGET     Report who holds a target
   list [REPO...]  List claims; default: every managed catalog repository
-  gc [REPO...]    Delete dead claims and mark expired ones
+  gc [REPO...]    Delete long-expired claim comments and remove stale labels
+  migrate [REPO...] [--dry-run]  Convert legacy claim refs to v2 claim comments
   name            Print a new claimant name for --as
 
   TARGET is OWNER/REPO#NUMBER or an issue or pull request URL.
@@ -817,11 +829,12 @@ const claim_help = """
   --lease DURATION   such as 90m or 6h (default 6h, maximum 24h)
   --branch NAME      lane branch shown to others
   --summary TEXT     one line shown to others
+  --dry-run          with migrate, print the plan and write nothing
   --json             machine-readable output
 
   Needs GH_TOKEN or GITHUB_TOKEN to write.
   Exit 0: done. Exit 1: local or API failure; retry. Exit 2: usage.
-  Exit 3: held by another live claimant. Exit 4: lost a race.
+  Exit 3: held by another live claimant.
   Exit 5: you hold no claim to renew or release.
   """
 
@@ -913,7 +926,6 @@ pure sentence(outcome: claims.Outcome) -> Str {
     claims.TakenOver => f"took over {target}: {holder}"
     claims.Yours => f"{target} is yours: {holder}"
     claims.Busy => f"{target} is held by {holder}"
-    claims.LostRace => f"lost the race for {target}: {holder}"
     claims.NotHolder => f"you do not hold {target}; acquire it first"
     claims.GaveUp => f"{target} is released"
     claims.Free => f"{target} is not claimed"
@@ -936,7 +948,7 @@ pure outcome_body(outcome: claims.Outcome) -> intent.Object {
 proc warn_mirror(outcome: claims.Outcome) {
   if outcome.mirror_error != null {
     io.write_stderr(
-      f"fleet claim: the ref is authoritative, but the label or comment on {outcome.subject.repository}#{outcome.subject.number} was not updated: {outcome.mirror_error}\n",
+      f"fleet claim: the claim comment is authoritative, but the label or cleanup on {outcome.subject.repository}#{outcome.subject.number} failed: {outcome.mirror_error}\n",
     )
   }
 }
@@ -1032,7 +1044,7 @@ proc run_gc(file: Path, named: List[Str], machine: Bool) {
   let attempt = try {
     let connection = token_client()?
     let listing = claims.list(connection, claim_repositories(file, named)?)?
-    let sweep = claims.gc(connection, listing.tips, clock())?
+    let sweep = claims.gc(connection, listing, clock())?
     var errors = listing.errors
     for failure in sweep.errors {
       errors = errors.set(failure.key, failure.value)
@@ -1062,6 +1074,63 @@ proc run_gc(file: Path, named: List[Str], machine: Bool) {
   } else {
     for outcome in report.outcomes {
       print sentence(outcome)
+    }
+  }
+
+  exit 1 when ! report.errors.is_empty()
+}
+
+proc run_migrate(file: Path, named: List[Str], dry_run: Bool, machine: Bool) {
+  check_names(named, machine)
+  let attempt = try {
+    let connection = token_client()?
+    let plan = claims.plan_migration(connection, claim_repositories(file, named)?)?
+    let result = claims.run_migration(connection, plan, clock(), dry_run)?
+    {result, errors: result.errors}
+  }
+  guard let report = attempt else { |problem|
+    claim_abort(1, problem.message, machine)
+    return
+  }
+
+  for failure in report.errors {
+    io.write_stderr(f"fleet claim: {failure.key}: {failure.value}\n")
+  }
+
+  if machine {
+    let rows = [
+      {
+        target: outcome.subject,
+        sha: outcome.sha,
+        live: outcome.live,
+        claim: outcome.claim,
+        migrated: outcome.migrated,
+        deleted: outcome.deleted,
+        error: outcome.error,
+      }
+      for outcome in report.result.outcomes
+    ]
+    let body: intent.Object = {schema: claims.result_schema, dry_run, outcomes: rows, errors: report.errors}
+    print (codec.encode("json", body)?)
+  } else if report.result.outcomes.is_empty() {
+    print "nothing to migrate"
+  } else {
+    for outcome in report.result.outcomes {
+      let target = f"{outcome.subject.repository}#{outcome.subject.number}"
+      let kind = if outcome.subject.kind == .Pull { "pull" } else { "issue" }
+      if dry_run {
+        if outcome.live {
+          print f"would migrate {target} {kind} ({outcome.claim.claimant} until {outcome.claim.expires_at})"
+        } else {
+          print f"would delete the claim ref for {target} {kind}"
+        }
+      } else if outcome.error != null {
+        print f"kept the claim ref for {target} {kind}: {outcome.error ?? ""}"
+      } else if outcome.migrated and outcome.deleted {
+        print f"migrated {target} {kind} and deleted its claim ref"
+      } else if outcome.deleted {
+        print f"deleted the claim ref for {target} {kind}"
+      }
     }
   }
 
@@ -1236,6 +1305,26 @@ cli main claim gc(
   parameters: {machine: {form: "--json"}},
 } {
   run_gc(catalog, repos, machine)
+}
+
+cli main claim migrate(
+  catalog = catalog_file(),
+  dry_run = false,
+  machine = false,
+  ...repos: List[Str],
+) [fs, net, process, env, time, error, io] with {
+  name: "fleet claim migrate",
+  help: "Convert legacy claim refs to v2 claim comments and delete them; --dry-run prints the plan.",
+  parameters: {
+    dry_run: {
+      form: "--dry-run",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  run_migrate(catalog, repos, dry_run, machine)
 }
 
 cli main claim name(machine = false) [fs, env, error, io] with {

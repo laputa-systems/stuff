@@ -10,6 +10,7 @@ const day = 86400
 const alice = "claude:aaaa:one"
 const bob = "codex:bbbb:two"
 const carol = "devin:cccc:three"
+const marker = "<!-- stuff-fleet-claim v2 -->"
 
 type Seen = {
   refs: Map[Str, Str],
@@ -18,6 +19,8 @@ type Seen = {
   notes: List[intent.Object],
   log: List[Str],
 }
+
+type Ran = {code: Int, stdout: Str, stderr: Str}
 
 pure issue(number: Int) -> claims.Target {
   claims.Target(repository: "acme/tool", number:)
@@ -55,42 +58,105 @@ proc control(connection: github.Client, settings: intent.Object) {
 }
 
 proc seen(connection: github.Client) -> Result[Seen] {
-  github.send(connection, "GET", "_fake/state")?.value.require()
+  let reply = github.send(connection, "GET", "_fake/state")?
+  Ok(reply.value.require()?)
 }
 
-proc recorded(connection: github.Client, key: Str) -> Result[intent.Object] {
+proc note_body(note: intent.Object) -> Str {
+  intent.field(note, "body").require(Str) ?? ""
+}
+
+proc claim_notes(connection: github.Client) -> Result[List[intent.Object]] {
   let state = seen(connection)?
-  state.commits.get(state.refs.get(key)?)
-}
-
-proc stored(connection: github.Client, key: Str) -> Result[claims.Claim] {
-  let message = intent.field(recorded(connection, key)?, "message").require(Str)?
-  codec.decode("json", message)?.require()
+  Ok([note for note in state.notes if note_body(note).starts_with(marker)])
 }
 
 proc only_note(connection: github.Client) -> Result[Str] {
   let notes = seen(connection)?.notes
   assert notes.len() == 1, f"expected one comment, found {notes.len()}"
-  intent.field(notes[0], "body").require()
+  Ok(note_body(notes[0]))
 }
 
-proc competing(claimant: Str, number: Int, at: Int) -> Result[Str] {
+proc stored(connection: github.Client, number: Int, kind: claims.Kind = .Issue) -> Result[claims.Claim] {
+  let state = seen(connection)?
+  var found: claims.Claim? = null
+  for note in state.notes {
+    let body = note_body(note)
+    let on_number = intent.field(note, "number").require(Str)? == f"{number}"
+    if on_number and body.starts_with(marker) {
+      let parsed = claims.read_claim(claims.Subject("acme/tool", kind, number), body)?
+      if let claim = parsed {
+        found = claim
+      }
+    }
+  }
+
+  guard let result = found else {
+    fail f"no claim comment on acme/tool#{number}"
+  }
+
+  Ok(result)
+}
+
+proc note_ids(connection: github.Client, number: Int) -> Result[List[Int]] {
+  let state = seen(connection)?
+  var ids = []
+  for note in state.notes {
+    if intent.field(note, "number").require(Str)? == f"{number}" and note_body(note).starts_with(marker) {
+      ids = [@ids, intent.field(note, "id").require(Int)?]
+    }
+  }
+
+  Ok(ids)
+}
+
+proc legacy_row(
+  repository: Str,
+  kind: claims.Kind,
+  number: Int,
+  sha: Str,
+  claimant: Str,
+  state: claims.State,
+  at: Int,
+  hours: Int,
+) -> Result[intent.Object] {
   let claim = claims.Claim(
-    schema: claims.schema,
-    target: claims.Subject(repository: "acme/tool", kind: .Issue, number:),
-    state: .Held,
+    schema: claims.legacy_schema,
+    target: claims.Subject(repository:, kind:, number:),
+    state:,
     claimant:,
-    branch: null,
-    summary: null,
+    branch: "feat/legacy",
+    summary: "legacy claim",
     acquired_at: claims.stamp(at)?,
     renewed_at: claims.stamp(at)?,
-    expires_at: claims.stamp(at + hour)?,
+    expires_at: claims.stamp(at + hours * hour)?,
   )
-  codec.encode("json", claim)
+  let kind_word = if kind == .Pull { "pull" } else { "issue" }
+  Ok(
+    {
+      repository,
+      ref: f"refs/heads/claims/{kind_word}/{number}",
+      sha,
+      message: codec.encode("json", claim)?,
+    },
+  )
 }
 
 proc acquire(connection: github.Client, number: Int, claimant: Str, at: Int) -> Result[claims.Outcome] {
   claims.acquire(connection, issue(number), claimant, claims.default_lease, no_lane(), at)
+}
+
+proc cli_run(entry: Path, port: Str, root: Path, xsh_bin: Path, args: List[Str]) -> Result[Ran] {
+  let overlay = {
+    GITHUB_API_URL: f"http://127.0.0.1:{port}",
+    GH_TOKEN: "test-token",
+    XDG_STATE_HOME: f"{root}/state",
+    CLAUDE_CODE_SESSION_ID: "session-the-subagents-share",
+  }
+  env (overlay) {
+    let ran = run.capture --text --timeout=60s ${xsh_bin} $entry @args
+    {code: ran.status.exit_code()?, stdout: ran.stdout, stderr: ran.stderr}
+  }?
 }
 
 test targets_leases_and_claimants_are_checked_at_the_edge [time, error] {
@@ -144,7 +210,7 @@ test a_new_claimant_is_unique_and_keeps_only_a_random_host_id { |ctx|
   }?
 }
 
-test acquiring_a_free_target_records_and_mirrors_the_claim { |ctx|
+test acquiring_a_free_target_records_its_comment_and_label { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -160,22 +226,24 @@ test acquiring_a_free_target_records_and_mirrors_the_claim { |ctx|
   assert outcome.status == 0 and outcome.result == .Acquired
   assert outcome.mirror_error == null
 
-  let commit = recorded(fake, "acme/tool heads/claims/issue/7")?
-  assert intent.field(commit, "tree") == "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
-  assert intent.field(commit, "parents").require(List[Str])?.is_empty()
-  assert intent.field(intent.object_at(commit, "author")?, "email") == "claims@fleet.invalid"
-  let claim = stored(fake, "acme/tool heads/claims/issue/7")?
+  let claim = stored(fake, 7)?
   assert claim.claimant == alice and claim.state == .Held
+  assert claim.target.kind == .Issue and claim.target.number == 7
   assert claim.acquired_at == claims.stamp(now)?
   assert claim.expires_at == claims.stamp(now + claims.default_lease)?
+  assert claim.branch == "feat/x" and claim.summary == "fix `it`, thanks @someone"
 
   assert seen(fake)?.marks.get("acme/tool#7")? == ["claimed"]
   let body = only_note(fake)?
-  assert body.starts_with("<!-- stuff-fleet-claim v1 -->\n")
+  assert body.starts_with("<!-- stuff-fleet-claim v2 -->\n")
   let command = "`fleet claim acquire acme/tool#7 --as NAME`"
-  for part in [alice, claim.expires_at, "`feat/x`", "`fix 'it', thanks @someone`", command] {
+  for part in [alice, claim.expires_at, "`feat/x`", "`fix 'it', thanks @someone`", command, "```json"] {
     assert part in body, part
   }
+
+  assert "\"schema\":\"stuff.fleet.claim.v2\"" in body
+  assert "\"target\"" not in body
+  assert note_ids(fake, 7)? == [1]
 
   let other = claims.show(fake, issue(7), bob, now)?
   assert other.status == 3 and other.result == .Busy
@@ -183,11 +251,12 @@ test acquiring_a_free_target_records_and_mirrors_the_claim { |ctx|
   assert claims.show(fake, issue(8), bob, now)?.result == .Free
 
   let _ = acquire(fake, 501, bob, now)?
-  assert stored(fake, "acme/tool heads/claims/pull/501")?.target.kind == .Pull
+  assert stored(fake, 501, .Pull)?.target.kind == .Pull
+  assert note_ids(fake, 501)? == [2]
   assert acquire(fake, 901, bob, now) is Err(_)
 }
 
-test only_the_holder_can_change_a_live_claim { |ctx|
+test only_the_holder_can_change_a_live_claim_and_renew_is_silent { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -197,35 +266,59 @@ test only_the_holder_can_change_a_live_claim { |ctx|
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let fake = client_for(await_port(port_file)?)
-  let key = "acme/tool heads/claims/issue/7"
+  let key = "acme/tool#7"
 
   let lane = claims.Lane(branch: "feat/x", summary: null)
   let _ = claims.acquire(fake, issue(7), alice, claims.default_lease, lane, now)?
-  let first = seen(fake)?.refs.get(key)?
+  let first = note_ids(fake, 7)?
 
   let contended = acquire(fake, 7, bob, now + 60)?
   assert contended.status == 3 and contended.result == .Busy
   let held = contended.claim.require(claims.Claim)?
   assert held.claimant == alice
-  assert claims.renew(fake, issue(7), bob, hour, no_lane(), now + 60)?.status == 3
-  assert claims.release(fake, issue(7), bob, now + 60)?.status == 3
-  assert seen(fake)?.refs.get(key)? == first
+  assert claims.renew(fake, issue(7), bob, hour, no_lane(), now + 60)?.status == 5
+  assert claims.release(fake, issue(7), bob, now + 60)?.status == 5
+  assert note_ids(fake, 7)? == first
 
+  let before = seen(fake)?.log
   let renewed = claims.renew(fake, issue(7), alice, hour, no_lane(), now + 60)?
   assert renewed.status == 0 and renewed.result == .Renewed
-  let claim = stored(fake, key)?
+  let claim = stored(fake, 7)?
   assert claim.acquired_at == claims.stamp(now)?
   assert claim.expires_at == claims.stamp(now + 60 + hour)?
   assert claim.branch == "feat/x"
-  assert intent.field(recorded(fake, key)?, "parents").require(List[Str])? == [first]
   assert claim.expires_at in only_note(fake)?
+  assert note_ids(fake, 7)? == first
+  let after = seen(fake)?.log
+  let recent = after[before.len()..]
+  assert [line for line in recent if line.starts_with("POST ") and line.ends_with("/comments")].is_empty()
+  assert [line for line in recent if "/labels" in line and ! line.starts_with("GET ")].is_empty()
+  assert ! [line for line in recent if line.starts_with("PATCH /repos/acme/tool/issues/comments/")].is_empty()
 
-  let again = claims.acquire(fake, issue(7), alice, 2 * hour, no_lane(), now + 120)?
+  let removed = github.send(fake, "DELETE", "repos/acme/tool/issues/7/labels/claimed")?
+  assert removed.problem == null
+  let resummarized = claims.renew(
+    fake,
+    issue(7),
+    alice,
+    hour,
+    claims.Lane(branch: "feat/y", summary: "updated"),
+    now + 120,
+  )?
+  assert resummarized.result == .Renewed
+  let edited = stored(fake, 7)?
+  assert edited.branch == "feat/y" and edited.summary == "updated"
+  assert seen(fake)?.marks.get(key)? == ["claimed"]
+
+  let again = claims.acquire(fake, issue(7), alice, 2 * hour, no_lane(), now + 180)?
   assert again.result == .Renewed
-  assert stored(fake, key)?.acquired_at == claims.stamp(now)?
+  let own = stored(fake, 7)?
+  assert own.acquired_at == claims.stamp(now)?
+  assert own.branch == "feat/y"
+  assert note_ids(fake, 7)? == first
 }
 
-test release_frees_the_target_and_clears_the_label { |ctx|
+test release_deletes_the_comment_and_clears_the_label { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -235,16 +328,16 @@ test release_frees_the_target_and_clears_the_label { |ctx|
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let fake = client_for(await_port(port_file)?)
-  let key = "acme/tool heads/claims/issue/7"
 
   let _ = acquire(fake, 7, alice, now)?
   let released = claims.release(fake, issue(7), alice, now + 60)?
   assert released.status == 0 and released.result == .GaveUp
-  assert stored(fake, key)?.state == .Released
+  assert released.claim.require(claims.Claim)?.state == .Released
+  assert note_ids(fake, 7)?.is_empty()
   assert seen(fake)?.marks.get("acme/tool#7")?.is_empty()
-  assert "**Released**" in only_note(fake)?
+  assert claims.show(fake, issue(7), alice, now + 60)?.result == .Free
 
-  assert claims.release(fake, issue(7), alice, now + 70)?.status == 0
+  assert claims.release(fake, issue(7), alice, now + 70)?.status == 5
   let after = claims.renew(fake, issue(7), alice, hour, no_lane(), now + 80)?
   assert after.status == 5 and after.result == .NotHolder
   assert claims.release(fake, issue(7), bob, now + 80)?.status == 5
@@ -275,16 +368,37 @@ test an_expired_claim_can_be_taken_over_only_after_the_grace { |ctx|
   assert claims.show(fake, issue(7), bob, dead)?.result == .Expired
   let taken = acquire(fake, 7, bob, dead)?
   assert taken.status == 0 and taken.result == .TakenOver
-  assert stored(fake, "acme/tool heads/claims/issue/7")?.claimant == bob
-  assert claims.renew(fake, issue(7), alice, hour, no_lane(), dead + 1)?.status == 3
-  assert claims.release(fake, issue(7), alice, dead + 1)?.status == 3
+  assert stored(fake, 7)?.claimant == bob
+  assert note_ids(fake, 7)?.len() == 1
+  assert claims.renew(fake, issue(7), alice, hour, no_lane(), dead + 1)?.status == 5
+
+  let _ = acquire(fake, 9, alice, now)?
+  assert claims.renew(fake, issue(9), alice, hour, no_lane(), expiry + claims.renew_grace - 1)?.status == 0
+  let _ = acquire(fake, 10, alice, now)?
+  let late = claims.renew(fake, issue(10), alice, hour, no_lane(), expiry + claims.renew_grace)?
+  assert late.status == 5 and late.result == .NotHolder
+  assert acquire(fake, 10, bob, expiry + claims.renew_grace)?.status == 3
+  assert claims.release(fake, issue(7), alice, dead + 1)?.status == 5
 
   let _ = acquire(fake, 8, alice, now)?
-  let late = claims.renew(fake, issue(8), alice, hour, no_lane(), dead + 1)?
-  assert late.status == 0 and late.result == .Renewed
+  let before = seen(fake)?.log.len()
+  control(fake, {barrier: 2})
+  let raced = [alice, bob] |> par-map(jobs: 2) { |claimant|
+    if claimant == alice {
+      claims.renew(fake, issue(8), alice, hour, no_lane(), dead + 1)?
+    } else {
+      acquire(fake, 8, bob, dead + 1)?
+    }
+  }
+  assert raced[0].status == 5 and raced[0].result == .NotHolder
+  assert raced[1].status == 0 and raced[1].result == .TakenOver
+  assert stored(fake, 8)?.claimant == bob
+  assert note_ids(fake, 8)?.len() == 1
+  let recent = seen(fake)?.log[before..]
+  assert [line for line in recent if line.starts_with("PATCH ")].is_empty()
 }
 
-test a_renamed_repository_keeps_its_claims { |ctx|
+test two_acquirers_race_and_the_lowest_comment_id_wins { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -293,69 +407,77 @@ test a_renamed_repository_keeps_its_claims { |ctx|
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
-  let fake = client_for(await_port(port_file)?)
-
-  # A claim written while the repository still had its old name.
-  let claim = claims.Claim(
-    schema: claims.schema,
-    target: claims.Subject("acme/old-name", .Issue, 7),
-    state: .Held,
-    claimant: alice,
-    branch: null,
-    summary: null,
-    acquired_at: claims.stamp(now)?,
-    renewed_at: claims.stamp(now)?,
-    expires_at: claims.stamp(now + hour)?,
-  )
-  let body: intent.Object = {message: codec.encode("json", claim)?, tree: "t", parents: [], author: {name: "x"}}
-  let written = github.send(fake, "POST", "repos/acme/tool/git/commits", body)?
-  let sha: Str = intent.field(written.value.require()?, "sha").require()?
-  let reference: intent.Object = {ref: "refs/heads/claims/issue/7", sha}
-  assert github.send(fake, "POST", "repos/acme/tool/git/refs", reference)?.problem == null
-
-  assert acquire(fake, 7, bob, now + 60)?.status == 3
-  let renewed = claims.renew(fake, issue(7), alice, hour, no_lane(), now + 60)?
-  assert renewed.status == 0 and renewed.mirror_error == null
-  assert stored(fake, "acme/tool heads/claims/issue/7")?.target.repository == "acme/tool"
-}
-
-test a_writer_that_lost_the_race_changes_nothing { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  control(fake, {barrier: 2})
+  let racers = [alice, bob] |> par-map(jobs: 2) { |claimant|
+    let ran = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", "acme/tool#7", "--as", claimant, "--json"])?
+    {claimant, ran}
+  }
+  let codes = [racer.ran.code for racer in racers] |> sort |> collect()
+  assert codes == [0, 3], codec.encode("json", racers)?
+  let winner = [racer.claimant for racer in racers if racer.ran.code == 0][0]
+  let loser = [racer.claimant for racer in racers if racer.ran.code == 3][0]
+  for racer in racers {
+    let body = codec.decode("json", racer.ran.stdout)?.require(intent.Object)?
+    assert intent.field(intent.object_at(body, "claim")?, "claimant") == winner
   }
 
-  let root = test.temp_dir(ctx, name: "claims")?
-  let port_file = fp"{root}/port"
-  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
-  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
-  let fake = client_for(await_port(port_file)?)
+  assert stored(fake, 7)?.claimant == winner
+  assert note_ids(fake, 7)? == [1]
+  let notes = claim_notes(fake)?
+  assert notes.len() == 1, f"expected one claim comment, found {notes.len()}"
+  assert winner in note_body(notes[0])
+  assert seen(fake)?.marks.get("acme/tool#7")? == ["claimed"]
+  let log = seen(fake)?.log
+  assert [line for line in log if line.starts_with("POST /repos/acme/tool/issues/7/comments")].len() == 2
+  assert [line for line in log if line.starts_with("DELETE /repos/acme/tool/issues/comments/")].len() == 1
 
-  control(fake, {competitor: competing(carol, 1, now)?})
-  let created = acquire(fake, 1, alice, now)?
-  assert created.status == 4 and created.result == .LostRace
-  assert created.claim.require(claims.Claim)?.claimant == carol
-  assert stored(fake, "acme/tool heads/claims/issue/1")?.claimant == carol
-  assert seen(fake)?.notes.is_empty()
+  let held = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", "acme/tool#7", "--as", loser])?
+  assert held.code == 3
+  assert winner in held.stdout
+  let denied = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "release", "acme/tool#7", "--as", loser])?
+  assert denied.code == 5
+  for command in ["acquire", "renew", "release"] {
+    let unnamed = cli_run(entry, port, root, ctx.xsh_bin, ["claim", command, "acme/tool#7"])?
+    assert unnamed.code == 2 and "--as" in unnamed.stderr, command
+  }
 
-  let _ = acquire(fake, 2, alice, now)?
-  let notes = only_note(fake)?
-  control(fake, {competitor: competing(carol, 2, now + 100)?})
-  let renewal = claims.renew(fake, issue(2), alice, hour, no_lane(), now + 100)?
-  assert renewal.status == 4
-  assert stored(fake, "acme/tool heads/claims/issue/2")?.claimant == carol
-  assert only_note(fake)? == notes
-
-  control(fake, {competitor: competing(carol, 2, now + 2 * day)?})
-  let takeover = acquire(fake, 2, bob, now + 2 * day)?
-  assert takeover.status == 4 and takeover.claim.require(claims.Claim)?.claimant == carol
-
-  let _ = acquire(fake, 3, alice, now)?
-  control(fake, {competitor: competing(carol, 3, now + 100)?})
-  assert claims.release(fake, issue(3), alice, now + 100)?.status == 4
-  assert stored(fake, "acme/tool heads/claims/issue/3")?.state == .Held
+  let watched = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "show", "acme/tool#7"])?
+  assert watched.code == 3
+  let fresh = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "name"])?
+  assert fresh.code == 0
+  assert claims.claimant_name(fresh.stdout.trim())? == fresh.stdout.trim()
+  let renewed = cli_run(
+    entry,
+    port,
+    root,
+    ctx.xsh_bin,
+    ["claim", "renew", "acme/tool#7", "--as", winner, "--lease", "1h"],
+  )?
+  assert renewed.code == 0 and renewed.stdout.starts_with("renewed acme/tool#7: "), renewed.stderr
+  let released = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "release", "acme/tool#7", "--as", winner])?
+  assert released.code == 0 and released.stdout.trim() == "acme/tool#7 is released"
+  let shown = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "show", "acme/tool#7"])?
+  assert shown.code == 0 and shown.stdout.trim() == "acme/tool#7 is not claimed"
+  let gone = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "renew", "acme/tool#7", "--as", loser])?
+  assert gone.code == 5
+  let listed = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "list", "acme/tool"])?
+  assert listed.code == 0 and listed.stdout.trim() == "no claims"
+  let usage = cli_run(
+    entry,
+    port,
+    root,
+    ctx.xsh_bin,
+    ["claim", "acquire", "acme/tool#7", "--as", winner, "--lease", "25h"],
+  )?
+  assert usage.code == 2
+  let misnamed = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "list", "not-a-repository"])?
+  assert misnamed.code == 2
 }
 
-test a_failed_mirror_or_an_unreadable_claim_never_frees_a_target { |ctx|
+test a_failed_label_write_keeps_the_claim_and_malformed_comments_are_ignored { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -370,21 +492,169 @@ test a_failed_mirror_or_an_unreadable_claim_never_frees_a_target { |ctx|
   let outcome = acquire(fake, 7, alice, now)?
   assert outcome.status == 0 and outcome.mirror_error != null
   assert claims.show(fake, issue(7), bob, now)?.status == 3
+  assert stored(fake, 7)?.claimant == alice
 
-  let foreign: intent.Object = {message: "not a claim", tree: "t", parents: [], author: {name: "x"}}
-  let commit = github.send(fake, "POST", "repos/acme/tool/git/commits", foreign)?
-  let sha: Str = intent.field(commit.value.require()?, "sha").require()?
-  let reference: intent.Object = {ref: "refs/heads/claims/issue/9", sha}
-  assert github.send(fake, "POST", "repos/acme/tool/git/refs", reference)?.problem == null
-  assert acquire(fake, 9, bob, now + 2 * day) is Err(_)
-  assert seen(fake)?.refs.get("acme/tool heads/claims/issue/9")? == sha
-
+  control(fake, {broken: null})
+  let body: intent.Object = {body: "<!-- stuff-fleet-claim v2 -->\n**Claimed** but no JSON\n"}
+  let _ = github.send(fake, "POST", "repos/acme/tool/issues/9/comments", body)?
+  assert claims.show(fake, issue(9), bob, now)?.result == .Free
+  assert acquire(fake, 9, bob, now)?.status == 0
+  assert note_ids(fake, 9)?.len() == 2
+  assert claims.renew(fake, issue(9), bob, hour, no_lane(), now + 60)?.status == 0
+  let repair: intent.Object = {labels: ["claimed"]}
+  let _ = github.send(fake, "POST", "repos/acme/tool/issues/7/labels", repair)?
   let listing = claims.list(fake, ["acme/tool"])?
-  assert [tip.claim.target.number for tip in listing.tips] == [7]
-  assert listing.errors.keys() == ["acme/tool#9"]
+  assert [tip.claim.target.number for tip in listing.tips] == [7, 9]
+  assert listing.errors.is_empty()
+  assert claims.release(fake, issue(9), bob, now + 90)?.status == 0
+  assert note_ids(fake, 9)?.len() == 1
+  assert claims.show(fake, issue(9), bob, now + 90)?.result == .Free
 }
 
-test gc_deletes_dead_claims_and_marks_expired_ones { |ctx|
+proc claim_body(number: Int, claimant: Str, start: Int, expires: Int) -> Result[Str] {
+  let at = claims.stamp(start)?
+  claims.comment_body(
+    claims.Claim(
+      schema: claims.schema,
+      target: claims.Subject("acme/tool", .Issue, number),
+      state: .Held,
+      claimant:,
+      branch: null,
+      summary: null,
+      acquired_at: at,
+      renewed_at: at,
+      expires_at: claims.stamp(expires)?,
+    ),
+  )
+}
+
+test untrusted_claims_are_ignored_and_trusted_expiry_is_bounded { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+
+  let body = claim_body(7, alice, now, now + 100 * day)?
+  let outsider: intent.Object = {body, author_association: "NONE", login: "stranger"}
+  assert github.send(fake, "POST", "repos/acme/tool/issues/7/comments", outsider)?.status == 201
+  assert acquire(fake, 7, bob, now)?.status == 0
+  assert claims.show(fake, issue(7), bob, now)?.result == .Yours
+
+  let mine: intent.Object = {body, author_association: "NONE", login: "Fleet-Bot"}
+  assert github.send(fake, "POST", "repos/acme/tool/issues/8/comments", mine)?.status == 201
+  let held = claims.show(fake, issue(8), alice, now)?
+  assert held.result == .Yours
+  assert held.claim.require(claims.Claim)?.expires_at == claims.stamp(now + day)?
+  assert acquire(fake, 8, bob, now + day + claims.takeover_grace)?.result == .TakenOver
+}
+
+test posted_claims_survive_delayed_visibility_or_are_cleaned_up { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+
+  control(fake, {hide_reads: 1})
+  assert acquire(fake, 7, alice, now)?.status == 0
+  assert note_ids(fake, 7)? == [1]
+  let route = "GET /repos/acme/tool/issues/7/comments?per_page=100"
+  assert [line for line in seen(fake)?.log if line == route].len() == 4
+
+  control(fake, {hide_reads: 99})
+  let missing = acquire(fake, 8, bob, now)
+  if let Err(problem) = missing {
+    assert "claim comment 2 was not readable" in problem.message
+  } else {
+    fail "expected an unreadable posted comment"
+  }
+
+  assert note_ids(fake, 8)?.is_empty()
+}
+
+test a_losing_acquire_retries_cleanup_and_reports_the_stuck_comment { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+
+  control(fake, {barrier: 2, broken: "issues/comments/2"})
+  let results = [alice, bob] |> par-map(jobs: 2) { |name|
+    acquire(fake, 7, name, now)
+  }
+  assert [item for item in results if item is Ok(_)].len() == 1
+  assert [item for item in results if item is Err(_)].len() == 1
+  for item in results {
+    if let Err(problem) = item {
+      assert "could not delete claim comment 2" in problem.message
+    }
+  }
+
+  let log = seen(fake)?.log
+  assert [line for line in log if line == "DELETE /repos/acme/tool/issues/comments/2"].len() == 3
+  assert note_ids(fake, 7)? == [1, 2]
+}
+
+test gc_preserves_the_label_when_a_takeover_posts_during_cleanup { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+
+  assert acquire(fake, 7, alice, now - 3 * day)?.status == 0
+  let listing = claims.list(fake, ["acme/tool"])?
+  control(fake, {post_on_delete: claim_body(7, bob, now, now + hour)?})
+  let swept = claims.gc(fake, listing, now)?
+  assert swept.errors.is_empty()
+  assert swept.outcomes.len() == 1 and swept.outcomes[0].result == .Collected
+  assert stored(fake, 7)?.claimant == bob
+  assert seen(fake)?.marks.get("acme/tool#7")? == ["claimed"]
+}
+
+test list_batches_repositories_by_owner_and_retries_search_limits { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+
+  assert acquire(fake, 7, alice, now)?.status == 0
+  assert claims.acquire(fake, claims.Target("other/tool", 8), bob, hour, no_lane(), now)?.status == 0
+  let repositories = ["acme/tool", "other/tool", @[f"acme/empty-{index}" for index in range(45)]]
+  control(fake, {search_limits: [403, 429]})
+  let first = claims.list(fake, repositories)?
+  assert first.errors.is_empty()
+  assert [tip.claim.target.repository for tip in first.tips] == ["acme/tool", "other/tool"]
+  let searches = [line for line in seen(fake)?.log if line.starts_with("GET /search/issues?")]
+  assert searches.len() == 4
+  assert [line for line in searches if "user:acme+label:claimed" in line].len() >= 1
+  assert [line for line in searches if "user:other+label:claimed" in line].len() >= 1
+}
+
+test gc_deletes_long_expired_comments_and_clears_labels { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -396,43 +666,35 @@ test gc_deletes_dead_claims_and_marks_expired_ones { |ctx|
   let fake = client_for(await_port(port_file)?)
 
   let _ = acquire(fake, 1, alice, now)?
-  let _ = claims.release(fake, issue(1), alice, now)?
-  let _ = acquire(fake, 2, alice, now)?
-  let _ = acquire(fake, 3, alice, now - 7 * hour)?
-  let _ = acquire(fake, 4, alice, now - 3 * day)?
+  let _ = acquire(fake, 2, alice, now - 7 * hour)?
+  let _ = acquire(fake, 3, alice, now - 3 * day)?
 
+  let orphan: intent.Object = {labels: ["claimed"]}
+  assert github.send(fake, "POST", "repos/acme/tool/issues/4/labels", orphan)?.problem == null
   let listing = claims.list(fake, ["acme/tool", "acme/empty"])?
   assert listing.errors.is_empty()
-  assert listing.tips.len() == 4
-  let outcomes = claims.gc(fake, listing.tips, now)?.outcomes
-  let summary = [f"{outcome.subject.number} {outcome.result}" for outcome in outcomes] |> sort |> collect()
-  assert summary == ["1 collected", "3 expired", "4 collected"]
+  assert listing.tips.len() == 3
+  let sweep = claims.gc(fake, listing, now)?
+  assert sweep.errors.is_empty()
+  let summary = [f"{outcome.subject.number} {outcome.result}" for outcome in sweep.outcomes] |> sort |> collect()
+  assert summary == ["2 expired", "3 collected"], codec.encode("json", summary)?
 
   let state = seen(fake)?
-  assert state.refs.keys() == ["acme/tool heads/claims/issue/2", "acme/tool heads/claims/issue/3"]
-  assert state.marks.get("acme/tool#2")? == ["claimed"]
-  for number in [1, 3, 4] {
-    assert state.marks.get(f"acme/tool#{number}")?.is_empty(), f"label left on {number}"
-  }
+  assert note_ids(fake, 1)? == [1]
+  assert note_ids(fake, 2)? == [2]
+  assert note_ids(fake, 3)?.is_empty()
+  assert state.marks.get("acme/tool#1")? == ["claimed"]
+  assert state.marks.get("acme/tool#4")?.is_empty()
+  assert state.marks.get("acme/tool#2")?.is_empty()
+  assert state.marks.get("acme/tool#3")?.is_empty()
+  assert "**Claimed**" in note_body(state.notes[0])
 
-  let bodies = {
-    [intent.field(note, "number").require(Str)?]: intent.field(note, "body").require(Str)?
-    for note in state.notes
-  }
-  assert "**Released**" in bodies.get("1")?
-  assert "**Claimed**" in bodies.get("2")?
-  assert "**Claim expired.**" in bodies.get("3")?
-  assert "**Claim expired.**" in bodies.get("4")?
-
-  let edits = [line for line in state.log if line.starts_with("PATCH /repos/acme/tool/issues/comments/")]
-  let _ = claims.gc(fake, claims.list(fake, ["acme/tool"])?.tips, now)?
-  let later = seen(fake)?.log
-  assert [line for line in later if line.starts_with("PATCH /repos/acme/tool/issues/comments/")] == edits
-
-  assert acquire(fake, 1, bob, now)?.result == .Acquired
+  let next = acquire(fake, 3, bob, now)?
+  assert next.result == .Acquired
+  assert stored(fake, 3)?.claimant == bob
 }
 
-test gc_keeps_a_ref_whose_mirror_or_delete_failed_and_finishes_the_others { |ctx|
+test gc_reports_failures_and_finishes_the_others { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -443,26 +705,28 @@ test gc_keeps_a_ref_whose_mirror_or_delete_failed_and_finishes_the_others { |ctx
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let fake = client_for(await_port(port_file)?)
 
-  for number in [1, 2] {
-    let _ = acquire(fake, number, alice, now)?
-    let _ = claims.release(fake, issue(number), alice, now)?
-  }
+  let _ = acquire(fake, 1, alice, now - 3 * day)?
+  let _ = acquire(fake, 2, alice, now - 3 * day)?
 
-  let listing = claims.list(fake, ["acme/tool"])?
-  control(fake, {broken: "issues/1/labels"})
-  let sweep = claims.gc(fake, listing.tips, now)?
+  control(fake, {broken: "issues/comments/1"})
+  let sweep = claims.gc(fake, claims.list(fake, ["acme/tool"])?, now)?
   assert [outcome.subject.number for outcome in sweep.outcomes] == [2]
   assert sweep.errors.keys() == ["acme/tool#1"]
-  assert seen(fake)?.refs.keys() == ["acme/tool heads/claims/issue/1"]
+  assert note_ids(fake, 1)?.len() == 1
+  assert note_ids(fake, 2)?.is_empty()
+  assert seen(fake)?.marks.get("acme/tool#1")? == ["claimed"]
+  assert seen(fake)?.marks.get("acme/tool#2")?.is_empty()
 
-  # Without GraphQL there is no conditional delete, so the ref stays.
-  control(fake, {broken: "graphql"})
-  let refused = claims.gc(fake, claims.list(fake, ["acme/tool"])?.tips, now)?
-  assert refused.outcomes.is_empty() and refused.errors.keys() == ["acme/tool#1"]
-  assert seen(fake)?.refs.keys() == ["acme/tool heads/claims/issue/1"]
+  control(fake, {broken: null})
+  let _ = acquire(fake, 3, alice, now - 3 * day)?
+  control(fake, {broken: "issues/3/labels"})
+  let second = claims.gc(fake, claims.list(fake, ["acme/tool"])?, now)?
+  assert second.errors.keys() == ["acme/tool#3"]
+  assert note_ids(fake, 3)?.is_empty()
+  assert seen(fake)?.marks.get("acme/tool#3")? == ["claimed"]
 }
 
-test list_and_gc_read_every_page_of_claims { |ctx|
+test list_and_gc_read_every_page_of_claims_and_comments { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -474,43 +738,48 @@ test list_and_gc_read_every_page_of_claims { |ctx|
   let fake = client_for(await_port(port_file)?)
 
   for number in [1, 2, 3, 4, 5] {
-    let _ = acquire(fake, number, alice, now)?
-    let _ = claims.release(fake, issue(number), alice, now)?
+    let _ = acquire(fake, number, alice, now - 3 * day)?
   }
 
   control(fake, {page: 2})
-  let listing = claims.list(fake, ["acme/tool", "acme/empty"])?
-  assert listing.errors.is_empty()
-  assert [tip.claim.target.number for tip in listing.tips] == [1, 2, 3, 4, 5]
-  assert [line for line in seen(fake)?.log if "matching-refs" in line and "page=3" in line].len() == 1
-  assert claims.gc(fake, listing.tips, now)?.outcomes.len() == 5
-  assert seen(fake)?.refs.is_empty()
-}
+  let first = claims.list(fake, ["acme/tool", "acme/empty"])?
+  assert first.errors.is_empty()
+  assert [tip.claim.target.number for tip in first.tips] == [1, 2, 3, 4, 5]
+  let log = seen(fake)?.log
+  assert ! [line for line in log if "/search/issues" in line and "page=3" in line].is_empty()
 
-test gc_keeps_a_claim_taken_over_while_it_ran { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
+  for _ in range(2) {
+    let extra = claims.Claim(
+      schema: claims.schema,
+      target: claims.Subject("acme/tool", .Issue, 1),
+      state: .Held,
+      claimant: carol,
+      branch: null,
+      summary: null,
+      acquired_at: claims.stamp(now - 3 * day)?,
+      renewed_at: claims.stamp(now - 3 * day)?,
+      expires_at: claims.stamp(now - 3 * day + hour)?,
+    )
+    let extra_body: intent.Object = {body: claims.comment_body(extra)?}
+    let _ = github.send(fake, "POST", "repos/acme/tool/issues/1/comments", extra_body)?
   }
 
-  let root = test.temp_dir(ctx, name: "claims")?
-  let port_file = fp"{root}/port"
-  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
-  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
-  let fake = client_for(await_port(port_file)?)
-
-  let _ = acquire(fake, 1, alice, now)?
-  let _ = claims.release(fake, issue(1), alice, now)?
-  let listing = claims.list(fake, ["acme/tool"])?
-  control(fake, {competitor: competing(carol, 1, now)?})
-  let outcomes = claims.gc(fake, listing.tips, now)?.outcomes
-  let lost: List[claims.Verdict] = [.LostRace]
-  assert [outcome.result for outcome in outcomes] == lost
-  assert stored(fake, "acme/tool heads/claims/issue/1")?.claimant == carol
-  # gc asked to delete, and the compare-and-swap refused.
-  assert "POST /graphql" in seen(fake)?.log
+  let second = claims.list(fake, ["acme/tool"])?
+  assert second.tips.len() == 7
+  assert [tip.claim.target.number for tip in second.tips] == [1, 1, 1, 2, 3, 4, 5]
+  let later = seen(fake)?.log
+  assert ! [line for line in later if "/issues/1/comments" in line and "page=2" in line].is_empty()
+  let swept = claims.gc(fake, second, now)?
+  assert swept.errors.is_empty()
+  assert swept.outcomes.len() == 7
+  assert claim_notes(fake)?.is_empty()
+  assert seen(fake)?.refs.is_empty()
+  for number in [1, 2, 3, 4, 5] {
+    assert seen(fake)?.marks.get(f"acme/tool#{number}")?.is_empty()
+  }
 }
 
-test two_concurrent_cli_acquires_have_exactly_one_winner { |ctx|
+test migrate_dry_run_prints_only_the_plan { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -522,61 +791,125 @@ test two_concurrent_cli_acquires_have_exactly_one_winner { |ctx|
   let port = await_port(port_file)?
   let fake = client_for(port)
   let entry = fp"{ctx.file.parent()}/cli.xsh"
-  let overlay = {
-    GITHUB_API_URL: f"http://127.0.0.1:{port}",
-    GH_TOKEN: "test-token",
-    XDG_STATE_HOME: f"{root}/state",
-    CLAUDE_CODE_SESSION_ID: "session-the-subagents-share",
-    FLEET_CLAIMANT: alice,
+  let clock_now = time.now() / 1000
+  let legacy = [
+    legacy_row("acme/tool", .Issue, 7, "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1", alice, .Held, clock_now - 600, 6)?,
+    legacy_row("acme/tool", .Pull, 501, "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2", bob, .Held, clock_now - 3 * day, 6)?,
+    legacy_row("acme/tool", .Issue, 8, "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3", carol, .Released, clock_now - 600, 6)?,
+  ]
+  control(fake, {legacy})
+  let ran = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "migrate", "acme/tool", "--dry-run"])?
+  assert ran.code == 0, ran.stderr
+  assert "would migrate acme/tool#7 issue" in ran.stdout
+  assert alice in ran.stdout
+  assert "would delete the claim ref for acme/tool#501 pull" in ran.stdout
+  assert "would delete the claim ref for acme/tool#8 issue" in ran.stdout
+  let state = seen(fake)?
+  assert state.refs.len() == 3
+  assert state.notes.is_empty()
+  assert state.marks.is_empty()
+}
+
+test migrate_writes_v2_comments_and_deletes_refs_with_cas { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
   }
-  env (overlay) {
-    control(fake, {barrier: 2})
-    let racers = [alice, bob] |> par-map(jobs: 2) { |claimant|
-      let ran = run.capture --text --timeout=60s ${ctx.xsh_bin} $entry claim acquire "acme/tool#7" --as $claimant --json
-      {claimant, code: ran.status.exit_code()?, stdout: ran.stdout, stderr: ran.stderr}
-    }
-    let codes = [racer.code for racer in racers] |> sort |> collect()
-    assert codes == [0, 4], codec.encode("json", racers)?
-    let winner = [racer.claimant for racer in racers if racer.code == 0][0]
-    let loser = [racer.claimant for racer in racers if racer.code == 4][0]
-    for racer in racers {
-      let body = codec.decode("json", racer.stdout)?.require(intent.Object)?
-      assert intent.field(intent.object_at(body, "claim")?, "claimant") == winner
-    }
 
-    assert stored(fake, "acme/tool heads/claims/issue/7")?.claimant == winner
-    assert seen(fake)?.notes.len() == 1
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let clock_now = time.now() / 1000
+  let legacy = [
+    legacy_row("acme/tool", .Issue, 7, "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1", alice, .Held, clock_now - 600, 6)?,
+    legacy_row("acme/tool", .Pull, 501, "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2", bob, .Held, clock_now - 600, 6)?,
+    legacy_row("acme/tool", .Issue, 8, "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3", carol, .Held, clock_now - 3 * day, 6)?,
+    legacy_row("acme/tool", .Issue, 9, "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4", carol, .Released, clock_now - 600, 6)?,
+  ]
+  control(fake, {legacy})
+  let old = "<!-- stuff-fleet-claim v1 -->\n**Claimed** by old mirror\n"
+  let old_body: intent.Object = {body: old}
+  let injected: github.Reply = github.send(fake, "POST", "repos/acme/tool/issues/7/comments", old_body)?
+  let injected_doc = injected.value.require(intent.Object)?
+  let old_id: Int = intent.field(injected_doc, "id").require()?
+  control(fake, {hide_reads: 1})
 
-    let held = run.capture --text ${ctx.xsh_bin} $entry claim acquire "acme/tool#7" --as $loser
-    assert held.status.exit_code()? == 3
-    assert winner in held.stdout
-    let denied = run.capture --text ${ctx.xsh_bin} $entry claim release "acme/tool#7" --as $loser
-    assert denied.status.exit_code()? == 3
-    # No name is taken from the environment, which subagents inherit.
-    for command in ["acquire", "renew", "release"] {
-      let unnamed = run.capture --text ${ctx.xsh_bin} $entry claim $command "acme/tool#7"
-      assert unnamed.status.exit_code()? == 2 and "--as" in unnamed.stderr, command
-    }
+  let ran = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "migrate", "acme/tool"])?
+  assert ran.code == 0, ran.stderr
+  assert "migrated acme/tool#7 issue and deleted its claim ref" in ran.stdout
+  assert "migrated acme/tool#501 pull and deleted its claim ref" in ran.stdout
+  assert "deleted the claim ref for acme/tool#8 issue" in ran.stdout
+  assert "deleted the claim ref for acme/tool#9 issue" in ran.stdout
 
-    let watched = run.capture --text ${ctx.xsh_bin} $entry claim show "acme/tool#7"
-    assert watched.status.exit_code()? == 3
-    let fresh = run.text ${ctx.xsh_bin} $entry claim name
-    assert claims.claimant_name(fresh.trim())? == fresh.trim()
-    let renewed = run.text ${ctx.xsh_bin} $entry claim renew "acme/tool#7" --as $winner --lease 1h
-    assert renewed.starts_with("renewed acme/tool#7: ")
-    let released = run.text ${ctx.xsh_bin} $entry claim release "acme/tool#7" --as $winner
-    assert released.trim() == "acme/tool#7 is released"
-    let shown = run.text ${ctx.xsh_bin} $entry claim show "acme/tool#7"
-    assert shown.trim() == "acme/tool#7 is released"
-    let gone = run.capture --text ${ctx.xsh_bin} $entry claim renew "acme/tool#7" --as $loser
-    assert gone.status.exit_code()? == 5
-    let collected = run.text ${ctx.xsh_bin} $entry claim gc acme/tool
-    assert collected.trim() == "collected the claim on acme/tool#7"
-    let listed = run.text ${ctx.xsh_bin} $entry claim list acme/tool
-    assert listed.trim() == "no claims"
-    let usage = run.capture --text ${ctx.xsh_bin} $entry claim acquire "acme/tool#7" --as $winner --lease 25h
-    assert usage.status.exit_code()? == 2
-    let misnamed = run.capture --text ${ctx.xsh_bin} $entry claim list not-a-repository
-    assert misnamed.status.exit_code()? == 2
-  }?
+  let state = seen(fake)?
+  assert state.refs.is_empty()
+  assert state.marks.get("acme/tool#7")? == ["claimed"]
+  assert state.marks.get("acme/tool#501")? == ["claimed"]
+  assert "acme/tool#8" not in state.marks
+  assert "acme/tool#9" not in state.marks
+  assert note_ids(fake, 7)? == [old_id]
+  assert stored(fake, 7)?.claimant == alice
+  assert stored(fake, 501, .Pull)?.claimant == bob
+  assert note_ids(fake, 8)?.is_empty()
+  assert note_ids(fake, 9)?.is_empty()
+  let log = state.log
+  assert [line for line in log if line.starts_with("PATCH /repos/acme/tool/issues/comments/")].len() == 1
+  assert [line for line in log if line.starts_with("POST /repos/acme/tool/issues/501/comments")].len() == 1
+  assert [line for line in log if line.starts_with("GET /repos/acme/tool/issues/501/comments?")].len() == 4
+}
+
+test migrate_leaves_a_legacy_ref_when_a_different_v2_claim_is_live { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+
+  let sha = "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5"
+  let legacy = [legacy_row("acme/tool", .Issue, 7, sha, alice, .Held, now - 600, 6)?]
+  control(fake, {legacy})
+  assert acquire(fake, 7, bob, now)?.status == 0
+  let plan = claims.plan_migration(fake, ["acme/tool"])?
+  let migrated = claims.run_migration(fake, plan, now, false)?
+  assert "claim conflict" in migrated.errors.get("acme/tool#7")?
+  assert seen(fake)?.refs.get("acme/tool heads/claims/issue/7")? == sha
+  assert stored(fake, 7)?.claimant == bob
+  assert note_ids(fake, 7)? == [1]
+}
+
+test migrate_keeps_a_ref_that_moved_before_its_delete { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let clock_now = time.now() / 1000
+  let legacy = [
+    legacy_row("acme/tool", .Issue, 6, "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5", alice, .Held, clock_now - 600, 6)?,
+  ]
+  control(fake, {legacy})
+  let moved = "f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6"
+  control(fake, {move_refs: {"acme/tool heads/claims/issue/6": moved}})
+  let ran = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "migrate", "acme/tool", "--json"])?
+  assert ran.code == 1, ran.stderr
+  let body = codec.decode("json", ran.stdout)?.require(intent.Object)?
+  let errors = intent.object_at(body, "errors")?
+  assert "acme/tool#6" in errors
+  let state = seen(fake)?
+  assert state.refs.get("acme/tool heads/claims/issue/6")? == moved
+  assert stored(fake, 6)?.claimant == alice
+  assert state.marks.get("acme/tool#6")? == ["claimed"]
 }

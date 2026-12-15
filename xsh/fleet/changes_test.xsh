@@ -162,6 +162,7 @@ test the_window_comes_from_cursor_then_since_then_24_hours [time, error] {
     scope: same,
     as_of: "2027-01-15T00:00:00Z",
     heads: {"acme/tool": "head"},
+    claims: {},
   )
   let recorded = changes.parse_stamp(cursor.as_of)?
   let from_cursor = changes.read_window(cursor, same, null, as_of)?
@@ -775,7 +776,7 @@ test search_classifies_transitions_and_ready_even_after_merge_or_close { |ctx|
   }
 }
 
-test claim_refs_are_prefix_relative_from_github { |ctx|
+test claim_comments_drive_the_feed { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -793,15 +794,50 @@ test claim_refs_are_prefix_relative_from_github { |ctx|
   let since = claims.stamp(now - 3600)?
   control(fake, {changes: base_changes([tool, lib])})
 
+  let cursor_path = state_file(root, ".json")
+  cursor_path.parent().mkdir()
+  let old_cursor = {
+    schema: "stuff.fleet.changes-cursor.v2",
+    claimant: alice,
+    scope: changes.scope([], [], []),
+    as_of: since,
+    heads: {"acme/tool": "oldhead", "acme/lib": "oldhead"},
+  }
+  cursor_path.write_atomic(codec.encode("json", old_cursor)?)
+  let loaded = changes.read_cursor(cursor_path)?.require(changes.Cursor)?
+  assert loaded.as_of == since and loaded.heads.get(tool)? == "oldhead" and loaded.claims.is_empty()
+
+  let malformed: intent.Object = {body: "<!-- stuff-fleet-claim v2 -->\nnot JSON"}
+  assert github.send(fake, "POST", "repos/acme/tool/issues/7/comments", malformed)?.status == 201
+  let ordinary: intent.Object = {body: "ordinary discussion"}
+  for _ in range(100) {
+    assert github.send(fake, "POST", "repos/acme/tool/issues/501/comments", ordinary)?.status == 201
+  }
+
   let lane = claims.Lane(branch: "feat/x", summary: "work on issue 7")
   let issue_acquired = claims.acquire(fake, claims.Target(tool, 7), alice, claims.default_lease, lane, acquired_at)?
   assert issue_acquired.result == .Acquired
   let pull_acquired = claims.acquire(fake, claims.Target(tool, 501), alice, claims.default_lease, lane, acquired_at)?
   assert pull_acquired.result == .Acquired
 
-  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--since", since, "--json"])?
+  let untrusted: intent.Object = {
+    body: claims.comment_body(issue_acquired.claim.require()?)?,
+    author_association: "NONE",
+    login: "stranger",
+  }
+  let marked: intent.Object = {labels: ["claimed"]}
+  assert github.send(fake, "POST", "repos/acme/tool/issues/8/comments", untrusted)?.status == 201
+  assert github.send(fake, "POST", "repos/acme/tool/issues/8/labels", marked)?.problem == null
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
   assert ran.code == 0, ran.stderr
   let body = parse(ran)?
+  assert intent.object_at(body, "errors")?.is_empty()
+  assert intent.field(body, "since") == since
+  let state = github.send(fake, "GET", "_fake/state")?.value.require(intent.Object)?
+  let log = intent.field(state, "log").require(List[Str])?
+  assert "GET /repos/acme/tool/issues/501/comments?per_page=100&page=2" in log
+  assert [line for line in log if line == "GET /repos/acme/tool/issues/7/comments?per_page=100"].len() == 4
+  assert "GET /repos/acme/tool/issues/8/comments?per_page=100" not in log
   let rows = rows_of(ran)?
   assert rows.len() == 2, codec.encode("json", rows)?
   let labels = [change_label(row) for row in rows] |> sort |> collect()
@@ -809,6 +845,82 @@ test claim_refs_are_prefix_relative_from_github { |ctx|
   assert intent.field(rows[0], "repository") == tool
   let counts = intent.object_at(body, "counts")?
   assert intent.field(counts, "claim_acquired") == 2
+}
+
+test claim_events_infer_release_takeover_and_expiry_from_the_baseline { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let t0 = "Tue, 01 Jan 2030 00:00:00 GMT"
+  let t1 = "Tue, 01 Jan 2030 01:00:00 GMT"
+  let epoch0 = time.from_calendar(2030, 1, 1, hour: 0, minute: 0, second: 0, utc: true)? / 1000000000
+  var world = base_changes([tool, lib])
+  world = world.set("date", t0)
+  control(fake, {changes: world})
+
+  let lane = claims.Lane(branch: "feat/x", summary: "work")
+  let _ = claims.acquire(fake, claims.Target(tool, 7), alice, claims.default_lease, lane, epoch0 - 1000)?
+  let bob = "codex:bbbb:two"
+  let _ = claims.acquire(fake, claims.Target(tool, 8), bob, 60, lane, epoch0 - 1000)?
+  let dave = "devin:cccc:three"
+  let _ = claims.acquire(fake, claims.Target(tool, 9), dave, claims.default_lease, lane, epoch0 - 1000)?
+
+  let first = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert first.code == 0, first.stderr
+  let first_as_of = intent.field(parse(first)?, "as_of").require(Str)?
+  let acked = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", first_as_of, "--json"])?
+  assert acked.code == 0, acked.stderr
+  let cursor = codec.read("json", state_file(root, ".json"))?.require(changes.Cursor)?
+  assert cursor.claims.len() == 3
+
+  let _ = claims.release(fake, claims.Target(tool, 7), alice, epoch0 + 300)?
+  let charlie = "claude:dddd:four"
+  let takeover_lane = claims.Lane(branch: "feat/take", summary: "take over")
+  let taken = claims.acquire(fake, claims.Target(tool, 8), charlie, claims.default_lease, takeover_lane, epoch0 + 600)?
+  assert taken.result == .TakenOver
+  let removed = github.send(fake, "DELETE", "repos/acme/tool/issues/9/labels/claimed")?
+  assert removed.problem == null
+  let short_lane = claims.Lane(branch: null, summary: "short lease")
+  let _ = claims.acquire(fake, claims.Target(tool, 10), alice, 60, short_lane, epoch0)?
+
+  world = world.set("date", t1)
+  control(fake, {changes: world})
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert ran.code == 0, ran.stderr
+  let body = parse(ran)?
+  let rows = rows_of(ran)?
+  let labels = [change_label(row) for row in rows] |> sort |> collect()
+  assert labels == [
+    "claim_acquired #10",
+    "claim_expired #10",
+    "claim_released #7",
+    "claim_released #9",
+    "claim_taken_over #8",
+  ], codec.encode("json", rows)?
+  let as_of = intent.field(body, "as_of").require(Str)?
+  for row in rows {
+    let kind = intent.field(row, "kind").require(Str)?
+    if kind == "claim_released" {
+      assert intent.field(row, "time") == as_of
+    }
+  }
+
+  let takeover = [row for row in rows if intent.field(row, "kind") == "claim_taken_over"][0]
+  assert intent.field(takeover, "title") == "take over"
+  let counts = intent.object_at(body, "counts")?
+  assert intent.field(counts, "claim_released") == 2
+  assert intent.field(counts, "claim_taken_over") == 1
+  assert intent.field(counts, "claim_expired") == 1
+  assert intent.field(counts, "claim_acquired") == 1
 }
 
 test ack_refuses_a_read_started_after_the_cursor { |ctx|

@@ -22,7 +22,7 @@ For a snapshot, check `sources` even on exit 0; incomplete observations are not 
 that a repository or campaign has no work. Exit 1 means a local catalog or write error,
 2 means the request needs correction, and 3 means re-read intent before planning a new change.
 
-`claim` writes GitHub refs, labels and comments; see the
+`claim` writes GitHub labels and v2 claim comments; see the
 [claim protocol](../../docs/fleet.md#claiming-issues-and-pull-requests). `changes` reads a
 delta feed of pull requests, issues, coordination-file commits, releases and claims since a
 per-claimant cursor in `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/`; see

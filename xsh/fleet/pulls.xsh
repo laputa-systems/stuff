@@ -1,5 +1,5 @@
 ##! Open pull requests across the fleet and what each one needs next. Reads only: GraphQL
-##! first and REST when GraphQL does not answer, then claim refs and push times. Observations
+##! first and REST when GraphQL does not answer, then claim comments and push times. Observations
 ##! are cached; ages and reasons are derived when they are read.
 
 use cache

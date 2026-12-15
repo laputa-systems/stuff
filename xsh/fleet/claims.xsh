@@ -1,12 +1,15 @@
-##! Ownership claims on GitHub issues and pull requests, held in `refs/heads/claims/<kind>/<number>`.
-##! The ref is authoritative. It moves only by fast-forward and is deleted only by compare-and-swap;
-##! the label and comment mirror it.
+##! Ownership claims on GitHub issues and pull requests, recorded in one claim comment and the
+##! `claimed` label. The comment is authoritative; comment ids are server-assigned and the
+##! lowest live one wins a race.
 
 use github
 use intent
 
-## The claim commit message format.
-export const schema = "stuff.fleet.claim.v1"
+## The claim record schema written inside the fenced JSON block.
+export const schema = "stuff.fleet.claim.v2"
+
+## The schema of a legacy claim commit message, read only by migrate.
+export const legacy_schema = "stuff.fleet.claim.v1"
 
 ## The version of the `--json` output.
 export const result_schema = "stuff.fleet.claim-result.v1"
@@ -20,15 +23,15 @@ export const max_lease = 86400
 ## Seconds past expiry before anyone else may take a claim over, to absorb clock differences.
 export const takeover_grace = 300
 
-const gc_grace = 86400
-const empty_tree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+## Seconds past expiry the holder may still renew; half the takeover grace, so a late renewal
+## cannot land in the same instant as a takeover.
+export const renew_grace = 150
 
-# GitHub refuses a non-fast-forward `force: false` update only under `refs/heads/`; anywhere
-# else a stale writer silently replaces the ref.
-const namespace = "heads/claims"
-const marker = "<!-- stuff-fleet-claim v1 -->"
+const gc_grace = 86400
+const marker = "<!-- stuff-fleet-claim v2 -->"
+const legacy_marker = "<!-- stuff-fleet-claim v1 -->"
 const label = "claimed"
-const comment_pages = 20
+const namespace = "heads/claims"
 const no_commit = "0000000000000000000000000000000000000000"
 const delete_mutation = "mutation($input: UpdateRefsInput!) { updateRefs(input: $input) { clientMutationId } }"
 const protocol_url = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#claiming-issues-and-pull-requests"
@@ -40,7 +43,7 @@ const session_variables = [
   {harness: "pi", name: "PI_SESSION_ID"},
 ]
 
-## Whether a claim commit holds its target or gave it up.
+## Whether a claim holds its target or gave it up.
 export enum State: Str { Held = "held", Released = "released" }
 
 ## What one operation did to one target.
@@ -50,7 +53,6 @@ export enum Verdict: Str {
     Expired = "expired",
     Free = "free",
     Busy = "held",
-    LostRace = "lost_race",
     NotHolder = "not_holder",
     GaveUp = "released",
     Renewed = "renewed",
@@ -67,7 +69,7 @@ export type Target = {repository: Str, number: Int}
 ## An issue or pull request as a claim records it.
 export type Subject = {repository: Str, kind: Kind, number: Int}
 
-## The JSON message of one claim commit.
+## The JSON message of one claim.
 export type Claim = {
   schema: Str,
   target: Subject,
@@ -80,8 +82,19 @@ export type Claim = {
   expires_at: Str,
 }
 
-## A claim together with the commit its ref points at.
-export type Tip = {sha: Str, claim: Claim}
+type Recorded = {
+  schema: Str,
+  claimant: Str,
+  state: State,
+  branch: Str?,
+  summary: Str?,
+  acquired_at: Str,
+  renewed_at: Str,
+  expires_at: Str,
+}
+
+## One claim comment and the claim it records.
+export type Tip = {id: Int, claim: Claim, created_at: Str?}
 
 ## What the caller asks to record on the lane it holds. Null keeps the recorded value.
 export type Lane = {branch: Str?, summary: Str?}
@@ -212,8 +225,101 @@ export proc is_live(claim: Claim, now: Int) [time, error] -> Result[Bool, Error]
   Ok(epoch(claim.expires_at)? + takeover_grace > now)
 }
 
-pure ref_name(subject: Subject) -> Str {
-  f"{namespace}/{subject.kind}/{subject.number}"
+proc renewable(claim: Claim, now: Int) -> Result[Bool, Error] {
+  Ok(epoch(claim.expires_at)? + renew_grace > now)
+}
+
+pure subject_key(subject: Subject) -> Str {
+  let kind = if subject.kind == .Pull { "pull" } else { "issue" }
+  f"{subject.repository}#{kind}/{subject.number}"
+}
+
+pure inline(text: Str) -> Str {
+  "`" + text.replace("`", with: "'") + "`"
+}
+
+pure kept(requested: Str?, recorded: Str?) -> Str? {
+  if requested == null { recorded } else { requested }
+}
+
+pure claim_record(claim: Claim) -> Recorded {
+  Recorded(
+    schema: claim.schema,
+    claimant: claim.claimant,
+    state: claim.state,
+    branch: claim.branch,
+    summary: claim.summary,
+    acquired_at: claim.acquired_at,
+    renewed_at: claim.renewed_at,
+    expires_at: claim.expires_at,
+  )
+}
+
+## Build the v2 claim comment body for a claim.
+export proc comment_body(claim: Claim) -> Result[Str, Error] {
+  let target = f"{claim.target.repository}#{claim.target.number}"
+  let headline = f"**Claimed** by {inline(claim.claimant)} until {inline(claim.expires_at)}."
+  var lines = [marker, headline, ""]
+  if claim.branch != null {
+    lines = [@lines, f"- Lane branch: {inline(claim.branch)}"]
+  }
+
+  if claim.summary != null {
+    lines = [@lines, f"- Summary: {inline(claim.summary)}"]
+  }
+
+  let command = inline(f"fleet claim acquire {target} --as NAME")
+  lines = [@lines, f"- Check or claim: {command}", f"- Protocol: {protocol_url}", "", "```json"]
+  let payload = codec.encode("json", claim_record(claim))?
+  let finished = [@lines, payload, "```", ""]
+  Ok(finished.join("\n"))
+}
+
+## Read a v2 claim from a marker comment on `subject`, or null when the body is not a claim comment.
+export proc read_claim(subject: Subject, body: Str) -> Result[Claim?, Error] {
+  let lines = body.split("\n")
+  return Ok(null) unless lines[0].trim() == marker
+  var inside = false
+  var payload = []
+  for line in lines {
+    let trimmed = line.trim()
+    if ! inside and trimmed == "```json" {
+      inside = true
+      continue
+    }
+
+    if inside and trimmed == "```" {
+      inside = false
+      break
+    }
+
+    if inside {
+      payload = [@payload, line]
+    }
+  }
+
+  fail "the claim comment has no complete JSON block" when inside or payload.is_empty()
+  let value = codec.decode("json", payload.join("\n"))?
+  let record = value.require(Recorded)?
+  fail f"unsupported claim schema '{record.schema}'" unless record.schema == schema
+  let _ = claimant_name(record.claimant)?
+  let _ = epoch(record.acquired_at)?
+  let renewed = epoch(record.renewed_at)?
+  let expires = epoch(record.expires_at)?
+  let bounded = if expires > renewed + max_lease { stamp(renewed + max_lease)? } else { record.expires_at }
+  Ok(
+    Claim(
+      schema: record.schema,
+      target: subject,
+      state: record.state,
+      claimant: record.claimant,
+      branch: record.branch,
+      summary: record.summary,
+      acquired_at: record.acquired_at,
+      renewed_at: record.renewed_at,
+      expires_at: bounded,
+    ),
+  )
 }
 
 proc expect(reply: github.Reply, action: Str) -> Result[Any] {
@@ -232,6 +338,14 @@ pure text_field(data: intent.Object, key: Str) -> Result[Str] {
   intent.field(data, key).require()
 }
 
+pure merge_problems(left: Str?, right: Str?) -> Str? {
+  return right when left == null
+  return left when right == null
+  let first = left
+  let second = right
+  f"{first}; {second}"
+}
+
 ## Ask GitHub whether a number is an issue or a pull request, refusing numbers that are neither.
 export proc resolve(connection: github.Client, target: Target) [net, error] -> Result[Subject, Error] {
   let reply = github.send(connection, "GET", f"repos/{target.repository}/issues/{target.number}")?
@@ -240,191 +354,157 @@ export proc resolve(connection: github.Client, target: Target) [net, error] -> R
   Ok(Subject(repository: target.repository, kind:, number: target.number))
 }
 
-proc read_commit(connection: github.Client, subject: Subject, sha: Str) -> Result[Claim] {
-  let reply = github.send(connection, "GET", f"repos/{subject.repository}/git/commits/{sha}")?
-  let found = object(expect(reply, f"reading claim commit {sha}")?)?
-  let message = text_field(found, "message")?
-  let decoded = try {
-    codec.decode("json", message)?.require(Claim)?
-  }
-  guard let claim = decoded else {
-    fail f"unreadable claim at refs/{ref_name(subject)} in {subject.repository}; remove it by hand"
-  }
-  let described = claim.target.kind == subject.kind and claim.target.number == subject.number
-  fail f"unreadable claim at refs/{ref_name(subject)} in {subject.repository}: it does not describe this target" unless claim.schema == schema and described
-  # The ref already places the claim; the recorded repository name is stale after a rename.
-  var current = claim
-  current.target = subject
-  Ok(current)
+## Whether GitHub identifies the author as a collaborator or the authenticated user.
+export pure trusted(association: Str, login: Str, viewer: Str) -> Bool {
+  association in ["OWNER", "MEMBER", "COLLABORATOR"] or (viewer != "" and login.lower() == viewer.lower())
 }
 
-## Read the current claim, or null when the target has never been claimed or was collected.
-export proc read(connection: github.Client, subject: Subject) [net, error] -> Result[Tip?, Error] {
-  let reply = github.send(connection, "GET", f"repos/{subject.repository}/git/ref/{ref_name(subject)}")?
-  return Ok(null) when reply.status == 404
-  let found = object(expect(reply, f"reading refs/{ref_name(subject)}")?)?
-  let sha = text_field(object(intent.field(found, "object"))?, "sha")?
-  Ok(Tip(sha:, claim: read_commit(connection, subject, sha)?))
+proc viewer_login(connection: github.Client) -> Result[Str] {
+  let reply = github.send(connection, "GET", "user")?
+  let row = reply.value.require(intent.Object) ?? {}
+  Ok(intent.field(row, "login").require(Str) ?? "")
 }
 
-proc commit(connection: github.Client, claim: Claim, parents: List[Str]) -> Result[Str] {
-  let author = {name: "stuff fleet claim", email: "claims@fleet.invalid", date: claim.renewed_at}
-  let body: intent.Object = {
-    message: codec.encode("json", claim)?,
-    tree: empty_tree,
-    parents,
-    author,
-    committer: author,
-  }
-  let reply = github.send(connection, "POST", f"repos/{claim.target.repository}/git/commits", body)?
-  text_field(object(expect(reply, "writing a claim commit")?)?, "sha")
+pure trusted_row(row: intent.Object, viewer: Str) -> Bool {
+  let user_row = intent.field(row, "user").require(intent.Object) ?? {}
+  trusted(
+    intent.field(row, "author_association").require(Str) ?? "",
+    intent.field(user_row, "login").require(Str) ?? "",
+    viewer,
+  )
 }
 
-# GitHub answers 422 both for a ref that lost a race and for a request it rejects, so the
-# ref's current position decides which happened.
-proc create(connection: github.Client, subject: Subject, sha: Str) -> Result[Bool] {
-  let body: intent.Object = {ref: f"refs/{ref_name(subject)}", sha}
-  let reply = github.send(connection, "POST", f"repos/{subject.repository}/git/refs", body)?
-  return Ok(true) when reply.problem == null
-  return Ok(false) when reply.status == 422 and read(connection, subject)? != null
-  fail f"{reply.problem} creating refs/{ref_name(subject)}"
+proc comment_rows(connection: github.Client, subject: Subject) -> Result[List[intent.Object]] {
+  let reply = github.fetch_pages(connection, [comment_route(subject)])?[0]
+  fail reply.problem when reply.problem != null
+  reply.value.require()
 }
 
-proc advance(connection: github.Client, subject: Subject, sha: Str, parent: Str) -> Result[Bool] {
-  let body: intent.Object = {sha, force: false}
-  let reply = github.send(connection, "PATCH", f"repos/{subject.repository}/git/refs/{ref_name(subject)}", body)?
-  return Ok(true) when reply.problem == null
-  if reply.status == 422 or reply.status == 409 {
-    let current = read(connection, subject)?
-    return Ok(false) when current == null
-    return Ok(false) when current.sha != parent
-  }
-
-  fail f"{reply.problem} updating refs/{ref_name(subject)}"
+pure comment_route(subject: Subject) -> Str {
+  f"repos/{subject.repository}/issues/{subject.number}/comments?per_page=100"
 }
 
-pure inline(text: Str) -> Str {
-  "`" + text.replace("`", with: "'") + "`"
-}
-
-pure comment_body(claim: Claim, live: Bool) -> Str {
-  let target = f"{claim.target.repository}#{claim.target.number}"
-  let holder = inline(claim.claimant)
-  let headline = if claim.state == .Released {
-    f"**Released** by {holder} at {inline(claim.renewed_at)}. Nobody holds this."
-  } else if live {
-    f"**Claimed** by {holder} until {inline(claim.expires_at)}."
-  } else {
-    f"**Claim expired.** {holder} held this until {inline(claim.expires_at)}. Anyone may take it over."
-  }
-  var lines = [marker, headline, ""]
-  if claim.branch != null {
-    lines = [@lines, f"- Lane branch: {inline(claim.branch)}"]
-  }
-
-  if claim.summary != null {
-    lines = [@lines, f"- Summary: {inline(claim.summary)}"]
-  }
-
-  let command = inline(f"fleet claim acquire {target} --as NAME")
-  let reference = inline(f"refs/{ref_name(claim.target)}")
-  lines = [@lines, f"- Check or claim: {command}", f"- Authoritative record: {reference} ([protocol]({protocol_url}))"]
-  lines.join("\n") + "\n"
-}
-
-type Comment = {id: Int, body: Str}
-
-proc mirror_comment(connection: github.Client, subject: Subject) -> Result[Comment?] {
-  let base = f"repos/{subject.repository}/issues/{subject.number}/comments?per_page=100"
-  for page in range(comment_pages) {
-    let reply = github.send(connection, "GET", f"{base}&page={page + 1}")?
-    let rows = expect(reply, "listing comments")?.require(List[intent.Object])?
-    for row in rows {
-      let body = intent.field(row, "body").require(Str) ?? ""
-      return Ok(Comment(id: intent.field(row, "id").require()?, body:)) when body.starts_with(marker)
+proc parse_rows(subject: Subject, rows: List[intent.Object], viewer: Str) -> Result[List[Tip]] {
+  var tips: List[Tip] = []
+  for row in rows {
+    continue unless trusted_row(row, viewer)
+    let body = intent.field(row, "body").require(Str) ?? ""
+    let parsed = read_claim(subject, body) ?? null
+    if let claim = parsed {
+      if let Ok(id) = intent.field(row, "id").require(Int) {
+        let created = if let Ok(value) = intent.field(row, "created_at").require(Str) { value } else { null }
+        tips = [@tips, Tip(id:, claim:, created_at: created)]
+      }
     }
-
-    return Ok(null) when rows.len() < 100
   }
 
-  fail f"the claim comment was not found in the first {comment_pages} pages of comments"
+  Ok(tips)
 }
 
-proc add_label(connection: github.Client, subject: Subject) {
+type TipOrder = {a_repository: Str, b_kind: Str, c_number: Int, d_id: Int}
+
+pure tip_order(tip: Tip) -> TipOrder {
+  {
+    a_repository: tip.claim.target.repository,
+    b_kind: if tip.claim.target.kind == .Pull { "pull" } else { "issue" },
+    c_number: tip.claim.target.number,
+    d_id: tip.id,
+  }
+}
+
+proc sorted_tips(tips: List[Tip]) -> List[Tip] {
+  tips |> sort-by(tip_order) |> collect()
+}
+
+## Read all REST comment pages for one subject, ignoring untrusted and malformed records.
+export proc comments_for(connection: github.Client, subject: Subject, viewer: Str) -> Result[List[Tip], Error] {
+  Ok(sorted_tips(parse_rows(subject, comment_rows(connection, subject)?, viewer)?))
+}
+
+proc live_tips(tips: List[Tip], now: Int) -> Result[List[Tip]] {
+  var live: List[Tip] = []
+  for tip in tips {
+    if is_live(tip.claim, now) {
+      live = [@live, tip]
+    }
+  }
+
+  Ok(live)
+}
+
+proc find_tip(tips: List[Tip], id: Int) -> Tip? {
+  for tip in tips {
+    return tip when tip.id == id
+  }
+
+  null
+}
+
+proc post_comment(connection: github.Client, subject: Subject, claim: Claim) -> Result[Int] {
+  let body: intent.Object = {body: comment_body(claim)?}
+  let route = f"repos/{subject.repository}/issues/{subject.number}/comments"
+  let reply = github.send(connection, "POST", route, body)?
+  let found = object(expect(reply, "posting the claim comment")?)?
+  Ok(intent.field(found, "id").require()?)
+}
+
+proc patch_comment(connection: github.Client, subject: Subject, id: Int, claim: Claim) -> Result[Bool] {
+  let body: intent.Object = {body: comment_body(claim)?}
+  let route = f"repos/{subject.repository}/issues/comments/{id}"
+  let reply = github.send(connection, "PATCH", route, body)?
+  return Ok(true) when reply.problem == null
+  return Ok(false) when reply.status == 404
+  fail reply.problem
+}
+
+proc delete_comment(connection: github.Client, subject: Subject, id: Int) -> Result[Bool] {
+  let route = f"repos/{subject.repository}/issues/comments/{id}"
+  let reply = github.send(connection, "DELETE", route)?
+  return Ok(true) when reply.problem == null
+  return Ok(false) when reply.status == 404
+  fail reply.problem
+}
+
+proc repair_label(connection: github.Client, subject: Subject) -> Result[Str?] {
+  let route = f"repos/{subject.repository}/issues/{subject.number}/labels?per_page=100"
+  let reply = github.fetch_pages(connection, [route])?[0]
+  return Ok(reply.problem) when reply.problem != null
+  let rows = reply.value.require(List[intent.Object])?
+  for row in rows {
+    return Ok(null) when intent.field(row, "name") == label
+  }
+
+  ensure_label(connection, subject)
+}
+
+proc ensure_label(connection: github.Client, subject: Subject) -> Result[Str?] {
   let repository = subject.repository
   let existing = github.send(connection, "GET", f"repos/{repository}/labels/{label}")?
-  if existing.status == 404 {
+  if existing.problem != null {
+    return Ok(existing.problem) unless existing.status == 404
     let body: intent.Object = {name: label, color: "d93f0b", description: "Held by a fleet claim"}
     let made = github.send(connection, "POST", f"repos/{repository}/labels", body)?
-    if made.status != 422 {
-      let _ = expect(made, "creating the label")?
-    }
-  } else {
-    let _ = expect(existing, "reading the label")?
+    return Ok(made.problem) when made.problem != null and made.status != 422
   }
 
   let body: intent.Object = {labels: [label]}
   let added = github.send(connection, "POST", f"repos/{repository}/issues/{subject.number}/labels", body)?
-  let _ = expect(added, "adding the label")?
-  Ok()
+  Ok(added.problem)
 }
 
-proc project(connection: github.Client, claim: Claim, live: Bool) {
-  let subject = claim.target
-  if live {
-    add_label(connection, subject)
-  } else {
-    let route = f"repos/{subject.repository}/issues/{subject.number}/labels/{label}"
-    let removed = github.send(connection, "DELETE", route)?
-    if removed.status != 404 {
-      let _ = expect(removed, "removing the label")?
-    }
-  }
-
-  let body: intent.Object = {body: comment_body(claim, live)}
-  let existing = mirror_comment(connection, subject)?
-  if existing == null {
-    return when ! live
-    let route = f"repos/{subject.repository}/issues/{subject.number}/comments"
-    let _ = expect(github.send(connection, "POST", route, body)?, "posting the claim comment")?
-  } else if existing.body != comment_body(claim, live) {
-    let route = f"repos/{subject.repository}/issues/comments/{existing.id}"
-    let _ = expect(github.send(connection, "PATCH", route, body)?, "updating the claim comment")?
-  }
-
-  Ok()
+proc clear_label(connection: github.Client, subject: Subject) -> Result[Str?] {
+  let route = f"repos/{subject.repository}/issues/{subject.number}/labels/{label}"
+  let removed = github.send(connection, "DELETE", route)?
+  return Ok(null) when removed.problem == null or removed.status == 404
+  Ok(removed.problem)
 }
 
-proc converge(connection: github.Client, subject: Subject, now: Int) {
-  var seen = read(connection, subject)?
-  for _ in range(3) {
-    let written = seen
-    return when written == null
-
-    project(connection, written.claim, is_live(written.claim, now)?)
-    let latest = read(connection, subject)?
-    return when latest == null or latest.sha == written.sha
-    seen = latest
-  }
-
-  fail "the claim kept changing while its mirror was written"
-}
-
-proc mirrored(connection: github.Client, subject: Subject, now: Int) -> Result[Str?] {
-  let written = try {
-    converge(connection, subject, now)?
-  }
-  if let Err(problem) = written {
-    return Ok(problem.message)
-  }
-
-  Ok(null)
-}
-
-proc settled(connection: github.Client, result: Verdict, claim: Claim, now: Int) -> Result[Outcome] {
-  let live = is_live(claim, now)?
-  let mirror_error = mirrored(connection, claim.target, now)?
-  Ok(Outcome(status: 0, result:, subject: claim.target, claim:, live:, mirror_error:))
+proc clear_if_unheld(connection: github.Client, subject: Subject, viewer: Str, now: Int) -> Result[Str?] {
+  let tips = comments_for(connection, subject, viewer)
+  guard let current = tips else { |problem| return Ok(problem.message) }
+  let live = live_tips(current, now)?
+  return Ok(null) unless live.is_empty()
+  clear_label(connection, subject)
 }
 
 proc refused(status: Int, result: Verdict, subject: Subject, tip: Tip?, now: Int) -> Result[Outcome] {
@@ -436,8 +516,74 @@ proc refused(status: Int, result: Verdict, subject: Subject, tip: Tip?, now: Int
   Ok(Outcome(status:, result:, subject:, claim: tip.claim, live:, mirror_error: null))
 }
 
-pure kept(requested: Str?, recorded: Str?) -> Str? {
-  if requested == null { recorded } else { requested }
+proc not_holding(subject: Subject, current: Tip?, now: Int) -> Result[Outcome] {
+  refused(5, .NotHolder, subject, current, now)
+}
+
+proc renew_tip(
+  connection: github.Client,
+  subject: Subject,
+  tip: Tip,
+  lease: Int,
+  lane: Lane,
+  now: Int,
+) -> Result[Claim?] {
+  var claim = tip.claim
+  claim.branch = kept(lane.branch, claim.branch)
+  claim.summary = kept(lane.summary, claim.summary)
+  claim.renewed_at = stamp(now)?
+  claim.expires_at = stamp(now + lease)?
+  let updated = patch_comment(connection, subject, tip.id, claim)?
+  return Ok(null) unless updated
+  Ok(claim)
+}
+
+proc discard_post(connection: github.Client, subject: Subject, id: Int) {
+  for pause in [0, 100, 200] {
+    time.sleep(time.millis(pause))
+    let removed = delete_comment(connection, subject, id)
+    return when removed is Ok(_)
+  }
+
+  fail f"could not delete claim comment {id} on {subject.repository}#{subject.number}"
+}
+
+proc posted_tips(connection: github.Client, subject: Subject, viewer: Str, id: Int) -> Result[List[Tip]] {
+  for pause in [0, 100, 200] {
+    time.sleep(time.millis(pause))
+    let read = comments_for(connection, subject, viewer)
+    if let Ok(tips) = read {
+      if find_tip(tips, id) != null {
+        time.sleep(100ms)
+        let confirmed = comments_for(connection, subject, viewer)
+        if let Ok(visible) = confirmed {
+          return Ok(visible) when find_tip(visible, id) != null
+        }
+      }
+    }
+  }
+
+  fail f"claim comment {id} was not readable after posting"
+}
+
+type Contest = {id: Int, tips: List[Tip], winner: Tip}
+
+proc post_and_check(connection: github.Client, claim: Claim, viewer: Str, now: Int) -> Result[Contest] {
+  let subject = claim.target
+  let id = post_comment(connection, subject, claim)?
+  let read = posted_tips(connection, subject, viewer, id)
+  guard let tips = read else { |problem|
+    discard_post(connection, subject, id)
+    fail problem.message
+  }
+
+  let live = live_tips(tips, now)?
+  if live.is_empty() or live[0].id != id {
+    discard_post(connection, subject, id)
+    fail f"claim comment {id} was not live after posting" when live.is_empty()
+  }
+
+  Ok(Contest(id:, tips:, winner: live[0]))
 }
 
 ## Take a free, released or expired target, or extend this claimant's own live claim.
@@ -450,9 +596,29 @@ export proc acquire(
   now: Int,
 ) [net, time, error] -> Result[Outcome, Error] {
   let subject = resolve(connection, target)?
-  let current = read(connection, subject)?
+  let viewer = viewer_login(connection)?
+  let tips = comments_for(connection, subject, viewer)?
+  let live = live_tips(tips, now)?
+  if ! live.is_empty() {
+    let winner = live[0]
+    return refused(3, .Busy, subject, winner, now) when winner.claim.claimant != claimant
+    guard renewable(winner.claim, now) else {
+      fail "your claim is past its renewal grace; acquire it again once the takeover grace ends"
+    }
+    let renewed = renew_tip(connection, subject, winner, lease, lane, now)?
+    guard let claim = renewed else { fail "your claim comment disappeared while it was updated" }
+    let label_error = repair_label(connection, subject)?
+    return Ok(Outcome(status: 0, result: .Renewed, subject:, claim:, live: true, mirror_error: label_error))
+  }
+
+  var takeover = false
+  if ! tips.is_empty() {
+    let latest = tips[-1]
+    takeover = latest.claim.state == .Held and latest.claim.claimant != claimant
+  }
+
   let at = stamp(now)?
-  var claim = Claim(
+  let claim = Claim(
     schema:,
     target: subject,
     state: .Held,
@@ -462,40 +628,36 @@ export proc acquire(
     renewed_at: at,
     expires_at: stamp(now + lease)?,
   )
-  if current == null {
-    let sha = commit(connection, claim, [])?
-    return settled(connection, .Acquired, claim, now) when create(connection, subject, sha)
-    return refused(4, .LostRace, subject, read(connection, subject)?, now)
+  let contest = post_and_check(connection, claim, viewer, now)?
+  let winner = contest.winner
+  if winner.id != contest.id {
+    return refused(3, .Busy, subject, winner, now) when winner.claim.claimant != claimant
+    guard renewable(winner.claim, now) else {
+      fail "your claim is past its renewal grace; acquire it again once the takeover grace ends"
+    }
+    let renewed = renew_tip(connection, subject, winner, lease, lane, now)?
+    guard let claim_value = renewed else { fail "your claim comment disappeared while it was updated" }
+    let label_error = repair_label(connection, subject)?
+    return Ok(Outcome(status: 0, result: .Renewed, subject:, claim: claim_value, live: true, mirror_error: label_error))
   }
 
-  let holder = current.claim
-  let live = is_live(holder, now)?
-  return refused(3, .Busy, subject, current, now) when live and holder.claimant != claimant
-
-  var result: Verdict = if holder.state == .Held and holder.claimant != claimant { .TakenOver } else { .Acquired }
-  if holder.state == .Held and holder.claimant == claimant {
-    claim.branch = kept(lane.branch, holder.branch)
-    claim.summary = kept(lane.summary, holder.summary)
-    if live {
-      claim.acquired_at = holder.acquired_at
-      result = .Renewed
+  let label_error = ensure_label(connection, subject)?
+  var cleanup_error = null
+  for tip in contest.tips {
+    if tip.id < contest.id and ! is_live(tip.claim, now) {
+      let deleted = try { delete_comment(connection, subject, tip.id)? }
+      if let Err(problem) = deleted {
+        cleanup_error = merge_problems(cleanup_error, problem.message)
+      }
     }
   }
 
-  let sha = commit(connection, claim, [current.sha])?
-  return settled(connection, result, claim, now) when advance(connection, subject, sha, current.sha)
-  refused(4, .LostRace, subject, read(connection, subject)?, now)
+  let mirror_error = merge_problems(label_error, cleanup_error)
+  let result: Verdict = if takeover { .TakenOver } else { .Acquired }
+  Ok(Outcome(status: 0, result:, subject:, claim:, live: true, mirror_error:))
 }
 
-proc not_holding(subject: Subject, current: Tip?, now: Int) -> Result[Outcome] {
-  if current != null {
-    return refused(3, .Busy, subject, current, now) when is_live(current.claim, now)
-  }
-
-  refused(5, .NotHolder, subject, current, now)
-}
-
-## Extend this claimant's claim. An expired claim can be renewed until someone takes it over.
+## Extend this claimant's winning claim while it is live.
 export proc renew(
   connection: github.Client,
   target: Target,
@@ -505,22 +667,22 @@ export proc renew(
   now: Int,
 ) [net, time, error] -> Result[Outcome, Error] {
   let subject = resolve(connection, target)?
-  let current = read(connection, subject)?
-  return not_holding(subject, current, now) when current == null
+  let viewer = viewer_login(connection)?
+  let tips = comments_for(connection, subject, viewer)?
+  let live = live_tips(tips, now)?
+  return not_holding(subject, null, now) when live.is_empty()
+  let winner = live[0]
+  return not_holding(subject, winner, now) when winner.claim.claimant != claimant or ! renewable(winner.claim, now)
+  let renewed = renew_tip(connection, subject, winner, lease, lane, now)?
+  guard let claim = renewed else {
+    return not_holding(subject, winner, now)
+  }
 
-  var claim = current.claim
-  return not_holding(subject, current, now) when claim.claimant != claimant or claim.state == .Released
-
-  claim.branch = kept(lane.branch, claim.branch)
-  claim.summary = kept(lane.summary, claim.summary)
-  claim.renewed_at = stamp(now)?
-  claim.expires_at = stamp(now + lease)?
-  let sha = commit(connection, claim, [current.sha])?
-  return settled(connection, .Renewed, claim, now) when advance(connection, subject, sha, current.sha)
-  refused(4, .LostRace, subject, read(connection, subject)?, now)
+  let label_error = repair_label(connection, subject)?
+  Ok(Outcome(status: 0, result: .Renewed, subject:, claim:, live: true, mirror_error: label_error))
 }
 
-## Give up this claimant's claim. Releasing it again succeeds and repairs the mirror.
+## Give up this claimant's claim. Releasing it again reports not_holder.
 export proc release(
   connection: github.Client,
   target: Target,
@@ -528,19 +690,35 @@ export proc release(
   now: Int,
 ) [net, time, error] -> Result[Outcome, Error] {
   let subject = resolve(connection, target)?
-  let current = read(connection, subject)?
-  return not_holding(subject, current, now) when current == null
+  let viewer = viewer_login(connection)?
+  let tips = comments_for(connection, subject, viewer)?
+  let live = live_tips(tips, now)?
+  let winner = if live.is_empty() { null } else { live[0] }
+  var own: List[Tip] = []
+  for tip in tips {
+    if tip.claim.claimant == claimant and tip.claim.state == .Held {
+      own = [@own, tip]
+    }
+  }
 
-  var claim = current.claim
-  return not_holding(subject, current, now) when claim.claimant != claimant
-  return settled(connection, .GaveUp, claim, now) when claim.state == .Released
+  return not_holding(subject, winner, now) when own.is_empty()
 
-  claim.state = .Released
-  claim.renewed_at = stamp(now)?
-  claim.expires_at = claim.renewed_at
-  let sha = commit(connection, claim, [current.sha])?
-  return settled(connection, .GaveUp, claim, now) when advance(connection, subject, sha, current.sha)
-  refused(4, .LostRace, subject, read(connection, subject)?, now)
+  if ! live.is_empty() and live[0].claim.claimant != claimant {
+    return not_holding(subject, live[0], now)
+  }
+
+  var released = own[0].claim
+  released.state = .Released
+  released.renewed_at = stamp(now)?
+  released.expires_at = released.renewed_at
+  for tip in own {
+    let removed = delete_comment(connection, subject, tip.id)?
+    return not_holding(subject, winner, now) unless removed
+  }
+
+  let mirror_error = clear_if_unheld(connection, subject, viewer, now)?
+
+  Ok(Outcome(status: 0, result: .GaveUp, subject:, claim: released, live: false, mirror_error:))
 }
 
 ## Report who holds a target. Status 3 means a live claimant other than `claimant` holds it.
@@ -551,120 +729,346 @@ export proc show(
   now: Int,
 ) [net, time, error] -> Result[Outcome, Error] {
   let subject = resolve(connection, target)?
-  let current = read(connection, subject)?
-  return refused(0, .Free, subject, null, now) when current == null
+  let viewer = viewer_login(connection)?
+  let tips = comments_for(connection, subject, viewer)?
+  let live = live_tips(tips, now)?
+  if ! live.is_empty() {
+    let winner = live[0]
+    return refused(0, .Yours, subject, winner, now) when winner.claim.claimant == (claimant ?? "")
+    return refused(3, .Busy, subject, winner, now)
+  }
 
-  let claim = current.claim
-  return refused(0, .GaveUp, subject, current, now) when claim.state == .Released
-  return refused(0, .Expired, subject, current, now) when ! is_live(claim, now)
-  return refused(0, .Yours, subject, current, now) when claim.claimant == (claimant ?? "")
-  refused(3, .Busy, subject, current, now)
+  return refused(0, .Free, subject, null, now) when tips.is_empty()
+  let latest = tips[-1]
+  return refused(0, .GaveUp, subject, latest, now) when latest.claim.state == .Released
+  refused(0, .Expired, subject, latest, now)
 }
 
 ## The claims found in several repositories, and why any repository could not be read.
-export type Listing = {tips: List[Tip], errors: Map[Str, Str]}
+export type Listing = {tips: List[Tip], errors: Map[Str, Str], subjects: List[Subject]}
 
-type Found = {subject: Subject, sha: Str}
-
-pure claim_ref(repository: Str, row: intent.Object) -> Result[Found?] {
-  let form = rx"^refs/heads/claims/(issue|pull)/([1-9][0-9]{0,9})$"
-  let name = text_field(row, "ref")?
-  return Ok(null) when ! form.matches(name)
-  let parts = form.captures(name)
-  let kind: Kind = if parts[1] == "pull" { .Pull } else { .Issue }
-  let sha = text_field(object(intent.field(row, "object"))?, "sha")?
-  Ok(Found(subject: Subject(repository:, kind:, number: parts[2] as Int), sha:))
-}
-
-## List every claim ref in the repositories, including released and expired ones.
-export proc list(connection: github.Client, repositories: List[Str]) [net, error] -> Result[Listing, Error] {
-  let routes = [f"repos/{name}/git/matching-refs/{namespace}/?per_page=100" for name in repositories]
-  let replies = github.fetch_pages(connection, routes)?
-  var tips: List[Tip] = []
+## List claim comments on issues and pulls found by one paginated search per owner.
+export proc list(connection: github.Client, repositories: List[Str]) [net, time, error] -> Result[Listing, Error] {
   var errors: Map[Str, Str] = {}
-  for index, repository in repositories {
-    let reply = replies[index]
-    continue when reply.status == 409
+  var tips: List[Tip] = []
+  var subjects: List[Subject] = []
+  var owners = []
+  var wanted: Map[Str, Str] = {}
+  var seen: Set[Str] = set.empty()
+  for repository in repositories {
+    let name = repository.lower()
+    let owner = name.split("/")[0]
+    owners = [@owners, owner] when owner not in owners
+    wanted = wanted.set(name, repository)
+  }
 
-    if reply.problem != null {
-      errors = errors.set(repository, reply.problem)
-      continue
+  let routes = [f"search/issues?q=user:{owner}+label:{label}&per_page=100" for owner in owners]
+  let replies = github.fetch_pages(connection, routes, "items")?
+  for index, owner in owners {
+    let reply = replies[index]
+    let document = reply.value.require(intent.Object) ?? {}
+    let items = intent.field(document, "items").require(List[intent.Object]) ?? []
+    var problem = reply.problem
+    if problem == null {
+      let total = intent.field(document, "total_count").require(Int)?
+      if total > items.len() or intent.field(document, "incomplete_results") is true {
+        problem = "GitHub search results were incomplete"
+      }
     }
 
-    for row in reply.value.require(List[intent.Object])? {
-      let found = claim_ref(repository, row)?
-      continue when found == null
+    if problem != null {
+      for repository in repositories {
+        if repository.lower().starts_with(owner + "/") {
+          errors = errors.set(repository, problem)
+        }
+      }
+    }
 
-      let claim = try {
-        read_commit(connection, found.subject, found.sha)?
-      }
-      if let Ok(value) = claim {
-        tips = [@tips, Tip(found.sha, value)]
-      } else if let Err(problem) = claim {
-        errors = errors.set(f"{repository}#{found.subject.number}", problem.message)
-      }
+    for item in items {
+      let url = text_field(item, "repository_url")?
+      let form = rx"/repos/([^/]+/[^/]+)$"
+      let parts = form.captures(url)
+      fail "GitHub claim search returned an invalid repository URL" when parts.is_empty()
+      let name = parts[1].lower()
+      continue when name not in wanted
+      let number = intent.field(item, "number").require(Int)?
+      let key = f"{name}#{number}"
+      continue when key in seen
+      seen = seen.add(key)
+      let kind: Kind = if "pull_request" in item { .Pull } else { .Issue }
+      subjects = [@subjects, Subject(repository: wanted.get(name)?, kind:, number:)]
     }
   }
 
-  Ok(Listing(tips:, errors:))
+  let viewer = if subjects.is_empty() { "" } else { viewer_login(connection)? }
+  let comment_routes = [comment_route(subject) for subject in subjects]
+  let comment_replies = github.fetch_pages(connection, comment_routes)?
+  for index, subject in subjects {
+    let reply = comment_replies[index]
+    let key = f"{subject.repository}#{subject.number}"
+    if reply.problem != null {
+      errors = errors.set(key, reply.problem)
+      continue
+    }
+
+    let rows = reply.value.require(List[intent.Object])?
+    tips = tips + parse_rows(subject, rows, viewer)?
+  }
+
+  Ok(Listing(tips: sorted_tips(tips), errors:, subjects:))
 }
 
-# REST cannot delete a ref conditionally, so this is the one GraphQL write: it deletes the ref
-# only while it still points at `parent`. False means the claim moved or is already gone.
-proc drop_ref(connection: github.Client, subject: Subject, parent: Str) -> Result[Bool] {
-  let found = github.send(connection, "GET", f"repos/{subject.repository}")?
-  let repository = text_field(object(expect(found, f"reading {subject.repository}")?)?, "node_id")?
-  let update = {name: f"refs/{ref_name(subject)}", beforeOid: parent, afterOid: no_commit, force: false}
-  let input: intent.Object = {repositoryId: repository, refUpdates: [update]}
-  let refusal = github.mutate(connection, delete_mutation, {input})?
-  return Ok(true) when refusal == null
+proc sweep_comment(connection: github.Client, tip: Tip, now: Int) -> Result[Outcome?] {
+  let claim = tip.claim
+  let subject = claim.target
+  if claim.state == .Released or epoch(claim.expires_at)? + gc_grace <= now {
+    let _ = delete_comment(connection, subject, tip.id)?
+    return Ok(Outcome(status: 0, result: .Collected, subject:, claim:, live: false, mirror_error: null))
+  }
 
-  let current = read(connection, subject)?
-  return Ok(false) when current == null
-  return Ok(false) when current.sha != parent
-
-  fail f"{refusal} deleting refs/{ref_name(subject)}"
-}
-
-# The mirror is written first: if that fails the ref stays, and the next pass tries again.
-proc collect(connection: github.Client, tip: Tip, now: Int) -> Result[Outcome] {
-  let subject = tip.claim.target
-  let mirror_error = mirrored(connection, subject, now)?
-  fail f"kept refs/{ref_name(subject)}: its mirror was not updated: {mirror_error}" when mirror_error != null
-  return refused(4, .LostRace, subject, read(connection, subject)?, now) when ! drop_ref(connection, subject, tip.sha)
-  Ok(Outcome(status: 0, result: .Collected, subject:, claim: tip.claim, live: false, mirror_error: null))
+  return Ok(null) when is_live(claim, now)
+  Ok(Outcome(status: 0, result: .Expired, subject:, claim:, live: false, mirror_error: null))
 }
 
 ## What a collection pass did, and the claims it could not finish.
 export type Sweep = {outcomes: List[Outcome], errors: Map[Str, Str]}
 
-proc sweep_one(connection: github.Client, tip: Tip, now: Int) -> Result[Outcome?] {
-  let claim = tip.claim
-  return Ok(collect(connection, tip, now)?) when claim.state == .Released or epoch(claim.expires_at)? + gc_grace <= now
-  return Ok(null) when is_live(claim, now)
-
-  let mirror_error = mirrored(connection, claim.target, now)?
-  Ok(Outcome(status: 0, result: .Expired, subject: claim.target, claim:, live: false, mirror_error:))
-}
-
-## Delete released and long-expired claims, and mark newer expired claims as expired on
-## their issues. Live claims are left alone and not reported. One claim failing does not
-## stop the others.
-export proc gc(connection: github.Client, tips: List[Tip], now: Int) [net, time, error] -> Result[Sweep, Error] {
+## Delete long-expired claim comments, mark newer expired claims as expired, and remove the
+## label where nothing is live. Live claims are left alone and not reported.
+export proc gc(connection: github.Client, listing: Listing, now: Int) [net, time, error] -> Result[Sweep, Error] {
   var outcomes: List[Outcome] = []
   var errors: Map[Str, Str] = {}
-  for tip in tips {
-    let swept = try {
-      sweep_one(connection, tip, now)?
-    }
-    if let Ok(outcome) = swept {
-      if outcome != null {
-        outcomes = [@outcomes, outcome]
+  var groups: Map[Str, List[Tip]] = {}
+  for tip in listing.tips {
+    let key = subject_key(tip.claim.target)
+    groups = groups.set(key, [@groups.get(key) ?? [], tip])
+  }
+
+  let viewer = if listing.subjects.is_empty() { "" } else { viewer_login(connection)? }
+  for subject in listing.subjects {
+    let display = f"{subject.repository}#{subject.number}"
+    continue when display in listing.errors
+    for tip in groups.get(subject_key(subject)) ?? [] {
+      let swept = sweep_comment(connection, tip, now)
+      if let Ok(item) = swept {
+        if let outcome = item {
+          outcomes = [@outcomes, outcome]
+        }
+      } else if let Err(problem) = swept {
+        errors = errors.set(display, problem.message)
       }
-    } else if let Err(problem) = swept {
-      errors = errors.set(f"{tip.claim.target.repository}#{tip.claim.target.number}", problem.message)
+    }
+
+    if display not in errors {
+      let label_error = clear_if_unheld(connection, subject, viewer, now)?
+      if label_error != null {
+        errors = errors.set(display, label_error)
+      }
     }
   }
 
   Ok(Sweep(outcomes:, errors:))
+}
+
+## One legacy claim ref read for migration.
+export type MigrationItem = {subject: Subject, sha: Str, claim: Claim}
+
+## The legacy claim refs found and why any could not be read.
+export type MigrationPlan = {items: List[MigrationItem], errors: Map[Str, Str]}
+
+## One legacy claim ref's migration result.
+export type MigrationOutcome = {
+  subject: Subject,
+  sha: Str,
+  claim: Claim,
+  live: Bool,
+  migrated: Bool,
+  deleted: Bool,
+  error: Str?,
+}
+
+## What a migration pass did, and the refs it could not finish.
+export type MigrationResult = {outcomes: List[MigrationOutcome], errors: Map[Str, Str]}
+
+pure legacy_ref_name(subject: Subject) -> Str {
+  f"refs/{namespace}/{subject.kind}/{subject.number}"
+}
+
+type LegacyRef = {subject: Subject, sha: Str}
+
+proc legacy_ref(repository: Str, row: intent.Object) -> Result[LegacyRef?] {
+  let form = rx"^refs/heads/claims/(issue|pull)/([1-9][0-9]{0,9})$"
+  let name = text_field(row, "ref")?
+  return Ok(null) unless form.matches(name)
+  let parts = form.captures(name)
+  let kind: Kind = if parts[1] == "pull" { .Pull } else { .Issue }
+  let sha = text_field(object(intent.field(row, "object"))?, "sha")?
+  Ok(LegacyRef(subject: Subject(repository:, kind:, number: parts[2] as Int), sha:))
+}
+
+proc legacy_claim(connection: github.Client, subject: Subject, sha: Str) -> Result[Claim] {
+  let reply = github.send(connection, "GET", f"repos/{subject.repository}/git/commits/{sha}")?
+  let found = object(expect(reply, f"reading claim commit {sha}")?)?
+  let message = text_field(found, "message")?
+  let decoded = try { codec.decode("json", message)?.require(Claim)? }
+  guard let claim = decoded else {
+    fail f"unreadable claim at {legacy_ref_name(subject)} in {subject.repository}; remove it by hand"
+  }
+
+  let described = claim.target.kind == subject.kind and claim.target.number == subject.number
+  fail f"unreadable claim at {legacy_ref_name(subject)} in {subject.repository}: it does not describe this target" unless claim.schema == legacy_schema and described
+  var current = claim
+  current.target = subject
+  Ok(current)
+}
+
+## List legacy `refs/heads/claims/*` refs and read each claim commit without writing.
+export proc plan_migration(
+  connection: github.Client,
+  repositories: List[Str],
+) [net, time, error] -> Result[MigrationPlan, Error] {
+  var errors: Map[Str, Str] = {}
+  var items: List[MigrationItem] = []
+  return Ok(MigrationPlan(items:, errors:)) when repositories.is_empty()
+  let routes = [f"repos/{name}/git/matching-refs/{namespace}/?per_page=100" for name in repositories]
+  let replies = github.fetch_pages(connection, routes)?
+  for index, repository in repositories {
+    let reply = replies[index]
+    continue when reply.status == 409
+    if reply.problem != null {
+      errors = errors.set(repository, reply.problem)
+      continue
+    }
+
+    let rows = reply.value.require(List[intent.Object])?
+    for row in rows {
+      let found = legacy_ref(repository, row)?
+      guard let reference = found else { continue }
+      let key = f"{repository}#{reference.subject.number}"
+      let read = try { legacy_claim(connection, reference.subject, reference.sha)? }
+      if let Ok(claim) = read {
+        items = [@items, MigrationItem(...reference, claim:)]
+      } else if let Err(problem) = read {
+        errors = errors.set(key, problem.message)
+      }
+    }
+  }
+
+  Ok(MigrationPlan(items:, errors:))
+}
+
+proc write_migrated_comment(connection: github.Client, claim: Claim, now: Int) {
+  let subject = claim.target
+  let viewer = viewer_login(connection)?
+  let rows = comment_rows(connection, subject)?
+  let tips = sorted_tips(parse_rows(subject, rows, viewer)?)
+  let live = live_tips(tips, now)?
+  if ! live.is_empty() {
+    fail f"claim conflict with {live[0].claim.claimant}" unless live[0].claim.claimant == claim.claimant
+    return
+  }
+
+  for row in rows {
+    let body = intent.field(row, "body").require(Str) ?? ""
+    if body.split("\n")[0].trim() == legacy_marker and trusted_row(row, viewer) {
+      let id = intent.field(row, "id").require(Int)?
+      continue unless patch_comment(connection, subject, id, claim)
+      let after = live_tips(comments_for(connection, subject, viewer)?, now)?
+      fail f"migrated claim comment {id} was not readable" when after.is_empty()
+      fail f"claim conflict with {after[0].claim.claimant}" unless after[0].claim.claimant == claim.claimant
+      return
+    }
+  }
+
+  let contest = post_and_check(connection, claim, viewer, now)?
+  fail f"claim conflict with {contest.winner.claim.claimant}" unless contest.winner.claim.claimant == claim.claimant
+}
+
+# REST cannot delete a ref conditionally, so migration keeps this one GraphQL write: it deletes
+# the ref only while it still points at `parent`.
+proc delete_ref(connection: github.Client, subject: Subject, parent: Str) -> Result[Bool] {
+  let found = github.send(connection, "GET", f"repos/{subject.repository}")?
+  let repository = text_field(object(expect(found, f"reading {subject.repository}")?)?, "node_id")?
+  let update = {name: legacy_ref_name(subject), beforeOid: parent, afterOid: no_commit, force: false}
+  let input: intent.Object = {repositoryId: repository, refUpdates: [update]}
+  let refusal = github.mutate(connection, delete_mutation, {input})?
+  Ok(refusal == null)
+}
+
+## Write a v2 claim comment for each live held legacy claim, then delete each legacy ref with a
+## compare-and-swap check. A dry run writes nothing.
+export proc run_migration(
+  connection: github.Client,
+  plan: MigrationPlan,
+  now: Int,
+  dry_run: Bool,
+) [net, time, error] -> Result[MigrationResult, Error] {
+  var outcomes: List[MigrationOutcome] = []
+  var errors = plan.errors
+  for item in plan.items {
+    let live = item.claim.state == .Held and is_live(item.claim, now)?
+    let key = f"{item.subject.repository}#{item.subject.number}"
+    if dry_run {
+      outcomes = [
+        @outcomes,
+        MigrationOutcome(...item, live:, migrated: false, deleted: false, error: null),
+      ]
+      continue
+    }
+
+    var migrated = false
+    var deleted = false
+    var failure = null
+    var claim_value = item.claim
+    if live {
+      claim_value.schema = schema
+      let written = try { write_migrated_comment(connection, claim_value, now)? }
+      if let Ok(_) = written {
+        let label_error = try { ensure_label(connection, item.subject)? }
+        if let Ok(problem) = label_error {
+          if problem != null {
+            failure = problem
+          } else {
+            migrated = true
+          }
+        } else if let Err(problem) = label_error {
+          failure = problem.message
+        }
+      } else if let Err(problem) = written {
+        failure = problem.message
+      }
+    }
+
+    if failure == null {
+      let removal = try { delete_ref(connection, item.subject, item.sha)? }
+      if let Ok(gone) = removal {
+        if gone {
+          deleted = true
+        } else {
+          failure = "the claim ref moved or could not be deleted"
+        }
+      } else if let Err(problem) = removal {
+        failure = problem.message
+      }
+    }
+
+    if failure != null {
+      errors = errors.set(key, failure)
+    }
+
+    outcomes = [
+      @outcomes,
+      MigrationOutcome(
+        subject: item.subject,
+        sha: item.sha,
+        claim: claim_value,
+        live:,
+        migrated:,
+        deleted:,
+        error: failure,
+      ),
+    ]
+  }
+
+  Ok(MigrationResult(outcomes:, errors:))
 }
