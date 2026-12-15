@@ -180,11 +180,10 @@ def test_curated_work_distinguishes_staffed_campaigns_and_closed_actions(catalog
     }, inventory(intent))
     facts = {"metadata": {name: {"archived": False} for name in repos}}
     results = project(intent, intent_revision(intent), facts, request, "2026-12-09T00:00:00Z")["results"]
-    staffed = {"crabc-f3", "node-build-icu", "stuff-xsh-port", "xsh-structural-performance"}
+    staffed = {"bctl-reactor-rustification", "crabc-f3", "node-build-icu", "stuff-xsh-port", "xsh-structural-performance"}
     ready = {row["id"] for row in results["ready"]["items"]}
     assert staffed <= set(results["brief"]["staffed"])
     assert staffed.isdisjoint(ready)
-    assert "bctl-reactor-rustification" not in set(results["brief"]["staffed"]) | ready
     assert {"ctrs-compatibility", "stuff-completion", "stuff-graviola"} <= ready
     campaigns = {row["id"]: row for row in results["campaigns"]["items"]}
     assert campaigns["stuff-native-host"]["readiness"] == campaigns["bctl-external-benchmarks"]["readiness"] == "paused"
