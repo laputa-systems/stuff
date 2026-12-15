@@ -861,8 +861,8 @@ First pass (pinned source, not an exhaustive callgraph): Stuff
 `7c3465ce`, XSH `2619f816`, Laputa `0ea0c420`, ctrs `7af09051`.
 [Stuff #369](https://github.com/laputa-systems/stuff/pull/369) removes
 mynpm's remaining shell-based owner liveness probes and preserves staging
-unless the kernel confirms the owner is absent. It is stacked on #368;
-normal CI remains pending. The first independent production cohort is
+unless the kernel confirms the owner is absent. The stacked check passed;
+it now targets main after #368, with fresh CI pending. The first independent production cohort is
 upstream Gluon's Meson CLI and Python finder `which` calls; preserve actual
 PATH/effective executable semantics and downstream output. A separate
 fixture family uses `mkfifo`/`chmod` in Oxish and Laputa Rust tests; preserve
@@ -1290,7 +1290,7 @@ file rules and vendored build systems intact. IaC still owns deployment.
 
 [XSH #269](https://github.com/laputa-systems/xsh/pull/269) passed both native x86-64 jobs in the digest-pinned musl image without job-time packages, including 17,225 native tests, and kept existing ARM jobs green. The pilot is manual-only; exact warm Forge restore and the Buildlib dependency remain open.
 
-The [Stuff canary](https://github.com/laputa-systems/stuff/actions/runs/49424417316) used the existing image recipe, locked CPython/Git/kache, native Clippy and a real bubblewrap namespace without a host package install or sysctl change. `make test` stopped on four release-preflight cases because the image does not select a usable `jq`; 2,729 tests passed, 468 skipped, and mirror checks did not run. A [disposable retry](https://github.com/laputa-systems/stuff/actions/runs/49438864396) added only a checksum-pinned static jq to the fixture PATH: all 2,733 Python tests passed (468 skipped), but the Rust `mynpm` test for a TERM-ignoring descendant failed before the final mirror check. The pinned image's BusyBox `kill` rejected `--`, stopping descendant cleanup early. The [fixed native canary](https://github.com/laputa-systems/stuff/actions/runs/49444077328) passed Clippy, `make test` and all ten explicit mirror tests with an exact [Rustix process-group fix](https://github.com/laputa-systems/stuff/pull/368) now in normal review. This is feasibility, not a promoted workflow or proof of reusable cold/warm cache behavior. Keep jq ownership separate from the product fix. Keep dynamic tools in the musl payload and hosted checkout/cache separate.
+The [Stuff canary](https://github.com/laputa-systems/stuff/actions/runs/49424417316) used the existing image recipe, locked CPython/Git/kache, native Clippy and a real bubblewrap namespace without a host package install or sysctl change. `make test` stopped on four release-preflight cases because the image does not select a usable `jq`; 2,729 tests passed, 468 skipped, and mirror checks did not run. A [disposable retry](https://github.com/laputa-systems/stuff/actions/runs/49438864396) added only a checksum-pinned static jq to the fixture PATH: all 2,733 Python tests passed (468 skipped), but the Rust `mynpm` test for a TERM-ignoring descendant failed before the final mirror check. The pinned image's BusyBox `kill` rejected `--`, stopping descendant cleanup early. The [fixed native canary](https://github.com/laputa-systems/stuff/actions/runs/49444077328) passed Clippy, `make test` and all ten explicit mirror tests with an exact [Rustix process-group fix](https://github.com/laputa-systems/stuff/pull/368) merged after standard Linux CI and lint passed. This is feasibility, not a promoted workflow or proof of reusable cold/warm cache behavior. Keep jq ownership separate from the product fix. Keep dynamic tools in the musl payload and hosted checkout/cache separate.
 
 Move job-time provisioning for fleet-owned Linux build/test workflows into
 Buildlib and pinned musl environments. Keep required checks, artifact behavior
