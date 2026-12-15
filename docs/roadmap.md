@@ -810,6 +810,68 @@ rolling its pin to consumers.
 
 ### Plan
 
+**FND0, audit utility subprocesses across the managed Rust fleet (owner,
+2026-12-14; start now).** Use the fleet catalog, not a shortlist of XSH
+and Laputa repositories, and check for in-tree first-party Rust in mixed
+repositories. Skip explicit management exclusions and archived/ignored
+entries. A read-only inventory can include repos under a work hold; it
+does not reopen their campaigns or authorize changes there. Non-Rust
+source, upstream-only vendored code and generated fixtures are out of
+scope. Use a cheap pinned-source scan across the fleet and spend manual
+review on likely replacements; no build or test per repo just to inventory.
+
+1. **Inventory at pinned revisions.** Inspect Rust process entry points
+   (`Command`, run/capture/spawn wrappers, exec and spawn variants) and
+   follow each relevant wrapper to its callsites. Also identify direct
+   `libc` calls, imports, aliases and wrappers that may have a fleet
+   Rustix equivalent. Treat lexical matches as candidates; check target
+   cfgs and pinned APIs/features. Reuse XSH's existing `libc_hygiene`
+   checker for focused review, not as a fleet-wide name-match gate.
+   Record the actual
+   command or dynamic target, why it runs, production versus test use,
+   and whether to replace it, keep it as a deliberate boundary, or take
+   a missing primitive upstream. Group by behavior, not only executable
+   name. Inventory is read-only; lexical search finds candidates, not
+   proof that a path runs.
+2. **Remove complete helper families.** Prioritize subprocess-based
+   process control, filesystem/metadata operations, structured parsing,
+   hashing, and archive/codec plumbing with an equivalent native API.
+   Prefer std for simple portable operations, fleet Rustix for covered OS
+   primitives, and existing owned libraries for higher-level operations.
+   Prefer typed Rustix to direct libc when it preserves fd ownership,
+   errno, and target behavior. Retain raw, async-signal-safe, or
+   platform ABI edges and independent oracles where no equivalent exists.
+   No new shell, wrapper executable, unneeded crate, or compatibility
+   fallback. Keep genuine user commands, compilers, Git, independent
+   oracles and isolation/privilege boundaries. Preserve process-group
+   semantics, error classes, cancellation, cleanup and target support.
+3. **Verify real consumers.** Run the affected entry point with the old
+   helper absent; verify observable parity and, where relevant, the
+   actual child-process inventory. Run existing relevant native suites.
+   Keep repo-level residuals and their purpose in the existing roadmap
+   or dependency evidence, not a second tracker. [Stuff #368](https://github.com/laputa-systems/stuff/pull/368)
+   is the pattern: its exact Rustix replacement passed native musl canary
+   without changing the signal/grace/KILL contract. Use the existing
+   inventory tooling once examples justify a report-only rule; no
+   blanket spawn ban, enforcement expansion or new lint framework.
+
+The [managed Rust source sweep](evidence/rust-utility-callsite-audit.md) checked 117 eligible catalog repos plus Forge, including mixed-language repos missed by the Rust tag. It records the smaller set of credible replacements and four repos with source samples rather than full scans.
+
+First pass (pinned source, not an exhaustive callgraph): Stuff
+`7c3465ce`, XSH `2619f816`, Laputa `0ea0c420`, ctrs `7af09051`.
+[Stuff #369](https://github.com/laputa-systems/stuff/pull/369) removes
+mynpm's remaining shell-based owner liveness probes and preserves staging
+unless the kernel confirms the owner is absent. It is stacked on #368;
+normal CI remains pending. The first independent production cohort is
+upstream Gluon's Meson CLI and Python finder `which` calls; preserve actual
+PATH/effective executable semantics and downstream output. A separate
+fixture family uses `mkfifo`/`chmod` in Oxish and Laputa Rust tests; preserve
+portable FIFO semantics, and keep SSH/archive compatibility oracles.
+XSH's macOS `ps` and ctrs's RSS/guest archive helpers need target-specific
+proof; defer native Darwin work. Keep large sparse/streaming extraction
+and OCI object-store upload helper migrations separate from the simple
+OS callsites; preserve their data and provider contracts.
+
 1. **FND1, qualify the XSH library boundary.** Make the existing packages consumable through a
    versioned source/release contract. Resolve ctrs's borrowed-reader needs without buffering the
    entire input. Preserve codec workspace and output limits, stream finalization and error
@@ -1228,7 +1290,7 @@ file rules and vendored build systems intact. IaC still owns deployment.
 
 [XSH #269](https://github.com/laputa-systems/xsh/pull/269) passed both native x86-64 jobs in the digest-pinned musl image without job-time packages, including 17,225 native tests, and kept existing ARM jobs green. The pilot is manual-only; exact warm Forge restore and the Buildlib dependency remain open.
 
-The [Stuff canary](https://github.com/laputa-systems/stuff/actions/runs/49424417316) used the existing image recipe, locked CPython/Git/kache, native Clippy and a real bubblewrap namespace without a host package install or sysctl change. `make test` stopped on four release-preflight cases because the image does not select a usable `jq`; 2,729 tests passed, 468 skipped, and mirror checks did not run. A [disposable retry](https://github.com/laputa-systems/stuff/actions/runs/49438864396) added only a checksum-pinned static jq to the fixture PATH: all 2,733 Python tests passed (468 skipped), but the Rust `mynpm` test for a TERM-ignoring descendant failed before the final mirror check. Diagnose the exact image's process-group signaling before considering this canary eligible. Do not promote the diagnostic workflow or make jq a new fleet standard on that evidence. Keep dynamic tools in the musl payload and hosted checkout/cache separate.
+The [Stuff canary](https://github.com/laputa-systems/stuff/actions/runs/49424417316) used the existing image recipe, locked CPython/Git/kache, native Clippy and a real bubblewrap namespace without a host package install or sysctl change. `make test` stopped on four release-preflight cases because the image does not select a usable `jq`; 2,729 tests passed, 468 skipped, and mirror checks did not run. A [disposable retry](https://github.com/laputa-systems/stuff/actions/runs/49438864396) added only a checksum-pinned static jq to the fixture PATH: all 2,733 Python tests passed (468 skipped), but the Rust `mynpm` test for a TERM-ignoring descendant failed before the final mirror check. The pinned image's BusyBox `kill` rejected `--`, stopping descendant cleanup early. The [fixed native canary](https://github.com/laputa-systems/stuff/actions/runs/49444077328) passed Clippy, `make test` and all ten explicit mirror tests with an exact [Rustix process-group fix](https://github.com/laputa-systems/stuff/pull/368) now in normal review. This is feasibility, not a promoted workflow or proof of reusable cold/warm cache behavior. Keep jq ownership separate from the product fix. Keep dynamic tools in the musl payload and hosted checkout/cache separate.
 
 Move job-time provisioning for fleet-owned Linux build/test workflows into
 Buildlib and pinned musl environments. Keep required checks, artifact behavior
