@@ -185,11 +185,8 @@ proc graphql(names: List[Str], connection: Client, fields: Str) -> Result[Answer
     {name: "Content-Type", value: "application/json"},
   ] + headers(connection)?
   var batches = []
-  var start = 0
-  while start < names.len() {
-    let end = if start + batch_size < names.len() { start + batch_size } else { names.len() }
-    batches = [@batches, names[start..end]]
-    start = end
+  for indexes in batch_indices(names.len()) {
+    batches = [@batches, [names[index] for index in indexes]]
   }
 
   let requests = [
@@ -819,7 +816,54 @@ export proc rest_rollup(connection: Client, repository: Str, sha: Str) [net, err
 export type Call = {path: Str, query: Str?}
 
 ## GitHub's decoded reply, or the problem in the Python transport's words. Status 0 means no reply.
-export type Response = {value: Any, error: Str?, status: Int}
+export type Response = {value: Any, error: Str?, status: Int, date: Int?}
+
+proc response_date(received: List[Header]) -> Result[Int?, Error] {
+  let value = header_value(received, "date")
+  guard let text = value else { return Ok(null) }
+  let form = rx"^[A-Za-z]{3}, (\d{2}) ([A-Za-z]{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$"
+  return Ok(null) unless form.matches(text)
+  let parts = form.captures(text)
+  let months: Map[Str, Int] = {
+    Jan: 1,
+    Feb: 2,
+    Mar: 3,
+    Apr: 4,
+    May: 5,
+    Jun: 6,
+    Jul: 7,
+    Aug: 8,
+    Sep: 9,
+    Oct: 10,
+    Nov: 11,
+    Dec: 12,
+  }
+  let month = months.get(parts[2]) ?? 0
+  return Ok(null) when month == 0
+  let nanoseconds = time.from_calendar(
+    parts[3] as Int,
+    month,
+    parts[1] as Int,
+    hour: parts[4] as Int,
+    minute: parts[5] as Int,
+    second: parts[6] as Int,
+    utc: true,
+  )?
+  Ok(nanoseconds / 1000000000)
+}
+
+## Split a count into consecutive index groups of at most 20 items.
+export pure batch_indices(count: Int) -> List[List[Int]] {
+  var groups = []
+  var start = 0
+  while start < count {
+    let end = if start + batch_size < count { start + batch_size } else { count }
+    groups = [@groups, [start + offset for offset in range(end - start)]]
+    start = end
+  }
+
+  groups
+}
 
 pure header_value(sent: List[Header], wanted: Str) -> Str? {
   for item in sent {
@@ -862,20 +906,20 @@ pure verb(call: Call) -> Str {
   if call.query == null { "GET" } else { "POST" }
 }
 
-pure call_response(call: Call, status: Int, body: Bytes) -> Response {
+pure call_response(call: Call, status: Int, body: Bytes, date: Int?) -> Response {
   if status < 200 or status >= 300 {
     let problem = f"GitHub {verb(call)} {call.path}: HTTP {status}: {failure_text(body)}"
-    return {value: null, error: redact(problem), status}
+    return {value: null, error: redact(problem), status, date}
   }
 
   if let Ok(decoded) = body.utf8() {
-    return {value: null, error: null, status} when decoded.trim() == ""
+    return {value: null, error: null, status, date} when decoded.trim() == ""
     if let Ok(value) = codec.decode("json", decoded) {
-      return {value, error: null, status}
+      return {value, error: null, status, date}
     }
   }
 
-  {value: null, error: "GitHub returned malformed JSON", status}
+  {value: null, error: "GitHub returned malformed JSON", status, date}
 }
 
 proc wire(connection: Client, call: Call) -> Result[Record] {
@@ -917,11 +961,16 @@ export proc exchange(connection: Client, calls: List[Call]) [net, time, error] -
       var delay = null
       if let Ok(http) = reply {
         delay = retry_delay(http.status, http.headers, attempt)
-        finished = finished.set(f"{index}", call_response(call, http.status, http.body))
+        var date = null
+        if let Ok(found) = response_date(http.headers) {
+          date = found
+        }
+
+        finished = finished.set(f"{index}", call_response(call, http.status, http.body, date))
       } else if let Err(problem) = reply {
         delay = retry_pauses[attempt]
         let failure = f"GitHub {verb(call)} {call.path}: {problem.message}"
-        finished = finished.set(f"{index}", Response(value: null, error: redact(failure), status: 0))
+        finished = finished.set(f"{index}", Response(value: null, error: redact(failure), status: 0, date: null))
       }
 
       if delay != null and attempt < attempts - 1 {
@@ -1096,11 +1145,8 @@ export proc check_contexts(connection: Client, commits: Map[Str, Str]) [net, tim
   for _ in range(rollup_pages) {
     break when active.is_empty()
     var batches = []
-    var start = 0
-    while start < active.len() {
-      let end = if start + batch_size < active.len() { start + batch_size } else { active.len() }
-      batches = [@batches, active[start..end]]
-      start = end
+    for indexes in batch_indices(active.len()) {
+      batches = [@batches, [active[index] for index in indexes]]
     }
 
     let calls = [Call(path: "graphql", query: rollup_query(batch, cursors)?) for batch in batches]

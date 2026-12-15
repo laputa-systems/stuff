@@ -31,7 +31,7 @@ type World = {
 
 type Request = {method: Str, path: Str, token: Str, body: intent.Object}
 
-type Response = {status: Int, value: Any, link: Str?}
+type Response = {status: Int, value: Any, link: Str?, date: Str?}
 
 type Served = {world: World, response: Response}
 
@@ -39,8 +39,12 @@ type Waiting = {fd: Int, response: Response}
 
 type Stored = {world: World, sha: Str}
 
+pure server_date(world: World) -> Str? {
+  if let Ok(found) = intent.field(world.changes, "date").require(Str) { found } else { null }
+}
+
 pure answer(world: World, status: Int, value: Any) -> Served {
-  Served(world:, response: Response(status:, value:, link: null))
+  Served(world:, response: Response(status:, value:, link: null, date: server_date(world)))
 }
 
 pure refuse(world: World, status: Int, message: Str) -> Served {
@@ -342,8 +346,44 @@ pure search_item(world: World, raw: intent.Object) -> intent.Object {
   item
 }
 
+pure decode_query(value: Str) -> Str {
+  var out = value.replace("+", with: " ")
+  out = out.replace("%3E", with: ">")
+  out = out.replace("%3D", with: "=")
+  out
+}
+
+pure search_matches(raw: intent.Object, owner: Str, updated: Str) -> Bool {
+  if owner != "" {
+    let repository = changes_text(raw, "repository") ?? ""
+    return false unless repository.starts_with(owner + "/")
+  }
+
+  if updated != "" {
+    let stamp_value = changes_text(raw, "updated_at") ?? changes_text(raw, "created_at") ?? ""
+    return false when stamp_value < updated
+  }
+
+  true
+}
+
 pure search_route(world: World, query: Str) -> Served {
-  let all = [search_item(world, raw) for raw in changes_rows(world, "issues")]
+  let terms = decode_query(query_value(query, "q")).split(" ")
+  var owner = ""
+  var updated = ""
+  for term in terms {
+    if term.starts_with("user:") {
+      owner = term["user:".count_chars()..]
+    } else if term.starts_with("updated:>=") {
+      updated = term["updated:>=".count_chars()..]
+    }
+  }
+
+  let all = [
+    search_item(world, raw)
+    for raw in changes_rows(world, "issues")
+    if search_matches(raw, owner, updated)
+  ]
   let requested = query_value(query, "per_page")
   let size = if requested == "" { 30 } else { requested.parse_uint() ?? 0 }
   let shown = if world.page > 0 and world.page < size { world.page } else { size }
@@ -394,7 +434,7 @@ pure claim_nodes(world: World, repository: Str) -> List[intent.Object] {
       rows = [
         @rows,
         {
-          name: f"refs/{fields[1]}",
+          name: fields[1]["heads/claims/".count_chars()..],
           target: {
             oid: item.value,
             message: commit.message,
@@ -434,12 +474,17 @@ pure graphql_repositories(world: World, query: Str) -> intent.Object {
     }
 
     let config = found ?? {}
+    if let Ok(problem) = intent.field(config, "error").require(Str) {
+      errors = [@errors, {path: [alias], message: problem}]
+    }
+
     let releases = [release_node(raw) for raw in intent.field(config, "releases").require(List[intent.Object]) ?? []]
+    let releases_more = intent.field(config, "releases_more") is true
     data = data.set(
       alias,
       {
         defaultBranchRef: {target: {oid: changes_text(config, "head") ?? ""}},
-        releases: {nodes: releases},
+        releases: {pageInfo: {hasNextPage: releases_more}, nodes: releases},
         refs: {pageInfo: {hasNextPage: false}, nodes: claim_nodes(world, repository)},
       },
     )
@@ -606,8 +651,13 @@ proc reply(fd: Int, response: Response) {
   let body = if response.status == 204 { "" } else { codec.encode("json", response.value)? }
   let size = bytes.from_text(body).len()
   let link = if response.link == null { "" } else { f"Link: {response.link}\r\n" }
+  var date = ""
+  if let value = response.date {
+    date = f"Date: {value}\r\n"
+  }
+
   let wire = bytes.from_text(
-    f"HTTP/1.1 {response.status} Fake\r\nContent-Type: application/json\r\n{link}Content-Length: {size}\r\nConnection: close\r\n\r\n{body}",
+    f"HTTP/1.1 {response.status} Fake\r\nContent-Type: application/json\r\n{link}{date}Content-Length: {size}\r\nConnection: close\r\n\r\n{body}",
   )
   var sent = 0
   while sent < wire.len() {

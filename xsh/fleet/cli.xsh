@@ -30,8 +30,7 @@ const help_text = """
   Exit 3: revision conflict; re-read the catalog and reconsider the plan.
 
   fleet changes: exit 10 when --check finds unacknowledged changes.
-  Exit 11: --ack refused because the read was incomplete; cursor unchanged.
-  Exit 12: --ack refused because the filter differs from the recorded scope.
+  Exit 4: --ack refused; the cursor is unchanged.
   """
 
 const changes_help = r"""
@@ -52,10 +51,11 @@ const changes_help = r"""
   `fleet changes --as NAME --ack AS_OF` with the printed as_of and the same filter to
   advance the cursor. The cursor is stored at
   ${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json with its scope and
-  repository heads. The pending record is beside it as <claimant>.pending.json.
-  --since is refused with --ack. A cursor whose scope differs from the selection is ignored
-  and the read uses the last 24 hours, with a note. Read-only: GitHub and the catalog are
-  never written.
+  repository heads. The pending record is beside it as <claimant>.pending.json. --since is
+  refused with --ack, and --ack refuses a pending read whose window starts after the stored
+  cursor. A cursor whose scope differs from the selection is ignored and the read uses the
+  last 24 hours, with a note. Delete the cursor to re-baseline it. Read-only: GitHub and the
+  catalog are never written.
   Exit 0: report, possibly with incomplete observations; or ack done.
   Exit 1: local or API failure; --check saw a read error.
   Exit 2: usage. Exit 4: --ack refused. Exit 10: --check found changes.
@@ -519,26 +519,50 @@ proc changes_ack(name: Str, wanted: changes.Scope, state: Str, ack: Str, machine
     exit 4
   }
 
+  let location = changes.cursor_file(name, state)
+  let loaded = changes.read_cursor(location)
+  guard let cursor = loaded else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  if cursor != null {
+    let started_result = changes.parse_stamp(record.since)
+    guard let started = started_result else { |problem|
+      io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+      exit 1
+    }
+    let ended_result = changes.parse_stamp(cursor.as_of)
+    guard let ended = ended_result else { |problem|
+      io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+      exit 1
+    }
+    if started > ended {
+      io.write_stderr(
+        f"fleet changes: --ack refused: the pending read starts at {record.since}, after the cursor at {cursor.as_of}\n",
+      )
+      exit 4
+    }
+  }
+
   if ! record.complete {
     io.write_stderr("fleet changes: --ack refused: the pending read was incomplete\n")
     exit 4
   }
 
-  let cursor = changes.Cursor(
+  let next = changes.Cursor(
     schema: changes.cursor_schema,
     claimant: name,
     scope: record.scope,
     as_of: record.as_of,
     heads: record.heads,
   )
-  let location = changes.cursor_file(name, state)
-  let written = changes.write_cursor(location, cursor)
+  let written = changes.write_cursor(location, next)
   guard let _ = written else { |problem|
     io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
     exit 1
   }
   if machine {
-    print (codec.encode("json", cursor)?)
+    print (codec.encode("json", next)?)
   } else {
     print f"acknowledged {record.as_of}"
   }
@@ -609,7 +633,36 @@ proc changes_report(
     exit 1
   }
   let now = time.now() / 1000
-  let as_of_epoch = now - changes.settling_margin
+  let local_epoch = now - changes.settling_margin
+  let local_as_of_result = claims.stamp(local_epoch)
+  guard let local_as_of = local_as_of_result else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let local_bounds = changes.read_window(cursor, wanted, since_override, local_epoch)
+  guard let local_window = local_bounds else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let local_since_result = claims.stamp(local_window.since)
+  guard let local_since = local_since_result else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let pending_path = changes.pending_file(name, state)
+  let connection = github.client()
+  let opened_result = changes.repository_states(connection, selection)
+  guard let opened = opened_result else { |problem|
+    let failed = changes.write_pending(
+      pending_path,
+      changes.Pending(as_of: local_as_of, since: local_since, scope: wanted, complete: false, heads: {}),
+    )
+    let _ = failed
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let server_now = opened.date ?? now
+  let as_of_epoch = server_now - changes.settling_margin
   let as_of_result = claims.stamp(as_of_epoch)
   guard let as_of = as_of_result else { |problem|
     io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
@@ -620,18 +673,28 @@ proc changes_report(
     io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
     exit 1
   }
-  let pending_path = changes.pending_file(name, state)
-  let result = changes.report(github.client(), selection, window.since, as_of_epoch, window.heads)
+  let since_result = claims.stamp(window.since)
+  guard let since_stamp = since_result else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let result = changes.report(connection, selection, opened.reads, window.since, as_of_epoch, window.heads)
   guard let found = result else { |problem|
     let failed = changes.write_pending(
       pending_path,
-      changes.Pending(as_of:, scope: wanted, complete: false, heads: {}),
+      changes.Pending(as_of:, since: since_stamp, scope: wanted, complete: false, heads: {}),
     )
     let _ = failed
     io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
     exit 1
   }
-  let pending = changes.Pending(as_of:, scope: wanted, complete: found.errors.is_empty(), heads: found.heads)
+  let pending = changes.Pending(
+    as_of:,
+    since: found.since,
+    scope: wanted,
+    complete: found.errors.is_empty(),
+    heads: found.heads,
+  )
   let saved = changes.write_pending(pending_path, pending)
   guard let _ = saved else { |problem|
     io.write_stderr(f"fleet changes: {printable(problem.message)}\n")

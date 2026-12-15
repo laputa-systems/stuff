@@ -927,6 +927,21 @@ def test_changes_has_no_python_engine(monkeypatch: pytest.MonkeyPatch, capsys: p
     assert capsys.readouterr().err == "fleet: changes has no Python engine; unset REPOMOD_FLEET_ENGINE\n"
 
 
+@pytest.mark.parametrize("test_id", [
+    "xsh/fleet/changes_test.xsh::claim_refs_are_prefix_relative_from_github",
+    "xsh/fleet/changes_test.xsh::ack_refuses_a_read_started_after_the_cursor",
+])
+def test_fleet_changes_regressions(xsh: str, test_id: str) -> None:
+    xsht = Path(xsh).with_name("xsht")
+    if not xsht.exists():
+        pytest.skip("install the pinned XSH release with xsht to run the XSH changes tests")
+    run = subprocess.run(
+        [str(xsht), "test", "--exact-id", test_id],
+        cwd=paths.ROOT, capture_output=True, text=True, check=False, timeout=120,
+    )
+    assert run.returncode == 0, run.stdout + run.stderr
+
+
 @pytest.mark.parametrize(("arguments", "message"), [
     (["acme/old"], "not a managed repository: acme/old"),
     (["--stale-hours", "0"], "--stale-hours must be at least 1"),

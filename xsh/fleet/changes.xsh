@@ -10,7 +10,7 @@ use pulls
 export const schema = "stuff.fleet.changes.v1"
 
 ## The version of the stored cursor.
-export const cursor_schema = "stuff.fleet.changes-cursor.v1"
+export const cursor_schema = "stuff.fleet.changes-cursor.v2"
 
 ## Seconds before the read time used for a read without a cursor or --since.
 export const default_window = 86400
@@ -18,10 +18,10 @@ export const default_window = 86400
 ## Seconds before now a read stops, settling GitHub's eventual consistency.
 export const settling_margin = 120
 
-const batch_size = 20
 const compare_file_limit = 300
 const state_fields = "defaultBranchRef { target { ... on Commit { oid } } } "
-  + "releases(first: 10, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { tagName name url publishedAt } } "
+  + "releases(first: 10, orderBy: {field: CREATED_AT, direction: DESC}) { pageInfo { hasNextPage } "
+  + "nodes { tagName name url publishedAt } } "
   + "refs(refPrefix: \"refs/heads/claims/\", first: 100) { pageInfo { hasNextPage } "
   + "nodes { name target { ... on Commit { oid message parents(first: 1) { nodes { message } } } } } }"
 
@@ -32,7 +32,7 @@ export type Scope = {repos: List[Str], owners: List[Str], tags: List[Str]}
 export type Cursor = {schema: Str, claimant: Str, scope: Scope, as_of: Str, heads: Map[Str, Str]}
 
 ## The most recent read, waiting for review and --ack.
-export type Pending = {as_of: Str, scope: Scope, complete: Bool, heads: Map[Str, Str]}
+export type Pending = {as_of: Str, since: Str, scope: Scope, complete: Bool, heads: Map[Str, Str]}
 
 ## The read window, its baseline heads and any note about an ignored cursor.
 export type Window = {since: Int, heads: Map[Str, Str], notes: List[Str]}
@@ -48,17 +48,24 @@ export type Report = {
   heads: Map[Str, Str],
 }
 
-type ReleaseItem = {tag: Str, name: Str, url: Str, published_at: Str?}
+## One release reported by the repository state query.
+export type ReleaseItem = {tag: Str, name: Str, url: Str, published_at: Str?}
 
-type ClaimItem = {claim: claims.Claim, prior: claims.Claim?}
+## One claim ref and its parent claim, when the parent is a claim.
+export type ClaimItem = {claim: claims.Claim, prior: claims.Claim?}
 
-type StateRead = {
+## One repository's state read from GitHub, or the problem that prevented reading it.
+export type StateRead = {
   repository: Str,
   head: Str,
   releases: List[ReleaseItem],
+  releases_more: Bool,
   claims: List[ClaimItem],
   error: Str?,
 }
+
+## One batched state read and GitHub's Date header as epoch seconds when reported.
+export type StateBatch = {reads: List[StateRead], date: Int?}
 
 type ReadyCandidate = {repository: Str, number: Int, title: Str, url: Str, node_id: Str}
 
@@ -177,6 +184,7 @@ export proc read_pending(location: Path) [fs, time, error] -> Result[Pending?, E
     }
 
     let _ = parse_stamp(found.as_of)?
+    let _ = parse_stamp(found.since)?
     Ok(found)
   } else {
     Ok(null)
@@ -301,7 +309,7 @@ pure state_query(names: List[Str]) -> Result[Str] {
 }
 
 pure claim_ref(name: Str) -> Result[ClaimRef?] {
-  let form = rx"(?:^|/)claims/(issue|pull)/([1-9][0-9]{0,9})$"
+  let form = rx"^(issue|pull)/([1-9][0-9]{0,9})$"
   return Ok(null) unless form.matches(name)
   let parts = form.captures(name)
   let kind: claims.Kind = if parts[1] == "pull" { .Pull } else { .Issue }
@@ -322,7 +330,9 @@ proc parse_state(repository: Str, node: intent.Object) -> Result[StateRead] {
   let head = pulls.text(pulls.child(branch, "target"), "oid") ?? ""
   fail "GitHub did not report a default branch head" when head == ""
   var releases: List[ReleaseItem] = []
-  let release_nodes = intent.field(pulls.child(node, "releases"), "nodes").require(List[intent.Object]) ?? []
+  let release_connection = pulls.child(node, "releases")
+  let releases_more = intent.field(pulls.child(release_connection, "pageInfo"), "hasNextPage") is true
+  let release_nodes = intent.field(release_connection, "nodes").require(List[intent.Object]) ?? []
   for row in release_nodes {
     let tag = pulls.text(row, "tagName") ?? ""
     fail "GitHub returned a release without a tag" when tag == ""
@@ -365,23 +375,26 @@ proc parse_state(repository: Str, node: intent.Object) -> Result[StateRead] {
     }
   }
 
-  Ok(StateRead(repository:, head:, releases:, claims: claims_list, error: null))
+  Ok(StateRead(repository:, head:, releases:, releases_more:, claims: claims_list, error: null))
 }
 
-proc repository_states(connection: github.Client, names: List[Str]) -> Result[List[StateRead], Error] {
+## Read batched repository state, returning GitHub's Date header when it reports one.
+export proc repository_states(connection: github.Client, names: List[Str]) -> Result[StateBatch, Error] {
   var batches = []
-  var start = 0
-  while start < names.len() {
-    let end = if start + batch_size < names.len() { start + batch_size } else { names.len() }
-    batches = [@batches, names[start..end]]
-    start = end
+  for indexes in github.batch_indices(names.len()) {
+    batches = [@batches, [names[index] for index in indexes]]
   }
 
   let calls = [github.Call(path: "graphql", query: state_query(batch)?) for batch in batches]
   let answers = github.exchange(connection, calls)?
   var reads: List[StateRead] = []
+  var date = null
   for position, batch in batches {
     let answer = answers[position]
+    if date == null and answer.date != null {
+      date = answer.date
+    }
+
     var response: intent.Object = {}
     if let Ok(found) = answer.value.require(intent.Object) {
       response = found
@@ -399,7 +412,10 @@ proc repository_states(connection: github.Client, names: List[Str]) -> Result[Li
     for index, name in batch {
       let refused = if failure != null { failure } else { github.root_errors(reported, f"r{index}", aliases) }
       if refused != null {
-        reads = [@reads, StateRead(repository: name, head: "", releases: [], claims: [], error: refused)]
+        reads = [
+          @reads,
+          StateRead(repository: name, head: "", releases: [], releases_more: false, claims: [], error: refused),
+        ]
         continue
       }
 
@@ -410,15 +426,35 @@ proc repository_states(connection: github.Client, names: List[Str]) -> Result[Li
         if let Ok(state) = parsed {
           reads = [@reads, state]
         } else if let Err(problem) = parsed {
-          reads = [@reads, StateRead(repository: name, head: "", releases: [], claims: [], error: problem.message)]
+          reads = [
+            @reads,
+            StateRead(
+              repository: name,
+              head: "",
+              releases: [],
+              releases_more: false,
+              claims: [],
+              error: problem.message,
+            ),
+          ]
         }
       } else {
-        reads = [@reads, StateRead(repository: name, head: "", releases: [], claims: [], error: github.inaccessible)]
+        reads = [
+          @reads,
+          StateRead(
+            repository: name,
+            head: "",
+            releases: [],
+            releases_more: false,
+            claims: [],
+            error: github.inaccessible,
+          ),
+        ]
       }
     }
   }
 
-  Ok(reads)
+  Ok(StateBatch(reads:, date:))
 }
 
 proc classify_search(items: List[intent.Object], names: List[Str], since: Int, as_of: Int) -> Result[Classified] {
@@ -496,11 +532,8 @@ proc ready_events(
   var errors: Map[Str, Str] = {}
   return Ok(Timed([], {})) when candidates.is_empty()
   var batches: List[List[ReadyCandidate]] = []
-  var start = 0
-  while start < candidates.len() {
-    let end = if start + batch_size < candidates.len() { start + batch_size } else { candidates.len() }
-    batches = [@batches, candidates[start..end]]
-    start = end
+  for indexes in github.batch_indices(candidates.len()) {
+    batches = [@batches, [candidates[index] for index in indexes]]
   }
 
   let calls = [github.Call(path: "graphql", query: ready_query(batch)?) for batch in batches]
@@ -633,13 +666,8 @@ proc compare_events(
     }
 
     let commits = intent.field(document, "commits").require(List[intent.Object]) ?? []
-    let total = intent.field(document, "total_commits").require(Int) ?? 0
+    let total = intent.field(document, "total_commits").require(Int) ?? commits.len()
     let files = intent.field(document, "files").require(List[intent.Object]) ?? []
-    if total > commits.len() {
-      errors = add_error(errors, job.repository, f"compare truncated: {commits.len()} of {total} commits returned")
-      continue
-    }
-
     if files.len() >= compare_file_limit {
       errors = add_error(errors, job.repository, f"compare truncated: {files.len()} files returned")
       continue
@@ -791,6 +819,24 @@ proc release_events(states: List[StateRead], since: Int, as_of: Int) -> Result[T
   var errors: Map[Str, Str] = {}
   for state in states {
     continue when state.error != null
+    if state.releases_more {
+      var covered = false
+      if ! state.releases.is_empty() {
+        let oldest = state.releases[-1]
+        if oldest.published_at != null {
+          let parsed = parse_stamp(oldest.published_at)
+          if let Ok(at) = parsed {
+            covered = at <= since
+          }
+        }
+      }
+
+      if ! covered {
+        errors = add_error(errors, state.repository, "releases are partial (first 10)")
+        continue
+      }
+    }
+
     for item in state.releases {
       let published = item.published_at
       let moment = at_window(published, since, as_of)
@@ -814,6 +860,7 @@ proc release_events(states: List[StateRead], since: Int, as_of: Int) -> Result[T
 export proc report(
   connection: github.Client,
   names: List[Str],
+  states: List[StateRead],
   since: Int,
   as_of: Int,
   known_heads: Map[Str, Str],
@@ -827,7 +874,6 @@ export proc report(
   var jobs: List[CompareJob] = []
   var heads: Map[Str, Str] = {}
 
-  let states = repository_states(connection, ordered_names)?
   var states_ok = []
   for state in states {
     if let problem = state.error {

@@ -697,30 +697,43 @@ The selection is the same as `fleet prs`: the managed, unarchived catalog reposi
 by positional repositories, `--owner` or `--tag`. `--as` is required and uses the
 [claimant format](#claiming-issues-and-pull-requests). Each read writes a pending record at
 `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.pending.json` with the read's
-`as_of`, scope, completeness and repository heads; a read never advances the cursor. Review the
-rendered read, then run `fleet changes --as NAME --ack AS_OF` with that exact printed `as_of`
-and the same filter. `--ack` does no GitHub read and writes the cursor atomically only when the
-pending record has that `as_of`, the same canonical filter and no errors. Otherwise it refuses
-with exit 4 and changes nothing. The cursor at `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json`
-holds `{schema, claimant, scope, as_of, heads: {repo: sha}}`. Nothing is acknowledged unseen.
+`as_of`, `since` (its window start), scope, completeness and repository heads; a read never
+advances the cursor. Review the rendered read, then run `fleet changes --as NAME --ack AS_OF`
+with that exact printed `as_of` and the same filter. `--ack` does no GitHub read and writes the
+cursor atomically only when the pending record has that `as_of`, the same canonical filter, no
+errors, and a window start no later than the stored cursor's `as_of`. Otherwise it refuses with
+exit 4 and changes nothing. The cursor at `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json`
+holds `{schema, claimant, scope, as_of, heads: {repo: sha}}` with cursor schema
+`stuff.fleet.changes-cursor.v2`. Nothing is acknowledged unseen: a read that starts after the
+cursor cannot be acknowledged over the unread interval.
 
 `--since RFC3339` overrides the window for a read only (any RFC 3339 offset is accepted) and is
-refused with `--ack`. Without a cursor or `--since`, the window is the last 24 hours. A cursor
-whose stored filter differs from the current selection is not borrowed: reads and `--check` use
-the 24 hour default and report a note (`notes` in JSON, stderr in text). The settling margin is
-120 seconds: `as_of` is now minus 120 seconds and the half-open window is `(since, as_of]`.
-Search uses `updated:>=since` and every classification timestamp is filtered into that window.
+refused with `--ack` as a flag. Without a cursor or `--since`, the window is the last 24 hours. A
+cursor whose stored filter differs from the current selection is not borrowed: reads and
+`--check` use the 24 hour default and report a note (`notes` in JSON, stderr in text). The
+settling margin is 120 seconds: `as_of` is GitHub's `Date` response header minus 120 seconds
+(local time when GitHub omits the header) and the half-open window is `(since, as_of]`. Search
+uses `updated:>=since` and every classification timestamp is filtered into that window.
 
-Each read costs one batched GraphQL state query per 20 selected repositories (head,
-latest 10 releases, and claim refs with tip and parent messages), one search per owner
-(paginated by 100 up to GitHub's 1000-result cap; `total_count > items` or
-`incomplete_results` is an owner error), one batched GraphQL ready-timeline query per 20 pull
-request search matches, and one REST compare call only for repositories whose default-branch
-head differs from the cursor's stored head. There are no per-commit, per-release or per-claim
-calls; baselining a repository with no stored head makes no compare call. A compare covering
-300 or more files, or reporting more total commits than it returned, is an error for that
-repository and produces no partial event. A non-`ahead` compare is reported as
-`default_branch_rewritten`, not an error.
+A stale or unusable cursor is recovered by deleting `<claimant>.json` and
+`<claimant>.pending.json`; the next read starts a fresh 24-hour window, records the current
+heads as its baseline and makes no compare calls. This also recovers a cursor written with an
+older schema, which the current reader rejects as unsupported.
+
+Each read costs one batched GraphQL state query per 20 selected repositories (head, latest 10
+releases, and claim refs with tip and parent messages), one search per owner (paginated by 100
+up to GitHub's 1000-result cap; `total_count > items` or `incomplete_results` is an owner
+error), one batched GraphQL ready-timeline query per 20 pull request search matches, and one REST
+compare call only for repositories whose default-branch head differs from the cursor's stored
+head. A measured pass over 98 repositories took 13 API calls and about 7.5 seconds. There are no
+per-commit, per-release or per-claim calls; baselining a repository with no stored head makes no
+compare call. A compare covering 300 or more files is an error for that repository and produces
+no partial event; commit totals come from `total_commits`, so a long range whose returned commit
+list is capped is still reported with its full count. A non-`ahead` compare is reported as
+`default_branch_rewritten`, not an error. The 10 newest releases by creation time are filtered
+by publication time; if GitHub reports more releases and the oldest returned release does not
+prove the rest fall before the window, releases for that repository are an error rather than a
+silent truncation.
 
 Text output is grouped by repository, newest first, with a one-line count header. Errors are
 listed per repository in `errors` (stderr in text output); as with `fleet prs`, exit 0 on a
@@ -731,7 +744,7 @@ read does not mean the read was complete.
 | 0 | Report, possibly with incomplete observations; or `--ack` succeeded. | Inspect `errors`/stderr before relying on completeness. |
 | 1 | Local, catalog, cursor or API failure; or `--check` saw any repository error. | Retry or repair local state. |
 | 2 | Invalid usage, claimant, `--since`, or conflicting flags such as `--since --ack`. | Correct the request. |
-| 4 | `--ack` refused: no pending read, wrong `as_of`, different scope, or incomplete pending read. | Read again and review the exact printed `as_of`. |
+| 4 | `--ack` refused: no pending read, wrong `as_of`, different scope, a window starting after the cursor, or incomplete pending read. | Read again and review the exact printed `as_of`. |
 | 10 | `--check` found unacknowledged changes and no errors. | Read the feed, then `--ack AS_OF` after review. |
 
 `--json` prints `stuff.fleet.changes.v1`: `as_of`, `since`, `cursor` (`before` and `after`,
