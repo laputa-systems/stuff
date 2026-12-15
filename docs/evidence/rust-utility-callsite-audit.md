@@ -36,3 +36,26 @@ security/isolation boundaries, and deliberate compatibility oracles. For
 example, the audit saw native process inspection compared against `ps` in
 usr tests; deleting that oracle would weaken the proof. Do not use a blanket
 process ban or treat a lack of literal matches as cleared.
+
+## Direct libc calls → Rustix
+
+The follow-up used the same 80 source-scan repos, with 26 sampled files
+across the four connector-only repos. The lexical pass found 4,001 direct
+`libc::function(...)` matches across 39 of the 80 repos, plus 95
+import/alias lines to inspect. This includes fixtures, fork internals and
+declarations or comments that happen to match. It is not a count of safe
+replacements; no call matches in a sampled file do not clear its repo.
+Follow aliases and wrappers manually for prioritized paths. No builds or
+tests were required just to enumerate sites.
+
+| Start with | What must stay true |
+| --- | --- |
+| [mdevd-rs descriptor-relative filesystem ops](https://github.com/laputa-systems/mdevd-rs/blob/542aa29ff00e014a1acfa929b6e26a2a223098c7/src/engine/ops.rs#L87-L145) and [link/rename/unlink](https://github.com/laputa-systems/mdevd-rs/blob/542aa29ff00e014a1acfa929b6e26a2a223098c7/src/engine/ops.rs#L196-L219) | First Linux cohort: typed owned directory FDs, flags, path bytes and errors for standard `*at` operations. Preserve no-follow behavior, root-relative traversal, error handling and atomic temporary cleanup. Treat `O_PATH` metadata updates and privileged nodes separately until their exact semantics are proved. |
+| [Kache private runtime directory](https://github.com/joshuarli/kache/blob/7b683be79d4719a0d2fc380de6da2a234359dbad/crates/kache-fs/src/runtime.rs#L33-L51) and [Stats owner check](https://github.com/joshuarli/stats/blob/cec217daec7d43453d912e599acff48017972206/agent/src/config.rs#L138-L160) | Replace effective-UID and equivalent filesystem operations without relaxing ownership, directory modes, fd-relative checks, or exact refusal errors. Use the fleet dependency under each crate's registry policy; do not change deployment. |
+| [usr mail-state durability](https://github.com/joshuarli/usr/blob/64ef40b8a7cc3ca29b650faf7b15b7595caac85d/tools/usr-hook/src/mail/state.rs#L119-L134) | Preserve plain fd `fsync`, including the directory flush; do not silently replace it with full flush semantics on Darwin. Hold promotion until supported-target behavior is verified. |
+| [XSH's existing libc hygiene test](https://github.com/laputa-systems/xsh/blob/2619f816a945e0355dc20d2186e77a856512a149/tests/libc_hygiene.rs) | Reuse resolved dependency features and documented alias mappings. Its name-based comparison can exceed the target API; keep intentional raw fd, `wait4` rusage, custom ioctl, and platform ABI exceptions. |
+
+Rustix's own backend and Crabc's exported C ABI are not mechanical migration
+targets. Match signal safety, errno, NUL/path semantics, and descriptor
+ownership before removing a direct call. Rustix's backend choice and the
+fleet libc are separate decisions; this audit does not change either.
