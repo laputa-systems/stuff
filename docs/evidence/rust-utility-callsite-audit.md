@@ -71,6 +71,30 @@ implementation belongs in Gluon rather than Laputa's vendored copy. Check
 Meson parity across MD5, SHA-1, SHA-256 and SHA-512, unreadable input and
 unsupported algorithms, and run the actual CLI without checksum tools.
 
+Source-only checksum sweep: [catalog `ddd2b375`](https://github.com/laputa-systems/stuff/blob/ddd2b3752b951dd0057f7dcd26f31dd910f9ca10/fleet/catalog.toml),
+118 non-IGNORE entries attempted; 99 repo snapshots scanned under the
+15 MiB archive cap, covering 16,447 files selected by the first-party
+path filter. There were 592 lexical matches (including wrappers,
+comments, fixtures and metadata), not 592 runtime subprocesses. Twelve
+archives exceeded the cap and seven repos were inaccessible or failed
+remotely; XSH, Buildlib and Crabc also got targeted source follow-up.
+Do not treat skipped paths or unmatched wrappers as clean.
+
+1. **Gluon first:** pair `fs.hash` with
+   [wrap archive verification](https://github.com/laputa-systems/gluon/blob/40136e984382e3c7d51620721d711c91afb8c88f/crates/meson/src/wrap.rs#L120-L155)
+   in one producer-side streaming hash change. A corrupt, missing, or
+   unverifiable downloaded source or patch must still be rejected.
+2. **XSH image recipe preflight:** [Test](https://github.com/laputa-systems/xsh/blob/8902ee42b750fc932b272cd6ca9d334bbb2a1609/.github/workflows/ci.yml#L51-L54)
+   and [Lint](https://github.com/laputa-systems/xsh/blob/8902ee42b750fc932b272cd6ca9d334bbb2a1609/.github/workflows/lint.yml#L41-L44)
+   duplicate the same `Dockerfile.test` digest check. Share an XSH check via
+   the existing trusted host launcher, before Docker uses the image;
+   leave the launcher’s own runtime verification independent.
+3. **Conditional Stuff candidate:**
+   [pipeline isolation snapshots](https://github.com/laputa-systems/stuff/blob/ddd2b3752b951dd0057f7dcd26f31dd910f9ca10/deploy/check-pipeline-independence.sh#L21-L41)
+   fork once per file. Move the whole stable snapshot loop only when the
+   test image already has trusted XSH; don't add a bootstrap edge. Keep
+   deterministic traversal, symlink output and the isolation oracle.
+
 ## Direct libc calls → Rustix
 
 The follow-up used the same 80 source-scan repos, with 26 sampled files
