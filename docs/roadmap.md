@@ -894,6 +894,7 @@ image tag and archive extraction stayed unchanged. [Kache #241](https://github.c
 merged its Rustix runtime-directory checks after native musl coverage for
 ownership, symlinks and modes plus ordinary Linux CI; configured macOS jobs
 were skipped. Keep `mdevd-rs` behind guest coldplug proof.
+[Gluon #110](https://github.com/laputa-systems/gluon/pull/110) moved Meson `fs.hash` and wrap verification to bounded streaming digests in the producer. [Exact native Linux proof](https://github.com/laputa-systems/gluon/actions/runs/49592757822) passed the four supported hashes with checksum tools absent from the child PATH and all nine wrap checks, including rejecting mismatched source and patch archives before extraction. The independent test oracle remained external; this is not a consumer repin or release.
 
 1. **FND1, qualify the XSH library boundary.** Make the existing packages consumable through a
    versioned source/release contract. Resolve ctrs's borrowed-reader needs without buffering the
