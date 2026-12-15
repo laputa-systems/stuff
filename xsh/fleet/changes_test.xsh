@@ -686,6 +686,7 @@ test search_classifies_transitions_and_ready_even_after_merge_or_close { |ctx|
     "pr_closed #3",
     "issue_opened #4",
     "issue_closed #5",
+    "pr_merged #8",
     "pr_ready #8",
   ]
   assert found.len() == expected.len(), codec.encode("json", found)?
