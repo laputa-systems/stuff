@@ -1,0 +1,65 @@
+name: Native arm64 cold musl qualification (disposable)
+
+on:
+  push:
+    branches: [qualification/gha1-stuff-cold-arm64-20261215]
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: laputa-systems/buildlib
+          ref: 251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+          path: .work/buildlib-source
+          persist-credentials: false
+      - name: Check the locked musl payload with a cold owned-tool store
+        shell: bash -euo pipefail {0}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          for file in deploy/musl-linux.Dockerfile deploy/musl-linux-image.sh deploy/uv-version deploy/mypypi-repair-versions deploy/provision-mypypi-repair.sh deploy/fetch-npm-tarball.py .github/tools.lock.json; do
+            test "$(git hash-object "$file")" = "$(git rev-parse "HEAD:$file")"
+            sha256sum "$file"
+          done
+          test "$(uname -m)" = aarch64
+          image=$(sh -ec '. ./deploy/musl-linux-image.sh; musl_linux_image arm64 "$PWD"')
+          docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' "$image"
+          ARCH=arm64 deploy/test-linux.sh sh -euc '
+            test "$(uname -m)" = aarch64
+            test -f /etc/alpine-release
+            rustc -Vv
+            cargo clippy --version
+            command -v bwrap
+            bwrap --version
+            apk info -v bubblewrap
+            bwrap --unshare-user --ro-bind / / -- /bin/true
+            export PYTHONPATH=/work/.work/buildlib-source/src
+            umask 077
+            pilot_root=$(mktemp -d "$PWD/.work/linux/cold-qualification.XXXXXXXX")
+            trap '"'"'rm -rf -- "$pilot_root"'"'"' EXIT
+            cache="$pilot_root/tools"
+            mkdir "$cache"
+            test -z "$(ls -A "$cache")"
+            receipt="$pilot_root/selection.json"
+            selection=$(python3 scripts/owned-tools.py install cpython git kache --cache "$cache" --receipt "$receipt")
+            eval "$selection"
+            python3 scripts/owned-tools.py prove cpython git kache --cache "$cache" --buildlib-receipt "$receipt"
+            export RUSTC_WRAPPER=kache KACHE_CACHE_DIR="$pilot_root/kache"
+            if command -v jq; then echo "unexpected jq in canary PATH" >&2; exit 1; fi
+            uv --version
+            python3 --version
+            git --version
+            kache --version
+            cargo clippy --locked --all-targets -- -D warnings
+            make test
+            cargo test --locked -p myoci --test mirror
+          '
