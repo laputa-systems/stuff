@@ -23,6 +23,10 @@ export const max_lease = 86400
 ## Seconds past expiry before anyone else may take a claim over, to absorb clock differences.
 export const takeover_grace = 300
 
+## Seconds past expiry the holder may still renew; half the takeover grace, so a late renewal
+## cannot land in the same instant as a takeover.
+export const renew_grace = 150
+
 const gc_grace = 86400
 const marker = "<!-- stuff-fleet-claim v2 -->"
 const legacy_marker = "<!-- stuff-fleet-claim v1 -->"
@@ -219,6 +223,10 @@ export proc epoch(text: Str) [time, error] -> Result[Int, Error] {
 export proc is_live(claim: Claim, now: Int) [time, error] -> Result[Bool, Error] {
   return Ok(false) when claim.state == .Released
   Ok(epoch(claim.expires_at)? + takeover_grace > now)
+}
+
+proc renewable(claim: Claim, now: Int) -> Result[Bool, Error] {
+  Ok(epoch(claim.expires_at)? + renew_grace > now)
 }
 
 pure subject_key(subject: Subject) -> Str {
@@ -594,6 +602,9 @@ export proc acquire(
   if ! live.is_empty() {
     let winner = live[0]
     return refused(3, .Busy, subject, winner, now) when winner.claim.claimant != claimant
+    guard renewable(winner.claim, now) else {
+      fail "your claim is past its renewal grace; acquire it again once the takeover grace ends"
+    }
     let renewed = renew_tip(connection, subject, winner, lease, lane, now)?
     guard let claim = renewed else { fail "your claim comment disappeared while it was updated" }
     let label_error = repair_label(connection, subject)?
@@ -621,6 +632,9 @@ export proc acquire(
   let winner = contest.winner
   if winner.id != contest.id {
     return refused(3, .Busy, subject, winner, now) when winner.claim.claimant != claimant
+    guard renewable(winner.claim, now) else {
+      fail "your claim is past its renewal grace; acquire it again once the takeover grace ends"
+    }
     let renewed = renew_tip(connection, subject, winner, lease, lane, now)?
     guard let claim_value = renewed else { fail "your claim comment disappeared while it was updated" }
     let label_error = repair_label(connection, subject)?
@@ -658,7 +672,7 @@ export proc renew(
   let live = live_tips(tips, now)?
   return not_holding(subject, null, now) when live.is_empty()
   let winner = live[0]
-  return not_holding(subject, winner, now) when winner.claim.claimant != claimant
+  return not_holding(subject, winner, now) when winner.claim.claimant != claimant or ! renewable(winner.claim, now)
   let renewed = renew_tip(connection, subject, winner, lease, lane, now)?
   guard let claim = renewed else {
     return not_holding(subject, winner, now)

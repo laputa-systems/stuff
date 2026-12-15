@@ -834,7 +834,7 @@ const claim_help = """
 
   Needs GH_TOKEN or GITHUB_TOKEN to write.
   Exit 0: done. Exit 1: local or API failure; retry. Exit 2: usage.
-  Exit 3: held by another live claimant. Exit 4: lost a race.
+  Exit 3: held by another live claimant.
   Exit 5: you hold no claim to renew or release.
   """
 

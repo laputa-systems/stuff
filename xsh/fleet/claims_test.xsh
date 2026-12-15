@@ -371,6 +371,13 @@ test an_expired_claim_can_be_taken_over_only_after_the_grace { |ctx|
   assert stored(fake, 7)?.claimant == bob
   assert note_ids(fake, 7)?.len() == 1
   assert claims.renew(fake, issue(7), alice, hour, no_lane(), dead + 1)?.status == 5
+
+  let _ = acquire(fake, 9, alice, now)?
+  assert claims.renew(fake, issue(9), alice, hour, no_lane(), expiry + claims.renew_grace - 1)?.status == 0
+  let _ = acquire(fake, 10, alice, now)?
+  let late = claims.renew(fake, issue(10), alice, hour, no_lane(), expiry + claims.renew_grace)?
+  assert late.status == 5 and late.result == .NotHolder
+  assert acquire(fake, 10, bob, expiry + claims.renew_grace)?.status == 3
   assert claims.release(fake, issue(7), alice, dead + 1)?.status == 5
 
   let _ = acquire(fake, 8, alice, now)?

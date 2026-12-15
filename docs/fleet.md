@@ -507,8 +507,9 @@ is safe to run again after a failure.
 
 **Lease.** The default lease is 6 hours and `--lease` accepts up to 24h; `renew` starts a new one
 from now. Renew when half of it has passed. Once `expires_at` has passed, do not continue until a
-`renew` succeeds. Others may take the claim over only 5 minutes after `expires_at`, which absorbs
-differences between machines' clocks. A comment expired for more than 24 hours is deleted by
+`renew` succeeds. The holder may renew until 150 seconds after `expires_at`; others may take the
+claim over only 5 minutes after it. The gap absorbs differences between machines' clocks and keeps
+a late renewal from landing as a takeover begins. A comment expired for more than 24 hours is deleted by
 `gc`.
 
 ### Claim protocol
@@ -552,8 +553,8 @@ its own.
 
 **Renew.** Patch your winning live comment, updating `renewed_at` and `expires_at` and any
 supplied branch or summary. Renewal makes no new comment and only writes the label if it is
-missing. A missing comment, a lower-id live winner or a claim past expiry plus grace yields
-`not_holder` (exit 5). Use `acquire` after that deadline.
+missing. A missing comment, a lower-id live winner or a claim more than 150 seconds past expiry
+yields `not_holder` (exit 5). Use `acquire` once the 5-minute takeover grace has passed.
 
 **Release.** Delete your comment, then re-list the comments. Remove `claimed` if no trusted
 live claim remains. Releasing again reports `not_holder` (exit 5).

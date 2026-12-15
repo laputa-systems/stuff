@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 213
+Next: 215
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -403,3 +403,19 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** repomod
 - **Effort:** S
 
+### STUF-213 · P3 · fleet claim migrate can outrank a newer v2 claim or shorten a renewed one
+
+- **Area:** Fleet claims
+- **Where:** xsh/fleet/claims.xsh, migrate edit path (rewrite of a v1-marked comment) and its rerun path
+- **Problem:** When migrate rewrites an old v1 comment into a v2 claim, it re-checks only the top claim afterward. A v1 comment has a low id, so the rewritten claim outranks a v2 claim posted between migrate's first read and its edit. That v2 claimant believes it acquired the claim but loses to the migrated one. Separately, a rerun that finds a live v2 comment from the same claimant returns without updating it, then deletes the ref. If the ref was renewed after the comment was written, the claim ends at the older expiry.
+- **Recommendation:** After the edit, fail if the re-read shows any other claimant's live claim. On a rerun, copy the ref's later expiry into the existing v2 comment before deleting the ref.
+- **Fix with:** durable-state
+- **Effort:** S
+
+### STUF-214 · P4 · Claim lease cap trusts the client-written renewed_at
+
+- **Area:** Fleet claims
+- **Where:** xsh/fleet/claims.xsh, trusted-claim expiry bound
+- **Problem:** The 24-hour lease cap counts from `renewed_at`, which the client writes. A machine whose clock runs far ahead can write a claim that stays live, and `gc` never collects it.
+- **Recommendation:** Cap the expiry against the comment's server-side `updated_at` instead.
+- **Effort:** S
