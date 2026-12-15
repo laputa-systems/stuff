@@ -19,11 +19,23 @@ universe but adds owned CI capacity. It also owns Chromium-build's
 [Kache campaign](https://github.com/laputa-systems/chromium-build/blob/master/docs/roadmap.md#campaign-kache-across-the-chromium-build)
 on m1-max (KC1, KC2, KC4, KC5 for macOS); KC3, the Linux GN integration, waits so
 Threadripper is not overloaded. This coordinator also owns crabc and its Asterinas follow-ups after the crabc
-session stopped (2026-12-14). Manganese, bctl and Reactor are paused until a new owner instruction,
-even though they dogfood Forge; `fleet/catalog.toml` records the pauses. Their
-parked branches stay as they are: Manganese `lane/download-cancel` (`2b76325a`)
-and `lane/webgl-validation` (`ff5db2b7`). Main is at `e2a0e37b`, which includes
-the TLS alert, PKCS#8 and RSA SPKI parity merges.
+session stopped (2026-12-14).
+
+**bctl and Manganese resumed, 2026-12-15 (owner).** With host headroom, the owner restarted
+both campaigns on Codex lanes. This coordinator runs them: Manganese on Threadripper
+(its standing host rule), bctl on sentry for arm64 development, with x86_64 batches on
+Threadripper. Each repository's own roadmap holds the lane list and gates.
+
+**TODO issue mirrors, 2026-12-15 (owner).** TODO.md stays the source of truth;
+`fleet todo sync` mirrors every ticket to a `todo`-labelled GitHub issue so the claim
+protocol covers tickets. The backfill created 746 issues across the fleet and a
+follow-up dry run plans no creates, updates or closes. Not mirrored: about 30
+catalog repositories without a checkout on Threadripper, repositories with issues
+disabled or no TODO.md (skipped by design), `joshuarli/gcsf` (GitHub REST failure)
+and `laputa-systems/tm` (its GitHub head was not fetchable). GitHub's secondary
+limit stopped the first run after 513 creates; a rerun an hour later resumed it.
+Coordinator lanes claim the tickets they work, for example `joshuarli/bctl#47` and
+`#53` for the fs-times lane. Follow-ups are in STUF-215.
 
 **Closeout, 2026-12-11 16:39 PT.** The owner requested best-effort completion
 of existing Cloud work, then direct closeout on quota error. All 13 previously
@@ -810,6 +822,78 @@ rolling its pin to consumers.
 
 ### Plan
 
+**FND0, audit utility subprocesses across the managed Rust fleet (owner,
+2026-12-14; start now).** Use the fleet catalog, not a shortlist of XSH
+and Laputa repositories, and check for in-tree first-party Rust in mixed
+repositories. Skip explicit management exclusions and archived/ignored
+entries. A read-only inventory can include repos under a work hold; it
+does not reopen their campaigns or authorize changes there. Non-Rust
+source, upstream-only vendored code and generated fixtures are out of
+scope. Use a cheap pinned-source scan across the fleet and spend manual
+review on likely replacements; no build or test per repo just to inventory.
+
+1. **Inventory at pinned revisions.** Inspect Rust process entry points
+   (`Command`, run/capture/spawn wrappers, exec and spawn variants) and
+   follow each relevant wrapper to its callsites. Also identify direct
+   `libc` calls, imports, aliases and wrappers that may have a fleet
+   Rustix equivalent. Treat lexical matches as candidates; check target
+   cfgs and pinned APIs/features. Reuse XSH's existing `libc_hygiene`
+   checker for focused review, not as a fleet-wide name-match gate.
+   Record the actual
+   command or dynamic target, why it runs, production versus test use,
+   and whether to replace it, keep it as a deliberate boundary, or take
+   a missing primitive upstream. Group by behavior, not only executable
+   name. Inventory is read-only; lexical search finds candidates, not
+   proof that a path runs.
+2. **Remove complete helper families.** Prioritize subprocess-based
+   process control, filesystem/metadata operations, structured parsing,
+   hashing, and archive/codec plumbing with an equivalent native API.
+   Prefer std for simple portable operations, fleet Rustix for covered OS
+   primitives, and existing owned libraries for higher-level operations.
+   Prefer typed Rustix to direct libc when it preserves fd ownership,
+   errno, and target behavior. Retain raw, async-signal-safe, or
+   platform ABI edges and independent oracles where no equivalent exists.
+   No new shell, wrapper executable, unneeded crate, or compatibility
+   fallback. Keep genuine user commands, compilers, Git, independent
+   oracles and isolation/privilege boundaries. Preserve process-group
+   semantics, error classes, cancellation, cleanup and target support.
+3. **Verify real consumers.** Run the affected entry point with the old
+   helper absent; verify observable parity and, where relevant, the
+   actual child-process inventory. Run existing relevant native suites.
+   Keep repo-level residuals and their purpose in the existing roadmap
+   or dependency evidence, not a second tracker. [Stuff #368](https://github.com/laputa-systems/stuff/pull/368)
+   is the pattern: its exact Rustix replacement passed native musl canary
+   without changing the signal/grace/KILL contract. Use the existing
+   inventory tooling once examples justify a report-only rule; no
+   blanket spawn ban, enforcement expansion or new lint framework.
+
+The [managed Rust source sweep](evidence/rust-utility-callsite-audit.md) checked 117 eligible catalog repos plus Forge, including mixed-language repos missed by the Rust tag. It records the smaller set of credible replacements and four repos with source samples rather than full scans.
+
+First pass (pinned source, not an exhaustive callgraph): Stuff
+`7c3465ce`, XSH `2619f816`, Laputa `0ea0c420`, ctrs `7af09051`.
+[Stuff #369](https://github.com/laputa-systems/stuff/pull/369) removes
+mynpm's remaining shell-based owner liveness probes and preserves staging
+unless the kernel confirms the owner is absent. It merged after exact main-target
+CI and live/absent/invalid PID regression coverage. [Gluon #94](https://github.com/laputa-systems/gluon/pull/94)
+merged its native Meson CLI and Python finder after closed-PATH Linux and macOS
+checks; Linux also covered a non-UTF-8 PATH entry. A separate
+fixture family uses `mkfifo`/`chmod` in Oxish and Laputa Rust tests; preserve
+portable FIFO semantics, and keep SSH/archive compatibility oracles.
+XSH's macOS `ps` and ctrs's RSS/guest archive helpers need target-specific
+proof; defer native Darwin work. Keep large sparse/streaming extraction
+and OCI object-store upload helper migrations separate from the simple
+OS callsites; preserve their data and provider contracts.
+
+[Stuff #370](https://github.com/laputa-systems/stuff/pull/370) removed standalone `jq` from release preflight using the existing `gh`.
+Exact Linux CI, real-`gh` fixture and closed-PATH preflight passed; the full
+musl CI experiment remains separate. [VPN #14](https://github.com/joshuarli/vpn/pull/14)
+and [shadowdriver #27](https://github.com/joshuarli/shadowdriver/pull/27) now stream
+SHA-256 in-process; native checks passed without checksum utilities and the
+image tag and archive extraction stayed unchanged. [Kache #241](https://github.com/joshuarli/kache/pull/241)
+merged its Rustix runtime-directory checks after native musl coverage for
+ownership, symlinks and modes plus ordinary Linux CI; configured macOS jobs
+were skipped. Keep `mdevd-rs` behind guest coldplug proof.
+
 1. **FND1, qualify the XSH library boundary.** Make the existing packages consumable through a
    versioned source/release contract. Resolve ctrs's borrowed-reader needs without buffering the
    entire input. Preserve codec workspace and output limits, stream finalization and error
@@ -1224,9 +1308,11 @@ file rules and vendored build systems intact. IaC still owns deployment.
 
 ## Campaign: GitHub Actions
 
-**Active, 2026-12-14 (Dot coordinator).** [Buildlib #108](https://github.com/laputa-systems/buildlib/pull/108): the [first hosted run](https://github.com/laputa-systems/buildlib/actions/runs/49346978268) passed cold install, exact warm cache restore, tool selection and static kache execution on native x86-64 and arm64 without runner package installs. A separate Forge cache smoke restored a stale prefix just after saving; the review now verifies the newly published exact key in a downstream job without a prefix fallback. Merge gates are still pending; defaults unchanged.
+**Active, 2026-12-14 (Dot coordinator).** [Buildlib #108](https://github.com/laputa-systems/buildlib/pull/108): the [first hosted run](https://github.com/laputa-systems/buildlib/actions/runs/49346978268) passed cold install, exact warm cache restore, tool selection and static kache execution on native x86-64 and arm64 without runner package installs. A separate Forge cache smoke restored a stale prefix just after saving; the review now verifies the newly published exact key in a downstream job without a prefix fallback. Merged at `c09e0cdf` after exact native static installs/caches, Forge-store restore, legacy setup (including macOS), tests and lint passed. Defaults are unchanged; no release was dispatched.
 
-For the next non-required canaries, Stuff's `ci.yml` Rust job needs the `deploy/musl-linux.Dockerfile` payload with pinned bubblewrap, plus its existing owned-tool proof, clippy, test and mirror checks. That image is normally built from the repo recipe per architecture, not pulled as an independently qualified immutable app image. XSH's existing pinned test-image index contains both native Linux architectures; the `dev/ci_container.xsh` launcher still hardcodes arm64 platform, target and link flags. Parameterize those together before adding x86-64, keep the arm64 baseline, both test parts and Forge store evidence. Keep dynamic tools in the musl payload; hosted checkout/cache is separate transport.
+[XSH #269](https://github.com/laputa-systems/xsh/pull/269) merged at `83ed856f41e42961dd16e0d27b72e65b2f70a0a0`. The x86-64 workflow remains manual-only with the immutable Buildlib `c09e0cdf` pin; standard native ARM behavior and existing sysctl handling are unchanged. Exact review head `b4043b8c` passed [normal native ARM CI](https://github.com/laputa-systems/xsh/actions/runs/49525610465) (17,246 passed, 252 skipped) and the [focused native x86-64 check](https://github.com/laputa-systems/xsh/actions/runs/49525738985) (21/21: socket filtering, signal hooks, and process/product contracts) in the pinned musl image without LLVM fallback. The [full post-allocator x86-64 run](https://github.com/laputa-systems/xsh/actions/runs/49484986582) is historical (17,237 passed at `5c805e72`). A [separate earlier warm canary](https://github.com/laputa-systems/xsh/actions/runs/49466876737) matched the cold cache key and store inventory and used 229 Forge cache hits during the locked, network-disabled build; prerequisite fetches were not offline. None of this promotes the pilot fleet-wide.
+
+The [Stuff canary](https://github.com/laputa-systems/stuff/actions/runs/49424417316) used the existing image recipe, locked CPython/Git/kache, native Clippy and a real bubblewrap namespace without a host package install or sysctl change. `make test` stopped on four release-preflight cases because the image does not select a usable `jq`; 2,729 tests passed, 468 skipped, and mirror checks did not run. A [disposable retry](https://github.com/laputa-systems/stuff/actions/runs/49438864396) added only a checksum-pinned static jq to the fixture PATH: all 2,733 Python tests passed (468 skipped), but the Rust `mynpm` test for a TERM-ignoring descendant failed before the final mirror check. The pinned image's BusyBox `kill` rejected `--`, stopping descendant cleanup early. The [fixed native canary](https://github.com/laputa-systems/stuff/actions/runs/49444077328) passed Clippy, `make test` and all ten explicit mirror tests with an exact [Rustix process-group fix](https://github.com/laputa-systems/stuff/pull/368) merged after standard Linux CI and lint passed. This is feasibility, not a promoted workflow or proof of reusable cold/warm cache behavior. [Stuff #370](https://github.com/laputa-systems/stuff/pull/370) then removed the standalone jq requirement from release preflight; its real-gh fixture and closed-PATH check are separate from the full payload. Next: rerun one pinned native Stuff canary with locked bootstrap tool selection, no fixture jq, and no runner package or sysctl changes. Require the existing checks and all ten explicit mirror tests to finish on the same run; report any remaining bootstrap or mirror failure as a blocker, not as a reason to change standard CI. Keep dynamic tools in the musl payload and hosted checkout/cache separate.
 
 Move job-time provisioning for fleet-owned Linux build/test workflows into
 Buildlib and pinned musl environments. Keep required checks, artifact behavior

@@ -858,6 +858,28 @@ def test_prs_reports_unread_claims_and_retries_them(
     assert [pull_summary(row) for row in read["pulls"]] == EXPECTED_PULLS
 
 
+def test_prs_searches_for_claims_once_per_owner(
+    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = [f"repo-{index}" for index in range(36)]
+    catalog = tmp_path / "catalog.toml"
+    catalog.write_text(
+        'version = 4\n[workspace]\nroot = "/unused"\npersonal_owner = "acme"\n[repos.acme]\n'
+        + "".join(f'{name} = ["library"]\n' for name in names)
+    )
+    world = World(
+        pulls={f"acme/{name}": [Pull(1)] for name in names},
+        claims={"acme/repo-35": [claim(1)]},
+    )
+    with serve(world, monkeypatch):
+        report = run_prs(xsh, catalog)
+    assert report["errors"] == {}
+    assert len(report["pulls"]) == len(names)
+    assert [row["repository"] for row in report["pulls"] if row["claim"] is not None] == ["acme/repo-35"]
+    searches = [path for method, path, _ in world.requests if method == "GET" and "/search/issues?" in path]
+    assert searches == ["/search/issues?q=user:acme+label:claimed&per_page=100"]
+
+
 def test_prs_lists_pull_requests_beside_a_claim_it_cannot_date(
     xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -866,7 +888,7 @@ def test_prs_lists_pull_requests_beside_a_claim_it_cannot_date(
         report = run_prs(xsh, pulls_catalog)
 
     assert [(row["claim"], row["needs"]) for row in report["pulls"]] == [(None, ["ready_to_merge"])]
-    assert report["errors"] == {"acme/tool": "claims unread: 'soon' is not an RFC 3339 UTC time"}
+    assert report["errors"] == {}
 
 
 def test_brief_survives_pull_requests_it_cannot_report(
@@ -917,6 +939,29 @@ def test_prs_has_no_python_engine(monkeypatch: pytest.MonkeyPatch, capsys: pytes
 
     assert main() == 1
     assert capsys.readouterr().err == "fleet: prs has no Python engine; unset REPOMOD_FLEET_ENGINE\n"
+
+
+def test_changes_has_no_python_engine(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setenv("REPOMOD_FLEET_ENGINE", "python")
+    monkeypatch.setattr(sys, "argv", ["fleet", "changes"])
+
+    assert main() == 1
+    assert capsys.readouterr().err == "fleet: changes has no Python engine; unset REPOMOD_FLEET_ENGINE\n"
+
+
+@pytest.mark.parametrize("test_id", [
+    "xsh/fleet/changes_test.xsh::claim_comments_drive_the_feed",
+    "xsh/fleet/changes_test.xsh::ack_refuses_a_read_started_after_the_cursor",
+])
+def test_fleet_changes_regressions(xsh: str, test_id: str) -> None:
+    xsht = Path(xsh).with_name("xsht")
+    if not xsht.exists():
+        pytest.skip("install the pinned XSH release with xsht to run the XSH changes tests")
+    run = subprocess.run(
+        [str(xsht), "test", "--exact-id", test_id],
+        cwd=paths.ROOT, capture_output=True, text=True, check=False, timeout=120,
+    )
+    assert run.returncode == 0, run.stdout + run.stderr
 
 
 @pytest.mark.parametrize(("arguments", "message"), [

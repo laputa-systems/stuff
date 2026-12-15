@@ -1,7 +1,7 @@
 # Native fleet port
 
 Run from the Stuff repository root with XSH and XSHT from
-`release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8` on `PATH`:
+`release-a9b1734fa817c90c79a9cfc93c350408751c9e1e` on `PATH`:
 
 ```sh
 xsh xsh/fleet/cli.xsh validate --json
@@ -10,6 +10,8 @@ xsh xsh/fleet/cli.xsh ready --freshness offline --owner laputa-systems --json
 xsh xsh/fleet/cli.xsh show --freshness offline --limit 10 --json
 xsh xsh/fleet/cli.xsh claim show laputa-systems/stuff#12
 xsh xsh/fleet/cli.xsh prs --freshness offline --json
+xsh xsh/fleet/cli.xsh changes --as NAME --json
+xsh xsh/fleet/cli.xsh changes --as NAME --ack AS_OF --json
 xsht test xsh/
 uv run --group dev pytest tests/repomod/test_fleet_xsh.py
 ```
@@ -20,9 +22,13 @@ For a snapshot, check `sources` even on exit 0; incomplete observations are not 
 that a repository or campaign has no work. Exit 1 means a local catalog or write error,
 2 means the request needs correction, and 3 means re-read intent before planning a new change.
 
-`claim` writes GitHub refs, labels and comments; see the
-[claim protocol](../../docs/fleet.md#claiming-issues-and-pull-requests). Its tests run a fake
-GitHub over loopback (`claims_fake_github.xsh`) and skip where XSH has no Linux sockets.
+`claim` writes GitHub labels and v2 claim comments; see the
+[claim protocol](../../docs/fleet.md#claiming-issues-and-pull-requests). `changes` reads a
+delta feed of pull requests, issues, coordination-file commits, releases and claims since a
+per-claimant cursor in `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/`; see
+[fleet changes](../../docs/fleet.md#fleet-changes); review a read, then pass its printed
+`as_of` to `--ack`. Both run tests over the fake GitHub (`claims_fake_github.xsh`) and skip
+where XSH has no Linux sockets.
 
 The installed `fleet` command uses XSH by default, with intentional rollback
 via `REPOMOD_FLEET_ENGINE=python`. It runs the release pinned in

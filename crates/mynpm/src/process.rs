@@ -302,16 +302,12 @@ mod tests {
     }
 
     fn assert_gone(pid_file: &std::path::Path) {
-        let pid = std::fs::read_to_string(pid_file).unwrap().trim().to_string();
+        let raw_pid: i32 = std::fs::read_to_string(pid_file).unwrap().trim().parse().unwrap();
+        assert!(raw_pid > 0, "fixture must record a child PID");
+        let pid = Pid::from_raw(raw_pid).unwrap();
         let deadline = Instant::now() + Duration::from_secs(2);
-        while Command::new("/bin/kill")
-            .args(["-s", "0", &pid])
-            .stderr(Stdio::null())
-            .status()
-            .unwrap()
-            .success()
-        {
-            assert!(Instant::now() < deadline, "owned descendant {pid} survived");
+        while rustix::process::test_kill_process(pid) != Err(rustix::io::Errno::SRCH) {
+            assert!(Instant::now() < deadline, "owned descendant {raw_pid} survived");
             std::thread::sleep(Duration::from_millis(10));
         }
     }

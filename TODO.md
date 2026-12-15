@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 213
+Next: 216
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -21,16 +21,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: resume the deferred S3 backup work
 
-### STUF-136 · P1 · Give Chromium an eligible macOS release runner with enough disk
-
-- **Area:** Fleet release
-- **Where:** https://github.com/laputa-systems/chromium-build/actions/runs/46216129122, https://github.com/laputa-systems/chromium-build/blob/master/TODO.md (CHB-38)
-- **Problem:** The Apple Silicon runner had 5.4 GiB free on the work volume after fetching locked inputs. The native macOS release needs at least 80 GiB there and stopped before building or publishing.
-- **Recommendation:** Resolve CHB-38 by providing an eligible runner with at least 80 GiB free after input fetch. Once default-branch CI is green, dispatch with uv run repomod release --repo laputa-systems/chromium-build and verify the resulting archive and SHA256SUMS.
-- **Fix with:** fleet-release
-- **Effort:** M
-- **Blocked by:** laputa-systems/chromium-build:CHB-38
-
 ### STUF-148 · P1 · Remove OpenSSL from fleet products, images, and ordinary CI
 
 - **Area:** Fleet dependencies / TLS
@@ -46,7 +36,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet · frontend dependencies
 - **Where:** fleet/catalog.toml; affected Solid consumer manifests and lockfiles
 - **Problem:** The owner reports Solid 2.0 left RC on 2026-11-17 and explicitly requests upgrading every consumer on campaign resumption. Existing consumers and migration requirements have not yet been inventoried. P2 assumed for the requested fleet upgrade; no production defect is claimed.
-- **Recommendation:** Remaining: bctl's VM acceptance, which needs a smolvm runtime and a Hydrogen image built with a Chromium archive (bctl#10 moved its web UI to Solid 2.0.4 with typecheck, build and browser specs passing). Done on 2026-12-04: laputa-ui-dashboard 0.12.0 (#22), smolrunners (#2), stats (#55) and bctl (#10) are on solid-js 2.0.4. discover stays on 2.0.0-rc.20 during the owner's rearchitecture; stonks, niceforge and agentctl are IGNORE in the catalog. Stable dev builds throw PRIMITIVE_IN_EFFECT_CALLBACK when an effect is created in a ref callback.
+- **Recommendation:** Remaining: bctl's VM acceptance, which needs a smolvm runtime and a Hydrogen image built with a Chromium archive (bctl#10 moved its web UI to Solid 2.0.4 with typecheck, build and browser specs passing). Done: laputa-ui-dashboard 0.12.0 (#22), smolrunners (#2), stats (#55), bctl (#10) and discover (#48, 1f998fd2, solid-js 2.0.0) are on stable Solid 2; stonks, niceforge and agentctl are IGNORE in the catalog. Stable dev builds throw PRIMITIVE_IN_EFFECT_CALLBACK when an effect is created in a ref callback.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 - **Blocked by:** external: a smolvm runtime and a Hydrogen image built with a Chromium archive for bctl's VM acceptance
@@ -55,7 +45,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** producers · owned-tools image
 - **Where:** stuff `docker/owned-tools/Dockerfile`, `fleet/policy/owned-tools-image.toml`, the python-build and ssh-build exemptions in `fleet/policy/owned-substitutes.toml`
-- **Problem:** The published image (v8) ships cmake, cpython, fd, ffmpeg-runtime, git with HTTPS, gluon, jaq, kache and kache-engine, llvm, mold, oxish, rg and ssh on linux/amd64 and linux/arm64, and apk git, ccache and sccache now map to it. Still missing: (1) a pip/venv-capable cpython, which python-build excludes by product decision (its docs/product-targets.md); (2) any Python minor besides 3.15.1, which python-build does not release; (3) sshd: oxish-server is a pre-production server, not an OpenSSH sshd replacement, so xsh's interop fixture and asterinas's kernel-dev image keep openssh-server.
+- **Problem:** The published image (v10, `sha256:cd325e1e…`, Stuff #331) ships cmake, cpython, fd, ffmpeg-runtime, git with HTTPS, gluon, jaq, kache and kache-engine, llvm, mold, oxish, rg and ssh on linux/amd64 and linux/arm64, and apk git, ccache and sccache now map to it. Still missing: (1) a pip/venv-capable cpython, which python-build excludes by product decision (its docs/product-targets.md); (2) any Python minor besides 3.15.1, which python-build does not release; (3) sshd: oxish-server is a pre-production server, not an OpenSSH sshd replacement, so xsh's interop fixture and asterinas's kernel-dev image keep openssh-server.
 - **Recommendation:** Track pip/venv cpython and other Python minors in python-build and drop the python-build exemptions only when it releases them. Drop the ssh-build exemptions (xsh, asterinas) only when an owned OpenSSH sshd exists.
 - **Fix with:** none
 - **Effort:** M
@@ -64,7 +54,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-134 · P2 · Give each native reader its own Lisa tunnel
 
 - **Area:** Operations · Ingress
-- **Where:** deploy/native/oo-stuff-native-tunnel.openrc; Lisa's `recovery-routes.json` (`stuff` upstream 18493, standby 18494)
+- **Where:** deploy/native/reader-tunnel.openrc (renamed from oo-stuff-native-tunnel.openrc in 5640ef92); Lisa's `recovery-routes.json` (`stuff` upstream 18493, standby 18494)
 - **Problem:** One SSH process carries both reader forwards, so if it dies both upstreams fail together and the health-checked standby cannot help: detection takes up to 45 s (ServerAlive 15 s x 3) plus the 3 s respawn, and public requests get 502s.
 - **Recommendation:** Run one tunnel instance per reader. Moving a forward means restarting the current tunnel or reloading Caddy onto new ports, and either closes live connections, so stage it: start a second tunnel on new local ports, add them as further standby upstreams in one planned reload window, then drop the shared tunnel.
 - **Fix with:** none
@@ -82,19 +72,19 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-150 · P2 · Decide catalog policy for remaining fork workflow actions
 
 - **Area:** Fleet policy / GitHub Actions
-- **Where:** fleet/policy/actions.toml; laputa-systems/hickory-dns, leveldb-rs, rg, buildlib
-- **Problem:** The deterministic workflow-pin sweep cannot finish several fork repositories because their workflows use actions with no approved catalog entry or require cross-major replacements: hickory-dns uses baptiste0928/cargo-install and codecov/codecov-action; leveldb-rs uses deprecated actions-rs/toolchain and actions-rs/cargo with actions/checkout v2; rg uses azure/login, azure/trusted-signing-action, actions/attest-build-provenance, and older artifact action majors; buildlib uses cachix, nix, and Slack actions. Repomod correctly refuses to invent pins or perform unapproved major migrations, and coexistence of those manual findings currently prevents a partial pin PR.
+- **Where:** fleet/policy/actions.toml; laputa-systems/hickory-dns, leveldb-rs, rg
+- **Problem:** The deterministic workflow-pin sweep cannot finish several fork repositories because their workflows use actions with no approved catalog entry or require cross-major replacements: hickory-dns uses baptiste0928/cargo-install@v3 and codecov/codecov-action@v7; leveldb-rs's test workflow uses deprecated actions-rs/toolchain and actions-rs/cargo; rg's release workflow uses actions/checkout@v4, actions/upload-artifact@v4 and actions/download-artifact@v4, older than the approved v7 and v8 majors. buildlib's workflows now use only approved pins and local actions. Repomod correctly refuses to invent pins or perform unapproved major migrations, and coexistence of those manual findings currently prevents a partial pin PR.
 - **Recommendation:** Decide each action's owner-approved disposition: approve exact pins, replace the action with an already approved owned/approved alternative, or record an exemption. After the policy exists, rerun the deterministic fixer; consider separately whether repomod should publish partial pin fixes when only manual unpinned actions remain.
 - **Fix with:** gardening
 - **Effort:** M
 - **Blocked by:** owner: approve a disposition for each remaining fork workflow action
 
-### STUF-168 · P2 · buildlib setup fails inside container jobs, so container CI cannot persist a compile cache
+### STUF-168 · P2 · Container CI cannot persist a compile cache until the kache actions are proved in containers
 
 - **Area:** Fleet CI / buildlib
 - **Where:** laputa-systems/buildlib setup/action.yml; fleet/policy/compile-cache.toml (laputa-systems/asterinas firecracker and laputa-systems/crabtables ci exemptions); closed PRs laputa-systems/crabtables#8 and laputa-systems/asterinas#5
-- **Problem:** In a job that runs in a container, the setup action's path resolves to the host path /home/runner/work/_actions, which the container does not mount, so the step exits 127. The CI6 compile-cache branches for crabtables and asterinas were parked as closed PRs for this reason, and both repositories carry compile-cache exemptions that depend on it.
-- **Recommendation:** Make buildlib setup run inside container jobs (for example by resolving the action path through the container's mounted workspace), prove it in a container job, then reopen the crabtables and asterinas compile-cache branches and delete their two exemptions.
+- **Problem:** buildlib #91 (43403a7b, in 0.13.0) fixed the setup action inside container jobs. The kache actions are still unproven in a container. The CI6 compile-cache branches for crabtables and asterinas were parked as closed PRs for the setup failure, and both repositories still carry compile-cache exemptions in fleet/policy/compile-cache.toml that cite it.
+- **Recommendation:** Prove kache-restore and kache-save in a container job, then reopen the crabtables and asterinas compile-cache branches and delete their two exemptions.
 - **Fix with:** none
 - **Effort:** M
 
@@ -136,11 +126,11 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** owner: approve the earlyoom avoid change on Threadripper
 
-### STUF-199 · P2 · laputa's trust-update fixture releases expire on 2027-01-19 UTC
+### STUF-199 · P2 · laputa's trust-update fixture releases expire on 2027-03-01 UTC
 
 - **Area:** laputa / tests
-- **Where:** laputa tests/pm/fixtures/trust-update/generate-fixtures.sh (NOW=${TRUST_FIXTURE_NOW:-$(date -u +%s)}), tests/pm/fixtures/trust-update/*/metadata (expires-at 1800392751), the trust_update suites that read those fixtures
-- **Problem:** laputa #19 (5732098d) regenerated the trust-update fixtures, and their metadata expires at Unix time 1800392751 (2027-01-19 UTC). The trust tests compare that expiry against the wall clock, so from that date they fail with no change in laputa. Unproven: the failure itself was not run with a clock past the expiry.
+- **Where:** laputa tests/pm/fixtures/trust-update/generate-fixtures.sh (NOW=${TRUST_FIXTURE_NOW:-$(date -u +%s)}), tests/pm/fixtures/trust-update/*/metadata (expires-at 1803918678; release-boundary 1804782678), the trust_update suites that read those fixtures
+- **Problem:** laputa #21 (a9a0d8c0) regenerated the trust-update fixtures on 2026-12-11, and their metadata expires at Unix time 1803918678 (2027-03-01 16:31 UTC); release-boundary expires at 1804782678 (2027-03-11 16:31 UTC). The trust tests compare that expiry against the wall clock, so from that date they fail with no change in laputa. Unproven: the failure itself was not run with a clock past the expiry.
 - **Recommendation:** Make the trust tests pin a clock relative to the fixture generation time, or rerun generate-fixtures.sh without TRUST_FIXTURE_NOW before the expiry and add a test that fails while the fixtures expire within 30 days.
 - **Fix with:** none
 - **Effort:** S
@@ -195,8 +185,8 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-139 · P3 · Confirm bctl's terminal version entry point and footer
 
 - **Area:** Owned-tool CLI
-- **Where:** [bctl help source](https://github.com/joshuarli/bctl/blob/main/crates/bctl/src/help.rs), [help tests](https://github.com/joshuarli/bctl/blob/main/crates/bctl/tests/help.rs), and BCTL-44 in [bctl's backlog](https://github.com/joshuarli/bctl/blob/main/TODO.md)
-- **Problem:** The provenance-verified macOS installation exited 2 for bctl --version in a pseudoterminal and under capture. The producer's backlog tool rejects the existing Status field in BCTL-44, so this finding is recorded here.
+- **Where:** [bctl help source](https://github.com/joshuarli/bctl/blob/main/crates/bctl/src/help.rs), [help tests](https://github.com/joshuarli/bctl/blob/main/crates/bctl/tests/help.rs), and `crates/bctl/src/main.rs`; bctl's backlog has no matching entry (BCTL-44 is now an unrelated Hypeman/Neko ticket)
+- **Problem:** The provenance-verified macOS installation exited 2 for bctl --version in a pseudoterminal and under capture. bctl's main.rs has no `--version` or `version` subcommand handler, and its original producer record (BCTL-44) now names an unrelated ticket, so this finding is recorded here.
 - **Recommendation:** Implement both `--version` and the `version` subcommand. Show the same maintainer footer once in both terminal responses. Preserve the existing redirected and structured version formats. Keep `-v` as an alias only where it already means version, and preserve verbose or other meanings elsewhere. Test both required forms on a PTY and under capture. Move the record to the producer backlog when it validates.
 - **Fix with:** none
 - **Effort:** S
@@ -205,7 +195,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** dependency inventory
 - **Where:** fleet/dependencies/v1/; joshuarli/aincrad2
-- **Problem:** The extraction errors for big-pile-of-zig (pip hash options), the rg fork and Asterinas (fuzz and template lock mismatches), and Turso (package-lock links, omitted optional dependencies, uv workspace members) are fixed and those four repositories are now partial, so upgrade ordering no longer skips them. The catalog excludes Aincrad2, so its stale failed inventory entry (npm package-lock parse errors at an old tip) is unverified.
+- **Problem:** The extraction errors for big-pile-of-zig (pip hash options), the rg fork and Asterinas (fuzz and template lock mismatches), and Turso (package-lock links, omitted optional dependencies, uv workspace members) are fixed and those four repositories are now partial, so upgrade ordering no longer skips them. The catalog still tags Aincrad2 IGNORE, and the f3e31876 inventory refresh dropped IGNORE-tagged repositories, so its earlier failed inventory entry (npm package-lock parse errors at an old tip) is gone; whether Aincrad2's package-lock parses now is unverified.
 - **Recommendation:** Recheck Aincrad2's package-lock and its inventory entry before returning it to the managed fleet, then close this ticket.
 - **Fix with:** root-cause
 - **Effort:** S
@@ -335,18 +325,18 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** Platform floor / producers
 - **Where:** python-build #54 (c5a3ee6a), node-build #115 (38886120), cmake-build #160 (f0d758d9), ffmpeg-build #102 (728b3157), ssh-build #38 (f5072d38); docs/roadmap.md Platform floor
-- **Problem:** The CPU floor flags merged in eight producers take effect at each producer's next release. No CPython and no Node binary has been built with them yet, ssh-build and ffmpeg-build were not built for arm64 Linux, and cmake-build arm64 was not built at PR time (its release-e1ea9105 later built all three targets). A flag mistake would first show in a released binary.
-- **Recommendation:** At each producer's next release qualification, confirm that the build log carries the floor flags and that the binary runs on each target it ships; record the result here and close when python-build, node-build, ssh-build and ffmpeg-build are confirmed.
+- **Problem:** The CPU floor flags merged in eight producers take effect at each producer's next release. python-build release-13761cde (2026-12-06) now carries the x86_64 floor flags in its CFLAGS and Rust target cpu (artifact-x86_64-unknown-linux-musl.json) and its release smoke passed on all three targets; cmake-build release-e1ea9105 (2026-12-06) built all three targets. No Node binary has been built with the flags yet; ssh-build's latest release (2026-11-29) predates #38, ffmpeg-build's latest release (2026-11-29) predates #102, and ssh-build and ffmpeg-build were not built for arm64 Linux. A flag mistake in those producers would first show in a released binary.
+- **Recommendation:** At each producer's next release qualification, confirm that the build log carries the floor flags and that the binary runs on each target it ships; record the result here and close when node-build, ssh-build and ffmpeg-build are confirmed.
 - **Fix with:** none
 - **Effort:** S
-- **Blocked by:** external: next releases of python-build node-build ssh-build and ffmpeg-build
+- **Blocked by:** external: next releases of node-build ssh-build and ffmpeg-build
 
-### STUF-203 · P3 · usr's installer still handles bctl .zip and ffmpeg runtime .tar.gz archives
+### STUF-203 · P3 · usr's XSH sync still requires bctl's image zip and handles legacy ffmpeg runtime .tar.gz archives
 
 - **Area:** Release archives / usr
-- **Where:** usr tools/sync/installer.py (bctl image names matching \.zip, ffmpeg runtime \.tar\.gz asset match), tools/sync/tools.lock.json; buildlib mold tar.gz fallback
-- **Problem:** usr still installs bctl .zip images. It already handles ffmpeg-build's current `release-<sha>` tar.xz runtime assets; its tar.gz selector is for legacy tags. usr and Stuff (#297) now pin mold-musl-3.0.0-967cac2 tar.xz. The same migration for aincrad2 (ignored by the fleet catalog) is pushed at [`1260d70f`](https://github.com/joshuarli/aincrad2/commit/1260d70fbbc6859e3ebffb9a609b20f610e0fefb), not yet landed. Owner: the usr and XSH session.
-- **Recommendation:** Have the usr/XSH session move the bctl consumer after a tar.xz release exists and remove the legacy ffmpeg selector once no supported install path uses it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz. bctl release qualification is outside the cloud environment's scope.
+- **Where:** usr tools/sync/sync_archive_tools.xsh (`install_bctl`, `runtime_asset`), tools/sync/sync_locked.xsh, tools/sync/tools.lock.json; buildlib src/buildlib/xsh/tool_lock.xsh and tool_install.xsh
+- **Problem:** usr's Python tools/sync/installer.py was retired in usr 03ea18f0 (USR-187, 2026-12-12), and the XSH sync now carries these paths. `install_bctl` downloads the `bctl-*-<triple>.tar.xz` archive and still requires bctl's `nanos-hydrogen-<triple>.zip` image from the latest release. The `release-<sha>` ffmpeg path uses release manifests, while `runtime_asset` keeps the legacy `ffmpeg-*-<triple>-runtime.tar.gz` selector for other tags. usr and Stuff (#297) now pin mold-musl-3.0.0-967cac2 tar.xz; buildlib still accepts older mold .tar.gz asset names in tool_lock and tool_install. The same migration for aincrad2 (IGNORE in the catalog) is pushed at [`1260d70f`](https://github.com/joshuarli/aincrad2/commit/1260d70fbbc6859e3ebffb9a609b20f610e0fefb), not yet landed. Owner: the usr and XSH session.
+- **Recommendation:** Have the usr/XSH session move the bctl consumer off the image zip requirement once an equivalent tar.xz release exists, and remove the legacy ffmpeg selector once no supported install path uses it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz. bctl release qualification is outside the cloud environment's scope.
 - **Fix with:** none
 - **Effort:** M
 
@@ -413,3 +403,29 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** repomod
 - **Effort:** S
 
+### STUF-213 · P3 · fleet claim migrate can outrank a newer v2 claim or shorten a renewed one
+
+- **Area:** Fleet claims
+- **Where:** xsh/fleet/claims.xsh, migrate edit path (rewrite of a v1-marked comment) and its rerun path
+- **Problem:** When migrate rewrites an old v1 comment into a v2 claim, it re-checks only the top claim afterward. A v1 comment has a low id, so the rewritten claim outranks a v2 claim posted between migrate's first read and its edit. That v2 claimant believes it acquired the claim but loses to the migrated one. Separately, a rerun that finds a live v2 comment from the same claimant returns without updating it, then deletes the ref. If the ref was renewed after the comment was written, the claim ends at the older expiry.
+- **Recommendation:** After the edit, fail if the re-read shows any other claimant's live claim. On a rerun, copy the ref's later expiry into the existing v2 comment before deleting the ref.
+- **Fix with:** durable-state
+- **Effort:** S
+
+### STUF-214 · P4 · Claim lease cap trusts the client-written renewed_at
+
+- **Area:** Fleet claims
+- **Where:** xsh/fleet/claims.xsh, trusted-claim expiry bound
+- **Problem:** The 24-hour lease cap counts from `renewed_at`, which the client writes. A machine whose clock runs far ahead can write a claim that stays live, and `gc` never collects it.
+- **Recommendation:** Cap the expiry against the comment's server-side `updated_at` instead.
+- **Fix with:** durable-state
+- **Effort:** S
+
+### STUF-215 · P3 · fleet todo sync gaps found in review and the first backfill
+
+- **Area:** Fleet TODO issue mirrors
+- **Where:** xsh/fleet/todo_issues.xsh, xsh/fleet/claims_fake_github.xsh, xsh/fleet/claims_test.xsh
+- **Problem:** The GitHub issue list lags behind a create: right after the laputa backfill applied LAP-98 as #58, an immediate dry run planned to create LAP-98 again, and a second run 20 s later saw it. A rerun started straight after an apply (for example after a secondary rate-limit stop) can therefore open a duplicate mirror. The apply lock is per host, so two hosts can race the same way. `resolve` matches mirror markers outside the backlog's Prefix. The fake GitHub attaches labels with the requested case instead of the existing label's case, and no test covers a lowercase-labelled out-of-Prefix issue. Repositories without a local checkout (about 30 of 158 in the 2026-12-15 run) are reported as failed rather than skipped.
+- **Recommendation:** Before each create, re-query the marker with the issue search API, or keep a per-run record of created IDs and refuse to create one twice within a lag window. Limit `resolve` to the backlog Prefix. Make the fake return the existing label's case, and add the out-of-Prefix lowercase test. Report a missing checkout as skipped with its reason.
+- **Fix with:** durable-state
+- **Effort:** S

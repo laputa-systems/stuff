@@ -1,112 +1,72 @@
-##! A loopback stand-in for the GitHub REST routes that claims use, for native tests.
+##! A loopback stand-in for the GitHub REST and GraphQL routes that claims and changes use,
+##! for native tests.
 ##!
-##! Refs move as GitHub moves them: creating an existing ref is refused in every namespace, but
-##! only a ref under `refs/heads/` refuses an update without `force` that is not a
-##! fast-forward. GraphQL `updateRefs` deletes a ref only while `beforeOid` still matches it.
-##! Matching refs are paged with `Link` headers. Numbers below 500 are issues, numbers below 900
-##! are pull requests, and higher numbers do not exist. `POST _fake/control` injects a competing
-##! writer, holds ref reads until several arrive, shrinks pages, or breaks routes.
+##! Claim comments have server-assigned monotonic ids and created_at, labels live on issues and
+##! pull requests, and GraphQL state reads return labeled items and their comments. Legacy claim
+##! refs can be injected for migrate, and GraphQL `updateRefs` deletes a ref only while
+##! `beforeOid` still matches it. Comments and matching refs are paged with `Link` headers.
+##! Numbers below 500 are issues, numbers below 900 are pull requests, and higher numbers do
+##! not exist. `POST _fake/control` holds comment reads until several arrive, shrinks pages,
+##! moves refs, injects legacy refs, configures changes state, or breaks routes.
 
 use intent
 
 type Commit = {message: Str, tree: Str, parents: List[Str], author: Any}
 
-type Note = {repository: Str, number: Str, id: Int, body: Str}
+type Note = {
+  repository: Str,
+  number: Str,
+  id: Int,
+  body: Str,
+  created_at: Str?,
+  association: Str,
+  login: Str,
+}
 
 type World = {
   commits: Map[Str, Commit],
   refs: Map[Str, Str],
+  move_refs: Map[Str, Str],
   labels: List[Str],
   marks: Map[Str, List[Str]],
   notes: List[Note],
   log: List[Str],
-  competitor: Str?,
   broken: Str?,
   barrier: Int,
   next_id: Int,
+  hide_reads: Int,
+  newest_hidden: Int,
+  post_on_delete: Str?,
+  search_limits: List[Int],
   base: Str,
   page: Int,
+  changes: intent.Object,
+  issues: Map[Str, intent.Object],
+  statuses: Map[Str, List[Int]],
 }
 
 type Request = {method: Str, path: Str, token: Str, body: intent.Object}
 
-type Response = {status: Int, value: Any, link: Str?}
+type Response = {status: Int, value: Any, link: Str?, date: Str?}
 
 type Served = {world: World, response: Response}
 
 type Waiting = {fd: Int, response: Response}
 
-type Stored = {world: World, sha: Str}
+pure server_date(world: World) -> Str? {
+  if let Ok(found) = intent.field(world.changes, "date").require(Str) { found } else { null }
+}
 
 pure answer(world: World, status: Int, value: Any) -> Served {
-  Served(world:, response: Response(status:, value:, link: null))
+  Served(world:, response: Response(status:, value:, link: null, date: server_date(world)))
 }
 
 pure refuse(world: World, status: Int, message: Str) -> Served {
   answer(world, status, {message})
 }
 
-pure descends(world: World, sha: Str, ancestor: Str) -> Result[Bool] {
-  var queue = [sha]
-  while ! queue.is_empty() {
-    let next = queue[0]
-    queue = queue[1..]
-    return Ok(true) when next == ancestor
-    if next in world.commits {
-      queue = queue + world.commits.get(next)?.parents
-    }
-  }
-
-  Ok(false)
-}
-
-pure store(world: World, commit: Commit) -> Result[Stored] {
-  let wire = codec.encode("json", commit)?
-  let sha = hash.sha256(bytes.from_text(wire)).hex()[..40]
-  var next = world
-  next.commits[sha] = commit
-  Ok({world: next, sha})
-}
-
 pure reference(name: Str, sha: Str) -> intent.Object {
   {ref: f"refs/{name}", object: {sha, type: "commit"}}
-}
-
-pure compete(world: World, key: Str, message: Str) -> Result[World] {
-  let parents = if key in world.refs { [world.refs.get(key)?] } else { [] }
-  let author: intent.Object = {name: "competitor"}
-  let stored = store(world, Commit(message:, tree: "competitor", parents:, author:))?
-  var next = stored.world
-  next.refs[key] = stored.sha
-  next.competitor = null
-  Ok(next)
-}
-
-pure write_ref(world: World, repository: Str, name: Str, request: Request) -> Result[Served] {
-  let key = f"{repository} {name}"
-  var next = world
-  if next.competitor != null {
-    next = compete(next, key, next.competitor)?
-  }
-
-  let sha = intent.field(request.body, "sha").require(Str)?
-  return Ok(refuse(next, 422, "Object does not exist")) when sha not in next.commits
-  if request.method == "POST" {
-    return Ok(refuse(next, 422, "Reference already exists")) when key in next.refs
-    next.refs[key] = sha
-    return Ok(answer(next, 201, reference(name, sha)))
-  }
-
-  return Ok(refuse(next, 422, "Reference does not exist")) when key not in next.refs
-  let forced = intent.field(request.body, "force") is true
-  let checked = name.starts_with("heads/") and ! forced
-  return Ok(refuse(next, 422, "Update is not a fast forward")) when checked and ! descends(
-    next,
-    sha,
-    next.refs.get(key)?,
-  )
-  next.refs[key] = sha
-  Ok(answer(next, 200, reference(name, sha)))
 }
 
 pure update_refs(world: World, request: Request) -> Result[Served] {
@@ -115,8 +75,9 @@ pure update_refs(world: World, request: Request) -> Result[Served] {
   let update = intent.field(input, "refUpdates").require(List[intent.Object])?[0]
   let key = f"{repository} {intent.field(update, "name").require(Str)?[5..]}"
   var next = world
-  if next.competitor != null {
-    next = compete(next, key, next.competitor)?
+  if key in next.move_refs {
+    next.refs = next.refs.set(key, next.move_refs.get(key)?)
+    next.move_refs = next.move_refs.remove(key)
   }
 
   let before = intent.field(update, "beforeOid").require(Str)?
@@ -162,52 +123,192 @@ pure matching(world: World, repository: Str, parts: List[Str], query: Str) -> Re
   Ok(served)
 }
 
-pure git_route(world: World, repository: Str, parts: List[Str], query: Str, request: Request) -> Result[Served] {
+pure git_route(world: World, repository: Str, parts: List[Str], query: Str) -> Result[Served] {
   let kind = parts[0]
-  if kind == "commits" and request.method == "POST" {
-    let message = intent.field(request.body, "message").require(Str)?
-    let tree = intent.field(request.body, "tree").require(Str)?
-    let no_parents: List[Str] = []
-    let parents = (request.body.get("parents") ?? no_parents).require(List[Str])?
-    let author = intent.field(request.body, "author")
-    let stored = store(world, Commit(message:, tree:, parents:, author:))?
-    return Ok(answer(stored.world, 201, {sha: stored.sha}))
+  if kind == "ref" and parts.len() > 1 {
+    let ref = parts[1..].join("/")
+    guard let sha = world.refs.get(f"{repository} {ref}") else {
+      return Ok(refuse(world, 404, "Not Found"))
+    }
+    return Ok(answer(world, 200, {ref: f"refs/{ref}", object: {sha}}))
   }
 
-  if kind == "commits" {
+  if kind == "commits" and parts.len() > 1 {
     return Ok(refuse(world, 404, "Not Found")) when parts[1] not in world.commits
-    return Ok(answer(world, 200, {sha: parts[1], message: world.commits.get(parts[1])?.message}))
-  }
-
-  if kind == "ref" {
-    let name = parts[1..].join("/")
-    let key = f"{repository} {name}"
-    return Ok(refuse(world, 404, "Not Found")) when key not in world.refs
-    return Ok(answer(world, 200, reference(name, world.refs.get(key)?)))
+    let found = world.commits.get(parts[1])?
+    return Ok(answer(world, 200, {sha: parts[1], message: found.message}))
   }
 
   return Ok(matching(world, repository, parts, query)?) when kind == "matching-refs"
-
-  return Ok(write_ref(world, repository, parts[1..].join("/"), request)?) when kind == "refs" and parts.len() > 1
-  return Ok(write_ref(world, repository, intent.field(request.body, "ref").require(Str)?[5..], request)?) when kind == "refs"
   Ok(refuse(world, 404, "Not Found"))
 }
 
+pure body_claim_time(body: Str) -> Str {
+  let lines = body.split("\n")
+  var inside = false
+  var payload = []
+  for line in lines {
+    let trimmed = line.trim()
+    if ! inside and trimmed == "```json" {
+      inside = true
+      continue
+    }
+
+    break when inside and trimmed == "```"
+
+    if inside {
+      payload = [@payload, line]
+    }
+  }
+
+  return "" when payload.is_empty()
+  let empty: intent.Object = {}
+  let document = if let Ok(value) = codec.decode("json", payload.join("\n")) {
+    value.require(intent.Object) ?? empty
+  } else {
+    empty
+  }
+  intent.field(document, "acquired_at").require(Str) ?? ""
+}
+
+pure comment_page(query: Str) -> Result[intent.Object] {
+  var page = 1
+  var size = 30
+  for pair in query.split("&") {
+    let fields = pair.split("=")
+    if fields.len() > 1 {
+      if fields[0] == "per_page" {
+        page = page
+        size = fields[1] as Int
+      } else if fields[0] == "page" {
+        page = fields[1] as Int
+      }
+    }
+  }
+
+  Ok({page, size})
+}
+
+pure rest_note(note: Note) -> intent.Object {
+  {
+    id: note.id,
+    body: note.body,
+    created_at: note.created_at,
+    author_association: note.association,
+    user: {login: note.login},
+  }
+}
+
+pure add_note(world: World, repository: Str, number: Str, request: intent.Object) -> Result[World] {
+  let body = intent.field(request, "body").require(Str)?
+  let note = Note(
+    repository:,
+    number:,
+    id: world.next_id + 1,
+    body:,
+    created_at: body_claim_time(body),
+    association: intent.field(request, "author_association").require(Str) ?? "MEMBER",
+    login: intent.field(request, "login").require(Str) ?? "fleet-bot",
+  )
+  var next = world
+  next.next_id = note.id
+  next.notes = [@next.notes, note]
+  Ok(next)
+}
+
+pure issue_card(world: World, key: Str, card: intent.Object) -> intent.Object {
+  let labels = [{name} for name in world.marks.get(key) ?? []]
+  card.set("labels", labels)
+}
+
+pure mirror_issues(world: World, repository: Str, query: Str, request: Request) -> Result[Served] {
+  if request.method == "POST" {
+    let previous = [
+      intent.field(row.value, "number").require(Int)?
+      for row in world.issues
+      if row.key.starts_with(repository + "#")
+    ]
+    var number = 1
+    for existing in previous {
+      number = existing + 1 when number <= existing
+    }
+
+    let key = f"{repository}#{number}"
+    let issue: intent.Object = {
+      number,
+      state: "open",
+      author_association: "NONE",
+      user: {login: "fleet-bot"},
+      title: intent.field(request.body, "title").require(Str)?,
+      body: intent.field(request.body, "body").require(Str)?,
+    }
+    var next = world
+    next.marks[key] = intent.field(request.body, "labels").require(List[Str])?
+    next.issues[key] = issue
+    return Ok(answer(next, 201, issue_card(next, key, issue)))
+  }
+
+  let rows = [
+    issue_card(world, entry.key, entry.value)
+    for entry in world.issues
+    if entry.key.starts_with(repository + "#")
+      and query_value(query, "labels").lower() in [name.lower() for name in world.marks.get(entry.key) ?? []]
+  ]
+  let size = if world.page > 0 { world.page } else { 100 }
+  let page = query_value(query, "page").parse_uint() ?? 1
+  let start = (page - 1) * size
+  var served = answer(world, 200, rows[start..start + size])
+  if start + size < rows.len() {
+    served.response.link = f"<{world.base}/repos/{repository}/issues?state=all&labels=todo&per_page=100&page={page + 1}>; rel=\"next\""
+  }
+
+  Ok(served)
+}
+
 pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, request: Request) -> Result[Served] {
+  return mirror_issues(world, repository, query, request) when parts.is_empty()
   if parts[0] == "comments" {
     let id = parts[1] as Int
+    if request.method == "DELETE" {
+      let existing = [note for note in world.notes if note.id == id]
+      return Ok(refuse(world, 404, "Not Found")) when existing.is_empty()
+      var next = world
+      next.notes = [note for note in world.notes if note.id != id]
+      if let body = next.post_on_delete {
+        next.post_on_delete = null
+        next = add_note(next, repository, existing[0].number, {body})?
+      }
+
+      return Ok(answer(next, 204, {}))
+    }
+
     let body = intent.field(request.body, "body").require(Str)?
+    let existing = [note for note in world.notes if note.id == id]
+    return Ok(refuse(world, 404, "Not Found")) when existing.is_empty()
+    var updated = existing[0]
+    updated.body = body
     var next = world
-    next.notes = [
-      if note.id == id { Note(repository: note.repository, number: note.number, id:, body:) } else { note }
-      for note in world.notes
-    ]
-    return Ok(answer(next, 200, {id, body}))
+    next.notes = [if note.id == id { updated } else { note } for note in world.notes]
+    return Ok(answer(next, 200, rest_note(updated)))
   }
 
   let number = parts[0]
   let target = f"{repository}#{number}"
   if parts.len() == 1 {
+    if let Ok(current) = world.issues.get(target) {
+      var next = world
+      var issue = current
+      if request.method == "PATCH" {
+        for field in request.body {
+          issue = issue.set(field.key, field.value)
+        }
+
+        next.issues[target] = issue
+      }
+
+      return Ok(answer(next, 200, issue_card(next, target, issue)))
+    }
+
     let value = number as Int
     return Ok(refuse(world, 404, "Not Found")) when value >= 900
     let issue: intent.Object = {number: value}
@@ -217,6 +318,7 @@ pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, re
   var marks = world.marks.get(target) ?? []
   var next = world
   if parts[1] == "labels" {
+    return Ok(answer(next, 200, [{name} for name in marks])) when request.method == "GET"
     if request.method == "DELETE" {
       return Ok(refuse(world, 404, "Label does not exist")) when parts[2] not in marks
       next.marks[target] = [name for name in marks if name != parts[2]]
@@ -232,27 +334,65 @@ pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, re
   }
 
   if request.method == "POST" {
-    let body = intent.field(request.body, "body").require(Str)?
-    next.next_id += 1
-    next.notes = [@next.notes, Note(repository:, number:, id: next.next_id, body:)]
-    return Ok(answer(next, 201, {id: next.next_id, body}))
+    next = add_note(world, repository, number, request.body)?
+    next.newest_hidden = next.hide_reads
+    return Ok(answer(next, 201, rest_note(next.notes[-1])))
   }
 
-  let posted = [note for note in world.notes if note.repository == repository and note.number == number]
-  let page = if "page=" in query { query.split("page=")[-1] as Int } else { 1 }
-  let start = (page - 1) * 100
-  let rows = [{id: note.id, body: note.body} for note in posted]
-  Ok(answer(world, 200, rows[start..start + 100]))
+  var posted = [note for note in world.notes if note.repository == repository and note.number == number]
+  if world.newest_hidden > 0 and ! posted.is_empty() and posted[-1].id == world.next_id {
+    posted = posted[..-1]
+    next.newest_hidden -= 1
+  }
+
+  let paging = comment_page(query)?
+  let page = intent.field(paging, "page").require(Int)?
+  let size = intent.field(paging, "size").require(Int)?
+  let shown = if world.page > 0 and world.page < size { world.page } else { size }
+  let start = (page - 1) * shown
+  let end = if start + shown < posted.len() { start + shown } else { posted.len() }
+  let rows = if start >= posted.len() {
+    []
+  } else {
+    [rest_note(note) for note in posted[start..end]]
+  }
+  var served = answer(next, 200, rows)
+  if end < posted.len() {
+    let following = f"{world.base}/repos/{repository}/issues/{number}/comments"
+    served.response.link = f"<{following}?per_page={size}&page={page + 1}>; rel=\"next\""
+  }
+
+  Ok(served)
 }
 
 pure control(world: World, request: Request) -> Result[Served] {
   var next = world
-  if "competitor" in request.body {
-    next.competitor = intent.field(request.body, "competitor").require(Str)?
+  if "issues" in request.body {
+    let seeds = intent.field(request.body, "issues").require(Map[Str, intent.Object])?
+    for issue in seeds {
+      next.issues[issue.key] = issue.value
+      next.marks[issue.key] = intent.field(issue.value, "labels").require(List[Str])?
+    }
+  }
+
+  if "statuses" in request.body {
+    next.statuses = intent.field(request.body, "statuses").require()?
   }
 
   if "barrier" in request.body {
     next.barrier = intent.field(request.body, "barrier").require(Int)?
+  }
+
+  if "hide_reads" in request.body {
+    next.hide_reads = intent.field(request.body, "hide_reads").require(Int)?
+  }
+
+  if "post_on_delete" in request.body {
+    next.post_on_delete = intent.field(request.body, "post_on_delete").require(Str)?
+  }
+
+  if "search_limits" in request.body {
+    next.search_limits = intent.field(request.body, "search_limits").require(List[Int])?
   }
 
   if "page" in request.body {
@@ -260,10 +400,362 @@ pure control(world: World, request: Request) -> Result[Served] {
   }
 
   if "broken" in request.body {
-    next.broken = intent.field(request.body, "broken").require(Str)?
+    if let Ok(found) = intent.field(request.body, "broken").require(Str) {
+      next.broken = found
+    } else {
+      next.broken = null
+    }
+  }
+
+  if "changes" in request.body {
+    if let Ok(found) = intent.field(request.body, "changes").require(intent.Object) {
+      next.changes = found
+    }
+  }
+
+  if "legacy" in request.body {
+    let rows = intent.field(request.body, "legacy").require(List[intent.Object])?
+    for row in rows {
+      let repository = intent.field(row, "repository").require(Str)?
+      let ref = intent.field(row, "ref").require(Str)?
+      let sha = intent.field(row, "sha").require(Str)?
+      let message = intent.field(row, "message").require(Str)?
+      let author: intent.Object = {name: "fleet claim"}
+      let stored_ref = if ref.starts_with("refs/") { ref[5..] } else { ref }
+      next.commits = next.commits.set(sha, Commit(message:, tree: "", parents: [], author:))
+      next.refs = next.refs.set(f"{repository} {stored_ref}", sha)
+    }
+  }
+
+  if "move_refs" in request.body {
+    let moves = intent.field(request.body, "move_refs").require(intent.Object)?
+    for entry in moves {
+      let sha = entry.value.require(Str)?
+      next.move_refs = next.move_refs.set(entry.key, sha)
+    }
   }
 
   Ok(answer(next, 200, {}))
+}
+
+pure query_value(query: Str, name: Str) -> Str {
+  var found = ""
+  for pair in query.split("&") {
+    let fields = pair.split("=")
+    if fields[0] == name and fields.len() > 1 {
+      found = fields[1]
+    }
+  }
+
+  found
+}
+
+pure changes_rows(world: World, key: Str) -> List[intent.Object] {
+  intent.field(world.changes, key).require(List[intent.Object]) ?? []
+}
+
+pure changes_text(raw: intent.Object, key: Str) -> Str? {
+  if let Ok(found) = intent.field(raw, key).require(Str) { found } else { null }
+}
+
+pure search_item(world: World, raw: intent.Object) -> intent.Object {
+  let repository = changes_text(raw, "repository") ?? ""
+  let number = intent.field(raw, "number").require(Int) ?? 0
+  let pull = intent.field(raw, "pull") is true
+  let title = changes_text(raw, "title") ?? f"Item {number}"
+  let kind_word = if pull { "pulls" } else { "issues" }
+  let page = changes_text(raw, "url") ?? f"https://github.com/{repository}/{kind_word}/{number}"
+  let created = changes_text(raw, "created_at") ?? ""
+  let updated = changes_text(raw, "updated_at") ?? created
+  let closed = changes_text(raw, "closed_at")
+  let merged = changes_text(raw, "merged_at")
+  var item: intent.Object = {
+    number,
+    node_id: f"PR:{repository}:{number}",
+    title,
+    html_url: page,
+    repository_url: f"{world.base}/repos/{repository}",
+    url: f"{world.base}/repos/{repository}/issues/{number}",
+    state: if closed == null { "open" } else { "closed" },
+    created_at: created,
+    updated_at: updated,
+    closed_at: closed,
+  }
+  if pull {
+    item = item.set("draft", intent.field(raw, "draft") is true)
+    item = item.set(
+      "pull_request",
+      {
+        url: f"{world.base}/repos/{repository}/pulls/{number}",
+        html_url: page,
+        merged_at: merged,
+      },
+    )
+  }
+
+  item
+}
+
+pure decode_query(value: Str) -> Str {
+  var out = value.replace("+", with: " ")
+  out = out.replace("%3E", with: ">")
+  out = out.replace("%3D", with: "=")
+  out
+}
+
+pure search_matches(raw: intent.Object, owner: Str, updated: Str, repo: Str) -> Bool {
+  let repository = changes_text(raw, "repository") ?? ""
+  if owner != "" {
+    return false unless repository.starts_with(owner + "/")
+  }
+
+  if repo != "" {
+    return false unless repository == repo
+  }
+
+  if updated != "" {
+    let stamp_value = changes_text(raw, "updated_at") ?? changes_text(raw, "created_at") ?? ""
+    return false when stamp_value < updated
+  }
+
+  true
+}
+
+pure search_route(world: World, query: Str) -> Served {
+  let terms = decode_query(query_value(query, "q")).split(" ")
+  var owner = ""
+  var updated = ""
+  var repo = ""
+  var wants_label = ""
+  for term in terms {
+    if term.starts_with("user:") {
+      owner = term["user:".count_chars()..]
+    } else if term.starts_with("updated:>=") {
+      updated = term["updated:>=".count_chars()..]
+    } else if term.starts_with("repo:") {
+      repo = term["repo:".count_chars()..]
+    } else if term.starts_with("label:") {
+      wants_label = term["label:".count_chars()..]
+    }
+  }
+
+  var all: List[intent.Object] = []
+  if wants_label != "" {
+    for item in world.marks {
+      let fields = item.key.split("#")
+      continue unless fields.len() == 2 and wants_label in item.value
+      let number = fields[1].parse_uint() ?? 0
+      continue when number == 0
+      let repository = fields[0]
+      continue when repo != "" and repository != repo
+      continue when owner != "" and ! repository.starts_with(owner + "/")
+      let raw: intent.Object = {
+        repository,
+        number,
+        pull: number >= 500,
+        title: f"Claimed {number}",
+        created_at: "",
+        updated_at: "",
+      }
+      all = [@all, search_item(world, raw)]
+    }
+  } else {
+    all = [
+      search_item(world, raw)
+      for raw in changes_rows(world, "issues")
+      if search_matches(raw, owner, updated, repo)
+    ]
+  }
+
+  let requested = query_value(query, "per_page")
+  let size = if requested == "" { 30 } else { requested.parse_uint() ?? 0 }
+  let shown = if world.page > 0 and world.page < size { world.page } else { size }
+  let page = if query_value(query, "page") == "" { 1 } else { query_value(query, "page").parse_uint() ?? 0 }
+  let start = (page - 1) * shown
+  let end = if start + shown < all.len() { start + shown } else { all.len() }
+  let rows = if start >= all.len() { [] } else { all[start..end] }
+  let total = intent.field(world.changes, "search_total").require(Int) ?? all.len()
+  let incomplete_pages = intent.field(world.changes, "search_incomplete_pages").require(List[Int]) ?? []
+  let incomplete = intent.field(world.changes, "search_incomplete") is true or page in incomplete_pages
+  var served = answer(
+    world,
+    200,
+    {total_count: total, incomplete_results: incomplete, items: rows},
+  )
+  if start + shown < all.len() {
+    let q = query_value(query, "q")
+    let next = f"{world.base}/search/issues?q={q}&per_page={size}&page={page + 1}"
+    served.response.link = f"<{next}>; rel=\"next\""
+  }
+
+  served
+}
+
+pure release_node(raw: intent.Object) -> intent.Object {
+  let tag = changes_text(raw, "tag_name") ?? ""
+  {
+    tagName: tag,
+    name: changes_text(raw, "name") ?? tag,
+    url: changes_text(raw, "url") ?? f"https://github.com/release/{tag}",
+    publishedAt: changes_text(raw, "published_at"),
+  }
+}
+
+pure claim_comments(world: World, repository: Str, number: Str) -> List[intent.Object] {
+  [{
+    databaseId: note.id,
+    body: note.body,
+    createdAt: note.created_at,
+    authorAssociation: note.association,
+    author: {login: note.login},
+  } for note in world.notes if note.repository == repository and note.number == number]
+}
+
+pure claim_items(world: World, repository: Str, pull: Bool) -> List[intent.Object] {
+  var rows: List[intent.Object] = []
+  for item in world.marks {
+    let fields = item.key.split("#")
+    continue unless fields.len() == 2 and fields[0] == repository and "claimed" in item.value
+    let number = fields[1]
+    let is_pull = (number.parse_uint() ?? 0) >= 500
+    continue unless is_pull == pull
+    let comments = claim_comments(world, repository, number)
+    rows = [
+      @rows,
+      {
+        number: number.parse_uint() ?? 0,
+        comments: {
+          pageInfo: {
+            hasNextPage: comments.len() > 100,
+          },
+          nodes: comments[..100],
+        },
+      },
+    ]
+  }
+
+  rows
+}
+
+pure repository_config(world: World, repository: Str) -> intent.Object? {
+  for raw in changes_rows(world, "repos") {
+    return raw when changes_text(raw, "full_name") == repository
+  }
+
+  null
+}
+
+pure graphql_repositories(world: World, query: Str) -> intent.Object {
+  let alias_form = rx"""(r\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)"""
+  var data: intent.Object = {viewer: {login: "fleet-bot"}}
+  var errors = []
+  for hit in alias_form.find(query) {
+    let parts = alias_form.captures(hit.text)
+    let alias = parts[1]
+    let repository = f"{parts[2]}/{parts[3]}"
+    let found = repository_config(world, repository)
+    if found == null {
+      data = data.set(alias, null)
+      errors = [@errors, {path: [alias], message: f"Could not resolve to a Repository with the name '{repository}'."}]
+      continue
+    }
+
+    let config = found ?? {}
+    if let Ok(problem) = intent.field(config, "error").require(Str) {
+      errors = [@errors, {path: [alias], message: problem}]
+    }
+
+    let releases = [release_node(raw) for raw in intent.field(config, "releases").require(List[intent.Object]) ?? []]
+    let releases_more = intent.field(config, "releases_more") is true
+    let claims_more = intent.field(config, "claims_more") is true
+    data = data.set(
+      alias,
+      {
+        defaultBranchRef: {target: {oid: changes_text(config, "head") ?? ""}},
+        releases: {pageInfo: {hasNextPage: releases_more}, nodes: releases},
+        issues: {pageInfo: {hasNextPage: claims_more}, nodes: claim_items(world, repository, false)},
+        pullRequests: {pageInfo: {hasNextPage: claims_more}, nodes: claim_items(world, repository, true)},
+      },
+    )
+  }
+
+  var response: intent.Object = {data}
+  if ! errors.is_empty() {
+    response = response.set("errors", errors)
+  }
+
+  response
+}
+
+pure graphql_nodes(world: World, query: Str) -> intent.Object {
+  let node_form = rx"""(p\d+): node\(id: "([^"]+)"\)"""
+  var data: intent.Object = {}
+  for hit in node_form.find(query) {
+    let parts = node_form.captures(hit.text)
+    let alias = parts[1]
+    let id = parts[2]
+    let fields = id.split(":")
+    var nodes = []
+    if let ["PR", repository, number_text] = fields {
+      let number = number_text.parse_uint() ?? 0
+      for raw in changes_rows(world, "timelines") {
+        if changes_text(raw, "repository") == repository and (intent.field(raw, "number").require(Int) ?? 0) == number {
+          let ready = changes_text(raw, "ready_at")
+          if ready != null {
+            nodes = [@nodes, {createdAt: ready}]
+          }
+        }
+      }
+    }
+
+    data = data.set(alias, {timelineItems: {nodes}})
+  }
+
+  {data}
+}
+
+pure repository_date(world: World, query: Str) -> Str? {
+  let alias_form = rx"""(r\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)"""
+  let configured: intent.Object = intent.field(world.changes, "repository_dates").require(intent.Object) ?? {}
+  for hit in alias_form.find(query) {
+    let parts = alias_form.captures(hit.text)
+    let repository = f"{parts[2]}/{parts[3]}"
+    if let Ok(found) = intent.field(configured, repository).require(Str) {
+      return found
+    }
+  }
+
+  null
+}
+
+pure graphql_route(world: World, request: Request) -> Result[Served] {
+  let query = changes_text(request.body, "query") ?? ""
+  return update_refs(world, request) when "updateRefs" in query
+  return Ok(answer(world, 200, graphql_nodes(world, query))) when "node(id:" in query
+  var served = answer(world, 200, graphql_repositories(world, query))
+  let date = repository_date(world, query)
+  if let found = date {
+    served.response.date = found
+  }
+
+  Ok(served)
+}
+
+pure compare_route(world: World, repository: Str, spec: Str) -> Served {
+  let parts = spec.split("...")
+  if parts.len() == 2 {
+    for raw in changes_rows(world, "compares") {
+      if changes_text(raw, "repository") == repository and changes_text(raw, "base") == parts[0] and changes_text(
+        raw,
+        "head",
+      ) == parts[1] {
+        let response = intent.field(raw, "response").require(intent.Object) ?? {}
+        return answer(world, 200, response)
+      }
+    }
+  }
+
+  refuse(world, 404, "Not Found")
 }
 
 pure route(world: World, request: Request) -> Result[Served] {
@@ -283,6 +775,8 @@ pure route(world: World, request: Request) -> Result[Served] {
           marks: world.marks,
           notes: world.notes,
           log: world.log,
+          changes: world.changes,
+          issues: world.issues,
         },
       ),
     )
@@ -290,18 +784,54 @@ pure route(world: World, request: Request) -> Result[Served] {
 
   return Ok(refuse(world, 401, "Bad credentials")) when request.token != "Bearer test-token"
   var next = world
-  next.log = [@next.log, f"{request.method} {request.path}"]
+  let event = f"{request.method} {request.path}"
+  next.log = [@next.log, event]
+  let statuses = next.statuses.get(event) ?? []
+  if ! statuses.is_empty() {
+    next.statuses[event] = statuses[1..]
+    let status = statuses[0]
+    let message = if status == 429 { "secondary rate limit" } else { "injected refusal" }
+    return Ok(refuse(next, status, message))
+  }
+
   if next.broken != null and next.broken in request.path {
     return Ok(refuse(next, 500, "injected failure"))
   }
 
-  return Ok(update_refs(next, request)?) when parts == ["graphql"]
+  return Ok(graphql_route(next, request)?) when parts == ["graphql"]
+  return Ok(answer(next, 200, {login: "fleet-bot"})) when parts == ["user"]
+  if parts == ["search", "issues"] and ! next.search_limits.is_empty() {
+    let status = next.search_limits[0]
+    next.search_limits = next.search_limits[1..]
+    return Ok(refuse(next, status, "rate limited"))
+  }
+
+  return Ok(search_route(next, query)) when parts == ["search", "issues"]
   return Ok(refuse(next, 404, "Not Found")) when parts.len() < 3 or parts[0] != "repos"
   let repository = f"{parts[1]}/{parts[2]}"
-  return Ok(answer(next, 200, {node_id: f"R:{repository}"})) when parts.len() == 3
+  if parts.len() == 3 {
+    let configured = repository_config(next, repository) ?? {}
+    return Ok(
+      answer(
+        next,
+        200,
+        {
+          node_id: f"R:{repository}",
+          default_branch: "main",
+          archived: intent.field(configured, "archived").require(Bool) ?? false,
+          has_issues: intent.field(configured, "has_issues").require(Bool) ?? true,
+        },
+      ),
+    )
+  }
+
   let section = parts[3]
   let rest = parts[4..]
-  return Ok(git_route(next, repository, rest, query, request)?) when section == "git"
+  if section == "compare" and rest.len() == 1 {
+    return Ok(compare_route(next, repository, rest[0]))
+  }
+
+  return Ok(git_route(next, repository, rest, query)?) when section == "git"
   return Ok(issue_route(next, repository, rest, query, request)?) when section == "issues"
   if section == "labels" {
     if request.method == "POST" {
@@ -310,6 +840,12 @@ pure route(world: World, request: Request) -> Result[Served] {
       return Ok(refuse(next, 422, "Validation Failed")) when key in next.labels
       next.labels = [@next.labels, key]
       return Ok(answer(next, 201, {name}))
+    }
+
+    if rest.is_empty() {
+      let prefix = repository + " "
+      let labels = [{name: key[prefix.count_chars()..]} for key in next.labels if key.starts_with(prefix)]
+      return Ok(answer(next, 200, labels))
     }
 
     return Ok(refuse(next, 404, "Not Found")) when f"{repository} {rest[0]}" not in next.labels
@@ -362,8 +898,16 @@ proc reply(fd: Int, response: Response) {
   let body = if response.status == 204 { "" } else { codec.encode("json", response.value)? }
   let size = bytes.from_text(body).len()
   let link = if response.link == null { "" } else { f"Link: {response.link}\r\n" }
+  var date = ""
+  if let value = response.date {
+    date = f"Date: {value}\r\n"
+  }
+
+  let error_row = response.value.require(intent.Object) ?? {}
+  let limited = response.status == 429 or intent.field(error_row, "message") is "rate limited"
+  let limit = if limited { "Retry-After: 0\r\n" } else { "" }
   let wire = bytes.from_text(
-    f"HTTP/1.1 {response.status} Fake\r\nContent-Type: application/json\r\n{link}Content-Length: {size}\r\nConnection: close\r\n\r\n{body}",
+    f"HTTP/1.1 {response.status} Fake\r\nContent-Type: application/json\r\n{link}{date}{limit}Content-Length: {size}\r\nConnection: close\r\n\r\n{body}",
   )
   var sent = 0
   while sent < wire.len() {
@@ -382,16 +926,23 @@ cli main(port_file: Path) {
   var world = World(
     commits: {},
     refs: {},
+    move_refs: {},
     labels: [],
     marks: {},
     notes: [],
     log: [],
-    competitor: null,
     broken: null,
     barrier: 0,
     next_id: 0,
+    hide_reads: 0,
+    newest_hidden: 0,
+    post_on_delete: null,
+    search_limits: [],
     base: f"http://127.0.0.1:{port}",
     page: 0,
+    changes: {},
+    issues: {},
+    statuses: {},
   )
   var waiting: List[Waiting] = []
   while true {
@@ -399,7 +950,7 @@ cli main(port_file: Path) {
     let request = receive(accepted.fd)?
     let served = route(world, request)?
     world = served.world
-    if world.barrier > 0 and request.method == "GET" and "/git/ref/" in request.path {
+    if world.barrier > 0 and request.method == "GET" and "/comments" in request.path {
       waiting = [@waiting, Waiting(accepted.fd, served.response)]
       if waiting.len() == world.barrier {
         for held in waiting {

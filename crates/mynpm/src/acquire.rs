@@ -1235,17 +1235,12 @@ fn promote_artifact(result: &mut PackageResult, state_dir: &Path) -> Result<()> 
 }
 
 fn pid_alive(pid: u32) -> bool {
-    let output = std::process::Command::new("/bin/kill")
-        .args(["-0", &pid.to_string()])
-        .output();
-    match output {
-        Ok(out) if out.status.success() => true,
-        Ok(out) => {
-            let stderr = String::from_utf8_lossy(&out.stderr);
-            !stderr.contains("No such process")
-        }
-        Err(_) => true,
-    }
+    let Some(pid) = i32::try_from(pid).ok().and_then(rustix::process::Pid::from_raw) else {
+        // An invalid owner is not evidence that its staging directory is abandoned.
+        return true;
+    };
+    // Only ESRCH proves the owner is gone; permission and other failures keep it.
+    rustix::process::test_kill_process(pid) != Err(rustix::io::Errno::SRCH)
 }
 
 fn clean_interrupted_staging(staging_root: &Path) -> Result<()> {
@@ -1529,6 +1524,29 @@ mod tests {
     use super::*;
     use crate::config::Policy;
     use crate::inventory::{LockfileVersion, Manager, ProjectRecord};
+
+    #[test]
+    fn interrupted_staging_removes_only_a_confirmed_absent_owner() {
+        let root = tempfile::tempdir().unwrap();
+        let absent = i32::MAX;
+        let absent_pid = rustix::process::Pid::from_raw(absent).unwrap();
+        assert_eq!(rustix::process::test_kill_process(absent_pid), Err(rustix::io::Errno::SRCH));
+        let live = root.path().join(format!("mynpm-fetch-{}-live", std::process::id()));
+        let dead = root.path().join(format!("mynpm-fetch-{absent}-interrupted"));
+        let invalid = root.path().join(format!("mynpm-fetch-{}-invalid", u32::MAX));
+        let zero = root.path().join("mynpm-fetch-0-invalid");
+        let unrelated = root.path().join("unrelated");
+        for path in [&live, &dead, &invalid, &zero, &unrelated] {
+            std::fs::create_dir(path).unwrap();
+        }
+
+        clean_interrupted_staging(root.path()).unwrap();
+
+        assert!(!dead.exists(), "staging from a confirmed absent owner was not cleaned");
+        for path in [live, invalid, zero, unrelated] {
+            assert!(path.is_dir(), "unconfirmed staging was removed: {path:?}");
+        }
+    }
 
     #[test]
     fn restricted_addresses() {

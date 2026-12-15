@@ -12,6 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: 0fa4fdd4db378b2d8c545b8ba5a2ee80e75c837a
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -19,28 +20,24 @@ jobs:
           ref: 251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
           path: .work/buildlib-source
           persist-credentials: false
-      - name: Stage the fixture's static jq without installing runner packages
-        run: |
-          set -eu
-          mkdir -p .work/musl-preflight-tools
-          jq=.work/musl-preflight-tools/jq
-          curl --proto '=https' --tlsv1.2 -fsSL https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-linux-amd64 -o "$jq"
-          printf '%s  %s\n' 020468de7539ce70ef1bceaf7cde2e8c4f2ca6c3afb84642aabc5c97d9fc2a0d "$jq" | sha256sum -c
-          readelf -lW "$jq" > "$jq.segments"
-          readelf -dW "$jq" > "$jq.dynamic"
-          if grep -Eq 'INTERP' "$jq.segments" || grep -Eq 'NEEDED' "$jq.dynamic"; then
-            exit 1
-          fi
-          chmod 0755 "$jq"
       - name: Run the existing Linux test commands inside the fleet musl image
         run: |
+          test "$(git rev-parse HEAD)" = 0fa4fdd4db378b2d8c545b8ba5a2ee80e75c837a
+          for file in deploy/musl-linux.Dockerfile deploy/musl-linux-image.sh deploy/uv-version deploy/mypypi-repair-versions deploy/provision-mypypi-repair.sh deploy/fetch-npm-tarball.py .github/tools.lock.json; do
+            test "$(git hash-object "$file")" = "$(git rev-parse "HEAD:$file")"
+            sha256sum "$file"
+          done
           test "$(uname -m)" = x86_64
+          image=$(sh -ec '. ./deploy/musl-linux-image.sh; musl_linux_image amd64 "$PWD"')
+          docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' "$image"
           ARCH=amd64 deploy/test-linux.sh sh -euc '
             test "$(uname -m)" = x86_64
             test -f /etc/alpine-release
             rustc -Vv
             cargo clippy --version
             command -v bwrap
+            bwrap --version
+            apk info -v bubblewrap
             bwrap --unshare-user --ro-bind / / -- /bin/true
             export PYTHONPATH=/work/.work/buildlib-source/src
             cache="$PWD/.work/linux/qualification-tools"
@@ -49,46 +46,11 @@ jobs:
             eval "$selection"
             python3 scripts/owned-tools.py prove cpython git kache --cache "$cache" --buildlib-receipt "$receipt"
             export RUSTC_WRAPPER=kache KACHE_CACHE_DIR="$PWD/.work/linux/qualification-kache"
-            export PATH="$PWD/.work/musl-preflight-tools:$PATH"
-            test "$(command -v jq)" = "$PWD/.work/musl-preflight-tools/jq"
-            jq --version
+            if command -v jq; then echo "unexpected jq in canary PATH" >&2; exit 1; fi
             uv --version
-            # Compare only a synthetic child group we create, not other processes.
-            # The reference killpg is cleanup and a diagnostic, not a product patch.
-            python3 - << "PY"
-          import os
-          import signal
-          import subprocess
-          import sys
-
-          print("fixture /bin/kill =", os.path.realpath("/bin/kill"), flush=True)
-          with subprocess.Popen(
-              [sys.executable, "-c", "import signal; signal.signal(signal.SIGTERM, signal.SIG_IGN); print(1, flush=True); signal.pause()"],
-              start_new_session=True, stdout=subprocess.PIPE, text=True,
-          ) as child:
-              try:
-                  if child.stdout.readline().strip() != "1" or os.getpgid(child.pid) != child.pid:
-                      raise RuntimeError("fixture did not start an isolated process group")
-                  for name, args in (
-                      ("current group TERM", ["-s", "TERM", "--", f"-{child.pid}"]),
-                      ("current group probe", ["-s", "0", "--", f"-{child.pid}"]),
-                      ("group probe without separator", ["-s", "0", f"-{child.pid}"]),
-                  ):
-                      probe = subprocess.run(["/bin/kill", *args], capture_output=True, text=True, timeout=2)
-                      print(f"{name}: status={probe.returncode}, diagnostic={probe.stderr.strip()!r}", flush=True)
-                  os.killpg(child.pid, 0)
-                  killed = subprocess.run(["/bin/kill", "-s", "KILL", "--", f"-{child.pid}"], capture_output=True, text=True, timeout=2)
-                  print(f"current group KILL: status={killed.returncode}, diagnostic={killed.stderr.strip()!r}", flush=True)
-                  try:
-                      print(f"exact group KILL child status={child.wait(timeout=1)}", flush=True)
-                  except subprocess.TimeoutExpired:
-                      print("exact group KILL left fixture alive", flush=True)
-              finally:
-                  if child.poll() is None:
-                      os.killpg(child.pid, signal.SIGKILL)
-                      child.wait(timeout=2)
-          PY
-            cargo test --locked -p mynpm --lib process::tests::a_descendant_ignoring_term_is_killed -- --exact --nocapture
+            python3 --version
+            git --version
+            kache --version
             cargo clippy --locked --all-targets -- -D warnings
             make test
             cargo test --locked -p myoci --test mirror

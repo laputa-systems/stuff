@@ -1,5 +1,5 @@
 ##! Open pull requests across the fleet and what each one needs next. Reads only: GraphQL
-##! first and REST when GraphQL does not answer, then claim refs and push times. Observations
+##! first and REST when GraphQL does not answer, then claim comments and push times. Observations
 ##! are cached; ages and reasons are derived when they are read.
 
 use cache
@@ -91,7 +91,8 @@ type Seen = {pulls: List[Pull], note: Str?, error: Str?, listed: Bool}
 ## counts the repositories that have an observation.
 export type Report = {rows: List[intent.Object], counts: Map[Str, Int], errors: Map[Str, Str], observed: Int}
 
-pure child(raw: intent.Object, key: Str) -> intent.Object {
+## Read one nested object field, or an empty object when absent.
+export pure child(raw: intent.Object, key: Str) -> intent.Object {
   let empty: intent.Object = {}
   intent.field(raw, key).require(intent.Object) ?? empty
 }
@@ -101,7 +102,8 @@ pure first(rows: List[intent.Object]) -> intent.Object {
   if rows.is_empty() { empty } else { rows[0] }
 }
 
-pure text(raw: intent.Object, key: Str) -> Str? {
+## Read one string field, or null when absent or not a string.
+export pure text(raw: intent.Object, key: Str) -> Str? {
   if let Ok(found) = intent.field(raw, key).require(Str) { found } else { null }
 }
 

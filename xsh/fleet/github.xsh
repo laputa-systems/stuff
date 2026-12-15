@@ -185,11 +185,8 @@ proc graphql(names: List[Str], connection: Client, fields: Str) -> Result[Answer
     {name: "Content-Type", value: "application/json"},
   ] + headers(connection)?
   var batches = []
-  var start = 0
-  while start < names.len() {
-    let end = if start + batch_size < names.len() { start + batch_size } else { names.len() }
-    batches = [@batches, names[start..end]]
-    start = end
+  for indexes in batch_indices(names.len()) {
+    batches = [@batches, [names[index] for index in indexes]]
   }
 
   let requests = [
@@ -241,7 +238,11 @@ proc graphql(names: List[Str], connection: Client, fields: Str) -> Result[Answer
 export type Reply = {status: Int, value: Any, problem: Str?}
 
 ## Read REST routes concurrently, reporting each route's status and problem in request order.
-export proc fetch(connection: Client, routes: List[Str]) [net, error] -> Result[List[Reply], Error] {
+export proc fetch(
+  connection: Client,
+  routes: List[Str],
+  body_limit = 1048576,
+) [net, error] -> Result[List[Reply], Error] {
   return Ok([]) when routes.is_empty()
   let request_headers = headers(connection)?
   let requests = [
@@ -250,7 +251,7 @@ export proc fetch(connection: Client, routes: List[Str]) [net, error] -> Result[
       url: connection.base + "/" + route,
       headers: request_headers,
       timeout: 8s,
-      max_body_bytes: 1048576,
+      max_body_bytes: body_limit,
       redirects: 0,
     }
     for route in routes
@@ -277,7 +278,7 @@ export proc fetch(connection: Client, routes: List[Str]) [net, error] -> Result[
   Ok(rows)
 }
 
-type Listed = {rows: List[Any], next: Str?}
+type Listed = {rows: List[Any], next: Str?, document: intent.Object?}
 
 pure next_link(value: Str) -> Str? {
   let form = rx"""<([^<>]+)>;\s*rel="next"[^,]*"""
@@ -285,9 +286,21 @@ pure next_link(value: Str) -> Str? {
 }
 
 # The next page is followed only on the API origin, so the credential goes nowhere else.
-pure listed(connection: Client, status: Int, fields: List[Header], body: Bytes) -> Result[Listed] {
+pure listed(connection: Client, status: Int, fields: List[Header], body: Bytes, items_key: Str?) -> Result[Listed] {
   fail f"GitHub HTTP {status}" unless status == 200
-  let rows: List[Any] = codec.decode("json", body as Str)?.require()?
+  let value = codec.decode("json", body as Str)?
+  var rows = []
+  var document: intent.Object? = null
+  if items_key == null {
+    let found: List[Any] = value.require()?
+    rows = found
+  } else {
+    let object: intent.Object = value.require()?
+    let found: List[Any] = intent.field(object, items_key).require()?
+    rows = found
+    document = object
+  }
+
   var next = null
   for header in fields {
     if header.name.lower() == "link" {
@@ -296,12 +309,18 @@ pure listed(connection: Client, status: Int, fields: List[Header], body: Bytes) 
   }
 
   fail "GitHub linked a page outside its API" when next != null and ! next.starts_with(connection.base + "/")
-  Ok({rows, next})
+  Ok({rows, next, document})
 }
 
 ## Read REST list routes, following every `Link: rel="next"` page. First pages are read
-## concurrently; each reply's value is the whole list, in request order.
-export proc fetch_pages(connection: Client, routes: List[Str]) [net, error] -> Result[List[Reply], Error] {
+## concurrently; each reply's value is the whole list, in request order. When `items_key` is
+## given, pages are objects carrying that array and the reply combines them into one document.
+export proc fetch_pages(
+  connection: Client,
+  routes: List[Str],
+  items_key: Str? = null,
+  respect_limits = false,
+) [net, time, error] -> Result[List[Reply], Error] {
   return Ok([]) when routes.is_empty()
   let request_headers = headers(connection)?
   let requests = [
@@ -317,40 +336,71 @@ export proc fetch_pages(connection: Client, routes: List[Str]) [net, error] -> R
   ]
   let firsts = net.request_many({requests, concurrency: 8})?
   var replies: List[Reply] = []
-  for first in firsts {
+  for index, first in firsts {
+    var request = requests[index]
     var reply = first
     var rows: List[Any] = []
+    var document: intent.Object = {}
     var row: Reply = Reply(status: 0, value: null, problem: "GitHub listed more pages than this reads")
     for _ in range(page_limit) {
+      for attempt in range(attempts - 1) {
+        guard let limited = reply else { break }
+        break unless limited.status in [403, 429]
+        let delay = if respect_limits {
+          content_retry_delay(limited.status, limited.headers, limited.body, attempt, time.now())
+        } else {
+          retry_delay(limited.status, limited.headers, attempt)
+        }
+        guard let pause = delay else { break }
+        time.sleep(time.millis(pause))
+        reply = net.request(request)
+      }
+
       guard let http = reply else {
         row = {status: 0, value: null, problem: "GitHub REST request failed"}
         break
       }
-      let read = listed(connection, http.status, http.headers, http.body)
+      let read = listed(connection, http.status, http.headers, http.body, items_key)
       guard let page = read else { |problem|
         row = {status: http.status, value: null, problem: problem.message}
         break
       }
+      if page.document != null {
+        let current = page.document ?? {}
+        if document.is_empty() {
+          document = current
+        }
+
+        if intent.field(current, "incomplete_results") is true {
+          document = document.set("incomplete_results", true)
+        }
+      }
+
       rows = rows + page.rows
       if page.next == null {
-        row = {status: 200, value: rows, problem: null}
+        if items_key == null {
+          row = {status: 200, value: rows, problem: null}
+        } else {
+          row = {status: 200, value: document.set("items", rows), problem: null}
+        }
+
         break
       }
 
-      reply = net.request({
-        method: "GET",
-        url: page.next,
-        headers: request_headers,
-        timeout: 8s,
-        max_body_bytes: 10485760,
-        redirects: 0,
-      })
+      request.url = page.next
+      reply = net.request(request)
     }
 
     replies = [@replies, row]
   }
 
   Ok(replies)
+}
+
+## Read one GitHub search route, following every page and combining its items and metadata.
+export proc fetch_search(connection: Client, route: Str) [net, time, error] -> Result[Reply, Error] {
+  let replies = fetch_pages(connection, [route], "items")?
+  Ok(replies[0])
 }
 
 ## Send one GraphQL mutation. Null means GitHub applied it; otherwise the reason it did not.
@@ -387,35 +437,70 @@ export proc send(
   route: Str,
   body: intent.Object? = null,
 ) [net, error] -> Result[Reply, Error] {
+  let answered = net.request(rest_request(connection, method, route, body)?)
+  guard let http = answered else { return Ok(transport_failure()) }
+  Ok(rest_reply(connection, http.status, http.body))
+}
+
+## Send a REST request for a serial issue mirror. Pace writes and retry only explicit
+## rate-limit refusals, which GitHub returned before accepting the mutation.
+export proc send_serial(
+  connection: Client,
+  method: Str,
+  route: Str,
+  body: intent.Object? = null,
+) [net, time, error] -> Result[Reply, Error] {
+  let request = rest_request(connection, method, route, body)?
+  if method != "GET" {
+    time.sleep(1s)
+  }
+
+  var answered = net.request(request)
+  for attempt in range(attempts - 1) {
+    guard let http = answered else { break }
+    let delay = content_retry_delay(http.status, http.headers, http.body, attempt, time.now())
+    guard let pause = delay else { break }
+    time.sleep(time.millis(if method != "GET" and pause < 1000 { 1000 } else { pause }))
+    answered = net.request(request)
+  }
+
+  guard let http = answered else { return Ok(transport_failure()) }
+  Ok(rest_reply(connection, http.status, http.body))
+}
+
+pure rest_request(connection: Client, method: Str, route: Str, body: intent.Object?) -> Result[Record] {
   let url = connection.base + "/" + route
   let request_headers = headers(connection)?
-  let answered = if body == null {
-    net.request({method, url, headers: request_headers, timeout: 15s, max_body_bytes: 1048576, redirects: 0})
-  } else {
-    net.request({
-      method,
-      url,
-      headers: [@request_headers, {name: "Content-Type", value: "application/json"}],
-      body_text: codec.encode("json", body)?,
-      timeout: 15s,
-      max_body_bytes: 1048576,
-      redirects: 0,
-    })
-  }
-  guard let http = answered else {
-    return Ok(Reply(status: 0, value: null, problem: "GitHub REST request failed"))
-  }
-  if http.status < 200 or http.status > 299 {
-    return Ok(Reply(status: http.status, value: null, problem: refusal(connection, http.status, http.body)))
+  if body == null {
+    return Ok({method, url, headers: request_headers, timeout: 15s, max_body_bytes: 1048576, redirects: 0})
   }
 
-  return Ok(Reply(status: http.status, value: null, problem: null)) when http.body.is_empty()
+  Ok({
+    method,
+    url,
+    headers: [@request_headers, {name: "Content-Type", value: "application/json"}],
+    body_text: codec.encode("json", body)?,
+    timeout: 15s,
+    max_body_bytes: 1048576,
+    redirects: 0,
+  })
+}
 
-  let decoded = codec.decode("json", http.body.utf8() ?? "")
+pure transport_failure() -> Reply {
+  Reply(status: 0, value: null, problem: "GitHub REST request failed")
+}
+
+pure rest_reply(connection: Client, status: Int, body: Bytes) -> Reply {
+  if status < 200 or status > 299 {
+    return Reply(status, value: null, problem: refusal(connection, status, body))
+  }
+
+  return Reply(status, value: null, problem: null) when body.is_empty()
+  let decoded = codec.decode("json", body.utf8() ?? "")
   guard let value = decoded else {
-    return Ok(Reply(status: http.status, value: null, problem: "GitHub REST response was invalid"))
+    return Reply(status, value: null, problem: "GitHub REST response was invalid")
   }
-  Ok(Reply(status: http.status, value:, problem: null))
+  Reply(status, value:, problem: null)
 }
 
 pure tip_route(name: Str) -> Str {
@@ -775,7 +860,54 @@ export proc rest_rollup(connection: Client, repository: Str, sha: Str) [net, err
 export type Call = {path: Str, query: Str?}
 
 ## GitHub's decoded reply, or the problem in the Python transport's words. Status 0 means no reply.
-export type Response = {value: Any, error: Str?, status: Int}
+export type Response = {value: Any, error: Str?, status: Int, date: Int?}
+
+proc response_date(received: List[Header]) -> Result[Int?, Error] {
+  let value = header_value(received, "date")
+  guard let text = value else { return Ok(null) }
+  let form = rx"^[A-Za-z]{3}, (\d{2}) ([A-Za-z]{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$"
+  return Ok(null) unless form.matches(text)
+  let parts = form.captures(text)
+  let months: Map[Str, Int] = {
+    Jan: 1,
+    Feb: 2,
+    Mar: 3,
+    Apr: 4,
+    May: 5,
+    Jun: 6,
+    Jul: 7,
+    Aug: 8,
+    Sep: 9,
+    Oct: 10,
+    Nov: 11,
+    Dec: 12,
+  }
+  let month = months.get(parts[2]) ?? 0
+  return Ok(null) when month == 0
+  let nanoseconds = time.from_calendar(
+    parts[3] as Int,
+    month,
+    parts[1] as Int,
+    hour: parts[4] as Int,
+    minute: parts[5] as Int,
+    second: parts[6] as Int,
+    utc: true,
+  )?
+  Ok(nanoseconds / 1000000000)
+}
+
+## Split a count into consecutive index groups of at most 20 items.
+export pure batch_indices(count: Int) -> List[List[Int]] {
+  var groups = []
+  var start = 0
+  while start < count {
+    let end = if start + batch_size < count { start + batch_size } else { count }
+    groups = [@groups, [start + offset for offset in range(end - start)]]
+    start = end
+  }
+
+  groups
+}
 
 pure header_value(sent: List[Header], wanted: Str) -> Str? {
   for item in sent {
@@ -799,6 +931,25 @@ pure retry_delay(status: Int, received: List[Header], attempt: Int) -> Int? {
   if delay > 60000 { null } else { delay }
 }
 
+pure content_retry_delay(status: Int, received: List[Header], body: Bytes, attempt: Int, now: Int) -> Int? {
+  return null unless status in [403, 429]
+  let after = header_value(received, "retry-after")
+  let exhausted = header_value(received, "x-ratelimit-remaining") is "0"
+  let message = failure_text(body).lower()
+  return null unless status == 429 or after != null or exhausted or "rate limit" in message
+  if let Ok(seconds) = (after ?? "").parse_uint() {
+    return seconds * 1000
+  }
+
+  if exhausted {
+    let reset = (header_value(received, "x-ratelimit-reset") ?? "").parse_uint() ?? 0
+    let delay = reset * 1000 - now
+    return delay + 1000 when delay >= 0
+  }
+
+  60000 * (attempt + 1)
+}
+
 pure failure_text(body: Bytes) -> Str {
   guard let decoded = body.utf8() else { return "" }
   if let Ok(value) = codec.decode("json", decoded) {
@@ -818,20 +969,20 @@ pure verb(call: Call) -> Str {
   if call.query == null { "GET" } else { "POST" }
 }
 
-pure call_response(call: Call, status: Int, body: Bytes) -> Response {
+pure call_response(call: Call, status: Int, body: Bytes, date: Int?) -> Response {
   if status < 200 or status >= 300 {
     let problem = f"GitHub {verb(call)} {call.path}: HTTP {status}: {failure_text(body)}"
-    return {value: null, error: redact(problem), status}
+    return {value: null, error: redact(problem), status, date}
   }
 
   if let Ok(decoded) = body.utf8() {
-    return {value: null, error: null, status} when decoded.trim() == ""
+    return {value: null, error: null, status, date} when decoded.trim() == ""
     if let Ok(value) = codec.decode("json", decoded) {
-      return {value, error: null, status}
+      return {value, error: null, status, date}
     }
   }
 
-  {value: null, error: "GitHub returned malformed JSON", status}
+  {value: null, error: "GitHub returned malformed JSON", status, date}
 }
 
 proc wire(connection: Client, call: Call) -> Result[Record] {
@@ -873,11 +1024,16 @@ export proc exchange(connection: Client, calls: List[Call]) [net, time, error] -
       var delay = null
       if let Ok(http) = reply {
         delay = retry_delay(http.status, http.headers, attempt)
-        finished = finished.set(f"{index}", call_response(call, http.status, http.body))
+        var date = null
+        if let Ok(found) = response_date(http.headers) {
+          date = found
+        }
+
+        finished = finished.set(f"{index}", call_response(call, http.status, http.body, date))
       } else if let Err(problem) = reply {
         delay = retry_pauses[attempt]
         let failure = f"GitHub {verb(call)} {call.path}: {problem.message}"
-        finished = finished.set(f"{index}", Response(value: null, error: redact(failure), status: 0))
+        finished = finished.set(f"{index}", Response(value: null, error: redact(failure), status: 0, date: null))
       }
 
       if delay != null and attempt < attempts - 1 {
@@ -1052,11 +1208,8 @@ export proc check_contexts(connection: Client, commits: Map[Str, Str]) [net, tim
   for _ in range(rollup_pages) {
     break when active.is_empty()
     var batches = []
-    var start = 0
-    while start < active.len() {
-      let end = if start + batch_size < active.len() { start + batch_size } else { active.len() }
-      batches = [@batches, active[start..end]]
-      start = end
+    for indexes in batch_indices(active.len()) {
+      batches = [@batches, [active[index] for index in indexes]]
     }
 
     let calls = [Call(path: "graphql", query: rollup_query(batch, cursors)?) for batch in batches]
