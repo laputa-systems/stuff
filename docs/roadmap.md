@@ -423,6 +423,60 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
 - **Python and CMake producer pins.** python-build `release-eba18a204a0a33a6470be0469390eb7ff3583eeb` CPython: x86_64 musl `cd45df11…`, aarch64 musl `440a1906…`, aarch64 Darwin `1afacadb…`. owned-tools v9 index `sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e`. cmake-build archives: x86_64 `754720a0…`, aarch64 `d1e3d8dc…`. The full qualification record is in `git show 505ebb33:docs/roadmap.md`.
 - **April Cargo.** Laputa #8 pins the Graviola Cargo component and curl companion for `nightly-2026-04-20` by blob digest from `fleet/cargo`.
 
+## Campaign: TypeScript scripting to XSH (proposed 2026-12-15)
+
+### Goal and state
+
+The owner asked to port fleet TypeScript and JavaScript scripting to XSH, under
+the same XSH-first rule as Python. Code tied to pi is out of scope, because pi
+has a native TypeScript SDK. App code, browser code and scripts whose value is
+an npm library also stay in TypeScript. The rule this campaign applies: a
+script that uses only Node built-ins is a candidate, and one that needs vite,
+esbuild, playwright, vitest, effect, ws, an MCP or agent-host client, the
+TypeScript compiler API or a pi SDK stays. A port also removes that script's
+need for Node, whose owned 26.14.0 build still links musl dynamically (see the
+Node runtime consolidation pass).
+
+The audit covered `scripts/`, `tools/`, `bin/`, `dev/` and `ci/`
+directories in every checkout on Threadripper. Node built-ins dominate the
+imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
+`node:crypto` 130, `node:test` 122, `node:sqlite` 30. The porting guide is
+[xsh's TypeScript porting guide](https://github.com/laputa-systems/xsh/tree/docs/typescript-porting-guide),
+which was in progress when this was written. It sits next to the maintained
+Python guide.
+
+### Proposed cutover
+
+| Order | Repository and scripts | Size | Why |
+| --- | --- | --- | --- |
+| 1 | stuff `crates/stuff-worker/scripts` (build, build-native, dev, orange, stage-orange) | 5 files, about 350 lines | Built-ins only, and the orchestration is the logic. This dogfoods the guide in this repository. |
+| 2 | usr `tools/skills/skills.ts` and its test | about 270 lines | Standalone skill index: files, sha256 and git. |
+| 3 | agentctl `scripts/ops` (supervisor, backup, restore, CLI) and `release-check.mjs` | 5 files, about 700 lines | Service operations. Backup uses SQLite `VACUUM INTO`, which XSH's sqlite module must cover. |
+| 4 | finances `scripts/` and `dashboard/scripts` verification and report scripts | about 20 files, 2,900 lines | Built-ins only. Verify decimal arithmetic against the existing outputs before cutover. |
+| 5 | niceforge `scripts/` deploy, CI-standing, measurement and local-instance scripts | about 35 files, 6,000 lines | The largest built-ins-only body. It shares `local-instance-lib`; port one entry point at a time after the first pilots. |
+| 6 | Small batches: stats `scripts/fixture-sources` and `check-fixtures`; extensions `bench-budget`, `bench-process`, `generate-assets` and `rebuild-queue`; discover artists cost model; nanoshop `sandbox-stripe` and `sync-stats-producer`; laputa-ui-dashboard `check-demo-coverage`; tansu fixture scripts | about 2,500 lines | Port each with its repository's next touch. |
+
+### Stays in TypeScript
+
+- Pi: usr `tools/pi-subagent-bridge`, `tools/pi`, the pi code-mode benchmarks
+  and `tools/mail/pi-wakeup`; pi-build; deser `scrub-pi-session`.
+- usr `tools/policy`, for now. It imports the policy tables from the
+  pi-subagent-bridge TypeScript modules, so it can't move until that data moves
+  into a data file both sides read.
+- Toolchain and browser drivers: stats `cloudflare/scripts` (vite, wrangler and
+  playwright benchmarks); extensions `bench.mjs`, workloads, `render-icons`
+  and `build-extensions`; tansu `build-*`; agentctl `dev-smoke`,
+  `test-adoption` and `contracts`; discover wine scripts; niceforge's
+  effect-based controller tests; stuff `tools/atlas-vendor`.
+- xsh `bench/codemode` `.mts` references, which are a comparison corpus.
+- Tests of TypeScript modules.
+
+### Next
+
+Merge the guide, then port order 1 as the pilot and record what the guide
+missed. Each later slice follows the guide: keep the TypeScript script as the
+differential reference until the consumer is qualified, then delete it.
+
 ## Campaign: Project execution and publication readiness
 
 **STUF-151 completed on 2026-12-03.** The four stages below shipped alongside the Graviola migration. The isolated acceptance run covered both Cargo and PyPI.
