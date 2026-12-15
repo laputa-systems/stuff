@@ -100,7 +100,11 @@ is available. Stage any fleet-wide enforcement behind the remaining inventory an
 
 Include the [Fleet Creed](docs/charter.md) in campaign briefs and delegated
 work packets, including sessions that do not open Stuff. Managed repositories
-link to the same charter rather than copy it.
+link to the creed rather than copy it. Core projects keep their own
+`docs/charter.md`, linked near the top of `AGENTS.md`. A project charter names
+what the project owns, what it won't become, and how it serves the stack.
+Include the relevant project charter in design handoffs. Keep current scope
+and acceptance gates in the roadmap and executable checks.
 
 If the owner says **resume work**, start at [Resume work](docs/roadmap.md#resume-work).
 An owner hold there overrides automatic lane continuation and older in-flight notes.
