@@ -1,0 +1,38 @@
+# Managed Rust subprocess audit — 2026-12-14
+
+Source-only baseline for [FND0](../roadmap.md#campaign-shared-in-process-foundations).
+No repository code was built, run, or changed by the inventory.
+
+- [Catalog revision](https://github.com/laputa-systems/stuff/blob/e751d84e47fc96cbf826712d861ab23f00f74168/fleet/catalog.toml):
+  158 entries; 117 eligible after existing IGNORE, archive and management
+  exclusions. Included the actively maintained Forge fork separately because
+  it is not listed in this catalog revision.
+- Of 118 repos checked, 80 had an accessible Rust source scan, 34 had no
+  Rust source outside the excluded paths, and 4 had a pinned tree plus a
+  targeted source sample through the GitHub connector instead of a complete
+  scan. One of the 80 had 10 skipped paths. Mixed repos were inspected
+  regardless of the Rust tag; 10 untagged repos had in-scope `.rs` paths.
+- 207 literal utility-call matches in 28 scanned repos are **triage input**,
+  not replacement counts. The pass used shallow blob-filtered Git and
+  Rust-only checkouts, skipping obvious vendor, fixture and generated paths.
+  It matched common Rust process constructors and exec/spawn entry points,
+  then filtered literal executable names. It can miss aliases, runtime-built
+  argument lists, Rust invoking a script, and nonstandard wrappers. Follow
+  selected matches to their callers and sort out test fixtures, oracles,
+  forked/upstream ownership and vendored copies before changing anything.
+
+## First production batches
+
+| Priority | Source example | Disposition |
+| --- | --- | --- |
+| 1 | [Stuff owner PID probe](https://github.com/laputa-systems/stuff/blob/d0614e371dde862de8fad7ef4fe2595c3881d0c1/crates/mynpm/src/acquire.rs#L1237) | [#368](https://github.com/laputa-systems/stuff/pull/368) handles group signals; stacked [#369](https://github.com/laputa-systems/stuff/pull/369) handles owner liveness. Require native tests and preserve EPERM/unknown conservatively. |
+| 2 | [Gluon Ninja and Python lookup](https://github.com/laputa-systems/gluon/blob/b64c05bcb19a1727d6820ab3cb672c36c783f6e5/crates/meson/src/modules/python.rs#L99) and [e clipboard discovery](https://github.com/laputa-systems/e/blob/2ecd55b43173ed16cfa0e83aab1a90528f6ed564/src/clipboard.rs#L116) | [Gluon #94](https://github.com/laputa-systems/gluon/pull/94) is the first native executable-lookup replacement. Apply the same contract to e after qualification. Actual clipboard operations are a separate concern. |
+| 3 | [VPN file digest](https://github.com/joshuarli/vpn/blob/c772ab3be6de11df68a2834b1790ade99aaccbbb/xtask/src/util.rs#L37) and [shadowdriver digest/extraction](https://github.com/joshuarli/shadowdriver/blob/44580c1858b3a16dc9d056f57796d3d38e67c7f5/src/ublock.rs#L139-L166) | Prove identical SHA-256 output/error behavior with a streaming owned API; keep the xtask bootstrap viable. Archive changes follow extraction limits and path checks, not just parity on a happy-path ZIP. |
+| Fixtures | [Tansu FIFO](https://github.com/joshuarli/tansu/blob/fece6b895c10b8278e6e807a0cf51e20fd7e8c0e/src/paths.rs#L697) and [XSH/Oxish FIFO](https://github.com/laputa-systems/xsh/blob/2619f816a945e0355dc20d2186e77a856512a149/crates/oxish-client/tests/fifo.rs#L7) | Replace setup helpers when the native API is available on each supported target. Preserve FIFO permissions, umask and cleanup. Retain independent SSH/archive oracles. |
+| Target-specific | [XSH macOS process listing](https://github.com/laputa-systems/xsh/blob/2619f816a945e0355dc20d2186e77a856512a149/src/modules/process.rs#L2072), [ctrs RSS](https://github.com/joshuarli/ctrs/blob/7af090518fb2555ceb112afd4fcec6011ea8dd4e/crates/ctrs/src/service.rs#L186), [Forge non-Linux scheduler probe](https://github.com/laputa-systems/forge/blob/6c4f9888c77fef4e05bb798ab5f9749d61e17d67/crates/forge-tool/src/scheduler.rs#L429-L435) | Keep contract and exact target verification. Forge's Linux path is already native. Do not start macOS changes just because the scan saw a fallback. |
+
+Keep tools under test, requested tool invocations, compiler and Git execution,
+security/isolation boundaries, and deliberate compatibility oracles. For
+example, the audit saw native process inspection compared against `ps` in
+usr tests; deleting that oracle would weaken the proof. Do not use a blanket
+process ban or treat a lack of literal matches as cleared.
