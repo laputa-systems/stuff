@@ -48,6 +48,10 @@ jobs:
           image=$(sh -ec '. ./deploy/musl-linux-image.sh; musl_linux_image "$1" "$PWD"' sh "$NATIVE_ARCH")
           test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image")" = "linux/$NATIVE_ARCH"
           docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' "$image"
+          # Clean the private store only after test-linux has removed its container.
+          mkdir -p .work/linux
+          pilot_root=$(mktemp -d .work/linux/cold-qualification.XXXXXXXX)
+          trap 'rm -rf -- "$pilot_root"' EXIT
           ARCH="$NATIVE_ARCH" deploy/test-linux.sh sh -euc '
             test "$(uname -m)" = "$1"
             test -f /etc/alpine-release
@@ -59,8 +63,7 @@ jobs:
             bwrap --unshare-user --ro-bind / / -- /bin/true
             export PYTHONPATH=/work/.work/buildlib-source/src
             umask 077
-            pilot_root=$(mktemp -d "$PWD/.work/linux/cold-qualification.XXXXXXXX")
-            trap '"'"'rm -rf -- "$pilot_root"'"'"' EXIT
+            pilot_root="$2"
             cache="$pilot_root/tools"
             mkdir "$cache"
             test -z "$(ls -A "$cache")"
@@ -77,4 +80,6 @@ jobs:
             cargo clippy --locked --all-targets -- -D warnings
             make test
             cargo test --locked -p myoci --test mirror
-          ' sh "$expected_machine"
+          ' sh "$expected_machine" "/work/$pilot_root"
+          rm -rf -- "$pilot_root"
+          trap - EXIT
