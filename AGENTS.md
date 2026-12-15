@@ -29,6 +29,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | Topic | Owner |
 | --- | --- |
 | The stack map, its layers, and how they dogfood | [docs/stack.md](docs/stack.md) |
+| Registry maintenance skill | [.agents/skills/stuff-registries/SKILL.md](.agents/skills/stuff-registries/SKILL.md) |
 | Publishing, credentials, state, deployment, recovery | [docs/PUBLISHING.md](docs/PUBLISHING.md); native implementation in `crates/stuff/src/publish/` |
 | Cargo archive and Python oracle | [crates/mycrates/AGENTS.md](crates/mycrates/AGENTS.md) |
 | Cargo formats and shared catalog schema | [docs/mycrates-contracts.md](docs/mycrates-contracts.md) |
@@ -51,6 +52,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | Shared libraries, subprocess boundaries and foundation scope | [docs/fleet.md#shared-in-process-foundations](docs/fleet.md#shared-in-process-foundations); [foundation campaign](docs/roadmap.md#campaign-shared-in-process-foundations) |
 | repomod architecture, sync, repair, and state ownership | [docs/fleet-design.md](docs/fleet-design.md) |
 | Catalog tags and visibility | [docs/tagging.md](docs/tagging.md) |
+| Fleet platform floor | [docs/platform-floor.md](docs/platform-floor.md) |
 | Rules, fixers, and musl publication | [docs/policy-development.md](docs/policy-development.md) |
 | Repomod mutation testing | [docs/repomod-mutation.md](docs/repomod-mutation.md) |
 | Owned-tool ownership lookup and help contract | [docs/fleet.md#owned-tools](docs/fleet.md#owned-tools); `fleet/policy/owned-tools.toml` |
