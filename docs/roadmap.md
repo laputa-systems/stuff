@@ -487,14 +487,23 @@ imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
   identity reads `/proc/PID/cmdline` or `ps -p`, because macOS `ps -o args`
   omits detached processes). `make test-ops` passes on Linux x86-64 and macOS
   arm64.
-- Order 4, finances, is in progress on draft finances #1.
+- Order 4, finances, shipped in finances #1: all 15 Node scripts are ported and
+  deleted, and an independent review's two validation regressions were fixed
+  before merge. Approved differences: strict duplicate JSON keys, canonical
+  duplicate-record comparison, case-folded code-point ordering of same-day
+  transactions, and exact integer arithmetic. The extractor success path against
+  the private originals is unverified (FIN-6). Its lessons are in the guide
+  (xsh #474): `map.get(k) ?? null` hides missing fields, `json.decode` keeps
+  `Int` and `Float` apart, a top-level `Err` exits 3, and `json.encode` sorts keys.
 - Order 5, niceforge, waits: niceforge's P2-macos-ghostty lane is actively
   changing that repository, so its scripts port starts when that lane is not
   writing `scripts/`.
 
 ### Next
 
-Finish order 4, then add its lessons to the guide. Each slice follows the guide:
+Order 5 starts when niceforge's P2-macos-ghostty lane is not writing
+`scripts/`. Order 6 ports each small batch with its repository's next touch.
+Order 1 waits on XSH-494. Each slice follows the guide:
 keep the TypeScript script as the differential reference until the consumer is
 qualified, then delete it, and add what the port taught to the guide.
 
