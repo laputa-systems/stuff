@@ -822,7 +822,12 @@ review on likely replacements; no build or test per repo just to inventory.
 
 1. **Inventory at pinned revisions.** Inspect Rust process entry points
    (`Command`, run/capture/spawn wrappers, exec and spawn variants) and
-   follow each relevant wrapper to its callsites. Record the actual
+   follow each relevant wrapper to its callsites. Also identify direct
+   `libc` calls, imports, aliases and wrappers that may have a fleet
+   Rustix equivalent. Treat lexical matches as candidates; check target
+   cfgs and pinned APIs/features. Reuse XSH's existing `libc_hygiene`
+   checker for focused review, not as a fleet-wide name-match gate.
+   Record the actual
    command or dynamic target, why it runs, production versus test use,
    and whether to replace it, keep it as a deliberate boundary, or take
    a missing primitive upstream. Group by behavior, not only executable
@@ -833,6 +838,9 @@ review on likely replacements; no build or test per repo just to inventory.
    hashing, and archive/codec plumbing with an equivalent native API.
    Prefer std for simple portable operations, fleet Rustix for covered OS
    primitives, and existing owned libraries for higher-level operations.
+   Prefer typed Rustix to direct libc when it preserves fd ownership,
+   errno, and target behavior. Retain raw, async-signal-safe, or
+   platform ABI edges and independent oracles where no equivalent exists.
    No new shell, wrapper executable, unneeded crate, or compatibility
    fallback. Keep genuine user commands, compilers, Git, independent
    oracles and isolation/privilege boundaries. Preserve process-group
