@@ -423,7 +423,7 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
 - **Python and CMake producer pins.** python-build `release-eba18a204a0a33a6470be0469390eb7ff3583eeb` CPython: x86_64 musl `cd45df11…`, aarch64 musl `440a1906…`, aarch64 Darwin `1afacadb…`. owned-tools v9 index `sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e`. cmake-build archives: x86_64 `754720a0…`, aarch64 `d1e3d8dc…`. The full qualification record is in `git show 505ebb33:docs/roadmap.md`.
 - **April Cargo.** Laputa #8 pins the Graviola Cargo component and curl companion for `nightly-2026-04-20` by blob digest from `fleet/cargo`.
 
-## Campaign: TypeScript scripting to XSH (proposed 2026-12-15)
+## Campaign: TypeScript scripting to XSH (approved 2026-12-15)
 
 ### Goal and state
 
@@ -441,9 +441,8 @@ The audit covered `scripts/`, `tools/`, `bin/`, `dev/` and `ci/`
 directories in every checkout on Threadripper. Node built-ins dominate the
 imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
 `node:crypto` 130, `node:test` 122, `node:sqlite` 30. The porting guide is
-[xsh's TypeScript porting guide](https://github.com/laputa-systems/xsh/tree/docs/typescript-porting-guide),
-which was in progress when this was written. It sits next to the maintained
-Python guide.
+[xsh's TypeScript porting guide](https://github.com/laputa-systems/xsh/blob/master/docs/typescript-porting-guide.md)
+(merged in xsh #450). It sits next to the maintained Python guide.
 
 ### Proposed cutover
 
@@ -471,11 +470,26 @@ Python guide.
 - xsh `bench/codemode` `.mts` references, which are a comparison corpus.
 - Tests of TypeScript modules.
 
+### Status
+
+- Order 1, stuff-worker, is blocked. Its dev server watches files, and XSH has no
+  filesystem change notifications
+  ([XSH-494](https://github.com/laputa-systems/xsh/blob/master/TODO.md), P2).
+  The pilot port found the gap. Port the other four scripts with the dev server
+  once XSH-494 lands.
+- Order 2, usr skills, shipped in usr #196: `tools/skills/skills.xsh` with a
+  POSIX launcher. The TypeScript tool and its test are deleted. Skill IDs are
+  now restricted to `^[a-z0-9][a-z0-9-]*$` and sorted by code point, because
+  XSH has no locale collation (XSH-495, P4).
+- Order 3, agentctl's `scripts/ops` and `release-check`, is in progress on
+  agentctl branch `port/ops-xsh`. It adds a pinned XSH runtime to agentctl's
+  Alpine and macOS packaging.
+
 ### Next
 
-Merge the guide, then port order 1 as the pilot and record what the guide
-missed. Each later slice follows the guide: keep the TypeScript script as the
-differential reference until the consumer is qualified, then delete it.
+Finish order 3, then start order 4 (finances). Each slice follows the guide:
+keep the TypeScript script as the differential reference until the consumer is
+qualified, then delete it, and add what the port taught to the guide.
 
 ## Campaign: Project execution and publication readiness
 
