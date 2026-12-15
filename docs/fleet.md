@@ -803,11 +803,19 @@ platform-named path exemptions, and names the portable replacement in each findi
 
 ## Shared in-process foundations
 
-Owner direction, 2026-12-02: reduce dependence on external processes and consolidate reusable
-functionality into owned, in-process libraries. Compression, archive handling, parsing, checksums
-and similar library operations should use the existing shared implementation where it meets the
-consumer's contract. Fix a shared gap in its producer. Replacing a shell command with a direct
-process spawn still leaves an external-process dependency.
+Owner direction, 2026-12-14: **do not spawn a helper for an operation this
+process can perform through an existing API.** This applies to new and
+changed first-party paths across the fleet, including automation and tests.
+Use XSH primitives for scripting and Rust standard-library or fleet Rustix
+APIs for OS operations. Prefer existing in-process libraries for compression,
+archives, parsing and checksums. Fix shared gaps at their producer. Switching
+from a shell to a direct spawn, or wrapping the executable in a library,
+does not eliminate the dependency.
+
+For example, signal or probe a process group with Rustix rather than invoking
+`kill`. [Stuff's native musl canary](https://github.com/laputa-systems/stuff/actions/runs/49444077328)
+proved why this matters: BusyBox sent the signal but rejected the argument
+separator, so the old cleanup path returned before sending SIGKILL.
 
 Process boundaries remain appropriate for executing a requested program or compiler, security or
 privilege isolation, independent compatibility oracles, and documented bootstrap requirements.
