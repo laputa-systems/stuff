@@ -12,6 +12,10 @@ verdict=$(WORKFLOW="$WORKFLOW" gh api --method GET "repos/$GITHUB_REPOSITORY/act
       and has("conclusion") and (.conclusion | type == "string" or type == "null")
     end;
   if type != "object" or (.workflow_runs | type != "array") then error("invalid CI run list")
+  elif (.total_count | if type == "number" then . < 0 or floor != . else true end)
+    then error("invalid CI run count")
+  elif (.workflow_runs | length) != ([.total_count, 100] | min)
+    then error("invalid incomplete CI run page")
   elif (all(.workflow_runs[]; run_record) | not) then error("invalid CI run record")
   else
     [.workflow_runs[] | select(.name != $ENV.WORKFLOW and (.name != "ci" or .event != "workflow_dispatch"))] as $ci
