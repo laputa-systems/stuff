@@ -810,22 +810,39 @@ rolling its pin to consumers.
 
 ### Plan
 
-**FND0, remove avoidable utility subprocesses (start now, parallel to the
-library migrations below).** Start with Stuff, XSH and Buildlib, then use
-the existing command inventory to take
-cohesive batches across the fleet. Prioritize shell-outs to signal/probe
-owned children, query or mutate filesystem metadata, parse structured
-data, and hash/compress data when an in-process operation already exists.
-Review real call sites rather than warning on every spawn: executing a
-requested program, an independent oracle, or an isolation/privilege
-boundary is not the same thing as a helper. Use existing APIs and delete
-fallbacks instead of keeping both paths. Qualify each consumer with the
-retired utility absent, preserve errors, timeouts and cleanup, and check
-child creation directly where it matters. [Stuff #368](https://github.com/laputa-systems/stuff/pull/368)
-is the first pattern: the Rustix replacement passed the pinned native
-musl canary; the PR's standard checks are separate. Add report-only
-inventory to existing tooling only when the first cases establish a
-useful rule. No global spawn ban or new lint framework.
+**FND0, audit and remove utility subprocesses in the XSH/Laputa Rust
+stack (owner, 2026-12-14; start now).** Initial cohort: first-party Rust
+crates in XSH/XSHT, Stuff, Laputa and ctrs. Add another close Rust consumer
+only when a real shared dependency or operating path justifies it.
+Non-Rust code, unrelated fleet projects, vendored code and generated
+fixtures are out of this pass.
+
+1. **Inventory at pinned revisions.** Inspect Rust process entry points
+   (`Command`, run/capture/spawn wrappers, exec and spawn variants) and
+   follow each relevant wrapper to its callsites. Record the actual
+   command or dynamic target, why it runs, production versus test use,
+   and whether to replace it, keep it as a deliberate boundary, or take
+   a missing primitive upstream. Group by behavior, not only executable
+   name. Inventory is read-only; lexical search finds candidates, not
+   proof that a path runs.
+2. **Remove complete helper families.** Prioritize subprocess-based
+   process control, filesystem/metadata operations, structured parsing,
+   hashing, and archive/codec plumbing with an equivalent native API.
+   Prefer std for simple portable operations, fleet Rustix for covered OS
+   primitives, and existing owned libraries for higher-level operations.
+   No new shell, wrapper executable, unneeded crate, or compatibility
+   fallback. Keep genuine user commands, compilers, Git, independent
+   oracles and isolation/privilege boundaries. Preserve process-group
+   semantics, error classes, cancellation, cleanup and target support.
+3. **Verify real consumers.** Run the affected entry point with the old
+   helper absent; verify observable parity and, where relevant, the
+   actual child-process inventory. Run existing relevant native suites.
+   Keep repo-level residuals and their purpose in the existing roadmap
+   or dependency evidence, not a second tracker. [Stuff #368](https://github.com/laputa-systems/stuff/pull/368)
+   is the pattern: its exact Rustix replacement passed native musl canary
+   without changing the signal/grace/KILL contract. Use the existing
+   inventory tooling once examples justify a report-only rule; no
+   blanket spawn ban, enforcement expansion or new lint framework.
 
 1. **FND1, qualify the XSH library boundary.** Make the existing packages consumable through a
    versioned source/release contract. Resolve ctrs's borrowed-reader needs without buffering the
