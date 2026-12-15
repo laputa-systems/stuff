@@ -483,7 +483,9 @@ uv run fleet claim gc OWNER/REPO     # delete long-expired comments, clear stale
 uv run fleet claim migrate OWNER/REPO --dry-run  # plan the legacy ref conversion
 ```
 
-A target is `OWNER/REPO#NUMBER` or an issue or pull request URL. `fleet claim` runs only in XSH,
+A target is `OWNER/REPO#NUMBER`, `OWNER/REPO#TICKET-ID`, or an issue or pull request URL.
+For example, `fleet claim show laputa-systems/stuff#STUF-214` resolves the ticket's mirrored
+issue. Use the same ticket form for `acquire`, `renew` and `release`. `fleet claim` runs only in XSH,
 with the [pinned runtime](#xsh-compatibility), and it reads `GH_TOKEN` or `GITHUB_TOKEN`. `--json` prints the result
 for a program; for a single target it carries `result`, `target`, `live`, `claim` and
 `mirror_error`.
@@ -511,6 +513,33 @@ from now. Renew when half of it has passed. Once `expires_at` has passed, do not
 claim over only 5 minutes after it. The gap absorbs differences between machines' clocks and keeps
 a late renewal from landing as a takeover begins. A comment expired for more than 24 hours is deleted by
 `gc`.
+
+### Mirroring TODO.md tickets
+
+`TODO.md` is the backlog. To make its tickets claimable, preview the issues Fleet would
+create, update, reopen or close.
+
+```sh
+xsh xsh/fleet/cli.xsh todo sync --repo laputa-systems/stuff
+xsh xsh/fleet/cli.xsh todo sync --all --json
+```
+
+Repeat `--repo OWNER/NAME` to select several repositories, or use `--all` for the catalog.
+Fleet reads the canonical checkout's local `origin/<default branch>` ref and verifies that it
+matches GitHub's branch head before planning any changes. The owned `todo` CLI must be on
+`PATH`. Missing checkouts and unreadable or invalid backlogs fail the repository. Repositories
+without a `TODO.md`, archived repositories, repositories with issues disabled and repositories
+that return HTTP 404 from GitHub are skipped.
+
+After reviewing the plan, add `--apply` to write it. Applies that share the repomod cache use
+the same lock. An apply exits if another holds the lock. Fleet identifies each mirror by its
+case-insensitive `todo` label, ticket marker and trusted issue author. Fleet reports duplicate
+mirrors and markers outside the backlog's `Prefix` and leaves those issues alone. Removing a
+ticket closes its issue as completed and records the backlog revision in a comment. Restoring
+the ticket reopens the issue. Claiming by ticket ID requires an open mirror. Edit ticket
+content in `TODO.md`. The issue body links to the ticket on the default branch. Existing claim
+comments and labels stay on the issue. Use `--json` to read per-repository plans and the writes
+confirmed by GitHub.
 
 ### Claim protocol
 

@@ -1,0 +1,485 @@
+##! Mirror the published TODO.md snapshot to GitHub issues.
+
+use cache
+use checkout
+use claims
+use github
+use intent
+
+const marker = rx"<!-- fleet-todo: ([A-Z]{3,4}-[1-9][0-9]*) -->"
+const ticket_target = rx"^([^/\s#]+/[^/\s#]+)#([A-Z]{3,4}-[1-9][0-9]*)$"
+const field_labels: Map[Str, Str] = {
+  area: "Area",
+  where: "Where",
+  problem: "Problem",
+  recommendation: "Recommendation",
+  fix_with: "Fix with",
+  effort: "Effort",
+  design: "Design",
+}
+const field_order = ["area", "where", "problem", "recommendation", "fix_with", "effort", "design"]
+
+error SyncError = Interrupted
+
+type Ticket = {id: Str, title: Str, body: Str}
+
+type Backlog = {prefix: Str, tickets: List[Ticket]}
+
+type Issue = {number: Int, title: Str, body: Str, closed: Bool, ambiguous: Bool}
+
+type Action = {verb: Verb, id: Str, number: Int?, payload: intent.Object}
+
+enum Verb: Str {
+    Create = "create",
+    Update = "update",
+    Reopen = "reopen",
+    Close = "close",
+    Unchanged = "unchanged",
+}
+
+type Plan = {actions: List[Action], errors: List[Str]}
+
+## Work confirmed by GitHub before a successful or interrupted apply.
+export type Applied = {action: Str, id: Str?, issue: Int?}
+
+## A repository plan and the writes confirmed during this run.
+export type Report = {
+  repository: Str,
+  revision: Str?,
+  skipped: Str?,
+  create: List[Str],
+  update: List[Str],
+  reopen: List[Str],
+  close: List[Str],
+  unchanged: List[Str],
+  failed: List[Str],
+  applied: List[Applied],
+}
+
+## A serial sync may stop before later repositories when GitHub refuses or limits access.
+export type RunReport = {repositories: List[Report], stopped: Bool}
+
+pure empty_report(repository: Str) -> Report {
+  Report(
+    repository:,
+    revision: null,
+    skipped: null,
+    create: [],
+    update: [],
+    reopen: [],
+    close: [],
+    unchanged: [],
+    failed: [],
+    applied: [],
+  )
+}
+
+pure text_at(row: intent.Object, key: Str) -> Result[Str] {
+  intent.field(row, key).require()
+}
+
+pure render_ticket(repository: Str, branch: Str, id: Str, row: intent.Object) -> Result[Ticket] {
+  fail f"todo show returned a different ID for {id}" unless text_at(row, "id")? == id
+  let title = f"{id} · {text_at(row, "priority")?} · {text_at(row, "title")?}"
+  var fields = [
+    f"- **{field_labels.get(key)?}:** {text_at(row, key)?}"
+    for key in field_order
+    if key in row
+  ]
+  if "blocked_by" in row {
+    let blockers = intent.field(row, "blocked_by").require(List[Str])?
+    fields = [@fields, "- **Blocked by:** " + blockers.join(", ")]
+  }
+
+  let anchor = rx"[!-,./:;<=>?@\[\\\]\^`{|}~·‘’“”–—…]".replace(title.lower(), with: "").replace(" ", with: "-")
+  let source = f"https://github.com/{repository}/blob/{branch}/TODO.md#{anchor}"
+  let rendered = marker.replace(fields.join("\n"), with: r"""&lt;!-- fleet-todo: ${1} -->""")
+  let body = rendered + f"\n\n[TODO.md]({source})\n\n"
+    + "Edit TODO.md, not this issue; fleet todo sync overwrites it.\n\n"
+    + f"<!-- fleet-todo: {id} -->"
+  Ok(Ticket(id:, title:, body:))
+}
+
+proc read_todo(args: List[Str]) -> Result[intent.Object] {
+  let result = run.capture --text --timeout=30s todo --file TODO.md @args
+  fail f"todo {args[0]}: {result.stderr.trim()}" unless result.status.ok
+  Ok(codec.decode("json", result.stdout)?.require()?)
+}
+
+proc backlog(repository: Str, branch: Str, source: Str) -> Result[Backlog] {
+  let scratch = fs.tempdir()?
+  scratch.write(p"TODO.md", source)
+  let copy = scratch.host_path()?
+  cd (copy) {
+    let listed = read_todo(["list", "--json"])?
+    let prefix = text_at(listed, "prefix")?
+    fail "todo list returned an invalid Prefix" unless rx"^[A-Z]{3,4}$".matches(prefix)
+    let rows = intent.field(listed, "tickets").require(List[intent.Object])?
+    let ids = [text_at(row, "id")? for row in rows]
+    let tickets = [render_ticket(repository, branch, id, read_todo(["show", "--json", id])?)? for id in ids]
+    Backlog(prefix, tickets)
+  }
+}
+
+pure blocked(reply: github.Reply) -> Bool {
+  reply.status in [403, 429]
+}
+
+pure checked(reply: github.Reply) -> Result[Any] {
+  if let problem = reply.problem {
+    return Err(SyncError.Interrupted(problem)) when blocked(reply)
+    fail problem
+  }
+
+  Ok(reply.value)
+}
+
+proc viewer(connection: github.Client) -> Result[Str] {
+  text_at(checked(github.send_serial(connection, "GET", "user")?)?.require()?, "login")
+}
+
+proc list_rows(connection: github.Client, route: Str) -> Result[List[intent.Object]] {
+  let replies = github.fetch_pages(connection, [route], respect_limits: true)?
+  Ok(checked(replies[0])?.require()?)
+}
+
+proc mirrored(connection: github.Client, repository: Str, login: Str) -> Result[Map[Str, List[Issue]]] {
+  let rows = list_rows(connection, f"repos/{repository}/issues?state=all&labels=todo&per_page=100")?
+  var found: Map[Str, List[Issue]] = {}
+  for row in rows {
+    continue when "pull_request" in row or ! claims.trusted_row(row, login)
+    let labels = intent.field(row, "labels").require(List[intent.Object])?
+    continue unless "todo" in [(intent.field(label, "name").require(Str) ?? "").lower() for label in labels]
+    let body = intent.field(row, "body").require(Str) ?? ""
+    let ids = intent.sorted([marker.captures(hit.text)[1] for hit in marker.find(body)])
+    continue when ids.is_empty()
+    let state = text_at(row, "state")?
+    fail f"unexpected GitHub issue state {state}" unless state in ["open", "closed"]
+    let issue = Issue(
+      number: intent.field(row, "number").require()?,
+      title: text_at(row, "title")?,
+      body:,
+      closed: state == "closed",
+      ambiguous: ids.len() > 1,
+    )
+    for id in ids {
+      let previous = found.get(id) ?? []
+      found = found.set(id, [@previous, issue]) unless issue in previous
+    }
+  }
+
+  Ok(found)
+}
+
+pure conflict(id: Str, issues: List[Issue]) -> Str? {
+  if issues.len() > 1 {
+    let numbers = [f"#{issue.number}" for issue in issues].join(", ")
+    return f"{id}: duplicate fleet-todo issues {numbers}"
+  }
+
+  if ! issues.is_empty() and issues[0].ambiguous {
+    return f"{id}: issue #{issues[0].number} has multiple fleet-todo markers"
+  }
+
+  null
+}
+
+## A ticket ID qualified by its GitHub repository.
+export type TicketTarget = {repository: Str, id: Str}
+
+## Parse a repository-qualified ticket target, leaving numeric and URL targets to claims.
+export pure parse_target(value: Str) -> Result[TicketTarget?, Error] {
+  let parts = ticket_target.captures(value)
+  return Ok(null) when parts.is_empty()
+  Ok(TicketTarget(repository: claims.repository_name(parts[1])?, id: parts[2]))
+}
+
+## Resolve exactly one trusted mirrored issue as the numeric target for the claim protocol.
+export proc resolve(connection: github.Client, repository: Str, id: Str) -> Result[claims.Target, Error] {
+  let issues = mirrored(connection, repository, viewer(connection)?)?.get(id) ?? []
+  if let problem = conflict(id, issues) {
+    fail problem
+  }
+
+  fail f"{repository}#{id} has no mirrored issue; run fleet todo sync --repo {repository} --apply" when issues.is_empty()
+  fail f"{repository}#{id} is mirrored by closed issue #{issues[0].number}" when issues[0].closed
+  Ok(claims.Target(repository, issues[0].number))
+}
+
+pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
+  var errors = []
+  for entry in issues {
+    if ! entry.key.starts_with(source.prefix + "-") {
+      errors = [@errors, f"{entry.key}: fleet-todo marker is outside backlog Prefix {source.prefix}"]
+    }
+
+    if let problem = conflict(entry.key, entry.value) {
+      errors = [@errors, problem]
+    }
+  }
+
+  var actions: List[Action] = []
+  for ticket in source.tickets {
+    let existing = issues.get(ticket.id) ?? []
+    let content: intent.Object = {title: ticket.title, body: ticket.body}
+    if existing.is_empty() {
+      actions = [@actions, Action(.Create, ticket.id, null, content)]
+      continue
+    }
+
+    continue when conflict(ticket.id, existing) != null
+    let current = existing[0]
+    var changes: intent.Object = {}
+    if ticket.title != current.title {
+      changes = changes.set("title", ticket.title)
+    }
+
+    if ticket.body != current.body {
+      changes = changes.set("body", ticket.body)
+    }
+
+    if ! changes.is_empty() {
+      actions = [@actions, Action(.Update, ticket.id, current.number, changes)]
+    }
+
+    if current.closed {
+      actions = [@actions, Action(.Reopen, ticket.id, current.number, {state: "open"})]
+    }
+
+    if changes.is_empty() and ! current.closed {
+      actions = [@actions, Action(.Unchanged, ticket.id, current.number, {})]
+    }
+  }
+
+  let ids = [ticket.id for ticket in source.tickets]
+  for entry in issues {
+    continue when entry.key in ids or ! entry.key.starts_with(source.prefix + "-") or conflict(entry.key, entry.value) != null
+    let issue = entry.value[0]
+    if ! issue.closed {
+      actions = [@actions, Action(.Close, entry.key, issue.number, {state: "closed", state_reason: "completed"})]
+    }
+  }
+
+  Plan(actions:, errors:)
+}
+
+proc todo_label(connection: github.Client, route: Str) -> Result[Str?] {
+  let rows = list_rows(connection, route + "?per_page=100")?
+  for row in rows {
+    let name = text_at(row, "name")?
+    return Ok(name) when name.lower() == "todo"
+  }
+
+  Ok(null)
+}
+
+type Label = {name: Str, created: Bool}
+
+proc ensure_label(connection: github.Client, route: Str) -> Result[Label] {
+  if let existing = todo_label(connection, route)? {
+    return Ok(Label(existing, false))
+  }
+
+  let payload: intent.Object = {name: "todo", color: "ededed"}
+  let made = github.send_serial(connection, "POST", route, payload)?
+  if made.status == 422 {
+    if let existing = todo_label(connection, route)? {
+      return Ok(Label(existing, false))
+    }
+  }
+
+  let _ = checked(made)?
+  Ok(Label("todo", true))
+}
+
+proc record_removal(connection: github.Client, route: Str, revision: Str, login: Str) -> Result[Bool] {
+  let body = f"Ticket removed from TODO.md at `{revision}`."
+  let comments = list_rows(connection, route + "?per_page=100")?
+  for comment in comments {
+    return Ok(false) when claims.trusted_row(comment, login) and (intent.field(comment, "body").require(Str) ?? "") == body
+  }
+
+  let payload: intent.Object = {body}
+  let _ = checked(github.send_serial(connection, "POST", route, payload)?)?
+  Ok(true)
+}
+
+proc change(connection: github.Client, route: Str, action: Action, label: Str) -> Result[Int] {
+  if action.verb == .Create {
+    let payload = action.payload.set("labels", [label])
+    let made = checked(github.send_serial(connection, "POST", route, payload)?)?.require(intent.Object)?
+    return Ok(intent.field(made, "number").require()?)
+  }
+
+  guard let number = action.number else { fail f"{action.id}: missing issue number" }
+  let _ = checked(github.send_serial(connection, "PATCH", f"{route}/{number}", action.payload)?)?
+  Ok(number)
+}
+
+pure halted(problem: Error) -> Bool {
+  match problem {
+    SyncError.Interrupted => true
+    else => false
+  }
+}
+
+type RepoRun = {report: Report, stopped: Bool}
+
+proc apply_plan(
+  connection: github.Client,
+  report: Report,
+  actions: List[Action],
+  revision: Str,
+  login: Str,
+) -> RepoRun {
+  var result = report
+  let issues = f"repos/{report.repository}/issues"
+  var label = "todo"
+  if ! report.create.is_empty() {
+    let ready = ensure_label(connection, f"repos/{report.repository}/labels")
+    guard let ensured = ready else { |problem|
+      result.failed = [@result.failed, problem.message]
+      return RepoRun(result, halted(problem))
+    }
+    label = ensured.name
+    if ensured.created {
+      result.applied = [@result.applied, Applied(action: "create todo label", id: null, issue: null)]
+    }
+  }
+
+  for action in actions {
+    continue when action.verb == .Unchanged
+    if action.verb == .Close and action.number != null {
+      let number = action.number
+      let recorded = record_removal(connection, f"{issues}/{number}/comments", revision, login)
+      guard let wrote = recorded else { |problem|
+        result.failed = [@result.failed, f"{action.id}: {problem.message}"]
+        return RepoRun(result, halted(problem))
+      }
+      if wrote {
+        result.applied = [@result.applied, Applied(action: "record removal", id: action.id, issue: number)]
+      }
+    }
+
+    let changed = change(connection, issues, action, label)
+    guard let number = changed else { |problem|
+      result.failed = [@result.failed, f"{action.id}: {problem.message}"]
+      return RepoRun(result, halted(problem))
+    }
+    result.applied = [@result.applied, Applied(action: f"{action.verb}", id: action.id, issue: number)]
+  }
+
+  RepoRun(result, false)
+}
+
+proc repository_report(
+  connection: github.Client,
+  catalog: intent.Object,
+  repository: Str,
+  login: Str,
+  apply: Bool,
+) -> Result[RepoRun] {
+  var report = empty_report(repository)
+  let reply = github.send_serial(connection, "GET", f"repos/{repository}")?
+  if reply.status == 404 {
+    report.skipped = github.inaccessible
+    return Ok(RepoRun(report, false))
+  }
+
+  let repo = checked(reply)?.require(intent.Object)?
+  if intent.field(repo, "archived").require(Bool) {
+    report.skipped = "archived"
+    return Ok(RepoRun(report, false))
+  }
+
+  if ! intent.field(repo, "has_issues").require(Bool) {
+    report.skipped = "issues disabled"
+    return Ok(RepoRun(report, false))
+  }
+
+  let branch = text_at(repo, "default_branch")?
+  let directory = checkout.validated(checkout.location(catalog, repository)?, repository)?
+  let reference = f"refs/remotes/origin/{branch}"
+  let head = checkout.git(directory, ["rev-parse", "--verify", "--end-of-options", reference + "^{commit}"])?
+  fail f"cannot read {reference}: {head.stderr.trim()}" unless head.ok
+  let revision = head.stdout.trim()
+  report.revision = revision
+  let branch_path = branch.replace("%", with: "%25").replace("#", with: "%23")
+  let remote = checked(github.send_serial(connection, "GET", f"repos/{repository}/git/ref/heads/{branch_path}")?)?
+  let target = intent.object_at(remote.require()?, "object")?
+  let remote_sha = text_at(target, "sha")?
+  if revision != remote_sha {
+    report.failed = [f"origin/{branch} at {revision} does not match GitHub branch head {remote_sha}"]
+    return Ok(RepoRun(report, false))
+  }
+
+  let entry = checkout.git(directory, ["ls-tree", "--name-only", "-z", revision, "--", "TODO.md"])?
+  fail f"cannot inspect TODO.md at {revision}: {entry.stderr.trim()}" unless entry.ok
+  if entry.stdout == "" {
+    report.skipped = "no TODO.md"
+    return Ok(RepoRun(report, false))
+  }
+
+  let contents = checkout.git(directory, ["show", f"{revision}:TODO.md"])?
+  fail f"cannot read TODO.md at {revision}: {contents.stderr.trim()}" unless contents.ok
+  let source = backlog(repository, branch_path, contents.stdout)?
+  let found = plan(source, mirrored(connection, repository, login)?)
+  report.create = [action.id for action in found.actions if action.verb == .Create]
+  report.update = [action.id for action in found.actions if action.verb == .Update]
+  report.reopen = [action.id for action in found.actions if action.verb == .Reopen]
+  report.close = [action.id for action in found.actions if action.verb == .Close]
+  report.unchanged = [action.id for action in found.actions if action.verb == .Unchanged]
+  report.failed = found.errors
+  Ok(if apply { apply_plan(connection, report, found.actions, revision, login) } else { RepoRun(report, false) })
+}
+
+## Run the requested plans serially. An unreadable backlog is never used to infer removals.
+export proc sync(
+  connection: github.Client,
+  catalog: intent.Object,
+  repositories: List[Str],
+  archived: List[Str],
+  apply: Bool,
+) -> Result[RunReport, Error] {
+  return sync_repositories(connection, catalog, repositories, archived, false) unless apply
+  let location = cache.file("fleet-todo-sync.lock")
+  location.parent().mkdir()
+  guard let lock = fs.lock(location, nonblocking: true) else { |problem|
+    fail f"cannot take fleet todo sync apply lock at {location}: {problem.message}"
+  }
+  defer { fs.unlock(lock) }
+  sync_repositories(connection, catalog, repositories, archived, true)
+}
+
+proc sync_repositories(
+  connection: github.Client,
+  catalog: intent.Object,
+  repositories: List[Str],
+  archived: List[Str],
+  apply: Bool,
+) -> Result[RunReport, Error] {
+  let login = viewer(connection)?
+  var reports = []
+  var stopped = false
+  for repository in repositories {
+    var report = empty_report(repository)
+    if repository.lower() in archived {
+      report.skipped = "archived"
+    } else if stopped {
+      report.skipped = "run stopped after a GitHub refusal"
+    } else {
+      let fetched = repository_report(connection, catalog, repository, login, apply)
+      if let Ok(result) = fetched {
+        report = result.report
+        stopped = result.stopped
+      } else if let Err(problem) = fetched {
+        report.failed = [problem.message]
+        stopped = halted(problem)
+      }
+    }
+
+    reports = [@reports, report]
+  }
+
+  Ok(RunReport(reports, stopped))
+}

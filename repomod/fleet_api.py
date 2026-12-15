@@ -39,8 +39,8 @@ class RevisionConflictError(ValueError):
 
 _TABLES = {"policy": "policy", "campaign": "campaigns", "repository": "repos"}
 _KINDS = {table: kind for kind, table in _TABLES.items()}
-_COMMANDS = frozenset({"api", "validate", "brief", "ready", "show", "prs", "changes", "claim"})
-_XSH_ONLY = frozenset({"claim", "prs", "changes"})
+_COMMANDS = frozenset({"api", "validate", "brief", "ready", "show", "prs", "changes", "claim", "todo"})
+_XSH_ONLY = frozenset({"claim", "prs", "changes", "todo"})
 
 
 def _existing(intent: dict[str, Any], table: str, target: str) -> Any:
@@ -256,6 +256,7 @@ def _python_main(argv: Sequence[str]) -> int:
     commands.add_parser("claim", help="claim GitHub issues and pull requests (fleet claim --help)")
     commands.add_parser("prs", help="list open pull requests and what each needs (fleet prs --help)")
     commands.add_parser("changes", help="report fleet changes since the cursor (fleet changes --help)")
+    commands.add_parser("todo", help="mirror TODO.md tickets to GitHub issues (fleet todo --help)")
     commands.add_parser("api", help="read one JSON request from stdin")
     validate = commands.add_parser("validate", help="validate local intent without network calls")
     validate.add_argument("--json", action="store_true")
