@@ -262,13 +262,13 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 
 [campaigns.ci-independence]
 repositories = ["joshuarli/niceforge"]
-scope = "Owned CI: smolrunners pilot, native Alpine/musl runner, then Niceforge native CI"
-objective = "Run fleet CI on owned hardware with musl runners, XSH automation, Stuff registries and kache"
+scope = "Owned CI: macOS arm64 Ghostty runner first, then native Alpine/musl runners and Niceforge native CI"
+objective = "Deliver real Ghostty macOS Actions jobs on owned Apple Silicon, then run Linux fleet CI with musl, XSH, Stuff registries and kache"
 disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-ci-independence"
-next = "P2-IaC through iac's command boundary and P2-musl x86-64 Alpine runner; P2-live waits on owner-provisioned pilot credentials"
-assignment = "Stuff fleet coordinator (owner direction 2026-12-14)"
-reconciliation = { sources = [{ ref = "https://github.com/joshuarli/niceforge/blob/master/docs/roadmap.md", revision = "0783a272abe5c30f9638a34e7e307725c600fb6d" }] }
+next = "P2-macos-ghostty: ship and qualify macOS arm64 Xcode 27 self-hosted execution; live Ghostty test, lint and release build cutover. Linux P2 and kache follow."
+assignment = "Stuff fleet coordinator (owner direction 2026-12-15)"
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/niceforge/blob/master/docs/roadmap.md", revision = "d3295c849eb00418fe5c9ddeb7850cb89263108d" }] }
 
 [campaigns.chromium-kache]
 repositories = ["laputa-systems/chromium-build", "joshuarli/kache"]
