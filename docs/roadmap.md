@@ -810,12 +810,15 @@ rolling its pin to consumers.
 
 ### Plan
 
-**FND0, audit and remove utility subprocesses in the XSH/Laputa Rust
-stack (owner, 2026-12-14; start now).** Initial cohort: first-party Rust
-crates in XSH/XSHT, Stuff, Laputa and ctrs. Add another close Rust consumer
-only when a real shared dependency or operating path justifies it.
-Non-Rust code, unrelated fleet projects, vendored code and generated
-fixtures are out of this pass.
+**FND0, audit utility subprocesses across the managed Rust fleet (owner,
+2026-12-14; start now).** Use the fleet catalog, not a shortlist of XSH
+and Laputa repositories, and check for in-tree first-party Rust in mixed
+repositories. Skip explicit management exclusions and archived/ignored
+entries. A read-only inventory can include repos under a work hold; it
+does not reopen their campaigns or authorize changes there. Non-Rust
+source, upstream-only vendored code and generated fixtures are out of
+scope. Use a cheap pinned-source scan across the fleet and spend manual
+review on likely replacements; no build or test per repo just to inventory.
 
 1. **Inventory at pinned revisions.** Inspect Rust process entry points
    (`Command`, run/capture/spawn wrappers, exec and spawn variants) and
