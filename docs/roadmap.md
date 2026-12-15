@@ -19,11 +19,12 @@ universe but adds owned CI capacity. It also owns Chromium-build's
 [Kache campaign](https://github.com/laputa-systems/chromium-build/blob/master/docs/roadmap.md#campaign-kache-across-the-chromium-build)
 on m1-max (KC1, KC2, KC4, KC5 for macOS); KC3, the Linux GN integration, waits so
 Threadripper is not overloaded. This coordinator also owns crabc and its Asterinas follow-ups after the crabc
-session stopped (2026-12-14). Manganese, bctl and Reactor are paused until a new owner instruction,
-even though they dogfood Forge; `fleet/catalog.toml` records the pauses. Their
-parked branches stay as they are: Manganese `lane/download-cancel` (`2b76325a`)
-and `lane/webgl-validation` (`ff5db2b7`). Main is at `e2a0e37b`, which includes
-the TLS alert, PKCS#8 and RSA SPKI parity merges.
+session stopped (2026-12-14).
+
+**bctl and Manganese resumed, 2026-12-15 (owner).** With host headroom, the owner restarted
+both campaigns on Codex lanes. This coordinator runs them: Manganese on Threadripper
+(its standing host rule), bctl on sentry for arm64 development, with x86_64 batches on
+Threadripper. Each repository's own roadmap holds the lane list and gates.
 
 **Closeout, 2026-12-11 16:39 PT.** The owner requested best-effort completion
 of existing Cloud work, then direct closeout on quota error. All 13 previously
