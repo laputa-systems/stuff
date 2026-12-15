@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 use crate::error::{Error, Result};
+use rustix::process::{Pid, Signal, kill_process_group, test_kill_process_group};
 use std::collections::HashMap;
 use std::io::Read;
 use std::process::{Command, Stdio};
@@ -54,35 +55,21 @@ fn append_tail(current: &mut Vec<u8>, next: &[u8], mode: StdoutMode, command: &s
     }
 }
 
-/// Sends `signal` to every member of process group `pgid` through
-/// `/bin/kill` (first-party code forbids `unsafe`, so no `killpg`). The `--`
-/// keeps procps from parsing the negative group as an option. Returns
-/// whether any member received it.
-fn signal_group(pgid: u32, signal: &str) -> bool {
-    Command::new("/bin/kill")
-        .args(["-s", signal, "--", &format!("-{pgid}")])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .is_ok_and(|status| status.success())
-}
-
 /// Terminates every remaining member of the child's process group: TERM,
 /// then KILL after `KILL_GRACE`. Runs after the direct child exits too,
 /// because descendants that outlive it still own its pipes.
-fn terminate_group(pgid: u32) {
-    if !signal_group(pgid, "TERM") {
+fn terminate_group(pgid: Pid) {
+    if kill_process_group(pgid, Signal::TERM).is_err() {
         return;
     }
     let deadline = Instant::now() + KILL_GRACE;
     while Instant::now() < deadline {
-        if !signal_group(pgid, "0") {
+        if test_kill_process_group(pgid).is_err() {
             return;
         }
         std::thread::sleep(Duration::from_millis(10));
     }
-    signal_group(pgid, "KILL");
+    let _ = kill_process_group(pgid, Signal::KILL);
 }
 
 fn drain_available(
@@ -120,7 +107,7 @@ fn wait_for_exit(
     rx_err: &mpsc::Receiver<Vec<u8>>,
     stdout: &mut Vec<u8>,
     stderr: &mut Vec<u8>,
-    pid: u32,
+    pid: Pid,
     command: &str,
     deadline: Instant,
     mode: StdoutMode,
@@ -132,7 +119,7 @@ fn wait_for_exit(
             return Ok((false, status.code()));
         }
         if Instant::now() >= deadline {
-            signal_group(pid, "TERM");
+            let _ = kill_process_group(pid, Signal::TERM);
             let grace_end = Instant::now() + KILL_GRACE;
             loop {
                 drain_available(rx_out, stdout, mode, command, true)?;
@@ -141,7 +128,7 @@ fn wait_for_exit(
                     return Ok((true, status.code()));
                 }
                 if Instant::now() >= grace_end {
-                    signal_group(pid, "KILL");
+                    let _ = kill_process_group(pid, Signal::KILL);
                     let _ = child.kill();
                     let status = child.wait().map_err(|e| Error::Operation(format!("could not wait for {command}: {e}")))?;
                     return Ok((true, status.code()));
@@ -170,7 +157,7 @@ pub fn run_process(command: &str, args: &[String], options: &ProcessOptions) -> 
     let mut child = cmd
         .spawn()
         .map_err(|e| Error::Operation(format!("could not start {command}: {e}")))?;
-    let pid = child.id();
+    let pid = Pid::from_child(&child);
     let deadline = Instant::now() + Duration::from_millis(options.timeout_ms);
 
     let mut stdout_pipe = child.stdout.take();
@@ -220,7 +207,7 @@ pub fn run_process(command: &str, args: &[String], options: &ProcessOptions) -> 
     let (timed_out, exit_code) = match wait_for_exit(&mut child, &rx_out, &rx_err, &mut stdout, &mut stderr, pid, command, deadline, mode) {
         Ok(values) => values,
         Err(e) => {
-            signal_group(pid, "KILL");
+            let _ = kill_process_group(pid, Signal::KILL);
             let _ = child.kill();
             let _ = child.wait();
             terminate_group(pid);
