@@ -18,13 +18,14 @@ const field_labels: Map[Str, Str] = {
   design: "Design",
 }
 const field_order = ["area", "where", "problem", "recommendation", "fix_with", "effort", "design"]
+
 enum MirrorLabel: Str {
-  Todo = "todo",
-  P0 = "p0",
-  P1 = "p1",
-  P2 = "p2",
-  P3 = "p3",
-  P4 = "p4",
+    Todo = "todo",
+    P0 = "p0",
+    P1 = "p1",
+    P2 = "p2",
+    P3 = "p3",
+    P4 = "p4",
 }
 
 error SyncError = Interrupted
@@ -187,7 +188,11 @@ proc mirrored(connection: github.Client, repository: Str, login: Str) -> Result[
       body:,
       closed: state == "closed",
       ambiguous: ids.len() > 1,
-      priorities: [name for name in names if priority_label(name.upper()) != null],
+      priorities: [
+        name
+        for name in names
+        if priority_label(name.upper()) != null
+      ],
     )
     for id in ids {
       let previous = found.get(id) ?? []
@@ -319,12 +324,12 @@ type Label = {name: Str, created: Bool}
 proc create_label(connection: github.Client, route: Str, label: MirrorLabel) -> Result[Label] {
   let name = f"{label}"
   let color = match label {
-    Todo => "ededed"
-    P0 => "b60205"
-    P1 => "d93f0b"
-    P2 => "fbca04"
-    P3 => "fef2c0"
-    P4 => "fff9e6"
+    Todo => "ededed",
+    P0 => "b60205",
+    P1 => "d93f0b",
+    P2 => "fbca04",
+    P3 => "fef2c0",
+    P4 => "fff9e6",
   }
   let payload: intent.Object = {name, color}
   let made = github.send_serial(connection, "POST", route, payload)?
@@ -334,6 +339,7 @@ proc create_label(connection: github.Client, route: Str, label: MirrorLabel) -> 
       let existing = text_at(found.value.require()?, "name")?
       return Ok(Label(existing, false)) when existing.lower() == name
     }
+
     if blocked(found) {
       let _ = checked(found)?
     }
@@ -371,6 +377,7 @@ proc change(connection: github.Client, route: Str, action: Action, labels: Map[S
       let payload: intent.Object = {labels: add}
       let _ = checked(github.send_serial(connection, "POST", issue_labels, payload)?)?
     }
+
     for label in label_change.remove {
       let removed = github.send_serial(connection, "DELETE", f"{issue_labels}/{label}")?
       continue when removed.status == 404
@@ -379,6 +386,7 @@ proc change(connection: github.Client, route: Str, action: Action, labels: Map[S
   } else {
     let _ = checked(github.send_serial(connection, "PATCH", f"{route}/{number}", action.payload)?)?
   }
+
   Ok(number)
 }
 
@@ -406,6 +414,7 @@ proc apply_plan(
       needed = [@needed, @labels.add]
     }
   }
+
   var labels: Map[Str, Str] = {}
   if ! needed.is_empty() {
     let route = f"repos/{report.repository}/labels"
