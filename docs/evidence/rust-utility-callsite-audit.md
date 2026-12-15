@@ -27,7 +27,7 @@ No repository code was built, run, or changed by the inventory.
 | --- | --- | --- |
 | 1 | [Stuff owner PID probe](https://github.com/laputa-systems/stuff/blob/d0614e371dde862de8fad7ef4fe2595c3881d0c1/crates/mynpm/src/acquire.rs#L1237) | [#368](https://github.com/laputa-systems/stuff/pull/368) handles group signals; stacked [#369](https://github.com/laputa-systems/stuff/pull/369) handles owner liveness. Require native tests and preserve EPERM/unknown conservatively. |
 | 2 | [Gluon Ninja and Python lookup](https://github.com/laputa-systems/gluon/blob/b64c05bcb19a1727d6820ab3cb672c36c783f6e5/crates/meson/src/modules/python.rs#L99) and [e clipboard discovery](https://github.com/laputa-systems/e/blob/2ecd55b43173ed16cfa0e83aab1a90528f6ed564/src/clipboard.rs#L116) | [e #59](https://github.com/laputa-systems/e/pull/59) merged as `1232a236`: real no-`which` detection passed on Linux; normal macOS and lint checks passed. Actual clipboard operations did not change. [Gluon #94](https://github.com/laputa-systems/gluon/pull/94) is in review; Linux passed and the Darwin fixture was corrected separately. |
-| 3 | [VPN file digest](https://github.com/joshuarli/vpn/blob/c772ab3be6de11df68a2834b1790ade99aaccbbb/xtask/src/util.rs#L37) and [shadowdriver digest/extraction](https://github.com/joshuarli/shadowdriver/blob/44580c1858b3a16dc9d056f57796d3d38e67c7f5/src/ublock.rs#L139-L166) | Prove identical SHA-256 output/error behavior with a streaming owned API; keep the xtask bootstrap viable. Archive changes follow extraction limits and path checks, not just parity on a happy-path ZIP. |
+| 3 | [VPN file digest](https://github.com/joshuarli/vpn/blob/c772ab3be6de11df68a2834b1790ade99aaccbbb/xtask/src/util.rs#L37) and [shadowdriver digest/extraction](https://github.com/joshuarli/shadowdriver/blob/44580c1858b3a16dc9d056f57796d3d38e67c7f5/src/ublock.rs#L139-L166) | [VPN #14](https://github.com/joshuarli/vpn/pull/14) and [shadowdriver #27](https://github.com/joshuarli/shadowdriver/pull/27) merged streaming SHA-256; native checks passed without the checksum utilities. VPN's image tag and shadowdriver's extraction path stayed unchanged. |
 | Fixtures | [Tansu FIFO](https://github.com/joshuarli/tansu/blob/fece6b895c10b8278e6e807a0cf51e20fd7e8c0e/src/paths.rs#L697) and [XSH/Oxish FIFO](https://github.com/laputa-systems/xsh/blob/2619f816a945e0355dc20d2186e77a856512a149/crates/oxish-client/tests/fifo.rs#L7) | Replace setup helpers when the native API is available on each supported target. Preserve FIFO permissions, umask and cleanup. Retain independent SSH/archive oracles. |
 | Target-specific | [XSH macOS process listing](https://github.com/laputa-systems/xsh/blob/2619f816a945e0355dc20d2186e77a856512a149/src/modules/process.rs#L2072), [ctrs RSS](https://github.com/joshuarli/ctrs/blob/7af090518fb2555ceb112afd4fcec6011ea8dd4e/crates/ctrs/src/service.rs#L186), [Forge non-Linux scheduler probe](https://github.com/laputa-systems/forge/blob/6c4f9888c77fef4e05bb798ab5f9749d61e17d67/crates/forge-tool/src/scheduler.rs#L429-L435) | Keep contract and exact target verification. Forge's Linux path is already native. Do not start macOS changes just because the scan saw a fallback. |
 
@@ -36,6 +36,31 @@ security/isolation boundaries, and deliberate compatibility oracles. For
 example, the audit saw native process inspection compared against `ps` in
 usr tests; deleting that oracle would weaken the proof. Do not use a blanket
 process ban or treat a lack of literal matches as cleared.
+
+## Checksum follow-up beyond Rust
+
+[XSH #280](https://github.com/laputa-systems/xsh/pull/280) exposed a scope gap:
+the original scan looked for Rust process call sites and did not count XSH
+`run.text` or shell/CI wrappers. In this PR, the
+[parallel artifact benchmark](https://github.com/laputa-systems/xsh/blob/95112b91934e1bd7c5c266f2df01a374769eb181/dev/performance/par_map.xsh#L329-L344)
+uses one serial `hash.sha256(file)?.hex()` pass for expected bytes instead of
+spawning `sha256sum`. This checks parallel results against serial results;
+the [external fingerprint oracle](https://github.com/laputa-systems/xsh/blob/95112b91934e1bd7c5c266f2df01a374769eb181/dev/performance/fingerprint_oracle.xsh)
+still compares the hash implementation itself against another tool. The
+[POSIX bootstrap](https://github.com/laputa-systems/xsh/blob/95112b91934e1bd7c5c266f2df01a374769eb181/dev/bootstrap/xsh-run#L24-L44)
+and [pinned launcher](https://github.com/laputa-systems/xsh/blob/95112b91934e1bd7c5c266f2df01a374769eb181/dev/performance/pinned_launch/launch.sh)
+authenticate a runtime before it executes; they must not use that runtime
+to verify itself. The PR keeps an independent `sha256sum` / `shasum -a 256`
+path there.
+
+Follow the launch chain as well as literal commands. Cover first-party XSH,
+shell, Makefiles and CI steps for `sha256sum`, `shasum -a 256`, and
+equivalent wrappers. Prefer native SHA-256 after the runtime is already
+authenticated and available. Separate bootstrap, independent oracles, and
+commands under test; don't count them as migration targets. Preserve the
+exact expected digest, file/stream bytes, and failure behavior. The 207
+matches above remain the original Rust-only baseline, not a fleet-wide
+checksum count.
 
 ## Direct libc calls → Rustix
 
