@@ -394,15 +394,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** durable-state
 - **Effort:** S
 
-### STUF-216 · P3 · Run Gluon file hashing and wrap verification in process
-
-- **Area:** Fleet utility audit / Gluon
-- **Where:** laputa-systems/gluon crates/meson/src/modules/fs.rs and crates/meson/src/wrap.rs; Stuff FND0
-- **Problem:** Meson fs.hash and wrap verification invoke checksum utilities after Gluon is already running; this adds avoidable executables to native and minimal musl builds.
-- **Recommendation:** Share a streaming checksum implementation for both paths. Preserve all fs.hash algorithm names, wrap SHA-256 mismatch/refusal and errors; test with checksum utilities absent and keep the independent oracle.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-217 · P3 · Remove redundant checksum subprocesses from the XSH CI image preflight after bootstrap
 
 - **Area:** Fleet utility audit / XSH
