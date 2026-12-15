@@ -844,6 +844,21 @@ fixtures are out of this pass.
    inventory tooling once examples justify a report-only rule; no
    blanket spawn ban, enforcement expansion or new lint framework.
 
+First pass (pinned source, not an exhaustive callgraph): Stuff
+`7c3465ce`, XSH `2619f816`, Laputa `0ea0c420`, ctrs `7af09051`.
+[Stuff #369](https://github.com/laputa-systems/stuff/pull/369) removes
+mynpm's remaining shell-based owner liveness probes and preserves staging
+unless the kernel confirms the owner is absent. It is stacked on #368;
+normal CI remains pending. The first independent production cohort is
+upstream Gluon's Meson CLI and Python finder `which` calls; preserve actual
+PATH/effective executable semantics and downstream output. A separate
+fixture family uses `mkfifo`/`chmod` in Oxish and Laputa Rust tests; preserve
+portable FIFO semantics, and keep SSH/archive compatibility oracles.
+XSH's macOS `ps` and ctrs's RSS/guest archive helpers need target-specific
+proof; defer native Darwin work. Keep large sparse/streaming extraction
+and OCI object-store upload helper migrations separate from the simple
+OS callsites; preserve their data and provider contracts.
+
 1. **FND1, qualify the XSH library boundary.** Make the existing packages consumable through a
    versioned source/release contract. Resolve ctrs's borrowed-reader needs without buffering the
    entire input. Preserve codec workspace and output limits, stream finalization and error
