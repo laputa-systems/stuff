@@ -26,6 +26,17 @@ both campaigns on Codex lanes. This coordinator runs them: Manganese on Threadri
 (its standing host rule), bctl on sentry for arm64 development, with x86_64 batches on
 Threadripper. Each repository's own roadmap holds the lane list and gates.
 
+**TODO issue mirrors, 2026-12-15 (owner).** TODO.md stays the source of truth;
+`fleet todo sync` mirrors every ticket to a `todo`-labelled GitHub issue so the claim
+protocol covers tickets. The backfill created 746 issues across the fleet and a
+follow-up dry run plans no creates, updates or closes. Not mirrored: about 30
+catalog repositories without a checkout on Threadripper, repositories with issues
+disabled or no TODO.md (skipped by design), `joshuarli/gcsf` (GitHub REST failure)
+and `laputa-systems/tm` (its GitHub head was not fetchable). GitHub's secondary
+limit stopped the first run after 513 creates; a rerun an hour later resumed it.
+Coordinator lanes claim the tickets they work, for example `joshuarli/bctl#47` and
+`#53` for the fs-times lane. Follow-ups are in STUF-215.
+
 **Closeout, 2026-12-11 16:39 PT.** The owner requested best-effort completion
 of existing Cloud work, then direct closeout on quota error. All 13 previously
 visible task turns were terminal. The one reused BPOZ session began a turn,
