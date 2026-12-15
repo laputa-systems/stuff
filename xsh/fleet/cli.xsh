@@ -1,6 +1,7 @@
 ##! Inspect Stuff's fleet intent using offline or cached observations, and claim GitHub work.
 
 use api
+use changes
 use claims
 use github
 use intent
@@ -17,6 +18,7 @@ const help_text = """
   show      Display complete fleet views
   ready     Display ready campaigns and blockers
   prs       List open pull requests and what each needs (fleet prs --help)
+  changes   Report fleet changes since a cursor (fleet changes --help)
   claim     Claim GitHub issues and pull requests (fleet claim --help)
 
   Run fleet COMMAND --help for options. --catalog PATH overrides
@@ -26,6 +28,38 @@ const help_text = """
   Exit 1: catalog error; check the catalog path and contents.
   Exit 2: invalid request; correct the request or command arguments.
   Exit 3: revision conflict; re-read the catalog and reconsider the plan.
+
+  fleet changes: exit 10 when --check finds unacknowledged changes.
+  Exit 4: --ack refused; the cursor is unchanged.
+  """
+
+const changes_help = r"""
+  usage: fleet changes --as CLAIMANT [REPO... | --owner OWNER | --tag TAG] [OPTIONS]
+
+  Read a delta feed of external fleet activity since the cursor: pull requests and issues
+  opened, merged, closed or marked ready; default-branch commits touching coordination
+  files (docs/roadmap.md, TODO.md, AGENTS.md, ROADMAP.md, docs/**/roadmap*.md); releases;
+  and claims acquired, taken over, released or expired.
+
+  --as ID           <harness>:<host>:<session> naming the claimant; required
+  --since RFC3339   Override the window for this read only
+  --ack AS_OF       Acknowledge the reviewed pending read with this exact as_of; no API read
+  --check           Exit 10 for changes, 0 for none, 1 when the read had errors
+  --json            Machine-readable output (stuff.fleet.changes.v1)
+
+  Every read writes a pending record. Review its output, then run
+  `fleet changes --as NAME --ack AS_OF` with the printed as_of and the same filter to
+  advance the cursor. The cursor is stored at
+  ${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json with its scope and
+  repository heads. The pending record is beside it as <claimant>.pending.json. --since is
+  refused with --ack, and --ack refuses a pending read whose window starts after the stored
+  cursor, even when that cursor's scope differs from the pending read. A cursor whose scope
+  differs from the selection is ignored for the read window and the read uses the last 24
+  hours, with a note. To recover, delete the cursor, or pass --since no later than the old
+  cursor's as_of. Read-only: GitHub and the catalog are never written.
+  Exit 0: report, possibly with incomplete observations; or ack done.
+  Exit 1: local or API failure; --check saw a read error.
+  Exit 2: usage. Exit 4: --ack refused. Exit 10: --check found changes.
   """
 
 proc catalog_file() -> Path {
@@ -382,16 +416,25 @@ pure pull_line(row: intent.Object) -> Result[Str] {
 
 type Gathered = {report: pulls.Report, as_of: Str, repositories: Int}
 
-proc gather_pulls(data: intent.Object, request: intent.Object, stale_hours: Int) -> Result[Gathered] {
-  fail "--stale-hours must be at least 1" when stale_hours < 1
+proc select_repositories(data: intent.Object, request: intent.Object) -> Result[List[Str]] {
   let inventory = views.inventory(data)?
   let chosen = views.normalize_snapshot(request, inventory)?
   let names = pull_scope(inventory, chosen.repositories)?
   let named = intent.field(intent.object_at(request, "select")?, "repos").require(List[Str])?
   let unmanaged = [name for name in chosen.repositories if ! named.is_empty() and ! (name in names)]
   fail f"not a managed repository: {unmanaged.join(", ")}" when ! unmanaged.is_empty()
-  let report = pulls.report(names, chosen.freshness, stale_hours)?
-  Ok({report, as_of: claims.stamp(time.now() / 1000)?, repositories: names.len()})
+  Ok(names)
+}
+
+proc gather_pulls(data: intent.Object, request: intent.Object, stale_hours: Int) -> Result[Gathered] {
+  fail "--stale-hours must be at least 1" when stale_hours < 1
+  let names = select_repositories(data, request)
+  guard let selected = names else { |problem|
+    fail printable(problem.message)
+  }
+  let chosen = views.normalize_snapshot(request, views.inventory(data)?)?
+  let report = pulls.report(selected, chosen.freshness, stale_hours)?
+  Ok({report, as_of: claims.stamp(time.now() / 1000)?, repositories: selected.len()})
 }
 
 proc prs_report(file: Path, request: intent.Object, stale_hours: Int, machine: Bool) {
@@ -432,6 +475,328 @@ proc prs_report(file: Path, request: intent.Object, stale_hours: Int, machine: B
   }
 
   Ok()
+}
+
+pure change_line(row: intent.Object) -> Result[Str] {
+  let stamp_value = intent.field(row, "time").require(Str)?
+  let kind = intent.field(row, "kind").require(Str)?
+  let ref = intent.field(row, "ref").require(Str)?
+  let title = printable(pulls.text(row, "title") ?? "")
+  let url = printable(pulls.text(row, "url") ?? "")
+  var extra = ""
+  if let Ok(files) = intent.field(row, "coordination_files").require(List[Str]) {
+    let shown = [printable(name) for name in files]
+    extra = f"  [{shown.join(", ")}]"
+  }
+
+  Ok(f"  {stamp_value}  {kind}  {printable(ref)}  {title}{extra}  {url}")
+}
+
+proc usage_error(message: Str) {
+  io.write_stderr(f"fleet changes: {message}\n")
+  exit 2
+}
+
+proc changes_ack(name: Str, wanted: changes.Scope, state: Str, ack: Str, machine: Bool) {
+  let pending_path = changes.pending_file(name, state)
+  let read = changes.read_pending(pending_path)
+  guard let pending = read else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  if pending == null {
+    io.write_stderr(f"fleet changes: --ack refused: no pending read for {name}\n")
+    exit 4
+  }
+
+  let record = pending
+  if record.as_of != ack {
+    io.write_stderr(f"fleet changes: --ack refused: pending read is {record.as_of}, not {ack}\n")
+    exit 4
+  }
+
+  if ! changes.same_scope(record.scope, wanted) {
+    io.write_stderr("fleet changes: --ack refused: the filter differs from the pending scope\n")
+    exit 4
+  }
+
+  let location = changes.cursor_file(name, state)
+  let loaded = changes.read_cursor(location)
+  guard let cursor = loaded else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  if cursor != null {
+    let started_result = changes.parse_stamp(record.since)
+    guard let started = started_result else { |problem|
+      io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+      exit 1
+    }
+    let ended_result = changes.parse_stamp(cursor.as_of)
+    guard let ended = ended_result else { |problem|
+      io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+      exit 1
+    }
+    if started > ended {
+      io.write_stderr(
+        f"fleet changes: --ack refused: the pending read starts at {record.since}, after the cursor at {cursor.as_of}\n",
+      )
+      exit 4
+    }
+  }
+
+  if ! record.complete {
+    io.write_stderr("fleet changes: --ack refused: the pending read was incomplete\n")
+    exit 4
+  }
+
+  let next = changes.Cursor(
+    schema: changes.cursor_schema,
+    claimant: name,
+    scope: record.scope,
+    as_of: record.as_of,
+    heads: record.heads,
+  )
+  let written = changes.write_cursor(location, next)
+  guard let _ = written else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  if machine {
+    print (codec.encode("json", next)?)
+  } else {
+    print f"acknowledged {record.as_of}"
+  }
+
+  Ok()
+}
+
+proc changes_report(
+  file: Path,
+  claimant: Str,
+  repos: List[Str],
+  owners: List[Str],
+  tags: List[Str],
+  since: Str,
+  ack: Str,
+  check: Bool,
+  machine: Bool,
+) {
+  if claimant == "" {
+    usage_error("pass --as to name yourself; `fleet claim name` prints a new name to keep")
+  }
+
+  if ack != "" and (since != "" or check) {
+    usage_error("--ack cannot be combined with --since or --check")
+  }
+
+  let named = claims.claimant_name(claimant)
+  guard let name = named else { |problem|
+    usage_error(printable(problem.message))
+    return
+  }
+  let since_override: Str? = if since == "" { null } else { since }
+  if let provided = since_override {
+    let parsed = changes.parse_stamp(provided)
+    guard let _ = parsed else { |problem|
+      usage_error(printable(problem.message))
+      return
+    }
+  }
+
+  let data_result = try { api.load_catalog(file)? }
+  guard let data = data_result else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let request = snapshot(["brief"], repos, "all", owners, tags, "cached", null, 0)
+  let selected = select_repositories(data, request)
+  guard let selection = selected else { |problem|
+    usage_error(printable(problem.message))
+    return
+  }
+
+  let wanted = changes.scope(repos, owners, tags)
+  let root = claims.state_root()
+  guard let state = root else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  if ack != "" {
+    changes_ack(name, wanted, state, ack, machine)
+    return
+  }
+
+  let location = changes.cursor_file(name, state)
+  let loaded = changes.read_cursor(location)
+  guard let cursor = loaded else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let now = time.now() / 1000
+  let local_epoch = now - changes.settling_margin
+  let local_as_of_result = claims.stamp(local_epoch)
+  guard let local_as_of = local_as_of_result else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let local_bounds = changes.read_window(cursor, wanted, since_override, local_epoch)
+  guard let local_window = local_bounds else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let local_since_result = claims.stamp(local_window.since)
+  guard let local_since = local_since_result else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let pending_path = changes.pending_file(name, state)
+  let connection = github.client()
+  let opened_result = changes.repository_states(connection, selection)
+  guard let opened = opened_result else { |problem|
+    let failed = changes.write_pending(
+      pending_path,
+      changes.Pending(as_of: local_as_of, since: local_since, scope: wanted, complete: false, heads: {}),
+    )
+    let _ = failed
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let server_now = opened.date ?? now
+  let as_of_epoch = server_now - changes.settling_margin
+  let as_of_result = claims.stamp(as_of_epoch)
+  guard let as_of = as_of_result else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let bounds = changes.read_window(cursor, wanted, since_override, as_of_epoch)
+  guard let window = bounds else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let since_result = claims.stamp(window.since)
+  guard let since_stamp = since_result else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let result = changes.report(connection, selection, opened.reads, window.since, as_of_epoch, window.heads)
+  guard let found = result else { |problem|
+    let failed = changes.write_pending(
+      pending_path,
+      changes.Pending(as_of:, since: since_stamp, scope: wanted, complete: false, heads: {}),
+    )
+    let _ = failed
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  let pending = changes.Pending(
+    as_of:,
+    since: found.since,
+    scope: wanted,
+    complete: found.errors.is_empty(),
+    heads: found.heads,
+  )
+  let saved = changes.write_pending(pending_path, pending)
+  guard let _ = saved else { |problem|
+    io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
+    exit 1
+  }
+  var before = null
+  if cursor != null {
+    before = cursor.as_of
+  }
+
+  if machine {
+    let body: intent.Object = {
+      schema: changes.schema,
+      as_of: found.as_of,
+      since: found.since,
+      cursor: {before, after: before},
+      repositories: found.repositories,
+      counts: found.counts,
+      errors: found.errors,
+      changes: found.changes,
+      notes: window.notes,
+    }
+    print (codec.encode("json", body)?)
+  } else {
+    for note in window.notes {
+      io.write_stderr(f"fleet changes: {printable(note)}\n")
+    }
+
+    for failure in found.errors {
+      io.write_stderr(f"fleet changes: {failure.key}: {printable(failure.value)}\n")
+    }
+
+    let total = found.changes.len()
+    print f"Fleet changes · {found.as_of} · since {found.since} · {total} changes in {found.repositories.len()} repositories"
+    var groups: Map[Str, List[intent.Object]] = {}
+    var order = []
+    for row in found.changes {
+      let repository = intent.field(row, "repository").require(Str) ?? ""
+      if ! (repository in groups) {
+        order = [@order, repository]
+      }
+
+      let prior = groups.get(repository) ?? []
+      groups = groups.set(repository, [@prior, row])
+    }
+
+    for repository in order {
+      let rows = groups.get(repository)?
+      print f"{printable(repository)} ({rows.len()}):"
+      for row in rows {
+        print (change_line(row)?)
+      }
+    }
+  }
+
+  if check {
+    guard found.errors.is_empty() else { exit 1 }
+    guard found.changes.is_empty() else { exit 10 }
+  }
+
+  Ok()
+}
+
+cli main changes(
+  catalog = catalog_file(),
+  claimant = "",
+  owners: List[Str] = [],
+  tags: List[Str] = [],
+  since = "",
+  ack = "",
+  check = false,
+  machine = false,
+  ...repos: List[Str],
+) [fs, net, process, env, time, error, io] with {
+  name: "fleet changes",
+  help: changes_help,
+  parameters: {
+    claimant: {
+      form: "--as CLAIMANT",
+    },
+    owners: {
+      form: "--owner OWNER",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+    since: {
+      form: "--since RFC3339",
+    },
+    ack: {
+      form: "--ack AS_OF",
+    },
+    check: {
+      form: "--check",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  changes_report(catalog, claimant, repos, owners, tags, since, ack, check, machine)
 }
 
 const claim_help = """

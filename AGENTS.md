@@ -100,7 +100,8 @@ The coordinator owns prioritization, sequencing, model choice, and integration. 
 repo's roadmap and instructions for execution. Start with one batched snapshot, then use
 `fleet ready` to check prerequisites, blockers, and overlap. Reconcile that view with open PRs,
 assigned lanes, and any workers you can actually observe. Unknown liveness is not idle capacity.
-Preserve pauses and exclusions.
+Preserve pauses and exclusions. Run `uv run fleet changes --as NAME` before dispatching, review
+it, then `--ack <as_of>`.
 
 - **Assign outcomes, not errands.** Give each session a coherent slice it can implement and
   qualify end to end. Specify the ticket or milestone, exact base and branch/workspace,

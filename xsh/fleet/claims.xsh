@@ -167,15 +167,20 @@ proc host_id(state: Path) -> Result[Str] {
   Ok(file.read_text()?.trim())
 }
 
+## The user state directory shared by claims and fleet changes.
+export proc state_root() [env, error] -> Result[Str, Error] {
+  let configured = e"XDG_STATE_HOME" ?? ""
+  return Ok(configured) when configured != ""
+  let home = e"HOME"?
+  Ok(f"{home}/.local/state")
+}
+
 ## Make a claimant name that no other caller has. Its session part is random, not the harness
 ## session, which subagents and child processes inherit.
 export proc new_claimant() [fs, env, error] -> Result[Str, Error] {
   let found = [variable.harness for variable in session_variables if (env.get(variable.name) ?? "") != ""]
   let harness = if found.len() == 1 { found[0] } else { "agent" }
-  let configured = e"XDG_STATE_HOME" ?? ""
-  let home = e"HOME"?
-  let state = if configured == "" { fp"{home}/.local/state" } else { fp"{configured}" }
-  claimant_name(f"{harness}:{host_id(state)?}:{random_hex()?}")
+  claimant_name(f"{harness}:{host_id(fp"{state_root()?}")?}:{random_hex()?}")
 }
 
 ## Format epoch seconds as the RFC 3339 UTC form claims store.

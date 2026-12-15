@@ -136,8 +136,9 @@ mutations.
 
 The installed `fleet` command runs `validate`, `brief`, `ready`, `show`,
 both `fleet api` operations (`snapshot` and `apply`),
-[`prs`](#open-pull-requests) and [`claim`](#claiming-issues-and-pull-requests) in XSH by default.
-Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback; `prs` and `claim` have no Python engine,
+[`prs`](#open-pull-requests), [`changes`](#fleet-changes) and
+[`claim`](#claiming-issues-and-pull-requests) in XSH by default.
+Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback; `prs`, `changes` and `claim` have no Python engine,
 and the Python `brief` reports no pull request count. Native
 apply locks the catalog directory using the same lock as Python and atomically
 replaces the catalog while preserving comments on retained entries.
@@ -674,6 +675,95 @@ refused request or API origin.
 
 `--json` prints `stuff.fleet.pulls.v1`: `as_of`, `stale_hours`, `repositories` (in scope),
 `observed` (with an observation), `counts`, `errors` by repository, and `pulls`.
+
+## Fleet changes
+
+A coordinator cannot see what other agents changed since it last looked. `fleet changes` is a
+read-only delta feed of external fleet activity: pull requests and issues opened, merged,
+closed or marked ready; one default-branch commit range per repository touching coordination
+files (`docs/roadmap.md`, `TODO.md`, `AGENTS.md`, `ROADMAP.md`, `docs/**/roadmap*.md`);
+releases published; and claims acquired, taken over, released or expired. It never writes
+GitHub or the catalog.
+
+```sh
+uv run fleet changes --as NAME                  # read everything since the cursor, or 24 hours
+uv run fleet changes --as NAME --check          # gate before dispatch
+uv run fleet changes --as NAME --json
+uv run fleet changes --as NAME --since 2026-12-14T00:00:00Z laputa-systems/stuff
+uv run fleet changes --as NAME --ack AS_OF      # acknowledge a reviewed pending read
+```
+
+The selection is the same as `fleet prs`: the managed, unarchived catalog repositories, narrowed
+by positional repositories, `--owner` or `--tag`. `--as` is required and uses the
+[claimant format](#claiming-issues-and-pull-requests). Each read writes a pending record at
+`${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.pending.json` with the read's
+`as_of`, `since` (its window start), scope, completeness and repository heads; a read never
+advances the cursor. Review the rendered read, then run `fleet changes --as NAME --ack AS_OF`
+with that exact printed `as_of` and the same filter. `--ack` does no GitHub read and writes the
+cursor atomically only when the pending record has that `as_of`, the same canonical filter, no
+errors, and a window start no later than the stored cursor's `as_of`. Otherwise it refuses with
+exit 4 and changes nothing. The cursor at `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json`
+holds `{schema, claimant, scope, as_of, heads: {repo: sha}}` with cursor schema
+`stuff.fleet.changes-cursor.v2`. Nothing is acknowledged unseen: a read that starts after the
+cursor cannot be acknowledged over the unread interval.
+
+`--since RFC3339` overrides the window for a read only (any RFC 3339 offset is accepted) and is
+refused with `--ack` as a flag. Without a cursor or `--since`, the window is the last 24 hours. A
+cursor whose stored filter differs from the current selection is not borrowed for the read
+window: reads and `--check` use the 24 hour default and report a note (`notes` in JSON, stderr
+in text). `--ack` still compares the pending window start against that stored cursor's `as_of`
+and refuses a window that starts after it; recover by deleting the cursor, or by passing
+`--since` no later than the old cursor's `as_of`. The settling margin is 120 seconds: `as_of` is
+the earliest GitHub `Date` response header across the read's state batches minus 120 seconds
+(local time when GitHub omits the header) and the half-open window is `(since, as_of]`. Search
+uses `updated:>=since` and every classification timestamp is filtered into that window.
+
+A stale or unusable cursor is recovered by deleting `<claimant>.json` and
+`<claimant>.pending.json`; the next read starts a fresh 24-hour window, records the current
+heads as its baseline and makes no compare calls. This also recovers a cursor written with an
+older schema, which the current reader rejects as unsupported. To keep an acknowledged
+interval when the stored cursor's scope differs, pass `--since` no later than the old cursor's
+`as_of` instead of deleting it.
+
+Each read costs one batched GraphQL state query per 20 selected repositories (head, latest 10
+releases, and claim refs with tip and parent messages), one search per owner (paginated by 100
+up to GitHub's 1000-result cap; `total_count > items` or `incomplete_results` is an owner
+error), one batched GraphQL ready-timeline query per 20 pull request search matches, and one REST
+compare call only for repositories whose default-branch head differs from the cursor's stored
+head. A measured pass over 98 repositories took 13 API calls and about 7.5 seconds. There are no
+per-commit, per-release or per-claim calls; baselining a repository with no stored head makes no
+compare call. A compare covering 300 or more files is an error for that repository and produces
+no partial event; commit totals come from `total_commits`, so a long range whose returned commit
+list is capped is still reported with its full count and timestamped at the read's `as_of`
+rather than the last returned commit. A non-`ahead` compare is reported as
+`default_branch_rewritten`, not an error. The 10 newest releases by creation time are filtered
+by publication time. GitHub orders releases by creation time, which follows the tag commit
+rather than publish time; the feed assumes releases are published in creation order and can
+miss a release created for an older commit that is published inside the window. If GitHub
+reports more releases and the oldest returned release's publish time is not before the window,
+releases for that repository are an error rather than a silent truncation.
+
+Text output is grouped by repository, newest first, with a one-line count header. Errors are
+listed per repository in `errors` (stderr in text output); as with `fleet prs`, exit 0 on a
+read does not mean the read was complete.
+
+| Exit | Meaning | What to do |
+| --- | --- | --- |
+| 0 | Report, possibly with incomplete observations; or `--ack` succeeded. | Inspect `errors`/stderr before relying on completeness. |
+| 1 | Local, catalog, cursor or API failure; or `--check` saw any repository error. | Retry or repair local state. |
+| 2 | Invalid usage, claimant, `--since`, or conflicting flags such as `--since --ack`. | Correct the request. |
+| 4 | `--ack` refused: no pending read, wrong `as_of`, different scope, a window starting after the cursor, or incomplete pending read. | Read again and review the exact printed `as_of`. |
+| 10 | `--check` found unacknowledged changes and no errors. | Read the feed, then `--ack AS_OF` after review. |
+
+`--json` prints `stuff.fleet.changes.v1`: `as_of`, `since`, `cursor` (`before` and `after`,
+both the stored cursor time on reads), `repositories` in scope, `counts` by kind, `errors` by
+repository, `changes`, and `notes`. Each change row has `{repository, kind, time, ref, title,
+url}`; commit rows (`kind: "commits"`) also carry `count` and `coordination_files`, and use
+`ref: "old..new"`. Other kinds are `pr_opened`, `pr_merged`, `pr_closed`, `pr_ready`,
+`issue_opened`, `issue_closed`, `release`, `default_branch_rewritten`, `claim_acquired`,
+`claim_taken_over`, `claim_released` and `claim_expired`. `ref` is `#NUMBER` for issues,
+pull requests and claims, the commit range for `commits`, the commit range for a rewritten
+branch, or the release tag. `fleet changes` is XSH-only and has no Python engine.
 
 ## Status and lint
 
