@@ -1,7 +1,8 @@
 """A loopback GitHub serving one fleet's open pull requests to `fleet prs`.
 
 The same world answers GraphQL and the REST routes, so both transports can be compared. Claims
-are refs and commits, and pushes are repository activity, as GitHub serves them.
+are v2 claim comments on labeled issues and pull requests, and pushes are repository activity,
+as GitHub serves them.
 """
 
 from __future__ import annotations
@@ -54,10 +55,16 @@ class Pull:
 def claim(number: int, *, kind: str = "pull", claimant: str = "claude:host:one", hours: float = 5,
           branch: str | None = None, state: str = "held") -> dict[str, Any]:
     return {
-        "schema": "stuff.fleet.claim.v1", "target": {"repository": "acme/tool", "kind": kind, "number": number},
+        "schema": "stuff.fleet.claim.v2", "target": {"repository": "acme/tool", "kind": kind, "number": number},
         "state": state, "claimant": claimant, "branch": branch, "summary": None,
         "acquired_at": ago(hours=30), "renewed_at": ago(hours=30), "expires_at": ago(hours=-hours),
     }
+
+
+def claim_body(item: dict[str, Any]) -> str:
+    record = {key: value for key, value in item.items() if key != "target"}
+    headline = f"**Claimed** by `{item['claimant']}` until `{item['expires_at']}`."
+    return f"<!-- stuff-fleet-claim v2 -->\n{headline}\n\n```json\n{json.dumps(record, sort_keys=True)}\n```\n"
 
 
 @dataclass
@@ -106,13 +113,56 @@ class World:
                 errors.append({"path": [alias, "pullRequests"], "message": "checks are not accessible"})
         return {"data": data, **({"errors": errors} if errors else {})}
 
+    def search_claims(self, url: Any) -> tuple[int, object]:
+        query = parse_qs(url.query).get("q", [""])[0]
+        repo_match = re.search(r"repo:([^\s]+)", query)
+        label_match = re.search(r"label:([^\s]+)", query)
+        if label_match is None or label_match.group(1) != "claimed" or repo_match is None:
+            return 200, {"total_count": 0, "incomplete_results": False, "items": []}
+        name = repo_match.group(1)
+        items: list[dict[str, Any]] = []
+        for item in self.claims.get(name, []):
+            if item.get("state") == "released":
+                continue
+            target = item["target"]
+            number = target["number"]
+            pull = target["kind"] == "pull"
+            row: dict[str, Any] = {
+                "number": number,
+                "title": f"Claimed {number}",
+                "html_url": f"https://github.com/{name}/{'pull' if pull else 'issues'}/{number}",
+                "repository_url": f"http://127.0.0.1/repos/{name}",
+                "url": f"http://127.0.0.1/repos/{name}/issues/{number}",
+                "created_at": item["acquired_at"],
+                "updated_at": item["renewed_at"],
+            }
+            if pull:
+                row["pull_request"] = {
+                    "url": f"http://127.0.0.1/repos/{name}/pulls/{number}",
+                    "html_url": row["html_url"],
+                    "merged_at": None,
+                }
+            items.append(row)
+        return 200, {"total_count": len(items), "incomplete_results": False, "items": items}
+
     def rest(self, path: str) -> tuple[int, object]:
         url = urlsplit(path)
+        if url.path == "/search/issues":
+            if self.broken_claims:
+                return 500, {"message": "unavailable"}
+            return self.search_claims(url)
         _, _, owner, repo, *rest = url.path.split("/")
         name = f"{owner}/{repo}"
         pulls = {pull.number: pull for pull in self.pulls.get(name, [])}
         by_sha = {pull.sha: pull for pull in pulls.values()}
         match rest:
+            case ["issues", number, "comments"]:
+                rows = [
+                    {"id": index + 1, "body": claim_body(item), "created_at": item["acquired_at"]}
+                    for index, item in enumerate(self.claims.get(name, []))
+                    if str(item["target"]["number"]) == number
+                ]
+                return 200, rows
             case ["pulls"]:
                 return 200, [{
                     "number": pull.number, "html_url": f"https://github.com/{name}/pull/{pull.number}",
@@ -143,15 +193,6 @@ class World:
                 if pull is None or not pull.recorded_push:
                     return 404, {"message": "Not Found"}
                 return 200, [{"activity_type": "push", "after": pull.sha, "timestamp": ago(hours=pull.pushed_hours)}]
-            case ["git", "matching-refs", *_] if self.broken_claims:
-                return 500, {"message": "unavailable"}
-            case ["git", "matching-refs", *_]:
-                return 200, [{
-                    "ref": f"refs/heads/claims/{item['target']['kind']}/{item['target']['number']}",
-                    "object": {"sha": f"c{index}", "type": "commit"},
-                } for index, item in enumerate(self.claims.get(name, []))]
-            case ["git", "commits", sha]:
-                return 200, {"message": json.dumps(self.claims[name][int(sha[1:])])}
         return 404, {"message": "Not Found"}
 
 

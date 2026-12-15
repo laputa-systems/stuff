@@ -10,7 +10,7 @@ use pulls
 export const schema = "stuff.fleet.changes.v1"
 
 ## The version of the stored cursor.
-export const cursor_schema = "stuff.fleet.changes-cursor.v2"
+export const cursor_schema = "stuff.fleet.changes-cursor.v3"
 
 ## Seconds before the read time used for a read without a cursor or --since.
 export const default_window = 86400
@@ -19,23 +19,50 @@ export const default_window = 86400
 export const settling_margin = 120
 
 const compare_file_limit = 300
+const claim_comment_fields = "comments(first: 100) { pageInfo { hasNextPage } "
+  + "nodes { databaseId body createdAt } }"
 const state_fields = "defaultBranchRef { target { ... on Commit { oid } } } "
   + "releases(first: 10, orderBy: {field: CREATED_AT, direction: DESC}) { pageInfo { hasNextPage } "
   + "nodes { tagName name url publishedAt } } "
-  + "refs(refPrefix: \"refs/heads/claims/\", first: 100) { pageInfo { hasNextPage } "
-  + "nodes { name target { ... on Commit { oid message parents(first: 1) { nodes { message } } } } } }"
+  + "issues(labels: [\"claimed\"], first: 100) { pageInfo { hasNextPage } nodes { number " + claim_comment_fields
+  + " } } "
+  + "pullRequests(labels: [\"claimed\"], first: 100) { pageInfo { hasNextPage } nodes { number "
+  + claim_comment_fields + " } }"
 
 ## The repository filter stored with a cursor and a pending read.
 export type Scope = {repos: List[Str], owners: List[Str], tags: List[Str]}
 
+## One claim comment known at a read, kept as the next read's baseline.
+export type ClaimMark = {
+  comment: Int,
+  claimant: Str,
+  expires_at: Str,
+  created_at: Str,
+  summary: Str?,
+}
+
 ## The last acknowledged read for one claimant.
-export type Cursor = {schema: Str, claimant: Str, scope: Scope, as_of: Str, heads: Map[Str, Str]}
+export type Cursor = {
+  schema: Str,
+  claimant: Str,
+  scope: Scope,
+  as_of: Str,
+  heads: Map[Str, Str],
+  claims: Map[Str, List[ClaimMark]],
+}
 
 ## The most recent read, waiting for review and --ack.
-export type Pending = {as_of: Str, since: Str, scope: Scope, complete: Bool, heads: Map[Str, Str]}
+export type Pending = {
+  as_of: Str,
+  since: Str,
+  scope: Scope,
+  complete: Bool,
+  heads: Map[Str, Str],
+  claims: Map[Str, List[ClaimMark]],
+}
 
-## The read window, its baseline heads and any note about an ignored cursor.
-export type Window = {since: Int, heads: Map[Str, Str], notes: List[Str]}
+## The read window, its baseline heads and claims, and any note about an ignored cursor.
+export type Window = {since: Int, heads: Map[Str, Str], claims: Map[Str, List[ClaimMark]], notes: List[Str]}
 
 ## The changes, counts, errors, scope and current heads of one read.
 export type Report = {
@@ -46,13 +73,14 @@ export type Report = {
   errors: Map[Str, Str],
   changes: List[intent.Object],
   heads: Map[Str, Str],
+  claims: Map[Str, List[ClaimMark]],
 }
 
 ## One release reported by the repository state query.
 export type ReleaseItem = {tag: Str, name: Str, url: Str, published_at: Str?}
 
-## One claim ref and its parent claim, when the parent is a claim.
-export type ClaimItem = {claim: claims.Claim, prior: claims.Claim?}
+## One claim comment found on a labeled issue or pull request.
+export type ClaimItem = {claim: claims.Claim, id: Int, created_at: Str?}
 
 ## One repository's state read from GitHub, or the problem that prevented reading it.
 export type StateRead = {
@@ -68,8 +96,6 @@ export type StateRead = {
 export type StateBatch = {reads: List[StateRead], date: Int?}
 
 type ReadyCandidate = {repository: Str, number: Int, title: Str, url: Str, node_id: Str}
-
-type ClaimRef = {kind: claims.Kind, number: Int}
 
 type Event = {
   repository: Str,
@@ -207,6 +233,7 @@ export proc read_window(
 ) [time, error] -> Result[Window, Error] {
   var notes = []
   var heads: Map[Str, Str] = {}
+  var baseline: Map[Str, List[ClaimMark]] = {}
   var usable = cursor != null
   if cursor != null and ! same_scope(cursor.scope, wanted) {
     usable = false
@@ -215,17 +242,18 @@ export proc read_window(
 
   if cursor != null and usable {
     heads = cursor.heads
+    baseline = cursor.claims
   }
 
   if since != null and since != "" {
-    return Ok(Window(since: parse_stamp(since)?, heads:, notes:))
+    return Ok(Window(since: parse_stamp(since)?, heads:, claims: baseline, notes:))
   }
 
   if cursor != null and usable {
-    return Ok(Window(since: parse_stamp(cursor.as_of)?, heads:, notes:))
+    return Ok(Window(since: parse_stamp(cursor.as_of)?, heads:, claims: baseline, notes:))
   }
 
-  Ok(Window(since: as_of - default_window, heads:, notes:))
+  Ok(Window(since: as_of - default_window, heads:, claims: baseline, notes:))
 }
 
 proc at_window(stamp: Str?, since: Int, as_of: Int) -> Result[Int?, Error] {
@@ -308,21 +336,68 @@ pure state_query(names: List[Str]) -> Result[Str] {
   Ok("query { " + clauses.join(" ") + " }")
 }
 
-pure claim_ref(name: Str) -> Result[ClaimRef?] {
-  let form = rx"^(issue|pull)/([1-9][0-9]{0,9})$"
-  return Ok(null) unless form.matches(name)
-  let parts = form.captures(name)
-  let kind: claims.Kind = if parts[1] == "pull" { .Pull } else { .Issue }
-  Ok(ClaimRef(kind:, number: parts[2] as Int))
+## The stable baseline key for a claim subject.
+export pure subject_key(subject: claims.Subject) -> Str {
+  let kind = if subject.kind == .Pull { "pull" } else { "issue" }
+  f"{subject.repository}#{kind}/{subject.number}"
 }
 
-pure decode_claim(text: Str) -> claims.Claim? {
-  let decoded = codec.decode("json", text)
-  if let Ok(value) = decoded {
-    if let Ok(claim) = value.require(claims.Claim) { return claim }
+## Parse a baseline key written by `subject_key`.
+export pure parse_subject_key(key: Str) -> Result[claims.Subject, Error] {
+  let form = rx"^(.+)#(issue|pull)/([1-9][0-9]{0,9})$"
+  fail f"invalid claim baseline key '{key}'" unless form.matches(key)
+  let parts = form.captures(key)
+  let kind: claims.Kind = if parts[2] == "pull" { .Pull } else { .Issue }
+  Ok(claims.Subject(repository: parts[1], kind:, number: parts[3] as Int))
+}
+
+type ClaimParse = {items: List[ClaimItem], seen: Map[Str, Bool], problem: Str?}
+
+proc claim_connection(
+  node: intent.Object,
+  key: Str,
+  repository: Str,
+  kind: claims.Kind,
+  seen: Map[Str, Bool],
+) -> Result[ClaimParse] {
+  let connection = pulls.child(node, key)
+  let nodes = intent.field(connection, "nodes").require(List[intent.Object]) ?? []
+  var items: List[ClaimItem] = []
+  var updated = seen
+  var problem = null
+  if intent.field(pulls.child(connection, "pageInfo"), "hasNextPage") is true {
+    problem = "claims are partial (first 100)"
   }
 
-  null
+  for row in nodes {
+    let number = intent.field(row, "number").require(Int)?
+    let kind_word = if kind == .Pull { "pull" } else { "issue" }
+    let marker_key = f"{kind_word}/{number}"
+    continue when marker_key in updated
+    updated = updated.set(marker_key, true)
+    let comments = pulls.child(row, "comments")
+    if intent.field(pulls.child(comments, "pageInfo"), "hasNextPage") is true {
+      problem = f"claim comments are partial (first 100) on #{number}"
+    }
+
+    let comment_nodes = intent.field(comments, "nodes").require(List[intent.Object]) ?? []
+    let subject = claims.Subject(repository:, kind:, number:)
+    for comment in comment_nodes {
+      let body = pulls.text(comment, "body") ?? ""
+      let parsed = try { claims.read_claim(subject, body)? }
+      if let Ok(found) = parsed {
+        if let claim = found {
+          let id = intent.field(comment, "databaseId").require(Int)?
+          let created = pulls.text(comment, "createdAt")
+          items = [@items, ClaimItem(claim:, id:, created_at: created)]
+        }
+      } else if let Err(failure) = parsed {
+        fail failure.message
+      }
+    }
+  }
+
+  Ok(ClaimParse(items:, seen: updated, problem:))
 }
 
 proc parse_state(repository: Str, node: intent.Object) -> Result[StateRead] {
@@ -344,37 +419,12 @@ proc parse_state(repository: Str, node: intent.Object) -> Result[StateRead] {
     ]
   }
 
-  let refs = pulls.child(node, "refs")
-  fail "claim refs are partial (first 100)" when intent.field(pulls.child(refs, "pageInfo"), "hasNextPage") is true
-  let ref_nodes = intent.field(refs, "nodes").require(List[intent.Object]) ?? []
-  var claims_list: List[ClaimItem] = []
-  for row in ref_nodes {
-    let name = pulls.text(row, "name") ?? ""
-    let found = claim_ref(name)?
-    if let subject = found {
-      let target = pulls.child(row, "target")
-      let message = pulls.text(target, "message") ?? ""
-      let decoded = decode_claim(message)
-      if let claim = decoded {
-        var current = claim
-        fail f"unreadable claim at {name}" unless current.schema == claims.schema and current.target.kind == subject.kind and current.target.number == subject.number
-        current.target = claims.Subject(repository, subject.kind, subject.number)
-        let parent_nodes = intent.field(pulls.child(target, "parents"), "nodes").require(List[intent.Object]) ?? []
-        var prior: claims.Claim? = null
-        if ! parent_nodes.is_empty() {
-          let parent_message = pulls.text(parent_nodes[0], "message")
-          if parent_message != null {
-            prior = decode_claim(parent_message)
-          }
-        }
-
-        claims_list = [@claims_list, ClaimItem(claim: current, prior:)]
-      } else {
-        fail f"unreadable claim at {name}"
-      }
-    }
-  }
-
+  let no_seen: Map[Str, Bool] = {}
+  let issues = claim_connection(node, "issues", repository, .Issue, no_seen)?
+  let pulls_seen = claim_connection(node, "pullRequests", repository, .Pull, issues.seen)?
+  let claims_list = issues.items + pulls_seen.items
+  let partial = if issues.problem != null { issues.problem } else { pulls_seen.problem }
+  fail partial when partial != null
   Ok(StateRead(repository:, head:, releases:, releases_more:, claims: claims_list, error: null))
 }
 
@@ -717,35 +767,78 @@ proc compare_events(
   Ok(Timed(events:, errors:))
 }
 
-pure claim_kind(claim: claims.Claim) -> Str {
-  if claim.target.kind == .Pull { "pull" } else { "issue" }
+pure claim_noun(subject: claims.Subject) -> Str {
+  if subject.kind == .Pull { "pull" } else { "issue" }
 }
 
-pure claim_url(claim: claims.Claim) -> Str {
-  let word = if claim.target.kind == .Pull { "pull" } else { "issues" }
-  f"https://github.com/{claim.target.repository}/{word}/{claim.target.number}"
+pure claim_url(subject: claims.Subject) -> Str {
+  let word = if subject.kind == .Pull { "pull" } else { "issues" }
+  f"https://github.com/{subject.repository}/{word}/{subject.number}"
 }
 
-pure claim_title(claim: claims.Claim, phrase: Str) -> Str {
-  if claim.summary != null { claim.summary ?? phrase } else { phrase }
+pure claim_phrase(summary: Str?, phrase: Str) -> Str {
+  if summary == null { phrase } else { summary ?? phrase }
 }
 
-proc claim_events(states: List[StateRead], since: Int, as_of: Int) -> Result[Timed] {
+proc claim_taken_before(
+  claim: claims.Claim,
+  id: Int,
+  created: Str,
+  known: List[ClaimMark],
+  current: List[ClaimItem],
+) -> Result[Bool] {
+  let moment = parse_stamp(created)?
+  for mark in known {
+    if mark.comment != id and mark.claimant != claim.claimant {
+      let parsed = try { parse_stamp(mark.expires_at)? }
+      if let Ok(expires) = parsed {
+        return Ok(true) when expires + claims.takeover_grace <= moment
+      }
+    }
+  }
+
+  for item in current {
+    if item.id != id and item.claim.claimant != claim.claimant {
+      let parsed = try { parse_stamp(item.claim.expires_at)? }
+      if let Ok(expires) = parsed {
+        return Ok(true) when expires + claims.takeover_grace <= moment
+      }
+    }
+  }
+
+  Ok(false)
+}
+
+proc claim_events(states: List[StateRead], known: Map[Str, List[ClaimMark]], since: Int, as_of: Int) -> Result[Timed] {
   var events: List[Event] = []
+  let as_of_stamp = claims.stamp(as_of)?
+  var ok_repos: Set[Str] = set.empty()
+  var current_by_subject: Map[Str, List[ClaimItem]] = {}
   for state in states {
     continue when state.error != null
+    ok_repos = ok_repos.add(state.repository)
     for item in state.claims {
+      let key = subject_key(item.claim.target)
+      current_by_subject = current_by_subject.set(key, [@current_by_subject.get(key) ?? [], item])
+    }
+  }
+
+  for entry in current_by_subject {
+    let {key, value: items, ..} = entry
+    for item in items {
       let claim = item.claim
-      let repository = claim.target.repository
-      let ref = f"#{claim.target.number}"
-      let noun = claim_kind(claim)
-      let url = claim_url(claim)
-      if let acquired = at_window(claim.acquired_at, since, as_of)? {
-        let taken = item.prior != null and item.prior.claimant != claim.claimant and item.prior.state == .Held
+      let target = claim.target
+      let repository = target.repository
+      let ref = f"#{target.number}"
+      let noun = claim_noun(target)
+      let url = claim_url(target)
+      let created = item.created_at ?? claim.acquired_at
+      let taken = claim_taken_before(claim, item.id, created, known.get(key) ?? [], items)?
+      if let acquired = at_window(created, since, as_of)? {
         let phrase = if taken {
-          f"{claim.claimant} took over {noun} #{claim.target.number}"
+          f"{claim.claimant} took over {noun} #{target.number}"
         } else {
-          f"{claim.claimant} acquired {noun} #{claim.target.number}"
+          f"{claim.claimant} acquired {noun} #{target.number}"
         }
         events = [
           @events,
@@ -756,36 +849,94 @@ proc claim_events(states: List[StateRead], since: Int, as_of: Int) -> Result[Tim
             } else {
               "claim_acquired"
             },
-            claim.acquired_at,
+            created,
             acquired,
             ref,
-            claim_title(claim, phrase),
+            claim_phrase(claim.summary, phrase),
             url,
           ),
         ]
       }
 
-      if claim.state == .Released {
-        if let released = at_window(claim.renewed_at, since, as_of)? {
-          let phrase = f"{claim.claimant} released {noun} #{claim.target.number}"
-          events = [
-            @events,
-            event(repository, "claim_released", claim.renewed_at, released, ref, claim_title(claim, phrase), url),
-          ]
-        }
-      } else {
+      if claim.state != .Released {
         if let expires = at_window(claim.expires_at, since, as_of)? {
-          let phrase = f"{claim.claimant}'s claim on {noun} #{claim.target.number} expired"
+          let phrase = f"{claim.claimant}'s claim on {noun} #{target.number} expired"
           events = [
             @events,
-            event(repository, "claim_expired", claim.expires_at, expires, ref, claim_title(claim, phrase), url),
+            event(repository, "claim_expired", claim.expires_at, expires, ref, claim_phrase(claim.summary, phrase), url),
           ]
         }
       }
     }
   }
 
+  for entry in known {
+    let subject = parse_subject_key(entry.key)?
+    continue unless subject.repository in ok_repos
+    let current = current_by_subject.get(entry.key) ?? []
+    let repository = subject.repository
+    let ref = f"#{subject.number}"
+    let noun = claim_noun(subject)
+    let url = claim_url(subject)
+    for mark in entry.value {
+      var present = false
+      for item in current {
+        if item.id == mark.comment {
+          present = true
+        }
+      }
+
+      continue when present
+      let parsed = try { parse_stamp(mark.expires_at)? }
+      var expired_stamp = null
+      if let Ok(expires_at) = parsed {
+        if expires_at + claims.takeover_grace > as_of {
+          expired_stamp = mark.expires_at
+        }
+      }
+
+      if expired_stamp != null {
+        if let released = at_window(as_of_stamp, since, as_of)? {
+          let phrase = f"{mark.claimant} released {noun} #{subject.number}"
+          events = [
+            @events,
+            event(repository, "claim_released", as_of_stamp, released, ref, claim_phrase(mark.summary, phrase), url),
+          ]
+        }
+      } else if let expires = at_window(mark.expires_at, since, as_of)? {
+        let phrase = f"{mark.claimant}'s claim on {noun} #{subject.number} expired"
+        events = [
+          @events,
+          event(repository, "claim_expired", mark.expires_at, expires, ref, claim_phrase(mark.summary, phrase), url),
+        ]
+      }
+    }
+  }
+
   Ok(Timed(events:, errors: {}))
+}
+
+## The claim comment baseline a read records for the next read.
+export proc claim_baseline(states: List[StateRead]) -> Result[Map[Str, List[ClaimMark]], Error] {
+  var marks: Map[Str, List[ClaimMark]] = {}
+  for state in states {
+    continue when state.error != null
+    for item in state.claims {
+      continue when item.claim.state == .Released
+
+      let key = subject_key(item.claim.target)
+      let mark = ClaimMark(
+        comment: item.id,
+        claimant: item.claim.claimant,
+        expires_at: item.claim.expires_at,
+        created_at: item.created_at ?? item.claim.acquired_at,
+        summary: item.claim.summary,
+      )
+      marks = marks.set(key, [@marks.get(key) ?? [], mark])
+    }
+  }
+
+  Ok(marks)
 }
 
 pure order_key(item: Event) -> EventOrder {
@@ -873,6 +1024,7 @@ export proc report(
   since: Int,
   as_of: Int,
   known_heads: Map[Str, Str],
+  known_claims: Map[Str, List[ClaimMark]],
 ) [net, time, error] -> Result[Report, Error] {
   let as_of_stamp = claims.stamp(as_of)?
   let since_stamp = claims.stamp(since)?
@@ -931,11 +1083,13 @@ export proc report(
     errors = add_error(errors, item.key, item.value)
   }
 
-  let claimed = claim_events(states_ok, since, as_of)?
+  let claimed = claim_events(states_ok, known_claims, since, as_of)?
   events = events + claimed.events
   for item in claimed.errors {
     errors = add_error(errors, item.key, item.value)
   }
+
+  let claims_baseline = claim_baseline(states_ok)?
 
   let sorted = events |> sort-by(order_key) |> collect()
   var counts: Map[Str, Int] = {}
@@ -954,6 +1108,7 @@ export proc report(
       errors:,
       changes: rows,
       heads:,
+      claims: claims_baseline,
     ),
   )
 }

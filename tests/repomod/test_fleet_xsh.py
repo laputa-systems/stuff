@@ -928,7 +928,7 @@ def test_changes_has_no_python_engine(monkeypatch: pytest.MonkeyPatch, capsys: p
 
 
 @pytest.mark.parametrize("test_id", [
-    "xsh/fleet/changes_test.xsh::claim_refs_are_prefix_relative_from_github",
+    "xsh/fleet/changes_test.xsh::claim_comments_drive_the_feed",
     "xsh/fleet/changes_test.xsh::ack_refuses_a_read_started_after_the_cursor",
 ])
 def test_fleet_changes_regressions(xsh: str, test_id: str) -> None:
