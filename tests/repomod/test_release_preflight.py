@@ -71,9 +71,6 @@ def test_real_gh_rejects_invalid_ci_and_ignores_only_optional_runs(tmp_path: Pat
             self.end_headers()
             self.wfile.write(payload)
 
-        def log_message(self, _message: str, *args: object) -> None:
-            pass
-
     with http.server.HTTPServer(("127.0.0.1", 0), Handler) as server:
         transport = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         transport.load_cert_chain(cert, key)
