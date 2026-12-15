@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 218
+Next: 219
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -392,6 +392,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The GitHub issue list lags behind a create: right after the laputa backfill applied LAP-98 as #58, an immediate dry run planned to create LAP-98 again, and a second run 20 s later saw it. A rerun started straight after an apply (for example after a secondary rate-limit stop) can therefore open a duplicate mirror. The apply lock is per host, so two hosts can race the same way. `resolve` matches mirror markers outside the backlog's Prefix. The fake GitHub attaches labels with the requested case instead of the existing label's case, and no test covers a lowercase-labelled out-of-Prefix issue. Repositories without a local checkout (about 30 of 158 in the 2026-12-15 run) are reported as failed rather than skipped.
 - **Recommendation:** Before each create, re-query the marker with the issue search API, or keep a per-run record of created IDs and refuse to create one twice within a lag window. Limit `resolve` to the backlog Prefix. Make the fake return the existing label's case, and add the out-of-Prefix lowercase test. Report a missing checkout as skipped with its reason.
 - **Fix with:** durable-state
+- **Effort:** S
+
+### STUF-218 · P3 · Use Rustix for Stats owner-only config and token reads
+
+- **Area:** Fleet libc audit / Stats
+- **Where:** joshuarli/stats agent/src/config.rs::owner_file, its tests, agent/Cargo.toml and lock
+- **Problem:** The agent directory's shared owner-only config and token reader uses raw libc flags, errno and effective UID even though Rustix has typed equivalents.
+- **Recommendation:** Use typed Rustix for the open and effective UID, with the existing owned descriptor as the single source of metadata. Preserve nonblocking FIFO refusal, no-follow behavior, permissions and owner checks, byte bounds, error text and the existing Linux fixtures. Require native Linux config tests; do not change deployment.
+- **Fix with:** none
 - **Effort:** S
 
 ### STUF-204 · P4 · shadowdriver's verified_descendant_kill_terminates_matching_process may race spawn and exec
