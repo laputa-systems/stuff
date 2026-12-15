@@ -1,0 +1,61 @@
+name: Qualify original tool archive cache
+on:
+  push:
+    branches: [qualification/gha1-stuff-archive-cache-20261215]
+permissions:
+  contents: read
+jobs:
+  cold:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: laputa-systems/buildlib
+          ref: 6e809fdd5f3540ed7725a82f4de93e9562280937
+          path: .work/buildlib-source
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: cold
+        with:
+          path: ${{ runner.temp }}/gha1-archives
+          key: gha1-x64-${{ github.run_id }}-${{ github.run_attempt }}-${{ hashFiles('.github/tools.lock.json') }}
+      - name: Download and validate the original locked archives
+        env:
+          CACHE_HIT: ${{ steps.cold.outputs.cache-hit }}
+        run: |
+          test "$CACHE_HIT" != true
+          bash .github/qualification/gha1-archives.sh seed
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/gha1-archives
+          key: gha1-x64-${{ github.run_id }}-${{ github.run_attempt }}-${{ hashFiles('.github/tools.lock.json') }}
+  warm:
+    needs: cold
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: laputa-systems/buildlib
+          ref: 6e809fdd5f3540ed7725a82f4de93e9562280937
+          path: .work/buildlib-source
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: warm
+        with:
+          path: ${{ runner.temp }}/gha1-archives
+          key: gha1-x64-${{ github.run_id }}-${{ github.run_attempt }}-${{ hashFiles('.github/tools.lock.json') }}
+          fail-on-cache-miss: true
+      - name: Exercise exact restored archives in a network-disabled musl container
+        env:
+          CACHE_HIT: ${{ steps.warm.outputs.cache-hit }}
+        run: |
+          test "$CACHE_HIT" = true
+          bash .github/qualification/gha1-archives.sh warm
