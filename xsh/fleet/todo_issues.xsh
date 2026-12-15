@@ -1,5 +1,6 @@
 ##! Mirror the published TODO.md snapshot to GitHub issues.
 
+use cache
 use checkout
 use claims
 use github
@@ -22,7 +23,7 @@ error SyncError = Interrupted
 
 type Ticket = {id: Str, title: Str, body: Str}
 
-type Backlog = {revision: Str, tickets: List[Ticket]}
+type Backlog = {prefix: Str, tickets: List[Ticket]}
 
 type Issue = {number: Int, title: Str, body: Str, closed: Bool, ambiguous: Bool}
 
@@ -77,7 +78,7 @@ pure text_at(row: intent.Object, key: Str) -> Result[Str] {
   intent.field(row, key).require()
 }
 
-pure render_ticket(repository: Str, revision: Str, id: Str, row: intent.Object) -> Result[Ticket] {
+pure render_ticket(repository: Str, branch: Str, id: Str, row: intent.Object) -> Result[Ticket] {
   fail f"todo show returned a different ID for {id}" unless text_at(row, "id")? == id
   let title = f"{id} · {text_at(row, "priority")?} · {text_at(row, "title")?}"
   var fields = [
@@ -91,7 +92,7 @@ pure render_ticket(repository: Str, revision: Str, id: Str, row: intent.Object) 
   }
 
   let anchor = rx"[!-,./:;<=>?@\[\\\]\^`{|}~·‘’“”–—…]".replace(title.lower(), with: "").replace(" ", with: "-")
-  let source = f"https://github.com/{repository}/blob/{revision}/TODO.md#{anchor}"
+  let source = f"https://github.com/{repository}/blob/{branch}/TODO.md#{anchor}"
   let rendered = marker.replace(fields.join("\n"), with: r"""&lt;!-- fleet-todo: ${1} -->""")
   let body = rendered + f"\n\n[TODO.md]({source})\n\n"
     + "Edit TODO.md, not this issue; fleet todo sync overwrites it.\n\n"
@@ -105,25 +106,19 @@ proc read_todo(args: List[Str]) -> Result[intent.Object] {
   Ok(codec.decode("json", result.stdout)?.require()?)
 }
 
-proc backlog(catalog: intent.Object, repository: Str, branch: Str) -> Result[Backlog] {
-  let directory = checkout.validated(checkout.location(catalog, repository)?, repository)?
-  let reference = f"refs/remotes/origin/{branch}"
-  let head = checkout.git(directory, ["rev-parse", "--verify", "--end-of-options", reference + "^{commit}"])?
-  fail f"cannot read {reference}: {head.stderr.trim()}" unless head.ok
-  let revision = head.stdout.trim()
-  let source = checkout.git(directory, ["show", f"{revision}:TODO.md"])?
-  fail f"cannot read TODO.md at {revision}: {source.stderr.trim()}" unless source.ok
-
+proc backlog(repository: Str, branch: Str, source: Str) -> Result[Backlog] {
   let scratch = fs.tempdir()?
-  scratch.write(p"TODO.md", source.stdout)
+  scratch.write(p"TODO.md", source)
   let copy = scratch.host_path()?
-  let tickets = cd (copy) {
+  cd (copy) {
     let listed = read_todo(["list", "--json"])?
+    let prefix = text_at(listed, "prefix")?
+    fail "todo list returned an invalid Prefix" unless rx"^[A-Z]{3,4}$".matches(prefix)
     let rows = intent.field(listed, "tickets").require(List[intent.Object])?
     let ids = [text_at(row, "id")? for row in rows]
-    [render_ticket(repository, revision, id, read_todo(["show", "--json", id])?)? for id in ids]
-  }?
-  Ok(Backlog(revision, tickets))
+    let tickets = [render_ticket(repository, branch, id, read_todo(["show", "--json", id])?)? for id in ids]
+    Backlog(prefix, tickets)
+  }
 }
 
 pure blocked(reply: github.Reply) -> Bool {
@@ -154,7 +149,7 @@ proc mirrored(connection: github.Client, repository: Str, login: Str) -> Result[
   for row in rows {
     continue when "pull_request" in row or ! claims.trusted_row(row, login)
     let labels = intent.field(row, "labels").require(List[intent.Object])?
-    continue unless "todo" in [intent.field(label, "name").require(Str) ?? "" for label in labels]
+    continue unless "todo" in [(intent.field(label, "name").require(Str) ?? "").lower() for label in labels]
     let body = intent.field(row, "body").require(Str) ?? ""
     let ids = intent.sorted([marker.captures(hit.text)[1] for hit in marker.find(body)])
     continue when ids.is_empty()
@@ -207,12 +202,17 @@ export proc resolve(connection: github.Client, repository: Str, id: Str) -> Resu
   }
 
   fail f"{repository}#{id} has no mirrored issue; run fleet todo sync --repo {repository} --apply" when issues.is_empty()
+  fail f"{repository}#{id} is mirrored by closed issue #{issues[0].number}" when issues[0].closed
   Ok(claims.Target(repository, issues[0].number))
 }
 
 pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
   var errors = []
   for entry in issues {
+    if ! entry.key.starts_with(source.prefix + "-") {
+      errors = [@errors, f"{entry.key}: fleet-todo marker is outside backlog Prefix {source.prefix}"]
+    }
+
     if let problem = conflict(entry.key, entry.value) {
       errors = [@errors, problem]
     }
@@ -223,7 +223,7 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
     let existing = issues.get(ticket.id) ?? []
     let content: intent.Object = {title: ticket.title, body: ticket.body}
     if existing.is_empty() {
-      actions = [@actions, Action(.Create, ticket.id, null, content.set("labels", ["todo"]))]
+      actions = [@actions, Action(.Create, ticket.id, null, content)]
       continue
     }
 
@@ -253,7 +253,7 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
 
   let ids = [ticket.id for ticket in source.tickets]
   for entry in issues {
-    continue when entry.key in ids or conflict(entry.key, entry.value) != null
+    continue when entry.key in ids or ! entry.key.starts_with(source.prefix + "-") or conflict(entry.key, entry.value) != null
     let issue = entry.value[0]
     if ! issue.closed {
       actions = [@actions, Action(.Close, entry.key, issue.number, {state: "closed", state_reason: "completed"})]
@@ -263,22 +263,33 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
   Plan(actions:, errors:)
 }
 
-proc ensure_label(connection: github.Client, route: Str) -> Result[Bool] {
-  let label = github.send_serial(connection, "GET", route + "/todo")?
-  return Ok(false) when label.problem == null
-  if label.status != 404 {
-    let _ = checked(label)?
+proc todo_label(connection: github.Client, route: Str) -> Result[Str?] {
+  let rows = list_rows(connection, route + "?per_page=100")?
+  for row in rows {
+    let name = text_at(row, "name")?
+    return Ok(name) when name.lower() == "todo"
+  }
+
+  Ok(null)
+}
+
+type Label = {name: Str, created: Bool}
+
+proc ensure_label(connection: github.Client, route: Str) -> Result[Label] {
+  if let existing = todo_label(connection, route)? {
+    return Ok(Label(existing, false))
   }
 
   let payload: intent.Object = {name: "todo", color: "ededed"}
   let made = github.send_serial(connection, "POST", route, payload)?
   if made.status == 422 {
-    let _ = checked(github.send_serial(connection, "GET", route + "/todo")?)?
-    return Ok(false)
+    if let existing = todo_label(connection, route)? {
+      return Ok(Label(existing, false))
+    }
   }
 
   let _ = checked(made)?
-  Ok(true)
+  Ok(Label("todo", true))
 }
 
 proc record_removal(connection: github.Client, route: Str, revision: Str, login: Str) -> Result[Bool] {
@@ -293,9 +304,10 @@ proc record_removal(connection: github.Client, route: Str, revision: Str, login:
   Ok(true)
 }
 
-proc change(connection: github.Client, route: Str, action: Action) -> Result[Int] {
+proc change(connection: github.Client, route: Str, action: Action, label: Str) -> Result[Int] {
   if action.verb == .Create {
-    let made = checked(github.send_serial(connection, "POST", route, action.payload)?)?.require(intent.Object)?
+    let payload = action.payload.set("labels", [label])
+    let made = checked(github.send_serial(connection, "POST", route, payload)?)?.require(intent.Object)?
     return Ok(intent.field(made, "number").require()?)
   }
 
@@ -322,13 +334,15 @@ proc apply_plan(
 ) -> RepoRun {
   var result = report
   let issues = f"repos/{report.repository}/issues"
+  var label = "todo"
   if ! report.create.is_empty() {
     let ready = ensure_label(connection, f"repos/{report.repository}/labels")
-    guard let created = ready else { |problem|
+    guard let ensured = ready else { |problem|
       result.failed = [@result.failed, problem.message]
       return RepoRun(result, halted(problem))
     }
-    if created {
+    label = ensured.name
+    if ensured.created {
       result.applied = [@result.applied, Applied(action: "create todo label", id: null, issue: null)]
     }
   }
@@ -347,7 +361,7 @@ proc apply_plan(
       }
     }
 
-    let changed = change(connection, issues, action)
+    let changed = change(connection, issues, action, label)
     guard let number = changed else { |problem|
       result.failed = [@result.failed, f"{action.id}: {problem.message}"]
       return RepoRun(result, halted(problem))
@@ -366,7 +380,13 @@ proc repository_report(
   apply: Bool,
 ) -> Result[RepoRun] {
   var report = empty_report(repository)
-  let repo = checked(github.send_serial(connection, "GET", f"repos/{repository}")?)?.require(intent.Object)?
+  let reply = github.send_serial(connection, "GET", f"repos/{repository}")?
+  if reply.status == 404 {
+    report.skipped = github.inaccessible
+    return Ok(RepoRun(report, false))
+  }
+
+  let repo = checked(reply)?.require(intent.Object)?
   if intent.field(repo, "archived").require(Bool) {
     report.skipped = "archived"
     return Ok(RepoRun(report, false))
@@ -377,20 +397,61 @@ proc repository_report(
     return Ok(RepoRun(report, false))
   }
 
-  let source = backlog(catalog, repository, text_at(repo, "default_branch")?)?
+  let branch = text_at(repo, "default_branch")?
+  let directory = checkout.validated(checkout.location(catalog, repository)?, repository)?
+  let reference = f"refs/remotes/origin/{branch}"
+  let head = checkout.git(directory, ["rev-parse", "--verify", "--end-of-options", reference + "^{commit}"])?
+  fail f"cannot read {reference}: {head.stderr.trim()}" unless head.ok
+  let revision = head.stdout.trim()
+  report.revision = revision
+  let branch_path = branch.replace("%", with: "%25").replace("#", with: "%23")
+  let remote = checked(github.send_serial(connection, "GET", f"repos/{repository}/git/ref/heads/{branch_path}")?)?
+  let target = intent.object_at(remote.require()?, "object")?
+  let remote_sha = text_at(target, "sha")?
+  if revision != remote_sha {
+    report.failed = [f"origin/{branch} at {revision} does not match GitHub branch head {remote_sha}"]
+    return Ok(RepoRun(report, false))
+  }
+
+  let entry = checkout.git(directory, ["ls-tree", "--name-only", "-z", revision, "--", "TODO.md"])?
+  fail f"cannot inspect TODO.md at {revision}: {entry.stderr.trim()}" unless entry.ok
+  if entry.stdout == "" {
+    report.skipped = "no TODO.md"
+    return Ok(RepoRun(report, false))
+  }
+
+  let contents = checkout.git(directory, ["show", f"{revision}:TODO.md"])?
+  fail f"cannot read TODO.md at {revision}: {contents.stderr.trim()}" unless contents.ok
+  let source = backlog(repository, branch_path, contents.stdout)?
   let found = plan(source, mirrored(connection, repository, login)?)
-  report.revision = source.revision
   report.create = [action.id for action in found.actions if action.verb == .Create]
   report.update = [action.id for action in found.actions if action.verb == .Update]
   report.reopen = [action.id for action in found.actions if action.verb == .Reopen]
   report.close = [action.id for action in found.actions if action.verb == .Close]
   report.unchanged = [action.id for action in found.actions if action.verb == .Unchanged]
   report.failed = found.errors
-  Ok(if apply { apply_plan(connection, report, found.actions, source.revision, login) } else { RepoRun(report, false) })
+  Ok(if apply { apply_plan(connection, report, found.actions, revision, login) } else { RepoRun(report, false) })
 }
 
 ## Run the requested plans serially. An unreadable backlog is never used to infer removals.
 export proc sync(
+  connection: github.Client,
+  catalog: intent.Object,
+  repositories: List[Str],
+  archived: List[Str],
+  apply: Bool,
+) -> Result[RunReport, Error] {
+  return sync_repositories(connection, catalog, repositories, archived, false) unless apply
+  let location = cache.file("fleet-todo-sync.lock")
+  location.parent().mkdir()
+  guard let lock = fs.lock(location, nonblocking: true) else { |problem|
+    fail f"cannot take fleet todo sync apply lock at {location}: {problem.message}"
+  }
+  defer { fs.unlock(lock) }
+  sync_repositories(connection, catalog, repositories, archived, true)
+}
+
+proc sync_repositories(
   connection: github.Client,
   catalog: intent.Object,
   repositories: List[Str],

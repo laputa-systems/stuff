@@ -172,6 +172,7 @@ proc cli_run(entry: Path, port: Str, root: Path, xsh_bin: Path, args: List[Str])
     GITHUB_API_URL: f"http://127.0.0.1:{port}",
     GH_TOKEN: "test-token",
     XDG_STATE_HOME: f"{root}/state",
+    XDG_CACHE_HOME: f"{root}/cache",
     CLAUDE_CODE_SESSION_ID: "session-the-subagents-share",
   }
   env (overlay) {
@@ -953,14 +954,19 @@ proc fixture_git(directory: Path, argv: List[Str]) -> Result[Str] {
   Ok(result.stdout.trim())
 }
 
-proc publish_todo(root: Path, source: Str) -> Result[Str] {
+proc publish_head(fake: github.Client, directory: Path) -> Result[Str] {
+  let revision = fixture_git(directory, ["rev-parse", "HEAD"])?
+  let _ = fixture_git(directory, ["update-ref", "refs/remotes/origin/main", revision])?
+  control(fake, {legacy: [{repository: "acme/tool", ref: "refs/heads/main", sha: revision, message: ""}]})
+  Ok(revision)
+}
+
+proc publish_todo(fake: github.Client, root: Path, source: Str) -> Result[Str] {
   let directory = fp"{root}/tool"
   fp"{directory}/TODO.md".write_atomic(source)
   let _ = fixture_git(directory, ["add", "TODO.md"])?
   let _ = fixture_git(directory, ["commit", "--allow-empty", "-m", "TODO fixture"])?
-  let revision = fixture_git(directory, ["rev-parse", "HEAD"])?
-  let _ = fixture_git(directory, ["update-ref", "refs/remotes/origin/main", revision])?
-  Ok(revision)
+  publish_head(fake, directory)
 }
 
 proc todo_checkout(root: Path) -> Result[intent.Object] {
@@ -987,8 +993,20 @@ proc issue_document(fake: github.Client, number: Int) -> Result[intent.Object] {
   Ok(answer.value.require()?)
 }
 
+proc mirror_run(
+  fake: github.Client,
+  catalog: intent.Object,
+  repositories: List[Str],
+  apply: Bool,
+) -> Result[todo_issues.RunReport] {
+  let root = intent.field(intent.object_at(catalog, "workspace")?, "root").require(Str)?
+  env ({XDG_CACHE_HOME: f"{root}/cache"}) {
+    todo_issues.sync(fake, catalog, repositories, [], apply)?
+  }
+}
+
 proc mirror(fake: github.Client, catalog: intent.Object, apply: Bool) -> Result[todo_issues.Report] {
-  Ok(todo_issues.sync(fake, catalog, ["acme/tool"], [], apply)?.repositories[0])
+  Ok(mirror_run(fake, catalog, ["acme/tool"], apply)?.repositories[0])
 }
 
 test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |ctx|
@@ -1006,7 +1024,8 @@ test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |c
   catalog_path.write_atomic(
     f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\"]\n",
   )
-  let revision = publish_todo(root, todo_text)?
+  let rewind_to = publish_todo(fake, root, empty_todo)?
+  let revision = publish_todo(fake, root, todo_text)?
   fp"{root}/tool/TODO.md".write_atomic("uncommitted invalid backlog")
 
   let dry = cli_run(
@@ -1047,14 +1066,26 @@ test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |c
     "- **Fix with:** test-audit",
     "- **Design:** [Spec](https://example.com/spec)",
     "- **Blocked by:** owner: approve proof",
-    f"https://github.com/acme/tool/blob/{revision}/TODO.md#abc-1--p2--fix-it",
+    "https://github.com/acme/tool/blob/main/TODO.md#abc-1--p2--fix-it",
     "Edit TODO.md, not this issue; fleet todo sync overwrites it.",
     "<!-- fleet-todo: ABC-1 -->",
   ] {
     assert line in body, body
   }
 
+  let directory = fp"{root}/tool"
+  let _ = fixture_git(directory, ["update-ref", "refs/remotes/origin/main", rewind_to])?
+  let rewound = mirror(fake, catalog, true)?
+  assert rewound.failed == [f"origin/main at {rewind_to} does not match GitHub branch head {revision}"]
+  assert rewound.close.is_empty() and rewound.applied.is_empty()
+  assert intent.field(issue_document(fake, 1)?, "state") is "open"
+  assert mirror_writes(fake)?.len() == 2
+
+  let _ = fixture_git(directory, ["commit", "--allow-empty", "-m", "Unrelated commit"])?
+  let advanced = publish_head(fake, directory)?
   let already = mirror(fake, catalog, true)?
+  assert already.revision == advanced and advanced != revision
+  assert already.update.is_empty()
   assert already.unchanged == ["ABC-1"] and already.applied.is_empty()
   assert mirror_writes(fake)?.len() == 2
 
@@ -1067,16 +1098,16 @@ test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |c
   let renewed = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "renew", "acme/tool#ABC-1", @claimant])?
   assert renewed.code == 0, renewed.stderr
   let claim_before = stored(fake, 1)?
-  let _ = publish_todo(root, todo_text.replace("Fix `it`!", with: "Fix the proof"))?
+  let _ = publish_todo(fake, root, todo_text.replace("Fix `it`!", with: "Fix the proof"))?
   let updated = mirror(fake, catalog, true)?
   assert updated.update == ["ABC-1"] and updated.applied.len() == 1
   assert intent.field(issue_document(fake, 1)?, "title") is "ABC-1 · P2 · Fix the proof"
   assert seen(fake)?.marks.get("acme/tool#1")? == ["todo", "claimed"]
   assert stored(fake, 1)? == claim_before
 
-  let absent = publish_todo(root, empty_todo)?
+  let absent = publish_todo(fake, root, empty_todo)?
   control(fake, {statuses: {"PATCH /repos/acme/tool/issues/1": [403]}})
-  let stopped = todo_issues.sync(fake, catalog, ["acme/tool", "acme/other"], [], true)?
+  let stopped = mirror_run(fake, catalog, ["acme/tool", "acme/other"], true)?
   assert stopped.stopped and stopped.repositories[1].skipped != null
   assert stopped.repositories[0].applied == [todo_issues.Applied(action: "record removal", id: "ABC-1", issue: 1)]
   assert intent.field(issue_document(fake, 1)?, "state") is "open"
@@ -1088,8 +1119,12 @@ test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |c
   let notes = [note_body(note) for note in seen(fake)?.notes if absent in note_body(note)]
   assert notes.len() == 1 and "Ticket removed from TODO.md" in notes[0]
   assert mirror(fake, catalog, true)?.applied.is_empty()
+  let writes = mirror_writes(fake)?
+  let refused = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", "acme/tool#ABC-1", @claimant])?
+  assert refused.code == 1 and "acme/tool#ABC-1 is mirrored by closed issue #1" in refused.stderr
+  assert mirror_writes(fake)? == writes
 
-  let _ = publish_todo(root, todo_text)?
+  let _ = publish_todo(fake, root, todo_text)?
   let came_back = mirror(fake, catalog, true)?
   assert came_back.reopen == ["ABC-1"] and intent.field(issue_document(fake, 1)?, "state") is "open"
   let release = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "release", "acme/tool#ABC-1", @claimant])?
@@ -1117,7 +1152,7 @@ test todo_sync_refuses_duplicate_markers_across_pages_and_ignores_untrusted_issu
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let fake = client_for(await_port(port_file)?)
   let catalog = todo_checkout(root)?
-  let _ = publish_todo(root, todo_text)?
+  let _ = publish_todo(fake, root, todo_text)?
   control(
     fake,
     {
@@ -1171,7 +1206,7 @@ test todo_sync_refuses_duplicate_markers_across_pages_and_ignores_untrusted_issu
     catalog,
     ["acme/hidden", "acme/old", "acme/catalog-old"],
     ["acme/catalog-old"],
-    true,
+    false,
   )?
   assert [report.skipped ?? "" for report in skipped.repositories] == ["issues disabled", "archived", "archived"]
   assert mirror_writes(fake)?.is_empty()
@@ -1186,7 +1221,7 @@ test todo_sync_fails_closed_on_invalid_backlog_and_retries_rate_limited_writes {
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let fake = client_for(await_port(port_file)?)
   let catalog = todo_checkout(root)?
-  let _ = publish_todo(root, todo_text.replace("- **Fix with:** test-audit\n", with: ""))?
+  let _ = publish_todo(fake, root, todo_text.replace("- **Fix with:** test-audit\n", with: ""))?
   control(fake, {issues: {"acme/tool#9": mirror_seed(9, "ABC-2", "MEMBER")}})
   let invalid = mirror(fake, catalog, true)?
   assert invalid.failed.len() == 1 and "missing fields or invalid effort" in invalid.failed[0]
@@ -1195,12 +1230,12 @@ test todo_sync_fails_closed_on_invalid_backlog_and_retries_rate_limited_writes {
 
   let _ = fixture_git(fp"{root}/tool", ["rm", "TODO.md"])?
   let _ = fixture_git(fp"{root}/tool", ["commit", "-m", "remove backlog"])?
-  let _ = fixture_git(fp"{root}/tool", ["update-ref", "refs/remotes/origin/main", "HEAD"])?
+  let _ = publish_head(fake, fp"{root}/tool")?
   let missing = mirror(fake, catalog, true)?
-  assert missing.failed.len() == 1 and "cannot read TODO.md" in missing.failed[0]
+  assert missing.failed.is_empty() and missing.skipped == "no TODO.md"
   assert missing.close.is_empty() and mirror_writes(fake)?.is_empty()
 
-  let _ = publish_todo(root, todo_text)?
+  let _ = publish_todo(fake, root, todo_text)?
   control(fake, {statuses: {"POST /repos/acme/tool/issues": [429]}})
   let before = time.now()
   let applied = mirror(fake, catalog, true)?
@@ -1214,4 +1249,105 @@ test todo_sync_fails_closed_on_invalid_backlog_and_retries_rate_limited_writes {
     "PATCH /repos/acme/tool/issues/9",
   ]
   assert time.now() - before >= 4000
+}
+
+test todo_sync_reuses_mixed_case_labels_and_preserves_foreign_prefix_issues { |ctx|
+  guard can_serve() else { return test.skip("needs Linux sockets for the fake GitHub") }
+  guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
+  let root = test.temp_dir(ctx, name: "todo-label-prefix")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+  let catalog = todo_checkout(root)?
+  let _ = publish_todo(fake, root, todo_text)?
+  let label: intent.Object = {name: "ToDo", color: "ededed"}
+  assert github.send(fake, "POST", "repos/acme/tool/labels", label)?.problem == null
+  let foreign = mirror_seed(20, "ABCD-1", "OWNER").set("labels", ["ToDo"])
+  control(fake, {issues: {"acme/tool#20": foreign}})
+  let applied = mirror(fake, catalog, true)?
+  assert applied.failed == ["ABCD-1: fleet-todo marker is outside backlog Prefix ABC"]
+  assert applied.create == ["ABC-1"] and applied.close.is_empty()
+  assert intent.field(issue_document(fake, 20)?, "state") is "open"
+  assert seen(fake)?.marks.get("acme/tool#21")? == ["ToDo"]
+  assert mirror_writes(fake)? == ["POST /repos/acme/tool/labels", "POST /repos/acme/tool/issues"]
+  assert todo_issues.resolve(fake, "acme/tool", "ABC-1")? == issue(21)
+  let repeated = mirror(fake, catalog, true)?
+  assert repeated.unchanged == ["ABC-1"] and repeated.applied.is_empty()
+}
+
+test todo_sync_all_skips_absent_backlogs_and_repositories_but_fails_on_missing_checkouts { |ctx|
+  guard can_serve() else { return test.skip("needs Linux sockets for the fake GitHub") }
+  let root = test.temp_dir(ctx, name: "todo-all")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let _ = todo_checkout(root)?
+  let _ = fixture_git(fp"{root}/tool", ["commit", "--allow-empty", "-m", "No backlog"])?
+  let _ = publish_head(fake, fp"{root}/tool")?
+  control(
+    fake,
+    {
+      statuses: {"GET /repos/acme/gone": [404, 404]},
+      changes: {repos: [{full_name: "acme/old", archived: true}]},
+    },
+  )
+  let catalog = fp"{root}/catalog.toml"
+  let contents = f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\n"
+    + "tool = [\"tool\"]\nold = [\"tool\"]\ngone = [\"tool\"]\n"
+  catalog.write_atomic(contents)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let args = ["todo", "sync", "--all", "--catalog", f"{catalog}", "--json"]
+  let skipped = cli_run(entry, port, root, ctx.xsh_bin, args)?
+  assert skipped.code == 0, skipped.stdout + skipped.stderr
+  let report = codec.decode("json", skipped.stdout)?.require(intent.Object)?
+  let rows = intent.field(report, "repositories").require(List[todo_issues.Report])?
+  let expected: Map[Str, Str?] = {
+    "acme/tool": "no TODO.md",
+    "acme/old": "archived",
+    "acme/gone": github.inaccessible,
+  }
+  assert {row.repository: row.skipped for row in rows} == expected
+
+  catalog.write_atomic(contents + "missing = [\"tool\"]\n")
+  let failed = cli_run(entry, port, root, ctx.xsh_bin, args)?
+  assert failed.code == 1 and "checkout is not a directory" in failed.stdout
+  assert mirror_writes(fake)?.is_empty()
+}
+
+test todo_sync_apply_rejects_concurrent_runs_and_releases_the_lock { |ctx|
+  guard can_serve() else { return test.skip("needs Linux sockets for the fake GitHub") }
+  guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
+  let root = test.temp_dir(ctx, name: "todo-lock")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let _ = todo_checkout(root)?
+  let _ = publish_todo(fake, root, todo_text)?
+  let catalog = fp"{root}/catalog.toml"
+  catalog.write_atomic(
+    f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\"]\n",
+  )
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let args = ["todo", "sync", "--repo", "acme/tool", "--catalog", f"{catalog}"]
+  let location = fp"{root}/cache/repomod/fleet-todo-sync.lock"
+  location.parent().mkdir()
+  let lock = fs.lock(location)?
+  let refused = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--apply"])?
+  assert refused.code == 1 and "cannot take fleet todo sync apply lock" in refused.stderr
+  assert seen(fake)?.log.is_empty()
+  let dry = cli_run(entry, port, root, ctx.xsh_bin, args)?
+  assert dry.code == 0 and "create 1  ABC-1" in dry.stdout
+  assert mirror_writes(fake)?.is_empty()
+  fs.unlock(lock)
+
+  let first = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--apply"])?
+  assert first.code == 0 and "applied create ABC-1 #1" in first.stdout
+  let second = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--apply"])?
+  assert second.code == 0 and "unchanged 1  ABC-1" in second.stdout
+  assert mirror_writes(fake)? == ["POST /repos/acme/tool/labels", "POST /repos/acme/tool/issues"]
 }

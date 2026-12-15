@@ -525,18 +525,21 @@ xsh xsh/fleet/cli.xsh todo sync --all --json
 ```
 
 Repeat `--repo OWNER/NAME` to select several repositories, or use `--all` for the catalog.
-Fleet reads the canonical checkout's local `origin/<default branch>` ref. Update the ref if it
-is behind. The owned `todo` CLI must be on `PATH`. A missing, unreadable or invalid backlog
-fails that repository before any writes. Archived repositories and repositories with issues
-disabled are skipped.
+Fleet reads the canonical checkout's local `origin/<default branch>` ref and verifies that it
+matches GitHub's branch head before planning any changes. The owned `todo` CLI must be on
+`PATH`. Missing checkouts and unreadable or invalid backlogs fail the repository. Repositories
+without a `TODO.md`, archived repositories, repositories with issues disabled and repositories
+that return HTTP 404 from GitHub are skipped.
 
-After reviewing the plan, add `--apply` to write it. Fleet identifies each mirror by its
-`todo` label, ticket marker and trusted issue author. When there are multiple mirrors for the
-same ticket, Fleet reports their issue numbers and leaves them alone. Removing a ticket closes
-its issue as completed and records the backlog revision in a comment. Restoring the ticket
-reopens the issue. Edit ticket content in `TODO.md`. The issue body is regenerated on sync.
-Existing claim comments and labels stay on the issue. Use `--json` to read per-repository
-plans and the writes confirmed by GitHub.
+After reviewing the plan, add `--apply` to write it. Applies that share the repomod cache use
+the same lock. An apply exits if another holds the lock. Fleet identifies each mirror by its
+case-insensitive `todo` label, ticket marker and trusted issue author. Fleet reports duplicate
+mirrors and markers outside the backlog's `Prefix` and leaves those issues alone. Removing a
+ticket closes its issue as completed and records the backlog revision in a comment. Restoring
+the ticket reopens the issue. Claiming by ticket ID requires an open mirror. Edit ticket
+content in `TODO.md`. The issue body links to the ticket on the default branch. Existing claim
+comments and labels stay on the issue. Use `--json` to read per-repository plans and the writes
+confirmed by GitHub.
 
 ### Claim protocol
 

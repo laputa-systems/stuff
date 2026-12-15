@@ -125,6 +125,14 @@ pure matching(world: World, repository: Str, parts: List[Str], query: Str) -> Re
 
 pure git_route(world: World, repository: Str, parts: List[Str], query: Str) -> Result[Served] {
   let kind = parts[0]
+  if kind == "ref" and parts.len() > 1 {
+    let ref = parts[1..].join("/")
+    guard let sha = world.refs.get(f"{repository} {ref}") else {
+      return Ok(refuse(world, 404, "Not Found"))
+    }
+    return Ok(answer(world, 200, {ref: f"refs/{ref}", object: {sha}}))
+  }
+
   if kind == "commits" and parts.len() > 1 {
     return Ok(refuse(world, 404, "Not Found")) when parts[1] not in world.commits
     let found = world.commits.get(parts[1])?
@@ -243,7 +251,8 @@ pure mirror_issues(world: World, repository: Str, query: Str, request: Request) 
   let rows = [
     issue_card(world, entry.key, entry.value)
     for entry in world.issues
-    if entry.key.starts_with(repository + "#") and query_value(query, "labels") in (world.marks.get(entry.key) ?? [])
+    if entry.key.starts_with(repository + "#")
+      and query_value(query, "labels").lower() in [name.lower() for name in world.marks.get(entry.key) ?? []]
   ]
   let size = if world.page > 0 { world.page } else { 100 }
   let page = query_value(query, "page").parse_uint() ?? 1
@@ -831,6 +840,12 @@ pure route(world: World, request: Request) -> Result[Served] {
       return Ok(refuse(next, 422, "Validation Failed")) when key in next.labels
       next.labels = [@next.labels, key]
       return Ok(answer(next, 201, {name}))
+    }
+
+    if rest.is_empty() {
+      let prefix = repository + " "
+      let labels = [{name: key[prefix.count_chars()..]} for key in next.labels if key.starts_with(prefix)]
+      return Ok(answer(next, 200, labels))
     }
 
     return Ok(refuse(next, 404, "Not Found")) when f"{repository} {rest[0]}" not in next.labels
