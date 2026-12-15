@@ -481,13 +481,20 @@ imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
   POSIX launcher. The TypeScript tool and its test are deleted. Skill IDs are
   now restricted to `^[a-z0-9][a-z0-9-]*$` and sorted by code point, because
   XSH has no locale collation (XSH-495, P4).
-- Order 3, agentctl's `scripts/ops` and `release-check`, is in progress on
-  agentctl branch `port/ops-xsh`. It adds a pinned XSH runtime to agentctl's
-  Alpine and macOS packaging.
+- Order 3, agentctl's `scripts/ops` and `release-check`, shipped in agentctl #9
+  with a pinned XSH runtime in its Alpine and macOS packaging. Its follow-ups
+  are #12 (the CLI test warms a cold runtime cache first) and #13 (service
+  identity reads `/proc/PID/cmdline` or `ps -p`, because macOS `ps -o args`
+  omits detached processes). `make test-ops` passes on Linux x86-64 and macOS
+  arm64.
+- Order 4, finances, is in progress on draft finances #1.
+- Order 5, niceforge, waits: niceforge's P2-macos-ghostty lane is actively
+  changing that repository, so its scripts port starts when that lane is not
+  writing `scripts/`.
 
 ### Next
 
-Finish order 3, then start order 4 (finances). Each slice follows the guide:
+Finish order 4, then add its lessons to the guide. Each slice follows the guide:
 keep the TypeScript script as the differential reference until the consumer is
 qualified, then delete it, and add what the port taught to the guide.
 
