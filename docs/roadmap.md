@@ -872,9 +872,10 @@ proof; defer native Darwin work. Keep large sparse/streaming extraction
 and OCI object-store upload helper migrations separate from the simple
 OS callsites; preserve their data and provider contracts.
 
-Next approved batch, in parallel: remove standalone `jq` from Stuff's
-release preflight without a new runtime/bootstrap dependency; replace
-checksum subprocesses in VPN's xtask and shadowdriver with streaming SHA-256
+[Stuff #370](https://github.com/laputa-systems/stuff/pull/370) removed standalone `jq` from release preflight using the existing `gh`.
+Exact Linux CI, real-`gh` fixture and closed-PATH preflight passed; the full
+musl CI experiment remains separate. Next, replace checksum subprocesses in
+VPN's xtask and shadowdriver with streaming SHA-256
 (no extraction changes); use Rustix in Kache's runtime-directory checks,
 preserving ownership, symlink and mode refusals. Exercise each real entry
 point without the retired helper. Keep `mdevd-rs` behind guest coldplug proof.
