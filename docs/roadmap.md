@@ -861,10 +861,10 @@ First pass (pinned source, not an exhaustive callgraph): Stuff
 `7c3465ce`, XSH `2619f816`, Laputa `0ea0c420`, ctrs `7af09051`.
 [Stuff #369](https://github.com/laputa-systems/stuff/pull/369) removes
 mynpm's remaining shell-based owner liveness probes and preserves staging
-unless the kernel confirms the owner is absent. The stacked check passed;
-it now targets main after #368, with fresh CI pending. The first independent production cohort is
-upstream Gluon's Meson CLI and Python finder `which` calls; preserve actual
-PATH/effective executable semantics and downstream output. A separate
+unless the kernel confirms the owner is absent. It merged after exact main-target
+CI and live/absent/invalid PID regression coverage. [Gluon #94](https://github.com/laputa-systems/gluon/pull/94)
+merged its native Meson CLI and Python finder after closed-PATH Linux and macOS
+checks; Linux also covered a non-UTF-8 PATH entry. A separate
 fixture family uses `mkfifo`/`chmod` in Oxish and Laputa Rust tests; preserve
 portable FIFO semantics, and keep SSH/archive compatibility oracles.
 XSH's macOS `ps` and ctrs's RSS/guest archive helpers need target-specific
