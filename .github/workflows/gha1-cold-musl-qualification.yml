@@ -1,14 +1,22 @@
-name: Native x86-64 musl qualification
+name: Native musl qualification
 
 on:
   workflow_dispatch:
+    inputs:
+      architecture:
+        description: Native Linux architecture
+        type: choice
+        default: amd64
+        options:
+          - amd64
+          - arm64
 
 permissions:
   contents: read
 
 jobs:
   qualify:
-    runs-on: ubuntu-26.04
+    runs-on: ${{ inputs.architecture == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,17 +31,29 @@ jobs:
           persist-credentials: false
       - name: Check the locked musl payload with a cold owned-tool store
         shell: bash -euo pipefail {0}
+        env:
+          NATIVE_ARCH: ${{ inputs.architecture }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           for file in deploy/musl-linux.Dockerfile deploy/musl-linux-image.sh deploy/uv-version deploy/mypypi-repair-versions deploy/provision-mypypi-repair.sh deploy/fetch-npm-tarball.py .github/tools.lock.json; do
             test "$(git hash-object "$file")" = "$(git rev-parse "HEAD:$file")"
             sha256sum "$file"
           done
-          test "$(uname -m)" = x86_64
-          image=$(sh -ec '. ./deploy/musl-linux-image.sh; musl_linux_image amd64 "$PWD"')
+          case "$NATIVE_ARCH" in
+            amd64) expected_machine=x86_64 ;;
+            arm64) expected_machine=aarch64 ;;
+            *) echo "unsupported native architecture: $NATIVE_ARCH" >&2; exit 2 ;;
+          esac
+          test "$(uname -m)" = "$expected_machine"
+          image=$(sh -ec '. ./deploy/musl-linux-image.sh; musl_linux_image "$1" "$PWD"' sh "$NATIVE_ARCH")
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image")" = "linux/$NATIVE_ARCH"
           docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' "$image"
-          ARCH=amd64 deploy/test-linux.sh sh -euc '
-            test "$(uname -m)" = x86_64
+          # Clean the private store only after test-linux has removed its container.
+          mkdir -p .work/linux
+          pilot_root=$(mktemp -d .work/linux/cold-qualification.XXXXXXXX)
+          trap 'rm -rf -- "$pilot_root"' EXIT
+          ARCH="$NATIVE_ARCH" deploy/test-linux.sh sh -euc '
+            test "$(uname -m)" = "$1"
             test -f /etc/alpine-release
             rustc -Vv
             cargo clippy --version
@@ -43,8 +63,7 @@ jobs:
             bwrap --unshare-user --ro-bind / / -- /bin/true
             export PYTHONPATH=/work/.work/buildlib-source/src
             umask 077
-            pilot_root=$(mktemp -d "$PWD/.work/linux/cold-qualification.XXXXXXXX")
-            trap '"'"'rm -rf -- "$pilot_root"'"'"' EXIT
+            pilot_root="$2"
             cache="$pilot_root/tools"
             mkdir "$cache"
             test -z "$(ls -A "$cache")"
@@ -61,4 +80,6 @@ jobs:
             cargo clippy --locked --all-targets -- -D warnings
             make test
             cargo test --locked -p myoci --test mirror
-          '
+          ' sh "$expected_machine" "/work/$pilot_root"
+          rm -rf -- "$pilot_root"
+          trap - EXIT
