@@ -71,7 +71,7 @@ def test_real_gh_rejects_invalid_ci_and_ignores_only_optional_runs(tmp_path: Pat
             self.end_headers()
             self.wfile.write(payload)
 
-        def log_message(self, format: str, *args: object) -> None:
+        def log_message(self, _message: str, *args: object) -> None:
             pass
 
     with http.server.HTTPServer(("127.0.0.1", 0), Handler) as server:
@@ -89,7 +89,10 @@ def test_real_gh_rejects_invalid_ci_and_ignores_only_optional_runs(tmp_path: Pat
             cases = [
                 ([SUCCESS, OPTIONAL, RELEASE], 0, "green"),
                 ([{**OPTIONAL, "status": "completed", "conclusion": "failure"}], 1, "no CI runs on this commit"),
-                ([{**SUCCESS, "conclusion": "failure"}, {**OPTIONAL, "conclusion": "success"}], 1, "red or incomplete CI"),
+                (
+                    [{**SUCCESS, "conclusion": "failure"}, {**OPTIONAL, "conclusion": "success"}],
+                    1, "red or incomplete CI",
+                ),
                 ([{**OPTIONAL, "name": "other"}], 1, "red or incomplete CI"),
                 ([{**SUCCESS, "conclusion": "skipped"}, {**SUCCESS, "conclusion": "neutral"}], 0, "green"),
                 ([{**SUCCESS, "status": "queued", "conclusion": None}], 1, "red or incomplete CI"),
