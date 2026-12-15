@@ -1,5 +1,5 @@
 # Disposable run for the native musl-job preflight. Do not merge this workflow.
-name: Stuff musl Rust preflight
+name: Stuff native musl local tool-cache witness
 on:
   push:
     branches: [review/gha1-stuff-musl-preflight]
@@ -20,7 +20,7 @@ jobs:
           ref: 251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
           path: .work/buildlib-source
           persist-credentials: false
-      - name: Run the existing Linux test commands inside the fleet musl image
+      - name: Verify cold, local offline restore, and tamper denial
         run: |
           test "$(git rev-parse HEAD)" = 0fa4fdd4db378b2d8c545b8ba5a2ee80e75c837a
           for file in deploy/musl-linux.Dockerfile deploy/musl-linux-image.sh deploy/uv-version deploy/mypypi-repair-versions deploy/provision-mypypi-repair.sh deploy/fetch-npm-tarball.py .github/tools.lock.json; do
@@ -30,28 +30,44 @@ jobs:
           test "$(uname -m)" = x86_64
           image=$(sh -ec '. ./deploy/musl-linux-image.sh; musl_linux_image amd64 "$PWD"')
           docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' "$image"
-          ARCH=amd64 deploy/test-linux.sh sh -euc '
+          image_id=$(docker image inspect --format '{{.Id}}' "$image")
+          export ARCH=amd64
+          tool_probe='
             test "$(uname -m)" = x86_64
             test -f /etc/alpine-release
-            rustc -Vv
-            cargo clippy --version
-            command -v bwrap
-            bwrap --version
-            apk info -v bubblewrap
-            bwrap --unshare-user --ro-bind / / -- /bin/true
             export PYTHONPATH=/work/.work/buildlib-source/src
             cache="$PWD/.work/linux/qualification-tools"
             receipt="$PWD/.work/linux/qualification-tools.json"
             selection=$(python3 scripts/owned-tools.py install cpython git kache --cache "$cache" --receipt "$receipt")
             eval "$selection"
             python3 scripts/owned-tools.py prove cpython git kache --cache "$cache" --buildlib-receipt "$receipt"
-            export RUSTC_WRAPPER=kache KACHE_CACHE_DIR="$PWD/.work/linux/qualification-kache"
-            if command -v jq; then echo "unexpected jq in canary PATH" >&2; exit 1; fi
-            uv --version
-            python3 --version
-            git --version
-            kache --version
-            cargo clippy --locked --all-targets -- -D warnings
-            make test
-            cargo test --locked -p myoci --test mirror
           '
+          cache=.work/linux/qualification-tools
+          receipt=.work/linux/qualification-tools.json
+          test ! -e "$cache"
+          deploy/test-linux.sh sh -euc "$tool_probe"
+          cp "$receipt" "$RUNNER_TEMP/stuff-cold-receipt.json"
+          sha256sum "$receipt"
+          tar -C .work/linux -cf "$RUNNER_TEMP/stuff-locked-tools.tar" qualification-tools
+          sha256sum "$RUNNER_TEMP/stuff-locked-tools.tar" > "$RUNNER_TEMP/stuff-tool-cache.sha256"
+          mv "$cache" "$RUNNER_TEMP/stuff-cold-original"
+          rm "$receipt"
+          test ! -e "$cache"
+          sha256sum -c "$RUNNER_TEMP/stuff-tool-cache.sha256"
+          tar -C .work/linux -xf "$RUNNER_TEMP/stuff-locked-tools.tar"
+          test "$(docker image inspect --format '{{.Id}}' "$image")" = "$image_id"
+          CONTAINER_LIMITS=--network=none deploy/test-linux.sh sh -euc "$tool_probe"
+          cmp "$receipt" "$RUNNER_TEMP/stuff-cold-receipt.json"
+          echo "Exact local restoration reproduced the cold tool receipt without networking."
+          kache=$(find "$cache" -type f -name kache -print)
+          test -n "$kache" && test -f "$kache"
+          printf tampered > "$kache"
+          rm "$receipt"
+          if CONTAINER_LIMITS=--network=none deploy/test-linux.sh sh -euc "$tool_probe" > "$RUNNER_TEMP/stuff-tampered.log" 2>&1; then
+            echo "tampered kache was accepted" >&2
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/stuff-tampered.log"
+          grep -i kache "$RUNNER_TEMP/stuff-tampered.log"
+          test ! -e "$receipt"
+          echo "Tampered cache was denied offline."
