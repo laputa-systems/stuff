@@ -872,6 +872,13 @@ proof; defer native Darwin work. Keep large sparse/streaming extraction
 and OCI object-store upload helper migrations separate from the simple
 OS callsites; preserve their data and provider contracts.
 
+Next approved batch, in parallel: remove standalone `jq` from Stuff's
+release preflight without a new runtime/bootstrap dependency; replace
+checksum subprocesses in VPN's xtask and shadowdriver with streaming SHA-256
+(no extraction changes); use Rustix in Kache's runtime-directory checks,
+preserving ownership, symlink and mode refusals. Exercise each real entry
+point without the retired helper. Keep `mdevd-rs` behind guest coldplug proof.
+
 1. **FND1, qualify the XSH library boundary.** Make the existing packages consumable through a
    versioned source/release contract. Resolve ctrs's borrowed-reader needs without buffering the
    entire input. Preserve codec workspace and output limits, stream finalization and error
