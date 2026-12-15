@@ -418,4 +418,5 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Where:** xsh/fleet/claims.xsh, trusted-claim expiry bound
 - **Problem:** The 24-hour lease cap counts from `renewed_at`, which the client writes. A machine whose clock runs far ahead can write a claim that stays live, and `gc` never collects it.
 - **Recommendation:** Cap the expiry against the comment's server-side `updated_at` instead.
+- **Fix with:** durable-state
 - **Effort:** S
