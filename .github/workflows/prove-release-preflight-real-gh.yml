@@ -1,0 +1,37 @@
+# Disposable exact preflight witness using the stock runner gh and OpenSSL.
+# Do not merge.
+name: Stuff release preflight with real gh
+on:
+  push:
+    branches: [review/prove-release-preflight-real-gh]
+permissions:
+  contents: read
+env:
+  UV_PYTHON_DOWNLOADS: never
+  UV_PYTHON_PREFERENCE: only-system
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d84ab6628b65e504509d6f12c05d4f51436f1a96
+          persist-credentials: false
+      - name: Read existing uv pin
+        run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
+      - uses: laputa-systems/buildlib/setup@251b059ba139c87f4e0b7c41ada8b852d32357c4
+        with:
+          tools: cpython
+          lock: .github/tools.lock.json
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Require actual real-gh loopback test pass
+        shell: bash -euo pipefail {0}
+        run: |
+          test "$(git rev-parse HEAD)" = 'd84ab6628b65e504509d6f12c05d4f51436f1a96'
+          gh --version
+          openssl version
+          uv run --group dev --quiet pytest -v tests/repomod/test_release_preflight.py | tee "$RUNNER_TEMP/preflight.txt"
+          grep -F 'test_real_gh_rejects_invalid_ci_and_ignores_only_optional_runs PASSED' "$RUNNER_TEMP/preflight.txt"
