@@ -812,6 +812,16 @@ archives, parsing and checksums. Fix shared gaps at their producer. Switching
 from a shell to a direct spawn, or wrapping the executable in a library,
 does not eliminate the dependency.
 
+For first-party Rust, prefer the existing fleet Rustix API to a direct
+`libc` call when it preserves the contract on every supported target. Use
+borrowed/owned descriptor types, typed flags, IDs, and errno instead of
+adding local unsafe wrappers. Use std where its behavior actually matches.
+Do not mechanically remove libc crate dependencies or force a Rustix
+backend switch: an unwrapped ABI, arbitrary raw descriptor, post-fork or
+async-signal-safe operation, custom ioctl, or platform-specific behavior
+may still require an explicit libc boundary. Record why it stays. A libc
+call in an independent test oracle is not product migration debt.
+
 For example, signal or probe a process group with Rustix rather than invoking
 `kill`. [Stuff's native musl canary](https://github.com/laputa-systems/stuff/actions/runs/49444077328)
 proved why this matters: BusyBox sent the signal but rejected the argument
