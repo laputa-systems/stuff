@@ -544,11 +544,10 @@ set. Fleet skips a ticket if its reported priority is invalid. A `P0` ticket req
 
 Fleet reports duplicate mirrors and markers outside the backlog's `Prefix` and leaves those
 issues alone. Removing a ticket closes its issue as completed and records the backlog
-revision in a comment. Restoring
-the ticket reopens the issue. Claiming by ticket ID requires an open mirror. Edit ticket
-content in `TODO.md`. The issue body links to the ticket on the default branch. Existing claim
-comments and labels stay on the issue. Use `--json` to read per-repository plans and the writes
-confirmed by GitHub.
+revision in a comment. Restoring the ticket reopens the issue. Claiming by ticket ID requires
+an open mirror. Edit ticket content in `TODO.md`. The issue body links to the ticket on the
+default branch. Existing claim comments and labels stay on the issue. Use `--json` to read
+per-repository plans and the writes confirmed by GitHub.
 
 ### Claim protocol
 
