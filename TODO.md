@@ -394,15 +394,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** durable-state
 - **Effort:** S
 
-### STUF-217 · P3 · Remove redundant checksum subprocesses from the XSH CI image preflight after bootstrap
-
-- **Area:** Fleet utility audit / XSH
-- **Where:** laputa-systems/xsh .github/workflows/ci.yml, dev/bootstrap/xsh-run, dev/ci_container.xsh and dev/images.lock; Stuff FND0
-- **Problem:** The Linux CI image recipe verification uses a separate host checksum command. Replacing it at the wrong layer would weaken the initial interpreter trust check or permit a pull before verifying the recipe.
-- **Recommendation:** Reuse the verified XSH runtime and native SHA-256 only after the interpreter has passed its existing independent bootstrap checks. Keep image pin/refusals and verify stale or modified recipe rejection before any image pull.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-204 · P4 · shadowdriver's verified_descendant_kill_terminates_matching_process may race spawn and exec
 
 - **Area:** shadowdriver / tests
