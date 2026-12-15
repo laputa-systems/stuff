@@ -20,7 +20,7 @@ export const settling_margin = 120
 
 const compare_file_limit = 300
 const claim_comment_fields = "comments(first: 100) { pageInfo { hasNextPage } "
-  + "nodes { databaseId body createdAt } }"
+  + "nodes { databaseId body createdAt authorAssociation author { login } } }"
 const state_fields = "defaultBranchRef { target { ... on Commit { oid } } } "
   + "releases(first: 10, orderBy: {field: CREATED_AT, direction: DESC}) { pageInfo { hasNextPage } "
   + "nodes { tagName name url publishedAt } } "
@@ -40,6 +40,8 @@ export type ClaimMark = {
   created_at: Str,
   summary: Str?,
 }
+
+type CursorV2 = {schema: Str, claimant: Str, scope: Scope, as_of: Str, heads: Map[Str, Str]}
 
 ## The last acknowledged read for one claimant.
 export type Cursor = {
@@ -80,7 +82,7 @@ export type Report = {
 export type ReleaseItem = {tag: Str, name: Str, url: Str, published_at: Str?}
 
 ## One claim comment found on a labeled issue or pull request.
-export type ClaimItem = {claim: claims.Claim, id: Int, created_at: Str?}
+export type ClaimItem = claims.Tip
 
 ## One repository's state read from GitHub, or the problem that prevented reading it.
 export type StateRead = {
@@ -179,13 +181,30 @@ export proc read_cursor(location: Path) [fs, time, error] -> Result[Cursor?, Err
     return Ok(null) when problem is NotFound
     fail f"cursor {location} is unreadable: {problem.message}"
   } else if let Ok(value) = result {
-    guard let found = value.require(Cursor) else {
-      fail f"cursor {location} has an unsupported format"
+    if let Ok(found) = value.require(Cursor) {
+      if found.schema == cursor_schema {
+        let _ = parse_stamp(found.as_of)?
+        return Ok(found)
+      }
     }
 
-    fail f"cursor {location} has an unsupported format" unless found.schema == cursor_schema
-    let _ = parse_stamp(found.as_of)?
-    Ok(found)
+    if let Ok(previous) = value.require(CursorV2) {
+      if previous.schema == "stuff.fleet.changes-cursor.v2" {
+        let _ = parse_stamp(previous.as_of)?
+        return Ok(
+          Cursor(
+            schema: cursor_schema,
+            claimant: previous.claimant,
+            scope: previous.scope,
+            as_of: previous.as_of,
+            heads: previous.heads,
+            claims: {},
+          ),
+        )
+      }
+    }
+
+    fail f"cursor {location} has an unsupported format"
   } else {
     Ok(null)
   }
@@ -333,7 +352,7 @@ pure state_query(names: List[Str]) -> Result[Str] {
     ]
   }
 
-  Ok("query { " + clauses.join(" ") + " }")
+  Ok("query { viewer { login } " + clauses.join(" ") + " }")
 }
 
 ## The stable baseline key for a claim subject.
@@ -351,56 +370,60 @@ export pure parse_subject_key(key: Str) -> Result[claims.Subject, Error] {
   Ok(claims.Subject(repository: parts[1], kind:, number: parts[3] as Int))
 }
 
-type ClaimParse = {items: List[ClaimItem], seen: Map[Str, Bool], problem: Str?}
-
-proc claim_connection(
-  node: intent.Object,
-  key: Str,
-  repository: Str,
-  kind: claims.Kind,
-  seen: Map[Str, Bool],
-) -> Result[ClaimParse] {
-  let connection = pulls.child(node, key)
-  let nodes = intent.field(connection, "nodes").require(List[intent.Object]) ?? []
-  var items: List[ClaimItem] = []
-  var updated = seen
-  var problem = null
-  if intent.field(pulls.child(connection, "pageInfo"), "hasNextPage") is true {
-    problem = "claims are partial (first 100)"
+proc item_comments(
+  connection: github.Client,
+  subject: claims.Subject,
+  comments: intent.Object,
+  viewer: Str,
+) -> Result[List[claims.Tip]] {
+  if intent.field(pulls.child(comments, "pageInfo"), "hasNextPage") is true {
+    return claims.comments_for(connection, subject, viewer)
   }
 
-  for row in nodes {
-    let number = intent.field(row, "number").require(Int)?
-    let kind_word = if kind == .Pull { "pull" } else { "issue" }
-    let marker_key = f"{kind_word}/{number}"
-    continue when marker_key in updated
-    updated = updated.set(marker_key, true)
-    let comments = pulls.child(row, "comments")
-    if intent.field(pulls.child(comments, "pageInfo"), "hasNextPage") is true {
-      problem = f"claim comments are partial (first 100) on #{number}"
-    }
-
-    let comment_nodes = intent.field(comments, "nodes").require(List[intent.Object]) ?? []
-    let subject = claims.Subject(repository:, kind:, number:)
-    for comment in comment_nodes {
-      let body = pulls.text(comment, "body") ?? ""
-      let parsed = try { claims.read_claim(subject, body)? }
-      if let Ok(found) = parsed {
-        if let claim = found {
-          let id = intent.field(comment, "databaseId").require(Int)?
-          let created = pulls.text(comment, "createdAt")
-          items = [@items, ClaimItem(claim:, id:, created_at: created)]
-        }
-      } else if let Err(failure) = parsed {
-        fail failure.message
-      }
+  let nodes = intent.field(comments, "nodes").require(List[intent.Object]) ?? []
+  var items: List[claims.Tip] = []
+  for comment in nodes {
+    let association = pulls.text(comment, "authorAssociation") ?? ""
+    let login = pulls.text(pulls.child(comment, "author"), "login") ?? ""
+    continue unless claims.trusted(association, login, viewer)
+    let body = pulls.text(comment, "body") ?? ""
+    let parsed = claims.read_claim(subject, body)
+    guard let found = parsed else { return claims.comments_for(connection, subject, viewer) }
+    if let claim = found {
+      let number = intent.field(comment, "databaseId").require(Int)
+      guard let id = number else { return claims.comments_for(connection, subject, viewer) }
+      let created = pulls.text(comment, "createdAt")
+      items = [@items, claims.Tip(claim:, id:, created_at: created)]
     }
   }
 
-  Ok(ClaimParse(items:, seen: updated, problem:))
+  Ok(items)
 }
 
-proc parse_state(repository: Str, node: intent.Object) -> Result[StateRead] {
+proc claim_connection(
+  connection: github.Client,
+  items: intent.Object,
+  repository: Str,
+  kind: claims.Kind,
+  viewer: Str,
+) -> Result[List[ClaimItem]] {
+  fail "claims are partial (first 100)" when intent.field(pulls.child(items, "pageInfo"), "hasNextPage") is true
+  let nodes = intent.field(items, "nodes").require(List[intent.Object]) ?? []
+  var found: List[ClaimItem] = []
+  var seen: Set[Int] = set.empty()
+  for row in nodes {
+    let number = intent.field(row, "number").require(Int)?
+    continue when number in seen
+    seen = seen.add(number)
+    let subject = claims.Subject(repository:, kind:, number:)
+    let tips = item_comments(connection, subject, pulls.child(row, "comments"), viewer)?
+    found = found + tips
+  }
+
+  Ok(found)
+}
+
+proc parse_state(connection: github.Client, repository: Str, node: intent.Object, viewer: Str) -> Result[StateRead] {
   let branch = pulls.child(node, "defaultBranchRef")
   let head = pulls.text(pulls.child(branch, "target"), "oid") ?? ""
   fail "GitHub did not report a default branch head" when head == ""
@@ -419,13 +442,9 @@ proc parse_state(repository: Str, node: intent.Object) -> Result[StateRead] {
     ]
   }
 
-  let no_seen: Map[Str, Bool] = {}
-  let issues = claim_connection(node, "issues", repository, .Issue, no_seen)?
-  let pulls_seen = claim_connection(node, "pullRequests", repository, .Pull, issues.seen)?
-  let claims_list = issues.items + pulls_seen.items
-  let partial = if issues.problem != null { issues.problem } else { pulls_seen.problem }
-  fail partial when partial != null
-  Ok(StateRead(repository:, head:, releases:, releases_more:, claims: claims_list, error: null))
+  let issues = claim_connection(connection, pulls.child(node, "issues"), repository, .Issue, viewer)?
+  let pull_requests = claim_connection(connection, pulls.child(node, "pullRequests"), repository, .Pull, viewer)?
+  Ok(StateRead(repository:, head:, releases:, releases_more:, claims: issues + pull_requests, error: null))
 }
 
 pure earliest(left: Int?, right: Int?) -> Int? {
@@ -460,6 +479,7 @@ export proc repository_states(connection: github.Client, names: List[Str]) -> Re
     }
 
     let data = pulls.child(response, "data")
+    let viewer = pulls.text(pulls.child(data, "viewer"), "login") ?? ""
     let reported = intent.field(response, "errors").require(List[intent.Object]) ?? []
     let aliases = [f"r{index}" for index in range(batch.len())]
     var failure = answer.error
@@ -481,7 +501,7 @@ export proc repository_states(connection: github.Client, names: List[Str]) -> Re
       let node_value = intent.field(data, f"r{index}")
       let node = node_value.require(intent.Object)
       if let Ok(found) = node {
-        let parsed = parse_state(name, found)
+        let parsed = parse_state(connection, name, found, viewer)
         if let Ok(state) = parsed {
           reads = [@reads, state]
         } else if let Err(problem) = parsed {

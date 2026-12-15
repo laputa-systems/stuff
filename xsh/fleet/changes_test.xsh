@@ -794,15 +794,50 @@ test claim_comments_drive_the_feed { |ctx|
   let since = claims.stamp(now - 3600)?
   control(fake, {changes: base_changes([tool, lib])})
 
+  let cursor_path = state_file(root, ".json")
+  cursor_path.parent().mkdir()
+  let old_cursor = {
+    schema: "stuff.fleet.changes-cursor.v2",
+    claimant: alice,
+    scope: changes.scope([], [], []),
+    as_of: since,
+    heads: {"acme/tool": "oldhead", "acme/lib": "oldhead"},
+  }
+  cursor_path.write_atomic(codec.encode("json", old_cursor)?)
+  let loaded = changes.read_cursor(cursor_path)?.require(changes.Cursor)?
+  assert loaded.as_of == since and loaded.heads.get(tool)? == "oldhead" and loaded.claims.is_empty()
+
+  let malformed: intent.Object = {body: "<!-- stuff-fleet-claim v2 -->\nnot JSON"}
+  assert github.send(fake, "POST", "repos/acme/tool/issues/7/comments", malformed)?.status == 201
+  let ordinary: intent.Object = {body: "ordinary discussion"}
+  for _ in range(100) {
+    assert github.send(fake, "POST", "repos/acme/tool/issues/501/comments", ordinary)?.status == 201
+  }
+
   let lane = claims.Lane(branch: "feat/x", summary: "work on issue 7")
   let issue_acquired = claims.acquire(fake, claims.Target(tool, 7), alice, claims.default_lease, lane, acquired_at)?
   assert issue_acquired.result == .Acquired
   let pull_acquired = claims.acquire(fake, claims.Target(tool, 501), alice, claims.default_lease, lane, acquired_at)?
   assert pull_acquired.result == .Acquired
 
-  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--since", since, "--json"])?
+  let untrusted: intent.Object = {
+    body: claims.comment_body(issue_acquired.claim.require()?)?,
+    author_association: "NONE",
+    login: "stranger",
+  }
+  let marked: intent.Object = {labels: ["claimed"]}
+  assert github.send(fake, "POST", "repos/acme/tool/issues/8/comments", untrusted)?.status == 201
+  assert github.send(fake, "POST", "repos/acme/tool/issues/8/labels", marked)?.problem == null
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
   assert ran.code == 0, ran.stderr
   let body = parse(ran)?
+  assert intent.object_at(body, "errors")?.is_empty()
+  assert intent.field(body, "since") == since
+  let state = github.send(fake, "GET", "_fake/state")?.value.require(intent.Object)?
+  let log = intent.field(state, "log").require(List[Str])?
+  assert "GET /repos/acme/tool/issues/501/comments?per_page=100&page=2" in log
+  assert [line for line in log if line == "GET /repos/acme/tool/issues/7/comments?per_page=100"].len() == 4
+  assert "GET /repos/acme/tool/issues/8/comments?per_page=100" not in log
   let rows = rows_of(ran)?
   assert rows.len() == 2, codec.encode("json", rows)?
   let labels = [change_label(row) for row in rows] |> sort |> collect()

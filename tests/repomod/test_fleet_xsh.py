@@ -858,6 +858,28 @@ def test_prs_reports_unread_claims_and_retries_them(
     assert [pull_summary(row) for row in read["pulls"]] == EXPECTED_PULLS
 
 
+def test_prs_searches_for_claims_once_per_owner(
+    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = [f"repo-{index}" for index in range(36)]
+    catalog = tmp_path / "catalog.toml"
+    catalog.write_text(
+        'version = 4\n[workspace]\nroot = "/unused"\npersonal_owner = "acme"\n[repos.acme]\n'
+        + "".join(f'{name} = ["library"]\n' for name in names)
+    )
+    world = World(
+        pulls={f"acme/{name}": [Pull(1)] for name in names},
+        claims={"acme/repo-35": [claim(1)]},
+    )
+    with serve(world, monkeypatch):
+        report = run_prs(xsh, catalog)
+    assert report["errors"] == {}
+    assert len(report["pulls"]) == len(names)
+    assert [row["repository"] for row in report["pulls"] if row["claim"] is not None] == ["acme/repo-35"]
+    searches = [path for method, path, _ in world.requests if method == "GET" and "/search/issues?" in path]
+    assert searches == ["/search/issues?q=user:acme+label:claimed&per_page=100"]
+
+
 def test_prs_lists_pull_requests_beside_a_claim_it_cannot_date(
     xsh: str, pulls_catalog: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -866,7 +888,7 @@ def test_prs_lists_pull_requests_beside_a_claim_it_cannot_date(
         report = run_prs(xsh, pulls_catalog)
 
     assert [(row["claim"], row["needs"]) for row in report["pulls"]] == [(None, ["ready_to_merge"])]
-    assert report["errors"] == {"acme/tool": "claims unread: 'soon' is not an RFC 3339 UTC time"}
+    assert report["errors"] == {}
 
 
 def test_brief_survives_pull_requests_it_cannot_report(

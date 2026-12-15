@@ -57,7 +57,7 @@ def claim(number: int, *, kind: str = "pull", claimant: str = "claude:host:one",
     return {
         "schema": "stuff.fleet.claim.v2", "target": {"repository": "acme/tool", "kind": kind, "number": number},
         "state": state, "claimant": claimant, "branch": branch, "summary": None,
-        "acquired_at": ago(hours=30), "renewed_at": ago(hours=30), "expires_at": ago(hours=-hours),
+        "acquired_at": ago(hours=30), "renewed_at": ago(hours=6 - hours), "expires_at": ago(hours=-hours),
     }
 
 
@@ -115,38 +115,43 @@ class World:
 
     def search_claims(self, url: Any) -> tuple[int, object]:
         query = parse_qs(url.query).get("q", [""])[0]
-        repo_match = re.search(r"repo:([^\s]+)", query)
+        owner_match = re.search(r"user:([^\s]+)", query)
         label_match = re.search(r"label:([^\s]+)", query)
-        if label_match is None or label_match.group(1) != "claimed" or repo_match is None:
+        if label_match is None or label_match.group(1) != "claimed" or owner_match is None:
             return 200, {"total_count": 0, "incomplete_results": False, "items": []}
-        name = repo_match.group(1)
+        owner = owner_match.group(1)
         items: list[dict[str, Any]] = []
-        for item in self.claims.get(name, []):
-            if item.get("state") == "released":
+        for name, records in self.claims.items():
+            if not name.startswith(f"{owner}/"):
                 continue
-            target = item["target"]
-            number = target["number"]
-            pull = target["kind"] == "pull"
-            row: dict[str, Any] = {
-                "number": number,
-                "title": f"Claimed {number}",
-                "html_url": f"https://github.com/{name}/{'pull' if pull else 'issues'}/{number}",
-                "repository_url": f"http://127.0.0.1/repos/{name}",
-                "url": f"http://127.0.0.1/repos/{name}/issues/{number}",
-                "created_at": item["acquired_at"],
-                "updated_at": item["renewed_at"],
-            }
-            if pull:
-                row["pull_request"] = {
-                    "url": f"http://127.0.0.1/repos/{name}/pulls/{number}",
-                    "html_url": row["html_url"],
-                    "merged_at": None,
+            for item in records:
+                if item.get("state") == "released":
+                    continue
+                target = item["target"]
+                number = target["number"]
+                pull = target["kind"] == "pull"
+                row: dict[str, Any] = {
+                    "number": number,
+                    "title": f"Claimed {number}",
+                    "html_url": f"https://github.com/{name}/{'pull' if pull else 'issues'}/{number}",
+                    "repository_url": f"http://127.0.0.1/repos/{name}",
+                    "url": f"http://127.0.0.1/repos/{name}/issues/{number}",
+                    "created_at": item["acquired_at"],
+                    "updated_at": item["renewed_at"],
                 }
-            items.append(row)
+                if pull:
+                    row["pull_request"] = {
+                        "url": f"http://127.0.0.1/repos/{name}/pulls/{number}",
+                        "html_url": row["html_url"],
+                        "merged_at": None,
+                    }
+                items.append(row)
         return 200, {"total_count": len(items), "incomplete_results": False, "items": items}
 
     def rest(self, path: str) -> tuple[int, object]:
         url = urlsplit(path)
+        if url.path == "/user":
+            return 200, {"login": "fleet-bot"}
         if url.path == "/search/issues":
             if self.broken_claims:
                 return 500, {"message": "unavailable"}
@@ -158,7 +163,10 @@ class World:
         match rest:
             case ["issues", number, "comments"]:
                 rows = [
-                    {"id": index + 1, "body": claim_body(item), "created_at": item["acquired_at"]}
+                    {
+                        "id": index + 1, "body": claim_body(item), "created_at": item["acquired_at"],
+                        "author_association": "MEMBER", "user": {"login": "fleet-bot"},
+                    }
                     for index, item in enumerate(self.claims.get(name, []))
                     if str(item["target"]["number"]) == number
                 ]

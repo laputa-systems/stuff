@@ -494,8 +494,7 @@ for a program; for a single target it carries `result`, `target`, `live`, `claim
 | 1 | Local or API failure. | Retry; until a `renew` succeeds, your claim is only as good as its last expiry. |
 | 2 | Invalid arguments, including a write without `--as`. | |
 | 3 | Another claimant holds it; the output names the holder and expiry. | Stop work on it. |
-| 4 | You lost a race; the output names the winner. | Run `show`. |
-| 5 | `renew` or `release` found no claim comment of yours: it was collected, or taken and released. | Stop work on it. |
+| 5 | `renew` or `release` found you no longer hold the claim. | Stop work on it. Use `acquire` to try to take it again. |
 
 **Claimant.** `--as <harness>:<host>:<session>` names you, and `acquire`, `renew` and `release`
 require it. Nothing is inferred from the environment: subagents and child processes inherit their
@@ -537,107 +536,93 @@ released record. The issue or pull request carries the target, so the record doe
 the repository, kind or number. A comment id is server-assigned and monotonic, and it is the
 claim's identity.
 
-**Live.** A claim is live, so only its claimant may change it, while `state` is `held` and
-`expires_at` is less than 5 minutes in the past.
+**Live.** Trust a comment only when GitHub reports its author as `OWNER`, `MEMBER` or
+`COLLABORATOR`, or its author matches the authenticated login. Ignore malformed records.
+Cap the stored expiry at 24 hours after `renewed_at`. A held claim stays live until five
+minutes after that effective expiry.
 
-**Acquire and races.** List the claim comments on the item. If another claimant has a live claim,
-refuse with held (exit 3). Otherwise, unless you are renewing your own live claim, `POST` a new
-claim comment and list the comments again. The winner is the live claim comment with the
-**lowest comment id**. A loser deletes its own comment and reports held (exit 3). The winner
-adds the `claimed` label and deletes expired or released claim comments older than its own.
-Listing an own live claim and re-running `acquire` edits that comment as a renewal.
+**Acquire and races.** List the trusted claim comments on the item. If the lowest-id live
+comment belongs to another claimant, exit 3. If it is yours, renew it. Otherwise post a new
+claim comment. Retry the read with short pauses until your own comment appears, then wait
+briefly and read again. The lowest live comment id in that confirming read wins. If a lower
+id wins, delete your own post and report held. If you cannot confirm your post, delete it and
+report an error. Retry the deletion if it fails, and report the comment id if it still fails.
+The winner adds `claimed` and deletes trusted, expired or released claim comments older than
+its own.
 
-**Renew.** `PATCH` your own comment with the same body format, updating `renewed_at` and
-`expires_at` (and `branch` or `summary` when given). Comment edits are silent: no new comment
-and no label change. `renew` reports `not_holder` (exit 5) when your comment is gone or another
-live claim has a lower id. An expired comment can still be renewed while no other live claim
-exists.
+**Renew.** Patch your winning live comment, updating `renewed_at` and `expires_at` and any
+supplied branch or summary. Renewal makes no new comment and only writes the label if it is
+missing. A missing comment, a lower-id live winner or a claim past expiry plus grace yields
+`not_holder` (exit 5). Use `acquire` after that deadline.
 
-**Release.** Delete your comment, then remove the `claimed` label when no live claim remains on
-the item. Releasing again reports `not_holder` (exit 5).
+**Release.** Delete your comment, then re-list the comments. Remove `claimed` if no trusted
+live claim remains. Releasing again reports `not_holder` (exit 5).
 
-**Listing and garbage collection.** `list` searches each catalog repository with
-`q=repo:OWNER/REPO+label:claimed` (issues and pull requests) and reads the claim comments on each
-result. `gc` deletes claim comments expired for more than 24 hours, reports newer expired claims as
-`expired`, and removes the `claimed` label where nothing is live. A claim comment whose label was
-removed before it became collectable is no longer found by `list`; the next `acquire` on that
-target still sees and cleans it.
+**Listing and garbage collection.** `list`, `gc` and `fleet prs` discover labeled issues and
+pull requests with one paginated search per owner, `q=user:OWNER+label:claimed`. They filter
+the results to the selected catalog repositories and retry rate-limited pages. `gc` collects
+claim comments at least 24 hours past expiry and reports newer expired claims as `expired`.
+It checks the comments again before removing `claimed` from an item with no live claim.
+A comment whose label is removed before it becomes collectable can still be cleaned up by the
+next acquisition on that item.
 
-**Migration.** `fleet claim migrate [--dry-run]` lists legacy `refs/heads/claims/*` branches
-with the read-only REST route `git/matching-refs`. For each live held legacy claim it writes the
-v2 claim comment (converting any existing `<!-- stuff-fleet-claim v1 -->` mirror comment in place)
-and adds the `claimed` label. It then deletes every legacy ref with GraphQL `updateRefs` naming
-the ref's sha as `beforeOid`, so a ref that moved since it was read is left alone. `--dry-run`
-prints the plan and writes nothing.
+**Migration.** `fleet claim migrate [--dry-run]` reads legacy `refs/heads/claims/*` branches
+through REST `git/matching-refs`. For a live legacy claim, it keeps an existing live v2 record
+for the same claimant, converts a trusted v1 mirror in place, or posts and confirms a new
+comment using the acquisition race check. It adds `claimed` before deleting the ref.
+A different live v2 holder is a conflict and leaves the ref in place. GraphQL `updateRefs`
+names the ref's sha as `beforeOid` so a ref that moved after the read is left alone.
+`--dry-run` prints the plan without writes.
 
-**Remaining race model.** Comment ids are monotonic, so once both racers list after posting, the
-lowest live id is a deterministic winner and the higher-id comment deletes itself. GitHub REST
-reads are not a transactional snapshot: a list taken before the other POST is visible can let
-both racers momentarily believe they won; the next list converges on the lowest id. Comment
-edits and deletes are last-writer-wins with no compare-and-swap. In particular, `gc` deletes a
-comment it saw as expired more than 24 hours ago, and a concurrent `renew` of that same comment
-can be overwritten by the delete; do not keep working on a claim that expired more than 24 hours
-ago. The label is a listing and filtering hint, never the authority: a failed label write is
-reported as `mirror_error` while the claim comment still holds the item.
+**Remaining race model.** GitHub assigns monotonic ids, so readers with the same visible live
+comments choose the same winner. Delayed visibility can outlast the confirming read and let
+two racers believe they won. Comment edits, comment deletions and label writes are separate
+operations. In particular, an acquisition can add the label between a cleanup's final read
+and its label removal. A later renewal can restore the label. A failed label write is reported
+as `mirror_error` and a missing label can hide a claim from listings while the comment still
+holds the item.
 
-To take a free or dead claim by hand, set the first lines and run this in a POSIX shell or zsh
-with `gh` and `jq`. It prints `claimed` only when you hold the lowest live comment id, and stops
-with status 3 if another claimant holds it. It uses only `gh api` REST for comments and labels.
+**Using REST by hand.** Set `repo=OWNER/REPO` and `number` to the issue or pull request number.
+Fetch your login with `gh api user --jq .login` and read all comment pages.
 
 ```sh
-(
-set -eu
-repo=OWNER/REPO number=12
-me=codex:myhost:0199aa3e5c2b4d10
-marker='<!-- stuff-fleet-claim v2 -->'
-now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-now_epoch=$(date +%s)
-later=$((now_epoch + 6 * 3600))
-expires=$(date -u -d "@$later" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$later" +%Y-%m-%dT%H:%M:%SZ)
-record=$(printf '{"schema":"stuff.fleet.claim.v2","claimant":"%s","state":"held","branch":null,"summary":null,"acquired_at":"%s","renewed_at":"%s","expires_at":"%s"}' \
-  "$me" "$now" "$now" "$expires")
-body=$(printf '%s\n**Claimed** by `%s` until `%s`.\n\n```json\n%s\n```\n' "$marker" "$me" "$expires" "$record")
-live_ids() {
-  gh api --paginate "repos/$repo/issues/$number/comments?per_page=100" --jq '
-    .[] | select(.body | startswith("<!-- stuff-fleet-claim v2 -->"))
-    | (.body | split("```json\n")[1] | split("\n```")[0] | fromjson) as $c
-    | select($c.schema == "stuff.fleet.claim.v2" and $c.state == "held"
-      and (($c.expires_at | fromdateiso8601) + 300) > '"$now_epoch"')
-    | "\(.id)\t\($c.claimant)"
-  '
-}
-live=$(live_ids)
-other=$(printf '%s\n' "$live" | awk -F '\t' -v me="$me" '$2 != "" && $2 != me { print; exit }')
-if [ -n "$other" ]; then
-  echo "stop: the claim is live, held by $(printf '%s' "$other" | cut -f2)" >&2
-  exit 3
-fi
-own=$(printf '%s\n' "$live" | awk -F '\t' -v me="$me" '$2 == me { print $1; exit }')
-if [ -n "$own" ]; then
-  gh api -X PATCH "repos/$repo/issues/comments/$own" -f "body=$body" >/dev/null
-  echo "renewed $repo#$number as $me until $expires"
-  exit 0
-fi
-mine=$(gh api -X POST "repos/$repo/issues/$number/comments" -f "body=$body" --jq .id)
-lowest=$(live_ids | sort -n | head -n1 | cut -f1)
-if [ "$lowest" != "$mine" ]; then
-  gh api -X DELETE "repos/$repo/issues/comments/$mine" >/dev/null
-  echo "held: another claim comment has a lower id" >&2
-  exit 3
-fi
-gh api "repos/$repo/labels/claimed" >/dev/null 2>&1 ||
-  gh api -X POST "repos/$repo/labels" -f name=claimed -f color=d93f0b -f description="Held by a fleet claim" >/dev/null 2>&1 || true
-gh api -X POST "repos/$repo/issues/$number/labels" -f 'labels[]=claimed' >/dev/null
-gh api --paginate "repos/$repo/issues/$number/comments?per_page=100" --jq '
-  .[] | select(.id < '"$mine"' and (.body | startswith("<!-- stuff-fleet-claim v2 -->")))
-  | (.body | split("```json\n")[1] | split("\n```")[0] | fromjson) as $c
-  | select($c.state != "held" or (($c.expires_at | fromdateiso8601) + 300) <= '"$now_epoch"')
-  | .id
-' | while read -r id; do
-  [ -z "$id" ] || gh api -X DELETE "repos/$repo/issues/comments/$id" >/dev/null
-done
-echo "claimed $repo#$number as $me until $expires"
-)
+gh api --paginate "repos/$repo/issues/$number/comments?per_page=100"
+```
+
+Apply the author, JSON and live checks above. Use the smallest live `id` to decide whether to
+stop, renew or post. Put the complete marker, headline and JSON block in `claim.md`. For a
+new claim, save the returned id and re-list with the retry and confirmation procedure above.
+If you lose or cannot confirm the post, delete the returned id, retrying if needed.
+
+```sh
+gh api -X POST "repos/$repo/issues/$number/comments" -F body=@claim.md --jq .id
+gh api -X DELETE "repos/$repo/issues/comments/$id"
+```
+
+For renewal, set `id` to your winning live comment. Preserve `acquired_at` and update the
+lease fields in `claim.md`.
+
+```sh
+gh api -X PATCH "repos/$repo/issues/comments/$id" -F body=@claim.md
+gh api --paginate "repos/$repo/issues/$number/labels?per_page=100"
+```
+
+After winning a new claim or finding a missing label during renewal, check whether the
+repository defines `claimed`. If the repository label returns 404, create it. Then add it to
+the issue or pull request. After a new acquisition, delete older trusted claim comments that
+are past expiry plus grace or record a release, using the comment deletion route above.
+
+```sh
+gh api "repos/$repo/labels/claimed"
+gh api -X POST "repos/$repo/labels" -f name=claimed -f color=d93f0b -f description='Held by a fleet claim'
+gh api -X POST "repos/$repo/issues/$number/labels" -f 'labels[]=claimed'
+```
+
+To release, delete your comment by id. Re-list and apply the same trust and lease checks
+before removing the issue label.
+
+```sh
+gh api -X DELETE "repos/$repo/issues/$number/labels/claimed"
 ```
 
 ## Open pull requests
@@ -715,7 +700,8 @@ does no GitHub read and writes the cursor atomically only when the pending recor
 cursor's `as_of`. Otherwise it refuses with exit 4 and changes nothing. The cursor at
 `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json` holds
 `{schema, claimant, scope, as_of, heads: {repo: sha}, claims: {subject: [ClaimMark]}}` with
-cursor schema `stuff.fleet.changes-cursor.v3`. Nothing is acknowledged unseen: a read that starts
+cursor schema `stuff.fleet.changes-cursor.v3`. A v2 cursor retains its window, filter and
+heads and starts with an empty claims baseline. A read that starts
 after the cursor cannot be acknowledged over the unread interval.
 
 `--since RFC3339` overrides the window for a read only (any RFC 3339 offset is accepted) and is
@@ -731,8 +717,7 @@ uses `updated:>=since` and every classification timestamp is filtered into that 
 
 A stale or unusable cursor is recovered by deleting `<claimant>.json` and
 `<claimant>.pending.json`; the next read starts a fresh 24-hour window, records the current
-heads as its baseline and makes no compare calls. This also recovers a cursor written with an
-older schema, which the current reader rejects as unsupported. To keep an acknowledged
+heads as its baseline and makes no compare calls. Use this for formats older than v2. To keep an acknowledged
 interval when the stored cursor's scope differs, pass `--since` no later than the old cursor's
 `as_of` instead of deleting it.
 
@@ -741,9 +726,9 @@ releases, and issues and pull requests labeled `claimed` with their first 100 cl
 one search per owner (paginated by 100 up to GitHub's 1000-result cap; `total_count > items` or
 `incomplete_results` is an owner error), one batched GraphQL ready-timeline query per 20 pull
 request search matches, and one REST compare call only for repositories whose default-branch head
-differs from the cursor's stored head. A measured pass over 98 repositories took 13 API calls and about 7.5 seconds. There are no
-per-commit, per-release or per-claim calls; baselining a repository with no stored head makes no
-compare call. A compare covering 300 or more files is an error for that repository and produces
+differs from the cursor's stored head. A measured pass over 98 repositories took 13 API calls and about 7.5 seconds. The common path batches claim comments. An item with more than 100 comments or a malformed
+claim marker is read through paginated REST. Baselining a repository with no stored head makes
+no compare call. A compare covering 300 or more files is an error for that repository and produces
 no partial event; commit totals come from `total_commits`, so a long range whose returned commit
 list is capped is still reported with its full count and timestamped at the read's `as_of`
 rather than the last returned commit. A non-`ahead` compare is reported as
@@ -762,9 +747,9 @@ that is missing from the new read, or whose item no longer carries the `claimed`
 reported as `claim_released` at the read's `as_of`, because GitHub records no deletion time. A
 claim acquired and released between two reads leaves no trace and is not observable. A label
 removed without releasing looks the same as a release; a takeover whose expired predecessor is
-neither in the baseline nor still present is reported as an acquisition. The state query stops at
-the first 100 labeled items and the first 100 comments per item; hitting either bound is a
-repository error rather than a silent truncation.
+neither in the baseline nor still present is reported as an acquisition. The state query reports a repository error if there are more than 100 labeled issues or more
+than 100 labeled pull requests. Comment reads apply the same trust and expiry rules as
+`fleet claim`.
 
 Text output is grouped by repository, newest first, with a one-line count header. Errors are
 listed per repository in `errors` (stderr in text output); as with `fleet prs`, exit 0 on a

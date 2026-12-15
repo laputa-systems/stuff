@@ -926,7 +926,6 @@ pure sentence(outcome: claims.Outcome) -> Str {
     claims.TakenOver => f"took over {target}: {holder}"
     claims.Yours => f"{target} is yours: {holder}"
     claims.Busy => f"{target} is held by {holder}"
-    claims.LostRace => f"lost the race for {target}: {holder}"
     claims.NotHolder => f"you do not hold {target}; acquire it first"
     claims.GaveUp => f"{target} is released"
     claims.Free => f"{target} is not claimed"
@@ -1045,7 +1044,7 @@ proc run_gc(file: Path, named: List[Str], machine: Bool) {
   let attempt = try {
     let connection = token_client()?
     let listing = claims.list(connection, claim_repositories(file, named)?)?
-    let sweep = claims.gc(connection, listing.tips, clock())?
+    let sweep = claims.gc(connection, listing, clock())?
     var errors = listing.errors
     for failure in sweep.errors {
       errors = errors.set(failure.key, failure.value)

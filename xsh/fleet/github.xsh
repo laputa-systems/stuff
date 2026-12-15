@@ -319,7 +319,7 @@ export proc fetch_pages(
   connection: Client,
   routes: List[Str],
   items_key: Str? = null,
-) [net, error] -> Result[List[Reply], Error] {
+) [net, time, error] -> Result[List[Reply], Error] {
   return Ok([]) when routes.is_empty()
   let request_headers = headers(connection)?
   let requests = [
@@ -335,12 +335,22 @@ export proc fetch_pages(
   ]
   let firsts = net.request_many({requests, concurrency: 8})?
   var replies: List[Reply] = []
-  for first in firsts {
+  for index, first in firsts {
+    var request = requests[index]
     var reply = first
     var rows: List[Any] = []
     var document: intent.Object = {}
     var row: Reply = Reply(status: 0, value: null, problem: "GitHub listed more pages than this reads")
     for _ in range(page_limit) {
+      for attempt in range(attempts - 1) {
+        guard let limited = reply else { break }
+        break unless limited.status in [403, 429]
+        let delay = retry_delay(limited.status, limited.headers, attempt)
+        guard let pause = delay else { break }
+        time.sleep(time.millis(pause))
+        reply = net.request(request)
+      }
+
       guard let http = reply else {
         row = {status: 0, value: null, problem: "GitHub REST request failed"}
         break
@@ -372,14 +382,8 @@ export proc fetch_pages(
         break
       }
 
-      reply = net.request({
-        method: "GET",
-        url: page.next,
-        headers: request_headers,
-        timeout: 8s,
-        max_body_bytes: 10485760,
-        redirects: 0,
-      })
+      request.url = page.next
+      reply = net.request(request)
     }
 
     replies = [@replies, row]
@@ -389,7 +393,7 @@ export proc fetch_pages(
 }
 
 ## Read one GitHub search route, following every page and combining its items and metadata.
-export proc fetch_search(connection: Client, route: Str) [net, error] -> Result[Reply, Error] {
+export proc fetch_search(connection: Client, route: Str) [net, time, error] -> Result[Reply, Error] {
   let replies = fetch_pages(connection, [route], "items")?
   Ok(replies[0])
 }

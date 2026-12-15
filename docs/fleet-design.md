@@ -14,11 +14,10 @@ state or lint results. Version 4 adds separate archival records, repository stan
 and linked campaigns. `fleet` computes views over this intent and independent observations;
 see the [fleet interface](fleet.md#fleet-v1-json-interface).
 
-Who is working on an issue or pull request is not catalog intent. It lives on the item itself,
-as a v2 claim comment plus the `claimed` label in the repository that owns the item, so it
-changes without a catalog commit, stays as private as that repository, and is arbitrated by
-GitHub-assigned comment ids (lowest live id wins) instead of a lock, a Git ref or a coordinator.
-`xsh/fleet/claims.xsh` owns it; see the [claim protocol](fleet.md#claiming-issues-and-pull-requests).
+The repository that owns an issue or pull request also holds its fleet claim. Trusted v2
+comments record the lease. GitHub assigns the ids, and the lowest visible live id wins. The
+`claimed` label supports owner-wide search and the batched changes feed. The comment and label
+are separate GitHub writes, so a read can miss a new comment or a label change. [Claim protocol](fleet.md#claiming-issues-and-pull-requests).
 
 An empty tag array in `[repos."owner"]` marks a pending repository. Adding at least one primary
 tag makes it managed. The `IGNORE` tag excludes a repository from management and discovery.
