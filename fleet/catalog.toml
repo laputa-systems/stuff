@@ -190,6 +190,7 @@ scope = "Reactor Rust ownership ports and architecture gates"
 objective = "Move Reactor ownership into Rust while preserving protected multiprocess behavior"
 disposition = "active"
 plan = "https://github.com/joshuarli/bctl/blob/main/docs/kernel/rust-adoption.md#immediate-work-x86_64-reactor-and-ferrite"
+next = "Requalify lane/procfs and lane/fs-times on sentry arm64, then batch their x86_64 gates on Threadripper"
 reconciliation = { sources = [{ ref = "https://github.com/joshuarli/bctl/blob/main/docs/roadmap.md#status", revision = "8d1c420030e0781a2370234d83abe7d0f62421a0" }] }
 
 [campaigns.bctl-external-benchmarks]
