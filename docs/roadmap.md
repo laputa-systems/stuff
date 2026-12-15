@@ -1371,17 +1371,27 @@ smolrunners runs the existing GitHub Actions jobs in disposable SmolVM guests on
 owned hosts. Later, Niceforge CI runs the same verification without GitHub
 executing the job. `joshuarli/niceforge` (private) becomes the monorepo for the
 owned CI stack, with `joshuarli/smolrunners` imported under `smolrunners/` and
-its history preserved. State on 2026-12-14 (owner review of Niceforge `0783a27`,
-IaC `8849a92`, Stuff `334659f`): P0 is accepted (Niceforge #2: 159 commits plus
-eight parked-branch commits, byte-identical source tree; commit IDs changed, three
-signatures and the tags were not imported). P1 is partial: Niceforge is readmitted
-and Niceforge #3 cut fleet lint findings from 226 to 62 (4 errors). P2 is blocked:
-Niceforge #4 built a static deployment artifact and IaC registers
-`smolrunners:pilot`, but no live job has run. The standalone smolrunners
-repository stays `IGNORE` as read-only history. The coordinator owns the
-campaign (`fleet/catalog.toml`, `campaigns.ci-independence`).
+its history preserved. State on 2026-12-15: P0 and P1 are accepted (Niceforge #2 and #6); P2-IaC
+landed (#5), and local x86-64 Alpine runner qualification landed (#7). Linux
+live qualification remains blocked by owner provisioning and a musl SmolVM
+runtime. P2-macos-ghostty is now first, after the failed Ghostty release run
+[49572601064](https://github.com/joshuarli/ghostty/actions/runs/49572601064).
+The standalone smolrunners repository stays `IGNORE` as read-only history.
+The coordinator owns the campaign (`fleet/catalog.toml`, `campaigns.ci-independence`).
 
 ### Decisions
+
+- **macOS first (owner steering 2026-12-15).** P2-macos-ghostty is the immediate
+  critical path: Apple Silicon host, disposable macOS arm64 guests with Xcode 27,
+  official GitHub runner, and real Ghostty test/lint/release-build cutover. The
+  Linux pilot, native Alpine live qualification and kache follow; none blocks
+  macOS. Linux no-glibc policy is unchanged. This is a specific macOS delivery
+  priority, not a fleet-wide macOS CI gate. See the owning
+  [Niceforge milestone](https://github.com/joshuarli/niceforge/blob/master/docs/roadmap.md#p2-macos-ghostty).
+  Use owner-approved hardware and scoped credentials; Ghostty is public, so
+  isolate each job in a clean VM and enforce trusted workflow admission before
+  offering capacity. No persistent personal-host runner, untrusted PR execution
+  or implicit release publication.
 
 - **Two engines, one repository.** Niceforge CI and smolrunners stay independent
   consumers of shared runner infrastructure and keep separately deployable
@@ -1397,8 +1407,8 @@ campaign (`fleet/catalog.toml`, `campaigns.ci-independence`).
   placement through its schema-2 artifact contract. Stuff owns repository policy,
   dependencies and releases; usr owns host provisioning. The iac LIFE session
   owns the IaC side of P2 and the iac roadmap entry.
-- **Fleet hosts as they are.** The pilot runs on Threadripper's Alpine/OpenRC
-  host.
+- **Fleet hosts as they are.** The macOS pilot uses an approved Apple Silicon
+  Mac; the independent Linux pilot runs on Threadripper's Alpine/OpenRC host.
 - **Musl runners are primary (owner steering 2026-12-14).** The
   [no-glibc policy](policy-development.md#no-glibc-in-fleet-controlled-linux-environments)
   covers owned CI userspace, so a native Alpine/musl guest is the primary fleet
@@ -1428,21 +1438,22 @@ campaign (`fleet/catalog.toml`, `campaigns.ci-independence`).
 | --- | --- | --- |
 | P0 | Import smolrunners into Niceforge with history; one root build interface, roadmap and TODO; no runtime redesign | Pre-import and post-import component checks agree |
 | P1 | Readmit Niceforge to the fleet: remove `IGNORE`, run the repomod audit, reconcile owned tools, buildlib, registries, Rust, frontend and verification | Applicable fleet checks are clean, with exceptions recorded |
-| P2 | First live smolrunners pilot on Threadripper as an IaC-managed deployment with the GitHub App and the official runner | Success, failure, cancellation, live metrics and exact resource cleanup |
+| P2 | First macOS arm64 Ghostty cutover; then live Linux smolrunners pilot on Threadripper | Real Ghostty test, lint, release build and verified DMG on owned hardware; live metrics, recovery and exact cleanup |
 | P3 | Real fleet workloads (kache first, then XSH and build repositories) through smolrunners labels; CPU/RAM profiles; Docker networking, caching, concurrency and capacity enforcement | Repeatable label-only migration with measured improvement over GitHub-hosted runners |
 | P4 | Shared execution infrastructure: one SmolVM distribution, telemetry, image preparation, host supervision, storage and capacity primitives | Both engines keep their independently verified behavior and duplicates are removed |
 | P5 | Niceforge native CI runs the fleet's verification commands; compare with GitHub Actions; push-triggered execution and recovery | A representative repository verifies normally without GitHub executing the job |
 | P6 | Niceforge becomes authoritative for selected repositories; GitHub stays as mirror, PR integration and status | Builds and verification continue during a GitHub Actions outage |
 
-Execution order (owner steering 2026-12-14):
+Execution order (owner steering revised 2026-12-15; prior Linux work retained):
 
 | Slice | Work | Priority |
 | --- | --- | --- |
-| P1-close | Resolve the blocking fleet findings and missing npm mirror packages through Stuff, refresh metadata, batch the documentation findings | High |
+| P2-macos-ghostty | Deliver native macOS arm64 smolrunners and replace Ghostty's `xcode-27` routing in test, lint and release; prove real jobs, artifact handoff, isolation, recovery and cleanup | Critical, first |
+| P1-close | Fleet findings and npm mirror closure; Niceforge PR #6 records completion | Closed |
 | P2-IaC | Replace the artifact builder's import of IaC's deleted Python modules with `iac package`, in XSH; verify the selected artifact against its descriptor and installed bytes | Critical |
-| P2-live | Run the authorized, constrained GitHub pilot; split deployment `/readyz` from operational readiness (GitHub session, KVM execution); turn the `live-*` stubs and `make bench` into repeatable qualification | Critical |
-| P2-musl | Package and qualify the native x86-64 Alpine runner with the owned toolchain, in parallel with P2-live | Critical |
-| P3-kache | kache as the first real workload, with comparative benchmarks | Critical |
+| P2-live | Run the authorized, constrained Linux GitHub pilot; complete operational and repeatable qualification | After macOS |
+| P2-musl | Complete live and static-policy qualification of the locally proven x86-64 Alpine runner | After macOS |
+| P3-kache | kache as the first Linux fleet workload, with comparative benchmarks | After Linux P2 |
 | P3-capacity | Concurrent jobs, job shapes, cache performance, and protection of Threadripper's non-CI workloads from memory and NVMe pressure | High |
 | P4-runtime | Consolidate SmolVM and shared execution primitives | Later |
 | P5-native | Niceforge native CI adoption | Later |
@@ -1463,6 +1474,11 @@ high-water mark and total fleet throughput. The objective is more agents and
 repositories making progress at once, not only faster single jobs.
 
 ### Needs environment
+
+- P2-macos-ghostty: owner-approved Apple Silicon Mac, compatible macOS/Xcode
+  guest inputs, scoped registration and trusted workflow authorization, IaC/usr
+  deployment and real GitHub Actions access. See the Niceforge milestone for
+  detailed gates; no signing keys or host secrets in the image or guest.
 
 - P2-live: the GitHub App and the private pilot repository exist. The owner
   provisions `/etc/smolrunners/github.json` and `/etc/smolrunners/app.pem` on
