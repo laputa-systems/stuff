@@ -929,7 +929,28 @@ scopes; there is no automatic library-substitution or subprocess ban introduced 
 [shared foundation campaign](roadmap.md#campaign-shared-in-process-foundations) owns the rollout
 and its acceptance evidence.
 
+## Fleet platform policy
+
+The [platform floor](platform-floor.md) applies to managed projects unless
+their recorded dispositions say otherwise. The platform rule consumes
+[`fleet/policy/platforms.toml`](../fleet/policy/platforms.toml); this repository
+owns both the policy and its fleet-specific qualifications.
+
 ## Owned tools first
+
+For managed projects, use this fleet policy together with the generic
+owned-tool maintenance procedure. Establish producer ownership with
+[owned-tool lookup](#owned-tools) and use the existing pinned acquisition
+path. Verify the installed engine before attributing a container issue:
+on hosts configured to use ctrs, consult [its compatibility contract](https://github.com/joshuarli/ctrs/blob/main/docs/compatibility.md)
+and fix confirmed gaps in ctrs rather than silently swapping engines.
+
+For third-party defects that actually block a managed consumer, follow the
+authorized fork workflow: prefer a maintained fork in `laputa-systems`
+at the consumer's exact upstream baseline, prove the fix, and update only
+that consumer's pin if authorized. Leave a self-contained upstream draft
+in the owned fork; external posting still requires the owner's specific
+consent. Respect the [license requirements](#third-party-code-licenses).
 
 The fleet is one system. When a repository needs a tool that an owned producer supplies, it uses
 the producer's release, not the upstream package, distribution package or setup action. A
