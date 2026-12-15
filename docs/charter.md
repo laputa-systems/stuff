@@ -11,3 +11,11 @@ We’re building a computing stack that a person or an agent can read, change, a
 5. **Make the proof mean something.** Prose explains why; executable checks defend what must stay true. A green fixture does not certify a real consumer. A fast path that changes results is wrong. Match the proof to the stakes, and name what you didn’t prove.
 
 **Before you add anything:** What does this let us delete? What assumption would make it the wrong move? What would convince us it works?
+
+## Project charters
+
+Each charter says what its project owns, where it stops, and how it serves the stack. Roadmaps and executable checks still own work and acceptance.
+
+- **System and desktop:** [Laputa](https://github.com/laputa-systems/laputa/blob/master/docs/charter.md), [Asterinas fork](https://github.com/laputa-systems/asterinas/blob/main/docs/charter.md), [Tinyland](https://github.com/laputa-systems/tinyland/blob/main/docs/charter.md).
+- **Language and runtime:** [XSH](https://github.com/laputa-systems/xsh/blob/master/docs/charter.md), [Crabc](https://github.com/joshuarli/crabc/blob/main/docs/charter.md).
+- **Build and compiler:** [Buildlib](https://github.com/laputa-systems/buildlib/blob/main/docs/charter.md), [Gluon](https://github.com/laputa-systems/gluon/blob/main/docs/charter.md), [Forge fork](https://github.com/laputa-systems/forge/blob/main/docs/charter.md), [Kache](https://github.com/joshuarli/kache/blob/main/docs/charter.md).
