@@ -241,7 +241,11 @@ proc graphql(names: List[Str], connection: Client, fields: Str) -> Result[Answer
 export type Reply = {status: Int, value: Any, problem: Str?}
 
 ## Read REST routes concurrently, reporting each route's status and problem in request order.
-export proc fetch(connection: Client, routes: List[Str]) [net, error] -> Result[List[Reply], Error] {
+export proc fetch(
+  connection: Client,
+  routes: List[Str],
+  body_limit = 1048576,
+) [net, error] -> Result[List[Reply], Error] {
   return Ok([]) when routes.is_empty()
   let request_headers = headers(connection)?
   let requests = [
@@ -250,7 +254,7 @@ export proc fetch(connection: Client, routes: List[Str]) [net, error] -> Result[
       url: connection.base + "/" + route,
       headers: request_headers,
       timeout: 8s,
-      max_body_bytes: 1048576,
+      max_body_bytes: body_limit,
       redirects: 0,
     }
     for route in routes
@@ -277,7 +281,7 @@ export proc fetch(connection: Client, routes: List[Str]) [net, error] -> Result[
   Ok(rows)
 }
 
-type Listed = {rows: List[Any], next: Str?}
+type Listed = {rows: List[Any], next: Str?, document: intent.Object?}
 
 pure next_link(value: Str) -> Str? {
   let form = rx"""<([^<>]+)>;\s*rel="next"[^,]*"""
@@ -285,9 +289,21 @@ pure next_link(value: Str) -> Str? {
 }
 
 # The next page is followed only on the API origin, so the credential goes nowhere else.
-pure listed(connection: Client, status: Int, fields: List[Header], body: Bytes) -> Result[Listed] {
+pure listed(connection: Client, status: Int, fields: List[Header], body: Bytes, items_key: Str?) -> Result[Listed] {
   fail f"GitHub HTTP {status}" unless status == 200
-  let rows: List[Any] = codec.decode("json", body as Str)?.require()?
+  let value = codec.decode("json", body as Str)?
+  var rows = []
+  var document: intent.Object? = null
+  if items_key == null {
+    let found: List[Any] = value.require()?
+    rows = found
+  } else {
+    let object: intent.Object = value.require()?
+    let found: List[Any] = intent.field(object, items_key).require()?
+    rows = found
+    document = object
+  }
+
   var next = null
   for header in fields {
     if header.name.lower() == "link" {
@@ -296,12 +312,17 @@ pure listed(connection: Client, status: Int, fields: List[Header], body: Bytes) 
   }
 
   fail "GitHub linked a page outside its API" when next != null and ! next.starts_with(connection.base + "/")
-  Ok({rows, next})
+  Ok({rows, next, document})
 }
 
 ## Read REST list routes, following every `Link: rel="next"` page. First pages are read
-## concurrently; each reply's value is the whole list, in request order.
-export proc fetch_pages(connection: Client, routes: List[Str]) [net, error] -> Result[List[Reply], Error] {
+## concurrently; each reply's value is the whole list, in request order. When `items_key` is
+## given, pages are objects carrying that array and the reply combines them into one document.
+export proc fetch_pages(
+  connection: Client,
+  routes: List[Str],
+  items_key: Str? = null,
+) [net, error] -> Result[List[Reply], Error] {
   return Ok([]) when routes.is_empty()
   let request_headers = headers(connection)?
   let requests = [
@@ -320,20 +341,37 @@ export proc fetch_pages(connection: Client, routes: List[Str]) [net, error] -> R
   for first in firsts {
     var reply = first
     var rows: List[Any] = []
+    var document: intent.Object = {}
     var row: Reply = Reply(status: 0, value: null, problem: "GitHub listed more pages than this reads")
     for _ in range(page_limit) {
       guard let http = reply else {
         row = {status: 0, value: null, problem: "GitHub REST request failed"}
         break
       }
-      let read = listed(connection, http.status, http.headers, http.body)
+      let read = listed(connection, http.status, http.headers, http.body, items_key)
       guard let page = read else { |problem|
         row = {status: http.status, value: null, problem: problem.message}
         break
       }
+      if page.document != null {
+        let current = page.document ?? {}
+        if document.is_empty() {
+          document = current
+        }
+
+        if intent.field(current, "incomplete_results") is true {
+          document = document.set("incomplete_results", true)
+        }
+      }
+
       rows = rows + page.rows
       if page.next == null {
-        row = {status: 200, value: rows, problem: null}
+        if items_key == null {
+          row = {status: 200, value: rows, problem: null}
+        } else {
+          row = {status: 200, value: document.set("items", rows), problem: null}
+        }
+
         break
       }
 
@@ -353,71 +391,10 @@ export proc fetch_pages(connection: Client, routes: List[Str]) [net, error] -> R
   Ok(replies)
 }
 
-pure object_page(connection: Client, status: Int, fields: List[Header], body: Bytes) -> Result[Listed] {
-  fail f"GitHub HTTP {status}" unless status == 200
-  let document = codec.decode("json", body as Str)?.require(intent.Object)?
-  let rows: List[Any] = intent.field(document, "items").require(List[Any])?
-  var next = null
-  for header in fields {
-    if header.name.lower() == "link" {
-      next = next_link(header.value)
-    }
-  }
-
-  fail "GitHub linked a page outside its API" when next != null and ! next.starts_with(connection.base + "/")
-  Ok({rows, next})
-}
-
-## Read one GitHub search route, following every `Link: rel="next"` page and combining its items.
+## Read one GitHub search route, following every page and combining its items and metadata.
 export proc fetch_search(connection: Client, route: Str) [net, error] -> Result[Reply, Error] {
-  let request_headers = headers(connection)?
-  var reply = net.request({
-    method: "GET",
-    url: connection.base + "/" + route,
-    headers: request_headers,
-    timeout: 8s,
-    max_body_bytes: 10485760,
-    redirects: 0,
-  })
-  var all: List[Any] = []
-  var row: Reply = Reply(status: 0, value: null, problem: "GitHub search request failed")
-  for index in range(page_limit) {
-    guard let http = reply else {
-      row = {status: 0, value: null, problem: "GitHub REST request failed"}
-      break
-    }
-    let read = object_page(connection, http.status, http.headers, http.body)
-    guard let page = read else { |problem|
-      row = {status: http.status, value: null, problem: problem.message}
-      break
-    }
-    var document: intent.Object = {}
-    if index == 0 {
-      let decoded = codec.decode("json", http.body as Str)
-      if let Ok(value) = decoded {
-        if let Ok(found) = value.require(intent.Object) {
-          document = found
-        }
-      }
-    }
-
-    all = all + page.rows
-    if page.next == null {
-      row = {status: http.status, value: document.set("items", all), problem: null}
-      break
-    }
-
-    reply = net.request({
-      method: "GET",
-      url: page.next,
-      headers: request_headers,
-      timeout: 8s,
-      max_body_bytes: 10485760,
-      redirects: 0,
-    })
-  }
-
-  Ok(row)
+  let replies = fetch_pages(connection, [route], "items")?
+  Ok(replies[0])
 }
 
 ## Send one GraphQL mutation. Null means GitHub applied it; otherwise the reason it did not.

@@ -4,6 +4,7 @@ use changes
 use claims
 use github
 use intent
+use pulls
 
 const alice = "claude:aaaa:one"
 const tool = "acme/tool"
@@ -45,7 +46,8 @@ proc control(connection: github.Client, settings: intent.Object) {
 }
 
 proc seen(connection: github.Client) -> Result[Seen] {
-  github.send(connection, "GET", "_fake/state")?.value.require()
+  let reply = github.send(connection, "GET", "_fake/state")?
+  reply.value.require()
 }
 
 proc write_catalog(root: Path) -> Result[Path] {
@@ -80,21 +82,26 @@ proc run_changes(entry: Path, catalog: Path, port: Str, xsh_bin: Path, args: Lis
 }
 
 proc parse(ran: Ran) -> Result[intent.Object] {
-  codec.decode("json", ran.stdout)?.require(intent.Object)?
+  let value = codec.decode("json", ran.stdout)?
+  Ok(value.require()?)
 }
 
-proc old_repo(name: Str) -> intent.Object {
-  {full_name: name, default_branch: "main", pushed_at: "2020-01-01T00:00:00Z"}
+proc rows_of(ran: Ran) -> Result[List[intent.Object]] {
+  let body = parse(ran)?
+  let found = intent.field(body, "changes").require(List[intent.Object])
+  Ok(found?)
 }
 
-proc base_changes(names: List[Str]) -> intent.Object {
-  {repos: [old_repo(name) for name in names], issues: [], commits: [], releases: [], timelines: []}
+proc state_file(root: Path, suffix: Str) -> Path {
+  fp"{root}/state/stuff/fleet-changes/{alice}{suffix}"
 }
 
-pure change_label(row: intent.Object) -> Str {
-  let kind = intent.field(row, "kind").require(Str) ?? ""
-  let ref = intent.field(row, "ref").require(Str) ?? ""
-  f"{kind} {ref}"
+pure repo_row(name: Str, head: Str) -> intent.Object {
+  {full_name: name, head: head, releases: []}
+}
+
+pure base_changes(names: List[Str]) -> intent.Object {
+  {repos: [repo_row(name, "oldhead") for name in names], issues: [], timelines: [], compares: []}
 }
 
 pure issue(repository: Str, number: Int, title: Str, created: Str, updated: Str) -> intent.Object {
@@ -124,58 +131,43 @@ pure pull_request(
   }
 }
 
-test the_window_comes_from_since_then_cursor_then_24_hours [time, error] {
-  let now = 1800000000
-  let scope = changes.scope([], [], [])
-  let cursor = changes.Cursor(schema: changes.cursor_schema, claimant: alice, as_of: "2027-01-15T00:00:00Z", scope:)
-  let recorded = claims.epoch(cursor.as_of)?
-  assert changes.window_start(cursor, "2027-01-15T01:00:00Z", now)? == recorded + 3600
-  assert changes.window_start(cursor, null, now)? == recorded
-  assert changes.window_start(cursor, "", now)? == recorded
-  assert changes.window_start(null, null, now)? == now - changes.default_window
-  assert changes.window_start(null, "2027-01-15T01:00:00Z", now)? == recorded + 3600
+pure compare_row(repository: Str, base: Str, head: Str, response: intent.Object) -> intent.Object {
+  {repository, base, head, response}
 }
 
-test ack_advances_only_on_a_complete_read_and_refuses_a_partial_one { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
-  let root = test.temp_dir(ctx, name: "changes")?
-  let catalog = write_catalog(root)?
-  let port_file = fp"{root}/port"
-  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
-  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
-  let port = await_port(port_file)?
-  let fake = client_for(port)
-  let entry = fp"{ctx.file.parent()}/cli.xsh"
-  control(fake, {changes: base_changes([tool])})
-
-  let complete = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "acme/tool", "--ack", "--json"])?
-  assert complete.code == 0, complete.stderr
-  let body = parse(complete)?
-  assert intent.field(body, "schema") == changes.schema
-  let cursor_file = fp"{root}/state/stuff/fleet-changes/{alice}.json"
-  assert cursor_file.exists()?
-  let saved = cursor_file.read_text()?
-  let first = parse(complete)?
-  let cursors = intent.object_at(first, "cursor")?
-  let after = intent.field(cursors, "after").require(Str)?
-  assert intent.field(cursors, "before") == null
-  assert after == intent.field(first, "as_of").require(Str)?
-
-  control(fake, {broken: "releases"})
-  let partial = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "acme/tool", "--ack", "--json"])?
-  assert partial.code == 11, partial.stdout + partial.stderr
-  let partial_body = parse(partial)?
-  assert ! intent.object_at(partial_body, "errors")?.is_empty()
-  let partial_cursor = intent.object_at(partial_body, "cursor")?
-  assert intent.field(partial_cursor, "before") == after
-  assert intent.field(partial_cursor, "after") == after
-  assert cursor_file.read_text()? == saved
+pure change_label(row: intent.Object) -> Str {
+  let kind = intent.field(row, "kind").require(Str) ?? ""
+  let ref = intent.field(row, "ref").require(Str) ?? ""
+  f"{kind} {ref}"
 }
 
-test a_scope_mismatch_on_ack_is_refused { |ctx|
+test the_window_comes_from_cursor_then_since_then_24_hours [time, error] {
+  let as_of = 1800000000
+  let same = changes.scope([], [], [])
+  let different = changes.scope([tool], [], [])
+  let cursor = changes.Cursor(
+    schema: changes.cursor_schema,
+    claimant: alice,
+    scope: same,
+    as_of: "2027-01-15T00:00:00Z",
+    heads: {"acme/tool": "head"},
+  )
+  let recorded = changes.parse_stamp(cursor.as_of)?
+  let from_cursor = changes.read_window(cursor, same, null, as_of)?
+  assert from_cursor.since == recorded and from_cursor.heads.get(tool)? == "head"
+  let defaulted = changes.read_window(null, same, null, as_of)?
+  assert defaulted.since == as_of - changes.default_window
+  let offset = changes.read_window(cursor, same, "2027-01-15T01:00:00+01:00", as_of)?
+  assert offset.since == recorded
+  let later = changes.read_window(cursor, same, "2027-01-15T02:00:00+01:00", as_of)?
+  assert later.since == recorded + 3600
+  let crossed = changes.read_window(cursor, different, null, as_of)?
+  assert crossed.since == as_of - changes.default_window
+  assert crossed.heads.is_empty()
+  assert ! crossed.notes.is_empty()
+}
+
+test baseline_on_first_read_records_head_without_a_compare { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -190,21 +182,255 @@ test a_scope_mismatch_on_ack_is_refused { |ctx|
   let entry = fp"{ctx.file.parent()}/cli.xsh"
   control(fake, {changes: base_changes([tool, lib])})
 
-  let narrow = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "acme/tool", "--ack", "--json"])?
-  assert narrow.code == 0, narrow.stderr
-  let cursor_file = fp"{root}/state/stuff/fleet-changes/{alice}.json"
-  let saved = cursor_file.read_text()?
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert ran.code == 0, ran.stderr
+  let body = parse(ran)?
+  assert intent.field(body, "changes").require(List[intent.Object])?.is_empty()
+  let as_of = intent.field(body, "as_of").require(Str)?
+  let pending_file = state_file(root, ".pending.json")
+  assert pending_file.exists()?
+  let pending = codec.read("json", pending_file)?.require(changes.Pending)?
+  assert pending.as_of == as_of and pending.complete
+  assert pending.heads.get(tool)? == "oldhead"
+  assert ! state_file(root, ".json").exists()?
+  assert [line for line in seen(fake)?.log if "/compare/" in line].is_empty()
 
-  let wider = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", "--json"])?
-  assert wider.code == 12, wider.stdout + wider.stderr
-  assert "filter differs" in wider.stderr
-  assert cursor_file.read_text()? == saved
-
-  let same = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "acme/tool", "--ack", "--json"])?
-  assert same.code == 0, same.stderr
+  let acked = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", as_of, "--json"])?
+  assert acked.code == 0, acked.stderr
+  let cursor = codec.read("json", state_file(root, ".json"))?.require(changes.Cursor)?
+  assert cursor.heads.get(tool)? == "oldhead" and cursor.as_of == as_of
 }
 
-test check_exits_10_with_unacknowledged_changes_and_0_without { |ctx|
+test head_sha_compare_reports_coordination_files_and_ignores_src_only { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  control(fake, {changes: base_changes([tool, lib])})
+  let first = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert first.code == 0, first.stderr
+  let started = parse(first)?
+  let as_of = intent.field(started, "as_of").require(Str)?
+  let acked = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", as_of, "--json"])?
+  assert acked.code == 0, acked.stderr
+
+  var world = base_changes([tool, lib])
+  world = world.set("repos", [repo_row(tool, "newtool"), repo_row(lib, "newlib")])
+  world = world.set(
+    "compares",
+    [
+      compare_row(
+        tool,
+        "oldhead",
+        "newtool",
+        {
+          status: "ahead",
+          total_commits: 2,
+          commits: [
+            {
+              sha: "c1",
+              commit: {
+                message: "one",
+                committer: {
+                  date: "2026-12-14T00:00:00Z",
+                },
+              },
+            },
+            {
+              sha: "c2",
+              commit: {
+                message: "two",
+                committer: {
+                  date: "2026-12-14T01:00:00Z",
+                },
+              },
+            },
+          ],
+          files: [
+            {
+              filename: "docs/roadmap.md",
+            },
+            {
+              filename: "docs/notes.md",
+              previous_filename: "AGENTS.md",
+            },
+            {
+              filename: "src/a.rs",
+            },
+          ],
+          html_url: "https://github.com/acme/tool/compare/oldhead...newtool",
+        },
+      ),
+      compare_row(
+        lib,
+        "oldhead",
+        "newlib",
+        {
+          status: "ahead",
+          total_commits: 1,
+          commits: [
+            {
+              sha: "c3",
+              commit: {
+                message: "src",
+                committer: {
+                  date: "2026-12-14T01:00:00Z",
+                },
+              },
+            },
+          ],
+          files: [
+            {
+              filename: "src/b.rs",
+            },
+          ],
+        },
+      ),
+    ],
+  )
+  control(fake, {changes: world})
+  let second = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert second.code == 0, second.stderr
+  let rows = rows_of(second)?
+  assert rows.len() == 1, codec.encode("json", rows)?
+  let row = rows[0]
+  assert intent.field(row, "repository") == tool
+  assert intent.field(row, "kind") == "commits"
+  assert intent.field(row, "ref") == "oldhead..newtool"
+  assert intent.field(row, "count") == 2
+  assert intent.field(row, "coordination_files").require(List[Str])? == ["AGENTS.md", "docs/roadmap.md"]
+  let compares = [line for line in seen(fake)?.log if "/compare/" in line]
+  assert compares.len() == 2, codec.encode("json", compares)?
+}
+
+test compare_truncation_is_an_error_and_reports_no_event { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  control(fake, {changes: base_changes([tool, lib])})
+  let first = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  let as_of = intent.field(parse(first)?, "as_of").require(Str)?
+  assert run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", as_of, "--json"])?.code == 0
+
+  let many = [{filename: if index == 0 { "TODO.md" } else { f"src/{index}.rs" }} for index in range(300)]
+  var world = base_changes([tool, lib])
+  world = world.set("repos", [repo_row(tool, "newtool"), repo_row(lib, "newlib")])
+  world = world.set(
+    "compares",
+    [
+      compare_row(
+        tool,
+        "oldhead",
+        "newtool",
+        {
+          status: "ahead",
+          total_commits: 5,
+          commits: [
+            {
+              sha: "c1",
+              commit: {
+                message: "one",
+                committer: {
+                  date: "2026-12-14T00:00:00Z",
+                },
+              },
+            },
+          ],
+          files: [
+            {
+              filename: "TODO.md",
+            },
+          ],
+        },
+      ),
+      compare_row(
+        lib,
+        "oldhead",
+        "newlib",
+        {
+          status: "ahead",
+          total_commits: 1,
+          commits: [
+            {
+              sha: "c2",
+              commit: {
+                message: "two",
+                committer: {
+                  date: "2026-12-14T00:00:00Z",
+                },
+              },
+            },
+          ],
+          files: many,
+        },
+      ),
+    ],
+  )
+  control(fake, {changes: world})
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert ran.code == 0, ran.stderr
+  let body = parse(ran)?
+  assert rows_of(ran)?.is_empty()
+  let errors = intent.object_at(body, "errors")?
+  assert "compare truncated" in (intent.field(errors, tool).require(Str) ?? "")
+  assert "compare truncated" in (intent.field(errors, lib).require(Str) ?? "")
+  let pending = codec.read("json", state_file(root, ".pending.json"))?.require(changes.Pending)?
+  assert ! pending.complete
+}
+
+test force_push_is_reported_as_default_branch_rewritten { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  control(fake, {changes: base_changes([tool, lib])})
+  let first = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  let as_of = intent.field(parse(first)?, "as_of").require(Str)?
+  assert run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", as_of, "--json"])?.code == 0
+
+  var world = base_changes([tool, lib])
+  world = world.set("repos", [repo_row(tool, "newtool"), repo_row(lib, "oldhead")])
+  world = world.set(
+    "compares",
+    [compare_row(tool, "oldhead", "newtool", {status: "diverged", total_commits: 0, commits: [], files: []})],
+  )
+  control(fake, {changes: world})
+  let second = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert second.code == 0, second.stderr
+  let body = parse(second)?
+  assert intent.object_at(body, "errors")?.is_empty()
+  let rows = rows_of(second)?
+  assert rows.len() == 1, codec.encode("json", rows)?
+  assert intent.field(rows[0], "kind") == "default_branch_rewritten"
+  assert intent.field(rows[0], "ref") == "oldhead..newtool"
+}
+
+test search_total_count_larger_than_items_is_an_error { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -218,22 +444,200 @@ test check_exits_10_with_unacknowledged_changes_and_0_without { |ctx|
   let fake = client_for(port)
   let entry = fp"{ctx.file.parent()}/cli.xsh"
   let now = time.now() / 1000
-  let opened = claims.stamp(now - 600)?
-  let updated = claims.stamp(now - 300)?
-  control(fake, {changes: base_changes([tool])})
-  let empty = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--check", "--json"])?
-  assert empty.code == 0, empty.stdout + empty.stderr
+  let stamp_value = claims.stamp(now - 300)?
+  var world = base_changes([tool, lib])
+  world = world.set("issues", [issue(tool, 1, "New issue", stamp_value, stamp_value)])
+  world = world.set("search_total", 5)
+  control(fake, {changes: world})
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert ran.code == 0, ran.stderr
+  let body = parse(ran)?
+  let errors = intent.object_at(body, "errors")?
+  assert "search returned 1 of 5 results" in (intent.field(errors, tool).require(Str) ?? "")
+  let pending = codec.read("json", state_file(root, ".pending.json"))?.require(changes.Pending)?
+  assert ! pending.complete
+}
 
+test search_incomplete_results_on_a_later_page_is_an_error { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let now = time.now() / 1000
+  let stamp_value = claims.stamp(now - 300)?
+  var world = base_changes([tool, lib])
+  world = world.set(
+    "issues",
+    [issue(tool, 1, "one", stamp_value, stamp_value), issue(tool, 2, "two", stamp_value, stamp_value)],
+  )
+  world = world.set("search_incomplete_pages", [2])
+  control(fake, {changes: world})
+  control(fake, {page: 1})
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert ran.code == 0, ran.stderr
+  let body = parse(ran)?
+  let errors = intent.object_at(body, "errors")?
+  assert "incomplete" in (intent.field(errors, tool).require(Str) ?? "")
+}
+
+test half_open_window_boundary { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let now = time.now() / 1000
+  let since_epoch = now - 200
+  let since = claims.stamp(since_epoch)?
+  let inside = claims.stamp(since_epoch + 1)?
+  let future = claims.stamp(now + 60)?
   var world = base_changes([tool])
-  world = world.set("issues", [issue(tool, 1, "New issue", opened, updated)])
+  world = world.set(
+    "issues",
+    [
+      issue(tool, 1, "at since", since, inside),
+      issue(tool, 2, "after since", inside, inside),
+      issue(tool, 3, "future", future, future),
+    ],
+  )
+  let tool_releases = [
+    {tag_name: "v1", name: "at since", url: "https://example.test/v1", published_at: since},
+    {tag_name: "v2", name: "after since", url: "https://example.test/v2", published_at: inside},
+  ]
+  world = world.set("repos", [repo_row(tool, "oldhead").set("releases", tool_releases), repo_row(lib, "oldhead")])
+  control(fake, {changes: world})
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--since", since, "--json"])?
+  assert ran.code == 0, ran.stderr
+  let rows = rows_of(ran)?
+  let labels = [change_label(row) for row in rows] |> sort |> collect()
+  assert labels == ["issue_opened #2", "release v2"], codec.encode("json", labels)?
+}
+
+test ack_refuses_wrong_as_of_and_incomplete_pending { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  control(fake, {changes: base_changes([tool, lib])})
+  let read = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  let as_of = intent.field(parse(read)?, "as_of").require(Str)?
+  let pending_read = state_file(root, ".pending.json")
+  let pending = codec.read("json", pending_read)?.require(changes.Pending)?
+  assert pending.as_of == as_of
+  let wrong = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", "2000-01-01T00:00:00Z", "--json"])?
+  assert wrong.code == 4, wrong.stderr
+  assert "pending read is" in wrong.stderr
+  assert ! state_file(root, ".json").exists()?
+
+  control(fake, {broken: "search/issues"})
+  let partial = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert partial.code == 0, partial.stderr
+  let partial_as_of = intent.field(parse(partial)?, "as_of").require(Str)?
+  assert ! state_file(root, ".json").exists()?
+  let refused = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", partial_as_of, "--json"])?
+  assert refused.code == 4, refused.stderr
+  assert "incomplete" in refused.stderr
+  assert ! state_file(root, ".json").exists()?
+}
+
+test ack_refuses_scope_mismatch_and_a_cross_scope_read_uses_24h { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  control(fake, {changes: base_changes([tool, lib])})
+  let read = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, tool, "--json"])?
+  assert read.code == 0, read.stderr
+  let as_of = intent.field(parse(read)?, "as_of").require(Str)?
+  let wrong = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", as_of, "--json"])?
+  assert wrong.code == 4, wrong.stderr
+  assert "scope" in wrong.stderr or "filter" in wrong.stderr
+  assert ! state_file(root, ".json").exists()?
+
+  let acked = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, tool, "--ack", as_of, "--json"])?
+  assert acked.code == 0, acked.stderr
+  let cursor = codec.read("json", state_file(root, ".json"))?.require(changes.Cursor)?
+  assert cursor.scope.repos == [tool]
+
+  var world = base_changes([tool, lib])
+  world = world.set("repos", [repo_row(tool, "newtool"), repo_row(lib, "newlib")])
+  control(fake, {changes: world})
+  let crossed = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert crossed.code == 0, crossed.stderr
+  let body = parse(crossed)?
+  let notes = intent.field(body, "notes").require(List[Str])?
+  assert ! notes.is_empty() and "scope differs" in notes[0]
+  let since = changes.parse_stamp(pulls.text(body, "since") ?? "")?
+  let read_as_of = changes.parse_stamp(pulls.text(body, "as_of") ?? "")?
+  assert read_as_of - since == changes.default_window
+  assert rows_of(crossed)?.is_empty()
+}
+
+test check_exits_10_for_changes_0_for_none_and_1_for_a_failed_read { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let now = time.now() / 1000
+  let opened = claims.stamp(now - 300)?
+  control(fake, {changes: base_changes([tool, lib])})
+  let empty = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--check", "--json"])?
+  assert empty.code == 0, empty.stderr
+
+  var world = base_changes([tool, lib])
+  world = world.set("issues", [issue(tool, 1, "New issue", opened, opened)])
   control(fake, {changes: world})
   let found = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--check", "--json"])?
   assert found.code == 10, found.stdout + found.stderr
-  let body = parse(found)?
-  assert intent.field(body, "changes").require(List[intent.Object])?.len() == 1
+  assert rows_of(found)?.len() == 1
+
+  control(fake, {broken: "search/issues"})
+  let failed = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--check", "--json"])?
+  assert failed.code == 1, failed.stdout + failed.stderr
+  let body = parse(failed)?
+  assert ! intent.object_at(body, "errors")?.is_empty()
 }
 
-test search_classifies_transitions_and_excludes_only_updated { |ctx|
+test search_classifies_transitions_and_ready_even_after_merge_or_close { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
   }
@@ -251,157 +655,47 @@ test search_classifies_transitions_and_excludes_only_updated { |ctx|
   let before = claims.stamp(now - 9000)?
   let opened = claims.stamp(now - 600)?
   let closed = claims.stamp(now - 300)?
-  let updated = claims.stamp(now - 120)?
-  let touched = claims.stamp(now - 60)?
+  let updated = claims.stamp(now - 300)?
+  let touched = claims.stamp(now - 180)?
+  let after_as_of = claims.stamp(now + 60)?
 
-  var world = base_changes([tool])
+  var world = base_changes([tool, lib])
   world = world.set(
     "issues",
     [
-      # PR opened in the window.
-      pull_request(tool, 1, "Opened PR", opened, updated, null, null, false),
-      # PR created before, merged in the window.
+      pull_request(tool, 1, "Opened PR", opened, opened, null, null, false),
       pull_request(tool, 2, "Merged PR", before, updated, closed, closed, false),
-      # PR created before, closed without merging in the window.
       pull_request(tool, 3, "Closed PR", before, updated, closed, null, false),
-      # Issue opened in the window.
-      issue(tool, 4, "Opened issue", opened, updated),
-      # Issue created before, closed in the window.
+      issue(tool, 4, "Opened issue", opened, opened),
       issue(tool, 5, "Closed issue", before, updated).set("closed_at", closed),
-      # Only updated: no transition in the window, so excluded.
       issue(tool, 6, "Only updated issue", before, updated),
-      # Open non-draft PR only updated: timeline has no ready event, so excluded.
       pull_request(tool, 7, "Only updated PR", before, updated, null, null, false),
-      # Previously draft PR marked ready in the window.
-      pull_request(tool, 8, "Ready PR", before, updated, null, null, false),
+      pull_request(tool, 8, "Ready and merged", before, updated, closed, closed, false),
+      issue(tool, 9, "After as_of", after_as_of, after_as_of),
     ],
   )
   world = world.set("timelines", [{repository: tool, number: 8, ready_at: touched}])
   control(fake, {changes: world})
-
   let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--since", since, "--json"])?
   assert ran.code == 0, ran.stderr
-  let body = parse(ran)?
-  let rows = intent.field(body, "changes").require(List[intent.Object])?
+  let rows = rows_of(ran)?
   let found = [change_label(row) for row in rows]
   let expected = [
+    "pr_opened #1",
     "pr_merged #2",
     "pr_closed #3",
-    "issue_closed #5",
-    "pr_opened #1",
     "issue_opened #4",
+    "issue_closed #5",
     "pr_ready #8",
   ]
-  assert [name for name in expected if ! (name in found)].is_empty(), codec.encode("json", rows)?
-  assert found.len() == expected.len(), codec.encode("json", rows)?
-  for excluded in ["#6", "#7"] {
-    assert ! [label for label in found if excluded in label].is_empty(), excluded
-  }
-}
-
-test coordination_commits_are_reported_and_src_only_commits_are_not { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
+  assert found.len() == expected.len(), codec.encode("json", found)?
+  for wanted in expected {
+    assert wanted in found, wanted
   }
 
-  let root = test.temp_dir(ctx, name: "changes")?
-  let catalog = write_catalog(root)?
-  let port_file = fp"{root}/port"
-  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
-  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
-  let port = await_port(port_file)?
-  let fake = client_for(port)
-  let entry = fp"{ctx.file.parent()}/cli.xsh"
-  let now = time.now() / 1000
-  let since = claims.stamp(now - 7200)?
-  let pushed = claims.stamp(now - 600)?
-  let committed = claims.stamp(now - 300)?
-  let sha_todo = "1111111111111111111111111111111111111111"
-  let sha_src = "2222222222222222222222222222222222222222"
-
-  var world = base_changes([tool])
-  world = world.set("repos", [{full_name: tool, default_branch: "main", pushed_at: pushed}])
-  world = world.set(
-    "commits",
-    [
-      {repository: tool, sha: sha_todo, message: "update roadmap", date: committed, files: ["TODO.md", "src/a.rs"]},
-      {repository: tool, sha: sha_src, message: "touch source", date: committed, files: ["src/b.rs"]},
-    ],
-  )
-  control(fake, {changes: world})
-
-  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--since", since, "--json"])?
-  assert ran.code == 0, ran.stderr
-  let body = parse(ran)?
-  let rows = intent.field(body, "changes").require(List[intent.Object])?
-  assert rows.len() == 1, codec.encode("json", rows)?
-  let row = rows[0]
-  assert intent.field(row, "kind") == "commit"
-  assert intent.field(row, "ref") == sha_todo
-  assert intent.field(row, "files").require(List[Str])? == ["TODO.md"]
-  assert [candidate for candidate in rows if intent.field(candidate, "ref") == sha_src].is_empty()
-}
-
-test an_unpushed_repository_makes_no_commit_call { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
+  for excluded in ["#6", "#7", "#9"] {
+    assert [label for label in found if excluded in label].is_empty(), excluded
   }
-
-  let root = test.temp_dir(ctx, name: "changes")?
-  let catalog = write_catalog(root)?
-  let port_file = fp"{root}/port"
-  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
-  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
-  let port = await_port(port_file)?
-  let fake = client_for(port)
-  let entry = fp"{ctx.file.parent()}/cli.xsh"
-
-  var world = base_changes([tool, lib])
-  world = world.set("commits", [])
-  control(fake, {changes: world})
-
-  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
-  assert ran.code == 0, ran.stderr
-  let log = seen(fake)?.log
-  let tool_calls = [line for line in log if f"GET /repos/{tool}/commits?" in line]
-  let lib_calls = [line for line in log if f"/repos/{lib}/commits" in line]
-  assert tool_calls.is_empty() and lib_calls.is_empty()
-  let owners = [line for line in log if line.starts_with("GET /orgs/acme/repos?")]
-  assert owners.len() == 1
-}
-
-test a_pushed_repository_is_committed_once_and_an_unpushed_one_is_not { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
-  let root = test.temp_dir(ctx, name: "changes")?
-  let catalog = write_catalog(root)?
-  let port_file = fp"{root}/port"
-  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
-  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
-  let port = await_port(port_file)?
-  let fake = client_for(port)
-  let entry = fp"{ctx.file.parent()}/cli.xsh"
-  let now = time.now() / 1000
-  let pushed = claims.stamp(now - 600)?
-
-  var world = base_changes([tool, lib])
-  world = world.set(
-    "repos",
-    [
-      {full_name: tool, default_branch: "main", pushed_at: pushed},
-      {full_name: lib, default_branch: "main", pushed_at: "2020-01-01T00:00:00Z"},
-    ],
-  )
-  world = world.set("commits", [])
-  control(fake, {changes: world})
-
-  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
-  assert ran.code == 0, ran.stderr
-  let log = seen(fake)?.log
-  assert [line for line in log if f"GET /repos/{tool}/commits?" in line].len() == 1
-  assert [line for line in log if f"/repos/{lib}/commits" in line].is_empty()
 }
 
 test a_claim_acquired_in_the_window_is_reported { |ctx|
@@ -420,17 +714,17 @@ test a_claim_acquired_in_the_window_is_reported { |ctx|
   let now = time.now() / 1000
   let acquired_at = now - 600
   let since = claims.stamp(now - 3600)?
-  control(fake, {changes: base_changes([tool])})
+  control(fake, {changes: base_changes([tool, lib])})
 
   let lane = claims.Lane(branch: "feat/x", summary: "work on issue 7")
-  let target = claims.Target(repository: tool, number: 7)
+  let target = claims.Target(tool, 7)
   let acquired = claims.acquire(fake, target, alice, claims.default_lease, lane, acquired_at)?
   assert acquired.result == .Acquired
 
   let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--since", since, "--json"])?
   assert ran.code == 0, ran.stderr
   let body = parse(ran)?
-  let rows = intent.field(body, "changes").require(List[intent.Object])?
+  let rows = rows_of(ran)?
   assert rows.len() == 1, codec.encode("json", rows)?
   let row = rows[0]
   assert intent.field(row, "repository") == tool
@@ -454,24 +748,51 @@ test json_schema_fields_are_present { |ctx|
   let fake = client_for(port)
   let entry = fp"{ctx.file.parent()}/cli.xsh"
   let now = time.now() / 1000
-  let opened = claims.stamp(now - 600)?
-  var world = base_changes([tool])
+  let opened = claims.stamp(now - 300)?
+  var world = base_changes([tool, lib])
   world = world.set("issues", [issue(tool, 1, "New issue", opened, opened)])
   control(fake, {changes: world})
-
   let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
   assert ran.code == 0, ran.stderr
   let body = parse(ran)?
-  for key in ["schema", "as_of", "since", "cursor", "repositories", "counts", "errors", "changes"] {
+  for key in ["schema", "as_of", "since", "cursor", "repositories", "counts", "errors", "changes", "notes"] {
     assert key in body, key
   }
 
   assert intent.field(body, "schema") == "stuff.fleet.changes.v1"
   let cursor = intent.object_at(body, "cursor")?
   assert "before" in cursor and "after" in cursor
-  let rows = intent.field(body, "changes").require(List[intent.Object])?
+  let rows = rows_of(ran)?
   assert ! rows.is_empty()
   for key in ["repository", "kind", "time", "ref", "title", "url"] {
     assert key in rows[0], key
   }
+}
+
+test since_with_ack_and_missing_as_are_usage_errors { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let both = run_changes(
+    entry,
+    catalog,
+    port,
+    ctx.xsh_bin,
+    ["--as", alice, "--since", "2026-12-14T00:00:00Z", "--ack", "2026-12-14T00:00:00Z", "--json"],
+  )?
+  assert both.code == 2, both.stderr
+  assert "--ack cannot be combined" in both.stderr
+  assert "call path" not in both.stderr and "err: validation" not in both.stderr
+  let missing = run_changes(entry, catalog, port, ctx.xsh_bin, ["--json"])?
+  assert missing.code == 2, missing.stderr
+  assert "--as" in missing.stderr
+  assert "call path" not in missing.stderr and "err: validation" not in missing.stderr
 }

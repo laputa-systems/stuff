@@ -10,7 +10,8 @@ xsh xsh/fleet/cli.xsh ready --freshness offline --owner laputa-systems --json
 xsh xsh/fleet/cli.xsh show --freshness offline --limit 10 --json
 xsh xsh/fleet/cli.xsh claim show laputa-systems/stuff#12
 xsh xsh/fleet/cli.xsh prs --freshness offline --json
-xsh xsh/fleet/cli.xsh changes --as NAME --check --json
+xsh xsh/fleet/cli.xsh changes --as NAME --json
+xsh xsh/fleet/cli.xsh changes --as NAME --ack AS_OF --json
 xsht test xsh/
 uv run --group dev pytest tests/repomod/test_fleet_xsh.py
 ```
@@ -25,8 +26,9 @@ that a repository or campaign has no work. Exit 1 means a local catalog or write
 [claim protocol](../../docs/fleet.md#claiming-issues-and-pull-requests). `changes` reads a
 delta feed of pull requests, issues, coordination-file commits, releases and claims since a
 per-claimant cursor in `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/`; see
-[fleet changes](../../docs/fleet.md#fleet-changes). Both run tests over the fake GitHub
-(`claims_fake_github.xsh`) and skip where XSH has no Linux sockets.
+[fleet changes](../../docs/fleet.md#fleet-changes); review a read, then pass its printed
+`as_of` to `--ack`. Both run tests over the fake GitHub (`claims_fake_github.xsh`) and skip
+where XSH has no Linux sockets.
 
 The installed `fleet` command uses XSH by default, with intentional rollback
 via `REPOMOD_FLEET_ENGINE=python`. It runs the release pinned in
