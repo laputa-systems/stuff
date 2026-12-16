@@ -131,6 +131,7 @@ def test_owner_scopes_offline(catalog_path: Path, monkeypatch: pytest.MonkeyPatc
     for repo in ("laputa-systems/python-build", "laputa-systems/smolith", "laputa-systems/gluon"):
         assert repos[repo]["readiness"] == "continuous_without_task"
     assert campaigns["python-jit"]["disposition"] == "paused"
+    assert repos["laputa-systems/node-build"]["readiness"] == "demand_driven_without_task"
     assert campaigns["smolith-http"]["disposition"] == "retired"
     assert repos["joshuarli/discover"]["pause"]["scope"] == "feature and research work"
     assert repos["laputa-systems/tm"]["management"] == "ignored"
@@ -181,14 +182,17 @@ def test_curated_work_distinguishes_staffed_campaigns_and_closed_actions(catalog
     facts = {"metadata": {name: {"archived": False} for name in repos}}
     results = project(intent, intent_revision(intent), facts, request, "2026-12-09T00:00:00Z")["results"]
     staffed = {
-        "bctl-reactor-rustification", "crabc-f3", "node-build-icu", "stuff-xsh-port", "xsh-structural-performance",
+        "bctl-reactor-rustification", "crabc-f3", "stuff-xsh-port", "xsh-structural-performance",
     }
     ready = {row["id"] for row in results["ready"]["items"]}
     assert staffed <= set(results["brief"]["staffed"])
     assert staffed.isdisjoint(ready)
+    assert {"node-build-icu", "node-build-crypto"}.isdisjoint(ready | set(results["brief"]["staffed"]))
     assert {"ctrs-compatibility", "stuff-completion", "stuff-graviola"} <= ready
     campaigns = {row["id"]: row for row in results["campaigns"]["items"]}
     assert campaigns["stuff-native-host"]["readiness"] == campaigns["bctl-external-benchmarks"]["readiness"] == "paused"
+    assert campaigns["node-build-icu"]["readiness"] == "retired"
+    assert campaigns["node-build-crypto"]["readiness"] == "paused"
     assert campaigns["ctrs-compatibility"]["next"].endswith("(CTRS-248)")
     assert campaigns["ctrs-compatibility"]["evidence"][0]["source"].endswith("/pull/62")
 

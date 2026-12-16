@@ -10,6 +10,9 @@ standing = "continuous"
 [policy."laputa-systems/buildlib"]
 standing = "continuous"
 
+[policy."laputa-systems/node-build"]
+standing = "demand-driven"
+
 [policy."laputa-systems/smolith"]
 standing = "continuous"
 
@@ -215,13 +218,21 @@ reconciliation = { sources = [{ ref = "https://github.com/joshuarli/crabc/blob/m
 
 [campaigns.node-build-icu]
 repositories = ["laputa-systems/node-build"]
-scope = "I0–I7 ICU4X integration and ICU4C elimination"
-objective = "Replace ICU4C with qualified Rust and locked data across supported products"
-disposition = "active"
-plan = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#icu-icu4x-integration-and-icu4c-elimination-expands-fnd4"
-next = "Continue assigned I5; use exact I6 symbol and external-data checks before dropping ICU4C"
-assignment = "node-build ICU campaign"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", revision = "372546f4c4289800ee428f72d565c06a3a5eb9f7" }, { ref = "https://github.com/laputa-systems/node-build/blob/main/docs/ICU-MIGRATION.md#i6-preflight-published-linux-baseline", revision = "6ee72721aec0c16fd13ae43275236e5235198c28" }] }
+scope = "Node ICU4X integration through I5"
+objective = "Preserve the qualified Intl.Segmenter implementation and landed ICU4X capabilities"
+disposition = "retired"
+plan = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#icu-icu4x-integration-fnd4-closed"
+decision = { reason = "The owner closed I5 and dropped ICU4C removal and I7 on 2026-12-13", source = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#icu-icu4x-integration-fnd4-closed" }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", revision = "73f85c7d2429b4d1bafa79f00fa551a8acf67bc9" }] }
+
+[campaigns.node-build-crypto]
+repositories = ["laputa-systems/node-build"]
+scope = "Node-specific OpenSSL replacement"
+objective = "Replace Node crypto and TLS internals with owned Rust implementations"
+disposition = "paused"
+plan = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#openssl-free-campaign"
+pause = { scope = "Node-specific crypto research", reason = "Maintain the distribution for fleet consumers and preserve the existing staging branch", source = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", resume = "New owner decision naming the affected consumer, problem and scope" }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", revision = "73f85c7d2429b4d1bafa79f00fa551a8acf67bc9" }] }
 
 [campaigns.stuff-completion]
 repositories = ["laputa-systems/stuff"]
