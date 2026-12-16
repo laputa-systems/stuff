@@ -121,7 +121,7 @@ export proc location(data: intent.Object, name: Str) [fs, env, error] -> Result[
   Ok(directory)
 }
 
-## Accept an explicit checkout only when it is this repository's Git work tree, reached without symlinks.
+## Accept an explicit checkout only when it is the root of this repository's Git work tree, reached without symlinks.
 export proc validated(requested: Path, name: Str) [fs, process, error] -> Result[Path, Error] {
   let absolute = path.absolute(requested)?
   var component = ""
@@ -133,8 +133,10 @@ export proc validated(requested: Path, name: Str) [fs, process, error] -> Result
   }
 
   fail f"checkout is not a directory: {absolute}" unless absolute.is_dir() ?? false
+  let marker = fp"{absolute}/.git"
+  let rooted = (marker.exists() ?? false) and ! (marker.is_symlink() ?? true)
   let inside = git(absolute, ["rev-parse", "--is-inside-work-tree"])?
-  fail f"checkout is not a Git work tree: {absolute}" unless inside.ok and inside.stdout.trim() == "true"
+  fail f"checkout is not a Git work tree: {absolute}" unless rooted and inside.ok and inside.stdout.trim() == "true"
   let remote = git(absolute, ["config", "--get-all", "remote.origin.url"])?
   let urls = [line.trim() for line in remote.stdout.split("\n") if line.trim() != ""]
   fail f"checkout origin does not match {name}: {absolute}" unless remote.ok and urls.len() == 1
