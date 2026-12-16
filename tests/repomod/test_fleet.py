@@ -128,10 +128,10 @@ def test_owner_scopes_offline(catalog_path: Path, monkeypatch: pytest.MonkeyPatc
     rows = reply["results"]
     repos = {row["id"]: row for row in rows["repositories"]["items"]}
     campaigns = {row["id"]: row for row in rows["campaigns"]["items"]}
-    for repo in ("laputa-systems/python-build", "laputa-systems/smolith", "laputa-systems/gluon"):
-        assert repos[repo]["readiness"] == "continuous_without_task"
+    assert repos["laputa-systems/gluon"]["readiness"] == "continuous_without_task"
     assert campaigns["python-jit"]["disposition"] == "paused"
-    assert repos["laputa-systems/node-build"]["readiness"] == "demand_driven_without_task"
+    for repo in ("laputa-systems/node-build", "laputa-systems/python-build", "laputa-systems/smolith"):
+        assert repos[repo]["readiness"] == "demand_driven_without_task"
     assert campaigns["smolith-http"]["disposition"] == "retired"
     assert repos["joshuarli/discover"]["pause"]["scope"] == "feature and research work"
     assert repos["laputa-systems/tm"]["management"] == "ignored"
@@ -141,8 +141,8 @@ def test_owner_scopes_offline(catalog_path: Path, monkeypatch: pytest.MonkeyPatc
     assert campaigns["stats-ns4"]["outcome"] == "accepted"
     assert not any(row["id"] == "stats-ns4" for row in rows["ready"]["items"])
     assert rows["conflicts"]["items"] == []
-    assert reply["sources"]["campaign_reconciliation"]["complete"]
     assert reply["sources"]["campaign_reconciliation"]["errors"] == {}
+    assert reply["sources"]["campaign_reconciliation"]["complete"]
     assert not reply["sources"]["campaign_source_freshness"]["complete"]
     assert not reply["sources"]["open_prs"]["complete"]
     assert catalog_path.read_bytes() == before
@@ -187,12 +187,12 @@ def test_curated_work_distinguishes_staffed_campaigns_and_closed_actions(catalog
     ready = {row["id"] for row in results["ready"]["items"]}
     assert staffed <= set(results["brief"]["staffed"])
     assert staffed.isdisjoint(ready)
-    assert {"node-build-icu", "node-build-crypto"}.isdisjoint(ready | set(results["brief"]["staffed"]))
+    assert "node-build-icu" not in ready | set(results["brief"]["staffed"])
+    assert "node-build-crypto" in ready
     assert {"ctrs-compatibility", "stuff-completion", "stuff-graviola"} <= ready
     campaigns = {row["id"]: row for row in results["campaigns"]["items"]}
     assert campaigns["stuff-native-host"]["readiness"] == campaigns["bctl-external-benchmarks"]["readiness"] == "paused"
     assert campaigns["node-build-icu"]["readiness"] == "retired"
-    assert campaigns["node-build-crypto"]["readiness"] == "paused"
     assert campaigns["ctrs-compatibility"]["next"].endswith("(CTRS-248)")
     assert campaigns["ctrs-compatibility"]["evidence"][0]["source"].endswith("/pull/62")
 

@@ -152,6 +152,7 @@ repositories = ["joshuarli/big-pile-of-zig"]
 scope = "ZXSH Z5–Z7 on native Linux x86-64 musl; native macOS arm64 and Linux arm64 follow independently"
 objective = "Finish and promote ZXSH for native Linux x86-64 musl"
 disposition = "active"
+assignment = "Owner, outside coordinator dispatch"
 plan = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status"
 next = "Retarget to current XSH, rebaseline parity, and run the native Linux x86-64 musl gates through Z7"
 evidence = [
@@ -686,3 +687,4 @@ objective = "Preserve existing evidence without further research"
 disposition = "paused"
 plan = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md"
 pause = { scope = "Performance research only", reason = "Mature service; operational correctness, security and compatibility remain in scope", source = "owner decision 2026-12-16", resume = "explicit owner instruction naming a measured operational bottleneck" }
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md", revision = "3f90a5ff23d2f9b491ca13e47c52e04bd8061a65" }] }
