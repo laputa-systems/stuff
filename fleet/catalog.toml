@@ -4,6 +4,9 @@ version = 4
 root = "~/repos"
 personal_owner = "joshuarli"
 
+[policy."laputa-systems/forge"]
+standing = "campaign-led"
+
 [policy."laputa-systems/gluon"]
 standing = "continuous"
 
@@ -345,6 +348,15 @@ next = "Extend the existing Linux soundness and route checks with a negative con
 assignment = "XSH release correctness lane"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status", revision = "35ed8f791a6d2e8bf881d139f5277e5b71cd62a1" }] }
 
+[campaigns.forge-critical-path]
+repositories = ["laputa-systems/forge", "laputa-systems/buildlib", "laputa-systems/xsh", "laputa-systems/asterinas"]
+scope = "Critical-path Forge compiler integration on XSH and Asterinas"
+objective = "Promote an exact reviewed Forge artifact through native XSH and Asterinas/Laputa workload qualification, with no target fallback"
+disposition = "active"
+plan = "https://github.com/laputa-systems/forge/blob/main/docs/charter.md"
+next = "Reconcile Forge #10 and reviewed builtins checkpoint; qualify native consumer builds, publish through Buildlib and promote consumer pins only after existing gates"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/forge/blob/main/docs/charter.md", revision = "a983e92ca7f0953e9a8fe5344f8d19c6bf1a33e3" }, { ref = "https://github.com/laputa-systems/asterinas/blob/main/docs/roadmap.md", revision = "5c35fa56ec8e1427dbfcddb32c2acf0f07243fc5" }, { ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md", revision = "7f232398b3b3fe98610b2b2d53ca853958ed9628" }] }
+
 [campaigns.bpoz-borrow-checking]
 repositories = ["laputa-systems/zig-build", "joshuarli/big-pile-of-zig"]
 scope = "zig-build O7 ownership checker with BPOZ consumer fixtures; separate from ZXSH parity"
@@ -489,6 +501,7 @@ fd = ["tool", "rust", "fork", "fork-diverged"]
 fz = ["tool", "rust"]
 git-build = ["build", "shell"]
 gluon = ["tool", "rust"]
+forge = ["tool", "rust", "fork", "fork-diverged", "xsh"]
 hi-lite = ["library", "crates-io", "rust"]
 jaq = ["tool", "rust", "fork", "fork-diverged"]
 node-build = ["build", "python", "rust"]
