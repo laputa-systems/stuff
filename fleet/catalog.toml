@@ -4,6 +4,24 @@ version = 4
 root = "~/repos"
 personal_owner = "joshuarli"
 
+[policy."joshuarli/play"]
+standing = "campaign-led"
+
+[policy."laputa-systems/ffmpeg-build"]
+standing = "demand-driven"
+
+[policy."laputa-systems/ssh-build"]
+standing = "demand-driven"
+
+[policy."laputa-systems/oxish"]
+standing = "demand-driven"
+
+[policy."joshuarli/pi-build"]
+standing = "demand-driven"
+
+[policy."joshuarli/iac"]
+standing = "demand-driven"
+
 [policy."laputa-systems/forge"]
 standing = "campaign-led"
 
@@ -256,9 +274,9 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-bu
 repositories = ["laputa-systems/node-build"]
 scope = "Node-specific OpenSSL replacement"
 objective = "Replace Node crypto and TLS internals with owned Rust implementations"
-disposition = "paused"
+disposition = "active"
 plan = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#openssl-free-campaign"
-pause = { scope = "Node-specific crypto research", reason = "Maintain the distribution for fleet consumers and preserve the existing staging branch", source = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", resume = "New owner decision naming the affected consumer, problem and scope" }
+next = "Reconcile preserved staging at 9c205eb7 and exact baseline failures; resume existing reviewed OpenSSL-free slices with Graviola/Rustls and real Node consumers; preserve native addon contract"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", revision = "73f85c7d2429b4d1bafa79f00fa551a8acf67bc9" }] }
 
 [campaigns.stuff-completion]
@@ -272,11 +290,11 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 
 [campaigns.stuff-graviola]
 repositories = ["laputa-systems/stuff"]
-scope = "STUF-148 first-party crypto closure; retain audited upstream runtime internals and interoperability controls"
+scope = "STUF-148 strategic OpenSSL replacement across owned products, images and ordinary CI; retain independent interoperability/reference controls"
 objective = "Remove OpenSSL and other unapproved crypto libraries from shipped products and ordinary CI"
 disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/main/TODO.md#stuf-148--p1--remove-openssl-from-fleet-products-images-and-ordinary-ci"
-next = "Reconcile STUF-180 and STUF-181 stock roots and package closures against the current audit"
+next = "Reconcile STUF-180–183 and producer crypto closure (including active Node campaign); audit exact remaining dependencies and prioritize shared Graviola/Rustls fixes"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/TODO.md", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
 
 [campaigns.stuff-native-host]
@@ -350,8 +368,8 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blo
 
 [campaigns.forge-critical-path]
 repositories = ["laputa-systems/forge", "laputa-systems/buildlib", "laputa-systems/xsh", "laputa-systems/asterinas"]
-scope = "Critical-path Forge compiler integration on XSH and Asterinas"
-objective = "Promote an exact reviewed Forge artifact through native XSH and Asterinas/Laputa workload qualification, with no target fallback"
+scope = "Critical-path Forge integration on XSH and Asterinas; Play is an independent real codegen consumer"
+objective = "Promote reviewed Forge through native XSH and Asterinas/Laputa workload qualification without target fallback; use Play for measured compiler improvements"
 disposition = "active"
 plan = "https://github.com/laputa-systems/forge/blob/main/docs/charter.md"
 next = "Reconcile Forge #10 and reviewed builtins checkpoint; qualify native consumer builds, publish through Buildlib and promote consumer pins only after existing gates"
@@ -383,10 +401,10 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/gluon/b
 [campaigns.laputa-self-hosting]
 repositories = ["laputa-systems/laputa"]
 scope = "R10 one XSH-owned rebuild, stage, confirm and rollback path"
-objective = "Make the existing bounded successor proof routine and remove duplicate orchestration"
+objective = "Make the bounded successor proof routine, then qualify the Forge-built, Crabc-linked XSH workload on Asterinas managing an isolated Laputa lifecycle"
 disposition = "active"
 plan = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md#r10-close-the-self-hosting-loop"
-next = "Qualify the one-package receipt and rejection path, then an isolated Linux KVM A-to-B-to-A boot"
+next = "Qualify the existing one-package receipt and isolated A-to-B-to-A boot; integrate exact Forge/Crabc/Asterinas artifacts through existing consumer gates, measuring real Buildlib/Kache development-loop costs"
 assignment = "Laputa R10 lane"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md#r10-close-the-self-hosting-loop", revision = "103649495a925d0a0e4a537c4347231bc0d8256e" }] }
 
