@@ -412,15 +412,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** root-cause
 - **Effort:** S
 
-### STUF-220 · P3 · repomod gc tests fail in a Linux arm64 Alpine container
-
-- **Area:** repomod · tests
-- **Where:** tests/repomod/test_gc.py (seven tests), clone_into
-- **Problem:** In an Alpine 3.23 arm64 container on m1-max (Stuff c9c85f84, the owned CPython 3.15.1, XSH a9b1734f), every test_gc test fails because `git config --global --add url.file://<bare>.insteadOf <origin>` exits 128. This happens as root and as an unprivileged user, while the same command with the same GIT_CONFIG_GLOBAL setup succeeds by hand in the same image. The other 3,184 tests pass, and the gc tests pass on macOS arm64 and Linux x86-64.
-- **Recommendation:** Capture git's stderr in the test helper, reproduce on native Linux arm64, and fix the fixture or the cause. Then record the arm64 suite result in the roadmap.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-221 · P3 · Publish preflight's authenticated-read test flakes on a loaded runner
 
 - **Area:** Publishing · tests
