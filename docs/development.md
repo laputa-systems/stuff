@@ -43,8 +43,9 @@ exempts it.
 Optional workflows need more than this: `make smoke` (pinned npm and repair tools, network),
 `make test-smoke-linux`, `make pipecheck-linux`, `make test-oci-publish-linux`, `make test-mypypi-linux-native` and
 `deploy/test-linux.sh` (Docker, the musl Linux image below), the Worker
-(`wasm32-unknown-unknown` and `wasm-bindgen-cli`, see
-[the Worker README](../crates/stuff-worker/README.md)), and publication credentials
+(`wasm32-unknown-unknown`, `wasm-bindgen-cli`, `wasm-opt` and the pinned XSH
+release from `fleet/xsh-runtime.toml`, see [the Worker README](../crates/stuff-worker/README.md)),
+and publication credentials
 ([PUBLISHING.md](PUBLISHING.md)).
 
 The default branch's `release` workflow builds the `stuff` CLI and attaches the

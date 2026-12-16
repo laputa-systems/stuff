@@ -63,10 +63,10 @@ jobs:
         run: sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-release .work/work-pilot-usr
       - name: XSH fleet conformance
         run: |
-          xsht check xsh/
+          xsht check xsh/ crates/stuff-worker/scripts/
           xsht fmt --check xsh/
-          xsht lint xsh/
-          xsht test xsh/
+          xsht lint xsh/ crates/stuff-worker/scripts/
+          xsht test xsh/ crates/stuff-worker/scripts/worker_test.xsh
           sh xsh/cloud-preflight/smoke.sh "$(command -v xsh)"
           uv run --group dev pytest tests/repomod/test_fleet_xsh.py tests/repomod/test_upgrades_xsh.py tests/repomod/test_repomod_xsh.py tests/repomod/test_tools_xsh.py tests/repomod/test_tools_substitute.py
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0

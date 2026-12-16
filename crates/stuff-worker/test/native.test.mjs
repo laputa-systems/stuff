@@ -462,20 +462,86 @@ test("parity without a limit attempts its first request", () => {
 
 test("native suite runner executes all suites after a failure", { timeout: 120000 }, (t) => {
   const directory = stateDirectory(t);
-  const preload = join(directory, "suite-preload.mjs");
+  const shim = join(directory, "bin");
+  mkdirSync(shim);
   const log = join(directory, "suites.txt");
-  writeFileSync(preload, `import child from "node:child_process"; import fs from "node:fs"; import { syncBuiltinESMExports } from "node:module"; const run = child.execFileSync; child.execFileSync = (command, args, options) => { const name = args?.find(value => /^test\\/(native|native-handoff|runtime)\\.test\\.mjs$/.test(value)); if (!name) return run(command, args, options); fs.appendFileSync(${JSON.stringify(log)}, name + "\\n"); if (name === "test/native.test.mjs") throw new Error("injected failure"); return Buffer.alloc(0); }; syncBuiltinESMExports();`);
+  const node = join(shim, "node");
+  writeFileSync(node, `#!/bin/sh
+case " $* " in
+  *" test/native.test.mjs "*|*" test/runtime.test.mjs "*)
+    printf '%s|%s\\n' "$*" "\${STUFF_WORKER_HOST:-}" >> "$SUITE_LOG"
+    case " $* " in *" test/native.test.mjs "*) echo injected failure >&2; exit 1;; esac
+    exit 0;;
+  *) exec "$REAL_NODE" "$@";;
+esac
+`);
+  chmodSync(node, 0o755);
   const root = fileURLToPath(new URL("..", import.meta.url));
-  assert.throws(() => execFileSync(process.execPath, ["scripts/build-native.mjs", "--test"], { cwd: root, env: { ...process.env, NODE_OPTIONS: `--import=${preload}` }, stdio: "pipe" }));
-  assert.deepEqual(readFileSync(log, "utf8").trim().split("\n"), ["test/native.test.mjs", "test/runtime.test.mjs"]);
+  assert.throws(() => execFileSync("xsh", ["scripts/build-native.xsh", "--test"], {
+    cwd: root,
+    env: { ...process.env, PATH: `${shim}:${process.env.PATH}`, REAL_NODE: process.execPath, SUITE_LOG: log },
+    stdio: "pipe",
+  }));
+  assert.deepEqual(readFileSync(log, "utf8").trim().split("\n"), [
+    "--expose-gc --test test/native.test.mjs|",
+    "--test test/runtime.test.mjs|native",
+  ]);
 });
 
 test("native suite runner works without the former handoff runtime", { timeout: 120000 }, (t) => {
   const directory = stateDirectory(t);
-  const preload = join(directory, "missing-orange.mjs");
-  writeFileSync(preload, `import child from "node:child_process"; import fs from "node:fs"; import { syncBuiltinESMExports } from "node:module"; const exists = fs.existsSync; const run = child.execFileSync; fs.existsSync = path => String(path).endsWith("orange/node_modules/open-orange/dist/bin.js") ? false : exists(path); child.execFileSync = (command, args, options) => args?.includes("--test") ? Buffer.alloc(0) : run(command, args, options); syncBuiltinESMExports();`);
   const root = fileURLToPath(new URL("..", import.meta.url));
-  execFileSync(process.execPath, ["scripts/build-native.mjs", "--test"], { cwd: root, env: { ...process.env, NODE_OPTIONS: `--import=${preload}` }, stdio: "pipe" });
+  mkdirSync(join(directory, "scripts"));
+  const stub = `#!/usr/bin/env xsh
+##! Build a fixture bundle.
+let root = path.absolute(process.script_path()?)?.parent().parent()
+let bundle = fp"{root}/build/orange/workers/default/bundle"
+fp"{bundle}/src".mkdir(parents: true)?
+fp"{bundle}/entry.js".write("export default {};\\n")?
+fp"{bundle}/entry.js.map".write("{}\\n")?
+fp"{bundle}/src/module.js".write("export const value = 1;\\n")?
+fp"{bundle}/src/module.js.map".write("{}\\n")?
+`;
+  for (const name of ["build-native.xsh", "native_runtime.xsh", "orange_config.xsh", "ordered_json.xsh"]) {
+    writeFileSync(join(directory, "scripts", name), readFileSync(join(root, "scripts", name)));
+  }
+  writeFileSync(join(directory, "scripts", "build.xsh"), stub);
+  writeFileSync(join(directory, "orange.jsonc"), readFileSync(join(root, "orange.jsonc")));
+  mkdirSync(join(directory, "native"));
+  writeFileSync(join(directory, "native", "fixture.mjs"), "export {};\n");
+  writeFileSync(join(directory, "native", "ignored.txt"), "ignored\n");
+  execFileSync("git", ["init", "-q"], { cwd: directory });
+  execFileSync("git", ["config", "user.email", "fixture@example.invalid"], { cwd: directory });
+  execFileSync("git", ["config", "user.name", "Fixture"], { cwd: directory });
+  execFileSync("git", ["add", "-A"], { cwd: directory });
+  execFileSync("git", ["commit", "-qm", "fixture"], { cwd: directory });
+
+  const shim = join(directory, "bin");
+  mkdirSync(shim);
+  const log = join(directory, "suites.txt");
+  const node = join(shim, "node");
+  writeFileSync(node, `#!/bin/sh
+printf '%s|%s\\n' "$*" "\${STUFF_WORKER_HOST:-}" >> "$SUITE_LOG"
+exit 0
+`);
+  chmodSync(node, 0o755);
+  const output = execFileSync("xsh", [join(directory, "scripts", "build-native.xsh"), "--test"], {
+    cwd: directory,
+    env: { ...process.env, PATH: `${shim}:${process.env.PATH}`, SUITE_LOG: log },
+    encoding: "utf8",
+  });
+  assert.match(output, /"event":"native_artifact"/);
+  assert.deepEqual(readFileSync(log, "utf8").trim().split("\n"), [
+    "--expose-gc --test test/native.test.mjs|",
+    "--test test/runtime.test.mjs|native",
+  ]);
+  const artifact = JSON.parse(readFileSync(join(directory, "build/native/app/native/artifact.json"), "utf8"));
+  const paths = artifact.files.map(file => file.path);
+  assert.ok(!existsSync(join(directory, "orange")));
+  assert.ok(paths.includes("entry.js"));
+  assert.ok(paths.includes("native/fixture.mjs"));
+  assert.ok(!paths.includes("native/ignored.txt"));
+  assert.ok(paths.every(path => !path.endsWith(".map")));
 });
 
 test("a chunked GET body cannot become another upstream request", async (t) => {

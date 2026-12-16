@@ -5,7 +5,7 @@ import { spawn, execFileSync } from "node:child_process";
 import { createServer, request } from "node:http";
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { resolve, join } from "node:path";
-import { generate } from "../scripts/orange.mjs";
+import { generate } from "./xsh-scripts.mjs";
 
 const workerDir = resolve(import.meta.dirname, "..");
 const root = resolve(workerDir, "../..");

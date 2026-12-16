@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "nod
 import { createServer } from "node:net";
 import { request as httpRequest } from "node:http";
 import { join, resolve } from "node:path";
-import { generate } from "../scripts/orange.mjs";
+import { generate } from "./xsh-scripts.mjs";
 import { seed, seedOci, OCI_FIXTURE, OCI_ARM64, OCI_LAYER } from "./fixtures.mjs";
 
 const root = resolve(import.meta.dirname, "../../..");
