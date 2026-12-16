@@ -326,7 +326,7 @@ jobs:
           cache: true
           cache_dependency_path: crates/stuff-worker/pnpm-lock.yaml
       - name: Install pinned XSH release
-        run: python3 scripts/install-xsh.py .work/xsh-release
+        run: sh scripts/install-xsh.sh .work/xsh-release
       - name: install worker dependencies
         run: pnpm install --frozen-lockfile
         working-directory: crates/stuff-worker
