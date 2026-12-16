@@ -12,6 +12,8 @@ This is the single plan for this repository: all current and future work, and th
 
 **Owner portfolio decision, 2026-12-16.** Concentrate sustained work on XSH/XSHT, ZXSH, Forge, Laputa, Manganese, crabc, Gluon, and shared delivery infrastructure (Buildlib, Kache, Stuff, usr, Niceforge, Chromium-build, Graviola). Beyond maintenance, commission work only for a named strategic capability, real workload, demonstrated operational constraint or expressly authorized research objective. Prefer pinned upstream acquisition and provenance to implementation ownership; transition qualified distributions to demand-driven maintenance. This decision supersedes older execution queues: Zig ownership O7–O14 and its BPOZ consumer lane are paused indefinitely (ZXSH stays active); Node and Python are maintenance-first; Bun closes only existing Kache equivalence/release needs; CMake remains parked; Stats speculative performance and Obscura fleet dispatch are paused; Niceforge owns runner integration, with Smolrunners retained for maintenance and verified consolidation. Keep Asterinas storage, bctl ownership, CTRS compatibility and desktop graphics bounded by named consumer needs. No speculative dependency rewrites, synthetic benchmark programs or tracker expansion; typed work tracking stops after one read-only pilot unless it demonstrates reduced coordinator cost or incorrect closure. Preserve evidence, required product checks and deployment boundaries. Generic resume does not reopen paused research.
 
+**Coordinator application, 2026-12-16.** ZXSH is owner-run outside coordinator dispatch; lanes do not start ZXSH work, and XSH language changes are not held for ZXSH parity. Of work tracking, keep only issue claims and the `fleet changes` overlap check, which prevent duplicate lanes on repositories other agents also merge into. When a lane's reviews keep rejecting its own verification machinery (an oracle, guard or harness) rather than the product, narrow the checked scope instead of extending the machinery. A port or rewrite of a working component that grows well past its source, or needs repeated lifecycle rework, ships the parts that port cleanly and keeps the rest as a recorded exception.
+
 **Immediate fleet task work (2026-12-14).** [Buildlib tasks and thin Make shims](#campaign-buildlib-tasks-and-thin-make-shims) starts with a small Buildlib producer pilot, then Stuff, without changing existing `make` callsites or interrupting GitHub Actions work.
 
 **Owner priority, 2026-12-16: Forge is on the critical path.** Prioritize the owned Forge compiler for XSH and Asterinas. Reconcile [Forge #10](https://github.com/laputa-systems/forge/pull/10) and the [reviewed checkpoint](https://github.com/laputa-systems/forge/commit/0feb2d653ea9dd4a120f48ec6eecec519dd8ea10), qualify native compiler/runtime closure and real consumer builds, then promote the exact reviewed artifact into Buildlib and consumer pins after their existing acceptance gates. XSH native Linux qualification and a real Laputa workload booting on Asterinas are the first production-facing targets. Fix compiler defects at the producer, including necessary compiler-builtins archive coverage; LLVM remains a differential/rollback control, not a reason to bypass Forge qualification. Do not widen into unrelated compiler parity or weaken acceptance to promote.
@@ -478,11 +480,14 @@ imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
 
 ### Status
 
-- Order 1, stuff-worker, is blocked. Its dev server watches files, and XSH has no
-  filesystem change notifications
-  ([XSH-494](https://github.com/laputa-systems/xsh/blob/master/TODO.md), P2).
-  The pilot port found the gap. Port the other four scripts with the dev server
-  once XSH-494 lands.
+- Order 1, stuff-worker, is in review on `feat/stuff-worker-xsh`. XSH gained
+  `fs.watch` (XSH-494, xsh #489) for its dev server; integration bumps the
+  pinned XSH release to one that includes it. CI installs XSH with the POSIX sh
+  `scripts/install-xsh.sh`. Two independent reviews found real defects in the
+  dev server's process lifecycle and watch recovery; the port grew from about
+  350 lines of Node to about 2,300 lines of XSH. If the third round's dev server
+  is not clean, ship build, build-native, orange and stage-orange in XSH and
+  keep `dev.mjs` as a recorded exception.
 - Order 2, usr skills, shipped in usr #196: `tools/skills/skills.xsh` with a
   POSIX launcher. The TypeScript tool and its test are deleted. Skill IDs are
   now restricted to `^[a-z0-9][a-z0-9-]*$` and sorted by code point, because
@@ -501,15 +506,14 @@ imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
   the private originals is unverified (FIN-6). Its lessons are in the guide
   (xsh #474): `map.get(k) ?? null` hides missing fields, `json.decode` keeps
   `Int` and `Float` apart, a top-level `Err` exits 3, and `json.encode` sorts keys.
-- Order 5, niceforge, waits: niceforge's P2-macos-ghostty lane is actively
-  changing that repository, so its scripts port starts when that lane is not
-  writing `scripts/`.
+- Order 5, niceforge, moves to next-touch porting under the 2026-12-16
+  investment boundary: port a script when niceforge work changes it, not as a
+  dedicated campaign.
 
 ### Next
 
-Order 5 starts when niceforge's P2-macos-ghostty lane is not writing
-`scripts/`. Order 6 ports each small batch with its repository's next touch.
-Order 1 waits on XSH-494. Each slice follows the guide:
+Finish order 1. Orders 5 and 6 port each script with its repository's next
+touch. Each slice follows the guide:
 keep the TypeScript script as the differential reference until the consumer is
 qualified, then delete it, and add what the port taught to the guide.
 
