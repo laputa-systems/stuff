@@ -14,13 +14,13 @@ export proc stage(
   app.parent().mkdir()
   with temporary = fs.tempdir_in(app.parent())? {
     let prepared = fp"{temporary.host_path()?}/output"
-    if app.exists()? {
+    if app.exists() {
       let _ = fs.copy_tree(app, prepared, overwrite: true)?
     } else {
       prepared.mkdir()
     }
     let result = prepare(root, prepared, release, worker_directory)?
-    publication.publish(prepared, app)?
+    publication.publish(prepared, app)
     return Ok(result)
   }?
 }

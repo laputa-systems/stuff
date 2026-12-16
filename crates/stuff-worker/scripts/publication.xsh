@@ -2,10 +2,10 @@
 
 ## Atomically install a prepared directory.
 export proc publish(prepared: Path, destination: Path) -> Result[Unit, Error] {
-  if destination.exists()? {
-    fs.rename_exchange(prepared, destination)?
+  if destination.exists() {
+    fs.rename_exchange(prepared, destination)
   } else {
-    fs.rename_noreplace(prepared, destination)?
+    fs.rename_noreplace(prepared, destination)
   }
   Ok()
 }

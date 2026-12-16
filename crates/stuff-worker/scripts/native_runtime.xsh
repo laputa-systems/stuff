@@ -79,7 +79,7 @@ export proc build_native(root: Path, requested: List[Str]) -> Result[Int, Error]
     let prepared = fp"{temporary.host_path()?}/output"
     prepared.mkdir()
     let artifact = prepare_native(root, bundle, prepared)?
-    publication.publish(prepared, output)?
+    publication.publish(prepared, output)
     artifact
   }?
 
