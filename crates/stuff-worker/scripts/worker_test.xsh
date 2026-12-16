@@ -5,8 +5,6 @@ use orange_config
 use ordered_json
 use stage_orange_runtime
 
-type PortCase = {raw: Str, expected: Int?}
-
 const base_config = r"""{"name":"stuff","main":"entry.ts","no_bundle":true,"compatibility_date":"2026-10-30","compatibility_flags":["nodejs_compat"],"vars":{"STUFF_RELEASE":"old","A":"x"},"r2_buckets":[{"binding":"B","bucket_name":"bucket"}],"durable_objects":{"bindings":[{"name":"DO","class_name":"Cls"}]},"migrations":[{"tag":"v1","new_sqlite_classes":["Cls"]}]}"""
 
 proc expect_config_error(text: Str, message: Str) -> Result[Unit, Error] {

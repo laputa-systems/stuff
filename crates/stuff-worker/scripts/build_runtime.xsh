@@ -31,13 +31,13 @@ export proc build(root: Path, worker_directory: Path) -> Result[Unit, Error] {
   with temporary = fs.tempdir_in(worker_directory.parent())? {
     let prepared = fp"{temporary.host_path()?}/output"
     prepared.mkdir()
-    build_output(root, prepared)?
-    publication.publish(prepared, worker_directory)?
+    build_output(root, prepared)
+    publication.publish(prepared, worker_directory)
   }?
   Ok()
 }
 
-proc build_output(root: Path, worker_directory: Path) -> Result[Unit, Error] {
+proc build_output(root: Path, worker_directory: Path) {
   let bundle = fp"{worker_directory}/bundle"
   let tsrs = fp"{root}/node_modules/.bin/tsrs"
   run_build_command(tsrs.display(), ["-p", "tsconfig.json", "--fast", "--outDir", bundle.display()], root)
