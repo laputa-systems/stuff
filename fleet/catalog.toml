@@ -4,14 +4,61 @@ version = 4
 root = "~/repos"
 personal_owner = "joshuarli"
 
+[policy."joshuarli/play"]
+standing = "campaign-led"
+
+[policy."laputa-systems/ffmpeg-build"]
+standing = "demand-driven"
+
+[policy."laputa-systems/ssh-build"]
+standing = "demand-driven"
+
+[policy."laputa-systems/oxish"]
+standing = "demand-driven"
+
+[policy."joshuarli/pi-build"]
+standing = "demand-driven"
+
+[policy."joshuarli/iac"]
+standing = "demand-driven"
+
+[policy."laputa-systems/forge"]
+standing = "campaign-led"
+
 [policy."laputa-systems/gluon"]
 standing = "continuous"
 
 [policy."laputa-systems/buildlib"]
 standing = "continuous"
 
+[policy."laputa-systems/node-build"]
+standing = "demand-driven"
+
+[policy."laputa-systems/python-build"]
+standing = "demand-driven"
+
+[policy."laputa-systems/bun-build"]
+standing = "demand-driven"
+
+[policy."laputa-systems/cmake-build"]
+standing = "demand-driven"
+
+[policy."laputa-systems/zig-build"]
+standing = "demand-driven"
+
+[policy."joshuarli/stats"]
+standing = "demand-driven"
+
+[policy."joshuarli/obscura"]
+standing = "scoped-hold"
+pause = { scope = "Fleet-coordinated feature and research work", reason = "Separate personal photography project; existing maintenance remains eligible", source = "owner decision 2026-12-16", resume = "explicit owner instruction for Obscura" }
+
+[policy."joshuarli/smolrunners"]
+standing = "scoped-hold"
+pause = { scope = "Independent runner development", reason = "Consolidate useful work into Niceforge after verifying migration; retain existing service maintenance", source = "owner decision 2026-12-16", resume = "explicit owner instruction or a named Niceforge migration requirement" }
+
 [policy."laputa-systems/smolith"]
-standing = "continuous"
+standing = "demand-driven"
 
 [policy."joshuarli/discover"]
 standing = "scoped-hold"
@@ -63,11 +110,11 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/smolith
 
 [campaigns.laputa-venus]
 repositories = ["laputa-systems/laputa", "laputa-systems/tinyland", "laputa-systems/mdevd-rs"]
-scope = "LAP-51 Track F"
+scope = "LAP-51 Track F, only the existing usable desktop/application gate"
 objective = "Qualify Venus dma-buf and recovery"
 disposition = "active"
 plan = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md"
-next = "Qualify Venus dma-buf guest and measure the software path"
+next = "Qualify the existing Venus dma-buf and recovery gate; no speculative graphics expansion"
 environment = "dev-dri"
 evidence = [{ stage = "integrated", source = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md", revision = "539b679d043bee2195aea88d15c1bb5270ecb548", detail = "Roadmap records Tinyland dma-buf and mdevd-rs coldplug pins; guest qualification remains open." }]
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md", revision = "539b679d043bee2195aea88d15c1bb5270ecb548" }] }
@@ -105,6 +152,7 @@ repositories = ["joshuarli/big-pile-of-zig"]
 scope = "ZXSH Z5–Z7 on native Linux x86-64 musl; native macOS arm64 and Linux arm64 follow independently"
 objective = "Finish and promote ZXSH for native Linux x86-64 musl"
 disposition = "active"
+assignment = "Owner, outside coordinator dispatch"
 plan = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status"
 next = "Retarget to current XSH, rebaseline parity, and run the native Linux x86-64 musl gates through Z7"
 evidence = [
@@ -144,7 +192,7 @@ sources = [
 
 [campaigns.ctrs-compatibility]
 repositories = ["joshuarli/ctrs"]
-scope = "Docker compatibility"
+scope = "Docker compatibility gaps demonstrated by real fleet workloads"
 objective = "Close documented compatibility gaps"
 disposition = "active"
 plan = "https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#status"
@@ -169,7 +217,8 @@ reconciliation = { sources = [{ ref = "https://github.com/joshuarli/ctrs/blob/ma
 repositories = ["joshuarli/obscura"]
 scope = "Android device acceptance only"
 objective = "Confirm the next native acceptance gate on a suitable device"
-disposition = "proposed"
+disposition = "paused"
+pause = { scope = "Fleet-coordinated Android device acceptance", reason = "Separate personal project", source = "owner decision 2026-12-16", resume = "explicit owner instruction for Obscura" }
 plan = "https://github.com/joshuarli/obscura/blob/master/docs/roadmap.md"
 environment = "android-device"
 reconciliation = { sources = [{ ref = "https://github.com/joshuarli/obscura/blob/master/docs/roadmap.md", revision = "db55f2a72c7e483ad5e59f391cadd6145716f156" }] }
@@ -215,13 +264,21 @@ reconciliation = { sources = [{ ref = "https://github.com/joshuarli/crabc/blob/m
 
 [campaigns.node-build-icu]
 repositories = ["laputa-systems/node-build"]
-scope = "I0–I7 ICU4X integration and ICU4C elimination"
-objective = "Replace ICU4C with qualified Rust and locked data across supported products"
+scope = "Node ICU4X integration through I5"
+objective = "Preserve the qualified Intl.Segmenter implementation and landed ICU4X capabilities"
+disposition = "retired"
+plan = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#icu-icu4x-integration-fnd4-closed"
+decision = { reason = "The owner closed I5 and dropped ICU4C removal and I7 on 2026-12-13", source = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#icu-icu4x-integration-fnd4-closed" }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", revision = "73f85c7d2429b4d1bafa79f00fa551a8acf67bc9" }] }
+
+[campaigns.node-build-crypto]
+repositories = ["laputa-systems/node-build"]
+scope = "Node-specific OpenSSL replacement"
+objective = "Replace Node crypto and TLS internals with owned Rust implementations"
 disposition = "active"
-plan = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#icu-icu4x-integration-and-icu4c-elimination-expands-fnd4"
-next = "Continue assigned I5; use exact I6 symbol and external-data checks before dropping ICU4C"
-assignment = "node-build ICU campaign"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", revision = "372546f4c4289800ee428f72d565c06a3a5eb9f7" }, { ref = "https://github.com/laputa-systems/node-build/blob/main/docs/ICU-MIGRATION.md#i6-preflight-published-linux-baseline", revision = "6ee72721aec0c16fd13ae43275236e5235198c28" }] }
+plan = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#openssl-free-campaign"
+next = "Reconcile preserved staging at 9c205eb7 and exact baseline failures; resume existing reviewed OpenSSL-free slices with Graviola/Rustls and real Node consumers; preserve native addon contract"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", revision = "73f85c7d2429b4d1bafa79f00fa551a8acf67bc9" }] }
 
 [campaigns.stuff-completion]
 repositories = ["laputa-systems/stuff"]
@@ -234,11 +291,11 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 
 [campaigns.stuff-graviola]
 repositories = ["laputa-systems/stuff"]
-scope = "STUF-148 owned crypto closure"
+scope = "STUF-148 strategic OpenSSL replacement across owned products, images and ordinary CI; retain independent interoperability/reference controls"
 objective = "Remove OpenSSL and other unapproved crypto libraries from shipped products and ordinary CI"
 disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/main/TODO.md#stuf-148--p1--remove-openssl-from-fleet-products-images-and-ordinary-ci"
-next = "Reconcile STUF-180 and STUF-181 stock roots and package closures against the current audit"
+next = "Reconcile STUF-180–183 and producer crypto closure (including active Node campaign); audit exact remaining dependencies and prioritize shared Graviola/Rustls fixes"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/TODO.md", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
 
 [campaigns.stuff-native-host]
@@ -282,7 +339,7 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/chromiu
 
 [campaigns.stuff-cloud-preflight]
 repositories = ["laputa-systems/stuff"]
-scope = "Repeatable XSH Cloud preflight and pinned usr skill receipts"
+scope = "Bounded XSH Cloud preflight for demonstrated operational blockers only"
 objective = "Verify available prerequisites and distinguish selected skills from actual commands"
 disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#fleet-execution-workstreams-2026-12-11"
@@ -310,14 +367,22 @@ next = "Extend the existing Linux soundness and route checks with a negative con
 assignment = "XSH release correctness lane"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status", revision = "35ed8f791a6d2e8bf881d139f5277e5b71cd62a1" }] }
 
+[campaigns.forge-critical-path]
+repositories = ["laputa-systems/forge", "laputa-systems/buildlib", "laputa-systems/xsh", "laputa-systems/asterinas"]
+scope = "Critical-path Forge integration on XSH and Asterinas; Play is an independent real codegen consumer"
+objective = "Promote reviewed Forge through native XSH and Asterinas/Laputa workload qualification without target fallback; use Play for measured compiler improvements"
+disposition = "active"
+plan = "https://github.com/laputa-systems/forge/blob/main/docs/charter.md"
+next = "Reconcile Forge #10 and reviewed builtins checkpoint; qualify native consumer builds, publish through Buildlib and promote consumer pins only after existing gates"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/forge/blob/main/docs/charter.md", revision = "a983e92ca7f0953e9a8fe5344f8d19c6bf1a33e3" }, { ref = "https://github.com/laputa-systems/asterinas/blob/main/docs/roadmap.md", revision = "5c35fa56ec8e1427dbfcddb32c2acf0f07243fc5" }, { ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md", revision = "7f232398b3b3fe98610b2b2d53ca853958ed9628" }] }
+
 [campaigns.bpoz-borrow-checking]
 repositories = ["laputa-systems/zig-build", "joshuarli/big-pile-of-zig"]
 scope = "zig-build O7 ownership checker with BPOZ consumer fixtures; separate from ZXSH parity"
 objective = "Qualify the existing compiler's ownership checks against archived native fixture and client baselines"
-disposition = "active"
+disposition = "paused"
 plan = "https://github.com/laputa-systems/zig-build/blob/master/docs/roadmap.md#status"
-next = "Recover and replay the version 18 fixture and client captures before any new exporter build"
-assignment = "Zig ownership O7 campaign"
+pause = { scope = "Zig ownership checker O7–O14 and BPOZ ownership consumer qualification only", reason = "Indefinite research pause; ZXSH parity remains active and independent; preserve all candidates and evidence", source = "owner decision 2026-12-16", resume = "explicit owner instruction naming a substantial Zig consumer and scope" }
 reconciliation = { sources = [
   { ref = "https://github.com/laputa-systems/zig-build/blob/master/docs/roadmap.md#status", revision = "27c350dcab908c2992bb1f2138a8437ae1079780" },
   { ref = "https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status", revision = "411af9990e01150cd0236bcdcb70e1d55483ac06" },
@@ -337,10 +402,10 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/gluon/b
 [campaigns.laputa-self-hosting]
 repositories = ["laputa-systems/laputa"]
 scope = "R10 one XSH-owned rebuild, stage, confirm and rollback path"
-objective = "Make the existing bounded successor proof routine and remove duplicate orchestration"
+objective = "Make the bounded successor proof routine, then qualify the Forge-built, Crabc-linked XSH workload on Asterinas managing an isolated Laputa lifecycle"
 disposition = "active"
 plan = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md#r10-close-the-self-hosting-loop"
-next = "Qualify the one-package receipt and rejection path, then an isolated Linux KVM A-to-B-to-A boot"
+next = "Qualify the existing one-package receipt and isolated A-to-B-to-A boot; integrate exact Forge/Crabc/Asterinas artifacts through existing consumer gates, measuring real Buildlib/Kache development-loop costs"
 assignment = "Laputa R10 lane"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md#r10-close-the-self-hosting-loop", revision = "103649495a925d0a0e4a537c4347231bc0d8256e" }] }
 
@@ -364,11 +429,11 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blo
 
 [campaigns.typed-work-tracking]
 repositories = ["joshuarli/usr", "laputa-systems/stuff", "laputa-systems/xsh"]
-scope = "Versioned repo-local Git records for campaigns tickets gates evidence and decisions"
-objective = "Make readiness and verification machine-checkable without reading a prose roadmap"
+scope = "One bounded read-only handoff pilot; no live tracker expansion"
+objective = "Demonstrate less coordinator overhead or fewer incorrect closures before any expansion"
 disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md"
-next = "Prove one read-only XSH ticket handoff in usr fixtures before migrating live records"
+next = "Finish one read-only fixture handoff, compare coordinator effort and correctness, then stop unless benefit is demonstrated and owner approves expansion"
 assignment = "Git-native work tracking campaign"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md", revision = "6fbd4f8868835a4cdd9a41f3ad9986a158aaf90b" }] }
 
@@ -455,6 +520,7 @@ fd = ["tool", "rust", "fork", "fork-diverged"]
 fz = ["tool", "rust"]
 git-build = ["build", "shell"]
 gluon = ["tool", "rust"]
+forge = ["tool", "rust", "fork", "fork-diverged", "xsh"]
 hi-lite = ["library", "crates-io", "rust"]
 jaq = ["tool", "rust", "fork", "fork-diverged"]
 node-build = ["build", "python", "rust"]
@@ -613,3 +679,12 @@ ignore_reason = "twice is a byte-compatible port of the frozen C oracle: its Gra
 
 [archived]
 "joshuarli/bleep" = true
+
+[campaigns.stats-performance]
+repositories = ["joshuarli/stats"]
+scope = "Stats P6–P9 and speculative performance research"
+objective = "Preserve existing evidence without further research"
+disposition = "paused"
+plan = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md"
+pause = { scope = "Performance research only", reason = "Mature service; operational correctness, security and compatibility remain in scope", source = "owner decision 2026-12-16", resume = "explicit owner instruction naming a measured operational bottleneck" }
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md", revision = "3f90a5ff23d2f9b491ca13e47c52e04bd8061a65" }] }

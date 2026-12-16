@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 222
+Next: 223
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -10,6 +10,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Cargo publish 403** (`PUT .../crates-io/gi/ml/gimli: HTTP 403: forbidden`): the owner authorized the write path on 2026-12-03. A retry no longer hit the 403. It conflicted on a stale local promoted-generation pointer instead, fixed in 175586bed1b. The mirror backlog (435 crates, 87 npm, 4 pypi as of 2026-11-14) is being published.
 - **Mirror pollution**: 2006-era packages remain on the mirror, unactioned.
 ## Tickets
+
+### STUF-222 · P1 · Qualify scoped dynamic-musl runtime exceptions
+
+- **Area:** Release qualification / executable contracts
+- **Where:** repomod/rules/static_elf.py, docker/musl/verify-static-elf, fleet/policy/release-policy.toml, node-build and python-build release gates
+- **Problem:** The owner permits the existing Node native addon and CPython extension/embedding contracts to retain dynamic musl, but the executable release rules still require static ELF. Policy prose alone cannot qualify these products.
+- **Recommendation:** Keep the existing static verifier strict. Add an explicit, narrowly scoped product/path qualification for Node and CPython with exact architecture, interpreter, pinned musl provenance, allowed dependency closure and native ABI/consumer smoke on both Linux targets. Reject glibc, undeclared dependencies, wrong architecture, missing provenance, and use by any other product with negative witnesses. Use the existing release-policy machinery and verify the installed bytes; no generic bypass or relaxation of static checks. No promotion until the reviewed gate and producer proofs pass.
+- **Fix with:** none
+- **Effort:** M
 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
@@ -26,7 +35,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet dependencies / TLS
 - **Where:** docs/evidence/stuf148-crypto-audit-20261205.md; docs/evidence/stuf148-openssl-ledger.md; fleet/policy/musl-toolchain.toml; the repositories named in STUF-180 to STUF-183
 - **Problem:** The fleet's products, owned images and ordinary CI must use the owner's `laputa-systems/graviola` fork rather than OpenSSL. As of 2026-12-05, the graviola musl toolchain image is merged (Stuff #235) and qualified on both architectures, and the ordinary-CI migrations listed in [the ledger](docs/evidence/stuf148-openssl-ledger.md#progress-after-the-audit) are merged. Stuff #236 published that image (`sha256:5f6f992e…`); its srv and tm canaries passed on both architectures, and all twelve consumer digest PRs are merged. Stuff #237 republished the fleet Alpine root (`[alpine_image]` `sha256:2d75a801…`) with Rustls/Graviola libcurl and wget and without mbedTLS or GnuTLS, and its ten consumers are repinned.
-- **Recommendation:** Remaining after the 2026-12-05 fresh audit (docs/evidence/stuf148-crypto-audit-20261205.md): no inspected release binary links OpenSSL, LibreSSL, AWS-LC, BoringSSL, mbedTLS, GnuTLS or wolfSSL, and the first-party residuals are STUF-180 (stock Alpine roots ship libssl3 and libcrypto3), STUF-181 (Alpine python3, nodejs, cargo, ca-certificates and similar packages pull OpenSSL, GnuTLS or mbedTLS into builder and test images), STUF-182 (bctl's shipped Hydrogen guest carries GnuTLS, mbedTLS and OpenSSL libraries), STUF-183 (fixture certificates and data made with the OpenSSL, LibreSSL or GnuTLS command-line tools); STUF-184 removed the unused openssl, gnutls-dev and mbedtls3 approvals, Asterinas #6 removed LibreSSL, and Asterinas #8 replaced the osdk image's apt curl, git and wget with the Graviola curl and owned git; by coordinator decision of 2026-12-05 (owner may overrule) that image keeps its Ubuntu base's libssl3t64 (coreutils, python3 and gdb) and libgnutls30t64 (apt, and gdb's libdebuginfod) as a distribution-base residual. Keep the owner-exempt interop peers (hickory-dns BIND and unbound, big-pile-of-zig's LibreSSL OpenSSH, smolith's aws-lc nginx box and its aws-lc approval) and node-build's bundled OpenSSL. By coordinator decision of 2026-12-05 (owner may overrule, recorded in the ledger) the Alpine openssh-server fixture peers in ssh-build, xsh and laputa are interop peers, and the BoringSSL that Bun and Chromium bundle (bun-build, chromium-build, manganese) is upstream-owned bundled code like node-build's OpenSSL. Keep the reference lanes of ledger item 10 out of ordinary CI (laputa #19 moved the trust-update signatures to the Graviola fixture signer; its test X.509 PKI is STUF-200), and finish when STUF-180 to STUF-183 close.
+- **Recommendation:** Remaining after the 2026-12-05 fresh audit (docs/evidence/stuf148-crypto-audit-20261205.md): no inspected release binary links OpenSSL, LibreSSL, AWS-LC, BoringSSL, mbedTLS, GnuTLS or wolfSSL, and the first-party residuals are STUF-180 (stock Alpine roots ship libssl3 and libcrypto3), STUF-181 (Alpine python3, nodejs, cargo, ca-certificates and similar packages pull OpenSSL, GnuTLS or mbedTLS into builder and test images), STUF-182 (bctl's shipped Hydrogen guest carries GnuTLS, mbedTLS and OpenSSL libraries), STUF-183 (fixture certificates and data made with the OpenSSL, LibreSSL or GnuTLS command-line tools); STUF-184 removed the unused openssl, gnutls-dev and mbedtls3 approvals, Asterinas #6 removed LibreSSL, and Asterinas #8 replaced the osdk image's apt curl, git and wget with the Graviola curl and owned git; by coordinator decision of 2026-12-05 (owner may overrule) that image keeps its Ubuntu base's libssl3t64 (coreutils, python3 and gdb) and libgnutls30t64 (apt, and gdb's libdebuginfod) as a distribution-base residual. Keep the owner-exempt interop peers (hickory-dns BIND and unbound, big-pile-of-zig's LibreSSL OpenSSH, smolith's aws-lc nginx box and its aws-lc approval); node-build's bundled OpenSSL is now an active replacement target (owner, 2026-12-16), with qualification owned by the node-build crypto campaign. By coordinator decision of 2026-12-05 (owner may overrule, recorded in the ledger) the Alpine openssh-server fixture peers in ssh-build, xsh and laputa are interop peers, and the BoringSSL that Bun and Chromium bundle (bun-build, chromium-build, manganese) remains a separate upstream-owned bundled-code boundary; the OpenSSL decision does not automatically reopen BoringSSL replacement. Keep the reference lanes of ledger item 10 out of ordinary CI (laputa #19 moved the trust-update signatures to the Graviola fixture signer; its test X.509 PKI is STUF-200), and finish only after STUF-180 to STUF-183 and the active owned-product OpenSSL replacement gates close, or an explicit owner decision changes their scope.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 - **Blocked by:** STUF-180, STUF-181, STUF-182, STUF-183
@@ -392,15 +401,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The GitHub issue list lags behind a create: right after the laputa backfill applied LAP-98 as #58, an immediate dry run planned to create LAP-98 again, and a second run 20 s later saw it. A rerun started straight after an apply (for example after a secondary rate-limit stop) can therefore open a duplicate mirror. The apply lock is per host, so two hosts can race the same way. `resolve` matches mirror markers outside the backlog's Prefix. The fake GitHub attaches labels with the requested case instead of the existing label's case, and no test covers a lowercase-labelled out-of-Prefix issue. Repositories without a local checkout (about 30 of 158 in the 2026-12-15 run) are reported as failed rather than skipped.
 - **Recommendation:** Before each create, re-query the marker with the issue search API, or keep a per-run record of created IDs and refuse to create one twice within a lag window. Limit `resolve` to the backlog Prefix. Make the fake return the existing label's case, and add the out-of-Prefix lowercase test. Report a missing checkout as skipped with its reason.
 - **Fix with:** durable-state
-- **Effort:** S
-
-### STUF-218 · P3 · Use Rustix for Stats owner-only config and token reads
-
-- **Area:** Fleet libc audit / Stats
-- **Where:** joshuarli/stats agent/src/config.rs::owner_file, its tests, agent/Cargo.toml and lock
-- **Problem:** The agent directory's shared owner-only config and token reader uses raw libc flags, errno and effective UID even though Rustix has typed equivalents.
-- **Recommendation:** Use typed Rustix for the open and effective UID, with the existing owned descriptor as the single source of metadata. Preserve nonblocking FIFO refusal, no-follow behavior, permissions and owner checks, byte bounds, error text and the existing Linux fixtures. Require native Linux config tests; do not change deployment.
-- **Fix with:** none
 - **Effort:** S
 
 ### STUF-221 · P3 · Publish preflight's authenticated-read test flakes on a loaded runner
