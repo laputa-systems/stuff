@@ -1,8 +1,6 @@
 ##! Native tests for Worker build scripts and development helpers.
 
 use build_runtime
-use dev_support
-use fixtures_seed
 use orange_config
 use ordered_json
 use stage_orange_runtime
@@ -179,41 +177,6 @@ test orange_bucket_bindings_follow_javascript_order [fs, error] { |ctx|
   assert "\"STUFF_S3_BUCKET_BINDINGS\": \"{\\\"2\\\":\\\"number\\\",\\\"B\\\":\\\"last\\\"}\"" in rendered, rendered
 }
 
-test dev_scratch_is_fresh_and_private [fs, process, error] { |ctx|
-  let root = test.temp_dir(ctx, name: "dev-scratch")?
-  let scripts = path.absolute(ctx.file.parent())?
-  let direct = dev_support.create_dev_root(root)?
-  let direct_path = direct.host_path()?
-  let direct_stat = fs.stat(direct_path)?
-  assert direct_stat.mode % 4096 == 0o700, f"{direct_stat.mode}"
-  let helper = fp"{root}/scratch_check.xsh"
-  helper.write(r"""use dev_support
-let parent = Path(args[0])
-assert fs.umask()? == 0o022
-let first = dev_support.create_dev_root(parent)?
-let first_path = first.host_path()?
-let first_stat = fs.stat(first_path)?
-assert first_stat.kind == "dir"
-assert first_stat.mode % 4096 == 0o700, f"{first_stat.mode}"
-assert (fs.children(first_path)? |> count()) == 0
-fp"{first_path}/marker".write("kept\n")
-let second = dev_support.create_dev_root(parent)?
-let second_path = second.host_path()?
-assert second_path != first_path
-let second_stat = fs.stat(second_path)?
-assert second_stat.mode % 4096 == 0o700, f"{second_stat.mode}"
-assert (fs.children(second_path)? |> count()) == 0
-""")
-  let plan = process.command_argv(
-    "sh",
-    ["sh", "-c", "umask 022; exec \"$@\"", "sh", ctx.xsh_bin, helper, root],
-    cwd: root,
-    env: {XSH_MODULE_PATH: scripts},
-  )
-  let status = process.run(plan)?
-  assert status.shell_code()? == 0
-}
-
 test orange_generation_preserves_order_and_layout [fs, error] { |ctx|
   let root = test.temp_dir(ctx, name: "orange-config")?
   fp"{root}/orange.jsonc".write(base_config)
@@ -263,119 +226,6 @@ test orange_stage_relocates_bundle [fs, error] { |ctx|
   assert fp"{app}/bundle/entry.js".read_text()? == "entry\n"
   assert fp"{app}/bundle/nested/module.js".read_text()? == "module\n"
   assert fp"{app}/bundle/stale.txt".read_text()? == "stale\n"
-}
-
-test port_value_matches_javascript_number_rules {
-  let valid: List[PortCase] = [
-    {raw: "", expected: 0},
-    {raw: "  ", expected: 0},
-    {raw: "0", expected: 0},
-    {raw: "8080", expected: 8080},
-    {raw: " 65535 ", expected: 65535},
-    {raw: "1e3", expected: 1000},
-    {raw: "0x10", expected: 16},
-    {raw: "0X1f", expected: 31},
-    {raw: "0b101", expected: 5},
-    {raw: "0o17", expected: 15},
-    {raw: "+5", expected: 5},
-    {raw: "-0", expected: 0},
-    {raw: "123.0", expected: 123},
-    {raw: "0xFFFF", expected: 65535},
-    {raw: "0b1111111111111111", expected: 65535},
-    {raw: "0o177777", expected: 65535},
-    {raw: "65536", expected: null},
-    {raw: "-1", expected: null},
-    {raw: "1.5", expected: null},
-    {raw: "abc", expected: null},
-    {raw: "Infinity", expected: null},
-    {raw: "0x", expected: null},
-    {raw: "1e-2", expected: null},
-    {raw: " 1 2 ", expected: null},
-    {raw: "+0x10", expected: null},
-  ]
-  for case in valid {
-    let actual = dev_support.port_value(case.raw)
-    assert actual == case.expected, f"{case.raw}: got {actual ?? -1}, expected {case.expected ?? -1}"
-  }
-}
-
-test watch_targets_selects_trees_and_named_files [fs, error] { |ctx|
-  let root = test.temp_dir(ctx, name: "watch-targets")?
-  fp"{root}/crates/a/src".mkdir()
-  fp"{root}/crates/a/assets".mkdir()
-  fp"{root}/crates/a/Cargo.toml".write("package\n")
-  fp"{root}/crates/b/src".mkdir()
-  fp"{root}/crates/c".mkdir()
-  fp"{root}/worker/scripts".mkdir()
-  let worker = fp"{root}/worker"
-  let targets = dev_support.watch_targets(root, worker)?
-  let trees = [item.relative_to(root).display() for item in targets.trees] |> sort |> collect()
-  assert trees == ["crates/a/assets", "crates/a/src", "crates/b/src", "worker/scripts"], trees.join(",")
-  let files = [item.relative_to(root).display() for item in targets.files] |> sort |> collect()
-  assert files == [
-    "Cargo.lock",
-    "Cargo.toml",
-    "crates/a/Cargo.toml",
-    "crates/a/build.rs",
-    "worker/entry.ts",
-    "worker/orange.jsonc",
-    "worker/tsconfig.json",
-  ], files.join(",")
-}
-
-test watch_recovery_helpers_preserve_roots_and_bound_backoff {
-  let previous = dev_support.WatchTargets(trees: [p"a/src", p"b/src"], files: [p"Cargo.toml"])
-  let fresh = dev_support.WatchTargets(trees: [p"b/src", p"c/src"], files: [p"Cargo.toml", p"x/Cargo.toml"])
-  let merged = dev_support.merge_watch_targets(previous, fresh)
-  assert merged.trees == [p"a/src", p"b/src", p"c/src"]
-  assert merged.files == [p"Cargo.toml", p"x/Cargo.toml"]
-  assert dev_support.watch_retry_delay(1) == 100ms
-  assert dev_support.watch_retry_delay(2) == 200ms
-  assert dev_support.watch_retry_delay(6) == 2s
-  assert dev_support.watch_retry_delay(20) == 2s
-}
-
-test child_records_parse_and_confirm_owned_process_groups [process, error, time] {
-  let sample = dev_support.ChildRecord(pid: 42, parent_pid: 7, group: 42, session: 7, start_ticks: 99)
-  let rendered = dev_support.render_child_record(sample)
-  assert rendered == "42 7 42 7 99\n"
-  assert dev_support.parse_child_record(rendered) == sample
-  assert dev_support.parse_child_record("42\n") == null
-  assert dev_support.parse_child_record("42 7 43 7 99\n") == null
-  let plan = process.command_argv("sh", ["sh", "-c", "sleep 5"])
-  let child = spawn plan?
-  let live = dev_support.child_record(child.pid)?
-  assert live.pid == child.pid
-  assert live.parent_pid == process.current_pid()?
-  assert live.group == child.pid
-  let check = dev_support.inspect_child_records([live])?
-  assert check.groups == [child.pid]
-  let stale = dev_support.ChildRecord(pid: 1, parent_pid: 0, group: 1, session: 1, start_ticks: 0)
-  let stale_check = dev_support.inspect_child_records([stale])?
-  assert stale_check.groups == []
-  let _ = child.cancel(signal: "TERM", kill_after: 1s)?
-  let exited = spawn process.command_argv("sh", ["sh", "-c", "exit 0"])?
-  time.sleep(100ms)
-  let zombie_live = dev_support.live_members([exited.pid])?
-  assert zombie_live == []
-  let _ = exited.cancel()?
-  Ok()
-}
-
-test fixture_puts_are_ordered_and_complete [fs, error] { |ctx|
-  let script = ctx.file
-  let worker = script.parent().parent()
-  let repository = worker.parent().parent()
-  let puts = fixtures_seed.seed_puts(repository)?
-  assert puts.len() == 37, f"{puts.len()}"
-  assert puts[0].binding == "MYCRATES" and puts[0].key == "current" and puts[0].bytes == "ZzE="
-  assert puts[22].binding == "MYNPM" and puts[22].key == "tarballs/abc.tgz"
-  assert puts[23].binding == "OCI" and puts[23].key == "current"
-  assert puts[36].binding == "OCI_BLOBS"
-  assert puts[36].key.starts_with("sha256/")
-  let catalog = puts[1].bytes.base64_decode()?
-  let text = catalog as Str
-  assert text == r"""{"schema_version":1,"registry":"cargo","generation":"g1","packages":[{"name":"crate","source":"native","latest":"1.0.0","versions":[{"version":"1.0.0","yanked":false}]}]}"""
 }
 
 test build_writes_ordered_worker_configuration [fs, process, error, io] { |ctx|

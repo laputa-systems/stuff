@@ -16,7 +16,8 @@ proc entry(arguments: List[Str]) {
   }
 
   let root = orange_config.worker_root()?
-  let worker_directory = orange_config.default_worker_directory(root)
+  let directory = arguments.get(2) ?? orange_config.default_worker_directory(root).display()
+  let worker_directory = fp"{directory}"
   let _ = stage_orange_runtime.stage(root, fp"{destination}", release, worker_directory)?
   Ok()
 }
