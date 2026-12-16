@@ -486,9 +486,13 @@ imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
   start time fields that Darwin does not supply. The Node supervisor calls
   the XSH build and staging scripts with a fresh directory for each rebuild.
   The installed `a9b1734f` release rejects mixed string and integer JSON
-  paths in `orange_config.xsh`. Qualify the four scripts with a newer release
-  and update `fleet/xsh-runtime.toml` and `xsh/work-pilot/verify_linux.sh`
-  together before merging.
+  paths in `orange_config.xsh`. The [84014c45 release retry](https://github.com/laputa-systems/xsh/actions/runs/49862906407/job/153742514416)
+  failed three Darwin niceness assertions and one lifecycle test whose
+  nested Linux-only skip made the run incomplete. Keep the pin until XSH
+  publishes a release for all three targets. Update `fleet/xsh-runtime.toml`
+  and the four values in `xsh/work-pilot/verify_linux.sh` together. Run
+  the Worker checks and the packaging, dev, orange and runtime tests with
+  that release before merging.
 - Order 2, usr skills, shipped in usr #196: `tools/skills/skills.xsh` with a
   POSIX launcher. The TypeScript tool and its test are deleted. Skill IDs are
   now restricted to `^[a-z0-9][a-z0-9-]*$` and sorted by code point, because
