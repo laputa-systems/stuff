@@ -87,7 +87,10 @@ is missing or mismatched.
 `make worker-test` builds the bundle and runs the Node test suite
 (`pnpm run test:runtime` → `node --test`, see `package.json`). The runtime tests
 seed local storage and cover cold-HEAD caching, root links, pinned artifact
-aliases, OCI reads, and OCI writes.
+aliases, OCI reads, and OCI writes. The route comparison builds
+`stuff-server` with Cargo by default. To run in a container without Cargo,
+build `cargo build --locked -p stuff-server` from the same checkout and set
+`STUFF_SERVER_BIN` to the executable's absolute path inside the container.
 
 `pnpm run check` builds the Worker, runs Oxlint and the TypeScript checker, and
 runs the Worker tests. The Node.js requirement is `engines.node` in `package.json`.
