@@ -2,6 +2,7 @@
 
 use orange_config
 use ordered_json
+use publication
 
 pure module_entry(kind: Str) -> Str {
   ordered_json.compact_object([ordered_json.Member(key: "type", value: ordered_json.string(kind))])
@@ -25,10 +26,19 @@ proc copy_required(source: Path, destination: Path) {
 
 ## Build one Worker bundle for a validated output directory.
 export proc build(root: Path, worker_directory: Path) -> Result[Unit, Error] {
-  let bundle = fp"{worker_directory}/bundle"
   run_build_command("sh", ["scripts/build-wasm.sh"], root)
+  worker_directory.parent().mkdir()
+  with temporary = fs.tempdir_in(worker_directory.parent())? {
+    let prepared = fp"{temporary.host_path()?}/output"
+    prepared.mkdir()
+    build_output(root, prepared)?
+    publication.publish(prepared, worker_directory)?
+  }?
+  Ok()
+}
 
-  worker_directory.remove()
+proc build_output(root: Path, worker_directory: Path) -> Result[Unit, Error] {
+  let bundle = fp"{worker_directory}/bundle"
   let tsrs = fp"{root}/node_modules/.bin/tsrs"
   run_build_command(tsrs.display(), ["-p", "tsconfig.json", "--fast", "--outDir", bundle.display()], root)
 

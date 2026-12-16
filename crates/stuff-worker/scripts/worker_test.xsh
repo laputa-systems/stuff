@@ -226,6 +226,12 @@ test orange_stage_relocates_bundle [fs, error] { |ctx|
   assert fp"{app}/bundle/entry.js".read_text()? == "entry\n"
   assert fp"{app}/bundle/nested/module.js".read_text()? == "module\n"
   assert fp"{app}/bundle/stale.txt".read_text()? == "stale\n"
+  fp"{root}/orange.jsonc".write("invalid")
+  if let Ok(_) = stage_orange_runtime.stage(root, app, "staged-2", worker_directory) {
+    assert false, "accepted invalid configuration"
+  }
+  assert fp"{app}/stuff.jsonc".read_text()? == orange_config.render_pretty(config) + "\n"
+  assert fp"{app}/bundle/entry.js".read_text()? == "entry\n"
 }
 
 test build_writes_ordered_worker_configuration [fs, process, error, io] { |ctx|
@@ -252,6 +258,12 @@ test build_writes_ordered_worker_configuration [fs, process, error, io] { |ctx|
   assert written == expected, written
   let copied = fp"{worker_directory}/bundle/build/wasm/stuff_worker_bg.wasm".read_text()?
   assert copied == "wasmbin"
+  fp"{root}/orange.jsonc".write("invalid")
+  if let Ok(_) = build_runtime.build(root, worker_directory) {
+    assert false, "accepted invalid configuration"
+  }
+  assert fp"{worker_directory}/worker.config.json".read_text()? == written
+  assert fp"{worker_directory}/bundle/build/wasm/stuff_worker_bg.wasm".read_text()? == "wasmbin"
   if let Err(problem) = build_runtime.worker_directory_argument(root, ["/tmp/not-default"]) {
     assert problem.message == "expected an optional workers/default output directory", problem.message
   } else {

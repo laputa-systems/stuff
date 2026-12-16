@@ -1,6 +1,7 @@
 ##! Stage an Orange application bundle beside its runtime descriptor.
 
 use orange_config
+use publication
 
 ## Stage an application and its relocated descriptor for one release.
 export proc stage(
@@ -9,9 +10,23 @@ export proc stage(
   release: Str,
   worker_directory: Path,
 ) -> Result[orange_config.Config, Error] {
-  let bundle = fp"{worker_directory}/bundle"
   let app = path.absolute(destination)?
-  app.mkdir()
+  app.parent().mkdir()
+  with temporary = fs.tempdir_in(app.parent())? {
+    let prepared = fp"{temporary.host_path()?}/output"
+    if app.exists()? {
+      let _ = fs.copy_tree(app, prepared, overwrite: true)?
+    } else {
+      prepared.mkdir()
+    }
+    let result = prepare(root, prepared, release, worker_directory)?
+    publication.publish(prepared, app)?
+    return Ok(result)
+  }?
+}
+
+proc prepare(root: Path, app: Path, release: Str, worker_directory: Path) -> Result[orange_config.Config, Error] {
+  let bundle = fp"{worker_directory}/bundle"
   let descriptor = fp"{app}/stuff.jsonc"
   let config = orange_config.generate(root, descriptor, release, worker_directory)?
   let main = fp"{config.main}".relative_to(bundle).display()

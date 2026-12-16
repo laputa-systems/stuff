@@ -502,7 +502,7 @@ fp"{bundle}/entry.js.map".write("{}\\n")?
 fp"{bundle}/src/module.js".write("export const value = 1;\\n")?
 fp"{bundle}/src/module.js.map".write("{}\\n")?
 `;
-  for (const name of ["build-native.xsh", "native_runtime.xsh", "orange_config.xsh", "ordered_json.xsh"]) {
+  for (const name of ["build-native.xsh", "native_runtime.xsh", "orange_config.xsh", "ordered_json.xsh", "publication.xsh"]) {
     writeFileSync(join(directory, "scripts", name), readFileSync(join(root, "scripts", name)));
   }
   writeFileSync(join(directory, "scripts", "build.xsh"), stub);
@@ -545,6 +545,12 @@ exit 0
   assert.ok(paths.includes("native/fixture.mjs"));
   assert.ok(!paths.includes("native/ignored.txt"));
   assert.ok(paths.every(path => !path.endsWith(".map")));
+  const artifactPath = join(directory, "build/native/app/native/artifact.json");
+  const previous = readFileSync(artifactPath, "utf8");
+  rmSync(join(directory, "native"), { recursive: true });
+  assert.throws(() => execFileSync("xsh", [join(directory, "scripts", "build-native.xsh")], { cwd: directory, stdio: "pipe" }));
+  assert.equal(readFileSync(artifactPath, "utf8"), previous);
+  assert.equal(readFileSync(join(directory, "build/native/app/native/fixture.mjs"), "utf8"), "export {};\n");
 });
 
 test("a chunked GET body cannot become another upstream request", async (t) => {
