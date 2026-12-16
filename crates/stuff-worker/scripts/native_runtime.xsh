@@ -2,8 +2,10 @@
 
 use orange_config
 use ordered_json
+use publication
 
 type Row = {path: Str, sha256: Str}
+type Artifact = {commit: Str, dirty: Bool, digest: Str, files: Int}
 
 proc require_zero(status: Status) {
   let code = status.shell_code()?
@@ -72,8 +74,36 @@ export proc build_native(root: Path, requested: List[Str]) -> Result[Int, Error]
   )
   require_zero(process.run(build_plan)?)
 
-  output.remove()
-  output.mkdir()
+  output.parent().mkdir()
+  let artifact = with temporary = fs.tempdir_in(output.parent())? {
+    let prepared = fp"{temporary.host_path()?}/output"
+    prepared.mkdir()
+    let artifact = prepare_native(root, bundle, prepared)?
+    publication.publish(prepared, output)?
+    artifact
+  }?
+
+  print ordered_json.compact_object([
+    ordered_json.Member(key: "event", value: ordered_json.string("native_artifact")),
+    ordered_json.Member(key: "output", value: ordered_json.string(output.display())),
+    ordered_json.Member(key: "sourceCommit", value: ordered_json.string(artifact.commit)),
+    ordered_json.Member(key: "sourceDirty", value: ordered_json.boolean(artifact.dirty)),
+    ordered_json.Member(key: "artifactSha256", value: ordered_json.string(artifact.digest)),
+    ordered_json.Member(key: "files", value: ordered_json.integer(artifact.files)),
+  ])
+  io.flush_stdout()
+
+  var failed = false
+  if "--test" in requested {
+    let native_plan = process.command_argv("node", ["node", "--expose-gc", "--test", "test/native.test.mjs"], cwd: root)
+    if run_suite("native", native_plan) { failed = true }
+    let runtime_plan = process.command_argv("node", ["node", "--test", "test/runtime.test.mjs"], cwd: root, env: {STUFF_WORKER_HOST: "native"})
+    if run_suite("runtime-on-native", runtime_plan) { failed = true }
+  }
+  Ok(if failed { 1 } else { 0 })
+}
+
+proc prepare_native(root: Path, bundle: Path, output: Path) -> Result[Artifact, Error] {
   for child in fs.children(bundle)? {
     if !child.name.ends_with(".map") {
       copy_filtered(child.path, fp"{output}/{child.name}")
@@ -133,38 +163,5 @@ export proc build_native(root: Path, requested: List[Str]) -> Result[Int, Error]
   ) + "\n"
   let artifact = fp"{output}/native/artifact.json"
   artifact.write(manifest)
-  let digest = hash.sha256(artifact)?.hex()
-  print ordered_json.compact_object([
-    ordered_json.Member(key: "event", value: ordered_json.string("native_artifact")),
-    ordered_json.Member(key: "output", value: ordered_json.string(output.display())),
-    ordered_json.Member(key: "sourceCommit", value: ordered_json.string(commit)),
-    ordered_json.Member(key: "sourceDirty", value: ordered_json.boolean(dirty)),
-    ordered_json.Member(key: "artifactSha256", value: ordered_json.string(digest)),
-    ordered_json.Member(key: "files", value: ordered_json.integer(rows.len())),
-  ])
-  io.flush_stdout()
-
-  var failed = false
-  if "--test" in requested {
-    let native_plan = process.command_argv(
-      "node",
-      ["node", "--expose-gc", "--test", "test/native.test.mjs"],
-      cwd: root,
-    )
-    if run_suite("native", native_plan) {
-      failed = true
-    }
-
-    let runtime_plan = process.command_argv(
-      "node",
-      ["node", "--test", "test/runtime.test.mjs"],
-      cwd: root,
-      env: {STUFF_WORKER_HOST: "native"},
-    )
-    if run_suite("runtime-on-native", runtime_plan) {
-      failed = true
-    }
-  }
-
-  Ok(if failed { 1 } else { 0 })
+  Ok({commit: commit, dirty: dirty, digest: hash.sha256(artifact)?.hex(), files: rows.len()})
 }
