@@ -929,6 +929,29 @@ scopes; there is no automatic library-substitution or subprocess ban introduced 
 [shared foundation campaign](roadmap.md#campaign-shared-in-process-foundations) owns the rollout
 and its acceptance evidence.
 
+### Explicit SIMD in Rust
+
+Prefer [Fearless SIMD](https://github.com/linebender/fearless_simd) for new
+explicit SIMD in fleet-owned Rust when a profile identifies a hot kernel and
+it competes with the best implementation on the consumer's supported CPUs.
+Use the core API directly. Keep competitive scalar, autovectorized and
+architecture-specific paths. Avoid a fleet wrapper and leave specialized
+libraries in charge of their own kernels.
+
+Start with the dependency-free core. Pin the exact release through the
+consumer's Cargo lock and [registry workflow](PUBLISHING.md), or record the
+full revision and license in its existing vendor inventory. [Play's
+witness](https://github.com/joshuarli/play/blob/01146a6535846eafc268b5f1d5910af0fadfc5e1/docs/fearless-simd-verdict.md)
+uses [1.3.0](https://github.com/linebender/fearless_simd/tree/2ac6acdd13efb7689a6e80049a4933516a57ec20)
+as a test dependency. Its production deblocker stays autovectorized.
+
+Check dispatch independently and compare every output lane with a scalar
+oracle, including tails, masks, saturation and narrowing boundaries. Inspect
+the generated code and consume the full output in timed runs. Compare both
+the kernel and the real workload. Record CPU features, compiler, profile and
+fallback paths. Qualify LLVM and strict Forge separately on native targets.
+Reduce discrepancies to executable compiler tests before changing consumers.
+
 ## Fleet platform policy
 
 The [platform floor](platform-floor.md) applies to managed projects unless
