@@ -27,7 +27,8 @@ sha256=$(field sha256)
 
 mkdir -p "$1"
 dir=$(CDPATH='' cd -- "$1" && pwd -P)
-staged=$dir/.xsh.download
+if [ -d "$dir/xsh" ]; then fail "$dir/xsh is a directory"; fi
+staged=$(mktemp "$dir/.xsh.XXXXXX")
 trap 'rm -f "$staged"' EXIT
 curl --fail --silent --show-error --location --max-time 120 --output "$staged" "$url"
 if command -v sha256sum >/dev/null; then actual=$(sha256sum < "$staged"); else actual=$(shasum -a 256 < "$staged"); fi
