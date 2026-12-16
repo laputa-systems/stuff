@@ -22,6 +22,9 @@ standing = "demand-driven"
 [policy."joshuarli/iac"]
 standing = "demand-driven"
 
+[policy."laputa-systems/fx"]
+standing = "campaign-led"
+
 [policy."laputa-systems/forge"]
 standing = "campaign-led"
 
@@ -376,6 +379,15 @@ plan = "https://github.com/laputa-systems/forge/blob/main/docs/charter.md"
 next = "Reconcile Forge #10 and reviewed builtins checkpoint; qualify native consumer builds, publish through Buildlib and promote consumer pins only after existing gates"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/forge/blob/main/docs/charter.md", revision = "a983e92ca7f0953e9a8fe5344f8d19c6bf1a33e3" }, { ref = "https://github.com/laputa-systems/asterinas/blob/main/docs/roadmap.md", revision = "5c35fa56ec8e1427dbfcddb32c2acf0f07243fc5" }, { ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md", revision = "7f232398b3b3fe98610b2b2d53ca853958ed9628" }] }
 
+[campaigns.fx-native]
+repositories = ["laputa-systems/fx", "joshuarli/usr"]
+scope = "Fleet-owned native FX distribution using zig-build, limited to approved OpenCode and OpenRouter routes; no Zig ownership research or Pi retirement"
+objective = "Qualify lean FX with owned toolchain, complete usage accounting, DeepSeek cache parity and native tool composition; adopt only verified releases in usr"
+disposition = "active"
+plan = "https://github.com/laputa-systems/fx/blob/main/docs/roadmap.md#status"
+next = "Run native Linux baseline and retained contract gates; implement compile-time fleet profile and qualify it before publishing"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/fx/blob/main/docs/roadmap.md", revision = "b06fe4c673beea29cb27a52c054d5bd2e5cd9688" }] }
+
 [campaigns.bpoz-borrow-checking]
 repositories = ["laputa-systems/zig-build", "joshuarli/big-pile-of-zig"]
 scope = "zig-build O7 ownership checker with BPOZ consumer fixtures; separate from ZXSH parity"
@@ -509,6 +521,7 @@ big-pile-of-zig = ["app", "library", "zig"]
 iphone = ["tool", "rust"]
 jstack = []
 [repos."laputa-systems"]
+fx = ["tool", "zig", "fork", "fork-diverged"]
 ast-grep = ["tool", "rust", "fork"]
 bbtree = ["IGNORE", "library", "rust", "fork"]
 chromium-build = ["build", "python"]
