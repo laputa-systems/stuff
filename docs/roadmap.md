@@ -1454,6 +1454,35 @@ problem. It follows the [no-glibc migration](#eliminate-glibc-from-fleet-executi
    bootstrap debt. Require pass/fail fixtures and native canary evidence before
    enforcement. Unmeasured tweaks never become fleet defaults.
 
+### GHA3 pilot inventory (report only)
+
+Snapshot of the tested paths and their current standard counterparts; not a
+fleet compliance report. “Conditional” describes a command in the job path, not
+evidence that it ran on a particular hosted runner.
+
+| Path | Classification | Evidence |
+| --- | --- | --- |
+| Stuff ordinary Rust job | Runner provisioning: installs `bubblewrap` directly and can install the musl loader through Buildlib. | [Workflow](https://github.com/laputa-systems/stuff/blob/2256ebe2843f09026e3107977e0383acafe028a1/.github/workflows/ci.yml#L49-L59); [exact legacy setup action](https://github.com/laputa-systems/buildlib/blob/251b059ba139c87f4e0b7c41ada8b852d32357c4/setup/action.yml#L23-L34). |
+| Stuff manual native pilot | No runner package install in the verified payload. `bubblewrap` and `patchelf` are installed in the image recipe, not the runner. | [Workflow](https://github.com/laputa-systems/stuff/blob/2256ebe2843f09026e3107977e0383acafe028a1/.github/workflows/gha1-cold-musl-qualification.yml#L48-L82); [image builder](https://github.com/laputa-systems/stuff/blob/2256ebe2843f09026e3107977e0383acafe028a1/deploy/musl-linux-image.sh#L23-L32); [recipe](https://github.com/laputa-systems/stuff/blob/2256ebe2843f09026e3107977e0383acafe028a1/deploy/musl-linux.Dockerfile#L8-L14); [paired proof](https://github.com/laputa-systems/stuff/actions/runs/49669861645). |
+| Buildlib setup | Conditional Linux runner provisioning if the loader is missing; the opt-out skips that step before any apt call. | [Current action](https://github.com/laputa-systems/buildlib/blob/8e1efc09b7ef4e9ee87c76eaea81184f9a28f1f3/setup/action.yml#L16-L44). |
+| XSH standard Linux test | Containerized test payload still has conditional runner provisioning via the legacy setup action. The native x86 pilot explicitly disables the loader step. Both retain the separate host namespace setting; the pilot is not runner-pure. | [Standard](https://github.com/laputa-systems/xsh/blob/0fe826995383b719cd91add81bdd6f294026c9c5/.github/workflows/ci.yml#L44-L70); [pilot setup](https://github.com/laputa-systems/xsh/blob/0fe826995383b719cd91add81bdd6f294026c9c5/.github/workflows/ci.yml#L113-L118) and [namespace setting](https://github.com/laputa-systems/xsh/blob/0fe826995383b719cd91add81bdd6f294026c9c5/.github/workflows/ci.yml#L137-L153); [image producer](https://github.com/laputa-systems/xsh/blob/0fe826995383b719cd91add81bdd6f294026c9c5/Dockerfile.test#L6-L18). |
+| XSH formal and Lean corpus jobs | Conditional runner provisioning: install `zstd` if absent before unpacking pinned Lean. Separate from the native test migration. | [Formal](https://github.com/laputa-systems/xsh/blob/0fe826995383b719cd91add81bdd6f294026c9c5/.github/workflows/ci.yml#L185-L198); [Lean corpora](https://github.com/laputa-systems/xsh/blob/0fe826995383b719cd91add81bdd6f294026c9c5/.github/workflows/ci.yml#L247-L260). |
+
+The existing dependency inventory records package and path/line, but does not
+prove how a caller reaches that package. The native repomod dependency commands
+read existing inventory; do not add a parallel extractor or extend legacy Python
+for this sample. If a wider rollout needs automation, start with report-only
+fixtures for the direct job, pinned action, opt-out and image-recipe cases above.
+Include the caller in findings and surface unresolved dynamic command or action
+paths as unknown, not clean.
+
+The first candidate for removing runner provisioning is Stuff's ordinary Rust
+job. Before switching, verify its ordinary PR workload and cache behavior
+against the Buildlib path on the same revision; the manual cold proof does not
+qualify default behavior, warm benefits, or all jobs. Keep the native XSH x86
+pilot opt-in; qualify its ordinary ARM path separately before switching it.
+No enforcement or runner defaults changed.
+
 ## Campaign: CI independence
 
 ### Goal and state
