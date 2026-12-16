@@ -394,15 +394,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** durable-state
 - **Effort:** S
 
-### STUF-218 · P3 · Use Rustix for Stats owner-only config and token reads
-
-- **Area:** Fleet libc audit / Stats
-- **Where:** joshuarli/stats agent/src/config.rs::owner_file, its tests, agent/Cargo.toml and lock
-- **Problem:** The agent directory's shared owner-only config and token reader uses raw libc flags, errno and effective UID even though Rustix has typed equivalents.
-- **Recommendation:** Use typed Rustix for the open and effective UID, with the existing owned descriptor as the single source of metadata. Preserve nonblocking FIFO refusal, no-follow behavior, permissions and owner checks, byte bounds, error text and the existing Linux fixtures. Require native Linux config tests; do not change deployment.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-221 · P3 · Publish preflight's authenticated-read test flakes on a loaded runner
 
 - **Area:** Publishing · tests
