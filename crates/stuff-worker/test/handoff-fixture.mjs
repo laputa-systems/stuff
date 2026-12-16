@@ -3,7 +3,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join, resolve } from "node:path";
-import { generate } from "../scripts/orange.mjs";
+import { generate } from "./xsh-scripts.mjs";
 import { nativeHarness } from "./native-harness.mjs";
 import { fakeS3 } from "./native-s3.mjs";
 
