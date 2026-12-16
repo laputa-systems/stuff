@@ -95,66 +95,11 @@ proc child_file(name: Str) -> Path {
   fp"{dev_root}/{name}.pid"
 }
 
-proc child_marker(name: Str) -> Str {
-  if name == "server" {
-    fp"{worker}/orange/node_modules/open-orange/dist/bin.js".display()
-  } else {
-    fp"{worker}/scripts/build.xsh".display()
+proc signal_group(group: Int, signal: Str) -> Bool {
+  match process.kill_group(group, signal:) {
+    Ok(_) => true,
+    Err(_) => false,
   }
-}
-
-proc child_alive(pid: Int) -> Bool {
-  if fp"/proc/self/stat".exists() {
-    let read = try { fp"/proc/{pid}/stat".read_text()? }
-    if let Ok(text) = read {
-      let parts = text.split(")")
-      if let Ok(tail) = parts.get(parts.len() - 1) {
-        let state = tail.trim()
-        return !state.starts_with("Z")
-      }
-    }
-    return false
-  }
-
-  let outcome = try { run.capture --text ps -p $pid -o stat= }
-  if let Ok(captured) = outcome {
-    let state = captured.stdout.trim()
-    return state != "" and !state.starts_with("Z")
-  }
-  false
-}
-
-proc confirmed_child(name: Str) -> Int? {
-  let read = try { child_file(name).read_text()? }
-  if let Ok(text) = read {
-    if let Ok(pid) = text.trim().parse_uint() {
-      if pid > 0 and child_alive(pid) {
-        let outcome = try { run.capture --text ps -p $pid -o pid=,args= }
-        if let Ok(captured) = outcome {
-          return pid when captured.stdout.find(child_marker(name)) != null
-        }
-      }
-    }
-  }
-
-  null
-}
-
-proc live_children() -> Result[List[Int], Error] {
-  let pids: List[Int] = collect {
-    for name in ["server", "builder"] {
-      if let pid = confirmed_child(name) {
-        yield pid
-      }
-    }
-  }
-
-  Ok(pids)
-}
-
-proc signal_group(group: Int, signal: Str) {
-  let outcome = process.kill_group(group, signal:)
-  let _ = outcome
 }
 
 proc stop_server() {
@@ -167,25 +112,33 @@ proc stop_server() {
   cancelled
 }
 
-proc hook_shutdown() {
-  let pids = live_children()?
-  return when pids.is_empty()
-  for pid in pids {
-    signal_group(pid, "TERM")
+proc shutdown_children() {
+  let records: List[dev_support.ChildRecord] = collect {
+    for name in ["server", "builder"] {
+      let read = child_file(name).read_text()
+      if let Ok(text) = read {
+        if let record = dev_support.parse_child_record(text) {
+          yield record
+        }
+      }
+    }
   }
+  let check = dev_support.inspect_child_records(records)?
+  let groups = [group for group in check.groups if signal_group(group, "TERM")]
+  return when groups.is_empty()
   let started = time.monotonic()?
   var killed = false
   loop {
-    let alive = live_children()?
-    return when alive.is_empty()
+    let live = dev_support.live_members(groups)?
+    return when live.is_empty()
     let elapsed = time.monotonic()? - started
     if elapsed >= 15000000000 {
       eprint "development child did not close"
       exit 1
     }
     if !killed and elapsed >= 5000000000 {
-      for pid in alive {
-        signal_group(pid, "KILL")
+      for group in live {
+        let _ = signal_group(group, "KILL")
       }
       killed = true
     }
@@ -234,7 +187,8 @@ proc start(application: Path) {
     env_clear: true,
   )
   let handle = spawn plan?
-  child_file("server").write_atomic(f"{handle.pid}\n")
+  let record = dev_support.child_record(handle.pid)?
+  child_file("server").write_atomic(dev_support.render_child_record(record))
   let deadline = time.now() + 60000
   loop {
     let finished = process.wait_timeout([handle], 0ms)?
@@ -269,11 +223,12 @@ proc build_attempt() {
     env_clear: true,
   )
   let handle = spawn builder_plan?
-  child_file("builder").write_atomic(f"{handle.pid}\n")
+  let record = dev_support.child_record(handle.pid)?
+  child_file("builder").write_atomic(dev_support.render_child_record(record))
   errdefer { let _ = child_file("builder").remove() }
-  let finished = process.wait_any([handle])?
+  let status = wait handle?
   let _ = child_file("builder").remove()
-  let code = finished.status.shell_code()?
+  let code = status.shell_code()?
   if code != 0 {
     note("[stuff dev] build failed; the last successful build is still serving")
     return
@@ -327,7 +282,7 @@ proc dev_init() -> Result[FsRoot, Error] {
   repository = worker.parent().parent()
   scratch = fp"{repository}/.work/tmp"
   scratch.mkdir()
-  let dev_root_handle = fs.tempdir_in(scratch)?
+  let dev_root_handle = dev_support.create_dev_root(scratch)?
   dev_root = dev_root_handle.host_path()?
   runtime = fp"{dev_root}/runtime"
   runtime.mkdir()
@@ -371,11 +326,28 @@ proc run_watches(changes: Stream[Bool]) {
   Ok()
 }
 
-proc dev_run() {
+proc trees_present(trees: List[Path]) -> Result[Bool, Error] {
+  for tree in trees {
+    guard tree.exists() else {
+      return Ok(false)
+    }
+  }
+  Ok(true)
+}
+
+proc wait_for_watch_trees(trees: List[Path], timeout_ns: Int) -> Result[Bool, Error] {
+  let started = time.monotonic()?
   loop {
-    let targets = dev_support.watch_targets(repository, worker)?
-    watch_trees = targets.trees
-    watch_files = targets.files
+    return Ok(true) when trees_present(trees)
+    return Ok(false) when time.monotonic()? - started >= timeout_ns
+    time.sleep(50ms)
+  }
+}
+
+proc dev_run() {
+  var consecutive_failures = 0
+  var last_failure_at = null
+  loop {
     let changes = fs.watch(watch_trees, watch_files, 150ms)?
     build()
     let outcome = run_watches(changes)
@@ -383,6 +355,26 @@ proc dev_run() {
       Ok(_) => return,
       Err(problem) => {
         note(f"[stuff dev] watcher failed: {problem.message}")
+        let now = time.monotonic()?
+        if let previous = last_failure_at {
+          if now - previous > 60000000000 {
+            consecutive_failures = 0
+          }
+        }
+        last_failure_at = now
+        consecutive_failures += 1
+        time.sleep(dev_support.watch_retry_delay(consecutive_failures))
+        let returned = wait_for_watch_trees(watch_trees, 5000000000)?
+        if !returned {
+          fail "watched source trees did not return"
+        }
+        let fresh = dev_support.watch_targets(repository, worker)?
+        let merged = dev_support.merge_watch_targets(
+          dev_support.WatchTargets(trees: watch_trees, files: watch_files),
+          fresh,
+        )
+        watch_trees = merged.trees
+        watch_files = merged.files
       }
     }
   }
@@ -394,7 +386,7 @@ let _dev_root_handle = dev_init() ?? {
 }
 
 on SIGINT --pre-cancel=30s [fs, process, time, error] {
-  let outcome = try { hook_shutdown()? }
+  let outcome = try { shutdown_children()? }
   if let Err(problem) = outcome {
     eprint f"Error: {problem.message}"
     exit 1
@@ -403,7 +395,7 @@ on SIGINT --pre-cancel=30s [fs, process, time, error] {
 }
 
 on SIGTERM --pre-cancel=30s [fs, process, time, error] {
-  let outcome = try { hook_shutdown()? }
+  let outcome = try { shutdown_children()? }
   if let Err(problem) = outcome {
     eprint f"Error: {problem.message}"
     exit 1
