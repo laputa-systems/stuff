@@ -5,10 +5,10 @@ use orange_config
 
 proc entry(arguments: List[Str]) {
   guard let destination = arguments.get(0) else {
-    fail "usage: node scripts/orange.mjs OUTPUT RELEASE"
+    fail "usage: xsh scripts/orange.xsh OUTPUT RELEASE"
   }
   if destination == "" {
-    fail "usage: node scripts/orange.mjs OUTPUT RELEASE"
+    fail "usage: xsh scripts/orange.xsh OUTPUT RELEASE"
   }
   let release = arguments.get(1) ?? ""
   let root = orange_config.worker_root()?

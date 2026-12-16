@@ -1,63 +1,11 @@
 ##! Ordered JSON rendering that matches JavaScript JSON.stringify.
 
-const hex_digits = "0123456789abcdef"
-
 ## One member of an ordered JSON object whose value is already rendered.
 export type Member = {key: Str, value: Str}
 
-pure codepoint(character: Str) -> Int {
-  let encoded = bytes.from_text(character)
-  let first = encoded.byte_at(0) ?? 0
-  if first < 128 {
-    first
-  } else if first < 224 {
-    (first - 192) * 64 + (encoded.byte_at(1) ?? 128) - 128
-  } else if first < 240 {
-    (first - 224) * 4096 + ((encoded.byte_at(1) ?? 128) - 128) * 64 + (encoded.byte_at(2) ?? 128) - 128
-  } else {
-    (first - 240) * 262144 + ((encoded.byte_at(1) ?? 128) - 128) * 4096 + ((encoded.byte_at(2) ?? 128) - 128) * 64
-      + (encoded.byte_at(3) ?? 128) - 128
-  }
-}
-
-pure hex4(value: Int) -> Str {
-  hex_digits[value / 4096 % 16..value / 4096 % 16 + 1] + hex_digits[value / 256 % 16..value / 256 % 16 + 1]
-    + hex_digits[value / 16 % 16..value / 16 % 16 + 1] + hex_digits[value % 16..value % 16 + 1]
-}
-
-pure escaped(character: Str) -> Str {
-  if character == "\"" {
-    "\\\""
-  } else if character == "\\" {
-    "\\\\"
-  } else if character == "\n" {
-    "\\n"
-  } else if character == "\r" {
-    "\\r"
-  } else if character == "\t" {
-    "\\t"
-  } else if character == "\u{8}" {
-    "\\b"
-  } else if character == "\u{c}" {
-    "\\f"
-  } else {
-    let value = codepoint(character)
-    if value < 32 {
-      "\\u" + hex4(value)
-    } else {
-      character
-    }
-  }
-}
-
 ## Quote and escape text like JavaScript JSON.stringify.
 export pure string(text: Str) -> Str {
-  var result = "\""
-  for character in text {
-    result += escaped(character)
-  }
-
-  result + "\""
+  json.encode(text) ?? "\"\""
 }
 
 ## Render a Boolean as JSON text.
@@ -72,6 +20,84 @@ export pure boolean(value: Bool) -> Str {
 ## Render an integer as JSON text.
 export pure integer(value: Int) -> Str {
   f"{value}"
+}
+
+pure array_index(key: Str) -> Int? {
+  return null when key == ""
+  let encoded = bytes.from_text(key)
+  return null when encoded.len() > 1 and encoded.byte_at(0) == 48
+  return null when encoded.len() > 10
+  var value = 0
+  for code in encoded {
+    return null when code < 48 or code > 57
+    value = value * 10 + code - 48
+    return null when value > 4294967294
+  }
+
+  value
+}
+
+## Apply JavaScript own-property order and last-value-wins assignment semantics.
+export pure properties(entries: List[Member]) -> List[Member] {
+  var unique: List[Member] = []
+  for entry in entries {
+    var found = false
+    let replaced: List[Member] = collect {
+      for existing in unique {
+        if existing.key == entry.key {
+          yield entry
+          found = true
+        } else {
+          yield existing
+        }
+      }
+    }
+    unique = if found { replaced } else { [@unique, entry] }
+  }
+
+  var indexed: List[Member] = []
+  var plain: List[Member] = []
+  for item in unique {
+    if array_index(item.key) != null {
+      indexed += [item]
+    } else {
+      plain += [item]
+    }
+  }
+
+  var ordered: List[Member] = []
+  for item in indexed {
+    let value = array_index(item.key) ?? 0
+    var inserted = false
+    let next: List[Member] = collect {
+      for existing in ordered {
+        if !inserted and value < (array_index(existing.key) ?? 0) {
+          yield item
+          yield existing
+          inserted = true
+        } else {
+          yield existing
+        }
+      }
+    }
+    ordered = next
+    if !inserted {
+      ordered += [item]
+    }
+  }
+  for item in plain {
+    ordered += [item]
+  }
+
+  ordered
+}
+
+## Apply JavaScript property order to decoded object keys.
+export pure ordered_keys(keys: List[Str]) -> List[Str] {
+  [
+    item.key
+    for item in properties([Member(key:, value: "") for key in keys])
+  ]
 }
 
 pure pad(level: Int) -> Str {

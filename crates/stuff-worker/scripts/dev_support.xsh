@@ -123,18 +123,9 @@ export proc random_hex(byte_count: Int) -> Result[Str, Error] {
   Ok(bytes.concat(chunks).hex())
 }
 
-## Create one unique scratch directory under the repository's `.work/tmp`.
-export proc create_dev_root(scratch: Path) -> Result[Path, Error] {
-  for _ in range(16) {
-    let suffix = random_hex(4)?
-    let candidate = fp"{scratch}/stuff-dev-{suffix}"
-    let attempt = try { candidate.mkdir()? }
-    if let Ok(_) = attempt {
-      return Ok(candidate)
-    }
-  }
-
-  fail "could not create development directory"
+## Create one unique private scratch directory under the repository's `.work/tmp`.
+export proc create_dev_root(scratch: Path) -> Result[FsRoot, Error] {
+  fs.tempdir_in(scratch)
 }
 
 ## Copy the process environment, replacing TMPDIR and dropping development secrets.
