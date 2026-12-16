@@ -130,7 +130,7 @@ are verified. Leave production switches to the separate rollout process.
 
 ### Static musl for owned Linux builds
 
-Every Linux-native executable we build and ship must link musl statically. This
+Every Linux-native executable we build and ship must link musl statically by default. The owner decision of 2026-12-16 permits a narrowly scoped product-contract exception for Node and CPython where their existing in-process native module/embedding ABI requires dynamic musl; do not commission alternative loaders or drop supported functionality to satisfy static linkage. Keep exact musl dependency closure, ABI and consumer smoke requirements. These products remain explicit dynamic exceptions, not static passes. Existing release gates stay unchanged until a reviewed executable exception, scoped to the named product and necessary modules, has negative controls; no blanket ELF-verifier bypass or new release authority. This
 includes main programs, interpreters, toolchain binaries, helpers and subprocesses,
 regardless of whether the product ships as an archive, package, container image,
 or private artifact. A dynamically linked musl executable is migration debt, not
