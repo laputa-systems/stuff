@@ -419,7 +419,7 @@ mod tests {
         let json = report.json();
         assert!(!json.contains("coordinator-secret"));
         assert!(!json.contains("gateway-secret"));
-        assert!(json.contains("\"authenticated_read\":\"pass\""));
+        assert!(json.contains("\"authenticated_read\":\"pass\""), "{json}");
         assert!(json.contains("\"planning\":\"unverified\""));
         assert!(json.contains("\"write\":\"unverified\""));
     }
