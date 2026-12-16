@@ -49,9 +49,9 @@ server; `make dev` installs both pinned dependency closures first.
 
 Development binds to `127.0.0.1:8787` by default (`PORT` overrides the port).
 The unified page links to `/cargo`, `/npm`, `/pypi`, and `/mirror`; OCI uses
-`/v2/`. The data is the synthetic registry fixture in a fresh `.work/tmp`
-directory. It has no production storage or telemetry credentials. Successful
-Rust and TypeScript builds are staged before restarting the local runtime;
+`/v2/`. The data is the synthetic registry fixture in a fresh private `0700`
+`.work/tmp` directory. It has no production storage or telemetry credentials.
+Successful Rust and TypeScript builds are staged before restarting the local runtime;
 failed builds leave the last successful build serving. Local data survives
 those restarts. SIGINT/SIGTERM close the watchers, builder and runtime.
 `make worker-dev-test` exercises a real Rust response change and an invalid
@@ -114,8 +114,11 @@ wasm glue. The runtime tests use the build output from the same directory.
 
 `orange.jsonc` is the runtime descriptor. `xsh scripts/orange.xsh OUTPUT RELEASE`
 writes it, rejects unmapped fields, derives the S3 bucket binding map and sets
-`STUFF_RELEASE`. `make worker-orange-test` runs the built Worker under the
-pinned local runtime with seeded storage for every registry hostname.
+`STUFF_RELEASE`. Descriptor decoding rejects duplicate JSON keys and requires
+`vars` to be an object, so `vars: []` is an error rather than the former
+Node script's silent omission of generated names. `make worker-orange-test`
+runs the built Worker under the pinned local runtime with seeded storage for
+every registry hostname.
 
 See [deploy the serving application](../../docs/PUBLISHING.md#deploy-the-serving-application)
 for the deployment command and the [native host runbook](../../docs/native-host.md)

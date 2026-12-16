@@ -479,11 +479,11 @@ esac
   const root = fileURLToPath(new URL("..", import.meta.url));
   assert.throws(() => execFileSync("xsh", ["scripts/build-native.xsh", "--test"], {
     cwd: root,
-    env: { ...process.env, PATH: `${shim}:${process.env.PATH}`, REAL_NODE: process.execPath, SUITE_LOG: log },
+    env: { ...process.env, STUFF_WORKER_HOST: "caller-sentinel", PATH: `${shim}:${process.env.PATH}`, REAL_NODE: process.execPath, SUITE_LOG: log },
     stdio: "pipe",
-  }));
+  }), (error) => error.status === 1);
   assert.deepEqual(readFileSync(log, "utf8").trim().split("\n"), [
-    "--expose-gc --test test/native.test.mjs|",
+    "--expose-gc --test test/native.test.mjs|caller-sentinel",
     "--test test/runtime.test.mjs|native",
   ]);
 });
@@ -513,6 +513,9 @@ fp"{bundle}/src/module.js.map".write("{}\\n")?
   execFileSync("git", ["init", "-q"], { cwd: directory });
   execFileSync("git", ["config", "user.email", "fixture@example.invalid"], { cwd: directory });
   execFileSync("git", ["config", "user.name", "Fixture"], { cwd: directory });
+  mkdirSync(join(directory, "hooks"));
+  execFileSync("git", ["config", "commit.gpgsign", "false"], { cwd: directory });
+  execFileSync("git", ["config", "core.hooksPath", join(directory, "hooks")], { cwd: directory });
   execFileSync("git", ["add", "-A"], { cwd: directory });
   execFileSync("git", ["commit", "-qm", "fixture"], { cwd: directory });
 
@@ -527,12 +530,12 @@ exit 0
   chmodSync(node, 0o755);
   const output = execFileSync("xsh", [join(directory, "scripts", "build-native.xsh"), "--test"], {
     cwd: directory,
-    env: { ...process.env, PATH: `${shim}:${process.env.PATH}`, SUITE_LOG: log },
+    env: { ...process.env, STUFF_WORKER_HOST: "caller-sentinel", PATH: `${shim}:${process.env.PATH}`, SUITE_LOG: log },
     encoding: "utf8",
   });
   assert.match(output, /"event":"native_artifact"/);
   assert.deepEqual(readFileSync(log, "utf8").trim().split("\n"), [
-    "--expose-gc --test test/native.test.mjs|",
+    "--expose-gc --test test/native.test.mjs|caller-sentinel",
     "--test test/runtime.test.mjs|native",
   ]);
   const artifact = JSON.parse(readFileSync(join(directory, "build/native/app/native/artifact.json"), "utf8"));

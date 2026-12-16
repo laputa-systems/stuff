@@ -8,7 +8,7 @@ export proc stage(
   destination: Path,
   release: Str,
   worker_directory: Path,
-) -> Result[Unit, Error] {
+) -> Result[orange_config.Config, Error] {
   let bundle = fp"{worker_directory}/bundle"
   let app = path.absolute(destination)?
   app.mkdir()
@@ -23,5 +23,5 @@ export proc stage(
   let _ = fs.copy_tree(bundle, fp"{app}/bundle", overwrite: true)?
   let relocated = orange_config.with_main(config, f"./bundle/{main}")
   descriptor.write(orange_config.render_pretty(relocated) + "\n")
-  Ok()
+  Ok(relocated)
 }

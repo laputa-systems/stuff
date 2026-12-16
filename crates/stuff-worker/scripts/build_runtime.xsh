@@ -68,14 +68,14 @@ export proc build(root: Path, worker_directory: Path) -> Result[Unit, Error] {
       ordered_json.Member(key: "type", value: ordered_json.string("text")),
       ordered_json.Member(key: "value", value: ordered_json.string(variable.value)),
     ])
-    env = ordered_json.set_member(env, variable.name, rendered)
+    env += [ordered_json.Member(key: variable.name, value: rendered)]
   }
   for bucket in config.r2_buckets {
     let rendered = ordered_json.compact_object([
       ordered_json.Member(key: "type", value: ordered_json.string("r2")),
       ordered_json.Member(key: "name", value: ordered_json.string(bucket.bucket_name)),
     ])
-    env = ordered_json.set_member(env, bucket.binding, rendered)
+    env += [ordered_json.Member(key: bucket.binding, value: rendered)]
   }
   for binding in config.durable_objects {
     let rendered = ordered_json.compact_object([
@@ -83,8 +83,9 @@ export proc build(root: Path, worker_directory: Path) -> Result[Unit, Error] {
       ordered_json.Member(key: "worker", value: ordered_json.string(config.name)),
       ordered_json.Member(key: "exportName", value: ordered_json.string(binding.class_name)),
     ])
-    env = ordered_json.set_member(env, binding.name, rendered)
+    env += [ordered_json.Member(key: binding.name, value: rendered)]
   }
+  env = ordered_json.properties(env)
 
   var classes = []
   for migration in config.migrations {
@@ -94,16 +95,18 @@ export proc build(root: Path, worker_directory: Path) -> Result[Unit, Error] {
       }
     }
   }
-  let exported = ordered_json.compact_object([
-    ordered_json.Member(
-      key: name,
-      value: ordered_json.compact_object([
-        ordered_json.Member(key: "type", value: ordered_json.string("durable-object")),
-        ordered_json.Member(key: "storage", value: ordered_json.string("sqlite")),
-      ]),
-    )
-    for name in classes
-  ])
+  let exported = ordered_json.compact_object(
+    ordered_json.properties([
+      ordered_json.Member(
+        key: name,
+        value: ordered_json.compact_object([
+          ordered_json.Member(key: "type", value: ordered_json.string("durable-object")),
+          ordered_json.Member(key: "storage", value: ordered_json.string("sqlite")),
+        ]),
+      )
+      for name in classes
+    ]),
+  )
 
   let document = ordered_json.compact_object([
     ordered_json.Member(key: "name", value: ordered_json.string(config.name)),

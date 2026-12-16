@@ -26,13 +26,8 @@ var environment: Map[Str, Bytes] = {}
 var puts: List[fixtures_seed.Put] = []
 var watch_trees: List[Path] = []
 var watch_files: List[Path] = []
-var stopped = false
-var building = false
-var queued = false
 var sequence = 0
 var server_handle: ProcessHandle? = null
-var server_done = false
-var builder_handle: ProcessHandle? = null
 var last_good: Path? = null
 
 proc note(text: Str) {
@@ -96,27 +91,16 @@ proc wrapper_source(original: Str, seed: Str) -> Str {
     + "}return worker.fetch(req,env,ctx);}};\n"
 }
 
-proc poll_server() -> Result[Bool, Error] {
-  return Ok(true) when server_done
-  guard let handle = server_handle else {
-    return Ok(true)
-  }
-  let finished = process.wait_timeout([handle], 0ms)?
-  if finished != null {
-    server_done = true
-    child_file("server").remove()
-    return Ok(true)
-  }
-  Ok(false)
-}
-
-proc signal_group(group: Int, signal: Str) {
-  let outcome = process.kill_group(group, signal:)
-  let _ = outcome
-}
-
 proc child_file(name: Str) -> Path {
   fp"{dev_root}/{name}.pid"
+}
+
+proc child_marker(name: Str) -> Str {
+  if name == "server" {
+    fp"{worker}/orange/node_modules/open-orange/dist/bin.js".display()
+  } else {
+    fp"{worker}/scripts/build.xsh".display()
+  }
 }
 
 proc child_alive(pid: Int) -> Bool {
@@ -140,68 +124,51 @@ proc child_alive(pid: Int) -> Bool {
   false
 }
 
-proc wait_stop(handles: List[ProcessHandle]) {
-  return when handles.is_empty()
-  for handle in handles {
-    signal_group(handle.pid, "TERM")
-  }
-  var live = handles
-  let started = time.monotonic()?
-  var killed = false
-  while !live.is_empty() {
-    let elapsed = time.monotonic()? - started
-    if elapsed >= 15000000000 {
-      eprint "development child did not close"
-      exit 1
-    }
-    if !killed and elapsed >= 5000000000 {
-      for handle in live {
-        signal_group(handle.pid, "KILL")
-      }
-      killed = true
-    }
-    let finished = process.wait_timeout(live, 100ms)?
-    if let result = finished {
-      let remaining: List[ProcessHandle] = collect {
-        for index, handle in live {
-          yield handle when index != result.index
+proc confirmed_child(name: Str) -> Int? {
+  let read = try { child_file(name).read_text()? }
+  if let Ok(text) = read {
+    if let Ok(pid) = text.trim().parse_uint() {
+      if pid > 0 and child_alive(pid) {
+        let outcome = try { run.capture --text ps -p $pid -o pid=,args= }
+        if let Ok(captured) = outcome {
+          return pid when captured.stdout.find(child_marker(name)) != null
         }
       }
-      live = remaining
     }
   }
-  Ok()
+
+  null
+}
+
+proc live_children() -> Result[List[Int], Error] {
+  let pids: List[Int] = collect {
+    for name in ["server", "builder"] {
+      if let pid = confirmed_child(name) {
+        yield pid
+      }
+    }
+  }
+
+  Ok(pids)
+}
+
+proc signal_group(group: Int, signal: Str) {
+  let outcome = process.kill_group(group, signal:)
+  let _ = outcome
 }
 
 proc stop_server() {
-  return when server_done
   guard let handle = server_handle else {
     return
   }
-  let finished = process.wait_timeout([handle], 0ms)?
-  if finished != null {
-    server_done = true
-    child_file("server").remove()
-    return
-  }
-  wait_stop([handle])
-  server_done = true
-  child_file("server").remove()
-  Ok()
+  let cancelled = handle.cancel(signal: "TERM", kill_after: 5s)
+  server_handle = null
+  let _ = child_file("server").remove()
+  cancelled
 }
 
 proc hook_shutdown() {
-  let pids: List[Int] = collect {
-    for name in ["server", "builder"] {
-      let read = try { child_file(name).read_text()? }
-      if let Ok(text) = read {
-        let parsed = text.trim().parse_uint()
-        if let Ok(pid) = parsed {
-          yield pid when pid > 0 and child_alive(pid)
-        }
-      }
-    }
-  }
+  let pids = live_children()?
   return when pids.is_empty()
   for pid in pids {
     signal_group(pid, "TERM")
@@ -209,7 +176,7 @@ proc hook_shutdown() {
   let started = time.monotonic()?
   var killed = false
   loop {
-    let alive = [pid for pid in pids if child_alive(pid)]
+    let alive = live_children()?
     return when alive.is_empty()
     let elapsed = time.monotonic()? - started
     if elapsed >= 15000000000 {
@@ -267,23 +234,22 @@ proc start(application: Path) {
     env_clear: true,
   )
   let handle = spawn plan?
-  server_handle = handle
-  server_done = false
   child_file("server").write_atomic(f"{handle.pid}\n")
   let deadline = time.now() + 60000
   loop {
-    if stopped {
-      stop_server()
-      fail "development server stopped"
-    }
-    if poll_server() {
+    let finished = process.wait_timeout([handle], 0ms)?
+    if finished != null {
+      let _ = child_file("server").remove()
       fail "Orange development process exited"
     }
     let probe = try { readiness_probe()? }
     let ready = if let Ok(value) = probe { value } else { false }
-    return when ready
+    if ready {
+      server_handle = handle
+      return
+    }
     if time.now() > deadline {
-      stop_server()
+      let _ = child_file("server").remove()
       fail "Orange development readiness timed out"
     }
     time.sleep(100ms)
@@ -303,33 +269,28 @@ proc build_attempt() {
     env_clear: true,
   )
   let handle = spawn builder_plan?
-  builder_handle = handle
   child_file("builder").write_atomic(f"{handle.pid}\n")
-  let waited = try { process.wait_any([handle])? }
-  builder_handle = null
-  child_file("builder").remove()
-  let finished = waited?
+  errdefer { let _ = child_file("builder").remove() }
+  let finished = process.wait_any([handle])?
+  let _ = child_file("builder").remove()
   let code = finished.status.shell_code()?
   if code != 0 {
     note("[stuff dev] build failed; the last successful build is still serving")
     return
   }
-  return when stopped
 
   let application = fp"{directory}/app"
-  stage_orange_runtime.stage(worker, application, f"development-{id}", worker_directory)
-  let descriptor = fp"{application}/stuff.jsonc"
-  var config = orange_config.decode_config(descriptor.read_text()?, strict: false)?
+  let config = stage_orange_runtime.stage(worker, application, f"development-{id}", worker_directory)?
   let original = config.main
-  config = orange_config.with_main(config, "./dev-wrapper.mjs")
-  config = orange_config.with_var(config, "STUFF_UNIFIED_HOST", "127.0.0.1")
-  config = orange_config.with_var(config, "STUFF_OCI_HOST", "127.0.0.1")
-  config = orange_config.with_var(config, "STUFF_CARGO_BLOB_HOST", "crates-blobs.localhost")
-  config = orange_config.with_var(config, "STUFF_OCI_BLOB_HOST", "oci-blobs.localhost")
-  config = orange_config.with_var(config, "STUFF_OCI_BLOB_ORIGIN", f"http://oci-blobs.localhost:{port}")
-  config = orange_config.with_var(config, "STUFF_COORDINATOR_ENABLED", "false")
-  config = orange_config.with_var(config, "STUFF_ROUTES", routes_json())
-  descriptor.write(orange_config.render_compact(config))
+  var updated = orange_config.with_main(config, "./dev-wrapper.mjs")
+  updated = orange_config.with_var(updated, "STUFF_UNIFIED_HOST", "127.0.0.1")
+  updated = orange_config.with_var(updated, "STUFF_OCI_HOST", "127.0.0.1")
+  updated = orange_config.with_var(updated, "STUFF_CARGO_BLOB_HOST", "crates-blobs.localhost")
+  updated = orange_config.with_var(updated, "STUFF_OCI_BLOB_HOST", "oci-blobs.localhost")
+  updated = orange_config.with_var(updated, "STUFF_OCI_BLOB_ORIGIN", f"http://oci-blobs.localhost:{port}")
+  updated = orange_config.with_var(updated, "STUFF_COORDINATOR_ENABLED", "false")
+  updated = orange_config.with_var(updated, "STUFF_ROUTES", routes_json())
+  fp"{application}/stuff.jsonc".write(orange_config.render_compact(updated))
   fp"{application}/dev-wrapper.mjs".write(wrapper_source(original, puts_json()))
 
   stop_server()
@@ -339,7 +300,6 @@ proc build_attempt() {
       last_good = application
     }
     Err(problem) => {
-      return when stopped
       note(f"[stuff dev] new runtime failed: {problem.message}")
       stop_server()
       if let previous = last_good {
@@ -355,35 +315,20 @@ proc build_attempt() {
 }
 
 proc build() {
-  return when stopped
-  if building {
-    queued = true
-    return
-  }
-  building = true
   let outcome = try { build_attempt()? }
   if let Err(problem) = outcome {
     note(f"[stuff dev] {problem.message}")
   }
-  building = false
-  while queued and !stopped {
-    queued = false
-    building = true
-    let next = try { build_attempt()? }
-    if let Err(problem) = next {
-      note(f"[stuff dev] {problem.message}")
-    }
-    building = false
-  }
   Ok()
 }
 
-proc dev_init() {
+proc dev_init() -> Result[FsRoot, Error] {
   worker = orange_config.worker_root()?
   repository = worker.parent().parent()
   scratch = fp"{repository}/.work/tmp"
   scratch.mkdir()
-  dev_root = dev_support.create_dev_root(scratch)?
+  let dev_root_handle = fs.tempdir_in(scratch)?
+  dev_root = dev_root_handle.host_path()?
   runtime = fp"{dev_root}/runtime"
   runtime.mkdir()
 
@@ -410,7 +355,7 @@ proc dev_init() {
   let targets = dev_support.watch_targets(repository, worker)?
   watch_trees = targets.trees
   watch_files = targets.files
-  Ok()
+  Ok(dev_root_handle)
 }
 
 proc run_watches(changes: Stream[Bool]) {
@@ -427,30 +372,32 @@ proc run_watches(changes: Stream[Bool]) {
 }
 
 proc dev_run() {
-  let changes = fs.watch(watch_trees, watch_files, 150ms)?
-  build()
-  let watched = try { run_watches(changes)? }
-  if let Err(problem) = watched {
-    note(f"[stuff dev] watcher failed: {problem.message}")
-    loop {
-      time.sleep(1s)
+  loop {
+    let targets = dev_support.watch_targets(repository, worker)?
+    watch_trees = targets.trees
+    watch_files = targets.files
+    let changes = fs.watch(watch_trees, watch_files, 150ms)?
+    build()
+    let outcome = run_watches(changes)
+    match outcome {
+      Ok(_) => return,
+      Err(problem) => {
+        note(f"[stuff dev] watcher failed: {problem.message}")
+      }
     }
   }
-  Ok()
 }
 
-match dev_init() {
-  Ok(_) => {},
-  Err(error) => {
-    eprint f"Error: {error.message}"
-    exit 1
-  }
+let _dev_root_handle = dev_init() ?? {
+  eprint f"Error: {.message}"
+  exit 1
 }
 
 on SIGINT --pre-cancel=30s [fs, process, time, error] {
   let outcome = try { hook_shutdown()? }
   if let Err(problem) = outcome {
     eprint f"Error: {problem.message}"
+    exit 1
   }
   exit 0
 }
@@ -459,6 +406,7 @@ on SIGTERM --pre-cancel=30s [fs, process, time, error] {
   let outcome = try { hook_shutdown()? }
   if let Err(problem) = outcome {
     eprint f"Error: {problem.message}"
+    exit 1
   }
   exit 0
 }

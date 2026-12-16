@@ -19,13 +19,13 @@ const variable_name = rx"^[A-Z_][A-Z0-9_]*$"
 export type Var = {name: Str, value: Str}
 
 ## One R2 bucket binding.
-export type Bucket = {binding: Str, bucket_name: Str}
+export type Bucket = {order: List[Str], binding: Str, bucket_name: Str}
 
 ## One Durable Object binding.
-export type Binding = {name: Str, class_name: Str}
+export type Binding = {order: List[Str], name: Str, class_name: Str}
 
 ## One Durable Object migration.
-export type Migration = {tag: Str, new_sqlite_classes: List[Str]}
+export type Migration = {order: List[Str], tag: Str, new_sqlite_classes: List[Str]}
 
 ## Validated Orange configuration with its source key order.
 export type Config = {
@@ -125,7 +125,7 @@ export proc worker_root() -> Result[Path, Error] {
 export proc decode_config(text: Str, strict = true) -> Result[Config, Error] {
   let decoded = json.decode(text)?
   guard let object = decoded.require(Map[Any]) else { fail "invalid Orange configuration" }
-  let order = json.declared_keys(text)?
+  let order = ordered_json.ordered_keys(json.declared_keys(text)?)
   if strict {
     for key in order {
       fail f"unmapped Orange configuration field: {key}" unless key in config_fields
@@ -143,18 +143,15 @@ export proc decode_config(text: Str, strict = true) -> Result[Config, Error] {
 
   var vars: List[Var] = []
   guard let vars_value = object.get("vars") else { fail "invalid text bindings" }
-  if let Ok(vars_object) = vars_value.require(Map[Any]) {
-    let var_keys = json.declared_keys(text, path: ["vars"])?
-    for key in var_keys {
-      guard let raw = vars_object.get(key) else { fail "invalid text bindings" }
-      guard let value = raw.require(Str) else { fail "invalid text bindings" }
-      fail "invalid text bindings" unless variable_name.matches(key)
-      vars += [Var(name: key, value:)]
-    }
-  } else if let Ok(vars_list) = vars_value.require(List[Any]) {
-    fail "invalid text bindings" unless vars_list.is_empty()
-  } else {
-    fail "invalid text bindings"
+  guard let vars_object = vars_value.require(Map[Any]) else {
+    fail "text bindings must be an object"
+  }
+  let var_keys = ordered_json.ordered_keys(json.declared_keys(text, path: ["vars"])?)
+  for key in var_keys {
+    guard let raw = vars_object.get(key) else { fail "invalid text bindings" }
+    guard let value = raw.require(Str) else { fail "invalid text bindings" }
+    fail "invalid text bindings" unless variable_name.matches(key)
+    vars += [Var(name: key, value:)]
   }
 
   guard let buckets_any = object.get("r2_buckets") else { fail "invalid storage bindings" }
@@ -172,33 +169,36 @@ export proc decode_config(text: Str, strict = true) -> Result[Config, Error] {
   var r2_buckets: List[Bucket] = []
   for index, item in buckets_list {
     guard let bucket = item.require(Map[Any]) else { fail "invalid bucket" }
-    for key in json.declared_keys(text, path: ["r2_buckets", index])? {
+    let bucket_order = ordered_json.ordered_keys(json.declared_keys(text, path: ["r2_buckets", index])?)
+    for key in bucket_order {
       fail f"unmapped bucket field: {key}" unless key in ["binding", "bucket_name"]
     }
 
     let binding = string_field(bucket, "binding", "invalid bucket binding")?
     let bucket_name = string_field(bucket, "bucket_name", "invalid bucket binding")?
-    r2_buckets += [Bucket(binding:, bucket_name:)]
+    r2_buckets += [Bucket(order: bucket_order, binding:, bucket_name:)]
   }
 
   var migrations: List[Migration] = []
   var classes = []
   for index, item in migrations_list {
     guard let migration = item.require(Map[Any]) else { fail "invalid migration" }
-    for key in json.declared_keys(text, path: ["migrations", index])? {
+    let migration_order = ordered_json.ordered_keys(json.declared_keys(text, path: ["migrations", index])?)
+    for key in migration_order {
       fail f"unmapped migration field: {key}" unless key in ["tag", "new_sqlite_classes"]
     }
 
     let tag = string_field(migration, "tag", "invalid migration")?
     let names = strings_field(migration, "new_sqlite_classes", "invalid migration")?
     classes += names
-    migrations += [Migration(tag, names)]
+    migrations += [Migration(order: migration_order, tag:, new_sqlite_classes: names)]
   }
 
   var durable_objects: List[Binding] = []
   for index, item in bindings_list {
     guard let binding = item.require(Map[Any]) else { fail "invalid Durable Object binding" }
-    for key in json.declared_keys(text, path: ["durable_objects", "bindings", index])? {
+    let binding_order = ordered_json.ordered_keys(json.declared_keys(text, path: ["durable_objects", "bindings", index])?)
+    for key in binding_order {
       fail f"unmapped Durable Object binding field: {key}" unless key in ["name", "class_name"]
     }
 
@@ -206,7 +206,7 @@ export proc decode_config(text: Str, strict = true) -> Result[Config, Error] {
     guard let class_raw = binding.get("class_name") else { fail "unmapped Durable Object class" }
     guard let class_name = class_raw.require(Str) else { fail "unmapped Durable Object class" }
     fail "unmapped Durable Object class" unless class_name in classes
-    durable_objects += [Binding(name: binding_name, class_name:)]
+    durable_objects += [Binding(order: binding_order, name: binding_name, class_name:)]
   }
 
   for class_name in classes {
@@ -240,27 +240,55 @@ export proc configuration(root: Path) -> Result[Config, Error] {
 }
 
 pure bucket_members(bucket: Bucket) -> List[ordered_json.Member] {
-  [
-    ordered_json.Member(key: "binding", value: ordered_json.string(bucket.binding)),
-    ordered_json.Member(key: "bucket_name", value: ordered_json.string(bucket.bucket_name)),
-  ]
+  let members: List[ordered_json.Member] = collect {
+    for key in bucket.order {
+      let value = if key == "binding" { bucket.binding } else { bucket.bucket_name }
+      yield ordered_json.Member(key:, value: ordered_json.string(value))
+    }
+  }
+  members
 }
 
 pure binding_members(binding: Binding) -> List[ordered_json.Member] {
-  [
-    ordered_json.Member(key: "name", value: ordered_json.string(binding.name)),
-    ordered_json.Member(key: "class_name", value: ordered_json.string(binding.class_name)),
-  ]
+  let members: List[ordered_json.Member] = collect {
+    for key in binding.order {
+      let value = if key == "name" { binding.name } else { binding.class_name }
+      yield ordered_json.Member(key:, value: ordered_json.string(value))
+    }
+  }
+  members
 }
 
 pure migration_members(migration: Migration, level: Int) -> List[ordered_json.Member] {
-  [
-    ordered_json.Member(key: "tag", value: ordered_json.string(migration.tag)),
-    ordered_json.Member(
-      key: "new_sqlite_classes",
-      value: ordered_json.pretty_array(level + 1, [ordered_json.string(name) for name in migration.new_sqlite_classes]),
-    ),
-  ]
+  let members: List[ordered_json.Member] = collect {
+    for key in migration.order {
+      if key == "tag" {
+        yield ordered_json.Member(key:, value: ordered_json.string(migration.tag))
+      } else {
+        yield ordered_json.Member(
+          key:,
+          value: ordered_json.pretty_array(level + 1, [ordered_json.string(name) for name in migration.new_sqlite_classes]),
+        )
+      }
+    }
+  }
+  members
+}
+
+pure compact_migration_members(migration: Migration) -> List[ordered_json.Member] {
+  let members: List[ordered_json.Member] = collect {
+    for key in migration.order {
+      if key == "tag" {
+        yield ordered_json.Member(key:, value: ordered_json.string(migration.tag))
+      } else {
+        yield ordered_json.Member(
+          key:,
+          value: ordered_json.compact_array([ordered_json.string(name) for name in migration.new_sqlite_classes]),
+        )
+      }
+    }
+  }
+  members
 }
 
 pure pretty_field(config: Config, key: Str) -> ordered_json.Member {
@@ -373,13 +401,7 @@ pure compact_field(config: Config, key: Str) -> ordered_json.Member {
       key:,
       value: ordered_json.compact_array(
         [
-          ordered_json.compact_object([
-            ordered_json.Member(key: "tag", value: ordered_json.string(migration.tag)),
-            ordered_json.Member(
-              key: "new_sqlite_classes",
-              value: ordered_json.compact_array([ordered_json.string(name) for name in migration.new_sqlite_classes]),
-            ),
-          ])
+          ordered_json.compact_object(compact_migration_members(migration))
           for migration in config.migrations
         ],
       ),
@@ -410,7 +432,9 @@ export proc generate(
   var config = configuration(root)?
   config = with_main(config, fp"{worker_directory}/bundle/entry.js".display())
   let bindings = ordered_json.compact_object(
-    [ordered_json.Member(key: bucket.binding, value: ordered_json.string(bucket.bucket_name)) for bucket in config.r2_buckets],
+    ordered_json.properties(
+      [ordered_json.Member(key: bucket.binding, value: ordered_json.string(bucket.bucket_name)) for bucket in config.r2_buckets],
+    ),
   )
   config = with_var(config, "STUFF_S3_BUCKET_BINDINGS", bindings)
   config = with_var(config, "STUFF_RELEASE", release)

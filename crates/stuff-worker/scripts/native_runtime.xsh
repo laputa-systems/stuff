@@ -91,12 +91,16 @@ export proc build_native(root: Path, requested: List[Str]) -> Result[Int, Error]
   let config = orange_config.configuration(root)?
   var vars = [variable for variable in config.vars if variable.name != "STUFF_RELEASE"]
   let bindings = ordered_json.compact_object(
-    [ordered_json.Member(key: bucket.binding, value: ordered_json.string(bucket.bucket_name)) for bucket in config.r2_buckets],
+    ordered_json.properties(
+      [ordered_json.Member(key: bucket.binding, value: ordered_json.string(bucket.bucket_name)) for bucket in config.r2_buckets],
+    ),
   )
   vars = orange_config.set_var(vars, "STUFF_S3_BUCKET_BINDINGS", bindings)
   let rendered_vars = ordered_json.pretty_object(
     0,
-    [ordered_json.Member(key: variable.name, value: ordered_json.string(variable.value)) for variable in vars],
+    ordered_json.properties(
+      [ordered_json.Member(key: variable.name, value: ordered_json.string(variable.value)) for variable in vars],
+    ),
   )
   fp"{output}/native/vars.json".write(rendered_vars + "\n")
 

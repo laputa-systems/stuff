@@ -118,6 +118,102 @@ test orange_configuration_reports_validation_messages {
   )
 }
 
+test ordered_json_applies_javascript_property_order {
+  let properties = ordered_json.properties([
+    ordered_json.Member(key: "B", value: ordered_json.string("first")),
+    ordered_json.Member(key: "2", value: ordered_json.string("number")),
+    ordered_json.Member(key: "B", value: ordered_json.string("last")),
+    ordered_json.Member(key: "10", value: ordered_json.string("ten")),
+    ordered_json.Member(key: "02", value: ordered_json.string("leading")),
+    ordered_json.Member(key: "A", value: ordered_json.string("a")),
+    ordered_json.Member(key: "4294967295", value: ordered_json.string("past-index")),
+  ])
+  let compact = ordered_json.compact_object(properties)
+  assert compact == "{\"2\":\"number\",\"10\":\"ten\",\"B\":\"last\",\"02\":\"leading\",\"A\":\"a\",\"4294967295\":\"past-index\"}", compact
+}
+
+test orange_descriptor_preserves_nested_order [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "orange-order")?
+  let text = base_config
+    .replace("\"binding\":\"B\",\"bucket_name\":\"bucket\"", with: "\"bucket_name\":\"first\",\"binding\":\"B\"")
+    .replace("\"durable_objects\":{\"bindings\":[{\"name\":\"DO\",\"class_name\":\"Cls\"}]}",
+      with: "\"durable_objects\":{\"bindings\":[{\"class_name\":\"Cls\",\"name\":\"DO\"}]}")
+    .replace("\"migrations\":[{\"tag\":\"v1\",\"new_sqlite_classes\":[\"Cls\"]}]",
+      with: "\"migrations\":[{\"new_sqlite_classes\":[\"Cls\"],\"tag\":\"v1\"}]")
+  fp"{root}/orange.jsonc".write(text)
+  let config = orange_config.configuration(root)?
+  let compact = orange_config.render_compact(config)
+  assert "\"r2_buckets\":[{\"bucket_name\":\"first\",\"binding\":\"B\"}]" in compact, compact
+  assert "\"durable_objects\":{\"bindings\":[{\"class_name\":\"Cls\",\"name\":\"DO\"}]}" in compact, compact
+  assert "\"migrations\":[{\"new_sqlite_classes\":[\"Cls\"],\"tag\":\"v1\"}]" in compact, compact
+  let pretty = orange_config.render_pretty(config)
+  assert "\"bucket_name\": \"first\",\n      \"binding\": \"B\"" in pretty, pretty
+  assert "\"class_name\": \"Cls\",\n        \"name\": \"DO\"" in pretty, pretty
+  assert "\"new_sqlite_classes\": [\n        \"Cls\"\n      ],\n      \"tag\": \"v1\"" in pretty, pretty
+}
+
+test orange_rejects_unsupported_array_bindings_and_duplicate_keys {
+  expect_config_error(
+    base_config.replace("\"vars\":{\"STUFF_RELEASE\":\"old\",\"A\":\"x\"}", with: "\"vars\":[]"),
+    "text bindings must be an object",
+  )
+  let duplicate = base_config.replace("\"A\":\"x\"", with: "\"A\":\"x\",\"A\":\"y\"")
+  match orange_config.decode_config(duplicate) {
+    Ok(_) => assert false, "accepted duplicate JSON keys",
+    Err(problem) => assert problem.message == "duplicate key `A`", problem.message,
+  }
+}
+
+test orange_bucket_bindings_follow_javascript_order [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "orange-buckets")?
+  let text = base_config.replace(
+    "\"r2_buckets\":[{\"binding\":\"B\",\"bucket_name\":\"bucket\"}]",
+    with: "\"r2_buckets\":[{\"binding\":\"B\",\"bucket_name\":\"first\"},{\"binding\":\"2\",\"bucket_name\":\"number\"},{\"binding\":\"B\",\"bucket_name\":\"last\"}]",
+  )
+  fp"{root}/orange.jsonc".write(text)
+  let destination = fp"{root}/generated.jsonc"
+  let config = orange_config.generate(root, destination, "release-2", fp"{root}/worker")?
+  let bindings = [variable.value for variable in config.vars if variable.name == "STUFF_S3_BUCKET_BINDINGS"]
+  assert bindings == ["{\"2\":\"number\",\"B\":\"last\"}"], bindings[0]
+  let rendered = destination.read_text()?
+  assert "\"STUFF_S3_BUCKET_BINDINGS\": \"{\\\"2\\\":\\\"number\\\",\\\"B\\\":\\\"last\\\"}\"" in rendered, rendered
+}
+
+test dev_scratch_is_fresh_and_private [fs, process, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "dev-scratch")?
+  let scripts = path.absolute(ctx.file.parent())?
+  let direct = dev_support.create_dev_root(root)?
+  let direct_path = direct.host_path()?
+  let direct_stat = fs.stat(direct_path)?
+  assert direct_stat.mode % 4096 == 0o700, f"{direct_stat.mode}"
+  let helper = fp"{root}/scratch_check.xsh"
+  helper.write(r"""use dev_support
+let parent = Path(args[0])
+assert fs.umask()? == 0o022
+let first = dev_support.create_dev_root(parent)?
+let first_path = first.host_path()?
+let first_stat = fs.stat(first_path)?
+assert first_stat.kind == "dir"
+assert first_stat.mode % 4096 == 0o700, f"{first_stat.mode}"
+assert (fs.children(first_path)? |> count()) == 0
+fp"{first_path}/marker".write("kept\n")
+let second = dev_support.create_dev_root(parent)?
+let second_path = second.host_path()?
+assert second_path != first_path
+let second_stat = fs.stat(second_path)?
+assert second_stat.mode % 4096 == 0o700, f"{second_stat.mode}"
+assert (fs.children(second_path)? |> count()) == 0
+""")
+  let plan = process.command_argv(
+    "sh",
+    ["sh", "-c", "umask 022; exec \"$@\"", "sh", ctx.xsh_bin, helper, root],
+    cwd: root,
+    env: {XSH_MODULE_PATH: scripts},
+  )
+  let status = process.run(plan)?
+  assert status.shell_code()? == 0
+}
+
 test orange_generation_preserves_order_and_layout [fs, error] { |ctx|
   let root = test.temp_dir(ctx, name: "orange-config")?
   fp"{root}/orange.jsonc".write(base_config)
@@ -156,7 +252,8 @@ test orange_stage_relocates_bundle [fs, error] { |ctx|
   let app = fp"{root}/app"
   fp"{app}/bundle".mkdir()
   fp"{app}/bundle/stale.txt".write("stale\n")
-  stage_orange_runtime.stage(root, app, "staged-1", worker_directory)
+  let staged = stage_orange_runtime.stage(root, app, "staged-1", worker_directory)?
+  assert staged.main == "./bundle/entry.js"
   let config = orange_config.decode_config(fp"{app}/stuff.jsonc".read_text()?, strict: false)?
   assert config.main == "./bundle/entry.js"
   assert config.vars.len() == 3
@@ -244,7 +341,7 @@ test fixture_puts_are_ordered_and_complete [fs, error] { |ctx|
 
 test build_writes_ordered_worker_configuration [fs, process, error, io] { |ctx|
   let root = test.temp_dir(ctx, name: "worker-build")?
-  let config_text = base_config.replace("\"vars\":{\"STUFF_RELEASE\":\"old\",\"A\":\"x\"}", with: "\"vars\":{\"B\":\"variable\",\"Z\":\"last\"}")
+  let config_text = r"""{"name":"stuff","main":"entry.ts","no_bundle":true,"compatibility_date":"2026-10-30","compatibility_flags":["nodejs_compat"],"vars":{"B":"variable","Z":"last"},"r2_buckets":[{"binding":"B","bucket_name":"bucket"},{"binding":"2","bucket_name":"numeric"}],"durable_objects":{"bindings":[{"name":"DO","class_name":"Cls"},{"name":"10","class_name":"2"}]},"migrations":[{"tag":"v1","new_sqlite_classes":["Cls","2"]}]}"""
   fp"{root}/orange.jsonc".write(config_text)
   fp"{root}/scripts".mkdir()
   fp"{root}/scripts/build-wasm.sh".write(
@@ -262,7 +359,7 @@ test build_writes_ordered_worker_configuration [fs, process, error, io] { |ctx|
   let worker_directory = fp"{root}/build/orange/workers/default"
   build_runtime.build(root, worker_directory)
   let written = fp"{worker_directory}/worker.config.json".read_text()?
-  let expected = "{\"name\":\"stuff\",\"compatibilityDate\":\"2026-10-30\",\"compatibilityFlags\":[\"nodejs_compat\"],\"env\":{\"B\":{\"type\":\"r2\",\"name\":\"bucket\"},\"Z\":{\"type\":\"text\",\"value\":\"last\"},\"DO\":{\"type\":\"durable-object\",\"worker\":\"stuff\",\"exportName\":\"Cls\"}},\"exports\":{\"Cls\":{\"type\":\"durable-object\",\"storage\":\"sqlite\"}},\"manifest\":{\"type\":\"complete\",\"mainModule\":\"entry.js\",\"modules\":{\"entry.js\":{\"type\":\"esm\"},\"src/coordinator.js\":{\"type\":\"esm\"},\"src/gateway.js\":{\"type\":\"esm\"},\"src/sigv4.js\":{\"type\":\"esm\"},\"src/s3.js\":{\"type\":\"esm\"},\"src/telemetry.js\":{\"type\":\"esm\"},\"vendor/stats-producer/index.js\":{\"type\":\"esm\"},\"vendor/stats-producer/protocol.js\":{\"type\":\"esm\"},\"build/wasm/stuff_worker.js\":{\"type\":\"esm\"},\"build/wasm/stuff_worker_bg.wasm\":{\"type\":\"wasm\"},\"entry.js.map\":{\"type\":\"sourcemap\"}}}}"
+  let expected = "{\"name\":\"stuff\",\"compatibilityDate\":\"2026-10-30\",\"compatibilityFlags\":[\"nodejs_compat\"],\"env\":{\"2\":{\"type\":\"r2\",\"name\":\"numeric\"},\"10\":{\"type\":\"durable-object\",\"worker\":\"stuff\",\"exportName\":\"2\"},\"B\":{\"type\":\"r2\",\"name\":\"bucket\"},\"Z\":{\"type\":\"text\",\"value\":\"last\"},\"DO\":{\"type\":\"durable-object\",\"worker\":\"stuff\",\"exportName\":\"Cls\"}},\"exports\":{\"2\":{\"type\":\"durable-object\",\"storage\":\"sqlite\"},\"Cls\":{\"type\":\"durable-object\",\"storage\":\"sqlite\"}},\"manifest\":{\"type\":\"complete\",\"mainModule\":\"entry.js\",\"modules\":{\"entry.js\":{\"type\":\"esm\"},\"src/coordinator.js\":{\"type\":\"esm\"},\"src/gateway.js\":{\"type\":\"esm\"},\"src/sigv4.js\":{\"type\":\"esm\"},\"src/s3.js\":{\"type\":\"esm\"},\"src/telemetry.js\":{\"type\":\"esm\"},\"vendor/stats-producer/index.js\":{\"type\":\"esm\"},\"vendor/stats-producer/protocol.js\":{\"type\":\"esm\"},\"build/wasm/stuff_worker.js\":{\"type\":\"esm\"},\"build/wasm/stuff_worker_bg.wasm\":{\"type\":\"wasm\"},\"entry.js.map\":{\"type\":\"sourcemap\"}}}}"
   assert written == expected, written
   let copied = fp"{worker_directory}/bundle/build/wasm/stuff_worker_bg.wasm".read_text()?
   assert copied == "wasmbin"
