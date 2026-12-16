@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 219
+Next: 220
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -401,6 +401,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The agent directory's shared owner-only config and token reader uses raw libc flags, errno and effective UID even though Rustix has typed equivalents.
 - **Recommendation:** Use typed Rustix for the open and effective UID, with the existing owned descriptor as the single source of metadata. Preserve nonblocking FIFO refusal, no-follow behavior, permissions and owner checks, byte bounds, error text and the existing Linux fixtures. Require native Linux config tests; do not change deployment.
 - **Fix with:** none
+- **Effort:** S
+
+### STUF-219 · P3 · Two repomod XSH parity tests fail when TMPDIR is inside a Git work tree
+
+- **Area:** repomod · XSH parity
+- **Where:** tests/repomod/test_repomod_xsh.py::test_explicit_checkout, ::test_fix_and_release_synchronize_named_checkouts[ahead-…]
+- **Problem:** With TMPDIR under a worktree's .work/tmp, `repomod status --checkout <plain dir>` reports `checkout origin does not match` in XSH but `checkout is not a Git work tree` in Python, because XSH resolves the enclosing repository. The `ahead` sync twin also ends at a different head. Both pass with TMPDIR outside any repository (macOS arm64, m1-max, Stuff c9c85f84, XSH a9b1734f).
+- **Recommendation:** Decide whether `--checkout` must name a work tree root. If it must, make XSH refuse a subdirectory of an enclosing work tree as Python does. Isolate the test fixtures from an enclosing repository (GIT_CEILING_DIRECTORIES) so the suite does not depend on where TMPDIR lives.
+- **Fix with:** root-cause
 - **Effort:** S
 
 ### STUF-204 · P4 · shadowdriver's verified_descendant_kill_terminates_matching_process may race spawn and exec
