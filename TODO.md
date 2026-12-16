@@ -403,15 +403,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-219 · P3 · Two repomod XSH parity tests fail when TMPDIR is inside a Git work tree
-
-- **Area:** repomod · XSH parity
-- **Where:** tests/repomod/test_repomod_xsh.py::test_explicit_checkout, ::test_fix_and_release_synchronize_named_checkouts[ahead-…]
-- **Problem:** With TMPDIR under a worktree's .work/tmp, `repomod status --checkout <plain dir>` reports `checkout origin does not match` in XSH but `checkout is not a Git work tree` in Python, because XSH resolves the enclosing repository. The `ahead` sync twin also ends at a different head. Both pass with TMPDIR outside any repository (macOS arm64, m1-max, Stuff c9c85f84, XSH a9b1734f).
-- **Recommendation:** Decide whether `--checkout` must name a work tree root. If it must, make XSH refuse a subdirectory of an enclosing work tree as Python does. Isolate the test fixtures from an enclosing repository (GIT_CEILING_DIRECTORIES) so the suite does not depend on where TMPDIR lives.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-221 · P3 · Publish preflight's authenticated-read test flakes on a loaded runner
 
 - **Area:** Publishing · tests
