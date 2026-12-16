@@ -185,7 +185,7 @@ jobs:
         working-directory: crates/stuff-worker
         run: pnpm install --frozen-lockfile
       - name: Install pinned XSH release
-        run: python3 scripts/install-xsh.py .work/xsh-release
+        run: sh scripts/install-xsh.sh .work/xsh-release
       - name: Build the native gateway
         working-directory: crates/stuff-worker
         run: pnpm run build:native

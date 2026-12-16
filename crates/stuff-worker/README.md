@@ -25,8 +25,8 @@ manifest under `build/orange/workers/default`. `orange.jsonc` is the source
 for runtime bindings and compatibility settings. The build needs the pinned
 Rust toolchain with the `wasm32-unknown-unknown` target installed, and `xsh`
 from the pinned XSH release (`fleet/xsh-runtime.toml`) on `PATH`; CI installs
-it with `scripts/install-xsh.py`, and from the repository root
-`python3 scripts/install-xsh.py "$HOME/.local/bin"` installs it locally.
+it with `scripts/install-xsh.sh`, and from the repository root
+`sh scripts/install-xsh.sh "$HOME/.local/bin"` installs it locally.
 
 To check Worker development with the Node release pinned for CI, use Buildlib source
 at v0.15.0 (commit `251b059ba139c87f4e0b7c41ada8b852d32357c4`), the version the
