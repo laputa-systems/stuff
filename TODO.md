@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 220
+Next: 222
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -409,6 +409,24 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Where:** tests/repomod/test_repomod_xsh.py::test_explicit_checkout, ::test_fix_and_release_synchronize_named_checkouts[ahead-…]
 - **Problem:** With TMPDIR under a worktree's .work/tmp, `repomod status --checkout <plain dir>` reports `checkout origin does not match` in XSH but `checkout is not a Git work tree` in Python, because XSH resolves the enclosing repository. The `ahead` sync twin also ends at a different head. Both pass with TMPDIR outside any repository (macOS arm64, m1-max, Stuff c9c85f84, XSH a9b1734f).
 - **Recommendation:** Decide whether `--checkout` must name a work tree root. If it must, make XSH refuse a subdirectory of an enclosing work tree as Python does. Isolate the test fixtures from an enclosing repository (GIT_CEILING_DIRECTORIES) so the suite does not depend on where TMPDIR lives.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### STUF-220 · P3 · repomod gc tests fail in a Linux arm64 Alpine container
+
+- **Area:** repomod · tests
+- **Where:** tests/repomod/test_gc.py (seven tests), clone_into
+- **Problem:** In an Alpine 3.23 arm64 container on m1-max (Stuff c9c85f84, the owned CPython 3.15.1, XSH a9b1734f), every test_gc test fails because `git config --global --add url.file://<bare>.insteadOf <origin>` exits 128. This happens as root and as an unprivileged user, while the same command with the same GIT_CONFIG_GLOBAL setup succeeds by hand in the same image. The other 3,184 tests pass, and the gc tests pass on macOS arm64 and Linux x86-64.
+- **Recommendation:** Capture git's stderr in the test helper, reproduce on native Linux arm64, and fix the fixture or the cause. Then record the arm64 suite result in the roadmap.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### STUF-221 · P3 · Publish preflight's authenticated-read test flakes on a loaded runner
+
+- **Area:** Publishing · tests
+- **Where:** crates/stuff/src/publish/preflight.rs::tests::authenticated_reads_do_not_claim_publication_evidence
+- **Problem:** On PR #434 (docs only), the hosted rust job failed `assertion failed: json.contains("\"authenticated_read\":\"pass\"")` and passed on rerun. The fake server's 1 s read timeout and polling accept loop can lose to a busy runner.
+- **Recommendation:** Make the fake server deterministic (blocking accept with a bounded overall deadline, no 1 s per-read timeout on the happy path) and keep the assertions.
 - **Fix with:** root-cause
 - **Effort:** S
 
