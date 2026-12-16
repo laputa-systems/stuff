@@ -323,6 +323,45 @@ test watch_targets_selects_trees_and_named_files [fs, error] { |ctx|
   ], files.join(",")
 }
 
+test watch_recovery_helpers_preserve_roots_and_bound_backoff {
+  let previous = dev_support.WatchTargets(trees: [p"a/src", p"b/src"], files: [p"Cargo.toml"])
+  let fresh = dev_support.WatchTargets(trees: [p"b/src", p"c/src"], files: [p"Cargo.toml", p"x/Cargo.toml"])
+  let merged = dev_support.merge_watch_targets(previous, fresh)
+  assert merged.trees == [p"a/src", p"b/src", p"c/src"]
+  assert merged.files == [p"Cargo.toml", p"x/Cargo.toml"]
+  assert dev_support.watch_retry_delay(1) == 100ms
+  assert dev_support.watch_retry_delay(2) == 200ms
+  assert dev_support.watch_retry_delay(6) == 2s
+  assert dev_support.watch_retry_delay(20) == 2s
+}
+
+test child_records_parse_and_confirm_owned_process_groups [process, error, time] {
+  let sample = dev_support.ChildRecord(pid: 42, parent_pid: 7, group: 42, session: 7, start_ticks: 99)
+  let rendered = dev_support.render_child_record(sample)
+  assert rendered == "42 7 42 7 99\n"
+  assert dev_support.parse_child_record(rendered) == sample
+  assert dev_support.parse_child_record("42\n") == null
+  assert dev_support.parse_child_record("42 7 43 7 99\n") == null
+  let plan = process.command_argv("sh", ["sh", "-c", "sleep 5"])
+  let child = spawn plan?
+  let live = dev_support.child_record(child.pid)?
+  assert live.pid == child.pid
+  assert live.parent_pid == process.current_pid()?
+  assert live.group == child.pid
+  let check = dev_support.inspect_child_records([live])?
+  assert check.groups == [child.pid]
+  let stale = dev_support.ChildRecord(pid: 1, parent_pid: 0, group: 1, session: 1, start_ticks: 0)
+  let stale_check = dev_support.inspect_child_records([stale])?
+  assert stale_check.groups == []
+  let _ = child.cancel(signal: "TERM", kill_after: 1s)?
+  let exited = spawn process.command_argv("sh", ["sh", "-c", "exit 0"])?
+  time.sleep(100ms)
+  let zombie_live = dev_support.live_members([exited.pid])?
+  assert zombie_live == []
+  let _ = exited.cancel()?
+  Ok()
+}
+
 test fixture_puts_are_ordered_and_complete [fs, error] { |ctx|
   let script = ctx.file
   let worker = script.parent().parent()

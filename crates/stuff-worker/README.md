@@ -53,7 +53,10 @@ The unified page links to `/cargo`, `/npm`, `/pypi`, and `/mirror`; OCI uses
 `.work/tmp` directory. It has no production storage or telemetry credentials.
 Successful Rust and TypeScript builds are staged before restarting the local runtime;
 failed builds leave the last successful build serving. Local data survives
-those restarts. SIGINT/SIGTERM close the watchers, builder and runtime.
+those restarts. After a watcher failure the selected roots are retained and
+watched again with bounded backoff once missing trees return; if they do not
+return, development exits nonzero and stops its children. SIGINT/SIGTERM close
+the watchers, builder and runtime.
 `make worker-dev-test` exercises a real Rust response change and an invalid
 Rust edit against the normal `pnpm run dev` command.
 
