@@ -1,0 +1,187 @@
+##! Catalog loading and repository lookup contracts.
+use fleet.api
+use fleet.intent
+use fleet.views
+use selection
+
+const head = "version = 3\n[workspace]\nroot = '/tmp/repos'\npersonal_owner = 'me'\n"
+const basic = "[repos.acme]\ntool = ['tool']\n"
+proc decoded(body: Str) [env, error] -> Result[intent.Object, Error] { api.decode_catalog(p"catalog.toml", head + body) }
+proc rejects(source: Str, expected: Str) [env, error] -> Result[Unit, Error] {
+  let result = api.decode_catalog(p"catalog.toml", source)
+  if let Err(problem) = result { assert problem.message == expected, f"expected {expected}; got {problem.message}" } else { fail f"accepted invalid catalog; expected {expected}" }
+  Ok(())
+}
+proc override(fields: Str) [env, error] -> Result[intent.Object, Error] { decoded(basic + "[overrides.'acme/tool']\n" + fields + "\n") }
+
+test reads_files_and_rejects_bad_toml [fs, env, error] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let file = temp.host_path()? / "catalog.toml"
+  let absent = api.load_catalog(file)
+  if let Err(problem) = absent { assert problem.message.starts_with(f"cannot read catalog {file}: ") } else { fail "missing catalog loaded" }
+  file.write_atomic("version = [")
+  let malformed = api.load_catalog(file)
+  if let Err(problem) = malformed { assert problem.message.starts_with(f"cannot read catalog {file}: ") } else { fail "bad TOML loaded" }
+  file.write_atomic(head + basic)
+  let data = api.load_catalog(file)?
+  assert intent.field(data, "version") is 3
+}
+
+test versions_workspace_and_unknown_keys [env, error] {
+  for version in ["1", "2", "3", "4"] {
+    let data = api.decode_catalog(p"catalog.toml", "version = " + version + "\n[workspace]\nroot='/tmp/repos'\npersonal_owner='me'\n" + basic)?
+    assert intent.field(data, "version") is Int
+  }
+  for version in ["0", "5", "'1'", "true", "1.0"] {
+    rejects("version = " + version + "\n[workspace]\nroot='/tmp/repos'\npersonal_owner='me'\n" + basic, "catalog version must be 1, 2, 3, or 4")?
+  }
+  for workspace in ["", "workspace = 3\n", "[workspace]\nroot='/tmp/repos'\n", "[workspace]\npersonal_owner='me'\n", "[workspace]\nroot='/tmp/repos'\npersonal_owner='me'\nextra=1\n"] {
+    rejects("version = 3\n" + workspace + basic, "[workspace] must contain only root and personal_owner")?
+  }
+  rejects("version=3\n[workspace]\nroot=3\npersonal_owner='me'\n" + basic, "workspace root and personal_owner must be strings")?
+  rejects("version=3\n[workspace]\nroot='/tmp/repos'\npersonal_owner='not valid'\n" + basic, "invalid owner 'not valid'")?
+  rejects("version=3\nzeta=1\nalpha=2\n[workspace]\nroot='/tmp/repos'\npersonal_owner='me'\n" + basic, "unknown catalog keys: alpha, zeta")?
+  rejects(head, "[repos] must contain at least one owner")?
+}
+
+test owner_names_tags_and_primary_rules [env, error] {
+  rejects(head + "[repos.'a b']\ntool=['tool']\n", "invalid owner 'a b'")?
+  rejects(head + "[repos.acme]\n'a b'=['tool']\n", "invalid repository 'a b'")?
+  rejects(head + "[repos]\nacme=['tool']\n", "repositories for 'acme' must be a table")?
+  for tags in ["'tool'", "3", "{a='tool'}"] { rejects(head + "[repos.acme]\ntool=" + tags + "\n", "tags for acme/tool must be an array")? }
+  for tags in ["['tool',3]", "[3]", "['tool',['x']]"] { rejects(head + "[repos.acme]\ntool=" + tags + "\n", "tags for acme/tool must be strings")? }
+  rejects(head + "[repos.acme]\ntool=['tool','rust','tool']\n", "duplicate tags for acme/tool")?
+  rejects(head + "[repos.acme]\ntool=['tool','zebra','apple','rust']\n", "unknown tags for acme/tool: apple, zebra")?
+  rejects(head + "[repos.acme]\ntool=['tool','fork-diverged']\n", "acme/tool: fork-diverged requires the fork tag")?
+  rejects(head + "[repos.acme]\ntool=['IGNORE','fork-diverged']\n", "acme/tool: fork-diverged requires the fork tag")?
+  rejects(head + "[repos.acme]\nb=['rust']\n", "acme/b must have at least one primary tag")?
+  let data = decoded("[repos.acme]\nignored=['IGNORE','rust']\npending=[]\nkeep=['tool','fork','fork-diverged']\n")?
+  let rows = views.inventory(data)?
+  assert intent.field(rows.get("acme/ignored")?, "management") == "ignored"
+  assert intent.field(rows.get("acme/pending")?, "management") == "pending"
+  assert intent.field(rows.get("acme/keep")?, "management") == "managed"
+}
+
+test validates_overrides [env, error] {
+  assert override("autofix=false\nreason='why'") is Ok(_)
+  assert override("ignore=['make-lint-target','scope:code']\nignore_reason='why'") is Ok(_)
+  for fields in ["autofix=true", "autofix=0", "reason='why'", "autofix=true\nreason='why'"] {
+    rejects(head + basic + "[overrides.'acme/tool']\n" + fields + "\n", "override for acme/tool can only disable autofix with a reason")?
+  }
+  for fields in ["autofix=false", "autofix=false\nreason=' '", "autofix=false\nreason=3"] {
+    rejects(head + basic + "[overrides.'acme/tool']\n" + fields + "\n", "override for acme/tool must disable autofix with a reason")?
+  }
+  for fields in ["ignore='a'\nignore_reason='y'", "ignore=['a',3]\nignore_reason='y'"] {
+    rejects(head + basic + "[overrides.'acme/tool']\n" + fields + "\n", "ignored rule codes for acme/tool must be an array of strings")?
+  }
+  rejects(head + basic + "[overrides.'acme/tool']\nignore=[]\n", "override for acme/tool must ignore at least one rule code")?
+  rejects(head + basic + "[overrides.'acme/tool']\nignore=['a','a']\nignore_reason='y'\n", "duplicate ignored rule codes for acme/tool")?
+  rejects(head + basic + "[overrides.'acme/tool']\nignore=['a']\nignore_reason=' '\n", "override for acme/tool must explain ignored rules with ignore_reason")?
+  rejects(head + basic + "[overrides.'acme/tool']\nignore_reason='why'\n", "override for acme/tool has ignore_reason without ignore")?
+  rejects(head + basic + "[overrides.'acme/missing']\nautofix=false\nreason='x'\n", "override refers to uncatalogued repository acme/missing")?
+}
+
+test lookup_qualified_unique_ambiguous_and_excluded [env, error] {
+  let data = decoded("[repos.acme]\ntool=['tool']\nTwin=['tool']\nold=['tool','IGNORE']\nnew=[]\n[repos.beta]\ntwin=['tool']\nsolo=['tool']\n")?
+  let inventory = views.inventory(data)?
+  for {raw, expected} in [{raw: "ACME/TOOL", expected: "acme/tool"}, {raw: "beta/twin", expected: "beta/twin"}, {raw: "acme/twin", expected: "acme/Twin"}, {raw: "SOLO", expected: "beta/solo"}] {
+    let filters = selection.Filters(repos: [raw], owners: [], tags: [], rules: [], include_private: false)
+    assert selection.repositories(inventory, filters)? == [expected]
+  }
+  for raw in ["absent", "old", "new", "acme/old", "acme/new", "beta/tool"] {
+    let filters = selection.Filters(repos: [raw], owners: [], tags: [], rules: [], include_private: false)
+    let result = selection.repositories(inventory, filters)
+    if let Err(problem) = result { assert problem.message == f"repository is not catalogued: {raw}" } else { fail f"{raw} unexpectedly resolved" }
+  }
+  let ambiguous = selection.repositories(inventory, selection.Filters(repos: ["twin"], owners: [], tags: [], rules: [], include_private: false))
+  if let Err(problem) = ambiguous { assert problem.message == "ambiguous repository 'twin': acme/Twin, beta/twin" } else { fail "ambiguous name resolved" }
+  let invalid = selection.repositories(inventory, selection.Filters(repos: ["bad name"], owners: [], tags: [], rules: [], include_private: false))
+  if let Err(problem) = invalid { assert problem.message == "invalid repository 'bad name'" } else { fail "invalid name resolved" }
+}
+
+test duplicate_owner_and_repository_names [env, error] {
+  rejects(head + "[repos.acme]\na=['tool']\n[repos.ACME]\nb=['tool']\n", "duplicate owner ignoring case: 'ACME' and 'acme'")?
+  rejects(head + "[repos.acme]\nTool=['tool']\ntool=['library']\n", "duplicate repository ignoring case under acme: 'tool' and 'Tool'")?
+  assert decoded("[repos.acme]\ntool=['tool']\n[repos.beta]\ntool=['tool']\n") is Ok(_)
+}
+
+test override_key_names_are_validated [env, error] {
+  for {key, message} in [
+    {key: "acme", message: "expected OWNER/REPO, got 'acme'"},
+    {key: "a/b/c", message: "expected OWNER/REPO, got 'a/b/c'"},
+    {key: "../tool", message: "invalid owner '..'"},
+    {key: "acme/..", message: "invalid repository '..'"},
+    {key: "acme/bad name", message: "invalid repository 'bad name'"},
+  ] {
+    rejects(head + basic + f"[overrides.'{key}']\nautofix=false\nreason='x'\n", message)?
+  }
+  assert decoded("[repos.acme]\nTool=['tool']\n[overrides.'ACME/tool']\nautofix=false\nreason='why'\n") is Ok(_)
+}
+
+test all_ignore_families [env, error] {
+  for code in ["audit-upgrades:pypi:requests", "audit-upgrades:npm:@types/node", "audit-upgrades:crates:getrandom", "audit-upgrades:go:golang.org/x/sys", "audit-banned:transitive:tokio-macros", "audit-banned:direct:tokio", "registry-sources:git:serde", "registry-sources:path:local/dep", "rust-project:lockfile:crates/app", "make-lint-target", "scope:code"] {
+    assert override(f"ignore=['{code}']\nignore_reason='why'") is Ok(_), f"valid code rejected: {code}"
+  }
+  for {code, message} in [
+    {code: "audit-upgrades:swift:x", message: "invalid dependency ignore 'audit-upgrades:swift:x' for acme/tool; use audit-upgrades:ECOSYSTEM:NAME with pypi, npm, crates, or go"},
+    {code: "audit-banned:transitive:a b", message: "invalid banned transitive ignore 'audit-banned:transitive:a b' for acme/tool; use audit-banned:transitive:NAME"},
+    {code: "audit-banned:direct:", message: "invalid banned direct ignore 'audit-banned:direct:' for acme/tool; use audit-banned:direct:NAME"},
+    {code: "audit-banned:other", message: "invalid banned ignore 'audit-banned:other' for acme/tool; use audit-banned:transitive:NAME or audit-banned:direct:NAME"},
+    {code: "registry-sources:git:a b", message: "invalid git source ignore 'registry-sources:git:a b' for acme/tool; use registry-sources:git:NAME"},
+    {code: "registry-sources:path:", message: "invalid local source ignore 'registry-sources:path:' for acme/tool; use registry-sources:path:NAME"},
+    {code: "rust-project:lockfile:/abs", message: "invalid lockfile ignore 'rust-project:lockfile:/abs' for acme/tool; use rust-project:lockfile:DIR with DIR relative to the repository root"},
+    {code: "bad rule", message: "invalid ignored rule code 'bad rule'"},
+    {code: "a:b c", message: "invalid ignored rule code 'a-b c'"},
+    {code: "a:b:c", message: "invalid ignored rule code 'a-b:c'"},
+  ] {
+    rejects(head + basic + f"[overrides.'acme/tool']\nignore=['{code}']\nignore_reason='y'\n", message)?
+  }
+}
+
+test more_override_shapes_and_versions [env, error] {
+  rejects("version=3\noverrides=3\n[workspace]\nroot='/tmp/repos'\npersonal_owner='me'\n" + basic, "[overrides] must be a table")?
+  for value in ["3", "[]", "'x'"] { rejects(head + basic + "[overrides]\n'acme/tool'=" + value + "\n", "override for acme/tool must be a non-empty table")? }
+  rejects(head + basic + "[overrides.'acme/tool']\n", "override for acme/tool must be a non-empty table")?
+  rejects(head + basic + "[overrides.'acme/tool']\nzeta=1\nalpha=2\nautofix=false\nreason='x'\n", "override for acme/tool has unknown keys: alpha, zeta")?
+  for version in ["1", "2"] {
+    rejects("version=" + version + "\n[workspace]\nroot='/tmp/repos'\npersonal_owner='me'\n" + basic + "[overrides.'acme/tool']\nignore=['a']\nignore_reason='y'\n", "override for acme/tool has unknown keys: ignore, ignore_reason")?
+  }
+}
+
+test missing_primary_tags_keep_file_order [env, error] {
+  rejects(head + "[repos.acme]\nb=['rust']\nok=['tool']\na=['linux']\n", "acme/b must have at least one primary tag\nacme/a must have at least one primary tag")?
+}
+
+test override_reason_is_normalized [env, error] {
+  let data = decoded("[repos.acme]\nTool=['tool']\n[overrides.'ACME/tool']\nautofix=false\nreason='  padded  '\nignore=['a-b']\nignore_reason='  vendored  '\n")?
+  let row = (views.inventory(data)?).get("acme/Tool")?
+  let options = intent.object_at(row, "overrides")?
+  assert intent.field(options, "autofix") is false
+  assert intent.field(options, "reason") == "padded"
+  assert intent.field(options, "ignore_reason") == "vendored"
+}
+
+test collision_variants_and_excluded_repositories [env, error] {
+  let unrelated = "[repos.me]\nab=['tool']\nabc=['tool']\n[repos.acme]\nab=['tool']\nabc=['tool']\n[repos.other]\nab=['tool']\n"
+  assert decoded(unrelated) is Ok(_)
+  let cases = [
+    {body: "[repos.me]\nacme=['tool']\n[repos.acme]\ndemo=['tool']\n", message: "checkout path overlaps another repository: acme and acme/demo"},
+    {body: "[repos.acme]\ndemo=['tool']\n[repos.me]\nacme=['tool']\n", message: "checkout path overlaps another repository: acme/demo and acme"},
+    {body: "[repos.me]\nAcme=['tool']\n[repos.acme]\ndemo=['tool']\n", message: "checkout path overlaps another repository: Acme and acme/demo"},
+    {body: "[repos.acme]\ndemo=['tool']\n[repos.me]\nACME=['tool']\n", message: "checkout path overlaps another repository: acme/demo and ACME"},
+  ]
+  for item in cases { rejects(head + item.body, item.message)? }
+  assert decoded("[repos.me]\nacme=['tool','IGNORE']\nold=[]\n[repos.acme]\ndemo=['tool']\n") is Ok(_)
+}
+
+test tag_order_and_documented_tag_set [env, error] {
+  let data = decoded("[repos.acme]\ntool=['rust','tool','linux']\n")?
+  let item = intent.object_at(intent.object_at(data, "repos")?, "acme")?
+  assert intent.field(item, "tool").require(List[Str])? == ["rust", "tool", "linux"]
+  for tag in intent.tags {
+    continue when tag in ["IGNORE", "fork-diverged", "tool"]
+    let body = f"[repos.acme]\ntool=['tool','{tag}']\n"
+    assert decoded(body) is Ok(_), f"documented tag {tag} rejected"
+  }
+}
