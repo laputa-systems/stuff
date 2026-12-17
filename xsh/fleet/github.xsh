@@ -965,13 +965,14 @@ pure redact(message: Str) -> Str {
   rx"(https?://)[^/@\s]+@".replace(message, with: r"""${1}[redacted]@""")
 }
 
-pure verb(call: Call) -> Str {
-  if call.query == null { "GET" } else { "POST" }
-}
+## A REST resource to replace with an idempotent PUT.
+export type Write = {path: Str, body: intent.Object}
 
-pure call_response(call: Call, status: Int, body: Bytes, date: Int?) -> Response {
+type Request = {method: Str, path: Str, body: Str?}
+
+pure call_response(call: Request, status: Int, body: Bytes, date: Int?) -> Response {
   if status < 200 or status >= 300 {
-    let problem = f"GitHub {verb(call)} {call.path}: HTTP {status}: {failure_text(body)}"
+    let problem = f"GitHub {call.method} {call.path}: HTTP {status}: {failure_text(body)}"
     return {value: null, error: redact(problem), status, date}
   }
 
@@ -985,22 +986,22 @@ pure call_response(call: Call, status: Int, body: Bytes, date: Int?) -> Response
   {value: null, error: "GitHub returned malformed JSON", status, date}
 }
 
-proc wire(connection: Client, call: Call) -> Result[Record] {
+proc wire(connection: Client, call: Request) -> Result[Record] {
   let sent = [
     {name: "User-Agent", value: "repomod-ghapi"},
     {name: "X-GitHub-Api-Version", value: "2022-11-28"},
   ] + headers(connection)?
   let target = f"{connection.base}/{call.path}"
-  if call.query == null {
+  if call.body == null {
     return Ok({method: "GET", url: target, headers: sent, timeout: 30s, max_body_bytes: 33554432, redirects: 3})
   }
 
   Ok(
     {
-      method: "POST",
+      method: call.method,
       url: target,
       headers: sent + [{name: "Content-Type", value: "application/json"}],
-      body_text: codec.encode("json", {query: call.query})?,
+      body_text: call.body,
       timeout: 30s,
       max_body_bytes: 33554432,
       redirects: 0,
@@ -1010,12 +1011,39 @@ proc wire(connection: Client, call: Call) -> Result[Record] {
 
 ## Send calls with bounded concurrency and the Python client's retry policy, preserving order.
 export proc exchange(connection: Client, calls: List[Call]) [net, time, error] -> Result[List[Response], Error] {
+  exchange_bounded(connection, calls, 16)
+}
+
+## Fetch REST and GraphQL reads with at most jobs requests in flight.
+export proc exchange_bounded(connection: Client, calls: List[Call], jobs: Int) [net, time, error] -> Result[List[Response], Error] {
+  var batch = []
+  for call in calls {
+    let request = if let query = call.query {
+      Request(method: "POST", path: call.path, body: codec.encode("json", {query})?)
+    } else {
+      Request(method: "GET", path: call.path, body: null)
+    }
+    batch = [@batch, request]
+  }
+
+  execute(connection, batch, jobs)
+}
+
+## Replace REST resources under the same retry policy as reads, preserving input order.
+export proc write_bounded(connection: Client, calls: List[Write], jobs: Int) [net, time, error] -> Result[List[Response], Error] {
+  let batch = [Request(method: "PUT", path: call.path, body: codec.encode("json", call.body)?) for call in calls]
+  execute(connection, batch, jobs)
+}
+
+proc execute(connection: Client, calls: List[Request], jobs: Int) -> Result[List[Response]] {
+  fail "jobs must be at least one" when jobs < 1
+  let concurrency = if jobs > 16 { 16 } else { jobs }
   var finished: Map[Str, Response] = {}
   var waiting = [index for index in range(calls.len())]
   for attempt in range(attempts) {
     break when waiting.is_empty()
     let requests = [wire(connection, calls[index])? for index in waiting]
-    let replies = net.request_many({requests, concurrency: 16})?
+    let replies = net.request_many({requests, concurrency})?
     var again = []
     var pause = 0
     for position, index in waiting {
@@ -1032,7 +1060,7 @@ export proc exchange(connection: Client, calls: List[Call]) [net, time, error] -
         finished = finished.set(f"{index}", call_response(call, http.status, http.body, date))
       } else if let Err(problem) = reply {
         delay = retry_pauses[attempt]
-        let failure = f"GitHub {verb(call)} {call.path}: {problem.message}"
+        let failure = f"GitHub {call.method} {call.path}: {problem.message}"
         finished = finished.set(f"{index}", Response(value: null, error: redact(failure), status: 0, date: null))
       }
 
