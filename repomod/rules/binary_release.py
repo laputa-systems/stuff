@@ -541,14 +541,13 @@ def binary_release_rules() -> tuple[Rule, ...]:
             commit_message="fix(release): use tar.xz archives",
             allowed_paths=(".github/workflows/*.yml", ".github/workflows/*.yaml"),
         ),
-        Rule(
+        native_rule(
             "binary-release-static",
             "Require static Linux ELF smoke checks before native binary prereleases",
             TagPredicate(any_of=frozenset({"tool"})),
-            _binary_release_static_findings,
-            _binary_release_static_fix,
-            "fix(release): verify static Linux artifacts",
-            (".github/workflows/*.yml", ".github/workflows/*.yaml"),
+            fixer=True,
+            commit_message="fix(release): verify static Linux artifacts",
+            allowed_paths=(".github/workflows/*.yml", ".github/workflows/*.yaml"),
         ),
         native_rule(
             "binary-release-notes",

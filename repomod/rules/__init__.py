@@ -4,7 +4,6 @@ from pathlib import Path
 
 from repomod.rules.actions import action_rules
 from repomod.rules.binary_release import binary_release_rules
-from repomod.rules.musl_toolchain import musl_toolchain_rules
 from repomod.rules.native_bridge import native_rule
 from repomod.rules.python_standard import python_standard_rules
 from repomod.rules.registry_sources import registry_sources_rules
@@ -201,7 +200,20 @@ def rules() -> tuple[Rule, ...]:
             "Reject agent doc trees mirrored by copy instead of symlink",
             TagPredicate(),
         ),
-        *musl_toolchain_rules(),
+        native_rule(
+            "linux-musl-toolchain",
+            "Check every musl build input against the approved toolchain lock",
+            TagPredicate(),
+            fixer=True,
+            commit_message="fix(musl): align builders with the approved toolchain lock",
+            allowed_paths=(
+                "**/Dockerfile",
+                "**/Dockerfile.*",
+                "**/*.Dockerfile",
+                ".github/workflows/*.yml",
+                ".github/workflows/*.yaml",
+            ),
+        ),
         native_rule(
             "owned-tool-support",
             "Require owned agent-facing commands to name their maintained repository in help",

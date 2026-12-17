@@ -266,8 +266,9 @@ export proc run_checkouts(
   data: intent.Object,
   names: List[Str],
   workers: Int,
+  connection: github.Client,
 ) [fs, net, process, env, error, io] -> Result[Int, Error] {
-  let remotes = github.metadata(names, github.client())?
+  let remotes = github.metadata(names, connection)?
   var queued: List[Job] = []
   let ordered = names |> sort-by(name_key) |> collect()
   for name in ordered {

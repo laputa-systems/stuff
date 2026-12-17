@@ -27,7 +27,7 @@ _NATIVE_FIXERS = frozenset({
     "buildlib-usage", "mutants-diff-lane", "owned-command-selection", "owned-tool-substitution",
     "alpine-apk-repository", "generated-artifacts", "gha-macos", "gha-settings", "gha-triggers", "gha-ubuntu",
     "audit-upgrades", "compile-cache", "gha-lint-workflow", "gha-test-workflow", "gha-syntax", "laputa-rustix",
-    "binary-release-notes", "binary-release-standard",
+    "binary-release-static", "linux-musl-toolchain", "binary-release-notes", "binary-release-standard",
     "cargo-release", "npm-release", "python-release", "python-standard", "typescript-stack", "registry-sources",
     "rust-release-profiles", "rust-toolchain", "tools-lock",
 })

@@ -870,7 +870,7 @@ cli main checkouts(catalog = catalog_file(), workers = 4, ...repos: List[Str]) [
     exit 2
   }
 
-  let result = try { sync.run_checkouts(api.load_catalog(catalog)?, repos, workers)? }
+  let result = try { sync.run_checkouts(api.load_catalog(catalog)?, repos, workers, github.client())? }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2

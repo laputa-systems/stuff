@@ -13,6 +13,7 @@ use audit_policy
 use audit_upgrades
 use binary_notes
 use binary_standard
+use binary_static
 use build_release
 use build_repos
 use buildlib_usage
@@ -28,6 +29,8 @@ use fnmatch
 use formatters
 use generated_artifacts
 use language_sources
+use musl_toolchain
+use selection
 use laputa_rustix
 use lint_workflow
 use mdtool
@@ -223,6 +226,12 @@ export pure registry() -> List[Rule] {
     Rule(id: "python-release", description: "Check PyPI build, version and release conventions",
       all_of: ["pypi"], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): adopt python-release policy",
       allowed_paths: ["pyproject.toml"]),
+    Rule(id: "linux-musl-toolchain", description: "Check every musl build input against the approved toolchain lock",
+      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "fix(musl): align builders with the approved toolchain lock",
+      allowed_paths: ["**/Dockerfile", "**/Dockerfile.*", "**/*.Dockerfile", ".github/workflows/*.yml", ".github/workflows/*.yaml"]),
+    Rule(id: "binary-release-static", description: "Require static Linux ELF smoke checks before native binary prereleases",
+      all_of: [], any_of: ["tool"], fixer: true, validator: false, commit_message: "fix(release): verify static Linux artifacts",
+      allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml"]),
     Rule(id: "binary-release-notes", description: "Require commit changelogs in native binary prerelease notes",
       all_of: [], any_of: ["tool"], fixer: true, validator: false, commit_message: "fix(release): publish commit changelogs in prerelease notes",
       allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml"]),
@@ -305,8 +314,9 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "python-network-tests" => python_network.check(directory, repository.name, repository.tags)
     "buildlib-usage" => {
       let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
-      let active = views.inventory(api.load_catalog(catalog)?)?
-      buildlib_usage.check(directory, repository.name, catalog.parent() / "policy/buildlib.toml", active.keys())
+      let inventory = views.inventory(api.load_catalog(catalog)?)?
+      let active = selection.repositories(inventory, selection.Filters(repos: [], owners: [], tags: [], rules: [], include_private: true))?
+      buildlib_usage.check(directory, repository.name, catalog.parent() / "policy/buildlib.toml", active)
     }
     "owned-tool-support" => {
       let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
@@ -329,6 +339,8 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "python-standard" => python_standard.check(directory, repository.name, repository.tags)
     "python-release" => python_release.check(directory, repository.name, release_policy.load("pypi")?)
     "rust-release-profiles" => rust_profiles.check(directory, repository.name, repository.tags)
+    "linux-musl-toolchain" => musl_toolchain.check(directory, repository.name, repository.tags, repository.private)
+    "binary-release-static" => binary_static.check(directory, repository.name, repository.tags, repository.private)
     "binary-release-notes" => binary_notes.check(directory, repository.name, repository.private)
     "binary-release-standard" => binary_standard.check(directory, repository.name, repository.tags, repository.private, release_policy.load("binary")?)
     "binary-release-tags" => release_contract.check_tags(directory, repository.name, repository.tags, repository.private)
@@ -365,6 +377,8 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
     "registry-sources" => registry_sources.plan(directory, repository.name, repository.tags, repository.ignored, registry_policy.current()?)
     "alpine-apk-repository" => alpine_repository.plan(directory, repository.tags)
     "rust-toolchain" => rust_toolchain.plan(directory, repository.name, repository.tags)
+    "linux-musl-toolchain" => musl_toolchain.plan(directory, repository.name, repository.tags, repository.private)
+    "binary-release-static" => binary_static.plan(directory, repository.tags, repository.private)
     "binary-release-notes" => binary_notes.plan(directory)
     "binary-release-standard" => binary_standard.plan(directory, repository.tags, repository.private)
     "cargo-release" => cargo_release.plan(directory, repository.name)
