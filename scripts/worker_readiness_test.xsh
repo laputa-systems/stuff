@@ -87,8 +87,9 @@ test retains_prepared_environment_when_lock_changes [fs, process, env, time, io,
 
 test cli_returns_success_and_reports_mismatch [fs, process, env, time, error] { |ctx|
   let item = fixture(ctx.temp_root)?
+  let runtime = process.which("xsh")?.parent().display()
   let program = (ctx.file.parent() / "worker_readiness_cli.xsh").resolve()?
-  let vars = {PATH: f"{item.bin}:/home/josh/repos/laputa-systems/stuff/.work/tmp/stuf223:/usr/bin:/bin", RUNNER_TEMP: f"{item.base / "cache"}", XDG_CACHE_HOME: f"{item.base / "cache"}", TRACE: f"{item.trace}", OVERRIDE_NODE: "", FAIL_SECOND: "", CHANGE_SECOND: ""}
+  let vars = {PATH: f"{item.bin}:{runtime}:/usr/bin:/bin", RUNNER_TEMP: f"{item.base / "cache"}", XDG_CACHE_HOME: f"{item.base / "cache"}", TRACE: f"{item.trace}", OVERRIDE_NODE: "", FAIL_SECOND: "", CHANGE_SECOND: ""}
   let first = env (vars) { cd (item.root) { run.capture --text xsh $program }? }?
   assert first.status.ok and "\"ready\":true" in first.stdout and "pnpm node:" in first.stdout
   assert item.trace.read_text()? == "xxe"
@@ -108,8 +109,9 @@ test project_cache_override_applies_to_both_checks_and_child [fs, process, env, 
 
 test missing_runner_temp_stops_after_first_check [fs, process, env, time, io, error] { |ctx|
   let item = fixture(ctx.temp_root)?
+  let runtime = process.which("xsh")?.parent().display()
   let program = (ctx.file.parent() / "worker_readiness_cli.xsh").resolve()?
-  let vars = {PATH: f"{item.bin}:/home/josh/repos/laputa-systems/stuff/.work/tmp/stuf223:/usr/bin:/bin", XDG_CACHE_HOME: f"{item.base / "cache"}", TRACE: f"{item.trace}", OVERRIDE_NODE: "", FAIL_SECOND: "", CHANGE_SECOND: ""}
+  let vars = {PATH: f"{item.bin}:{runtime}:/usr/bin:/bin", XDG_CACHE_HOME: f"{item.base / "cache"}", TRACE: f"{item.trace}", OVERRIDE_NODE: "", FAIL_SECOND: "", CHANGE_SECOND: ""}
   let result = env (vars) { cd (item.root) { run.capture --text env -u RUNNER_TEMP xsh $program }? }?
   assert !result.status.ok and "RUNNER_TEMP is not set" in result.stderr
   assert item.trace.read_text()? == "x"
