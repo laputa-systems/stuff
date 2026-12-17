@@ -57,6 +57,8 @@ test context_and_lock_plan [fs, env, error] {
     assert context.minor == "3.15"
     let plan = python.lock_plan(checkout, context)?
     assert ".github/tools.lock.json" in plan
+    guard let checked = python.lock_plan_checked(checkout, context)? else { fail "new lock is valid" }
+    assert checked == plan
     let content = plan.get(".github/tools.lock.json")?
     # Golden bytes from Python lock_content for this policy.
     assert content == "{\n  \"schema\": 1,\n  \"tools\": {\n    \"cpython\": {\n      \"assets\": {\n        \"x86_64-unknown-linux-musl\": {\n          \"name\": \"python.tar.gz\",\n          \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n          \"size\": 100\n        }\n      },\n      \"product\": \"cpython\",\n      \"repository\": \"acme/python\",\n      \"tag\": \"v3.15.1\",\n      \"version\": \"3.15.1\"\n    }\n  }\n}\n"
@@ -66,18 +68,22 @@ test context_and_lock_plan [fs, env, error] {
     assert intent.field(entry, "version") == "3.15.1"
     lock.write_atomic(content)
     assert python.lock_plan(checkout, context)?.is_empty()
+    guard let unchanged = python.lock_plan_checked(checkout, context)? else { fail "existing lock is valid" }
+    assert unchanged.is_empty()
     lock.write_atomic("{\"schema\":1,\"tools\":{\"other\":{\"version\":\"kept\"}}}")
     let next = python.lock_plan(checkout, context)?.get(".github/tools.lock.json")?
     let saved = json.decode(next)?.require(intent.Object)?
     assert "other" in intent.field(saved, "tools").require(intent.Object)?
     lock.write_atomic("{\"schema\":1,\"schema\":1,\"tools\":{}}")
     assert python.context(checkout)? == null
+    assert python.lock_plan_checked(checkout, context)? == null
     lock.write_atomic("{\"schema\":true,\"tools\":{}}")
     assert python.context(checkout)? == null
     lock.remove()
     lock.symlink(to: root / "missing")
     assert python.context(checkout)? == null
     assert python.lock_plan(checkout, context)?.is_empty()
+    assert python.lock_plan_checked(checkout, context)? == null
     let linked_checkout = root / "linked-checkout"
     let target = root / "linked-target"
     linked_checkout.mkdir()

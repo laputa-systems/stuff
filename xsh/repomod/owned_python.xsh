@@ -52,12 +52,16 @@ export proc context(root: Path) [fs, env, error] -> Result[Context?, Error] {
   return Ok(null) when render_lock(root, cpython) == null
   Ok(Context(minor: parts[..2].join("."), pin:, approved: cpython))
 }
+## Revalidate the lock and distinguish refusal from a valid unchanged plan.
+export proc lock_plan_checked(root: Path, context: Context) [fs, error] -> Result[Map[Str, Str]?, Error] {
+  guard let rendered = render_lock(root, context.approved) else { return Ok(null) }
+  let result: Map[Str, Str] = {}
+  return Ok(result) when rendered.existing == rendered.content
+  Ok(result.set(lock_path, rendered.content))
+}
 ## Return the lockfile change if the validated on-disk content differs.
 export proc lock_plan(root: Path, context: Context) [fs, error] -> Result[Map[Str, Str], Error] {
-  guard let rendered = render_lock(root, context.approved) else { return Ok({}) }
-  return Ok({}) when rendered.existing == rendered.content
-  let result: Map[Str, Str] = {}
-  Ok(result.set(lock_path, rendered.content))
+  Ok(lock_plan_checked(root, context)? ?? {})
 }
 
 pure line_parts(text: Str) -> List[Str] {
