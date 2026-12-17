@@ -6,6 +6,24 @@ This is the single plan for this repository: all current and future work, and th
 
 ### Resume work
 
+**Stuff automation ([STUF-223](../TODO.md#stuf-223--p1--retire-python-from-fleet-and-repomod-automation), 2026-12-17).**
+The [integration branch](https://github.com/laputa-systems/stuff/tree/retire/inventory-integration)
+at `176e375c` implements all 70 rules and 29 fixers, publication, release propagation,
+dependency commands, benchmark drivers, tool installation and Worker readiness in XSH.
+Keep the installed Python entry points as a differential oracle until the
+[YAML source API](https://github.com/laputa-systems/xsh/pull/572) ships and the replacement
+passes the supported platform gates. The candidate requires that API even to load the rule
+registry. Linux x86-64 passed the native suite on a local build. This leaves the published
+runtime, Linux arm64 and native Mac qualification open.
+
+After green XSH checks and release, update both runtime pins together. Run
+`xsht check xsh/`, `xsht lint xsh/`, `xsht test xsh/` and the cold and warm
+`fleet/test-python-free` checks using the matching XSH and XSHT. Compare the isolated
+benchmark workloads on a quiet host. Exercise repair publication only against disposable
+remotes. Move remaining callers, tests and mutation coverage before dropping the Python
+package. Keep the [npm installer candidate](https://github.com/laputa-systems/stuff/tree/retire/npm)
+pending its macOS smoke test. Binaryen still has a release-workflow caller.
+
 **Owner refinement, 2026-12-16: OpenSSL replacement remains strategic.** Continue STUF-148 and the existing Node OpenSSL-free campaign; CPython and other owned producer crypto integration remain eligible, even when those distributions otherwise run in maintenance mode. Prefer Graviola/Rustls shared fixes, exact link/ABI and real consumer qualification, and independent interoperability controls. No ICU expansion, alternate static loaders, JIT or unrelated runtime modernization is reopened. Do not infer a separate BoringSSL elimination mandate from this decision. Play remains active as a real Forge codegen workload; FFmpeg-build, SSH-build/Oxish, Pi-build and IaC are demand-driven around named consumers, security and compatibility. Small upstream forks default to upstream tracking and narrowly scoped consumer fixes. Avoid fleet-wide utility substitutions unless a measured aggregate benefit justifies maintenance.
 
 **Integrated strategic milestone.** Reuse the existing Forge critical-path, Crabc runtime and Laputa R10 campaigns: Forge builds XSH, XSH links Crabc, the exact artifact executes on Asterinas, and it manages one isolated Laputa lifecycle (rebuild, stage, confirm, rollback). Buildlib owns acquisition and publication; measure cold codegen and warm Kache behavior separately. Retain independent component gates, exact provider evidence, reference/rollback routes and production authorization. Do not create parallel tracking machinery for this milestone.

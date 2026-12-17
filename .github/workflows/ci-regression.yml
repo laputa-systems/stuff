@@ -4,8 +4,10 @@ on:
   pull_request:
     paths:
       - fleet/ci/v1/index.json
-      - repomod/ci.py
-      - repomod/cmd/ci.py
+      - xsh/repomod/ci.xsh
+      - xsh/repomod/cli.xsh
+      - fleet/fleet
+      - fleet/xsh-runtime.toml
       - .github/workflows/ci-regression.yml
       - .github/workflows/scripts/check-ci-snapshot.sh
 
@@ -20,10 +22,6 @@ defaults:
   run:
     shell: bash -euo pipefail {0}
 
-env:
-  UV_PYTHON_DOWNLOADS: never
-  UV_PYTHON_PREFERENCE: only-system
-
 jobs:
   ci-regression:
     runs-on: ubuntu-26.04-arm
@@ -33,11 +31,4 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - uses: laputa-systems/buildlib/setup@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
-        with:
-          tools: cpython
-          lock: .github/tools.lock.json
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          version-file: uv.lock
       - run: sh .github/workflows/scripts/check-ci-snapshot.sh
