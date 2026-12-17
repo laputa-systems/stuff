@@ -134,16 +134,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** external: bctl builds and guest qualification are outside the cloud environment's scope.
 
-### STUF-194 · P2 · Threadripper's earlyoom can kill the Stuff guest
-
-- **Area:** Native host
-- **Where:** threadripper earlyoom configuration; docs/evidence/native-host-observation-20261205.md (proposal C)
-- **Problem:** earlyoom killed the Stuff guest's qemu at 01:23 UTC on 2026-12-04, a 41 s origin outage, and the restart started stuff-store before the publisher and readers. Any memory pressure on Threadripper can repeat it.
-- **Recommendation:** Add qemu to earlyoom's avoid list on Threadripper (proposal C), an owner-gated host change.
-- **Fix with:** none
-- **Effort:** S
-- **Blocked by:** owner: approve the earlyoom avoid change on Threadripper
-
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
 - **Area:** repomod · benchmarks
