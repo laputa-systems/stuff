@@ -24,6 +24,7 @@ use musl
 use ownedpolicy
 use pins
 use push
+use reference
 use release
 use rule
 use selection
@@ -49,9 +50,66 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, push, gc, clean, ci, discover, merge, musl build, topics, loc snapshot, lint, fix, release, rule, deps (check, diff, enrich, ownership, render, report, snapshot, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: reference.full,
 } {
-  if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
+  if arguments.is_empty() { print $reference.full; return }
+  io.write_stderr(f"repomod: unsupported command {arguments[0]}\n")
+  exit 2
+}
+
+cli main deps() [error, io] with {
+  name: "repomod deps",
+  help: reference.deps_page + "\n\nFull reference: repomod -h",
+} {
+  io.write_stderr(reference.deps_page + "\n")
+  exit 2
+}
+
+cli main tools() [error, io] with {
+  name: "repomod tools",
+  help: reference.tools_page + "\n\nFull reference: repomod -h",
+} {
+  io.write_stderr(reference.tools_page + "\n")
+  exit 2
+}
+
+cli main ci() [error, io] with {
+  name: "repomod ci",
+  help: reference.ci_page + "\n\nFull reference: repomod -h",
+} {
+  io.write_stderr(reference.ci_page + "\n")
+  exit 2
+}
+
+cli main musl() [error, io] with {
+  name: "repomod musl",
+  help: reference.musl_page + "\n\nFull reference: repomod -h",
+} {
+  io.write_stderr(reference.musl_page + "\n")
+  exit 2
+}
+
+cli main pins() [error, io] with {
+  name: "repomod pins",
+  help: reference.pins_page + "\n\nFull reference: repomod -h",
+} {
+  io.write_stderr(reference.pins_page + "\n")
+  exit 2
+}
+
+cli main topics() [error, io] with {
+  name: "repomod topics",
+  help: reference.topics_page + "\n\nFull reference: repomod -h",
+} {
+  io.write_stderr(reference.topics_page + "\n")
+  exit 2
+}
+
+cli main loc() [error, io] with {
+  name: "repomod loc",
+  help: reference.loc_page + "\n\nFull reference: repomod -h",
+} {
+  io.write_stderr(reference.loc_page + "\n")
   exit 2
 }
 
@@ -64,7 +122,7 @@ cli main deps snapshot(
   strict = false,
 ) [fs, process, env, error, io] with {
   name: "repomod deps snapshot",
-  help: "Read the origin/HEAD tree of selected checkouts and write fleet/dependencies/v1.",
+  help: reference.deps_snapshot_page + "\n\nFull reference: repomod -h",
   parameters: {
     explicit: {form: "--repo REPO"},
     tags: {form: "--tag TAG"},
@@ -87,7 +145,7 @@ cli main deps check(
   strict = false,
 ) [fs, process, env, error, io] with {
   name: "repomod deps check",
-  help: "Report dependency inventory drift without writing.",
+  help: reference.deps_check_page + "\n\nFull reference: repomod -h",
   parameters: {
     explicit: {form: "--repo REPO"},
     tags: {form: "--tag TAG"},
@@ -104,7 +162,7 @@ cli main deps check(
 
 cli main deps diff(root = p".", base = "HEAD", target = "", machine = false) [fs, process, error, io] with {
   name: "repomod deps diff",
-  help: "Compare tracked dependency inventories at Git revisions.",
+  help: reference.deps_diff_page + "\n\nFull reference: repomod -h",
   parameters: {
     base: {
       form: "--from REV",
@@ -134,7 +192,7 @@ cli main deps ownership(
   machine = false,
 ) [fs, net, process, env, error, io] with {
   name: "repomod deps ownership",
-  help: "Classify packages and commands by ownership for the selected repositories.",
+  help: reference.deps_ownership_page + "\n\nFull reference: repomod -h",
   parameters: {
     explicit: {form: "--repo REPO"},
     tags: {form: "--tag TAG"},
@@ -158,7 +216,7 @@ cli main deps enrich(
   machine = false,
 ) [fs, net, process, env, error, io, time] with {
   name: "repomod deps enrich",
-  help: "Fetch latest versions and vulnerabilities or inspect the cache with --offline.",
+  help: reference.deps_enrich_page + "\n\nFull reference: repomod -h",
   parameters: {
     machine: {form: "--json"},
   },
@@ -175,7 +233,7 @@ cli main deps apks(
   write = false,
 ) [fs, net, process, env, error, io, time] with {
   name: "repomod deps apks",
-  help: "Check the artifact mirror and Alpine repository against pinned packages. Use --write to update manifests.",
+  help: reference.deps_apks_page + "\n\nFull reference: repomod -h",
 } {
   let catalog = catalog_file()
   let result = try { dependency_apks.run_apks(api.load_catalog(catalog)?, catalog.parent().parent(), write)? }
@@ -193,7 +251,7 @@ cli main deps mirror(
   dry_run = false,
 ) [fs, net, process, env, error, io, time] with {
   name: "repomod deps mirror",
-  help: "Publish missing locked dependencies to Stuff. Use --dry-run to list the plan without publication.",
+  help: reference.deps_mirror_page + "\n\nFull reference: repomod -h",
   parameters: {
     explicit: {form: "--repo REPO"},
     tags: {form: "--tag TAG"},
@@ -218,7 +276,7 @@ cli main deps render(
   with_status = false,
 ) [fs, net, process, env, error, io, time] with {
   name: "repomod deps render",
-  help: "Write a static dependency dashboard for visible repositories.",
+  help: reference.deps_render_page + "\n\nFull reference: repomod -h",
   parameters: {
     explicit: {form: "--repo REPO"},
     tags: {form: "--tag TAG"},
@@ -243,7 +301,7 @@ cli main deps report(
   machine = false,
 ) [fs, net, process, env, error, io, time] with {
   name: "repomod deps report",
-  help: "Summarize the dependency inventory, source risks and freshness.",
+  help: reference.deps_report_page + "\n\nFull reference: repomod -h",
   parameters: {
     explicit: {form: "--repo REPO"},
     tags: {form: "--tag TAG"},
@@ -270,7 +328,7 @@ cli main deps why(
   machine = false,
 ) [fs, net, process, env, error, io] with {
   name: "repomod deps why",
-  help: "Explain why a package appears in the tracked dependency inventory.",
+  help: reference.deps_why_page + "\n\nFull reference: repomod -h",
   parameters: {
     explicit: {
       form: "--repo REPO",
@@ -454,7 +512,7 @@ cli main fix(
   ...repos: List[Str],
 ) [fs, net, process, env, time, error, io] with {
   name: "repomod fix",
-  help: "Apply selected repairs and publish checked pull requests. Use --dry-run to validate selection only.",
+  help: reference.fix_page + "\n\nFull reference: repomod -h",
   parameters: {
     explicit: {
       form: "--repo REPO",
@@ -509,7 +567,7 @@ cli main release(
   ...repos: List[Str],
 ) [fs, net, process, env, time, error, io] with {
   name: "repomod release",
-  help: "Dispatch release workflows and wait for them, or plan them with --dry-run.",
+  help: reference.release_page + "\n\nFull reference: repomod -h",
   parameters: {
     consumers: {
       form: "--consumer REPO",
@@ -581,7 +639,7 @@ cli main clean(
   workers = 4,
 ) [fs, process, env, error, io] with {
   name: "repomod clean",
-  help: "Remove generated artifacts from clean verified checkouts. Preview with --dry-run.",
+  help: reference.clean_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
 } {
   guard workers >= 1 else {
@@ -602,7 +660,7 @@ cli main clean(
 
 cli main gc(catalog = catalog_file(), dry_run = false, force = false, workers = 4) [fs, process, env, error, io] with {
   name: "repomod gc",
-  help: "Remove unreferenced checkouts after verifying storage and publication. Preview with --dry-run.",
+  help: reference.gc_page + "\n\nFull reference: repomod -h",
 } {
   let result = try { gc.collect(api.load_catalog(catalog)?, dry_run, force, workers)? }
   if let Err(problem) = result {
@@ -631,7 +689,7 @@ pure last_number(values: List[Int]) -> Int? {
 
 cli main ci rank(data: List[Path] = [], days: List[Int] = [], limits: List[Int] = [], machine = false) [fs, env, time, error, io] with {
   name: "repomod ci rank",
-  help: "Rank repository CI times from a collector dataset.",
+  help: reference.ci_rank_page + "\n\nFull reference: repomod -h",
   parameters: {data: {form: "--data PATH"}, days: {form: "--days N"}, limits: {form: "--limit N"}, machine: {form: "--json"}},
 } {
   let result = try {
@@ -644,7 +702,7 @@ cli main ci rank(data: List[Path] = [], days: List[Int] = [], limits: List[Int] 
 
 cli main ci snapshot(data: List[Path] = [], days: List[Int] = []) [fs, env, time, error, io] with {
   name: "repomod ci snapshot",
-  help: "Write public CI metrics and anonymous fleet totals.",
+  help: reference.ci_snapshot_page + "\n\nFull reference: repomod -h",
   parameters: {data: {form: "--data PATH"}, days: {form: "--days N"}},
 } {
   let result = try {
@@ -661,7 +719,7 @@ cli main ci snapshot(data: List[Path] = [], days: List[Int] = []) [fs, env, time
 
 cli main ci check(baseline: Path, data: List[Path] = [], snapshots: List[Path] = [], acknowledge_queueing = false) [fs, env, time, error, io] with {
   name: "repomod ci check",
-  help: "Compare CI time to green with a baseline, failing on regressions.",
+  help: reference.ci_check_page + "\n\nFull reference: repomod -h",
   parameters: {baseline: {form: "--baseline PATH"}, data: {form: "--data PATH"}, snapshots: {form: "--current-snapshot PATH"}},
 } {
   guard snapshots.is_empty() or data.is_empty() else {
@@ -686,7 +744,7 @@ cli main ci check(baseline: Path, data: List[Path] = [], snapshots: List[Path] =
 
 cli main ci steps(repo: Str, data: List[Path] = [], days: List[Int] = [], machine = false) [fs, env, time, process, net, error, io] with {
   name: "repomod ci steps",
-  help: "Show step timing for the critical default-branch job.",
+  help: reference.ci_steps_page + "\n\nFull reference: repomod -h",
   parameters: {repo: {form: "--repo REPO"}, data: {form: "--data PATH"}, days: {form: "--days N"}, machine: {form: "--json"}},
 } {
   let result = try {
@@ -704,7 +762,7 @@ cli main ci steps(repo: Str, data: List[Path] = [], days: List[Int] = [], machin
 
 cli main ci refresh(days = 7, html = false) [fs, env, time, process, error, io] with {
   name: "repomod ci refresh",
-  help: "Collect GitHub Actions timings for catalogued repositories.",
+  help: reference.ci_refresh_page + "\n\nFull reference: repomod -h",
 } {
   guard days > 0 else {
     io.write_stderr("repomod: --days must be positive\n")
@@ -729,7 +787,7 @@ cli main ci refresh(days = 7, html = false) [fs, env, time, process, error, io] 
 
 cli main musl build(platform: Str, output = p".work/oci/musl") [fs, env, process, io, error] with {
   name: "repomod musl build",
-  help: "Build the canonical musl image as a local OCI layout for linux/amd64 or linux/arm64.",
+  help: reference.musl_build_page + "\n\nFull reference: repomod -h",
   parameters: {platform: {form: "--platform PLATFORM"}},
 } {
   guard platform in ["linux/amd64", "linux/arm64"] else {
@@ -745,7 +803,7 @@ cli main musl build(platform: Str, output = p".work/oci/musl") [fs, env, process
 
 cli main merge(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], dry_run = false, workers = 4) [fs, env, process, net, time, io, error] with {
   name: "repomod merge",
-  help: "Rebase open repomod fix pull requests at their listed heads. Preview with --dry-run.",
+  help: reference.merge_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
 } {
   let result = try {
@@ -761,7 +819,7 @@ cli main merge(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] 
 
 cli main discover(catalog = catalog_file(), owners: List[Str] = [], machine = false) [fs, env, net, process, time, error, io] with {
   name: "repomod discover",
-  help: "Record new repositories as pending and reconcile archived repositories.",
+  help: reference.discover_page + "\n\nFull reference: repomod -h",
   parameters: {owners: {form: "--owner OWNER"}, machine: {form: "--json"}},
 } {
   guard let report = discover.collect(catalog, owners, github.client()) else { |problem|
@@ -779,7 +837,7 @@ cli main loc snapshot(
   strict = false,
 ) [fs, env, process, error, io] with {
   name: "repomod loc snapshot",
-  help: "Snapshot line counts for selected checkouts.",
+  help: reference.loc_snapshot_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
 } {
   guard let _ = process.which("loc") else {
@@ -825,7 +883,7 @@ proc topic_command(catalog: Path, repos: List[Str], tags: List[Str], workers: In
 
 cli main topics diff(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], workers = 4) [fs, env, net, time, error, io] with {
   name: "repomod topics diff",
-  help: "Compare repository topics with catalog tags.",
+  help: reference.topics_diff_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
 } {
   let result = topic_command(catalog, repos, tags, workers, false)
@@ -839,7 +897,7 @@ cli main topics diff(catalog = catalog_file(), repos: List[Str] = [], tags: List
 
 cli main topics apply(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], workers = 4) [fs, env, net, time, error, io] with {
   name: "repomod topics apply",
-  help: "Replace repository topics with catalog tags.",
+  help: reference.topics_apply_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
 } {
   let result = topic_command(catalog, repos, tags, workers, true)
@@ -853,7 +911,7 @@ cli main topics apply(catalog = catalog_file(), repos: List[Str] = [], tags: Lis
 
 cli main push(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], workers = 4) [fs, process, env, error, io] with {
   name: "repomod push",
-  help: "Push checked-out branches ahead of their origin upstream.",
+  help: reference.push_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
 } {
   guard workers >= 1 else {
@@ -875,7 +933,7 @@ cli main push(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] =
 
 cli main sync(catalog = catalog_file(), dry_run = false, workers = 4) [fs, net, process, env, error, io] with {
   name: "repomod sync",
-  help: "Synchronize checkouts, or report plans with --dry-run.",
+  help: reference.sync_page + "\n\nFull reference: repomod -h",
 } {
   guard workers >= 1 else {
     io.write_stderr("repomod: jobs must be at least one\n")
@@ -925,7 +983,7 @@ cli main lint(
   ...repos: List[Str],
 ) [fs, net, process, env, time, error, io] with {
   name: "repomod lint",
-  help: "Check native repository policies listed by repomod rule list.",
+  help: reference.lint_page + "\n\nFull reference: repomod -h",
   parameters: {
     checkout_path: {
       form: "--checkout PATH",
@@ -978,7 +1036,7 @@ cli main status(
   machine = false,
 ) [fs, net, process, env, time, error, io] with {
   name: "repomod status",
-  help: "Show repository status and cached observations.",
+  help: reference.status_page + "\n\nFull reference: repomod -h",
   parameters: {
     repos: {
       form: "--repo REPO",
@@ -1018,7 +1076,7 @@ cli main status(
 
 cli main tools substitute(name: Str, catalog = catalog_file(), machine = false) [fs, env, error, io] with {
   name: "repomod tools substitute",
-  help: "Find owned substitutes for a package, action, URL or label.",
+  help: reference.tools_substitute_page + "\n\nFull reference: repomod -h",
   parameters: {machine: {form: "--json"}},
 } {
   let source = fp"{catalog.parent()}/policy/owned-substitutes.toml"
@@ -1039,7 +1097,7 @@ cli main tools substitute(name: Str, catalog = catalog_file(), machine = false) 
 
 cli main tools which(command_name: Str, catalog = catalog_file(), machine = false) [fs, process, env, error, io] with {
   name: "repomod tools which",
-  help: "Resolve a command to its producer without running the executable.",
+  help: reference.tools_which_page + "\n\nFull reference: repomod -h",
   parameters: {machine: {form: "--json"}},
 } {
   let result = try {
@@ -1065,7 +1123,7 @@ cli main tools which(command_name: Str, catalog = catalog_file(), machine = fals
 
 cli main tools coverage(catalog = catalog_file(), machine = false) [fs, process, env, error, io] with {
   name: "repomod tools coverage",
-  help: "Account for every owned repository's help and support coverage.",
+  help: reference.tools_coverage_page + "\n\nFull reference: repomod -h",
   parameters: {machine: {form: "--json"}},
 } {
   let result = try {
@@ -1095,7 +1153,7 @@ cli main tools coverage(catalog = catalog_file(), machine = false) [fs, process,
 
 cli main pins refresh(catalog = catalog_file(), only = "", check_only = false) [fs, net, process, time, env, error, io] with {
   name: "repomod pins refresh",
-  help: "Refresh approved pins or report drift without writing.",
+  help: reference.pins_refresh_page + "\n\nFull reference: repomod -h",
   parameters: {check_only: {form: "--check"}},
 } {
   let code = pins.refresh(fp"{catalog.parent()}/policy", only, check_only)?
