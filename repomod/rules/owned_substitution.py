@@ -784,7 +784,7 @@ def _check(root: Path, repository: Repository) -> list[Finding]:
             reported.extend(
                 violation(
                     repository, RULE, relative,
-                    "COPY takes the owned-tools image at a digest fleet policy no longer approves; "
+                    "Takes the owned-tools image at a digest fleet policy no longer approves; "
                     "repin it to the digest in fleet/policy/owned-tools-image.toml",
                     line=line,
                     fixable=True,
