@@ -10,8 +10,6 @@ from pathlib import Path
 from repomod import paths, xsh_runtime
 from repomod.git import GitError
 
-_ROLLBACK = "set REPOMOD_ENGINE=python to roll back"
-
 
 def rolled_back() -> bool:
     """Whether the Python engine was asked for, so a flow keeps its Python steps."""
@@ -23,11 +21,11 @@ def run(purpose: str, command: str, *options: str) -> int:
     try:
         executable = xsh_runtime.executable()
     except xsh_runtime.XshRuntimeError as error:
-        raise GitError(f"cannot {purpose}: {error}; {_ROLLBACK}") from error
+        raise GitError(f"cannot {purpose}: {error}") from error
     sys.stdout.flush()
     sys.stderr.flush()
     script: Path = paths.ROOT / "xsh" / "repomod" / "cli.xsh"
     status = subprocess.run([executable, script, command, *options], check=False).returncode
     if status not in (0, 1):
-        raise GitError(f"cannot {purpose}: xsh exited {status}; {_ROLLBACK}")
+        raise GitError(f"cannot {purpose}: xsh exited {status}")
     return status

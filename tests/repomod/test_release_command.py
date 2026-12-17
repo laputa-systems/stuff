@@ -285,7 +285,7 @@ def use_fleet(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, ci: CiState = 
     )
     recorded = Propagation()
 
-    def sync(catalog, remotes, repositories, *, jobs):
+    def sync(catalog, repositories, *, jobs):
         recorded.synced.extend(str(repository.id) for repository in repositories)
         return False
 

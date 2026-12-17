@@ -448,7 +448,7 @@ def _hand_off(catalog: Catalog, target: ReleaseTarget, args: argparse.Namespace)
     )
     remotes = github.remote_metadata((producer_repository, *candidates))
     failed = checkout_sync.sync_checkouts(
-        catalog, remotes, (producer_repository, *candidates), jobs=args.workers
+        catalog, (producer_repository, *candidates), jobs=args.workers
     )
     try:
         producer = handoff.producer_of(repository_path(catalog, producer_repository), producer_repository, tools)
