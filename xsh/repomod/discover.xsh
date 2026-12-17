@@ -64,27 +64,23 @@ proc document(connection: github.Client, route: Str) -> Result[Any] {
 }
 
 proc listed(connection: github.Client, route: Str, owners: List[Str]) -> Result[List[Str]] {
+  let reply = github.fetch_pages(connection, [route])?[0]
+  if let problem = reply.problem { fail problem }
+  let entries = reply.value.require(List[intent.Object])?
   var result = []
-  for page in range(1, 1001) {
-    let value = document(connection, f"{route}&page={page}")?
-    let entries = value.require(List[intent.Object])?
-    for entry in entries {
-      let owner = intent.object_at(entry, "owner")?
-      let login = intent.field(owner, "login").require(Str) ?? ""
-      let archived = intent.field(entry, "archived").require(Bool)?
-      if let Ok(name) = intent.field(entry, "full_name").require(Str) {
-        if ! archived and login.lower() in owners and name != "" {
-          result = [@result, name]
-        }
-      }
+  for entry in entries {
+    let owner = intent.object_at(entry, "owner")?
+    let login = intent.field(owner, "login").require(Str) ?? ""
+    let archived = intent.field(entry, "archived").require(Bool)?
+    if let Ok(name) = intent.field(entry, "full_name").require(Str) {
+      if ! archived and login.lower() in owners and name != "" { result = [@result, name] }
     }
-    return Ok(result) when entries.len() < 100
   }
-  fail f"GitHub pagination exceeded 100000 repositories: {route}"
+  Ok(result)
 }
 
 ## Discover active repositories belonging to the selected owners.
-export proc repositories(connection: github.Client, owners: List[Str]) [net, error] -> Result[List[Str], Error] {
+export proc repositories(connection: github.Client, owners: List[Str]) [net, time, error] -> Result[List[Str], Error] {
   let folded = [owner.lower() for owner in owners]
   var found = []
   for owner in owners {
@@ -104,12 +100,52 @@ export proc repositories(connection: github.Client, owners: List[Str]) [net, err
   Ok(sorted([name for name in set.from(found)]))
 }
 
+pure legacy_delete(original: Str, names: List[Str]) -> Result[Str] {
+  var lines = original.split("\n")
+  for name in names {
+    let parts = name.split("/")
+    let header = f"[repos.\"{parts[0]}\"]"
+    let override = f"[overrides.\"{name}\"]".lower()
+    var output = []
+    var section = ""
+    var found = false
+    var owner_start = -1
+    var owner_content = false
+    for line in lines {
+      let trimmed = line.trim()
+      if trimmed.starts_with("[") {
+        if section == "owner" and ! owner_content {
+          output = output[..owner_start]
+        }
+        section = if trimmed == header { "owner" } else if trimmed.lower() == override { "override" } else { "other" }
+        if section == "owner" {
+          owner_start = output.len()
+          owner_content = false
+        }
+      }
+      continue when section == "override"
+      if section == "owner" and trimmed != header {
+        let pieces = trimmed.split("=")
+        if pieces.len() > 1 and pieces[0].trim() == parts[1] {
+          found = true
+          continue
+        }
+        if trimmed != "" { owner_content = true }
+      }
+      output = [@output, line]
+    }
+    if section == "owner" and ! owner_content { output = output[..owner_start] }
+    fail f"cannot delete {name}: entry changed" unless found
+    lines = output
+  }
+  Ok(lines.join("\n"))
+}
+
 proc update_locked(file: Path, added: List[Str], archived_names: List[Str]) -> Result[Report] {
   let original = file.read_text()?
   let data = api.load_catalog(file)?
   let inventory = views.inventory(data)?
   let version = intent.field(data, "version").require(Int)?
-  fail "archived repository removal requires catalog version 4" when version < 4 and ! archived_names.is_empty()
   var repos = intent.object_at(data, "repos")?
   var known = [name.lower() for name in inventory.keys()]
   var inserted = []
@@ -132,14 +168,30 @@ proc update_locked(file: Path, added: List[Str], archived_names: List[Str]) -> R
   for name in archived_names {
     let matches = [key for key in inventory.keys() if key.lower() == name.lower()]
     if ! matches.is_empty() and ! (matches[0] in archived) {
-      archived = archived.set(matches[0], true)
+      if version >= 4 { archived = archived.set(matches[0], true) }
       removed = [@removed, matches[0]]
     }
   }
   if ! inserted.is_empty() or ! removed.is_empty() {
     var updated = data.set("repos", repos)
     if version >= 4 and ! archived.is_empty() { updated = updated.set("archived", archived) }
-    let output = codec.encode("toml", updated, source: original)?
+    let base = if version < 4 and ! removed.is_empty() { legacy_delete(original, removed)? } else { original }
+    let removed_data = codec.decode("toml", base)?.require(intent.Object)?
+    if version < 4 and ! removed.is_empty() {
+      let remaining = intent.object_at(removed_data, "repos")?
+      fail "deleting the selected repositories would empty [repos]" when remaining.is_empty()
+      var combined = remaining
+      for owner in repos {
+        let prior = intent.object_at(intent.object_at(data, "repos")?, owner.key)?
+        var entries = intent.object_at(combined, owner.key)?
+        for entry in owner.value.require(intent.Object)? {
+          if ! (entry.key in prior) { entries = entries.set(entry.key, entry.value) }
+        }
+        if ! entries.is_empty() { combined = combined.set(owner.key, entries) }
+      }
+      updated = removed_data.set("repos", combined)
+    }
+    let output = if inserted.is_empty() and version < 4 { base } else { codec.encode("toml", updated, source: base)? }
     let decoded = codec.decode("toml", output)?.require(intent.Object)?
     let _ = views.inventory(decoded)?
     fail "catalog encoding changed unrelated data" unless intent.fingerprint(decoded)? == intent.fingerprint(updated)?
