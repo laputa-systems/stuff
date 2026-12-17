@@ -1229,13 +1229,13 @@ docker buildx build --platform linux/arm64 --target stack-smoke \
   --build-arg TOOLS_TREE=oci.17166969.xyz/owned-tools@<digest> docker/owned-tools
 ```
 
-To rebuild and publish, run a multi-arch buildx into an OCI
-layout (`docker buildx build --platform linux/amd64,linux/arm64 --provenance=false --sbom=false -o
-type=oci,dest=<dir>,tar=false`) on an amd64 host, since the amd64 fetch stage dies with SIGILL under Rosetta on Apple
-Silicon; then `stuff publish oci --layout <dir> --repository
-owned-tools --tag <tag>` and record the index digest in `fleet/policy/owned-tools-image.toml`.
-Without arm64 emulation on the amd64 host, build each platform natively into its own layout and join
-the two manifests under one image index before publishing. `stuff publish oci --layout` publishes only
+To rebuild and publish, build each platform natively into its own OCI layout
+(`docker buildx build --platform linux/<arch> --provenance=false --sbom=false -o
+type=oci,dest=<dir>,tar=false`). Build linux/amd64 on an amd64 Linux host; its fetch stage dies with
+SIGILL under Rosetta on Apple Silicon. Build linux/arm64 on an arm64 host, such as a Mac's arm64
+Docker VM. Linux hosts do not run arm64 emulation; only macOS hosts may. Join the two manifests
+under one image index, publish with `stuff publish oci --layout <dir> --repository owned-tools --tag
+<tag>`, and record the index digest in `fleet/policy/owned-tools-image.toml`. `stuff publish oci --layout` publishes only
 the graph of one `index.json` entry (the one whose `org.opencontainers.image.ref.name` matches
 `--tag`, else the first), so the layout's `index.json` must hold a single descriptor for that image
 index; listing both platform manifests directly in `index.json` publishes one platform.
@@ -1614,7 +1614,9 @@ defect: fix it rather than working around it.
    flags, environment, packaging, validation and checksums. The assets, their names, the
    `release-<sha>` tag and the prerelease setting must match what the workflow would have
    published, so consumers cannot tell the difference.
-3. Build each target on an owned host for that platform, under the usual host rules. The
+3. Build each target on an owned host for that platform, under the usual host rules. Only macOS
+   hosts may run arm64 emulation; Linux hosts build their own architecture and never register
+   binfmt or qemu emulation. The
    [static musl gate](policy-development.md#static-musl-for-owned-linux-builds) still applies to
    Linux artifacts.
 4. Create the tag on the chosen commit, then publish with
