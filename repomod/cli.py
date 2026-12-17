@@ -40,6 +40,7 @@ _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "platform-support",
     "make-clean-target", "make-coverage-target", "make-lint-target", "make-test-target", "pytest-parallel",
     "no-formatters",
+    "shell-portability",
     "workflow-make-targets", "workflow-redundancy", "workflow-script-checkout",
 })
 

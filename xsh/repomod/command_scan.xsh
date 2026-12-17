@@ -42,7 +42,7 @@ export proc policy() [fs, env, error] -> Result[Policy, Error] {
   load_policy(catalog.parent() / "policy" / "command-baseline.toml")
 }
 
-proc expanded_user(value: Str) [fs, env] -> Str {
+proc expanded_user(value: Str) -> Str {
   return value unless value.starts_with("~")
   let pieces = value.split("/")
   let account = pieces[0][1..]
@@ -116,13 +116,14 @@ export proc scan(data: Bytes, binary: Path) [process, error] -> Result[List[RawM
 ## Assemble surfaces and scan each file separately to contain Bash parser errors.
 export proc scan_files(files: List[surface.SurfaceFile], binary: Path? = null) -> Result[Scanned, Error] {
   let assembly = surface.assemble(files)?
-  return Ok(Scanned(assembly:, matches: [])) when assembly.data.len() == 0
+  return Ok(Scanned(assembly:, matches: [])) when assembly.data.is_empty()
   let executable = if binary == null { require_ast_grep()? } else { binary }
-  var matches: List[RawMatch] = []
-  for span in assembly.spans {
-    let data = assembly.data[span.start..span.end]
-    for hit in scan(data, executable)? {
-      matches += [RawMatch(text: hit.text, offset: hit.offset + span.start, line: hit.line, column: hit.column)]
+  let matches: List[RawMatch] = collect {
+    for span in assembly.spans {
+      let data = assembly.data[span.start..span.end]
+      for hit in scan(data, executable)? {
+        yield RawMatch(text: hit.text, offset: hit.offset + span.start, line: hit.line, column: hit.column)
+      }
     }
   }
   Ok(Scanned(assembly:, matches:))
@@ -144,8 +145,7 @@ pure defined_functions(assembly: surface.Assembly, span: surface.Span) -> List[S
   let contents = diagnostic.lossy(assembly.data[span.start..span.end])
   let definition = rx"(?mu)^\s*(?:function\s+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*\([ \t]*\)[ \t]*(?:\{|$)"
   let keyword = rx"(?mu)^\s*function[ \t]+([A-Za-z_][A-Za-z0-9_]*)"
-  var names: List[Str] = []
-  for hit in definition.find(contents) { names += [definition.captures(hit.text)[1]] }
+  var names: List[Str] = [definition.captures(hit.text)[1] for hit in definition.find(contents)]
   for hit in keyword.find(contents) { names += [keyword.captures(hit.text)[1]] }
   names
 }
@@ -185,51 +185,52 @@ enum Quote { Unquoted, Single, Double }
 
 pure shlex_words(source: Str) -> List[Str]? {
   var mode: Quote = .Unquoted
-  var result: List[Str] = []
   var word = ""
   var active = false
   var index = 0
   let punctuation = "();<>|&"
-  while index < source.count_chars() {
-    let c = source[index..index + 1]
-    index += 1
-    if mode == .Single {
-      if c == "'" { mode = .Unquoted } else { word += c }
-      continue
-    }
-    if mode == .Double {
-      if c == "\"" { mode = .Unquoted; continue }
-      if c == "\\" {
-        return null when index == source.count_chars()
-        let next = source[index..index + 1]
-        index += 1
-        if next != "\"" and next != "\\" { word += "\\" }
-        word += next
-      } else { word += c }
-      continue
-    }
-    if c in [" ", "\t", "\r", "\n"] {
-      if active { result += [word]; word = ""; active = false }
-    } else if c in ["'", "\""] {
-      mode = if c == "'" { .Single } else { .Double }
-      active = true
-    } else if c == "\\" {
-      return null when index == source.count_chars()
-      word += source[index..index + 1]
+  let result: List[Str] = collect {
+    while index < source.count_chars() {
+      let c = source[index..index + 1]
       index += 1
-      active = true
-    } else if c in punctuation {
-      if active { result += [word]; word = ""; active = false }
-      var punct = c
-      while index < source.count_chars() and source[index..index + 1] in punctuation {
-        punct += source[index..index + 1]
-        index += 1
+      if mode == .Single {
+        if c == "'" { mode = .Unquoted } else { word += c }
+        continue
       }
-      result += [punct]
-    } else { word += c; active = true }
+      if mode == .Double {
+        if c == "\"" { mode = .Unquoted; continue }
+        if c == "\\" {
+          return null when index == source.count_chars()
+          let next = source[index..index + 1]
+          index += 1
+          if next != "\"" and next != "\\" { word += "\\" }
+          word += next
+        } else { word += c }
+        continue
+      }
+      if c in [" ", "\t", "\r", "\n"] {
+        if active { yield word; word = ""; active = false }
+      } else if c in ["'", "\""] {
+        mode = if c == "'" { .Single } else { .Double }
+        active = true
+      } else if c == "\\" {
+        return null when index == source.count_chars()
+        word += source[index..index + 1]
+        index += 1
+        active = true
+      } else if c in punctuation {
+        if active { yield word; word = ""; active = false }
+        var punct = c
+        while index < source.count_chars() and source[index..index + 1] in punctuation {
+          punct += source[index..index + 1]
+          index += 1
+        }
+        yield punct
+      } else { word += c; active = true }
+    }
+    return null unless mode == .Unquoted
+    yield word when active
   }
-  return null unless mode == .Unquoted
-  if active { result += [word] }
   result
 }
 

@@ -22,6 +22,7 @@ test argument_lexing_and_fallback {
 }
 
 test real_shell_parse_filters_functions_and_builtins [fs, process, env, error] { |ctx|
+  if e"REPOMOD_AST_GREP" is Err(_) and process.which("ast-grep") is Err(_) { return test.skip("requires the pinned ast-grep") }
   let root = ctx.file.parent().parent().parent()
   let script = "helper() {\n  rg -n pattern src\n}\nfunction other() {\n  jq . config\n}\nhelper\nother\nexternal-cmd --flag\ncd /tmp\n"
   let files: List[surface.SurfaceFile] = [surface.SurfaceFile(path: "build.sh", kind: "shell", text: script)]
@@ -40,10 +41,10 @@ test pinned_policy_and_missing_override [fs, process, env, error] { |ctx|
     let policy = command_scan.policy()?
     assert policy.ast_grep_version == "0.51.3"
     assert "rm" in policy.baseline and "git" not in policy.baseline
-    assert command_scan.require_ast_grep() is Ok(_)
+    if e"REPOMOD_AST_GREP" is Ok(_) or process.which("ast-grep") is Ok(_) { assert command_scan.require_ast_grep() is Ok(_) }
     env ({REPOMOD_AST_GREP: "/definitely/missing/ast-grep"}) {
       assert command_scan.require_ast_grep() is Err(_)
-    }?
+    }
   }?
 }
 
@@ -73,9 +74,19 @@ test byte_offsets_and_argument_column_fallback [error] {
 }
 
 test parse_each_file_independently [fs, process, env, error] { |ctx|
+  if e"REPOMOD_AST_GREP" is Err(_) and process.which("ast-grep") is Err(_) { return test.skip("requires the pinned ast-grep") }
   let root = ctx.file.parent().parent().parent()
-  let make_source = "release:\n\t" + "RUSTFLAGS=\"" + r"$(if $(findstring -linux-musl,$(TARGET)),-C link-arg=-fuse-ld=mold,$(RUSTFLAGS))" + "\" cargo build" + "\n"
-  let shell_source = "if command -v shasum >/dev/null 2>&1; then\n    hash() { shasum -a 256 \"" + r"$1" + "\" | cut -d ' ' -f 1; }\nfi\n"
+  let make_source = """
+    release:
+    \tRUSTFLAGS=\"\$(if \$(findstring -linux-musl,\$(TARGET)),-C link-arg=-fuse-ld=mold,\$(RUSTFLAGS))\" cargo build
+
+    """
+  let shell_source = """
+    if command -v shasum >/dev/null 2>&1; then
+        hash() { shasum -a 256 \"\$1\" | cut -d ' ' -f 1; }
+    fi
+
+    """
   let files: List[surface.SurfaceFile] = [surface.SurfaceFile(path: "Makefile", kind: "makefile", text: make_source), surface.SurfaceFile(path: "bootstrap/buildlib-run", kind: "shell", text: shell_source)]
   env ({REPOMOD_CATALOG: f"{root}/fleet/catalog.toml"}) {
     let rows = command_scan.call_sites(files)?
@@ -87,6 +98,7 @@ test parse_each_file_independently [fs, process, env, error] { |ctx|
 }
 
 test real_workflow_makefile_and_dockerfile_sites [fs, process, env, error] { |ctx|
+  if e"REPOMOD_AST_GREP" is Err(_) and process.which("ast-grep") is Err(_) { return test.skip("requires the pinned ast-grep") }
   let root = ctx.file.parent().parent().parent()
   let files: List[surface.SurfaceFile] = [
     surface.SurfaceFile(path: ".github/workflows/ci.yml", kind: "workflow", text: "jobs:\n  test:\n    steps:\n      - run: echo inline\n      - run: |\n          curl -fsSL example | sh\n"),
@@ -111,12 +123,11 @@ test empty_inputs_do_not_require_the_tool [env, process, fs, error] {
 test rejects_wrong_version_and_scan_failures [fs, process, env, error] { |ctx|
   let root = ctx.file.parent().parent().parent()
   let executable = ctx.temp_root / "fake-ast-grep"
-  executable.write("#!/bin/sh\nprintf 'ast-grep 1.2.3\\n'\n")
-  executable.chmod(493)?
+  executable.write("#!/bin/sh\nprintf 'ast-grep 1.2.3\\n'\n", mode: 0o755)
   env ({REPOMOD_CATALOG: f"{root}/fleet/catalog.toml", REPOMOD_AST_GREP: f"{executable}"}) {
     let checked = command_scan.require_ast_grep()
     assert checked is Err(_)
-  }?
+  }
   executable.write("#!/bin/sh\nprintf 'bad result'\n")
   assert command_scan.scan(bytes.from_text("echo x\n"), executable) is Err(_)
   executable.write("#!/bin/sh\nprintf 'bad scan' >&2\nexit 7\n")

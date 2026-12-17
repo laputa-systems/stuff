@@ -37,6 +37,7 @@ use rust_collections
 use rust_profiles
 use rust_project
 use rust_toolchain
+use shell_portability
 use tools_lock
 use typescript_stack
 use workflow_checkout
@@ -127,6 +128,7 @@ export pure registry() -> List[Rule] {
     entry("make-test-target", "Require a root Makefile test target"),
     entry("make-clean-target", "Require a root Makefile clean target"),
     entry("make-lint-target", "Require a root Makefile lint target"),
+    entry("shell-portability", "Require portable shell commands and options on macOS, glibc, and Alpine"),
     entry("workflow-make-targets", "Check literal workflow make targets against the root Makefile"),
     entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
@@ -218,6 +220,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "make-test-target" => workflow_make.required(directory, repository.name, "test")
     "make-clean-target" => workflow_make.required(directory, repository.name, "clean")
     "make-lint-target" => workflow_make.required(directory, repository.name, "lint")
+    "shell-portability" => shell_portability.check(directory, repository.name)
     "workflow-make-targets" => workflow_make.check(directory, repository.name, repository.tags)
     "workflow-script-checkout" => workflow_checkout.check(directory, repository.name)
     "workflow-redundancy" => workflow_redundancy.check(directory, repository.name, repository.tags)

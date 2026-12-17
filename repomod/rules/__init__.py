@@ -19,7 +19,6 @@ from repomod.rules.owned_tools import owned_tool_rules
 from repomod.rules.python_network import python_network_rules
 from repomod.rules.python_standard import python_standard_rules
 from repomod.rules.registry_sources import registry_sources_rules
-from repomod.rules.shell_portability import shell_portability_rules
 from repomod.rules.template import template_rules
 from repomod.rules.tools_lock import tools_lock_rules
 from repomod.rules.typescript_standard import typescript_standard_rules
@@ -242,7 +241,11 @@ def rules() -> tuple[Rule, ...]:
             "Ban std::collections BTreeMap and BTreeSet in Rust source",
             TagPredicate(),
         ),
-        *shell_portability_rules(),
+        native_rule(
+            "shell-portability",
+            "Require portable shell commands and options on macOS, glibc, and Alpine",
+            TagPredicate(),
+        ),
         native_rule(
             "platform-support",
             "software targets only the supported platforms in fleet/policy/platforms.toml",
