@@ -27,8 +27,8 @@ rejects symlink path components. repomod checks that a checkout's origin matches
 repository. New clones are staged beside their destination and moved into place after validation.
 
 `git.py` owns Git subprocesses and repository locks. `ghapi.py` owns GitHub transport, retries,
-pagination, and response schemas. `github.py` owns GitHub reads, CI cache, topics, and approved
-Action tag resolution, and sends every request through one `ghapi.Client`. `xsh/repomod/sync.xsh` coordinates
+pagination, and response schemas. `github.py` owns GitHub reads, CI cache, and topics.
+`xsh/repomod/actions_pins.xsh` resolves approved action tags through the native GitHub client. `xsh/repomod/sync.xsh` coordinates
 clones, fetches, safe fast-forwards, and archived-repository untracking for `repomod sync`; `sync.py` is its rollback and
 still serves `fix` and `release`. `clean.py` owns checkout removal guards and
 unreferenced-checkout collection. `catalog.py` owns catalog reads and edits. Command handlers live

@@ -7,13 +7,10 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
-import urllib.parse
-import urllib.request
 from pathlib import Path
 from typing import Any
 
 from repomod import paths
-from repomod.catalog import atomic_write
 from repomod.io import read_toml
 from repomod.rules.workflows import read_workflow_sources, workflow_files
 from repomod.run_cache import cached
@@ -317,49 +314,6 @@ def _read_approved_python_tool_versions(target: Path) -> dict[str, str]:
     except (OSError, UnicodeError) as error:
         raise ValueError(f"cannot read approved Python tool versions at {target}: {error}") from error
     return _parse_approved_versions(source)
-
-
-def _version_key(version: str) -> tuple[int, int, int, int]:
-    parts = [int(part) for part in version.split(".")]
-    parts.extend(0 for _ in range(4 - len(parts)))
-    return parts[0], parts[1], parts[2], parts[3]
-
-
-def _render_approved_versions(versions: dict[str, str]) -> str:
-    if set(versions) != set(PYTHON_TOOL_NAMES):
-        raise ValueError("approved Python tool versions must contain uv, ruff, and ty")
-    if any(_VERSION.fullmatch(versions[name]) is None for name in PYTHON_TOOL_NAMES):
-        raise ValueError("approved Python tool versions must be stable numeric releases")
-    source = "[tools]\n" + "".join(f'{name} = "{versions[name]}"\n' for name in PYTHON_TOOL_NAMES)
-    if _parse_approved_versions(source) != versions:
-        raise ValueError("rendered Python tool versions do not match the requested approvals")
-    return source
-
-
-def _python_tool_refresh_plan(path: Path | None = None) -> tuple[Path, str | None]:
-    target = python_tools_file() if path is None else path
-    if target.is_symlink():
-        raise ValueError(f"approved Python tool versions are a symlink: {target}")
-    current = load_approved_python_tool_versions(target)
-    latest = {name: _latest_version(name) for name in PYTHON_TOOL_NAMES}
-    for name in PYTHON_TOOL_NAMES:
-        if _version_key(latest[name]) < _version_key(current[name]):
-            raise ValueError(
-                f"PyPI reported only an older version of {name}; refusing to replace "
-                f"{current[name]} with {latest[name]}"
-            )
-    source = _render_approved_versions(latest)
-    if source == target.read_text(encoding="utf-8"):
-        return target, None
-    return target, source
-
-
-def refresh_python_tool_versions(path: Path | None = None) -> bool:
-    target, source = _python_tool_refresh_plan(path)
-    if source is None:
-        return False
-    atomic_write(target, source)
-    return True
 
 
 def _normalize_name(value: str) -> str:
@@ -806,27 +760,6 @@ def _updated_pyproject(source: str, versions: dict[str, str]) -> str:
     updated = _set_string(updated, "tool.ruff", "target-version", "py315")
     updated = _set_string(updated, "tool.ty.environment", "python-version", "3.15")
     return _replace_dev_group(updated, document, versions)
-
-
-def _latest_version(package: str) -> str:
-    encoded = urllib.parse.quote(package, safe="")
-    url = f"https://pypi.org/pypi/{encoded}/json"
-    try:
-        with urllib.request.urlopen(url, timeout=20) as response:
-            metadata = json.loads(response.read())
-    except (OSError, UnicodeError, json.JSONDecodeError) as error:
-        raise ValueError(f"cannot refresh {package} from PyPI: {error}") from error
-    info = metadata.get("info") if isinstance(metadata, dict) else None
-    name = info.get("name") if isinstance(info, dict) else None
-    version = info.get("version") if isinstance(info, dict) else None
-    if (
-        not isinstance(name, str)
-        or _normalize_name(name) != _normalize_name(package)
-        or not isinstance(version, str)
-        or _VERSION.fullmatch(version) is None
-    ):
-        raise ValueError(f"PyPI returned invalid stable version metadata for {package}")
-    return version
 
 
 def _refreshed_lock(root: Path, pyproject: str, python_version: str | None = None) -> str:

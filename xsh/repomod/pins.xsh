@@ -1,52 +1,38 @@
-##! Plan and publish refreshed pins, validating all plans before writing any.
+##! Plan refreshed pins and publish only after every selected group succeeds.
 
 use actions_pins
 use fleet.intent
+use musl_pins
 use typescript_pins
 
 const domains = ["actions", "python", "typescript", "musl"]
 const python_tools = ["uv", "ruff", "ty"]
 const numeric = rx"^[0-9]+(?:\.[0-9]+){1,3}$"
-const action_version = rx"^v[0-9]+(?:\.[0-9]+){0,2}$"
-const commit = rx"^[a-fA-F0-9]{40}$"
 
-type Candidate = {label: Str, order: List[Int]}
+type Change = {target: Path, before: Str, after: Str, observations: List[Str]}
 
-type Change = {target: Path, before: Str, after: Str}
-
-pure version(label: Str) -> Candidate {
-  let name = if label.starts_with("v") { label[1..] } else { label }
-  let fields = [part.parse_int_decimal() ?? 0 for part in name.split(".")]
-  {label, order: [@fields, 0, 0, 0][..4]}
+pure components(label: Str) -> List[Str] {
+  let parts = [rx"^0+".replace(part, with: "") for part in label.split(".")]
+  [@parts, "", "", ""][..4]
 }
 
-pure newer(left: Candidate, right: Candidate) -> Bool {
-  for index, number in left.order {
-    return number > right.order[index] when number != right.order[index]
+pure older(release: Str, previous: Str) -> Bool {
+  let prior = components(previous)
+  for index, part in components(release) {
+    let other = prior[index]
+    if part != other {
+      return if part.byte_len() == other.byte_len() { part < other } else { part.byte_len() < other.byte_len() }
+    }
   }
-
   false
 }
 
-pure latest(labels: List[Str], major: Int?) -> Candidate? {
-  var best: Candidate? = null
-  for label in labels {
-    let value = version(label)
-    continue when major != null and value.order[0] != major
-    if best == null or newer(value, best) or (value.order == best.order and value.label > best.label) {
-      best = value
-    }
-  }
-
-  best
-}
-
-proc download(url: Str) -> Result[Any] {
+proc metadata(url: Str) -> Result[Any] {
   let reply = net.request({
     method: "GET",
     url,
     headers: [{name: "User-Agent", value: "repomod"}],
-    timeout: 30s,
+    timeout: 20s,
     max_body_bytes: 8388608,
     redirects: 0,
   })?
@@ -55,68 +41,71 @@ proc download(url: Str) -> Result[Any] {
 }
 
 proc python(source: Str, origin: Str) -> Result[Str] {
-  let current = codec.decode("toml", source)?.require(intent.Object)?
-  let tools = intent.object_at(current, "tools")?
-  fail "python-tools.toml must contain [tools] with uv, ruff, and ty" when current.len() != 1 or tools.len() != 3
+  guard let decoded = codec.decode("toml", source) else { |problem|
+    fail f"approved Python tool versions are invalid TOML: {problem.message}"
+  }
+  let current = decoded.require(intent.Object)?
+  let tools = intent.field(current, "tools").require(intent.Object) ?? {}
+  fail "python-tools.toml must contain only [tools] with uv, ruff, and ty" unless current.len() == 1 and intent.sorted(tools.keys()) == ["ruff", "ty", "uv"]
+  for name in python_tools {
+    fail f"python-tools.toml contains an invalid approved version for {name}" unless numeric.matches(intent.field(tools, name).require(Str) ?? "")
+  }
   var lines = ["[tools]"]
   for name in python_tools {
     let previous = intent.field(tools, name).require(Str)?
-    fail f"approved Python tool {name} must have a stable numeric version" unless numeric.matches(previous)
-    let document = download(f"{origin}/pypi/{name}/json")?.require(intent.Object)?
-    let information = intent.object_at(document, "info")?
-    let observed = intent.field(information, "name").require(Str)?
-    let release = intent.field(information, "version").require(Str)?
-    fail f"PyPI returned invalid stable version metadata for {name}" when observed.lower() != name or ! numeric.matches(
-      release,
-    )
-    fail f"PyPI reported only an older version of {name}; refusing to replace {previous} with {release}" when newer(
-      version(previous),
-      version(release),
-    )
+    guard let document = metadata(f"{origin}/pypi/{name}/json") else { |problem|
+      fail f"cannot refresh {name} from PyPI: {problem.message}"
+    }
+    let data = document.require(intent.Object) ?? {}
+    let information = intent.field(data, "info").require(intent.Object) ?? {}
+    let observed = intent.field(information, "name").require(Str) ?? ""
+    let release = intent.field(information, "version").require(Str) ?? ""
+    fail f"PyPI returned invalid stable version metadata for {name}" when observed.lower() != name or ! numeric.matches(release)
+    fail f"PyPI reported only an older version of {name}; refusing to replace {previous} with {release}" when older(release, previous)
     lines = [@lines, f"{name} = \"{release}\""]
   }
-
   Ok(lines.join("\n") + "\n")
 }
 
 proc plan(policy: Path, name: Str, pypi: Str) -> Result[Change] {
-  let filename = if name == "python" or name == "typescript" { f"{name}-tools.toml" } else { f"{name}.toml" }
-  let target = fp"{policy}/{filename}"
+  let filename = match name {
+    "actions" => "actions.toml"
+    "python" => "python-tools.toml"
+    "typescript" => "typescript-tools.toml"
+    "musl" => "musl-toolchain.toml"
+    else => { fail f"unknown pin group: {name}" }
+  }
+  let target = policy / filename
   fail f"{target} is a symlink and is not refreshed" when target.is_symlink() ?? false
   let before = target.read_text()?
-  let after = if name == "actions" {
-    actions_pins.refresh(before)?
-  } else if name == "python" {
-    python(before, pypi)?
-  } else {
-    typescript_pins.refresh(before)?
+  if name == "musl" {
+    let report = musl_pins.refresh(before)?
+    return Ok({target, before, after: report.after, observations: report.observations})
   }
-  Ok({target, before, after})
+  let after = match name {
+    "actions" => actions_pins.refresh(before)?
+    "python" => python(before, pypi)?
+    else => typescript_pins.refresh(before)?
+  }
+  Ok({target, before, after, observations: []})
 }
 
-## Refresh pin groups after all selected upstream data has been validated.
-export proc refresh(policy: Path, only: Str, check_only: Bool) [fs, net, process, time, env, error, io] -> Result[Int, Error] {
-  fail f"unknown pin group: {only}" when only != "" and ! (only in domains)
+## Plan every selected group before reporting observations or committing changes.
+export proc refresh(policy: Path, only: Str, check_only: Bool) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
   let names = if only == "" { domains } else { [only] }
+  let origin = e"REPOMOD_PYPI_ORIGIN" ?? "https://pypi.org"
+  let results = names |> par-map(jobs: 4) { |name| plan(policy, name, origin) } |> collect()
   var changes: List[Change] = []
-  for name in names {
-    if name == "musl" {
-      io.write_stderr("repomod: cannot refresh musl pins: native musl refresh is not implemented\n")
+  var observations = []
+  for index, result in results {
+    guard let change = result else { |problem|
+      io.write_stderr(f"repomod: cannot refresh {names[index]} pins: {problem.message}\n")
       return Ok(2)
     }
-
-    let result = plan(policy, name, e"REPOMOD_PYPI_ORIGIN" ?? "https://pypi.org")
-    if let Err(problem) = result {
-      io.write_stderr(f"repomod: cannot refresh {name} pins: {problem.message}\n")
-      return Ok(2)
-    }
-
-    let change = result?
-    if change.before != change.after {
-      changes = [@changes, change]
-    }
+    observations = observations + change.observations
+    if change.before != change.after { changes = [@changes, change] }
   }
-
+  for note in observations { io.write_stderr(note + "\n") }
   for change in changes {
     if check_only {
       print f"{change.target}: would change"
@@ -125,6 +114,5 @@ export proc refresh(policy: Path, only: Str, check_only: Bool) [fs, net, process
       print f"{change.target}: updated"
     }
   }
-
   Ok(if check_only and ! changes.is_empty() { 1 } else { 0 })
 }

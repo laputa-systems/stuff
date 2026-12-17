@@ -7,16 +7,19 @@ const hash_pattern = rx"^[0-9a-f]{64}$"
 
 type Arguments = Map[Str, Str]
 
-pure object(value: Any, name: Str) -> Result[intent.Object, Error] {
+## Require a named TOML table.
+export pure object(value: Any, name: Str) -> Result[intent.Object, Error] {
   guard let result = value.require(intent.Object) else { fail f"{name} must be a table" }
   Ok(result)
 }
 
-pure table(value: intent.Object, key: Str) -> Result[intent.Object, Error] {
+## Read a required nested table.
+export pure table(value: intent.Object, key: Str) -> Result[intent.Object, Error] {
   object(intent.field(value, key), key)
 }
 
-pure text(value: intent.Object, key: Str) -> Result[Str, Error] {
+## Read a required nonempty string.
+export pure text(value: intent.Object, key: Str) -> Result[Str, Error] {
   guard let field = intent.field(value, key).require(Str) else { fail f"{key} must be a string" }
   fail f"{key} must be a non-empty string" when field.trim() == ""
   Ok(field)
@@ -45,7 +48,8 @@ pure relative(value: Str, name: Str) -> Result[Unit, Error] {
   Ok()
 }
 
-pure reject_temporal_values(source: Str) -> Result[Unit, Error] {
+## Reject unquoted temporal literals before decoding TOML.
+export pure reject_temporal_values(source: Str) -> Result[Unit, Error] {
   var clean = ""
   var index = 0
   var quote = ""
@@ -106,7 +110,9 @@ pure reject_temporal_values(source: Str) -> Result[Unit, Error] {
   Ok()
 }
 
-pure validate_lock(lock: intent.Object) -> Result[Unit, Error] {
+## Validate the shared build and refresh lock schema.
+export pure validate_lock(lock: intent.Object) -> Result[Unit, Error] {
+  fail "musl-toolchain.toml version must be 1" unless intent.field(lock, "version") is 1
   keys(lock, ["version", "upstream", "channels", "toolchain", "adapters"], ["image", "alpine_image", "stock_alpine_exemptions", "owner_rebuilds"], "musl-toolchain.toml")
   let upstream = table(lock, "upstream")?
   keys(upstream, ["version", "released"], [], "upstream")
@@ -151,7 +157,7 @@ pure validate_lock(lock: intent.Object) -> Result[Unit, Error] {
   let tools = table(lock, "toolchain")?
   keys(tools, ["llvm_version", "llvm_release", "mold_version", "mold_release", "rustup_version", "musl_sha256", "archives"], [], "toolchain")
   for field in ["llvm_version", "llvm_release", "mold_version", "mold_release", "rustup_version"] { let _ = text(tools, field)? }
-  let _ = text(tools, "musl_sha256")?
+  fail "toolchain.musl_sha256 must be a sha256" unless hash_pattern.matches(text(tools, "musl_sha256")?.lower())
   let archives = table(tools, "archives")?
   keys(archives, ["llvm", "mold", "rustup"], [], "toolchain.archives")
   for tool in ["llvm", "mold", "rustup"] {
@@ -220,7 +226,6 @@ pure validate_lock(lock: intent.Object) -> Result[Unit, Error] {
 }
 
 pure build_arguments(lock: intent.Object) -> Result[Arguments, Error] {
-  fail "musl-toolchain.toml version must be 1" unless intent.field(lock, "version") is 1
   let upstream = table(lock, "upstream")?
   let stable = table(table(lock, "channels")?, "stable")?
   let tools = table(lock, "toolchain")?
@@ -229,7 +234,6 @@ pure build_arguments(lock: intent.Object) -> Result[Arguments, Error] {
   let digest = text(stable, "index_digest")?
   fail "channels.stable.index_digest must be a sha256" unless digest_pattern.matches(digest)
   let musl = text(tools, "musl_sha256")?
-  fail "toolchain.musl_sha256 must be a sha256" unless hash_pattern.matches(musl.lower())
   Ok({
     BASE_IMAGE: f"{image}@{digest}",
     MUSL_VERSION: text(upstream, "version")?,

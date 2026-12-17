@@ -1,14 +1,9 @@
 from __future__ import annotations
 
-import io
 import json
 import re
-import subprocess
-import tarfile
 import tomllib
-import urllib.request
 from collections.abc import Mapping
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from dataclasses import field as dataclass_field
 from datetime import datetime
@@ -30,11 +25,6 @@ _SHA256 = re.compile(r"sha256:[0-9a-f]{64}\Z")
 _ARCHIVE_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _UPSTREAM_VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+\Z")
 _STABLE_BRANCH = re.compile(r"[0-9]+\.[0-9]+\Z")
-_UPSTREAM_RELEASE = re.compile(
-    r'href="releases/musl-(?P<version>[0-9]+\.[0-9]+\.[0-9]+)\.tar\.gz"[^>]*>[^<]*</a>'
-    r'.{0,400}?-\s*(?P<released>[A-Z][a-z]+ [0-9]{1,2}, [0-9]{4})',
-    re.DOTALL,
-)
 _ARCHES = ("x86_64", "aarch64")
 _MANIFEST_ARCHES = ("amd64", "arm64")
 _CHANNEL_NAMES = ("stable",)
@@ -49,7 +39,6 @@ _ADAPTER_KINDS = {
     "git-build": ("dockerfile",),
     "zzz": ("zig_version", "zig_archive_sha256"),
 }
-_MUSL_RELEASES_URL = "https://musl.libc.org/releases.html"
 _ALPINE_CDN = "https://dl-cdn.alpinelinux.org/alpine"
 
 
@@ -120,12 +109,6 @@ class MuslToolchain:
             return self.channels[name]
         except KeyError as error:
             raise ValueError(f"unknown musl channel: {name}") from error
-
-
-@dataclass(frozen=True, slots=True)
-class ImageDigests:
-    index: str
-    manifests: dict[str, str]
 
 
 def musl_toolchain_file() -> Path:
@@ -489,244 +472,6 @@ def render_musl_toolchain(lock: MuslToolchain) -> str:
         lines.append(f"reason = {_quoted(exemption.reason)}")
         lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"
-
-
-def _alpine_version_key(version: str) -> tuple[tuple[int, ...], int, str]:
-    base, separator, revision = version.partition("-r")
-    return (
-        tuple(int(part) for part in re.findall(r"[0-9]+", base)),
-        int(revision) if separator and revision.isdigit() else 0,
-        base,
-    )
-
-
-def _parse_apkindex(source: str) -> dict[str, str]:
-    packages: dict[str, str] = {}
-    record: dict[str, str] = {}
-    records = 0
-
-    def commit() -> None:
-        nonlocal records
-        if not record:
-            return
-        names = {key for key in ("P", "V") if key in record}
-        if names != {"P", "V"} or not record["P"] or not record["V"]:
-            raise ValueError("APKINDEX contains a record without package name and version")
-        package = record["P"]
-        version = record["V"]
-        previous = packages.get(package)
-        if previous is None or _alpine_version_key(version) > _alpine_version_key(previous):
-            packages[package] = version
-        records += 1
-        record.clear()
-
-    for line in source.splitlines():
-        if not line:
-            commit()
-            continue
-        key, separator, value = line.partition(":")
-        if key in {"P", "V", "S"} and separator:
-            record[key] = value
-    commit()
-    if records == 0:
-        raise ValueError("APKINDEX contains no package records")
-    return packages
-
-
-def _download(url: str) -> bytes:
-    try:
-        with urllib.request.urlopen(url, timeout=30) as response:
-            return cast(bytes, response.read())
-    except OSError as error:
-        raise ValueError(f"cannot fetch {url}: {error}") from error
-
-
-def _apkindex(package_repository: str, arch: str) -> dict[str, str]:
-    url = f"{_ALPINE_CDN}/{package_repository}/{arch}/APKINDEX.tar.gz"
-    data = _download(url)
-    try:
-        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
-            member = archive.extractfile("APKINDEX")
-            if member is None:
-                raise ValueError(f"{url} contains no APKINDEX")
-            source = member.read().decode("utf-8")
-    except (tarfile.TarError, OSError, UnicodeError) as error:
-        raise ValueError(f"cannot read APKINDEX from {url}: {error}") from error
-    return _parse_apkindex(source)
-
-
-def _package_repository(branch: str) -> str:
-    return f"v{branch}"
-
-
-def _channel_packages(branch: str, arch: str, approved: dict[str, str]) -> dict[str, str]:
-    repository = _package_repository(branch)
-    packages = _apkindex_merged(repository, arch, set(approved))
-    refreshed: dict[str, str] = {}
-    for package in approved:
-        version = packages.get(package)
-        if version is None:
-            raise ValueError(f"Alpine {repository} {arch} has no package named {package}")
-        refreshed[package] = version
-    return refreshed
-
-
-def _apkindex_merged(repository: str, arch: str, wanted: set[str]) -> dict[str, str]:
-    components = ("main", "community")
-    with ThreadPoolExecutor(
-        max_workers=len(components), thread_name_prefix="repomod-apkindex"
-    ) as pool:
-        futures = {
-            component: pool.submit(_apkindex, f"{repository}/{component}", arch)
-            for component in components
-        }
-        sources = {component: futures[component].result() for component in components}
-    merged: dict[str, str] = {}
-    for component in components:
-        for package in wanted:
-            version = sources[component].get(package)
-            if version is not None and package not in merged:
-                merged[package] = version
-    return merged
-
-
-def _docker(*arguments: str) -> str:
-    try:
-        result = subprocess.run(
-            ["docker", *arguments],
-            capture_output=True,
-            text=True,
-            timeout=120,
-            check=False,
-        )
-    except FileNotFoundError as error:
-        raise ValueError("docker is required to refresh the musl lock") from error
-    except subprocess.TimeoutExpired as error:
-        raise ValueError("docker timed out while refreshing the musl lock") from error
-    except OSError as error:
-        raise ValueError(f"cannot run docker: {error}") from error
-    if result.returncode != 0:
-        detail = result.stderr.strip() or result.stdout.strip() or f"docker exited {result.returncode}"
-        raise ValueError(f"docker failed while refreshing the musl lock: {detail}")
-    return result.stdout
-
-
-def _inspect_image(image: str) -> ImageDigests:
-    raw = _docker("buildx", "imagetools", "inspect", image, "--format", "{{json .}}")
-    try:
-        document = json.loads(raw)
-    except json.JSONDecodeError as error:
-        raise ValueError(f"docker returned invalid image metadata for {image}: {error}") from error
-    manifest = document.get("manifest") if isinstance(document, dict) else None
-    index = manifest.get("digest") if isinstance(manifest, dict) else None
-    entries = manifest.get("manifests") if isinstance(manifest, dict) else None
-    if not isinstance(index, str) or not isinstance(entries, list):
-        raise ValueError(f"docker returned incomplete image metadata for {image}")
-    manifests: dict[str, str] = {}
-    for entry in entries:
-        if not isinstance(entry, dict):
-            continue
-        platform = entry.get("platform")
-        if not isinstance(platform, dict) or platform.get("os") != "linux":
-            continue
-        architecture = platform.get("architecture")
-        digest = entry.get("digest")
-        if architecture in _MANIFEST_ARCHES and isinstance(digest, str):
-            manifests[architecture] = digest
-    if set(manifests) != set(_MANIFEST_ARCHES):
-        raise ValueError(f"docker did not report {', '.join(_MANIFEST_ARCHES)} manifests for {image}")
-    return ImageDigests(
-        index=_sha256_pin(index, f"docker index digest for {image}"),
-        manifests={
-            arch: _sha256_pin(manifests[arch], f"docker {arch} manifest for {image}")
-            for arch in _MANIFEST_ARCHES
-        },
-    )
-
-
-def _observe_release(image: str) -> str:
-    output = _docker(
-        "run",
-        "--rm",
-        "--platform",
-        "linux/amd64",
-        image,
-        "cat",
-        "/etc/alpine-release",
-    ).strip()
-    if not output or "\n" in output:
-        raise ValueError(f"docker did not report one Alpine release for {image}")
-    return output
-
-
-def _latest_upstream_musl() -> tuple[str, str]:
-    source = _download(_MUSL_RELEASES_URL).decode("utf-8", errors="replace")
-    match = _UPSTREAM_RELEASE.search(source)
-    if match is None:
-        raise ValueError("musl release page has no parseable release")
-    version = cast(str, match.group("version"))
-    released = datetime.strptime(match.group("released"), "%B %d, %Y").date()
-    return version, released.isoformat()
-
-
-def _branch_observation(branch: str) -> str:
-    image = f"alpine:{branch}"
-    return f"{image} currently releases Alpine {_observe_release(image)}"
-
-
-def _refreshed_channel(lock: MuslToolchain, name: str) -> Channel:
-    channel = lock.channel(name)
-    with ThreadPoolExecutor(
-        max_workers=4, thread_name_prefix="repomod-musl-channel"
-    ) as pool:
-        digests_future = pool.submit(_inspect_image, channel.image)
-        release_future = pool.submit(_observe_release, channel.image)
-        package_futures = {
-            arch: pool.submit(
-                _channel_packages, channel.branch, arch, channel.packages[arch]
-            )
-            for arch in _ARCHES
-        }
-        digests = digests_future.result()
-        release = release_future.result()
-        packages = {arch: package_futures[arch].result() for arch in _ARCHES}
-    return replace(
-        channel,
-        index_digest=digests.index,
-        release=release,
-        manifests=digests.manifests,
-        packages=packages,
-    )
-
-
-def musl_toolchain_refresh_plan(path: Path | None = None) -> tuple[Path, str | None, tuple[str, ...]]:
-    target = musl_toolchain_file() if path is None else path
-    lock = load_musl_toolchain(target)
-    with ThreadPoolExecutor(
-        max_workers=len(_CHANNEL_NAMES) + 2, thread_name_prefix="repomod-musl"
-    ) as pool:
-        upstream_future = pool.submit(_latest_upstream_musl)
-        channel_futures = {
-            name: pool.submit(_refreshed_channel, lock, name) for name in _CHANNEL_NAMES
-        }
-        observation_future = pool.submit(
-            _branch_observation, lock.channel("stable").branch
-        )
-        upstream_version, upstream_released = upstream_future.result()
-        channels = {name: channel_futures[name].result() for name in _CHANNEL_NAMES}
-        observations = (observation_future.result(),)
-    refreshed = replace(
-        lock,
-        upstream_version=upstream_version,
-        upstream_released=upstream_released,
-        channels=channels,
-    )
-    source = render_musl_toolchain(refreshed)
-    if _parse_musl_toolchain(source) != refreshed:
-        raise ValueError("rendered musl lock does not round-trip")
-    if source == target.read_text(encoding="utf-8"):
-        return target, None, observations
-    return target, source, observations
 
 
 _RULE_ID = "linux-musl-toolchain"

@@ -13,7 +13,6 @@ from repomod.catalog import CatalogError
 from repomod.cmd.deps import _deps
 from repomod.cmd.fix import PULL_REQUEST_CAP, _fix, pull_request_cap
 from repomod.cmd.lint import _lint
-from repomod.cmd.pins import _pins
 from repomod.cmd.release import _release
 from repomod.cmd.status import _status
 from repomod.cmd.sync import _sync
@@ -24,7 +23,7 @@ from repomod.github import RELEASE_STALE_COMMITS, GitHubError
 from repomod.policy import PolicyError
 from repomod.upgrades.manifest import default_path as upgrades_manifest_path
 
-_XSH_ONLY = frozenset({"ci", "clean", "discover", "gc", "loc", "merge", "musl", "push", "tools", "topics"})
+_XSH_ONLY = frozenset({"ci", "clean", "discover", "gc", "loc", "merge", "musl", "pins", "push", "tools", "topics"})
 _NATIVE_FIXERS = frozenset({"gha-macos", "gha-ubuntu", "tools-lock"})
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "cache-read-without-write", "fork-workflow-names", "mirrored-docs", "repo-integrity", "repo-template",
@@ -619,9 +618,6 @@ def _native_module(args: argparse.Namespace) -> str | None:
                 return "upgrades"
         case "status" | "sync":
             return "repomod"
-        case "pins":
-            if args.operation == "refresh" and args.only == "python":
-                return "repomod"
         case "lint":
             if not args.checkout and args.rule and _NATIVE_RULES.issuperset(args.rule):
                 return "repomod"
@@ -710,7 +706,6 @@ def _python_main(args: argparse.Namespace) -> int:
         "lint": _lint,
         "fix": _fix,
         "sync": _sync,
-        "pins": _pins,
         "release": _release,
         "deps": _deps,
         "upgrades": _upgrades,

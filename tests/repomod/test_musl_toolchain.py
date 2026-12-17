@@ -1,23 +1,15 @@
 from __future__ import annotations
 
-import io
 import re
-import tarfile
 from pathlib import Path
 
 import pytest
 
-from repomod.cli import main
 from repomod.rules import musl_toolchain as musl
 
 STABLE_INDEX = "sha256:" + "1" * 64
 STABLE_AMD64 = "sha256:" + "2" * 64
 STABLE_ARM64 = "sha256:" + "3" * 64
-UPSTREAM_HTML = (
-    '<p><dt><a href="releases/musl-1.2.6.tar.gz">musl-1.2.6.tar.gz</a>\n'
-    '(<a href="releases/musl-1.2.6.tar.gz.asc">sig</a>)\n'
-    "- March 20, 2026</p>\n"
-)
 
 
 def lock_source(
@@ -91,97 +83,10 @@ zig_archive_sha256 = "{'0' * 64}"
 """
 
 
-def apkindex_tar(source: str) -> bytes:
-    payload = source.encode()
-    buffer = io.BytesIO()
-    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
-        info = tarfile.TarInfo("APKINDEX")
-        info.size = len(payload)
-        archive.addfile(info, io.BytesIO(payload))
-    return buffer.getvalue()
-
-
-def index_source(musl_version: str, bash_version: str) -> str:
-    return (
-        f"P:bash\nV:{bash_version}\nS:1\n\n"
-        f"P:musl\nV:{musl_version}\nS:1\n\n"
-        f"P:musl-dev\nV:{musl_version}\nS:1\n\n"
-        f"P:dotnet\nV:8.0.1-r0\nS:1\n\n"
-        f"P:dotnet\nV:10.0.1-r0\nS:1\n\n"
-    )
-
-
 def write_lock(tmp_path: Path, source: str | None = None) -> Path:
     path = tmp_path / "musl-toolchain.toml"
     path.write_text(lock_source() if source is None else source, encoding="utf-8")
     return path
-
-
-class Sources:
-    def __init__(
-        self,
-        *,
-        stable_musl: str = "1.2.6-r3",
-        stable_index: str = STABLE_INDEX,
-        stable_amd64: str = STABLE_AMD64,
-        stable_arm64: str = STABLE_ARM64,
-        releases: bytes | None = None,
-        broken_index: str | None = None,
-    ) -> None:
-        self.stable_musl = stable_musl
-        self.stable_index = stable_index
-        self.stable_amd64 = stable_amd64
-        self.stable_arm64 = stable_arm64
-        self.releases = releases
-        self.broken_index = broken_index
-
-    def apkindex(self, repository: str, component: str, arch: str) -> bytes:
-        name = f"{musl._ALPINE_CDN}/{repository}/{component}/{arch}/APKINDEX.tar.gz"
-        if name == self.broken_index:
-            return b"this is not a tarball"
-        if component == "community":
-            return apkindex_tar(
-                "P:mold\nV:2.39.1-r0\nS:1\n\nP:dotnet\nV:8.0.1-r0\nS:1\n\n"
-                "P:dotnet\nV:10.0.1-r0\nS:1\n\n"
-            )
-        return apkindex_tar(index_source(self.stable_musl, "5.3.9-r1"))
-
-    def download(self, url: str) -> bytes:
-        if url == musl._MUSL_RELEASES_URL:
-            return UPSTREAM_HTML.encode() if self.releases is None else self.releases
-        for repository in ("v3.24",):
-            for component in ("main", "community"):
-                for arch in ("x86_64", "aarch64"):
-                    expected = f"{musl._ALPINE_CDN}/{repository}/{component}/{arch}/APKINDEX.tar.gz"
-                    if url == expected:
-                        return self.apkindex(repository, component, arch)
-        raise AssertionError(f"unexpected URL {url}")
-
-    def inspect(self, image: str) -> musl.ImageDigests:
-        if image == "alpine:3.24.2":
-            return musl.ImageDigests(
-                self.stable_index,
-                {"amd64": self.stable_amd64, "arm64": self.stable_arm64},
-            )
-        raise AssertionError(f"unexpected image {image}")
-
-    def observe(self, image: str) -> str:
-        releases = {
-            "alpine:3.24.2": "3.24.2",
-            "alpine:3.24": "3.24.3",
-        }
-        return releases[image]
-
-
-def install_sources(monkeypatch: pytest.MonkeyPatch, sources: Sources) -> None:
-    monkeypatch.setattr(musl, "_download", sources.download)
-    monkeypatch.setattr(musl, "_inspect_image", sources.inspect)
-    monkeypatch.setattr(musl, "_observe_release", sources.observe)
-
-
-def refresh_fixture(path: Path, monkeypatch: pytest.MonkeyPatch) -> int:
-    monkeypatch.setattr(musl, "musl_toolchain_file", lambda: path)
-    return main(["pins", "refresh", "--only", "musl"])
 
 
 def test_seed_lock_loads_and_round_trips() -> None:
@@ -203,121 +108,6 @@ def test_fixture_lock_renders_identically(tmp_path: Path) -> None:
     lock = musl.load_musl_toolchain(path)
 
     assert musl.render_musl_toolchain(lock) == path.read_text(encoding="utf-8")
-
-
-def test_refresh_leaves_an_unchanged_lock_alone(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    path = write_lock(tmp_path)
-    install_sources(monkeypatch, Sources())
-    before = path.stat()
-
-    target, source, observations = musl.musl_toolchain_refresh_plan(path)
-
-    assert target == path
-    assert source is None
-    assert observations == ("alpine:3.24 currently releases Alpine 3.24.3",)
-    assert refresh_fixture(path, monkeypatch) == 0
-    after = path.stat()
-    assert (after.st_ino, after.st_mtime_ns) == (before.st_ino, before.st_mtime_ns)
-
-
-def test_refresh_accepts_unrelated_duplicate_index_records(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    path = write_lock(tmp_path)
-    install_sources(monkeypatch, Sources())
-
-    assert musl.musl_toolchain_refresh_plan(path)[1] is None
-
-
-def test_refresh_rewrites_a_stale_package_version(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    path = write_lock(tmp_path)
-    install_sources(monkeypatch, Sources(stable_musl="1.2.6-r4"))
-
-    assert refresh_fixture(path, monkeypatch) == 0
-
-    refreshed = musl.load_musl_toolchain(path)
-    assert refreshed.channels["stable"].packages["x86_64"]["musl"] == "1.2.6-r4"
-    assert refreshed.channels["stable"].packages["aarch64"]["musl-dev"] == "1.2.6-r4"
-
-
-def test_refresh_rewrites_a_stale_image_digest(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    path = write_lock(tmp_path)
-    replacement = "sha256:" + "9" * 64
-    install_sources(monkeypatch, Sources(stable_index=replacement, stable_amd64=replacement))
-
-    assert refresh_fixture(path, monkeypatch) == 0
-
-    refreshed = musl.load_musl_toolchain(path)
-    assert refreshed.channels["stable"].index_digest == replacement
-    assert refreshed.channels["stable"].manifests["amd64"] == replacement
-
-
-def test_refresh_writes_nothing_when_apkindex_is_malformed(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    path = write_lock(tmp_path)
-    original = path.read_text(encoding="utf-8")
-    broken = f"{musl._ALPINE_CDN}/v3.24/main/aarch64/APKINDEX.tar.gz"
-    install_sources(monkeypatch, Sources(broken_index=broken))
-
-    assert refresh_fixture(path, monkeypatch) == 2
-    assert "cannot read APKINDEX" in capsys.readouterr().err
-
-    assert path.read_text(encoding="utf-8") == original
-
-
-def test_refresh_writes_nothing_when_a_fetch_fails(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    path = write_lock(tmp_path)
-    original = path.read_text(encoding="utf-8")
-
-    def fail(url: str) -> bytes:
-        raise ValueError(f"cannot fetch {url}: offline")
-
-    monkeypatch.setattr(musl, "_download", fail)
-
-    assert refresh_fixture(path, monkeypatch) == 2
-    assert "offline" in capsys.readouterr().err
-
-    assert path.read_text(encoding="utf-8") == original
-
-
-def test_refresh_writes_nothing_when_the_release_page_is_malformed(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    path = write_lock(tmp_path)
-    original = path.read_text(encoding="utf-8")
-    install_sources(monkeypatch, Sources(releases=b"<html>no releases</html>"))
-
-    assert refresh_fixture(path, monkeypatch) == 2
-    assert "no parseable release" in capsys.readouterr().err
-
-    assert path.read_text(encoding="utf-8") == original
-
-
-def test_refresh_writes_nothing_when_docker_fails(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    path = write_lock(tmp_path)
-    original = path.read_text(encoding="utf-8")
-    install_sources(monkeypatch, Sources())
-
-    def fail(image: str) -> musl.ImageDigests:
-        raise ValueError("docker is required to refresh the musl lock")
-
-    monkeypatch.setattr(musl, "_inspect_image", fail)
-
-    assert refresh_fixture(path, monkeypatch) == 2
-    assert "docker is required" in capsys.readouterr().err
-
-    assert path.read_text(encoding="utf-8") == original
 
 
 @pytest.mark.parametrize(

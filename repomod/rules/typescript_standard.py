@@ -5,14 +5,11 @@ import os
 import re
 import shlex
 import tomllib
-import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
 from repomod import fs_index, paths
-from repomod.catalog import write_if_changed
 from repomod.io import read_json_object, safe_relative
 from repomod.rules.languages import _manifest_paths as _language_manifest_paths
 from repomod.run_cache import cached
@@ -57,8 +54,6 @@ _PNPM_PACKAGE_MANAGER_VERSION = re.compile(
     r"pnpm@(?P<version>v?(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))"
     r"(?:\+[0-9A-Za-z./+=-]+)?\Z"
 )
-_PNPM_DIST_TAGS = "https://registry.npmjs.org/-/package/pnpm/dist-tags"
-_NODE_RELEASE_INDEX = "https://nodejs.org/dist/index.json"
 _APP_STACK = {
     "effect": 4,
 }
@@ -118,77 +113,6 @@ def _read_typescript_tool_pins(target: Path) -> TypeScriptToolPins:
             raise ValueError(f"typescript-tools.toml [{name}] must contain one exact stable version")
         versions[name] = version.removeprefix("v")
     return TypeScriptToolPins(versions["node"], versions["pnpm"])
-
-
-def _latest_node_release() -> str:
-    request = urllib.request.Request(_NODE_RELEASE_INDEX, headers={"User-Agent": "repomod"})
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            releases = json.loads(response.read().decode("utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as error:
-        raise ValueError(f"cannot read official Node.js releases: {error}") from error
-    if not isinstance(releases, list):
-        raise ValueError("official Node.js release index must be a list")
-    candidates: list[tuple[tuple[int, int, int], str]] = []
-    for record in releases:
-        if not isinstance(record, dict):
-            continue
-        version_text = record.get("version")
-        if not isinstance(version_text, str):
-            continue
-        version = _release_version(version_text)
-        if version is not None:
-            candidates.append((version, version_text))
-    if not candidates:
-        raise ValueError("official Node.js release index has no stable versions")
-    return max(candidates)[1].removeprefix("v")
-
-
-def _latest_pnpm_release(major: int) -> str:
-    """Select the newest stable pnpm release in the approved major from npm dist-tags."""
-    request = urllib.request.Request(_PNPM_DIST_TAGS, headers={"User-Agent": "repomod"})
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            document = json.loads(response.read().decode("utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as error:
-        raise ValueError(f"cannot read official pnpm dist-tags: {error}") from error
-    if not isinstance(document, dict):
-        raise ValueError("official pnpm dist-tags must be a mapping")
-    candidates: list[tuple[tuple[int, int, int], str]] = []
-    for entry in document.values():
-        if not isinstance(entry, str):
-            continue
-        version = _release_version(entry)
-        if version is not None and version[0] == major:
-            candidates.append((version, entry.removeprefix("v")))
-    if not candidates:
-        raise ValueError(f"official pnpm dist-tags have no stable pnpm {major} release")
-    return max(candidates)[1]
-
-def _render_typescript_tool_pins(pins: TypeScriptToolPins) -> str:
-    return f'[node]\nversion = "{pins.node}"\n\n[pnpm]\nversion = "{pins.pnpm}"\n'
-
-
-def refresh_typescript_tool_pins(path: Path | None = None) -> bool:
-    target = typescript_tools_file() if path is None else path
-    current = load_typescript_tool_pins(target)
-    with ThreadPoolExecutor(max_workers=2, thread_name_prefix="repomod-ts-pins") as pool:
-        node_future = pool.submit(_latest_node_release)
-        pnpm_future = pool.submit(_latest_pnpm_release, int(current.pnpm.split(".", 1)[0]))
-        node = node_future.result()
-        pnpm = pnpm_future.result()
-    for name, previous, latest in (
-        ("Node.js", current.node, node),
-        ("pnpm", current.pnpm, pnpm),
-    ):
-        previous_version = _release_version(previous)
-        latest_version = _release_version(latest)
-        if previous_version is None or latest_version is None:
-            raise ValueError(f"invalid exact {name} release in refresh result")
-        if latest_version < previous_version:
-            raise ValueError(f"upstream reported an older {name} release; refusing to replace {previous} with {latest}")
-    serialized = _render_typescript_tool_pins(TypeScriptToolPins(node, pnpm))
-    return write_if_changed(target, serialized)
 
 
 def _finding(

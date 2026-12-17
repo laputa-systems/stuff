@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -455,45 +454,5 @@ def test_script_fixer_changes_only_npm_run_values_and_validates_the_plan(tmp_pat
 
     assert plan == {"package.json": expected}
     assert _validate_typescript_stack(tmp_path, repository("app", "typescript"), ("package.json",)) == []
-
-
-def test_tool_pin_refresh_uses_official_current_stable_release_sources(
-    tmp_path: Path,
-    monkeypatch,
-) -> None:
-    pins_path = tmp_path / "typescript-tools.toml"
-    write_tool_pins(pins_path, "26.12.1", "12.14.0")
-    node_index = json.dumps(
-        [
-            {"version": "v27.0.0-rc.1"},
-            {"version": "v26.12.1"},
-            {"version": "v27.0.0"},
-        ]
-    ).encode()
-    pnpm_index = json.dumps(
-        {
-            "latest": "12.18.0",
-            "latest-12": "12.18.0",
-            "next-12": "12.20.0",
-            "latest-11": "11.28.0",
-            "next": "13.0.0-rc.1",
-        }
-    ).encode()
-
-    def fake_urlopen(request: object, timeout: int) -> BytesIO:
-        url = getattr(request, "full_url", "")
-        if "pnpm" in url:
-            return BytesIO(pnpm_index)
-        return BytesIO(node_index)
-
-    monkeypatch.setattr(
-        typescript_standard.urllib.request, "urlopen", fake_urlopen
-    )
-
-    assert typescript_standard.refresh_typescript_tool_pins(pins_path)
-    assert pins_path.read_text(encoding="utf-8") == (
-        '[node]\nversion = "27.0.0"\n\n[pnpm]\nversion = "12.20.0"\n'
-    )
-    assert not typescript_standard.refresh_typescript_tool_pins(pins_path)
 
 

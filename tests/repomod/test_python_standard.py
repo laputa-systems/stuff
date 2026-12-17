@@ -1,17 +1,14 @@
-import json
 import sys
 from pathlib import Path
 
 import pytest
 
 from repomod.rules.python_standard import (
-    _latest_version,
     _python_standard_findings,
     _refreshed_lock,
     load_approved_python_tool_versions,
     python_standard_rules,
     refresh_python_standard,
-    refresh_python_tool_versions,
 )
 from repomod.types import RepoId, Repository
 
@@ -442,87 +439,6 @@ def test_python_standard_rule_has_a_stable_blacklistable_id() -> None:
     assert rule.fix is not None
 
 
-
-
-def test_latest_version_refresh_reports_unavailable_metadata(monkeypatch: pytest.MonkeyPatch) -> None:
-    def fail(url: str, *, timeout: float):
-        raise OSError("offline")
-
-    monkeypatch.setattr("repomod.rules.python_standard.urllib.request.urlopen", fail)
-
-    with pytest.raises(ValueError, match="cannot refresh uv from PyPI: offline"):
-        _latest_version("uv")
-
-
-def test_latest_version_refresh_reads_the_named_stable_release(monkeypatch: pytest.MonkeyPatch) -> None:
-    class Response:
-        def __enter__(self) -> Response:
-            return self
-
-        def __exit__(self, *_: object) -> None:
-            return None
-
-        def read(self) -> bytes:
-            return json.dumps({"info": {"name": "uv", "version": "0.9.9"}}).encode()
-
-    def respond(url: str, *, timeout: float) -> Response:
-        assert url == "https://pypi.org/pypi/uv/json"
-        assert timeout == 20
-        return Response()
-
-    monkeypatch.setattr("repomod.rules.python_standard.urllib.request.urlopen", respond)
-
-    assert _latest_version("uv") == "0.9.9"
-
-
-def test_python_tool_refresh_updates_the_approved_file_deterministically(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    path = _write_approvals(tmp_path, monkeypatch)
-    latest = {"uv": "0.9.9", "ruff": "0.15.16", "ty": "0.0.90"}
-    monkeypatch.setattr("repomod.rules.python_standard._latest_version", lambda name: latest[name])
-
-    assert refresh_python_tool_versions(path)
-    assert path.read_text(encoding="utf-8") == (
-        '[tools]\nuv = "0.9.9"\nruff = "0.15.16"\nty = "0.0.90"\n'
-    )
-    assert not refresh_python_tool_versions(path)
-
-
-def test_python_tool_refresh_does_not_write_when_metadata_fails(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    path = _write_approvals(tmp_path, monkeypatch)
-    original = path.read_text(encoding="utf-8")
-
-    def fail(name: str) -> str:
-        if name == "ruff":
-            raise ValueError("offline")
-        return "0.9.9"
-
-    monkeypatch.setattr("repomod.rules.python_standard._latest_version", fail)
-
-    with pytest.raises(ValueError, match="offline"):
-        refresh_python_tool_versions(path)
-
-    assert path.read_text(encoding="utf-8") == original
-
-
-def test_python_tool_refresh_refuses_to_downgrade_approvals(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    path = _write_approvals(tmp_path, monkeypatch)
-    original = path.read_text(encoding="utf-8")
-    latest = {"uv": "0.9.7", "ruff": "0.15.16", "ty": "0.0.90"}
-    monkeypatch.setattr("repomod.rules.python_standard._latest_version", lambda name: latest[name])
-
-    with pytest.raises(ValueError, match=r"refusing to replace 0\.9\.8 with 0\.9\.7"):
-        refresh_python_tool_versions(path)
-
-    assert path.read_text(encoding="utf-8") == original
 
 
 def test_refreshed_lock_runs_uv_in_a_disposable_copy_and_cleans_it_up(

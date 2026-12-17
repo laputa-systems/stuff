@@ -18,9 +18,8 @@ from ruamel.yaml.error import YAMLError
 from ruamel.yaml.nodes import MappingNode, ScalarNode, SequenceNode
 
 from repomod import fs_index, paths
-from repomod.catalog import atomic_write, write_if_changed
+from repomod.catalog import atomic_write
 from repomod.git import GitError, run_git
-from repomod.github import action_tags_many, resolve_tags_many
 from repomod.rules.workflows import workflow_files
 from repomod.run_cache import cached
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
@@ -100,63 +99,6 @@ def _read_pins(target: Path) -> dict[str, Pin]:
             raise ValueError(f"invalid approved pin for {action}")
         pins[action.casefold()] = Pin(channel, version, sha.lower())
     return pins
-
-
-def refresh_pins(path: Path | None = None) -> bool:
-    target = actions_file() if path is None else path
-    pins = load_pins(target)
-    versions = action_tags_many(tuple(sorted(pins)), "v")
-    selected_versions: dict[str, str] = {}
-    channels: dict[str, str] = {}
-    for action, pin in sorted(pins.items()):
-        channel = pin.channel
-        candidates: list[tuple[tuple[int, int, int], str]] = []
-        for tag in versions.get(action, ()):
-            match = _VERSION.fullmatch(tag)
-            if match is None:
-                continue
-            major, minor, patch = match.groups()
-            parts = (int(major), int(minor or 0), int(patch or 0))
-            candidates.append((parts, tag))
-        if not candidates:
-            raise ValueError(f"GitHub did not report a stable version for {action} in {channel}")
-        selected_version, version = max(candidates)
-        current_match = _VERSION.fullmatch(pin.version)
-        if current_match is None:
-            raise ValueError(f"invalid current approved version for {action}: {pin.version}")
-        current_version = tuple(
-            int(part or 0) for part in current_match.groups()
-        )
-        if selected_version < current_version:
-            raise ValueError(
-                f"GitHub reported only older versions for {action}; refusing to replace "
-                f"{pin.version} with {version}"
-            )
-        channel = version.split(".", 1)[0]
-        selected_versions[action] = version
-        channels[action] = channel
-    resolved = resolve_tags_many(selected_versions)
-    updated = {
-        action: Pin(channels[action], version, resolved[action])
-        for action, version in selected_versions.items()
-    }
-    serialized = _render_pins(updated)
-    return write_if_changed(target, serialized)
-
-
-def _render_pins(pins: dict[str, Pin]) -> str:
-    lines: list[str] = []
-    for action, pin in sorted(pins.items()):
-        lines.extend(
-            [
-                f'[actions."{action}"]',
-                f'channel = "{pin.channel}"',
-                f'version = "{pin.version}"',
-                f'sha = "{pin.sha}"',
-                "",
-            ]
-        )
-    return "\n".join(lines)
 
 
 def _workflow_path(path: Path) -> bool:

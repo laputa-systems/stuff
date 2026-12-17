@@ -35,13 +35,11 @@ from repomod import checkout_sync, cli, fleet_api, ghapi, github, paths, substit
 from repomod.catalog import load_catalog, remove_repository
 from repomod.cmd import deps as deps_cmd
 from repomod.cmd import fix as fix_cmd
-from repomod.cmd import pins
 from repomod.cmd import release as release_cmd
 from repomod.dependencies import diff as dependency_diff
 from repomod.dependencies import graph as dependency_graph
 from repomod.fix import FixOutcome
 from repomod.git import GitError, repository_lock
-from repomod.rules import python_standard
 from repomod.types import RemoteRepository, RepoId, Repository
 
 CLI = paths.ROOT / "xsh" / "repomod" / "cli.xsh"
@@ -111,10 +109,10 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("tools coverage", True),
     ("tools coverage --json", True),
     ("pins refresh --check --only python", True),
-    ("pins refresh --only actions", False),
-    ("pins refresh --only typescript", False),
-    ("pins refresh --only musl", False),
-    ("pins refresh --check", False),
+    ("pins refresh --only actions", True),
+    ("pins refresh --only typescript", True),
+    ("pins refresh --only musl", True),
+    ("pins refresh --check", True),
     ("sync --dry-run", True),
     ("sync", True),
     ("ci check --baseline fleet/ci/v1/index.json", True),
@@ -187,8 +185,8 @@ def test_installed_repomod_engine(
         monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
     else:
         monkeypatch.setenv("REPOMOD_ENGINE", engine)
-    monkeypatch.setattr(sys, "argv", ["repomod", "pins", "refresh", "--check", "--only", "python"])
-    monkeypatch.setattr(cli, "_pins", lambda _: 42)
+    monkeypatch.setattr(sys, "argv", ["repomod", "status", "--offline"])
+    monkeypatch.setattr(cli, "_status", lambda _: 42)
     if available:
         echo_runtime(monkeypatch, tmp_path)
     else:
@@ -199,7 +197,7 @@ def test_installed_repomod_engine(
         assert (status, captured.out, captured.err) == (42, "", "")
     elif available:
         assert status == 7
-        assert captured.out.splitlines() == [str(CLI), "pins", "refresh", "--check", "--only=python"]
+        assert captured.out.splitlines() == [str(CLI), "status", "--offline"]
         assert captured.err == ""
     else:
         assert (status, captured.out) == (1, "")
@@ -675,57 +673,6 @@ def test_tools_without_xsh_have_no_python_rollback(
     else:
         assert status == 2
         assert "tools runs only in XSH" in captured.err
-
-
-@pytest.mark.parametrize("variant", ["unchanged", "drift", "write", "older"])
-def test_python_pins(
-    xsh: str, variant: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
-) -> None:
-    policy = tmp_path / "policy"
-    policy.mkdir()
-    target = policy / "python-tools.toml"
-    source = '[tools]\nuv = "1.2"\nruff = "1.2"\nty = "1.2"\n'
-    target.write_text(source)
-    scratch = tmp_path / "scratch"
-    scratch.mkdir()
-    monkeypatch.setenv("TMPDIR", str(scratch))
-    versions = {"uv": {"unchanged": "1.2", "older": "1.1"}.get(variant, "1.10"), "ruff": "1.2", "ty": "1.2"}
-    monkeypatch.setattr(pins, "_targets", lambda: {"python": target})
-    monkeypatch.setattr(python_standard, "_latest_version", versions.__getitem__)
-
-    class Releases(BaseHTTPRequestHandler):
-        def do_GET(self) -> None:
-            name = self.path.split("/")[2]
-            payload = json.dumps({"info": {"name": name, "version": versions[name]}}).encode()
-            self.send_response(200)
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
-
-        @override
-        def log_message(self, format: str, *args: object) -> None:
-            pass
-
-    check = variant != "write"
-    expected_code = pins._pins(argparse.Namespace(operation="refresh", only="python", check=check))
-    expected = capsys.readouterr()
-    expected_source = target.read_text()
-    target.write_text(source)
-
-    with ThreadingHTTPServer(("127.0.0.1", 0), Releases) as server:
-        thread = Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        try:
-            monkeypatch.setenv("REPOMOD_PYPI_ORIGIN", f"http://127.0.0.1:{server.server_port}")
-            args = ["pins", "refresh", "--only", "python", "--catalog", str(tmp_path / "catalog.toml")]
-            actual = run([xsh, str(CLI), *args, *(["--check"] if check else [])])
-        finally:
-            server.shutdown()
-            thread.join()
-
-    assert actual.returncode == expected_code, actual.stderr
-    assert (actual.stdout, actual.stderr) == (expected.out, expected.err)
-    assert target.read_text() == expected_source
 
 
 STATUS_ORACLE = (

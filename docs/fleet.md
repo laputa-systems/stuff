@@ -174,7 +174,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | `musl` | Local OCI builds for `linux/amd64` and `linux/arm64` with the checked-in toolchain lock. Decoder diagnostics use XSH wording. | None |
 | `ci` | Refresh, rank, steps, snapshot and check. Refresh invokes the owned GitHub Actions report collector with Node. | None |
 | `push` | All invocations. Push the checked commit to the matching origin branch under the checkout lock. | None |
-| `pins` | `refresh --only python` (including `--check`) | Actions, TypeScript, and musl pins, and refresh of all groups |
+| `pins` | `refresh` for all groups or `--only actions\|python\|typescript\|musl`, including `--check` | None |
 | `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | Rollback only. `fix` and `release --propagate` synchronize their selected checkouts through XSH too |
 | `lint` | Explicit `--rule` selections from `cache-read-without-write`, `gha-macos`, `gha-ubuntu`, `mirrored-docs`, `repo-integrity`, `repo-template`, `tools-lock`, `workflow-redundancy` and `fork-workflow-names`, without `--checkout` | Full or mixed rulesets and checkout overrides |
 | `deps` | `diff` and `why` | Other dependency operations |

@@ -138,7 +138,14 @@ const fake_source = r"""
         {nodes: [{name: "v5.0.0"}], pageInfo: {hasNextPage: false, endCursor: null}}
       }
       let target = {__typename: "Tag", oid: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", target: {__typename: "Commit", oid: "cccccccccccccccccccccccccccccccccccccccc"}}
-      let answer: intent.Object = if "refs(first:" in query { {data: {a0: {refs: page}}} } else { {data: {a0: {ref: {target}}}} }
+      let final = {nodes: [{name: "v6.1.1"}, {name: "unstable"}], pageInfo: {hasNextPage: false, endCursor: null}}
+      let answer: intent.Object = if "partial-error" in query {
+        {errors: [{message: "incomplete listing"}], data: {a0: {refs: page}}}
+      } else if "refs(first:" in query {
+        {data: {a0: {refs: page}, a1: {refs: final}}}
+      } else {
+        {data: {a0: {ref: {target}}, a1: {ref: {target}}}}
+      }
       reply(accepted.fd, Response(status: 200, value: answer, link: null))
     }
   }
@@ -153,6 +160,8 @@ proc await_port(file: Path) -> Result[Str] {
 }
 
 test refresh_reads_all_pages_and_resolves_annotated_tag { |ctx|
+  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
+  unix.close_fd(probe)
   let root = test.temp_dir(ctx, name: "action-pins")?
   let fake = root / "fake.xsh"
   let port_file = root / "port"
@@ -162,7 +171,7 @@ test refresh_reads_all_pages_and_resolves_annotated_tag { |ctx|
   let server = spawn run XSH_MODULE_PATH=$module_root ${ctx.xsh_bin} $fake $port_file $log ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let port = await_port(port_file)?
-  let input = "[actions.\"actions/checkout\"]\nchannel = \"v4\"\nversion = \"v4.3.0\"\nsha = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n"
+  let input = source
   let output = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_TOKEN: "fake"}) {
     actions_pins.refresh(input)?
   }?
@@ -172,9 +181,19 @@ test refresh_reads_all_pages_and_resolves_annotated_tag { |ctx|
   assert "after: null" in queries
   assert "after: \"cursor\"" in queries
   assert "refs/tags/v5.0.0" in queries
+  assert "refs/tags/v6.1.1" in queries
+  let lines = queries.trim().split("\n")
+  assert lines.len() == 3
+  assert "a1:" in lines[0] and ! ("a1:" in lines[1]) and "a1:" in lines[2]
+  let partial = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_TOKEN: "fake"}) {
+    actions_pins.refresh(source.replace("setup-python", with: "partial-error"))
+  }?
+  assert partial is Err(_)
 }
 
 test invalid_pagination_cursor_refuses_refresh { |ctx|
+  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
+  unix.close_fd(probe)
   let root = test.temp_dir(ctx, name: "bad-cursor")?
   let fake = root / "fake.xsh"
   let port_file = root / "port"
