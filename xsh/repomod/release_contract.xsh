@@ -167,7 +167,8 @@ proc native_build(root: Path, source: Str) -> Result[Bool] {
   Ok(rust or go or swift or cmake or zig or zig_make or c_make or c_docker)
 }
 
-proc release_kind(root: Path, source: Str) -> Result[Str] {
+## Classify workflow text as binary, package, ambiguous, or no prerelease.
+export proc release_kind(root: Path, source: Str) [fs, error] -> Result[Str, Error] {
   let prerelease = rx"(?u)(?im)\bgh\s+release\s+create\b[\s\S]*?(?:^|\s)--prerelease\b".matches(source)
     or (rx"(?u)(?i)\bsoftprops/action-gh-release\b".matches(source) and rx"(?u)(?im)^\s*prerelease\s*:\s*true\b".matches(source))
   return Ok("none") unless prerelease
