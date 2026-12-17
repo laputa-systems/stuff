@@ -12,14 +12,35 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
 from repomod import paths, xsh_runtime
-from repomod.types import Finding, FixPlan, Repository, Rule, TagPredicate
+from repomod.types import Finding, FixPlan, OpenPullRequest, Repository, Rule, TagPredicate
 
 _NATIVE = "__repomod_native_rule__"
+
+
+def title_findings(
+    observed: Mapping[str, tuple[list[OpenPullRequest], str | None]],
+) -> dict[str, list[Finding]]:
+    batch = {
+        "rows": {
+            name: [
+                {"number": pr.number, "title": pr.title, "url": pr.url, "draft": pr.draft} for pr in requests
+            ]
+            for name, (requests, _) in observed.items()
+        },
+        "errors": {name: error for name, (_, error) in observed.items() if error is not None},
+    }
+    result = subprocess.run(
+        [xsh_runtime.executable(), paths.ROOT / "xsh" / "repomod" / "cli.xsh", "rule", "titles"],
+        input=json.dumps(batch), capture_output=True, text=True, check=False,
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or f"xsh exited {result.returncode}")
+    return {name: [Finding(**row) for row in rows] for name, rows in json.loads(result.stdout).items()}
 
 
 def _call(command: str, rule: str, root: Path, repository: Repository, *options: str) -> Any:

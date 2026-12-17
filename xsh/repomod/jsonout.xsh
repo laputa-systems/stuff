@@ -1,5 +1,7 @@
 ##! Ordered JSON text laid out like Python's json.dumps(indent=2).
 
+use scalar
+
 const needs_escape = rx"[^ !#-\[\]-~]"
 const hex_digits = "0123456789abcdef"
 
@@ -9,21 +11,6 @@ export type Member = {key: Str, value: Str}
 pure hex4(value: Int) -> Str {
   hex_digits[value / 4096 % 16..value / 4096 % 16 + 1] + hex_digits[value / 256 % 16..value / 256 % 16 + 1]
     + hex_digits[value / 16 % 16..value / 16 % 16 + 1] + hex_digits[value % 16..value % 16 + 1]
-}
-
-pure codepoint(character: Str) -> Int {
-  let encoded = bytes.from_text(character)
-  let first = encoded.byte_at(0) ?? 0
-  if first < 128 {
-    first
-  } else if first < 224 {
-    (first - 192) * 64 + (encoded.byte_at(1) ?? 128) - 128
-  } else if first < 240 {
-    (first - 224) * 4096 + ((encoded.byte_at(1) ?? 128) - 128) * 64 + (encoded.byte_at(2) ?? 128) - 128
-  } else {
-    (first - 240) * 262144 + ((encoded.byte_at(1) ?? 128) - 128) * 4096 + ((encoded.byte_at(2) ?? 128) - 128) * 64
-      + (encoded.byte_at(3) ?? 128) - 128
-  }
 }
 
 pure escaped(character: Str) -> Str {
@@ -38,7 +25,7 @@ pure escaped(character: Str) -> Str {
   } else if character == "\t" {
     "\\t"
   } else {
-    let value = codepoint(character)
+    let value = scalar.codepoint(character)
     if value == 8 {
       "\\b"
     } else if value == 12 {

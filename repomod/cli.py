@@ -30,7 +30,7 @@ _NATIVE_FIXERS = frozenset({
 })
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "cache-read-without-write", "fork-workflow-names", "mdtool", "mirrored-docs", "repo-integrity", "repo-template",
-    "coverage-target", "mutation-lane", "strict-profile", "strict-typing-profile",
+    "conventional-commits", "coverage-target", "mutation-lane", "strict-profile", "strict-typing-profile",
     "javascript-project", "language-tags", "python-project", "release-archive-format",
     "rust-collections", "rust-project",
     "workflow-make-targets", "workflow-redundancy", "workflow-script-checkout",

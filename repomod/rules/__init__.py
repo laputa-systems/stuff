@@ -11,7 +11,6 @@ from repomod.rules.build_repos import build_repo_rules
 from repomod.rules.buildlib import buildlib_rules
 from repomod.rules.ci_workflow import ci_workflow_rules
 from repomod.rules.compile_cache import compile_cache_rules
-from repomod.rules.conventional_commits import conventional_commits_rules
 from repomod.rules.deslop import deslop_rules
 from repomod.rules.formatters import formatter_rules
 from repomod.rules.lint import lint_rules
@@ -71,7 +70,9 @@ def rules() -> tuple[Rule, ...]:
             "Check literal workflow make targets against the root Makefile",
             TagPredicate(),
         ),
-        *conventional_commits_rules(),
+        native_rule(
+            "conventional-commits", "Require Conventional Commit subjects on open pull requests", TagPredicate(),
+        ),
         *formatter_rules(),
         native_rule("language-tags", "Check catalog language tags against detected first-party source", TagPredicate()),
         native_rule(

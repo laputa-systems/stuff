@@ -18,9 +18,9 @@ from repomod.catalog import (
 )
 from repomod.github import open_pull_requests, protection_many, topics_many
 from repomod.rules import rules
-from repomod.rules.conventional_commits import titles_findings
+from repomod.rules.native_bridge import title_findings
 from repomod.run_cache import run_cache
-from repomod.types import Finding, OpenPullRequest, Repository, Rule, operational, violation
+from repomod.types import Finding, Repository, Rule, operational, violation
 from repomod.workflow_checks import produced_check_names
 
 
@@ -131,7 +131,7 @@ def _batched_findings(
     repository: Repository,
     topic_results: Mapping[str, tuple[Sequence[str], Sequence[str], str | None]],
     protection_results: Mapping[str, tuple[bool, int, tuple[str, ...], str | None]],
-    pull_results: Mapping[str, tuple[list[OpenPullRequest], str | None]],
+    pull_results: Mapping[str, list[Finding]],
 ) -> list[Finding] | None:
     if rule.id not in _BATCHED_RULE_IDS:
         return None
@@ -214,15 +214,7 @@ def _batched_findings(
                     "cannot read open pull requests: missing result",
                 )
             ]
-        requests, error = result
-        return titles_findings(
-            repository,
-            [
-                (request.number, request.title, request.url, request.draft)
-                for request in requests
-            ],
-            error,
-        )
+        return result
     return None
 
 
@@ -285,11 +277,15 @@ def lint_repositories(
         if any(rule.id == "conventional-commits" for rule in rules_by_repository[str(repository.id)])
     )
 
-    def fetch_pulls() -> dict[str, tuple[list[OpenPullRequest], str | None]]:
-        return {
-            name: (requests, error)
-            for name, (requests, error) in open_pull_requests(repositories_with_pulls).items()
-        }
+    def fetch_pulls() -> dict[str, list[Finding]]:
+        observed = open_pull_requests(repositories_with_pulls)
+        try:
+            return title_findings(observed)
+        except (OSError, ValueError, RuntimeError) as error:
+            return {
+                str(repo.id): [operational(repo, "conventional-commits", None, f"rule could not complete: {error}")]
+                for repo in repositories_with_pulls
+            }
 
     tasks: list[tuple[Rule, Path, Repository]] = []
     batched_tasks: list[tuple[Rule, Path, Repository]] = []
@@ -337,7 +333,6 @@ def lint_repositories(
             protection_results = (
                 protection_future.result() if protection_future is not None else {}
             )
-            pull_results: dict[str, tuple[list[OpenPullRequest], str | None]]
             pull_results = pulls_future.result() if pulls_future is not None else {}
             for rule, root, repository in batched_tasks:
                 batched = _batched_findings(

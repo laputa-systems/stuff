@@ -1,5 +1,6 @@
 ##! Run read-only repository policy checks.
 
+use conventional_commits
 use finding
 use fleet.checkout
 use fleet.github
@@ -51,7 +52,9 @@ export proc run_lint(
   let rules = if filters.rules.is_empty() { rule.ids() } else { filters.rules }
   let inventory = views.inventory(data)?
   let selected = selection.repositories(inventory, filters)?
-  let remotes = github.metadata(selected, github.client())?
+  let client = github.client()
+  let remotes = github.metadata(selected, client)?
+  var title_repos: List[Str] = []
   var rows = []
   var ignored = []
   for name in selected {
@@ -74,6 +77,9 @@ export proc run_lint(
     if let Ok(root) = directory {
       let tags = intent.field(item, "tags").require(List[Str])?
       rows = rows + check(name, root, tags, rules, private ?? false, exclusions)?
+      if "conventional-commits" in rules and "conventional-commits" not in exclusions {
+        title_repos += [name]
+      }
     } else if let Err(problem) = directory {
       rows = [
         @rows,
@@ -85,6 +91,13 @@ export proc run_lint(
           "operational",
         ),
       ]
+    }
+  }
+
+  if ! title_repos.is_empty() {
+    let pulls = github.pull_requests(title_repos, client)?
+    for name in title_repos {
+      rows += conventional_commits.from_batch(name, pulls)?
     }
   }
 

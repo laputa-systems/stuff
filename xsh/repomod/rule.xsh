@@ -95,6 +95,7 @@ export pure registry() -> List[Rule] {
     entry("rust-project", "Check Cargo manifests, workspace inheritance, Rust tool config, and binary lockfiles"),
     entry("javascript-project", "Check JavaScript and TypeScript package-manager metadata and configuration"),
     entry("python-project", "Check Python metadata and uv lock coherence"),
+    entry("conventional-commits", "Require Conventional Commit subjects on open pull requests"),
     entry("language-tags", "Check catalog language tags against detected first-party source"),
     entry("mdtool", "Audit repository documentation with the local mdtool script"),
     entry("workflow-make-targets", "Check literal workflow make targets against the root Makefile"),
@@ -147,6 +148,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "rust-project" => rust_project.check(directory, repository.name, repository.tags, repository.ignored)
     "javascript-project" => projects.javascript(directory, repository.name, repository.tags)
     "python-project" => projects.python(directory, repository.name, repository.tags)
+    "conventional-commits" => Ok([])
     "language-tags" => language_sources.check(directory, repository.name, repository.tags)
     "mdtool" => mdtool.check(directory, repository.name, repository.tags, repository.ignored)
     "workflow-make-targets" => workflow_make.check(directory, repository.name, repository.tags)

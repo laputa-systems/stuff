@@ -7,67 +7,11 @@ from github_fakes import UseGitHub
 from repomod import github
 from repomod.catalog import load_catalog
 from repomod.policy import lint_repositories, selected_rules
-from repomod.rules.conventional_commits import _subject_problem, titles_findings
 from repomod.types import RepoId, Repository
 
 
 def repository(*tags: str) -> Repository:
     return Repository(RepoId("acme", "demo"), tuple(tags))
-
-
-def test_conventional_subjects_are_accepted() -> None:
-    for title in (
-        "fix(parser): handle empty input",
-        "feat: add dark mode",
-        "chore(repomod): enforce release and dist profiles",
-        "docs: clarify the release contract",
-        "refactor!: drop the legacy fallback",
-        "test(ci): cover the new gate",
-    ):
-        assert _subject_problem(title) is None, title
-
-
-def test_unconventional_subjects_are_rejected() -> None:
-    for title in (
-        "",
-        "   ",
-        "Vendor htmd and unify the stack",
-        "WIP: things",
-        "feat(): empty scope",
-        "feat( ): blank scope",
-        "feature: wrong type name",
-        "FIX: shouting type",
-        "fix missing colon",
-        "fix: ",
-        "fix: trailing period.",
-    ):
-        assert _subject_problem(title) is not None, title
-
-
-def test_long_subject_is_a_warning_not_an_error(tmp_path: Path) -> None:
-    root = tmp_path / "demo"
-    root.mkdir()
-    title = "fix(parser): " + "x" * 60
-    assert len(title) > 72
-    findings = titles_findings(
-        repository("tool"), [(3, title, "https://github.invalid/acme/demo/pull/3", False)], None
-    )
-    assert len(findings) == 1
-    assert findings[0].severity == "warning"
-
-
-def test_drafts_are_skipped_and_errors_are_operational(tmp_path: Path) -> None:
-    root = tmp_path / "demo"
-    root.mkdir()
-    findings = titles_findings(
-        repository("tool"),
-        [(3, "messy title", "https://github.invalid/acme/demo/pull/3", True)],
-        None,
-    )
-    assert findings == []
-    findings = titles_findings(repository("tool"), [], "boom")
-    assert len(findings) == 1
-    assert findings[0].kind == "operational"
 
 
 def test_open_pull_requests_read_titles_and_draft_flags(github_api: UseGitHub) -> None:

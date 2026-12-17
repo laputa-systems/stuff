@@ -176,7 +176,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | `push` | All invocations. Push the checked commit to the matching origin branch under the checkout lock. | None |
 | `pins` | `refresh` for all groups or `--only actions\|python\|typescript\|musl`, including `--check` | None |
 | `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | None. `fix` and `release --propagate` also synchronize selected checkouts through XSH |
-| `lint` | Explicit `--rule` selections from `cache-read-without-write`, `coverage-target`, `laputa-rustix`, `generated-artifacts`, `mutation-lane`, `strict-profile`, `strict-typing-profile`, `gha-macos`, `gha-ubuntu`, `javascript-project`, `language-tags`, `mdtool`, `mirrored-docs`, `python-project`, `release-archive-format`, `repo-integrity`, `repo-template`, `rust-collections`, `rust-project`, `rust-release-profiles`, `rust-toolchain`, `tools-lock`, `workflow-make-targets`, `workflow-script-checkout`, `workflow-redundancy` and `fork-workflow-names`, without `--checkout` | Full or mixed rulesets and checkout overrides |
+| `lint` | Explicit `--rule` selections from `cache-read-without-write`, `conventional-commits`, `coverage-target`, `laputa-rustix`, `generated-artifacts`, `mutation-lane`, `strict-profile`, `strict-typing-profile`, `gha-macos`, `gha-ubuntu`, `javascript-project`, `language-tags`, `mdtool`, `mirrored-docs`, `python-project`, `release-archive-format`, `repo-integrity`, `repo-template`, `rust-collections`, `rust-project`, `rust-release-profiles`, `rust-toolchain`, `tools-lock`, `workflow-make-targets`, `workflow-script-checkout`, `workflow-redundancy` and `fork-workflow-names`, without `--checkout` | Full or mixed rulesets and checkout overrides |
 | `deps` | `diff` and `why` | Other dependency operations |
 | `fix` | `rule plan`, `rule validate` and `rule apply` implement `generated-artifacts`, runner, tool lock, Rust toolchain and release profile repairs in a disposable worktree. Duplicate JSON keys in a tools lock cause an operational error and prevent rewriting that file. Direct `fix` refuses publication. | The installed `fix` command runs native fixers through the rule bridge and owns publication. |
 | `release` | Dispatch, stale-release selection, the CI gate and polling; `--dry-run` with an explicit selector | The `--propagate` hand-off, which takes its releases from the XSH dispatch; rollback |
@@ -203,6 +203,10 @@ each repository as it finishes. Final output, exit codes, checkouts and catalog 
 Set `REPOMOD_ENGINE=python` to roll back to Python. For XSH-owned invocations,
 an unset engine or `REPOMOD_ENGINE=xsh` runs the [pinned runtime](#xsh-compatibility). An
 unavailable runtime or an XSH error never triggers an automatic retry in Python.
+The `conventional-commits` check uses one batched pull request observation during lint.
+The local rule has no title input. Mixed lint sends the observations to `rule titles`
+as JSON on standard input. Drafts are skipped and incomplete observations produce operational findings.
+
 The native-only release and fix dry-run options are rejected on rollback;
 they never run the corresponding Python write command. Commands with no Python engine
 reject `REPOMOD_ENGINE=python` and report an unavailable runtime

@@ -3,6 +3,7 @@
 use apply
 use ci
 use clean
+use conventional_commits
 use fleet.checkout
 use deps
 use dispatch
@@ -119,6 +120,14 @@ cli main rule list() [error, io] with {
   help: "Print the native rule registry as JSON.",
 } {
   json_output(rule.registry())
+}
+
+cli main rule titles() [error, io] with {
+  name: "repomod rule titles",
+  help: "Check a JSON batch of observed pull request titles on standard input.",
+} {
+  let observations = json.decode(io.stdin_text()?)?.require(github.Pulls)?
+  json_output({name: conventional_commits.from_batch(name, observations)? for name in observations.rows.keys()})
 }
 
 cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = [], private = false, ignored: List[Str] = []) [fs, process, env, error, io] with {

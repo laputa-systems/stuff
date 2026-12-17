@@ -590,6 +590,28 @@ def test_sync_applies_only_safe_changes(
     assert not xsh_checkout.exists()
 
 
+@pytest.mark.parametrize("partial", [False, True])
+def test_native_title_batch(xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, partial: bool) -> None:
+    catalog = tmp_path / "catalog.toml"
+    write_tool_catalog(catalog, tmp_path)
+    node = github_repository("f" * 40)
+    node["pullRequests"] = {
+        "nodes": [
+            {"number": 2, "title": "not ready", "url": "url2", "isDraft": True},
+            {"number": 3, "title": "messy title", "url": "url3", "isDraft": False},
+        ],
+        "pageInfo": {"hasNextPage": partial},
+    }
+    with metadata_server(monkeypatch, {"r0": node}) as calls:
+        actual = run([xsh, str(CLI), "lint", "--catalog", str(catalog), "--rule", "conventional-commits", "--json"])
+    assert actual.returncode == (2 if partial else 1), actual.stderr
+    assert calls == ["POST /graphql", "POST /graphql"]
+    [finding] = json.loads(actual.stdout)
+    assert finding["rule"] == "conventional-commits"
+    assert finding["kind"] == ("operational" if partial else "violation")
+    assert ("coverage is partial" if partial else "PR #3 url3") in finding["message"]
+
+
 @pytest.mark.parametrize("graphql", [True, False], ids=["graphql", "rest-fallback"])
 @pytest.mark.parametrize(("variant", "code"), [("missing", 1), ("healthy", 0), ("excluded", 0), ("operational", 2)])
 def test_lint_native_rules(
