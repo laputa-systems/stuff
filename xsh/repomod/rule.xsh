@@ -396,7 +396,7 @@ export proc plan(id: Str, directory: Path, repository: Repo, released: model.Han
     "alpine-apk-repository" => alpine_repository.plan(directory, repository.tags)
     "rust-toolchain" => rust_toolchain.plan(directory, repository.name, repository.tags)
     "linux-musl-toolchain" => musl_toolchain.plan(directory, repository.name, repository.tags, repository.private)
-    "binary-release-static" => binary_static.plan(directory, repository.tags, repository.private)
+    "binary-release-static" => binary_static.plan(directory)
     "binary-release-notes" => binary_notes.plan(directory)
     "binary-release-standard" => binary_standard.plan(directory, repository.tags, repository.private)
     "cargo-release" => cargo_release.plan(directory, repository.name)

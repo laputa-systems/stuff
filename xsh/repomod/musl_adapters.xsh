@@ -19,9 +19,9 @@ pure strings(value: Any) -> List[Str] {
   collect { for item in entries { if let Ok(text) = item.require(Str) { yield text } } }
 }
 pure display(value: Any) -> Str {
-  if value == null { return "None" }
-  if value is true { return "True" }
-  if value is false { return "False" }
+  guard value != null else { return "None" }
+  return "True" when value is true
+  return "False" when value is false
   if let Ok(text) = value.require(Str) { return text }
   json.encode(value) ?? "None"
 }
@@ -35,7 +35,7 @@ pure package_version(channel: policy.Channel, arch: Str, name: Str) -> Str? {
 
 # Parse an adapter JSON object; operational errors are represented as findings.
 type ObjectRead = {document: Object?, problem: Str?}
-proc read_object(file: Path) [fs] -> ObjectRead {
+proc read_object(file: Path) -> ObjectRead {
   guard let text = file.read_text() else { |error|
     let quoted = ownedpolicy.repr(f"{file}")
     let message = if error is NotFound { f"[Errno 2] No such file or directory: {quoted}" } else if error is PermissionDenied { f"[Errno 13] Permission denied: {quoted}" } else { error.message }
@@ -46,7 +46,7 @@ proc read_object(file: Path) [fs] -> ObjectRead {
   ObjectRead(document:, problem: null)
 }
 type SourceRead = {source: Str?, problem: finding.Finding?}
-proc read_adapter(root: Path, relative: Str, repository: Str) [fs] -> SourceRead {
+proc read_adapter(root: Path, relative: Str, repository: Str) -> SourceRead {
   let file = root / relative
   if (file.is_symlink() ?? false) or ! (file.is_file() ?? false) { return SourceRead(source: null, problem: failure(repository, relative, "adapter file is missing or not a regular file", kind: "operational")) }
   guard let source = file.read_text() else { |error| return SourceRead(source: null, problem: failure(repository, relative, f"cannot read adapter file: {error.message}", kind: "operational")) }
@@ -130,15 +130,18 @@ pure cmake_bootstrap(repository: Str, path: Str, lock: policy.Lock, channel: pol
   }
   rows
 }
-proc cmake_qualification(root: Path, repository: Str) [fs] -> List[finding.Finding] {
+proc cmake_qualification(root: Path, repository: Str) -> List[finding.Finding] {
   let path = "sources.lock.json"
   let read = read_object(root / path)
   guard let document = read.document else { return [failure(repository, path, "cannot read CMake source lock: " + (read.problem ?? "unknown error"), kind: "operational")] }
   guard let entries = field(document, "inputs").require(List[Any]) else { return [failure(repository, path, "CMake source lock must record its inputs")] }
-  var result: List[finding.Finding] = []
-  for item in entries {
-    let name = field(obj(item), "name").require(Str) ?? ""
-    if name in ["openssl-test-x86_64", "openssl-test-aarch64"] { result += [failure(repository, path, f"remove {name} from ordinary CMake qualification")] }
+  let result: List[finding.Finding] = collect {
+    for item in entries {
+      let name = field(obj(item), "name").require(Str) ?? ""
+      if name in ["openssl-test-x86_64", "openssl-test-aarch64"] {
+        yield failure(repository, path, f"remove {name} from ordinary CMake qualification")
+      }
+    }
   }
   result
 }
@@ -163,7 +166,7 @@ pure chromium_archives(repository: Str, path: Str, channel: policy.Channel, docu
   rows
 }
 
-proc chromium_findings(root: Path, repository: Str, path: Str, lock: policy.Lock, channel: policy.Channel, document: Object) [fs] -> List[finding.Finding] {
+proc chromium_findings(root: Path, repository: Str, path: Str, lock: policy.Lock, channel: policy.Channel, document: Object) -> List[finding.Finding] {
   var rows: List[finding.Finding] = []
   let release = field(document, "base_release")
   if release != channel.release { rows += [failure(repository, path, f"package lock base_release {display(release)} is not approved {channel.release}; run update-lock")] }
@@ -192,7 +195,7 @@ proc chromium_findings(root: Path, repository: Str, path: Str, lock: policy.Lock
     if image.digest in stock { rows += [docker.stock_finding(repository, fleet_image, "Dockerfile", base, null)] }
   }
   var direct: Map[Str, Str?] = {}
-  var offline: List[Bool] = []
+  var offline = []
   for line in lines {
     if let from = alpine.from_instruction(line.text, arguments) {
       if docker.is_alpine_edge(from.image) { rows += [failure(repository, "Dockerfile", "Alpine edge is not approved", line: line.line)] }
@@ -242,15 +245,16 @@ export proc lock_findings(root: Path, repository: Str, lock: policy.Lock, adapte
 type RawLine = {text: Str, number: Int}
 pure source_lines(source: Str) -> List[RawLine] {
   let data = bytes.from_text(source)
-  var result: List[RawLine] = []
   var start = 0
   var number = 1
-  for hit in rx"(?u)\r\n|[\n\r\x0b\x0c\x1c-\x1e\x{85}\x{2028}\x{2029}]".find(source) {
-    result += [RawLine(text: data[start..hit.end] as Str, number:)]
-    number += 1
-    start = hit.end
+  let result: List[RawLine] = collect {
+    for hit in rx"(?u)\r\n|[\n\r\x0b\x0c\x1c-\x1e\x{85}\x{2028}\x{2029}]".find(source) {
+      yield RawLine(text: data[start..hit.end] as Str, number:)
+      number += 1
+      start = hit.end
+    }
+    yield RawLine(text: data[start..] as Str, number:) when start < data.len()
   }
-  if start < data.len() { result += [RawLine(text: data[start..] as Str, number:)] }
   result
 }
 pure workflow_packages(line: Str) -> List[alpine.ShellToken] {
@@ -290,7 +294,7 @@ export proc workflow_findings(root: Path, repository: Str, lock: policy.Lock, ad
     for path in paths {
       let source = workflows.get(path) ?? ""
       let hits = rx"""https://ziglang\.org/download/([0-9][^/\s"']*)/zig-[^\s"']+\.tar\.xz""".find(source)
-      if hits.is_empty() { continue }
+      continue when hits.is_empty()
       for hit in hits {
         let capture = rx"""https://ziglang\.org/download/([0-9][^/\s"']*)/zig-[^\s"']+\.tar\.xz""".captures(hit.text)
         if capture[1] != adapter.zig_version { result += [failure(repository, path, f"Zig archive {capture[1]} is not approved {display(adapter.zig_version)}")] }
@@ -312,23 +316,24 @@ export pure fixed_node_workflow(source: Str, lock: policy.Lock, channel_name: St
   let packages = [item for line in lines for item in workflow_packages(line.text)]
   return Ok(source) when packages.is_empty()
   return Ok(source) when ! [item for item in packages if item.text.split("=")[0] not in versions].is_empty()
-  var output: List[Str] = []
-  for row in lines {
-    var text = row.text
-    let hit = rx"(?u)\bapk\s+add\b".find(text)
-    if ! hit.is_empty() {
-      let offset = text.byte_slice(0, hit[0].start).count_chars()
-      let tokens = workflow_packages(text)
-      var index = tokens.len()
-      while index > 0 {
-        index -= 1
-        let token = tokens[index]
-        let name = token.text.split("=")[0]
-        let expected = versions.get(name) ?? ""
-        text = text[..offset + token.start] + name + "=" + expected + text[offset + token.end..]
+  let output: List[Str] = collect {
+    for row in lines {
+      var text = row.text
+      let hit = rx"(?u)\bapk\s+add\b".find(text)
+      if ! hit.is_empty() {
+        let offset = text.byte_slice(0, hit[0].start).count_chars()
+        let tokens = workflow_packages(text)
+        var index = tokens.len()
+        while index > 0 {
+          index -= 1
+          let token = tokens[index]
+          let name = token.text.split("=")[0]
+          let expected = versions.get(name) ?? ""
+          text = text[..offset + token.start] + name + "=" + expected + text[offset + token.end..]
+        }
       }
+      yield text
     }
-    output += [text]
   }
   Ok(output.join(""))
 }

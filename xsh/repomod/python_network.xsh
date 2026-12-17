@@ -130,28 +130,37 @@ pure parse_kind(value: Str) -> Result[NodeKind, Error] {
 }
 pure parse_nodes(raw: Str) -> Result[List[Node], Error] {
   let decoded = codec.decode("json", raw)?.require(List[Any])?
-  var nodes: List[Node] = []
-  for item in decoded {
-    let row = item.require(Object)?
-    let s = span(item)
-    let region = obj(field(row, "range"))
-    let position = obj(field(region, "start"))
-    let singles = obj(field(obj(field(row, "metaVariables")), "single"))
-    var captures: Map[Str, Span] = {}
-    for entry in singles { captures = captures.set(entry.key, span(entry.value)) }
-    nodes += [{kind: parse_kind(field(row, "ruleId").require(Str)?)?, text: s.text, start: s.start, end: s.end, line: (field(position, "line").require(Int) ?? 0) + 1, column: (field(position, "column").require(Int) ?? 0) + 1, captures}]
+  let nodes: List[Node] = collect {
+    for item in decoded {
+      let row = item.require(Object)?
+      let s = span(item)
+      let region = obj(field(row, "range"))
+      let position = obj(field(region, "start"))
+      let singles = obj(field(obj(field(row, "metaVariables")), "single"))
+      var captures: Map[Str, Span] = {}
+      for entry in singles { captures = captures.set(entry.key, span(entry.value)) }
+      yield {
+        kind: parse_kind(field(row, "ruleId").require()?)?,
+        text: s.text,
+        start: s.start,
+        end: s.end,
+        line: (field(position, "line").require(Int) ?? 0) + 1,
+        column: (field(position, "column").require(Int) ?? 0) + 1,
+        captures,
+      }
+    }
   }
   Ok(nodes)
 }
 pure node_key(node: Node) -> Int { node.start }
-proc scan(source: Str, binary: Path) [process, error] -> Result[List[Node], Error] {
+proc scan(source: Str, binary: Path) -> Result[List[Node], Error] {
   let kinds = ["ERROR", "identifier", "dotted_name", "import_statement", "import_from_statement", "decorated_definition", "parameters", "typed_parameter", "default_parameter", "typed_default_parameter", "list_splat_pattern", "dictionary_splat_pattern", "block", "list", "tuple", "if_statement", "elif_clause", "for_statement", "while_statement", "with_statement", "try_statement", "except_clause", "case_clause", "match_statement"]
   var rules = syntax_rules
   for kind in kinds { rules += f"\n---\nid: {kind}\nlanguage: python\nrule:\n  kind: {kind}\n" }
   let input = bytes.from_text(source)
   let result = run.capture --bytes --timeout=300s $binary scan --inline-rules $rules --json=compact --stdin < $input
   fail f"ast-grep scan failed: {result.stderr.utf8() ?? "invalid stderr"}" unless result.status.ok
-  let nodes = parse_nodes(result.stdout.utf8()?)? |> sort-by(node_key) |> collect()
+  let nodes = parse_nodes(result.stdout as Str)? |> sort-by(node_key) |> collect()
   for node in nodes { fail f"ast-grep could not parse Python at line {node.line}" when node.kind == .ParseError }
   Ok(nodes)
 }
@@ -160,7 +169,7 @@ pure node_span(node: Node) -> Span { {text: node.text, start: node.start, end: n
 pure capture(node: Node, name: Str) -> Span { node.captures.get(name) ?? {text: "", start: -1, end: -1} }
 pure in_span(node: Node, s: Span) -> Bool { node.start >= s.start and node.end <= s.end }
 pure at(nodes: List[Node], s: Span, kind: NodeKind) -> Node? {
-  for node in nodes { if node.kind == kind and node.start == s.start and node.end == s.end { return node } }
+  for node in nodes { return node when node.kind == kind and node.start == s.start and node.end == s.end }
   null
 }
 pure dotted(nodes: List[Node], s: Span) -> Str? {
@@ -186,7 +195,7 @@ pure network(name: Str) -> Bool {
 }
 
 pure enclosed_by_block(nodes: List[Node], node: Node) -> Bool {
-  for other in nodes { if other.kind == .Block and contains(other, node_span(node)) { return true } }
+  for other in nodes { return true when other.kind == .Block and contains(other, node_span(node)) }
   false
 }
 pure import_name(nodes: List[Node], s: Span) -> Str {
@@ -207,21 +216,22 @@ pure import_rank(nodes: List[Node], node: Node, scope: Span) -> ImportRank {
 pure ranked_key(item: RankedImport) -> ImportRank { item.rank }
 pure import_nodes(nodes: List[Node], scope: Span?) -> Map[Str, Str] {
   var imports: Map[Str, Str] = {}
-  var selected: List[RankedImport] = []
-  for candidate in nodes {
-    continue unless candidate.kind in import_kinds
-    if let body = scope {
-      continue unless in_span(candidate, body)
-      selected += [{node: candidate, rank: import_rank(nodes, candidate, body)}]
-    } else {
-      continue when enclosed_by_block(nodes, candidate)
-      selected += [{node: candidate, rank: {a_group: candidate.start, b_depth: 0, c_offset: candidate.start}}]
+  let selected: List[RankedImport] = collect {
+    for candidate in nodes {
+      continue unless candidate.kind in import_kinds
+      if let body = scope {
+        continue unless in_span(candidate, body)
+        yield {node: candidate, rank: import_rank(nodes, candidate, body)}
+      } else {
+        continue when enclosed_by_block(nodes, candidate)
+        yield {node: candidate, rank: {a_group: candidate.start, b_depth: 0, c_offset: candidate.start}}
+      }
     }
   }
   for item in selected |> sort-by(ranked_key) |> collect() {
     let node = item.node
     var module = ""
-    var module_span: Span = {text: "", start: -1, end: -1}
+    var module_span: Span = Span(text: "", start: -1, end: -1)
     if node.kind == .ImportFrom {
       guard let detail = at(nodes, node_span(node), .FromModule) else { continue }
       module_span = capture(detail, "MODULE")
@@ -287,7 +297,7 @@ pure has_reason(lines: List[Str], line: Int) -> Bool {
   while index >= 0 {
     let text = lines[index].trim()
     return false unless text.starts_with("#")
-    if rx"^#+".replace(text, with: "").trim() != "" { return true }
+    return true when rx"^#+".replace(text, with: "").trim() != ""
     index -= 1
   }
   false
@@ -330,7 +340,7 @@ pure module_mark(nodes: List[Node], lines: List[Str], imports: Map[Str, Str]) ->
         if ! nested { marked = true }
       }
     }
-    if marked { return {marked: true, reason: has_reason(lines, node.line)} }
+    return {marked: true, reason: has_reason(lines, node.line)} when marked
   }
   {marked: false, reason: false}
 }
@@ -367,36 +377,62 @@ pure findings_for(nodes: List[Node], source: Str, repository: Str, relative: Str
   let global_imports = import_nodes(nodes, null)
   let module = module_mark(nodes, lines, global_imports)
   let scopes = [item for item in nodes if item.kind in scope_kinds]
-  var result: List[finding.Finding] = []
-  for function in nodes {
-    continue unless function.kind == .Function and is_test(scopes, function)
-    var start = function.start
-    for wrapper in scopes {
-      if wrapper.kind == .Decorated and wrapper.end == function.end and wrapper.start < start { start = wrapper.start }
-    }
-    let begin_index = lower_bound(nodes, start)
-    let end_index = lower_bound(nodes, function.end + 1)
-    let local_nodes = [item for item in nodes[begin_index..end_index] if item.end <= function.end]
-    var imports = global_imports
-    for entry in import_nodes(local_nodes, capture(function, "BODY")) { imports = imports.set(entry.key, entry.value) }
-    for name in parameter_names(local_nodes, capture(function, "PARAMS")) { imports = imports.remove(name) }
-    let own_mark = decorators(nodes, function, lines, global_imports)
-    let parent = test_class(scopes, function)
-    let class_mark = if let parent_class = parent { decorators(nodes, parent_class, lines, global_imports) } else { Mark(marked: false, reason: false) }
-    let marked = own_mark.marked or class_mark.marked or module.marked
-    let reason = own_mark.reason or class_mark.reason or module.reason
-    for call in local_nodes {
-      continue unless call.kind == .Call
-      guard let name = dotted(local_nodes, capture(call, "TARGET")) else { continue }
-      let first = name.split(".")[0]
-      continue unless first in imports
-      let actual = resolve(name, imports)
-      continue unless network(actual)
-      if marked and reason { break }
-      let function_name = capture(function, "NAME").text
-      let message = if marked { f"{function_name} is marked @{marker} but has no nearby reason comment" } else { f"{function_name} calls {actual} without @{marker}" }
-      result += [finding.Finding(repository:, rule: rule_id, file: relative, message:, severity: "warning", fixable: false, kind: "violation", line: call.line, column: source.byte_slice(0, length: call.start).split("\n")[-1].byte_len() + 1, code: null)]
-      break
+  let result: List[finding.Finding] = collect {
+    for function in nodes {
+      continue unless function.kind == .Function and is_test(scopes, function)
+      var start = function.start
+      for wrapper in scopes {
+        if wrapper.kind == .Decorated and wrapper.end == function.end and wrapper.start < start {
+          start = wrapper.start
+        }
+      }
+
+      let begin_index = lower_bound(nodes, start)
+      let end_index = lower_bound(nodes, function.end + 1)
+      let local_nodes = [item for item in nodes[begin_index..end_index] if item.end <= function.end]
+      var imports = global_imports
+      for entry in import_nodes(local_nodes, capture(function, "BODY")) {
+        imports = imports.set(entry.key, entry.value)
+      }
+
+      for name in parameter_names(local_nodes, capture(function, "PARAMS")) { imports = imports.remove(name) }
+      let own_mark = decorators(nodes, function, lines, global_imports)
+      let parent = test_class(scopes, function)
+      let class_mark = if let parent_class = parent {
+        decorators(nodes, parent_class, lines, global_imports)
+      } else {
+        Mark(marked: false, reason: false)
+      }
+      let marked = own_mark.marked or class_mark.marked or module.marked
+      let reason = own_mark.reason or class_mark.reason or module.reason
+      for call in local_nodes {
+        continue unless call.kind == .Call
+        guard let name = dotted(local_nodes, capture(call, "TARGET")) else { continue }
+        let first = name.split(".")[0]
+        continue unless first in imports
+        let actual = resolve(name, imports)
+        continue unless network(actual)
+        break when marked and reason
+        let function_name = capture(function, "NAME").text
+        let message = if marked {
+          f"{function_name} is marked @{marker} but has no nearby reason comment"
+        } else {
+          f"{function_name} calls {actual} without @{marker}"
+        }
+        yield finding.Finding(
+          repository:,
+          rule: rule_id,
+          file: relative,
+          message:,
+          severity: "warning",
+          fixable: false,
+          kind: "violation",
+          line: call.line,
+          column: source.byte_slice(0, length: call.start).split("\n")[-1].byte_len() + 1,
+          code: null,
+        )
+        break
+      }
     }
   }
   result
@@ -406,22 +442,25 @@ pure is_test_path(relative: Str) -> Bool {
   let parts = relative.split("/")
   let name = parts[-1]
   return false when name == "conftest.py"
-  if parts.len() == 1 { return name.starts_with("test_") or name.ends_with("_test.py") }
-  for component in parts[0..parts.len() - 1] { if component in ["test", "tests"] { return true } }
+  return name.starts_with("test_") or name.ends_with("_test.py") when parts.len() == 1
+  for component in parts[0..parts.len() - 1] { return true when component in ["test", "tests"] }
   false
 }
-proc test_files(root: Path, directory: Path) [fs, error] -> Result[List[Path], Error] {
+proc test_files(root: Path, directory: Path) -> Result[List[Path], Error] {
   guard let children = fs.children(directory) else { return Ok([]) }
-  var result: List[Path] = []
-  for child in children {
-    let file = child.path
-    let name = file.name()
-    continue when file.is_symlink() ?? false
-    if file.is_dir() ?? false {
-      continue when name.starts_with(".") or name in skipped or name in ["Lib", "Lib64"] or rx"^python3\.[0-9]+$".matches(name)
-      result += test_files(root, file)?
-    } else if name.ends_with(".py") and (file.is_file() ?? false) and is_test_path(f"{file.relative_to(root)}") {
-      result += [file]
+  let result: List[Path] = collect {
+    for child in children {
+      let file = child.path
+      let name = file.name()
+      continue when file.is_symlink() ?? false
+      if file.is_dir() ?? false {
+        continue when name.starts_with(".") or name in skipped or name in ["Lib", "Lib64"] or rx"^python3\.[0-9]+$".matches(
+          name,
+        )
+        yield @test_files(root, file)?
+      } else if name.ends_with(".py") and (file.is_file() ?? false) and is_test_path(f"{file.relative_to(root)}") {
+        yield file
+      }
     }
   }
   Ok(result)

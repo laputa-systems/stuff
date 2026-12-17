@@ -4,7 +4,7 @@ use remote_policy as policy
 use topics
 
 pure reply(status: Int, data: Any = null, problem: Str? = null) -> github.Response { {status, value: data, error: problem, date: null, next: null} }
-pure repo(branch: Str = "main") -> Any { {id: 1, name: "demo", full_name: "acme/demo", owner: {login: "acme"}, private: false, default_branch: branch, archived: false, fork: false, html_url: "https://github.com/acme/demo"} }
+pure repo(branch = "main") -> Any { {id: 1, name: "demo", full_name: "acme/demo", owner: {login: "acme"}, private: false, default_branch: branch, archived: false, fork: false, html_url: "https://github.com/acme/demo"} }
 pure client() -> github.Client { {base: "https://invalid.example", token: "unused"} }
 
 test protection_fetches_status_checks_offline [net, time, error] {

@@ -27,7 +27,7 @@ export proc prepare(data: Object, name: Str, released: Str, consumers: List[Str]
   let policy_result = tools_lock.read_policy(tools_lock.policy_file())
   if let Err(problem) = policy_result { failure(name, problem.message); return Ok(nothing(true)) }
   var approved: Map[Str, Object] = {}
-  for entry in policy_result? { approved = approved.set(entry.key, entry.value.require(Object)?) }
+  for entry in policy_result? { approved = approved.set(entry.key, entry.value.require()?) }
   let tools = resolve.approved_tools(name, approved)
   let revision_result = resolve.handoff_revision(released, tools)
   if let Err(problem) = revision_result { failure(name, problem.message); return Ok(nothing(true)) }
@@ -82,7 +82,7 @@ export proc prepare(data: Object, name: Str, released: Str, consumers: List[Str]
     continue when pins.kinds.is_empty() and pins.crates.is_empty()
     let row = inventory.get(candidate)?
     let override = intent.object_at(row, "overrides")?
-    found += [rule.Repo(name: candidate, tags: intent.field(row, "tags").require(List[Str])?, private: intent.field(remote, "private").require(Bool) ?? false, ignored: intent.field(override, "ignore").require(List[Str]) ?? [])]
+    found += [rule.Repo(name: candidate, tags: intent.field(row, "tags").require()?, private: intent.field(remote, "private").require(Bool) ?? false, ignored: intent.field(override, "ignore").require(List[Str]) ?? [])]
     pin_data += [pins]
   }
   if found.is_empty() { print f"{name}: no catalogued repository pins it"; return Ok(nothing(failed)) }

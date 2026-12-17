@@ -14,7 +14,7 @@ pure field(row: Object, key: Str) -> Any { intent.field(row, key) }
 pure sort_key(name: Str) -> Str { casefold.fold(name) }
 pure empty(name: Str, problem: Str? = null) -> Protection { {name, protected: false, count: 0, contexts: [], error: problem} }
 pure unavailable(response: github.Response) -> Bool {
-  if response.status == 404 { return true }
+  return true when response.status == 404
   return false when response.status == 0 or (response.status >= 200 and response.status < 300)
   let message = casefold.fold(response.error ?? "")
   "branch not protected" in message or "protection has been disabled" in message or "upgrade to github pro" in message
@@ -24,7 +24,7 @@ pure route(name: Str) -> Result[Str, Error] {
   fail f"repository {ownedpolicy.repr(name)} is not owner/name" unless parts.len() == 2 and parts[0] != "" and parts[1] != ""
   Ok("repos/" + model.quote(parts[0], false) + "/" + model.quote(parts[1], false))
 }
-proc request(connection: github.Client, routes: List[Str], jobs: Int, fixtures: Map[Str, github.Response]?) [net, time, error] -> Result[List[github.Response], Error] {
+proc request(connection: github.Client, routes: List[Str], jobs: Int, fixtures: Map[Str, github.Response]?) -> Result[List[github.Response], Error] {
   if let replies = fixtures { return Ok([replies.get(item)? for item in routes]) }
   github.exchange_bounded(connection, [github.Call(path: item, query: null) for item in routes], jobs)
 }
@@ -53,14 +53,17 @@ pure required_checks(raw: Any) -> Result[List[Str], Error] {
   if "enforcement_level" in row and !(field(row, "enforcement_level") is Str) { fail "GitHub returned invalid status check protection" }
   guard field(row, "contexts") is List[Str] else { fail "GitHub returned invalid status check protection" }
   guard let checks = field(row, "checks").require(List[Any]) else { fail "GitHub returned invalid status check protection" }
-  var contexts: List[Str] = []
-  for entry in checks {
-    guard let item = entry.require(Object) else { fail "GitHub returned invalid status check protection" }
-    guard let context = field(item, "context").require(Str) else { fail "GitHub returned invalid status check protection" }
-    fail "GitHub returned invalid status check protection" when context == "" or "app_id" not in item
-    let app = field(item, "app_id")
-    fail "GitHub returned invalid status check protection" unless app == null or app is Int
-    if app == 15368 or app == -1 { contexts += [context] }
+  let contexts: List[Str] = collect {
+    for entry in checks {
+      guard let item = entry.require(Object) else { fail "GitHub returned invalid status check protection" }
+      guard let context = field(item, "context").require(Str) else {
+        fail "GitHub returned invalid status check protection"
+      }
+      fail "GitHub returned invalid status check protection" when context == "" or "app_id" not in item
+      let app = field(item, "app_id")
+      fail "GitHub returned invalid status check protection" unless app == null or app is Int
+      yield context when app == 15368 or app == -1
+    }
   }
   Ok(contexts)
 }
@@ -71,13 +74,13 @@ pure review_count(raw: Any) -> Result[Int, Error] {
   Ok(count)
 }
 ## Fetch protection in bounded batches; fixture replies keyed by route keep tests offline.
-export proc protection_many(connection: github.Client, names: List[Str], jobs: Int = 4, fixtures: Map[Str, github.Response]? = null) [net, time, error] -> Result[List[Protection], Error] {
+export proc protection_many(connection: github.Client, names: List[Str], jobs = 4, fixtures: Map[Str, github.Response]? = null) [net, time, error] -> Result[List[Protection], Error] {
   fail "jobs must be at least one" when jobs < 1
   let ordered = names |> sort-by(sort_key) |> collect()
   let concurrency = if jobs > 16 { 16 } else { jobs }
   var results: Map[Str, Protection] = {}
-  var repo_routes: List[Str] = []
-  var valid_names: List[Str] = []
+  var repo_routes = []
+  var valid_names = []
   for name in ordered {
     let candidate = route(name)
     if let Err(problem) = candidate { results = results.set(name, empty(name, problem.message)); continue }
@@ -112,7 +115,7 @@ export proc protection_many(connection: github.Client, names: List[Str], jobs: I
     let response = checks[index]
     if unavailable(response) {
       # A 404 on checks means no required contexts; other unavailable errors disable protection.
-      if response.status != 404 { results = results.set(name, empty(name)); continue }
+      guard response.status == 404 else { results = results.set(name, empty(name)); continue }
     } else if response.error != null { results = results.set(name, empty(name, response.error)); continue }
     let parsed = if response.status == 404 { Ok([]) } else { required_checks(response.value) }
     if let Err(problem) = parsed { results = results.set(name, empty(name, problem.message)); continue }
@@ -126,10 +129,11 @@ export proc protection_many(connection: github.Client, names: List[Str], jobs: I
 export pure topics_findings(repository: Str, result: topics.Row?) -> List[finding.Finding] {
   guard let item = result else { return [finding.finding(repository, "topics", null, "cannot read GitHub topics: missing result", "operational")] }
   if let problem = item.error { return [finding.finding(repository, "topics", null, f"cannot read GitHub topics: {problem}", "operational")] }
-  var details: List[Str] = []
-  if !item.additions.is_empty() { details += ["add " + item.additions.join(", ")] }
-  if !item.removals.is_empty() { details += ["remove " + item.removals.join(", ")] }
-  if details.is_empty() { return [] }
+  let details: List[Str] = collect {
+    yield "add " + item.additions.join(", ") unless item.additions.is_empty()
+    yield "remove " + item.removals.join(", ") unless item.removals.is_empty()
+  }
+  return [] when details.is_empty()
   [finding.finding(repository, "topics", null, details.join("; "))]
 }
 ## Turn protection and optional determinable workflow check names into a policy finding.

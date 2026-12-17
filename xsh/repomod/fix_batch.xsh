@@ -31,26 +31,44 @@ pure lines(values: List[Str]) -> Str { if values.is_empty() { "" } else { ["    
 
 ## Render one repository's results; an explicitly requested skipped repository fails.
 export pure render_outcome(outcome: fixrepo.Outcome, canonical: Str?, explicit_selection: Bool, color: Bool = false) -> Rendered {
-  var output: List[Str] = []
-  var errors: List[Str] = []
   var failed = false
-  for retired in outcome.retired_branches { output += [f"deleted stale fix branch {retired.branch}: {retired.reason}"] }
-  if let branch = outcome.branch { output += [f"branch {branch}"] }
-  for commit in outcome.commits { output += [f"committed {commit.rule} {short(commit.head)}"] }
-  for failure in outcome.failures { errors += [f"failed {failure.rule}: {failure.message}"]; failed = true }
-  if let reason = outcome.skipped { errors += [f"skipped: {reason}"]; failed = failed or explicit_selection }
-  if let recovery = outcome.recovery_ref {
-    let directory = fix_push.shell_quote(canonical ?? "")
-    let ref = fix_push.shell_quote(recovery)
-    errors += [f"recover with git -C {directory} merge --ff-only {ref}", f"after verifying recovery, remove the ref with git -C {directory} update-ref -d {ref}"]
-    failed = true
+  let output: List[Str] = collect {
+    for retired in outcome.retired_branches { yield f"deleted stale fix branch {retired.branch}: {retired.reason}" }
+    if let branch = outcome.branch { yield f"branch {branch}" }
+    for commit in outcome.commits { yield f"committed {commit.rule} {short(commit.head)}" }
   }
-  if let recovery = outcome.recovery_worktree {
-    let directory = fix_push.shell_quote(recovery)
-    errors += [f"preserved recovery worktree {directory}; inspect with git -C {directory} status and git -C {directory} log --oneline"]
-    failed = true
+  let errors: List[Str] = collect {
+    for failure in outcome.failures {
+      yield f"failed {failure.rule}: {failure.message}"
+      failed = true
+    }
+
+    if let reason = outcome.skipped {
+      yield f"skipped: {reason}"
+      failed = failed or explicit_selection
+    }
+
+    if let recovery = outcome.recovery_ref {
+      let directory = fix_push.shell_quote(canonical ?? "")
+      let ref = fix_push.shell_quote(recovery)
+      yield @[
+        f"recover with git -C {directory} merge --ff-only {ref}",
+        f"after verifying recovery, remove the ref with git -C {directory} update-ref -d {ref}",
+      ]
+      failed = true
+    }
+
+    if let recovery = outcome.recovery_worktree {
+      let directory = fix_push.shell_quote(recovery)
+      yield f"preserved recovery worktree {directory}; inspect with git -C {directory} status and git -C {directory} log --oneline"
+      failed = true
+    }
+
+    if let error = outcome.cleanup_error {
+      yield error
+      failed = true
+    }
   }
-  if let error = outcome.cleanup_error { errors += [error]; failed = true }
   let name = if color { "\u{1b}[36m" + outcome.repository + "\u{1b}[0m" } else { outcome.repository }
   let header = name + "\n"
   let stdout = if output.is_empty() { "" } else { header + lines(output) }
@@ -115,17 +133,20 @@ export proc run_batch(data: intent.Object, repositories: List[rule.Repo], select
   let completed = jobs |> par-map(jobs: limit) { |item| execute(data, item, selected, connection, released) } |> collect()
   outcomes += completed
   let color = unix.isatty(fd: 1) and (e"TERM" ?? "") != "dumb" and (e"NO_COLOR" ?? "\0unset") == "\0unset" and (e"CLICOLOR" ?? "") != "0"
-  var branches: List[publication.Branch] = []
   var failed = false
-  for outcome in outcomes |> sort-by(key) |> collect() {
-    var canonical: Str? = null
-    if outcome.recovery_ref != null { canonical = f"{checkout.location(data, outcome.repository)?}" }
-    let rendered = render_outcome(outcome, canonical, explicit_selection, color:)
-    if rendered.stdout != "" { io.write_stdout(rendered.stdout) }
-    if rendered.stderr != "" { io.write_stderr(rendered.stderr) }
-    failed = failed or rendered.failed
-    let matching = [item for item in jobs if item.repository.name == outcome.repository]
-    if !matching.is_empty() { if let candidate = publication.candidate(outcome, matching[0].branch) { branches += [candidate] } }
+  let branches: List[publication.Branch] = collect {
+    for outcome in (outcomes |> sort-by(key) |> collect()) {
+      var canonical = null
+      if outcome.recovery_ref != null { canonical = f"{checkout.location(data, outcome.repository)?}" }
+      let rendered = render_outcome(outcome, canonical, explicit_selection, color:)
+      if rendered.stdout != "" { io.write_stdout(rendered.stdout) }
+      if rendered.stderr != "" { io.write_stderr(rendered.stderr) }
+      failed = failed or rendered.failed
+      let matching = [item for item in jobs if item.repository.name == outcome.repository]
+      if ! matching.is_empty() {
+        if let candidate = publication.candidate(outcome, matching[0].branch) { yield candidate }
+      }
+    }
   }
   let published = publication.publish(data, names, branches, cap, connection, auto_merge)?
   for row in published {

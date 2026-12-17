@@ -134,7 +134,7 @@ pure repair_project(source: Str, policy: Policy) -> Str? {
 
 type Wheel = {matched: Bool, digests: List[Str?]}
 pure wheel(raw: Any, filename: Str) -> Wheel {
-  var result = Wheel(matched: false, digests: [])
+  var result = Wheel(false, [])
   if let row = object(raw) {
     if let url = text(field(row, "url")) {
       if fp"{url.split("?")[0]}".name() == filename {
@@ -205,7 +205,7 @@ pure buildlib_source(row: Object) -> Bool {
   field(row, "name") in ["laputa-buildlib", "buildlib-wheel"] or basename(text(field(row, "filename")) ?? "").starts_with("laputa_buildlib-") or ![url for url in urls(row) if basename(url).starts_with("laputa_buildlib-")].is_empty()
 }
 pure display(value: Any) -> Str {
-  if value == null { return "None" }
+  guard value != null else { return "None" }
   if let Ok(item) = value.require(Str) { return item }
   if let Ok(item) = value.require(Bool) { return if item { "True" } else { "False" } }
   if let Ok(item) = value.require(Int) { return f"{item}" }
@@ -214,26 +214,64 @@ pure display(value: Any) -> Str {
 }
 pure source_findings(doc: Object, repo: Str, policy: Policy, fixable: Bool) -> List[finding.Finding] {
   let inputs = field(doc, "inputs").require(List[Any]) ?? []
-  var result: List[finding.Finding] = []
-  for raw in inputs {
-    guard let row = object(raw) else { continue }
-    continue unless buildlib_source(row)
-    let filename = text(field(row, "filename"))
-    let all = [basename(url) for url in urls(row)]
-    if let name = filename {
-      let actual = basename(name)
-      if actual != policy.filename { result += [violation(repo, "sources.lock.json", f"sources.lock.json records wheel filename {actual}; policy approves {policy.filename}", fixable:)] }
+  let result: List[finding.Finding] = collect {
+    for raw in inputs {
+      guard let row = object(raw) else { continue }
+      continue unless buildlib_source(row)
+      let filename = text(field(row, "filename"))
+      let all = [basename(url) for url in urls(row)]
+      if let name = filename {
+        let actual = basename(name)
+        if actual != policy.filename {
+          yield violation(
+            repo,
+            "sources.lock.json",
+            f"sources.lock.json records wheel filename {actual}; policy approves {policy.filename}",
+            fixable:,
+          )
+        }
+      }
+
+      for name in all {
+        if name != policy.filename {
+          yield violation(
+            repo,
+            "sources.lock.json",
+            f"sources.lock.json records wheel URL basename {name}; policy approves {policy.filename}",
+            fixable:,
+          )
+        }
+      }
+
+      if filename == null and all.is_empty() {
+        yield violation(
+          repo,
+          "sources.lock.json",
+          "sources.lock.json buildlib entry does not record the approved wheel filename or URL",
+          fixable:,
+        )
+      }
+
+      if field(row, "version") != null and ! (text(field(row, "version")) == policy.version) {
+        let value = display(field(row, "version"))
+        yield violation(
+          repo,
+          "sources.lock.json",
+          f"sources.lock.json records wheel version {value}; policy approves {policy.version}",
+          fixable:,
+        )
+      }
+
+      let digest = text(field(row, "sha256")) ?? "missing"
+      if digest != policy.digest {
+        yield violation(
+          repo,
+          "sources.lock.json",
+          f"sources.lock.json records wheel sha256 {digest}; policy approves {policy.digest}",
+          fixable:,
+        )
+      }
     }
-    for name in all {
-      if name != policy.filename { result += [violation(repo, "sources.lock.json", f"sources.lock.json records wheel URL basename {name}; policy approves {policy.filename}", fixable:)] }
-    }
-    if filename == null and all.is_empty() { result += [violation(repo, "sources.lock.json", "sources.lock.json buildlib entry does not record the approved wheel filename or URL", fixable:)] }
-    if field(row, "version") != null and !(text(field(row, "version")) == policy.version) {
-      let value = display(field(row, "version"))
-      result += [violation(repo, "sources.lock.json", f"sources.lock.json records wheel version {value}; policy approves {policy.version}", fixable:)]
-    }
-    let digest = text(field(row, "sha256")) ?? "missing"
-    if digest != policy.digest { result += [violation(repo, "sources.lock.json", f"sources.lock.json records wheel sha256 {digest}; policy approves {policy.digest}", fixable:)] }
   }
   result
 }
@@ -250,17 +288,18 @@ pure ordered_json(value: Any, tokens: List[Str], start: Int, level: Int) -> Rend
   if token == "{" {
     let row = object(value) ?? {}
     var index = start + 1
-    var members: List[jsonout.Member] = []
     var seen: Set[Str] = set.from([])
-    while tokens[index] != "}" {
-      let name = (json.decode(tokens[index]) ?? "").require(Str) ?? ""
-      let nested = ordered_json(field(row, name), tokens, index + 2, level + 1)
-      if name in row { members += [{key: name, value: nested.render}]; seen = seen.add(name) }
-      index = nested.next
-      if tokens[index] == "," { index += 1 }
-    }
-    for name in keys(row) {
-      if name not in seen { members += [{key: name, value: jsonout.sorted_value(field(row, name), level + 1) ?? "null"}] }
+    let members: List[jsonout.Member] = collect {
+      while tokens[index] != "}" {
+        let name = (json.decode(tokens[index]) ?? "").require(Str) ?? ""
+        let nested = ordered_json(field(row, name), tokens, index + 2, level + 1)
+        if name in row { yield {key: name, value: nested.render}; seen = seen.add(name) }
+        index = nested.next
+        if tokens[index] == "," { index += 1 }
+      }
+      for name in keys(row) {
+        if name not in seen { yield {key: name, value: jsonout.sorted_value(field(row, name), level + 1) ?? "null"} }
+      }
     }
     return {render: jsonout.object(level, members), next: index + 1}
   }
@@ -268,14 +307,15 @@ pure ordered_json(value: Any, tokens: List[Str], start: Int, level: Int) -> Rend
     let rows = value.require(List[Any]) ?? []
     var index = start + 1
     var position = 0
-    var items = []
-    while tokens[index] != "]" {
-      let child = if position < rows.len() { rows[position] } else { null }
-      let nested = ordered_json(child, tokens, index, level + 1)
-      if position < rows.len() { items += [nested.render] }
-      index = nested.next
-      position += 1
-      if tokens[index] == "," { index += 1 }
+    let items = collect {
+      while tokens[index] != "]" {
+        let child = if position < rows.len() { rows[position] } else { null }
+        let nested = ordered_json(child, tokens, index, level + 1)
+        yield nested.render when position < rows.len()
+        index = nested.next
+        position += 1
+        if tokens[index] == "," { index += 1 }
+      }
     }
     return {render: jsonout.array(level, items), next: index + 1}
   }
@@ -299,11 +339,19 @@ pure repair_sources(source: Str, repo: Str, policy: Policy, approved_url: Str?) 
       if basename(url) != policy.filename { row = row.set("url", url_basename(url, policy.filename)); changed = true }
     }
     if let Ok(many) = field(row, "urls").require(List[Any]) {
-      var replacement: List[Any] = []
-      for raw_url in many {
-        if let url = text(raw_url) {
-          if basename(url) != policy.filename { replacement += [url_basename(url, policy.filename)]; changed = true } else { replacement += [url] }
-        } else { replacement += [raw_url] }
+      let replacement: List[Any] = collect {
+        for raw_url in many {
+          if let url = text(raw_url) {
+            if basename(url) != policy.filename {
+              yield url_basename(url, policy.filename)
+              changed = true
+            } else {
+              yield url
+            }
+          } else {
+            yield raw_url
+          }
+        }
       }
       row = row.set("urls", replacement)
     }
@@ -463,27 +511,40 @@ proc workflow_data(root: Path, repo: Str) -> Result[WorkflowData, Error] {
   return Ok({items: [], problems: []}) unless (root / ".github/tools.lock.json").is_file() ?? false
   let files = workflows.files(root, repo, rule, false)?
   var problems = files.problems
-  var items: List[Workflow] = []
-  for file in files.paths {
-    let source_result = (root / file).read_text()
-    guard let source = source_result else { |problem| problems += [operational(repo, file, f"cannot inspect workflow: {problem.message}")]; continue }
-    let discovered = action_uses.discover(source, true)
-    guard let uses = discovered else { |problem| problems += [operational(repo, file, f"cannot inspect workflow: {problem.message}")]; continue }
-    let selected = [item for item in uses if item.reference != null and item.reference.name.lower() in names]
-    if !selected.is_empty() { items += [{file, source, uses: selected}] }
+  let items: List[Workflow] = collect {
+    for file in files.paths {
+      let source_result = (root / file).read_text()
+      guard let source = source_result else { |problem|
+        problems += [operational(repo, file, f"cannot inspect workflow: {problem.message}")]
+        continue
+      }
+      let discovered = action_uses.discover(source, true)
+      guard let uses = discovered else { |problem|
+        problems += [operational(repo, file, f"cannot inspect workflow: {problem.message}")]
+        continue
+      }
+      let selected = [item for item in uses if item.reference != null and item.reference.name.lower() in names]
+      yield {file, source, uses: selected} unless selected.is_empty()
+    }
   }
   Ok({items, problems})
 }
 proc setup_findings(root: Path, repo: Str, policy_file: Path, items: List[Workflow]) -> List[finding.Finding] {
   let loaded = action_lock.read(root, policy_file.parent() / "actions.toml")
   guard let pins = loaded else { |problem| return [operational(repo, "fleet/policy/actions.toml", problem.message)] }
-  var result: List[finding.Finding] = []
-  for item in items {
-    for usage in item.uses {
-      guard let reference = usage.reference else { continue }
-      guard let issue = action_lock.issue(pins, reference, item.file) else { continue }
-      let row = violation(repo, item.file, issue.message, fixable: usage.rewritable and action_lock.action_name(reference) in pins.pins)
-      result += [{...row, line: usage.line, code: issue.kind}]
+  let result: List[finding.Finding] = collect {
+    for item in items {
+      for usage in item.uses {
+        guard let reference = usage.reference else { continue }
+        guard let issue = action_lock.issue(pins, reference, item.file) else { continue }
+        let row = violation(
+          repo,
+          item.file,
+          issue.message,
+          fixable: usage.rewritable and action_lock.action_name(reference) in pins.pins,
+        )
+        yield {...row, line: usage.line, code: issue.kind}
+      }
     }
   }
   result

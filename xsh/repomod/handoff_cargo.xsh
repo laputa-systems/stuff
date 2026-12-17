@@ -43,7 +43,7 @@ pure dep(key: Str, raw: Any, producer: model.Producer, registries: Map[Str, Str]
   guard let index = registries.get(alias) else { fail f"Cargo registry '{alias}' has no configured index" }
   Ok(Pin(source: model.CrateSource(name:, index:), requirement:, package: null, rev: null, inline: true))
 }
-proc dependencies(root: Path, producer: model.Producer) [fs, error] -> Result[List[Dependency], Error] {
+proc dependencies(root: Path, producer: model.Producer) -> Result[List[Dependency], Error] {
   var registries: Map[Str, Str] = {}
   let config = root / ".cargo/config.toml"
   if (config.is_file() ?? false) and !(config.is_symlink() ?? false) {
@@ -66,7 +66,7 @@ proc dependencies(root: Path, producer: model.Producer) [fs, error] -> Result[Li
       var value: Any = document
       for part in table_path { value = field(object(value), part) }
       let table = object(value)
-      if table.is_empty() { continue }
+      continue when table.is_empty()
       let keys = toml.declared_keys(source, path: table_path) ?? table.keys()
       for key in keys {
         if let pin = dep(key, field(table, key), producer, registries)? { result += [Dependency(manifest: relative, table: table_path, key:, pin:)] }
@@ -85,11 +85,11 @@ export proc pins(root: Path, producer: model.Producer) [fs, error] -> Result[mod
   Ok(model.Pins(crates:, kinds:))
 }
 pure released_version(handoff: model.Handoff, source: model.CrateSource) -> Result[Str, Error] {
-  for item in handoff.crate_versions { if item.source == source { return Ok(item.version) } }
+  for item in handoff.crate_versions { return Ok(item.version) when item.source == source }
   fail f"no release of {source.name} on {source.index ?? "sparse+https://index.crates.io/"} was resolved"
 }
-proc lock_directories(root: Path) [fs, error] -> Result[List[Path], Error] {
-  var dirs: List[Str] = []
+proc lock_directories(root: Path) -> Result[List[Path], Error] {
+  var dirs = []
   for manifest in cargo.manifests(root)? {
     let directory = manifest.parent()
     let lock = directory / "Cargo.lock"
@@ -100,7 +100,7 @@ proc lock_directories(root: Path) [fs, error] -> Result[List[Path], Error] {
   }
   Ok([root / value for value in dirs |> sort |> collect()])
 }
-proc locked(file: Path) [fs, error] -> Result[List[Locked], Error] {
+proc locked(file: Path) -> Result[List[Locked], Error] {
   let document = object(codec.decode("toml", file.read_text()?)?)
   let packages = field(document, "package").require(List[Any]) ?? []
   Ok(collect { for item in packages {
@@ -133,12 +133,13 @@ pure version_parts(value: Str) -> List[Str] {
   if raw.starts_with("v") { raw = raw[1..] }
   if raw.starts_with("V") { raw = raw[1..] }
   raw = raw.split("+")[0].split("-")[0]
-  var result: List[Str] = []
-  for part in raw.split(".") {
-    let groups = rx"^([0-9]+)".captures(part)
-    break when groups.is_empty()
-    let number = rx"^0+".replace(groups[1], with: "")
-    result += [if number == "" { "0" } else { number }]
+  let result: List[Str] = collect {
+    for part in raw.split(".") {
+      let groups = rx"^([0-9]+)".captures(part)
+      break when groups.is_empty()
+      let number = rx"^0+".replace(groups[1], with: "")
+      yield if number == "" { "0" } else { number }
+    }
   }
   if result.is_empty() { ["0"] } else { result }
 }
@@ -147,8 +148,8 @@ pure outdated(left: Str, right: Str) -> Bool {
   let b = version_parts(right)
   let common = if a.len() < b.len() { a.len() } else { b.len() }
   for index in range(common) {
-    if a[index].count_chars() != b[index].count_chars() { return a[index].count_chars() < b[index].count_chars() }
-    if a[index] != b[index] { return a[index] < b[index] }
+    guard a[index].count_chars() == b[index].count_chars() else { return a[index].count_chars() < b[index].count_chars() }
+    return a[index] < b[index] when a[index] != b[index]
   }
   a.len() < b.len()
 }
@@ -165,7 +166,7 @@ pure stale(entries: List[Locked], handoff: model.Handoff, deps: List[Dependency]
       continue when source in seen
       seen += [source]
       let version = released_version(handoff, source)?
-      let matches_source = if source.index == null { entry.source == "registry+https://github.com/rust-lang/crates.io-index" } else { index_key(entry.source) == index_key(source.index ?? "") }
+      let matches_source = if source.index == null { entry.source == "registry+https://github.com/rust-lang/crates.io-index" } else { index_key(entry.source) == index_key(source.index) }
       let accepted = [d for d in deps if d.pin.source == source and cargo.req_satisfies(d.pin.requirement, entry.version)]
       if common.normalize_rust(entry.name) == common.normalize_rust(source.name) and matches_source and outdated(entry.version, version) and !accepted.is_empty() { result += [Stale(entry:, target: version)] }
     }
@@ -175,24 +176,39 @@ pure stale(entries: List[Locked], handoff: model.Handoff, deps: List[Dependency]
 ## Report stale Cargo manifest pins and resolved lockfile entries.
 export proc findings(root: Path, repository: Str, handoff: model.Handoff) [fs, error] -> Result[List[finding.Finding], Error] {
   let deps = dependencies(root, handoff.producer)?
-  var result: List[finding.Finding] = []
-  for dependency in deps {
-    let pin = dependency.pin
-    var message: Str? = null
-    if let rev = pin.rev {
-      if rev != handoff.revision { message = f"{dependency.manifest} pins {pin.package ?? ""} at {short(rev)}; {handoff.producer.repository} released {short(handoff.revision)}" }
-    } else if let source = pin.source {
-      let version = released_version(handoff, source)?
-      if !cargo.req_satisfies(pin.requirement, version) { message = f"{dependency.manifest} requires {source.name} {pin.requirement ?? ""}; {handoff.producer.repository} released {version}" }
+  let result: List[finding.Finding] = collect {
+    for dependency in deps {
+      let pin = dependency.pin
+      var message = null
+      if let rev = pin.rev {
+        if rev != handoff.revision {
+          message = f"{dependency.manifest} pins {pin.package ?? ""} at {short(rev)}; {handoff.producer.repository} released {short(handoff.revision)}"
+        }
+      } else if let source = pin.source {
+        let version = released_version(handoff, source)?
+        if ! cargo.req_satisfies(pin.requirement, version) {
+          message = f"{dependency.manifest} requires {source.name} {pin.requirement ?? ""}; {handoff.producer.repository} released {version}"
+        }
+      }
+
+      if let value = message {
+        yield finding.finding(repository, "release-handoff", dependency.manifest, value, fixable: true)
+      }
     }
-    if let value = message { result += [finding.finding(repository, "release-handoff", dependency.manifest, value, fixable: true)] }
-  }
-  for directory in lock_directories(root)? {
-    let file = directory / "Cargo.lock"
-    let relative = f"{file.relative_to(root)}"
-    for item in stale(locked(file)?, handoff, deps)? {
-      let shown = if rx"^[0-9a-f]{40}$".matches(item.target) { item.target[..12] } else { item.target }
-      result += [finding.finding(repository, "release-handoff", relative, f"{relative} locks {item.entry.name} {item.entry.version}; {handoff.producer.repository} released {shown}", fixable: true)]
+
+    for directory in lock_directories(root)? {
+      let file = directory / "Cargo.lock"
+      let relative = f"{file.relative_to(root)}"
+      for item in stale(locked(file)?, handoff, deps)? {
+        let shown = if rx"^[0-9a-f]{40}$".matches(item.target) { item.target[..12] } else { item.target }
+        yield finding.finding(
+          repository,
+          "release-handoff",
+          relative,
+          f"{relative} locks {item.entry.name} {item.entry.version}; {handoff.producer.repository} released {shown}",
+          fixable: true,
+        )
+      }
     }
   }
   Ok(result)
@@ -211,7 +227,7 @@ pure conflict_package(diagnostic: Str) -> Str? {
   let matched = rx"failed to select a version for `([^`]+)`".captures(diagnostic)
   if matched.is_empty() { null } else { matched[1] }
 }
-proc refresh_lock(directory: Path, handoff: model.Handoff, deps: List[Dependency]) [fs, process, env, error] -> Result[Unit, Error] {
+proc refresh_lock(directory: Path, handoff: model.Handoff, deps: List[Dependency]) {
   var attempted: List[Locked] = []
   var unlocked: Set[Str] = set.empty()
   loop {
@@ -228,7 +244,7 @@ proc refresh_lock(directory: Path, handoff: model.Handoff, deps: List[Dependency
       fail problem.message when blocker in unlocked
       unlocked = unlocked.add(blocker)
       attempted = [candidate for candidate in attempted if candidate != entry]
-      sandbox.run_task(sandbox.UpgradeTask(directory:, argv: ["cargo", "update", "--package", blocker], tool: "cargo"), directory)?
+      sandbox.run_task(sandbox.UpgradeTask(directory:, argv: ["cargo", "update", "--package", blocker], tool: "cargo"), directory)
     }
   }
   Ok(())
@@ -239,9 +255,9 @@ export proc plan(root: Path, handoff: model.Handoff) [fs, process, env, error] -
   var edits: Map[Str, List[sandbox.EditTarget]] = {}
   for dependency in deps {
     let pin = dependency.pin
-    var after: Str? = null
+    var after = null
     var old = ""
-    var suffix: List[Str] = []
+    var suffix = []
     if let rev = pin.rev {
       if rev != handoff.revision { old = rev; after = handoff.revision; suffix = ["rev"] }
     } else if let source = pin.source {
@@ -255,22 +271,23 @@ export proc plan(root: Path, handoff: model.Handoff) [fs, process, env, error] -
       edits = edits.set(dependency.manifest, [@edits.get(dependency.manifest) ?? [], target])
     }
   }
-  var locks: List[Str] = []
-  for directory in lock_directories(root)? {
-    if !stale(locked(directory / "Cargo.lock")?, handoff, deps)?.is_empty() { locks += [f"{(directory / "Cargo.lock").relative_to(root)}"] }
-  }
+  var locks = [
+    f"{(directory / "Cargo.lock").relative_to(root)}"
+    for directory in lock_directories(root)?
+    if !stale(locked(directory / "Cargo.lock")?, handoff, deps)?.is_empty()
+  ]
   return Ok({}) when edits.is_empty() and locks.is_empty()
   if !locks.is_empty() and process.which("cargo") is Err(_) { fail "cargo is required to refresh Cargo.lock and was not found" }
   let temp = fs.tempdir()?
   defer { temp.close() }
   let work = temp.host_path()? / "handoff" / "sandbox" / root.name()
-  sandbox.stage(root, work)?
+  sandbox.stage(root, work)
   for {key, value} in edits {
     let file = work / key
     let before = file.read_text()?
     file.write(sandbox.edit_manifest(before, value, key)?)
   }
-  for relative in locks { refresh_lock((work / relative).parent(), handoff, deps)? }
+  for relative in locks { refresh_lock((work / relative).parent(), handoff, deps) }
   var result: Map[Str, Str] = {}
   for relative in [@edits.keys(), @locks] {
     let updated = (work / relative).read_text()?

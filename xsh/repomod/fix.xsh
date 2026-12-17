@@ -42,7 +42,7 @@ export proc repair(data: intent.Object, repositories: List[rule.Repo], selected:
   let targets = collect {
     for name in names {
       let remote = intent.object_at(before, name)?
-      if !(intent.field(remote, "archived") is true) { yield name }
+      yield name unless intent.field(remote, "archived") is true
     }
   }
   let synced = sync.run_checkouts(data, targets, workers, connection)?

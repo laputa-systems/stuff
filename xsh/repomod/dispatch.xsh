@@ -191,7 +191,7 @@ export type Propagation = {consumers: List[Str], workers: Int, mirror: Bool, aut
 ## A producer without a release workflow still needs current passing checks.
 export pure handoff_blocker(target: Release, ci: Str?) -> Str? {
   if target.remote_error != null or (target.sha ?? "") == "" { return "hand-off skipped: default branch HEAD unavailable" }
-  if target.state in ["passed", "exists"] { return null }
+  return null when target.state in ["passed", "exists"]
   if target.state == "skipped" and target.workflow == null {
     if let problem = ci { return f"hand-off blocked: {problem}" }
     return null

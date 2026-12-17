@@ -25,7 +25,7 @@ test approved_tools_and_revision [error] {
 }
 
 test unused_remote_inputs_are_not_read [fs, process, net, time, io, error] { |ctx|
-  let pins: List[model.Pins] = [model.Pins(crates: [], kinds: set.empty())]
+  let pins: List[model.Pins] = [{crates: [], kinds: set.empty()}]
   let result = resolve.resolve(producer(), "abc", pins, ctx.temp_root, client(), offline())?
   assert result.assets == null and result.crate_versions.is_empty() and result.archive_sha256 == null
 }
@@ -33,15 +33,15 @@ test unused_remote_inputs_are_not_read [fs, process, net, time, io, error] { |ct
 test registry_and_release_fixtures [fs, process, net, time, io, error] { |ctx|
   let a = model.CrateSource(name: "serde", index: null)
   let b = model.CrateSource(name: "other", index: "sparse+https://index.example")
-  let pins: List[model.Pins] = [model.Pins(crates: [a,b,a], kinds: set.from(["release-asset"]))]
+  let pins: List[model.Pins] = [{crates: [a,b,a], kinds: set.from(["release-asset"])}]
   let release: intent.Object = {tag_name: "release-abc", assets: [{name: "archive.tar.xz", size: 42, digest: "sha256:abcdef"}]}
   let answer = github.Reply(status: 200, value: release, problem: null)
   let replies: List[publications.Reply] = [publications.Reply(url: "https://index.crates.io/se/rd/serde", status: 200, body: "{\"name\":\"serde\",\"vers\":\"1.0.0\",\"yanked\":false}\n{\"name\":\"serde\",\"vers\":\"1.1.0\",\"yanked\":false}\n", retry_after: null), publications.Reply(url: "https://index.example/ot/he/other", status: 200, body: "{\"name\":\"other\",\"vers\":\"2.0.0\",\"yanked\":false}\n", retry_after: null)]
   let fake = resolve.Fixtures(release: answer, registry: replies, archive: null)
   let result = resolve.resolve(producer(), "abc", pins, ctx.temp_root, client(), fake)?
   assert result.crate_versions.len() == 2
-  assert model.CrateVersion(source: a, version: "1.1.0") in result.crate_versions
-  assert model.CrateVersion(source: b, version: "2.0.0") in result.crate_versions
+  assert [row.version for row in result.crate_versions if row.source == a] == ["1.1.0"]
+  assert [row.version for row in result.crate_versions if row.source == b] == ["2.0.0"]
   guard let assets = result.assets else { fail "expected assets" }
   assert assets.get("archive.tar.xz")?.sha256 == "abcdef" and assets.get("archive.tar.xz")?.size == 42
   let unpublished = resolve.Fixtures(release: github.Reply(status: 404, value: null, problem: "missing"), registry: replies, archive: null)
@@ -55,16 +55,16 @@ test registry_and_release_fixtures [fs, process, net, time, io, error] { |ctx|
 
 test released_commit_workspace_versions_and_archive [fs, process, net, time, io, error] { |ctx|
   let root = ctx.temp_root / "project"
-  (root / "core").mkdir()?
-  (root / "xtask").mkdir()?
-  (root / "Cargo.toml").write_atomic("[workspace]\nmembers = ['core', 'xtask']\n[workspace.package]\nversion = '0.4.0'\n")?
-  (root / "core/Cargo.toml").write_atomic("[package]\nname = 'gluon_core'\nversion.workspace = true\n")?
-  (root / "xtask/Cargo.toml").write_atomic("[package]\nname = 'xtask'\nversion = '0.0.0'\npublish = false\n")?
+  (root / "core").mkdir()
+  (root / "xtask").mkdir()
+  (root / "Cargo.toml").write_atomic("[workspace]\nmembers = ['core', 'xtask']\n[workspace.package]\nversion = '0.4.0'\n")
+  (root / "core/Cargo.toml").write_atomic("[package]\nname = 'gluon_core'\nversion.workspace = true\n")
+  (root / "xtask/Cargo.toml").write_atomic("[package]\nname = 'xtask'\nversion = '0.0.0'\npublish = false\n")
   assert (run.capture --bytes git -C $root init -q).status.ok
   assert (run.capture --bytes git -C $root add .).status.ok
   assert (run.capture --bytes git -C $root -c user.name=test -c "user.email=test@example.invalid" commit -qm first).status.ok
   let revision = (run.capture --text git -C $root rev-parse HEAD).stdout.trim()
-  (root / "Cargo.toml").write_atomic("[workspace]\nmembers = ['core', 'xtask']\n[workspace.package]\nversion = '0.5.0-dev'\n")?
+  (root / "Cargo.toml").write_atomic("[workspace]\nmembers = ['core', 'xtask']\n[workspace.package]\nversion = '0.5.0-dev'\n")
   assert (run.capture --bytes git -C $root -c user.name=test -c "user.email=test@example.invalid" commit -qam next).status.ok
   let selected = resolve.producer_of(root, "acme/gluon", ["rust", "crates-io"], {})?
   let expected_packages: Map[Str, Str] = {"gluon-core": "gluon_core"}
@@ -76,7 +76,7 @@ test released_commit_workspace_versions_and_archive [fs, process, net, time, io,
   let relative = cd (root) { resolve.package_versions_at(p".", revision)? }?
   assert relative == expected_versions
   assert resolve.package_versions_at(root, "ffffffffffffffffffffffffffffffffffffffff") is Err(_)
-  let pins = [model.Pins(crates: [], kinds: set.from(["source-archive"]))]
+  let pins: List[model.Pins] = [{crates: [], kinds: set.from(["source-archive"])}]
   let bytes = bytes.from_text("offline archive")
   let fake = resolve.Fixtures(release: null, registry: [], archive: bytes)
   let result = resolve.resolve(selected, revision, pins, root, client(), fake)?
@@ -85,12 +85,12 @@ test released_commit_workspace_versions_and_archive [fs, process, net, time, io,
 
 test producer_excludes_publish_false_and_empty [fs, error] { |ctx|
   let root = ctx.temp_root / "producer"
-  (root / "private").mkdir()?
-  (root / "empty").mkdir()?
-  (root / "public").mkdir()?
-  (root / "private/Cargo.toml").write_atomic("[package]\nname = 'private'\nversion = '1'\npublish = false\n")?
-  (root / "empty/Cargo.toml").write_atomic("[package]\nname = 'empty'\nversion = '1'\npublish = []\n")?
-  (root / "public/Cargo.toml").write_atomic("[package]\nname = 'public'\nversion = '1'\npublish = ['crates-io']\n")?
+  (root / "private").mkdir()
+  (root / "empty").mkdir()
+  (root / "public").mkdir()
+  (root / "private/Cargo.toml").write_atomic("[package]\nname = 'private'\nversion = '1'\npublish = false\n")
+  (root / "empty/Cargo.toml").write_atomic("[package]\nname = 'empty'\nversion = '1'\npublish = []\n")
+  (root / "public/Cargo.toml").write_atomic("[package]\nname = 'public'\nversion = '1'\npublish = ['crates-io']\n")
   let found = resolve.producer_of(root, "acme/producer", ["crates-io"], {})?
   let wanted: Map[Str, Str] = {public: "public"}
   assert found.packages == wanted

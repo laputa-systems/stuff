@@ -56,17 +56,18 @@ export proc package_versions_at(root: Path, revision: Str) [fs, process, error] 
   let target = revision + "^{commit}"
   let verify = run.capture --bytes git -C $root rev-parse --verify --quiet $target
   fail f"the {root.name()} checkout does not have commit {revision}; sync it first" unless verify.status.ok
-  var documents: List[Object] = []
-  for manifest in cargo.manifests(root)? {
-    let relative = manifest.strip_prefix(root)?
-    let ref = f"{revision}:{relative}"
-    let shown = run.capture --bytes git -C $root show $ref
-    continue unless shown.status.ok
-    let text = shown.stdout.utf8()?
-    let doc: Object = toml.decode(text)?.require()?
-    documents += [doc]
+  let documents: List[Object] = collect {
+    for manifest in cargo.manifests(root)? {
+      let relative = manifest.strip_prefix(root)?
+      let ref = f"{revision}:{relative}"
+      let shown = run.capture --bytes git -C $root show $ref
+      continue unless shown.status.ok
+      let text = shown.stdout as Str
+      let doc: Object = toml.decode(text)?.require()?
+      yield doc
+    }
   }
-  var shared: Str? = null
+  var shared = null
   for document in documents {
     let workspace = intent.field(document, "workspace").require(Object) ?? {}
     let package = intent.field(workspace, "package").require(Object) ?? {}
@@ -77,7 +78,7 @@ export proc package_versions_at(root: Path, revision: Str) [fs, process, error] 
     guard let package = intent.field(document, "package").require(Object) else { continue }
     guard let name = intent.field(package, "name").require(Str) else { continue }
     let value = intent.field(package, "version")
-    var version: Str? = null
+    var version = null
     if let Ok(text) = value.require(Str) { version = text } else if let Ok(inherited) = value.require(Object) {
       if intent.field(inherited, "workspace") is true { version = shared }
     }
@@ -108,7 +109,7 @@ pure assets_from_reply(repository: Str, tag: Str, reply: github.Reply) -> Result
   }
   Ok(assets)
 }
-proc published_assets(repository: Str, revision: Str, connection: github.Client, fixtures: Fixtures?) [net, error] -> Result[Map[Str, model.ReleaseAsset]?, Error] {
+proc published_assets(repository: Str, revision: Str, connection: github.Client, fixtures: Fixtures?) -> Result[Map[Str, model.ReleaseAsset]?, Error] {
   let tag = "release-" + revision
   let reply = if let fake = fixtures {
     guard let reply = fake.release else { fail "missing release fixture" }
@@ -117,12 +118,12 @@ proc published_assets(repository: Str, revision: Str, connection: github.Client,
     let url = connection.base + f"/repos/{repository}/releases/tags/{tag}"
     let headers = [{name: "Accept", value: "application/vnd.github+json"}] + github.authorization(connection)?
     let response = net.request({method: "GET", url, headers, timeout: 30s, redirects: 10, max_body_bytes: 9223372036854775807})?
-    let value: Any = if response.status == 200 { json.decode(response.body.utf8()?)? } else { null }
+    let value: Any = if response.status == 200 { json.decode(response.body as Str)? } else { null }
     github.Reply(status: response.status, value:, problem: if response.status == 200 { null } else { f"GitHub HTTP {response.status}" })
   }
   assets_from_reply(repository, tag, reply)
 }
-proc archive_sha256(repository: Str, revision: Str, fixtures: Fixtures?) [fs, net, error] -> Result[Str, Error] {
+proc archive_sha256(repository: Str, revision: Str, fixtures: Fixtures?) -> Result[Str, Error] {
   if let fake = fixtures {
     guard let content = fake.archive else { fail "missing source archive fixture" }
     return Ok(content.sha256().hex())
@@ -144,19 +145,26 @@ export proc resolve(producer: model.Producer, revision: Str, found: List[model.P
   }
   var assets: Map[Str, model.ReleaseAsset]? = null
   if "release-asset" in kinds { assets = published_assets(producer.repository, revision, connection, fixtures)? }
-  var versions: List[model.CrateVersion] = []
-  var pacer = publications.Pacer(next_ns: 0)
+  var pacer = publications.Pacer(0)
   let sorted = crates |> sort-by(crate_order) |> collect()
-  for item in sorted {
-    let index = item.index ?? crates_index
-    let replies = if let fake = fixtures { fake.registry } else { null }
-    let outcome = registry.latest("crates", item.name, registry.RegistrySources(cargo: index, npm: null, python: null), pacer, replies)?
-    pacer = outcome.pacer
-    guard let version = outcome.version else { fail f"{item.name} has no release on {index}" }
-    versions += [model.CrateVersion(source: item, version:)]
+  let versions: List[model.CrateVersion] = collect {
+    for item in sorted {
+      let index = item.index ?? crates_index
+      let replies = if let fake = fixtures { fake.registry } else { null }
+      let outcome = registry.latest(
+        "crates",
+        item.name,
+        registry.RegistrySources(cargo: index, npm: null, python: null),
+        pacer,
+        replies,
+      )?
+      pacer = outcome.pacer
+      guard let version = outcome.version else { fail f"{item.name} has no release on {index}" }
+      yield model.CrateVersion(source: item, version:)
+    }
   }
   var package_versions: Map[Str, Str] = {}
-  var archive: Str? = null
+  var archive = null
   if "source-archive" in kinds {
     package_versions = package_versions_at(producer_root, revision)?
     archive = archive_sha256(producer.repository, revision, fixtures)?

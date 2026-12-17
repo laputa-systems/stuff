@@ -347,7 +347,7 @@ pure publish_jobs(lines: List[Str]) -> List[binary_notes.Job] {
 }
 pure rstrip(value: Str) -> Str { rx"(?u)\s+$".replace(value, with: "") }
 pure dedent(lines: List[Str]) -> Str {
-  var prefix: Str? = null
+  var prefix = null
   for line in lines {
     continue when line.trim() == ""
     let indent = rx"^[ \t]*".find(line)[0].text
@@ -364,10 +364,10 @@ pure smoke_valid(lines: List[Str], image_mode: Bool) -> Bool {
   let source = lines.join("\n")
   let download_hit = rx"(?um)^ *-\s+uses:\s*actions/download-artifact@".find(source)
   let smoke_hit = rx"(?um)^ *-\s+name:\s*Verify Linux ELF artifacts are fully static\s*$".find(source)
-  if download_hit.is_empty() or smoke_hit.is_empty() { return false }
+  return false when download_hit.is_empty() or smoke_hit.is_empty()
   let publisher_a = prerelease.find(source)
   let publisher_b = action.find(source)
-  if publisher_a.is_empty() and publisher_b.is_empty() { return false }
+  return false when publisher_a.is_empty() and publisher_b.is_empty()
   let publication = if publisher_a.is_empty() { publisher_b[0].start } else if publisher_b.is_empty() { publisher_a[0].start } else if publisher_a[0].start < publisher_b[0].start { publisher_a[0].start } else { publisher_b[0].start }
   let location = smoke_hit[0].start
   return false unless download_hit[0].start < location and location < publication
@@ -403,22 +403,31 @@ export pure insert(source: Str, image_mode: Bool) -> Str? {
   let clean = binary_notes.uncommented(lines)
   let jobs = publish_jobs(clean)
   return null when jobs.is_empty()
-  var edits: List[Edit] = []
-  for job in jobs {
-    let part = clean[job.start..job.end]
-    continue when smoke_valid(part, image_mode)
-    var download_line = -1
-    var indentation = 0
-    for index in range(job.start, job.end) {
-      let found = download.captures(clean[index])
-      if ! found.is_empty() { download_line = index; indentation = found[1].count_chars(); break }
+  let edits: List[Edit] = collect {
+    for job in jobs {
+      let part = clean[job.start..job.end]
+      continue when smoke_valid(part, image_mode)
+      var download_line = -1
+      var indentation = 0
+      for index in range(job.start, job.end) {
+        let found = download.captures(clean[index])
+        if ! found.is_empty() {
+          download_line = index
+          indentation = found[1].count_chars()
+          break
+        }
+      }
+
+      return null when download_line < 0
+      let after = step_end(lines, download_line, job.end, indentation)
+      for index in range(job.start, job.end) {
+        if smoke.matches(clean[index]) {
+          yield {start: index, end: step_end(lines, index, job.end, indentation), block: []}
+        }
+      }
+
+      yield {start: after, end: after, block: render_step(indentation, image_mode)}
     }
-    return null when download_line < 0
-    let after = step_end(lines, download_line, job.end, indentation)
-    for index in range(job.start, job.end) {
-      if smoke.matches(clean[index]) { edits += [{start: index, end: step_end(lines, index, job.end, indentation), block: []}] }
-    }
-    edits += [{start: after, end: after, block: render_step(indentation, image_mode)}]
   }
   apply_edits(lines, edits)
 }
@@ -430,7 +439,7 @@ proc uses_image(root: Path) [fs, env, error] -> Result[Bool, Error] {
   guard let raw = lock_file.read_text() else { return Ok(false) }
   guard let decoded = codec.decode("toml", raw) else { return Ok(false) }
   guard let lock = decoded.require(intent.Object) else { return Ok(false) }
-  if musl.validate_lock(lock) is Err(_) { return Ok(false) }
+  return Ok(false) when musl.validate_lock(lock) is Err(_)
   guard let image = intent.field(lock, "image").require(intent.Object) else { return Ok(false) }
   let reference = intent.field(image, "reference").require(Str) ?? ""
   let digest = intent.field(image, "digest").require(Str) ?? ""
@@ -453,7 +462,7 @@ proc uses_image(root: Path) [fs, env, error] -> Result[Bool, Error] {
   }
   Ok(false)
 }
-proc read_sources(root: Path, repository: Str) [fs, error] -> Result[Read, Error] {
+proc read_sources(root: Path, repository: Str) -> Result[Read, Error] {
   let listing = workflows.files(root, repository, id, false)?
   var files: List[Source] = []
   var problems = listing.problems
@@ -483,7 +492,7 @@ export proc check(root: Path, repository: Str, tags: List[Str], private: Bool) [
   Ok(findings)
 }
 ## Plan workflow repairs without modifying the checkout.
-export proc plan(root: Path, tags: List[Str], private: Bool) [fs, env, error] -> Result[Map[Str, Str], Error] {
+export proc plan(root: Path) [fs, env, error] -> Result[Map[Str, Str], Error] {
   let mode = uses_image(root)?
   let sources = read_sources(root, "")?
   var edits: Map[Str, Str] = {}

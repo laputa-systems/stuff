@@ -34,7 +34,7 @@ test prepares_selected_git_consumers [fs, net, process, env, time, io, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let root = temp.host_path()?
-  setup(root)?
+  setup(root)
   env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}", REPOMOD_ROOT: f"{root}"}) {
     let result = handoff.prepare(catalog(root), "acme/producer", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", ["consumer", "empty"], 2, client(), fixtures())?
     assert !result.failed
@@ -51,7 +51,7 @@ test preserves_partial_failures_and_skips_archived [fs, net, process, env, time,
   let temp = fs.tempdir()?
   defer { temp.close() }
   let root = temp.host_path()?
-  setup(root)?
+  setup(root)
   env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}", REPOMOD_ROOT: f"{root}"}) {
     let result = handoff.prepare(catalog(root), "acme/producer", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", ["consumer", "archived", "remoteerror", "missing", "syncfail"], 2, client(), fixtures(true))?
     assert result.failed and result.repositories.len() == 1 and result.resolved != null
@@ -64,7 +64,7 @@ test approved_revision_and_failed_resolution [fs, net, process, env, time, io, e
   let temp = fs.tempdir()?
   defer { temp.close() }
   let root = temp.host_path()?
-  setup(root)?
+  setup(root)
   let tool_policy = "version = 1\n[tools.producer]\nrepository = 'acme/producer'\ntag = 'release-cccccccccccccccccccccccccccccccccccccccc'\nproduct = 'producer'\nversion = '1.0'\n[tools.producer.assets.linux]\nname = 'producer.tar'\nsize = 1\nsha256 = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\n"
   (root / "policy/tools-lock.toml").write_atomic(tool_policy)
   env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}", REPOMOD_ROOT: f"{root}"}) {

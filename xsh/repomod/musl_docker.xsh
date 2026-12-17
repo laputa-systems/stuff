@@ -18,7 +18,7 @@ type PackageSite = {stage: Stage?, token: alpine.ShellToken, line: alpine.Logica
 type Resolved = {stage: Stage, token: alpine.ShellToken, line: alpine.LogicalLine}
 type Default = {value: Str, span: List[Int]?}
 
-pure violation(repository: Str, file: Str?, message: Str, line: Int? = null, fixable: Bool = false, severity: Str = "error") -> finding.Finding {
+pure violation(repository: Str, file: Str?, message: Str, line: Int? = null, fixable = false, severity = "error") -> finding.Finding {
   finding.Finding(repository:, rule: "linux-musl-toolchain", file:, message:, severity:, fixable:, kind: "violation", line:, column: null, code: null)
 }
 ## Split an image into repository, optional tag and optional digest.
@@ -49,23 +49,47 @@ export pure stock_finding(repository: Str, fleet_base: policy.Image, file: Str, 
 export pure apply_stock_exemptions(repository: Str, findings: List[finding.Finding], exemptions: List[policy.StockAlpineExemption]) -> List[finding.Finding] {
   let own = [item for item in exemptions if casefold.fold(item.repository) == casefold.fold(repository)]
   var counts = [0 for _ in own]
-  var kept: List[finding.Finding] = []
-  for row in findings {
-    var matched: Int? = null
-    if row.code == "stock-alpine" and row.file != null {
-      for index in range(own.len()) { if row.file in own[index].paths { matched = index; break } }
+  let kept: List[finding.Finding] = collect {
+    for row in findings {
+      var matched = null
+      if row.code == "stock-alpine" and row.file != null {
+        for index in range(own.len()) {
+          if row.file in own[index].paths {
+            matched = index
+            break
+          }
+        }
+      }
+
+      if let index = matched {
+        counts[index] += 1
+      } else if row.code == "stock-alpine" {
+        yield {...row, code: null}
+      } else {
+        yield row
+      }
     }
-    if let index = matched { counts[index] += 1 } else if row.code == "stock-alpine" { kept += [{...row, code: null}] } else { kept += [row] }
-  }
-  for index in range(own.len()) {
-    let scope = own[index].paths.join(", ")
-    let reason = own[index].reason
-    let count = counts[index]
-    if count > 0 {
-      let noun = if count == 1 { "finding" } else { "findings" }
-      kept += [violation(repository, "fleet/policy/musl-toolchain.toml", f"{count} stock Alpine {noun} exempted under {scope}: {reason}", severity: "info")]
-    } else {
-      kept += [violation(repository, "fleet/policy/musl-toolchain.toml", f"stale stock Alpine exemption under {scope}: it exempts no finding; remove it ({reason})", severity: "warning")]
+
+    for index in range(own.len()) {
+      let scope = own[index].paths.join(", ")
+      let reason = own[index].reason
+      let count = counts[index]
+      if count > 0 {
+        let noun = if count == 1 { "finding" } else { "findings" }
+        yield violation(
+          repository,
+          "fleet/policy/musl-toolchain.toml",
+          f"{count} stock Alpine {noun} exempted under {scope}: {reason}",
+          severity: "info",
+        )
+      } else {
+        yield violation(
+          repository,
+          "fleet/policy/musl-toolchain.toml",
+          f"stale stock Alpine exemption under {scope}: it exempts no finding; remove it ({reason})",
+          severity: "warning",
+        )
+      }
     }
   }
   kept
@@ -77,15 +101,15 @@ export pure package_finding(repository: Str, lock: policy.Lock, file: Str, line:
   let name = parts[0]
   let version = if parts.len() > 1 { parts[1..].join("=") } else { null }
   if channel == null {
-    if version == null { return Ok(PackageFinding(finding: violation(repository, file, f"package {name} must be pinned as name=version", line:), expected: null)) }
+    guard version != null else { return Ok(PackageFinding(finding: violation(repository, file, f"package {name} must be pinned as name=version", line:), expected: null)) }
     return Ok(PackageFinding(finding: null, expected: null))
   }
   let selected = policy.channel(lock, channel)?
   let x86: Str? = if let Ok(value) = (selected.packages.get("x86_64") ?? {}).get(name) { value } else { null }
   let arm: Str? = if let Ok(value) = (selected.packages.get("aarch64") ?? {}).get(name) { value } else { null }
   if x86 == null and arm == null {
-    if !require_table {
-      if version == null { return Ok(PackageFinding(finding: violation(repository, file, f"package {name} must be pinned as name=version", line:), expected: null)) }
+    guard require_table else {
+      guard version != null else { return Ok(PackageFinding(finding: violation(repository, file, f"package {name} must be pinned as name=version", line:), expected: null)) }
       return Ok(PackageFinding(finding: null, expected: null))
     }
     return Ok(PackageFinding(finding: violation(repository, file, f"package {name} is not in musl-toolchain.toml; add its approved version", line:), expected: null))
@@ -105,8 +129,8 @@ pure arch(platform: Str?) -> Str? {
   let parts = value.split("/")
   for index in range(parts.len()) {
     let part = parts[parts.len() - 1 - index]
-    if part in ["amd64", "x86_64"] { return "amd64" }
-    if part in ["arm64", "aarch64"] { return "arm64" }
+    return "amd64" when part in ["amd64", "x86_64"]
+    return "arm64" when part in ["arm64", "aarch64"]
   }
   null
 }
@@ -137,7 +161,7 @@ pure stage_check(repository: Str, lock: policy.Lock, file: Str, line: alpine.Log
   var location = span
   var rows: List[finding.Finding] = []
   var edits: List[Edit] = []
-  let no = Stage(channel: null, exempt: false)
+  let no = Stage(null, false)
   if "$" in image {
     rows += [violation(repository, file, "base image uses an unresolved build argument", line: line.line)]
     return Ok(StageResult(stage: no, findings: rows, edits:))
@@ -154,11 +178,11 @@ pure stage_check(repository: Str, lock: policy.Lock, file: Str, line: alpine.Log
         rows += [violation(repository, file, f"canonical builder image must use the approved digest {canonical.digest}", line: line.line, fixable: location != null)]
         if let place = location { edits += [Edit(start: place[0], end: place[1], replacement: canonical.reference + "@" + canonical.digest)] }
       }
-      return Ok(StageResult(stage: Stage(channel: null, exempt: true), findings: rows, edits:))
+      return Ok(StageResult(stage: Stage(null, true), findings: rows, edits:))
     }
   }
   if let owned = owned_image {
-    if parsed.repository == owned.reference and parsed.digest == owned.digest { return Ok(StageResult(stage: Stage(channel: null, exempt: true), findings: rows, edits:)) }
+    if parsed.repository == owned.reference and parsed.digest == owned.digest { return Ok(StageResult(stage: Stage(null, true), findings: rows, edits:)) }
   }
   if let fleet = lock.alpine_image {
     if casefold.fold(parsed.repository) == casefold.fold(fleet.reference) {
@@ -166,17 +190,17 @@ pure stage_check(repository: Str, lock: policy.Lock, file: Str, line: alpine.Log
         rows += [violation(repository, file, f"fleet Alpine base must use the approved digest {fleet.digest}", line: line.line, fixable: location != null)]
         if let place = location { edits += [Edit(start: place[0], end: place[1], replacement: fleet.reference + "@" + fleet.digest)] }
       }
-      return Ok(StageResult(stage: Stage(channel: "stable", exempt: false), findings: rows, edits:))
+      return Ok(StageResult(stage: Stage("stable", false), findings: rows, edits:))
     }
   }
   let name = repository_name(parsed.repository)
   if name != "alpine" {
-    if name in ["debian", "ubuntu"] and (parsed.digest == null or !rx"^sha256:[0-9a-f]{64}$".matches(parsed.digest ?? "")) {
+    if name in ["debian", "ubuntu"] and (parsed.digest == null or !rx"^sha256:[0-9a-f]{64}$".matches(parsed.digest)) {
       rows += [violation(repository, file, "Debian or Ubuntu host image must be digest-pinned", line: line.line)]
     } else if name != "scratch" {
       rows += [violation(repository, file, f"base image {parsed.repository} is not an approved Alpine base or the published canonical image", line: line.line)]
     }
-    return Ok(StageResult(stage: Stage(channel: null, exempt: name == "scratch"), findings: rows, edits:))
+    return Ok(StageResult(stage: Stage(null, name == "scratch"), findings: rows, edits:))
   }
   let stable = policy.channel(lock, "stable")?
   if parsed.tag == "edge" {
@@ -189,7 +213,7 @@ pure stage_check(repository: Str, lock: policy.Lock, file: Str, line: alpine.Log
     if rx"(?u)^\d+\.\d+(?:\.\d+)?$".matches(tag) and tag.split(".")[..2] == stable.branch.split(".") { channel = "stable" }
   }
   if let digest = parsed.digest {
-    if !rx"^sha256:[0-9a-f]{64}$".matches(digest) {
+    guard rx"^sha256:[0-9a-f]{64}$".matches(digest) else {
       rows += [violation(repository, file, f"base digest is not a sha256 digest: {digest}", line: line.line)]
       return Ok(StageResult(stage: Stage(channel:, exempt: false), findings: rows, edits:))
     }
@@ -218,8 +242,9 @@ export pure analyze(repository: Str, lock: policy.Lock, relative: Str, source: S
   let prefix_pattern = rx"(?i)^\s*FROM\s+(?:--\S+\s+)*"
   let run_pattern = rx"(?i)^\s*RUN\b"
   let arg_pattern = rx"(?i)^\s*ARG\s+([A-Za-z_][A-Za-z0-9_]*)=(.*)\s*$"
-  var global: List[alpine.LogicalLine] = []
-  for line in lines { break when from_pattern.matches(line.text); global += [line] }
+  let global: List[alpine.LogicalLine] = collect {
+    for line in lines { break when from_pattern.matches(line.text); yield line }
+  }
   let image_arguments = alpine.arg_values(global)
   var defaults: Map[Str, Default] = {}
   for line in global {
@@ -232,7 +257,7 @@ export pure analyze(repository: Str, lock: policy.Lock, relative: Str, source: S
     let suffix = line.text.byte_slice(eq + 1, line.text.byte_len())
     let offset = suffix.find(raw) ?? 0
     let begin = line.text.byte_slice(0, eq + 1 + offset).count_chars()
-    defaults = defaults.set(parts[1], Default(value: raw, span: source_span(line, begin, begin + raw.count_chars())))
+    defaults = defaults.set(parts[1], Default(raw, source_span(line, begin, begin + raw.count_chars())))
   }
   var findings: List[finding.Finding] = []
   var edits: List[Edit] = []
@@ -350,13 +375,13 @@ export pure dockerfile_in_scope(source: Str, referenced: Bool) -> Bool {
   let arguments = alpine.arg_values(lines)
   let run_pattern = rx"(?i)^\s*RUN\b"
   for line in lines {
-    if let base = alpine.from_instruction(line.text, arguments) { if is_alpine_edge(base.image) { return true } }
+    if let base = alpine.from_instruction(line.text, arguments) { return true when is_alpine_edge(base.image) }
     let run_match = run_pattern.find(line.text)
     if !run_match.is_empty() {
       let offset = line.text.byte_slice(0, run_match[0].end).count_chars()
       let content = line.text[offset..]
-      if writes_edge_repository_file(content, arguments) { return true }
-      for command in alpine.apk_commands(content) { for url in command.repositories { if "/alpine/edge/" in alpine.expand(url, arguments) { return true } } }
+      return true when writes_edge_repository_file(content, arguments)
+      for command in alpine.apk_commands(content) { for url in command.repositories { return true when "/alpine/edge/" in alpine.expand(url, arguments) } }
     }
   }
   false

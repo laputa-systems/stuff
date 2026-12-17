@@ -134,12 +134,13 @@ proc release_recipe(root: Path) -> Str? {
     continue when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
     guard let text = file.read_text() else { return null }
     let lines = text.split("\n")
-    var recipe = []
-    for index, line in lines {
-      continue unless rx"^(?:release|dist)(?:[-A-Za-z0-9_]*)?\s*:".matches(line)
-      for following in lines[index + 1..] {
-        break when following != "" and ! rx"(?u)^\s".matches(following)
-        recipe += [following]
+    let recipe = collect {
+      for index, line in lines {
+        continue unless rx"^(?:release|dist)(?:[-A-Za-z0-9_]*)?\s*:".matches(line)
+        for following in lines[index + 1..] {
+          break when following != "" and ! rx"(?u)^\s".matches(following)
+          yield following
+        }
       }
     }
     return if recipe.is_empty() { null } else { recipe.join("\n") }
@@ -271,14 +272,26 @@ proc find_dockerfiles(root: Path, refs: Set[Str]) -> List[Str] {
 
 proc host_build_findings(root: Path, repository: Str, adapter: policy.Adapter?, rows: List[Workflow]) -> Result[List[finding.Finding]] {
   let zzz_pinned = adapter != null and adapter.kind == "zzz" and adapter.zig_archive_sha256 != null
-  var result = []
-  for row in rows {
-    let text = clean(row.source)
-    continue unless release_contract.release_kind(root, text)? == "binary" and musl_triple.matches(text)
-    continue unless rx"(?m)^\s*runs-on:\s*ubuntu-".matches(text)
-    continue unless [marker for marker in ["container:", "docker build", "docker run", "docker/build-push-action", "docker/setup-buildx-action", "DOCKER_PLATFORM"] if marker in text].is_empty()
-    continue when zzz_pinned
-    result += [failure(repository, row.path, "binary prerelease must build Linux musl targets in a container or through Docker")]
+  let result = collect {
+    for row in rows {
+      let text = clean(row.source)
+      continue unless release_contract.release_kind(root, text)? == "binary" and musl_triple.matches(text)
+      continue unless rx"(?m)^\s*runs-on:\s*ubuntu-".matches(text)
+      continue unless [marker for marker in [
+        "container:",
+        "docker build",
+        "docker run",
+        "docker/build-push-action",
+        "docker/setup-buildx-action",
+        "DOCKER_PLATFORM",
+      ] if marker in text].is_empty()
+      continue when zzz_pinned
+      yield failure(
+        repository,
+        row.path,
+        "binary prerelease must build Linux musl targets in a container or through Docker",
+      )
+    }
   }
   Ok(result)
 }
@@ -324,14 +337,21 @@ export proc check_with(root: Path, repository: Str, tags: List[Str], private: Bo
   }
   let candidates = find_dockerfiles(root, references)
   let require_table = adapter == null or adapter.kind != "git-build"
-  var selected = []
   var inputs: Map[Str, Str] = {}
   var read_errors: Map[Str, Str] = {}
-  for relative in candidates {
-    let source = (root / relative).read_text()
-    if let Ok(content) = source {
-      if docker.dockerfile_in_scope(content, relative in references) { selected += [relative]; inputs = inputs.set(relative, content) }
-    } else if let Err(problem) = source { selected += [relative]; read_errors = read_errors.set(relative, problem.message) }
+  let selected = collect {
+    for relative in candidates {
+      let source = (root / relative).read_text()
+      if let Ok(content) = source {
+        if docker.dockerfile_in_scope(content, relative in references) {
+          yield relative
+          inputs = inputs.set(relative, content)
+        }
+      } else if let Err(problem) = source {
+        yield relative
+        read_errors = read_errors.set(relative, problem.message)
+      }
+    }
   }
   let shared = if inputs.is_empty() { DockerPolicies([], null) } else { docker_policies()? }
   for relative in selected {
@@ -347,11 +367,12 @@ export proc check_with(root: Path, repository: Str, tags: List[Str], private: Bo
   if adapter != null { findings += adapters.workflow_findings(root, repository, lock, adapter, workflow_map(workflows.rows))? }
   findings += host_build_findings(root, repository, adapter, workflows.rows)?
   var seen: Set[Str] = set.from([])
-  var unique: List[finding.Finding] = []
-  for item in findings {
-    let file = item.file ?? ""
-    let key = f"{file}\0{item.message}\0{item.kind}"
-    if key not in seen { seen = seen.add(key); unique += [item] }
+  let unique: List[finding.Finding] = collect {
+    for item in findings {
+      let file = item.file ?? ""
+      let key = f"{file}\0{item.message}\0{item.kind}"
+      if key not in seen { seen = seen.add(key); yield item }
+    }
   }
   Ok(docker.apply_stock_exemptions(repository, unique, lock.stock_alpine_exemptions))
 }

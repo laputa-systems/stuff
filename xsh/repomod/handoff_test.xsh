@@ -6,7 +6,7 @@ use tools_lock
 pure release() -> model.Handoff {
   let tool: Map[Str, Any] = {repository: "acme/project", tag: "release-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", product: "tool", version: "0.5.1", assets: {}}
   let producer = model.Producer(repository: "acme/project", packages: {demo: "demo"}, publishes_to_crates_io: true, tools: {tool: tool})
-  let crate = model.CrateVersion(source: model.CrateSource(name: "demo", index: null), version: "0.5.1")
+  let crate = model.CrateVersion(model.CrateSource(name: "demo", index: null), "0.5.1")
   model.Handoff(producer:, revision: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", assets: null, crate_versions: [crate], package_versions: {demo: "0.5.1"}, archive_sha256: "newdigest")
 }
 test all_pin_kinds_and_combined_plan [fs, process, env, error] {

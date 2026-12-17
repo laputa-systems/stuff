@@ -19,7 +19,11 @@ test base_packages_and_edit_spans [error] {
   assert result.findings[0].line == 1 and result.findings[1].line == 2 and result.findings[2].line == 2
   assert [row.fixable for row in result.findings] == [true, true, true]
   let fixed = docker.apply_edits(source, result.edits)
-  assert fixed == "FROM alpine:3.20.3@sha256:" + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" + "\nRUN apk add --no-cache curl=8.1-r0 musl=1.2.5-r0\n"
+  assert fixed == """
+    FROM alpine:3.20.3@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    RUN apk add --no-cache curl=8.1-r0 musl=1.2.5-r0
+
+    """
   assert (check(fixed)?).findings.is_empty()
 }
 
@@ -28,7 +32,11 @@ test unsafe_package_suppresses_package_edits [error] {
   let result = check(source)?
   assert result.findings.len() == 3
   assert !result.findings[1].fixable and !result.findings[2].fixable
-  assert docker.apply_edits(source, result.edits) == "FROM alpine:3.20.3@sha256:" + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" + "\nRUN apk add curl missing\n"
+  assert docker.apply_edits(source, result.edits) == """
+    FROM alpine:3.20.3@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    RUN apk add curl missing
+
+    """
 }
 
 test canonical_argument_named_stages_and_unresolved [error] {
@@ -37,7 +45,7 @@ test canonical_argument_named_stages_and_unresolved [error] {
   assert result.findings.len() == 1 and result.findings[0].fixable
   let fixed = docker.apply_edits(source, result.edits)
   assert fixed.starts_with("ARG BASE=acme/musl@sha256:" + "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd")
-  assert (check("FROM " + r"${UNKNOWN}" + "\n")?).findings[0].message == "base image uses an unresolved build argument"
+  assert (check(r"FROM ${UNKNOWN}")?).findings[0].message == "base image uses an unresolved build argument"
   let composed = check("ARG REG=acme\nARG BASE=$REG/musl:old\nFROM $BASE\n")?
   assert composed.findings.len() == 1 and !composed.findings[0].fixable
 }

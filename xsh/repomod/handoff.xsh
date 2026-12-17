@@ -18,9 +18,9 @@ export const allowed_paths = ["Cargo.toml", "**/Cargo.toml", "Cargo.lock", "**/C
 pure value(row: Object, key: Str) -> Any { intent.field(row, key) }
 pure same(a: Any, b: Any) -> Bool { (jsonout.sorted_value(a, 0) ?? "") == (jsonout.sorted_value(b, 0) ?? "?") }
 pure repr(item: Any) -> Str {
-  if item == null { return "None" }
-  if item is Str { return ownedpolicy.repr(item.require(Str) ?? "") }
-  if item is Bool { return if item is true { "True" } else { "False" } }
+  guard item != null else { return "None" }
+  return ownedpolicy.repr(item.require(Str) ?? "") when item is Str
+  return if item is true { "True" } else { "False" } when item is Bool
   if let Ok(items) = item.require(List[Any]) { return "[" + [repr(element) for element in items].join(", ") + "]" }
   if let Ok(object) = item.require(Object) {
     let keys = object.keys() |> sort() |> collect()
@@ -28,15 +28,16 @@ pure repr(item: Any) -> Str {
   }
   codec.encode("json", item) ?? "None"
 }
-proc tool_locks(root: Path) [fs, error] -> Result[List[ToolLock], Error] {
-  var locks: List[ToolLock] = []
-  for relative in tools_lock.lock_paths {
-    let file = root / relative
-    continue when (file.is_symlink() ?? false) or !(file.exists() ?? false)
-    let decoded = codec.decode("json", file.read_text()?)?
-    guard let row = decoded.require(Object) else { continue }
-    guard let tools = value(row, "tools").require(Object) else { continue }
-    locks += [ToolLock(relative:, tools:)]
+proc tool_locks(root: Path) -> Result[List[ToolLock], Error] {
+  let locks: List[ToolLock] = collect {
+    for relative in tools_lock.lock_paths {
+      let file = root / relative
+      continue when (file.is_symlink() ?? false) or !(file.exists() ?? false)
+      let decoded = codec.decode("json", file.read_text()?)?
+      guard let row = decoded.require(Object) else { continue }
+      guard let tools = value(row, "tools").require(Object) else { continue }
+      yield ToolLock(relative:, tools:)
+    }
   }
   Ok(locks)
 }
@@ -80,7 +81,7 @@ export proc plan(root: Path, handoff: model.Handoff) [fs, process, env, error] -
 ## Commit subject for a resolved producer release.
 export pure commit_message(handoff: model.Handoff) -> Str {
   let names = handoff.producer.repository.split("/")
-  let name = names[names.len() - 1]
+  let name = names[-1]
   let rev = if handoff.revision.byte_len() <= 12 { handoff.revision } else { handoff.revision[..12] }
   f"build(deps): adopt {name} {rev}"
 }

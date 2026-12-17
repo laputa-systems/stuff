@@ -35,10 +35,10 @@ export proc check(
   ignored: List[Str],
 ) [fs, net, process, env, time, error, io] -> Result[List[finding.Finding], Error] {
   var rows = []
-  let target = rule.Repo(name: repository, tags:, private:, ignored:)
+  let repo = rule.Repo(name: repository, tags:, private:, ignored:)
   for entry in rule.registry() {
     if entry.id in rules and entry.id not in ignored and rule.applies(entry, tags) {
-      guard let batch = rule.check(entry.id, directory, target) else { |problem|
+      guard let batch = rule.check(entry.id, directory, repo) else { |problem|
         rows += [finding.finding(repository, entry.id, null, f"rule could not complete: {problem.message}", "operational")]
         continue
       }
@@ -63,7 +63,7 @@ export pure target(name: Str, item: intent.Object, private: Bool) -> Result[rule
   let overrides = intent.object_at(item, "overrides")?
   let ignored = intent.field(overrides, "ignore").require(List[Str]) ?? []
   validate_ignored(name, ignored)
-  Ok(rule.Repo(name:, tags: intent.field(item, "tags").require(List[Str])?, private:, ignored:))
+  Ok(rule.Repo(name:, tags: intent.field(item, "tags").require()?, private:, ignored:))
 }
 
 pure paint(text: Str, code: Str, color: Bool) -> Str {
@@ -84,7 +84,7 @@ export pure render(rows: List[finding.Finding], ignored: List[Str], color: Bool)
   collect {
     for row in rows {
       if row.repository != previous {
-        if previous != "" { yield "" }
+        yield "" when previous != ""
         yield paint(row.repository, "36", color)
         previous = row.repository
       }
@@ -96,7 +96,7 @@ export pure render(rows: List[finding.Finding], ignored: List[Str], color: Bool)
     }
     for code in legend.keys() |> sort() |> collect() { yield f"{code}: {legend[code]}" }
     for line in ignored { yield line }
-    if rows.is_empty() { yield "no policy findings" }
+    yield "no policy findings" when rows.is_empty()
   }
 }
 
@@ -151,34 +151,45 @@ export proc run_lint(
   let remotes = github.metadata(selected, client)?
   var rows = []
   var ignored = []
-  var jobs: List[Job] = []
-  for name in selected {
-    let remote = intent.object_at(remotes, name)?
-    let private = intent.field(remote, "private").require(Bool)
-    if let Err(_) = private {
-      let error_text = intent.field(remote, "error").require(Str) ?? "GitHub did not report it"
-      fail f"cannot read the visibility of {name}: {error_text}" when error_text != "repository not found or not accessible"
-    }
-    continue when (private ?? false) and !filters.include_private and filters.repos.is_empty()
-    let item = inventory.get(name)?
-    let repo = target(name, item, private ?? false)?
-    let policy = intent.object_at(item, "overrides")?
-    if let Ok(reason) = intent.field(policy, "ignore_reason").require(Str) {
-      ignored = [@ignored, f"ignored {name}: {intent.sorted(repo.ignored).join(", ")} - {reason}"]
-    }
-    if let requested = override {
-      jobs += [Job(repo:, root: checkout.validated(requested, name)?)]
-    } else {
-      guard let root = checkout.location(data, name) else { |problem|
-        rows += [finding.finding(name, "repo-integrity", null, f"cannot resolve canonical checkout: {problem.message}", "operational")]
-        continue
+  let jobs: List[Job] = collect {
+    for name in selected {
+      let remote = intent.object_at(remotes, name)?
+      let private = intent.field(remote, "private").require(Bool)
+      if let Err(_) = private {
+        let error_text = intent.field(remote, "error").require(Str) ?? "GitHub did not report it"
+        fail f"cannot read the visibility of {name}: {error_text}" when error_text != "repository not found or not accessible"
       }
-      jobs += [Job(repo:, root:)]
+
+      continue when (private ?? false) and ! filters.include_private and filters.repos.is_empty()
+      let item = inventory.get(name)?
+      let repo = target(name, item, private ?? false)?
+      let policy = intent.object_at(item, "overrides")?
+      if let Ok(reason) = intent.field(policy, "ignore_reason").require(Str) {
+        ignored = [@ignored, f"ignored {name}: {intent.sorted(repo.ignored).join(", ")} - {reason}"]
+      }
+
+      if let requested = override {
+        yield Job(repo:, root: checkout.validated(requested, name)?)
+      } else {
+        guard let root = checkout.location(data, name) else { |problem|
+          rows += [
+            finding.finding(
+              name,
+              "repo-integrity",
+              null,
+              f"cannot resolve canonical checkout: {problem.message}",
+              "operational",
+            ),
+          ]
+          continue
+        }
+        yield Job(repo:, root:)
+      }
     }
   }
 
-  let local = jobs |> par-map(jobs: workers) { |job|
-    check(job.repo.name, job.root, job.repo.tags, rules, job.repo.private, job.repo.ignored)
+  let local = jobs |> par-map(jobs: workers) {
+    check(.repo.name, .root, .repo.tags, rules, .repo.private, .repo.ignored)
   } |> collect()
   for batch in local { rows += batch? }
   rows += remote_rows(jobs, rules, client, workers)?

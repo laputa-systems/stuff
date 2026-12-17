@@ -4,7 +4,7 @@ use handoff_model as model
 
 pure producer() -> model.Producer { model.Producer(repository: "acme/project", packages: {demo: "demo", support: "support"}, publishes_to_crates_io: true, tools: {}) }
 pure release() -> model.Handoff {
-  model.Handoff(producer: producer(), revision: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", assets: null, crate_versions: [model.CrateVersion(source: model.CrateSource(name: "demo", index: null), version: "0.5.1"), model.CrateVersion(source: model.CrateSource(name: "support", index: "sparse+https://example.invalid/index/"), version: "0.5.1")], package_versions: {}, archive_sha256: null)
+  model.Handoff(producer: producer(), revision: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", assets: null, crate_versions: [model.CrateVersion(model.CrateSource(name: "demo", index: null), "0.5.1"), model.CrateVersion(model.CrateSource(name: "support", index: "sparse+https://example.invalid/index/"), "0.5.1")], package_versions: {}, archive_sha256: null)
 }
 proc write(root: Path, name: Str, content: Str) {
   let file = root / name
@@ -90,7 +90,7 @@ test lock_sources_and_refusals [fs, process, env, error] {
     let plan = handoff.plan(root, release())
     assert plan is Err(_)
     if let Err(problem) = plan { assert "cargo update left demo 0.4.0" in problem.message }
-  }?
+  }
   assert (root / "Cargo.lock").read_text()? == lock
 }
 

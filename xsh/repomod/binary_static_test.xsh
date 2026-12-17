@@ -26,7 +26,7 @@ jobs:
       - run: gh release create "$RELEASE_TAG" dist/demo.zip --prerelease --target "$GITHUB_SHA"
 """
 
-proc fixture(root: Path, text: Str) [fs, error] -> Result[Path, Error] {
+proc fixture(root: Path, text: Str) -> Result[Path, Error] {
   (root / "src").mkdir()
   (root / "src" / "main.rs").write("fn main() {}\n")
   (root / "Cargo.toml").write("[package]\nname = 'demo'\nversion = '1.0.0'\n")
@@ -53,7 +53,7 @@ test check_plan_and_idempotence [fs, env, error] { |ctx|
   assert findings.len() == 1
   assert findings[0].rule == "binary-release-static"
   assert findings[0].fixable
-  let edits = binary_static.plan(root, ["tool", "fork"], false)?
+  let edits = binary_static.plan(root)?
   let changed = edits.get(".github/workflows/release.yml")?
   assert (changed.find("actions/download-artifact") ?? -1) < (changed.find("Verify Linux ELF artifacts are fully static") ?? -1)
   assert (changed.find("Verify Linux ELF artifacts are fully static") ?? -1) < (changed.find("gh release create") ?? -1)
@@ -61,7 +61,7 @@ test check_plan_and_idempotence [fs, env, error] { |ctx|
   assert ! ("--trace \"$RUNNER_TEMP/linker-trace\"" in changed)
   file.write(changed)
   assert binary_static.check(root, "acme/demo", ["tool"], false)?.is_empty()
-  assert binary_static.plan(root, ["tool"], false)?.is_empty()
+  assert binary_static.plan(root)?.is_empty()
   assert binary_static.check(root, "acme/demo", ["tool", "macos"], false)?.is_empty()
   assert binary_static.check(root, "acme/demo", ["tool"], true)?.is_empty()
 }
@@ -69,13 +69,13 @@ test check_plan_and_idempotence [fs, env, error] { |ctx|
 test relocate_wrong_step [fs, env, error] { |ctx|
   let root = ctx.temp_root
   let file = fixture(root, source)?
-  let corrected = binary_static.plan(root, ["tool"], false)?.get(".github/workflows/release.yml")?
+  let corrected = binary_static.plan(root)?.get(".github/workflows/release.yml")?
   let step = binary_static.render_step(6, false).join("\n")
   let misplaced = corrected.replace(step, with: "") + step + "\n"
   file.write(misplaced)
   let findings = binary_static.check(root, "acme/demo", ["tool"], false)?
   assert findings.len() == 1 and findings[0].fixable
-  let again = binary_static.plan(root, ["tool"], false)?.get(".github/workflows/release.yml")?
+  let again = binary_static.plan(root)?.get(".github/workflows/release.yml")?
   assert (again.find("actions/download-artifact") ?? -1) < (again.find("Verify Linux ELF artifacts are fully static") ?? -1)
   assert (again.find("Verify Linux ELF artifacts are fully static") ?? -1) < (again.find("gh release create") ?? -1)
   assert again.split("Verify Linux ELF artifacts are fully static").len() == 2
@@ -88,7 +88,7 @@ test image_mode_and_nonfixable_jobs [fs, env, error] { |ctx|
 FROM ${BASE}@sha256:c0219cb1f54adf5f28879ca646b21363ef2a0aefcd0b5d08654712ef061454c6
 """)
   let catalog = ctx.core_dir.parent() / "fleet" / "catalog.toml"
-  let edits = env ({REPOMOD_CATALOG: f"{catalog}"}) { binary_static.plan(root, ["tool"], false)? }?
+  let edits = env ({REPOMOD_CATALOG: f"{catalog}"}) { binary_static.plan(root)? }?
   let changed = edits.get(".github/workflows/release.yml")?
   assert "--trace \"$RUNNER_TEMP/linker-trace\"" in changed
   file.write(changed)
@@ -97,7 +97,7 @@ FROM ${BASE}@sha256:c0219cb1f54adf5f28879ca646b21363ef2a0aefcd0b5d08654712ef0614
   file.write(missing)
   let findings = binary_static.check(root, "acme/demo", ["tool"], false)?
   assert findings.len() == 1 and ! findings[0].fixable
-  assert binary_static.plan(root, ["tool"], false)?.is_empty()
+  assert binary_static.plan(root)?.is_empty()
 }
 
 test workflow_symlink_is_an_operational_finding [fs, env, error] { |ctx|
@@ -121,14 +121,14 @@ test every_publishing_job_must_be_repairable [fs, env, error] { |ctx|
   let file = fixture(root, source + second)?
   let findings = binary_static.check(root, "acme/demo", ["tool"], false)?
   assert findings.len() == 1 and ! findings[0].fixable
-  assert binary_static.plan(root, ["tool"], false)?.is_empty()
+  assert binary_static.plan(root)?.is_empty()
   let repairable = second.replace("    steps:\n", with: "    steps:\n      - uses: actions/download-artifact@v7\n")
   file.write(source + repairable)
-  let updated = binary_static.plan(root, ["tool"], false)?.get(".github/workflows/release.yml")?
+  let updated = binary_static.plan(root)?.get(".github/workflows/release.yml")?
   assert updated.split("Verify Linux ELF artifacts are fully static").len() == 3
   file.write(updated)
   assert binary_static.check(root, "acme/demo", ["tool"], false)?.is_empty()
-  assert binary_static.plan(root, ["tool"], false)?.is_empty()
+  assert binary_static.plan(root)?.is_empty()
 }
 
 test image_mode_requires_matching_digest [fs, env, error] { |ctx|
@@ -137,10 +137,10 @@ test image_mode_requires_matching_digest [fs, env, error] { |ctx|
   let catalog = ctx.core_dir.parent() / "fleet" / "catalog.toml"
   let dockerfile = root / "Dockerfile"
   dockerfile.write("FROM ghcr.io/joshuarli/musl-toolchain:latest@sha256:c0219cb1f54adf5f28879ca646b21363ef2a0aefcd0b5d08654712ef061454c6\n")
-  let yes = env ({REPOMOD_CATALOG: f"{catalog}"}) { binary_static.plan(root, ["tool"], false)? }?
+  let yes = env ({REPOMOD_CATALOG: f"{catalog}"}) { binary_static.plan(root)? }?
   assert "python3 - --trace" in yes.get(".github/workflows/release.yml")?
   dockerfile.write("FROM ghcr.io/joshuarli/musl-toolchain@sha256:wrong\n")
-  let no = env ({REPOMOD_CATALOG: f"{catalog}"}) { binary_static.plan(root, ["tool"], false)? }?
+  let no = env ({REPOMOD_CATALOG: f"{catalog}"}) { binary_static.plan(root)? }?
   assert ! ("python3 - --trace" in no.get(".github/workflows/release.yml")?)
 }
 
@@ -148,7 +148,7 @@ test image_mode_requires_matching_digest [fs, env, error] { |ctx|
 test proposed_workflow_passes_the_workflow_validator [fs, env, process, error] { |ctx|
   let runnable = source.replace("  build:\n", with: "  build:\n    runs-on: ubuntu-latest\n").replace("  release:\n", with: "  release:\n    runs-on: ubuntu-latest\n").replace("@v7", with: "@0123456789abcdef0123456789abcdef01234567")
   let file = fixture(ctx.temp_root, runnable)?
-  let updated = binary_static.plan(ctx.temp_root, ["tool"], false)?.get(".github/workflows/release.yml")?
+  let updated = binary_static.plan(ctx.temp_root)?.get(".github/workflows/release.yml")?
   file.write(updated)
   let diagnostics = workflows.validate(ctx.temp_root, [".github/workflows/release.yml"])?
   assert diagnostics.is_empty(), diagnostics.join("\n")
