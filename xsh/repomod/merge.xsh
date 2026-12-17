@@ -87,11 +87,12 @@ proc merge_one(connection: github.Client, listing: Listing, dry: Bool) -> List[O
       } else {
         let route = f"repos/{listing.repository}/pulls/{pull.number}/merge"
         let body: intent.Object = {merge_method: "rebase", sha: pull.sha}
-        let reply = github.send(connection, "PUT", route, body)
+        let reply = github.write_bounded(connection, [github.Write(path: route, body:)], 1)
         state = .Failed
-        if let Ok(response) = reply {
-          if response.problem != null {
-            detail = response.problem
+        if let Ok(responses) = reply {
+          let response = responses[0]
+          if response.error != null {
+            detail = response.error
           } else {
             let returned = response.value.require(intent.Object) ?? {}
             if !(field(returned, "merged") is Bool) {
