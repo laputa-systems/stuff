@@ -1,4 +1,6 @@
 use fleet.intent
+use fleet.github
+use topics
 
 type Request = {method: Str, path: Str, token: Str, body: intent.Object}
 type Response = {status: Int, value: Any, link: Str?, date: Str?}
@@ -60,12 +62,27 @@ proc reply(fd: Int, response: Response) {
   unix.close_fd(fd)
 }
 
-cli main(port_file: Path) {
+cli main(port_file: Path, mode: Str = "server") {
+  if mode != "server" {
+    let connection = github.Client(base: f"http://127.0.0.1:{port_file.read_text()?.trim()}", token: "test-token")
+    let selected: Map[Str, List[Str]] = if mode == "alias" {
+      {"acme/bad": ["tool"], "acme/repo": ["tool"]}
+    } else if mode == "global" {
+      {"acme/global": ["tool"], "acme/repo": ["tool"]}
+    } else if mode == "refusal" {
+      {"acme/denied": ["tool"], "acme/repo": ["tool"]}
+    } else {
+      {"acme/repo": ["tool"]}
+    }
+    let status = topics.run_topics(connection, selected, mode in ["apply", "refusal"], 2)?
+    exit status when status != 0
+    return
+  }
   let listener = linux.socket(2, 1)?
   linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
   linux.listen(listener)
   port_file.write_atomic(f"{linux.getsockname(listener)?.port}")
-  var names = ["old"]
+  var names = ["file-browser", "file-server", "http-server"]
   var writes = 0
   while true {
     let fd = linux.accept(listener)?.fd
@@ -73,7 +90,15 @@ cli main(port_file: Path) {
     var status = 200
     var value: Any = null
     if request.path == "/graphql" {
-      value = {data: {r0: {repositoryTopics: {nodes: [{topic: {name: "old"}}]}}}}
+      let query = intent.field(request.body, "query").require(Str)?
+      let node: intent.Object = {repositoryTopics: {nodes: [{topic: {name: "old"}}]}}
+      value = if "global" in query {
+        {data: {r0: null, r1: null}, errors: [{message: "global failure"}]}
+      } else if "bad" in query {
+        {data: {r0: null, r1: node}, errors: [{message: "alias failure", path: ["r0"]}]}
+      } else {
+        {data: {r0: node}}
+      }
     } else if request.path == "/repos/acme/repo/topics" {
       if request.method == "PUT" {
         names = intent.field(request.body, "names").require(List[Str])?
