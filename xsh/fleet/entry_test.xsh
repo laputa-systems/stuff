@@ -294,3 +294,20 @@ test repomod_failures_offer_no_python_rollback { |ctx|
     assert "roll back" not in native.stderr, native.stderr
   }
 }
+
+test xsht_requires_a_verified_runner_beside_the_pinned_interpreter { |ctx|
+  let r = rig(ctx, "entry-xsht")?
+  let entry = r.root / "fleet/xsht"
+  entry.symlink(to: r.entry)
+  let missing = run_as(r, entry, ["test"], none)?
+  assert missing.code == 1 and "no pinned XSH release" in missing.stderr
+  let pin = pin_text(pinned_url, runtime_text.byte_len(), r.digest)
+  (r.root / "fleet/xsh-runtime.toml").write(pin + pin.split("\n\n", maxsplit: 1)[1].replace("[targets.", with: "[xsht."))
+  let cold = run_as(r, entry, ["test", "xsh/"], none)?
+  assert cold.code == 0 and "arg=test\narg=xsh/" in cold.stdout
+  assert downloads(r)? == 2
+  let runner = r.cache / r.digest / "xsht"
+  runner.write(tampered_text)
+  let broken = run_as(r, entry, ["test"], {FAKE_CURL_FAIL: "1"})?
+  assert broken.code == 1 and "the download failed" in broken.stderr
+}

@@ -6,6 +6,7 @@
 #   sh fleet/repomod COMMAND [ARGS...]
 #
 #   sh fleet/xsh SCRIPT [ARGS...]
+#   sh fleet/xsht COMMAND [ARGS...]
 #
 # The invoked symlink selects the CLI or the direct script runner.
 # The runtime is cached at ${REPOMOD_XSH_CACHE:-${XDG_CACHE_HOME:-~/.cache}/repomod/xsh}/<sha256>/xsh, and its
@@ -77,9 +78,9 @@ read_pin() {
         case "$value" in \"*\") value=${value#\"}; value=${value%\"} ;; esac
         case "$section:$key" in
             :revision) revision=$value ;;
-            "[targets.$target]:url") asset_url=$value ;;
-            "[targets.$target]:size") asset_size=$value ;;
-            "[targets.$target]:sha256") asset_digest=$value ;;
+            "[$2.$target]:url") asset_url=$value ;;
+            "[$2.$target]:size") asset_size=$value ;;
+            "[$2.$target]:sha256") asset_digest=$value ;;
         esac
     done < "$pin"
     [ -n "$asset_url" ] || fail "no pinned XSH release for $target in $pin"
@@ -137,7 +138,7 @@ download() {
     fetching=''
     verify_file "$stage" || cannot_get 'the download does not match its pinned size and SHA-256'
     chmod 755 "$stage" || cannot_get "cannot make $stage executable"
-    "$stage" --startup >/dev/null 2>&1 || cannot_get 'the verified runtime failed its startup check'
+    "$stage" "$probe" >/dev/null 2>&1 || cannot_get 'the verified runtime failed its startup check'
     mv -f -- "$stage" "$runtime" || cannot_get "cannot publish $runtime"
     trap - 0 HUP INT TERM
 }
@@ -166,8 +167,8 @@ acquire() {
 }
 
 case "${0##*/}" in
-    xsh)
-        tool=xsh
+    xsh|xsht)
+        tool=${0##*/}
         ;;
     repomod)
         tool=repomod
@@ -189,9 +190,20 @@ root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P) || fail 'cannot find t
 
 uid=$(id -u)
 select_target
-read_pin "$root/fleet/xsh-runtime.toml"
+read_pin "$root/fleet/xsh-runtime.toml" targets
 select_cache
+probe=--startup
 acquire
+
+if [ "$tool" = xsht ]; then
+    read_pin "$root/fleet/xsh-runtime.toml" xsht
+    runtime=$runtime_dir/xsht
+    probe=--help
+    acquire
+    PATH=$runtime_dir:$PATH
+    export PATH
+    exec "$runtime" "$@"
+fi
 
 if [ "$tool" = xsh ]; then
     exec "$runtime" "$@"
