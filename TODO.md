@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 223
+Next: 224
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -39,6 +39,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 - **Blocked by:** STUF-180, STUF-181, STUF-182, STUF-183
+
+### STUF-223 · P1 · Retire Python from fleet and repomod automation
+
+- **Area:** repomod · fleet / XSH migration
+- **Where:** repomod/, tests/repomod/, bench/, scripts/, .github/workflows/scripts/, pyproject.toml, xsh/repomod/, xsh/fleet/, docs/fleet.md (XSH compatibility)
+- **Problem:** Owned automation is XSH-first (roadmap, 2026-12-12 and 2026-12-14), but fleet and repomod are still bilingual. XSH runs 2 of the 70 lint rules and none of the 29 fixers; fix publication, release propagation, most of `deps`, `pins` outside Python, and `ci`, `clean`, `discover`, `gc`, `loc`, `merge`, `musl`, `push` and `topics` are Python-only, and the `repomod` command still starts in Python. Porting command by command has no end point, so the project can stay bilingual indefinitely.
+- **Recommendation:** Run a campaign that ends with deletion. First land one small PR with the native rule interface and validated fix-plan apply step (Rule record and registry, `allowed_paths`, `validate`, commit), a per-rule Python-to-XSH bridge, a parity harness with Python goldens, and a Python-free `repomod` entry; and record the Python performance baseline (STUF-95). Then port in four disjoint lanes: GitHub Actions and CI rules (STUF-210, STUF-201); language, toolchain and owned-tool rules; release, audit and hygiene rules, then fix publication and `release --propagate`; deps, pins, status callers, the other commands and CI scripts (STUF-205). Each lane deletes the Python it replaces, with its tests moved to XSHT. Accept with one `python-free` CI job on x86-64 and arm64: every fleet and repomod command runs with no Python or uv, parity holds for CLI output, JSON, exit codes and fix refusals, XSHT replaces the retired tests, cold bootstrap and warm offline runs pass, the performance comparison is reported against the baseline, and no repomod Python, dispatch branch, dependency or CI setup remains. The CPython distribution and the PyPI registry product stay.
+- **Fix with:** repomod
+- **Effort:** L
 
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
