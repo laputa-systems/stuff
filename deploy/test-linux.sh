@@ -7,6 +7,11 @@
 # of the same architecture, the container compiles through the host's kache binary (the musl-static
 # build) and store, so CI keeps the store between runs.
 set -eu
+OFFLINE=0
+if [ "${1:-}" = --offline ]; then
+  OFFLINE=1
+  shift
+fi
 if [ "$#" -eq 0 ]; then
   echo "usage: test-linux.sh COMMAND [ARGS...]" >&2
   exit 2
@@ -45,10 +50,13 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+if [ "$OFFLINE" -eq 1 ]; then
+  "$ROOT/deploy/test-linux.sh" sh -c 'cargo fetch --locked && cargo build --locked -p stuff -p myoci'
+fi
 # bubblewrap needs unprivileged user namespaces and mounts, which the default seccomp and AppArmor
 # profiles deny.
 # shellcheck disable=SC2016,SC2086
-docker run -d --init $CONTAINER_LIMITS $KACHE_ARGS --name "$NAME" --platform "linux/$ARCH" --user "$(id -u):$(id -g)" \
+set -- -d --init $CONTAINER_LIMITS $KACHE_ARGS --name "$NAME" --platform "linux/$ARCH" --user "$(id -u):$(id -g)" \
   --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined \
   -v "$ROOT:/work" -w /work \
   -e "HOME=$CONTAINER_WORK/home-$ARCH" \
@@ -57,7 +65,12 @@ docker run -d --init $CONTAINER_LIMITS $KACHE_ARGS --name "$NAME" --platform "li
   -e "CARGO_TARGET_DIR=$CONTAINER_WORK/target-$ARCH" \
   -e "TMPDIR=$CONTAINER_WORK/tmp" \
   -e "RUSTUP_TOOLCHAIN=$TOOLCHAIN" \
-  "$IMAGE" sh -c 'mkdir -p "$RUSTUP_HOME/toolchains"; toolchain=$(basename "$(ls -d /opt/rustup/toolchains/* | head -1)"); ln -sfn "/opt/rustup/toolchains/$toolchain" "$RUSTUP_HOME/toolchains/$toolchain"; cp -f /opt/rustup/settings.toml "$RUSTUP_HOME/settings.toml"; exec "$@"' sh "$@" >/dev/null
+  "$IMAGE" sh -c 'mkdir -p "$RUSTUP_HOME/toolchains"; toolchain=$(basename "$(ls -d /opt/rustup/toolchains/* | head -1)"); ln -sfn "/opt/rustup/toolchains/$toolchain" "$RUSTUP_HOME/toolchains/$toolchain"; cp -f /opt/rustup/settings.toml "$RUSTUP_HOME/settings.toml"; exec "$@"' sh "$@"
+if [ "$OFFLINE" -eq 1 ]; then
+  docker run --network none "$@" >/dev/null
+else
+  docker run "$@" >/dev/null
+fi
 STATUS=$(docker wait "$NAME")
 docker logs "$NAME" 2>&1
 docker rm -f "$NAME" >/dev/null 2>&1 || true

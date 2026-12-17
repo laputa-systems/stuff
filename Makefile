@@ -265,7 +265,7 @@ test-oci-publish: ## Check stuff OCI publication, blob GC, rollback, and adoptio
 	deploy/test-oci-publish.sh
 
 test-oci-publish-linux: ## Run test-oci-publish inside the musl Linux image
-	deploy/test-linux.sh deploy/test-oci-publish.sh
+	deploy/test-linux.sh --offline deploy/test-oci-publish.sh
 
 test-store-copy: ## Check the resumable bucket copy and verification against two fake S3 endpoints
 	@mkdir -p .work/tmp
