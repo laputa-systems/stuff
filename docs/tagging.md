@@ -111,7 +111,7 @@ applies to every repository and returns no findings when no musl builder exists.
 
 `binary-release-static` also checks fork workflows that publish tool prereleases. It checks
 downloaded Linux ELF binaries before packaging and publication with the shared verifier in
-`repomod/rules/static_elf.py`. The verifier rejects ELF interpreters and shared-library
+`xsh/repomod/binary_static.xsh`. The verifier rejects ELF interpreters and shared-library
 dependencies and, when scanning a directory, requires one binary for each Linux architecture in
 `fleet/policy/release-policy.toml`. Image-mode builders must also pass a linker trace that names the builder's
 `/usr/lib/libc.a` and CRT paths and rejects a rustup self-contained or glibc path. It skips tools
@@ -119,7 +119,7 @@ tagged `macos` and private repositories.
 
 `binary-release-notes` checks public tool prereleases, including forks and `macos` tools. Each
 publishing job must run the shared `Write release notes` step from
-`repomod/rules/release_notes.py` before `gh release create`, and the command must pass
+`xsh/repomod/binary_notes.xsh` before `gh release create`, and the command must pass
 `--notes-file "$RUNNER_TEMP/release-notes.md"`.
 
 `registry-sources` and `no-formatters` skip `vendor/` directories, and `registry-sources` skips repositories tagged `fork`, whose upstream

@@ -1,9 +1,8 @@
 ##! The native rule interface: rule metadata, one registry, and dispatch to each rule's check,
 ##! fix plan and plan validation.
 ##!
-##! To port a Python rule, add its metadata to `registry` with the same values as the Python
-##! `Rule`, then add one arm for it to `check`, and to `plan` and `validate` when it has a
-##! fixer or a validator. `apply.xsh` turns a plan into a checked commit.
+##! Register each rule in `registry` and dispatch it in `check`. Fixers also supply
+##! a plan and any rule-specific validation. `apply.xsh` checks the plan before committing.
 
 use action_fix
 use action_policy
@@ -428,8 +427,8 @@ export proc validate(
   }
 }
 
-## Whether a path is inside a rule's declared scope. Python's `_allowed` in repomod/fix.py:
-## a pattern matches the whole path, and `**/x` also matches `x` at the top level.
+## Whether a path is inside a rule's declared scope.
+## A pattern matches the whole path, and `**/x` also matches `x` at the top level.
 export pure allowed(path: Str, patterns: List[Str]) -> Bool {
   for pattern in patterns {
     for candidate in [pattern, @if pattern.starts_with("**/") { [pattern[3..]] } else { [] }] {

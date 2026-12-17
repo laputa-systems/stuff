@@ -26,13 +26,10 @@ Personal-owner checkouts live directly under the root. Other owners use `OWNER/R
 rejects symlink path components. repomod checks that a checkout's origin matches its GitHub
 repository. New clones are staged beside their destination and moved into place after validation.
 
-`git.py` owns Git subprocesses and repository locks. `ghapi.py` owns GitHub transport, retries,
-pagination, and response schemas. `github.py` owns GitHub reads, CI cache, and topics.
-`xsh/repomod/actions_pins.xsh` resolves approved action tags through the native GitHub client. `xsh/repomod/sync.xsh` coordinates
-clones, fetches, safe fast-forwards, and archived-repository untracking for `repomod sync`; `sync.py` is its rollback and
-still serves `fix` and `release`. `clean.py` owns checkout removal guards and
-unreferenced-checkout collection. `catalog.py` owns catalog reads and edits. Command handlers live
-under `cmd/`, one module per subcommand; `cli.py` only parses arguments and dispatches.
+`xsh/fleet/github.xsh` owns GitHub transport and `xsh/fleet/checkout.xsh` resolves checkout paths.
+`xsh/repomod/sync.xsh` coordinates clones, fetches, safe fast-forwards and archive updates.
+`xsh/repomod/gc.xsh` collects unreferenced checkouts. The launchers dispatch to
+`xsh/fleet/cli.xsh`, `xsh/repomod/cli.xsh` and `xsh/upgrades/cli.xsh`.
 Policy rules live under `rules/`. See [policy development](policy-development.md).
 
 ## Synchronization and status
@@ -110,7 +107,7 @@ current-branch, stash, and publication checks and permits stray-file removal. It
 shared-storage, registered-worktree, recovery-ref, symlink, path, or catalogued-origin protection.
 
 `xsh/repomod/sync_git.xsh` owns the removal checks shared by `sync` and `gc`.
-The Python `sync` rollback uses `git.py` and `clean.py`. Artifact cleanup lives in `xsh/repomod/clean.xsh`.
+Artifact cleanup lives in `xsh/repomod/clean.xsh`.
 Mutating removal holds repomod's repository lock and rechecks checkout and Git-directory
 identities, HEAD, refs, origin, worktrees, and status before deletion. The lock excludes cooperating
 repomod commands. Other writers can race after the final check, and remote refs can change after
@@ -127,8 +124,8 @@ evidence that is needed before they are gone.
 
 ## Dependency inventory
 
-`repomod/dependencies/` owns the tracked inventory at `fleet/dependencies/v1/`. Its module
-layering, lazy import in `cmd/deps.py`, read-only policy boundary, and the "no database,
+`xsh/repomod/deps.xsh` coordinates the tracked inventory at `fleet/dependencies/v1/`. Its module
+layering, read-only policy boundary, and the "no database,
 background worker, or generic workflow framework" rule are described in
 [dependency inventory](dependency-inventory.md#layering). The inventory records `{path, blob}`
 inputs and a fingerprint over their sorted list plus `PARSER_VERSION`; it never stores absolute
@@ -184,7 +181,7 @@ replaces GitHub topics with the catalog's complete tag set.
 
 `release` without `--repo`/`--tag` selects repositories by release age: the release `status`
 reports (`behind` or `diverged`, with at least `RELEASE_STALE_COMMITS` commits since it). The
-threshold is shared from `github.py` with status's surfacing rule. Explicit selectors bypass
+threshold matches the one used by `status`. Explicit selectors bypass
 the filter so an up-to-date repository can be released on demand. Release then dispatches a
 recognized release or prerelease workflow on the default branch, reuses a matching run, and
 skips repositories without one.

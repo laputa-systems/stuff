@@ -280,16 +280,6 @@ reason = "This policy file: its exemption reasons quote the excluded targets tha
 paths = ["fleet/policy/platforms.toml"]
 
 [[exempt]]
-repository = "laputa-systems/stuff"
-reason = "repomod rules that recognize glibc and Intel-mac targets in order to report them (binary-release-standard, linux-musl-toolchain); the names are their deny-list."
-paths = ["repomod/rules/binary_release.py", "repomod/rules/musl_toolchain.py"]
-
-[[exempt]]
-repository = "laputa-systems/stuff"
-reason = "Tests for the rules that refuse excluded platforms: their fixtures name excluded targets and conditionals so the tests can prove each one is reported or kept out of generated output."
-paths = ["tests/repomod/test_binary_release.py", "tests/repomod/test_linux_musl_toolchain.py", "tests/repomod/test_platform_support.py"]
-
-[[exempt]]
 repository = "joshuarli/niceforge"
 reason = "The pinned Debian builder and its acceptance tests name the Debian host Rust triples for the SmolVM guest build. These triples describe the isolated Debian toolchain."
 paths = ["scripts/build_smolvm_debian.py", "scripts/test_build_smolvm_host.py"]

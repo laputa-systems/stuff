@@ -22,11 +22,10 @@ network, or live status. The dataset in `tests/fixtures/dashboard/` is a frozen 
 fleet: the inventory and line counts of 18 public repositories, the enrichment entries they
 reference, their status as last collected, an earlier snapshot scripted in
 `xsh/repomod/dependency_preview.xsh` for the Changes page, and a fixed render time.
-`tests/repomod/test_dashboard_preview.py` renders the same dataset and compares what every page
-presents (title, headings, tables, list rows, tiles, navigation counts) with
-`tests/fixtures/dashboard/golden.json`.
-After an intended change, run `REPOMOD_UPDATE_GOLDEN=1 uv run pytest tests/repomod/test_dashboard_preview.py`
-and review the golden diff. `sh fleet/xsh xsh/repomod/preview_freeze_cli.xsh` rebuilds the
+Run `sh fleet/xsht test xsh/repomod/preview_golden_test.xsh` to check page titles,
+change details and language counts against `tests/fixtures/dashboard/golden.json`.
+`make bench TIER=change` also checks every page byte for byte. After an intended change,
+review the rendered diff before updating the fixture and digests in `xsh/ci/suite.xsh`. `sh fleet/xsh xsh/repomod/preview_freeze_cli.xsh` rebuilds the
 dataset from the current fleet. `make preview-check` renders the same dataset and checks every page in
 agent-browser at 390 and 1440 px: no horizontal page overflow, no empty state beside matching
 rows, no panel title over its meta, and no clipped heading or link.
@@ -42,7 +41,7 @@ The site needs no runtime data fetch, CDN, or web font, and works from `file://`
 the pages and data. Explore renders its graph with the vendored Sigma.js and Graphology bundle
 described below; the other pages use static markup and browser filters.
 
-The pages use the CSS-only mode of `@laputa-systems/ui-dashboard`. `repomod/dependencies/ui.py`
+The pages use the CSS-only mode of `@laputa-systems/ui-dashboard`. `xsh/repomod/dependency_ui.xsh`
 owns the `ui-*` markup. `assets/app.css` holds only what the library lacks, built from `--ui-*`
 tokens.
 
@@ -56,7 +55,7 @@ Overview next to Explore, the interactive dependency graph.
 - **To do** (`index.html`) starts with open work per repository, then groups each change once:
   **Fix now** for vulnerable packages with a clean upgrade, **Decide** for those without one,
   and **Clear in one pass** for lockfiles, pinned Python tools, fleet migrations, and all upgrades. Forks are left
-  out. `triage.py` builds this list. Migrations are direct dependencies the fleet replaces
+  out. `dependency_triage.xsh` builds this list. Migrations are direct dependencies the fleet replaces
   rather than bumps: `rustix` (the laputa-systems fork, through `laputa-rustix`) and
   `oxlint-tsgolint` (Oxlint loads tsrs-lint from the `tsrs` package). They appear on To do and
   under **Migrate, don't bump** on Upgrades, never as an upgrade.

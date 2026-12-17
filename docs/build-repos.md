@@ -101,7 +101,7 @@ A migration replaces a local implementation; it does not add a dependency beside
 
 ### Enforcement
 
-`buildlib-usage` (`repomod/rules/buildlib.py`) reads the policy. For enrolled repositories it
+`buildlib-usage` (`xsh/repomod/buildlib_usage.xsh`) reads the policy. For enrolled repositories it
 checks the exact pin and its agreement across `pyproject.toml`, `uv.lock` and the shim's
 `python.lock`, the vendored shim's digests, and the declared entrypoints. For tools-adopted
 repositories it checks that every `laputa-systems/buildlib/setup` step uses the SHA

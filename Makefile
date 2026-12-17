@@ -24,7 +24,7 @@ ts-lint: ## Lint and type-check the Worker TypeScript
 	pnpm --dir crates/stuff-worker run lint
 
 repomod-test: ## Run the repomod tests
-	@uv run --group dev --quiet pytest
+	@sh fleet/xsht test xsh/
 
 .PHONY: repomod-mutants
 repomod-mutants: ## Run the native decision controls against the committed tree
@@ -32,8 +32,8 @@ repomod-mutants: ## Run the native decision controls against the committed tree
 	@PATH="$$PWD/fleet:$$PATH" TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/ci/mutations.xsh --shard "$${REPOMOD_MUTATION_SHARD:-all}"
 
 repomod-lint: ## Lint and type-check repomod
-	@uv run --group dev --quiet ruff check repomod tests/repomod
-	@uv run --group dev --quiet ty check
+	@sh fleet/xsht check xsh/
+	@sh fleet/xsht lint xsh/
 
 PORT ?= 8765
 RUNS ?= 3

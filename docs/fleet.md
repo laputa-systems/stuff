@@ -138,11 +138,10 @@ From the repository root, `fleet/repomod upgrades validate --json` runs the
 upgrade planner directly on the pinned XSH runtime. All six `upgrades`
 operations are available through this entry without Python or uv.
 
-The installed `fleet` command runs `validate`, `brief`, `ready`, `show`,
+`fleet/fleet` runs `validate`, `brief`, `ready`, `show`,
 both `fleet api` operations (`snapshot` and `apply`),
 [`prs`](#open-pull-requests), [`changes`](#fleet-changes),
-[`claim`](#claiming-issues-and-pull-requests) and `todo sync` in XSH. The installed launcher
-still starts Python. `fleet/fleet` runs without Python or uv. Both reject
+[`claim`](#claiming-issues-and-pull-requests) and `todo sync` in XSH. It rejects
 `REPOMOD_FLEET_ENGINE=python` before performing any operation.
 
 When an online snapshot cannot establish archive status through the public GitHub API,
@@ -162,30 +161,29 @@ downloads it again if they differ. A failed download or check, or any other host
 The standalone launchers never retry in Python. CI installs the same release through
 `xsh/work-pilot/verify_linux.sh`, and a test holds the two pins equal.
 
-The installed `repomod` command has separate ownership. These invocations
-default to XSH; all other invocations remain Python-owned, including when
-`REPOMOD_ENGINE=xsh` is set.
+Use `fleet/repomod --help` for the full command list. The standalone launcher rejects
+`REPOMOD_ENGINE=python` before it acquires the runtime.
 
-| Command | XSH owns | Python retains |
-| --- | --- | --- |
-| `upgrades` | `validate`, `graph`, `plan`, `explain`, `baseline`, `check`, including manifests with TOML hold dates | None |
-| `status` | All invocations: live and cached observations, text and `--json` output, `--details`, and `--checkout` | None |
-| `tools` | `substitute`, `which` (text and `--json`) and `coverage` (text and `--json`) | Nothing: the Python command is retired and has no rollback |
-| `topics` | `diff` and `apply`, including `--repo`, `--tag` and `--workers` | The lint engine still reads topics for mixed rule sets. |
-| `loc` | `snapshot`, including filtered retention, stale file pruning and `--strict` | None |
-| `gc` | Unreferenced checkout collection including `--dry-run`, `--force` and `--workers` | None |
-| `clean` | Generated artifact removal with `--dry-run`, repository and tag filters and checkout locks | None |
-| `discover` | All invocations. Add pending repositories and record confirmed archives under the catalog lock. | None |
-| `merge` | All invocations. Skip drafts and rebase matching same-repository fix branches at their listed head commits. | None |
-| `musl` | Local OCI builds for `linux/amd64` and `linux/arm64` with the checked-in toolchain lock. Decoder diagnostics use XSH wording. | None |
-| `ci` | Refresh, rank, steps, snapshot and check. Refresh invokes the owned GitHub Actions report collector with Node. | None |
-| `push` | All invocations. Push the checked commit to the matching origin branch under the checkout lock. | None |
-| `pins` | `refresh` for all groups or `--only actions\|python\|typescript\|musl`, including `--check` | None |
-| `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | None. `fix` and `release --propagate` also synchronize selected checkouts through XSH |
-| `lint` | All catalog rules, explicit rule selections and validated `--checkout` overrides. `--workers` bounds repository checks. | Python comparison runner until runtime qualification |
-| `deps` | All operations, including mirror publication and Alpine manifest updates | None |
-| `fix` | All 29 repair plans, detached checks, publication leases and the fleet pull request cap. `--dry-run` validates selection only. | Installed Python publication pending launcher qualification |
-| `release` | Dispatch, stale-release selection, polling and `--propagate` for explicit producers. Producers without a workflow require green CI on the exact revision. | Installed propagation adapter pending launcher qualification |
+| Command | Native operations |
+| --- | --- |
+| `upgrades` | `validate`, `graph`, `plan`, `explain`, `baseline`, `check`, including manifests with TOML hold dates |
+| `status` | All invocations: live and cached observations, text and `--json` output, `--details`, and `--checkout` |
+| `tools` | `substitute`, `which` (text and `--json`) and `coverage` (text and `--json`) |
+| `topics` | `diff` and `apply`, including `--repo`, `--tag` and `--workers` |
+| `loc` | `snapshot`, including filtered retention, stale file pruning and `--strict` |
+| `gc` | Unreferenced checkout collection including `--dry-run`, `--force` and `--workers` |
+| `clean` | Generated artifact removal with `--dry-run`, repository and tag filters and checkout locks |
+| `discover` | All invocations. Add pending repositories and record confirmed archives under the catalog lock. |
+| `merge` | All invocations. Skip drafts and rebase matching same-repository fix branches at their listed head commits. |
+| `musl` | Local OCI builds for `linux/amd64` and `linux/arm64` with the checked-in toolchain lock. Decoder diagnostics use XSH wording. |
+| `ci` | Refresh, rank, steps, snapshot and check. Refresh invokes the owned GitHub Actions report collector with Node. |
+| `push` | All invocations. Push the checked commit to the matching origin branch under the checkout lock. |
+| `pins` | `refresh` for all groups or `--only actions\|python\|typescript\|musl`, including `--check` |
+| `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` |
+| `lint` | All catalog rules, explicit rule selections and validated `--checkout` overrides. `--workers` bounds repository checks. |
+| `deps` | All operations, including mirror publication and Alpine manifest updates |
+| `fix` | All 29 repair plans, detached checks, publication leases and the fleet pull request cap. `--dry-run` validates selection only. |
+| `release` | Dispatch, stale-release selection, polling and `--propagate` for explicit producers. Producers without a workflow require green CI on the exact revision. |
 
 Package release checks read `policy/release-policy.toml` beside the launcher catalog.
 Cargo workspace member patterns must be relative and may not contain `..`.
@@ -212,8 +210,7 @@ Policy patterns using lookaround or backreferences produce an operational findin
 
 XSH reads GitHub metadata, open pull requests, and the release preflight's CI rollup
 through GraphQL first. When GraphQL is refused or does not answer, it reads the same facts
-through the REST API, for example in Claude Cloud sessions, which allow only REST. The
-Python engine has no REST fallback.
+through the REST API, for example in Claude Cloud sessions, which allow only REST.
 
 `status` reads Actions runs, releases, tags and comparisons through REST, and default-branch
 check results only through GraphQL, so where GraphQL is refused those rows report a CI error.
@@ -226,33 +223,22 @@ Every XSH command refuses to send a token to a plain-HTTP `GITHUB_API_URL` unles
 `127.0.0.1`, `[::1]` or `localhost`.
 
 `sync` runs up to `--workers` repositories at once, in groups of twice that number. It
-reports progress and results after each group, in name order, where the Python engine reports
-each repository as it finishes. Final output, exit codes, checkouts and catalog edits match.
+reports progress and results after each group, in name order.
 
-The standalone `fleet/repomod` command requires XSH for every invocation. It rejects
-`REPOMOD_ENGINE=python` before acquiring a runtime or touching a checkout. The installed
-Python adapter remains available separately for comparison during qualification.
 The `conventional-commits` check uses one batched pull request observation during lint.
-The local rule has no title input. Mixed lint sends the observations to `rule titles`
-as JSON on standard input. Drafts are skipped and incomplete observations produce operational findings.
+The local rule has no title input. The title check uses that snapshot. Drafts are skipped and incomplete observations produce operational findings.
 
-Mixed workflow rules use `rule workflows` with a JSON request on standard input.
+The workflow interface exposes `rule workflows` with a JSON request on standard input.
 The request includes `operation` (`files`, `lint` or `validate`), `checkout`,
 `repository`, `fork` and a `changed` path list. The first two operations return
 selected paths and findings. Validation returns blocking errors, including errors
 from affected workflows when the action lock changes. The native `gha-syntax`
 rule verifies action pins and transitive local action lock coverage. It plans
 repairs with `gh actions-lock` in a disposable Git worktree and checks the
-result before returning a file plan. Other workflow fixers still call the Python
-lock planner.
+result before returning a file plan.
 
-Recover a broken XSH runtime with `repomod/which.py`, below.
-
-The conformance fixture in `tests/repomod/fleet-conformance.json` freezes
-intent, observations, request and time. Port pure policy/views first,
-then deterministic planning, then collectors and adapters; delegate
-legacy entrypoints only after parity. Verify each slice against the same
-fixtures on the actual pinned XSH runtime, not against its latest docs.
+The conformance fixture in `tests/repomod/fleet-conformance.json` freezes intent,
+observations, request and time. Replay it with `sh fleet/xsht test xsh/fleet/`.
 
 
 ### Python-free Linux qualification
@@ -380,8 +366,7 @@ keeps only its own `dirty.txt` change, and the checkout none.
 Outside the gate, the Python engine rendered the same twelve reads in a second
 container of the same image, with the same checkout, workspace and caches, plus a
 read-only CPython 3.15.2 and the locked packages. With the same values replaced,
-all twelve outputs were identical. CI keeps that comparison for the empty cache in
-`test_real_catalog` and `test_real_catalog_text`.
+all twelve outputs were identical.
 
 ## Get started
 
@@ -1176,7 +1161,7 @@ line as a fixable finding and the fixer rewrites it to the appended form. apt-ba
 stay manual findings.
 
 `fleet/policy/tools-lock.toml` approves one release per tool, in the same shape as a
-`tools.lock.json` entry. The [`tools-lock` rule](../repomod/rules/tools_lock.py) checks consumer
+`tools.lock.json` entry. The [`tools-lock` rule](../xsh/repomod/tools_lock.xsh) checks consumer
 locks, including the dev-host installer lock in usr. After a producer release, approve it and run
 `fleet/repomod fix --rule tools-lock` to open the bump pull requests. The buildlib wheel itself
 is approved in `fleet/policy/buildlib.toml` and moved by
@@ -1284,10 +1269,8 @@ same rows with their commands. The installer inventory comes from a static scan 
 [owned-tool support](policy-development.md#owned-tool-support).
 
 `tests/repomod/tools-golden.json` freezes the output (exit code, stdout and stderr) of
-`which` and `coverage` over the scenarios in `tests/repomod/tools_scenarios.py`. It was recorded from
-the Python implementation before it was removed and is replayed against XSH by
-`tests/repomod/test_tools_xsh.py`. Messages that carry a TOML, JSON or operating-system parser detail
-are compared up to that detail.
+`which` and `coverage` from the retired Python implementation. The original scenario definitions
+are available at `d671b53d:tests/repomod/tools_scenarios.py`.
 
 The [owned-tool CLI standard](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/standards/design-cli.md#owned-tools)
 requires the maintainer footer in primary help and terminal version output.
@@ -1299,13 +1282,9 @@ fleet/repomod tools which kache --json
 fleet/repomod tools coverage
 ```
 
-`repomod/which.py` is the same lookup in Python without the project environment, kept as the recovery path for a broken XSH install. It imports only the
-standard library, so any Python 3.15 runs it with no `uv` synchronization or network, including
-when the development tools are broken:
-
-```sh
-python3 -I "${REPOMOD_ROOT:-$HOME/repos}/laputa-systems/stuff/repomod/which.py" kache --json
-```
+If XSH is unavailable, inspect `fleet/policy/owned-tools.toml` directly or use
+a separate checkout of `d671b53d` for the former standalone Python lookup.
+Keep recovery separate from the operating checkout.
 
 ## Fix
 

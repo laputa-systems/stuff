@@ -301,7 +301,7 @@ unregistered purl types that exist only inside this inventory:
   `flake.nix`, `scripts/`, and `docker/` files. `apk add` packages reuse the `apk` ecosystem
   (`pkg:apk/git`) outside the Dockerfiles the containers adapter already reads, so Alpine
   packages share one identity. The installs adapter and the `owned-tool-substitution` rule
-  share one parser, `repomod/install_parse.py`, over the same surfaces; workflow `uses:`
+  share one parser, `xsh/repomod/dependency_installs.xsh`, over the same surfaces; workflow `uses:`
   actions stay with the actions adapter and are not recorded twice.
 - Owned-artifact locks (`tools.lock.json`, `sources.lock.json`, bootstrap `python.lock`,
   `setup-dev.lock`) become `artifact` instances, one per locked input and target. Each instance
@@ -345,9 +345,7 @@ can race those checks.
 
 Native JSON decoding rejects duplicate keys and nonfinite numbers. Native parser
 diagnostics can differ from Python's wording. Python dependency markers are limited
-to 256 tokens and group expansion to 128 levels and 100,000 entries. The Python
-snapshot code remains a test oracle while the remaining report and dashboard
-consumers move to XSH.
+to 256 tokens and group expansion to 128 levels and 100,000 entries.
 
 Policy rules stay read-only and fixers
 keep explicit, validated file plans. The inventory does not feed lint or fix decisions
@@ -356,15 +354,15 @@ generic workflow framework to support it.
 
 ## Updating the inventory
 
-1. Change the adapter or model. Bump `PARSER_VERSION` in `snapshot.py` when extraction output
+1. Change the adapter or model. Bump `PARSER_VERSION` in `xsh/repomod/dependency_wire.xsh` when extraction output
    changes, so fingerprints and incremental snapshots invalidate.
 2. Run `fleet/repomod deps snapshot`.
 3. Run `fleet/repomod deps check --strict` and `fleet/repomod deps render`.
 4. Commit code and data together. A data-only commit is `chore(deps): ...`; an adapter change
    that replaces data is one coherent commit with both.
-5. Run the full test suite and, for adapter or model changes, the opt-in fleet test with
-   `REPOMOD_FLEET=1`. That opt-in check compares audit coverage, parser errors, repeated runs,
-   worker counts, and checkout HEAD/status preservation. It needs the actual canonical fleet.
+5. Run `make repomod-test`. For adapter or model changes, compare the inventory across
+   worker counts and repeated runs on the canonical fleet. Check parser errors, audit
+   coverage and preservation of each checkout's HEAD and status.
 
 Source reads must stay EOL-independent: the inventory records blob IDs and content, so Git
 line-ending conversion cannot change a fingerprint.
