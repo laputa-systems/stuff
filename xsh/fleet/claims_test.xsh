@@ -983,6 +983,7 @@ proc publish_head(fake: github.Client, directory: Path) -> Result[Str] {
 
 proc publish_todo(fake: github.Client, root: Path, source: Str) -> Result[Str] {
   let directory = fp"{root}/tool"
+  control(fake, {changes: {todo_source: source}})
   fp"{directory}/TODO.md".write_atomic(source)
   let _ = fixture_git(directory, ["add", "TODO.md"])?
   let _ = fixture_git(directory, ["commit", "--allow-empty", "-m", "TODO fixture"])?
@@ -1355,6 +1356,11 @@ test todo_sync_reuses_mixed_case_labels_and_preserves_foreign_prefix_issues { |c
     "POST /repos/acme/tool/issues",
   ]
   assert mirror_writes(fake)? == writes
+  let foreign = todo_issues.resolve(fake, "acme/tool", "ABCD-1")
+  assert foreign is Err(_)
+  if let Err(problem) = foreign {
+    assert "outside backlog Prefix ABC" in problem.message
+  }
   assert todo_issues.resolve(fake, "acme/tool", "ABC-1")? == issue(21)
   let repeated = mirror(fake, catalog, true)?
   assert repeated.unchanged == ["ABC-1"] and repeated.relabel.is_empty() and repeated.applied.is_empty()

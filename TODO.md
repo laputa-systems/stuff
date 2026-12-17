@@ -144,15 +144,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** owner: approve the earlyoom avoid change on Threadripper
 
-### STUF-199 · P2 · laputa's trust-update fixture releases expire on 2027-03-01 UTC
-
-- **Area:** laputa / tests
-- **Where:** laputa tests/pm/fixtures/trust-update/generate-fixtures.sh (NOW=${TRUST_FIXTURE_NOW:-$(date -u +%s)}), tests/pm/fixtures/trust-update/*/metadata (expires-at 1803918678; release-boundary 1804782678), the trust_update suites that read those fixtures
-- **Problem:** laputa #21 (a9a0d8c0) regenerated the trust-update fixtures on 2026-12-11, and their metadata expires at Unix time 1803918678 (2027-03-01 16:31 UTC); release-boundary expires at 1804782678 (2027-03-11 16:31 UTC). The trust tests compare that expiry against the wall clock, so from that date they fail with no change in laputa. Unproven: the failure itself was not run with a clock past the expiry.
-- **Recommendation:** Make the trust tests pin a clock relative to the fixture generation time, or rerun generate-fixtures.sh without TRUST_FIXTURE_NOW before the expiry and add a test that fails while the fixtures expire within 30 days.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
 - **Area:** repomod · benchmarks
@@ -200,15 +191,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** L
 
-### STUF-139 · P3 · Confirm bctl's terminal version entry point and footer
-
-- **Area:** Owned-tool CLI
-- **Where:** [bctl help source](https://github.com/joshuarli/bctl/blob/main/crates/bctl/src/help.rs), [help tests](https://github.com/joshuarli/bctl/blob/main/crates/bctl/tests/help.rs), and `crates/bctl/src/main.rs`; bctl's backlog has no matching entry (BCTL-44 is now an unrelated Hypeman/Neko ticket)
-- **Problem:** The provenance-verified macOS installation exited 2 for bctl --version in a pseudoterminal and under capture. bctl's main.rs has no `--version` or `version` subcommand handler, and its original producer record (BCTL-44) now names an unrelated ticket, so this finding is recorded here.
-- **Recommendation:** Implement both `--version` and the `version` subcommand. Show the same maintainer footer once in both terminal responses. Preserve the existing redirected and structured version formats. Keep `-v` as an alias only where it already means version, and preserve verbose or other meanings elsewhere. Test both required forms on a PTY and under capture. Move the record to the producer backlog when it validates.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-142 · P3 · Aincrad2 lock is unverified after inventory extraction fixes
 
 - **Area:** dependency inventory
@@ -245,16 +227,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-183 · P3 · Mint test certificates and fixture data without the OpenSSL, LibreSSL or GnuTLS command-line tools
-
-- **Area:** Fleet tests / TLS
-- **Where:** joshuarli/bctl tests/interop/webmcp/prepare-certificates.sh
-- **Problem:** bctl's WebMCP interop fixture script makes its CA and server certificates with GnuTLS certtool. The other STUF-183 cases are done: ctrs #61 (20257f3c) mints its client-harness certificates in pure Python and drops Alpine openssl from the qualification devbox, laputa #18 (847be50a) signs the repo-snapshot fixtures with the Graviola fixture signer, asterinas #7 (c7f79f51) generates the boot pad with an owned SplitMix64 generator instead of LibreSSL, and hickory-dns #8 (61ccb42f, release/laputa-0.26) generates its test certificates with rcgen and a notAfter of 4096-01-01. bctl is still open; as a private repository it merges on local verification (docs/fleet.md#private-repositories-merge-without-hosted-ci).
-- **Recommendation:** Replace certtool in prepare-certificates.sh with a pure-Python generator modeled on ctrs tests/client/testca.py (P-256 CA and an IP-SAN server leaf, two-day validity), run the WebMCP interop lane once against it, and close STUF-183. Out of scope here and tracked as STUF-148 ledger item 10 or vendored upstream code: laputa ntpd-rs/ntp-proto/test-keys/gen-cert.sh (vendored upstream) and laputa tests/pm/fixtures/trust-update/generate-tls-pki.sh (STUF-200); laputa #19 moved generate-fixtures.sh to the Graviola fixture signer.
-- **Fix with:** none
-- **Effort:** S
-- **Blocked by:** external: bctl's WebMCP interop qualification needs a native host; it is outside the cloud environment's scope.
-
 ### STUF-185 · P3 · The writer host still runs the glibc myoci writer image
 
 - **Area:** registries · OCI writer · production rollout
@@ -285,41 +257,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** external: discover resumes after its rearchitecture
 
-### STUF-191 · P3 · github-actions-report's collector cannot finish a full refresh
-
-- **Area:** Fleet CI / github-actions-report
-- **Where:** joshuarli/github-actions-report collector (listJobs per_page, repository window resume); reference patch in .work/tmp/ci-collector-502-fix of the canonical Stuff checkout
-- **Problem:** listJobs hard-codes per_page=100, and GitHub returns a persistent 502 for ffmpeg-build run 47350961358 attempt 2 at that page size while per_page=30 works. A failed repository window restarts from its beginning, and a full refresh needs more than the shared hourly API budget, so a refresh cannot complete.
-- **Recommendation:** Retry a 502 page with a smaller per_page, resume a failed repository window from its last completed page, and spread a full refresh across hourly budgets; fix it in github-actions-report.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-197 · P3 · deploy/test-linux.sh has no offline mode for container tests
 
 - **Area:** CI · network isolation
 - **Where:** deploy/test-linux.sh; deploy/musl-linux-image.sh; Makefile test-oci-publish-linux, pipecheck-linux; .github/workflows/ci.yml pipeline-independence
 - **Problem:** test-network-isolation reports Stuff's pipeline-independence job (and ecosystem-smoke and mypypi-linux-native) because deploy/test-linux.sh builds the musl image and runs cargo, which fetches crates, inside the test step with no network denial. test-oci-publish's test phase talks only to a fake S3 on 127.0.0.1 and could run offline; pipecheck needs the network because mypypi add downloads six from pypi.org, which is what it proves.
 - **Recommendation:** Give deploy/test-linux.sh an offline mode: a networked step that builds the image and runs cargo fetch and the builds, then a test step whose docker run carries a literal --network none; move test-oci-publish-linux onto it. For pipecheck, add a per-step test-network-isolation exemption (coordinator approved one on 2026-12-05; the rule supports only whole-rule catalog overrides today) or give it a local index fixture.
+- **Progress (2026-12-17):** Branch `fix/stuf-197-offline-linux-tests` (`a2cbb531`) adds `deploy/test-linux.sh --offline` (networked prepare, then `docker run --network none`) and moves `test-oci-publish-linux` onto it. The test-network-isolation rule still reports the job because it scans the shared runner's networked and offline paths together; teach the native rule (after the STUF-223 cutover) to recognize the offline path, then merge.
 - **Fix with:** none
 - **Effort:** M
-
-### STUF-198 · P3 · joshuarli/e's image links proc macros only for a nightly rust-toolchain.toml no longer selects
-
-- **Area:** Fleet images
-- **Where:** joshuarli/e Dockerfile (rustup toolchain install nightly-2026-09-15 and the libgcc_s.so links into that toolchain's target-libdir), rust-toolchain.toml (channel nightly-2026-11-09), Makefile test-ci
-- **Problem:** The image installs nightly-2026-09-15 and links libgcc_s.so, libgcc_s.so.1 and libc.so only into that toolchain's target-libdir, while rust-toolchain.toml selects nightly-2026-11-09, so make test-ci inside the image fails with mold: fatal: library not found: gcc_s. CI runs make test on hosted runners, not in that image, so nothing catches it and the image cannot run the repository's own tests.
-- **Recommendation:** Install the channel rust-toolchain.toml names instead of a separate pin, and make libgcc_s.so visible to every toolchain the way the Stuff musl image does with /usr/lib/libgcc_s.so; prove it with make test-ci inside the rebuilt image.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-200 · P3 · laputa's test X.509 PKI is still made with OpenSSL in generate-tls-pki.sh
-
-- **Area:** Fleet tests / TLS
-- **Where:** laputa tests/pm/fixtures/trust-update/generate-tls-pki.sh, mirror/tests/tls.rs (FixtureKey implements rcgen::SigningKey), mirror/fixture-signing; docs/evidence/stuf148-openssl-ledger.md item 10
-- **Problem:** laputa #19 moved the trust-update signatures to the Graviola fixture signer, but that signer issues no X.509 certificates, so the test TLS PKI stays in an OpenSSL reference script. No make target, test or CI job runs it, so it is reference-only, but it keeps an OpenSSL entrance in STUF-148 ledger item 10.
-- **Recommendation:** Issue the test TLS PKI with rcgen over a Graviola P-256 key, reusing the FixtureKey that mirror/tests/tls.rs already implements, delete generate-tls-pki.sh and update the ledger row.
-- **Fix with:** none
-- **Effort:** S
 
 ### STUF-201 · P3 · workflow-script-checkout has no validated fixer
 
@@ -354,6 +300,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** npm registry
 - **Where:** crates/mynpm (packument generation for mirrored packages); https://npm.17166969.xyz/current/@cloudflare%2fvite-plugin
 - **Problem:** A mirrored packument's `dist-tags` describe only the versions the mirror acquired, not upstream's channels. On 2026-12-12 `@cloudflare/vite-plugin` had empty dist-tags and 2 versions (upstream: `latest` 2.0.3, 937 versions); `@cloudflare/vitest-plugin` served `latest` 1.10.3 (upstream 1.11.3); `cf` served `latest` 1.0.0-rc.7 (upstream 1.1.0). A consumer that asks the mirror for a channel silently gets an older version, and a group resolved partly from the mirror and partly upstream splits its Miniflare graph; joshuarli/stats #71 worked around this by resolving the whole candidate group from one registry.
+- **Finding (2026-12-17):** Tags cannot be refreshed in place: `acquire.rs` reuses stored packuments, and `inventory::record_verified_artifacts` rejects a changed record for an existing package version. A fresh tag view needs its own mutable per-package tag record, separate from the immutable version records.
 - **Recommendation:** Decide the mirror's channel contract: either omit dist-tags for mirrored packages so channel queries fail and fall back upstream explicitly, or record the upstream tag value at acquisition time and serve a tag only when its target version is mirrored. Document the choice in crates/mynpm/README.md and test both a stale and an absent tag.
 - **Fix with:** mynpm
 - **Effort:** S
@@ -367,30 +314,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** repomod
 - **Effort:** M
 
-### STUF-215 · P3 · fleet todo resolve matches mirror markers outside the backlog Prefix
+### STUF-215 · P3 · Two hosts applying fleet todo sync at once can race a mirror create
 
 - **Area:** Fleet TODO issue mirrors
-- **Where:** xsh/fleet/todo_issues.xsh (`resolve`)
-- **Problem:** `fleet claim` by ticket ID resolves any trusted `todo` issue whose marker carries that ID, even when the ID is outside the repository backlog's `Prefix`, so a stray foreign-prefix mirror can be claimed as a ticket. Sync already reports such issues and leaves them alone. Separately, the created-mirror record that covers issue-list lag is per host, so two hosts applying at once can still race a create.
-- **Recommendation:** Read the backlog `Prefix` for `resolve` (from the canonical checkout or the published TODO.md) and refuse IDs outside it. Decide whether cross-host apply needs a shared lock or a pre-create marker search.
+- **Where:** xsh/fleet/todo_issues.xsh (sync apply)
+- **Problem:** The created-mirror record that covers issue-list lag is per host, so two hosts applying at once can still race a create. (`resolve` now refuses IDs outside the backlog `Prefix`.)
+- **Recommendation:** Decide whether cross-host apply needs a shared lock or a pre-create marker search.
 - **Fix with:** durable-state
-- **Effort:** S
-### STUF-221 · P3 · Publish preflight's authenticated-read test flakes on a loaded runner
-
-- **Area:** Publishing · tests
-- **Where:** crates/stuff/src/publish/preflight.rs::tests::authenticated_reads_do_not_claim_publication_evidence
-- **Problem:** On PR #434 (docs only), the hosted rust job failed `assertion failed: json.contains("\"authenticated_read\":\"pass\"")` and passed on rerun. The fake server's 1 s read timeout and polling accept loop can lose to a busy runner. Reproduced on threadripper (2026-12-16): 2 of 201 runs of `cargo test -p stuff --lib -- --test-threads=64`, then 1 of 244. Shapes: the coordinator read passed and the gateway listing failed with `Connection reset by peer` while the fake server never panicked; once the server's write of the coordinator response failed with EPIPE, so the coordinator client had already dropped its connection. 272 further runs with server-side tracing did not reproduce. The same loop hit a sibling flake once: `tool_probe_checks_the_pinned_uv_and_does_not_pass_credentials` got None from probing a script it had just written, the shape of ETXTBSY from a concurrent fork. The assertion now prints the report JSON.
-- **Recommendation:** Make the fake server deterministic (blocking accept with a bounded overall deadline, no 1 s per-read timeout on the happy path) and keep the assertions.
-- **Fix with:** root-cause
-- **Effort:** S
-
-### STUF-204 · P4 · shadowdriver's verified_descendant_kill_terminates_matching_process may race spawn and exec
-
-- **Area:** shadowdriver / tests
-- **Where:** shadowdriver src/process.rs (verified_descendant_kill_terminates_matching_process, line 1012 on master)
-- **Problem:** The test failed once during the shadowdriver 0.1.0 work and passed on rerun. The likely cause is that it checks the descendant before the child has replaced its image with exec, so the process does not yet match.
-- **Recommendation:** Have the test wait until the child reports its exec (for example by reading a readiness byte or polling /proc/PID/exe) before it kills, and loop the test 200 times to confirm.
-- **Fix with:** root-cause
 - **Effort:** S
 
 ### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation

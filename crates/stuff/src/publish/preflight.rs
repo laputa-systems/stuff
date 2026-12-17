@@ -269,7 +269,7 @@ fn registry_read(environment: &Environment) -> Report {
 mod tests {
     use super::*;
     use std::io::{BufRead, BufReader, Write};
-    use std::net::TcpListener;
+    use std::net::{TcpListener, TcpStream};
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
     use std::thread::{self, JoinHandle};
@@ -277,11 +277,15 @@ mod tests {
     struct TestServer {
         stop: Arc<AtomicBool>,
         thread: Option<JoinHandle<()>>,
+        wake: Option<std::net::SocketAddr>,
     }
 
     impl Drop for TestServer {
         fn drop(&mut self) {
             self.stop.store(true, Ordering::Release);
+            if let Some(address) = self.wake {
+                let _ = TcpStream::connect(address);
+            }
             if let Some(thread) = self.thread.take() {
                 let result = thread.join();
                 if !thread::panicking() {
@@ -289,6 +293,30 @@ mod tests {
                 }
             }
         }
+    }
+
+    fn read_request(socket: &TcpStream) -> String {
+        socket.set_read_timeout(Some(Duration::from_secs(30))).unwrap();
+        let mut reader = BufReader::new(socket.try_clone().unwrap());
+        let mut request = String::new();
+        loop {
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            if line == "\r\n" || line.is_empty() { break; }
+            request.push_str(&line);
+        }
+        request
+    }
+
+    #[test]
+    fn request_reader_accepts_delayed_headers() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let (socket, _) = listener.accept().unwrap();
+        let thread = thread::spawn(move || read_request(&socket));
+        thread::sleep(Duration::from_millis(1500));
+        client.write_all(b"GET / HTTP/1.1\r\n\r\n").unwrap();
+        assert_eq!(thread.join().unwrap(), "GET / HTTP/1.1\r\n");
     }
 
     #[test]
@@ -369,29 +397,14 @@ mod tests {
     fn authenticated_reads_do_not_claim_publication_evidence() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let endpoint = format!("http://{}", listener.local_addr().unwrap());
-        listener.set_nonblocking(true).unwrap();
+        let address = listener.local_addr().unwrap();
         let stop = Arc::new(AtomicBool::new(false));
         let signal = Arc::clone(&stop);
         let thread = thread::spawn(move || {
             for index in 0..2 {
-                let (mut socket, _) = loop {
-                    if signal.load(Ordering::Acquire) { return; }
-                    match listener.accept() {
-                        Ok(connection) => break connection,
-                        Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => thread::sleep(Duration::from_millis(10)),
-                        Err(error) => panic!("listener: {error}"),
-                    }
-                };
-                socket.set_nonblocking(false).unwrap();
-                socket.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
-                let mut reader = BufReader::new(socket.try_clone().unwrap());
-                let mut request = String::new();
-                loop {
-                    let mut line = String::new();
-                    reader.read_line(&mut line).unwrap();
-                    if line == "\r\n" || line.is_empty() { break; }
-                    request.push_str(&line);
-                }
+                let (mut socket, _) = listener.accept().unwrap();
+                if signal.load(Ordering::Acquire) { return; }
+                let request = read_request(&socket);
                 let lower = request.to_ascii_lowercase();
                 let body = if index == 0 {
                     assert!(request.starts_with("GET /_publication/pypi/current "));
@@ -405,7 +418,7 @@ mod tests {
                 write!(socket, "HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}", body.len(), body).unwrap();
             }
         });
-        let server = TestServer { stop, thread: Some(thread) };
+        let server = TestServer { stop, thread: Some(thread), wake: Some(address) };
         let dir = tempfile::tempdir().unwrap();
         let env = Environment::from_pairs([
             ("STUFF_CONFIG_HOME", dir.path().to_str().unwrap()),
@@ -451,7 +464,7 @@ mod tests {
                 socket.write_all(b"HTTP/1.1 403 Forbidden\r\ncontent-length: 0\r\nconnection: close\r\n\r\n").unwrap();
             }
         });
-        let server = TestServer { stop, thread: Some(thread) };
+        let server = TestServer { stop, thread: Some(thread), wake: None };
         let dir = tempfile::tempdir().unwrap();
         let env = Environment::from_pairs([
             ("STUFF_CONFIG_HOME", dir.path().to_str().unwrap()),

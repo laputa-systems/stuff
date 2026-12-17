@@ -288,6 +288,16 @@ export pure parse_target(value: Str) -> Result[TicketTarget?, Error] {
 
 ## Resolve exactly one trusted mirrored issue as the numeric target for the claim protocol.
 export proc resolve(connection: github.Client, repository: Str, id: Str) -> Result[claims.Target, Error] {
+  let document = checked(github.send_serial(connection, "GET", f"repos/{repository}/contents/TODO.md")?)?.require(intent.Object)?
+  fail "TODO.md has an unsupported encoding" unless text_at(document, "encoding")? == "base64"
+  let source = text_at(document, "content")?.replace("\n", with: "").base64_decode()?.utf8()?
+  let scratch = fs.tempdir()?
+  scratch.write(p"TODO.md", source)
+  let prefix = cd (scratch.host_path()?) {
+    text_at(read_todo(["list", "--json"])?, "prefix")?
+  }?
+  fail "todo list returned an invalid Prefix" unless rx"^[A-Z]{3,4}$".matches(prefix)
+  fail f"{id}: fleet-todo marker is outside backlog Prefix {prefix}" unless id.starts_with(prefix + "-")
   let issues = mirrored(connection, repository, viewer(connection)?)?.get(id) ?? []
   if let problem = conflict(id, issues) {
     fail problem
