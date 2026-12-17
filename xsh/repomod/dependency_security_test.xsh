@@ -5,21 +5,69 @@ use dependency_security as security
 use dependency_triage as triage
 
 pure ready() -> triage.Action {
-  {kind: .Security, subject: "serde <x>", purl: "pkg:cargo/serde", change: "1 → 2", reason: "CVE-1", repositories: ["acme/one", "acme/two"], step: "Upgrade", command: null, details: ["CVE-1"], blocked: false}
+  {
+    kind: .Security,
+    subject: "serde <x>",
+    purl: "pkg:cargo/serde",
+    change: "1 → 2",
+    reason: "CVE-1",
+    repositories: ["acme/one", "acme/two"],
+    step: "Upgrade",
+    command: null,
+    details: ["CVE-1"],
+    blocked: false,
+  }
 }
+
 pure blocked() -> triage.Action {
-  {kind: .Security, subject: "bad", purl: "pkg:cargo/bad", change: "no newer", reason: "CVE-2", repositories: ["acme/two"], step: "Replace it", command: null, details: ["CVE-2", "CVE-3"], blocked: true}
+  {
+    kind: .Security,
+    subject: "bad",
+    purl: "pkg:cargo/bad",
+    change: "no newer",
+    reason: "CVE-2",
+    repositories: ["acme/two"],
+    step: "Replace it",
+    command: null,
+    details: ["CVE-2", "CVE-3"],
+    blocked: true,
+  }
 }
+
 pure command() -> triage.Action {
-  {kind: .Routine, subject: "2 upgrades", purl: null, change: "", reason: "reason", repositories: ["acme/one", "acme/two", "acme/three", "acme/four", "acme/five"], step: "Run fixer", command: "uv run fix --opt=\"<x>\"", details: [], blocked: false}
+  {
+    kind: .Routine,
+    subject: "2 upgrades",
+    purl: null,
+    change: "",
+    reason: "reason",
+    repositories: ["acme/one", "acme/two", "acme/three", "acme/four", "acme/five"],
+    step: "Run fixer",
+    command: "uv run fix --opt=\"<x>\"",
+    details: [],
+    blocked: false,
+  }
 }
+
 pure vulnerability() -> insights.Vulnerable {
   let component = model.Component(purl: "pkg:cargo/serde", ecosystem: "cargo", name: "serde", display_name: "serde <x>")
-  {component, version: "1.0", advisories: ["CVE-1"], latest: "2.0", direct_in: ["acme/fork", "acme/fork2"], transitive_in: ["acme/fork"]}
+  {
+    component,
+    version: "1.0",
+    advisories: ["CVE-1"],
+    latest: "2.0",
+    direct_in: ["acme/fork", "acme/fork2"],
+    transitive_in: ["acme/fork"],
+  }
 }
 
 test security_page_matches_python_fixture [time, error] {
-  let result = security.page([ready(), blocked(), command()], [vulnerability()], ["acme/fork", "acme/fork2", "acme/clean"], 1000.0)?
+  let result = security.page(
+    [ready(), blocked(), command()],
+    [vulnerability()],
+    ["acme/fork", "acme/fork2", "acme/clean"],
+    1000.0,
+  )?
   # SHA-256 of the equivalent offline Python render._security output.
   assert bytes.from_text(result).sha256().hex() == "48743069d4ee3d80e04905f74914fef12fce5286c52751283a8d938ff1e82ce9"
   assert "serde &lt;x&gt;" in result and "serde <x>" not in result
@@ -55,7 +103,6 @@ test repository_names_and_fork_counts {
   assert exposure["acme/fork"] == ["serde <x>@1.0"]
   assert exposure["acme/clean"].is_empty()
 }
-
 
 test repository_sort_preserves_casefold_ties [time, error] {
   let action = {...ready(), repositories: ["same/a", "Same/A"]}

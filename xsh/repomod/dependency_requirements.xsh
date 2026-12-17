@@ -9,6 +9,7 @@ export type Requirement = {name: Str, display: Str, specifier: Str?, marker: Str
 export pure normalize(name: Str) -> Str { rx"[-_.]+".replace(name, with: "-").lower() }
 
 type MarkerToken = {kind: Str, text: Str}
+
 type MarkerPart = {next: Int, text: Str, complex: Bool}
 
 pure marker_tokens(source: Str) -> Result[List[MarkerToken]] {
@@ -35,6 +36,7 @@ pure marker_tokens(source: Str) -> Result[List[MarkerToken]] {
     tokens = [@tokens, token]
     remaining = bytes.from_text(remaining)[found[0].end..] as Str
   }
+
   Ok(tokens)
 }
 
@@ -46,8 +48,30 @@ pure marker_atom(tokens: List[MarkerToken], start: Int) -> Result[MarkerPart] {
     let grouped = if inner.complex { "(" + inner.text + ")" } else { inner.text }
     return Ok(MarkerPart(inner.next + 1, grouped, false))
   }
+
   let left = tokens[start]
-  let variables = ["python_version", "python_full_version", "os_name", "os.name", "sys_platform", "sys.platform", "platform_release", "platform_system", "platform_version", "platform.version", "platform_machine", "platform.machine", "platform_python_implementation", "platform.python_implementation", "python_implementation", "implementation_name", "implementation_version", "extra", "extras", "dependency_groups"]
+  let variables = [
+    "python_version",
+    "python_full_version",
+    "os_name",
+    "os.name",
+    "sys_platform",
+    "sys.platform",
+    "platform_release",
+    "platform_system",
+    "platform_version",
+    "platform.version",
+    "platform_machine",
+    "platform.machine",
+    "platform_python_implementation",
+    "platform.python_implementation",
+    "python_implementation",
+    "implementation_name",
+    "implementation_version",
+    "extra",
+    "extras",
+    "dependency_groups",
+  ]
   fail "invalid requirement marker" unless left.kind == "literal" or (left.kind == "word" and left.text in variables)
   var index = start + 1
   fail "invalid requirement marker" when index >= tokens.len()
@@ -59,19 +83,38 @@ pure marker_atom(tokens: List[MarkerToken], start: Int) -> Result[MarkerPart] {
   } else {
     fail "invalid requirement marker" unless tokens[index].kind == "operator" or operator == "in"
   }
+
   index = index + 1
   fail "invalid requirement marker" when index >= tokens.len()
   let right = tokens[index]
   fail "invalid requirement marker" unless right.kind == "literal" or (right.kind == "word" and right.text in variables)
   var left_text = left.text
   var right_text = right.text
-  for alias in ["os.name", "sys.platform", "platform.version", "platform.machine", "platform.python_implementation", "python_implementation"] {
-    let normalized = if alias == "python_implementation" { "platform_python_implementation" } else { alias.replace(".", with: "_") }
+  for alias in [
+    "os.name",
+    "sys.platform",
+    "platform.version",
+    "platform.machine",
+    "platform.python_implementation",
+    "python_implementation",
+  ] {
+    let normalized = if alias == "python_implementation" {
+      "platform_python_implementation"
+    } else {
+      alias.replace(".", with: "_")
+    }
     if left_text == alias { left_text = normalized }
     if right_text == alias { right_text = normalized }
   }
-  if left_text == "extra" and right.kind == "literal" { right_text = "\"" + normalize(right.text[1..right.text.count_chars() - 1]) + "\"" }
-  if right_text == "extra" and left.kind == "literal" { left_text = "\"" + normalize(left.text[1..left.text.count_chars() - 1]) + "\"" }
+
+  if left_text == "extra" and right.kind == "literal" {
+    right_text = "\"" + normalize(right.text[1..right.text.count_chars() - 1]) + "\""
+  }
+
+  if right_text == "extra" and left.kind == "literal" {
+    left_text = "\"" + normalize(left.text[1..left.text.count_chars() - 1]) + "\""
+  }
+
   Ok(MarkerPart(index + 1, left_text + " " + operator + " " + right_text, false))
 }
 
@@ -81,6 +124,7 @@ pure marker_and(tokens: List[MarkerToken], start: Int) -> Result[MarkerPart] {
     let next = marker_atom(tokens, current.next + 1)?
     current = MarkerPart(next.next, current.text + " and " + next.text, true)
   }
+
   Ok(current)
 }
 
@@ -90,6 +134,7 @@ pure marker_or(tokens: List[MarkerToken], start: Int) -> Result[MarkerPart] {
     let next = marker_and(tokens, current.next + 1)?
     current = MarkerPart(next.next, current.text + " or " + next.text, true)
   }
+
   Ok(current)
 }
 
@@ -103,13 +148,18 @@ pure outer_group(text: Str) -> Bool {
       if char == quote { quote = "" }
       continue
     }
-    if char in ["'", "\""] { quote = char; continue }
+    if char in ["'", "\""] {
+      quote = char
+      continue
+    }
+
     if char == "(" { depth = depth + 1 }
     if char == ")" {
       depth = depth - 1
       return false when depth == 0 and index < characters.len() - 1
     }
   }
+
   depth == 0
 }
 
@@ -132,11 +182,12 @@ export pure parse(source: Str) -> Result[Requirement, Error] {
   fail "invalid requirement" when captures.is_empty()
   let display = captures[1]
   let extras_match = rx"^[A-Za-z0-9][A-Za-z0-9._-]*\s*\[([^]]*)\]".captures(text)
-  if !extras_match.is_empty() and extras_match[1].trim() != "" {
+  if ! extras_match.is_empty() and extras_match[1].trim() != "" {
     for extra in extras_match[1].split(",") {
       fail "invalid requirement extras" unless rx"^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$".matches(extra.trim())
     }
   }
+
   let name = normalize(display)
   let remainder = captures[2].trim()
   var body = ""
@@ -154,6 +205,7 @@ export pure parse(source: Str) -> Result[Requirement, Error] {
     marker_text = parts[2].trim()
     fail "invalid requirement marker" when ";" in remainder and marker_text == ""
   }
+
   var url = null
   var specifier = null
   if body.starts_with("@") {
@@ -161,7 +213,11 @@ export pure parse(source: Str) -> Result[Requirement, Error] {
     fail "invalid requirement URL" when target == "" or " " in target
     url = target
   } else {
-    let stripped = if body.starts_with("(") and body.ends_with(")") { body[1..body.count_chars() - 1].trim() } else { body }
+    let stripped = if body.starts_with("(") and body.ends_with(")") {
+      body[1..body.count_chars() - 1].trim()
+    } else {
+      body
+    }
     if stripped != "" {
       var specs = []
       let pieces = stripped.split(",")
@@ -175,10 +231,12 @@ export pure parse(source: Str) -> Result[Requirement, Error] {
         let normalized = match_value[1] + match_value[2]
         if normalized not in specs { specs = [@specs, normalized] }
       }
+
       specs = specs |> sort |> collect()
       specifier = specs.join(",")
     }
   }
+
   let condition = if marker_text == "" { null } else { marker(marker_text)? }
   Ok(Requirement(name:, display:, specifier:, marker: condition, url:))
 }

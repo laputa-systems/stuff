@@ -8,14 +8,19 @@ use fleet.intent
 use fnmatch
 
 type Object = Map[Str, Any]
+
 ## Minimum npm release age and exemption patterns.
 export type ReleasePolicy = {minimum_age_minutes: Int, exempt: List[Str]}
+
 ## A locked package to inspect.
 export type LockedDependency = {ecosystem: Str, name: Str, locked: Str, direct: Bool, release_policy: ReleasePolicy?}
+
 ## Resolved value for a package identity.
 export type Row = {ecosystem: Str, name: Str, version: Str?}
+
 ## Results, changed cache and shared registry pacing state.
 export type Resolution = {results: List[Row], cache: Object, pacer: publications.Pacer}
+
 ## Optional direct lookup override, matching the Python fetcher hook.
 export type Override = {ecosystem: Str, name: Str, version: Str?}
 
@@ -30,9 +35,12 @@ export pure exempts(policy: ReleasePolicy, name: Str, version: Str) -> Bool {
     let versions = if prefix == "" { "" } else { parts[-1] }
     let expression = regex.compile(fnmatch.glob_regex(pattern))
     if let Ok(compiled) = expression {
-      if compiled.matches(name) and (versions == "" or version in [item.trim() for item in versions.split("||")]) { return true }
+      if compiled.matches(name) and (versions == "" or version in [item.trim() for item in versions.split("||")]) {
+        return true
+      }
     }
   }
+
   false
 }
 
@@ -50,21 +58,29 @@ pure version_key(version: Str) -> List[Int] {
   }
   if parts.is_empty() { [0] } else { parts }
 }
+
 pure compare(left: List[Int], right: List[Int]) -> Int {
   let n = if left.len() < right.len() { left.len() } else { right.len() }
   for index in range(n) {
     guard left[index] >= right[index] else { return -1 }
     return 1 when left[index] > right[index]
   }
+
   if left.len() < right.len() { -1 } else if left.len() > right.len() { 1 } else { 0 }
 }
+
 ## Compare the numeric release components used by the upgrade rule.
 export pure outdated(locked: Str, latest: Str) -> Bool {
   compare(version_key(locked), version_key(latest)) < 0
 }
 
 ## Pick the greatest eligible version no newer than the registry's latest tag.
-export pure newest_installable(name: Str, releases: registry.ReleaseHistory, policy: ReleasePolicy, now: Float) -> Str? {
+export pure newest_installable(
+  name: Str,
+  releases: registry.ReleaseHistory,
+  policy: ReleasePolicy,
+  now: Float,
+) -> Str? {
   let ceiling = version_key(releases.latest)
   let cutoff = now - (policy.minimum_age_minutes * 60).float()
   var found = null
@@ -78,15 +94,27 @@ export pure newest_installable(name: Str, releases: registry.ReleaseHistory, pol
       best_time = entry.value
     }
   }
+
   found
 }
 
 ## Cache partition for a configured mirror or public source.
 export pure latest_source(ecosystem: Str, sources: registry.RegistrySources?) -> Str {
   guard let source = sources else { return "public" }
-  let selected = if ecosystem == "crates" { source.cargo } else if ecosystem == "npm" { source.npm } else if ecosystem == "pypi" { source.python } else if ecosystem == "go" { "https://proxy.golang.org" } else { null }
+  let selected = if ecosystem == "crates" {
+    source.cargo
+  } else if ecosystem == "npm" {
+    source.npm
+  } else if ecosystem == "pypi" {
+    source.python
+  } else if ecosystem == "go" {
+    "https://proxy.golang.org"
+  } else {
+    null
+  }
   if selected == null or selected == "" { "public" } else { selected }
 }
+
 ## Key includes the locked version to preserve existing cache partitions.
 export pure latest_cache_key(ecosystem: Str, source: Str, name: Str, locked: Str) -> Str {
   let folded = casefold.fold(name)
@@ -99,30 +127,57 @@ pure history(raw: Any) -> registry.ReleaseHistory? {
   guard let published = field(data, "published").require(Object) else { return null }
   var dates: Map[Str, Float] = {}
   for entry in published {
-    let number = if let Ok(value) = entry.value.require(Float) { value } else if let Ok(value) = entry.value.require(Int) { value.float() } else { return null }
+    let number = if let Ok(value) = entry.value.require(Float) {
+      value
+    } else if let Ok(value) = entry.value.require(Int) {
+      value.float()
+    } else {
+      return null
+    }
     dates = dates.set(entry.key, number)
   }
+
   registry.ReleaseHistory(latest:, published: dates)
 }
+
 pure same(row: Row, item: LockedDependency) -> Bool { row.ecosystem == item.ecosystem and row.name == item.name }
+
 pure replace(rows: List[Row], item: LockedDependency, version: Str?) -> List[Row] {
-  [@[row for row in rows if !same(row, item)], Row(ecosystem: item.ecosystem, name: item.name, version:)]
+  [@[row for row in rows if ! same(row, item)], Row(ecosystem: item.ecosystem, name: item.name, version:)]
 }
 
 type ReleaseResult = {name: Str, found: registry.ReleaseHistory?}
+
 type FetchResult = {item: LockedDependency, version: Str?}
+
 proc fetch_history(name: Str, source: Str?, fixtures: List[publications.Reply]?) -> ReleaseResult {
   let result = registry.release_history(name, source, fixtures) ?? null
   ReleaseResult(name:, found: result)
 }
-proc fetch_one(item: LockedDependency, sources: registry.RegistrySources?, pacer: publications.Pacer, fixtures: List[publications.Reply]?) -> FetchResult {
+
+proc fetch_one(
+  item: LockedDependency,
+  sources: registry.RegistrySources?,
+  pacer: publications.Pacer,
+  fixtures: List[publications.Reply]?,
+) -> FetchResult {
   let response = registry.latest(item.ecosystem, item.name, sources, pacer, fixtures)
   let version = if let Ok(value) = response { value.version } else { null }
   FetchResult(item:, version:)
 }
 
 ## Resolve latest versions and return the updated cache; supplied overrides bypass ordinary latest lookups.
-export proc resolve_latest(locked: List[LockedDependency], offline: Bool, refresh: Bool, cache: Object, now: Float, sources: registry.RegistrySources?, pacer: publications.Pacer, fixtures: List[publications.Reply]?, overrides: List[Override]?) [net, time, io, error] -> Result[Resolution, Error] {
+export proc resolve_latest(
+  locked: List[LockedDependency],
+  offline: Bool,
+  refresh: Bool,
+  cache: Object,
+  now: Float,
+  sources: registry.RegistrySources?,
+  pacer: publications.Pacer,
+  fixtures: List[publications.Reply]?,
+  overrides: List[Override]?,
+) [net, time, error, io] -> Result[Resolution, Error] {
   var latest_entries = field(cache, "latest").require(Object) ?? {}
   var release_entries = field(cache, "npm_releases").require(Object) ?? {}
   let original_releases = release_entries
@@ -139,7 +194,7 @@ export proc resolve_latest(locked: List[LockedDependency], offline: Bool, refres
       let entry = field(original_releases, key).require(Object) ?? {}
       let raw_history = field(entry, "releases")
       var found = history(raw_history)
-      if raw_history is Object and (offline or (!refresh and cache_helper.fresh(field(entry, "fetched_at"), now))) {
+      if raw_history is Object and (offline or (! refresh and cache_helper.fresh(field(entry, "fetched_at"), now))) {
         fail "invalid npm releases cache" when found == null
         releases = releases.set(name, found)
       } else if offline {
@@ -149,7 +204,9 @@ export proc resolve_latest(locked: List[LockedDependency], offline: Bool, refres
       }
     }
   }
-  let fetched_releases = missing_releases |> par-map(jobs: 8) { |name| fetch_history(name, source, fixtures) } |> collect()
+  let fetched_releases = missing_releases
+    |> par-map(jobs: 8) { |name| fetch_history(name, source, fixtures) }
+    |> collect()
   for entry in fetched_releases {
     releases = releases.set(entry.name, entry.found)
     if let found = entry.found {
@@ -157,12 +214,14 @@ export proc resolve_latest(locked: List[LockedDependency], offline: Bool, refres
       release_entries = release_entries.set(key, {releases: found, fetched_at: now})
     }
   }
+
   for item in aged {
     let found = releases.get(item.name) ?? null
     let policy = item.release_policy
     let version = if found == null or policy == null { null } else { newest_installable(item.name, found, policy, now) }
     rows = replace(rows, item, version)
   }
+
   let missing: List[LockedDependency] = collect {
     for item in locked {
       continue unless [row for row in rows if same(row, item)].is_empty()
@@ -172,10 +231,11 @@ export proc resolve_latest(locked: List[LockedDependency], offline: Bool, refres
         rows = replace(rows, item, version)
         continue
       }
+
       let key = latest_source(item.ecosystem, sources) |> latest_cache_key(item.ecosystem, _, item.name, item.locked)
       let entry = field(latest_entries, key).require(Object) ?? {}
       let cached: Str? = if let Ok(value) = field(entry, "version").require(Str) { value } else { null }
-      if cached != null and ((!refresh and cache_helper.fresh(field(entry, "fetched_at"), now)) or offline) {
+      if cached != null and ((! refresh and cache_helper.fresh(field(entry, "fetched_at"), now)) or offline) {
         rows = replace(rows, item, cached)
       } else if offline or item.ecosystem not in ["npm", "pypi", "crates", "go"] {
         rows = replace(rows, item, null)
@@ -192,6 +252,7 @@ export proc resolve_latest(locked: List[LockedDependency], offline: Bool, refres
     let key = latest_cache_key(item.ecosystem, latest_source(item.ecosystem, sources), item.name, item.locked)
     latest_entries = latest_entries.set(key, {version, fetched_at: now})
   }
+
   for item in missing {
     continue unless item.ecosystem == "crates"
     let response = registry.latest(item.ecosystem, item.name, sources, current_pacer, fixtures)
@@ -202,13 +263,19 @@ export proc resolve_latest(locked: List[LockedDependency], offline: Bool, refres
     let key = latest_cache_key(item.ecosystem, latest_source(item.ecosystem, sources), item.name, item.locked)
     latest_entries = latest_entries.set(key, {version, fetched_at: now})
   }
+
   var updated = cache.set("latest", latest_entries)
-  if !aged.is_empty() { updated = updated.set("npm_releases", release_entries) }
+  if ! aged.is_empty() { updated = updated.set("npm_releases", release_entries) }
   Ok(Resolution(results: rows, cache: updated, pacer: current_pacer))
 }
 
 ## Validate a fetched package size and key it by the requested version.
-export pure fetched(ecosystem: Str, name: Str, version: Str, size: catalog.PackageSize?) -> Result[Map[Str, catalog.PackageSize], Error] {
+export pure fetched(
+  ecosystem: Str,
+  name: Str,
+  version: Str,
+  size: catalog.PackageSize?,
+) -> Result[Map[Str, catalog.PackageSize], Error] {
   guard let value = size else { fail f"{ecosystem} size of {name} could not be read" }
   let result: Map[Str, catalog.PackageSize] = {}
   Ok(result.set(version, value))

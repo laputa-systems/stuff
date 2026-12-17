@@ -114,7 +114,11 @@ pure signature(row: finding.Finding) -> Str {
   [row.rule, row.file ?? "\u{1}", message, row.severity, row.kind].join("\0")
 }
 
-proc policy_errors(directory: Path, repository: rule.Repo, released: model.Handoff?) -> Result[List[finding.Finding], Error] {
+proc policy_errors(
+  directory: Path,
+  repository: rule.Repo,
+  released: model.Handoff?,
+) -> Result[List[finding.Finding], Error] {
   var rows = []
   for entry in rule.registry(released) {
     if entry.id not in repository.ignored and rule.applies(entry, repository.tags) {
@@ -171,7 +175,13 @@ proc commit(directory: Path, before: Str, entry: rule.Rule, paths: List[Str]) ->
   Ok(after)
 }
 
-proc attempt(directory: Path, repository: rule.Repo, entry: rule.Rule, before: Str, released: model.Handoff?) -> Result[Outcome, Error] {
+proc attempt(
+  directory: Path,
+  repository: rule.Repo,
+  entry: rule.Rule,
+  before: Str,
+  released: model.Handoff?,
+) -> Result[Outcome, Error] {
   let findings = rule.check(entry.id, directory, repository, released)?
   return Ok(Outcome(commit: null, message: manual(findings))) unless fixable(findings)
   return Ok(Outcome(commit: null, message: "rule has fixable findings but no fixer")) unless entry.fixer
@@ -190,7 +200,9 @@ proc attempt(directory: Path, repository: rule.Repo, entry: rule.Rule, before: S
   let planned = write_plan(directory, plan, entry.allowed_paths)?
   let changed = changed_paths(directory)?
   if changed.is_empty() {
-    return Ok(Outcome(commit: null, message: null)) unless fixable(rule.check(entry.id, directory, repository, released)?)
+    return Ok(Outcome(commit: null, message: null)) unless fixable(
+      rule.check(entry.id, directory, repository, released)?,
+    )
     return Ok(Outcome(commit: null, message: "fixer produced no repository changes and the finding remains"))
   }
 
@@ -217,7 +229,9 @@ proc attempt(directory: Path, repository: rule.Repo, entry: rule.Rule, before: S
     fail "fixer introduced policy violations: " + details
   }
 
-  fail "fixer postcondition failed; fixable findings remain" when fixable(rule.check(entry.id, directory, repository, released)?)
+  fail "fixer postcondition failed; fixable findings remain" when fixable(
+    rule.check(entry.id, directory, repository, released)?,
+  )
   let commit_id = commit(directory, before, entry, changed)?
   if ! changed_paths(directory)?.is_empty() {
     reset(directory, before)
@@ -235,7 +249,12 @@ proc attempt(directory: Path, repository: rule.Repo, entry: rule.Rule, before: S
 
 ## Fix one rule in a disposable worktree and commit the result. On any refusal the worktree is
 ## reset to its starting commit and the outcome carries the reason.
-export proc apply(directory: Path, repository: rule.Repo, id: Str, released: model.Handoff? = null) [fs, process, env, net, time, io, error] -> Result[Outcome, Error] {
+export proc apply(
+  directory: Path,
+  repository: rule.Repo,
+  id: Str,
+  released: model.Handoff? = null,
+) [fs, net, process, env, time, error, io] -> Result[Outcome, Error] {
   let entry = rule.find(id, released)?
   fail f"rule {id} is ignored for {repository.name}" when id in repository.ignored
   let before = head(directory)?

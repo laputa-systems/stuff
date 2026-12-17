@@ -23,18 +23,31 @@ const policy = """
   options = ["-n hw.ncpu"]
   use = "getconf"
   """
+
 pure site(name: Str, args: List[Str], path = "tool.sh", kind = "shell", line = 1) -> command_scan.CallSite {
   command_scan.CallSite(path:, kind:, line:, name:, arguments: args)
 }
-pure file(path: Str, kind: Str, text: Str) -> command_surface.SurfaceFile { command_surface.SurfaceFile(path:, kind:, text:) }
+
+pure file(path: Str, kind: Str, text: Str) -> command_surface.SurfaceFile {
+  command_surface.SurfaceFile(path:, kind:, text:)
+}
+
 test flags_and_boundaries {
-  let sites = [site("shasum", []), site("echo", ["-en"]), site("echo", ["-name"]), site("grep", ["--", "-P"]), site("grep", ["--perl-regexp=x"]), site("sysctl", ["-n", "hw.ncpu"])]
+  let sites = [
+    site("shasum", []),
+    site("echo", ["-en"]),
+    site("echo", ["-name"]),
+    site("grep", ["--", "-P"]),
+    site("grep", ["--perl-regexp=x"]),
+    site("sysctl", ["-n", "hw.ncpu"]),
+  ]
   let rows = shell_portability.evaluate_text("acme/demo", policy, [], sites)?
   assert rows.len() == 5
   assert [row.message for row in rows if "echo -e " in row.message].len() == 1
   assert [row.message for row in rows if "echo -n " in row.message].len() == 1
   assert [row.message for row in rows if "grep --perl-regexp " in row.message].len() == 1
 }
+
 test platform_and_workflow_exemptions {
   let text = """
     jobs:
@@ -55,16 +68,24 @@ test platform_and_workflow_exemptions {
     """
   let path = ".github/workflows/ci.yml"
   let files = [file(path, "workflow", text), file("Dockerfile", "dockerfile", ""), file("darwin/x.sh", "shell", "")]
-  let sites = [site("shasum", [], path:, kind: "workflow", line: 6), site("shasum", [], path:, kind: "workflow", line: 10), site("shasum", [], path:, kind: "workflow", line: 14), site("shasum", [], path: "Dockerfile", kind: "dockerfile"), site("shasum", [], path: "darwin/x.sh")]
+  let sites = [
+    site("shasum", [], path:, kind: "workflow", line: 6),
+    site("shasum", [], path:, kind: "workflow", line: 10),
+    site("shasum", [], path:, kind: "workflow", line: 14),
+    site("shasum", [], path: "Dockerfile", kind: "dockerfile"),
+    site("shasum", [], path: "darwin/x.sh"),
+  ]
   let rows = shell_portability.evaluate_text("acme/demo", policy, files, sites)?
   assert rows.len() == 2
   assert rows[0].line == 10 and rows[1].line == 14
 }
+
 test rejects_bad_policy {
   assert shell_portability.evaluate_text("acme/demo", "version = 1\n", [], []) is Err(_)
   assert shell_portability.evaluate_text("acme/demo", "version = 1\n[[rule]]\ncommands = ['x']\nuse = ''\n", [], []) is Err(_)
 }
-test check_uses_policy_and_scanner [fs, env, process, error] {
+
+test check_uses_policy_and_scanner [fs, process, env, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let fleet = base / "fleet"
@@ -74,54 +95,91 @@ test check_uses_policy_and_scanner [fs, env, process, error] {
   (fleet / "policy/shell-portability.toml").write(policy)
   (fleet / "policy/command-baseline.toml").write("ast_grep_version = '1.0'\ncommands = ['shasum']\n")
   let catalog = fleet / "catalog.toml"
-  catalog.write("version = 4\n[workspace]\nroot = '/tmp'\npersonal_owner = 'acme'\n[repos.acme]\ndemo = ['tool']\n[overrides]\n")
+  catalog.write(
+    "version = 4\n[workspace]\nroot = '/tmp'\npersonal_owner = 'acme'\n[repos.acme]\ndemo = ['tool']\n[overrides]\n",
+  )
   let scanner = base / "ast-grep"
-  scanner.write("#!/bin/sh\nif [ \"$1\" = --version ]; then printf 'ast-grep 1.0\\n'; else printf '%s' '[{\"text\":\"shasum\",\"range\":{\"byteOffset\":{\"start\":0},\"start\":{\"column\":0}},\"lines\":\"shasum x\"}]'; fi\n", mode: 0o755)
+  scanner.write(
+    "#!/bin/sh\nif [ \"$1\" = --version ]; then printf 'ast-grep 1.0\\n'; else printf '%s' '[{\"text\":\"shasum\",\"range\":{\"byteOffset\":{\"start\":0},\"start\":{\"column\":0}},\"lines\":\"shasum x\"}]'; fi\n",
+    mode: 0o755,
+  )
   (root / "test.sh").write("shasum x\n")
-  let rows = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) { shell_portability.check(root, "acme/demo")? }?
+  let rows = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) {
+    shell_portability.check(root, "acme/demo")?
+  }?
   assert rows.len() == 1 and rows[0].file == "test.sh" and rows[0].line == 1
   assert rows[0].message == "shasum is not portable in shared shell; sha256sum"
   let exemption = "\n[exempt.\"acme/demo\"]\nreason = 'legacy'\nreassess = 'later'\npaths = ['test.*']\n"
   (fleet / "policy/shell-portability.toml").write(policy + exemption)
-  let covered = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) { shell_portability.check(root, "acme/demo")? }?
+  let covered = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) {
+    shell_portability.check(root, "acme/demo")?
+  }?
   assert covered.is_empty()
   (root / "other.sh").write("shasum x\n")
-  let partial = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) { shell_portability.check(root, "acme/demo")? }?
+  let partial = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) {
+    shell_portability.check(root, "acme/demo")?
+  }?
   assert partial.len() == 1 and partial[0].file == "other.sh"
   (root / "other.sh").remove()
   (fleet / "policy/shell-portability.toml").write(policy + exemption.replace("test.*", with: "other/*"))
-  let stale = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) { shell_portability.check(root, "acme/demo")? }?
+  let stale = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) {
+    shell_portability.check(root, "acme/demo")?
+  }?
   assert stale.len() == 2 and "stale exemption" in stale[1].message
   let whole = "\n[exempt.\"acme/demo\"]\nreason = 'legacy'\nreassess = 'later'\n"
   (fleet / "policy/shell-portability.toml").write(policy + whole)
-  let suppressed = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) { shell_portability.check(root, "acme/demo")? }?
+  let suppressed = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) {
+    shell_portability.check(root, "acme/demo")?
+  }?
   assert suppressed.is_empty()
   (root / "test.sh").remove()
-  let unused = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) { shell_portability.check(root, "acme/demo")? }?
+  let unused = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) {
+    shell_portability.check(root, "acme/demo")?
+  }?
   assert unused.len() == 1 and "stale exemption" in unused[0].message
   assert "matches no shell-portability finding" in unused[0].message
   (fleet / "policy/shell-portability.toml").write(policy + whole.replace("acme/demo", with: "acme/unknown"))
-  let unknown = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) { shell_portability.check(root, "acme/demo")? }?
+  let unknown = env ({REPOMOD_CATALOG: f"{catalog}", REPOMOD_AST_GREP: f"{scanner}"}) {
+    shell_portability.check(root, "acme/demo")?
+  }?
   assert unknown.len() == 1 and "exempt.acme/unknown is not an active catalog repository" in unknown[0].message
 }
+
 test committed_policy_cases [fs, error] {
   let source = p"fleet/policy/shell-portability.toml".read_text()?
-  let forbidden = [site("shasum", ["-a", "256"]), site("grep", ["s/\\w/x/"]), site("date", ["+%N"]), site("stat", ["-c", "%s"]), site("sed", ["-i.bak", "s/a/b/"]), site("sysctl", ["-n", "hw.ncpu"])]
+  let forbidden = [
+    site("shasum", ["-a", "256"]),
+    site("grep", ["s/\\w/x/"]),
+    site("date", ["+%N"]),
+    site("stat", ["-c", "%s"]),
+    site("sed", ["-i.bak", "s/a/b/"]),
+    site("sysctl", ["-n", "hw.ncpu"]),
+  ]
   let rows = shell_portability.evaluate_text("acme/demo", source, [], forbidden)?
   assert rows.len() == 6
-  let safe = [site("sha256sum", ["f"]), site("grep", ["--", "-P"]), site("echo", ["-name"]), site("date", ["-u", "+%s"])]
+  let safe = [
+    site("sha256sum", ["f"]),
+    site("grep", ["--", "-P"]),
+    site("echo", ["-name"]),
+    site("date", ["-u", "+%s"]),
+  ]
   assert shell_portability.evaluate_text("acme/demo", source, [], safe)?.is_empty()
 }
+
 test workflow_merge_and_run_line_scopes {
   let text = "defaults: &fixed\n  runs-on: macos-15\njobs:\n  fixed:\n    <<: *fixed\n    steps:\n      - run: |\n          shasum x\n  unknown:\n    runs-on: [ubuntu-latest, macos-latest]\n    steps:\n      - run: shasum y\n"
   let path = ".github/workflows/ci.yml"
   let files = [file(path, "workflow", text)]
-  let sites = [site("shasum", [], path:, kind: "workflow", line: 8), site("shasum", [], path:, kind: "workflow", line: 12)]
+  let sites = [
+    site("shasum", [], path:, kind: "workflow", line: 8),
+    site("shasum", [], path:, kind: "workflow", line: 12),
+  ]
   let rows = shell_portability.evaluate_text("acme/demo", policy, files, sites)?
   assert rows.len() == 1 and rows[0].line == 12
 }
 
 type Case = {name: Str, args: List[Str], expected: Str}
+
 pure forbidden_cases() -> List[Case] {
   [
     Case(name: "shasum", args: ["-a", "256"], expected: "sha256sum"),
@@ -169,15 +227,17 @@ pure forbidden_cases() -> List[Case] {
     Case(name: "sed", args: ["s/a\\?b/c/"], expected: "[[:alnum:]_]"),
   ]
 }
+
 test every_forbidden_policy_case [fs, error] {
   assert forbidden_cases().len() == 43
   let source = p"fleet/policy/shell-portability.toml".read_text()?
   for item in forbidden_cases() {
     let rows = shell_portability.evaluate_text("acme/demo", source, [], [site(item.name, item.args)])?
-    assert !rows.is_empty(), item.name
-    assert ![row for row in rows if item.expected in row.message].is_empty(), item.name
+    assert ! rows.is_empty(), item.name
+    assert ! [row for row in rows if item.expected in row.message].is_empty(), item.name
   }
 }
+
 test safe_lookalikes_and_option_terminators [fs, error] {
   let source = p"fleet/policy/shell-portability.toml".read_text()?
   let safe = [
@@ -207,6 +267,7 @@ test safe_lookalikes_and_option_terminators [fs, error] {
   ]
   for item in safe { assert shell_portability.evaluate_text("acme/demo", source, [], [item])?.is_empty(), item.name }
 }
+
 test all_rules_have_a_fixture [fs, error] {
   let source = p"fleet/policy/shell-portability.toml".read_text()?
   let document = toml.decode(source)?.require(Map[Str, Any])?
@@ -216,26 +277,49 @@ test all_rules_have_a_fixture [fs, error] {
   for entry in entries {
     let commands = entry.get("commands")?.require(List[Str])?
     let description = entry.get("use")?.require(Str)?
-    assert ![item for item in sites if item.name in commands].is_empty(), description
-    assert ![row for row in rows if description in row.message].is_empty(), description
+    assert ! [item for item in sites if item.name in commands].is_empty(), description
+    assert ! [row for row in rows if description in row.message].is_empty(), description
   }
 }
+
 test platform_paths_and_finding_details [fs, error] {
   let source = p"fleet/policy/shell-portability.toml".read_text()?
-  let paths = ["dotfiles/darwin/setup.sh", "dotfiles/macos/setup.sh", "dotfiles/linux/setup.sh", "dotfiles/alpine/setup.sh", "scripts/tool_linux.sh", "scripts/tool_darwin.py", "scripts/tool_macos.rs", "scripts/tool-linux", "scripts/tool-macos"]
+  let paths = [
+    "dotfiles/darwin/setup.sh",
+    "dotfiles/macos/setup.sh",
+    "dotfiles/linux/setup.sh",
+    "dotfiles/alpine/setup.sh",
+    "scripts/tool_linux.sh",
+    "scripts/tool_darwin.py",
+    "scripts/tool_macos.rs",
+    "scripts/tool-linux",
+    "scripts/tool-macos",
+  ]
   for name in paths {
     let files = [file(name, "shell", "#!/bin/sh\nshasum f\n")]
     assert shell_portability.evaluate_text("acme/demo", source, files, [site("shasum", ["f"], path: name)])?.is_empty(), name
   }
+
   let docker = "docker/Dockerfile"
-  assert shell_portability.evaluate_text("acme/demo", source, [file(docker, "dockerfile", "RUN shasum f\n")], [site("shasum", ["f"], path: docker, kind: "dockerfile")])?.is_empty()
-  let found = shell_portability.evaluate_text("acme/demo", source, [file("scripts/tool.sh", "shell", "")], [site("shasum", ["-a", "256", "x"], path: "scripts/tool.sh", line: 3)])?
+  assert shell_portability.evaluate_text(
+    "acme/demo",
+    source,
+    [file(docker, "dockerfile", "RUN shasum f\n")],
+    [site("shasum", ["f"], path: docker, kind: "dockerfile")],
+  )?.is_empty()
+  let found = shell_portability.evaluate_text(
+    "acme/demo",
+    source,
+    [file("scripts/tool.sh", "shell", "")],
+    [site("shasum", ["-a", "256", "x"], path: "scripts/tool.sh", line: 3)],
+  )?
   assert found.len() == 1
   let row = found[0]
   assert row.repository == "acme/demo" and row.file == "scripts/tool.sh" and row.line == 3
-  assert row.rule == "shell-portability" and row.kind == "violation" and row.severity == "error" and !row.fixable
+  assert row.rule == "shell-portability" and row.kind == "violation" and row.severity == "error" and ! row.fixable
   assert "shasum" in row.message and "sha256sum" in row.message
 }
+
 test workflow_runner_families_and_malformed_yaml {
   let path = ".github/workflows/ci.yml"
   let same = "jobs:\n  x:\n    runs-on: [ubuntu-latest, debian-12]\n    steps:\n      - run: shasum f\n"
@@ -261,6 +345,11 @@ test custom_runner_tag_is_not_a_fixed_os {
   let text = "jobs:\n  build:\n    runs-on: !custom ubuntu-latest\n    steps:\n      - run: shasum x\n"
   let path = ".github/workflows/ci.yml"
   let files = [file(path, "workflow", text)]
-  let rows = shell_portability.evaluate_text("acme/demo", policy, files, [site("shasum", [], path:, kind: "workflow", line: 5)])?
+  let rows = shell_portability.evaluate_text(
+    "acme/demo",
+    policy,
+    files,
+    [site("shasum", [], path:, kind: "workflow", line: 5)],
+  )?
   assert rows.len() == 1 and rows[0].line == 5
 }

@@ -51,10 +51,11 @@ proc port(file: Path) -> Result[Str] {
     return Ok(file.read_text()?.trim()) when file.exists()
     time.sleep(20ms)
   }
+
   fail "offline GitHub fixture did not start"
 }
 
-cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
+cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
   let base = fp"{e"TMPDIR" ?? f"{root}/.work/tmp"}"
   base.mkdir()
   let temp = fs.tempdir_in(base)?
@@ -73,6 +74,7 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
     let source = process.which(name)?
     (bin / name).symlink(to: source)
   }
+
   let curl = bin / "curl"
   curl.write(fake_curl, mode: 0o755)
   let server = scratch / "server.xsh"
@@ -82,15 +84,19 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   defer { fake.cancel(signal: "KILL", kill_after: 0ms) }
   let address = port(port_file)?
   let catalog = scratch / "catalog.toml"
-  catalog.write(f"version = 4\n[workspace]\nroot = \"{workspace}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n")
+  catalog.write(
+    f"version = 4\n[workspace]\nroot = \"{workspace}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n",
+  )
   let xdg = scratch / "xdg"
   (xdg / "repomod").mkdir()
-  (xdg / "repomod" / "visibility.json").write("{\"version\":1,\"entries\":{\"acme/tool\":{\"private\":false,\"fetched_at\":1}}}")
+  (xdg / "repomod" / "visibility.json").write(
+    "{\"version\":1,\"entries\":{\"acme/tool\":{\"private\":false,\"fetched_at\":1}}}",
+  )
   let machine = (run.text uname -m).trim()
   let target = match machine {
-    "x86_64" => "x86_64-linux-musl"
-    "aarch64" | "arm64" => "aarch64-linux-musl"
-    else => { fail f"unsupported host architecture {machine}" }
+    "x86_64" => "x86_64-linux-musl",
+    "aarch64" | "arm64" => "aarch64-linux-musl",
+    else => { fail f"unsupported host architecture {machine}" },
   }
   let pin = toml.decode((root / "fleet" / "xsh-runtime.toml").read_text()?)?.require(Map[Str, Any])?
   let targets = pin.get("targets")?.require(Map[Str, Any])?
@@ -98,11 +104,27 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let pinned_url = asset.get("url")?.require(Str)?
   let pinned_digest = asset.get("sha256")?.require(Str)?
   let downloads = scratch / "downloads"
-  let variables: Map[Str, Str] = {PATH: f"{bin}", HOME: f"{home}", TMPDIR: f"{scratch}", XDG_CACHE_HOME: f"{xdg}", REPOMOD_ROOT: f"{workspace}", REPOMOD_XSH_CACHE: f"{cache}", STUF_XSH_SEED: f"{seed}", STUF_EXPECT_URL: pinned_url, STUF_DOWNLOAD_LOG: f"{downloads}", GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_TOKEN: "fixture", REPOMOD_ENGINE: "", REPOMOD_FLEET_ENGINE: "", XSH_PREPARED_CACHE: "off"}
+  let variables: Map[Str, Str] = {
+    PATH: f"{bin}",
+    HOME: f"{home}",
+    TMPDIR: f"{scratch}",
+    XDG_CACHE_HOME: f"{xdg}",
+    REPOMOD_ROOT: f"{workspace}",
+    REPOMOD_XSH_CACHE: f"{cache}",
+    STUF_XSH_SEED: f"{seed}",
+    STUF_EXPECT_URL: pinned_url,
+    STUF_DOWNLOAD_LOG: f"{downloads}",
+    GITHUB_API_URL: f"http://127.0.0.1:{address}",
+    GH_TOKEN: "fixture",
+    REPOMOD_ENGINE: "",
+    REPOMOD_FLEET_ENGINE: "",
+    XSH_PREPARED_CACHE: "off",
+  }
   for name in ["python", "python3", "uv"] {
     let resolved = env (variables) { process.which(name) }?
     fail f"isolated PATH unexpectedly contains {name}" when resolved is Ok(_)
   }
+
   let cli = root / "fleet" / "repomod"
   let fleet = root / "fleet" / "fleet"
   let rollback = command(cli, ["fix", "--dry-run"], variables.set("REPOMOD_ENGINE", "python"))?
@@ -118,7 +140,9 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   bad_seed.write("invalid runtime")
   let bad_cache = scratch / "bad-runtime"
   let bad_log = scratch / "bad-downloads"
-  let bad_variables = variables.set("REPOMOD_XSH_CACHE", f"{bad_cache}").set("STUF_XSH_SEED", f"{bad_seed}").set("STUF_DOWNLOAD_LOG", f"{bad_log}")
+  let bad_variables = variables.set("REPOMOD_XSH_CACHE", f"{bad_cache}")
+    .set("STUF_XSH_SEED", f"{bad_seed}")
+    .set("STUF_DOWNLOAD_LOG", f"{bad_log}")
   let rejected = command(cli, ["rule", "list"], bad_variables)?
   expect(rejected, 1, "corrupt runtime refusal")
   fail "corrupt runtime was not rejected by its pin" unless "does not match its pinned size and SHA-256" in rejected.stderr
@@ -142,14 +166,19 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   expect(fleet_result, 0, "fleet validate")
   let _ = json.decode(fleet_result.stdout)?
   let request = scratch / "request.json"
-  request.write(json.encode({schema: "stuff.fleet.request.v1", op: "snapshot", views: ["repositories"], freshness: "offline"})?)
-  let response_api = env (warm_variables) { run.capture --text --timeout=60s sh $fleet api --catalog $catalog < $request }?
+  request.write(
+    json.encode({schema: "stuff.fleet.request.v1", op: "snapshot", views: ["repositories"], freshness: "offline"})?,
+  )
+  let response_api = env (warm_variables) {
+    run.capture --text --timeout=60s sh $fleet api --catalog $catalog < $request
+  }?
   fail f"offline API snapshot: {response_api.stderr}" unless response_api.status.ok and "acme/tool" in response_api.stdout
   for view in ["brief", "ready", "show", "prs"] {
     let response = command(fleet, [view, "--catalog", f"{catalog}", "--freshness", "offline", "--json"], warm_variables)?
     expect(response, 0, view)
     let _ = json.decode(response.stdout)?
   }
+
   let claimant = command(fleet, ["claim", "name", "--json"], warm_variables)?
   expect(claimant, 0, "claim name")
   fail "claimant was missing" unless "claimant" in claimant.stdout
@@ -178,7 +207,12 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
     expect(refused, 2, refusal.argv[0])
     fail f"{refusal.argv[0]}: {refused.stderr}" unless refusal.message in refused.stderr
   }
-  let status = command(cli, ["status", "--offline", "--repo", "acme/tool", "--json", "--catalog", f"{catalog}"], warm_variables)?
+
+  let status = command(
+    cli,
+    ["status", "--offline", "--repo", "acme/tool", "--json", "--catalog", f"{catalog}"],
+    warm_variables,
+  )?
   expect(status, 0, "offline status")
   let _ = json.decode(status.stdout)?
   fail "offline status omitted the selected repository" unless "acme/tool" in status.stdout
@@ -194,12 +228,20 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   run git -C $repo -c user.name=test -c "user.email=test@example.invalid" commit -qm initial --allow-empty
   let snapshots = repo / "fleet/dependencies/v1"
   (snapshots / "repos/acme").mkdir()
-  (snapshots / "index.json").write(json.encode({schema: 1, repositories: {"acme/tool": {state: "complete", inputs_fingerprint: "f"}}})?)
-  (snapshots / "repos/acme/tool.json").write(json.encode({repository: "acme/tool", tags: ["tool"], inputs: [], inputs_fingerprint: "f"})?)
+  (snapshots / "index.json").write(
+    json.encode({schema: 1, repositories: {"acme/tool": {state: "complete", inputs_fingerprint: "f"}}})?,
+  )
+  (snapshots / "repos/acme/tool.json").write(
+    json.encode({repository: "acme/tool", tags: ["tool"], inputs: [], inputs_fingerprint: "f"})?,
+  )
   let diff = command(cli, ["deps", "diff", "--root", f"{repo}"], warm_variables)?
   expect(diff, 0, "dependency diff")
   fail "dependency diff missed the empty baseline" unless diff.stdout.trim() == "no baseline"
-  let why = command(cli, ["deps", "why", "absent", "--root", f"{repo}", "--catalog", f"{catalog}", "--repo", "acme/tool"], warm_variables)?
+  let why = command(
+    cli,
+    ["deps", "why", "absent", "--root", f"{repo}", "--catalog", f"{catalog}", "--repo", "acme/tool"],
+    warm_variables,
+  )?
   expect(why, 1, "dependency query")
   fail "dependency query missed the absent package" unless why.stdout.trim() == "no matching package: absent"
   let deps_root = scratch / "snapshot"
@@ -250,25 +292,73 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   fail "gc did not report the empty workspace" unless "no unreferenced checkouts" in gc.stdout
   let checkout = workspace / "tool"
   checkout.mkdir()
-  let rule = command(cli, ["rule", "check", "--rule", "repo-integrity", "--repository", "acme/tool", "--checkout", f"{checkout}", "--tag", "tool"], warm_variables)?
+  let rule = command(
+    cli,
+    ["rule", "check", "--rule", "repo-integrity", "--repository", "acme/tool", "--checkout", f"{checkout}", "--tag", "tool"],
+    warm_variables,
+  )?
   expect(rule, 0, "rule check")
   let findings = json.decode(rule.stdout)?.require(List[Any])?
   fail "rule check missed the absent Git checkout" when findings.is_empty()
   fail "rule JSON omitted the selected rule" unless "repo-integrity" in rule.stdout
-  let plan = command(cli, ["rule", "plan", "--rule", "rust-release-profiles", "--repository", "acme/tool", "--checkout", f"{checkout}", "--tag", "rust"], warm_variables)?
+  let plan = command(
+    cli,
+    [
+      "rule",
+      "plan",
+      "--rule",
+      "rust-release-profiles",
+      "--repository",
+      "acme/tool",
+      "--checkout",
+      f"{checkout}",
+      "--tag",
+      "rust",
+    ],
+    warm_variables,
+  )?
   expect(plan, 0, "rule plan")
   fail "rule plan was not empty" unless (json.decode(plan.stdout)?.require(Map[Str, Any])?).is_empty()
-  let validation = command(cli, ["rule", "validate", "--rule", "rust-release-profiles", "--repository", "acme/tool", "--checkout", f"{checkout}", "--tag", "rust", "--changed", "Cargo.toml"], warm_variables)?
+  let validation = command(
+    cli,
+    [
+      "rule",
+      "validate",
+      "--rule",
+      "rust-release-profiles",
+      "--repository",
+      "acme/tool",
+      "--checkout",
+      f"{checkout}",
+      "--tag",
+      "rust",
+      "--changed",
+      "Cargo.toml",
+    ],
+    warm_variables,
+  )?
   expect(validation, 0, "rule validate")
   fail "rule validation missed the absent manifest" unless "Cargo.toml is missing" in validation.stdout
-  let lint = command(cli, ["lint", "--repo", "acme/tool", "--rule", "repo-integrity", "--json", "--catalog", f"{catalog}"], warm_variables)?
+  let lint = command(
+    cli,
+    ["lint", "--repo", "acme/tool", "--rule", "repo-integrity", "--json", "--catalog", f"{catalog}"],
+    warm_variables,
+  )?
   expect(lint, 1, "lint")
   let _ = json.decode(lint.stdout)?
   fail "lint JSON omitted the selected rule" unless "repo-integrity" in lint.stdout
-  let denied = command(cli, ["fix", "--dry-run", "--repo", "acme/tool", "--rule", "repo-integrity", "--catalog", f"{catalog}"], warm_variables)?
+  let denied = command(
+    cli,
+    ["fix", "--dry-run", "--repo", "acme/tool", "--rule", "repo-integrity", "--catalog", f"{catalog}"],
+    warm_variables,
+  )?
   expect(denied, 2, "fix refusal")
   fail "fix did not explain its refusal" unless "selected rules have no automatic fixer" in denied.stderr
-  let ported = command(cli, ["fix", "--dry-run", "--repo", "acme/tool", "--rule", "gha-ubuntu", "--catalog", f"{catalog}"], warm_variables)?
+  let ported = command(
+    cli,
+    ["fix", "--dry-run", "--repo", "acme/tool", "--rule", "gha-ubuntu", "--catalog", f"{catalog}"],
+    warm_variables,
+  )?
   expect(ported, 0, "fix selection")
   fail "missing selected fixer" unless "selected fixers: gha-ubuntu" in ported.stdout
   let capped = command(cli, ["fix", "--max-pull-requests", "9", "--catalog", f"{catalog}"], warm_variables)?
@@ -296,11 +386,17 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let blocked = command(cli, ["release", "--propagate", "--catalog", f"{catalog}"], warm_variables)?
   expect(blocked, 2, "handoff refusal")
   fail "release accepted propagation without a producer" unless "--propagate requires --repo" in blocked.stderr
-  let release = command(cli, ["release", "--dry-run", "--repo", "acme/tool", "--json", "--catalog", f"{catalog}"], warm_variables)?
+  let release = command(
+    cli,
+    ["release", "--dry-run", "--repo", "acme/tool", "--json", "--catalog", f"{catalog}"],
+    warm_variables,
+  )?
   expect(release, 0, "release preflight")
   let preflight = json.decode(release.stdout)?.require(Map[Str, Any])?
   let releases = preflight.get("targets")?.require(List[Map[Str, Any]])?
-  fail "release preflight missed the absent workflow" unless releases.len() == 1 and releases[0].get("state")? is "skipped" and releases[0].get("repository")? is "acme/tool"
+  fail "release preflight missed the absent workflow" unless releases.len() == 1 and releases[0].get("state")? is "skipped" and releases[0].get(
+    "repository",
+  )? is "acme/tool"
   let bad_release = command(cli, ["release", "--workers", "0", "--catalog", f"{catalog}"], warm_variables)?
   expect(bad_release, 2, "release worker refusal")
   fail "release did not reject zero workers" unless "--workers must be at least one" in bad_release.stderr

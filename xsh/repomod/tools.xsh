@@ -132,9 +132,14 @@ export pure producers(source: Str) -> Result[List[Producer], Error] {
   for name in toml.declared_keys(source, path: ["producers"])? {
     let row = intent.object_at(rows, name)?
     let packages = intent.object_at(row, "packages")?
-    let managers = if packages.is_empty() { [] } else { toml.declared_keys(source, path: ["producers", name, "packages"])? }
+    let managers = if packages.is_empty() {
+      []
+    } else {
+      toml.declared_keys(source, path: ["producers", name, "packages"])?
+    }
     result += [Producer(name:, row:, managers:)]
   }
+
   Ok(result)
 }
 

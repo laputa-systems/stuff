@@ -41,6 +41,7 @@ test unicode_eval_word_boundaries_match_python {
   for character in ["é", "９", "𐐀", "²", "Ⅷ", "_"] {
     assert workflow_make.declared("$(eval" + character + " x)\ntest:\n") != null
   }
+
   for character in [" ", "-", "́", "\t"] {
     assert workflow_make.declared("$(eval" + character + "x)\ntest:\n") == null
   }
@@ -74,10 +75,15 @@ test quoted_and_block_commands [fs, error] { |ctx|
   let root = ctx.temp_root
   let directory = root / ".github" / "workflows"
   directory.mkdir()
-  (directory / "test.yml").write("jobs:\n  test:\n    steps:\n      - run: \"make missing\"\n      - run: |\n          make ok\n          make absent\n      - run: 'make test'\n")
+  (directory / "test.yml").write(
+    "jobs:\n  test:\n    steps:\n      - run: \"make missing\"\n      - run: |\n          make ok\n          make absent\n      - run: 'make test'\n",
+  )
   (root / "Makefile").write("test:\nok:\n")
   let rows = workflow_make.check(root, "acme/demo", [])?
-  assert [row.message for row in rows] == ["workflow runs make target 'missing', but the root Makefile does not define it", "workflow runs make target 'absent', but the root Makefile does not define it"]
+  assert [row.message for row in rows] == [
+    "workflow runs make target 'missing', but the root Makefile does not define it",
+    "workflow runs make target 'absent', but the root Makefile does not define it",
+  ]
 }
 
 test python_whitespace_boundaries {
@@ -108,6 +114,7 @@ test required_targets_follow_make_precedence [fs, process, error] { |ctx|
     let missing = workflow_make.required(root, repo, name)?
     assert missing.len() == 1 and missing[0].file == "Makefile" and ! missing[0].fixable
   }
+
   (root / "Makefile").write("lint:\ntest:\nclean:\n\trm -rf ./dist\n")
   assert workflow_make.required(root, repo, "clean")?.is_empty()
   (root / "makefile").write(".PHONY: test clean lint\n")
@@ -116,6 +123,7 @@ test required_targets_follow_make_precedence [fs, process, error] { |ctx|
     let phony = workflow_make.required(root, repo, name)?
     assert phony.len() == 1 and phony[0].file == "makefile" and ! phony[0].fixable
   }
+
   (root / "GNUmakefile").symlink(to: root / "Makefile")
   let linked = workflow_make.required(root, repo, "test")?
   assert linked[0].kind == "operational" and linked[0].file == "GNUmakefile"

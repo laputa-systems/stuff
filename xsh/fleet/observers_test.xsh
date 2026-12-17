@@ -3,7 +3,6 @@ use intent
 use observers
 use views
 
-
 const source_fake = r"""
   cli main(port_file: Path, latest: Path) {
     let listener = linux.socket(2, 1)?
@@ -79,9 +78,16 @@ test tickets_need_word_boundaries [error] {
 
 test git_only_projection_does_not_infer_archive_or_deletion [error] {
   let data: intent.Object = {version: 4, repos: {acme: {first: ["tool"], second: ["tool"]}}}
-  let raw: intent.Object = {views: ["repositories"], freshness: "refresh", select: {repos: ["acme/first", "acme/second"]}}
+  let raw: intent.Object = {
+    views: ["repositories"],
+    freshness: "refresh",
+    select: {repos: ["acme/first", "acme/second"]},
+  }
   let request = views.normalize_snapshot(raw, views.inventory(data)?)?
-  let facts: intent.Object = {metadata: {"acme/first": {error: "GitHub API access error"}, "acme/second": {error: "GitHub API access error"}}, git_availability: {"acme/first": {sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}}
+  let facts: intent.Object = {
+    metadata: {"acme/first": {error: "GitHub API access error"}, "acme/second": {error: "GitHub API access error"}},
+    git_availability: {"acme/first": {sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
+  }
   let response = views.project(data, intent.intent_revision(data)?, facts, request, "2026-12-11T00:00:00Z")?
   let results = intent.object_at(response, "results")?
   let page = intent.object_at(results, "repositories")?
@@ -105,7 +111,10 @@ test local_agent_observer_matches_only_live_owned_work [fs, process, env, error]
   let bin = ctx.temp_root / "bin"
   bin.mkdir()
   let bridge = bin / "pi-subagent-bridge"
-  bridge.write("#!/bin/sh\nprintf '%s' '[{\"title\":\"CTRS-200 live\",\"owner_active\":true,\"execution_state\":\"running\"},{\"title\":\"CTRS-201 stale\",\"owner_active\":false,\"execution_state\":\"running\"},{\"title\":\"CTRS-202 finished\",\"owner_active\":true,\"execution_state\":\"succeeded\"}]'\n", mode: 0o755)
+  bridge.write(
+    "#!/bin/sh\nprintf '%s' '[{\"title\":\"CTRS-200 live\",\"owner_active\":true,\"execution_state\":\"running\"},{\"title\":\"CTRS-201 stale\",\"owner_active\":false,\"execution_state\":\"running\"},{\"title\":\"CTRS-202 finished\",\"owner_active\":true,\"execution_state\":\"succeeded\"}]'\n",
+    mode: 0o755,
+  )
   let data: intent.Object = {workspace: {root: f"{workspace}", personal_owner: "acme"}}
   let campaigns: Map[Str, intent.Object] = {
     ["200"]: {repositories: ["acme/ctrs"], scope: "CTRS-200"},
@@ -114,18 +123,19 @@ test local_agent_observer_matches_only_live_owned_work [fs, process, env, error]
     ["other"]: {repositories: ["acme/other"], scope: "CTRS-200"},
   }
   let path = e"PATH" ?? "/usr/bin:/bin"
-  let work = env ({PATH: f"{bin}:{path}", REPOMOD_ROOT: f"{workspace}"}) { observers.agent_work(data, ["acme/ctrs"], campaigns, 0)? }?
+  let work = env ({PATH: f"{bin}:{path}", REPOMOD_ROOT: f"{workspace}"}) {
+    observers.agent_work(data, ["acme/ctrs"], campaigns, 0)?
+  }?
   assert work.active == ["200"]
   assert work.errors.is_empty()
 }
-
-
 
 proc await_port(file: Path) -> Result[Str] {
   for _ in range(500) {
     return Ok(file.read_text()?.trim()) when file.exists()
     time.sleep(20ms)
   }
+
   fail "observer fixture server did not start"
 }
 
@@ -142,12 +152,37 @@ test campaign_observations_drive_drift_overlap_and_readiness [fs, net, process, 
   let port = await_port(port_file)?
   let source = "https://github.com/acme/tool/blob/master/docs/roadmap.md"
   let ref = "https://github.com/acme/tool/pull/10"
-  let campaign: intent.Object = {repositories: ["acme/tool"], scope: "Qualify LAP-51", objective: "Ship", next: "Qualify LAP-51", disposition: "active", assignment: null, plan: source, reconciliation: {sources: [{ref: source, revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}, evidence: []}
+  let campaign: intent.Object = {
+    repositories: ["acme/tool"],
+    scope: "Qualify LAP-51",
+    objective: "Ship",
+    next: "Qualify LAP-51",
+    disposition: "active",
+    assignment: null,
+    plan: source,
+    reconciliation: {sources: [{ref: source, revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]},
+    evidence: [],
+  }
   let campaigns: Map[Str, intent.Object] = {venus: campaign}
-  let pulls: Map[Str, List[intent.Object]] = {"acme/tool": [{url: ref, title: "LAP-51 qualification", draft: true}, {url: f"{ref}1", title: "Unrelated launch work", draft: false}]}
+  let pulls: Map[Str, List[intent.Object]] = {
+    "acme/tool": [
+      {
+        url: ref,
+        title: "LAP-51 qualification",
+        draft: true,
+      },
+      {
+        url: f"{ref}1",
+        title: "Unrelated launch work",
+        draft: false,
+      },
+    ],
+  }
   let matched = observers.campaign_pulls(campaigns, pulls)?
   assert intent.field(matched, "venus").require(List[Str])? == [ref]
-  let review = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_TOKEN: "fixture"}) { observers.source_review(campaigns, false)? }?
+  let review = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_TOKEN: "fixture"}) {
+    observers.source_review(campaigns, false)?
+  }?
   assert review.errors.is_empty()
   let drift = intent.field(review.drift, "venus").require(List[intent.Object])?
   assert drift.len() == 1
@@ -155,9 +190,18 @@ test campaign_observations_drive_drift_overlap_and_readiness [fs, net, process, 
   assert intent.field(drift[0], "reviewed") is "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   assert intent.field(drift[0], "observed") is "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   let data: intent.Object = {version: 4, repos: {acme: {tool: ["tool"]}}, campaigns: {venus: campaign}}
-  let raw: intent.Object = {views: ["brief", "campaigns", "ready", "conflicts"], freshness: "refresh", select: {repos: ["acme/tool"]}}
+  let raw: intent.Object = {
+    views: ["brief", "campaigns", "ready", "conflicts"],
+    freshness: "refresh",
+    select: {repos: ["acme/tool"]},
+  }
   let request = views.normalize_snapshot(raw, views.inventory(data)?)?
-  let facts: intent.Object = {metadata: {"acme/tool": {archived: false}}, source_drift: review.drift, active_agents: ["venus"], campaign_prs: matched}
+  let facts: intent.Object = {
+    metadata: {"acme/tool": {archived: false}},
+    source_drift: review.drift,
+    active_agents: ["venus"],
+    campaign_prs: matched,
+  }
   let response = views.project(data, intent.intent_revision(data)?, facts, request, "2026-12-11T00:00:00Z")?
   let results = intent.object_at(response, "results")?
   let rows = intent.field(intent.object_at(results, "campaigns")?, "items").require(List[intent.Object])?
@@ -167,17 +211,22 @@ test campaign_observations_drive_drift_overlap_and_readiness [fs, net, process, 
   assert intent.field(intent.object_at(results, "conflicts")?, "items").require(List[intent.Object])?.is_empty()
   assert intent.field(intent.object_at(results, "brief")?, "staffed").require(List[Str])? == ["venus"]
   latest.write("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-  let reviewed = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_TOKEN: "fixture"}) { observers.source_review(campaigns, false)? }?
+  let reviewed = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_TOKEN: "fixture"}) {
+    observers.source_review(campaigns, false)?
+  }?
   assert reviewed.drift.is_empty()
-  let settled: intent.Object = {metadata: {"acme/tool": {archived: false}}, source_drift: reviewed.drift, active_agents: [], campaign_prs: {}}
+  let settled: intent.Object = {
+    metadata: {"acme/tool": {archived: false}},
+    source_drift: reviewed.drift,
+    active_agents: [],
+    campaign_prs: {},
+  }
   let projected = views.project(data, intent.intent_revision(data)?, settled, request, "2026-12-11T00:00:00Z")?
   let settled_results = intent.object_at(projected, "results")?
   let ready = intent.field(intent.object_at(settled_results, "ready")?, "items").require(List[intent.Object])?
   assert ready.len() == 1 and intent.field(ready[0], "id") is "venus"
   assert intent.field(intent.object_at(settled_results, "brief")?, "staffed").require(List[Str])?.is_empty()
 }
-
-
 
 test collection_shares_metadata_and_reports_partial_pull_coverage [fs, net, process, env, time, error] { |ctx|
   guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
@@ -194,10 +243,19 @@ test collection_shares_metadata_and_reports_partial_pull_coverage [fs, net, proc
   let tools: intent.Object = {[f"tool-{index}"]: ["tool"] for index in range(22)}
   let data: intent.Object = {version: 4, workspace: {root: f"{workspace}", personal_owner: "me"}, repos: {me: tools}}
   let names = [f"me/tool-{index}" for index in range(22)]
-  let raw: intent.Object = {views: ["brief", "repositories", "status", "ready"], freshness: "refresh", select: {owners: ["me"], tags: ["tool"], repos: [@names, "ME/TOOL-0"]}}
+  let raw: intent.Object = {
+    views: ["brief", "repositories", "status", "ready"],
+    freshness: "refresh",
+    select: {owners: ["me"], tags: ["tool"], repos: [@names, "ME/TOOL-0"]},
+  }
   let request = views.normalize_snapshot(raw, views.inventory(data)?)?
   assert request.repositories.len() == 22
-  let observed = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_TOKEN: "fixture", XDG_CACHE_HOME: f"{ctx.temp_root}/cache", REPOMOD_ROOT: f"{workspace}"}) {
+  let observed = env ({
+    GITHUB_API_URL: f"http://127.0.0.1:{port}",
+    GH_TOKEN: "fixture",
+    XDG_CACHE_HOME: f"{ctx.temp_root}/cache",
+    REPOMOD_ROOT: f"{workspace}",
+  }) {
     facts.collect(data, request, ctx.temp_root, time.now() * 1000000)?
   }?
   assert intent.object_at(observed, "metadata")?.len() == 22

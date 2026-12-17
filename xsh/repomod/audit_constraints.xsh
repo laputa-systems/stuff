@@ -4,17 +4,24 @@ use audit_manifests as manifests
 use ownedpolicy
 
 type Object = Map[Str, Any]
+
 ## A package's compiler floor and its directly declared crates.
 export type RustVersion = {version: Str, crates: Set[Str]}
+
 ## The controlling compiler floor and the scope described in diagnostics.
 export type Lowest = {version: Str, scope: Str}
+
 pure field(row: Object, name: Str) -> Any { row.get(name) ?? null }
+
 pure object(value: Any) -> Object { value.require(Object) ?? {} }
+
 pure py_trim(value: Str) -> Str { rx"(?u)^[\s\x1c-\x1f]+|[\s\x1c-\x1f]+$".replace(value, with: "") }
+
 pure number(value: Str) -> Str {
   let result = rx"^0+".replace(value, with: "")
   if result == "" { "0" } else { result }
 }
+
 pure version_key(version: Str) -> List[Str] {
   var cleaned = py_trim(version)
   if cleaned.starts_with("v") { cleaned = cleaned[1..] }
@@ -29,10 +36,12 @@ pure version_key(version: Str) -> List[Str] {
   }
   if parts.is_empty() { ["0"] } else { parts }
 }
+
 pure number_compare(left: Str, right: Str) -> Int {
   return if left.count_chars() < right.count_chars() { -1 } else { 1 } when left.count_chars() != right.count_chars()
   if left == right { 0 } else if left < right { -1 } else { 1 }
 }
+
 pure compare(left: List[Str], right: List[Str]) -> Int {
   let width = if left.len() > right.len() { left.len() } else { right.len() }
   for index in range(width) {
@@ -41,20 +50,27 @@ pure compare(left: List[Str], right: List[Str]) -> Int {
     let result = number_compare(a, b)
     return result when result != 0
   }
+
   0
 }
+
 pure starts_version(candidate: List[Str], prefix: List[Str]) -> Bool {
   candidate.len() >= prefix.len() and candidate[..prefix.len()] == prefix
 }
+
 ## Resolve the first available version requirement for each direct Cargo dependency.
 export pure rust_version_reqs(dependencies: List[cargo.RustDependency]) -> Map[Str, Str?] {
   var result: Map[Str, Str?] = {}
   for dependency in dependencies {
     let name = manifests.normalize_rust(dependency.name)
-    if name not in result or ((result.get(name) ?? null) == null and dependency.version_req != null) { result = result.set(name, dependency.version_req) }
+    if name not in result or ((result.get(name) ?? null) == null and dependency.version_req != null) {
+      result = result.set(name, dependency.version_req)
+    }
   }
+
   result
 }
+
 ## Extract declared Python specifier text, retaining multiple requirements for a name.
 export pure python_specifiers(specs: List[Str]) -> Map[Str, List[Str]] {
   let pattern = rx"(?u)^[\s\x1c-\x1f]*[A-Za-z0-9_.-]+[\s\x1c-\x1f]*(?:\[[^\]]*\])?[\s\x1c-\x1f]*\(?[\s\x1c-\x1f]*([^;()]*?)[\s\x1c-\x1f]*\)?[\s\x1c-\x1f]*(?:;.*)?$"
@@ -65,8 +81,10 @@ export pure python_specifiers(specs: List[Str]) -> Map[Str, List[Str]] {
     continue when matches.is_empty() or matches[1] == ""
     result = result.set(name, [@result.get(name) ?? [], matches[1]])
   }
+
   result
 }
+
 ## Test a Python upgrade against the legacy audit's numeric specifier semantics.
 export pure specifier_admits(specifier: Str, version: Str) -> Result[Bool, Error] {
   let candidate = version_key(version)
@@ -81,11 +99,27 @@ export pure specifier_admits(specifier: Str, version: Str) -> Result[Bool, Error
       return Ok(false) when starts_version(candidate, prefix) != (operator == "==")
       continue
     }
+
     let floor = version_key(target)
     let ordering = compare(candidate, floor)
-    let admitted = if operator in ["==", "==="] { ordering == 0 } else if operator == "!=" { ordering != 0 } else if operator == "<" { ordering < 0 } else if operator == "<=" { ordering <= 0 } else if operator == ">" { ordering > 0 } else if operator == ">=" { ordering >= 0 } else { ordering >= 0 and starts_version(candidate, if floor.len() > 1 { floor[..floor.len() - 1] } else { floor }) }
+    let admitted = if operator in ["==", "==="] {
+      ordering == 0
+    } else if operator == "!=" {
+      ordering != 0
+    } else if operator == "<" {
+      ordering < 0
+    } else if operator == "<=" {
+      ordering <= 0
+    } else if operator == ">" {
+      ordering > 0
+    } else if operator == ">=" {
+      ordering >= 0
+    } else {
+      ordering >= 0 and starts_version(candidate, if floor.len() > 1 { floor[..floor.len() - 1] } else { floor })
+    }
     return Ok(false) unless admitted
   }
+
   Ok(true)
 }
 
@@ -104,9 +138,12 @@ pure declared_crates(document: Object) -> Set[Str] {
       }
     }
   }
+
   result
 }
+
 type Member = {package: Object, crates: Set[Str]}
+
 ## Read each package's Cargo compiler floor and direct dependency names.
 export proc rust_versions(root: Path) [fs, error] -> Result[List[RustVersion], Error] {
   var workspace_version = null
@@ -125,13 +162,18 @@ export proc rust_versions(root: Path) [fs, error] -> Result[List[RustVersion], E
   let result: List[RustVersion] = collect {
     for member in members {
       let raw = field(member.package, "rust-version")
-      if let Ok(version) = raw.require(Str) { yield RustVersion(version:, crates: member.crates) } else if let Ok(table) = raw.require(Object) {
-        if field(table, "workspace") is true { if let version = workspace_version { yield RustVersion(version:, crates: member.crates) } }
+      if let Ok(version) = raw.require(Str) {
+        yield RustVersion(version:, crates: member.crates)
+      } else if let Ok(table) = raw.require(Object) {
+        if field(table, "workspace") is true {
+          if let version = workspace_version { yield RustVersion(version:, crates: member.crates) }
+        }
       }
     }
   }
   Ok(result)
 }
+
 ## Find the lowest applicable Rust floor and diagnostic scope for a crate.
 export pure lowest_rust_version(versions: List[RustVersion], crate: Str) -> Lowest? {
   let key = manifests.normalize_rust(crate)
@@ -143,6 +185,7 @@ export pure lowest_rust_version(versions: List[RustVersion], crate: Str) -> Lowe
   for candidate in candidates[1..] { if cargo.compare_versions(candidate, lowest) < 0 { lowest = candidate } }
   Lowest(version: lowest, scope:)
 }
+
 ## Explain when a crate release exceeds the applicable Rust floor.
 export pure msrv_conflict(required: Str?, lowest: Lowest?) -> Str? {
   guard let requirement = required else { return null }
@@ -150,10 +193,12 @@ export pure msrv_conflict(required: Str?, lowest: Lowest?) -> Str? {
   return null unless cargo.compare_versions(requirement, current.version) > 0
   f"it needs Rust {requirement} but the lowest rust-version of {current.scope} is {current.version}"
 }
+
 pure exact_version(requirement: Str) -> Str? {
   let value = py_trim(requirement)
-  if value.starts_with("=") and !value.starts_with("==") { py_trim(value[1..]) } else { null }
+  if value.starts_with("=") and ! value.starts_with("==") { py_trim(value[1..]) } else { null }
 }
+
 ## Explain the first conflict between release requirements and directly pinned crates.
 export pure pin_conflict(requirements: List[List[Any]], rust_reqs: Map[Str, Str?]) -> Result[Str?, Error] {
   for pair in requirements {
@@ -164,9 +209,10 @@ export pure pin_conflict(requirements: List[List[Any]], rust_reqs: Map[Str, Str?
     guard let pinned_req = direct else { continue }
     let required_exact = exact_version(requirement)
     let pinned = exact_version(pinned_req)
-    let first = if let exact = required_exact { !cargo.req_satisfies(pinned_req, exact) } else { false }
-    let second = if let exact = pinned { !cargo.req_satisfies(requirement, exact) } else { false }
+    let first = if let exact = required_exact { ! cargo.req_satisfies(pinned_req, exact) } else { false }
+    let second = if let exact = pinned { ! cargo.req_satisfies(requirement, exact) } else { false }
     if first or second { return Ok(f"it requires {crate} {requirement} but the repository pins {crate} {pinned_req}") }
   }
+
   Ok(null)
 }

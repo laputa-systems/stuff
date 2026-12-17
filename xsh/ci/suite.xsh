@@ -2,8 +2,10 @@
 use fleet.intent
 
 const tiers = ["edit", "change", "scenario", "full"]
+
 ## The frozen golden content and its independently verified native page bytes.
 export const golden_sha256 = "0ba3b2593440c65f730d41c26035b68e7cc267a1635fc28332ee881784117edd"
+
 ## SHA-256 of each page from a native preview verified against golden.json.
 export const page_sha256: Map[Str, Str] = {
   "alignment.html": "1ad868cb27ed90ca7178c708bbfde91a70c3ce1a4861685c505abfce6d382be2",
@@ -64,10 +66,20 @@ export proc preflight(root: Path, selected: List[Str]) [fs, process, env, error]
       for name in ["styles.css", "tokens.css", "layout.css", "data.css"] {
         yield f"crates/stuff-catalog/assets/ui-dashboard/{name}"
       }
+
       for name in ["app.css", "app.js", "weight.js", "atlas.js", "atlas.css"] {
         yield f"repomod/dependencies/assets/{name}"
       }
-      yield @["xsh/repomod/preview.xsh", "tests/fixtures/dashboard/golden.json", "tests/fixtures/dashboard/meta.json", "tests/fixtures/dashboard/status.json", "tests/fixtures/dashboard/enrichment.json", "tests/fixtures/dashboard/inventory/index.json", "tests/fixtures/dashboard/loc/index.json"]
+
+      yield @[
+        "xsh/repomod/preview.xsh",
+        "tests/fixtures/dashboard/golden.json",
+        "tests/fixtures/dashboard/meta.json",
+        "tests/fixtures/dashboard/status.json",
+        "tests/fixtures/dashboard/enrichment.json",
+        "tests/fixtures/dashboard/inventory/index.json",
+        "tests/fixtures/dashboard/loc/index.json",
+      ]
     }
   }
   let missing = [f"{root / name}" for name in paths if ! is_file(root / name)]
@@ -89,6 +101,7 @@ export proc verify_pages(output: Path, expected: Map[Str, Str]) [fs, error] -> R
     fail f"preview page differs from golden-verified bytes: {relative}" unless digest.hex() == expected[relative]
     seen = seen.add(relative)
   }
+
   let missing = [name for name in intent.sorted(expected.keys()) if name not in seen]
   fail f"preview is missing pages: {missing.join(", ")}" unless missing.is_empty()
   Ok(())
@@ -123,12 +136,19 @@ export proc run_preview(root: Path) [fs, process, env, time, error, io] -> Resul
   let stderr = base / "preview.stderr"
   let runtime = applet.current_exe()?
   let script = root / "xsh/repomod/preview.xsh"
-  let command = process.command_argv(runtime, [f"{runtime}", f"{script}", "--out", f"{output}"], cwd: root, stdout:, stderr:)
+  let command = process.command_argv(
+    runtime,
+    [f"{runtime}", f"{script}", "--out", f"{output}"],
+    cwd: root,
+    stdout:,
+    stderr:,
+  )
   let measured = time.measure(command, quiet: true)?
   if ! measured.status.ok {
     let detail = stderr.read_text() ?? ""
     fail f"preview render failed: {detail.trim()}"
   }
+
   verify_preview(root, output)
   let usage = measured.status.usage()?
   print "preview-render: golden content check passed"

@@ -35,19 +35,33 @@ proc write(root: Path, relative: Str, source: Str) {
 
 test parse_references_and_policy {
   assert action_lock.parse_action_ref(42, true) == null
-  for raw in [r"$/owner/action@local", "./action@v1", "docker://image@v1", r"actions/checkout@${{ env.VERSION }}", "owner/action", "owner/action@", "owner/action@x y", "é/action@v1"] {
+  for raw in [
+    r"$/owner/action@local",
+    "./action@v1",
+    "docker://image@v1",
+    r"actions/checkout@${{ env.VERSION }}",
+    "owner/action",
+    "owner/action@",
+    "owner/action@x y",
+    "é/action@v1",
+  ] {
     assert action_lock.parse_action_ref(raw, true) == null, raw
   }
-  guard let parsed = action_lock.parse_action_ref("Actions/Checkout/sub/path@v4.4.0", true) else { fail "invalid reference" }
+
+  guard let parsed = action_lock.parse_action_ref("Actions/Checkout/sub/path@v4.4.0", true) else {
+    fail "invalid reference"
+  }
   assert parsed.name == "Actions/Checkout/sub/path" and parsed.ref == "v4.4.0"
   assert action_lock.action_name(parsed) == "actions/checkout"
   assert action_lock.lock_key(parsed) == "actions/checkout@v4.4.0"
-  assert action_lock.parse_action_ref("owner/action@v1 tag", true) != null
+  assert action_lock.parse_action_ref("owner/action@v1\u{a0}tag", true) != null
   assert action_lock.parse_action_ref("owner/action@v1\n", true) == null
   let pins = actions_pins.parse(approved)?
   let release = pins.get("actions/checkout")?
   let moving = pins.get("dtolnay/rust-toolchain")?
-  let unicode = actions_pins.parse("[actions.\"Straße/Tool\"]\nchannel='v1'\nversion='v1'\nsha='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\n")?
+  let unicode = actions_pins.parse(
+    "[actions.\"Straße/Tool\"]\nchannel='v1'\nversion='v1'\nsha='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\n",
+  )?
   assert "strasse/tool" in unicode
   assert actions_pins.lock_policy(release) == "release-tag"
   assert actions_pins.lock_policy(moving) == "inline-sha"
@@ -69,11 +83,15 @@ test approved_tags_inline_and_mismatches [fs, error] {
   assert action_lock.approves_step(pins, "actions/checkout@v4.4.0", "actions/checkout", path)
   assert ! action_lock.approves_step(pins, "actions/checkout@v4.4.0", "actions/checkout", "other.yml")
   assert action_lock.direct_keys(pins.lock) == set.from(["actions/checkout@v4.4.0", "dtolnay/rust-toolchain@v1.2"])
-  guard let inline = action_lock.parse_action_ref("actions/checkout@AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", false) else { fail "invalid reference" }
+  guard let inline = action_lock.parse_action_ref("actions/checkout@AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", false) else {
+    fail "invalid reference"
+  }
   assert action_lock.issue(pins, inline, path) == null
   let missing = action_lock.issue(pins, valid, "other.yml")
   assert missing != null and missing.kind == "missing-lock-pin" and "has no lock pin" in missing.message
-  guard let wrong = action_lock.parse_action_ref("actions/checkout@cccccccccccccccccccccccccccccccccccccccc", true) else { fail "invalid reference" }
+  guard let wrong = action_lock.parse_action_ref("actions/checkout@cccccccccccccccccccccccccccccccccccccccc", true) else {
+    fail "invalid reference"
+  }
   let mismatch = action_lock.issue(pins, wrong, path)
   assert mismatch != null and mismatch.kind == "mismatched-pin" and "expected approved SHA" in mismatch.message
   guard let unknown = action_lock.parse_action_ref("unknown/action@v1", true) else { fail "invalid reference" }
@@ -105,6 +123,7 @@ test absent_malformed_and_unsafe_lock [fs, process, error] {
     assert result is Err(_), source
     if let Err(problem) = result { assert problem.message.starts_with("cannot read .github/workflows/actions.lock:") }
   }
+
   let lockfile = root / ".github/workflows/actions.lock"
   lockfile.unlink()
   let outside = root / "outside"
@@ -123,10 +142,19 @@ test lock_entry_diagnostics_and_coverage_are_exact [fs, error] {
   write(root, path, "version: v0.0.3\ndependencies: {}\nworkflows:\n  ci.yml: [17]\n")
   let invalid = action_lock.read_lock(root)
   assert invalid is Err(_)
-  if let Err(problem) = invalid { assert problem.message == "cannot read .github/workflows/actions.lock: invalid dependency in 'ci.yml': 17" }
-  let altered = lock.replace("sha1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", with: "sha1-cccccccccccccccccccccccccccccccccccccccc")
+  if let Err(problem) = invalid {
+    assert problem.message == "cannot read .github/workflows/actions.lock: invalid dependency in 'ci.yml': 17"
+  }
+
+  let altered = lock.replace(
+    "sha1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    with: "sha1-cccccccccccccccccccccccccccccccccccccccc",
+  )
   write(root, path, altered)
-  let pins: action_lock.ActionPins = action_lock.ActionPins(pins: actions_pins.parse(approved)?, lock: action_lock.read_lock(root)?)
+  let pins: action_lock.ActionPins = action_lock.ActionPins(
+    pins: actions_pins.parse(approved)?,
+    lock: action_lock.read_lock(root)?,
+  )
   guard let reference = action_lock.parse_action_ref("actions/checkout@v4.4.0", true) else { fail "invalid reference" }
   guard let issue = action_lock.issue(pins, reference, ".github/workflows/ci.yml") else { fail "missing mismatch" }
   assert issue.kind == "mismatched-pin"

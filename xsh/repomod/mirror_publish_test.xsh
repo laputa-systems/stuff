@@ -5,18 +5,36 @@ use mirror_publish as publish
 use registry_report as registry
 
 pure policy() -> registry.Policy {
-  registry.Policy(enforce: true, cargo_source: "sparse+https://cargo.example/index", cargo_native: "https://cargo.example", npm_registry: "https://npm.example/npm", python_index: "https://pypi.example/simple", npm_allowed: [], artifact_mirror: "", artifact_alpine: "")
+  registry.Policy(
+    enforce: true,
+    cargo_source: "sparse+https://cargo.example/index",
+    cargo_native: "https://cargo.example",
+    npm_registry: "https://npm.example/npm",
+    python_index: "https://pypi.example/simple",
+    npm_allowed: [],
+    artifact_mirror: "",
+    artifact_alpine: "",
+  )
 }
-pure package(ecosystem: locks.Ecosystem, name: Str, version: Str) -> locks.Package { locks.Package(ecosystem:, name:, version:) }
+
+pure package(ecosystem: locks.Ecosystem, name: Str, version: Str) -> locks.Package {
+  locks.Package(ecosystem:, name:, version:)
+}
+
 pure selected(root: Path) -> plan.Plan {
   let a = package(.Cargo, "one", "1")
   let b = package(.Cargo, "two", "2")
   let c = package(.Npm, "three", "3")
   let x = package(.Pypi, "x", "1")
   let y = package(.Pypi, "y", "2")
-  let files: List[locks.Lockfile] = [locks.Lockfile(ecosystem: .Cargo, project: "good", path: root / "good.lock", packages: [a], unverified: []), locks.Lockfile(ecosystem: .Cargo, project: "bad", path: root / "bad.lock", packages: [b], unverified: []), locks.Lockfile(ecosystem: .Npm, project: "web", path: root / "pnpm-lock.yaml", packages: [c], unverified: [])]
-  plan.Plan(lockfiles: files, missing: [a,b,c,x,y], held: [], failures: ["relock failed"], skipped: [])
+  let files: List[locks.Lockfile] = [
+    locks.Lockfile(ecosystem: .Cargo, project: "good", path: root / "good.lock", packages: [a], unverified: []),
+    locks.Lockfile(ecosystem: .Cargo, project: "bad", path: root / "bad.lock", packages: [b], unverified: []),
+    locks.Lockfile(ecosystem: .Npm, project: "web", path: root / "pnpm-lock.yaml", packages: [c], unverified: []),
+  ]
+  plan.Plan(lockfiles: files, missing: [a, b, c, x, y], held: [], failures: ["relock failed"], skipped: [])
 }
+
 proc fake_stuff(bin: Path) {
   bin.mkdir()
   let file = bin / "stuff"
@@ -34,7 +52,7 @@ exit 0
   Ok()
 }
 
-test batch_fallback_isolates_failures [fs, process, env, io, error] { |ctx|
+test batch_fallback_isolates_failures [fs, process, env, error, io] { |ctx|
   let bin = ctx.temp_root / "bin"
   let log = ctx.temp_root / "calls"
   fake_stuff(bin)
@@ -49,7 +67,11 @@ test served_catalogs_and_wait [net, time, error] {
   let cargo: Map[Str, Any] = {packages: [{name: "serde_json", versions: [{version: "1"}]}]}
   let npm: Map[Str, Any] = {packages: [{name: "React", versions: [{version: "2"}]}]}
   let pypi: Map[Str, Any] = {packages: [{name: "My_Pkg", versions: [{version: "v1.0"}]}]}
-  let fixtures: Map[Str, Any] = {"https://cargo.example/current/catalog.json": cargo, "https://npm.example/current/catalog.json": npm, "https://pypi.example/current/catalog.json": pypi}
+  let fixtures: Map[Str, Any] = {
+    "https://cargo.example/current/catalog.json": cargo,
+    "https://npm.example/current/catalog.json": npm,
+    "https://pypi.example/current/catalog.json": pypi,
+  }
   let served = publish.read_served(policy(), fixtures)?
   assert locks.is_served(package(.Cargo, "serde-json", "1"), served)
   assert locks.is_served(package(.Npm, "react", "2"), served)
@@ -59,7 +81,7 @@ test served_catalogs_and_wait [net, time, error] {
   assert publish.wait_until_served([wanted[0]], policy(), snapshots: [[], served])?.is_empty()
 }
 
-test report_preserves_failures_and_only_marks_served [fs, process, env, net, time, io, error] { |ctx|
+test report_preserves_failures_and_only_marks_served [fs, net, process, env, time, error, io] { |ctx|
   let bin = ctx.temp_root / "bin"
   let log = ctx.temp_root / "calls"
   fake_stuff(bin)
@@ -67,20 +89,26 @@ test report_preserves_failures_and_only_marks_served [fs, process, env, net, tim
   let planned = selected(ctx.temp_root)
   let dry = publish.report(planned, policy(), true, ctx.temp_root / "dry-cache.json", snapshots: [[row]])?
   assert dry.failures == ["relock failed"] and dry.published.is_empty() and ! (log.exists() ?? false)
-  let actual = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) { publish.report(planned, policy(), false, ctx.temp_root / "report-cache.json", snapshots: [[row]])? }?
+  let actual = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) {
+    publish.report(planned, policy(), false, ctx.temp_root / "report-cache.json", snapshots: [[row]])?
+  }?
   assert actual.published == [package(.Cargo, "one", "1")] and actual.unserved.len() == 4
   assert actual.failures == ["relock failed", "cargo bad: checksum mismatch", "pypi y==2: python rejected"]
 }
 
-test invalidates_cache_only_after_confirmed_publication [fs, process, env, net, time, io, error] { |ctx|
+test invalidates_cache_only_after_confirmed_publication [fs, net, process, env, time, error, io] { |ctx|
   let bin = ctx.temp_root / "bin"
   let log = ctx.temp_root / "calls"
   let cache = ctx.temp_root / "audit-cache.json"
   fake_stuff(bin)
-  cache.write_atomic("{\"latest\":{\"crates:sparse+https://cargo.example/index:one:0\":{\"version\":\"0\"},\"crates:other:one:0\":{\"version\":\"0\"}}}")
+  cache.write_atomic(
+    "{\"latest\":{\"crates:sparse+https://cargo.example/index:one:0\":{\"version\":\"0\"},\"crates:other:one:0\":{\"version\":\"0\"}}}",
+  )
   let row = locks.Served(.Cargo, "one", set.from(["1"]))
   let planned = selected(ctx.temp_root)
-  let result = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) { publish.report(planned, policy(), false, cache, snapshots: [[row]])? }?
+  let result = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) {
+    publish.report(planned, policy(), false, cache, snapshots: [[row]])?
+  }?
   assert result.published.len() == 1
   let content = cache.read_text()?
   assert "crates:sparse+https://cargo.example/index:one:0" not in content and "crates:other:one:0" in content
@@ -106,7 +134,7 @@ LOCK
   Ok()
 }
 
-test cargo_closure_held_and_verified [fs, process, env, net, time, io, error] { |ctx|
+test cargo_closure_held_and_verified [fs, net, process, env, time, error, io] { |ctx|
   let bin = ctx.temp_root / "bin"
   let log = ctx.temp_root / "calls"
   fake_stuff(bin)
@@ -115,7 +143,9 @@ test cargo_closure_held_and_verified [fs, process, env, net, time, io, error] { 
   let row = locks.Served(.Cargo, "requested", set.from(["1.0"]))
   let scratch = ctx.temp_root / "scratch"
   scratch.mkdir()
-  let result = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) { publish.mirror_crates([pkg], policy(), [], [], scratch, snapshots: [[row]])? }?
+  let result = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) {
+    publish.mirror_crates([pkg], policy(), [], [], scratch, snapshots: [[row]])?
+  }?
   assert result.published == [pkg] and result.unserved.is_empty()
   let filtered = (scratch / "verified-cargo-locks/Cargo.lock").read_text()?
   assert "requested" in filtered and "unverified" not in filtered
@@ -123,11 +153,13 @@ test cargo_closure_held_and_verified [fs, process, env, net, time, io, error] { 
   let held = locks.Hold(locks.package_key(pkg), "held for fixture")
   let other = ctx.temp_root / "held"
   other.mkdir()
-  let blocked = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) { publish.mirror_crates([pkg], policy(), [], [held], other, snapshots: [])? }?
+  let blocked = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) {
+    publish.mirror_crates([pkg], policy(), [], [held], other, snapshots: [])?
+  }?
   assert blocked.failures == ["cargo:requested@1.0 held, not published: held for fixture"] and blocked.published.is_empty()
 }
 
-test cargo_closure_refuses_unsafe_scratch [fs, process, env, net, time, io, error] { |ctx|
+test cargo_closure_refuses_unsafe_scratch [fs, net, process, env, time, error, io] { |ctx|
   let scratch = ctx.temp_root / "scratch"
   (scratch / "crates").mkdir()
   (scratch / "crates/keep").write_atomic("safe")
@@ -142,7 +174,7 @@ test cargo_closure_refuses_unsafe_scratch [fs, process, env, net, time, io, erro
   assert publish.mirror_crates([pkg], policy(), [], [], link / "nested", snapshots: []) is Err(_)
 }
 
-test successful_batches_and_already_served [fs, process, env, net, time, io, error] { |ctx|
+test successful_batches_and_already_served [fs, net, process, env, time, error, io] { |ctx|
   let bin = ctx.temp_root / "bin"
   let log = ctx.temp_root / "calls"
   fake_stuff(bin)

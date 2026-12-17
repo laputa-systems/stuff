@@ -3,10 +3,21 @@ use audit_cargo as cargo
 use audit_manifests as manifests
 use diagnostic
 
-
 ## A dependency upgrade command and its working directory.
 export type UpgradeTask = {directory: Path, argv: List[Str], tool: Str}
-const ignored = [".git", ".work", ".venv", "node_modules", "target", "dist", "build", "__pycache__", ".pytest_cache", ".ruff_cache"]
+
+const ignored = [
+  ".git",
+  ".work",
+  ".venv",
+  "node_modules",
+  "target",
+  "dist",
+  "build",
+  "__pycache__",
+  ".pytest_cache",
+  ".ruff_cache",
+]
 const manifest_names = ["Cargo.toml", "package.json", "pyproject.toml", "go.mod"]
 
 ## Determine the tools applicable to one checkout, in execution order.
@@ -19,11 +30,16 @@ export proc tasks(root: Path, tags: List[Str]) [fs, error] -> Result[List[Upgrad
     if "typescript" in tags or "javascript" in tags or ((root / "package.json").is_file() ?? false) {
       for project in manifests.js_project_roots(root)? {
         continue unless (project / "pnpm-lock.yaml").is_file() ?? false
-        let args = ["pnpm", "update", "--latest", @if (project / "pnpm-workspace.yaml").is_file() ?? false {
-          ["--recursive"]
-        } else {
-          []
-        }]
+        let args = [
+          "pnpm",
+          "update",
+          "--latest",
+          @if (project / "pnpm-workspace.yaml").is_file() ?? false {
+            ["--recursive"]
+          } else {
+            []
+          },
+        ]
         yield UpgradeTask(directory: project, argv: args, tool: "pnpm")
       }
     }
@@ -51,7 +67,9 @@ export proc run_task(task: UpgradeTask, cache_dir: Path) [fs, process, env, erro
     cd (task.directory) {
       if task.tool == "uv" {
         env ({UV_CACHE_DIR: f"{cache_dir}"}) { run.capture --bytes --timeout=600s $program @arguments }?
-      } else { run.capture --bytes --timeout=600s $program @arguments }
+      } else {
+        run.capture --bytes --timeout=600s $program @arguments
+      }
     }?
   }
   let result = attempt ?? { fail f"{task.argv.join(" ")} failed: {.message}" }
@@ -62,6 +80,7 @@ export proc run_task(task: UpgradeTask, cache_dir: Path) [fs, process, env, erro
     let detail = if stderr != "" { stderr } else if stdout != "" { stdout } else { f"exited with status {status}" }
     fail f"{task.argv.join(" ")} failed: {detail}"
   }
+
   Ok()
 }
 
@@ -70,26 +89,34 @@ pure inside(path_value: Path, root: Path) -> Bool {
   let base = f"{root.normalize()}"
   value == base or value.starts_with(base + "/")
 }
+
 proc ignore(directory: Path, name: Str) -> Bool {
   return false when name not in ignored
   if name in ["build", "dist"] {
     for manifest in manifest_names { return false when (directory / name / manifest).is_file() ?? false }
   }
+
   true
 }
+
 proc safe_link(source: Path, target: Path, boundary: Path) {
   let value = source.readlink()?
   fail f"cannot safely copy symlink {source}: absolute target" when f"{value}".starts_with("/")
-  fail f"cannot safely copy symlink {source}: target escapes sandbox" unless inside((target.parent() / value).normalize(), boundary)
+  fail f"cannot safely copy symlink {source}: target escapes sandbox" unless inside(
+    (target.parent() / value).normalize(),
+    boundary,
+  )
   target.symlink(to: value)
   Ok(())
 }
+
 proc copy_metadata(source: Path, target: Path) {
   let metadata = fs.stat(source, follow_symlinks: false)?
   target.chmod(metadata.mode % 4096)
   fs.set_times(target, atime_ns: metadata.atime_ns, mtime_ns: metadata.mtime_ns)
   Ok(())
 }
+
 proc copy_directory(source: Path, dest: Path, boundary: Path) {
   dest.mkdir()
   for child in fs.children(source)? {
@@ -97,15 +124,21 @@ proc copy_directory(source: Path, dest: Path, boundary: Path) {
     let name = input.name()
     continue when ignore(source, name)
     let output = dest / name
-    if input.is_symlink() ?? false { safe_link(input, output, boundary) } else if input.is_dir() ?? false { copy_directory(input, output, boundary) } else {
+    if input.is_symlink() ?? false {
+      safe_link(input, output, boundary)
+    } else if input.is_dir() ?? false {
+      copy_directory(input, output, boundary)
+    } else {
       fail f"cannot copy non-regular file {input}" unless fs.stat(input, follow_symlinks: false)?.kind == "file"
       input.copy(to: output)
       copy_metadata(input, output)
     }
   }
+
   copy_metadata(source, dest)
   Ok(())
 }
+
 proc git_visible(root: Path) [fs, process, error] -> Result[List[Str]?, Error] {
   return Ok(null) unless (root / ".git").exists() ?? false
   let outcome = try run.capture --bytes --timeout=120s git -C $root ls-files -z --cached --others --exclude-standard
@@ -114,17 +147,20 @@ proc git_visible(root: Path) [fs, process, error] -> Result[List[Str]?, Error] {
   let source = result.stdout.utf8() ?? { |_| fail "cannot copy Git paths that are not UTF-8" }
   Ok(set.from([item for item in source.split("\0") if item != ""]).to_list() |> sort |> collect())
 }
+
 proc safe_parent(root: Path, relative: Str) {
   let parts = relative.split("/")
   var current = root
   for part in parts[..parts.len() - 1] {
     current = current / part
     fail f"scratch path contains a symlink: {current}" when current.is_symlink() ?? false
-    if !(current.exists() ?? false) { current.mkdir() }
+    if ! (current.exists() ?? false) { current.mkdir() }
     fail f"scratch path is not a directory: {current}" unless current.is_dir() ?? false
   }
+
   Ok(())
 }
+
 proc safe_source_parent(root: Path, relative: Str) [fs, error] {
   let parts = relative.split("/")
   var current = root
@@ -132,14 +168,19 @@ proc safe_source_parent(root: Path, relative: Str) [fs, error] {
     current = current / part
     fail f"checkout path contains a symlink: {current}" when current.is_symlink() ?? false
   }
+
   Ok(())
 }
+
 ## Copy a checkout's Git-visible files, falling back to a pruned tree; refuse escaping symlinks.
 export proc copy_tree(root: Path, destination: Path, boundary: Path) [fs, process, error] -> Result[Unit, Error] {
   let safe_boundary = boundary.resolve()?
   let absolute_destination = path.absolute(destination).normalize()
   let original = root.resolve()?
-  fail "scratch destination overlaps the checkout" when inside(absolute_destination, original) or inside(original, absolute_destination)
+  fail "scratch destination overlaps the checkout" when inside(absolute_destination, original) or inside(
+    original,
+    absolute_destination,
+  )
   fail f"scratch destination escapes boundary: {destination}" unless inside(absolute_destination, safe_boundary)
   fail f"scratch destination already exists: {destination}" when (destination.exists() ?? false) or (destination.is_symlink() ?? false)
   safe_parent(safe_boundary, f"{absolute_destination.relative_to(safe_boundary)}")
@@ -152,19 +193,26 @@ export proc copy_tree(root: Path, destination: Path, boundary: Path) [fs, proces
     let source = root / relative
     let target = absolute_destination / relative
     safe_parent(absolute_destination, relative)
-    if source.is_symlink() ?? false { safe_link(source, target, safe_boundary) } else if source.is_dir() ?? false { copy_directory(source, target, safe_boundary) } else if source.is_file() ?? false {
+    if source.is_symlink() ?? false {
+      safe_link(source, target, safe_boundary)
+    } else if source.is_dir() ?? false {
+      copy_directory(source, target, safe_boundary)
+    } else if source.is_file() ?? false {
       source.copy(to: target)
       copy_metadata(source, target)
     }
   }
+
   Ok(())
 }
 
 pure field(data: Map[Str, Any], key: Str) -> Any { data.get(key) ?? null }
+
 pure object(value: Any) -> Map[Str, Any] { value.require(Map[Str, Any]) ?? {} }
+
 proc workspace_members(project: Path) -> Result[List[Path], Error] {
   let path = project / "pnpm-workspace.yaml"
-  return Ok([]) when (path.is_symlink() ?? false) or !(path.is_file() ?? false)
+  return Ok([]) when (path.is_symlink() ?? false) or ! (path.is_file() ?? false)
   guard let source = path.read_text() else { return Ok([]) }
   guard let decoded = yaml.decode(source) else { return Ok([]) }
   let patterns = field(object(decoded), "packages").require(List[Any]) ?? []
@@ -177,6 +225,7 @@ proc workspace_members(project: Path) -> Result[List[Path], Error] {
   }
   Ok(members)
 }
+
 ## Files eligible to appear in an upgrade plan, in Python's discovery order.
 export proc candidate_relatives(root: Path) [fs, error] -> Result[List[Str], Error] {
   var result = ["uv.lock", "Cargo.lock", "go.mod", "go.sum"]
@@ -187,18 +236,22 @@ export proc candidate_relatives(root: Path) [fs, error] -> Result[List[Str], Err
     result += [prefix + "pnpm-lock.yaml", prefix + "package.json"]
     for member in workspace_members(project)? { result += [f"{(member / "package.json").relative_to(root)}"] }
   }
+
   var unique = []
   for item in result { if item not in unique { unique += [item] } }
   Ok(unique)
 }
+
 proc safe_file(root: Path, relative: Str) [fs, error] -> Bool {
   var current = root
   for part in relative.split("/") {
     current = current / part
     return false when current.is_symlink() ?? false
   }
+
   true
 }
+
 ## Compare only eligible UTF-8 files, refusing any symlink component.
 export proc changed_plan(root: Path, work: Path) [fs, error] -> Result[Map[Str, Str], Error] {
   fail "cannot compare through a symlinked checkout or sandbox" when (root.is_symlink() ?? false) or (work.is_symlink() ?? false)
@@ -215,8 +268,10 @@ export proc changed_plan(root: Path, work: Path) [fs, error] -> Result[Map[Str, 
       let source = original.read_text() ?? { fail f"cannot read {relative}: {.message}" }
       before = source.replace("\r\n", with: "\n").replace("\r", with: "\n")
     }
+
     if before != normalized { plan = plan.set(relative, normalized) }
   }
+
   Ok(plan)
 }
 
@@ -230,34 +285,48 @@ pure relative_path(value: Path, start: Path) -> Path {
   for item in left[common..] { result = result / item }
   result
 }
+
 proc sibling_sources(root: Path) -> Result[List[Path], Error] {
   var sources: Set[Str] = set.empty()
   let direct = cargo.direct(root)?
   for dependency in direct.dependencies {
-    if dependency.has_path { if let value = dependency.path_value {
-      let manifest = root / dependency.manifest
-      sources = sources.add(f"{(manifest.parent() / value).normalize()}")
-    } }
+    if dependency.has_path {
+      if let value = dependency.path_value {
+        let manifest = root / dependency.manifest
+        sources = sources.add(f"{(manifest.parent() / value).normalize()}")
+      }
+    }
   }
+
   let py = manifests.python_direct(root)?
   if let document = py.document {
     let tool = object(field(document, "tool"))
     let uv = object(field(tool, "uv"))
     for entry in object(field(uv, "sources")) {
-      if let Ok(value) = field(object(entry.value), "path").require(Str) { sources = sources.add(f"{(root / value).normalize()}") }
+      if let Ok(value) = field(object(entry.value), "path").require(Str) {
+        sources = sources.add(f"{(root / value).normalize()}")
+      }
     }
   }
+
   for project in manifests.js_project_roots(root)? {
     let deps = manifests.js_direct(project)?
     for entry in deps {
       let spec = entry.value
       var target = null
-      if spec.starts_with("link:") or spec.starts_with("file:") { target = spec.split(":")[1..].join(":") } else if spec.starts_with(".") { target = spec }
+      if spec.starts_with("link:") or spec.starts_with("file:") {
+        target = spec.split(":")[1..].join(":")
+      } else if spec.starts_with(".") {
+        target = spec
+      }
+
       if let value = target { sources = sources.add(f"{(project / value).normalize()}") }
     }
   }
+
   Ok([fp"{value}" for value in sources.to_list() |> sort |> collect()])
 }
+
 proc copy_siblings(root: Path, work: Path) {
   let sandbox = work.parent()
   let boundary = sandbox.parent()
@@ -269,13 +338,20 @@ proc copy_siblings(root: Path, work: Path) {
     continue when (destination.exists() ?? false) or (destination.is_symlink() ?? false)
     safe_parent(boundary, f"{destination.relative_to(boundary)}")
     let resolved = source.resolve()?
-    if resolved.is_dir() ?? false { copy_tree(resolved, destination, boundary) } else { resolved.copy(to: destination); copy_metadata(resolved, destination) }
+    if resolved.is_dir() ?? false {
+      copy_tree(resolved, destination, boundary)
+    } else {
+      resolved.copy(to: destination)
+      copy_metadata(resolved, destination)
+    }
   }
+
   Ok(())
 }
 
 ## A Cargo string edit at an exact path in the decoded TOML document.
 export type EditTarget = {path: List[Str], old: Str, new: Str}
+
 ## Form an upgraded Cargo requirement with the original precision and caret style.
 export pure requested(requirement: Str, latest: Str) -> Str? {
   let groups = rx"(?u)^(\^?)(\d+(?:\.\d+){0,2})$".captures(requirement)
@@ -285,6 +361,7 @@ export pure requested(requirement: Str, latest: Str) -> Str? {
   let end = if count < parts.len() { count } else { parts.len() }
   groups[1] + parts[..end].join(".")
 }
+
 pure table_targets(table: Map[Str, Any], prefix: List[Str], upgrades: Map[Str, Str]) -> List[EditTarget] {
   let result: List[EditTarget] = collect {
     for dependency in table {
@@ -302,16 +379,27 @@ pure table_targets(table: Map[Str, Any], prefix: List[Str], upgrades: Map[Str, S
   }
   result
 }
+
 pure cargo_targets(document: Map[Str, Any], upgrades: Map[Str, Str]) -> List[EditTarget] {
   var result: List[EditTarget] = []
-  for kind in ["dependencies", "dev-dependencies", "build-dependencies"] { result += table_targets(object(field(document, kind)), [kind], upgrades) }
-  let workspace = object(field(document, "workspace"))
-  for kind in ["dependencies", "dev-dependencies", "build-dependencies"] { result += table_targets(object(field(workspace, kind)), ["workspace", kind], upgrades) }
-  for target in object(field(document, "target")) {
-    for kind in ["dependencies", "dev-dependencies", "build-dependencies"] { result += table_targets(object(field(object(target.value), kind)), ["target", target.key, kind], upgrades) }
+  for kind in ["dependencies", "dev-dependencies", "build-dependencies"] {
+    result += table_targets(object(field(document, kind)), [kind], upgrades)
   }
+
+  let workspace = object(field(document, "workspace"))
+  for kind in ["dependencies", "dev-dependencies", "build-dependencies"] {
+    result += table_targets(object(field(workspace, kind)), ["workspace", kind], upgrades)
+  }
+
+  for target in object(field(document, "target")) {
+    for kind in ["dependencies", "dev-dependencies", "build-dependencies"] {
+      result += table_targets(object(field(object(target.value), kind)), ["target", target.key, kind], upgrades)
+    }
+  }
+
   result
 }
+
 pure header_path(line: Str) -> List[Str]? {
   let text = line.trim()
   return null unless text.starts_with("[") and ! text.starts_with("[[")
@@ -339,6 +427,7 @@ pure header_path(line: Str) -> List[Str]? {
   return null when quote != ""
   [@result, current.trim()]
 }
+
 pure assignment(line: Str) -> Str? {
   let pattern = rx"""^\s*([A-Za-z0-9_-]+|'[^']+'|"[^"]+")\s*="""
   let groups = pattern.captures(line)
@@ -347,11 +436,13 @@ pure assignment(line: Str) -> Str? {
   let entries = object(parsed)
   if entries.len() == 1 { entries.keys()[0] } else { null }
 }
+
 pure set_nested(document: Map[Str, Any], path: List[Str], value: Str) -> Map[Str, Any] {
   return document.set(path[0], value) when path.len() == 1
   let child = object(field(document, path[0]))
   document.set(path[0], set_nested(child, path[1..], value))
 }
+
 pure replacement(line: Str, old: Str, next: Str, inline: Str?) -> Str? {
   let pattern = if inline == "version" {
     rx"""(?:^|[\s,{])version\s*=\s*['"][^'"\\]*['"]"""
@@ -370,6 +461,7 @@ pure replacement(line: Str, old: Str, next: Str, inline: Str?) -> Str? {
   let end = begin + old.byte_len()
   raw[..begin] as Str + next + raw[end..] as Str
 }
+
 ## Rewrite recognized Cargo version strings; refuse edits whose source layout cannot be proved safe.
 export pure upgrade_manifest(source: Str, upgrades: Map[Str, Str], relative: Str) -> Result[Str, Error] {
   let raw = codec.decode("toml", source)?
@@ -392,25 +484,43 @@ pure apply_edits(source: Str, original: Map[Str, Any], targets: List[EditTarget]
   var path = []
   var output = []
   for line in source.split("\n") {
-    if let header = header_path(line) { path = header; output += [line]; continue }
-    guard let key = assignment(line) else { output += [line]; continue }
+    if let header = header_path(line) {
+      path = header
+      output += [line]
+      continue
+    }
+
+    guard let key = assignment(line) else {
+      output += [line]
+      continue
+    }
     let actual = [@path, key]
     var edited = line
     for target in pending {
       if target.path == actual {
-        guard let changed = replacement(edited, target.old, target.new, null) else { fail f"cannot preserve Cargo manifest layout: {relative}" }
+        guard let changed = replacement(edited, target.old, target.new, null) else {
+          fail f"cannot preserve Cargo manifest layout: {relative}"
+        }
         edited = changed
         pending = [row for row in pending if row.path != target.path]
         break
       }
-      if target.path.len() == actual.len() + 1 and target.path[..actual.len()] == actual and target.path[-1] in ["version", "rev"] {
-        guard let changed = replacement(edited, target.old, target.new, target.path[-1]) else { fail f"cannot preserve Cargo manifest layout: {relative}" }
+
+      if target.path.len() == actual.len() + 1 and target.path[..actual.len()] == actual and target.path[-1] in [
+        "version",
+        "rev",
+      ] {
+        guard let changed = replacement(edited, target.old, target.new, target.path[-1]) else {
+          fail f"cannot preserve Cargo manifest layout: {relative}"
+        }
         edited = changed
         pending = [row for row in pending if row.path != target.path]
       }
     }
+
     output += [edited]
   }
+
   fail f"cannot preserve Cargo manifest layout: {relative}" unless pending.is_empty()
   let rendered = output.join("\n")
   let decoded = codec.decode("toml", rendered) ?? { |_| fail f"cannot preserve Cargo manifest layout: {relative}" }
@@ -436,41 +546,54 @@ export pure drop_cargo_source(source: Str) -> Result[Str, Error] {
         yield line unless in_source
         continue
       }
+
       continue when in_source
       if table.is_empty() { if let key = assignment(line) { continue when key == "source" } }
       yield line
     }
   }
   let rendered = result.join("\n")
-  let parsed = codec.decode("toml", rendered) ?? { |_| fail "cannot preserve Cargo config layout while removing source replacement" }
-  let observed = codec.encode("json", parsed) ?? { |_| fail "cannot preserve Cargo config layout while removing source replacement" }
-  let wanted = codec.encode("json", expected) ?? { |_| fail "cannot preserve Cargo config layout while removing source replacement" }
+  let parsed = codec.decode("toml", rendered) ?? { |_|
+    fail "cannot preserve Cargo config layout while removing source replacement"
+  }
+  let observed = codec.encode("json", parsed) ?? { |_|
+    fail "cannot preserve Cargo config layout while removing source replacement"
+  }
+  let wanted = codec.encode("json", expected) ?? { |_|
+    fail "cannot preserve Cargo config layout while removing source replacement"
+  }
   fail "cannot preserve Cargo config layout while removing source replacement" unless observed == wanted
   Ok(rendered)
 }
+
 pure regex_escape(value: Str) -> Str { rx"([\\.^$|?*+()\[\]{}])".replace(value, with: "\\$1") }
+
 ## Remove mirror-specific pnpm tarball URLs without dropping integrity values.
 export pure drop_tarball_urls(source: Str, registry: Str) -> Result[Str, Error] {
   let pattern = regex.compile(",[ \\t]*tarball:[ \\t]*" + regex_escape(registry) + "[^\\s,}]*")?
   Ok(pattern.replace(source, with: ""))
 }
+
 proc prepare_upstream(work: Path) {
   let config = work / ".cargo/config.toml"
-  if (config.is_file() ?? false) and !(config.is_symlink() ?? false) {
+  if (config.is_file() ?? false) and ! (config.is_symlink() ?? false) {
     fail "cannot rewrite Cargo config through a symlinked directory" unless safe_file(work, ".cargo/config.toml")
     let source = config.read_text()?
     let after = drop_cargo_source(source)?
     if after != source { config.write(after) }
   }
+
   Ok(())
 }
+
 proc prepare_npm(project: Path, registry: Str) {
   let lock = project / "pnpm-lock.yaml"
-  if (lock.is_file() ?? false) and !(lock.is_symlink() ?? false) {
+  if (lock.is_file() ?? false) and ! (lock.is_symlink() ?? false) {
     let text = lock.read_text()?
     let updated = drop_tarball_urls(text, registry)?
     if updated != text { lock.write(updated) }
   }
+
   let file = project / ".npmrc"
   fail f"cannot rewrite symlinked npm configuration: {file}" when file.is_symlink() ?? false
   let old = if file.is_file() ?? false { file.read_text()? } else { "" }
@@ -499,12 +622,17 @@ proc validate_links(directory: Path, boundary: Path) {
           let resolved = cursor.resolve() ?? { |_| fail f"cannot safely resolve symlink {cursor}" }
           fail f"cannot safely use symlink {current}: target escapes sandbox" unless inside(resolved, boundary)
         }
+
         break unless cursor.exists() ?? false
       }
-    } else if current.is_dir() ?? false { validate_links(current, boundary) }
+    } else if current.is_dir() ?? false {
+      validate_links(current, boundary)
+    }
   }
+
   Ok(())
 }
+
 proc update_cargo(work: Path, upgrades: Map[Str, Str]) {
   return Ok(()) when upgrades.is_empty()
   for manifest in cargo.manifests(work)? {
@@ -514,16 +642,19 @@ proc update_cargo(work: Path, upgrades: Map[Str, Str]) {
     let after = upgrade_manifest(source, upgrades, relative)?
     if after != source { manifest.write(after) }
   }
+
   Ok(())
 }
+
 proc prepare_boundary(raw: Path, source: Path) -> Result[Path, Error] {
   let absolute = path.absolute(raw).normalize()
   var ancestor = absolute
-  while !(ancestor.exists() ?? false) and !(ancestor.is_symlink() ?? false) {
+  while ! (ancestor.exists() ?? false) and ! (ancestor.is_symlink() ?? false) {
     let parent = ancestor.parent()
     fail f"cannot find scratch ancestor: {raw}" when parent == ancestor
     ancestor = parent
   }
+
   fail f"scratch ancestor is a symlink: {ancestor}" when ancestor.is_symlink() ?? false
   let resolved = ancestor.resolve()?
   fail f"scratch ancestor resolves through a symlink: {ancestor}" when resolved != ancestor
@@ -533,6 +664,7 @@ proc prepare_boundary(raw: Path, source: Path) -> Result[Path, Error] {
   fail "scratch boundary overlaps the checkout" when inside(actual, source) or inside(source, actual)
   Ok(actual)
 }
+
 ## Copy the checkout and its sibling inputs below work.parent().parent() and validate all links.
 export proc stage(root: Path, work: Path) [fs, process, error] -> Result[Unit, Error] {
   let source = root.resolve()?
@@ -550,12 +682,26 @@ export proc stage(root: Path, work: Path) [fs, process, error] -> Result[Unit, E
 }
 
 ## Populate a caller-owned sandbox and run upgrade tools from its copied checkout.
-export proc upgrade(root: Path, tags: List[Str], work: Path, upstream: Bool, cargo_upgrades: Map[Str, Str], python_index: Str, npm_registry: Str, frontend_versions: Map[Str, Str]) [fs, process, env, error] -> Result[Bool, Error] {
+export proc upgrade(
+  root: Path,
+  tags: List[Str],
+  work: Path,
+  upstream: Bool,
+  cargo_upgrades: Map[Str, Str],
+  python_index: Str,
+  npm_registry: Str,
+  frontend_versions: Map[Str, Str],
+) [fs, process, env, error] -> Result[Bool, Error] {
   var selected = tasks(root, tags)?
   if upstream { selected = [item for item in selected if item.tool != "go"] }
   return Ok(false) when selected.is_empty()
-  let missing = set.from([item.tool for item in selected if process.which(item.tool) is Err(_)]).to_list() |> sort |> collect()
-  if ! missing.is_empty() { fail f"{missing.join(" and ")} {if missing.len() == 1 { "is" } else { "are" }} required to upgrade dependencies and was not found" }
+  let missing = set.from([item.tool for item in selected if process.which(item.tool) is Err(_)]).to_list()
+    |> sort
+    |> collect()
+  if ! missing.is_empty() {
+    fail f"{missing.join(" and ")} {if missing.len() == 1 { "is" } else { "are" }} required to upgrade dependencies and was not found"
+  }
+
   stage(root, work)
   let project = work.resolve()?
   let boundary = project.parent().parent()
@@ -572,9 +718,20 @@ export proc upgrade(root: Path, tags: List[Str], work: Path, upstream: Bool, car
     var args = task.argv
     if upstream and task.tool == "pnpm" { prepare_npm(directory, npm_registry) }
     if task.tool == "pnpm" { args += ["!" + entry.key for entry in frontend_versions] }
-    if upstream and task.tool == "uv" { args += ["--default-index", "https://pypi.org/simple", "--index", python_index, "--index-strategy", "unsafe-best-match"] }
+    if upstream and task.tool == "uv" {
+      args += [
+        "--default-index",
+        "https://pypi.org/simple",
+        "--index",
+        python_index,
+        "--index-strategy",
+        "unsafe-best-match",
+      ]
+    }
+
     if upstream and task.tool == "pnpm" { args += ["--registry=https://registry.npmjs.org/"] }
     run_task(UpgradeTask(directory:, argv: args, tool: task.tool), cache)
   }
+
   Ok(true)
 }

@@ -4,12 +4,32 @@ use finding
 use workflows
 
 type Key = {indent: Int, name: Str, value: Str}
+
 type Located = {value: Str?, line: Int, column: Int}
+
 type Trigger = {index: Int, indent: Int, mapping: Bool}
+
 type Entry = {key: Int, value: Int}
-type Node = {column: Int, end_column: Int, end_line: Int, entries: List[Entry], items: List[Int], kind: Str, line: Int, style: Str, text: Str, anchor: Str?, tag: Str?, target: Int?}
+
+type Node = {
+  column: Int,
+  end_column: Int,
+  end_line: Int,
+  entries: List[Entry],
+  items: List[Int],
+  kind: Str,
+  line: Int,
+  style: Str,
+  text: Str,
+  anchor: Str?,
+  tag: Str?,
+  target: Int?,
+}
+
 type Inline = {defaults: Int, run_node: Int?, shell: Int?}
+
 type Prefix = {text: Str, start: Int}
+
 enum Policy { Settings, Triggers }
 
 const group = r"""${{ github.workflow }}-${{ github.head_ref || github.run_id }}"""
@@ -36,6 +56,7 @@ pure key(line: Str) -> Key? {
   } else if raw.starts_with("\"") and raw.ends_with("\"") {
     if let Ok(decoded) = codec.decode("json", raw) { value = decoded.require(Str) ?? raw }
   }
+
   Key(indent: groups[1].count_chars(), name: groups[2], value:)
 }
 
@@ -53,6 +74,7 @@ pure block_end(lines: List[Str], start: Int, indent: Int) -> Int {
     return row when text != "" and ! text.starts_with("#") and spaces(lines[row]) <= indent
     if let parsed = key(lines[row]) { return row when parsed.indent <= indent }
   }
+
   lines.len()
 }
 
@@ -67,9 +89,13 @@ pure locate(lines: List[Str], path: List[Str]) -> Located {
     for step in range(end - start) {
       let index = start + step
       if let parsed = key(lines[index]) {
-        if parsed.indent == indent and parsed.name == part { found = index; break }
+        if parsed.indent == indent and parsed.name == part {
+          found = index
+          break
+        }
       }
     }
+
     guard let index = found else { return Located(value: null, line:, column:) }
     let parsed = key(lines[index]) ?? Key(indent: 0, name: "", value: "")
     line = index + 1
@@ -82,10 +108,12 @@ pure locate(lines: List[Str], path: List[Str]) -> Located {
         if parsed_child.indent > indent and (next == null or parsed_child.indent < next) { next = parsed_child.indent }
       }
     }
+
     guard let next_indent = next else { return Located(value: null, line:, column:) }
     start = index + 1
     indent = next_indent
   }
+
   Located(value: null, line:, column:)
 }
 
@@ -101,6 +129,7 @@ pure member(nodes: List[Node], parent: Int, name: Str) -> Int? {
   for entry in nodes[parent].entries {
     return entry.value when nodes[entry.key].text == name
   }
+
   null
 }
 
@@ -119,6 +148,7 @@ pure inline_nodes(nodes: List[Node]) -> Inline? {
     let value = resolved(nodes, found)
     return null unless nodes[value].kind == "mapping" and nodes[value].style == "flow"
   }
+
   let shell_node = if run_node != null { member(nodes, resolved(nodes, run_node), "shell") } else { null }
   Inline(defaults:, run_node:, shell: shell_node)
 }
@@ -140,6 +170,7 @@ pure references(nodes: List[Node], index: Int) -> Int {
   for node in nodes {
     if node.target == index { count += 1 }
   }
+
   count
 }
 
@@ -164,6 +195,7 @@ pure nested_anchor_free(source: Str, nodes: List[Node], index: Int) -> Result[Un
     let position = offset(source, child.line, child.column)
     fail "cannot detach a YAML mapping with nested anchors" when position >= start and position < end
   }
+
   Ok(())
 }
 
@@ -182,6 +214,7 @@ pure property_prefix(source: Str, nodes: List[Node], index: Int) -> Result[Prefi
       }
     }
   }
+
   fail "cannot locate YAML node owner"
 }
 
@@ -199,13 +232,18 @@ pure prepare_run(source: Str, nodes: List[Node], occurrence: Int) -> Result[Str,
   let original_text = source[start..end]
   let clean = if anchor == "" { prefix.trim() } else { prefix.replace(marker, with: "").trim() }
   let anchor_position = if anchor == "" { null } else { original_text.find(marker) }
-  let body = if anchor_position == null { original_text } else { original_text[..anchor_position] + original_text[anchor_position + marker.count_chars()..] }
+  let body = if anchor_position == null {
+    original_text
+  } else {
+    original_text[..anchor_position] + original_text[anchor_position + marker.count_chars()..]
+  }
   let copy = (if clean == "" { "" } else { clean + " " }) + body.trim()
   if item.kind == "alias" {
     let alias_start = offset(source, item.line, item.column)
     let alias_end = offset(source, item.end_line, item.end_column)
     return Ok(source[..alias_start] + copy + source[alias_end..])
   }
+
   return Ok(source) when references(nodes, definition) == 0
   fail "cannot locate YAML anchor" when anchor == ""
   let prefix_marker = prefix.find(marker)
@@ -214,8 +252,12 @@ pure prepare_run(source: Str, nodes: List[Node], occurrence: Int) -> Result[Str,
   let marker_start = if prefix_marker != null { properties.start + prefix_marker } else { start + (body_marker ?? 0) }
   var alias = null
   for index, node in nodes {
-    if node.kind == "alias" and node.target == definition { alias = index; break }
+    if node.kind == "alias" and node.target == definition {
+      alias = index
+      break
+    }
   }
+
   guard let alias_index = alias else { fail "cannot locate shared YAML alias" }
   let target = nodes[alias_index]
   let alias_start = offset(source, target.line, target.column)
@@ -231,6 +273,7 @@ pure inline_repair(source: Str, nodes: List[Node], found: Inline) -> Result[Str,
     let value = nodes[resolved(nodes, existing)]
     return Ok(source) when value.kind == "scalar" and value.text == shell
   }
+
   let defaults = resolved(nodes, found.defaults)
   if nodes[found.defaults].kind == "alias" or references(nodes, defaults) > 0 {
     let prepared = prepare_run(source, nodes, found.defaults)?
@@ -238,7 +281,10 @@ pure inline_repair(source: Str, nodes: List[Node], found: Inline) -> Result[Str,
     guard let next = inline_nodes(refreshed) else { fail "cannot reparse detached YAML defaults" }
     return inline_repair(prepared, refreshed, next)
   }
-  guard let occurrence = found.run_node else { return insertion(source, nodes, found.defaults, "run: {shell: " + quoted + "}") }
+
+  guard let occurrence = found.run_node else {
+    return insertion(source, nodes, found.defaults, "run: {shell: " + quoted + "}")
+  }
   let run_node = resolved(nodes, occurrence)
   fail "cannot safely replace non-mapping inline run" unless nodes[run_node].kind == "mapping" and nodes[run_node].style == "flow"
   if nodes[occurrence].kind == "alias" or references(nodes, run_node) > 0 {
@@ -247,6 +293,7 @@ pure inline_repair(source: Str, nodes: List[Node], found: Inline) -> Result[Str,
     guard let next = inline_nodes(refreshed) else { fail "cannot reparse detached YAML mapping" }
     return inline_repair(prepared, refreshed, next)
   }
+
   guard let entry = found.shell else { return insertion(source, nodes, run_node, "shell: " + quoted) }
   let definition = resolved(nodes, entry)
   if nodes[entry].kind == "alias" or references(nodes, definition) > 0 {
@@ -255,6 +302,7 @@ pure inline_repair(source: Str, nodes: List[Node], found: Inline) -> Result[Str,
     guard let next = inline_nodes(refreshed) else { fail "cannot reparse detached YAML scalar" }
     return inline_repair(prepared, refreshed, next)
   }
+
   let value = nodes[entry]
   return Ok(source) when value.kind == "scalar" and value.text == shell
   fail "cannot safely replace non-scalar shell" unless value.kind == "scalar"
@@ -276,13 +324,30 @@ pure setting_findings(repository: Str, relative: Str, source: Str) -> List[findi
     let value = if index == 2 and inline != null {
       let entry = inline.shell
       if entry == null { null } else { nodes[resolved(nodes, entry)].text }
-    } else { found.value }
+    } else {
+      found.value
+    }
     if value != values[index] {
       let expected = values[index]
       let message = f"{path.join(".")} must be '{expected}'"
-      result = [@result, finding.Finding(repository:, rule: "gha-settings", file: relative, message:, severity: "error", fixable: true, kind: "violation", line: found.line, column: found.column, code: codes[index])]
+      result = [
+        @result,
+        finding.Finding(
+          repository:,
+          rule: "gha-settings",
+          file: relative,
+          message:,
+          severity: "error",
+          fixable: true,
+          kind: "violation",
+          line: found.line,
+          column: found.column,
+          code: codes[index],
+        ),
+      ]
     }
   }
+
   result
 }
 
@@ -296,11 +361,16 @@ pure trigger(lines: List[Str]) -> Trigger? {
     let rest = groups[3].trim().split("#")[0].trim()
     if rest != "" {
       if rest.starts_with("[") and rest.ends_with("]") {
-        let events = [rx"""^['"]+|['"]+$""".replace(item.trim(), with: "") for item in rest[1..rest.count_chars() - 1].split(",")]
+        let events = [
+          rx"""^['"]+|['"]+$""".replace(item.trim(), with: "")
+          for item in rest[1..rest.count_chars() - 1].split(",")
+        ]
         if "push" in events and "pull_request" in events { return Trigger(index:, indent: 0, mapping: false) }
       }
+
       return null
     }
+
     let end = block_end(lines, index, 0)
     var push = null
     var pull = null
@@ -311,6 +381,7 @@ pure trigger(lines: List[Str]) -> Trigger? {
         if parsed.indent > 0 and parsed.name == "pull_request" { pull = child }
       }
     }
+
     guard let push_index = push else { return null }
     return null when pull == null
     let parsed = key(lines[push_index]) ?? Key(indent: 0, name: "", value: "")
@@ -319,8 +390,10 @@ pure trigger(lines: List[Str]) -> Trigger? {
     for child in lines[push_index + 1..push_end] {
       if let entry = key(child) { return null when entry.indent > parsed.indent and entry.name == "branches" }
     }
+
     return Trigger(index: push_index, indent: parsed.indent, mapping: true)
   }
+
   null
 }
 
@@ -342,6 +415,7 @@ pure first_key(lines: List[Str], start: Int, end: Int, indent: Int, name: Str, e
       if found.name == name and (if exact { found.indent == indent } else { found.indent > indent }) { return index }
     }
   }
+
   null
 }
 
@@ -352,6 +426,7 @@ pure child_indent(lines: List[Str], start: Int, end: Int, parent: Int) -> Int {
       if parsed.indent > parent and (found == null or parsed.indent < found) { found = parsed.indent }
     }
   }
+
   found ?? parent + 2
 }
 
@@ -367,7 +442,9 @@ pure top_block(lines: List[Str], block: List[Str]) -> List[Str] {
 pure enforce_concurrency(original: List[Str]) -> List[Str] {
   var lines = original
   let existing = first_key(lines, 0, lines.len(), 0, "concurrency", true)
-  guard let index = existing else { return top_block(lines, ["concurrency:", "  group: " + group_quoted, "  cancel-in-progress: true"]) }
+  guard let index = existing else {
+    return top_block(lines, ["concurrency:", "  group: " + group_quoted, "  cancel-in-progress: true"])
+  }
   let parsed = key(lines[index]) ?? Key(indent: 0, name: "", value: "")
   if parsed.value != "" { lines[index] = "concurrency:" }
   var end = block_end(lines, index, 0)
@@ -378,6 +455,7 @@ pure enforce_concurrency(original: List[Str]) -> List[Str] {
   } else {
     lines = insert(lines, end, [padding(child_indent(lines, index, end, 0)) + "group: " + group_quoted])
   }
+
   end = block_end(lines, index, 0)
   let cancel = first_key(lines, index + 1, end, 0, "cancel-in-progress", false)
   if let row = cancel {
@@ -386,6 +464,7 @@ pure enforce_concurrency(original: List[Str]) -> List[Str] {
   } else {
     lines = insert(lines, end, [padding(child_indent(lines, index, end, 0)) + "cancel-in-progress: true"])
   }
+
   lines
 }
 
@@ -399,7 +478,9 @@ pure enforce_defaults(original: List[Str]) -> Result[List[Str], Error] {
   let end = block_end(lines, index, 0)
   let first = child_indent(lines, index, end, 0)
   let existing_run = first_key(lines, index + 1, end, 0, "run", false)
-  guard let run_index = existing_run else { return Ok(insert(lines, end, [padding(first) + "run:", padding(first + 2) + "shell: " + shell])) }
+  guard let run_index = existing_run else {
+    return Ok(insert(lines, end, [padding(first) + "run:", padding(first + 2) + "shell: " + shell]))
+  }
   let current = key(lines[run_index]) ?? Key(indent: first, name: "", value: "")
   fail "cannot safely parse inline workflow run" when current.value.starts_with("{")
   if current.value != "" { lines[run_index] = padding(current.indent) + "run:" }
@@ -411,6 +492,7 @@ pure enforce_defaults(original: List[Str]) -> Result[List[Str], Error] {
   } else {
     lines = insert(lines, run_end, [padding(child_indent(lines, run_index, run_end, first)) + "shell: " + shell])
   }
+
   Ok(lines)
 }
 
@@ -431,7 +513,12 @@ pure render(lines: List[Str], source: Str, force_newline: Bool) -> Str {
 }
 
 ## Check workflow settings or push triggers.
-export proc check(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, process, error] -> Result[List[finding.Finding], Error] {
+export proc check(
+  id: Str,
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+) [fs, process, error] -> Result[List[finding.Finding], Error] {
   let selected = policy(id)?
   let files = workflows.files(root, repository, id, "fork" in tags)?
   var problems = files.problems
@@ -440,7 +527,10 @@ export proc check(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, pr
   for relative in files.paths {
     let read = (root / relative).read_text()
     guard let source = read else { |problem|
-      problems = [@problems, finding.finding(repository, id, relative, f"cannot read workflow: {problem.message}", "operational")]
+      problems = [
+        @problems,
+        finding.finding(repository, id, relative, f"cannot read workflow: {problem.message}", "operational"),
+      ]
       continue
     }
     if selected == .Settings {
@@ -453,14 +543,34 @@ export proc check(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, pr
       } else {
         f"on.push must limit branches to [{branch}] while on.pull_request is present"
       }
-      rows = [@rows, finding.Finding(repository:, rule: id, file: relative, message:, severity: "error", fixable: target.mapping and branch != null, kind: "violation", line: target.index + 1, column: target.indent + 1, code: null)]
+      rows = [
+        @rows,
+        finding.Finding(
+          repository:,
+          rule: id,
+          file: relative,
+          message:,
+          severity: "error",
+          fixable: target.mapping and branch != null,
+          kind: "violation",
+          line: target.index + 1,
+          column: target.indent + 1,
+          code: null,
+        ),
+      ]
     }
   }
+
   Ok(problems + rows)
 }
 
 ## Plan workflow setting repairs without modifying files.
-export proc plan(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, process, error] -> Result[Map[Str, Str], Error] {
+export proc plan(
+  id: Str,
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+) [fs, process, error] -> Result[Map[Str, Str], Error] {
   let selected = policy(id)?
   let files = workflows.files(root, repository, id, "fork" in tags)?
   fail [f"{problem.file ?? ""}: {problem.message}" for problem in files.problems].join("; ") unless files.problems.is_empty()
@@ -484,12 +594,15 @@ export proc plan(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, pro
       }
       if rendered != source and ! rendered.ends_with("\n") and ! rendered.ends_with("\r") {
         rendered + (if "\r\n" in source { "\r\n" } else { "\n" })
-      } else { rendered }
+      } else {
+        rendered
+      }
     } else {
       let repaired = scope_trigger(lines, branch ?? "")
       if repaired == lines { source } else { render(repaired, source, false) }
     }
     if updated != source { result = result.set(relative, updated) }
   }
+
   Ok(result)
 }

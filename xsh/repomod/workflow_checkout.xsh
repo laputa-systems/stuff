@@ -29,11 +29,13 @@ pure scalar(value: Str) -> Str {
   if text.count_chars() >= 2 and text.starts_with("'") and text.ends_with("'") {
     return text[1..text.count_chars() - 1].replace("''", with: "'")
   }
+
   if text.starts_with("\"") and text.ends_with("\"") {
     if let Ok(decoded) = codec.decode("json", text) {
       if let Ok(decoded_text) = decoded.require(Str) { return decoded_text }
     }
   }
+
   text
 }
 
@@ -63,9 +65,15 @@ pure step(lines: List[Str], start: Int, end: Int) -> Step {
         break when following.trim() != "" and indentation(following) <= key_indent
         body = [@body, following]
       }
-      script = if value.starts_with("|") or value.starts_with(">") { body.join("\n") } else { [value, @[item.trim() for item in body]].join("\n") }
+
+      script = if value.starts_with("|") or value.starts_with(">") {
+        body.join("\n")
+      } else {
+        [value, @[item.trim() for item in body]].join("\n")
+      }
     }
   }
+
   Step(line: start + 1, text: lines[start..end].join("\n"), keys:, script:)
 }
 
@@ -86,23 +94,52 @@ pure tokens(line: Str) -> List[Str]? {
       escape = false
       continue
     }
-    if ch == "\\" and quote != "'" { escape = true; continue }
+
+    if ch == "\\" and quote != "'" {
+      escape = true
+      continue
+    }
+
     if quote != "" {
       if ch == quote { quote = "" } else { word += ch }
       continue
     }
-    if ch in ["'", "\""] { quote = ch; started = true; continue }
+
+    if ch in ["'", "\""] {
+      quote = ch
+      started = true
+      continue
+    }
+
     break when ch == "#"
     if ch in [";", "&", "|", "(", ")", "!"] {
-      if started { words = [@words, word]; word = ""; started = false }
+      if started {
+        words = [@words, word]
+        word = ""
+        started = false
+      }
+
       punctuation += ch
       continue
     }
-    if punctuation != "" { words = [@words, punctuation]; punctuation = "" }
+
+    if punctuation != "" {
+      words = [@words, punctuation]
+      punctuation = ""
+    }
+
     if ch.trim() == "" {
-      if started { words = [@words, word]; word = ""; started = false }
-    } else { word += ch; started = true }
+      if started {
+        words = [@words, word]
+        word = ""
+        started = false
+      }
+    } else {
+      word += ch
+      started = true
+    }
   }
+
   return null when quote != "" or escape
   if punctuation != "" { words = [@words, punctuation] }
   if started { words = [@words, word] }
@@ -111,9 +148,20 @@ pure tokens(line: Str) -> List[Str]? {
 
 pure path_of(token: Str, command: Bool) -> Str? {
   var path = token
-  if path.starts_with(r"${GITHUB_WORKSPACE}/") { path = path[20..] } else if path.starts_with("$GITHUB_WORKSPACE/") { path = path[18..] } else if path.starts_with("./") { path = path[2..] } else if [suffix for suffix in suffixes if path.ends_with(suffix)].is_empty() or (command and ! ("/" in path)) { return null }
+  if path.starts_with(r"${GITHUB_WORKSPACE}/") {
+    path = path[20..]
+  } else if path.starts_with("$GITHUB_WORKSPACE/") {
+    path = path[18..]
+  } else if path.starts_with("./") {
+    path = path[2..]
+  } else if [suffix for suffix in suffixes if path.ends_with(suffix)].is_empty() or (command and ! ("/" in path)) {
+    return null
+  }
+
   if path.starts_with("./") { path = path[2..] }
-  return null when path == "" or path.starts_with("/") or path.starts_with("~") or path.starts_with("-") or path.starts_with("../") or "/../" in path or rx"[$*?\[`=:]".matches(path)
+  return null when path == "" or path.starts_with("/") or path.starts_with("~") or path.starts_with("-") or path.starts_with(
+    "../",
+  ) or "/../" in path or rx"[$*?\[`=:]".matches(path)
   path
 }
 
@@ -130,6 +178,7 @@ pure mentioned(path: Str, text: Str) -> Bool {
       return true when left and right
     }
   }
+
   false
 }
 
@@ -148,6 +197,7 @@ pure logical_lines(script: Str) -> List[Logical] {
       index += 1
       parts = [@parts, raw[index]]
     }
+
     let line = [part.trim() for part in parts].join(" ")
     result = [@result, Logical(line:, before: raw[..start].join("\n"))]
     index += 1
@@ -158,6 +208,7 @@ pure logical_lines(script: Str) -> List[Logical] {
       index += 1
     }
   }
+
   result
 }
 
@@ -169,10 +220,18 @@ pure runs_script(script: Str, prior: Str, unknown: Bool) -> Bool? {
     var at_command = true
     var moved = rx"(?:^|[;&|(]\s*|\bthen\s+|\bdo\s+)(?:cd|pushd)\b".matches(before)
     for index, word in words {
-      if word in separators { at_command = true; continue }
+      if word in separators {
+        at_command = true
+        continue
+      }
+
       continue when ! at_command or word in prefixes or assignment.matches(word)
       at_command = false
-      if word in ["cd", "pushd", "popd"] { moved = true; continue }
+      if word in ["cd", "pushd", "popd"] {
+        moved = true
+        continue
+      }
+
       var argument = word
       var command = true
       if word in interpreters {
@@ -182,17 +241,29 @@ pure runs_script(script: Str, prior: Str, unknown: Bool) -> Bool? {
         while cursor < words.len() {
           let item = words[cursor]
           break when item in separators
-          if (! item.starts_with("-") and ! item.starts_with("+")) or item in ["-", "--"] { argument = item; break }
-          break when item in ["-c", "-m", "-e", "--command", "--eval"] or (word in shell_names and ! item.starts_with("--") and "c" in item[1..])
-          cursor += if word in shell_names and ! item.starts_with("--") and (item.ends_with("o") or item.ends_with("O")) { 2 } else { 1 }
+          if (! item.starts_with("-") and ! item.starts_with("+")) or item in ["-", "--"] {
+            argument = item
+            break
+          }
+
+          break when item in ["-c", "-m", "-e", "--command", "--eval"] or (word in shell_names and ! item.starts_with(
+            "--",
+          ) and "c" in item[1..])
+          cursor += if word in shell_names and ! item.starts_with("--") and (item.ends_with("o") or item.ends_with("O")) {
+            2
+          } else {
+            1
+          }
         }
       }
+
       let anchored = argument.starts_with("$GITHUB_WORKSPACE/") or argument.starts_with(r"${GITHUB_WORKSPACE}/")
       if let path = path_of(argument, command) {
         if (anchored or ! (moved or unknown)) and ! mentioned(path, prior + "\n" + before) { return true }
       }
     }
   }
+
   false
 }
 
@@ -206,6 +277,7 @@ pure scoped(keys: Map[Str, Str], name: Str, header: Str, prelude: Str) -> Str? {
       }
     }
   }
+
   null
 }
 
@@ -247,8 +319,23 @@ pure job_findings(repository: Str, path: Str, header: Str, prelude: Str, steps: 
     break when checkout.matches(action) or opaque_action.matches(action)
     if action.starts_with("./") and ! (rx"/+$".replace(action[2..], with: "") in written) {
       let message = "workflow step uses a local action before checkout" + guidance
-      results = [@results, finding.Finding(repository:, rule: id, file: path, message:, severity: "error", fixable: false, kind: "violation", line: item.line, column: null, code: null)]
+      results = [
+        @results,
+        finding.Finding(
+          repository:,
+          rule: id,
+          file: path,
+          message:,
+          severity: "error",
+          fixable: false,
+          kind: "violation",
+          line: item.line,
+          column: null,
+          code: null,
+        ),
+      ]
     }
+
     if let script = item.script {
       if is_shell(item.keys, header, prelude) {
         let unknown = unknown_directory(item.keys, header, prelude)
@@ -256,15 +343,32 @@ pure job_findings(repository: Str, path: Str, header: Str, prelude: Str, steps: 
         break when result == null
         if result is true {
           let message = "workflow step runs a repository script before checkout" + guidance
-          results = [@results, finding.Finding(repository:, rule: id, file: path, message:, severity: "error", fixable: false, kind: "violation", line: item.line, column: null, code: null)]
+          results = [
+            @results,
+            finding.Finding(
+              repository:,
+              rule: id,
+              file: path,
+              message:,
+              severity: "error",
+              fixable: false,
+              kind: "violation",
+              line: item.line,
+              column: null,
+              code: null,
+            ),
+          ]
         }
+
         if ! unknown {
           if let directory = manifest(script, item.keys, header, prelude) { written = [@written, directory] }
         }
       }
     }
+
     prior += "\n" + item.text
   }
+
   results
 }
 
@@ -272,14 +376,22 @@ pure workflow(repository: Str, path: Str, source: Str) -> List[finding.Finding] 
   let lines = [if line.trim().starts_with("#") { "" } else { line } for line in source.split("\n")]
   var jobs = -1
   for index, line in lines {
-    if rx"^jobs:\s*$".matches(line) { jobs = index; break }
+    if rx"^jobs:\s*$".matches(line) {
+      jobs = index
+      break
+    }
   }
+
   return [] when jobs < 0
   var end = lines.len()
   for index in range(jobs + 1, lines.len()) {
     let line = lines[index]
-    if line != "" and ! line.starts_with(" ") and ! line.starts_with("\t") and ! line.starts_with("#") { end = index; break }
+    if line != "" and ! line.starts_with(" ") and ! line.starts_with("\t") and ! line.starts_with("#") {
+      end = index
+      break
+    }
   }
+
   let starts = [index for index in range(jobs + 1, end) if job_key.matches(lines[index])]
   return [] when starts.is_empty()
   let prelude = lines[..starts[0]].join("\n")
@@ -288,8 +400,12 @@ pure workflow(repository: Str, path: Str, source: Str) -> List[finding.Finding] 
     let finish = if position + 1 < starts.len() { starts[position + 1] } else { end }
     var steps_line = -1
     for index in range(start, finish) {
-      if rx"^ +steps:\s*$".matches(lines[index]) { steps_line = index; break }
+      if rx"^ +steps:\s*$".matches(lines[index]) {
+        steps_line = index
+        break
+      }
     }
+
     continue when steps_line < 0
     let steps_indent = indentation(lines[steps_line])
     var steps: List[Step] = []
@@ -297,20 +413,31 @@ pure workflow(repository: Str, path: Str, source: Str) -> List[finding.Finding] 
     while index < finish {
       let stripped = lines[index].trim()
       let indent = indentation(lines[index])
-      if stripped == "" { index += 1; continue }
+      if stripped == "" {
+        index += 1
+        continue
+      }
+
       break when indent <= steps_indent and ! stripped.starts_with("-")
-      if ! stripped.starts_with("-") { index += 1; continue }
+      if ! stripped.starts_with("-") {
+        index += 1
+        continue
+      }
+
       var next = index + 1
       while next < finish {
         let candidate = lines[next]
         break when candidate.trim() != "" and indentation(candidate) == indent and candidate[indent..].starts_with("-")
         next += 1
       }
+
       steps = [@steps, step(lines, index, next)]
       index = next
     }
+
     results = results + job_findings(repository, path, lines[start..steps_line].join("\n"), prelude, steps)
   }
+
   results
 }
 
@@ -321,7 +448,15 @@ export proc check(root: Path, repository: Str) [fs, error] -> Result[List[findin
   var rows = []
   for path in found.paths {
     let source = (root / path).read_text()
-    if let Ok(text) = source { rows = rows + workflow(repository, path, text) } else if let Err(problem) = source { results = [@results, finding.finding(repository, id, path, f"cannot read workflow: {problem.message}", "operational")] }
+    if let Ok(text) = source {
+      rows = rows + workflow(repository, path, text)
+    } else if let Err(problem) = source {
+      results = [
+        @results,
+        finding.finding(repository, id, path, f"cannot read workflow: {problem.message}", "operational"),
+      ]
+    }
   }
+
   Ok(results + rows)
 }

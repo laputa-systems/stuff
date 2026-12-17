@@ -17,6 +17,7 @@ pure inventory() -> Inventory {
     "beta/archived": {management: "managed", tags: ["tool"], recorded_archived: true},
   }
 }
+
 pure filters(repos: List[Str] = [], tags: List[Str] = [], owners: List[Str] = []) -> selection.Filters {
   {repos, owners, tags, rules: [], include_private: true}
 }
@@ -32,32 +33,60 @@ test registry_validation_and_rule_annotations {
   for id in remote { assert rule.find(id) is Ok(_) }
   let build = rule.find("build-make-targets")?
   assert rule.applies(build, ["build", "rust"])
-  assert !rule.applies(build, ["tool", "rust"])
+  assert ! rule.applies(build, ["tool", "rust"])
   let pytest = rule.find("pytest-parallel")?
   assert rule.applies(pytest, ["tool", "python"])
-  assert !rule.applies(pytest, ["tool", "rust"])
+  assert ! rule.applies(pytest, ["tool", "rust"])
 }
 
-test selected_rules_execute_once_in_registry_order [fs, process, env, net, time, error, io] { |ctx|
+test selected_rules_execute_once_in_registry_order [fs, net, process, env, time, error, io] { |ctx|
   let selected = ["make-lint-target", "make-test-target", "make-clean-target", "make-test-target"]
   let rows = lint.check("acme/tool", ctx.temp_root, ["tool"], selected, false, [])?
   assert [row.rule for row in rows] == ["make-test-target", "make-clean-target", "make-lint-target"]
   let ignored = lint.check("acme/tool", ctx.temp_root, ["tool"], selected, false, ["make-clean-target"])?
   assert [row.rule for row in ignored] == ["make-test-target", "make-lint-target"]
   assert lint.check("acme/tool", ctx.temp_root, ["tool"], [], false, [])?.is_empty()
-  let local = lint.check("acme/tool", ctx.temp_root, ["tool"], ["topics", "github-protection", "conventional-commits", "make-test-target"], false, [])?
+  let local = lint.check(
+    "acme/tool",
+    ctx.temp_root,
+    ["tool"],
+    ["topics", "github-protection", "conventional-commits", "make-test-target"],
+    false,
+    [],
+  )?
   assert [row.rule for row in local] == ["make-test-target"]
 }
 
 test ignored_known_codes_and_scoped_families {
-  let accepted = ["topics", "github-protection", "mdtool:E001", "audit-upgrades:npm:left-pad", "audit-banned:transitive:tokio", "audit-banned:direct:tokio", "registry-sources:git:serde", "registry-sources:path:vendor/dep", "rust-project:lockfile:crates/app"]
+  let accepted = [
+    "topics",
+    "github-protection",
+    "mdtool:E001",
+    "audit-upgrades:npm:left-pad",
+    "audit-banned:transitive:tokio",
+    "audit-banned:direct:tokio",
+    "registry-sources:git:serde",
+    "registry-sources:path:vendor/dep",
+    "rust-project:lockfile:crates/app",
+  ]
   assert lint.validate_ignored("acme/tool", []) is Ok(_)
   assert lint.validate_ignored("acme/tool", accepted) is Ok(_)
-  for code in ["mdtool:nope", "mdtool:E01", "audit-upgrades:swift:x", "audit-banned:transitive:", "audit-banned:direct:a b", "registry-sources:git:", "registry-sources:path:", "rust-project:lockfile:", "not-a-rule"] {
+  for code in [
+    "mdtool:nope",
+    "mdtool:E01",
+    "audit-upgrades:swift:x",
+    "audit-banned:transitive:",
+    "audit-banned:direct:a b",
+    "registry-sources:git:",
+    "registry-sources:path:",
+    "rust-project:lockfile:",
+    "not-a-rule",
+  ] {
     let result = lint.validate_ignored("acme/tool", [code])
     assert result is Err(_), code
     if let Err(problem) = result { assert problem.message == f"unknown ignored rule codes for acme/tool: {code}" }
   }
+
   let bad = lint.validate_ignored("acme/first", ["zz", "topics", "aa", "mdtool:E001", "zz"])
   assert bad is Err(_)
   if let Err(problem) = bad { assert problem.message == "unknown ignored rule codes for acme/first: aa, zz" }
@@ -95,6 +124,7 @@ test repository_selection_refuses_ambiguous_unknown_and_invalid_filters {
     assert bad is Err(_)
     if let Err(problem) = bad { assert problem.message == f"unknown tags: {tag}" }
   }
+
   let repeated = selection.repositories(data, filters(tags: ["rust", "rust"]))
   assert repeated is Err(_)
   if let Err(problem) = repeated { assert problem.message == "duplicate tags are not allowed" }

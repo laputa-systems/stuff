@@ -18,10 +18,14 @@ test cached_sizes [error] {
   assert enrich.cached_size(obj("{\"size\":{\"bytes\":true,\"kind\":\"crate\"}}")) == null
   assert enrich.cached_size(obj("{\"size\":{\"bytes\":\"10\",\"kind\":\"crate\"}}")) == null
   assert enrich.cached_size(obj("{\"size\":{\"bytes\":5}}")) == null
-  guard let size = enrich.cached_size(obj("{\"size\":{\"bytes\":null,\"kind\":\"unpacked\",\"files\":2,\"os\":[\"linux\",1],\"cpu\":[],\"libc\":false}}")) else { fail "missing size" }
+  guard let size = enrich.cached_size(
+    obj("{\"size\":{\"bytes\":null,\"kind\":\"unpacked\",\"files\":2,\"os\":[\"linux\",1],\"cpu\":[],\"libc\":false}}"),
+  ) else { fail "missing size" }
   assert size.bytes == null and size.kind == "unpacked" and size.files == 2
   assert size.os == ["linux"] and size.cpu == [] and size.libc == null
-  assert enrich.size_dict(size) == obj("{\"bytes\":null,\"kind\":\"unpacked\",\"files\":2,\"os\":[\"linux\"],\"cpu\":[]}")
+  assert enrich.size_dict(size) == obj(
+    "{\"bytes\":null,\"kind\":\"unpacked\",\"files\":2,\"os\":[\"linux\"],\"cpu\":[]}",
+  )
   assert enrich.needs_size("npm", obj("{\"size\":{\"bytes\":1}}"))
   assert ! enrich.needs_size("npm", obj("{\"size\":{\"os\":null}}"))
   assert ! enrich.needs_size("crates", obj("{\"size\":{}}"))
@@ -35,7 +39,9 @@ test malformed_cache_and_round_trip [fs, error] {
   assert (enrich.load_cache(file)?).results.is_empty()
   file.write_atomic("[")
   assert (enrich.load_cache(file)?).results.is_empty()
-  file.write_atomic("{\"fetched_at\":true,\"results\":{\"good\":{\"x\":1},\"bad\":3},\"sources\":{\"a\":[\"url\",7],\"b\":0},\"mirror\":{\"cargo\":{\"url\":\"u\",\"fetched_at\":true,\"packages\":{\"foo\":[\"1\",false],\"bad\":3}},\"other\":{}}}")
+  file.write_atomic(
+    "{\"fetched_at\":true,\"results\":{\"good\":{\"x\":1},\"bad\":3},\"sources\":{\"a\":[\"url\",7],\"b\":0},\"mirror\":{\"cargo\":{\"url\":\"u\",\"fetched_at\":true,\"packages\":{\"foo\":[\"1\",false],\"bad\":3}},\"other\":{}}}",
+  )
   let cached = enrich.load_cache(file)?
   assert cached.fetched_at == null and cached.results.len() == 1
   assert cached.sources["a"] == ["url"] and cached.sources.len() == 1
@@ -49,10 +55,20 @@ test malformed_cache_and_round_trip [fs, error] {
 
 test report_text {
   let cache = enrich.Enrichment(path: p"/cache", fetched_at: null, results: {}, sources: {}, mirror: {})
-  let report = enrich.EnrichReport(cache:, fetched: 1, checked: 2, stale: 3, not_checked: 4, vulnerable: 5, total: 6, sources_fetched: 7, sizes_fetched: 8, errors: ["one", "two"])
+  let report = enrich.EnrichReport(
+    cache:,
+    fetched: 1,
+    checked: 2,
+    stale: 3,
+    not_checked: 4,
+    vulnerable: 5,
+    total: 6,
+    sources_fetched: 7,
+    sizes_fetched: 8,
+    errors: ["one", "two"],
+  )
   assert enrich.summary_text(report) == "2 checked, 3 stale, 4 not checked, 5 vulnerable of 6 instances; fetched 1 entries, 7 source URLs and 8 package sizes to /cache; one; two"
 }
-
 
 test cache_rejects_bad_root_and_propagates_io [fs, error] {
   let temp = fs.tempdir()?

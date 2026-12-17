@@ -27,6 +27,7 @@ cli main() [fs, net, process, env, time, error, io] {
     fail f"preview repository is private: {name}" when private
     visibility = visibility.set(name, private)
   }
+
   let filters = selection.Filters(repos: freeze.REPOSITORIES, owners: [], tags: [], rules: [], include_private: true)
   let report = status.collect(catalog, status.Options(filters:, offline: true, refresh: false, checkout_override: null))?
   var observed: Map[Str, List[status.StatusItem]] = {}
@@ -34,7 +35,16 @@ cli main() [fs, net, process, env, time, error, io] {
     let name = intent.field(row, "repository").require(Str)?
     observed = observed.set(name, status.dashboard_items(row))
   }
-  let files = freeze.plan(root / "fleet/dependencies/v1", root / "fleet/loc/v1", cache.file("deps-enrichment.json"), freeze.REPOSITORIES, visibility, observed, rounded_seconds(time.now()))?
+
+  let files = freeze.plan(
+    root / "fleet/dependencies/v1",
+    root / "fleet/loc/v1",
+    cache.file("deps-enrichment.json"),
+    freeze.REPOSITORIES,
+    visibility,
+    observed,
+    rounded_seconds(time.now()),
+  )?
   freeze.write(root / "tests/fixtures/dashboard", files)
   print f"froze {freeze.REPOSITORIES.len()} repositories into tests/fixtures/dashboard"
 }

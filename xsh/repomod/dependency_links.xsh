@@ -28,5 +28,6 @@ export pure short_ref(version: Str) -> Str {
     let short = if digest.count_chars() <= 12 { digest } else { digest[..12] }
     return parts[0] + "@sha256:" + short + "…"
   }
+
   if rx"^[0-9a-f]{40}$".matches(version) { version[..12] } else { version }
 }

@@ -24,6 +24,7 @@ proc observed(id: Str, case: Path, scratch: Path) -> Result[List[finding.Finding
     shell(["git", "init", "-q", f"{root}"])
     shell(["git", "-C", f"{root}", "add", "--", "."])
   }
+
   let symlinks = spec.symlinks
   for link in symlinks.keys() {
     let path = root / link
@@ -36,6 +37,7 @@ proc observed(id: Str, case: Path, scratch: Path) -> Result[List[finding.Finding
     let overlay = {HOME: f"{scratch / "outside"}"}
     return env (overlay) { rule.check(id, root, target)? }
   }
+
   rule.check(id, root, target)
 }
 

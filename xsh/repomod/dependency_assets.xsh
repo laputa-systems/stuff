@@ -8,12 +8,98 @@ export type Counts = {actions: Int, security: Int, outdated: Int, drift: Int, co
 ## Navigation shared by every dashboard page.
 export pure navigation(counts: Counts) -> List[ui.NavGroup] {
   [
-    {label: "Main", links: [{page: "index", label: "To do", count: counts.actions}, {page: "repositories", label: "Repositories", count: null}], heading: false},
-    {label: "Overview", links: [{page: "world", label: "World", count: null}, {page: "explore", label: "Explore", count: null}], heading: true},
-    {label: "Review", links: [{page: "security", label: "Security", count: counts.security}, {page: "outdated", label: "Upgrades", count: counts.outdated}, {page: "alignment", label: "Alignment", count: counts.drift}, {page: "choices", label: "Choices", count: counts.contested_roles}, {page: "weight", label: "Weight", count: null}], heading: true},
-    {label: "Inventory", links: [{page: "coverage", label: "Coverage", count: null}, {page: "changes", label: "Changes", count: null}, {page: "packages", label: "Packages", count: null}, {page: "lines", label: "Lines", count: null}], heading: true},
+    {
+      label: "Main",
+      links: [
+        {
+          page: "index",
+          label: "To do",
+          count: counts.actions,
+        },
+        {
+          page: "repositories",
+          label: "Repositories",
+          count: null,
+        },
+      ],
+      heading: false,
+    },
+    {
+      label: "Overview",
+      links: [
+        {
+          page: "world",
+          label: "World",
+          count: null,
+        },
+        {
+          page: "explore",
+          label: "Explore",
+          count: null,
+        },
+      ],
+      heading: true,
+    },
+    {
+      label: "Review",
+      links: [
+        {
+          page: "security",
+          label: "Security",
+          count: counts.security,
+        },
+        {
+          page: "outdated",
+          label: "Upgrades",
+          count: counts.outdated,
+        },
+        {
+          page: "alignment",
+          label: "Alignment",
+          count: counts.drift,
+        },
+        {
+          page: "choices",
+          label: "Choices",
+          count: counts.contested_roles,
+        },
+        {
+          page: "weight",
+          label: "Weight",
+          count: null,
+        },
+      ],
+      heading: true,
+    },
+    {
+      label: "Inventory",
+      links: [
+        {
+          page: "coverage",
+          label: "Coverage",
+          count: null,
+        },
+        {
+          page: "changes",
+          label: "Changes",
+          count: null,
+        },
+        {
+          page: "packages",
+          label: "Packages",
+          count: null,
+        },
+        {
+          page: "lines",
+          label: "Lines",
+          count: null,
+        },
+      ],
+      heading: true,
+    },
   ]
 }
+
 ## Wrap a trusted body in the standard shell.
 export pure page(title: Str, id: Str, prefix: Str, body: Str, counts: Counts) -> Str {
   let active = if id == "repository" { "repositories" } else { id }
@@ -30,6 +116,7 @@ proc open_components(top: FsRoot, parts: List[Path], create: Bool) -> Result[FsR
     fail "dashboard parent does not exist" unless create
     top.mkdir(name)
   }
+
   let before = top.stat(name)?
   fail "dashboard parent is not a directory or is a symlink" unless before.kind == "dir"
   let child = top.open_root(name)?
@@ -39,6 +126,7 @@ proc open_components(top: FsRoot, parts: List[Path], create: Bool) -> Result[FsR
   top.close()
   open_components(child, parts[1..], create)
 }
+
 proc open_directory(directory: Path, create: Bool) -> Result[FsRoot, Error] {
   let absolute = path.absolute(directory)?.normalize()
   let relative = absolute.strip_prefix(p"/")?
@@ -46,6 +134,7 @@ proc open_directory(directory: Path, create: Bool) -> Result[FsRoot, Error] {
   let top = fs.open_root(p"/")?
   open_components(top, parts, create)
 }
+
 proc remove_contents(root: FsRoot) {
   loop {
     let listing = root.children(p".")?
@@ -61,12 +150,17 @@ proc remove_contents(root: FsRoot) {
         let current = root.stat(child)?
         fail "dashboard directory changed during removal" when info.dev != current.dev or info.ino != current.ino
         root.remove(child, dir: true)
-      } else { root.remove(child) }
+      } else {
+        root.remove(child)
+      }
     }
+
     break when listing.enumeration_succeeded
   }
+
   Ok()
 }
+
 ## Prepare a fresh marked output tree. Reject source-root ancestors and symlinked paths.
 export proc prepare(output: Path, root: Path) [fs, error] -> Result[Unit, Error] {
   let source = root.resolve()?
@@ -79,6 +173,7 @@ export proc prepare(output: Path, root: Path) [fs, error] -> Result[Unit, Error]
     let relative = fp"crates/stuff-catalog/assets/ui-dashboard/{sheet}".require(RelPath)?
     let info = assets.read_regular(relative)?
   }
+
   let parent = open_directory(absolute.parent(), true)?
   defer { parent.close() }
   let leaf = absolute.strip_prefix(absolute.parent())?
@@ -95,6 +190,7 @@ export proc prepare(output: Path, root: Path) [fs, error] -> Result[Unit, Error]
     fail "dashboard changed during removal" when before.dev != current.dev or before.ino != current.ino
     parent.remove(leaf, dir: true)
   }
+
   parent.mkdir(leaf)
   let created = parent.stat(leaf)?
   fail "dashboard output changed during creation" unless created.kind == "dir"
@@ -113,6 +209,7 @@ proc open_output(output: Path) -> Result[FsRoot, Error] {
   let marker = directory.read_regular(p".repomod-dashboard")?
   Ok(directory)
 }
+
 # Open or create a child directory while retaining the original capability.
 proc child_directory(root: FsRoot, name: RelPath) -> Result[FsRoot, Error] {
   if ! root.exists(name, follow_symlinks: false) { root.mkdir(name) }
@@ -120,17 +217,28 @@ proc child_directory(root: FsRoot, name: RelPath) -> Result[FsRoot, Error] {
   fail "dashboard asset directory is not a directory" unless before.kind == "dir"
   let child = root.open_root(name)?
   let after = child.stat(p".")?
-  if before.dev != after.dev or before.ino != after.ino { child.close(); fail "dashboard asset directory changed" }
+  if before.dev != after.dev or before.ino != after.ino {
+    child.close()
+    fail "dashboard asset directory changed"
+  }
+
   Ok(child)
 }
+
 # Copy one source file, refusing links at each source component.
 proc copy_asset(source: FsRoot, src: RelPath, destination: FsRoot, dest: RelPath) {
   let data = source.read_regular(src, max_bytes: 16777216)?
   destination.write_atomic(dest, data.data, replace: "regular_or_absent")
   Ok()
 }
+
 ## Copy the fixed assets and render search data below a verified output root.
-export proc write_assets(output: Path, root: Path, atlas: Str, index: List[explore.SearchEntry]) [fs, error] -> Result[Unit, Error] {
+export proc write_assets(
+  output: Path,
+  root: Path,
+  atlas: Str,
+  index: List[explore.SearchEntry],
+) [fs, error] -> Result[Unit, Error] {
   let dest = open_output(output)?
   defer { dest.close() }
   let source = fs.open_root(root)?
@@ -144,6 +252,7 @@ export proc write_assets(output: Path, root: Path, atlas: Str, index: List[explo
   for name in ["app.css", "app.js", "weight.js", "atlas.js", "atlas.css"] {
     copy_asset(source, fp"repomod/dependencies/assets/{name}".require()?, assets, fp"{name}".require()?)
   }
+
   let source_vendor = source.open_root(p"repomod/dependencies/assets/vendor")?
   defer { source_vendor.close() }
   let listing = source_vendor.children(p".")?
@@ -152,17 +261,23 @@ export proc write_assets(output: Path, root: Path, atlas: Str, index: List[explo
     let info = source_vendor.stat(item)?
     if info.kind == "file" { copy_asset(source_vendor, item, vendor, item) }
   }
+
   for name in ["styles.css", "tokens.css", "layout.css", "data.css"] {
     copy_asset(source, fp"crates/stuff-catalog/assets/ui-dashboard/{name}".require()?, sheets, fp"{name}".require()?)
   }
+
   assets.write_atomic(p"atlas-data.js", atlas, replace: "regular_or_absent")
   let template = source.read_regular(p"repomod/dependencies/assets/search.js", max_bytes: 16777216)?
   let text = template.data as Str
-  let values: List[Map[Str, Str]] = [{purl: item.purl, name: item.name, ecosystem: item.ecosystem, label: item.label} for item in index]
+  let values: List[Map[Str, Str]] = [
+    {purl: item.purl, name: item.name, ecosystem: item.ecosystem, label: item.label}
+    for item in index
+  ]
   let content = text.replace("__DEPS_INDEX__", with: ui.dump_js(values)?)
   assets.write_atomic(p"search.js", content, replace: "regular_or_absent")
   Ok()
 }
+
 ## Write a page below the marked dashboard without following parent symlinks.
 export proc write_page(output: Path, relative: Path, content: Str) [fs, error] -> Result[Path, Error] {
   let safe = relative.require(RelPath)?.normalize()
@@ -189,10 +304,16 @@ proc count_files(root: FsRoot) -> Result[Int, Error] {
       let current = sub.stat(p".")?
       fail "dashboard directory changed while counting" when info.dev != current.dev or info.ino != current.ino
       total += count_files(sub)?
-    } else if info.kind == "file" { total += info.size } else { fail "unexpected dashboard entry while counting" }
+    } else if info.kind == "file" {
+      total += info.size
+    } else {
+      fail "unexpected dashboard entry while counting"
+    }
   }
+
   Ok(total)
 }
+
 ## Sum the sizes of generated regular files, including the marker.
 export proc total_bytes(output: Path) [fs, error] -> Result[Int, Error] {
   let directory = open_output(output)?

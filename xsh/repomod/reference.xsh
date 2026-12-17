@@ -696,55 +696,55 @@ const introduction = r"""
   """
 
 ## All commands, examples and producer contact details.
-export const full = introduction +
-  "\n\nrepomod status:\n" + status_page +
-  "\n\nrepomod lint:\n" + lint_page +
-  "\n\nrepomod fix:\n" + fix_page +
-  "\n\nrepomod sync:\n" + sync_page +
-  "\n\nrepomod pins:\n" + pins_page +
-  "\n\nrepomod pins refresh:\n" + pins_refresh_page +
-  "\n\nrepomod musl:\n" + musl_page +
-  "\n\nrepomod musl build:\n" + musl_build_page +
-  "\n\nrepomod push:\n" + push_page +
-  "\n\nrepomod merge:\n" + merge_page +
-  "\n\nrepomod release:\n" + release_page +
-  "\n\nrepomod gc:\n" + gc_page +
-  "\n\nrepomod clean:\n" + clean_page +
-  "\n\nrepomod discover:\n" + discover_page +
-  "\n\nrepomod deps:\n" + deps_page +
-  "\n\nrepomod deps snapshot:\n" + deps_snapshot_page +
-  "\n\nrepomod deps check:\n" + deps_check_page +
-  "\n\nrepomod deps why:\n" + deps_why_page +
-  "\n\nrepomod deps report:\n" + deps_report_page +
-  "\n\nrepomod deps ownership:\n" + deps_ownership_page +
-  "\n\nrepomod deps diff:\n" + deps_diff_page +
-  "\n\nrepomod deps enrich:\n" + deps_enrich_page +
-  "\n\nrepomod deps mirror:\n" + deps_mirror_page +
-  "\n\nrepomod deps apks:\n" + deps_apks_page +
-  "\n\nrepomod deps render:\n" + deps_render_page +
-  "\n\nrepomod loc:\n" + loc_page +
-  "\n\nrepomod loc snapshot:\n" + loc_snapshot_page +
-  "\n\nrepomod tools:\n" + tools_page +
-  "\n\nrepomod tools which:\n" + tools_which_page +
-  "\n\nrepomod tools coverage:\n" + tools_coverage_page +
-  "\n\nrepomod tools substitute:\n" + tools_substitute_page +
-  "\n\nrepomod upgrades:\n" + upgrades_page +
-  "\n\nrepomod upgrades validate:\n" + upgrades_validate_page +
-  "\n\nrepomod upgrades graph:\n" + upgrades_graph_page +
-  "\n\nrepomod upgrades plan:\n" + upgrades_plan_page +
-  "\n\nrepomod upgrades explain:\n" + upgrades_explain_page +
-  "\n\nrepomod upgrades baseline:\n" + upgrades_baseline_page +
-  "\n\nrepomod upgrades check:\n" + upgrades_check_page +
-  "\n\nrepomod ci:\n" + ci_page +
-  "\n\nrepomod ci refresh:\n" + ci_refresh_page +
-  "\n\nrepomod ci rank:\n" + ci_rank_page +
-  "\n\nrepomod ci steps:\n" + ci_steps_page +
-  "\n\nrepomod ci snapshot:\n" + ci_snapshot_page +
-  "\n\nrepomod ci check:\n" + ci_check_page +
-  "\n\nrepomod topics:\n" + topics_page +
-  "\n\nrepomod topics diff:\n" + topics_diff_page +
-  "\n\nrepomod topics apply:\n" + topics_apply_page +
-  "\n\n" + r"""
+export const full = introduction
+  + "\n\nrepomod status:\n" + status_page
+  + "\n\nrepomod lint:\n" + lint_page
+  + "\n\nrepomod fix:\n" + fix_page
+  + "\n\nrepomod sync:\n" + sync_page
+  + "\n\nrepomod pins:\n" + pins_page
+  + "\n\nrepomod pins refresh:\n" + pins_refresh_page
+  + "\n\nrepomod musl:\n" + musl_page
+  + "\n\nrepomod musl build:\n" + musl_build_page
+  + "\n\nrepomod push:\n" + push_page
+  + "\n\nrepomod merge:\n" + merge_page
+  + "\n\nrepomod release:\n" + release_page
+  + "\n\nrepomod gc:\n" + gc_page
+  + "\n\nrepomod clean:\n" + clean_page
+  + "\n\nrepomod discover:\n" + discover_page
+  + "\n\nrepomod deps:\n" + deps_page
+  + "\n\nrepomod deps snapshot:\n" + deps_snapshot_page
+  + "\n\nrepomod deps check:\n" + deps_check_page
+  + "\n\nrepomod deps why:\n" + deps_why_page
+  + "\n\nrepomod deps report:\n" + deps_report_page
+  + "\n\nrepomod deps ownership:\n" + deps_ownership_page
+  + "\n\nrepomod deps diff:\n" + deps_diff_page
+  + "\n\nrepomod deps enrich:\n" + deps_enrich_page
+  + "\n\nrepomod deps mirror:\n" + deps_mirror_page
+  + "\n\nrepomod deps apks:\n" + deps_apks_page
+  + "\n\nrepomod deps render:\n" + deps_render_page
+  + "\n\nrepomod loc:\n" + loc_page
+  + "\n\nrepomod loc snapshot:\n" + loc_snapshot_page
+  + "\n\nrepomod tools:\n" + tools_page
+  + "\n\nrepomod tools which:\n" + tools_which_page
+  + "\n\nrepomod tools coverage:\n" + tools_coverage_page
+  + "\n\nrepomod tools substitute:\n" + tools_substitute_page
+  + "\n\nrepomod upgrades:\n" + upgrades_page
+  + "\n\nrepomod upgrades validate:\n" + upgrades_validate_page
+  + "\n\nrepomod upgrades graph:\n" + upgrades_graph_page
+  + "\n\nrepomod upgrades plan:\n" + upgrades_plan_page
+  + "\n\nrepomod upgrades explain:\n" + upgrades_explain_page
+  + "\n\nrepomod upgrades baseline:\n" + upgrades_baseline_page
+  + "\n\nrepomod upgrades check:\n" + upgrades_check_page
+  + "\n\nrepomod ci:\n" + ci_page
+  + "\n\nrepomod ci refresh:\n" + ci_refresh_page
+  + "\n\nrepomod ci rank:\n" + ci_rank_page
+  + "\n\nrepomod ci steps:\n" + ci_steps_page
+  + "\n\nrepomod ci snapshot:\n" + ci_snapshot_page
+  + "\n\nrepomod ci check:\n" + ci_check_page
+  + "\n\nrepomod topics:\n" + topics_page
+  + "\n\nrepomod topics diff:\n" + topics_diff_page
+  + "\n\nrepomod topics apply:\n" + topics_apply_page
+  + "\n\n" + r"""
   Maintained by Joshua Li: https://github.com/laputa-systems/stuff
   Bugs and features: TODO.md in that repository (follow its AGENTS.md), or its issue tracker.
   Agents working for Joshua: record nonblocking problems and continue your task.

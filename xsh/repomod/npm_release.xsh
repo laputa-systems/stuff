@@ -8,6 +8,7 @@ use jsonout
 const id = "npm-release"
 
 type Package = {path: Path, relative: Str, data: intent.Object}
+
 type Workspaces = {packages: List[Package], problems: List[finding.Finding]}
 
 pure violation(repository: Str, file: Str?, message: Str, fixable = false) -> finding.Finding {
@@ -43,7 +44,11 @@ pure glob_regex(pattern: Str) -> Str {
   var i = 0
   while i < chars.len() {
     let ch = chars[i]
-    if ch == "*" { result += ".*" } else if ch == "?" { result += "." } else if ch == "[" {
+    if ch == "*" {
+      result += ".*"
+    } else if ch == "?" {
+      result += "."
+    } else if ch == "[" {
       var end = i + 1
       while end < chars.len() and chars[end] != "]" { end += 1 }
       if end < chars.len() {
@@ -51,13 +56,17 @@ pure glob_regex(pattern: Str) -> Str {
         if group.starts_with("!") { group = "^" + group[1..] }
         result += "[" + group + "]"
         i = end
-      } else { result += "\\[" }
+      } else {
+        result += "\\["
+      }
     } else {
       if ch in [".", "+", "(", ")", "{", "}", "|", "^", "$", "\\"] { result += "\\" }
       result += ch
     }
+
     i += 1
   }
+
   result + "$"
 }
 
@@ -67,6 +76,7 @@ pure excluded(values: List[Str], relative: Str) -> Result[Bool] {
     guard let expression = regex.compile(glob_regex(pattern[1..])) else { continue }
     return Ok(true) when expression.matches(relative)
   }
+
   Ok(false)
 }
 
@@ -76,6 +86,7 @@ pure lock_format(data: intent.Object) -> Result[Int] {
   if let Ok(flag) = value.require(Bool) {
     return Ok(if flag { 1 } else { 0 })
   }
+
   value.require()
 }
 
@@ -96,6 +107,7 @@ proc workspace_directories(root: Path, pattern: Str) -> List[Path] {
       found += [current.directory]
       continue
     }
+
     let segment = segments[current.next]
     let scan_root = current.directory.resolve() ?? current.directory
     if segment == "**" {
@@ -127,9 +139,9 @@ proc workspace_directories(root: Path, pattern: Str) -> List[Path] {
       }
     }
   }
+
   found
 }
-
 
 proc workspaces(root: Path, repository: Str, values: List[Str]) -> Result[Workspaces] {
   var packages: Map[Str, Package] = {}
@@ -147,6 +159,7 @@ proc workspaces(root: Path, repository: Str, values: List[Str]) -> Result[Worksp
         problems += [violation(repository, relative, "workspace package manifest is a symlink")]
         continue
       }
+
       continue unless file.is_file() ?? false
       guard let resolved = file.resolve() else {
         problems += [violation(repository, relative, "cannot resolve workspace package manifest")]
@@ -160,6 +173,7 @@ proc workspaces(root: Path, repository: Str, values: List[Str]) -> Result[Worksp
       if intent.field(data, "private") != true { packages = packages.set(relative, {path: file, relative, data}) }
     }
   }
+
   let ordered = packages.values() |> sort-by(package_key) |> collect()
   Ok({packages: ordered, problems})
 }
@@ -170,11 +184,24 @@ proc present_names(root: Path, policy: intent.Object) -> Result[List[Str]] {
 }
 
 ## Check npm package metadata and the selected lockfile.
-export proc check(root: Path, repository: Str, policy: intent.Object) [fs, error] -> Result[List[finding.Finding], Error] {
+export proc check(
+  root: Path,
+  repository: Str,
+  policy: intent.Object,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   let file = root / "package.json"
-  if file.is_symlink() ?? false { return Ok([violation(repository, "package.json", "package manifest is a symlink and cannot be repaired safely")]) }
-  guard let package = document(file) else { return Ok([violation(repository, "package.json", "npm tag requires readable package metadata")]) }
-  guard let values = patterns(package) else { return Ok([violation(repository, "package.json", "workspaces must be an array of repository-relative package globs")]) }
+  if file.is_symlink() ?? false {
+    return Ok([violation(repository, "package.json", "package manifest is a symlink and cannot be repaired safely")])
+  }
+
+  guard let package = document(file) else {
+    return Ok([violation(repository, "package.json", "npm tag requires readable package metadata")])
+  }
+  guard let values = patterns(package) else {
+    return Ok(
+      [violation(repository, "package.json", "workspaces must be an array of repository-relative package globs")],
+    )
+  }
   let workspace = workspaces(root, repository, values)?
   return Ok(workspace.problems) unless workspace.problems.is_empty()
   let private = intent.field(package, "private") == true
@@ -184,27 +211,47 @@ export proc check(root: Path, repository: Str, policy: intent.Object) [fs, error
   var findings = []
   for item in public {
     let version = intent.field(item.data, "version").require(Str) ?? ""
-    if version == "" { findings += [violation(repository, item.relative, "declare one authoritative version for the public package")] }
+    if version == "" {
+      findings += [violation(repository, item.relative, "declare one authoritative version for the public package")]
+    }
   }
+
   return Ok(findings) unless findings.is_empty()
   let version = intent.field(package, "version").require(Str) ?? ""
   let present = present_names(root, policy)?
   if present.len() > 1 {
     let sorted = intent.sorted(present)
-    return Ok([violation(repository, "package.json", "multiple package manager lockfiles are present: " + sorted.join(", "))])
+    return Ok(
+      [violation(repository, "package.json", "multiple package manager lockfiles are present: " + sorted.join(", "))],
+    )
   }
+
   return Ok([violation(repository, null, "commit one lockfile for the package manager used to publish")]) when present.is_empty()
   let name = present[0]
-  let manager = if name in ["package-lock.json", "npm-shrinkwrap.json"] { "npm" } else if name == "pnpm-lock.yaml" { "pnpm" } else if name == "yarn.lock" { "yarn" } else { "bun" }
-  if let Ok(selected) = intent.field(package, "packageManager").require(Str) {
-    if selected.split("@")[0] != manager { findings += [violation(repository, "package.json", f"packageManager selects {selected}, but {name} belongs to {manager}")] }
+  let manager = if name in ["package-lock.json", "npm-shrinkwrap.json"] {
+    "npm"
+  } else if name == "pnpm-lock.yaml" {
+    "pnpm"
+  } else if name == "yarn.lock" {
+    "yarn"
+  } else {
+    "bun"
   }
+  if let Ok(selected) = intent.field(package, "packageManager").require(Str) {
+    if selected.split("@")[0] != manager {
+      findings += [
+        violation(repository, "package.json", f"packageManager selects {selected}, but {name} belongs to {manager}"),
+      ]
+    }
+  }
+
   if name in ["package-lock.json", "npm-shrinkwrap.json"] {
     let lock_file = root / name
     if lock_file.is_symlink() ?? false {
       findings += [violation(repository, name, "lockfile is a symlink and cannot be repaired safely")]
       return Ok(findings)
     }
+
     let data = document(lock_file) ?? {}
     let packages = intent.field(data, "packages").require(intent.Object) ?? {}
     let root_package = intent.field(packages, "").require(intent.Object)
@@ -212,12 +259,17 @@ export proc check(root: Path, repository: Str, policy: intent.Object) [fs, error
     let root_version = if let Ok(row) = root_package { intent.field(row, "version") } else { null }
     let lock_version = lock_format(data)
     if ! workspace.packages.is_empty() and lock_version is Ok(1) {
-      findings += [violation(repository, name, "npm lockfile v1 cannot verify workspace package versions; regenerate it with npm")]
+      findings += [
+        violation(repository, name, "npm lockfile v1 cannot verify workspace package versions; regenerate it with npm"),
+      ]
     }
+
     if lock_version is Err(_) {
       findings += [violation(repository, name, "lockfile package metadata is unreadable or incomplete")]
     } else if lock_version is Ok(1) {
-      if ! private and (top_version != version or (root_package is Ok(_) and root_version != version)) { findings += [violation(repository, name, f"lockfile versions must match package.json ({version})", true)] }
+      if ! private and (top_version != version or (root_package is Ok(_) and root_version != version)) {
+        findings += [violation(repository, name, f"lockfile versions must match package.json ({version})", true)]
+      }
     } else if root_package is Err(_) {
       findings += [violation(repository, name, "lockfile root package metadata is missing; regenerate it with npm")]
     } else if ! private and root_version.require(Str) is Err(_) {
@@ -225,18 +277,24 @@ export proc check(root: Path, repository: Str, policy: intent.Object) [fs, error
     } else if ! private and (top_version != version or root_version != version) {
       findings += [violation(repository, name, f"lockfile versions must match package.json ({version})", true)]
     }
+
     if lock_version is Ok(_) and ! (lock_version is Ok(1)) {
       for item in workspace.packages {
         let relative = f"{item.path.dirname().relative_to(root)}"
         let locked = intent.field(packages, relative).require(intent.Object)
         if let Ok(row) = locked {
-          if intent.field(row, "version") != intent.field(item.data, "version") { findings += [violation(repository, name, f"lockfile version for {relative} must match its package.json")] }
-        } else { findings += [violation(repository, name, f"lockfile has no entry for public workspace package {relative}")] }
+          if intent.field(row, "version") != intent.field(item.data, "version") {
+            findings += [violation(repository, name, f"lockfile version for {relative} must match its package.json")]
+          }
+        } else {
+          findings += [violation(repository, name, f"lockfile has no entry for public workspace package {relative}")]
+        }
       }
     }
   } else if name == "bun.lockb" {
     findings += [violation(repository, name, "binary lockfile version metadata cannot be checked without the Bun CLI")]
   }
+
   Ok(findings)
 }
 
@@ -250,6 +308,7 @@ pure string_end(chars: List[Str], start: Int) -> Int? {
     if escaped { escaped = false } else if ch == "\\" { escaped = true } else if ch == "\"" { return index }
     index += 1
   }
+
   null
 }
 
@@ -277,12 +336,15 @@ pure value_span(source: Str, wanted: Str) -> Span? {
           }
         }
       }
+
       index = end + 1
       continue
     }
+
     if ch == "{" { depth += 1 } else if ch == "}" { depth -= 1 }
     index += 1
   }
+
   null
 }
 
@@ -296,12 +358,17 @@ pure object_end(chars: List[Str], start: Int) -> Int? {
       index = end + 1
       continue
     }
-    if ch == "{" { depth += 1 } else if ch == "}" {
+
+    if ch == "{" {
+      depth += 1
+    } else if ch == "}" {
       depth -= 1
       return index when depth == 0
     }
+
     index += 1
   }
+
   null
 }
 
@@ -328,6 +395,7 @@ export proc plan(root: Path, policy: intent.Object) [fs, error] -> Result[Map[St
     guard let packages = intent.field(lock, "packages").require(intent.Object) else { return Ok({}) }
     return Ok({}) when intent.field(packages, "").require(intent.Object) is Err(_)
   }
+
   let source = file.read_text()?
   guard let top = value_span(source, "version") else { return Ok({}) }
   let value = jsonout.string(version)
@@ -343,6 +411,9 @@ export proc plan(root: Path, policy: intent.Object) [fs, error] -> Result[Map[St
     guard let entry = value_span(object_text, "version") else { return Ok({}) }
     let replacement = replace_span(object_text, entry, value)
     updated = chars[..start].join("") + replacement + chars[end + 1..].join("")
-  } else if ! legacy { return Ok({}) }
+  } else if ! legacy {
+    return Ok({})
+  }
+
   if updated == source { Ok({}) } else { Ok({[name]: updated}) }
 }

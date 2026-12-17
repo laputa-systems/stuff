@@ -11,13 +11,18 @@ export pure render(policy: substitutes.Policy) -> Str {
 }
 
 type Span = {start: Int, finish: Int}
+
 pure locate(source: Str) -> Result[Span, Error] {
   guard let start = source.find(begin) else { fail "docs/fleet.md lacks a generated owned-substitutes block" }
   guard let finish = source.find(end) else { fail "docs/fleet.md lacks a generated owned-substitutes block" }
   fail "docs/fleet.md lacks a generated owned-substitutes block" when finish < start
-  fail "docs/fleet.md has more than one generated owned-substitutes block" when source.byte_slice(start + begin.byte_len()).find(begin) != null
+  fail "docs/fleet.md has more than one generated owned-substitutes block" when source.byte_slice(
+    start + begin.byte_len(),
+  )
+    .find(begin) != null
   Ok({start, finish: finish + end.byte_len()})
 }
+
 pure substitute(source: Str, span: Span, policy: substitutes.Policy) -> Str {
   source.byte_slice(0, span.start) + render(policy) + source.byte_slice(span.finish)
 }

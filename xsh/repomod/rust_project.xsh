@@ -27,7 +27,11 @@ proc weak_resolve(path: Path) -> Path? {
     let part = parts[0]
     parts = parts[1..]
     continue when part in ["", "."]
-    if part == ".." { current = current.parent(); continue }
+    if part == ".." {
+      current = current.parent()
+      continue
+    }
+
     let next = current / part
     if next.is_symlink() ?? false {
       links += 1
@@ -36,8 +40,11 @@ proc weak_resolve(path: Path) -> Path? {
       let link_text = f"{target}"
       if link_text.starts_with("/") { current = p"/" }
       parts = link_text.split("/") + parts
-    } else { current = next }
+    } else {
+      current = next
+    }
   }
+
   current.normalize()
 }
 
@@ -51,6 +58,7 @@ proc binary(path: Path, document: intent.Object) -> Result[Bool] {
       if (entry.is_file() ?? false) and ! (entry.is_symlink() ?? false) and entry.ext() == "rs" { return Ok(true) }
     }
   }
+
   let targets = intent.field(document, "bin").require(List[Any]) ?? []
   for target in targets {
     guard let entry = target.require(intent.Object) else { continue }
@@ -64,6 +72,7 @@ proc binary(path: Path, document: intent.Object) -> Result[Bool] {
       if target_path == base or target_path.starts_with(if base == "/" { "/" } else { base + "/" }) { return Ok(true) }
     }
   }
+
   Ok(false)
 }
 
@@ -79,20 +88,32 @@ proc tool_configs(root: Path, repository: Str) -> List[finding.Finding] {
       let file = root / name
       let linked = file.is_symlink() ?? false
       continue unless linked or (file.exists() ?? false)
-      if linked { yield row(repository, name, "Rust tool configuration is a symlink"); continue }
-      if let problem = toml_problem(file) { yield row(repository, name, f"Rust tool configuration is invalid TOML: {problem}") }
+      if linked {
+        yield row(repository, name, "Rust tool configuration is a symlink")
+        continue
+      }
+
+      if let problem = toml_problem(file) {
+        yield row(repository, name, f"Rust tool configuration is invalid TOML: {problem}")
+      }
     }
   }
 }
 
 ## Check manifest inheritance and workspace lockfiles for Rust projects.
-export proc check(root: Path, repository: Str, tags: List[Str], ignored: List[Str]) [fs, process, error] -> Result[List[finding.Finding], Error] {
+export proc check(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  ignored: List[Str],
+) [fs, process, error] -> Result[List[finding.Finding], Error] {
   let result = language_sources.rust_manifests(root)?
   var findings = [row(repository, problem.file, problem.message) for problem in result.problems]
   if result.manifests.is_empty() {
     if "rust" in tags { findings += [row(repository, null, "rust language tag has no Cargo.toml")] }
     return Ok(findings)
   }
+
   var lock_roots: Set[Str] = set.empty()
   for manifest in result.manifests {
     guard let package = intent.field(manifest.document, "package").require(intent.Object) else { continue }
@@ -103,17 +124,27 @@ export proc check(root: Path, repository: Str, tags: List[Str], ignored: List[St
     let edition = intent.field(package, "edition")
     if inherited(edition) {
       let value = intent.field(workspace_package, "edition")
-      if ! (value is Str) and ! (value is Int) and ! (value is Bool) { findings += [row(repository, relative, "edition.workspace = true has no workspace edition")] }
+      if ! (value is Str) and ! (value is Int) and ! (value is Bool) {
+        findings += [row(repository, relative, "edition.workspace = true has no workspace edition")]
+      }
     } else if edition == null {
       findings += [row(repository, relative, "declare package.edition or inherit workspace.package.edition")]
     }
+
     for field in ["rust-version", "license", "repository", "readme", "version", "publish"] {
-      if inherited(intent.field(package, field)) and ! (field in workspace_package) { findings += [row(repository, relative, f"{field}.workspace = true has no workspace.package.{field}")] }
+      if inherited(intent.field(package, field)) and ! (field in workspace_package) {
+        findings += [row(repository, relative, f"{field}.workspace = true has no workspace.package.{field}")]
+      }
     }
+
     let lints = intent.field(manifest.document, "lints").require(intent.Object) ?? {}
-    if intent.field(lints, "workspace") is true and ! (workspace_lints is intent.Object) { findings += [row(repository, relative, "lints.workspace = true has no workspace.lints")] }
+    if intent.field(lints, "workspace") is true and ! (workspace_lints is intent.Object) {
+      findings += [row(repository, relative, "lints.workspace = true has no workspace.lints")]
+    }
+
     if binary(manifest.path, manifest.document) { lock_roots = lock_roots.add(f"{manifest.workspace_root}") }
   }
+
   let roots = lock_roots.add(f"{root}").to_list() |> sort |> collect()
   for base in roots {
     let directory = fp"{base}"
@@ -123,10 +154,13 @@ export proc check(root: Path, repository: Str, tags: List[Str], ignored: List[St
     if file.is_symlink() ?? false {
       findings += [row(repository, name, "Cargo.lock is a symlink and is not followed")]
     } else if file.is_file() ?? false {
-      if let problem = toml_problem(file) { findings += [row(repository, name, f"Cargo.lock is invalid TOML: {problem}")] }
+      if let problem = toml_problem(file) {
+        findings += [row(repository, name, f"Cargo.lock is invalid TOML: {problem}")]
+      }
     } else if base in lock_roots and ! (f"{lock_ignore}{relative}" in ignored) {
       findings += [row(repository, name, "commit Cargo.lock for the Rust executable")]
     }
   }
+
   Ok(findings + tool_configs(root, repository))
 }

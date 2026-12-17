@@ -31,6 +31,7 @@ proc await_port(file: Path) -> Result[Str] {
     return Ok(file.read_text()?) when file.exists()
     time.sleep(20ms)
   }
+
   fail "package index did not start"
 }
 
@@ -54,10 +55,12 @@ test refresh_checks_before_writing { |ctx|
   let cli = ctx.file.parent() / "cli.xsh"
   env ({REPOMOD_PYPI_ORIGIN: f"http://127.0.0.1:{port}"}) {
     mode.write("1.2")
-    let clean = run.capture --text --timeout=30s ${ctx.xsh_bin} $cli pins refresh --catalog $catalog --only python --check
+    let clean = run.capture --text --timeout=30s ${ctx.xsh_bin} $cli pins refresh --catalog $catalog --only python \
+      --check
     assert clean.status.ok and clean.stdout == "", clean.stderr
     mode.write("1.10")
-    let drift = run.capture --text --timeout=30s ${ctx.xsh_bin} $cli pins refresh --catalog $catalog --only python --check
+    let drift = run.capture --text --timeout=30s ${ctx.xsh_bin} $cli pins refresh --catalog $catalog --only python \
+      --check
     assert drift.status.exited_with(1) and drift.stdout == f"{target}: would change\n", drift.stderr
     assert target.read_text()? == original
     (policy / "actions.toml").write("broken = [")

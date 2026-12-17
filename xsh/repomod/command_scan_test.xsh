@@ -22,7 +22,10 @@ test argument_lexing_and_fallback {
 }
 
 test real_shell_parse_filters_functions_and_builtins [fs, process, env, error] { |ctx|
-  if e"REPOMOD_AST_GREP" is Err(_) and process.which("ast-grep") is Err(_) { return test.skip("requires the pinned ast-grep") }
+  if e"REPOMOD_AST_GREP" is Err(_) and process.which("ast-grep") is Err(_) {
+    return test.skip("requires the pinned ast-grep")
+  }
+
   let root = ctx.file.parent().parent().parent()
   let script = "helper() {\n  rg -n pattern src\n}\nfunction other() {\n  jq . config\n}\nhelper\nother\nexternal-cmd --flag\ncd /tmp\n"
   let files: List[surface.SurfaceFile] = [surface.SurfaceFile(path: "build.sh", kind: "shell", text: script)]
@@ -41,7 +44,10 @@ test pinned_policy_and_missing_override [fs, process, env, error] { |ctx|
     let policy = command_scan.policy()?
     assert policy.ast_grep_version == "0.51.3"
     assert "rm" in policy.baseline and "git" not in policy.baseline
-    if e"REPOMOD_AST_GREP" is Ok(_) or process.which("ast-grep") is Ok(_) { assert command_scan.require_ast_grep() is Ok(_) }
+    if e"REPOMOD_AST_GREP" is Ok(_) or process.which("ast-grep") is Ok(_) {
+      assert command_scan.require_ast_grep() is Ok(_)
+    }
+
     env ({REPOMOD_AST_GREP: "/definitely/missing/ast-grep"}) {
       assert command_scan.require_ast_grep() is Err(_)
     }
@@ -53,7 +59,9 @@ test parser_fixture_and_aggregate [fs, error] { |ctx|
   let source = "helper() {\n  rg -n pattern src\n}\nfunction other() {\n  jq . config\n}\nhelper\nother\nexternal-cmd --flag\n"
   let files: List[surface.SurfaceFile] = [surface.SurfaceFile(path: "build.sh", kind: "shell", text: source)]
   let assembly = surface.assemble(files)?
-  let matches = command_scan.matches_from_json((root / "tests/repomod/fixtures/deps_commands/functions.json").read_text()?)?
+  let matches = command_scan.matches_from_json(
+    (root / "tests/repomod/fixtures/deps_commands/functions.json").read_text()?,
+  )?
   let sites = command_scan.sites(assembly, matches)
   assert [item.name for item in sites] == ["rg", "jq", "external-cmd"]
   let files_result = command_scan.file_commands(assembly, matches)?
@@ -64,17 +72,25 @@ test parser_fixture_and_aggregate [fs, error] { |ctx|
 
 test byte_offsets_and_argument_column_fallback [error] {
   let contents = bytes.from_text("écho start\n  git --flag 'hello world'\n")
-  let assembly = surface.Assembly(data: contents, spans: [surface.Span(path: "test.sh", kind: "shell", start: 0, end: contents.len())], marks: [surface.Mark(offset: 0, line: 9)])
+  let assembly = surface.Assembly(
+    data: contents,
+    spans: [surface.Span(path: "test.sh", kind: "shell", start: 0, end: contents.len())],
+    marks: [surface.Mark(offset: 0, line: 9)],
+  )
   let matches = [command_scan.RawMatch(text: "git", offset: 14, line: "  git --flag 'hello world'", column: 99)]
   let sites = command_scan.sites(assembly, matches)
   assert sites.len() == 1
   assert sites[0].line == 10
   assert sites[0].arguments == ["--flag", "hello world"]
-  assert command_scan.sites(assembly, [command_scan.RawMatch(text: "git", offset: contents.len(), line: "", column: 0)]).is_empty()
+  assert command_scan.sites(assembly, [command_scan.RawMatch(text: "git", offset: contents.len(), line: "", column: 0)])
+    .is_empty()
 }
 
 test parse_each_file_independently [fs, process, env, error] { |ctx|
-  if e"REPOMOD_AST_GREP" is Err(_) and process.which("ast-grep") is Err(_) { return test.skip("requires the pinned ast-grep") }
+  if e"REPOMOD_AST_GREP" is Err(_) and process.which("ast-grep") is Err(_) {
+    return test.skip("requires the pinned ast-grep")
+  }
+
   let root = ctx.file.parent().parent().parent()
   let make_source = """
     release:
@@ -87,7 +103,10 @@ test parse_each_file_independently [fs, process, env, error] { |ctx|
     fi
 
     """
-  let files: List[surface.SurfaceFile] = [surface.SurfaceFile(path: "Makefile", kind: "makefile", text: make_source), surface.SurfaceFile(path: "bootstrap/buildlib-run", kind: "shell", text: shell_source)]
+  let files: List[surface.SurfaceFile] = [
+    surface.SurfaceFile(path: "Makefile", kind: "makefile", text: make_source),
+    surface.SurfaceFile(path: "bootstrap/buildlib-run", kind: "shell", text: shell_source),
+  ]
   env ({REPOMOD_CATALOG: f"{root}/fleet/catalog.toml"}) {
     let rows = command_scan.call_sites(files)?
     let found = [row for row in rows if row.path == "bootstrap/buildlib-run" and row.name == "shasum"]
@@ -98,12 +117,23 @@ test parse_each_file_independently [fs, process, env, error] { |ctx|
 }
 
 test real_workflow_makefile_and_dockerfile_sites [fs, process, env, error] { |ctx|
-  if e"REPOMOD_AST_GREP" is Err(_) and process.which("ast-grep") is Err(_) { return test.skip("requires the pinned ast-grep") }
+  if e"REPOMOD_AST_GREP" is Err(_) and process.which("ast-grep") is Err(_) {
+    return test.skip("requires the pinned ast-grep")
+  }
+
   let root = ctx.file.parent().parent().parent()
   let files: List[surface.SurfaceFile] = [
-    surface.SurfaceFile(path: ".github/workflows/ci.yml", kind: "workflow", text: "jobs:\n  test:\n    steps:\n      - run: echo inline\n      - run: |\n          curl -fsSL example | sh\n"),
+    surface.SurfaceFile(
+      path: ".github/workflows/ci.yml",
+      kind: "workflow",
+      text: "jobs:\n  test:\n    steps:\n      - run: echo inline\n      - run: |\n          curl -fsSL example | sh\n",
+    ),
     surface.SurfaceFile(path: "Makefile", kind: "makefile", text: "all:\n\t@make all\n\t-./scripts/build.sh --fast\n"),
-    surface.SurfaceFile(path: "Dockerfile", kind: "dockerfile", text: "FROM alpine\nRUN apk add make\nRUN [\"echo\", \"ignored\"]\n"),
+    surface.SurfaceFile(
+      path: "Dockerfile",
+      kind: "dockerfile",
+      text: "FROM alpine\nRUN apk add make\nRUN [\"echo\", \"ignored\"]\n",
+    ),
   ]
   env ({REPOMOD_CATALOG: f"{root}/fleet/catalog.toml"}) {
     let rows = command_scan.call_sites(files)?
@@ -113,7 +143,7 @@ test real_workflow_makefile_and_dockerfile_sites [fs, process, env, error] { |ct
   }?
 }
 
-test empty_inputs_do_not_require_the_tool [env, process, fs, error] {
+test empty_inputs_do_not_require_the_tool [fs, process, env, error] {
   env ({REPOMOD_AST_GREP: "/missing/ast-grep"}) {
     let empty: List[surface.SurfaceFile] = []
     assert command_scan.call_sites(empty)?.is_empty()

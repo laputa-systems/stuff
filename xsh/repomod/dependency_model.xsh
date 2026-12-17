@@ -2,55 +2,167 @@
 
 ## Current inventory schema.
 export const SCHEMA_VERSION = 1
+
 ## A tracked input path and Git object ID.
 export type InputFile = {path: Str, blob: Str}
+
 ## A source location supporting a dependency edge.
 export type Evidence = {path: Str, locator: Str}
+
 ## A project within a repository.
 export type Project = {id: Str, ecosystem: Str, directory: Str}
+
 ## An ecosystem package independent of its version.
 export type Component = {purl: Str, ecosystem: Str, name: Str, display_name: Str}
+
 ## One source and version of a component.
-export type Instance = {id: Str, purl: Str, component: Str, version: Str?, source_kind: Str, context: Str, registry_url: Str?, repository_url: Str?, vcs_url: Str?, commit: Str?, first_party: Bool}
+export type Instance = {
+  id: Str,
+  purl: Str,
+  component: Str,
+  version: Str?,
+  source_kind: Str,
+  context: Str,
+  registry_url: Str?,
+  repository_url: Str?,
+  vcs_url: Str?,
+  commit: Str?,
+  first_party: Bool,
+}
+
 ## A dependency relationship and its source evidence.
-export type Edge = {from_id: Str, to_id: Str, relation: Str, scope: Str, optional: Bool, constraint: Str?, resolved_version: Str?, condition: Str?, source_kind: Str, resolution: Str, evidence: List[Evidence]}
+export type Edge = {
+  from_id: Str,
+  to_id: Str,
+  relation: Str,
+  scope: Str,
+  optional: Bool,
+  constraint: Str?,
+  resolved_version: Str?,
+  condition: Str?,
+  source_kind: Str,
+  resolution: Str,
+  evidence: List[Evidence],
+}
+
 ## A coverage problem.
 export type Issue = {kind: Str, message: Str, path: Str?, locator: Str?}
+
 ## Dependency inventory for one repository.
-export type RepositoryData = {repository: Str, tags: List[Str], inputs: List[InputFile], inputs_fingerprint: Str, projects: List[Project], components: List[Component], instances: List[Instance], edges: List[Edge], issues: List[Issue], schema: Int}
+export type RepositoryData = {
+  repository: Str,
+  tags: List[Str],
+  inputs: List[InputFile],
+  inputs_fingerprint: Str,
+  projects: List[Project],
+  components: List[Component],
+  instances: List[Instance],
+  edges: List[Edge],
+  issues: List[Issue],
+  schema: Int,
+}
+
 ## An index row for a repository snapshot.
 export type IndexEntry = {commit: Str?, inputs_fingerprint: Str, state: Str}
+
 ## A tracked submodule location and object ID.
 export type Gitlink = {path: Str, object_id: Str}
+
 ## Decoded source input to a dependency adapter.
 export type InputContent = {path: Str, text: Str, vendored: Bool, gitlinks: List[Gitlink]}
+
 ## Adapter extraction output.
-export type AdapterResult = {projects: List[Project], components: List[Component], instances: List[Instance], edges: List[Edge], issues: List[Issue]}
+export type AdapterResult = {
+  projects: List[Project],
+  components: List[Component],
+  instances: List[Instance],
+  edges: List[Edge],
+  issues: List[Issue],
+}
 
 ## Create an instance with the default optional source metadata.
-export pure instance(id: Str, purl: Str, component: Str, version: Str?, source_kind: Str, context = "", registry_url: Str? = null, repository_url: Str? = null, vcs_url: Str? = null, commit: Str? = null, first_party = false) -> Instance {
+export pure instance(
+  id: Str,
+  purl: Str,
+  component: Str,
+  version: Str?,
+  source_kind: Str,
+  context = "",
+  registry_url: Str? = null,
+  repository_url: Str? = null,
+  vcs_url: Str? = null,
+  commit: Str? = null,
+  first_party = false,
+) -> Instance {
   {id, purl, component, version, source_kind, context, registry_url, repository_url, vcs_url, commit, first_party}
 }
+
 ## Create a coverage issue with no source location.
-export pure issue(kind: Str, message: Str, path: Str? = null, locator: Str? = null) -> Issue { {kind, message, path, locator} }
-## Create an input without vendored or gitlink metadata.
-export pure input_content(path: Str, text: Str, vendored = false, gitlinks: List[Gitlink] = []) -> InputContent { {path, text, vendored, gitlinks} }
-## Create an empty adapter result.
-export pure adapter_result(projects: List[Project] = [], components: List[Component] = [], instances: List[Instance] = [], edges: List[Edge] = [], issues: List[Issue] = []) -> AdapterResult { {projects, components, instances, edges, issues} }
-## Create a repository inventory with empty extracted data.
-export pure repository_data(repository: Str, tags: List[Str], inputs: List[InputFile], inputs_fingerprint: Str) -> RepositoryData {
-  {repository, tags, inputs, inputs_fingerprint, projects: [], components: [], instances: [], edges: [], issues: [], schema: SCHEMA_VERSION}
+export pure issue(kind: Str, message: Str, path: Str? = null, locator: Str? = null) -> Issue {
+  {kind, message, path, locator}
 }
+
+## Create an input without vendored or gitlink metadata.
+export pure input_content(path: Str, text: Str, vendored = false, gitlinks: List[Gitlink] = []) -> InputContent {
+  {path, text, vendored, gitlinks}
+}
+
+## Create an empty adapter result.
+export pure adapter_result(
+  projects: List[Project] = [],
+  components: List[Component] = [],
+  instances: List[Instance] = [],
+  edges: List[Edge] = [],
+  issues: List[Issue] = [],
+) -> AdapterResult { {projects, components, instances, edges, issues} }
+
+## Create a repository inventory with empty extracted data.
+export pure repository_data(
+  repository: Str,
+  tags: List[Str],
+  inputs: List[InputFile],
+  inputs_fingerprint: Str,
+) -> RepositoryData {
+  {
+    repository,
+    tags,
+    inputs,
+    inputs_fingerprint,
+    projects: [],
+    components: [],
+    instances: [],
+    edges: [],
+    issues: [],
+    schema: SCHEMA_VERSION,
+  }
+}
+
 ## Return the severity associated with a coverage kind.
 export pure severity(kind: Str) -> Str {
-  if kind in ["checkout_missing", "origin_mismatch", "default_ref_missing", "git_failure", "parse_error", "lock_mismatch"] { "error" } else { "gap" }
+  if kind in [
+    "checkout_missing",
+    "origin_mismatch",
+    "default_ref_missing",
+    "git_failure",
+    "parse_error",
+    "lock_mismatch",
+  ] {
+    "error"
+  } else {
+    "gap"
+  }
 }
+
 ## Derive repository state, with unavailable taking priority over failure.
 export pure state(issues: List[Issue]) -> Str {
-  for item in issues { return "unavailable" when item.kind in ["checkout_missing", "origin_mismatch", "default_ref_missing"] }
+  for item in issues {
+    return "unavailable" when item.kind in ["checkout_missing", "origin_mismatch", "default_ref_missing"]
+  }
+
   for item in issues { return "failed" when severity(item.kind) == "error" }
   if issues.is_empty() { "complete" } else { "partial" }
 }
+
 ## Name a project from its directory and ecosystem.
 export pure project_key(directory: Str, ecosystem: Str) -> Str {
   let suffix = if ecosystem == "generic" { "repo" } else { ecosystem }
@@ -72,6 +184,7 @@ export pure quote(value: Str, slash: Bool) -> Str {
       output += "%" + hex[hi..hi + 1] + hex[lo..lo + 1]
     }
   }
+
   output
 }
 
@@ -98,6 +211,7 @@ pure valid_literal(authority: Str) -> Bool {
         for octet in octets {
           return false unless rx"^(0|[1-9][0-9]{0,2})$".matches(octet) and (octet.parse_uint() ?? 256) <= 255
         }
+
         ipv4 = true
         count += 2
       } else {
@@ -106,6 +220,7 @@ pure valid_literal(authority: Str) -> Bool {
       }
     }
   }
+
   if halves.len() == 2 { count < 8 } else { count == 8 }
 }
 
@@ -120,6 +235,7 @@ export pure redact_url(value: Str, drop_query_and_fragment = false) -> Str {
     scheme = raw[..raw.count_chars() - 1].lower()
     input = input[raw.count_chars()..]
   }
+
   var authority = ""
   var has_authority = false
   if input.starts_with("//") {
@@ -132,8 +248,9 @@ export pure redact_url(value: Str, drop_query_and_fragment = false) -> Str {
     input = tail_bytes[end..] as Str
     return "[redacted-invalid-url]" when rx"[⁇⁈⁉℀℁℅℆⩴︓︖﹕﹖﹟﹫＃／：？＠]".matches(authority)
     if "@" in authority { authority = authority.split("@")[-1] }
-    if ("[" in authority or "]" in authority) and !valid_literal(authority) { return "[redacted-invalid-url]" }
+    if ("[" in authority or "]" in authority) and ! valid_literal(authority) { return "[redacted-invalid-url]" }
   }
+
   if drop_query_and_fragment {
     let end_match = rx"[?#]".find(input)
     if ! end_match.is_empty() { input = bytes.from_text(input)[..end_match[0].start] as Str }
@@ -146,6 +263,7 @@ export pure redact_url(value: Str, drop_query_and_fragment = false) -> Str {
     let query = query_parts[1..].join("?")
     input = path + (if query == "" { "" } else { "?" + query }) + (if fragment == "" { "" } else { "#" + fragment })
   }
+
   let prefix = if scheme == "" { "" } else { scheme + ":" }
   prefix + (if has_authority { "//" + authority } else { "" }) + input
 }
@@ -160,13 +278,20 @@ export pure redact_urls(value: Str) -> Str {
     result += source[cursor..found.start] as Str + redact_url(found.text, drop_query_and_fragment: true)
     cursor = found.end
   }
+
   result + source[cursor..] as Str
 }
 
 pure identity(value: Str) -> Str { value }
 
 ## Construct a package URL, redacting URLs before encoding qualifier values.
-export pure purl(ecosystem: Str, name: Str, version: Str? = null, qualifiers: Map[Str, Str] = {}, subpath: Str? = null) -> Result[Str, Error] {
+export pure purl(
+  ecosystem: Str,
+  name: Str,
+  version: Str? = null,
+  qualifiers: Map[Str, Str] = {},
+  subpath: Str? = null,
+) -> Result[Str, Error] {
   fail "invalid package name" when name == "" or name.starts_with("/") or name.ends_with("/")
   var value = "pkg:" + ecosystem + "/" + [quote(part, false) for part in name.split("/")].join("/")
   if let v = version { value += "@" + quote(v, false) }
@@ -175,6 +300,7 @@ export pure purl(ecosystem: Str, name: Str, version: Str? = null, qualifiers: Ma
     let pairs = [quote(k, false) + "=" + quote(redact_urls(qualifiers.get(k) ?? ""), false) for k in keys]
     value += "?" + pairs.join("&")
   }
+
   if let sub = subpath { if sub != "" { value += "#" + quote(sub, true) } }
   Ok(value)
 }

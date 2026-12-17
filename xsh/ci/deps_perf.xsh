@@ -7,6 +7,7 @@ use repomod.selection
 
 ## Locations for an isolated cold or ordinary warm run.
 export type RunPaths = {output: Path, cache: Path?}
+
 ## Aggregate wall times in monotonic nanoseconds.
 export type Phases = {load: Int, visibility: Int, status: Int, render: Int}
 
@@ -20,7 +21,9 @@ export pure modes(mode: Str) -> Result[List[Str], Error] {
 export pure run_paths(scratch: Path, mode: Str, number: Int) -> Result[RunPaths, Error] {
   fail f"invalid benchmark mode: {mode}" unless mode in ["cold", "warm"]
   let suffix = f"{mode}-{number}"
-  Ok(RunPaths(output: scratch / "dashboard" / suffix, cache: if mode == "cold" { scratch / "cache" / suffix } else { null }))
+  Ok(
+    RunPaths(output: scratch / "dashboard" / suffix, cache: if mode == "cold" { scratch / "cache" / suffix } else { null }),
+  )
 }
 
 proc ensure_real_directory(path: Path) {
@@ -44,6 +47,7 @@ export proc prepare(root: Path, mode: Str, number: Int) [fs, error] -> Result[Ru
     selected.cache.remove()
     selected.cache.mkdir()
   }
+
   Ok(selected)
 }
 
@@ -69,7 +73,17 @@ export pure seconds(ns: Int) -> Float {
 
 ## Build an honest phase record without fabricated per-operation timings.
 export pure phase_record(mode: Str, number: Int, spans: Phases, pages: Int, byte_count: Int) -> intent.Object {
-  {mode, run: number, total: seconds(spans.load + spans.visibility + spans.status + spans.render), load: seconds(spans.load), visibility: seconds(spans.visibility), status: seconds(spans.status), render: seconds(spans.render), pages, bytes: byte_count}
+  {
+    mode,
+    run: number,
+    total: seconds(spans.load + spans.visibility + spans.status + spans.render),
+    load: seconds(spans.load),
+    visibility: seconds(spans.visibility),
+    status: seconds(spans.status),
+    render: seconds(spans.render),
+    pages,
+    bytes: byte_count,
+  }
 }
 
 pure shown(value: Any) -> Result[Str, Error] {
@@ -79,12 +93,14 @@ pure shown(value: Any) -> Result[Str, Error] {
   return Ok("") when value == null
   fail "unsupported benchmark table value"
 }
+
 pure pad(value: Str, width: Int) -> Str { value + [" " for _ in range(width - value.count_chars())].join("") }
 
 pure json_scalar(value: Any) -> Result[Str, Error] {
   if let Ok(text) = value.require(Str) { return Ok(jsonout.string(text)) }
   codec.encode("json", value)
 }
+
 pure json_row(row: intent.Object) -> Result[Str, Error] {
   let parts = [jsonout.string(key) + ": " + json_scalar(intent.field(row, key))? for key in intent.sorted(row.keys())]
   Ok("{" + parts.join(", ") + "}")
@@ -92,14 +108,21 @@ pure json_row(row: intent.Object) -> Result[Str, Error] {
 
 ## Format records as JSON lines or aligned table columns.
 export pure format_records(records: List[intent.Object], columns: List[Str], machine: Bool) -> Result[Str, Error] {
-  if machine { return Ok([json_row(item)? for item in records].join("\n") + (if records.is_empty() { "" } else { "\n" })) }
+  if machine {
+    return Ok([json_row(item)? for item in records].join("\n") + (if records.is_empty() { "" } else { "\n" }))
+  }
+
   var widths = [name.count_chars() for name in columns]
   var data = []
   for row in records {
     let values: List[Str] = collect { for name in columns { yield shown(intent.field(row, name))? } }
-    widths = [if values[i].count_chars() > widths[i] { values[i].count_chars() } else { widths[i] } for i in range(columns.len())]
+    widths = [
+      if values[i].count_chars() > widths[i] { values[i].count_chars() } else { widths[i] }
+      for i in range(columns.len())
+    ]
     data += [values]
   }
+
   let header = [pad(columns[i], widths[i]) for i in range(columns.len())].join("  ")
   let lines = [header, @[[pad(row[i], widths[i]) for i in range(columns.len())].join("  ") for row in data]]
   Ok(lines.join("\n") + "\n")
@@ -121,7 +144,11 @@ proc measure_inner(root: Path, mode: Str, number: Int, output: Path) -> Result[i
 }
 
 ## Run one aggregate-phase measurement; cold mode confines caches to scratch.
-export proc measure(root: Path, mode: Str, number: Int) [fs, net, process, env, time, error] -> Result[intent.Object, Error] {
+export proc measure(
+  root: Path,
+  mode: Str,
+  number: Int,
+) [fs, net, process, env, time, error] -> Result[intent.Object, Error] {
   let paths = run_paths(root / ".work/tmp/deps-perf", mode, number)?
   if let cache_dir = paths.cache {
     env ({XDG_CACHE_HOME: f"{cache_dir}"}) { measure_inner(root, mode, number, paths.output)? }
@@ -134,7 +161,13 @@ export proc measure(root: Path, mode: Str, number: Int) [fs, net, process, env, 
 export type Outcome = {records: List[intent.Object], exit_code: Int, stderr: Str}
 
 ## Run a benchmark using the supplied interpreter; fixtures may supply a fake worker.
-export proc execute_using(root: Path, operation: Str, mode: Str, runs: Int, runtime: Path) [fs, net, process, env, time, error] -> Result[Outcome, Error] {
+export proc execute_using(
+  root: Path,
+  operation: Str,
+  mode: Str,
+  runs: Int,
+  runtime: Path,
+) [fs, net, process, env, time, error] -> Result[Outcome, Error] {
   fail f"invalid benchmark operation: {operation}" unless operation in ["workflow", "phases"]
   let selected = modes(mode)?
   let temp = fs.tempdir()?
@@ -147,15 +180,29 @@ export proc execute_using(root: Path, operation: Str, mode: Str, runs: Int, runt
       if operation == "workflow" {
         let stdout = base / "stdout"
         let stderr = base / "stderr"
-        let command = process.command_argv(runtime, workflow_argv(runtime, root, paths.output), cwd: root, stdout:, stderr:)
+        let command = process.command_argv(
+          runtime,
+          workflow_argv(runtime, root, paths.output),
+          cwd: root,
+          stdout:,
+          stderr:,
+        )
         let measured = if let cache_dir = paths.cache {
           env ({XDG_CACHE_HOME: f"{cache_dir}"}) { time.measure(command, quiet: true)? }?
-        } else { time.measure(command, quiet: true)? }
+        } else {
+          time.measure(command, quiet: true)?
+        }
         let code = measured.status.shell_code()?
         let error_text = stderr.read_text() ?? ""
         return Ok(Outcome(records:, exit_code: code, stderr: error_text)) unless code == 0
         let output_text = stdout.read_text() ?? ""
-        let row: intent.Object = {mode: label, run: number, total: seconds(measured.wall_ns), returncode: code, stdout: output_text.trim()}
+        let row: intent.Object = {
+          mode: label,
+          run: number,
+          total: seconds(measured.wall_ns),
+          returncode: code,
+          stdout: output_text.trim(),
+        }
         records += [row]
       } else {
         let command = measure_argv(runtime, root, label, number)
@@ -163,7 +210,9 @@ export proc execute_using(root: Path, operation: Str, mode: Str, runs: Int, runt
         let result = cd (root) {
           if let cache_dir = paths.cache {
             env ({XDG_CACHE_HOME: f"{cache_dir}"}) { run.capture --text $runtime @arguments }?
-          } else { run.capture --text $runtime @arguments }
+          } else {
+            run.capture --text $runtime @arguments
+          }
         }?
         let code = result.status.shell_code()?
         return Ok(Outcome(records:, exit_code: code, stderr: result.stderr)) unless code == 0
@@ -171,10 +220,16 @@ export proc execute_using(root: Path, operation: Str, mode: Str, runs: Int, runt
       }
     }
   }
+
   Ok(Outcome(records:, exit_code: 0, stderr: ""))
 }
 
 ## Run the current native CLI or phase worker, isolating each cold cache.
-export proc execute(root: Path, operation: Str, mode: Str, runs: Int) [fs, net, process, env, time, error] -> Result[Outcome, Error] {
+export proc execute(
+  root: Path,
+  operation: Str,
+  mode: Str,
+  runs: Int,
+) [fs, net, process, env, time, error] -> Result[Outcome, Error] {
   execute_using(root, operation, mode, runs, applet.current_exe()?)
 }

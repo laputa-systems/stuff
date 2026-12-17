@@ -102,19 +102,44 @@ pure entry(id: Str, description: Str, any_of: List[Str] = [], all_of: List[Str] 
 }
 
 pure workflow_fixer(id: Str, description: Str, message: Str) -> Rule {
-  Rule(id:, description:, all_of: [], any_of: [], fixer: true, validator: true, commit_message: message,
-    allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml"])
+  Rule(
+    id:,
+    description:,
+    all_of: [],
+    any_of: [],
+    fixer: true,
+    validator: true,
+    commit_message: message,
+    allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml"],
+  )
 }
 
 ## Every native rule, in registration order.
 export pure registry(released: model.Handoff? = null) -> List[Rule] {
   let dynamic = if let target = released {
-    [Rule(id: handoff.id, description: f"Move the pins of {target.producer.repository} to release-{target.revision}",
-      all_of: [], any_of: [], fixer: true, validator: false, commit_message: handoff.commit_message(target),
-      allowed_paths: handoff.allowed_paths)]
-  } else { [] }
+    [
+      Rule(
+        id: handoff.id,
+        description: f"Move the pins of {target.producer.repository} to release-{target.revision}",
+        all_of: [],
+        any_of: [],
+        fixer: true,
+        validator: false,
+        commit_message: handoff.commit_message(target),
+        allowed_paths: handoff.allowed_paths,
+      ),
+    ]
+  } else {
+    []
+  }
   [
-    entry("build-make-targets", "Require build, verify, lint, and clean targets in build repositories", all_of: ["build"]),
+    entry(
+      "build-make-targets",
+      "Require build, verify, lint, and clean targets in build repositories",
+      all_of: [
+        "build",
+      ],
+    ),
     entry("build-release-standard", "Check the standard release workflow of build repositories", all_of: ["build"]),
     entry("build-locks", "Check the pinned-input lock files of build repositories", all_of: ["build"]),
     entry("cache-read-without-write", "Report workflow caches that are read but never written"),
@@ -123,19 +148,66 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
     entry("make-coverage-target", "Require a coverage make target in hardened Rust repositories"),
     entry("coverage-target", "Retain coverage-target"),
     entry("strict-profile", "Retain strict-profile"),
-    Rule(id: "compile-cache", description: "Require a persisted buildlib kache store for Cargo workflow jobs",
-      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "ci(kache): persist the rust compilation cache",
-      allowed_paths: [".github/tools.lock.json", ".github/workflows/actions.lock", ".github/workflows/*.yml", ".github/workflows/*.yaml"]),
-    Rule(id: "gha-test-workflow", description: "Require a pull request workflow that runs make test",
-      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "ci(repomod): run make test on pull requests",
-      allowed_paths: [".github/workflows/ci.yml", ".github/workflows/actions.lock"]),
-    Rule(id: "gha-lint-workflow", description: "Require a lint workflow that runs make lint",
-      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): add lint workflow",
-      allowed_paths: [".github/workflows/lint.yml", ".github/tools.lock.json", ".github/workflows/actions.lock"]),
-    Rule(id: "gha-syntax", description: "Check GitHub Actions syntax and repair unapproved action pins",
-      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): fix github actions",
-      allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/workflows/actions.lock",
-        "**/action.yml", "**/action.yaml", "action.yml", "action.yaml"]),
+    Rule(
+      id: "compile-cache",
+      description: "Require a persisted buildlib kache store for Cargo workflow jobs",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: true,
+      commit_message: "ci(kache): persist the rust compilation cache",
+      allowed_paths: [
+        ".github/tools.lock.json",
+        ".github/workflows/actions.lock",
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+      ],
+    ),
+    Rule(
+      id: "gha-test-workflow",
+      description: "Require a pull request workflow that runs make test",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: true,
+      commit_message: "ci(repomod): run make test on pull requests",
+      allowed_paths: [
+        ".github/workflows/ci.yml",
+        ".github/workflows/actions.lock",
+      ],
+    ),
+    Rule(
+      id: "gha-lint-workflow",
+      description: "Require a lint workflow that runs make lint",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: true,
+      commit_message: "chore(repomod): add lint workflow",
+      allowed_paths: [
+        ".github/workflows/lint.yml",
+        ".github/tools.lock.json",
+        ".github/workflows/actions.lock",
+      ],
+    ),
+    Rule(
+      id: "gha-syntax",
+      description: "Check GitHub Actions syntax and repair unapproved action pins",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: true,
+      commit_message: "chore(repomod): fix github actions",
+      allowed_paths: [
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        ".github/workflows/actions.lock",
+        "**/action.yml",
+        "**/action.yaml",
+        "action.yml",
+        "action.yaml",
+      ],
+    ),
     workflow_fixer("gha-macos", "Require xcode-27 GitHub Actions runners", "chore(repomod): update macos runners"),
     workflow_fixer("gha-ubuntu", "Require Ubuntu 26.04 runners", "chore(repomod): update ubuntu runners"),
     entry("mirrored-docs", "Reject agent doc trees mirrored by copy instead of symlink"),
@@ -154,9 +226,20 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
         "tool",
       ],
     ),
-    Rule(id: "tools-lock", description: "Require consumer tools.lock.json entries to match the approved tool releases",
-      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "build(tools): pin approved tool releases",
-      allowed_paths: ["tools.lock.json", ".github/tools.lock.json", "tools/sync/tools.lock.json"]),
+    Rule(
+      id: "tools-lock",
+      description: "Require consumer tools.lock.json entries to match the approved tool releases",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: false,
+      commit_message: "build(tools): pin approved tool releases",
+      allowed_paths: [
+        "tools.lock.json",
+        ".github/tools.lock.json",
+        "tools/sync/tools.lock.json",
+      ],
+    ),
     entry("rust-project", "Check Cargo manifests, workspace inheritance, Rust tool config, and binary lockfiles"),
     entry("javascript-project", "Check JavaScript and TypeScript package-manager metadata and configuration"),
     entry("python-project", "Check Python metadata and uv lock coherence"),
@@ -167,85 +250,371 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
     entry("mdtool", "Audit repository documentation with the local mdtool script"),
     entry("test-network-isolation", "Report test jobs whose tests run without an OS-level network denial"),
     entry("platform-support", "software targets only the supported platforms in fleet/policy/platforms.toml"),
-    entry("pytest-parallel", "Require Python test suites to run pytest through the owned pytest-parallel runner", all_of: ["python"]),
+    entry(
+      "pytest-parallel",
+      "Require Python test suites to run pytest through the owned pytest-parallel runner",
+      all_of: [
+        "python",
+      ],
+    ),
     entry("no-formatters", "Ban language formatters, SwiftLint, and their commands and configuration"),
     entry("make-test-target", "Require a root Makefile test target"),
     entry("make-clean-target", "Require a root Makefile clean target"),
     entry("make-lint-target", "Require a root Makefile lint target"),
     entry("shell-portability", "Require portable shell commands and options on macOS, glibc, and Alpine"),
     entry("workflow-make-targets", "Check literal workflow make targets against the root Makefile"),
-    entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
+    entry(
+      "workflow-script-checkout",
+      "Require a checkout before a workflow step uses a repository script or local action",
+    ),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
-    workflow_fixer("gha-settings", "Require concurrency cancellation and bash run shell defaults", "chore(repomod): enforce workflow settings"),
-    workflow_fixer("gha-triggers", "Require scoped push triggers alongside pull_request", "chore(repomod): scope workflow push triggers"),
+    workflow_fixer(
+      "gha-settings",
+      "Require concurrency cancellation and bash run shell defaults",
+      "chore(repomod): enforce workflow settings",
+    ),
+    workflow_fixer(
+      "gha-triggers",
+      "Require scoped push triggers alongside pull_request",
+      "chore(repomod): scope workflow push triggers",
+    ),
     entry("fork-workflow-names", "Require forks to use fleet workflow names", all_of: ["fork"]),
-    Rule(id: "generated-artifacts", description: "Check tracked generated files and composed ignore coverage",
-      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): ignore generated artifact directories",
-      allowed_paths: [".gitignore"]),
-    Rule(id: "laputa-rustix", description: "Prefer laputa-rustix over the crates.io rustix crate",
-      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): prefer laputa-rustix over rustix",
-      allowed_paths: ["Cargo.toml","*/Cargo.toml","Cargo.lock","*/Cargo.lock",".cargo/config.toml"]),
-    Rule(id: "alpine-apk-repository", description: "Install pinned Alpine packages from the signed stuff Alpine repository",
-      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "build(apk): install pinned Alpine packages from the stuff repository",
-      allowed_paths: ["Dockerfile","*/Dockerfile","Dockerfile.*","*/Dockerfile.*","*.Dockerfile","Containerfile","*/Containerfile"]),
-    Rule(id: "rust-toolchain", description: "Require the pinned nightly Rust toolchain and rust-src and clippy components",
-      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): enforce rust toolchain policy",
-      allowed_paths: ["rust-toolchain.toml"]),
-    Rule(id: "rust-release-profiles", description: "Require thin release profiles for CI and fat dist profiles for prereleases",
-      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): enforce release and dist profiles",
-      allowed_paths: ["Cargo.toml"]),
-    Rule(id: "cargo-release", description: "Check crate metadata and version bump procedure",
-      all_of: ["crates-io"], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): adopt cargo-release policy",
-      allowed_paths: ["**/Cargo.toml"]),
-    Rule(id: "npm-release", description: "Check npm package and lockfile version ownership",
-      all_of: ["npm"], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): adopt npm-release policy",
-      allowed_paths: ["package-lock.json","npm-shrinkwrap.json"]),
+    Rule(
+      id: "generated-artifacts",
+      description: "Check tracked generated files and composed ignore coverage",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: false,
+      commit_message: "chore(repomod): ignore generated artifact directories",
+      allowed_paths: [
+        ".gitignore",
+      ],
+    ),
+    Rule(
+      id: "laputa-rustix",
+      description: "Prefer laputa-rustix over the crates.io rustix crate",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: false,
+      commit_message: "chore(repomod): prefer laputa-rustix over rustix",
+      allowed_paths: [
+        "Cargo.toml",
+        "*/Cargo.toml",
+        "Cargo.lock",
+        "*/Cargo.lock",
+        ".cargo/config.toml",
+      ],
+    ),
+    Rule(
+      id: "alpine-apk-repository",
+      description: "Install pinned Alpine packages from the signed stuff Alpine repository",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: false,
+      commit_message: "build(apk): install pinned Alpine packages from the stuff repository",
+      allowed_paths: [
+        "Dockerfile",
+        "*/Dockerfile",
+        "Dockerfile.*",
+        "*/Dockerfile.*",
+        "*.Dockerfile",
+        "Containerfile",
+        "*/Containerfile",
+      ],
+    ),
+    Rule(
+      id: "rust-toolchain",
+      description: "Require the pinned nightly Rust toolchain and rust-src and clippy components",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: false,
+      commit_message: "chore(repomod): enforce rust toolchain policy",
+      allowed_paths: [
+        "rust-toolchain.toml",
+      ],
+    ),
+    Rule(
+      id: "rust-release-profiles",
+      description: "Require thin release profiles for CI and fat dist profiles for prereleases",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: true,
+      commit_message: "chore(repomod): enforce release and dist profiles",
+      allowed_paths: [
+        "Cargo.toml",
+      ],
+    ),
+    Rule(
+      id: "cargo-release",
+      description: "Check crate metadata and version bump procedure",
+      all_of: [
+        "crates-io",
+      ],
+      any_of: [],
+      fixer: true,
+      validator: false,
+      commit_message: "chore(repomod): adopt cargo-release policy",
+      allowed_paths: [
+        "**/Cargo.toml",
+      ],
+    ),
+    Rule(
+      id: "npm-release",
+      description: "Check npm package and lockfile version ownership",
+      all_of: [
+        "npm",
+      ],
+      any_of: [],
+      fixer: true,
+      validator: false,
+      commit_message: "chore(repomod): adopt npm-release policy",
+      allowed_paths: [
+        "package-lock.json",
+        "npm-shrinkwrap.json",
+      ],
+    ),
     entry("audit-lock", "Require the lockfile each managed ecosystem needs"),
     entry("audit-banned", "Reject banned dependencies and package managers"),
     entry("audit-registry", "Reject filesystem dependencies and warn on git dependencies"),
     entry("audit-vuln", "Report locked dependencies with known OSV vulnerabilities"),
-    Rule(id: "audit-upgrades", description: "Upgrade locked registry dependencies to their latest stable releases",
-      all_of: [], any_of: ["python", "typescript", "javascript", "rust", "go"], fixer: true, validator: false,
+    Rule(
+      id: "audit-upgrades",
+      description: "Upgrade locked registry dependencies to their latest stable releases",
+      all_of: [],
+      any_of: [
+        "python",
+        "typescript",
+        "javascript",
+        "rust",
+        "go",
+      ],
+      fixer: true,
+      validator: false,
       commit_message: "chore(repomod): upgrade dependencies",
-      allowed_paths: ["uv.lock", "pnpm-lock.yaml", "*/pnpm-lock.yaml", "package.json", "*/package.json", "Cargo.lock", "Cargo.toml", "*/Cargo.toml", "go.mod", "go.sum"]),
-    Rule(id: "mutants-diff-lane", description: "Require the pull_request mutants-diff lane pinned to the approved cargo-mutants",
-      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "ci(deslop): add the mutants-diff lane",
-      allowed_paths: ["Makefile", ".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/workflows/actions.lock", "scripts/mutants_gate.py", "scripts/test_mutants_gate.py"]),
-    entry("python-network-tests", "Require a reasoned @pytest.mark.enable_network on tests that use network APIs", all_of: ["python"]),
-    Rule(id: "buildlib-usage", description: "Enforce the approved laputa-buildlib pin, bootstrap provenance, and declared entrypoints",
-      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "build(buildlib): pin the approved laputa-buildlib wheel",
-      allowed_paths: ["pyproject.toml", "uv.lock", "sources.lock.json", "bootstrap/buildlib-run", "bootstrap/python.lock", ".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/workflows/actions.lock"]),
+      allowed_paths: [
+        "uv.lock",
+        "pnpm-lock.yaml",
+        "*/pnpm-lock.yaml",
+        "package.json",
+        "*/package.json",
+        "Cargo.lock",
+        "Cargo.toml",
+        "*/Cargo.toml",
+        "go.mod",
+        "go.sum",
+      ],
+    ),
+    Rule(
+      id: "mutants-diff-lane",
+      description: "Require the pull_request mutants-diff lane pinned to the approved cargo-mutants",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: true,
+      commit_message: "ci(deslop): add the mutants-diff lane",
+      allowed_paths: [
+        "Makefile",
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        ".github/workflows/actions.lock",
+        "scripts/mutants_gate.py",
+        "scripts/test_mutants_gate.py",
+      ],
+    ),
+    entry(
+      "python-network-tests",
+      "Require a reasoned @pytest.mark.enable_network on tests that use network APIs",
+      all_of: [
+        "python",
+      ],
+    ),
+    Rule(
+      id: "buildlib-usage",
+      description: "Enforce the approved laputa-buildlib pin, bootstrap provenance, and declared entrypoints",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: true,
+      commit_message: "build(buildlib): pin the approved laputa-buildlib wheel",
+      allowed_paths: [
+        "pyproject.toml",
+        "uv.lock",
+        "sources.lock.json",
+        "bootstrap/buildlib-run",
+        "bootstrap/python.lock",
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        ".github/workflows/actions.lock",
+      ],
+    ),
     entry("owned-tool-support", "Require owned agent-facing commands to name their maintained repository in help"),
-    Rule(id: "owned-command-selection", description: "Require hosted workflow jobs to select the locked owned commands they invoke",
-      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "ci(tools): select owned commands through buildlib setup",
-      allowed_paths: [".github/tools.lock.json", ".github/workflows/actions.lock", ".github/workflows/*.yml", ".github/workflows/*.yaml"]),
-    Rule(id: "owned-tool-substitution", description: "Block upstream installs of tools an owned producer ships",
-      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "fix(owned-tools): acquire python through the buildlib setup action",
-      allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/tools.lock.json", ".github/workflows/actions.lock", "*Dockerfile*", "*dockerfile*", "*DOCKERFILE*", "*Containerfile*", "*containerfile*", "*CONTAINERFILE*"]),
-    Rule(id: "registry-sources", description: "Require dependencies to resolve only from the private stuff registry",
-      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): resolve dependencies from stuff",
-      allowed_paths: [".cargo/config.toml", ".npmrc", "*/.npmrc", "pyproject.toml", "*/pyproject.toml", "uv.lock", "*/uv.lock"]),
-    Rule(id: "typescript-stack", description: "Check TypeScript projects against the pnpm, Node, and TypeScript stack",
-      all_of: ["typescript"], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): adopt TypeScript stack policy",
-      allowed_paths: ["package.json", "*/package.json"]),
-    Rule(id: "python-standard", description: "Require Python 3.15 and refreshed uv, Ruff, and ty versions",
-      all_of: ["python"], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): refresh python standards",
-      allowed_paths: ["pyproject.toml", "uv.lock", ".python-version", ".github/workflows/*.yml", ".github/workflows/*.yaml"]),
-    Rule(id: "python-release", description: "Check PyPI build, version and release conventions",
-      all_of: ["pypi"], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): adopt python-release policy",
-      allowed_paths: ["pyproject.toml"]),
-    Rule(id: "linux-musl-toolchain", description: "Check every musl build input against the approved toolchain lock",
-      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "fix(musl): align builders with the approved toolchain lock",
-      allowed_paths: ["**/Dockerfile", "**/Dockerfile.*", "**/*.Dockerfile", ".github/workflows/*.yml", ".github/workflows/*.yaml"]),
-    Rule(id: "binary-release-static", description: "Require static Linux ELF smoke checks before native binary prereleases",
-      all_of: [], any_of: ["tool"], fixer: true, validator: false, commit_message: "fix(release): verify static Linux artifacts",
-      allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml"]),
-    Rule(id: "binary-release-notes", description: "Require commit changelogs in native binary prerelease notes",
-      all_of: [], any_of: ["tool"], fixer: true, validator: false, commit_message: "fix(release): publish commit changelogs in prerelease notes",
-      allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml"]),
-    Rule(id: "binary-release-standard", description: "Check the standardized native binary prerelease matrix and format",
-      all_of: [], any_of: ["tool"], fixer: true, validator: false, commit_message: "fix(release): use tar.xz archives",
-      allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml"]),
+    Rule(
+      id: "owned-command-selection",
+      description: "Require hosted workflow jobs to select the locked owned commands they invoke",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: true,
+      commit_message: "ci(tools): select owned commands through buildlib setup",
+      allowed_paths: [
+        ".github/tools.lock.json",
+        ".github/workflows/actions.lock",
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+      ],
+    ),
+    Rule(
+      id: "owned-tool-substitution",
+      description: "Block upstream installs of tools an owned producer ships",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: false,
+      commit_message: "fix(owned-tools): acquire python through the buildlib setup action",
+      allowed_paths: [
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        ".github/tools.lock.json",
+        ".github/workflows/actions.lock",
+        "*Dockerfile*",
+        "*dockerfile*",
+        "*DOCKERFILE*",
+        "*Containerfile*",
+        "*containerfile*",
+        "*CONTAINERFILE*",
+      ],
+    ),
+    Rule(
+      id: "registry-sources",
+      description: "Require dependencies to resolve only from the private stuff registry",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: false,
+      commit_message: "chore(repomod): resolve dependencies from stuff",
+      allowed_paths: [
+        ".cargo/config.toml",
+        ".npmrc",
+        "*/.npmrc",
+        "pyproject.toml",
+        "*/pyproject.toml",
+        "uv.lock",
+        "*/uv.lock",
+      ],
+    ),
+    Rule(
+      id: "typescript-stack",
+      description: "Check TypeScript projects against the pnpm, Node, and TypeScript stack",
+      all_of: [
+        "typescript",
+      ],
+      any_of: [],
+      fixer: true,
+      validator: true,
+      commit_message: "chore(repomod): adopt TypeScript stack policy",
+      allowed_paths: [
+        "package.json",
+        "*/package.json",
+      ],
+    ),
+    Rule(
+      id: "python-standard",
+      description: "Require Python 3.15 and refreshed uv, Ruff, and ty versions",
+      all_of: [
+        "python",
+      ],
+      any_of: [],
+      fixer: true,
+      validator: true,
+      commit_message: "chore(repomod): refresh python standards",
+      allowed_paths: [
+        "pyproject.toml",
+        "uv.lock",
+        ".python-version",
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+      ],
+    ),
+    Rule(
+      id: "python-release",
+      description: "Check PyPI build, version and release conventions",
+      all_of: [
+        "pypi",
+      ],
+      any_of: [],
+      fixer: true,
+      validator: false,
+      commit_message: "chore(repomod): adopt python-release policy",
+      allowed_paths: [
+        "pyproject.toml",
+      ],
+    ),
+    Rule(
+      id: "linux-musl-toolchain",
+      description: "Check every musl build input against the approved toolchain lock",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: false,
+      commit_message: "fix(musl): align builders with the approved toolchain lock",
+      allowed_paths: [
+        "**/Dockerfile",
+        "**/Dockerfile.*",
+        "**/*.Dockerfile",
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+      ],
+    ),
+    Rule(
+      id: "binary-release-static",
+      description: "Require static Linux ELF smoke checks before native binary prereleases",
+      all_of: [],
+      any_of: [
+        "tool",
+      ],
+      fixer: true,
+      validator: false,
+      commit_message: "fix(release): verify static Linux artifacts",
+      allowed_paths: [
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+      ],
+    ),
+    Rule(
+      id: "binary-release-notes",
+      description: "Require commit changelogs in native binary prerelease notes",
+      all_of: [],
+      any_of: [
+        "tool",
+      ],
+      fixer: true,
+      validator: false,
+      commit_message: "fix(release): publish commit changelogs in prerelease notes",
+      allowed_paths: [
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+      ],
+    ),
+    Rule(
+      id: "binary-release-standard",
+      description: "Check the standardized native binary prerelease matrix and format",
+      all_of: [],
+      any_of: [
+        "tool",
+      ],
+      fixer: true,
+      validator: false,
+      commit_message: "fix(release): use tar.xz archives",
+      allowed_paths: [
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+      ],
+    ),
     entry("binary-release-tags", "Check curated tags for the supported native binary prerelease workflow"),
     entry("release-archive-format", "Require tar.xz release archives"),
     entry("rust-collections", "Ban std::collections BTreeMap and BTreeSet in Rust source"),
@@ -274,13 +643,24 @@ export pure applies(rule: Rule, tags: List[Str]) -> Bool {
 }
 
 ## Run one rule's check against a checkout. It does not consult `applies`.
-export proc check(id: Str, directory: Path, repository: Repo, released: model.Handoff? = null) [fs, process, env, net, time, io, error] -> Result[List[finding.Finding], Error] {
+export proc check(
+  id: Str,
+  directory: Path,
+  repository: Repo,
+  released: model.Handoff? = null,
+) [fs, net, process, env, time, error, io] -> Result[List[finding.Finding], Error] {
   if id == handoff.id {
     guard let target = released else { fail "missing resolved producer release" }
     return handoff.check(directory, repository.name, target)
   }
+
   match id {
-    "strict-typing-profile" | "make-coverage-target" | "mutation-lane" | "coverage-target" | "strict-profile" => retention.check(id, directory, repository.name, repository.tags)
+    "strict-typing-profile" | "make-coverage-target" | "mutation-lane" | "coverage-target" | "strict-profile" => retention.check(
+      id,
+      directory,
+      repository.name,
+      repository.tags,
+    )
     "build-make-targets" => build_repos.make_targets(directory, repository.name, repository.private)
     "build-release-standard" => build_release.check(directory, repository.name, repository.tags, repository.private)
     "build-locks" => build_repos.locks(directory, repository.name, repository.private)
@@ -318,29 +698,56 @@ export proc check(id: Str, directory: Path, repository: Repo, released: model.Ha
       let rows = audit_policy.check(directory, repository.name, repository.tags, repository.ignored, id)?
       Ok(rows + audit_collection.collect_locked(directory, repository.name, repository.tags)?.findings)
     }
-    "audit-banned" | "audit-registry" => audit_policy.check(directory, repository.name, repository.tags, repository.ignored, id)
-    "audit-vuln" => audit_collection.vuln_check(directory, repository.name, repository.tags, cache.file("audit.json"), f"{time.now()}" as Float / 1000.0)
+    "audit-banned" | "audit-registry" => audit_policy.check(
+      directory,
+      repository.name,
+      repository.tags,
+      repository.ignored,
+      id,
+    )
+    "audit-vuln" => audit_collection.vuln_check(
+      directory,
+      repository.name,
+      repository.tags,
+      cache.file("audit.json"),
+      f"{time.now()}" as Float / 1000.0,
+    )
     "audit-upgrades" => {
-      if repository.private or "fork" in repository.tags { Ok([]) } else { Ok(audit_upgrades.inspect(directory, repository.name, repository.tags, repository.ignored, false)?.findings) }
+      if repository.private or "fork" in repository.tags {
+        Ok([])
+      } else {
+        Ok(audit_upgrades.inspect(directory, repository.name, repository.tags, repository.ignored, false)?.findings)
+      }
     }
     "mutants-diff-lane" => deslop.check(directory, repository.name, repository.tags)
     "python-network-tests" => python_network.check(directory, repository.name, repository.tags)
     "buildlib-usage" => {
       let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
       let inventory = views.inventory(api.load_catalog(catalog)?)?
-      let active = selection.repositories(inventory, selection.Filters(repos: [], owners: [], tags: [], rules: [], include_private: true))?
+      let active = selection.repositories(
+        inventory,
+        selection.Filters(repos: [], owners: [], tags: [], rules: [], include_private: true),
+      )?
       buildlib_usage.check(directory, repository.name, catalog.parent() / "policy/buildlib.toml", active)
     }
     "owned-tool-support" => {
       let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
       guard let policy = ownedpolicy.load(catalog.parent() / "policy/owned-tools.toml") else { |problem|
-        return Ok([finding.finding(repository.name, id, "fleet/policy/owned-tools.toml", problem.message, "operational")])
+        return Ok(
+          [finding.finding(repository.name, id, "fleet/policy/owned-tools.toml", problem.message, "operational")],
+        )
       }
       owned_support.check(directory, repository.name, repository.tags, policy)
     }
     "owned-command-selection" => owned_command_selection.check(directory, repository.name, repository.tags)
     "owned-tool-substitution" => owned_substitution.check(directory, repository.name)
-    "registry-sources" => registry_sources.check(directory, repository.name, repository.tags, repository.ignored, registry_policy.current()?)
+    "registry-sources" => registry_sources.check(
+      directory,
+      repository.name,
+      repository.tags,
+      repository.ignored,
+      registry_policy.current()?,
+    )
     "alpine-apk-repository" => alpine_repository.check(directory, repository.name, repository.tags)
     "rust-toolchain" => rust_toolchain.check(directory, repository.name, repository.tags)
     "cargo-release" => cargo_release.check(directory, repository.name, release_policy.load("cargo")?)
@@ -355,8 +762,19 @@ export proc check(id: Str, directory: Path, repository: Repo, released: model.Ha
     "linux-musl-toolchain" => musl_toolchain.check(directory, repository.name, repository.tags, repository.private)
     "binary-release-static" => binary_static.check(directory, repository.name, repository.tags, repository.private)
     "binary-release-notes" => binary_notes.check(directory, repository.name, repository.private)
-    "binary-release-standard" => binary_standard.check(directory, repository.name, repository.tags, repository.private, release_policy.load("binary")?)
-    "binary-release-tags" => release_contract.check_tags(directory, repository.name, repository.tags, repository.private)
+    "binary-release-standard" => binary_standard.check(
+      directory,
+      repository.name,
+      repository.tags,
+      repository.private,
+      release_policy.load("binary")?,
+    )
+    "binary-release-tags" => release_contract.check_tags(
+      directory,
+      repository.name,
+      repository.tags,
+      repository.private,
+    )
     "release-archive-format" => release_archive.check(directory, repository.name, repository.tags, repository.private)
     "rust-collections" => rust_collections.check(directory, repository.name, repository.tags)
     "repo-integrity" => Ok(repo_template.integrity(repository.name, directory))
@@ -366,11 +784,17 @@ export proc check(id: Str, directory: Path, repository: Repo, released: model.Ha
 }
 
 ## Ask one rule's fixer for its plan. A fixer reads the checkout and never writes to it.
-export proc plan(id: Str, directory: Path, repository: Repo, released: model.Handoff? = null) [fs, process, env, net, time, io, error] -> Result[FixPlan, Error] {
+export proc plan(
+  id: Str,
+  directory: Path,
+  repository: Repo,
+  released: model.Handoff? = null,
+) [fs, net, process, env, time, error, io] -> Result[FixPlan, Error] {
   if id == handoff.id {
     guard let target = released else { fail "missing resolved producer release" }
     return handoff.plan(directory, target)
   }
+
   let rule = find(id)?
   fail f"rule {id} has no fixer" unless rule.fixer
   match id {
@@ -391,7 +815,13 @@ export proc plan(id: Str, directory: Path, repository: Repo, released: model.Han
     "mutants-diff-lane" => deslop.plan(directory, repository.name, repository.tags)
     "owned-command-selection" => owned_command_selection.plan(directory, repository.name, repository.tags)
     "owned-tool-substitution" => owned_substitution.plan(directory, repository.name)
-    "registry-sources" => registry_sources.plan(directory, repository.name, repository.tags, repository.ignored, registry_policy.current()?)
+    "registry-sources" => registry_sources.plan(
+      directory,
+      repository.name,
+      repository.tags,
+      repository.ignored,
+      registry_policy.current()?,
+    )
     "alpine-apk-repository" => alpine_repository.plan(directory, repository.tags)
     "rust-toolchain" => rust_toolchain.plan(directory, repository.name, repository.tags)
     "linux-musl-toolchain" => musl_toolchain.plan(directory, repository.name, repository.tags, repository.private)
@@ -420,9 +850,19 @@ export proc validate(
   return Ok([]) unless rule.validator
   match id {
     "typescript-stack" => typescript_stack.validate(directory, repository.name, repository.tags, changed)
-    "python-standard" => Ok([row.message for row in python_standard.check(directory, repository.name, repository.tags)? if row.fixable or row.kind == "operational"])
+    "python-standard" => Ok(
+      [
+        row.message
+        for row in python_standard.check(directory, repository.name, repository.tags)?
+        if row.fixable or row.kind == "operational"
+      ],
+    )
     "rust-release-profiles" => rust_profiles.validate(directory, repository.name, repository.tags, changed)
-    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" | "buildlib-usage" | "mutants-diff-lane" | "owned-command-selection" => workflows.validate(directory, changed, "fork" in repository.tags)
+    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" | "buildlib-usage" | "mutants-diff-lane" | "owned-command-selection" => workflows.validate(
+      directory,
+      changed,
+      "fork" in repository.tags,
+    )
     else => fail f"rule {id} declares a validator that is not registered"
   }
 }

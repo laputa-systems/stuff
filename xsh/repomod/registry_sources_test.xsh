@@ -2,14 +2,25 @@
 use registry_sources
 
 pure policy() -> registry_sources.Policy {
-  registry_sources.Policy(enforce: true, cargo_source: "sparse+https://cargo.example/index/", cargo_native: "registry+https://cargo.example/index", npm_registry: "https://npm.example/", python_index: "https://pypi.example/simple", npm_allowed: [], artifact_mirror: "https://mirror.example", artifact_alpine: "https://alpine.example")
+  registry_sources.Policy(
+    enforce: true,
+    cargo_source: "sparse+https://cargo.example/index/",
+    cargo_native: "registry+https://cargo.example/index",
+    npm_registry: "https://npm.example/",
+    python_index: "https://pypi.example/simple",
+    npm_allowed: [],
+    artifact_mirror: "https://mirror.example",
+    artifact_alpine: "https://alpine.example",
+  )
 }
+
 proc write(root: Path, name: Str, text: Str) {
   let path = root / name
   path.parent().mkdir()
   path.write(text)
   Ok(())
 }
+
 test plan_config_and_check [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
@@ -23,6 +34,7 @@ test plan_config_and_check [fs, process, env, error] {
   for entry in changes { write(root, entry.key, entry.value) }
   assert registry_sources.check(root, "owner/repo", [], [], policy())?.is_empty()
 }
+
 test workspace_pruning_and_git_ignore [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
@@ -37,16 +49,22 @@ test workspace_pruning_and_git_ignore [fs, error] {
   assert ignored.len() == 1
   assert registry_sources.check(root, "owner/repo", ["fork"], [], policy())?.is_empty()
 }
+
 test unapproved_package_lock_and_path [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, ".npmrc", "registry=https://npm.example/\n")
-  write(root, "package-lock.json", r"""{"packages":{"node_modules/a":{"resolved":"https://bad.example/a.tgz"},"node_modules/b":{"link":true,"resolved":"../../outside"}}}""")
+  write(
+    root,
+    "package-lock.json",
+    r"""{"packages":{"node_modules/a":{"resolved":"https://bad.example/a.tgz"},"node_modules/b":{"link":true,"resolved":"../../outside"}}}""",
+  )
   let rows = registry_sources.check(root, "owner/repo", [], [], policy())?
   assert rows.len() == 2
   assert [row for row in rows if "bad.example" in row.message].len() == 1
   assert [row for row in rows if "outside the repository" in row.message].len() == 1
 }
+
 test relock_refuses_symlink [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
@@ -63,9 +81,15 @@ test relock_refuses_symlink [fs, process, env, error] {
   (project / "link").remove()
   (project / "link").symlink(to: p"..")
   let escaped = env ({PATH: f"{bin}"}) { registry_sources.plan(project, "owner/repo", [], [], policy()) }?
-  if let Err(problem) = escaped { assert "target escapes checkout" in problem.message } else { fail "accepted parent link" }
+  if let Err(problem) = escaped {
+    assert "target escapes checkout" in problem.message
+  } else {
+    fail "accepted parent link"
+  }
+
   assert ! (project / "should-not-run").exists()?
 }
+
 test isolated_fake_uv_relock [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
@@ -82,38 +106,62 @@ test isolated_fake_uv_relock [fs, process, env, error] {
   assert ! (project / "uv.lock").exists()?
   assert "tool.uv" not in (project / "pyproject.toml").read_text()?
 }
+
 test cargo_ancestor_and_sources [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, ".cargo/config.toml", "[source.crates-io]\nreplace-with = 'stuff'\n[source.stuff]\nregistry = 'sparse+https://cargo.example/index/'\n")
-  write(root, "sub/Cargo.lock", "[[package]]\nname = 'one'\nsource = 'registry+https://github.com/rust-lang/crates.io-index'\n[[package]]\nname = 'two'\nsource = 'git+https://example.com/repo#hash'\n[[package]]\nname = 'three'\nsource = 'registry+https://other.example'\n")
+  write(
+    root,
+    ".cargo/config.toml",
+    "[source.crates-io]\nreplace-with = 'stuff'\n[source.stuff]\nregistry = 'sparse+https://cargo.example/index/'\n",
+  )
+  write(
+    root,
+    "sub/Cargo.lock",
+    "[[package]]\nname = 'one'\nsource = 'registry+https://github.com/rust-lang/crates.io-index'\n[[package]]\nname = 'two'\nsource = 'git+https://example.com/repo#hash'\n[[package]]\nname = 'three'\nsource = 'registry+https://other.example'\n",
+  )
   let rows = registry_sources.check(root, "owner/repo", [], [], policy())?
   assert rows.len() == 2
   assert [row for row in rows if row.severity == "warning" and "two" in row.message].len() == 1
   assert [row for row in rows if "three" in row.message].len() == 1
 }
+
 test pnpm_registry_and_links [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, ".npmrc", "registry=https://npm.example/\n")
-  write(root, "pnpm-lock.yaml", "importers:\n  .:\n    dep:\n      version: link:../outside\npackages:\n  foo@1.0:\n    resolution: {tarball: https://other.example/foo.tgz}\n  ok@1.0:\n    resolution: {tarball: https://npm.example/ok.tgz}\n")
+  write(
+    root,
+    "pnpm-lock.yaml",
+    "importers:\n  .:\n    dep:\n      version: link:../outside\npackages:\n  foo@1.0:\n    resolution: {tarball: https://other.example/foo.tgz}\n  ok@1.0:\n    resolution: {tarball: https://npm.example/ok.tgz}\n",
+  )
   let rows = registry_sources.check(root, "owner/repo", [], [], policy())?
   assert rows.len() == 2
   assert [row for row in rows if "outside the repository" in row.message].len() == 1
   assert [row for row in rows if "other.example" in row.message].len() == 1
 }
+
 test python_existing_index_refusal [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, "pyproject.toml", "[project]\nname = 'demo'\n[[tool.uv.index]]\nurl = 'https://other.example/simple'\ndefault = true\n")
+  write(
+    root,
+    "pyproject.toml",
+    "[project]\nname = 'demo'\n[[tool.uv.index]]\nurl = 'https://other.example/simple'\ndefault = true\n",
+  )
   let result = registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false)
   assert result is Err(_)
 }
+
 test python_lock_sources [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "uv.toml", "[[index]]\nurl = 'https://pypi.example/simple'\ndefault = true\n")
-  write(root, "uv.lock", "[[package]]\nname = 'good'\nsource = { registry = 'https://pypi.example/simple' }\n[[package]]\nname = 'bad'\nsource = { registry = 'https://pypi.org/simple' }\n[[package]]\nname = 'gitdep'\nsource = { git = 'https://example.org/repo#abc' }\n[[package]]\nname = 'outside'\nsource = { directory = '../elsewhere' }\n")
+  write(
+    root,
+    "uv.lock",
+    "[[package]]\nname = 'good'\nsource = { registry = 'https://pypi.example/simple' }\n[[package]]\nname = 'bad'\nsource = { registry = 'https://pypi.org/simple' }\n[[package]]\nname = 'gitdep'\nsource = { git = 'https://example.org/repo#abc' }\n[[package]]\nname = 'outside'\nsource = { directory = '../elsewhere' }\n",
+  )
   let rows = registry_sources.check(root, "owner/repo", [], [], policy())?
   assert rows.len() == 3
   assert [row for row in rows if "pypi.org" in row.message and row.fixable].len() == 1
@@ -121,17 +169,23 @@ test python_lock_sources [fs, error] {
   assert [row for row in rows if "outside the repository" in row.message].len() == 1
   assert registry_sources.check(root, "owner/repo", [], ["registry-sources:path:outside"], policy())?.len() == 2
 }
+
 test npm_platform_and_encoded_traversal [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, ".npmrc", "registry=https://npm.example/\n")
-  write(root, "package-lock.json", r"""{"packages":{"node_modules/win":{"optional":true,"os":["win32"],"resolved":"https://other.example/win"},"node_modules/linux":{"optional":true,"os":["linux"],"cpu":["x64"],"resolved":"https://other.example/linux"},"node_modules/traversal":{"resolved":"https://npm.example/%2e%2e/escape"}}}""")
+  write(
+    root,
+    "package-lock.json",
+    r"""{"packages":{"node_modules/win":{"optional":true,"os":["win32"],"resolved":"https://other.example/win"},"node_modules/linux":{"optional":true,"os":["linux"],"cpu":["x64"],"resolved":"https://other.example/linux"},"node_modules/traversal":{"resolved":"https://npm.example/%2e%2e/escape"}}}""",
+  )
   let rows = registry_sources.check(root, "owner/repo", [], [], policy())?
   assert rows.len() == 2
   assert [row for row in rows if "linux" in row.message and "win" not in row.message].len() == 1
   assert [row for row in rows if "traversal" in row.message].len() == 1
 }
-test insert_existing_uv_header [fs,process,env,error] {
+
+test insert_existing_uv_header [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "pyproject.toml", "# café\n[project]\nname = 'demo'\n[tool.uv]\nfoo = 'bar'\n")
@@ -140,42 +194,76 @@ test insert_existing_uv_header [fs,process,env,error] {
   assert "[tool.uv]\nenvironments = " in updated
   assert "foo = 'bar'" in updated
 }
-test refusal_of_existing_registry_config [fs,process,env,error] {
+
+test refusal_of_existing_registry_config [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "Cargo.lock", "version = 4\n")
-  write(root, ".cargo/config.toml", "[source.crates-io]\nreplace-with = 'other'\n[source.other]\nregistry = 'https://wrong.example'\n")
+  write(
+    root,
+    ".cargo/config.toml",
+    "[source.crates-io]\nreplace-with = 'other'\n[source.other]\nregistry = 'https://wrong.example'\n",
+  )
   assert registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false) is Err(_)
   (root / "Cargo.lock").remove()
   write(root, "package.json", "{}")
   write(root, ".npmrc", "registry=https://wrong.example/\n")
   assert registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false) is Err(_)
 }
-test allowed_npm_and_scope_overrides [fs,error] {
+
+test allowed_npm_and_scope_overrides [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  let allowed = registry_sources.Policy(enforce: true, cargo_source: "sparse+https://cargo.example/index/", cargo_native: "sparse+https://cargo.example/native/", npm_registry: "https://npm.example/", python_index: "https://pypi.example/simple", npm_allowed: ["https://work.example/npm/"], artifact_mirror: "https://mirror.example/", artifact_alpine: "https://mirror.example/alpine/")
+  let allowed = registry_sources.Policy(
+    enforce: true,
+    cargo_source: "sparse+https://cargo.example/index/",
+    cargo_native: "sparse+https://cargo.example/native/",
+    npm_registry: "https://npm.example/",
+    python_index: "https://pypi.example/simple",
+    npm_allowed: ["https://work.example/npm/"],
+    artifact_mirror: "https://mirror.example/",
+    artifact_alpine: "https://mirror.example/alpine/",
+  )
   write(root, ".npmrc", "registry=https://work.example/npm/\n")
-  write(root, "package-lock.json", r"""{"packages":{"node_modules/ok":{"resolved":"https://work.example/npm/ok.tgz"},"node_modules/bad":{"resolved":"https://work.example/npm/%2e%2e/bad.tgz"}}}""")
+  write(
+    root,
+    "package-lock.json",
+    r"""{"packages":{"node_modules/ok":{"resolved":"https://work.example/npm/ok.tgz"},"node_modules/bad":{"resolved":"https://work.example/npm/%2e%2e/bad.tgz"}}}""",
+  )
   let rows = registry_sources.check(root, "owner/repo", [], [], allowed)?
   assert rows.len() == 1 and "bad" in rows[0].message
   write(root, ".npmrc", "registry=https://work.example/npm/\n@x:registry=https://wrong.example/\n")
   write(root, "pnpm-workspace.yaml", "registries: {}\n")
   assert registry_sources.check(root, "owner/repo", [], [], allowed)?.len() == 3
 }
-test disabled_policy_still_allows_planning [fs,process,env,error] {
+
+test disabled_policy_still_allows_planning [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "package.json", "{}")
-  let disabled = registry_sources.Policy(enforce: false, cargo_source: "sparse+https://cargo.example/index/", cargo_native: "sparse+https://cargo.example/native/", npm_registry: "https://npm.example/", python_index: "https://pypi.example/simple", npm_allowed: [], artifact_mirror: "https://mirror.example/", artifact_alpine: "https://mirror.example/alpine/")
+  let disabled = registry_sources.Policy(
+    enforce: false,
+    cargo_source: "sparse+https://cargo.example/index/",
+    cargo_native: "sparse+https://cargo.example/native/",
+    npm_registry: "https://npm.example/",
+    python_index: "https://pypi.example/simple",
+    npm_allowed: [],
+    artifact_mirror: "https://mirror.example/",
+    artifact_alpine: "https://mirror.example/alpine/",
+  )
   assert registry_sources.check(root, "owner/repo", [], [], disabled)?.is_empty()
   assert registry_sources.plan(root, "owner/repo", [], [], disabled, relock: false)?.len() == 1
 }
-test crlf_pnpm_and_project [fs,process,env,error] {
+
+test crlf_pnpm_and_project [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, ".npmrc", "registry=https://npm.example/\r\n")
-  write(root, "pnpm-lock.yaml", "packages:\r\n  bad@1.0:\r\n    resolution: {tarball: https://other.example/bad.tgz}\r\n")
+  write(
+    root,
+    "pnpm-lock.yaml",
+    "packages:\r\n  bad@1.0:\r\n    resolution: {tarball: https://other.example/bad.tgz}\r\n",
+  )
   write(root, "pyproject.toml", "[project]\r\nname = 'demo'\r\n")
   let rows = registry_sources.check(root, "owner/repo", [], [], policy())?
   assert [row for row in rows if "other.example (bad)" in row.message].len() == 1

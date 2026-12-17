@@ -3,7 +3,13 @@ use owned_substitution as rule
 use substitutes
 
 pure policy() -> substitutes.Policy {
-  let rust = substitutes.ProducerSub(packages: {apk: ["gcc", "ripgrep"], apt: ["ripgrep"], brew: ["ripgrep"], dnf: ["ripgrep"], pacman: ["ripgrep"]}, actions: set.from(["astral-sh/setup-uv"]), urls: ["example.org/tool"], manifests: {cargo: ["ripgrep"], pypi: ["ruff", "a.b"], npm: ["owned-js"]}, label: "owned")
+  let rust = substitutes.ProducerSub(
+    packages: {apk: ["gcc", "ripgrep"], apt: ["ripgrep"], brew: ["ripgrep"], dnf: ["ripgrep"], pacman: ["ripgrep"]},
+    actions: set.from(["astral-sh/setup-uv"]),
+    urls: ["example.org/tool"],
+    manifests: {cargo: ["ripgrep"], pypi: ["ruff", "a.b"], npm: ["owned-js"]},
+    label: "owned",
+  )
   {producers: {"o/tool": rust}, order: ["o/tool"], exempt: {}}
 }
 
@@ -14,7 +20,13 @@ test manifest_names_and_locations [error] {
   let py = "[project]\ndependencies=['ruff>=1']\n[project.optional-dependencies]\ndev=['ruff']\n"
   assert rule.manifest_hits("manifest:pypi", "pyproject.toml", py, policy()).len() == 1
   assert rule.manifest_hits("manifest:npm", "package.json", "{not json", policy()).is_empty()
-  assert rule.manifest_hits("manifest:npm", "package.json", "{\"dependencies\":{},\"dependencies\":{\"owned-js\":\"1\"}}", policy()).is_empty()
+  assert rule.manifest_hits(
+    "manifest:npm",
+    "package.json",
+    "{\"dependencies\":{},\"dependencies\":{\"owned-js\":\"1\"}}",
+    policy(),
+  )
+    .is_empty()
   assert rule.manifest_deps("manifest:pypi", "requirements-dev.txt", "# note\n-r base.txt\nruff>=1\n") == ["ruff"]
 }
 
@@ -48,10 +60,19 @@ proc write(root: Path, relative: Str, text: Str) [fs, error] {
   file.write_atomic(text)
   Ok()
 }
+
 proc fixture(root: Path) [fs, error] {
   write(root, "fleet/catalog.toml", "[repos.acme]\nconsumer=['build']\nother=['build']\n")
-  write(root, "fleet/policy/owned-tools.toml", "version=1\nmaintainer='Acme'\nprocedure='https://example.invalid/procedure'\nowners=['acme']\ninstall_manifest='.local/state/install.json'\n[producers.\"acme/tool\".commands]\ntool={gap='no footer'}\n[not_applicable]\n")
-  write(root, "fleet/policy/owned-substitutes.toml", "version=1\n[producers.\"acme/tool\"]\nlabel='Tool'\nurls=['example.org/tool']\n[producers.\"acme/tool\".packages]\napk=['ripgrep']\n[producers.\"acme/tool\".manifests]\ncargo=['ripgrep']\n")
+  write(
+    root,
+    "fleet/policy/owned-tools.toml",
+    "version=1\nmaintainer='Acme'\nprocedure='https://example.invalid/procedure'\nowners=['acme']\ninstall_manifest='.local/state/install.json'\n[producers.\"acme/tool\".commands]\ntool={gap='no footer'}\n[not_applicable]\n",
+  )
+  write(
+    root,
+    "fleet/policy/owned-substitutes.toml",
+    "version=1\n[producers.\"acme/tool\"]\nlabel='Tool'\nurls=['example.org/tool']\n[producers.\"acme/tool\".packages]\napk=['ripgrep']\n[producers.\"acme/tool\".manifests]\ncargo=['ripgrep']\n",
+  )
   (root / "repo").mkdir()
   Ok()
 }
@@ -80,7 +101,11 @@ test docker_fixer_plan_and_diagnostics_are_read_only [fs, process, env, error] {
   let digest = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   let lock = "version=1\n[tools.rg]\nrepository='acme/tool'\ntag='v1'\nproduct='rg'\nversion='1'\n[tools.rg.assets.x86_64-unknown-linux-musl]\nname='rg-x'\nsize=1\nsha256='" + digest + "'\n[tools.rg.assets.aarch64-unknown-linux-musl]\nname='rg-a'\nsize=1\nsha256='" + digest + "'\n"
   write(root, "fleet/policy/tools-lock.toml", lock)
-  write(root, "fleet/policy/owned-tools-image.toml", "version=1\nreference='oci.example/owned'\ndigest='sha256:" + digest + "'\ntools=['rg']\n[packages.apk]\nripgrep='rg'\n")
+  write(
+    root,
+    "fleet/policy/owned-tools-image.toml",
+    "version=1\nreference='oci.example/owned'\ndigest='sha256:" + digest + "'\ntools=['rg']\n[packages.apk]\nripgrep='rg'\n",
+  )
   let before = "FROM alpine\nRUN apk add ripgrep curl\n"
   write(root, "repo/Dockerfile", before)
   let catalog = root / "fleet/catalog.toml"
@@ -97,7 +122,9 @@ test exemptions_suppress_and_detect_stale_rules [fs, env, error] {
   fixture(root)
   let file = root / "fleet/policy/owned-substitutes.toml"
   let original = file.read_text()?
-  file.write_atomic(original + "\n[exempt.\"acme/consumer\".producers.\"acme/tool\"]\nreason='temporarily needed'\nreassess='after migration'\n")
+  file.write_atomic(
+    original + "\n[exempt.\"acme/consumer\".producers.\"acme/tool\"]\nreason='temporarily needed'\nreassess='after migration'\n",
+  )
   write(root, "repo/scripts/build.sh", "apk add ripgrep\n")
   let catalog = root / "fleet/catalog.toml"
   let suppressed = env ({REPOMOD_CATALOG: f"{catalog}"}) { rule.check(root / "repo", "acme/consumer")? }?
@@ -143,7 +170,11 @@ test workflow_plan_uses_fake_lock_and_preserves_checkout [fs, process, env, erro
   let tools = "version=1\n[tools.cpython]\nrepository='acme/tool'\ntag='v1'\nproduct='cpython'\nversion='3.15.1'\n[tools.cpython.assets.x86_64-unknown-linux-musl]\nname='cpython-x'\nsize=1\nsha256='" + digest + "'\n[tools.cpython.assets.aarch64-unknown-linux-musl]\nname='cpython-a'\nsize=1\nsha256='" + digest + "'\n"
   write(root, "fleet/policy/tools-lock.toml", tools)
   let sha = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-  write(root, "fleet/policy/actions.toml", "[actions.\"laputa-systems/buildlib\"]\nchannel='v0'\nversion='v0.3.1'\nsha='" + sha + "'\n")
+  write(
+    root,
+    "fleet/policy/actions.toml",
+    "[actions.\"laputa-systems/buildlib\"]\nchannel='v0'\nversion='v0.3.1'\nsha='" + sha + "'\n",
+  )
   let before = "name: test\njobs:\n  test:\n    steps:\n      - uses: astral-sh/setup-uv@v10\n      - run: uv python install 3.15\n      - run: make test\n"
   write(root, "repo/.github/workflows/ci.yml", before)
   let repo = root / "repo"
@@ -157,7 +188,13 @@ test workflow_plan_uses_fake_lock_and_preserves_checkout [fs, process, env, erro
   assert mode.status.ok
   (root / "scratch").mkdir()
   let catalog = root / "fleet/catalog.toml"
-  let overlay: Map[Str, Str] = {REPOMOD_CATALOG: f"{catalog}", PATH: f"{root / "bin"}:/usr/bin:/bin", TMPDIR: f"{root / "scratch"}", FAKE_LOG: f"{root / "fake.log"}", FAKE_FAIL: "no"}
+  let overlay: Map[Str, Str] = {
+    REPOMOD_CATALOG: f"{catalog}",
+    PATH: f"{root / "bin"}:/usr/bin:/bin",
+    TMPDIR: f"{root / "scratch"}",
+    FAKE_LOG: f"{root / "fake.log"}",
+    FAKE_FAIL: "no",
+  }
   let found = env (overlay) { rule.check(repo, "acme/consumer")? }?
   assert found.len() == 2 and found[0].fixable and found[1].fixable
   let changes = env (overlay) { rule.plan(repo, "acme/consumer")? }?
@@ -199,7 +236,9 @@ test semantic_policy_diagnostics_are_reported_once [fs, env, error] {
   fixture(root)
   let file = root / "fleet/policy/owned-substitutes.toml"
   let before = file.read_text()?
-  file.write_atomic(before + "\n[producers.\"foreign/tool\"]\nlabel='Other'\nactions=['example/tool']\n[exempt.\"acme/missing\".producers.\"missing/tool\"]\nreason='needed'\nreassess='later'\n")
+  file.write_atomic(
+    before + "\n[producers.\"foreign/tool\"]\nlabel='Other'\nactions=['example/tool']\n[exempt.\"acme/missing\".producers.\"missing/tool\"]\nreason='needed'\nreassess='later'\n",
+  )
   let catalog = root / "fleet/catalog.toml"
   let first = env ({REPOMOD_CATALOG: f"{catalog}"}) { rule.check(root / "repo", "acme/consumer")? }?
   assert first.len() == 3
@@ -214,7 +253,12 @@ test package_managers_and_lookalikes [error] {
   let source = "apt-get install -y ripgrep=1 curl\nbrew install ripgrep\ndnf install ripgrep\npacman -S --needed ripgrep\npacman -Q ripgrep\napk add ripgrep-extra\n# apk add ripgrep\n"
   let found = rule.file_hits("text", source, policy())?
   assert found.len() == 4
-  assert [row.label for row in found] == ["package 'ripgrep' installed by apt", "package 'ripgrep' installed by brew", "package 'ripgrep' installed by dnf", "package 'ripgrep' installed by pacman"]
+  assert [row.label for row in found] == [
+    "package 'ripgrep' installed by apt",
+    "package 'ripgrep' installed by brew",
+    "package 'ripgrep' installed by dnf",
+    "package 'ripgrep' installed by pacman",
+  ]
   assert [row.line for row in found] == [1, 2, 3, 4]
 }
 

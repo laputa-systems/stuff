@@ -14,14 +14,31 @@ test fixture_round_trip_and_private_refusal { |ctx|
   let raw_status = codec.decode("json", (copy / "status.json").read_text()?)?
   let observations = preview.status_document(raw_status)?
   let public = {name: false for name in freeze.REPOSITORIES}
-  let files = freeze.plan(copy / "inventory", copy / "loc", copy / "enrichment.json", freeze.REPOSITORIES, public, observations, timestamp)?
+  let files = freeze.plan(
+    copy / "inventory",
+    copy / "loc",
+    copy / "enrichment.json",
+    freeze.REPOSITORIES,
+    public,
+    observations,
+    timestamp,
+  )?
   for {key, value} in files { assert value == (copy / key).read_text()? }
   let cache_path = copy / "enrichment.json"
   let cache = codec.decode("json", cache_path.read_text()?)?.require(intent.Object)?
-  let seeded = cache.set("results", intent.object_at(cache, "results")?.set("private-secret@1", {note: "hidden"})).set("sources", intent.object_at(cache, "sources")?.set("private-secret", ["secret"]))
+  let seeded = cache.set("results", intent.object_at(cache, "results")?.set("private-secret@1", {note: "hidden"}))
+    .set("sources", intent.object_at(cache, "sources")?.set("private-secret", ["secret"]))
   cache_path.write_atomic(codec.encode("json", seeded)?)
   let name = freeze.REPOSITORIES[0]
-  let one = freeze.plan(copy / "inventory", copy / "loc", copy / "enrichment.json", [name], public, observations, timestamp)?
+  let one = freeze.plan(
+    copy / "inventory",
+    copy / "loc",
+    copy / "enrichment.json",
+    [name],
+    public,
+    observations,
+    timestamp,
+  )?
   let only_index = codec.decode("json", one.get("inventory/index.json")?)?.require(intent.Object)?
   let rows = intent.object_at(only_index, "repositories")?
   assert rows.len() == 1 and name in rows
@@ -33,9 +50,25 @@ test fixture_round_trip_and_private_refusal { |ctx|
   freeze.write(output, files)
   for {key, value} in files { assert value == (output / key).read_text()? }
   let forbidden = public.set(freeze.REPOSITORIES[0], true)
-  assert freeze.plan(copy / "inventory", copy / "loc", copy / "enrichment.json", freeze.REPOSITORIES, forbidden, observations, timestamp) is Err(_)
+  assert freeze.plan(
+    copy / "inventory",
+    copy / "loc",
+    copy / "enrichment.json",
+    freeze.REPOSITORIES,
+    forbidden,
+    observations,
+    timestamp,
+  ) is Err(_)
   let unknown: Map[Str, Bool] = {}
-  assert freeze.plan(copy / "inventory", copy / "loc", copy / "enrichment.json", freeze.REPOSITORIES, unknown, observations, timestamp) is Err(_)
+  assert freeze.plan(
+    copy / "inventory",
+    copy / "loc",
+    copy / "enrichment.json",
+    freeze.REPOSITORIES,
+    unknown,
+    observations,
+    timestamp,
+  ) is Err(_)
   assert (output / "meta.json").read_text()? == files.get("meta.json")?
 }
 

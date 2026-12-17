@@ -5,7 +5,20 @@ use casefold
 use finding
 use registry_policy
 
-const pathspecs = [":(glob)**/Dockerfile", ":(glob)**/Dockerfile.*", ":(glob)**/*.Dockerfile", ":(glob)**/Containerfile", ":(glob)**/*.sh", ":(glob)**/Makefile", ":(glob)**/GNUmakefile", ":(glob)**/*.mk", ":(glob).github/workflows/*.yml", ":(glob).github/workflows/*.yaml", ":(glob).github/actions/**/action.yml", ":(glob).github/actions/**/action.yaml"]
+const pathspecs = [
+  ":(glob)**/Dockerfile",
+  ":(glob)**/Dockerfile.*",
+  ":(glob)**/*.Dockerfile",
+  ":(glob)**/Containerfile",
+  ":(glob)**/*.sh",
+  ":(glob)**/Makefile",
+  ":(glob)**/GNUmakefile",
+  ":(glob)**/*.mk",
+  ":(glob).github/workflows/*.yml",
+  ":(glob).github/workflows/*.yaml",
+  ":(glob).github/actions/**/action.yml",
+  ":(glob).github/actions/**/action.yaml",
+]
 
 ## A shell token and its half-open character span in the source.
 export type ShellToken = {text: Str, start: Int, end: Int, separator: Bool}
@@ -17,28 +30,41 @@ export pure shell_tokens(source: Str, split_redirects = false) -> List[ShellToke
   let result: List[ShellToken] = collect {
     while index < length {
       let character = source[index..index + 1]
-      if rx"(?u)^\s$".matches(character) { index += 1; continue }
+      if rx"(?u)^\s$".matches(character) {
+        index += 1
+        continue
+      }
+
       if index + 1 < length and source[index..index + 2] in ["&&", "||"] {
         yield ShellToken(text: source[index..index + 2], start: index, end: index + 2, separator: true)
         index += 2
         continue
       }
+
       if split_redirects and character == ">" {
         let end = index + (if index + 1 < length and source[index + 1..index + 2] == ">" { 2 } else { 1 })
         yield ShellToken(text: source[index..end], start: index, end:, separator: false)
         index = end
         continue
       }
+
       if character in [";", "&", "|", "(", ")"] {
         yield ShellToken(text: character, start: index, end: index + 1, separator: true)
         index += 1
         continue
       }
+
       let start = index
       var value = ""
       while index < length {
         let character_value = source[index..index + 1]
-        break when rx"(?u)^\s$".matches(character_value) or (split_redirects and character_value == ">") or character_value in [";", "&", "|", "(", ")"]
+        break when rx"(?u)^\s$".matches(character_value) or (split_redirects and character_value == ">") or character_value in [
+          ";",
+          "&",
+          "|",
+          "(",
+          ")",
+        ]
         if character_value in ["'", "\""] {
           let quote = character_value
           index += 1
@@ -47,13 +73,16 @@ export pure shell_tokens(source: Str, split_redirects = false) -> List[ShellToke
             value += source[index..index + 1]
             index += 1
           }
+
           index += 1
           continue
         }
+
         if character_value == "\\" and index + 1 < length { index += 1 }
         value += source[index..index + 1]
         index += 1
       }
+
       yield ShellToken(text: value, start:, end: index, separator: false)
     }
   }
@@ -71,32 +100,54 @@ export pure apk_commands(source: Str) -> List[ApkCommand] {
   var index = 0
   while index < tokens.len() {
     let token = tokens[index]
-    if token.separator or token.text != "apk" or (index > 0 and !tokens[index - 1].separator) or index + 1 >= tokens.len() or tokens[index + 1].text != "add" {
+    if token.separator or token.text != "apk" or (index > 0 and ! tokens[index - 1].separator) or index + 1 >= tokens.len() or tokens[index + 1].text != "add" {
       index += 1
       continue
     }
+
     var cursor = index + 2
     var packages: List[ShellToken] = []
     var repositories = []
-    while cursor < tokens.len() and !tokens[cursor].separator {
+    while cursor < tokens.len() and ! tokens[cursor].separator {
       let token_value = tokens[cursor]
-      if token_value.text in value_options { cursor += 2; continue }
-      if token_value.text in ["--repository", "-X"] {
-        if cursor + 1 < tokens.len() and !tokens[cursor + 1].separator { repositories += [tokens[cursor + 1].text] }
+      if token_value.text in value_options {
         cursor += 2
         continue
       }
-      if token_value.text.starts_with("--repository=") { repositories += [token_value.text[13..]]; cursor += 1; continue }
-      if token_value.text.starts_with("-X") { repositories += [token_value.text[2..]]; cursor += 1; continue }
-      if token_value.text.starts_with("-") { cursor += 1; continue }
+
+      if token_value.text in ["--repository", "-X"] {
+        if cursor + 1 < tokens.len() and ! tokens[cursor + 1].separator { repositories += [tokens[cursor + 1].text] }
+        cursor += 2
+        continue
+      }
+
+      if token_value.text.starts_with("--repository=") {
+        repositories += [token_value.text[13..]]
+        cursor += 1
+        continue
+      }
+
+      if token_value.text.starts_with("-X") {
+        repositories += [token_value.text[2..]]
+        cursor += 1
+        continue
+      }
+
+      if token_value.text.starts_with("-") {
+        cursor += 1
+        continue
+      }
+
       packages += [token_value]
       cursor += 1
     }
+
     let end = if cursor > tokens.len() { tokens.len() } else { cursor }
     let arguments = [entry.text for entry in tokens[index + 2..end]]
     result += [ApkCommand(packages:, repositories:, arguments:)]
     index = cursor
   }
+
   result
 }
 
@@ -113,6 +164,7 @@ pure raw_lines(source: Str) -> List[RawLine] {
       yield RawLine(text: source[offset..end], offset:)
       offset = source.byte_slice(0, boundary.end).count_chars()
     }
+
     yield RawLine(text: source[offset..], offset:) when offset < source.count_chars()
   }
   result
@@ -133,6 +185,7 @@ export pure logical_lines(source: Str) -> List[LogicalLine] {
       continue when content.trim() == "" or content.trim().starts_with("#")
       start = number
     }
+
     let trimmed = rx"(?u)\s+$".replace(content, with: "")
     let continuation = trimmed.ends_with("\\")
     let piece = if continuation { trimmed[..trimmed.count_chars() - 1] } else { content }
@@ -140,14 +193,16 @@ export pure logical_lines(source: Str) -> List[LogicalLine] {
     for i in range(piece.count_chars()) { offsets += [line_offset + i] }
     if continuation {
       text += " "
-      offsets += [line_offset + (if !piece.is_empty() { piece.count_chars() - 1 } else { 0 })]
+      offsets += [line_offset + (if ! piece.is_empty() { piece.count_chars() - 1 } else { 0 })]
       continue
     }
-    if text.trim() != "" and !text.trim().starts_with("#") { result += [LogicalLine(text:, offsets:, line: start)] }
+
+    if text.trim() != "" and ! text.trim().starts_with("#") { result += [LogicalLine(text:, offsets:, line: start)] }
     text = ""
     offsets = []
   }
-  if text.trim() != "" and !text.trim().starts_with("#") { result += [LogicalLine(text:, offsets:, line: start)] }
+
+  if text.trim() != "" and ! text.trim().starts_with("#") { result += [LogicalLine(text:, offsets:, line: start)] }
   result
 }
 
@@ -172,6 +227,7 @@ export pure expand(value: Str, arguments: Map[Str, Str]) -> Str {
     result += arguments.get(name) ?? raw
     index = value.byte_slice(0, hit.end).count_chars()
   }
+
   result + value[index..]
 }
 
@@ -183,11 +239,15 @@ export pure arg_values(lines: List[LogicalLine]) -> Map[Str, Str] {
     continue unless pattern.matches(line.text)
     let parts = pattern.captures(line.text)
     var raw = parts[2].trim()
-    if raw.count_chars() >= 2 and ((raw.starts_with("'") and raw.ends_with("'")) or (raw.starts_with("\"") and raw.ends_with("\""))) {
+    if raw.count_chars() >= 2 and ((raw.starts_with("'") and raw.ends_with("'")) or (raw.starts_with("\"") and raw.ends_with(
+      "\"",
+    ))) {
       raw = raw[1..raw.count_chars() - 1]
     }
+
     if raw != "" { result = result.set(parts[1], expand(raw, result)) }
   }
+
   result
 }
 
@@ -199,7 +259,15 @@ export proc load(base: Str, file: Path) [fs, error] -> Result[Repository, Error]
   let loaded = alpine_manifest.load(base, file)?
   let manifest = loaded.manifest
   let key_file = file.parent() / manifest.key
-  Ok(Repository(base:, branch: manifest.branch, key_name: key_file.name(), key_sha256: loaded.key_sha256, served: alpine_manifest.served(manifest)))
+  Ok(
+    Repository(
+      base:,
+      branch: manifest.branch,
+      key_name: key_file.name(),
+      key_sha256: loaded.key_sha256,
+      served: alpine_manifest.served(manifest),
+    ),
+  )
 }
 
 ## Canonical key installation line.
@@ -234,12 +302,25 @@ export pure other_branch(image: Str, branch: Str) -> Bool {
 }
 
 type Stage = {start: LogicalLine, parent: Int?, image: Str, key: Bool, stale: LogicalLine?, needs: Bool}
+
 type Edit = {start: Int, end: Int, text: Str}
+
 ## Findings and planned Dockerfile text.
 export type Analysis = {findings: List[finding.Finding], fixed: Str}
 
 pure problem(repository: Str, relative: Str, line: Int, message: Str, fixable: Bool) -> finding.Finding {
-  finding.Finding(repository:, rule: "alpine-apk-repository", file: relative, message:, severity: "error", fixable:, kind: "violation", line:, column: null, code: null)
+  finding.Finding(
+    repository:,
+    rule: "alpine-apk-repository",
+    file: relative,
+    message:,
+    severity: "error",
+    fixable:,
+    kind: "violation",
+    line:,
+    column: null,
+    code: null,
+  )
 }
 
 pure stage_key(stages: List[Stage], index: Int) -> Bool {
@@ -249,6 +330,7 @@ pure stage_key(stages: List[Stage], index: Int) -> Bool {
     return true when stage.key or (cursor != index and stage.needs)
     cursor = stage.parent
   }
+
   false
 }
 
@@ -277,15 +359,36 @@ export pure analyze_dockerfile(repository: Str, relative: Str, source: Str, poli
       if let alias = header.alias { named = named.set(casefold.fold(alias), stages.len() - 1) }
       continue
     }
+
     continue when stages.is_empty()
     let index = stages.len() - 1
     var stage = stages[index]
     let words = [hit.text for hit in rx"(?u)\S+".find(line.text)]
-    if !words.is_empty() and words[0].upper() in ["ADD", "COPY"] and words[-1] == destination {
-      if words.join(" ") == instruction { stage = Stage(start: stage.start, parent: stage.parent, image: stage.image, key: true, stale: stage.stale, needs: stage.needs) } else { stage = Stage(start: stage.start, parent: stage.parent, image: stage.image, key: stage.key, stale: line, needs: stage.needs) }
+    if ! words.is_empty() and words[0].upper() in ["ADD", "COPY"] and words[-1] == destination {
+      if words.join(" ") == instruction {
+        stage = Stage(
+          start: stage.start,
+          parent: stage.parent,
+          image: stage.image,
+          key: true,
+          stale: stage.stale,
+          needs: stage.needs,
+        )
+      } else {
+        stage = Stage(
+          start: stage.start,
+          parent: stage.parent,
+          image: stage.image,
+          key: stage.key,
+          stale: line,
+          needs: stage.needs,
+        )
+      }
+
       stages = stages[..index] + [stage]
       continue
     }
+
     let run_match = rx"(?i)^\s*RUN\b".find(line.text)
     continue when run_match.is_empty()
     let offset = line.text.byte_slice(0, run_match[0].end).count_chars()
@@ -293,35 +396,72 @@ export pure analyze_dockerfile(repository: Str, relative: Str, source: Str, poli
     let tokens = shell_tokens(body)
     for command in apk_commands(body) {
       let pinned = [package for package in command.packages if "=" in expand(package.text, arguments)]
-      continue when pinned.is_empty() or ![item for item in command.arguments if item.starts_with("--repositories-file")].is_empty()
+      continue when pinned.is_empty() or ! [item for item in command.arguments if item.starts_with(
+        "--repositories-file",
+      )].is_empty()
       let example = expand(pinned[0].text, arguments)
       let base = stage_base(stages, index)
       if other_branch(base, policy.branch) {
-        problems += [problem(repository, relative, line.line, f"apk add pins {example} on {base}; the stuff Alpine repository serves only {policy.branch}, so move the base to {policy.branch} first", false)]
+        problems += [
+          problem(
+            repository,
+            relative,
+            line.line,
+            f"apk add pins {example} on {base}; the stuff Alpine repository serves only {policy.branch}, so move the base to {policy.branch} first",
+            false,
+          ),
+        ]
         continue
       }
-      if !stage_key(stages, index) {
-        stage = Stage(start: stage.start, parent: stage.parent, image: stage.image, key: stage.key, stale: stage.stale, needs: true)
+
+      if ! stage_key(stages, index) {
+        stage = Stage(
+          start: stage.start,
+          parent: stage.parent,
+          image: stage.image,
+          key: stage.key,
+          stale: stage.stale,
+          needs: true,
+        )
         stages = stages[..index] + [stage]
       }
+
       let present = [expand(url, arguments) for url in command.repositories]
       let missing = [url for url in urls if url not in present]
       continue when missing.is_empty()
       let flags = [f"--repository={url}" for url in missing].join(" ")
       var previous: ShellToken? = null
-      for token in tokens { if token.end <= command.packages[0].start and !token.separator { previous = token } }
+      for token in tokens { if token.end <= command.packages[0].start and ! token.separator { previous = token } }
       var position = null
       if previous != null {
         let span = source_span(line, offset + previous.start, offset + previous.end)
         if span != null { position = span[1] }
       }
-      problems += [problem(repository, relative, line.line, f"apk add pins {example} without the stuff Alpine repository; add {flags}", position != null)]
+
+      problems += [
+        problem(
+          repository,
+          relative,
+          line.line,
+          f"apk add pins {example} without the stuff Alpine repository; add {flags}",
+          position != null,
+        ),
+      ]
       if position != null { edits += [Edit(start: position, end: position, text: " " + flags)] }
     }
   }
+
   for stage in stages {
     continue unless stage.needs
-    problems += [problem(repository, relative, stage.start.line, f"stage installs pinned apk packages without the stuff Alpine key; add `{instruction}`", true)]
+    problems += [
+      problem(
+        repository,
+        relative,
+        stage.start.line,
+        f"stage installs pinned apk packages without the stuff Alpine key; add `{instruction}`",
+        true,
+      ),
+    ]
     if stage.stale != null {
       edits += [Edit(start: stage.stale.offsets[0], end: stage.stale.offsets[-1] + 1, text: instruction)]
     } else {
@@ -329,6 +469,7 @@ export pure analyze_dockerfile(repository: Str, relative: Str, source: Str, poli
       edits += [Edit(start: end, end:, text: "\n" + instruction)]
     }
   }
+
   let ordered = edits |> sort-by(edit_start) |> collect()
   var fixed = source
   for edit in ordered { fixed = fixed[..edit.start] + edit.text + fixed[edit.end..] }
@@ -339,6 +480,7 @@ pure edit_start(edit: Edit) -> Int { -edit.start }
 
 ## A versioned apk token and the logical line on which it occurred.
 export type PinSite = {line: Int, token: Str, pin: Str?}
+
 type ScanLine = {number: Int, text: Str}
 
 pure scan_lines(source: Str) -> List[ScanLine] {
@@ -356,10 +498,15 @@ pure scan_lines(source: Str) -> List[ScanLine] {
     let piece = rx"(?u)(^|\s)#.*$".replace(raw, with: "")
     pending += piece
     let trimmed = rx"(?u)\s+$".replace(pending, with: "")
-    if trimmed.ends_with("\\") { pending = trimmed[..trimmed.count_chars() - 1] + " "; continue }
+    if trimmed.ends_with("\\") {
+      pending = trimmed[..trimmed.count_chars() - 1] + " "
+      continue
+    }
+
     result += [ScanLine(start, pending)]
     pending = ""
   }
+
   if pending != "" { result += [ScanLine(start, pending)] }
   result
 }
@@ -373,18 +520,30 @@ pure variables(source: Str) -> Map[Str, Str] {
     if shell.matches(clean) {
       let match_value = shell.captures(clean)
       var value = match_value[2].trim()
-      if value.count_chars() >= 2 and ((value.starts_with("'") and value.ends_with("'")) or (value.starts_with("\"") and value.ends_with("\""))) { value = value[1..value.count_chars() - 1] }
+      if value.count_chars() >= 2 and ((value.starts_with("'") and value.ends_with("'")) or (value.starts_with("\"") and value.ends_with(
+        "\"",
+      ))) {
+        value = value[1..value.count_chars() - 1]
+      }
+
       result = result.set(match_value[1], value)
     }
   }
+
   for raw in source.split("\n") {
     if docker.matches(raw) {
       let match_value = docker.captures(raw)
       var value = match_value[2]
-      if value.count_chars() >= 2 and ((value.starts_with("'") and value.ends_with("'")) or (value.starts_with("\"") and value.ends_with("\""))) { value = value[1..value.count_chars() - 1] }
+      if value.count_chars() >= 2 and ((value.starts_with("'") and value.ends_with("'")) or (value.starts_with("\"") and value.ends_with(
+        "\"",
+      ))) {
+        value = value[1..value.count_chars() - 1]
+      }
+
       result = result.set(match_value[1], value)
     }
   }
+
   result
 }
 
@@ -409,7 +568,18 @@ pure command_tokens(rest: Str) -> List[Str] {
 ## Extract versioned apk add tokens, including unresolved variable references.
 export pure pins_in_text(source: Str) -> List[PinSite] {
   let environment = variables(source)
-  let options = ["--arch", "--cache-dir", "--keys-dir", "--repositories-file", "--repository", "--root", "--virtual", "-X", "-p", "-t"]
+  let options = [
+    "--arch",
+    "--cache-dir",
+    "--keys-dir",
+    "--repositories-file",
+    "--repository",
+    "--root",
+    "--virtual",
+    "-X",
+    "-p",
+    "-t",
+  ]
   let found: List[PinSite] = collect {
     for line in scan_lines(source) {
       for hit in rx"(?u)apk\s".find(line.text) {
@@ -419,25 +589,32 @@ export pure pins_in_text(source: Str) -> List[PinSite] {
         var cursor = 0
         while cursor < tokens.len() and tokens[cursor] != "add" {
           let token = tokens[cursor]
-          if !token.starts_with("-") { cursor = tokens.len(); break }
-          if !("=" in token) and token in options { cursor += 1 }
+          if ! token.starts_with("-") {
+            cursor = tokens.len()
+            break
+          }
+
+          if ! ("=" in token) and token in options { cursor += 1 }
           cursor += 1
         }
+
         continue when cursor >= tokens.len()
         cursor += 1
         while cursor < tokens.len() {
           let token = tokens[cursor]
           cursor += 1
           if token.starts_with("-") {
-            if !("=" in token) and token in options { cursor += 1 }
+            if ! ("=" in token) and token in options { cursor += 1 }
             continue
           }
+
           var expanded = token
           for _ in range(4) {
             let next = expand(expanded, environment)
             break when next == expanded
             expanded = next
           }
+
           for word in [match_value.text for match_value in rx"(?u)\S+".find(expanded)] {
             let byte_equal = word.find("=")
             continue when byte_equal == null
@@ -445,7 +622,11 @@ export pure pins_in_text(source: Str) -> List[PinSite] {
             let name = word[..equal]
             let version = word[equal + 1..]
             continue when "<" in name or ">" in name or "~" in name
-            if "$" in word { yield PinSite(line: line.number, token:, pin: null); continue }
+            if "$" in word {
+              yield PinSite(line: line.number, token:, pin: null)
+              continue
+            }
+
             if rx"^[A-Za-z0-9][A-Za-z0-9+._-]*$".matches(name) and rx"^[0-9][A-Za-z0-9+._~-]*$".matches(version) {
               yield PinSite(line: line.number, token:, pin: word)
             }
@@ -458,19 +639,28 @@ export pure pins_in_text(source: Str) -> List[PinSite] {
 }
 
 type Source = {relative: Str, text: Str}
+
 pure path_key(value: Str) -> Str { casefold.fold(value) }
 
 proc sources(root: Path) -> Result[List[Source], Error] {
-  let result = run.capture --text --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z -- @pathspecs
-  if !result.status.ok { fail if result.stderr.trim() == "" { "git ls-files failed" } else { result.stderr.trim() } }
+  let result = run.capture --text --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
+    -- @pathspecs
+  if ! result.status.ok { fail if result.stderr.trim() == "" { "git ls-files failed" } else { result.stderr.trim() } }
   let paths = [item for item in result.stdout.split("\0") if item != ""] |> sort-by(path_key) |> collect()
   let files: List[Source] = collect {
     for relative in paths {
       let components = relative.split("/")
       let directories = components[..components.len() - 1]
-      continue unless [part for part in directories if part in [".work", "fixtures", "node_modules", "testdata", "third_party", "vendor"]].is_empty()
+      continue unless [part for part in directories if part in [
+        ".work",
+        "fixtures",
+        "node_modules",
+        "testdata",
+        "third_party",
+        "vendor",
+      ]].is_empty()
       let file = root / relative
-      continue when (file.is_symlink() ?? false) or !(file.is_file() ?? false)
+      continue when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
       guard let raw = file.read_text() else { continue }
       let contents = rx"\r\n|\r".replace(raw, with: "\n")
       yield Source(relative:, text: contents) when "apk" in contents
@@ -485,7 +675,12 @@ pure is_dockerfile(relative: Str) -> Bool {
 }
 
 ## Check tracked source files against an explicitly supplied repository policy.
-export proc check_with(root: Path, repository: Str, tags: List[Str], policy: Repository) -> Result[List[finding.Finding], Error] {
+export proc check_with(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  policy: Repository,
+) -> Result[List[finding.Finding], Error] {
   return Ok([]) when "fork" in tags
   let urls = [f"{policy.base}{policy.branch}/main", f"{policy.base}{policy.branch}/community"]
   let problems: List[finding.Finding] = collect {
@@ -534,6 +729,7 @@ export proc plan_with(root: Path, tags: List[Str], policy: Repository) -> Result
     let fixed = analyze_dockerfile("", file.relative, file.text, policy).fixed
     if fixed != file.text { changes = changes.set(file.relative, fixed) }
   }
+
   Ok(changes)
 }
 
@@ -548,7 +744,9 @@ export proc current() [fs, env, error] -> Result[Repository, Error] {
 ## Check tracked files using the committed Alpine policy.
 export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[finding.Finding], Error] {
   return Ok([]) when "fork" in tags
-  let policy = current() ?? { return Ok([finding.finding(repository, "alpine-apk-repository", "mirror/alpine.toml", .message, "operational")]) }
+  let policy = current() ?? {
+    return Ok([finding.finding(repository, "alpine-apk-repository", "mirror/alpine.toml", .message, "operational")])
+  }
   check_with(root, repository, tags, policy)
 }
 

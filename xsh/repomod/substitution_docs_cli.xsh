@@ -19,20 +19,38 @@ pure parse(arguments: List[Str]) -> Result[Bool, Error] {
           let flag = if is_help { "--help" } else { "--write-docs" }
           fail f"argument {flag}: ignored explicit argument {ownedpolicy.repr(parts[1])}"
         }
+
         return Ok(true) when is_help
         selected = true
-      } else { yield item }
+      } else {
+        yield item
+      }
     }
   }
   fail f"unrecognized arguments: {unknown.join(" ")}" unless unknown.is_empty()
   fail "the only supported operation is --write-docs" unless selected
   Ok(false)
 }
+
 let parsed = parse(args)
-if let Err(problem) = parsed { io.write_stderr(usage + f"sh fleet/xsh xsh/repomod/substitution_docs_cli.xsh: error: {problem.message}\n"); exit 2 }
-if parsed { io.write_stdout(usage + help); exit 0 }
+
+if let Err(problem) = parsed {
+  io.write_stderr(usage + f"sh fleet/xsh xsh/repomod/substitution_docs_cli.xsh: error: {problem.message}\n")
+  exit 2
+}
+
+if parsed {
+  io.write_stdout(usage + help)
+  exit 0
+}
+
 let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
 let root = catalog.parent().parent()
 let result = substitution_docs.update(root / "fleet/policy/owned-substitutes.toml", root / "docs/fleet.md")
-if let Err(problem) = result { io.write_stderr(f"repomod: {problem.message}\n"); exit 2 }
+
+if let Err(problem) = result {
+  io.write_stderr(f"repomod: {problem.message}\n")
+  exit 2
+}
+
 print (if result { "docs/fleet.md: updated" } else { "docs/fleet.md: unchanged" })

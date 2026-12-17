@@ -1,31 +1,54 @@
 ##! Lossless Alpine mirror manifest metadata and consumer URLs.
 
 type Object = Map[Str, Any]
+
 type PackageRank = {a_arch: Str, b_name: Str, c_version: Str, d_repository: Str, e_url: Str, f_sha256: Str}
+
 ## One exact Alpine package pin.
 export type Pin = {name: Str, version: Str}
+
 ## One package artifact in a mirror generation.
 export type Package = {arch: Str, name: Str, version: Str, repository: Str, url: Str, sha256: Str}
+
 ## The complete parsed Alpine mirror manifest.
 export type Manifest = {branch: Str, key: Str, packages: List[Package]}
+
 ## A mirror repository with its manifest and public-key digest.
 export type AlpineRepository = {base: Str, manifest: Manifest, key_sha256: Str}
+
 ## Supported package architectures in reporting order.
 export const ARCHES = ["x86_64", "aarch64"]
+
 ## Published repository sections.
 export const REPOSITORIES = ["main", "community"]
+
 ## Package signing key directory on consumer images.
 export const KEYS_DIRECTORY = "/etc/apk/keys"
 
 pure field(row: Object, key: Str) -> Any { row.get(key) ?? null }
-pure keys(row: Object) -> List[Str] { row.keys() |> sort() |> collect() }
-pure package_rank(item: Package) -> PackageRank { PackageRank(a_arch: item.arch, b_name: item.name, c_version: item.version, d_repository: item.repository, e_url: item.url, f_sha256: item.sha256) }
+
+pure keys(row: Object) -> List[Str] { row.keys() |> sort |> collect() }
+
+pure package_rank(item: Package) -> PackageRank {
+  PackageRank(
+    a_arch: item.arch,
+    b_name: item.name,
+    c_version: item.version,
+    d_repository: item.repository,
+    e_url: item.url,
+    f_sha256: item.sha256,
+  )
+}
+
 ## Render one exact pin as apk expects it.
 export pure pin_text(pin: Pin) -> Str { f"{pin.name}={pin.version}" }
+
 ## Return the artifact filename for a package.
 export pure file_name(package: Package) -> Str { f"{package.name}-{package.version}.apk" }
+
 ## Return the signing key's basename.
 export pure key_name(manifest: Manifest) -> Str { manifest.key.split("/")[-1] }
+
 ## Index served architectures by `name=version`.
 export pure served(manifest: Manifest) -> Map[Str, List[Str]] {
   var result: Map[Str, List[Str]] = {}
@@ -34,25 +57,38 @@ export pure served(manifest: Manifest) -> Map[Str, List[Str]] {
     let old = result.get(pin) ?? []
     if package.arch not in old { result = result.set(pin, [@old, package.arch]) }
   }
+
   result
 }
+
 ## Return missing architectures in the fleet's configured order.
 export pure missing_arches(manifest: Manifest, pin: Pin) -> List[Str] {
   let available = served(manifest).get(pin_text(pin)) ?? []
   [arch for arch in ARCHES if arch not in available]
 }
+
 ## Return the public key URL for a repository.
 export pure key_url(repository: AlpineRepository) -> Str { f"{repository.base}keys/{key_name(repository.manifest)}" }
+
 ## Return the public key destination in consumer images.
 export pure key_destination(repository: AlpineRepository) -> Str { f"{KEYS_DIRECTORY}/{key_name(repository.manifest)}" }
+
 ## Return the two published repository URLs.
-export pure repository_urls(repository: AlpineRepository) -> List[Str] { [f"{repository.base}{repository.manifest.branch}/{name}" for name in REPOSITORIES] }
+export pure repository_urls(repository: AlpineRepository) -> List[Str] {
+  [f"{repository.base}{repository.manifest.branch}/{name}" for name in REPOSITORIES]
+}
+
 ## Return the URL where a package is served by the mirror.
-export pure package_url(repository: AlpineRepository, package: Package) -> Str { f"{repository.base}{repository.manifest.branch}/{package.repository}/{package.arch}/{file_name(package)}" }
+export pure package_url(repository: AlpineRepository, package: Package) -> Str {
+  f"{repository.base}{repository.manifest.branch}/{package.repository}/{package.arch}/{file_name(package)}"
+}
 
 pure parse_package(entry: Object, label: Str) -> Result[Package, Error] {
   let fields = ["arch", "name", "repository", "sha256", "url", "version"]
-  fail f"{label} must contain only string repository, arch, name, version, url, sha256" unless keys(entry) == fields and [name for name in fields if !(field(entry, name) is Str)].is_empty()
+  fail f"{label} must contain only string repository, arch, name, version, url, sha256" unless keys(entry) == fields and [name for name in fields if ! (field(
+    entry,
+    name,
+  ) is Str)].is_empty()
   let arch = field(entry, "arch").require(Str)?
   let name = field(entry, "name").require(Str)?
   let version = field(entry, "version").require(Str)?
@@ -61,11 +97,14 @@ pure parse_package(entry: Object, label: Str) -> Result[Package, Error] {
   let sha256 = field(entry, "sha256").require(Str)?
   fail f"{label} repository must be main or community" unless repository in REPOSITORIES
   fail f"{label} arch must be x86_64 or aarch64" unless arch in ARCHES
-  fail f"{label} is not an Alpine package name and version" unless rx"^[A-Za-z0-9][A-Za-z0-9+._-]*$".matches(name) and rx"^[0-9][A-Za-z0-9+._~-]*$".matches(version)
-  fail f"{label} url must be an https URL" unless url.starts_with("https://") and !rx"(?u)[\s\x1c-\x1f]".matches(url)
+  fail f"{label} is not an Alpine package name and version" unless rx"^[A-Za-z0-9][A-Za-z0-9+._-]*$".matches(name) and rx"^[0-9][A-Za-z0-9+._~-]*$".matches(
+    version,
+  )
+  fail f"{label} url must be an https URL" unless url.starts_with("https://") and ! rx"(?u)[\s\x1c-\x1f]".matches(url)
   fail f"{label} sha256 must be 64 lowercase hexadecimal characters" unless rx"^[0-9a-f]{64}$".matches(sha256)
   Ok(Package(arch:, name:, version:, repository:, url:, sha256:))
 }
+
 ## Decode and validate the complete manifest without dropping artifact metadata.
 export pure parse_manifest(source: Str) -> Result[Manifest, Error] {
   let decoded = codec.decode("toml", source) ?? { fail f"alpine.toml is invalid TOML: {.message}" }
@@ -94,14 +133,35 @@ export pure parse_manifest(source: Str) -> Result[Manifest, Error] {
   }
   Ok(Manifest(branch:, key:, packages: packages |> sort-by(package_rank) |> collect()))
 }
+
 ## Render the canonical append-only mirror manifest.
 export pure render_manifest(manifest: Manifest) -> Str {
-  var rows = ["# Generated by `repomod deps apks --write` from every pinned `apk add name=version` in the", "# catalog and the musl toolchain lock, plus each pin's dependency closure. Entries are", "# append-only: the mirror drop guard refuses a generation that stops serving a version.", "# Edit only branch and key by hand.", "", "schema_version = 1", f"branch = \"{manifest.branch}\"", f"key = \"{manifest.key}\""]
-  for package in manifest.packages |> sort-by(package_rank) |> collect() {
-    rows += ["", "[[package]]", f"repository = \"{package.repository}\"", f"arch = \"{package.arch}\"", f"name = \"{package.name}\"", f"version = \"{package.version}\"", f"url = \"{package.url}\"", f"sha256 = \"{package.sha256}\""]
+  var rows = [
+    "# Generated by `repomod deps apks --write` from every pinned `apk add name=version` in the",
+    "# catalog and the musl toolchain lock, plus each pin's dependency closure. Entries are",
+    "# append-only: the mirror drop guard refuses a generation that stops serving a version.",
+    "# Edit only branch and key by hand.",
+    "",
+    "schema_version = 1",
+    f"branch = \"{manifest.branch}\"",
+    f"key = \"{manifest.key}\"",
+  ]
+  for package in (manifest.packages |> sort-by(package_rank) |> collect()) {
+    rows += [
+      "",
+      "[[package]]",
+      f"repository = \"{package.repository}\"",
+      f"arch = \"{package.arch}\"",
+      f"name = \"{package.name}\"",
+      f"version = \"{package.version}\"",
+      f"url = \"{package.url}\"",
+      f"sha256 = \"{package.sha256}\"",
+    ]
   }
+
   rows.join("\n") + "\n"
 }
+
 ## Load a manifest and its public key without following a symlink at either leaf.
 export proc load(base: Str, file: Path) [fs, error] -> Result[AlpineRepository, Error] {
   fail f"alpine.toml is a symlink: {file}" when file.is_symlink() ?? false

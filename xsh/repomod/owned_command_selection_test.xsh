@@ -16,8 +16,20 @@ if [ "$*" = 'auth token' ]; then printf 'fixture-token\n'; exit 0; fi
 [ "$PWD" != "$FIXTURE_ROOT" ]
 cat "$FAKE_LOCK" > .github/workflows/actions.lock
 """
-proc write(root: Path, name: Str, value: Str) { let file = root / name; file.parent().mkdir(); file.write_atomic(value); Ok() }
-proc git(root: Path, arguments: List[Str]) { let result = run.capture --text git -C $root @arguments; fail result.stderr unless result.status.ok; Ok() }
+
+proc write(root: Path, name: Str, value: Str) {
+  let file = root / name
+  file.parent().mkdir()
+  file.write_atomic(value)
+  Ok()
+}
+
+proc git(root: Path, arguments: List[Str]) {
+  let result = run.capture --text git -C $root @arguments
+  fail result.stderr unless result.status.ok
+  Ok()
+}
+
 proc setup(base: Path, source: Str) {
   write(base, "fleet/policy/owned-tools.toml", owned)
   write(base, "fleet/policy/tools-lock.toml", tools)
@@ -27,24 +39,46 @@ proc setup(base: Path, source: Str) {
   git(root, ["init", "-q"])
   git(root, ["add", "."])
   git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"])
-  let bin = base / "bin"; bin.mkdir()
+  let bin = base / "bin"
+  bin.mkdir()
   (bin / "gh").write(fake_gh, mode: 0o755)
-  write(base, "fake.lock", "version: v0.0.3\ndependencies:\n  laputa-systems/buildlib@v0.15.0:\n    commit: sha1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nworkflows:\n  .github/workflows/ci.yml: [laputa-systems/buildlib@v0.15.0]\n")
+  write(
+    base,
+    "fake.lock",
+    "version: v0.0.3\ndependencies:\n  laputa-systems/buildlib@v0.15.0:\n    commit: sha1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nworkflows:\n  .github/workflows/ci.yml: [laputa-systems/buildlib@v0.15.0]\n",
+  )
   (base / "scratch").mkdir()
   Ok()
 }
+
 proc checked(base: Path, tags: List[Str] = []) -> Result[List[finding.Finding], Error] {
   let root = base / "repo"
-  env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml", TMPDIR: f"{base}/scratch", PATH: f"{base}/bin:/usr/bin:/bin", FAKE_LOCK: f"{base}/fake.lock", FIXTURE_ROOT: f"{root}"}) { rule.check(root, "owner/repo", tags)? }
+  env ({
+    REPOMOD_CATALOG: f"{base}/fleet/catalog.toml",
+    TMPDIR: f"{base}/scratch",
+    PATH: f"{base}/bin:/usr/bin:/bin",
+    FAKE_LOCK: f"{base}/fake.lock",
+    FIXTURE_ROOT: f"{root}",
+  }) { rule.check(root, "owner/repo", tags)? }
 }
+
 use finding
+
 proc planned(base: Path) -> Result[Map[Str, Str], Error] {
   let root = base / "repo"
-  env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml", TMPDIR: f"{base}/scratch", PATH: f"{base}/bin:/usr/bin:/bin", FAKE_LOCK: f"{base}/fake.lock", FIXTURE_ROOT: f"{root}"}) { rule.plan(root, "owner/repo", [])? }
+  env ({
+    REPOMOD_CATALOG: f"{base}/fleet/catalog.toml",
+    TMPDIR: f"{base}/scratch",
+    PATH: f"{base}/bin:/usr/bin:/bin",
+    FAKE_LOCK: f"{base}/fake.lock",
+    FIXTURE_ROOT: f"{root}",
+  }) { rule.plan(root, "owner/repo", [])? }
 }
 
 test inserts_setup_and_lock_without_live_edits [fs, process, env, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let base = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let base = temp.host_path()?
   let source = header + checkout + "      # The tests\n      - run: git status\n      - run: python3 -V\n"
   setup(base, source)
   let before = checked(base)?
@@ -68,13 +102,30 @@ test inserts_setup_and_lock_without_live_edits [fs, process, env, error] {
 
 test rejects_unprovable_or_unpinned_workflows [fs, process, env, error] {
   for entry in [
-    [header + "      - run: git status\n", "no unconditional actions/checkout"],
-    [header.replace("on: pull_request", with: "on: workflow_dispatch") + checkout + "      - run: git status\n", "does not run on pull_request"],
-    [header.replace("runs-on: ubuntu-26.04", with: "runs-on: ubuntu-latest") + checkout + "      - run: git status\n", "runs-on is not one literal runner"],
-    [header.replace("  verify:\n", with: "  verify:\n    if: false\n") + checkout + "      - run: git status\n", "job is conditional"],
-    [header + checkout + "      - run: gh pr list\n", "buildlib has no gh tool"],
+    [
+      header + "      - run: git status\n",
+      "no unconditional actions/checkout",
+    ],
+    [
+      header.replace("on: pull_request", with: "on: workflow_dispatch") + checkout + "      - run: git status\n",
+      "does not run on pull_request",
+    ],
+    [
+      header.replace("runs-on: ubuntu-26.04", with: "runs-on: ubuntu-latest") + checkout + "      - run: git status\n",
+      "runs-on is not one literal runner",
+    ],
+    [
+      header.replace("  verify:\n", with: "  verify:\n    if: false\n") + checkout + "      - run: git status\n",
+      "job is conditional",
+    ],
+    [
+      header + checkout + "      - run: gh pr list\n",
+      "buildlib has no gh tool",
+    ],
   ] {
-    let temp = fs.tempdir()?; defer { temp.close() }; let base = temp.host_path()?
+    let temp = fs.tempdir()?
+    defer { temp.close() }
+    let base = temp.host_path()?
     setup(base, entry[0])
     let rows = checked(base)?
     assert rows.len() == 1 and ! rows[0].fixable and entry[1] in rows[0].message, entry[1]
@@ -83,7 +134,9 @@ test rejects_unprovable_or_unpinned_workflows [fs, process, env, error] {
 }
 
 test selected_pinned_setup_and_command_scanning [fs, process, env, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let base = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let base = temp.host_path()?
   let source = header + "      - uses: laputa-systems/buildlib/setup@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n        with:\n          tools: git cpython\n          lock: .github/tools.lock.json\n      - run: |\n          env FOO=bar git status\n          python3 -V\n          echo 'git status'\n          ./git --help\n          bash -c true\n"
   setup(base, source)
   let approved = tools_lock.read_policy(base / "fleet/policy/tools-lock.toml")?
@@ -93,7 +146,9 @@ test selected_pinned_setup_and_command_scanning [fs, process, env, error] {
 }
 
 test malformed_workflow_refuses_other_changes [fs, process, env, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let base = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let base = temp.host_path()?
   setup(base, header + checkout + "      - run: git status\n")
   write(base / "repo", ".github/workflows/broken.yml", "jobs: [\n")
   let rows = checked(base)?
@@ -103,7 +158,9 @@ test malformed_workflow_refuses_other_changes [fs, process, env, error] {
 }
 
 test extends_existing_setup_and_normalizes_action_pin [fs, process, env, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let base = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let base = temp.host_path()?
   let old = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   let source = header + checkout + f"      - uses: laputa-systems/buildlib/setup@{old} # v0.1.0\n        with:\n          tools: cpython\n          lock: .github/tools.lock.json\n      - run: git status\n"
   setup(base, source)
@@ -117,22 +174,51 @@ test extends_existing_setup_and_normalizes_action_pin [fs, process, env, error] 
 
 test refuses_conflicting_locks_aliases_and_path_filters [fs, process, env, error] {
   for entry in [
-    ["on:\n  pull_request:\n    paths: ['src/**']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n", "path filters skip"],
-    ["on:\n  pull_request:\n    paths-ignore: ['.github/**/[x-b!a&]*']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n", "path filters skip"],
-    ["on:\n  pull_request:\n    paths-ignore: ['.github/**']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n", "path filters skip"],
-    ["on:\n  pull_request:\n    paths: ['.github/[^x]**']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n", "path filters skip"],
-    ["on:\n  pull_request:\n    paths: ['/.github/**']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n", "path filters skip"],
-    ["on:\n  pull_request:\n    paths: ['!src/**']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n", "path filters cannot be evaluated"],
-    [header + checkout + "      - run: git status\n        env: &shared {X: 1}\n", "cannot be rewritten safely"],
-    [header + checkout + "      - uses: laputa-systems/buildlib/setup@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n        if: false\n        with:\n          tools: git\n          lock: .github/tools.lock.json\n      - run: git status\n", "conditional, invalid"],
+    [
+      "on:\n  pull_request:\n    paths: ['src/**']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n",
+      "path filters skip",
+    ],
+    [
+      "on:\n  pull_request:\n    paths-ignore: ['.github/**/[x-b!a&]*']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n",
+      "path filters skip",
+    ],
+    [
+      "on:\n  pull_request:\n    paths-ignore: ['.github/**']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n",
+      "path filters skip",
+    ],
+    [
+      "on:\n  pull_request:\n    paths: ['.github/[^x]**']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n",
+      "path filters skip",
+    ],
+    [
+      "on:\n  pull_request:\n    paths: ['/.github/**']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n",
+      "path filters skip",
+    ],
+    [
+      "on:\n  pull_request:\n    paths: ['!src/**']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n",
+      "path filters cannot be evaluated",
+    ],
+    [
+      header + checkout + "      - run: git status\n        env: &shared {X: 1}\n",
+      "cannot be rewritten safely",
+    ],
+    [
+      header + checkout + "      - uses: laputa-systems/buildlib/setup@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n        if: false\n        with:\n          tools: git\n          lock: .github/tools.lock.json\n      - run: git status\n",
+      "conditional, invalid",
+    ],
   ] {
-    let temp = fs.tempdir()?; defer { temp.close() }; let base = temp.host_path()?
+    let temp = fs.tempdir()?
+    defer { temp.close() }
+    let base = temp.host_path()?
     setup(base, entry[0])
     let rows = checked(base)?
     assert rows.len() == 1 and ! rows[0].fixable and entry[1] in rows[0].message, entry[1]
     assert planned(base)?.is_empty()
   }
-  let temp = fs.tempdir()?; defer { temp.close() }; let base = temp.host_path()?
+
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let base = temp.host_path()?
   setup(base, header + checkout + "      - run: git status\n")
   let approved = tools_lock.read_policy(base / "fleet/policy/tools-lock.toml")?
   var pin = approved.get("git")?.require(intent.Object)?
@@ -145,8 +231,13 @@ test refuses_conflicting_locks_aliases_and_path_filters [fs, process, env, error
 }
 
 test permits_workflow_path_globs_and_preserves_crlf [fs, process, env, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let base = temp.host_path()?
-  let source = ("on:\n  pull_request:\n    paths: ['.github/**']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n").replace("\n", with: "\r\n")
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let base = temp.host_path()?
+  let source = ("on:\n  pull_request:\n    paths: ['.github/**']\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n" + checkout + "      - run: git status\n").replace(
+    "\n",
+    with: "\r\n",
+  )
   setup(base, source)
   let rows = checked(base)?
   assert rows.len() == 1 and rows[0].fixable
@@ -157,11 +248,22 @@ test permits_workflow_path_globs_and_preserves_crlf [fs, process, env, error] {
 
 test rejects_missing_runner_asset_and_late_setup [fs, process, env, error] {
   for entry in [
-    [header.replace("ubuntu-26.04", with: "ubuntu-26.04-arm") + checkout + "      - run: git status\n", "no aarch64-unknown-linux-musl asset"],
-    [header + checkout + "      - run: git status\n      - uses: laputa-systems/buildlib/setup@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n        with:\n          tools: git\n          lock: .github/tools.lock.json\n", "setup step runs after the command"],
-    [header + checkout + "      - uses: laputa-systems/buildlib/setup@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n        with:\n          tools: git\n          lock: tools.lock.json\n      - run: git status\n", "reads tools.lock.json, not .github/tools.lock.json"],
+    [
+      header.replace("ubuntu-26.04", with: "ubuntu-26.04-arm") + checkout + "      - run: git status\n",
+      "no aarch64-unknown-linux-musl asset",
+    ],
+    [
+      header + checkout + "      - run: git status\n      - uses: laputa-systems/buildlib/setup@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n        with:\n          tools: git\n          lock: .github/tools.lock.json\n",
+      "setup step runs after the command",
+    ],
+    [
+      header + checkout + "      - uses: laputa-systems/buildlib/setup@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n        with:\n          tools: git\n          lock: tools.lock.json\n      - run: git status\n",
+      "reads tools.lock.json, not .github/tools.lock.json",
+    ],
   ] {
-    let temp = fs.tempdir()?; defer { temp.close() }; let base = temp.host_path()?
+    let temp = fs.tempdir()?
+    defer { temp.close() }
+    let base = temp.host_path()?
     setup(base, entry[0])
     let rows = checked(base)?
     assert rows.len() == 1 and ! rows[0].fixable and entry[1] in rows[0].message, entry[1]
@@ -170,21 +272,27 @@ test rejects_missing_runner_asset_and_late_setup [fs, process, env, error] {
 }
 
 test unrelated_workflow_and_heredoc_do_not_trigger [fs, process, env, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let base = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let base = temp.host_path()?
   setup(base, header + "      - run: |\n          cat <<END\n          git status\n          END\n")
   assert checked(base)?.is_empty()
   assert planned(base)?.is_empty()
 }
 
 test buildlib_local_setup_counts_but_cannot_be_autofixed [fs, process, env, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let base = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let base = temp.host_path()?
   let setup_step = "      - uses: ./setup\n        with:\n          tools: git\n          lock: .github/tools.lock.json\n"
   setup(base, header + setup_step + "      - run: git status\n")
   let approved = tools_lock.read_policy(base / "fleet/policy/tools-lock.toml")?
   let document: intent.Object = {schema: 1, tools: approved}
   write(base / "repo", ".github/tools.lock.json", jsonout.sorted_value(document, 0)? + "\n")
   let root = base / "repo"
-  let initial = env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) { rule.check(root, "laputa-systems/buildlib", [])? }?
+  let initial = env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
+    rule.check(root, "laputa-systems/buildlib", [])?
+  }?
   assert initial.is_empty()
   write(root, ".github/workflows/ci.yml", header + "      - run: git status\n")
   let rows = env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) { rule.check(root, "laputa-systems/buildlib", [])? }?

@@ -2,16 +2,36 @@
 use handoff_cargo as handoff
 use handoff_model as model
 
-pure producer() -> model.Producer { model.Producer(repository: "acme/project", packages: {demo: "demo", support: "support"}, publishes_to_crates_io: true, tools: {}) }
-pure release() -> model.Handoff {
-  model.Handoff(producer: producer(), revision: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", assets: null, crate_versions: [model.CrateVersion(model.CrateSource(name: "demo", index: null), "0.5.1"), model.CrateVersion(model.CrateSource(name: "support", index: "sparse+https://example.invalid/index/"), "0.5.1")], package_versions: {}, archive_sha256: null)
+pure producer() -> model.Producer {
+  model.Producer(
+    repository: "acme/project",
+    packages: {demo: "demo", support: "support"},
+    publishes_to_crates_io: true,
+    tools: {},
+  )
 }
+
+pure release() -> model.Handoff {
+  model.Handoff(
+    producer: producer(),
+    revision: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    assets: null,
+    crate_versions: [
+      model.CrateVersion(model.CrateSource(name: "demo", index: null), "0.5.1"),
+      model.CrateVersion(model.CrateSource(name: "support", index: "sparse+https://example.invalid/index/"), "0.5.1"),
+    ],
+    package_versions: {},
+    archive_sha256: null,
+  )
+}
+
 proc write(root: Path, name: Str, content: Str) {
   let file = root / name
   file.parent().mkdir()
   file.write(content)
   Ok()
 }
+
 test pins_findings_and_manifest_plan [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()? / "consumer"
@@ -35,6 +55,7 @@ test pins_findings_and_manifest_plan [fs, process, env, error] {
   assert "path='../demo',version='0.4'" in after
   assert (root / "Cargo.toml").read_text()? == before
 }
+
 test missing_registry_and_unmovable_requirement [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()? / "consumer"
@@ -77,7 +98,8 @@ test lock_sources_and_refusals [fs, process, env, error] {
   let base = temp.host_path()?
   let root = base / "consumer"
   let bin = base / "bin"
-  root.mkdir(); bin.mkdir()
+  root.mkdir()
+  bin.mkdir()
   write(root, "Cargo.toml", "[dependencies]\ndemo='0.4'\n")
   let lock = "[[package]]\nname='demo'\nversion='0.4.0'\nsource='registry+https://github.com/rust-lang/crates.io-index'\n[[package]]\nname='tool'\nversion='1'\nsource='git+https://github.com/acme/project?%72ev=old#aaaa'\n[[package]]\nname='ignored'\nversion='1'\nsource='git+https://github.com/acme/project?rev=#aaaa'\n"
   write(root, "Cargo.lock", lock)
@@ -98,9 +120,21 @@ test fork_and_missing_release [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "Cargo.toml", "[dependencies]\ndemo='0.4'\n")
-  let fork = model.Producer(repository: "acme/project", packages: {demo: "demo"}, publishes_to_crates_io: false, tools: {})
+  let fork = model.Producer(
+    repository: "acme/project",
+    packages: {demo: "demo"},
+    publishes_to_crates_io: false,
+    tools: {},
+  )
   assert (handoff.pins(root, fork)?).crates.is_empty()
-  let missing = model.Handoff(producer: producer(), revision: "abc", assets: null, crate_versions: [], package_versions: {}, archive_sha256: null)
+  let missing = model.Handoff(
+    producer: producer(),
+    revision: "abc",
+    assets: null,
+    crate_versions: [],
+    package_versions: {},
+    archive_sha256: null,
+  )
   assert handoff.findings(root, "acme/consumer", missing) is Err(_)
 }
 
@@ -125,10 +159,19 @@ test repeated_conflict_stops [fs, process, env, error] {
   let base = temp.host_path()?
   let root = base / "consumer"
   let bin = base / "bin"
-  root.mkdir(); bin.mkdir()
+  root.mkdir()
+  bin.mkdir()
   write(root, "Cargo.toml", "[dependencies]\ndemo='0.4'\n")
-  write(root, "Cargo.lock", "[[package]]\nname='demo'\nversion='0.4.0'\nsource='registry+https://github.com/rust-lang/crates.io-index'\n")
-  write(bin, "cargo", "#!/bin/sh\nif [ \"$3\" = blocker ]; then exit 0; fi\necho 'failed to select a version for `blocker`' >&2\nexit 101\n")
+  write(
+    root,
+    "Cargo.lock",
+    "[[package]]\nname='demo'\nversion='0.4.0'\nsource='registry+https://github.com/rust-lang/crates.io-index'\n",
+  )
+  write(
+    bin,
+    "cargo",
+    "#!/bin/sh\nif [ \"$3\" = blocker ]; then exit 0; fi\necho 'failed to select a version for `blocker`' >&2\nexit 101\n",
+  )
   (bin / "cargo").chmod(0o755)
   env ({PATH: f"{bin}"}) {
     let result = handoff.plan(root, release())

@@ -4,7 +4,15 @@ use action_lock
 use action_plan
 use actions_pins
 
-type Context = {workflows: List[Str], pins: Map[Str, actions_pins.Pin], migrate: Bool, output: Str, write_workflow: Bool, fail_after: Bool}
+type Context = {
+  workflows: List[Str],
+  pins: Map[Str, actions_pins.Pin],
+  migrate: Bool,
+  output: Str,
+  write_workflow: Bool,
+  fail_after: Bool,
+}
+
 const workflow = ".github/workflows/ci.yml"
 const lock_path = ".github/workflows/actions.lock"
 const fake_gh = r"""#!/bin/sh
@@ -36,11 +44,13 @@ proc write(root: Path, relative: Str, content: Str) {
   file.write_atomic(content)
   Ok()
 }
+
 proc git(root: Path, arguments: List[Str]) {
   let result = run.capture --text git -C $root @arguments
   fail result.stderr unless result.status.ok
   Ok()
 }
+
 proc prepare(scratch: Path, context: Any) [fs, process, env, error] {
   let input = context.require(Context)?
   if input.write_workflow { (scratch / workflow).write_atomic(input.output) }
@@ -48,11 +58,17 @@ proc prepare(scratch: Path, context: Any) [fs, process, env, error] {
   fail "fixture preparation failed" when input.fail_after
   Ok()
 }
+
 proc output_lock(root: Path, commit: Str, include_other: Bool = false, key: Str = "actions/checkout@v4.4.0") {
   let other = if include_other { "  .github/workflows/other.yml: [" + key + "]\n" } else { "" }
-  write(root, "fake.lock", "version: v0.0.3\ndependencies:\n  " + key + ":\n    commit: sha1-" + commit + "\nworkflows:\n  .github/workflows/ci.yml: [" + key + "]\n" + other)
+  write(
+    root,
+    "fake.lock",
+    "version: v0.0.3\ndependencies:\n  " + key + ":\n    commit: sha1-" + commit + "\nworkflows:\n  .github/workflows/ci.yml: [" + key + "]\n" + other,
+  )
   Ok()
 }
+
 proc setup(root: Path) {
   write(root, "repo/.github/workflows/ci.yml", "name: before\n")
   let repo = root / "repo"
@@ -67,15 +83,41 @@ proc setup(root: Path) {
   output_lock(root, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
   Ok()
 }
+
 pure pins() -> Map[Str, actions_pins.Pin] {
-  {"actions/checkout": actions_pins.Pin(channel: "v4", version: "v4.4.0", sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")}
+  {
+    "actions/checkout": actions_pins.Pin(
+      channel: "v4",
+      version: "v4.4.0",
+      sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    ),
+  }
 }
+
 proc run_fixture(root: Path, mode: Str, input: Context) [fs, process, env, error] -> Result[Map[Str, Str], Error] {
   let repo = root / "repo"
-  let overlay = {PATH: f"{root / "bin"}:/usr/bin:/bin", TMPDIR: f"{root / "scratch"}", FAKE_LOCK: f"{root / "fake.lock"}", FAKE_LOG: f"{root / "fake.log"}", FIXTURE_ROOT: f"{repo}", FAKE_MODE: mode, GH_TOKEN: "must-not-leak"}
+  let overlay = {
+    PATH: f"{root / "bin"}:/usr/bin:/bin",
+    TMPDIR: f"{root / "scratch"}",
+    FAKE_LOCK: f"{root / "fake.lock"}",
+    FAKE_LOG: f"{root / "fake.log"}",
+    FIXTURE_ROOT: f"{repo}",
+    FAKE_MODE: mode,
+    GH_TOKEN: "must-not-leak",
+  }
   env (overlay) { action_plan.scratch_plan(repo, set.from([workflow, lock_path]), prepare, input)? }
 }
-pure default_context() -> Context { Context(workflows: [workflow], pins: pins(), migrate: false, output: "name: changed\n", write_workflow: true, fail_after: false) }
+
+pure default_context() -> Context {
+  Context(
+    workflows: [workflow],
+    pins: pins(),
+    migrate: false,
+    output: "name: changed\n",
+    write_workflow: true,
+    fail_after: false,
+  )
+}
 
 test scratch_plan_returns_only_validated_changes_and_cleans_up [fs, process, env, error] {
   let temp = fs.tempdir()?
@@ -104,10 +146,23 @@ test refuses_unapproved_pins_undeclared_files_and_private_failures [fs, process,
     let result = run_fixture(root, fake_mode, input)
     assert result is Err(_), mode
     if let Err(problem) = result {
-      let expected = if mode == "direct" { "expected approved SHA" } else if mode == "undeclared" { "undeclared file" } else if mode == "fail" { "exit status 17" } else if mode == "authfail" { "gh auth token failed" } else if mode == "missing" { "did not produce" } else { "fixture preparation failed" }
+      let expected = if mode == "direct" {
+        "expected approved SHA"
+      } else if mode == "undeclared" {
+        "undeclared file"
+      } else if mode == "fail" {
+        "exit status 17"
+      } else if mode == "authfail" {
+        "gh auth token failed"
+      } else if mode == "missing" {
+        "did not produce"
+      } else {
+        "fixture preparation failed"
+      }
       assert expected in problem.message, problem.message
       assert ! ("SECRET_TOKEN" in problem.message) and ! ("fixture-token" in problem.message)
     }
+
     assert (root / "scratch").glob("*")?.is_empty(), mode
     assert (root / "repo" / workflow).read_text()? == "name: before\n"
     let listed = run.capture --text git -C ${root / "repo"} worktree list --porcelain
@@ -164,6 +219,7 @@ test tool_deletions_renames_and_symlinks_are_refused [fs, process, env, error] {
       let expected = if mode == "symlink" { "non-regular file" } else { "removed or renamed" }
       assert expected in problem.message, problem.message
     }
+
     assert (root / "scratch").glob("*")?.is_empty(), mode
   }
 }
@@ -190,6 +246,7 @@ exec /usr/bin/git "$@"
     assert "fixture preparation failed" in problem.message
     assert "scratch cleanup failed: deliberate cleanup failure" in problem.message
   }
+
   let left = (root / "scratch").glob("*")?
   assert left.len() == 1 and (left[0] / ".git").is_file()?
   let repo = root / "repo"
@@ -228,7 +285,12 @@ cli main(root: Path, marker: Str) [fs, process, env, error] {
   let _ = action_plan.scratch_plan(root, set.from([]), interrupted, marker)?
 }
 """
-  let result = test.run_xsh(ctx, nested, script_args: [f"{repo}", f"{marker}"], env: {TMPDIR: f"{scratch}", XSH_MODULE_PATH: modules})?
+  let result = test.run_xsh(
+    ctx,
+    nested,
+    script_args: [f"{repo}", f"{marker}"],
+    env: {TMPDIR: f"{scratch}", XSH_MODULE_PATH: modules},
+  )?
   assert ! result.success
   assert marker.exists()?, result.stderr
   assert scratch.glob("*")?.is_empty(), result.stderr
@@ -273,5 +335,7 @@ test missing_gh_is_a_clear_failure [fs, process, env, error] {
   empty.mkdir()
   let result = env ({PATH: f"{empty}"}) { action_plan.generate(root, [], pins(), false) }?
   assert result is Err(_)
-  if let Err(problem) = result { assert problem.message == "gh with actions-lock support is required to fix GitHub Actions workflows" }
+  if let Err(problem) = result {
+    assert problem.message == "gh with actions-lock support is required to fix GitHub Actions workflows"
+  }
 }

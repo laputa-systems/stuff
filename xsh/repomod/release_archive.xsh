@@ -29,8 +29,16 @@ pure glob_regex(pattern: Str, path_mode: Bool) -> Str {
     let ch = chars[i]
     if ch == "*" {
       if path_mode and i + 1 < chars.len() and chars[i + 1] == "*" {
-        if i + 2 < chars.len() and chars[i + 2] == "/" { output += "(?:.*/)?"; i += 2 } else { output += ".*"; i += 1 }
-      } else { output += if path_mode { "[^/]*" } else { ".*" } }
+        if i + 2 < chars.len() and chars[i + 2] == "/" {
+          output += "(?:.*/)?"
+          i += 2
+        } else {
+          output += ".*"
+          i += 1
+        }
+      } else {
+        output += if path_mode { "[^/]*" } else { ".*" }
+      }
     } else if ch == "?" {
       output += if path_mode { "[^/]" } else { "." }
     } else if ch == "[" {
@@ -41,13 +49,17 @@ pure glob_regex(pattern: Str, path_mode: Bool) -> Str {
         if group.starts_with("!") { group = "^" + group[1..] }
         output += "[" + group + "]"
         i = j
-      } else { output += "\\[" }
+      } else {
+        output += "\\["
+      }
     } else {
       if ch in [".", "+", "(", ")", "{", "}", "|", "^", "$", "\\"] { output += "\\" }
       output += ch
     }
+
     i += 1
   }
+
   output + "$"
 }
 
@@ -65,6 +77,7 @@ proc read(root: Path, relative: Str) -> Str? {
     current = current / part
     return null when current.is_symlink() ?? false
   }
+
   if let Ok(text) = current.read_text() { text } else { null }
 }
 
@@ -75,11 +88,23 @@ pure exemption(archive: intent.Object, repository: Str, name: Str) -> Result[Boo
     let pattern = intent.field(row, "pattern").require(Str)?
     if glob(repo, repository, false) and glob(pattern, name.split("/")[-1], false) { return Ok(true) }
   }
+
   Ok(false)
 }
 
 pure diagnostic(repository: Str, path: Str, message: Str, line: Int, severity = "error") -> finding.Finding {
-  finding.Finding(repository:, rule: id, file: path, message:, severity:, fixable: false, kind: "violation", line:, column: null, code: null)
+  finding.Finding(
+    repository:,
+    rule: id,
+    file: path,
+    message:,
+    severity:,
+    fixable: false,
+    kind: "violation",
+    line:,
+    column: null,
+    code: null,
+  )
 }
 
 pure check_source(repository: Str, source: Source, archive: intent.Object) -> Result[List[finding.Finding]] {
@@ -92,7 +117,11 @@ pure check_source(repository: Str, source: Source, archive: intent.Object) -> Re
     let line = if continuation != "" { continuation + " " + raw.trim() } else { raw }
     if continuation == "" { start = index + 1 }
     let right = rx"(?u)\s+$".replace(line, with: "")
-    if right.ends_with("\\") { continuation = right[..right.count_chars() - 1]; continue }
+    if right.ends_with("\\") {
+      continuation = right[..right.count_chars() - 1]
+      continue
+    }
+
     continuation = ""
     let stripped = line.trim()
     continue when stripped == "" or stripped.starts_with("#")
@@ -100,18 +129,26 @@ pure check_source(repository: Str, source: Source, archive: intent.Object) -> Re
       upload = rx"(?u)(?:upload-artifact|action-gh-release)".matches(line)
       command = false
     }
+
     if rx"(?u)(?:upload-artifact|action-gh-release)@".matches(line) { upload = true }
     if gh_release.matches(line) { command = true }
     let match_asset = asset.captures(line)
     let asset_name = if match_asset.is_empty() { "" } else { match_asset[1] }
-    let makes_tar = py_tar.matches(line) or (tar.matches(line) and ! install.matches(line) and (asset_name != "" or tar_output.matches(line)))
+    let makes_tar = py_tar.matches(line) or (tar.matches(line) and ! install.matches(line) and (asset_name != "" or tar_output.matches(
+      line,
+    )))
     if zip.matches(line) or (makes_tar and ! standard.matches(line)) or (asset_name != "" and (upload or command)) {
       if asset_name == "" or ! exemption(archive, repository, asset_name) {
-        result = [@result, diagnostic(repository, source.path.split(":")[0], f"release archive must be tar.xz: {stripped}", start)]
+        result = [
+          @result,
+          diagnostic(repository, source.path.split(":")[0], f"release archive must be tar.xz: {stripped}", start),
+        ]
       }
     }
+
     if command { command = false }
   }
+
   Ok(result)
 }
 
@@ -128,10 +165,15 @@ proc collect(root: Path, initial: List[Source], available: List[Source]) -> Resu
       let name = called.captures(hit.text)[1]
       if ! record(sources, name) {
         for candidate in available {
-          if candidate.path == name { sources = [@sources, candidate]; pending = [@pending, candidate]; break }
+          if candidate.path == name {
+            sources = [@sources, candidate]
+            pending = [@pending, candidate]
+            break
+          }
         }
       }
     }
+
     for hit in scripts.find(current.text) {
       let name = scripts.captures(hit.text)[1]
       continue when ".." in name.split("/") or record(sources, name)
@@ -141,6 +183,7 @@ proc collect(root: Path, initial: List[Source], available: List[Source]) -> Resu
         pending = [@pending, next]
       }
     }
+
     if let content = read(root, "Makefile") {
       let lines = content.split("\n")
       for hit in make.find(current.text) {
@@ -161,6 +204,7 @@ proc collect(root: Path, initial: List[Source], available: List[Source]) -> Resu
       }
     }
   }
+
   Ok(sources)
 }
 
@@ -174,12 +218,16 @@ proc dist_findings(root: Path, repository: Str) -> List[finding.Finding] {
       let workspace = intent.object_at(doc, "workspace") ?? {}
       let metadata = intent.object_at(workspace, "metadata") ?? {}
       intent.object_at(metadata, "dist") ?? {}
-    } else { intent.object_at(doc, "dist") ?? {} }
+    } else {
+      intent.object_at(doc, "dist") ?? {}
+    }
     let exists = if path == "Cargo.toml" {
       let workspace = intent.object_at(doc, "workspace") ?? {}
       let metadata = intent.object_at(workspace, "metadata") ?? {}
       "dist" in metadata
-    } else { "dist" in doc }
+    } else {
+      "dist" in doc
+    }
     continue unless exists
     let value = intent.field(dist, "unix-archive")
     if let Ok(format) = value.require(Str) {
@@ -190,16 +238,33 @@ proc dist_findings(root: Path, repository: Str) -> List[finding.Finding] {
           if text_line.trim() in ["[dist]", "[workspace.metadata.dist]"] and section == 1 { section = index + 1 }
           if "unix-archive" in text_line and line == 0 { line = index + 1 }
         }
-        results = [@results, diagnostic(repository, path, f"cargo-dist unix-archive is {format}", if line == 0 { section } else { line })]
+
+        results = [
+          @results,
+          diagnostic(repository, path, f"cargo-dist unix-archive is {format}", if line == 0 { section } else { line }),
+        ]
       }
     }
   }
+
   results
 }
 
-pure apply_exemptions(repository: Str, archive: intent.Object, findings: List[finding.Finding]) -> Result[List[finding.Finding]] {
-  let all: List[intent.Object] = if "path_exemptions" in archive { intent.field(archive, "path_exemptions").require()? } else { [] }
-  let selected = [row for row in all if (intent.field(row, "repository").require(Str) ?? "").lower() == repository.lower()]
+pure apply_exemptions(
+  repository: Str,
+  archive: intent.Object,
+  findings: List[finding.Finding],
+) -> Result[List[finding.Finding]] {
+  let all: List[intent.Object] = if "path_exemptions" in archive {
+    intent.field(archive, "path_exemptions").require()?
+  } else {
+    []
+  }
+  let selected = [
+    row
+    for row in all
+    if (intent.field(row, "repository").require(Str) ?? "").lower() == repository.lower()
+  ]
   var counts = [0 for _ in selected]
   var output = []
   for item in findings {
@@ -209,28 +274,68 @@ pure apply_exemptions(repository: Str, archive: intent.Object, findings: List[fi
         let paths = intent.field(row, "paths").require(List[Str])?
         var covered = false
         for pattern in paths {
-          if glob(pattern, item.file, true) { covered = true; break }
+          if glob(pattern, item.file, true) {
+            covered = true
+            break
+          }
         }
-        if covered { matched = index; break }
+
+        if covered {
+          matched = index
+          break
+        }
       }
     }
-    if matched < 0 { output = [@output, item] } else {
+
+    if matched < 0 {
+      output = [@output, item]
+    } else {
       counts = [if index == matched { counts[index] + 1 } else { counts[index] } for index in range(counts.len())]
     }
   }
+
   for index, row in selected {
     let scope = intent.field(row, "paths").require(List[Str])?.join(", ")
     let reason = intent.field(row, "reason").require(Str)?.trim()
     let count = counts[index]
     let noun = if count == 1 { "finding" } else { "findings" }
-    let message = if count > 0 { f"{count} {noun} exempted under {scope}: {reason}" } else { f"stale exemption under {scope}: it exempts no finding; remove it ({reason})" }
-    output = [@output, finding.Finding(repository:, rule: id, file: policy_file, message:, severity: if count > 0 { "info" } else { "warning" }, fixable: false, kind: "violation", line: null, column: null, code: null)]
+    let message = if count > 0 {
+      f"{count} {noun} exempted under {scope}: {reason}"
+    } else {
+      f"stale exemption under {scope}: it exempts no finding; remove it ({reason})"
+    }
+    output = [
+      @output,
+      finding.Finding(
+        repository:,
+        rule: id,
+        file: policy_file,
+        message:,
+        severity: if count > 0 {
+          "info"
+        } else {
+          "warning"
+        },
+        fixable: false,
+        kind: "violation",
+        line: null,
+        column: null,
+        code: null,
+      ),
+    ]
   }
+
   Ok(output)
 }
 
 ## Check a checkout against supplied release policy, including scoped exemptions.
-export proc check_with_policy(root: Path, repository: Str, tags: List[Str], private: Bool, policy: intent.Object) [fs, error] -> Result[List[finding.Finding], Error] {
+export proc check_with_policy(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  private: Bool,
+  policy: intent.Object,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   return Ok([]) when private
   let archive = intent.object_at(policy, "archive")?
   let found = workflows.files(root, repository, id, "fork" in tags)?
@@ -238,15 +343,27 @@ export proc check_with_policy(root: Path, repository: Str, tags: List[Str], priv
   var available = []
   for path in found.paths {
     let source = (root / path).read_text()
-    if let Ok(text) = source { available = [@available, Source(path:, text:)] } else if let Err(problem) = source { findings = [@findings, finding.finding(repository, id, path, f"cannot read workflow: {problem.message}", "operational")] }
+    if let Ok(text) = source {
+      available = [@available, Source(path:, text:)]
+    } else if let Err(problem) = source {
+      findings = [
+        @findings,
+        finding.finding(repository, id, path, f"cannot read workflow: {problem.message}", "operational"),
+      ]
+    }
   }
+
   let releases = [source for source in available if publish.matches(source.text)]
   if ! releases.is_empty() {
-    for source in collect(root, releases, available)? { findings = findings + check_source(repository, source, archive)? }
+    for source in collect(root, releases, available)? {
+      findings = findings + check_source(repository, source, archive)?
+    }
+
     if ! [source for source in releases if "cargo-dist" in source.text or "dist plan" in source.text].is_empty() {
       findings = findings + dist_findings(root, repository)
     }
   }
+
   apply_exemptions(repository, archive, findings)
 }
 
@@ -260,19 +377,32 @@ pure validate_archive(policy: intent.Object) -> Result[Unit] {
       fail "release-policy.toml has an invalid archive contract" when value == ""
     }
   }
-  let paths: List[intent.Object] = if "path_exemptions" in archive { intent.field(archive, "path_exemptions").require()? } else { [] }
+
+  let paths: List[intent.Object] = if "path_exemptions" in archive {
+    intent.field(archive, "path_exemptions").require()?
+  } else {
+    []
+  }
   for item in paths {
     let name = intent.field(item, "repository").require(Str)?
     let pieces = name.split("/")
     let reason = intent.field(item, "reason").require(Str)?
     let patterns = intent.field(item, "paths").require(List[Str])?
-    fail "release-policy.toml has invalid archive path exemptions" when item.keys().len() != 3 or pieces.len() != 2 or pieces[0] == "" or pieces[1] == "" or reason.trim() == "" or patterns.is_empty() or ! [pattern for pattern in patterns if pattern == "" or pattern.starts_with("/")].is_empty()
+    fail "release-policy.toml has invalid archive path exemptions" when item.keys().len() != 3 or pieces.len() != 2 or pieces[0] == "" or pieces[1] == "" or reason.trim() == "" or patterns.is_empty() or ! [pattern for pattern in patterns if pattern == "" or pattern.starts_with(
+      "/",
+    )].is_empty()
   }
+
   Ok()
 }
 
 ## Enforce the fleet release archive policy for one repository.
-export proc check(root: Path, repository: Str, tags: List[Str], private: Bool) [fs, env, error] -> Result[List[finding.Finding], Error] {
+export proc check(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  private: Bool,
+) [fs, env, error] -> Result[List[finding.Finding], Error] {
   return Ok([]) when private
   let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
   let policy = codec.read("toml", catalog.parent() / "policy/release-policy.toml")?.require(intent.Object)?

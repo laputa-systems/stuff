@@ -7,6 +7,7 @@ use action_uses
 use actions_pins
 
 type Context = {workflows: List[Str], changes: Map[Str, Str], pins: Map[Str, actions_pins.Pin]}
+
 const lock_path = ".github/workflows/actions.lock"
 
 proc prepare(scratch: Path, context: Any) [fs, process, env, error] {
@@ -17,6 +18,7 @@ proc prepare(scratch: Path, context: Any) [fs, process, env, error] {
     file.parent().mkdir()
     file.write_atomic(input.changes.get(relative)?)
   }
+
   let updated = action_plan.generate(scratch, input.workflows, input.pins, false)?
   let approved = action_lock.ActionPins(pins: input.pins, lock: updated)
   for relative in input.workflows {
@@ -30,6 +32,7 @@ proc prepare(scratch: Path, context: Any) [fs, process, env, error] {
       }
     }
   }
+
   Ok()
 }
 

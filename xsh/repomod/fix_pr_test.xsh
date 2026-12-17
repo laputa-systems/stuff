@@ -67,7 +67,6 @@ cli main(port_file: Path, log_file: Path) {
 }
 """
 
-
 test review_and_publication_safeguards [fs, net, process, env, time, error] { |ctx|
   let script = ctx.temp_root / "server.xsh"
   let port_file = ctx.temp_root / "port"
@@ -75,11 +74,21 @@ test review_and_publication_safeguards [fs, net, process, env, time, error] { |c
   script.write_atomic(server_source)
   let server = spawn run ${ctx.xsh_bin} $script $port_file $log ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
-  for _ in range(500) { break when port_file.exists(); time.sleep(20ms) }
+  for _ in range(500) {
+    break when port_file.exists()
+    time.sleep(20ms)
+  }
+
   let connection = github.Client(base: f"http://127.0.0.1:{port_file.read_text()?.trim()}", token: "test-token")
   assert fix_pr.fix_branch_review("acme/merged", branch, connection)? == fix_pr.Review(state: "merged", url: null)
-  assert fix_pr.fix_branch_review("acme/open", branch, connection)? == fix_pr.Review(state: "open", url: "https://example.invalid/1")
-  assert fix_pr.fix_branch_review("acme/closed", branch, connection)? == fix_pr.Review(state: "closed", url: "https://example.invalid/3")
+  assert fix_pr.fix_branch_review("acme/open", branch, connection)? == fix_pr.Review(
+    state: "open",
+    url: "https://example.invalid/1",
+  )
+  assert fix_pr.fix_branch_review("acme/closed", branch, connection)? == fix_pr.Review(
+    state: "closed",
+    url: "https://example.invalid/3",
+  )
   assert fix_pr.fix_branch_review("acme/empty", branch, connection)? == fix_pr.Review(state: "unpublished", url: null)
   assert fix_pr.fix_branch_review("acme/empty", "untrusted", connection) is Err(_)
   assert fix_pr.fix_branch_review("acme/empty", branch + "\n", connection) is Err(_)
@@ -93,7 +102,7 @@ test review_and_publication_safeguards [fs, net, process, env, time, error] { |c
   let held = fix_pr.ensure_fix_pull_request("acme/reuse", branch, "main", false, connection)?
   assert held.auto_merge.state == "held" and held.auto_merge.disabled_existing
   let created = fix_pr.ensure_fix_pull_request("acme/created", branch, "main", false, connection)?
-  assert created.url == "https://example.invalid/1" and created.auto_merge.state == "held" and !created.auto_merge.disabled_existing
+  assert created.url == "https://example.invalid/1" and created.auto_merge.state == "held" and ! created.auto_merge.disabled_existing
   assert fix_pr.ensure_fix_pull_request("acme/multiple", branch, "main", true, connection) is Err(_)
   let raced = fix_pr.ensure_fix_pull_request("acme/race", branch, "main", true, connection)?
   assert raced.url == "https://example.invalid/2" and raced.auto_merge.state == "enabled"

@@ -9,7 +9,7 @@ test match_lock_names {
   assert dependency_javascript.matches("web/pnpm-lock.yaml")
   assert dependency_javascript.matches("package-lock.json")
   assert dependency_javascript.matches("bun.lockb")
-  assert !dependency_javascript.matches("package.json")
+  assert ! dependency_javascript.matches("package.json")
 }
 
 test npm_direct_and_transitive {
@@ -63,7 +63,11 @@ test pnpm_multiple_documents_and_peer_context {
 }
 
 test unsupported_and_broken_locks {
-  let inputs = [dependency_model.input_content("yarn.lock", ""), dependency_model.input_content("package-lock.json", "{"), dependency_model.input_content("pnpm-lock.yaml", "lockfileVersion: '6.0'")]
+  let inputs = [
+    dependency_model.input_content("yarn.lock", ""),
+    dependency_model.input_content("package-lock.json", "{"),
+    dependency_model.input_content("pnpm-lock.yaml", "lockfileVersion: '6.0'"),
+  ]
   let result = dependency_javascript.extract(inputs, registry)?
   assert result.issues.len() == 3
   assert result.issues[0].kind == "unsupported_format"
@@ -111,7 +115,10 @@ test npm_missing_and_private_registry {
 test collision_contexts_are_stable_and_do_not_merge_sources {
   let a = "{\"lockfileVersion\":3,\"packages\":{\"\":{},\"node_modules/foo\":{\"version\":\"1.0.0\"}}}"
   let b = "{\"lockfileVersion\":3,\"packages\":{\"\":{},\"node_modules/foo\":{\"version\":\"1.0.0\",\"resolved\":\"file:../foo\"}}}"
-  let inputs = [dependency_model.input_content("one/package-lock.json", a), dependency_model.input_content("two/package-lock.json", b)]
+  let inputs = [
+    dependency_model.input_content("one/package-lock.json", a),
+    dependency_model.input_content("two/package-lock.json", b),
+  ]
   let result = dependency_javascript.extract(inputs, registry)?
   assert result.instances.len() == 2
   assert result.instances[0].id != result.instances[1].id
@@ -123,7 +130,10 @@ test vendored_and_linked_sources {
   let result = dependency_javascript.extract([dependency_model.input_content("package-lock.json", source)], registry)?
   assert result.projects.len() == 2
   assert [item for item in result.instances if item.purl == "pkg:local/a@1.0.0" and item.first_party].len() == 1
-  let vendored = dependency_javascript.extract([dependency_model.input_content("vendor/package-lock.json", source, vendored: true)], registry)?
+  let vendored = dependency_javascript.extract(
+    [dependency_model.input_content("vendor/package-lock.json", source, vendored: true)],
+    registry,
+  )?
   assert [item for item in vendored.instances if item.source_kind != "vendored"].is_empty()
 }
 
@@ -150,7 +160,12 @@ test preserves_source_order_across_documents {
           later: 1.0
     """
   let result = dependency_javascript.extract([dependency_model.input_content("pnpm-lock.yaml", source)], registry)?
-  assert [edge.to_id for edge in result.edges] == ["pkg:npm/z@1.0#", "pkg:npm/a@1.0#", "pkg:npm/later@1.0#", "pkg:npm/dev@1.0#"]
+  assert [edge.to_id for edge in result.edges] == [
+    "pkg:npm/z@1.0#",
+    "pkg:npm/a@1.0#",
+    "pkg:npm/later@1.0#",
+    "pkg:npm/dev@1.0#",
+  ]
   let npm = "{\"lockfileVersion\":3,\"packages\":{\"\":{\"dependencies\":{\"z\":\"1\",\"a\":\"1\"}},\"node_modules/z\":{\"version\":\"1\"},\"node_modules/a\":{\"version\":\"1\"}}}"
   let npm_result = dependency_javascript.extract([dependency_model.input_content("package-lock.json", npm)], registry)?
   assert [edge.to_id for edge in npm_result.edges] == ["pkg:npm/z@1#", "pkg:npm/a@1#"]
@@ -160,8 +175,10 @@ test malformed_input_diagnostics_do_not_leak_url_credentials {
   let source = "broken: [https://example-user:example-secret@example.com/pkg?token=example-query#example-fragment\n  bad: : ]"
   let result = dependency_javascript.extract([dependency_model.input_content("pnpm-lock.yaml", source)], registry)?
   let encoded = codec.encode("json", result)?
-  assert !result.issues.is_empty()
-  for private in ["example-user", "example-secret", "example-query", "example-fragment"] { assert private not in encoded }
+  assert ! result.issues.is_empty()
+  for private in ["example-user", "example-secret", "example-query", "example-fragment"] {
+    assert private not in encoded
+  }
 }
 
 test duplicate_json_keys_are_reported_as_parse_errors {

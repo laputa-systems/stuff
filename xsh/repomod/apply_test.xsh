@@ -75,7 +75,11 @@ test changed_paths_cover_modified_untracked_and_renamed_files [fs, process, erro
 
 test manual_findings_are_reported_without_a_commit [fs, net, process, env, time, error, io] { |ctx|
   let directory = checkout(ctx, "manual")?
-  let outcome = apply.apply(directory, rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: []), "repo-template")?
+  let outcome = apply.apply(
+    directory,
+    rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: []),
+    "repo-template",
+  )?
   assert outcome.commit == null
   assert outcome.message == "policy violations need manual review: repository: add project metadata or an understandable build entry point"
   assert apply.changed_paths(directory)?.is_empty()
@@ -110,7 +114,13 @@ test runner_fix_requires_validation_and_commits_once [fs, net, process, env, tim
   let mode = run.capture --text chmod +x $checker
   assert mode.status.ok
   let path = f"{bin}:{e"PATH"?}"
-  env ({PATH: path, GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+  env ({
+    PATH: path,
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     let refused = apply.apply(root, repo, "gha-ubuntu")?
     assert refused.commit == null
     assert refused.message == ".github/workflows/ci.yml:4: workflow-lint invalid: check failed", refused.message ?? ""
@@ -127,10 +137,30 @@ test runner_fix_requires_validation_and_commits_once [fs, net, process, env, tim
 
 test release_repairs_commit_only_the_declared_file_once [fs, net, process, env, time, error, io] { |ctx|
   for item in [
-    ["python-release", "pypi", "pyproject.toml", "[build-system]\nrequires = ['uv_build']\nbuild-backend = 'uv_build'\n[project]\nname = 'demo'\nversion = '1.0.0'\n"],
-    ["cargo-release", "crates-io", "Cargo.toml", "[package]\nname = 'demo'\nversion = '1.0.0'\nlicense = 'MIT'\n"],
-    ["npm-release", "npm", "package-lock.json", "{\"name\":\"demo\",\"version\":\"0.9.0\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"demo\",\"version\":\"0.9.0\"}}}\n"],
-    ["npm-release", "npm", "package-lock.json", "{\"name\":\"demo\",\"version\":\"0.9.0\",\"lockfileVersion\":1}\n"],
+    [
+      "python-release",
+      "pypi",
+      "pyproject.toml",
+      "[build-system]\nrequires = ['uv_build']\nbuild-backend = 'uv_build'\n[project]\nname = 'demo'\nversion = '1.0.0'\n",
+    ],
+    [
+      "cargo-release",
+      "crates-io",
+      "Cargo.toml",
+      "[package]\nname = 'demo'\nversion = '1.0.0'\nlicense = 'MIT'\n",
+    ],
+    [
+      "npm-release",
+      "npm",
+      "package-lock.json",
+      "{\"name\":\"demo\",\"version\":\"0.9.0\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"demo\",\"version\":\"0.9.0\"}}}\n",
+    ],
+    [
+      "npm-release",
+      "npm",
+      "package-lock.json",
+      "{\"name\":\"demo\",\"version\":\"0.9.0\",\"lockfileVersion\":1}\n",
+    ],
   ] {
     let legacy = item[2] == "package-lock.json" and "packages" not in item[3]
     let root = checkout(ctx, if legacy { "legacy-npm" } else { item[0] })?
@@ -138,18 +168,27 @@ test release_repairs_commit_only_the_declared_file_once [fs, net, process, env, 
     (root / item[2]).write(item[3])
     if item[1] == "crates-io" {
       (root / "tools").mkdir()
-      (root / "tools/bump_minor_release.sh").write("cargo owner\ncargo search\ncargo publish --dry-run\ngit commit\ngit tag\n")
+      (root / "tools/bump_minor_release.sh").write(
+        "cargo owner\ncargo search\ncargo publish --dry-run\ngit commit\ngit tag\n",
+      )
     }
+
     if item[1] == "npm" { (root / "package.json").write("{\"name\":\"demo\",\"version\":\"1.0.0\"}\n") }
     git(root, ["add", "."])
     git(root, ["commit", "-qm", "package"])
-    env ({GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+    env ({
+      GIT_AUTHOR_NAME: "test",
+      GIT_COMMITTER_NAME: "test",
+      GIT_AUTHOR_EMAIL: "test@example.invalid",
+      GIT_COMMITTER_EMAIL: "test@example.invalid",
+    }) {
       if legacy {
         let refused = apply.apply(root, repo, item[0])?
         assert refused.commit == null
         assert refused.message == "package-lock.json predates lockfileVersion 2"
         assert apply.changed_paths(root)?.is_empty()
       }
+
       let selected = if legacy { {...repo, ignored: ["registry-sources"]} } else { repo }
       let result = apply.apply(root, selected, item[0])?
       assert result.commit != null, item[0] + (result.message ?? "")
@@ -176,7 +215,12 @@ test alpine_plan_commits_only_the_dockerfile_and_is_idempotent [fs, net, process
   file.write("FROM alpine:3.24\nRUN apk add make=4.4.1-r4\n")
   git(root, ["add", "Dockerfile"])
   git(root, ["commit", "-qm", "image"])
-  env ({GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+  env ({
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     let result = apply.apply(root, repo, "alpine-apk-repository")?
     assert result.commit != null, result.message ?? ""
     let diff = run.capture --text git -C $root diff --name-only "HEAD^" HEAD
@@ -194,11 +238,18 @@ test apply_settings_detaches_a_shared_run_once { |ctx|
   let directory = root / ".github/workflows"
   directory.mkdir()
   let file = directory / "ci.yml"
-  file.write("name: CI\non: push\ndefaults: {run: &build {shell: bash, working-directory: frontend}} # keep\nenv: *build\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n")
+  file.write(
+    "name: CI\non: push\ndefaults: {run: &build {shell: bash, working-directory: frontend}} # keep\nenv: *build\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n",
+  )
   git(root, ["add", ".github/workflows/ci.yml"])
   git(root, ["commit", "-q", "-m", "add workflow"])
   let repo = rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: [])
-  env ({GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+  env ({
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     let changed = apply.apply(root, repo, "gha-settings")?
     assert changed.commit != null, changed.message ?? ""
     let source = file.read_text()?
@@ -211,7 +262,6 @@ test apply_settings_detaches_a_shared_run_once { |ctx|
   }
 }
 
-
 test handoff_requires_a_resolved_release_and_commits_once { |ctx|
   let root = checkout(ctx, "handoff")?
   let file = root / "tools.lock.json"
@@ -220,12 +270,35 @@ test handoff_requires_a_resolved_release_and_commits_once { |ctx|
   git(root, ["commit", "-q", "-m", "add tool"])
   let repo = rule.Repo(name: "acme/consumer", tags: [], private: false, ignored: [])
   let revision = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-  let tool: Map[Str, Any] = {repository: "acme/project", tag: f"release-{revision}", product: "tool", version: "0.5.1", assets: {}}
-  let producer = model.Producer(repository: "acme/project", packages: {}, publishes_to_crates_io: false, tools: {tool: tool})
-  let target = model.Handoff(producer:, revision:, assets: null, crate_versions: [], package_versions: {}, archive_sha256: null)
+  let tool: Map[Str, Any] = {
+    repository: "acme/project",
+    tag: f"release-{revision}",
+    product: "tool",
+    version: "0.5.1",
+    assets: {},
+  }
+  let producer = model.Producer(
+    repository: "acme/project",
+    packages: {},
+    publishes_to_crates_io: false,
+    tools: {tool: tool},
+  )
+  let target = model.Handoff(
+    producer:,
+    revision:,
+    assets: null,
+    crate_versions: [],
+    package_versions: {},
+    archive_sha256: null,
+  )
   assert handoff.id not in rule.ids()
   assert apply.apply(root, repo, handoff.id) is Err(_)
-  env ({GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+  env ({
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     let changed = apply.apply(root, repo, handoff.id, target)?
     assert changed.commit != null, changed.message ?? ""
     assert f"release-{revision}" in file.read_text()?

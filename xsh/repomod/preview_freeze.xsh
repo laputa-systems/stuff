@@ -8,36 +8,71 @@ use jsonout
 use status
 
 type Object = intent.Object
+
 ## The canonical, ordered public dashboard preview selection.
-export const REPOSITORIES = ["joshuarli/ctrs", "joshuarli/extensions", "joshuarli/gh", "joshuarli/img", "joshuarli/kache", "joshuarli/lz", "joshuarli/mactop", "joshuarli/pytest-parallel", "joshuarli/syncthing", "laputa-systems/doas-rs", "laputa-systems/laputa-ui-dashboard", "laputa-systems/mdevd-rs", "laputa-systems/python-build", "laputa-systems/rage", "laputa-systems/srv", "laputa-systems/ssh-build", "laputa-systems/xsh", "laputa-systems/zzz"]
+export const REPOSITORIES = [
+  "joshuarli/ctrs",
+  "joshuarli/extensions",
+  "joshuarli/gh",
+  "joshuarli/img",
+  "joshuarli/kache",
+  "joshuarli/lz",
+  "joshuarli/mactop",
+  "joshuarli/pytest-parallel",
+  "joshuarli/syncthing",
+  "laputa-systems/doas-rs",
+  "laputa-systems/laputa-ui-dashboard",
+  "laputa-systems/mdevd-rs",
+  "laputa-systems/python-build",
+  "laputa-systems/rage",
+  "laputa-systems/srv",
+  "laputa-systems/ssh-build",
+  "laputa-systems/xsh",
+  "laputa-systems/zzz",
+]
 
 pure json_value(value: Any) -> Result[Str, Error] {
   if let Ok(fields) = value.require(Object) {
-    let parts = [jsonout.string(key) + ":" + json_value(intent.field(fields, key))? for key in intent.sorted(fields.keys())]
+    let parts = [
+      jsonout.string(key) + ":" + json_value(intent.field(fields, key))?
+      for key in intent.sorted(fields.keys())
+    ]
     return Ok("{" + parts.join(",") + "}")
   }
+
   if let Ok(items) = value.require(List[Any]) { return Ok("[" + [json_value(item)? for item in items].join(",") + "]") }
   if let Ok(text) = value.require(Str) { return Ok(jsonout.string(text)) }
   codec.encode("json", value)
 }
+
 proc document(file: Path) -> Result[Object, Error] {
   store.refuse_symlinks(file)
   let value = codec.decode("json", file.read_text()?)?
   value.require()
 }
+
 pure selected_object(value: Any, names: Set[Str]) -> Result[Object, Error] {
   let fields = value.require(Object)?
   Ok({key: field for {key, value: field} in fields if key in names})
 }
 
 ## Validate public visibility and build every output byte before changing the fixture.
-export proc plan(inventory: Path, loc: Path, cache_file: Path, names: List[Str], visibility: Map[Str, Bool], observed: Map[Str, List[status.StatusItem]], rendered_at: Int) [fs, error] -> Result[Map[Str, Str], Error] {
+export proc plan(
+  inventory: Path,
+  loc: Path,
+  cache_file: Path,
+  names: List[Str],
+  visibility: Map[Str, Bool],
+  observed: Map[Str, List[status.StatusItem]],
+  rendered_at: Int,
+) [fs, error] -> Result[Map[Str, Str], Error] {
   let selected = set.from(names)
   fail "duplicate preview repository" when selected.len() != names.len()
   for name in names {
     let _ = store.repository_file(inventory, name)?
     fail f"preview repository is not confirmed public: {name}" unless (visibility.get(name) ?? true) == false
   }
+
   var files: Map[Str, Str] = {}
   for kind in ["inventory", "loc"] {
     let source = if kind == "inventory" { inventory } else { loc }
@@ -50,6 +85,7 @@ export proc plan(inventory: Path, loc: Path, cache_file: Path, names: List[Str],
       files = files.set(kind + "/repos/" + name + ".json", json_value(item)? + "\n")
     }
   }
+
   let index = codec.decode("json", files.get("inventory/index.json")?)?
   let entries = load.parse_index(index)?
   var repositories: Map[Str, model.RepositoryData] = {}
@@ -57,6 +93,7 @@ export proc plan(inventory: Path, loc: Path, cache_file: Path, names: List[Str],
     let raw = codec.decode("json", files.get("inventory/repos/" + name + ".json")?)?
     repositories = repositories.set(name, load.parse_repository(raw)?)
   }
+
   let built = graph.build_graph(load.Inventory(path: inventory, repositories:, entries:), {}, set.empty())?
   let purls = set.from([item.purl for item in built.instances.values()])
   let bases = set.from([item.split("@")[0] for item in purls])
@@ -67,9 +104,17 @@ export proc plan(inventory: Path, loc: Path, cache_file: Path, names: List[Str],
   var mirror = intent.field(cache, "mirror").require(Object) ?? {}
   for {key, value} in mirror {
     let catalog = value.require(Object)?
-    let packages = selected_object(if "packages" in catalog { intent.field(catalog, "packages") } else { {} }, component_names)?
+    let packages = selected_object(
+      if "packages" in catalog {
+        intent.field(catalog, "packages")
+      } else {
+        {}
+      },
+      component_names,
+    )?
     mirror = mirror.set(key, catalog.set("packages", packages))
   }
+
   var trimmed = cache.set("results", results).set("sources", sources)
   if "mirror" in cache { trimmed = trimmed.set("mirror", mirror) }
   files = files.set("enrichment.json", json_value(trimmed)? + "\n")
@@ -86,11 +131,13 @@ export proc write(fixture: Path, files: Map[Str, Str]) [fs, error] -> Result[Uni
     fail "invalid preview output path" when key.starts_with("/") or ".." in key.split("/") or "" in key.split("/")
     store.refuse_symlinks(fixture / key)
   }
+
   if fixture.exists() { fixture.remove() }
   for {key, value} in files {
     let target = fixture / key
     target.parent().mkdir()
     target.write_atomic(value)
   }
+
   Ok(())
 }

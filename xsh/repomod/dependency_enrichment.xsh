@@ -5,27 +5,53 @@ use repomod.loc
 
 ## Versions served by a registry mirror at a point in time.
 export type MirrorCatalog = {url: Str, fetched_at: Float, packages: Map[Str, List[Str]]}
+
 ## Cached dependency observations.
-export type Enrichment = {path: Path, fetched_at: Float?, results: Map[Str, intent.Object], sources: Map[Str, List[Str]], mirror: Map[Str, MirrorCatalog]}
+export type Enrichment = {
+  path: Path,
+  fetched_at: Float?,
+  results: Map[Str, intent.Object],
+  sources: Map[Str, List[Str]],
+  mirror: Map[Str, MirrorCatalog],
+}
+
 ## Counts and errors from enrichment.
-export type EnrichReport = {cache: Enrichment, fetched: Int, checked: Int, stale: Int, not_checked: Int, vulnerable: Int, total: Int, sources_fetched: Int, sizes_fetched: Int, errors: List[Str]}
+export type EnrichReport = {
+  cache: Enrichment,
+  fetched: Int,
+  checked: Int,
+  stale: Int,
+  not_checked: Int,
+  vulnerable: Int,
+  total: Int,
+  sources_fetched: Int,
+  sizes_fetched: Int,
+  errors: List[Str],
+}
 
 pure object(value: Any) -> intent.Object { value.require(intent.Object) ?? {} }
+
 pure field(value: intent.Object, key: Str) -> Any { intent.field(value, key) }
+
 pure number(value: Any, boolean = false) -> Float? {
   if let Ok(n) = value.require(Float) { return n }
   if let Ok(n) = value.require(Int) { return f"{n}" as Float }
   if boolean {
     if let Ok(b) = value.require(Bool) { return if b { 1.0 } else { 0.0 } }
   }
+
   null
 }
+
 pure names(value: Any) -> List[Str]? {
   guard let entries = value.require(List[Any]) else { return null }
   collect { for entry in entries { if let Ok(s) = entry.require(Str) { yield s } } }
 }
+
 pure maybe_int(value: Any) -> Int? { if let Ok(v) = value.require(Int) { v } else { null } }
+
 pure maybe_str(value: Any) -> Str? { if let Ok(v) = value.require(Str) { v } else { null } }
+
 pure blank(path: Path) -> Enrichment { {path, fetched_at: null, results: {}, sources: {}, mirror: {}} }
 
 ## Read supported mirror records, ignoring malformed ecosystems and package values.
@@ -41,8 +67,10 @@ export pure mirror(value: Any) -> Map[Str, MirrorCatalog] {
     for name in packages.keys() {
       if let versions = names(field(packages, name)) { filtered = filtered.set(name, versions) }
     }
+
     result = result.set(ecosystem, {url, fetched_at: time, packages: filtered})
   }
+
   result
 }
 
@@ -53,6 +81,7 @@ export proc load_cache(path: Path) -> Result[Enrichment, Error] {
     return Ok(blank(path)) when problem is NotFound
     return Err(problem)
   }
+
   let data = read?
   guard let source = data.utf8() else { return Ok(blank(path)) }
   guard let parsed = codec.decode("json", source) else { return Ok(blank(path)) }
@@ -62,12 +91,16 @@ export proc load_cache(path: Path) -> Result[Enrichment, Error] {
   for key in raw_results.keys() {
     if let Ok(entry) = field(raw_results, key).require(intent.Object) { results = results.set(key, entry) }
   }
+
   let raw_sources = object(field(document, "sources"))
   var sources: Map[Str, List[Str]] = {}
   for key in raw_sources.keys() {
     if let urls = names(field(raw_sources, key)) { sources = sources.set(key, urls) }
   }
-  Ok({path, fetched_at: number(field(document, "fetched_at")), results, sources, mirror: mirror(field(document, "mirror"))})
+
+  Ok(
+    {path, fetched_at: number(field(document, "fetched_at")), results, sources, mirror: mirror(field(document, "mirror"))},
+  )
 }
 
 ## Convert mirror records into their JSON representation.
@@ -77,6 +110,7 @@ export pure mirror_dict(catalogs: Map[Str, MirrorCatalog]) -> intent.Object {
     let catalog = catalogs[key]
     result = result.set(key, {url: catalog.url, fetched_at: catalog.fetched_at, packages: catalog.packages})
   }
+
   result
 }
 
@@ -88,9 +122,15 @@ export pure cached_size(entry: intent.Object?) -> audit.PackageSize? {
   let raw_bytes = field(size, "bytes")
   let size_bytes = maybe_int(raw_bytes)
   return null unless raw_bytes == null or size_bytes != null
-  {bytes: size_bytes, kind, files: maybe_int(field(size, "files")),
-   platform: maybe_str(field(size, "platform")), os: names(field(size, "os")),
-   cpu: names(field(size, "cpu")), libc: names(field(size, "libc"))}
+  {
+    bytes: size_bytes,
+    kind,
+    files: maybe_int(field(size, "files")),
+    platform: maybe_str(field(size, "platform")),
+    os: names(field(size, "os")),
+    cpu: names(field(size, "cpu")),
+    libc: names(field(size, "libc")),
+  }
 }
 
 ## Encode a package size without null optional attributes.
@@ -132,6 +172,7 @@ export pure is_fresh(entry: intent.Object, now: Float) -> Bool {
       return false when id.starts_with("RUSTSEC-") and "affected" not in data
     }
   }
+
   guard let time = number(field(entry, "fetched_at")) else { return false }
   now - time < 86400.0
 }
@@ -151,10 +192,20 @@ export pure summary_text(report: EnrichReport) -> Str {
 
 ## Preserve the CLI response separately from the on-disk cache format.
 export pure report_document(value: EnrichReport) -> intent.Object {
-  {fetched: value.fetched, checked: value.checked, stale: value.stale, not_checked: value.not_checked,
-    vulnerable: value.vulnerable, total: value.total, sources_fetched: value.sources_fetched,
-    sizes_fetched: value.sizes_fetched, cache: f"{value.cache.path}", fetched_at: value.cache.fetched_at,
-    results: value.cache.results, errors: value.errors}
+  {
+    fetched: value.fetched,
+    checked: value.checked,
+    stale: value.stale,
+    not_checked: value.not_checked,
+    vulnerable: value.vulnerable,
+    total: value.total,
+    sources_fetched: value.sources_fetched,
+    sizes_fetched: value.sizes_fetched,
+    cache: f"{value.cache.path}",
+    fetched_at: value.cache.fetched_at,
+    results: value.cache.results,
+    errors: value.errors,
+  }
 }
 
 ## Partial observations remain useful even when a lookup failed.

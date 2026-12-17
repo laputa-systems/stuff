@@ -129,6 +129,7 @@ test discovers_paginated_owned_and_private_repositories [fs, net, process, env, 
     break when port_file.exists()
     time.sleep(20ms)
   }
+
   let port = port_file.read_text()?.trim()
   let connection = github.Client(base: f"http://127.0.0.1:{port}", token: "test-token")
   let found = discover.repositories(connection, ["acme"])?
@@ -139,7 +140,8 @@ test discovers_paginated_owned_and_private_repositories [fs, net, process, env, 
   file.write_atomic(catalog.split("keep =")[0] + "gone = []\n")
   let base = connection.base
   let cli = ctx.file.parent() / "cli.xsh"
-  let result = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli discover --owner acme --owner ACME --catalog $file --json
+  let result = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli discover \
+    --owner acme --owner ACME --catalog $file --json
   assert result.status.exit_code()? == 0, result.stderr
   assert result.stdout == "{\"missing\":[],\"owners\":[\"acme\"],\"pending\":[\"acme/first\",\"acme/last\",\"acme/private\"],\"removed\":[\"acme/gone\"],\"uncatalogued\":[\"acme/first\",\"acme/last\",\"acme/private\"]}\n", result.stdout
   let data = api.load_catalog(file)?

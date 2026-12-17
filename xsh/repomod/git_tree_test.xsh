@@ -6,13 +6,16 @@ const id = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 const id2 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 
 test parse_tree_filters_and_sorts [error] {
-  let records = bytes.concat([
-    bytes.from_text(f"100644 blob {id}\tz.txt\0"),
-    bytes.from_text(f"120000 blob {id2}\ta-link\0"),
-    bytes.from_text(f"160000 commit {id}\tmod\0"),
-    bytes.from_text(f"040000 tree {id}\tdir\0"),
-    bytes.from_text(f"100644 blob {id}\t"), b"\xff\0",
-  ])
+  let records = bytes.concat(
+    [
+      bytes.from_text(f"100644 blob {id}\tz.txt\0"),
+      bytes.from_text(f"120000 blob {id2}\ta-link\0"),
+      bytes.from_text(f"160000 commit {id}\tmod\0"),
+      bytes.from_text(f"040000 tree {id}\tdir\0"),
+      bytes.from_text(f"100644 blob {id}\t"),
+      b"\xff\0",
+    ],
+  )
   let entries = git_tree.parse_tree(records)?
   assert [item.path for item in entries] == ["a-link", "mod", "z.txt"]
   assert [item.kind for item in entries] == ["symlink", "gitlink", "blob"]
@@ -22,9 +25,9 @@ test parse_tree_filters_and_sorts [error] {
 }
 
 test parse_batch_binary_empty_and_rejections [error] {
-  let valid = bytes.concat([bytes.from_text(f"{id} blob 3\n"), b"\x00\xffx\n", bytes.from_text(f"{id2} blob 0\n\n")])
+  let valid = bytes.concat([bytes.from_text(f"{id} blob 3\n"), b"\0\xffx\n", bytes.from_text(f"{id2} blob 0\n\n")])
   let blobs = git_tree.parse_batch(valid, [id, id2])?
-  assert blobs.get(id)? == b"\x00\xffx"
+  assert blobs.get(id)? == b"\0\xffx"
   assert blobs.get(id2)? == b""
   assert git_tree.parse_batch(b"", [id]) is Err(_)
   assert git_tree.parse_batch(bytes.from_text(f"{id} missing\n"), [id]) is Err(_)
@@ -39,7 +42,7 @@ test committed_tree_is_independent_of_worktree [fs, process, env, error] { |ctx|
   let root = ctx.temp_root
   run git -C $root init -q
   (root / "Cargo.toml").write("[package]\nname = 'demo'\n")
-  (root / "binary").write(b"\x00\xff\x0a")
+  (root / "binary").write(b"\0\xff\n")
   (root / "link").symlink(to: p"Cargo.toml")
   run git -C $root add .
   run git -C $root -c user.name=Fixture -c "user.email=fixture@example.invalid" commit -qm snapshot
@@ -53,7 +56,7 @@ test committed_tree_is_independent_of_worktree [fs, process, env, error] { |ctx|
   let blobs = git_tree.read_blobs(root, [entries[0].object_id, entries[1].object_id, entries[1].object_id])?
   assert blobs.len() == 2
   assert blobs.get(entries[0].object_id)? == bytes.from_text("[package]\nname = 'demo'\n")
-  assert blobs.get(entries[1].object_id)? == b"\x00\xff\x0a"
+  assert blobs.get(entries[1].object_id)? == b"\0\xff\n"
   assert git_tree.read_blobs(root, [])?.is_empty()
   assert git_tree.read_blobs(root, ["HEAD"]) is Err(_)
   assert git_tree.read_blobs(root, ["0000000000000000000000000000000000000000"]) is Err(_)
@@ -104,20 +107,44 @@ test sha256_git_repositories [fs, process, env, error] { |ctx|
 
 test protocol_errors_report_the_failed_condition [error] {
   let truncated_header = git_tree.parse_batch(b"incomplete", [id])
-  if let Err(problem) = truncated_header { assert problem.message == "git cat-file returned a truncated header" } else { fail "accepted truncated header" }
+  if let Err(problem) = truncated_header {
+    assert problem.message == "git cat-file returned a truncated header"
+  } else {
+    fail "accepted truncated header"
+  }
+
   let missing = git_tree.parse_batch(bytes.from_text(f"{id} missing\n"), [id])
-  if let Err(problem) = missing { assert problem.message == f"missing Git object: {id}" } else { fail "accepted missing object" }
+  if let Err(problem) = missing {
+    assert problem.message == f"missing Git object: {id}"
+  } else {
+    fail "accepted missing object"
+  }
+
   let invalid_size = git_tree.parse_batch(bytes.from_text(f"{id} blob -1\n"), [id])
-  if let Err(problem) = invalid_size { assert problem.message.starts_with("git cat-file returned an invalid size:") } else { fail "accepted negative object size" }
+  if let Err(problem) = invalid_size {
+    assert problem.message.starts_with("git cat-file returned an invalid size:")
+  } else {
+    fail "accepted negative object size"
+  }
+
   let malformed = git_tree.parse_batch(bytes.from_text(f"{id} blob 3\nabcX"), [id])
-  if let Err(problem) = malformed { assert problem.message == f"git cat-file returned a malformed object: {id}" } else { fail "accepted missing delimiter" }
+  if let Err(problem) = malformed {
+    assert problem.message == f"git cat-file returned a malformed object: {id}"
+  } else {
+    fail "accepted missing delimiter"
+  }
 }
 
 test unavailable_origin_and_non_blob_are_refused [fs, process, env, error] { |ctx|
   let root = ctx.temp_root
   run git -C $root init -q
   let missing = git_tree.default_commit(root)
-  if let Err(problem) = missing { assert problem.message.starts_with("cannot resolve refs/remotes/origin/HEAD:") } else { fail "accepted missing origin" }
+  if let Err(problem) = missing {
+    assert problem.message.starts_with("cannot resolve refs/remotes/origin/HEAD:")
+  } else {
+    fail "accepted missing origin"
+  }
+
   (root / "file").write("content")
   run git -C $root add file
   run git -C $root -c user.name=Fixture -c "user.email=fixture@example.invalid" commit -qm snapshot
@@ -125,9 +152,18 @@ test unavailable_origin_and_non_blob_are_refused [fs, process, env, error] { |ct
   run git -C $root symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
   let commit = git_tree.default_commit(root)?
   let wrong_type = git_tree.read_blobs(root, [commit])
-  if let Err(problem) = wrong_type { assert problem.message.starts_with("git cat-file returned an unexpected header:") } else { fail "accepted non-blob object" }
+  if let Err(problem) = wrong_type {
+    assert problem.message.starts_with("git cat-file returned an unexpected header:")
+  } else {
+    fail "accepted non-blob object"
+  }
+
   let invalid_id = git_tree.read_blobs(root, ["not-a-hash"])
-  if let Err(problem) = invalid_id { assert problem.message == "invalid Git object id: 'not-a-hash'" } else { fail "accepted invalid object id" }
+  if let Err(problem) = invalid_id {
+    assert problem.message == "invalid Git object id: 'not-a-hash'"
+  } else {
+    fail "accepted invalid object id"
+  }
 }
 
 test rejects_invalid_origin_object_id [fs, process, env, error] { |ctx|
@@ -137,6 +173,10 @@ test rejects_invalid_origin_object_id [fs, process, env, error] { |ctx|
   executable.write("#!/bin/sh\nprintf 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\n'\n", mode: 0o755)
   env ({PATH: f"{bin}:" + (e"PATH" ?? "")}) {
     let result = git_tree.default_commit(ctx.temp_root)
-    if let Err(problem) = result { assert problem.message == "git returned an invalid origin/HEAD object id" } else { fail "accepted invalid origin ID" }
+    if let Err(problem) = result {
+      assert problem.message == "git returned an invalid origin/HEAD object id"
+    } else {
+      fail "accepted invalid origin ID"
+    }
   }?
 }

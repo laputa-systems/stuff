@@ -8,12 +8,23 @@ use fleet.intent
 use status as observations
 
 type Object = Map[Str, Any]
+
 ## One status observation as displayed by the dashboard.
 export type StatusItem = observations.StatusItem
+
 ## Fixture inputs and the scripted previous snapshot for the changes page.
-export type Dataset = {inventory: load.Inventory, graph: graph.Graph, enrichment: enrichment.Enrichment, loc: loc_view.Data, status: Map[Str, List[StatusItem]], previous: load.Inventory, rendered_at: Float}
+export type Dataset = {
+  inventory: load.Inventory,
+  graph: graph.Graph,
+  enrichment: enrichment.Enrichment,
+  loc: loc_view.Data,
+  status: Map[Str, List[StatusItem]],
+  previous: load.Inventory,
+  rendered_at: Float,
+}
 
 pure field(data: Object, key: Str) -> Any { intent.field(data, key) }
+
 pure truthy(raw: Any) -> Bool {
   guard raw != null else { return false }
   if let Ok(value) = raw.require(Bool) { return value }
@@ -24,6 +35,7 @@ pure truthy(raw: Any) -> Bool {
   if let Ok(value) = raw.require(Object) { return ! value.is_empty() }
   true
 }
+
 ## Parse frozen status rows, rejecting unknown areas and levels.
 export pure status_document(raw: Any) -> Result[Map[Str, List[StatusItem]], Error] {
   guard let doc = raw.require(Object) else { fail "preview status must be an object" }
@@ -53,12 +65,28 @@ export pure status_document(raw: Any) -> Result[Map[Str, List[StatusItem]], Erro
     }
     result = result.set(entry.key, rows)
   }
+
   Ok(result)
 }
 
 pure old_version(repository: Str, name: Str) -> Str? {
-  if repository == "laputa-systems/xsh" and name == "serde" { "1.0.210" } else if repository == "laputa-systems/xsh" and name == "regex" { "1.11.1" } else if repository == "joshuarli/lz" and name == "libc" { "0.2.160" } else if repository == "laputa-systems/srv" and name == "rustix" { "1.0.8" } else if repository == "joshuarli/extensions" and name == "vite" { "7.1.4" } else if repository == "laputa-systems/doas-rs" and name == "bitflags" { "2.14.0" } else { null }
+  if repository == "laputa-systems/xsh" and name == "serde" {
+    "1.0.210"
+  } else if repository == "laputa-systems/xsh" and name == "regex" {
+    "1.11.1"
+  } else if repository == "joshuarli/lz" and name == "libc" {
+    "0.2.160"
+  } else if repository == "laputa-systems/srv" and name == "rustix" {
+    "1.0.8"
+  } else if repository == "joshuarli/extensions" and name == "vite" {
+    "7.1.4"
+  } else if repository == "laputa-systems/doas-rs" and name == "bitflags" {
+    "2.14.0"
+  } else {
+    null
+  }
 }
+
 ## Rewind selected versions and remove the scripted added package without mutating the input.
 export pure previous(inventory: load.Inventory) -> load.Inventory {
   var repositories: Map[Str, model.RepositoryData] = {}
@@ -77,10 +105,13 @@ export pure previous(inventory: load.Inventory) -> load.Inventory {
           continue
         }
       }
+
       instances += [item]
     }
+
     repositories = repositories.set(entry.key, {...data, instances: instances})
   }
+
   {...inventory, repositories: repositories}
 }
 
@@ -89,11 +120,24 @@ export proc load(fixture: Path, native: Set[Str]) [fs, error] -> Result[Dataset,
   let meta = json.decode((fixture / "meta.json").read_text()?)?.require(Object)?
   let raw_time = field(meta, "rendered_at")
   var rendered_at = 0.0
-  if let Ok(value) = raw_time.require(Float) { rendered_at = value } else if let Ok(value) = raw_time.require(Int) { rendered_at = value.float() } else if let Ok(value) = raw_time.require(Str) { rendered_at = value.trim().parse_float() ?? { |_| fail "preview rendered_at is not a number" } } else if let Ok(value) = raw_time.require(Bool) { rendered_at = if value { 1.0 } else { 0.0 } } else { fail "preview rendered_at is not a number" }
+  if let Ok(value) = raw_time.require(Float) {
+    rendered_at = value
+  } else if let Ok(value) = raw_time.require(Int) {
+    rendered_at = value.float()
+  } else if let Ok(value) = raw_time.require(Str) {
+    rendered_at = value.trim().parse_float() ?? { |_| fail "preview rendered_at is not a number" }
+  } else if let Ok(value) = raw_time.require(Bool) {
+    rendered_at = if value { 1.0 } else { 0.0 }
+  } else {
+    fail "preview rendered_at is not a number"
+  }
+
   let inventory = load.load_inventory(fixture / "inventory")?
   let built = graph.build_graph(inventory, {}, native)?
   let status = status_document(json.decode((fixture / "status.json").read_text()?)?)?
   let cache = enrichment.load_cache(fixture / "enrichment.json")?
   let lines = loc_view.load(fixture / "loc")?
-  Ok(Dataset(inventory:, graph: built, enrichment: cache, loc: lines, status:, previous: previous(inventory), rendered_at:))
+  Ok(
+    Dataset(inventory:, graph: built, enrichment: cache, loc: lines, status:, previous: previous(inventory), rendered_at:),
+  )
 }

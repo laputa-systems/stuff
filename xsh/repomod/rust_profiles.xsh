@@ -12,6 +12,7 @@ const release_block = "[profile.release]\nopt-level = 3\nlto = \"thin\"\npanic =
 const dist_block = "[profile.dist]\ninherits = \"release\"\nlto = \"fat\"\ncodegen-units = 1\nstrip = true\n"
 
 enum Profile { Absent, Deviates, Conformant }
+
 type Manifest = {source: Str?, document: intent.Object?, problem: Str?}
 
 pure integer(value: Any, expected: Int) -> Bool {
@@ -37,15 +38,25 @@ pure dist_status(value: Any) -> Profile {
   return .Absent when value == null
   guard let table = value.require(intent.Object) else { return .Deviates }
   return .Deviates unless intent.field(table, "inherits") is "release" and intent.field(table, "lto") is "fat"
-  if integer(intent.field(table, "codegen-units"), 1) and intent.field(table, "strip") is true { .Conformant } else { .Deviates }
+  if integer(intent.field(table, "codegen-units"), 1) and intent.field(table, "strip") is true {
+    .Conformant
+  } else {
+    .Deviates
+  }
 }
 
 proc manifest(root: Path) -> Manifest {
   let file = root / "Cargo.toml"
   return {source: null, document: null, problem: null} when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
-  guard let source = file.read_text() else { |problem| return {source: null, document: null, problem: f"cannot read Cargo.toml: {problem.message}"} }
-  guard let parsed = toml.decode(source) else { |problem| return {source: null, document: null, problem: f"Cargo.toml is invalid TOML: {problem.message}"} }
-  guard let document = parsed.require(intent.Object) else { return {source: null, document: null, problem: "Cargo.toml is invalid TOML"} }
+  guard let source = file.read_text() else { |problem|
+    return {source: null, document: null, problem: f"cannot read Cargo.toml: {problem.message}"}
+  }
+  guard let parsed = toml.decode(source) else { |problem|
+    return {source: null, document: null, problem: f"Cargo.toml is invalid TOML: {problem.message}"}
+  }
+  guard let document = parsed.require(intent.Object) else {
+    return {source: null, document: null, problem: "Cargo.toml is invalid TOML"}
+  }
   {source, document, problem: null}
 }
 
@@ -54,15 +65,22 @@ proc needs_dist(root: Path, repository: Str, tags: List[Str]) -> Result[Bool] {
   release_contract.has_binary_release_contract(root, repository, tags)
 }
 
-proc profile_findings(root: Path, repository: Str, tags: List[Str], document: intent.Object) -> Result[List[finding.Finding]] {
+proc profile_findings(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  document: intent.Object,
+) -> Result[List[finding.Finding]] {
   let tables = intent.field(document, "profile").require(intent.Object) ?? {}
   var rows = []
   if release_status(intent.field(tables, "release")) == .Deviates {
     rows = [@rows, finding.finding(repository, rule_id, "Cargo.toml", release_message, fixable: true)]
   }
+
   if needs_dist(root, repository, tags) and dist_status(intent.field(tables, "dist")) != .Conformant {
     rows = [@rows, finding.finding(repository, rule_id, "Cargo.toml", dist_message, fixable: true)]
   }
+
   Ok(rows)
 }
 
@@ -74,19 +92,28 @@ proc workflow_findings(root: Path, repository: Str, tags: List[Str]) -> Result[L
     let attempt = (root / file).read_text()
     if let Ok(source) = attempt {
       let command = rx"(?isu)\bgh\s+release\s+create\b[\s\S]*?(?:^|\s)--prerelease\b".matches(source)
-      let marked = rx"(?iu)\bgh\s+release\s+create\b".matches(source) and rx"(?imu)^\s*prerelease\s*:\s*true\b".matches(source)
+      let marked = rx"(?iu)\bgh\s+release\s+create\b".matches(source) and rx"(?imu)^\s*prerelease\s*:\s*true\b".matches(
+        source,
+      )
       if command or marked {
         for line in source.lines() {
           if "cargo build" in line and "--release" in line and "--profile" not in line {
-            rows = [@rows, finding.finding(repository, rule_id, file, "prerelease builds must use --profile dist, not --release")]
+            rows = [
+              @rows,
+              finding.finding(repository, rule_id, file, "prerelease builds must use --profile dist, not --release"),
+            ]
             break
           }
         }
       }
     } else if let Err(problem) = attempt {
-      problems = [@problems, finding.finding(repository, rule_id, file, f"cannot read workflow: {problem.message}", "operational")]
+      problems = [
+        @problems,
+        finding.finding(repository, rule_id, file, f"cannot read workflow: {problem.message}", "operational"),
+      ]
     }
   }
+
   Ok(problems + rows)
 }
 
@@ -103,11 +130,21 @@ proc makefile_findings(root: Path, repository: Str) -> List[finding.Finding] {
       current = if parts.is_empty() { null } else { parts[1] }
       continue
     }
+
     if current != null and line.trim() != "" and "--release" in line and "--profile" not in line {
-      rows = [@rows, finding.finding(repository, rule_id, "Makefile", f"release packaging target '{current}' must build with --profile dist, not --release")]
+      rows = [
+        @rows,
+        finding.finding(
+          repository,
+          rule_id,
+          "Makefile",
+          f"release packaging target '{current}' must build with --profile dist, not --release",
+        ),
+      ]
       current = null
     }
   }
+
   rows
 }
 
@@ -115,7 +152,10 @@ proc makefile_findings(root: Path, repository: Str) -> List[finding.Finding] {
 export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> Result[List[finding.Finding], Error] {
   return Ok([]) when "fork" in tags
   let loaded = manifest(root)
-  if loaded.problem != null { return Ok([finding.finding(repository, rule_id, "Cargo.toml", loaded.problem, "operational")]) }
+  if loaded.problem != null {
+    return Ok([finding.finding(repository, rule_id, "Cargo.toml", loaded.problem, "operational")])
+  }
+
   return Ok([]) when loaded.document == null
   let rows = profile_findings(root, repository, tags, loaded.document)?
   Ok(rows + workflow_findings(root, repository, tags)? + makefile_findings(root, repository))
@@ -125,7 +165,11 @@ pure replace_table(source: Str, header: Str, block: Str) -> Str {
   let lines = source.split("\n")
   var start = null
   var end = lines.len()
-  let expected = if header == "profile.release" { rx"(?u)^\[\s*profile\.release\s*\]$" } else { rx"(?u)^\[\s*profile\.dist\s*\]$" }
+  let expected = if header == "profile.release" {
+    rx"(?u)^\[\s*profile\.release\s*\]$"
+  } else {
+    rx"(?u)^\[\s*profile\.dist\s*\]$"
+  }
   for index, line in lines {
     let stripped = line.trim()
     continue when stripped == "" or stripped.starts_with("#")
@@ -133,15 +177,18 @@ pure replace_table(source: Str, header: Str, block: Str) -> Str {
       start = index
       continue
     }
+
     if start != null and rx"^\[.*\]$".matches(stripped) {
       end = index
       break
     }
   }
+
   if start == null {
     let separator = if source == "" or source.ends_with("\n") { "" } else { "\n" }
     return source + separator + block
   }
+
   let before = if start == 0 { "" } else { lines[..start].join("\n") + "\n" }
   let after = if end >= lines.len() { "" } else { lines[end..].join("\n") }
   before + block + after
@@ -155,13 +202,24 @@ export proc plan(root: Path, repository: Str, tags: List[Str]) [fs, error] -> Re
   return Ok({}) when loaded.document == null or loaded.source == null
   let tables = intent.field(loaded.document, "profile").require(intent.Object) ?? {}
   var updated = loaded.source
-  if release_status(intent.field(tables, "release")) == .Deviates { updated = replace_table(updated, "profile.release", release_block) }
-  if needs_dist(root, repository, tags) and dist_status(intent.field(tables, "dist")) != .Conformant { updated = replace_table(updated, "profile.dist", dist_block) }
+  if release_status(intent.field(tables, "release")) == .Deviates {
+    updated = replace_table(updated, "profile.release", release_block)
+  }
+
+  if needs_dist(root, repository, tags) and dist_status(intent.field(tables, "dist")) != .Conformant {
+    updated = replace_table(updated, "profile.dist", dist_block)
+  }
+
   if updated == loaded.source { Ok({}) } else { Ok({"Cargo.toml": updated}) }
 }
 
 ## Validate profile fixes when Cargo.toml was changed.
-export proc validate(root: Path, repository: Str, tags: List[Str], changed: List[Str]) [fs, error] -> Result[List[Str], Error] {
+export proc validate(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  changed: List[Str],
+) [fs, error] -> Result[List[Str], Error] {
   return Ok([]) unless "Cargo.toml" in changed
   let loaded = manifest(root)
   return Ok([loaded.problem]) when loaded.problem != null

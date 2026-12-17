@@ -47,24 +47,70 @@ test validates_policy [error] {
   rejected("[x]\necosystem='cargo'\nunknown=1\n", "fixture.toml [x] has unknown keys: unknown")
   rejected("[x]\necosystem='cargo'\n[x.options]\na=['a']\n", "fixture.toml [x.options] must name at least two options")
   rejected("[x]\necosystem='cargo'\n[x.options]\na=['a']\nb=['a']\n", "fixture.toml [x] lists a under both a and b")
-  rejected("[x]\necosystem='cargo'\npreferred='a'\n[x.options]\na=['a']\nb=[]\n", "fixture.toml [x.options] b is empty; only the preferred option may stand for the standard library")
-  rejected("[x]\necosystem='cargo'\npreferred='missing'\n[x.options]\na=['a']\nb=['b']\n", "fixture.toml [x] prefers 'missing', which is not an option")
-  rejected("[x]\necosystem='cargo'\ncomplements=['a']\n[x.options]\na=['a']\nb=['b']\n", "fixture.toml [x] complements need a preferred option")
-  rejected("[x]\necosystem='cargo'\npreferred='a'\ncomplements=['a']\n[x.options]\na=['a']\nb=['b']\n", "fixture.toml [x] complements must be other options of the role")
-  rejected("[x]\necosystem='cargo'\npreferred='a'\n[x.options]\na=['a']\nb=['b']\n[x.exceptions]\nrepo='  '\n", "fixture.toml [x] exceptions must map repositories to reasons")
-  rejected("[x]\necosystem='cargo'\n[x.options]\na=['a']\nb=['b']\n[x.ban]\nb='exact'\n", "fixture.toml [x] bans need a preferred option to name as the replacement")
-  rejected("[x]\necosystem='cargo'\npreferred='a'\n[x.options]\na=['a']\nb=['b']\n[x.ban]\na='exact'\n", "fixture.toml [x.ban] a must be another option of the role")
-  rejected("[x]\necosystem='cargo'\npreferred='a'\n[x.options]\na=['a']\nb=['b']\n[x.ban]\nb='fuzzy'\n", "fixture.toml [x.ban] b must be exact or prefix")
+  rejected(
+    "[x]\necosystem='cargo'\npreferred='a'\n[x.options]\na=['a']\nb=[]\n",
+    "fixture.toml [x.options] b is empty; only the preferred option may stand for the standard library",
+  )
+  rejected(
+    "[x]\necosystem='cargo'\npreferred='missing'\n[x.options]\na=['a']\nb=['b']\n",
+    "fixture.toml [x] prefers 'missing', which is not an option",
+  )
+  rejected(
+    "[x]\necosystem='cargo'\ncomplements=['a']\n[x.options]\na=['a']\nb=['b']\n",
+    "fixture.toml [x] complements need a preferred option",
+  )
+  rejected(
+    "[x]\necosystem='cargo'\npreferred='a'\ncomplements=['a']\n[x.options]\na=['a']\nb=['b']\n",
+    "fixture.toml [x] complements must be other options of the role",
+  )
+  rejected(
+    "[x]\necosystem='cargo'\npreferred='a'\n[x.options]\na=['a']\nb=['b']\n[x.exceptions]\nrepo='  '\n",
+    "fixture.toml [x] exceptions must map repositories to reasons",
+  )
+  rejected(
+    "[x]\necosystem='cargo'\n[x.options]\na=['a']\nb=['b']\n[x.ban]\nb='exact'\n",
+    "fixture.toml [x] bans need a preferred option to name as the replacement",
+  )
+  rejected(
+    "[x]\necosystem='cargo'\npreferred='a'\n[x.options]\na=['a']\nb=['b']\n[x.ban]\na='exact'\n",
+    "fixture.toml [x.ban] a must be another option of the role",
+  )
+  rejected(
+    "[x]\necosystem='cargo'\npreferred='a'\n[x.options]\na=['a']\nb=['b']\n[x.ban]\nb='fuzzy'\n",
+    "fixture.toml [x.ban] b must be exact or prefix",
+  )
   let standard = parse("[x]\necosystem='pypi'\npreferred='std'\n[x.options]\nstd=[]\nother=['package']\n")?
   assert standard.len() == 1
 }
 
 test fleet_curated_policy [fs, error] {
   let list = roles.load_roles(p"fleet/dependency-roles.toml")?
-  for name in ["clap", "tokio", "criterion-plot", "proptest", "hyper-util", "reqwest", "smol-hyper", "async-std", "futures-lite", "polling", "atty"] {
+  for name in [
+    "clap",
+    "tokio",
+    "criterion-plot",
+    "proptest",
+    "hyper-util",
+    "reqwest",
+    "smol-hyper",
+    "async-std",
+    "futures-lite",
+    "polling",
+    "atty",
+  ] {
     assert roles.find_ban(list, "cargo", name) != null
   }
-  for name in ["lexopt", "laputa-smol", "parking_lot", "quickcheck", "rustybench", "h12tiny", "laputa-hyper-futures-lite", "fastrand"] {
+
+  for name in [
+    "lexopt",
+    "laputa-smol",
+    "parking_lot",
+    "quickcheck",
+    "rustybench",
+    "h12tiny",
+    "laputa-hyper-futures-lite",
+    "fastrand",
+  ] {
     assert roles.find_ban(list, "cargo", name) == null
   }
 }

@@ -5,19 +5,33 @@ use fleet.intent
 use ownedpolicy
 
 type Entry = {name: Str, version: Str, constraint: Str, resolution: Str, locator: Str}
+
 type Parsed = {entries: List[Entry], issues: List[model.Issue]}
 
 ## Recognize files that declare toolchain versions.
 export pure matches(path: Str) -> Bool {
-  path.split("/")[-1] in [".node-version", ".nvmrc", ".python-version", ".tool-versions", "rust-toolchain.toml", "package.json"]
+  path.split("/")[-1] in [
+    ".node-version",
+    ".nvmrc",
+    ".python-version",
+    ".tool-versions",
+    "rust-toolchain.toml",
+    "package.json",
+  ]
 }
 
 pure lines(text: Str) -> List[Str] {
   let normalized = text.replace("\r\n", with: "\n")
   rx"[\r\u{b}\u{c}\u{1c}\u{1d}\u{1e}\u{85}\u{2028}\u{2029}]".replace(normalized, with: "\n").split("\n")
 }
-pure resolution(version: Str) -> Str { if "*" in version or version in ["latest", "stable", "lts", "nightly"] { "declared_only" } else { "resolved" } }
-pure entry(name: Str, version: Str, line: Int) -> Entry { {name, version, constraint: version, resolution: resolution(version), locator: f"L{line}"} }
+
+pure resolution(version: Str) -> Str {
+  if "*" in version or version in ["latest", "stable", "lts", "nightly"] { "declared_only" } else { "resolved" }
+}
+
+pure entry(name: Str, version: Str, line: Int) -> Entry {
+  {name, version, constraint: version, resolution: resolution(version), locator: f"L{line}"}
+}
 
 pure parse(content: model.InputContent) -> Result[Parsed, Error] {
   let name = content.path.split("/")[-1]
@@ -36,7 +50,10 @@ pure parse(content: model.InputContent) -> Result[Parsed, Error] {
   } else if name in [".node-version", ".nvmrc"] {
     for raw in lines(content.text) {
       let version = raw.split("#")[0].trim()
-      if version != "" { entries = [entry("node", version, 1)]; break }
+      if version != "" {
+        entries = [entry("node", version, 1)]
+        break
+      }
     }
   } else if name == ".python-version" {
     for index, raw in lines(content.text) {
@@ -58,11 +75,26 @@ pure parse(content: model.InputContent) -> Result[Parsed, Error] {
         let parts = manager.split("@")
         let version = if parts.len() > 1 { parts[1..].join("@") } else { "" }
         if parts.len() < 2 or parts[0] == "" or version == "" {
-          issues = [model.issue("dynamic_value", f"packageManager {ownedpolicy.repr(manager)} has no version", path: content.path, locator: "packageManager")]
+          issues = [
+            model.issue(
+              "dynamic_value",
+              f"packageManager {ownedpolicy.repr(manager)} has no version",
+              path: content.path,
+              locator: "packageManager",
+            ),
+          ]
         } else {
           let pinned = version.split("+")[0]
           if pinned != "" {
-            entries = [{name: parts[0], version: pinned, constraint: manager, resolution: if "+" in version { "resolved" } else { resolution(pinned) }, locator: "packageManager"}]
+            entries = [
+              {
+                name: parts[0],
+                version: pinned,
+                constraint: manager,
+                resolution: if "+" in version { "resolved" } else { resolution(pinned) },
+                locator: "packageManager",
+              },
+            ]
           }
         }
       }
@@ -70,6 +102,7 @@ pure parse(content: model.InputContent) -> Result[Parsed, Error] {
       issues = [model.issue("parse_error", "invalid JSON: " + problem.message, path: content.path)]
     }
   }
+
   Ok({entries, issues})
 }
 
@@ -94,6 +127,7 @@ export pure extract(inputs: List[model.InputContent]) -> Result[model.AdapterRes
       projects = [@projects, model.Project(id: project_id, ecosystem: "generic", directory:)]
       project_ids = project_ids.add(project_id)
     }
+
     for row in parsed.entries {
       let identifier = model.purl("toolchain", row.name, row.version)?
       let component = model.purl("toolchain", row.name)?
@@ -102,14 +136,37 @@ export pure extract(inputs: List[model.InputContent]) -> Result[model.AdapterRes
       let draft = f"toolchain:{row.name}:{row.version}"
       if draft not in drafts {
         if component not in component_ids {
-          components = [@components, model.Component(purl: component, ecosystem: "toolchain", name: row.name, display_name: row.name)]
+          components = [
+            @components,
+            model.Component(purl: component, ecosystem: "toolchain", name: row.name, display_name: row.name),
+          ]
           component_ids = component_ids.add(component)
         }
+
         instances = [@instances, model.instance(instance_id, identifier, component, row.version, source_kind)]
         drafts = drafts.add(draft)
       }
-      edges = [@edges, model.Edge(from_id: project_id, to_id: instance_id, relation: "direct", scope: "toolchain", optional: false, constraint: row.constraint, resolved_version: row.version, condition: null, source_kind:, resolution: row.resolution, evidence: [model.Evidence(path: content.path, locator: row.locator)])]
+
+      edges = [
+        @edges,
+        model.Edge(
+          from_id: project_id,
+          to_id: instance_id,
+          relation: "direct",
+          scope: "toolchain",
+          optional: false,
+          constraint: row.constraint,
+          resolved_version: row.version,
+          condition: null,
+          source_kind:,
+          resolution: row.resolution,
+          evidence: [
+            model.Evidence(path: content.path, locator: row.locator),
+          ],
+        ),
+      ]
     }
   }
+
   Ok(model.adapter_result(projects:, components:, instances:, edges:, issues:))
 }

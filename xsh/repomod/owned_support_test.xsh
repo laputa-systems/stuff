@@ -31,16 +31,26 @@ test help_identity [fs, process, env, error] {
   write(root, "tests/help.rs", "https://github.com/acme/tool-old\n")
   let bad = owned_support.check(root, "acme/tool", ["tool"], policy)?
   assert bad.len() == 2 and "acme/tool-old instead of acme/tool" in bad[0].message
-  write(root, "src/help.rs", "café\nMaintained by Joshua Li: <a href=\"https://github.com/acme/tool\">https://github.com/acme/tool</a>\n")
+  write(
+    root,
+    "src/help.rs",
+    "café\nMaintained by Joshua Li: <a href=\"https://github.com/acme/tool\">https://github.com/acme/tool</a>\n",
+  )
   write(root, "tests/help.rs", "https://github.com/acme/tool.git\n")
   assert owned_support.check(root, "acme/tool", ["tool"], policy)?.is_empty()
-  write(root, "src/help.rs", "Maintained by Joshua Li: <a href=\"https://github.com/acme/other\">https://github.com/acme/tool</a>\n")
+  write(
+    root,
+    "src/help.rs",
+    "Maintained by Joshua Li: <a href=\"https://github.com/acme/other\">https://github.com/acme/tool</a>\n",
+  )
   assert owned_support.check(root, "acme/tool", ["tool"], policy)?.len() == 1
 }
 
 test warnings_and_manifest_links [fs, process, env, error] {
   let root = fs.tempdir()?.host_path()?
-  let policy = ownedpolicy.check(header + "[producers.'acme/tool']\nupstream = 'old/tool'\n[producers.'acme/tool'.commands]\ntool = { gap = 'later' }\n[not_applicable]\n")?
+  let policy = ownedpolicy.check(
+    header + "[producers.'acme/tool']\nupstream = 'old/tool'\n[producers.'acme/tool'.commands]\ntool = { gap = 'later' }\n[not_applicable]\n",
+  )?
   write(root, "Cargo.toml", "[package]\nrepository = 'https://github.com/old/tool'\n")
   write(root, "package.json", "{\"repository\":{\"url\":\"git+https://github.com/wrong/tool.git\"}}")
   let rows = owned_support.check(root, "acme/tool", ["tool"], policy)?
@@ -78,7 +88,9 @@ test symlinks_and_invalid_manifests [fs, process, env, error] {
 
 test malformed_installer_suppresses_consumer_checks [fs, process, env, error] {
   let root = fs.tempdir()?.host_path()?
-  let policy = ownedpolicy.check(header + "[producers.'acme/usr']\ninstaller = 'installer.py'\nbin = ['missing']\n[producers.'acme/usr'.commands]\nusr = { exempt = 'fixture' }\n[not_applicable]\n")?
+  let policy = ownedpolicy.check(
+    header + "[producers.'acme/usr']\ninstaller = 'installer.py'\nbin = ['missing']\n[producers.'acme/usr'.commands]\nusr = { exempt = 'fixture' }\n[not_applicable]\n",
+  )?
   write(root, "installer.py", "def broken(:\n")
   let rows = owned_support.check(root, "acme/usr", ["config"], policy)?
   assert rows.len() == 1 and rows[0].kind == "operational" and "cannot parse installer:" in rows[0].message

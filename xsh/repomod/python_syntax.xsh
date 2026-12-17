@@ -2,6 +2,7 @@
 use fleet.intent
 
 type Object = Map[Str, Any]
+
 ## Source syntax rejected by the parser; other errors indicate tool failure.
 export error ValidationError = Invalid(message: Str)
 
@@ -38,6 +39,7 @@ export proc validate(source: Str) [fs, process, env, error] -> Result[Unit, Erro
     fail "Ruff failed without syntax diagnostics" unless code == 0
     return Ok(())
   }
+
   for raw in diagnostics {
     guard let row = raw.require(Object) else { fail "Ruff returned invalid syntax diagnostics" }
     let kind = intent.field(row, "code").require(Str) ?? ""
@@ -48,5 +50,6 @@ export proc validate(source: Str) [fs, process, env, error] -> Result[Unit, Erro
     let column = intent.field(location, "column").require(Int) ?? 0
     return Err(ValidationError.Invalid(f"invalid Python syntax at {line}:{column}: {message}"))
   }
+
   Ok(())
 }

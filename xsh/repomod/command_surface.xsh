@@ -2,19 +2,39 @@
 
 ## A source file and its selected surface kind.
 export type SurfaceFile = {path: Str, kind: Str, text: Str}
+
 ## Byte range occupied by a source file in an assembled scan.
 export type Span = {path: Str, kind: Str, start: Int, end: Int}
+
 ## The original one-based line corresponding to an assembled byte offset.
 export type Mark = {offset: Int, line: Int}
+
 ## UTF-8 scan input and its source locations.
 export type Assembly = {data: Bytes, spans: List[Span], marks: List[Mark]}
+
 ## One extracted fragment and its original one-based line.
 export type Fragment = {text: Str, line: Int}
 
 type Pair = {key: Int, value: Int}
+
 ## YAML source node with scalar tags and alias targets.
-export type Node = {column: Int, end_column: Int, end_line: Int, entries: List[Pair], items: List[Int], kind: Str, line: Int, style: Str, text: Str, anchor: Str?, tag: Str?, target: Int?}
+export type Node = {
+  column: Int,
+  end_column: Int,
+  end_line: Int,
+  entries: List[Pair],
+  items: List[Int],
+  kind: Str,
+  line: Int,
+  style: Str,
+  text: Str,
+  anchor: Str?,
+  tag: Str?,
+  target: Int?,
+}
+
 type Entry = {key: Int, value: Int, inherited: Bool}
+
 type Logical = {text: Str, line: Int}
 
 const ignored = ["fixtures", "testdata", "vendor", "third_party", "node_modules"]
@@ -28,11 +48,13 @@ pure kind(path: Str) -> Str? {
     let name = path[18..]
     if ! ("/" in name) and (name.ends_with(".yml") or name.ends_with(".yaml")) { return "workflow" }
   }
+
   let name = path.split("/")[-1]
   if name in ["Makefile", "makefile", "GNUmakefile"] or name.ends_with(".mk") { return "makefile" }
   for base in ["Dockerfile", "Containerfile"] {
     if name == base or name.starts_with(base + ".") or name.ends_with("." + base) { return "dockerfile" }
   }
+
   return "shell" when name.ends_with(".sh") or name.ends_with(".bash")
   null
 }
@@ -92,6 +114,7 @@ pure recipes(source: Str) -> List[Fragment] {
         command = trimmed[..trimmed.count_chars() - 1] + " " + input[index].trim()
         index += 1
       }
+
       command = make_prefix.replace(command, with: "").trim()
       command = make_variable.replace(command, with: "make")
       command = make_expansion.replace(command, with: r"$$MAKEVAR")
@@ -115,6 +138,7 @@ pure logical_lines(source: Str) -> List[Logical] {
         first = 0
       }
     }
+
     yield {text: pending, line: first} when pending != ""
   }
   result
@@ -134,6 +158,7 @@ pure docker(source: Str) -> List[Fragment] {
         break when flags.is_empty()
         rest = rx"(?u)^\s+".replace(rest[flags[0].text.count_chars()..], with: "")
       }
+
       yield {text: rest, line: item.line} when rest != ""
     }
   }
@@ -147,6 +172,7 @@ pure scalar_key(node: Node) -> Str {
     return "s:" + value when value is Str
     if let Ok(wire) = codec.encode("json", value) { return "v:" + wire }
   }
+
   "s:" + node.text
 }
 
@@ -160,6 +186,7 @@ pure duplicates(nodes: List[Node]) -> Bool {
       seen = seen.add(identity)
     }
   }
+
   false
 }
 
@@ -172,11 +199,14 @@ pure mapping(nodes: List[Node], index: Int, stack: Set[Int]) -> Result[List[Entr
   var merges = []
   for pair in node.entries {
     let key = nodes[pair.key]
-    if key.kind == "scalar" and key.style == "plain" and key.text == "<<" { merges += [pair.value] } else {
+    if key.kind == "scalar" and key.style == "plain" and key.text == "<<" {
+      merges += [pair.value]
+    } else {
       names = names.add(scalar_key(key))
       result += [{key: pair.key, value: pair.value, inherited: false}]
     }
   }
+
   for merged in merges {
     let value = nodes[merged]
     let sources = if value.kind == "sequence" { value.items } else { [merged] }
@@ -190,6 +220,7 @@ pure mapping(nodes: List[Node], index: Int, stack: Set[Int]) -> Result[List[Entr
       }
     }
   }
+
   Ok(result)
 }
 
@@ -284,10 +315,12 @@ export pure assemble(files: List[SurfaceFile]) -> Result[Assembly, Error] {
       marks += [{offset: cursor, line: item.line}]
       cursor += bytes.from_text(item.text).len() + 1
     }
+
     let encoded = bytes.from_text(body)
     spans += [{path: file.path, kind: file.kind, start: offset, end: offset + encoded.len()}]
     chunks += [encoded]
     offset += encoded.len()
   }
+
   Ok({data: bytes.concat(chunks), spans, marks})
 }

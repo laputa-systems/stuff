@@ -8,50 +8,177 @@ use status
 
 const sha_a = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 const sha_b = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+
 type World = {root: Path, cache: Path, workspace: Path, catalog: Path, data: intent.Object}
 
 proc write_cache(directory: Path, name: Str, entries: intent.Object) {
   (directory / name).write_atomic(codec.encode("json", {version: 1, entries})? + "\n")
   Ok(())
 }
+
 proc world(root: Path) -> Result[World, Error] {
   let workspace = root / "workspace"
   let storage = root / "cache"
   let dir = storage / "repomod"
   dir.mkdir()
   workspace.mkdir()
-  let data: intent.Object = {version: 4, workspace: {root: f"{workspace}", personal_owner: "acme"}, repos: {acme: {app: ["app"], lib: ["library"], secret: ["tool"], upstreamed: ["tool", "fork"]}}}
+  let data: intent.Object = {
+    version: 4,
+    workspace: {root: f"{workspace}", personal_owner: "acme"},
+    repos: {acme: {app: ["app"], lib: ["library"], secret: ["tool"], upstreamed: ["tool", "fork"]}},
+  }
   let catalog = root / "catalog.toml"
-  catalog.write(f"version = 4\n[workspace]\nroot = '{workspace}'\npersonal_owner = 'acme'\n[repos.acme]\napp = ['app']\nlib = ['library']\nsecret = ['tool']\nupstreamed = ['tool', 'fork']\n")
-  let visibility: intent.Object = {"acme/app": {private: false, fetched_at: 1}, "acme/lib": {private: false, fetched_at: 1}, "acme/secret": {private: true, fetched_at: 1}, "acme/upstreamed": {private: false, fetched_at: 1}}
+  catalog.write(
+    f"version = 4\n[workspace]\nroot = '{workspace}'\npersonal_owner = 'acme'\n[repos.acme]\napp = ['app']\nlib = ['library']\nsecret = ['tool']\nupstreamed = ['tool', 'fork']\n",
+  )
+  let visibility: intent.Object = {
+    "acme/app": {private: false, fetched_at: 1},
+    "acme/lib": {private: false, fetched_at: 1},
+    "acme/secret": {private: true, fetched_at: 1},
+    "acme/upstreamed": {private: false, fetched_at: 1},
+  }
   write_cache(dir, "visibility.json", visibility)
   let ci: intent.Object = {
-    "acme/app@old": {default_branch: "main", sha: sha_a, state: "failed", checks: [], fetched_at: 2},
-    "acme/app@new": {default_branch: "main", sha: sha_b, state: "passed", checks: [{name: "build", state: "success", url: "https://example.invalid/check", source: "GitHub Actions"}], workflow_source: "actions-runs-v4", workflows: [{name: "ci", state: "passed", url: null, path: ".github/workflows/ci.yml"}], fetched_at: 3},
-    "acme/lib@head": {default_branch: "main", sha: sha_a, state: "failed", checks: [{name: "test", state: "failure", url: "https://example.invalid/failure", source: "GitHub Actions"}], workflow_source: "actions-runs-v4", workflows: [{name: "test", state: "failed", url: null, path: ".github/workflows/test.yml"}, {name: "Lint", state: "passed", url: null, path: ".github/workflows/lint.yml"}], fetched_at: 3},
-    "acme/secret@head": {default_branch: "main", sha: sha_a, state: "failed", checks: [], fetched_at: 3},
-    "acme/upstreamed@head": {default_branch: "main", sha: sha_a, state: "passed", checks: [], fork_check_source: "fork-workflows-v2", workflow_source: "actions-runs-v4", workflows: [{name: "ci", state: "passed", url: null, path: ".github/workflows/ci.yml"}, {name: "nightly", state: "failed", url: null, path: ".github/workflows/nightly.yml"}], fetched_at: 3},
+    "acme/app@old": {
+      default_branch: "main",
+      sha: sha_a,
+      state: "failed",
+      checks: [],
+      fetched_at: 2,
+    },
+    "acme/app@new": {
+      default_branch: "main",
+      sha: sha_b,
+      state: "passed",
+      checks: [
+        {
+          name: "build",
+          state: "success",
+          url: "https://example.invalid/check",
+          source: "GitHub Actions",
+        },
+      ],
+      workflow_source: "actions-runs-v4",
+      workflows: [
+        {
+          name: "ci",
+          state: "passed",
+          url: null,
+          path: ".github/workflows/ci.yml",
+        },
+      ],
+      fetched_at: 3,
+    },
+    "acme/lib@head": {
+      default_branch: "main",
+      sha: sha_a,
+      state: "failed",
+      checks: [
+        {
+          name: "test",
+          state: "failure",
+          url: "https://example.invalid/failure",
+          source: "GitHub Actions",
+        },
+      ],
+      workflow_source: "actions-runs-v4",
+      workflows: [
+        {
+          name: "test",
+          state: "failed",
+          url: null,
+          path: ".github/workflows/test.yml",
+        },
+        {
+          name: "Lint",
+          state: "passed",
+          url: null,
+          path: ".github/workflows/lint.yml",
+        },
+      ],
+      fetched_at: 3,
+    },
+    "acme/secret@head": {
+      default_branch: "main",
+      sha: sha_a,
+      state: "failed",
+      checks: [],
+      fetched_at: 3,
+    },
+    "acme/upstreamed@head": {
+      default_branch: "main",
+      sha: sha_a,
+      state: "passed",
+      checks: [],
+      fork_check_source: "fork-workflows-v2",
+      workflow_source: "actions-runs-v4",
+      workflows: [
+        {
+          name: "ci",
+          state: "passed",
+          url: null,
+          path: ".github/workflows/ci.yml",
+        },
+        {
+          name: "nightly",
+          state: "failed",
+          url: null,
+          path: ".github/workflows/nightly.yml",
+        },
+      ],
+      fetched_at: 3,
+    },
   }
   write_cache(dir, "ci.json", ci)
-  let releases: intent.Object = {"acme/app@head": {tag: "v1.0.0", state: "up-to-date", commits_since: 0, fetched_at: 3}, "acme/lib@head": {tag: "v2.0.0/rc 1", state: "behind", commits_since: 12, prerelease: true, fetched_at: 3}}
+  let releases: intent.Object = {
+    "acme/app@head": {tag: "v1.0.0", state: "up-to-date", commits_since: 0, fetched_at: 3},
+    "acme/lib@head": {tag: "v2.0.0/rc 1", state: "behind", commits_since: 12, prerelease: true, fetched_at: 3},
+  }
   write_cache(dir, "releases-v2.json", releases)
-  let upstream: intent.Object = {"acme/upstreamed@head": {parent: "up/stream", parent_branch: "release/1.x", behind_by: 3, ahead_by: 1, state: "diverged", fetched_at: 3}}
+  let upstream: intent.Object = {
+    "acme/upstreamed@head": {
+      parent: "up/stream",
+      parent_branch: "release/1.x",
+      behind_by: 3,
+      ahead_by: 1,
+      state: "diverged",
+      fetched_at: 3,
+    },
+  }
   write_cache(dir, "upstream.json", upstream)
   Ok({root, cache: storage, workspace, catalog, data})
 }
-pure options(repos: List[Str] = [], tags: List[Str] = [], include_private = false, refresh = false, checkout: Path? = null) -> status.Options {
+
+pure options(
+  repos: List[Str] = [],
+  tags: List[Str] = [],
+  include_private = false,
+  refresh = false,
+  checkout: Path? = null,
+) -> status.Options {
   let filters = selection.Filters(repos:, owners: [], tags:, rules: [], include_private:)
   status.Options(filters:, offline: true, refresh:, checkout_override: checkout)
 }
+
 proc observe(w: World, opts: status.Options) -> Result[status.Report, Error] {
-  env ({XDG_CACHE_HOME: f"{w.cache}", REPOMOD_ROOT: f"{w.workspace}", GITHUB_API_URL: "http://127.0.0.1:1", GH_TOKEN: "must-not-be-sent", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0"}) {
+  env ({
+    XDG_CACHE_HOME: f"{w.cache}",
+    REPOMOD_ROOT: f"{w.workspace}",
+    GITHUB_API_URL: "http://127.0.0.1:1",
+    GH_TOKEN: "must-not-be-sent",
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_TERMINAL_PROMPT: "0",
+  }) {
     status.collect(w.data, opts)?
   }?
 }
+
 pure row(rows: List[intent.Object], name: Str) -> Result[intent.Object, Error] {
   for item in rows { return Ok(item) when intent.field(item, "repository") == name }
   fail f"missing status row: {name}"
 }
+
 pure names(rows: List[intent.Object]) -> Result[List[Str], Error] {
   Ok([intent.field(item, "repository").require(Str)? for item in rows])
 }
@@ -84,7 +211,12 @@ test offline_cache_visibility_and_fork_filtering [fs, net, process, env, time, e
 
 test private_explicit_selection_tag_filters_and_refresh [fs, net, process, env, time, error] { |ctx|
   let w = world(ctx.temp_root)?
-  assert names(observe(w, options(include_private: true))?.rows)? == ["acme/app", "acme/lib", "acme/secret", "acme/upstreamed"]
+  assert names(observe(w, options(include_private: true))?.rows)? == [
+    "acme/app",
+    "acme/lib",
+    "acme/secret",
+    "acme/upstreamed",
+  ]
   assert names(observe(w, options(repos: ["secret"]))?.rows)? == ["acme/secret"]
   assert names(observe(w, options(tags: ["library", "app"]))?.rows)? == ["acme/app", "acme/lib"]
   assert names(observe(w, options(repos: ["lib", "app"]))?.rows)? == ["acme/lib", "acme/app"]
@@ -96,23 +228,49 @@ test private_explicit_selection_tag_filters_and_refresh [fs, net, process, env, 
 }
 
 type Run = {stdout: Str, stderr: Str, code: Int}
+
 type Header = {name: Str, value: Str}
-type Http = {body: Bytes, bytes: Int, effective_url: Str, headers: List[Header], reason: Str, redirect_count: Int, status: Int, truncated: Bool, url: Str}
+
+type Http = {
+  body: Bytes,
+  bytes: Int,
+  effective_url: Str,
+  headers: List[Header],
+  reason: Str,
+  redirect_count: Int,
+  status: Int,
+  truncated: Bool,
+  url: Str,
+}
+
 type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
+
 proc command(w: World, ctx: Ctx, arguments: List[Str]) -> Result[Run, Error] {
   let runner = ctx.xsh_bin
   let cli = ctx.core_dir / "repomod/cli.xsh"
   let catalog = w.catalog
-  env ({XDG_CACHE_HOME: f"{w.cache}", REPOMOD_ROOT: f"{w.workspace}", GITHUB_API_URL: "http://127.0.0.1:1", GH_TOKEN: "must-not-be-sent", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0"}) {
+  env ({
+    XDG_CACHE_HOME: f"{w.cache}",
+    REPOMOD_ROOT: f"{w.workspace}",
+    GITHUB_API_URL: "http://127.0.0.1:1",
+    GH_TOKEN: "must-not-be-sent",
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_TERMINAL_PROMPT: "0",
+  }) {
     let result = run.capture --text --timeout=30s $runner $cli status --catalog $catalog @arguments
     {stdout: result.stdout, stderr: result.stderr, code: result.status.shell_code()?}
   }?
 }
+
 proc git(directory: Path, arguments: List[Str]) {
-  let result = run.capture --text --timeout=10s GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 git -C $directory -c core.hooksPath=/dev/null -c user.name=fixture -c "user.email=fixture@example.invalid" @arguments
+  let result = run.capture --text --timeout=10s GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+    GIT_TERMINAL_PROMPT=0 git -C $directory -c core.hooksPath=/dev/null -c user.name=fixture -c \
+    "user.email=fixture@example.invalid" @arguments
   fail f"git fixture failed: {result.stderr}" unless result.status.ok
   Ok(())
 }
+
 proc dirty_checkout(w: World) {
   let checkout = w.workspace / "lib"
   checkout.mkdir()
@@ -123,6 +281,7 @@ proc dirty_checkout(w: World) {
   (checkout / "TODO.md").write("### LIB-1 · P2 · keep parity\n")
   Ok(())
 }
+
 pure json_rows(output: Run) -> Result[List[intent.Object], Error] {
   fail f"status command failed ({output.code}): {output.stderr}" when output.code != 0
   codec.decode("json", output.stdout)?.require()
@@ -161,7 +320,13 @@ test cli_refuses_missing_visibility_and_invalid_selection [fs, net, process, env
   let malformed = command(w, ctx, ["--offline", "--repo", "app", "--json"])?
   assert malformed.code == 2 and malformed.stdout == ""
   assert "CI cache has an unsupported format" in malformed.stderr
-  for args in [["--repo", "nothing"], ["--tag", "nonsense"], ["--tag", "tool", "--tag", "tool"], ["--repo", "a/b/c"], ["--repo", ".."]] {
+  for args in [
+    ["--repo", "nothing"],
+    ["--tag", "nonsense"],
+    ["--tag", "tool", "--tag", "tool"],
+    ["--repo", "a/b/c"],
+    ["--repo", ".."],
+  ] {
     let result = command(w, ctx, ["--offline", @args])?
     assert result.code == 2
     assert result.stdout == ""
@@ -169,10 +334,24 @@ test cli_refuses_missing_visibility_and_invalid_selection [fs, net, process, env
 }
 
 test failure_filter_and_attention_rendering [error] {
-  let normal: intent.Object = {local: "clean", dirty: false, ci_state: "passed", ci_exempt: false, workflows: [{name: "ci", state: "passed"}], open_prs: [], upstream: null, release: {state: "up-to-date", commits_since: 0}}
+  let normal: intent.Object = {
+    local: "clean",
+    dirty: false,
+    ci_state: "passed",
+    ci_exempt: false,
+    workflows: [{name: "ci", state: "passed"}],
+    open_prs: [],
+    upstream: null,
+    release: {state: "up-to-date", commits_since: 0},
+  }
   assert ! status.matches(normal, false, true)
   assert ! status.matches(normal, true, false)
-  let workflows = normal.set("ci_state", "failed").set("workflows", [{name: "test", state: "failed", url: "https://example.invalid/failure"}, {name: "Lint", state: "passed"}]).set("release", {tag: "v1.0.0", state: "behind", commits_since: 10})
+  let workflows = normal.set("ci_state", "failed")
+    .set(
+      "workflows",
+      [{name: "test", state: "failed", url: "https://example.invalid/failure"}, {name: "Lint", state: "passed"}],
+    )
+    .set("release", {tag: "v1.0.0", state: "behind", commits_since: 10})
   assert status.matches(workflows, false, true)
   let items = status.dashboard_items(workflows)
   assert [item.label for item in items] == ["FAIL test", "v1.0.0 · 10 since"]
@@ -187,7 +366,10 @@ test failure_filter_and_attention_rendering [error] {
 }
 
 test stale_and_invalid_cache_observations [error] {
-  let entries: intent.Object = {"acme/lib@old": {default_branch: "main", sha: sha_a, state: "passed", checks: [], fetched_at: 2}, "acme/lib@new": {default_branch: "main", sha: sha_b, state: "failed", checks: [], fetched_at: 3}}
+  let entries: intent.Object = {
+    "acme/lib@old": {default_branch: "main", sha: sha_a, state: "passed", checks: [], fetched_at: 2},
+    "acme/lib@new": {default_branch: "main", sha: sha_b, state: "failed", checks: [], fetched_at: 3},
+  }
   let cached = cache.Cached(entries:, problem: null)
   let old = remote_status.stale_ci(cached, "acme/lib", false, "rollup unavailable", 10000000000)
   assert old.state == "stale"
@@ -218,11 +400,18 @@ test token_is_rejected_before_an_insecure_api_request [fs, net, process, env, ti
   test.mock(ctx, "net.request_many", {concurrency: 8}, fake)
   let opts = options(repos: ["app"])
   let live: status.Options = {...opts, offline: false}
-  let result = env ({XDG_CACHE_HOME: f"{w.cache}", REPOMOD_ROOT: f"{w.workspace}", GITHUB_API_URL: "http://github.invalid", GH_TOKEN: "secret"}) { status.collect(w.data, live) }?
+  let result = env ({
+    XDG_CACHE_HOME: f"{w.cache}",
+    REPOMOD_ROOT: f"{w.workspace}",
+    GITHUB_API_URL: "http://github.invalid",
+    GH_TOKEN: "secret",
+  }) { status.collect(w.data, live) }?
   if let Err(problem) = result {
     assert problem.message == "cannot read the visibility of acme/app: refusing to send a GitHub token to http://github.invalid; the API URL must use https"
     assert ! ("secret" in problem.message)
-  } else { fail "insecure API origin must be refused" }
+  } else {
+    fail "insecure API origin must be refused"
+  }
 }
 
 test cli_explicit_checkout_requires_one_matching_real_checkout [fs, net, process, env, time, error] { |ctx|
@@ -234,7 +423,13 @@ test cli_explicit_checkout_requires_one_matching_real_checkout [fs, net, process
   assert intent.field(valid[0], "dirty") is true
   let link = w.root / "link"
   link.symlink(to: checkout)
-  for args in [["--checkout", f"{checkout}"], ["--repo", "app", "--repo", "lib", "--checkout", f"{checkout}"], ["--repo", "lib", "--checkout", f"{link}"], ["--repo", "app", "--checkout", f"{checkout}"], ["--repo", "app", "--checkout", f"{w.root / "absent"}"]] {
+  for args in [
+    ["--checkout", f"{checkout}"],
+    ["--repo", "app", "--repo", "lib", "--checkout", f"{checkout}"],
+    ["--repo", "lib", "--checkout", f"{link}"],
+    ["--repo", "app", "--checkout", f"{checkout}"],
+    ["--repo", "app", "--checkout", f"{w.root / "absent"}"],
+  ] {
     let result = command(w, ctx, ["--offline", @args])?
     assert result.code == 2 and result.stdout == ""
   }
@@ -243,7 +438,17 @@ test cli_explicit_checkout_requires_one_matching_real_checkout [fs, net, process
 proc mock_batch(ctx: Ctx, status_code: Int, body: Str, retry_after = false, concurrency = 16) {
   let headers: List[Header] = if retry_after { [{name: "Retry-After", value: "0"}] } else { [] }
   let raw = bytes.from_text(body)
-  let response: Http = Http(body: raw, bytes: raw.len(), effective_url: "https://example.invalid", headers:, reason: "fixture", redirect_count: 0, status: status_code, truncated: false, url: "https://example.invalid")
+  let response: Http = Http(
+    body: raw,
+    bytes: raw.len(),
+    effective_url: "https://example.invalid",
+    headers:,
+    reason: "fixture",
+    redirect_count: 0,
+    status: status_code,
+    truncated: false,
+    url: "https://example.invalid",
+  )
   let replies: List[Result[Http, Error]] = [Ok(response)]
   let result: Result[List[Result[Http, Error]], Error] = Ok(replies)
   test.mock(ctx, "net.request_many", {concurrency}, result)
@@ -254,11 +459,17 @@ test live_ci_failure_uses_stale_cache [fs, net, env, time, error] { |ctx|
   let w = world(ctx.temp_root)?
   let ci_file = w.cache / "repomod/ci.json"
   let before = ci_file.read_text()?
-  mock_batch(ctx, 200, "{\"data\":{\"r0\":{\"object\":{\"statusCheckRollup\":null}}},\"errors\":[{\"message\":\"query resource limit exceeded\",\"path\":[\"r0\",\"object\"]}]}")
+  mock_batch(
+    ctx,
+    200,
+    "{\"data\":{\"r0\":{\"object\":{\"statusCheckRollup\":null}}},\"errors\":[{\"message\":\"query resource limit exceeded\",\"path\":[\"r0\",\"object\"]}]}",
+  )
   mock_batch(ctx, 403, "{\"message\":\"boom\"}")
   let connection = github_client()
   let remotes: intent.Object = {"acme/lib": {default_branch: "main", sha: sha_b, error: null}}
-  let observed = env ({XDG_CACHE_HOME: f"{w.cache}"}) { remote_status.live_ci(connection, ["acme/lib"], set.empty(), remotes, true, 10000000000)? }?
+  let observed = env ({XDG_CACHE_HOME: f"{w.cache}"}) {
+    remote_status.live_ci(connection, ["acme/lib"], set.empty(), remotes, true, 10000000000)?
+  }?
   let ci = observed.get("acme/lib")?
   assert ci.state == "stale" and ci.cached
   assert ci.sha == sha_a
@@ -273,10 +484,16 @@ test transient_release_errors_retry_and_offline_cache_reuse [fs, net, env, time,
   let w = world(ctx.temp_root)?
   mock_batch(ctx, 502, "{\"message\":\"Bad Gateway\"}", retry_after: true)
   mock_batch(ctx, 503, "{\"message\":\"Unavailable\"}", retry_after: true)
-  mock_batch(ctx, 200, f"[{{\"tag_name\":\"v1.0.0\",\"target_commitish\":\"{sha_a}\",\"draft\":false,\"prerelease\":false}}]")
+  mock_batch(
+    ctx,
+    200,
+    f"[{{\"tag_name\":\"v1.0.0\",\"target_commitish\":\"{sha_a}\",\"draft\":false,\"prerelease\":false}}]",
+  )
   mock_batch(ctx, 200, "{\"status\":\"identical\",\"ahead_by\":0,\"behind_by\":0}")
   let remotes: intent.Object = {"acme/app": {default_branch: "main", sha: sha_b, error: null}}
-  let result = env ({XDG_CACHE_HOME: f"{w.cache}"}) { remote_status.live_releases(github_client(), ["acme/app"], remotes, true, 10000000000)? }?
+  let result = env ({XDG_CACHE_HOME: f"{w.cache}"}) {
+    remote_status.live_releases(github_client(), ["acme/app"], remotes, true, 10000000000)?
+  }?
   let release = result.get("acme/app")?
   assert intent.field(release, "state") is "up-to-date"
   assert intent.field(release, "tag") is "v1.0.0"
@@ -295,7 +512,9 @@ test release_error_is_reported_but_prior_cache_survives [fs, net, env, time, err
   let before = file.read_text()?
   mock_batch(ctx, 403, "{\"message\":\"boom\"}")
   let remotes: intent.Object = {"acme/lib": {default_branch: "main", sha: sha_b, error: null}}
-  let result = env ({XDG_CACHE_HOME: f"{w.cache}"}) { remote_status.live_releases(github_client(), ["acme/lib"], remotes, true, 10000000000)? }?
+  let result = env ({XDG_CACHE_HOME: f"{w.cache}"}) {
+    remote_status.live_releases(github_client(), ["acme/lib"], remotes, true, 10000000000)?
+  }?
   let release = result.get("acme/lib")?
   assert intent.field(release, "state") is "unknown"
   assert intent.field(release, "error") is "GitHub GET repos/acme/lib/releases?per_page=20: HTTP 403: boom"
@@ -312,7 +531,9 @@ test live_ci_uses_latest_attempt_and_persists_workflows [fs, net, env, time, err
   mock_batch(ctx, 200, rollup)
   mock_batch(ctx, 200, runs)
   let remotes: intent.Object = {"acme/lib": {default_branch: "main", sha: sha_b, error: null}}
-  let result = env ({XDG_CACHE_HOME: f"{w.cache}"}) { remote_status.live_ci(github_client(), ["acme/lib"], set.empty(), remotes, true, 10000000000)? }?
+  let result = env ({XDG_CACHE_HOME: f"{w.cache}"}) {
+    remote_status.live_ci(github_client(), ["acme/lib"], set.empty(), remotes, true, 10000000000)?
+  }?
   let ci = result.get("acme/lib")?
   assert ci.state == "failed" and ! ci.cached, ci.error ?? "missing error"
   assert ci.sha == sha_b
@@ -331,9 +552,21 @@ test live_ci_uses_latest_attempt_and_persists_workflows [fs, net, env, time, err
 test live_status_combines_metadata_pulls_and_fresh_cached_results [fs, net, process, env, time, error] { |ctx|
   let w = world(ctx.temp_root)?
   let future = time.now() / 1000 + 3600
-  let ci: intent.Object = {"acme/app@head": {default_branch: "main", sha: sha_b, state: "passed", checks: [], workflow_source: "actions-runs-v4", workflows: [], fetched_at: future}}
+  let ci: intent.Object = {
+    "acme/app@head": {
+      default_branch: "main",
+      sha: sha_b,
+      state: "passed",
+      checks: [],
+      workflow_source: "actions-runs-v4",
+      workflows: [],
+      fetched_at: future,
+    },
+  }
   write_cache(w.cache / "repomod", "ci.json", ci)
-  let releases: intent.Object = {"acme/app@head": {head_sha: sha_b, tag: "v1.0.0", state: "behind", commits_since: 10, fetched_at: future}}
+  let releases: intent.Object = {
+    "acme/app@head": {head_sha: sha_b, tag: "v1.0.0", state: "behind", commits_since: 10, fetched_at: future},
+  }
   write_cache(w.cache / "repomod", "releases-v2.json", releases)
   let metadata = f"{{\"data\":{{\"r0\":{{\"isArchived\":false,\"isPrivate\":false,\"defaultBranchRef\":{{\"name\":\"main\",\"target\":{{\"oid\":\"{sha_b}\",\"committedDate\":\"2026-01-01T00:00:00Z\"}}}},\"parent\":null}}}}}}"
   let pulls = r"""{"data":{"r0":{"pullRequests":{"pageInfo":{"hasNextPage":false,"endCursor":null},"nodes":[{"number":7,"url":"https://example.invalid/pull/7","mergeable":"CONFLICTING","mergeStateStatus":"DIRTY","title":"fix","isDraft":false}]}}}}"""
@@ -341,7 +574,13 @@ test live_status_combines_metadata_pulls_and_fresh_cached_results [fs, net, proc
   mock_batch(ctx, 200, pulls, concurrency: 8)
   let opt = options(repos: ["app"])
   let live: status.Options = {...opt, offline: false}
-  let report = env ({XDG_CACHE_HOME: f"{w.cache}", REPOMOD_ROOT: f"{w.workspace}", GITHUB_API_URL: "https://api.example.invalid", GH_TOKEN: "", GITHUB_TOKEN: ""}) { status.collect(w.data, live)? }?
+  let report = env ({
+    XDG_CACHE_HOME: f"{w.cache}",
+    REPOMOD_ROOT: f"{w.workspace}",
+    GITHUB_API_URL: "https://api.example.invalid",
+    GH_TOKEN: "",
+    GITHUB_TOKEN: "",
+  }) { status.collect(w.data, live)? }?
   assert names(report.rows)? == ["acme/app"]
   let app = report.rows[0]
   assert intent.field(app, "default_branch") is "main"

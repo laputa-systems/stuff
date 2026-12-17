@@ -18,6 +18,7 @@ pure earlier(a: latest.LockedDependency, b: latest.LockedDependency) -> Bool {
   return left < right when left != right
   a.locked < b.locked
 }
+
 pure ordered(rows: List[latest.LockedDependency]) -> List[latest.LockedDependency] {
   var sorted: List[latest.LockedDependency] = []
   for row in rows {
@@ -25,38 +26,61 @@ pure ordered(rows: List[latest.LockedDependency]) -> List[latest.LockedDependenc
     while index < sorted.len() and ! earlier(row, sorted[index]) { index += 1 }
     sorted = [@sorted[..index], row, @sorted[index..]]
   }
+
   sorted
 }
 
 ## Convert resolved advisories to ordered policy findings.
-export pure vulnerability_findings(repository: Str, candidates: List[latest.LockedDependency], results: List[vulns.Row]) -> List[finding.Finding] {
+export pure vulnerability_findings(
+  repository: Str,
+  candidates: List[latest.LockedDependency],
+  results: List[vulns.Row],
+) -> List[finding.Finding] {
   collect {
     for item in ordered(candidates) {
       var advisories = []
       for result in results {
-        if result.candidate.ecosystem == item.ecosystem and result.candidate.name == item.name and result.candidate.locked == item.locked { advisories = result.advisories }
+        if result.candidate.ecosystem == item.ecosystem and result.candidate.name == item.name and result.candidate.locked == item.locked {
+          advisories = result.advisories
+        }
       }
+
       for advisory in advisories {
-          let identifier = intent.field(advisory, "id").require(Str) ?? "unknown"
-          let summary = intent.field(advisory, "summary").require(Str) ?? ""
-          let detail = if summary == "" { "" } else { " " + summary }
-          let message = f"{item.ecosystem}:{item.name} {item.locked} has {identifier}{detail}"
-          yield finding.finding(repository, "audit-vuln", null, message)
+        let identifier = intent.field(advisory, "id").require(Str) ?? "unknown"
+        let summary = intent.field(advisory, "summary").require(Str) ?? ""
+        let detail = if summary == "" { "" } else { " " + summary }
+        let message = f"{item.ecosystem}:{item.name} {item.locked} has {identifier}{detail}"
+        yield finding.finding(repository, "audit-vuln", null, message)
       }
     }
   }
 }
 
 ## Resolve candidates with an audit-cache session; observations inject offline test replies.
-export proc check_candidates(repository: Str, collection: Collection, candidates: List[latest.LockedDependency], cache_path: Path, now: Float, observations: List[Any]? = null) [fs, net, error] -> Result[List[finding.Finding], Error] {
+export proc check_candidates(
+  repository: Str,
+  collection: Collection,
+  candidates: List[latest.LockedDependency],
+  cache_path: Path,
+  now: Float,
+  observations: List[Any]? = null,
+) [fs, net, error] -> Result[List[finding.Finding], Error] {
   return Ok([{...item, rule: "audit-vuln"} for item in collection.findings]) unless collection.findings.is_empty()
   return Ok([]) when candidates.is_empty()
-  let requests = [vulns.Candidate(ecosystem: item.ecosystem, name: item.name, locked: item.locked) for item in candidates]
+  let requests = [
+    vulns.Candidate(ecosystem: item.ecosystem, name: item.name, locked: item.locked)
+    for item in candidates
+  ]
   let session = cache.begin(cache_path)
   let queried = vulns.resolve(requests, false, false, session.working, now, observations)
   var problems: List[finding.Finding] = []
-  let resolved = if let Ok(value) = queried { value } else {
-    if let Err(problem) = queried { problems += [finding.finding(repository, "audit-vuln", null, problem.message, "operational")] }
+  let resolved = if let Ok(value) = queried {
+    value
+  } else {
+    if let Err(problem) = queried {
+      problems += [finding.finding(repository, "audit-vuln", null, problem.message, "operational")]
+    }
+
     vulns.resolve(requests, true, false, session.working, now, null)?
   }
   # The Python audit cache treats cache write failures as best effort.
@@ -68,7 +92,13 @@ proc has_ecosystem(root: Path, tags: List[Str], manifest: Str, names: List[Str])
   Ok(! [name for name in names if name in tags].is_empty() or ((root / manifest).is_file() ?? false))
 }
 
-pure locked(ecosystem: Str, name: Str, version: Str, direct: Bool, policy: latest.ReleasePolicy? = null) -> latest.LockedDependency {
+pure locked(
+  ecosystem: Str,
+  name: Str,
+  version: Str,
+  direct: Bool,
+  policy: latest.ReleasePolicy? = null,
+) -> latest.LockedDependency {
   {ecosystem, name, locked: version, direct, release_policy: policy}
 }
 
@@ -79,17 +109,33 @@ export proc collect_locked(root: Path, repository: Str, tags: List[Str]) [fs, er
   if has_ecosystem(root, tags, "pyproject.toml", ["python"]) {
     let direct = manifests.python_direct(root)?
     if let problem = direct.error {
-      findings += [finding.finding(repository, "audit-lock", "pyproject.toml", f"pyproject.toml is invalid TOML: {problem}", "operational")]
+      findings += [
+        finding.finding(
+          repository,
+          "audit-lock",
+          "pyproject.toml",
+          f"pyproject.toml is invalid TOML: {problem}",
+          "operational",
+        ),
+      ]
     } else {
       var names: Set[Str] = set.from([])
       for spec in direct.specs { if let name = manifests.pep508_name(spec) { names = names.add(name) } }
       let versions = manifests.read_locked(root / "uv.lock", "pypi")?
-      if let problem = versions.error { findings += [finding.finding(repository, "audit-lock", "uv.lock", f"uv.lock is invalid TOML: {problem}", "operational")] }
+      if let problem = versions.error {
+        findings += [
+          finding.finding(repository, "audit-lock", "uv.lock", f"uv.lock is invalid TOML: {problem}", "operational"),
+        ]
+      }
+
       for name in intent.sorted(names.to_list()) {
-        if let Ok(values) = versions.versions.get(name) { if ! values.is_empty() { rows += [locked("pypi", name, values[0], true)] } }
+        if let Ok(values) = versions.versions.get(name) {
+          if ! values.is_empty() { rows += [locked("pypi", name, values[0], true)] }
+        }
       }
     }
   }
+
   if has_ecosystem(root, tags, "package.json", ["typescript", "javascript"]) {
     var seen: Set[Str] = set.from([])
     for project in manifests.js_project_roots(root)? {
@@ -98,8 +144,11 @@ export proc collect_locked(root: Path, repository: Str, tags: List[Str]) [fs, er
       if let problem = all_versions.error {
         let path = project / "pnpm-lock.yaml"
         let file = f"{path.relative_to(root)}"
-        findings += [finding.finding(repository, "audit-lock", file, f"pnpm lockfile is unreadable: {problem}", "operational")]
+        findings += [
+          finding.finding(repository, "audit-lock", file, f"pnpm lockfile is unreadable: {problem}", "operational"),
+        ]
       }
+
       let versions = manifests.pnpm_locked(project)?
       for name in intent.sorted(dependencies.keys()) {
         let key = casefold.fold(name)
@@ -112,15 +161,35 @@ export proc collect_locked(root: Path, repository: Str, tags: List[Str]) [fs, er
           let spec = if raw.starts_with("v") { raw[1..] } else { raw }
           if ! rx"^[0-9]+\.[0-9]+\.[0-9]+[^ ]*$".find(spec).is_empty() { version = spec }
         }
-        if let value = version { rows += [locked("npm", name, value, true, manifests.js_release_policy(root, project)?)] }
+
+        if let value = version {
+          rows += [locked("npm", name, value, true, manifests.js_release_policy(root, project)?)]
+        }
       }
     }
   }
+
   if has_ecosystem(root, tags, "Cargo.toml", ["rust"]) {
     let direct = cargo.direct(root)?
-    for problem in direct.problems { findings += [finding.finding(repository, "audit-lock", problem.split(":")[0], f"Cargo manifest is unreadable: {problem}", "operational")] }
+    for problem in direct.problems {
+      findings += [
+        finding.finding(
+          repository,
+          "audit-lock",
+          problem.split(":")[0],
+          f"Cargo manifest is unreadable: {problem}",
+          "operational",
+        ),
+      ]
+    }
+
     let versions = manifests.read_locked(root / "Cargo.lock", "cargo")?
-    if let problem = versions.error { findings += [finding.finding(repository, "audit-lock", "Cargo.lock", f"Cargo.lock is invalid TOML: {problem}", "operational")] }
+    if let problem = versions.error {
+      findings += [
+        finding.finding(repository, "audit-lock", "Cargo.lock", f"Cargo.lock is invalid TOML: {problem}", "operational"),
+      ]
+    }
+
     var seen: Set[Str] = set.from([])
     for dep in direct.dependencies {
       continue when dep.has_path and cargo.relative_crate(root, dep.manifest, dep.path_value)
@@ -130,18 +199,36 @@ export proc collect_locked(root: Path, repository: Str, tags: List[Str]) [fs, er
       let candidates = versions.versions.get(key) ?? []
       continue when candidates.is_empty()
       var version = candidates[0]
-      if candidates.len() > 1 { for value in candidates { if cargo.req_satisfies(dep.version_req, value) { version = value; break } } }
+      if candidates.len() > 1 {
+        for value in candidates {
+          if cargo.req_satisfies(dep.version_req, value) {
+            version = value
+            break
+          }
+        }
+      }
+
       rows += [locked("crates", dep.name, version, true)]
     }
   }
+
   if has_ecosystem(root, tags, "go.mod", ["go"]) {
     let req = manifests.go_requirements(root)?
-    for name in intent.sorted(req.versions.keys()) { rows += [locked("go", name, req.versions[name], req.direct.get(name) ?? true)] }
+    for name in intent.sorted(req.versions.keys()) {
+      rows += [locked("go", name, req.versions[name], req.direct.get(name) ?? true)]
+    }
   }
+
   Ok({locked: rows, findings})
 }
 
-pure add_candidates(rows: List[latest.LockedDependency], ecosystem: Str, names: List[Str], versions: Map[Str, List[Str]], excluded: Set[Str]) -> List[latest.LockedDependency] {
+pure add_candidates(
+  rows: List[latest.LockedDependency],
+  ecosystem: Str,
+  names: List[Str],
+  versions: Map[Str, List[Str]],
+  excluded: Set[Str],
+) -> List[latest.LockedDependency] {
   var result = rows
   var seen = set.from([f"{item.ecosystem}\0{casefold.fold(item.name)}\0{item.locked}" for item in rows])
   for name in names {
@@ -153,38 +240,54 @@ pure add_candidates(rows: List[latest.LockedDependency], ecosystem: Str, names: 
       result += [locked(ecosystem, name, version, false)]
     }
   }
+
   result
 }
 
 ## Include transitive lock entries in source order, deduplicated by ecosystem, name and version.
-export proc collect_vuln_candidates(root: Path, tags: List[Str], direct_locked: List[latest.LockedDependency]) [fs, error] -> Result[List[latest.LockedDependency], Error] {
+export proc collect_vuln_candidates(
+  root: Path,
+  tags: List[Str],
+  direct_locked: List[latest.LockedDependency],
+) [fs, error] -> Result[List[latest.LockedDependency], Error] {
   var rows = direct_locked
   let none: Set[Str] = set.from([])
   if has_ecosystem(root, tags, "uv.lock", ["python"]) {
     let versions = manifests.read_locked(root / "uv.lock", "pypi")?
     rows = add_candidates(rows, "pypi", versions.order, versions.versions, none)
   }
+
   if has_ecosystem(root, tags, "Cargo.lock", ["rust"]) {
     let versions = manifests.read_locked(root / "Cargo.lock", "cargo")?
     rows = add_candidates(rows, "crates", versions.order, versions.versions, cargo.local_package_names(root)?)
   }
+
   if has_ecosystem(root, tags, "go.mod", ["go"]) {
     let req = manifests.go_requirements(root)?
     var versions: Map[Str, List[Str]] = {}
     for name in req.order { versions = versions.set(name, [req.versions[name]]) }
     rows = add_candidates(rows, "go", req.order, versions, none)
   }
+
   if has_ecosystem(root, tags, "package.json", ["typescript", "javascript"]) {
     for project in manifests.js_project_roots(root)? {
       let versions = manifests.pnpm_all(project)?
       rows = add_candidates(rows, "npm", versions.order, versions.versions, none)
     }
   }
+
   Ok(rows)
 }
 
 ## Check the complete vulnerability surface, optionally injecting offline lookup results.
-export proc vuln_check(root: Path, repository: Str, tags: List[Str], cache_path: Path, now: Float, observations: List[Any]? = null) [fs, net, error] -> Result[List[finding.Finding], Error] {
+export proc vuln_check(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  cache_path: Path,
+  now: Float,
+  observations: List[Any]? = null,
+) [fs, net, error] -> Result[List[finding.Finding], Error] {
   let collection = collect_locked(root, repository, tags)?
   return Ok([{...item, rule: "audit-vuln"} for item in collection.findings]) unless collection.findings.is_empty()
   let candidates = collect_vuln_candidates(root, tags, collection.locked)?

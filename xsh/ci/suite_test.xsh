@@ -18,19 +18,34 @@ test selects_workloads_and_guards_full [error] {
 }
 
 test preflight_rejects_missing_inputs_before_creating_files [fs, process, env, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
   let result = suite.preflight(root, ["preview-render"])
-  if let Err(problem) = result { assert "missing inputs for preview-render" in problem.message } else { fail "missing inputs must fail" }
+  if let Err(problem) = result {
+    assert "missing inputs for preview-render" in problem.message
+  } else {
+    fail "missing inputs must fail"
+  }
+
   let entries = fs.children(root)? |> collect()
   assert entries.is_empty()
 }
 
 test verifies_the_complete_html_set_and_bytes [fs, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
-  let first = root / "index.html"; first.write_atomic("one")
-  let folder = root / "repos"; folder.mkdir()
-  let second = folder / "second.html"; second.write_atomic("two")
-  let expected: Map[Str, Str] = {"index.html": hash.sha256(bytes.from_text("one")).hex(), "repos/second.html": hash.sha256(bytes.from_text("two")).hex()}
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
+  let first = root / "index.html"
+  first.write_atomic("one")
+  let folder = root / "repos"
+  folder.mkdir()
+  let second = folder / "second.html"
+  second.write_atomic("two")
+  let expected: Map[Str, Str] = {
+    "index.html": hash.sha256(bytes.from_text("one")).hex(),
+    "repos/second.html": hash.sha256(bytes.from_text("two")).hex(),
+  }
   suite.verify_pages(root, expected)
   first.write_atomic("changed")
   if let Ok(_) = suite.verify_pages(root, expected) { fail "changed content must fail" }
@@ -49,13 +64,21 @@ test frozen_preview_has_golden_verified_page_manifest [fs, env, error] {
   assert suite.page_sha256.len() == 31
 }
 
-test refuses_an_empty_test_run [fs, process, env, io, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
+test refuses_an_empty_test_run [fs, process, env, error, io] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
   let fake = root / "xsht"
-  fake.write_atomic("#!/bin/sh\n[ \"$2\" = xsh/ci/suite_test.xsh ] || { echo 'running 1 test'; exit 1; }\nprintf 'running 0 tests\\ntest result: ok. 0 passed\\n'\n")
+  fake.write_atomic(
+    "#!/bin/sh\n[ \"$2\" = xsh/ci/suite_test.xsh ] || { echo 'running 1 test'; exit 1; }\nprintf 'running 0 tests\\ntest result: ok. 0 passed\\n'\n",
+  )
   run chmod +x $fake
   env ({PATH: f"{root}"}) {
     let result = suite.run_selection()
-    if let Err(problem) = result { assert problem.message == "selection tests did not run" } else { fail "zero tests must fail" }
+    if let Err(problem) = result {
+      assert problem.message == "selection tests did not run"
+    } else {
+      fail "zero tests must fail"
+    }
   }
 }

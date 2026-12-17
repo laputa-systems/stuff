@@ -8,7 +8,7 @@ proc write(root: Path, relative: Str, text: Str) {
   Ok()
 }
 
-test tasks_select_ecosystems_and_order [fs,error] {
+test tasks_select_ecosystems_and_order [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "pyproject.toml", "[project]\nname='x'\n")
@@ -25,12 +25,16 @@ test tasks_select_ecosystems_and_order [fs,error] {
   assert found[3].argv == ["go", "get", "-u", "./..."]
 }
 
-test runs_fake_tool_in_directory_with_cache_and_reports_errors [fs,process,env,error] {
+test runs_fake_tool_in_directory_with_cache_and_reports_errors [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let bin = root / "bin"
   bin.mkdir()
-  write(root, "bin/uv", "#!/bin/sh\nprintf '%s\\n' \"$UV_CACHE_DIR\" > cache-observed\nprintf '%s\\n' \"$*\" > args-observed\n")
+  write(
+    root,
+    "bin/uv",
+    "#!/bin/sh\nprintf '%s\\n' \"$UV_CACHE_DIR\" > cache-observed\nprintf '%s\\n' \"$*\" > args-observed\n",
+  )
   let tool = bin / "uv"
   let chmod = run.capture --text chmod 755 $tool
   assert chmod.status.ok
@@ -51,7 +55,7 @@ proc git(root: Path, arguments: List[Str]) {
   Ok()
 }
 
-test git_copy_tracks_visible_files_and_refuses_escaping_links [fs,process,error] {
+test git_copy_tracks_visible_files_and_refuses_escaping_links [fs, process, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let root = base / "repo"
@@ -77,7 +81,7 @@ test git_copy_tracks_visible_files_and_refuses_escaping_links [fs,process,error]
   if let Err(problem) = refused { assert "target escapes sandbox" in problem.message }
 }
 
-test fallback_copy_preserves_safe_links_and_source_packages [fs,process,error] {
+test fallback_copy_preserves_safe_links_and_source_packages [fs, process, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let root = base / "repo"
@@ -98,13 +102,13 @@ test fallback_copy_preserves_safe_links_and_source_packages [fs,process,error] {
   let out = boundary / "work"
   sandbox.copy_tree(root, out, boundary)
   assert (out / "build/source.js").read_text()? == "source"
-  assert !(out / "dist").exists()? and !(out / "target").exists()? and !(out / "node_modules").exists()?
+  assert ! (out / "dist").exists()? and ! (out / "target").exists()? and ! (out / "node_modules").exists()?
   let copied = fs.stat(out / "data", follow_symlinks: false)?
   assert copied.mode % 512 == 493 and copied.mtime_ns == 1234560000000000000
   assert (out / "link").is_symlink()? and (out / "link").read_text()? == "safe"
 }
 
-test changed_plan_limits_outputs_and_preserves_source [fs,process,error] {
+test changed_plan_limits_outputs_and_preserves_source [fs, process, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let root = base / "repo"
@@ -156,7 +160,7 @@ test upstream_source_rewrites_preserve_other_settings [error] {
   assert "sha512-abc}" in output and "mirror.example" not in output and "https://other.example" in output
 }
 
-test upstream_upgrade_runs_only_fake_tools_inside_scratch [fs,process,env,error] {
+test upstream_upgrade_runs_only_fake_tools_inside_scratch [fs, process, env, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let root = base / "source"
@@ -165,21 +169,42 @@ test upstream_upgrade_runs_only_fake_tools_inside_scratch [fs,process,env,error]
   scratch.mkdir()
   write(root, "Cargo.toml", "[dependencies]\nserde='1.0'\n")
   write(root, "Cargo.lock", "before\n")
-  write(root, ".cargo/config.toml", "[source.crates-io]\nreplace-with='mirror'\n[source.mirror]\nregistry='sparse+https://mirror/'\n[net]\ngit-fetch-with-cli=true\n")
+  write(
+    root,
+    ".cargo/config.toml",
+    "[source.crates-io]\nreplace-with='mirror'\n[source.mirror]\nregistry='sparse+https://mirror/'\n[net]\ngit-fetch-with-cli=true\n",
+  )
   write(root, "pyproject.toml", "[project]\nname='demo'\n")
   write(root, "uv.lock", "before\n")
   write(root, "package.json", "{}\n")
   write(root, "pnpm-lock.yaml", "resolution: {integrity: sha512-abc, tarball: https://mirror.test/a.tgz}\n")
   write(root, "go.mod", "module example.test\n")
-  write(base, "bin/uv", "#!/bin/sh\nprintf '%s\\n' \"$*\" > uv-args\nprintf '%s\\n' \"$UV_CACHE_DIR\" > uv-cache\nprintf 'after\\n' > uv.lock\n")
+  write(
+    base,
+    "bin/uv",
+    "#!/bin/sh\nprintf '%s\\n' \"$*\" > uv-args\nprintf '%s\\n' \"$UV_CACHE_DIR\" > uv-cache\nprintf 'after\\n' > uv.lock\n",
+  )
   write(base, "bin/pnpm", "#!/bin/sh\nprintf '%s\\n' \"$*\" > pnpm-args\n")
   write(base, "bin/cargo", "#!/bin/sh\nprintf '%s\\n' \"$*\" > cargo-args\nprintf 'after\\n' > Cargo.lock\n")
-  let uv = base / "bin/uv"; let pnpm = base / "bin/pnpm"; let cargo = base / "bin/cargo"
+  let uv = base / "bin/uv"
+  let pnpm = base / "bin/pnpm"
+  let cargo = base / "bin/cargo"
   let chmod = run.capture --text chmod 755 $uv $pnpm $cargo
   assert chmod.status.ok
   let work = scratch / "sandbox/source"
   let path = f"{base / "bin"}:/usr/bin:/bin"
-  let ran = env ({PATH: path}) { sandbox.upgrade(root, [], work, true, {serde: "2.3.4"}, "https://mirror.test/simple", "https://mirror.test/", {vite: "1"})? }?
+  let ran = env ({PATH: path}) {
+    sandbox.upgrade(
+      root,
+      [],
+      work,
+      true,
+      {serde: "2.3.4"},
+      "https://mirror.test/simple",
+      "https://mirror.test/",
+      {vite: "1"},
+    )?
+  }?
   assert ran
   assert (work / "Cargo.toml").read_text()? == "[dependencies]\nserde='2.3'\n"
   assert "[source" not in (work / ".cargo/config.toml").read_text()?
@@ -196,30 +221,41 @@ test upstream_upgrade_runs_only_fake_tools_inside_scratch [fs,process,env,error]
   assert ".npmrc" not in changes and ".cargo/config.toml" not in changes
 }
 
-test no_tasks_and_missing_tools_do_not_create_sandbox [fs,process,env,error] {
+test no_tasks_and_missing_tools_do_not_create_sandbox [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let source = root / "source"
   source.mkdir()
   let work = root / "scratch/sandbox/source"
   assert ! sandbox.upgrade(source, [], work, false, {}, "", "", {})?
-  assert !(root / "scratch").exists()?
+  assert ! (root / "scratch").exists()?
   write(source, "Cargo.toml", "[package]\nname='demo'\nversion='1.0.0'\n")
   let empty = root / "empty"
   empty.mkdir()
   let attempt = env ({PATH: f"{empty}"}) { sandbox.upgrade(source, [], work, false, {}, "", "", {}) }?
   assert attempt is Err(_)
-  if let Err(problem) = attempt { assert "cargo is required to upgrade dependencies and was not found" in problem.message }
-  assert !(root / "scratch").exists()?
+  if let Err(problem) = attempt {
+    assert "cargo is required to upgrade dependencies and was not found" in problem.message
+  }
+
+  assert ! (root / "scratch").exists()?
 }
 
-test local_cargo_python_and_js_siblings_are_copied [fs,process,env,error] {
+test local_cargo_python_and_js_siblings_are_copied [fs, process, env, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let checkout = base / "checkouts/repo"
   checkout.mkdir()
-  write(checkout, "Cargo.toml", "[package]\nname='demo'\nversion='1.0.0'\n[dependencies]\nhelper={path='../rust-helper'}\n")
-  write(checkout, "pyproject.toml", "[project]\nname='demo'\nversion='1.0'\n[tool.uv.sources]\nhelper={path='../python-helper'}\n")
+  write(
+    checkout,
+    "Cargo.toml",
+    "[package]\nname='demo'\nversion='1.0.0'\n[dependencies]\nhelper={path='../rust-helper'}\n",
+  )
+  write(
+    checkout,
+    "pyproject.toml",
+    "[project]\nname='demo'\nversion='1.0'\n[tool.uv.sources]\nhelper={path='../python-helper'}\n",
+  )
   write(checkout, "uv.lock", "lock")
   write(checkout, "package.json", "{\"dependencies\":{\"helper\":\"file:../js-helper\"}}")
   write(checkout, "pnpm-lock.yaml", "lock")
@@ -234,6 +270,7 @@ test local_cargo_python_and_js_siblings_are_copied [fs,process,env,error] {
     let changed = run.capture --text chmod 755 $tool
     assert changed.status.ok
   }
+
   let scratch = base / "scratch"
   scratch.mkdir()
   let work = scratch / "sandbox/repo"
@@ -244,7 +281,7 @@ test local_cargo_python_and_js_siblings_are_copied [fs,process,env,error] {
   assert (scratch / "sandbox/js-helper/package.json").is_file()?
 }
 
-test rejects_scratch_path_through_checkout_symlink [fs,process,env,error] {
+test rejects_scratch_path_through_checkout_symlink [fs, process, env, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let source = base / "source"
@@ -259,12 +296,14 @@ test rejects_scratch_path_through_checkout_symlink [fs,process,env,error] {
   let program = bin / "cargo"
   let chmod = run.capture --text chmod 755 $program
   assert chmod.status.ok
-  let attempt = env ({PATH: f"{bin}:/usr/bin:/bin"}) { sandbox.upgrade(source, [], scratch / "link/sandbox/repo", false, {}, "", "", {}) }?
+  let attempt = env ({PATH: f"{bin}:/usr/bin:/bin"}) {
+    sandbox.upgrade(source, [], scratch / "link/sandbox/repo", false, {}, "", "", {})
+  }?
   assert attempt is Err(_)
-  assert !(source / "sandbox").exists()?
+  assert ! (source / "sandbox").exists()?
 }
 
-test refuses_tracked_path_under_replaced_symlink [fs,process,error] {
+test refuses_tracked_path_under_replaced_symlink [fs, process, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let repo = root / "repo"
@@ -284,7 +323,9 @@ test refuses_tracked_path_under_replaced_symlink [fs,process,error] {
   boundary.mkdir()
   let refused = sandbox.copy_tree(repo, boundary / "work", boundary)
   assert refused is Err(_)
-  if let Err(problem) = refused { assert "checkout path contains a symlink" in problem.message or "absolute target" in problem.message }
+  if let Err(problem) = refused {
+    assert "checkout path contains a symlink" in problem.message or "absolute target" in problem.message
+  }
 }
 
 test cargo_edits_handle_unicode_headers_and_crlf [error] {
@@ -293,7 +334,7 @@ test cargo_edits_handle_unicode_headers_and_crlf [error] {
   assert after == "[target.'cfg(é)'.dependencies]\r\nserde = '2.1' # é\r\n"
 }
 
-test rejects_non_utf8_git_paths_before_copy [fs,process,env,error] {
+test rejects_non_utf8_git_paths_before_copy [fs, process, env, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let repo = base / "repo"
@@ -310,7 +351,7 @@ test rejects_non_utf8_git_paths_before_copy [fs,process,env,error] {
   let copied = env ({PATH: f"{bin}"}) { sandbox.copy_tree(repo, boundary / "work", boundary) }?
   assert copied is Err(_)
   if let Err(problem) = copied { assert "Git paths that are not UTF-8" in problem.message }
-  assert !(boundary / "work").exists()?
+  assert ! (boundary / "work").exists()?
 }
 
 test target_alias_version_and_revision [error] {

@@ -19,8 +19,11 @@ pure detail(status: Status, stderr: Bytes) -> Str {
 
 ## Resolve the origin default branch to a full commit object ID.
 export proc default_commit(root: Path) [process, error] -> Result[Str, Error] {
-  let result = try { run.capture --bytes --timeout=120s GIT_NO_LAZY_FETCH=1 git -C $root rev-parse --verify "refs/remotes/origin/HEAD^{commit}" } ?? { fail f"git rev-parse failed: {.message}" }
-  if !result.status.ok { fail f"cannot resolve refs/remotes/origin/HEAD: {detail(result.status, result.stderr)}" }
+  let result = try {
+    run.capture --bytes --timeout=120s GIT_NO_LAZY_FETCH=1 git -C $root rev-parse --verify \
+      "refs/remotes/origin/HEAD^{commit}"
+  } ?? { fail f"git rev-parse failed: {.message}" }
+  if ! result.status.ok { fail f"cannot resolve refs/remotes/origin/HEAD: {detail(result.status, result.stderr)}" }
   let value = diagnostic.lossy(result.stdout).trim()
   fail "git returned an invalid origin/HEAD object id" unless object_id.matches(value)
   Ok(value)
@@ -58,8 +61,10 @@ export pure parse_tree(data: Bytes) -> Result[List[TreeEntry], Error] {
 
 ## Read the recursive tree at a commit without fetching missing objects.
 export proc tree_entries(root: Path, commit: Str) [process, error] -> Result[List[TreeEntry], Error] {
-  let result = try { run.capture --bytes --timeout=120s GIT_NO_LAZY_FETCH=1 git -C $root ls-tree -r -z --full-tree $commit } ?? { fail f"git ls-tree failed: {.message}" }
-  if !result.status.ok { fail f"git ls-tree -r failed: {detail(result.status, result.stderr)}" }
+  let result = try {
+    run.capture --bytes --timeout=120s GIT_NO_LAZY_FETCH=1 git -C $root ls-tree -r -z --full-tree $commit
+  } ?? { fail f"git ls-tree failed: {.message}" }
+  if ! result.status.ok { fail f"git ls-tree -r failed: {detail(result.status, result.stderr)}" }
   parse_tree(result.stdout)
 }
 
@@ -86,18 +91,25 @@ export pure parse_batch(data: Bytes, requested: List[Str]) -> Result[Map[Str, By
     offset += 1
     contents = contents.set(id, content)
   }
+
   Ok(contents)
 }
 
 ## Read each distinct blob in one cat-file batch without fetching missing objects.
 export proc read_blobs(root: Path, object_ids: List[Str]) [process, error] -> Result[Map[Str, Bytes], Error] {
-  let requested = set.from(object_ids) |> sort() |> collect()
+  let requested = set.from(object_ids) |> sort |> collect()
   return Ok({}) when requested.is_empty()
   for id in requested {
-    guard object_id.matches(id) else { let shown = ownedpolicy.repr(id); fail f"invalid Git object id: {shown}" }
+    guard object_id.matches(id) else {
+      let shown = ownedpolicy.repr(id)
+      fail f"invalid Git object id: {shown}"
+    }
   }
+
   let request = bytes.from_text([id + "\n" for id in requested].join(""))
-  let result = try { run.capture --bytes --timeout=120s GIT_NO_LAZY_FETCH=1 git -C $root cat-file --batch < $request } ?? { fail f"git cat-file failed: {.message}" }
-  if !result.status.ok { fail f"git cat-file --batch failed: {detail(result.status, result.stderr)}" }
+  let result = try { run.capture --bytes --timeout=120s GIT_NO_LAZY_FETCH=1 git -C $root cat-file --batch < $request } ?? {
+    fail f"git cat-file failed: {.message}"
+  }
+  if ! result.status.ok { fail f"git cat-file --batch failed: {detail(result.status, result.stderr)}" }
   parse_batch(result.stdout, requested)
 }

@@ -3,6 +3,7 @@
 use pins
 
 type Bound = {version: Str, inclusive: Bool}
+
 type Range = {lower: Bound?, upper: Bound?}
 
 ## The fleet floor is an explicit inclusive lower bound.
@@ -10,6 +11,7 @@ export pure has_floor(value: Str) -> Bool {
   for part in value.split(",") {
     return true when rx"(?u)^>=\s*3\.15(?:\.0+)?$".matches(part.trim())
   }
+
   false
 }
 
@@ -23,6 +25,7 @@ export pure update(value: Str?) -> Str {
       return [@parts[..i], ">=3.15", @parts[i + 1..]].join(",")
     }
   }
+
   ">=3.15"
 }
 
@@ -59,14 +62,22 @@ pure bounds(value: Str) -> Range? {
         lower = Bound(version:, inclusive:)
       }
     }
+
     if wildcard or op.starts_with("<") {
-      let limit = if ! wildcard { version } else if parts.len() == 2 { f"3.{successor(minor)}.0" } else { f"3.{minor}.{successor(patch)}" }
+      let limit = if ! wildcard {
+        version
+      } else if parts.len() == 2 {
+        f"3.{successor(minor)}.0"
+      } else {
+        f"3.{minor}.{successor(patch)}"
+      }
       let inclusive = op == "<="
       if upper == null or pins.older(limit, upper.version) or (upper.version == limit and ! inclusive) {
         upper = Bound(version: limit, inclusive:)
       }
     }
   }
+
   Range(lower:, upper:)
 }
 

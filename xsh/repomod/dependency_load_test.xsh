@@ -13,11 +13,19 @@ test wire_roundtrip_and_record_validation [error] {
   assert load.parse_index({schema: 2, repositories: {}}) is Err(_)
   assert load.parse_index({schema: 1, repositories: {bad: {commit: 4, inputs_fingerprint: "fp", state: "complete"}}}) is Err(_)
   assert load.parse_repository({repository: "a/b", tags: [1], inputs: [], inputs_fingerprint: "fp"}) is Err(_)
-  assert load.parse_repository({repository: "a/b", tags: [], inputs: [], inputs_fingerprint: "fp", projects: [{id: "x", ecosystem: "not-real", directory: "."}]}) is Err(_)
+  assert load.parse_repository({
+    repository: "a/b",
+    tags: [],
+    inputs: [],
+    inputs_fingerprint: "fp",
+    projects: [{id: "x", ecosystem: "not-real", directory: "."}],
+  }) is Err(_)
 }
 
 test full_records_and_edge_wire_fields [error] {
-  let raw = json.decode("{\"repository\":\"a/b\",\"tags\":[],\"inputs\":[],\"inputs_fingerprint\":\"fp\",\"projects\":[{\"id\":\".:cargo\",\"ecosystem\":\"cargo\",\"directory\":\".\"}],\"components\":[{\"purl\":\"pkg:cargo/x\",\"ecosystem\":\"cargo\",\"name\":\"x\",\"display_name\":\"X\"}],\"instances\":[{\"id\":\"x#\",\"purl\":\"pkg:cargo/x\",\"component\":\"pkg:cargo/x\",\"version\":null,\"source_kind\":\"registry\",\"context\":\"\",\"first_party\":false}],\"edges\":[{\"from\":\".:cargo\",\"to\":\"x#\",\"relation\":\"direct\",\"scope\":\"runtime\",\"optional\":false,\"source_kind\":\"registry\",\"resolution\":\"unknown\",\"evidence\":[{\"path\":\"Cargo.toml\",\"locator\":\"dependencies.x\"}]}],\"issues\":[{\"kind\":\"missing_lock\",\"message\":\"missing\"}]}")?
+  let raw = json.decode(
+    "{\"repository\":\"a/b\",\"tags\":[],\"inputs\":[],\"inputs_fingerprint\":\"fp\",\"projects\":[{\"id\":\".:cargo\",\"ecosystem\":\"cargo\",\"directory\":\".\"}],\"components\":[{\"purl\":\"pkg:cargo/x\",\"ecosystem\":\"cargo\",\"name\":\"x\",\"display_name\":\"X\"}],\"instances\":[{\"id\":\"x#\",\"purl\":\"pkg:cargo/x\",\"component\":\"pkg:cargo/x\",\"version\":null,\"source_kind\":\"registry\",\"context\":\"\",\"first_party\":false}],\"edges\":[{\"from\":\".:cargo\",\"to\":\"x#\",\"relation\":\"direct\",\"scope\":\"runtime\",\"optional\":false,\"source_kind\":\"registry\",\"resolution\":\"unknown\",\"evidence\":[{\"path\":\"Cargo.toml\",\"locator\":\"dependencies.x\"}]}],\"issues\":[{\"kind\":\"missing_lock\",\"message\":\"missing\"}]}",
+  )?
   let parsed = load.parse_repository(raw)?
   assert parsed.edges[0].from_id == ".:cargo" and parsed.edges[0].to_id == "x#"
   assert parsed.edges[0].evidence[0].locator == "dependencies.x"

@@ -29,10 +29,45 @@ test recognizes_inventory_names {
   ] {
     assert discovery.classify(item.name) == {path: item.name, ecosystem: item.ecosystem, label: item.label}, item.name
   }
-  for name in ["build.zig.zon", "rust-toolchain.toml", ".node-version", ".python-version", ".tool-versions", ".nvmrc", "CMakeLists.txt", "orange.jsonc", "wrangler.toml", "wrangler.json", "wrangler.jsonc", "meson.build", "conanfile.py", "conanfile.txt", "vcpkg.json", "flake.nix", "Makefile", "makefile", "GNUmakefile", "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "pom.xml", "Gemfile"] {
+
+  for name in [
+    "build.zig.zon",
+    "rust-toolchain.toml",
+    ".node-version",
+    ".python-version",
+    ".tool-versions",
+    ".nvmrc",
+    "CMakeLists.txt",
+    "orange.jsonc",
+    "wrangler.toml",
+    "wrangler.json",
+    "wrangler.jsonc",
+    "meson.build",
+    "conanfile.py",
+    "conanfile.txt",
+    "vcpkg.json",
+    "flake.nix",
+    "Makefile",
+    "makefile",
+    "GNUmakefile",
+    "build.gradle",
+    "build.gradle.kts",
+    "settings.gradle",
+    "settings.gradle.kts",
+    "pom.xml",
+    "Gemfile",
+  ] {
     assert discovery.classify(name) == {path: name, ecosystem: "generic", label: name}, name
   }
-  for name in ["x/.gitmodules", "src/main.rs", "README.md", ".github/workflows/nested/ci.yml", ".github/workflows/CI.YML", "requirements.txt.bak"] {
+
+  for name in [
+    "x/.gitmodules",
+    "src/main.rs",
+    "README.md",
+    ".github/workflows/nested/ci.yml",
+    ".github/workflows/CI.YML",
+    "requirements.txt.bak",
+  ] {
     assert discovery.classify(name) == null, name
   }
 }
@@ -45,21 +80,29 @@ test fixture_filter_and_root_boundaries {
     {path: "tests/e2e/Cargo.toml", object_id: "d", kind: "blob"},
     {path: "Fixtures/go.mod", object_id: "e", kind: "blob"},
   ]
-  assert [entry.path for entry in discovery.without_fixtures(entries)] == ["foo/fixtures", "tests/e2e/Cargo.toml", "Fixtures/go.mod"]
-  assert discovery.vendored_roots(["vendor/a/Cargo.toml", "third_party/b/x", "third-party/c/y", "src/x", "vendor/a/third_party/pkg/file", "vendor"]) == ["third-party", "third_party", "vendor", "vendor/a/third_party"]
+  assert [entry.path for entry in discovery.without_fixtures(entries)] == [
+    "foo/fixtures",
+    "tests/e2e/Cargo.toml",
+    "Fixtures/go.mod",
+  ]
+  assert discovery.vendored_roots(
+    ["vendor/a/Cargo.toml", "third_party/b/x", "third-party/c/y", "src/x", "vendor/a/third_party/pkg/file", "vendor"],
+  ) == ["third-party", "third_party", "vendor", "vendor/a/third_party"]
 }
 
 test discovers_sorted_inputs_symlinks_and_unknown_vendors {
-  let found = discovery.discover([
-    {path: "z/package.json", object_id: "a", kind: "blob"},
-    {path: "vendor/pkg/readme", object_id: "b", kind: "blob"},
-    {path: "vendor/pkg/Cargo.toml", object_id: "c", kind: "symlink"},
-    {path: "third_party/pkg/go.mod", object_id: "d", kind: "blob"},
-    {path: "third-party/pkg/readme", object_id: "e", kind: "blob"},
-    {path: "sub/vendor/pkg/Cargo.toml", object_id: "f", kind: "gitlink"},
-    {path: "Cargo.toml", object_id: "g", kind: "blob"},
-    {path: "a/go.mod", object_id: "h", kind: "symlink"},
-  ])
+  let found = discovery.discover(
+    [
+      {path: "z/package.json", object_id: "a", kind: "blob"},
+      {path: "vendor/pkg/readme", object_id: "b", kind: "blob"},
+      {path: "vendor/pkg/Cargo.toml", object_id: "c", kind: "symlink"},
+      {path: "third_party/pkg/go.mod", object_id: "d", kind: "blob"},
+      {path: "third-party/pkg/readme", object_id: "e", kind: "blob"},
+      {path: "sub/vendor/pkg/Cargo.toml", object_id: "f", kind: "gitlink"},
+      {path: "Cargo.toml", object_id: "g", kind: "blob"},
+      {path: "a/go.mod", object_id: "h", kind: "symlink"},
+    ],
+  )
   assert [item.path for item in found.inputs] == ["Cargo.toml", "third_party/pkg/go.mod", "z/package.json"]
   assert [item.path for item in found.symlinks] == ["a/go.mod", "vendor/pkg/Cargo.toml"]
   assert found.vendored_roots == ["third-party", "third_party", "vendor"]

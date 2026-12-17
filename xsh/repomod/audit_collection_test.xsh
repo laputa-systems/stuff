@@ -17,12 +17,18 @@ test advisory_order_and_message {
     {candidate: {ecosystem: "pypi", name: "alpha", locked: "3"}, advisories: [{id: "CVE-1", summary: false}]},
   ]
   let findings = collection.vulnerability_findings("acme/demo", items, rows)
-  assert [item.message for item in findings] == ["crates:serde 1 has RUSTSEC-1", "pypi:alpha 3 has CVE-1", "pypi:Requests 2 has CVE-2 example"]
+  assert [item.message for item in findings] == [
+    "crates:serde 1 has RUSTSEC-1",
+    "pypi:alpha 3 has CVE-1",
+    "pypi:Requests 2 has CVE-2 example",
+  ]
   assert [item.rule for item in findings] == ["audit-vuln", "audit-vuln", "audit-vuln"]
 }
 
 test fixture_lookup_filters_informational_and_writes_cache [fs, net, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
   let items = [locked("pypi", "requests", "2")]
   let first: Any = {id: "CVE-1", summary: "example"}
   let second: Any = {id: "INFO-1", affected: [{database_specific: {informational: "unmaintained"}}]}
@@ -34,9 +40,13 @@ test fixture_lookup_filters_informational_and_writes_cache [fs, net, error] {
 }
 
 test lookup_failure_keeps_cached_vulnerabilities [fs, net, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
   let file = root / "audit.json"
-  file.write_atomic("{\"osv\":{\"pypi:requests:2\":{\"fetched_at\":1,\"vulns\":[{\"id\":\"CVE-1\",\"summary\":\"cached\"}]}}}")
+  file.write_atomic(
+    "{\"osv\":{\"pypi:requests:2\":{\"fetched_at\":1,\"vulns\":[{\"id\":\"CVE-1\",\"summary\":\"cached\"}]}}}",
+  )
   let items = [locked("pypi", "requests", "2")]
   let observed = collection.Collection(locked: items, findings: [])
   let result = collection.check_candidates("acme/demo", observed, items, file, 100000.0, [])?
@@ -45,7 +55,9 @@ test lookup_failure_keeps_cached_vulnerabilities [fs, net, error] {
 }
 
 test collection_failure_prevents_network [fs, net, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
   let item = finding.finding("acme/demo", "audit-lock", "uv.lock", "bad lock", "operational")
   let bad = collection.Collection(locked: [], findings: [item])
   let result = collection.check_candidates("acme/demo", bad, [locked("pypi", "requests", "2")], root / "cache", 1.0)?
@@ -54,9 +66,15 @@ test collection_failure_prevents_network [fs, net, error] {
 }
 
 test python_direct_and_transitive_candidates [fs, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
-  (root / "pyproject.toml").write_atomic("[project]\nname = \"demo\"\nversion = \"1\"\ndependencies = [\"Requests>=2\"]\n")
-  (root / "uv.lock").write_atomic("[[package]]\nname = \"requests\"\nversion = \"2.1\"\n\n[[package]]\nname = \"zeta\"\nversion = \"3\"\n\n[[package]]\nname = \"alpha\"\nversion = \"4\"\n")
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
+  (root / "pyproject.toml").write_atomic(
+    "[project]\nname = \"demo\"\nversion = \"1\"\ndependencies = [\"Requests>=2\"]\n",
+  )
+  (root / "uv.lock").write_atomic(
+    "[[package]]\nname = \"requests\"\nversion = \"2.1\"\n\n[[package]]\nname = \"zeta\"\nversion = \"3\"\n\n[[package]]\nname = \"alpha\"\nversion = \"4\"\n",
+  )
   let observed = collection.collect_locked(root, "acme/demo", [])?
   assert observed.findings.is_empty()
   assert [item.name for item in observed.locked] == ["requests"]
@@ -66,7 +84,9 @@ test python_direct_and_transitive_candidates [fs, error] {
 }
 
 test invalid_python_lock_stops_vulnerability_check [fs, net, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
   (root / "pyproject.toml").write_atomic("[project]\ndependencies = [\"a\"]\n")
   (root / "uv.lock").write_atomic("invalid = [\n")
   let observed = collection.collect_locked(root, "acme/demo", [])?
@@ -77,10 +97,18 @@ test invalid_python_lock_stops_vulnerability_check [fs, net, error] {
 }
 
 test rust_go_and_js_collection [fs, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
-  (root / "Cargo.toml").write_atomic("[package]\nname = \"local\"\nversion = \"0.1.0\"\n[dependencies]\nserde = \"2\"\n")
-  (root / "Cargo.lock").write_atomic("[[package]]\nname = \"local\"\nversion = \"0.1.0\"\n[[package]]\nname = \"serde\"\nversion = \"1.0.0\"\n[[package]]\nname = \"serde\"\nversion = \"2.0.0\"\n[[package]]\nname = \"zstd\"\nversion = \"1.0.0\"\n")
-  (root / "go.mod").write_atomic("module example.com/local\n\ngo 1.22\n\nrequire (\n example.com/direct v1.0.0\n example.com/indirect v2.0.0 // indirect\n)\n")
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
+  (root / "Cargo.toml").write_atomic(
+    "[package]\nname = \"local\"\nversion = \"0.1.0\"\n[dependencies]\nserde = \"2\"\n",
+  )
+  (root / "Cargo.lock").write_atomic(
+    "[[package]]\nname = \"local\"\nversion = \"0.1.0\"\n[[package]]\nname = \"serde\"\nversion = \"1.0.0\"\n[[package]]\nname = \"serde\"\nversion = \"2.0.0\"\n[[package]]\nname = \"zstd\"\nversion = \"1.0.0\"\n",
+  )
+  (root / "go.mod").write_atomic(
+    "module example.com/local\n\ngo 1.22\n\nrequire (\n example.com/direct v1.0.0\n example.com/indirect v2.0.0 // indirect\n)\n",
+  )
   (root / "package.json").write_atomic("{\"dependencies\":{\"foo\":\"v1.2.3\"}}")
   let result = collection.collect_locked(root, "acme/demo", [])?
   assert result.findings.is_empty()
@@ -88,14 +116,25 @@ test rust_go_and_js_collection [fs, error] {
   assert [item.locked for item in result.locked] == ["1.2.3", "2.0.0", "v1.0.0", "v2.0.0"]
   assert [item.direct for item in result.locked] == [true, true, true, false]
   let candidates = collection.collect_vuln_candidates(root, [], result.locked)?
-  assert [item.name for item in candidates] == ["foo", "serde", "example.com/direct", "example.com/indirect", "serde", "zstd"]
+  assert [item.name for item in candidates] == [
+    "foo",
+    "serde",
+    "example.com/direct",
+    "example.com/indirect",
+    "serde",
+    "zstd",
+  ]
   assert candidates[4].locked == "1.0.0" and ! candidates[4].direct
 }
 
 test npm_lock_transitives_preserve_first_seen_order [fs, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
   (root / "package.json").write_atomic("{\"dependencies\":{\"first\":\"^1.0.0\"}}")
-  (root / "pnpm-lock.yaml").write_atomic("lockfileVersion: '9.0'\nimporters:\n  .:\n    dependencies:\n      first:\n        specifier: ^1.0.0\n        version: 1.2.0\npackages:\n  first@1.2.0: {}\n  zebra@2.0.0: {}\n  alpha@3.0.0: {}\n")
+  (root / "pnpm-lock.yaml").write_atomic(
+    "lockfileVersion: '9.0'\nimporters:\n  .:\n    dependencies:\n      first:\n        specifier: ^1.0.0\n        version: 1.2.0\npackages:\n  first@1.2.0: {}\n  zebra@2.0.0: {}\n  alpha@3.0.0: {}\n",
+  )
   let result = collection.collect_locked(root, "acme/demo", [])?
   assert result.findings.is_empty() and result.locked.len() == 1
   assert result.locked[0].name == "first" and result.locked[0].locked == "1.2.0"

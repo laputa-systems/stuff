@@ -5,16 +5,100 @@ use diagnostic
 use ownedpolicy
 
 const rules = "id: cmd\nlanguage: bash\nrule:\n  kind: command_name"
-const builtins = ["!", "(", ")", ".", ":", "[", "[[", "]]", "{", "}", "alias", "bg", "bind", "break", "builtin", "caller", "case", "cd", "command", "compgen", "complete", "compopt", "continue", "coproc", "declare", "dirs", "disown", "do", "done", "elif", "else", "enable", "esac", "eval", "exec", "exit", "export", "fc", "fi", "fg", "for", "function", "getopts", "hash", "help", "history", "if", "in", "jobs", "let", "local", "logout", "mapfile", "popd", "pushd", "pwd", "read", "readonly", "return", "select", "set", "shift", "shopt", "source", "suspend", "then", "time", "times", "trap", "type", "typeset", "ulimit", "umask", "unalias", "unset", "until", "wait", "while"]
+const builtins = [
+  "!",
+  "(",
+  ")",
+  ".",
+  ":",
+  "[",
+  "[[",
+  "]]",
+  "{",
+  "}",
+  "alias",
+  "bg",
+  "bind",
+  "break",
+  "builtin",
+  "caller",
+  "case",
+  "cd",
+  "command",
+  "compgen",
+  "complete",
+  "compopt",
+  "continue",
+  "coproc",
+  "declare",
+  "dirs",
+  "disown",
+  "do",
+  "done",
+  "elif",
+  "else",
+  "enable",
+  "esac",
+  "eval",
+  "exec",
+  "exit",
+  "export",
+  "fc",
+  "fi",
+  "fg",
+  "for",
+  "function",
+  "getopts",
+  "hash",
+  "help",
+  "history",
+  "if",
+  "in",
+  "jobs",
+  "let",
+  "local",
+  "logout",
+  "mapfile",
+  "popd",
+  "pushd",
+  "pwd",
+  "read",
+  "readonly",
+  "return",
+  "select",
+  "set",
+  "shift",
+  "shopt",
+  "source",
+  "suspend",
+  "then",
+  "time",
+  "times",
+  "trap",
+  "type",
+  "typeset",
+  "ulimit",
+  "umask",
+  "unalias",
+  "unset",
+  "until",
+  "wait",
+  "while",
+]
+
 type Object = Map[Str, Any]
+
 pure field(value: Object, key: Str) -> Any { value.get(key) ?? null }
 
 ## Approved scanner version and baseline commands.
 export type Policy = {ast_grep_version: Str, baseline: Set[Str]}
+
 ## One raw parser match and its byte offset in the assembled stream.
 export type RawMatch = {text: Str, offset: Int, line: Str, column: Int}
+
 ## A command and its source location and arguments.
 export type CallSite = {path: Str, kind: Str, line: Int, name: Str, arguments: List[Str]}
+
 ## An assembly and the matches collected from its separately parsed files.
 export type Scanned = {assembly: surface.Assembly, matches: List[RawMatch]}
 
@@ -25,7 +109,9 @@ export proc load_policy(file: Path) [fs, error] -> Result[Policy, Error] {
   let document = decoded.require(Object) ?? {}
   let version = (field(document, "ast_grep_version").require(Str) ?? "").trim()
   fail "command-baseline.toml needs a non-empty ast_grep_version" when version == ""
-  guard let commands = field(document, "commands").require(List[Any]) else { fail "command-baseline.toml commands must be a non-empty list of strings" }
+  guard let commands = field(document, "commands").require(List[Any]) else {
+    fail "command-baseline.toml commands must be a non-empty list of strings"
+  }
   var baseline: Set[Str] = set.empty()
   fail "command-baseline.toml commands must be a non-empty list of strings" when commands.is_empty()
   for item in commands {
@@ -33,6 +119,7 @@ export proc load_policy(file: Path) [fs, error] -> Result[Policy, Error] {
     fail "command-baseline.toml commands must be a non-empty list of strings" when name == ""
     baseline = baseline.add(name)
   }
+
   Ok(Policy(ast_grep_version: version, baseline:))
 }
 
@@ -50,7 +137,10 @@ proc expanded_user(value: Str) -> Str {
   if account == "" {
     directory = e"HOME" ?? ""
     if directory == "" { if let Ok(info) = user.current() { directory = f"{info.home}" } }
-  } else if let Ok(info) = user.lookup(account) { directory = f"{info.home}" }
+  } else if let Ok(info) = user.lookup(account) {
+    directory = f"{info.home}"
+  }
+
   return value when directory == ""
   let suffix = if pieces.len() > 1 { "/" + pieces[1..].join("/") } else { "" }
   directory + suffix
@@ -65,16 +155,22 @@ export proc require_ast_grep() [fs, process, env, error] -> Result[Path, Error] 
     executable = fp"{expanded}"
     fail f"REPOMOD_AST_GREP is not an executable file: {override}" unless executable.executable() ?? false
   } else {
-    guard let found = process.which("ast-grep") else { fail "ast-grep is required to inventory shell commands; set REPOMOD_AST_GREP or install the pinned build on PATH" }
+    guard let found = process.which("ast-grep") else {
+      fail "ast-grep is required to inventory shell commands; set REPOMOD_AST_GREP or install the pinned build on PATH"
+    }
     executable = found
   }
+
   let expected = policy()?.ast_grep_version
-  let result = try { run.capture --text --timeout=30s $executable --version } ?? { fail f"cannot run ast-grep --version: {.message}" }
+  let result = try { run.capture --text --timeout=30s $executable --version } ?? {
+    fail f"cannot run ast-grep --version: {.message}"
+  }
   let pattern = rx"(?u)ast-grep\s+(\S+)"
-  if !result.status.ok or !pattern.matches(result.stdout) {
+  if ! result.status.ok or ! pattern.matches(result.stdout) {
     let shown = ownedpolicy.repr(result.stdout.trim())
     fail f"ast-grep --version failed or is unrecognized: {shown}"
   }
+
   let version = pattern.captures(result.stdout)[1]
   fail f"ast-grep {version} does not match the pinned version {expected} in fleet/policy/command-baseline.toml" when version != expected
   Ok(executable)
@@ -102,13 +198,20 @@ export pure matches_from_json(source: Str) -> Result[List[RawMatch], Error] {
 
 ## Run one independent Bash parse using an already validated binary.
 export proc scan(data: Bytes, binary: Path) [process, error] -> Result[List[RawMatch], Error] {
-  let result = try { run.capture --bytes --timeout=300s $binary scan --inline-rules $rules --json=compact --stdin < $data } ?? { fail f"cannot run ast-grep scan: {.message}" }
-  if !result.status.ok {
+  let result = try {
+    run.capture --bytes --timeout=300s $binary scan --inline-rules $rules --json=compact --stdin < $data
+  } ?? { fail f"cannot run ast-grep scan: {.message}" }
+  if ! result.status.ok {
     let detail = diagnostic.lossy(result.stderr).trim()
-    let status = if result.status.signaled() { 0 - (result.status.signal_number() ?? 0) } else { result.status.exit_code() ?? 1 }
+    let status = if result.status.signaled() {
+      0 - (result.status.signal_number() ?? 0)
+    } else {
+      result.status.exit_code() ?? 1
+    }
     let shown = if detail == "" { f"exit {status}" } else { detail }
     fail f"ast-grep scan failed: {shown}"
   }
+
   let output = result.stdout.utf8() ?? { fail f"ast-grep returned invalid JSON: {.message}" }
   matches_from_json(output)
 }
@@ -136,6 +239,7 @@ pure span_at(assembly: surface.Assembly, offset: Int) -> surface.Span? {
     let middle = (low + high) / 2
     if assembly.spans[middle].start <= offset { low = middle + 1 } else { high = middle }
   }
+
   return null when low == 0
   let found = assembly.spans[low - 1]
   if offset < found.end { found } else { null }
@@ -164,6 +268,7 @@ pure source_line(assembly: surface.Assembly, offset: Int) -> Int {
     let middle = (low + high) / 2
     if assembly.marks[middle].offset <= offset { low = middle + 1 } else { high = middle }
   }
+
   return 1 when low == 0
   let mark = assembly.marks[low - 1]
   let preceding = diagnostic.lossy(assembly.data[mark.offset..offset])
@@ -197,19 +302,32 @@ pure shlex_words(source: Str) -> List[Str]? {
         if c == "'" { mode = .Unquoted } else { word += c }
         continue
       }
+
       if mode == .Double {
-        if c == "\"" { mode = .Unquoted; continue }
+        if c == "\"" {
+          mode = .Unquoted
+          continue
+        }
+
         if c == "\\" {
           return null when index == source.count_chars()
           let next = source[index..index + 1]
           index += 1
           if next != "\"" and next != "\\" { word += "\\" }
           word += next
-        } else { word += c }
+        } else {
+          word += c
+        }
+
         continue
       }
+
       if c in [" ", "\t", "\r", "\n"] {
-        if active { yield word; word = ""; active = false }
+        if active {
+          yield word
+          word = ""
+          active = false
+        }
       } else if c in ["'", "\""] {
         mode = if c == "'" { .Single } else { .Double }
         active = true
@@ -219,15 +337,25 @@ pure shlex_words(source: Str) -> List[Str]? {
         index += 1
         active = true
       } else if c in punctuation {
-        if active { yield word; word = ""; active = false }
+        if active {
+          yield word
+          word = ""
+          active = false
+        }
+
         var punct = c
         while index < source.count_chars() and source[index..index + 1] in punctuation {
           punct += source[index..index + 1]
           index += 1
         }
+
         yield punct
-      } else { word += c; active = true }
+      } else {
+        word += c
+        active = true
+      }
     }
+
     return null unless mode == .Unquoted
     yield word when active
   }
@@ -241,7 +369,9 @@ export pure argument_words(source: Str) -> List[Str] {
   let words = shlex_words(source) ?? fallback
   let result: List[Str] = collect {
     for word in words {
-      break when word.starts_with(";") or word.starts_with("|") or word.starts_with(")") or word == "&" or word.starts_with("&&")
+      break when word.starts_with(";") or word.starts_with("|") or word.starts_with(")") or word == "&" or word.starts_with(
+        "&&",
+      )
       yield word
     }
   }
@@ -257,7 +387,13 @@ export pure sites(assembly: surface.Assembly, matches: List[RawMatch]) -> List[C
       guard let span = span_at(assembly, hit.offset) else { continue }
       guard let name = normalize(hit.text) else { continue }
       continue when name in builtins or name in (functions.get(span.path) ?? [])
-      yield CallSite(path: span.path, kind: span.kind, line: source_line(assembly, hit.offset), name:, arguments: argument_words(arguments(hit)))
+      yield CallSite(
+        path: span.path,
+        kind: span.kind,
+        line: source_line(assembly, hit.offset),
+        name:,
+        arguments: argument_words(arguments(hit)),
+      )
     }
   }
   result
@@ -273,7 +409,10 @@ export proc call_sites(files: List[surface.SurfaceFile]) -> Result[List[CallSite
 export type FileCommands = {kind: Str, counts: Map[Str, Int], arguments: Map[Str, Set[Str]]}
 
 ## Count external commands and record their unparsed argument strings by file.
-export pure file_commands(assembly: surface.Assembly, matches: List[RawMatch]) -> Result[Map[Str, FileCommands], Error] {
+export pure file_commands(
+  assembly: surface.Assembly,
+  matches: List[RawMatch],
+) -> Result[Map[Str, FileCommands], Error] {
   var functions: Map[Str, List[Str]] = {}
   for span in assembly.spans { functions = functions.set(span.path, defined_functions(assembly, span)) }
   var result: Map[Str, FileCommands] = {}
@@ -289,5 +428,6 @@ export pure file_commands(assembly: surface.Assembly, matches: List[RawMatch]) -
     if raw != "" { by_name = by_name.set(name, (by_name.get(name) ?? set.empty()).add(raw)) }
     result = result.set(span.path, FileCommands(kind: entry.kind, counts:, arguments: by_name))
   }
+
   Ok(result)
 }

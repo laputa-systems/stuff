@@ -4,9 +4,26 @@ use mirror_locks as locks
 use mirror_plan as mirror
 use registry_report as registry
 
-pure policy() -> registry.Policy { registry.Policy(enforce: true, cargo_source: "sparse+https://cargo.example/", cargo_native: "sparse+https://native.example/", npm_registry: "https://npm.example/", python_index: "https://pypi.example/", npm_allowed: [], artifact_mirror: "https://mirror.example/", artifact_alpine: "https://alpine.example/") }
-pure repo(name: Str, root: Path) -> mirror.Repository { mirror.Repository(name:, root:, private: false, tags: [], ignored: []) }
-pure package(ecosystem: locks.Ecosystem, name: Str, version: Str) -> locks.Package { locks.Package(ecosystem:, name:, version:) }
+pure policy() -> registry.Policy {
+  registry.Policy(
+    enforce: true,
+    cargo_source: "sparse+https://cargo.example/",
+    cargo_native: "sparse+https://native.example/",
+    npm_registry: "https://npm.example/",
+    python_index: "https://pypi.example/",
+    npm_allowed: [],
+    artifact_mirror: "https://mirror.example/",
+    artifact_alpine: "https://alpine.example/",
+  )
+}
+
+pure repo(name: Str, root: Path) -> mirror.Repository {
+  mirror.Repository(name:, root:, private: false, tags: [], ignored: [])
+}
+
+pure package(ecosystem: locks.Ecosystem, name: Str, version: Str) -> locks.Package {
+  locks.Package(ecosystem:, name:, version:)
+}
 
 test sources_and_eligibility {
   let public = mirror.Sources(cargo: null, npm: null, python: null)
@@ -22,7 +39,7 @@ test sources_and_eligibility {
   assert mirror.eligible([keep, private, fork]) == [keep]
 }
 
-test full_offline_plan [fs, process, env, net, time, io, error] {
+test full_offline_plan [fs, net, process, env, time, error, io] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let base = tmp.host_path()?
@@ -37,24 +54,50 @@ test full_offline_plan [fs, process, env, net, time, io, error] {
   let cargo = "version = 4\n[[package]]\nname='demo'\nversion='1'\nsource='" + source + "'\nchecksum='a'\n[[package]]\nname='unverified'\nversion='2'\nsource='" + source + "'\n"
   (checkout / "Cargo.lock").write_atomic(cargo)
   (checkout / "target/build/Cargo.lock").write_atomic(cargo)
-  (work / "Cargo.lock").write_atomic("version=4\n[[package]]\nname='demo'\nversion='2'\nsource='" + source + "'\nchecksum='b'\n")
-  (checkout / "nested/uv.lock").write_atomic("version=1\nrequires-python='<3.15'\n[[package]]\nname='old'\nversion='1'\nsource={registry='https://x'}\n")
-  (checkout / "uv.lock").write_atomic("version=1\nrequires-python='>=3.15'\n[[package]]\nname='Requests'\nversion='1.0'\nsource={registry='https://x'}\n")
+  (work / "Cargo.lock").write_atomic(
+    "version=4\n[[package]]\nname='demo'\nversion='2'\nsource='" + source + "'\nchecksum='b'\n",
+  )
+  (checkout / "nested/uv.lock").write_atomic(
+    "version=1\nrequires-python='<3.15'\n[[package]]\nname='old'\nversion='1'\nsource={registry='https://x'}\n",
+  )
+  (checkout / "uv.lock").write_atomic(
+    "version=1\nrequires-python='>=3.15'\n[[package]]\nname='Requests'\nversion='1.0'\nsource={registry='https://x'}\n",
+  )
   (checkout / "pnpm-lock.yaml").write_atomic("packages:\n  demo@1.0.0:\n    resolution: {integrity: sha512-x}\n")
   (checkout / "package.json").write_atomic("{\"packageManager\":\"pnpm@10.2.0+sha\"}")
-  let exe = locks.Lockfile(ecosystem: .Npm, project: "pnpm-exe-10.2.0", path: scratch / "exe/pnpm-lock.yaml", packages: [package(.Npm, "@pnpm/exe", "10.2.0")], unverified: [])
-  let f = mirror.Fixtures(relocks: [mirror.RelockOutcome(repository: "acme/repo", work:, error: null)], pnpm: [mirror.PnpmOutcome(version: "10.2.0", lockfile: exe, error: null)])
+  let exe = locks.Lockfile(
+    ecosystem: .Npm,
+    project: "pnpm-exe-10.2.0",
+    path: scratch / "exe/pnpm-lock.yaml",
+    packages: [package(.Npm, "@pnpm/exe", "10.2.0")],
+    unverified: [],
+  )
+  let f = mirror.Fixtures(
+    relocks: [mirror.RelockOutcome(repository: "acme/repo", work:, error: null)],
+    pnpm: [mirror.PnpmOutcome(version: "10.2.0", lockfile: exe, error: null)],
+  )
   let holds = [locks.Hold(locks.package_key(package(.Cargo, "demo", "2")), "blocked")]
   let served = [locks.Served(.Cargo, "demo", set.from(["1"]))]
-  let result = mirror.plan([repo("acme/repo", checkout), repo("acme/missing", base / "missing")], policy(), served, scratch, 2, holds, {ruff: "0.1"}, f)?
+  let result = mirror.plan(
+    [repo("acme/repo", checkout), repo("acme/missing", base / "missing")],
+    policy(),
+    served,
+    scratch,
+    2,
+    holds,
+    {ruff: "0.1"},
+    f,
+  )?
   assert result.failures == ["acme/missing: checkout is missing; run repomod sync"]
-  assert result.skipped == [mirror.SkippedLockfile(repository: "acme/repo", path: "nested/uv.lock", requires_python: "<3.15")]
+  assert result.skipped == [
+    mirror.SkippedLockfile(repository: "acme/repo", path: "nested/uv.lock", requires_python: "<3.15"),
+  ]
   assert package(.Cargo, "demo", "2") in [item.package for item in result.held]
   assert package(.Pypi, "ruff", "0.1") in result.missing
   assert package(.Pypi, "requests", "1.0") in result.missing
   assert package(.Npm, "@pnpm/exe", "10.2.0") in result.missing
   assert package(.Cargo, "unverified", "2") not in result.missing
-  assert [item for item in result.lockfiles if !item.unverified.is_empty()].len() == 1
+  assert [item for item in result.lockfiles if ! item.unverified.is_empty()].len() == 1
   assert "cargo: 1 held, not published" in mirror.summary(result)
   assert "  acme/repo: nested/uv.lock (<3.15)" in mirror.summary(result)
 }
@@ -77,7 +120,7 @@ test git_visibility_and_symlinks [fs, process, error] {
   assert files == [root / "visible/Cargo.lock"]
 }
 
-test failed_relock_keeps_current_and_reports_pnpm_failure [fs, process, env, net, time, io, error] {
+test failed_relock_keeps_current_and_reports_pnpm_failure [fs, net, process, env, time, error, io] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
@@ -85,36 +128,61 @@ test failed_relock_keeps_current_and_reports_pnpm_failure [fs, process, env, net
   (root / "scratch").mkdir()
   (root / "repo/pnpm-lock.yaml").write_atomic("packages:\n  foo@1: {resolution: {integrity: x}}\n")
   (root / "repo/package.json").write_atomic("{\"packageManager\":\"pnpm@10.2.0\"}")
-  let fixtures = mirror.Fixtures(relocks: [mirror.RelockOutcome(repository: "acme/repo", work: null, error: "relock failed")], pnpm: [mirror.PnpmOutcome(version: "10.2.0", lockfile: null, error: "pnpm unavailable")])
+  let fixtures = mirror.Fixtures(
+    relocks: [mirror.RelockOutcome(repository: "acme/repo", work: null, error: "relock failed")],
+    pnpm: [mirror.PnpmOutcome(version: "10.2.0", lockfile: null, error: "pnpm unavailable")],
+  )
   let result = mirror.plan([repo("acme/repo", root / "repo")], policy(), [], root / "scratch", 1, [], {}, fixtures)?
   assert result.missing == [package(.Npm, "foo", "1")]
-  assert result.failures == ["acme/repo: @pnpm/exe@10.2.0 (packageManager pin): pnpm unavailable", "acme/repo: upstream relock failed: relock failed"]
+  assert result.failures == [
+    "acme/repo: @pnpm/exe@10.2.0 (packageManager pin): pnpm unavailable",
+    "acme/repo: upstream relock failed: relock failed",
+  ]
 }
 
 test python_summary_oracle [error] {
   let cargo = package(.Cargo, "demo", "1")
   let held = package(.Npm, "foo", "2")
-  let file = locks.Lockfile(ecosystem: .Cargo, project: "acme-one", path: p"Cargo.lock", packages: [cargo], unverified: [package(.Cargo, "bad", "3")])
-  let other = locks.Lockfile(ecosystem: .Npm, project: "other", path: p"pnpm-lock.yaml", packages: [held], unverified: [])
+  let file = locks.Lockfile(
+    ecosystem: .Cargo,
+    project: "acme-one",
+    path: p"Cargo.lock",
+    packages: [cargo],
+    unverified: [package(.Cargo, "bad", "3")],
+  )
+  let other = locks.Lockfile(
+    ecosystem: .Npm,
+    project: "other",
+    path: p"pnpm-lock.yaml",
+    packages: [held],
+    unverified: [],
+  )
   let skips = [mirror.SkippedLockfile(repository: "acme/one", path: "nested/uv.lock", requires_python: "<3.15")]
   let holds = [locks.Hold(locks.package_key(held), "held for review")]
   let result = mirror.assemble([file, other], [], skips, [], holds, {})
   # Golden summary generated by repomod.mirror.summary for the same plan.
-  let expected = json.decode("[\"cargo: 1 missing on stuff\",\"  demo 1\",\"npm: 1 held, not published\",\"  foo 2: held for review\",\"cargo: lockfile entries stuff cannot verify, left out of publication\",\"  acme-one: 1 without a Cargo.lock checksum, not published: bad 3\",\"pypi: 1 uv.lock skipped, requires-python excludes Python 3.15\",\"  acme/one: nested/uv.lock (<3.15)\"]")?.require(List[Str])?
+  let expected = json.decode(
+    "[\"cargo: 1 missing on stuff\",\"  demo 1\",\"npm: 1 held, not published\",\"  foo 2: held for review\",\"cargo: lockfile entries stuff cannot verify, left out of publication\",\"  acme-one: 1 without a Cargo.lock checksum, not published: bad 3\",\"pypi: 1 uv.lock skipped, requires-python excludes Python 3.15\",\"  acme/one: nested/uv.lock (<3.15)\"]",
+  )?.require(List[Str])?
   assert mirror.summary(result) == expected
   assert mirror.lockfiles_for(result, .Cargo) == [file]
   assert mirror.lockfiles_for(result, .Npm).is_empty()
 }
 
-test invalid_uv_rejects_whole_repository [fs, process, env, net, time, io, error] {
+test invalid_uv_rejects_whole_repository [fs, net, process, env, time, error, io] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
   (root / "repo").mkdir()
   (root / "scratch").mkdir()
-  (root / "repo/Cargo.lock").write_atomic("version=4\n[[package]]\nname='ok'\nversion='1'\nsource='registry+https://github.com/rust-lang/crates.io-index'\nchecksum='a'\n")
+  (root / "repo/Cargo.lock").write_atomic(
+    "version=4\n[[package]]\nname='ok'\nversion='1'\nsource='registry+https://github.com/rust-lang/crates.io-index'\nchecksum='a'\n",
+  )
   (root / "repo/uv.lock").write_atomic("version=1\nrequires-python='>=3.x'\n")
-  let fixtures = mirror.Fixtures(relocks: [mirror.RelockOutcome(repository: "acme/repo", work: null, error: null)], pnpm: [])
+  let fixtures = mirror.Fixtures(
+    relocks: [mirror.RelockOutcome(repository: "acme/repo", work: null, error: null)],
+    pnpm: [],
+  )
   let result = mirror.plan([repo("acme/repo", root / "repo")], policy(), [], root / "scratch", 1, [], {}, fixtures)?
   assert result.lockfiles.is_empty() and result.missing.is_empty()
   assert result.failures.len() == 1 and "uv.lock:" in result.failures[0] and "not a valid specifier set" in result.failures[0]
@@ -125,7 +193,9 @@ test reads_top_level_registry_configuration [fs, error] {
   defer { tmp.close() }
   let root = tmp.host_path()?
   (root / ".cargo").mkdir()
-  (root / ".cargo/config.toml").write_atomic("[source.crates-io]\nreplace-with='custom'\n[source.custom]\nregistry='sparse+https://work.example/'\n")
+  (root / ".cargo/config.toml").write_atomic(
+    "[source.crates-io]\nreplace-with='custom'\n[source.custom]\nregistry='sparse+https://work.example/'\n",
+  )
   (root / ".npmrc").write_atomic("# comment\nregistry = https://npm.work/\n")
   (root / "uv.toml").write_atomic("[[index]]\nurl='https://python.work/'\ndefault=true\n")
   let sources = mirror.configured_sources(root)
@@ -135,7 +205,7 @@ test reads_top_level_registry_configuration [fs, error] {
   assert mirror.mirrored_ecosystems(sources, [], policy()).is_empty()
 }
 
-test non_utf8_git_output_fails_closed [fs, process, env, net, time, io, error] {
+test non_utf8_git_output_fails_closed [fs, net, process, env, time, error, io] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
@@ -150,7 +220,7 @@ test non_utf8_git_output_fails_closed [fs, process, env, net, time, io, error] {
   }?
 }
 
-test real_pnpm_task_uses_only_scratch [fs, process, env, net, time, io, error] {
+test real_pnpm_task_uses_only_scratch [fs, net, process, env, time, error, io] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
@@ -159,7 +229,9 @@ test real_pnpm_task_uses_only_scratch [fs, process, env, net, time, io, error] {
   checkout.mkdir()
   bin.mkdir()
   let fake = bin / "pnpm"
-  fake.write_atomic("#!/bin/sh\ncase \"$1\" in\n  update) exit 0;;\n  install) [ \"$2\" = --lockfile-only ] && [ \"$3\" = --ignore-scripts ] && [ \"$4\" = --registry=https://registry.npmjs.org/ ] || exit 9; printf '%s\\n' 'packages:' '  \"@pnpm/exe@10.2.0\": {resolution: {integrity: sha512-x}}' > pnpm-lock.yaml;;\n  *) exit 2;;\nesac\n")
+  fake.write_atomic(
+    "#!/bin/sh\ncase \"$1\" in\n  update) exit 0;;\n  install) [ \"$2\" = --lockfile-only ] && [ \"$3\" = --ignore-scripts ] && [ \"$4\" = --registry=https://registry.npmjs.org/ ] || exit 9; printf '%s\\n' 'packages:' '  \"@pnpm/exe@10.2.0\": {resolution: {integrity: sha512-x}}' > pnpm-lock.yaml;;\n  *) exit 2;;\nesac\n",
+  )
   fake.chmod(493)
   let original = "packages:\n  demo@1: {resolution: {integrity: x}}\n"
   (checkout / "pnpm-lock.yaml").write_atomic(original)
@@ -175,7 +247,7 @@ test real_pnpm_task_uses_only_scratch [fs, process, env, net, time, io, error] {
   }?
 }
 
-test shared_pnpm_failure_sorts_pinners [fs, process, env, net, time, io, error] {
+test shared_pnpm_failure_sorts_pinners [fs, net, process, env, time, error, io] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
@@ -185,20 +257,38 @@ test shared_pnpm_failure_sorts_pinners [fs, process, env, net, time, io, error] 
     (checkout / "pnpm-lock.yaml").write_atomic("packages: {}\n")
     (checkout / "package.json").write_atomic("{\"packageManager\":\"pnpm@10.2.0\"}")
   }
+
   (root / "scratch").mkdir()
-  let fixtures = mirror.Fixtures(relocks: [mirror.RelockOutcome(repository: "acme/a", work: null, error: null), mirror.RelockOutcome(repository: "acme/z", work: null, error: null)], pnpm: [mirror.PnpmOutcome(version: "10.2.0", lockfile: null, error: "unavailable")])
-  let result = mirror.plan([repo("acme/z", root / "z"), repo("acme/a", root / "a")], policy(), [], root / "scratch", 2, [], {}, fixtures)?
+  let fixtures = mirror.Fixtures(
+    relocks: [
+      mirror.RelockOutcome(repository: "acme/a", work: null, error: null),
+      mirror.RelockOutcome(repository: "acme/z", work: null, error: null),
+    ],
+    pnpm: [mirror.PnpmOutcome(version: "10.2.0", lockfile: null, error: "unavailable")],
+  )
+  let result = mirror.plan(
+    [repo("acme/z", root / "z"), repo("acme/a", root / "a")],
+    policy(),
+    [],
+    root / "scratch",
+    2,
+    [],
+    {},
+    fixtures,
+  )?
   assert result.failures == ["acme/a, acme/z: @pnpm/exe@10.2.0 (packageManager pin): unavailable"]
 }
 
-test parallel_real_sandboxes_stay_disjoint [fs, process, env, net, time, io, error] {
+test parallel_real_sandboxes_stay_disjoint [fs, net, process, env, time, error, io] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
   let bin = root / "bin"
   bin.mkdir()
   let fake = bin / "pnpm"
-  fake.write_atomic("#!/bin/sh\ncase \"$1\" in\n  update) exit 0;;\n  install) [ \"$3\" = --ignore-scripts ] || exit 9; printf '%s\\n' 'packages:' '  \"@pnpm/exe@10.2.0\": {resolution: {integrity: sha512-x}}' > pnpm-lock.yaml;;\n  *) exit 2;;\nesac\n")
+  fake.write_atomic(
+    "#!/bin/sh\ncase \"$1\" in\n  update) exit 0;;\n  install) [ \"$3\" = --ignore-scripts ] || exit 9; printf '%s\\n' 'packages:' '  \"@pnpm/exe@10.2.0\": {resolution: {integrity: sha512-x}}' > pnpm-lock.yaml;;\n  *) exit 2;;\nesac\n",
+  )
   fake.chmod(493)
   let original = "packages:\n  demo@1: {resolution: {integrity: x}}\n"
   for name in ["a", "z"] {
@@ -207,11 +297,21 @@ test parallel_real_sandboxes_stay_disjoint [fs, process, env, net, time, io, err
     (checkout / "pnpm-lock.yaml").write_atomic(original)
     (checkout / "package.json").write_atomic("{\"packageManager\":\"pnpm@10.2.0\"}")
   }
+
   let scratch = root / "scratch"
   scratch.mkdir()
   let path = e"PATH" ?? ""
   env ({PATH: f"{bin}:{path}"}) {
-    let result = mirror.plan([repo("acme/tool-a", root / "a"), repo("acme-tool/a", root / "z")], policy(), [], scratch, 2, [], {}, null)?
+    let result = mirror.plan(
+      [repo("acme/tool-a", root / "a"), repo("acme-tool/a", root / "z")],
+      policy(),
+      [],
+      scratch,
+      2,
+      [],
+      {},
+      null,
+    )?
     assert result.failures.is_empty()
     assert result.lockfiles.len() == 5
     assert (scratch / hash.sha256(bytes.from_text("acme/tool-a")).hex() / "sandbox/a/pnpm-lock.yaml").is_file()?
@@ -221,7 +321,7 @@ test parallel_real_sandboxes_stay_disjoint [fs, process, env, net, time, io, err
   }?
 }
 
-test unsafe_scratch_is_refused_before_writes [fs, process, env, net, time, io, error] {
+test unsafe_scratch_is_refused_before_writes [fs, net, process, env, time, error, io] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
@@ -240,6 +340,6 @@ test unsafe_scratch_is_refused_before_writes [fs, process, env, net, time, io, e
   assert mirror.plan(repositories, policy(), [], root / "alias", 1, [], {}, f) is Err(_)
   assert mirror.plan(repositories, policy(), [], root / "absent", 1, [], {}, f) is Err(_)
   assert mirror.plan([repo("acme/root", p"/")], policy(), [], separate, 1, [], {}, f) is Err(_)
-  assert !(nested / "verified-cargo-locks").exists()?
+  assert ! (nested / "verified-cargo-locks").exists()?
   assert (checkout / "Cargo.lock").read_text()? == source
 }

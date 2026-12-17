@@ -2,12 +2,14 @@
 
 ## A download URL, its command-level checksum evidence and dynamic status.
 export type Artifact = {url: Str, pinned: Bool, dynamic: Bool}
+
 ## One continued command and its first source line.
 export type LogicalCommand = {text: Str, line: Int}
 
 pure lines(text: Str) -> List[Str] {
   rx"(?u)\r\n|[\n\r\x0b\x0c\x1c-\x1e\x{85}\x{2028}\x{2029}]".replace(text, with: "\n").split("\n")
 }
+
 ## Join backslash-continued lines and preserve the first line number.
 export pure logical_commands(text: Str) -> List[LogicalCommand] {
   var result: List[LogicalCommand] = []
@@ -18,15 +20,24 @@ export pure logical_commands(text: Str) -> List[LogicalCommand] {
     break when index == rows.len() - 1 and row == ""
     if pending.is_empty() { start = index + 1 }
     let raw = rx"(?u)\s+$".replace(row, with: "")
-    if raw.ends_with("\\") { pending += [raw[..raw.count_chars() - 1]]; continue }
+    if raw.ends_with("\\") {
+      pending += [raw[..raw.count_chars() - 1]]
+      continue
+    }
+
     pending += [raw]
     result += [LogicalCommand([part.trim() for part in pending].join(" "), start)]
     pending = []
   }
-  if !pending.is_empty() { result += [LogicalCommand([part.trim() for part in pending].join(" "), start)] }
+
+  if ! pending.is_empty() { result += [LogicalCommand([part.trim() for part in pending].join(" "), start)] }
   result
 }
-pure hex(value: Int) -> Bool { (value >= 48 and value <= 57) or (value >= 65 and value <= 70) or (value >= 97 and value <= 102) }
+
+pure hex(value: Int) -> Bool {
+  (value >= 48 and value <= 57) or (value >= 65 and value <= 70) or (value >= 97 and value <= 102)
+}
+
 pure pinned(command: Str) -> Bool {
   let hits = rx"[0-9A-Fa-f]{64}".find(command)
   let bytes = bytes.from_text(command)
@@ -35,8 +46,10 @@ pure pinned(command: Str) -> Bool {
     let after = bytes.byte_at(hit.end) ?? -1
     return true when ! hex(before) and ! hex(after)
   }
+
   false
 }
+
 ## Return unique HTTPS URLs, excluding shell-escaped URL fragments.
 export pure find_artifacts(command: Str) -> List[Artifact] {
   let delimiter = " \t\r\n\"'`\\;|&<>()[]"
@@ -48,13 +61,18 @@ export pure find_artifacts(command: Str) -> List[Artifact] {
       let start = index + found
       var end = start
       while end < command.count_chars() and command[end..end + 1] not in delimiter { end += 1 }
-      if end < command.count_chars() and command[end..end + 1] == "\\" { index = end; continue }
+      if end < command.count_chars() and command[end..end + 1] == "\\" {
+        index = end
+        continue
+      }
+
       var url = command[start..end]
       while url != "" and url[-1..] in [".", ",", ":"] { url = url[..url.count_chars() - 1] }
       if url != "" and url not in seen {
         seen = seen.add(url)
         yield Artifact(url:, pinned: pinned(command), dynamic: "$" in url)
       }
+
       index = if end > start { end } else { start + 1 }
     }
   }

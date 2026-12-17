@@ -4,17 +4,52 @@ use dependency_model as model
 use dependency_preview as preview
 
 pure item(name: Str, version: Str?) -> model.Instance {
-  model.instance(id: name, purl: f"pkg:cargo/{name}@9", component: f"pkg:cargo/{name}", version:, source_kind: "registry")
+  model.instance(
+    id: name,
+    purl: f"pkg:cargo/{name}@9",
+    component: f"pkg:cargo/{name}",
+    version:,
+    source_kind: "registry",
+  )
 }
-pure component(name: Str) -> model.Component { {purl: f"pkg:cargo/{name}", ecosystem: "cargo", name, display_name: name} }
+
+pure component(name: Str) -> model.Component {
+  {purl: f"pkg:cargo/{name}", ecosystem: "cargo", name, display_name: name}
+}
 
 test rewinds_and_omits_only_matching_instances [error] {
   let xsh = model.repository_data("laputa-systems/xsh", [], [], "")
   let old = model.repository_data("unrelated/repo", [], [], "")
-  let inventory = load.Inventory(path: p"fixture", entries: {}, repositories: {
-    "laputa-systems/xsh": {...xsh, components: [component("serde"), component("regex"), component("anyhow"), component("other")], instances: [item("serde", "9"), item("regex", null), item("anyhow", "1"), item("other", "2")]},
-    "unrelated/repo": {...old, components: [component("serde")], instances: [item("serde", "9")]}
-  })
+  let inventory = load.Inventory(
+    path: p"fixture",
+    entries: {},
+    repositories: {
+      "laputa-systems/xsh": {
+        ...xsh,
+        components: [
+          component("serde"),
+          component("regex"),
+          component("anyhow"),
+          component("other"),
+        ],
+        instances: [
+          item("serde", "9"),
+          item("regex", null),
+          item("anyhow", "1"),
+          item("other", "2"),
+        ],
+      },
+      "unrelated/repo": {
+        ...old,
+        components: [
+          component("serde"),
+        ],
+        instances: [
+          item("serde", "9"),
+        ],
+      },
+    },
+  )
   let previous = preview.previous(inventory)
   let instances = previous.repositories.get("laputa-systems/xsh")?.instances
   assert instances.len() == 3
@@ -26,7 +61,9 @@ test rewinds_and_omits_only_matching_instances [error] {
 }
 
 test status_values_and_invalid_enums [error] {
-  let raw = json.decode(r"""{"r":[{"area":"CI","label":"ok","level":"32"},{"area":"workflows","label":"run","level":"33","url":"https://example.test","running":true}]}""")?
+  let raw = json.decode(
+    r"""{"r":[{"area":"CI","label":"ok","level":"32"},{"area":"workflows","label":"run","level":"33","url":"https://example.test","running":true}]}""",
+  )?
   let status = preview.status_document(raw)?
   let rows = status.get("r")?
   assert rows.len() == 2 and rows[0].url == null and ! rows[0].running
@@ -49,7 +86,6 @@ test loads_frozen_dashboard [fs, error] { |ctx|
   assert prev.instances.len() < xsh.instances.len()
 }
 
-
 test frozen_previous_versions_match_oracle [fs, error] { |ctx|
   let fixture = ctx.file.parent().parent().parent() / "tests/fixtures/dashboard"
   let dataset = preview.load(fixture, set.empty())?
@@ -58,7 +94,7 @@ test frozen_previous_versions_match_oracle [fs, error] { |ctx|
     "joshuarli/lz": {libc: "0.2.160"},
     "laputa-systems/srv": {rustix: "1.0.8"},
     "joshuarli/extensions": {vite: "7.1.4"},
-    "laputa-systems/doas-rs": {bitflags: "2.14.0"}
+    "laputa-systems/doas-rs": {bitflags: "2.14.0"},
   }
   for row in expected {
     let repo = dataset.previous.repositories.get(row.key)?
@@ -72,6 +108,7 @@ test frozen_previous_versions_match_oracle [fs, error] { |ctx|
         }
       }
     }
+
     assert observed == row.value, row.key
   }
 }

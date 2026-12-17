@@ -12,9 +12,11 @@ proc write(root: Path, name: Str, source: Str) {
   file.parent().mkdir()
   file.write(source)
 }
+
 proc check(root: Path, policy: Path) -> Result[List[finding.Finding], Error] {
   buildlib_usage.check(root, "acme/tool", policy, ["acme/tool"])
 }
+
 use finding
 
 proc uv(hash: Str) -> Str {
@@ -44,7 +46,9 @@ test bootstrap_and_entrypoint_refusals [fs, process, env, time, error] {
   let policy = base / "policy.toml"
   let shim = "#!/bin/sh\n"
   let sum = bytes.from_text(shim).sha256().hex()
-  policy.write(header + f"[artifact.bootstrap_sha256]\n'buildlib-run' = '{sum}'\n" + "[enrolled.'acme/tool']\nentrypoints = ['../escape', 'link']\nbootstrap = true\n")
+  policy.write(
+    header + f"[artifact.bootstrap_sha256]\n'buildlib-run' = '{sum}'\n" + "[enrolled.'acme/tool']\nentrypoints = ['../escape', 'link']\nbootstrap = true\n",
+  )
   write(base, "buildlib-bootstrap/buildlib-run", shim)
   let root = base / "repo"
   root.mkdir()
@@ -78,7 +82,11 @@ test source_lock_and_symlink [fs, process, env, time, error] {
   write(root, "build.py", "x")
   write(root, "pyproject.toml", "[project]\ndependencies = ['laputa-buildlib==0.2.0']\n")
   write(root, "uv.lock", uv(digest))
-  write(root, "sources.lock.json", f"{{\"inputs\":[{{\"name\":\"laputa-buildlib\",\"url\":\"https://example.invalid/{wheel}\",\"sha256\":\"{other}\"}}]}}")
+  write(
+    root,
+    "sources.lock.json",
+    f"{{\"inputs\":[{{\"name\":\"laputa-buildlib\",\"url\":\"https://example.invalid/{wheel}\",\"sha256\":\"{other}\"}}]}}",
+  )
   let before = check(root, policy)?
   assert before.len() == 1 and before[0].fixable
   let changes = buildlib_usage.plan(root, "acme/tool", policy)?
@@ -96,16 +104,28 @@ test workflow_adoption_and_stale_exemption [fs, process, env, time, error] {
   let policy = base / "policy.toml"
   policy.write(header + "[exempt.'acme/tool']\nreason = 'native'\nreassess = 'later'\n")
   let sha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-  write(base, "actions.toml", f"[actions.'laputa-systems/buildlib']\nchannel = 'v0'\nversion = 'v0.3.1'\nsha = '{sha}'\n")
+  write(
+    base,
+    "actions.toml",
+    f"[actions.'laputa-systems/buildlib']\nchannel = 'v0'\nversion = 'v0.3.1'\nsha = '{sha}'\n",
+  )
   let root = base / "repo"
   root.mkdir()
   write(root, ".github/tools.lock.json", "{}")
-  write(root, ".github/workflows/ci.yml", f"name: ci\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: laputa-systems/buildlib/setup@{sha}\n")
+  write(
+    root,
+    ".github/workflows/ci.yml",
+    f"name: ci\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: laputa-systems/buildlib/setup@{sha}\n",
+  )
   let rows = check(root, policy)?
   assert rows.len() == 1 and "stale exempt" in rows[0].message
   policy.write(header)
   assert check(root, policy)?.is_empty()
-  write(root, ".github/workflows/ci.yml", "name: ci\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: laputa-systems/buildlib/setup@v0.3.1\n")
+  write(
+    root,
+    ".github/workflows/ci.yml",
+    "name: ci\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: laputa-systems/buildlib/setup@v0.3.1\n",
+  )
   let missing = check(root, policy)?
   assert missing.len() == 1 and missing[0].code == "missing-lock-pin" and missing[0].line == 7 and missing[0].fixable
   write(root, ".github/workflows/ci.yml", "broken: [\n")
@@ -121,12 +141,14 @@ test duplicate_missing_and_local_shim [fs, process, env, time, error] {
   policy.write(header + enrolled + "[assess.'acme/tool']\n")
   let duplicate = check(base, policy)?
   assert duplicate.len() == 1 and "classified more than once" in duplicate[0].message
-  policy.write(header + "[enrolled.'acme/tool']\nentrypoints = ['build.py']\nbootstrap = true\n" + f"[enrolled.'acme/tool'.bootstrap_sha256]\n'buildlib-run' = '{sum}'\n")
+  policy.write(
+    header + "[enrolled.'acme/tool']\nentrypoints = ['build.py']\nbootstrap = true\n" + f"[enrolled.'acme/tool'.bootstrap_sha256]\n'buildlib-run' = '{sum}'\n",
+  )
   write(base, "build.py", "x")
   write(base, "bootstrap/buildlib-run", local)
   let missing = check(base, policy)?
   assert missing.len() == 1 and "missing bootstrap shim bootstrap/python.lock" in missing[0].message
-  assert !missing[0].fixable and buildlib_usage.plan(base, "acme/tool", policy)?.is_empty()
+  assert ! missing[0].fixable and buildlib_usage.plan(base, "acme/tool", policy)?.is_empty()
 }
 
 test unsupported_rewrites_and_wrong_versions [fs, process, env, time, error] {
@@ -140,7 +162,7 @@ test unsupported_rewrites_and_wrong_versions [fs, process, env, time, error] {
   assert rows.len() == 2 and rows[0].fixable and rows[1].fixable
   write(base, "pyproject.toml", "invalid [toml\n")
   let malformed = check(base, policy)?
-  assert malformed[0].kind == "operational" and !malformed[0].fixable
+  assert malformed[0].kind == "operational" and ! malformed[0].fixable
   assert "pyproject.toml" not in buildlib_usage.plan(base, "acme/tool", policy)?
 }
 
@@ -150,26 +172,48 @@ test workflow_plan_locks_without_live_mutation [fs, process, env, time, error] {
   policy.parent().mkdir()
   policy.write(header)
   let sha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-  write(base, "fleet/policy/actions.toml", f"[actions.'laputa-systems/buildlib']\nchannel = 'v0'\nversion = 'v0.3.1'\nsha = '{sha}'\n")
+  write(
+    base,
+    "fleet/policy/actions.toml",
+    f"[actions.'laputa-systems/buildlib']\nchannel = 'v0'\nversion = 'v0.3.1'\nsha = '{sha}'\n",
+  )
   let root = base / "repo"
   root.mkdir()
   write(root, ".github/tools.lock.json", "{}")
   let original = "name: ci\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: laputa-systems/buildlib/setup@v0.2.0\n"
   write(root, ".github/workflows/ci.yml", original)
-  for arguments in [["init", "-q"], ["add", "."], ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"]] {
+  for arguments in [
+    ["init", "-q"],
+    ["add", "."],
+    ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"],
+  ] {
     let output = run.capture --text git -C $root @arguments
     assert output.status.ok
   }
-  write(base, "fake.lock", f"version: v0.0.3\ndependencies:\n  laputa-systems/buildlib@v0.3.1:\n    commit: sha1-{sha}\nworkflows:\n  .github/workflows/ci.yml: [laputa-systems/buildlib@v0.3.1]\n")
-  write(base, "bin/gh", "#!/bin/sh\nif [ \"$*\" = 'auth token' ]; then echo token; exit 0; fi\ncat \"$FAKE_LOCK\" > .github/workflows/actions.lock\n")
+
+  write(
+    base,
+    "fake.lock",
+    f"version: v0.0.3\ndependencies:\n  laputa-systems/buildlib@v0.3.1:\n    commit: sha1-{sha}\nworkflows:\n  .github/workflows/ci.yml: [laputa-systems/buildlib@v0.3.1]\n",
+  )
+  write(
+    base,
+    "bin/gh",
+    "#!/bin/sh\nif [ \"$*\" = 'auth token' ]; then echo token; exit 0; fi\ncat \"$FAKE_LOCK\" > .github/workflows/actions.lock\n",
+  )
   (base / "bin/gh").chmod(0o755)
   (base / "scratch").mkdir()
-  let overlay = {PATH: f"{base / "bin"}:/usr/bin:/bin", TMPDIR: f"{base / "scratch"}", FAKE_LOCK: f"{base / "fake.lock"}", REPOMOD_CATALOG: f"{base / "fleet/catalog.toml"}"}
+  let overlay = {
+    PATH: f"{base / "bin"}:/usr/bin:/bin",
+    TMPDIR: f"{base / "scratch"}",
+    FAKE_LOCK: f"{base / "fake.lock"}",
+    REPOMOD_CATALOG: f"{base / "fleet/catalog.toml"}",
+  }
   let changes = env (overlay) { buildlib_usage.plan(root, "acme/tool", policy)? }?
   assert "@v0.3.1" in changes[".github/workflows/ci.yml"]
   assert "laputa-systems/buildlib@v0.3.1" in changes[".github/workflows/actions.lock"]
   assert (root / ".github/workflows/ci.yml").read_text()? == original
-  assert !(root / ".github/workflows/actions.lock").exists()?
+  assert ! (root / ".github/workflows/actions.lock").exists()?
   assert (base / "scratch").glob("*")?.is_empty()
 }
 
@@ -192,7 +236,11 @@ test requirement_whitespace_and_crlf [fs, process, env, time, error] {
   let policy = base / "policy.toml"
   policy.write(header + enrolled)
   write(base, "build.py", "x")
-  write(base, "pyproject.toml", "[project]\r\ndependencies = ['laputa-buildlib[cli]  ==  0.2.0 ; python_version > \"3\"']\r\n")
+  write(
+    base,
+    "pyproject.toml",
+    "[project]\r\ndependencies = ['laputa-buildlib[cli]  ==  0.2.0 ; python_version > \"3\"']\r\n",
+  )
   write(base, "uv.lock", uv(other).replace("\n", with: "\r\n"))
   let before = check(base, policy)?
   assert before.len() == 1 and before[0].file == "uv.lock"

@@ -6,18 +6,50 @@ use dependency_model as model
 use dependency_world as world
 
 pure edge(target: Str) -> model.Edge {
-  {from_id: ".:cargo", to_id: target, relation: "direct", scope: "runtime", optional: false, constraint: null, resolved_version: null, condition: null, source_kind: "registry", resolution: "resolved", evidence: []}
+  {
+    from_id: ".:cargo",
+    to_id: target,
+    relation: "direct",
+    scope: "runtime",
+    optional: false,
+    constraint: null,
+    resolved_version: null,
+    condition: null,
+    source_kind: "registry",
+    resolution: "resolved",
+    evidence: [],
+  }
 }
+
 pure fixture_instance(ecosystem: Str, name: Str, version: Str, source = "registry") -> model.Instance {
   let component = f"pkg:{ecosystem}/{name}"
   model.instance(component + "@" + version + "#", component + "@" + version, component, version, source)
 }
+
 pure fixture_component(item: model.Instance, ecosystem: Str, name: Str) -> model.Component {
   {purl: item.component, ecosystem, name, display_name: name}
 }
-pure repository(name: Str, instances: List[model.Instance], components: List[model.Component], edges: List[model.Edge]) -> model.RepositoryData {
-  {repository: name, tags: [], inputs: [], inputs_fingerprint: "fp", projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}], components, instances, edges, issues: [], schema: 1}
+
+pure repository(
+  name: Str,
+  instances: List[model.Instance],
+  components: List[model.Component],
+  edges: List[model.Edge],
+) -> model.RepositoryData {
+  {
+    repository: name,
+    tags: [],
+    inputs: [],
+    inputs_fingerprint: "fp",
+    projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}],
+    components,
+    instances,
+    edges,
+    issues: [],
+    schema: 1,
+  }
 }
+
 pure find(value: world.World, name: Str) -> world.Package? {
   for item in value.packages { return item when item.component.name == name }
   null
@@ -56,12 +88,36 @@ test classifies_world_and_mirrors [error] {
   let mystery = fixture_instance("cargo", "mystery", "1.0.0")
   let scoped = fixture_instance("npm", "@laputa-systems/ui-dashboard", "1.0.0")
   let action = fixture_instance("github", "actions/checkout", "v4", "git")
-  let tool = repository("joshuarli/tool", [serde, mine, member, mystery, scoped, action], [fixture_component(serde, "cargo", "serde"), fixture_component(mine, "cargo", "laputa-async"), fixture_component(member, "cargo", "tool-core"), fixture_component(mystery, "cargo", "mystery"), fixture_component(scoped, "npm", "@laputa-systems/ui-dashboard"), fixture_component(action, "github", "actions/checkout")], [edge(serde.id)])
+  let tool = repository(
+    "joshuarli/tool",
+    [serde, mine, member, mystery, scoped, action],
+    [
+      fixture_component(serde, "cargo", "serde"),
+      fixture_component(mine, "cargo", "laputa-async"),
+      fixture_component(member, "cargo", "tool-core"),
+      fixture_component(mystery, "cargo", "mystery"),
+      fixture_component(scoped, "npm", "@laputa-systems/ui-dashboard"),
+      fixture_component(action, "github", "actions/checkout"),
+    ],
+    [edge(serde.id)],
+  )
   let lib = repository("laputa-systems/lib", [serde], [fixture_component(serde, "cargo", "serde")], [])
-  let inventory = load.Inventory(path: p".", repositories: {"joshuarli/tool": tool, "laputa-systems/lib": lib}, entries: {})
+  let inventory = load.Inventory(
+    path: p".",
+    repositories: {"joshuarli/tool": tool, "laputa-systems/lib": lib},
+    entries: {},
+  )
   let built = graph.build_graph(inventory, {"joshuarli/tool": [], "laputa-systems/lib": []}, set.empty())?
   let cargo = enrich.MirrorCatalog("registry", 1.0, {serde: ["1.0.0"], laputa_async: ["0.0.9"], "tool-core": ["0.1.0"]})
-  let value = world.build(built, ["laputa-systems/lib", "joshuarli/tool", "joshuarli/tool"], {"pkg:cargo/serde": ["https://serde.rs", "https://github.com/serde-rs/serde"], "pkg:cargo/laputa-async": ["https://github.com/laputa-systems/async"]}, {cargo})?
+  let value = world.build(
+    built,
+    ["laputa-systems/lib", "joshuarli/tool", "joshuarli/tool"],
+    {
+      "pkg:cargo/serde": ["https://serde.rs", "https://github.com/serde-rs/serde"],
+      "pkg:cargo/laputa-async": ["https://github.com/laputa-systems/async"],
+    },
+    {cargo},
+  )?
   assert value.owners == set.from(["github.com/joshuarli", "github.com/laputa-systems"])
   assert value.repositories == ["joshuarli/tool", "laputa-systems/lib"]
   guard let s = find(value, "serde") else { fail "missing serde" }
@@ -91,16 +147,34 @@ test pypi_mirror_version_normalization [error] {
 }
 
 test source_precedence_and_first_party_publication [error] {
-  let project = model.instance("id", "pkg:cargo/thing@1?download_url=https%3A%2F%2Fgithub.com%2Fdownload-owner%2Ftar", "pkg:cargo/thing", "1", "registry", vcs_url: "https://github.com/Acme/Thing")
+  let project = model.instance(
+    "id",
+    "pkg:cargo/thing@1?download_url=https%3A%2F%2Fgithub.com%2Fdownload-owner%2Ftar",
+    "pkg:cargo/thing",
+    "1",
+    "registry",
+    vcs_url: "https://github.com/Acme/Thing",
+  )
   let co = fixture_component(project, "cargo", "thing")
   let data = repository("acme/app", [project], [co], [edge("id")])
   let inventory = load.Inventory(path: p".", repositories: {"acme/app": data}, entries: {})
   let built = graph.build_graph(inventory, {"acme/thing": []}, set.empty())?
-  let view = world.build(built, ["acme/app"], {"pkg:cargo/thing": ["https://elsewhere.example", "https://github.com/someone/else"]}, {})?
+  let view = world.build(
+    built,
+    ["acme/app"],
+    {"pkg:cargo/thing": ["https://elsewhere.example", "https://github.com/someone/else"]},
+    {},
+  )?
   assert view.packages[0].owner == "github.com/acme"
   assert view.packages[0].origin == .Yours and ! view.packages[0].in_repo
   assert view.packages[0].direct
-  let download = model.instance("dl", "pkg:artifact/foo?download_url=https%3A%2F%2Fgithub.com%2FFoo%2Fbar", "pkg:artifact/foo", "1", "artifact")
+  let download = model.instance(
+    "dl",
+    "pkg:artifact/foo?download_url=https%3A%2F%2Fgithub.com%2FFoo%2Fbar",
+    "pkg:artifact/foo",
+    "1",
+    "artifact",
+  )
   let art = repository("other/app", [download], [fixture_component(download, "artifact", "foo")], [])
   let second = load.Inventory(path: p".", repositories: {"other/app": art}, entries: {})
   let g = graph.build_graph(second, {}, set.empty())?

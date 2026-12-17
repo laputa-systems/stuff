@@ -9,13 +9,52 @@ use dependency_ownership as ownership
 use ownedpolicy
 
 type Pair = {component: model.Component, instance: model.Instance}
-pure package(ecosystem: Str, name: Str, kind: Str, context: Str, registry: Str?, vcs: Str?, first = false) -> Result[Pair, Error] {
+
+pure package(
+  ecosystem: Str,
+  name: Str,
+  kind: Str,
+  context: Str,
+  registry: Str?,
+  vcs: Str?,
+  first = false,
+) -> Result[Pair, Error] {
   let component = model.purl(ecosystem, name)?
   let id = component + "#" + context
-  Ok({component: {purl: component, ecosystem, name, display_name: name}, instance: model.instance(id, component, component, null, kind, context:, registry_url: registry, vcs_url: vcs, first_party: first)})
+  Ok({
+    component: {
+      purl: component,
+      ecosystem,
+      name,
+      display_name: name,
+    },
+    instance: model.instance(
+      id,
+      component,
+      component,
+      null,
+      kind,
+      context:,
+      registry_url: registry,
+      vcs_url: vcs,
+      first_party: first,
+    ),
+  })
 }
+
 pure repository(name: Str, rows: List[Pair]) -> model.RepositoryData {
-  {repository: name, tags: [], inputs: [], inputs_fingerprint: "fp", projects: [], components: [row.component for row in rows], instances: [row.instance for row in rows], edges: [], issues: [], schema: 1}
+  {
+    repository: name,
+    tags: [],
+    inputs: [],
+    inputs_fingerprint: "fp",
+    projects: [],
+    components: [row.component for row in rows],
+    instances: [row.instance for row in rows],
+    edges: [],
+    issues: [],
+    schema: 1,
+  }
 }
 
 test package_and_command_classification [fs, error] { |ctx|
@@ -23,25 +62,31 @@ test package_and_command_classification [fs, error] { |ctx|
   let source = (root / "fleet/policy/owned-substitutes.toml").read_text()?
   let owned = command_policy.owned_commands(ownedpolicy.load(root / "fleet/policy/owned-tools.toml")?)
   let baseline = scan.load_policy(root / "fleet/policy/command-baseline.toml")?.baseline
-  let first = repository("acme/one", [
-    package("cargo", "serde", "registry", "", null, null)?,
-    package("cargo", "criterion", "registry", "", null, null)?,
-    package("npm", "lodash", "registry", "", "https://npm.17166969.xyz/current/", null)?,
-    package("cargo", "first", "registry", "", null, null, first: true)?,
-    package("github", "joshuarli/action", "git", "", null, "https://github.com/joshuarli/action")?,
-    package("local", "local", "path", "", null, null)?,
-    package("command", "git", "path", "shell", null, null)?,
-    package("command", "jq", "path", "shell", null, null)?,
-    package("command", "rm", "path", "makefile", null, null)?,
-    package("command", "curl", "path", "shell", null, null)?,
-  ])
-  let second = repository("acme/two", [
-    package("cargo", "serde", "registry", "", null, null)?,
-    package("npm", "lodash", "registry", "", "https://registry.npmjs.org/", null)?,
-    package("apk", "git", "registry", "", null, null)?,
-    package("command", "curl", "path", "workflow", null, null)?,
-    package("command", "curl", "path", "shell", null, null)?,
-  ])
+  let first = repository(
+    "acme/one",
+    [
+      package("cargo", "serde", "registry", "", null, null)?,
+      package("cargo", "criterion", "registry", "", null, null)?,
+      package("npm", "lodash", "registry", "", "https://npm.17166969.xyz/current/", null)?,
+      package("cargo", "first", "registry", "", null, null, first: true)?,
+      package("github", "joshuarli/action", "git", "", null, "https://github.com/joshuarli/action")?,
+      package("local", "local", "path", "", null, null)?,
+      package("command", "git", "path", "shell", null, null)?,
+      package("command", "jq", "path", "shell", null, null)?,
+      package("command", "rm", "path", "makefile", null, null)?,
+      package("command", "curl", "path", "shell", null, null)?,
+    ],
+  )
+  let second = repository(
+    "acme/two",
+    [
+      package("cargo", "serde", "registry", "", null, null)?,
+      package("npm", "lodash", "registry", "", "https://registry.npmjs.org/", null)?,
+      package("apk", "git", "registry", "", null, null)?,
+      package("command", "curl", "path", "workflow", null, null)?,
+      package("command", "curl", "path", "shell", null, null)?,
+    ],
+  )
   let inventory = load.Inventory(path: p".", repositories: {"acme/one": first, "acme/two": second}, entries: {})
   let built = graph.build_graph(inventory, {}, set.empty())?
   let found = ownership.ownership(built, source, owned, baseline)?
@@ -80,19 +125,36 @@ test mirrored_host_must_be_a_domain_boundary [error] {
     package("cargo", "owned", "registry", "", "https://foo.17166969.xyz/path", "https://github.com/laputa-systems/x")?,
   ]
   let inventory = load.Inventory(path: p".", repositories: {"acme/a": repository("acme/a", rows)}, entries: {})
-  let found = ownership.ownership(graph.build_graph(inventory, {}, set.empty())?, "version = 1\n[producers]\n", {}, set.empty())?
+  let found = ownership.ownership(
+    graph.build_graph(inventory, {}, set.empty())?,
+    "version = 1\n[producers]\n",
+    {},
+    set.empty(),
+  )?
   assert found.totals == {owned: 1, mirrored: 1, substitutable: 0, upstream: 1}
 }
 
 test empty_report_text_and_counts [error] {
   let inventory = load.Inventory(path: p".", repositories: {}, entries: {})
-  let found = ownership.ownership(graph.build_graph(inventory, {}, set.empty())?, "version = 1\n[producers]\n", {}, set.empty())?
+  let found = ownership.ownership(
+    graph.build_graph(inventory, {}, set.empty())?,
+    "version = 1\n[producers]\n",
+    {},
+    set.empty(),
+  )?
   assert ownership.ownership_text(found) == [
-    "ownership (unique package names per ecosystem)", "",
+    "ownership (unique package names per ecosystem)",
+    "",
     "ecosystem      owned  mirrored  substitutable upstream",
-    "total              0         0              0        0", "",
-    "commands (unique command names / instances)", "class            names  instances",
-    "owned                0          0", "substitutable        0          0",
-    "baseline             0          0", "external             0          0", "", "substitutable (0):",
+    "total              0         0              0        0",
+    "",
+    "commands (unique command names / instances)",
+    "class            names  instances",
+    "owned                0          0",
+    "substitutable        0          0",
+    "baseline             0          0",
+    "external             0          0",
+    "",
+    "substitutable (0):",
   ]
 }

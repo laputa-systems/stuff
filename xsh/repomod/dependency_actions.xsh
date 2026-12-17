@@ -7,66 +7,185 @@ use dependency_model as model
 use ownedpolicy
 
 type Pair = {key: Int, value: Int}
-type Node = {column: Int, end_column: Int, end_line: Int, entries: List[Pair], items: List[Int], kind: Str, line: Int, style: Str, text: Str}
+
+type Node = {
+  column: Int,
+  end_column: Int,
+  end_line: Int,
+  entries: List[Pair],
+  items: List[Int],
+  kind: Str,
+  line: Int,
+  style: Str,
+  text: Str,
+}
+
 type Entry = {key: Int, value: Int, inherited: Bool}
-type Ref = {name: Str, version: Str?, ecosystem: Str, source_kind: Str, qualifiers: Map[Str, Str], vcs_url: Str?, commit: Str?, first_party: Bool, subpath: Str?}
+
+type Ref = {
+  name: Str,
+  version: Str?,
+  ecosystem: Str,
+  source_kind: Str,
+  qualifiers: Map[Str, Str],
+  vcs_url: Str?,
+  commit: Str?,
+  first_party: Bool,
+  subpath: Str?,
+}
+
 type State = {refs: List[Ref], edges: List[model.Edge], issues: List[model.Issue]}
 
 ## Match direct workflow YAML files.
 export pure matches(path: Str) -> Bool {
   return false unless path.starts_with(".github/workflows/")
   let suffix = path[18..]
-  !("/" in suffix) and (suffix.ends_with(".yml") or suffix.ends_with(".yaml"))
+  ! ("/" in suffix) and (suffix.ends_with(".yml") or suffix.ends_with(".yaml"))
 }
 
-pure ref_purl(ref: Ref) -> Result[Str, Error] { model.purl(ref.ecosystem, ref.name, ref.version, ref.qualifiers, ref.subpath) }
-pure ref_component(ref: Ref) -> Result[Str, Error] { model.purl(ref.ecosystem, ref.name, null, ref.qualifiers, ref.subpath) }
+pure ref_purl(ref: Ref) -> Result[Str, Error] {
+  model.purl(ref.ecosystem, ref.name, ref.version, ref.qualifiers, ref.subpath)
+}
+
+pure ref_component(ref: Ref) -> Result[Str, Error] {
+  model.purl(ref.ecosystem, ref.name, null, ref.qualifiers, ref.subpath)
+}
+
 pure ref_id(ref: Ref) -> Result[Str, Error] { Ok(ref_purl(ref)? + "#") }
 
 pure add_issue(state: State, message: Str, path: Str, locator: Str) -> State {
-  State(refs: state.refs, edges: state.edges, issues: state.issues + [model.issue("dynamic_value", message, path, locator)])
+  State(
+    refs: state.refs,
+    edges: state.edges,
+    issues: state.issues + [model.issue("dynamic_value", message, path, locator)],
+  )
 }
 
-pure add_edge(state: State, ref: Ref, path: Str, locator: Str, scope: Str, constraint: Str?, resolved: Str?, resolution: Str) -> Result[State, Error] {
+pure add_edge(
+  state: State,
+  ref: Ref,
+  path: Str,
+  locator: Str,
+  scope: Str,
+  constraint: Str?,
+  resolved: Str?,
+  resolution: Str,
+) -> Result[State, Error] {
   let id = ref_id(ref)?
   var refs = state.refs
   let ids: List[Str] = collect { for item in refs { yield ref_id(item)? } }
   if id not in ids { refs += [ref] }
   let evidence = [model.Evidence(path:, locator:)]
-  let edge = model.Edge(from_id: ".:repo", to_id: id, relation: "direct", scope:, optional: false, constraint:, resolved_version: resolved, condition: null, source_kind: ref.source_kind, resolution:, evidence:)
+  let edge = model.Edge(
+    from_id: ".:repo",
+    to_id: id,
+    relation: "direct",
+    scope:,
+    optional: false,
+    constraint:,
+    resolved_version: resolved,
+    condition: null,
+    source_kind: ref.source_kind,
+    resolution:,
+    evidence:,
+  )
   Ok(State(refs:, edges: state.edges + [edge], issues: state.issues))
 }
 
 pure external_ref(shared: containers.Ref) -> Ref {
-  Ref(name: shared.name, version: shared.version, ecosystem: shared.ecosystem, source_kind: shared.source_kind, qualifiers: shared.qualifiers, vcs_url: null, commit: shared.commit, first_party: shared.first_party, subpath: null)
+  Ref(
+    name: shared.name,
+    version: shared.version,
+    ecosystem: shared.ecosystem,
+    source_kind: shared.source_kind,
+    qualifiers: shared.qualifiers,
+    vcs_url: null,
+    commit: shared.commit,
+    first_party: shared.first_party,
+    subpath: null,
+  )
 }
 
 pure image_edge(state: State, value: Str, path: Str, locator: Str, vendored: Bool) -> Result[State, Error] {
   if r"${{" in value { return Ok(add_issue(state, "container image is an expression", path, locator)) }
   guard let image = containers.parse_image(value) else { return Ok(state) }
   let ref = external_ref(containers.image_ref(image, if vendored { "vendored" } else { "image" }))
-  add_edge(state, ref, path, locator, "image", if image.digest != null { image.digest } else { image.tag }, image.tag, if image.digest != null { "resolved" } else { "declared_only" })
+  add_edge(
+    state,
+    ref,
+    path,
+    locator,
+    "image",
+    if image.digest != null {
+      image.digest
+    } else {
+      image.tag
+    },
+    image.tag,
+    if image.digest != null {
+      "resolved"
+    } else {
+      "declared_only"
+    },
+  )
 }
 
-pure uses_edge(state: State, value: Str, comment: Str?, path: Str, locator: Str, vendored: Bool) -> Result[State, Error] {
+pure uses_edge(
+  state: State,
+  value: Str,
+  comment: Str?,
+  path: Str,
+  locator: Str,
+  vendored: Bool,
+) -> Result[State, Error] {
   let text = value.trim()
   if r"${{" in text { return Ok(add_issue(state, "workflow reference is an expression", path, locator)) }
   if text.starts_with("docker://") {
     guard let image = containers.parse_image(text[9..]) else { return Ok(state) }
     let ref = external_ref(containers.image_ref(image, if vendored { "vendored" } else { "image" }))
-    return add_edge(state, ref, path, locator, "image", if image.digest != null { image.digest } else { image.tag }, image.tag, if image.digest != null { "resolved" } else { "declared_only" })
+    return add_edge(
+      state,
+      ref,
+      path,
+      locator,
+      "image",
+      if image.digest != null {
+        image.digest
+      } else {
+        image.tag
+      },
+      image.tag,
+      if image.digest != null {
+        "resolved"
+      } else {
+        "declared_only"
+      },
+    )
   }
+
   let source_kind = if vendored { "vendored" } else { "path" }
   if text.starts_with("./") or text.starts_with("$/") or text.starts_with("../") {
     let name = if text.starts_with("../") { text } else { text[2..] }
-    let ref = Ref(name:, version: null, ecosystem: "local", source_kind:, qualifiers: {}, vcs_url: null, commit: null, first_party: true, subpath: null)
+    let ref = Ref(
+      name:,
+      version: null,
+      ecosystem: "local",
+      source_kind:,
+      qualifiers: {},
+      vcs_url: null,
+      commit: null,
+      first_party: true,
+      subpath: null,
+    )
     return add_edge(state, ref, path, locator, "ci", null, null, "resolved")
   }
+
   let parts = text.split("@")
   if parts.len() < 2 {
     let shown = ownedpolicy.repr(model.redact_urls(value))
     return Ok(add_issue(state, f"workflow reference {shown} cannot be parsed", path, locator))
   }
+
   let version = parts[-1]
   let repository = parts[..parts.len() - 1].join("@")
   let path_parts = repository.split("/")
@@ -74,11 +193,43 @@ pure uses_edge(state: State, value: Str, comment: Str?, path: Str, locator: Str,
     let shown = ownedpolicy.repr(model.redact_urls(value))
     return Ok(add_issue(state, f"workflow reference {shown} cannot be parsed", path, locator))
   }
+
   let name = casefold.fold(path_parts[0]) + "/" + casefold.fold(path_parts[1])
   let sub = path_parts[2..].join("/")
   let commit = if rx"^[0-9a-f]{40}$".matches(version) { version } else { null }
-  let ref = Ref(name:, version:, ecosystem: "github", source_kind: if vendored { "vendored" } else { "git" }, qualifiers: {}, vcs_url: f"https://github.com/{name}", commit:, first_party: false, subpath: if sub == "" { null } else { sub })
-  add_edge(state, ref, path, locator, "ci", comment ?? version, version, if commit == null { "declared_only" } else { "resolved" })
+  let ref = Ref(
+    name:,
+    version:,
+    ecosystem: "github",
+    source_kind: if vendored {
+      "vendored"
+    } else {
+      "git"
+    },
+    qualifiers: {},
+    vcs_url: f"https://github.com/{name}",
+    commit:,
+    first_party: false,
+    subpath: if sub == "" {
+      null
+    } else {
+      sub
+    },
+  )
+  add_edge(
+    state,
+    ref,
+    path,
+    locator,
+    "ci",
+    comment ?? version,
+    version,
+    if commit == null {
+      "declared_only"
+    } else {
+      "resolved"
+    },
+  )
 }
 
 enum Quote { Unquoted, Single, Double }
@@ -96,19 +247,32 @@ pure shell_words(source: Str) -> List[Str]? {
         if c == "'" { mode = .Unquoted } else { word += c }
         continue
       }
+
       if mode == .Double {
-        if c == "\"" { mode = .Unquoted; continue }
+        if c == "\"" {
+          mode = .Unquoted
+          continue
+        }
+
         if c == "\\" {
           return null when index == source.count_chars()
           let next = source[index..index + 1]
           index += 1
           if next != "\"" and next != "\\" { word += "\\" }
           word += next
-        } else { word += c }
+        } else {
+          word += c
+        }
+
         continue
       }
+
       if c in [" ", "\t", "\r", "\n"] {
-        if active { yield word; word = ""; active = false }
+        if active {
+          yield word
+          word = ""
+          active = false
+        }
       } else if c == "'" {
         mode = .Single
         active = true
@@ -120,8 +284,12 @@ pure shell_words(source: Str) -> List[Str]? {
         word += source[index..index + 1]
         index += 1
         active = true
-      } else { word += c; active = true }
+      } else {
+        word += c
+        active = true
+      }
     }
+
     return null unless mode == .Unquoted
     yield word when active
   }
@@ -160,10 +328,12 @@ pure verified_files(commands: List[artifacts.LogicalCommand]) -> Map[Str, List[I
         let before = bytes_data.byte_at(hit.start - 1) ?? 0
         continue when (before >= 48 and before <= 57) or (before >= 65 and before <= 70) or (before >= 97 and before <= 102)
       }
+
       let target = trim_quotes(checksum.captures(hit.text)[2])
       if target != "" { found = found.set(target, [@found.get(target) ?? [], command.line]) }
     }
   }
+
   found
 }
 
@@ -172,6 +342,7 @@ pure target_verified(targets: List[Str], verified: Map[Str, List[Int]], line: In
     let lines = verified.get(trim_quotes(target)) ?? []
     return true unless [number for number in lines if number >= line].is_empty()
   }
+
   false
 }
 
@@ -188,11 +359,13 @@ pure run_artifacts(state: State, source: Str, path: Str, locator: Str, vendored:
         result = add_issue(result, f"artifact URL {shown} is not literal", path, locator)
         continue
       }
+
       let ref = external_ref(containers.artifact_ref(artifact.url, vendored))
       let pinned = artifact.pinned or target_verified(targets, verified, command.line)
       result = add_edge(result, ref, path, locator, "ci", null, null, if pinned { "resolved" } else { "declared_only" })?
     }
   }
+
   Ok(result)
 }
 
@@ -209,6 +382,7 @@ pure key_identity(node: Node) -> Str {
       return "v:" + wire
     }
   }
+
   "s:" + node.text
 }
 
@@ -223,6 +397,7 @@ pure has_duplicates(nodes: List[Node]) -> Bool {
       seen = seen.add(identity)
     }
   }
+
   false
 }
 
@@ -236,11 +411,14 @@ pure mapping(nodes: List[Node], index: Int, stack: Set[Int]) -> Result[List[Entr
   var merges = []
   for pair in node.entries {
     let key = nodes[pair.key]
-    if key.kind == "scalar" and key.style == "plain" and key.text == "<<" { merges += [pair.value] } else {
+    if key.kind == "scalar" and key.style == "plain" and key.text == "<<" {
+      merges += [pair.value]
+    } else {
       names = names.add(key_identity(key))
       entries += [Entry(...pair, inherited: false)]
     }
   }
+
   for merged in merges {
     let value = nodes[merged]
     let sources = if value.kind == "sequence" { value.items } else { [merged] }
@@ -254,6 +432,7 @@ pure mapping(nodes: List[Node], index: Int, stack: Set[Int]) -> Result[List[Entr
       }
     }
   }
+
   Ok(entries)
 }
 
@@ -266,6 +445,7 @@ pure string_value(node: Node, lines: List[Str]) -> Str? {
     let tag = rx"(?u)(!<[^>]+>|!!?[^\s]+)\s*$".find(prefix)
     return null unless tag.is_empty()
   }
+
   return node.text when node.style != "plain"
   return null when rx"^[0-9]{4}-[0-9]{2}-[0-9]{2}(?:$|[Tt \t])".matches(node.text)
   if let Ok(decoded) = yaml.decode(node.text) { return if decoded is Str { node.text } else { null } }
@@ -276,6 +456,7 @@ pure get_entry(nodes: List[Node], index: Int, name: Str, lines: List[Str]) -> Re
   for entry in mapping(nodes, index, set.empty())? {
     return Ok(entry) when string_value(nodes[entry.key], lines) == name
   }
+
   Ok(null)
 }
 
@@ -288,9 +469,10 @@ pure line_comment(node: Node, lines: List[Str], inherited: Bool) -> Str? {
   var value = if suffix.starts_with("#") { suffix } else { "" }
   for line in lines[node.end_line..] {
     let trimmed = line.trim()
-    break when trimmed != "" and !trimmed.starts_with("#")
+    break when trimmed != "" and ! trimmed.starts_with("#")
     value += "\n" + line
   }
+
   value = value.trim()
   return null unless value.starts_with("#")
   let text = rx"^#+".replace(value, with: "").trim()
@@ -303,6 +485,7 @@ pure image_value(nodes: List[Node], index: Int, lines: List[Str]) -> Result[Str?
     return Ok(null) when found == null
     return Ok(string_value(nodes[found.value], lines))
   }
+
   Ok(string_value(nodes[index], lines))
 }
 
@@ -322,11 +505,13 @@ pure workflow(state: State, nodes: List[Node], lines: List[Str], path: Str, vend
         result = uses_edge(result, value, comment, path, f"jobs.{job_name}.uses", vendored)?
       }
     }
+
     let container = get_entry(nodes, job, "container", lines)?
     if container != null {
       let value = image_value(nodes, container.value, lines)?
       if value != null { result = image_edge(result, value, path, f"jobs.{job_name}.container", vendored)? }
     }
+
     let services = get_entry(nodes, job, "services", lines)?
     if services != null and nodes[services.value].kind == "mapping" {
       for service in mapping(nodes, services.value, set.empty())? {
@@ -336,6 +521,7 @@ pure workflow(state: State, nodes: List[Node], lines: List[Str], path: Str, vend
         if value != null { result = image_edge(result, value, path, f"jobs.{job_name}.services.{name}", vendored)? }
       }
     }
+
     let steps = get_entry(nodes, job, "steps", lines)?
     continue when steps == null or nodes[steps.value].kind != "sequence"
     for index, step_index in nodes[steps.value].items {
@@ -348,13 +534,17 @@ pure workflow(state: State, nodes: List[Node], lines: List[Str], path: Str, vend
           result = uses_edge(result, value, comment, path, f"jobs.{job_name}.steps[{index}].uses", vendored)?
         }
       }
+
       let run_entry = get_entry(nodes, step_index, "run", lines)?
       if run_entry != null {
         let value = string_value(nodes[run_entry.value], lines)
-        if value != null { result = run_artifacts(result, value, path, f"jobs.{job_name}.steps[{index}].run", vendored)? }
+        if value != null {
+          result = run_artifacts(result, value, path, f"jobs.{job_name}.steps[{index}].run", vendored)?
+        }
       }
     }
   }
+
   Ok(result)
 }
 
@@ -364,35 +554,64 @@ export pure extract(inputs: List[model.InputContent]) -> Result[model.AdapterRes
   for input in inputs {
     let parsed = yaml.compose(input.text)
     guard let documents = parsed else { |problem|
-      state = State(refs: state.refs, edges: state.edges, issues: state.issues + [model.issue("parse_error", f"invalid YAML: {problem.message}", input.path)])
+      state = State(
+        refs: state.refs,
+        edges: state.edges,
+        issues: state.issues + [model.issue("parse_error", f"invalid YAML: {problem.message}", input.path)],
+      )
       continue
     }
     if documents.len() > 1 {
-      state = State(refs: state.refs, edges: state.edges, issues: state.issues + [model.issue("parse_error", "invalid YAML: expected a single document", input.path)])
+      state = State(
+        refs: state.refs,
+        edges: state.edges,
+        issues: state.issues + [model.issue("parse_error", "invalid YAML: expected a single document", input.path)],
+      )
       continue
     }
+
     if documents.is_empty() or documents[0].is_empty() or documents[0][0].kind != "mapping" {
-      state = State(refs: state.refs, edges: state.edges, issues: state.issues + [model.issue("parse_error", "workflow is not a mapping", input.path)])
+      state = State(
+        refs: state.refs,
+        edges: state.edges,
+        issues: state.issues + [model.issue("parse_error", "workflow is not a mapping", input.path)],
+      )
       continue
     }
+
     let nodes = documents[0]
     if has_duplicates(nodes) {
-      state = State(refs: state.refs, edges: state.edges, issues: state.issues + [model.issue("parse_error", "invalid YAML: duplicate mapping key", input.path)])
+      state = State(
+        refs: state.refs,
+        edges: state.edges,
+        issues: state.issues + [model.issue("parse_error", "invalid YAML: duplicate mapping key", input.path)],
+      )
       continue
     }
+
     var invalid = null
     for node_index in range(nodes.len()) {
       if nodes[node_index].kind == "mapping" {
-        if let Err(problem) = mapping(nodes, node_index, set.empty()) { invalid = problem.message; break }
+        if let Err(problem) = mapping(nodes, node_index, set.empty()) {
+          invalid = problem.message
+          break
+        }
       }
     }
+
     if invalid != null {
-      state = State(refs: state.refs, edges: state.edges, issues: state.issues + [model.issue("parse_error", f"invalid YAML: {invalid}", input.path)])
+      state = State(
+        refs: state.refs,
+        edges: state.edges,
+        issues: state.issues + [model.issue("parse_error", f"invalid YAML: {invalid}", input.path)],
+      )
       continue
     }
+
     let lines = rx"\r\n|[\n\r\x0b\x0c\x1c-\x1e\u0085\u2028\u2029]".replace(input.text, with: "\n").split("\n")
     state = workflow(state, nodes, lines, input.path, input.vendored)?
   }
+
   var components: List[model.Component] = []
   var instances: List[model.Instance] = []
   var seen: Set[Str] = set.empty()
@@ -404,8 +623,25 @@ export pure extract(inputs: List[model.InputContent]) -> Result[model.AdapterRes
       seen = seen.add(component)
       components += [model.Component(purl: component, ecosystem: ref.ecosystem, name: ref.name, display_name: ref.name)]
     }
-    instances += [model.instance(id, purl, component, ref.version, ref.source_kind, vcs_url: ref.vcs_url, commit: ref.commit, first_party: ref.first_party)]
+
+    instances += [
+      model.instance(
+        id,
+        purl,
+        component,
+        ref.version,
+        ref.source_kind,
+        vcs_url: ref.vcs_url,
+        commit: ref.commit,
+        first_party: ref.first_party,
+      ),
+    ]
   }
-  let projects = if state.edges.is_empty() { [] } else { [model.Project(id: model.project_key(".", "generic"), ecosystem: "generic", directory: ".")] }
+
+  let projects = if state.edges.is_empty() {
+    []
+  } else {
+    [model.Project(id: model.project_key(".", "generic"), ecosystem: "generic", directory: ".")]
+  }
   Ok(model.AdapterResult(projects:, components:, instances:, edges: state.edges, issues: state.issues))
 }

@@ -13,9 +13,17 @@ cli main workflow(mode = "both", runs = 3, machine = false) [fs, net, process, e
 } {
   let root = p".".resolve()?
   let attempted = perf.execute(root, "workflow", mode, runs)
-  if let Err(problem) = attempted { eprint f"deps-perf: {problem.message}"; exit 1 }
+  if let Err(problem) = attempted {
+    eprint f"deps-perf: {problem.message}"
+    exit 1
+  }
+
   let outcome = attempted?
-  if outcome.exit_code != 0 { io.write_stderr(outcome.stderr); exit outcome.exit_code }
+  if outcome.exit_code != 0 {
+    io.write_stderr(outcome.stderr)
+    exit outcome.exit_code
+  }
+
   io.write_stdout(perf.format_records(outcome.records, ["mode", "run", "total"], machine)?)
 }
 
@@ -26,10 +34,20 @@ cli main phases(mode = "both", runs = 3, machine = false) [fs, net, process, env
 } {
   let root = p".".resolve()?
   let attempted = perf.execute(root, "phases", mode, runs)
-  if let Err(problem) = attempted { eprint f"deps-perf: {problem.message}"; exit 1 }
+  if let Err(problem) = attempted {
+    eprint f"deps-perf: {problem.message}"
+    exit 1
+  }
+
   let outcome = attempted?
-  if outcome.exit_code != 0 { io.write_stderr(outcome.stderr); exit outcome.exit_code }
-  io.write_stdout(perf.format_records(outcome.records, ["mode", "run", "total", "load", "visibility", "status", "render"], machine)?)
+  if outcome.exit_code != 0 {
+    io.write_stderr(outcome.stderr)
+    exit outcome.exit_code
+  }
+
+  io.write_stdout(
+    perf.format_records(outcome.records, ["mode", "run", "total", "load", "visibility", "status", "render"], machine)?,
+  )
 }
 
 cli main measure(mode = "", number = 1) [fs, net, process, env, time, error, io] with {
@@ -39,7 +57,11 @@ cli main measure(mode = "", number = 1) [fs, net, process, env, time, error, io]
 } {
   let root = p".".resolve()?
   let attempted = perf.measure(root, mode, number)
-  if let Err(problem) = attempted { eprint f"deps-perf: {problem.message}"; exit 1 }
+  if let Err(problem) = attempted {
+    eprint f"deps-perf: {problem.message}"
+    exit 1
+  }
+
   let result = attempted?
   print (codec.encode("json", result)?)
 }

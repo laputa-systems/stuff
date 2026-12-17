@@ -16,6 +16,7 @@ test preview_matches_golden_and_changes [fs, process, env, time, error] { |ctx|
     let html = (output / name).read_text()?
     assert f"<title>{ui.escape(title)}</title>" in html, name
   }
+
   assert golden.len() == 31
   let entries = fs.walk(output, gitignore: false, hidden: true)? |> collect()
   for entry in entries {
@@ -31,10 +32,20 @@ test preview_matches_golden_and_changes [fs, process, env, time, error] { |ctx|
     let parts = heading.split(": ")
     assert f"<{parts[0]}>{ui.escape(parts[1])}</{parts[0]}>" in changes
   }
+
   let text = rx"<[^>]+>".replace(changes, with: "")
-  for item in ["5 repositories · 5 upgraded · 1 downgraded · 1 added", "vite 7.1.4 → 8.3.2", "libc 0.2.160 → 0.2.182", "rustix 1.0.8 → 1.1.6", "regex 1.11.1 → 1.13.0", "serde 1.0.210 → 1.0.228", "anyhow 1.0.102"] {
+  for item in [
+    "5 repositories · 5 upgraded · 1 downgraded · 1 added",
+    "vite 7.1.4 → 8.3.2",
+    "libc 0.2.160 → 0.2.182",
+    "rustix 1.0.8 → 1.1.6",
+    "regex 1.11.1 → 1.13.0",
+    "serde 1.0.210 → 1.0.228",
+    "anyhow 1.0.102",
+  ] {
     assert item in text, item
   }
+
   let needs = text.split("Needs a look")[1].split("Every change")[0]
   assert "bitflags 2.14.0 → 2.13.2 · downgrade" in needs
   assert ! ("anyhow" in needs)

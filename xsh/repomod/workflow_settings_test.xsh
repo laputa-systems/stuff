@@ -25,7 +25,10 @@ test missing_settings_are_fixed_and_idempotent { |ctx|
 
 test wrong_settings_point_to_keys { |ctx|
   let root = test.temp_dir(ctx, name: "settings-wrong")?
-  let file = fixture(root, "concurrency:\n  group: wrong\n  cancel-in-progress: false\ndefaults:\n  run:\n    shell: sh\n")?
+  let file = fixture(
+    root,
+    "concurrency:\n  group: wrong\n  cancel-in-progress: false\ndefaults:\n  run:\n    shell: sh\n",
+  )?
   let rows = workflow_settings.check("gha-settings", root, "acme/demo", [])?
   assert [row.line ?? 0 for row in rows] == [2, 3, 6]
   assert [row.column ?? 0 for row in rows] == [3, 3, 5]
@@ -64,7 +67,10 @@ test unknown_branch_and_flow_trigger_are_not_fixed { |ctx|
 }
 
 test inline_defaults_keep_unrelated_run_fields { |ctx|
-  for index, defaults in ["defaults: {run: {shell: bash, working-directory: frontend}}\n", "defaults:\n  run: {shell: bash, working-directory: frontend}\n"] {
+  for index, defaults in [
+    "defaults: {run: {shell: bash, working-directory: frontend}}\n",
+    "defaults:\n  run: {shell: bash, working-directory: frontend}\n",
+  ] {
     let root = test.temp_dir(ctx, name: f"inline-{index}")?
     let file = fixture(root, "name: ci\non: push\n" + defaults + "jobs: {}\n")?
     let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?

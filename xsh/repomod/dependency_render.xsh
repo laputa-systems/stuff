@@ -33,23 +33,44 @@ use python_project_edit
 
 ## The static output including repository pages and shared assets.
 export type Dashboard = {pages: List[Path], bytes: Int}
+
 type Page = {id: Str, title: Str, body: Str}
 
-pure work(data: graph.Graph, vulnerable: List[insights.Vulnerable], outdated: List[insights.Outdated], forks: Set[Str]) -> List[triage.Action] {
+pure work(
+  data: graph.Graph,
+  vulnerable: List[insights.Vulnerable],
+  outdated: List[insights.Outdated],
+  forks: Set[Str],
+) -> List[triage.Action] {
   var unreadable = []
   var missing = []
   for {key, value} in data.repositories {
     if model.state(value.issues) in ["failed", "unavailable"] { unreadable += [key] }
     if key not in forks and "missing_lock" in [item.kind for item in value.issues] { missing += [key] }
   }
-  triage.actions(vulnerable, outdated, forks, unreadable, missing |> sort-by(casefold.fold) |> collect(), set.from(python_project_edit.tools))
+
+  triage.actions(
+    vulnerable,
+    outdated,
+    forks,
+    unreadable,
+    missing |> sort-by(casefold.fold) |> collect(),
+    set.from(python_project_edit.tools),
+  )
 }
 
 ## Check the graph and build all pages before replacing an existing dashboard.
 export proc render(
-  root: Path, output: Path, inventory: load.Inventory, data: graph.Graph,
-  cache: enrichment.Enrichment, code: loc.Data, now: Float, diff: intent.Object?,
-  status: Map[Str, List[preview.StatusItem]]?, hidden: Set[Str],
+  root: Path,
+  output: Path,
+  inventory: load.Inventory,
+  data: graph.Graph,
+  cache: enrichment.Enrichment,
+  code: loc.Data,
+  now: Float,
+  diff: intent.Object?,
+  status: Map[Str, List[preview.StatusItem]]?,
+  hidden: Set[Str],
 ) [fs, time, error] -> Result[Dashboard, Error] {
   let names = data.repositories.keys()
   let overlap = [name for name in names if name in hidden]
@@ -67,47 +88,121 @@ export proc render(
   let split = migrations.split(outdated)
   let upgrades = split.rest
   let vulnerable = insights.vulnerable(data, declared, cache.results)
-  let versions = insights.splits(mine, cache.results, {[pin.key]: pin.value.sha for pin in pins})
+  let versions = insights.splits(mine, cache.results, {pin.key: pin.value.sha for pin in pins})
   let drift = insights.drift(versions, upgrades)
   let uses = insights.role_uses(policy, mine)
   let cards = insights.scorecards(owned, outdated, vulnerable, drift, uses)
   let actions = work(data, vulnerable, outdated, excluded)
   let urgent = [item for item in actions if item.kind == .Security]
-  let contested = [item for item in uses if !insights.overlapping(item).is_empty() or !insights.off_preferred(item).is_empty()]
-  let counts = assets.Counts(actions: actions.len(), security: urgent.len(), outdated: upgrades.len(), drift: drift.len(), contested_roles: contested.len())
+  let contested = [
+    item
+    for item in uses
+    if ! insights.overlapping(item).is_empty() or ! insights.off_preferred(item).is_empty()
+  ]
+  let counts = assets.Counts(
+    actions: actions.len(),
+    security: urgent.len(),
+    outdated: upgrades.len(),
+    drift: drift.len(),
+    contested_roles: contested.len(),
+  )
   let value = world.build(data, owned, cache.sources, cache.mirror)?
   let weights = weight.build(data, owned, cache.results, value)?
   let exposed = set.from([item.component.purl for item in vulnerable])
   let summary = if diff == null { null } else { overview.changes_from_diff(diff)? }
   let stamp = overview.enrichment_stamp(cache.fetched_at)?
   let packages = atlas.build(data, hidden)?
-  let start = overview.page(names.len(), forks, cache.fetched_at, summary, actions, upgrades.len(), drift.len(), uses, vulnerable, cards, security.security_groups(urgent)?, security.command_group(actions))?
+  let start = overview.page(
+    names.len(),
+    forks,
+    cache.fetched_at,
+    summary,
+    actions,
+    upgrades.len(),
+    drift.len(),
+    uses,
+    vulnerable,
+    cards,
+    security.security_groups(urgent)?,
+    security.command_group(actions),
+  )?
   var pages = [
     Page(id: "index", title: "To do", body: start),
-    Page(id: "repositories", title: "Repositories", body: repos.repositories(cards, names.len(), excluded, hidden.len(), vulnerable, status, stamp)),
-    Page(id: "world", title: "World", body: world_view.page(value, [entry.value for entry in data.instances], exposed, forks.len(), !cache.sources.is_empty())?),
+    Page(
+      id: "repositories",
+      title: "Repositories",
+      body: repos.repositories(cards, names.len(), excluded, hidden.len(), vulnerable, status, stamp),
+    ),
+    Page(
+      id: "world",
+      title: "World",
+      body: world_view.page(
+        value,
+        [
+          entry.value
+          for entry in data.instances
+        ],
+        exposed,
+        forks.len(),
+        ! cache.sources.is_empty(),
+      )?,
+    ),
     Page(id: "explore", title: "Explore", body: explore.explore(data, excluded, hidden)),
     Page(id: "security", title: "Security", body: security.page(actions, vulnerable, forks, cache.fetched_at)?),
-    Page(id: "outdated", title: "Upgrades", body: alignment.upgrades(upgrades, split.migrating, cache.fetched_at != null, stamp)?),
+    Page(
+      id: "outdated",
+      title: "Upgrades",
+      body: alignment.upgrades(upgrades, split.migrating, cache.fetched_at != null, stamp)?,
+    ),
     Page(id: "alignment", title: "Alignment", body: alignment.alignment(drift)),
     Page(id: "choices", title: "Choices", body: alignment.choices(uses)),
-    Page(id: "weight", title: "Weight", body: weight_view.page(weights, risk.duplicate_panel(data))? + "\n<script src=\"assets/weight.js\"></script>"),
+    Page(
+      id: "weight",
+      title: "Weight",
+      body: weight_view.page(weights, risk.duplicate_panel(data))? + "\n<script src=\"assets/weight.js\"></script>",
+    ),
     Page(id: "packages", title: "Packages", body: explore.packages(data, cache.results, now)?),
     Page(id: "lines", title: "Lines", body: loc.page(code, forks, hidden.to_list())?),
     Page(id: "changes", title: "Changes", body: changes.page(diff)?),
-    Page(id: "coverage", title: "Coverage", body: repos.coverage(data.repositories, excluded, risk.section(data, excluded, report))),
+    Page(
+      id: "coverage",
+      title: "Coverage",
+      body: repos.coverage(data.repositories, excluded, risk.section(data, excluded, report)),
+    ),
   ]
-  let scored = {[card.repository]: card for card in cards}
-  let held = {[item.repository]: item for item in weights}
-  let counted = {[item.name]: item for item in code.repositories}
+  let scored = {card.repository: card for card in cards}
+  let held = {item.repository: item for item in weights}
+  let counted = {item.name: item for item in code.repositories}
   for {key: name, value: repo} in data.repositories {
     let index = if let Ok(found) = inventory.entries.get(name) { found } else { null }
     let issues = repos.actionable_issues(excluded, name, repo)
     let sections = detail.todo_sections(name, index?.commit, issues, vulnerable, upgrades, split.migrating, drift, uses)
     let panel = repos.repository_status_panel(status, name)
-    let body = detail.repository(name, repo, if let Ok(found) = scored.get(name) { found } else { null }, name in excluded, panel, detail.todo_panel(sections), if let Ok(found) = held.get(name) { found } else { null }, if let Ok(found) = counted.get(name) { found } else { null })?
+    let body = detail.repository(
+      name,
+      repo,
+      if let Ok(found) = scored.get(name) {
+        found
+      } else {
+        null
+      },
+      name in excluded,
+      panel,
+      detail.todo_panel(sections),
+      if let Ok(found) = held.get(name) {
+        found
+      } else {
+        null
+      },
+      if let Ok(found) = counted.get(name) {
+        found
+      } else {
+        null
+      },
+    )?
     pages += [Page(id: "repository", title: name, body:)]
   }
+
   assets.prepare(output, root)
   let written = collect {
     for page in pages {

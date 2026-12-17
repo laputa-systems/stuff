@@ -6,6 +6,7 @@ use workflows
 
 ## The required release notes argument.
 export const notes_flag = r"""--notes-file "$RUNNER_TEMP/release-notes.md""" + "\""
+
 const notes_script = r"""notes="$RUNNER_TEMP/release-notes.md"
 previous=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1 \
   --json tagName --jq '.[0].tagName // ""')
@@ -29,6 +30,7 @@ fi
 
 ## A workflow job and its line bounds.
 export type Job = {name: Str, start: Int, end: Int}
+
 const prerelease_command = rx"(?imu)\bgh\s+release\s+create\b[\s\S]*?(?:^|\s)--prerelease\b"
 
 ## Split text into Python-compatible logical lines.
@@ -36,8 +38,12 @@ export pure normalized(source: Str) -> List[Str] {
   let source_lines = rx"\r\n|[\n\r\x0b\x0c\x1c-\x1e\u0085\u2028\u2029]".replace(source, with: "\n").split("\n")
   if source_lines[-1] == "" { source_lines[..source_lines.len() - 1] } else { source_lines }
 }
+
 ## Remove full-line workflow comments.
-export pure uncommented(lines: List[Str]) -> List[Str] { [if line.trim().starts_with("#") { "" } else { line } for line in lines] }
+export pure uncommented(lines: List[Str]) -> List[Str] {
+  [if line.trim().starts_with("#") { "" } else { line } for line in lines]
+}
+
 ## Locate workflow jobs by their conventional indentation.
 export pure jobs(lines: List[Str]) -> List[Job] {
   let starts = [index for index in range(lines.len()) if rx"(?u)^jobs:\s*$".matches(lines[index])]
@@ -46,40 +52,69 @@ export pure jobs(lines: List[Str]) -> List[Job] {
   var end = lines.len()
   for index in range(begin + 1, lines.len()) {
     let line = lines[index]
-    if line != "" and ! line.starts_with(" ") and ! line.starts_with("\t") and ! line.starts_with("#") { end = index; break }
+    if line != "" and ! line.starts_with(" ") and ! line.starts_with("\t") and ! line.starts_with("#") {
+      end = index
+      break
+    }
   }
+
   let key = rx"(?u)^  ([A-Za-z0-9_-]+):\s*$"
   let indexes = [index for index in range(begin + 1, end) if key.matches(lines[index])]
   collect {
     for index, position in indexes {
-      yield Job(name: key.captures(lines[position])[1], start: position, end: if index + 1 < indexes.len() { indexes[index + 1] } else { end })
+      yield Job(
+        name: key.captures(lines[position])[1],
+        start: position,
+        end: if index + 1 < indexes.len() {
+          indexes[index + 1]
+        } else {
+          end
+        },
+      )
     }
   }
 }
+
 pure indentation(line: Str) -> Int { line.count_chars() - rx"^ *".replace(line, with: "").count_chars() }
+
 pure step_end(lines: List[Str], start: Int, end: Int, indent: Int) -> Int {
   for index in range(start + 1, end) {
     let line = lines[index]
     if line.trim() != "" and indentation(line) == indent and line[indent..].starts_with("-") { return index }
   }
+
   end
 }
+
 pure rendered_notes(indent: Int) -> List[Str] {
   var prefix = ""
   for _ in range(indent) { prefix += " " }
   let script = normalized(notes_script)
-  [prefix + "- name: Write release notes", prefix + "  env:", prefix + r"    GH_TOKEN: ${{ github.token }}", prefix + "  run: |", @[prefix + "    " + line for line in script]]
+  [
+    prefix + "- name: Write release notes",
+    prefix + "  env:",
+    prefix + r"    GH_TOKEN: ${{ github.token }}",
+    prefix + "  run: |",
+    @[prefix + "    " + line for line in script],
+  ]
 }
+
 pure trim_tail(lines: List[Str]) -> List[Str] {
   var end = lines.len()
   while end > 0 and lines[end - 1].trim() == "" { end -= 1 }
   lines[..end]
 }
+
 ## Convert a byte offset into a character offset.
 export pure byte_to_char(source: Str, offset: Int) -> Int {
   var size = 0
   var index = 0
-  for character in source { break when size >= offset; size += character.byte_len(); index += 1 }
+  for character in source {
+    break when size >= offset
+    size += character.byte_len()
+    index += 1
+  }
+
   index
 }
 
@@ -160,6 +195,7 @@ pure edit_key(edit: Edit) -> Str {
   let end = f"0000000000{edit.end}"
   start[start.count_chars() - 10..] + end[end.count_chars() - 10..] + edit.block.join("\0")
 }
+
 ## Apply previously validated edits with Python's whitespace handling.
 export pure apply_edits(source: Str, changes: List[Edit]) -> Str {
   var lines = normalized(source)
@@ -172,6 +208,7 @@ export pure apply_edits(source: Str, changes: List[Edit]) -> Str {
     let middle = if edit.block.is_empty() { before } else { [@before, "", @edit.block] }
     lines = if after.is_empty() { middle } else { [@middle, "", @after] }
   }
+
   lines.join("\n") + "\n"
 }
 
@@ -183,9 +220,22 @@ export proc check(root: Path, repository: Str, private: Bool) [fs, error] -> Res
   var sources: Map[Str, Str] = {}
   for file in files.paths {
     let text = (root / file).read_text()
-    if let Err(problem) = text { findings += [finding.finding(repository, "binary-release-notes", file, f"cannot read workflow: {problem.message}", "operational")]; continue }
+    if let Err(problem) = text {
+      findings += [
+        finding.finding(
+          repository,
+          "binary-release-notes",
+          file,
+          f"cannot read workflow: {problem.message}",
+          "operational",
+        ),
+      ]
+      continue
+    }
+
     sources = sources.set(file, text?)
   }
+
   for file in files.paths {
     guard let source = sources.get(file) else { continue }
     let clean = uncommented(normalized(source)).join("\n")
@@ -195,6 +245,7 @@ export proc check(root: Path, repository: Str, private: Bool) [fs, error] -> Res
     let message = "binary prerelease must publish the commit changelog since the previous release: run the shared 'Write release notes' step before gh release create and pass " + notes_flag
     findings += [finding.finding(repository, "binary-release-notes", file, message, "violation", changes != null)]
   }
+
   Ok(findings)
 }
 
@@ -206,7 +257,10 @@ export proc plan(root: Path) [fs, error] -> Result[Map[Str, Str], Error] {
     guard let source = (root / file).read_text() else { continue }
     let clean = uncommented(normalized(source)).join("\n")
     continue unless release_contract.release_kind(root, clean)? == "binary"
-    if let changes = edits(source) { if ! changes.is_empty() { output = output.set(file, apply_edits(source, changes)) } }
+    if let changes = edits(source) {
+      if ! changes.is_empty() { output = output.set(file, apply_edits(source, changes)) }
+    }
   }
+
   Ok(output)
 }

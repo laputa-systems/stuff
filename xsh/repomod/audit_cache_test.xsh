@@ -20,7 +20,10 @@ test merge_preserves_unmodified_concurrent_entries [error] {
   let result = cache.merge(current, original, working)
   let latest = intent.object_at(result, "latest")?
   assert "old" not in latest
-  assert intent.field(latest, "changed") is 4 and intent.field(latest, "mine") is 5 and intent.field(latest, "concurrent") is 3
+  assert intent.field(latest, "changed") is 4 and intent.field(latest, "mine") is 5 and intent.field(
+    latest,
+    "concurrent",
+  ) is 3
   assert intent.field(intent.object_at(result, "osv")?, "same") is 2
   assert intent.field(result, "top") is 9 and intent.field(result, "new") is true
 }
@@ -56,9 +59,18 @@ test forget_latest_targets_only_requested_entries { |ctx|
   let original: intent.Object = {}
   let source = "https://mirror.example/v1"
   let cache_data: intent.Object = {
-    latest: {"crates:https://mirror.example/v1:laputa-ptytest:1": 1, "crates:https://mirror.example/v1:laputa-ptytest-support:1": 2, "crates:laputa-ptytest:1": 3, "npm:https://mirror.example/v1:laputa-ptytest:1": 4},
-    npm_releases: {"https://mirror.example/v1:pkg": 5},
-    osv: {keep: 6},
+    latest: {
+      "crates:https://mirror.example/v1:laputa-ptytest:1": 1,
+      "crates:https://mirror.example/v1:laputa-ptytest-support:1": 2,
+      "crates:laputa-ptytest:1": 3,
+      "npm:https://mirror.example/v1:laputa-ptytest:1": 4,
+    },
+    npm_releases: {
+      "https://mirror.example/v1:pkg": 5,
+    },
+    osv: {
+      keep: 6,
+    },
   }
   cache.commit(path, original, cache_data)
   assert cache.forget_latest(path, [source], ["Laputa-Ptytest"])? == 2
@@ -72,7 +84,10 @@ test forget_latest_targets_only_requested_entries { |ctx|
   assert intent.object_at(final, "npm_releases")?.is_empty()
   assert intent.field(intent.object_at(final, "osv")?, "keep") is 6
   let session = cache.begin(path)
-  let with_unicode = session.working.set("latest", intent.object_at(session.working, "latest")?.set("npm:https://mirror.example/v1:strasse:1", 7))
+  let with_unicode = session.working.set(
+    "latest",
+    intent.object_at(session.working, "latest")?.set("npm:https://mirror.example/v1:strasse:1", 7),
+  )
   cache.commit(path, session.original, with_unicode)
   assert cache.forget_latest(path, [source], ["Straße"])? == 1
 }
@@ -110,9 +125,14 @@ cli main(path: Path, ready: Path, gate: Path, name: Str) {
     defer { second.cancel(signal: "KILL", kill_after: 0ms) }
     var ready = false
     for _ in range(500) {
-      if ready_a.exists() and ready_b.exists() { ready = true; break }
+      if ready_a.exists() and ready_b.exists() {
+        ready = true
+        break
+      }
+
       time.sleep(10ms)
     }
+
     assert ready
     let lock = fs.lock(root / "audit.json.lock")?
     gate.write_atomic("go")

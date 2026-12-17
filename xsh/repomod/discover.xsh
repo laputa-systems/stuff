@@ -6,22 +6,47 @@ use fleet.intent
 use fleet.views
 
 ## Results of reconciling the catalog with GitHub.
-export type Report = {owners: List[Str], uncatalogued: List[Str], missing: List[Str], pending: List[Str], removed: List[Str]}
+export type Report = {
+  owners: List[Str],
+  uncatalogued: List[Str],
+  missing: List[Str],
+  pending: List[Str],
+  removed: List[Str],
+}
 
 pure order(name: Str) -> Str { name.lower() }
 
 pure sorted(names: List[Str]) -> List[Str] { names |> sort-by(order) |> collect() }
 
 ## Compute discovery changes and the report.
-export pure reconcile(data: intent.Object, owners: List[Str], found: List[Str], removed: List[Str]) -> Result[Report, Error] {
+export pure reconcile(
+  data: intent.Object,
+  owners: List[Str],
+  found: List[Str],
+  removed: List[Str],
+) -> Result[Report, Error] {
   let inventory = views.inventory(data)?
   let selected = [owner.lower() for owner in owners]
   let gone = [name.lower() for name in removed]
   let observed = [name.lower() for name in found]
   let known = [row.key.lower() for row in inventory] + gone
   let uncatalogued = sorted([name for name in found if ! (name.lower() in known)])
-  let missing = sorted([row.key for row in inventory if row.key.split("/")[0].lower() in selected and intent.field(row.value, "management") is "managed" and ! (intent.field(row.value, "recorded_archived") is true) and ! (row.key.lower() in gone) and ! (row.key.lower() in observed)])
-  let pending = sorted([row.key for row in inventory if row.key.split("/")[0].lower() in selected and intent.field(row.value, "management") is "pending" and ! (intent.field(row.value, "recorded_archived") is true) and ! (row.key.lower() in gone)] + uncatalogued)
+  let missing = sorted(
+    [
+      row.key
+      for row in inventory
+      if row.key.split("/")[0].lower() in selected and intent.field(row.value, "management") is "managed" and ! (intent.field(
+        row.value,
+        "recorded_archived",
+      ) is true) and ! (row.key.lower() in gone) and ! (row.key.lower() in observed)
+    ],
+  )
+  let pending = sorted(
+    [row.key for row in inventory if row.key.split("/")[0].lower() in selected and intent.field(row.value, "management") is "pending" and ! (intent.field(
+      row.value,
+      "recorded_archived",
+    ) is true) and ! (row.key.lower() in gone)] + uncatalogued,
+  )
   Ok({owners, uncatalogued, missing, pending, removed: sorted(removed)})
 }
 
@@ -29,21 +54,29 @@ export pure reconcile(data: intent.Object, owners: List[Str], found: List[Str], 
 export pure render(report: Report) -> Str {
   var lines = []
   if ! report.removed.is_empty() {
-    lines = [@lines, f"removed (archived on GitHub) ({report.removed.len()}):", @[f"  {name}" for name in report.removed]]
+    lines = [
+      @lines,
+      f"removed (archived on GitHub) ({report.removed.len()}):",
+      @[f"  {name}" for name in report.removed],
+    ]
   }
+
   if report.uncatalogued.is_empty() {
     lines = [@lines, "added to pending (0): none"]
   } else {
     lines = [@lines, f"added to pending ({report.uncatalogued.len()}):", @[f"  {name}" for name in report.uncatalogued]]
   }
+
   if ! report.pending.is_empty() {
     lines = [@lines, f"pending review ({report.pending.len()}):", @[f"  {name}" for name in report.pending]]
   }
+
   if ! report.missing.is_empty() {
     lines = [@lines, f"missing from GitHub ({report.missing.len()}):", @[f"  {name}" for name in report.missing]]
   } else if report.pending.is_empty() {
     lines = [@lines, "catalog matches GitHub"]
   }
+
   lines.join("\n")
 }
 
@@ -65,6 +98,7 @@ proc listed(connection: github.Client, route: Str, owners: List[Str]) -> Result[
       if ! archived and login.lower() in owners and name != "" { result = [@result, name] }
     }
   }
+
   Ok(result)
 }
 
@@ -92,6 +126,7 @@ proc owner_repositories(connection: github.Client, owner: Str, folded: List[Str]
       }
     }
   }
+
   Ok(found)
 }
 
@@ -112,12 +147,14 @@ pure legacy_delete(original: Str, names: List[Str]) -> Result[Str] {
         if section == "owner" and ! owner_content {
           output = output[..owner_start]
         }
+
         section = if trimmed == header { "owner" } else if trimmed.lower() == override { "override" } else { "other" }
         if section == "owner" {
           owner_start = output.len()
           owner_content = false
         }
       }
+
       continue when section == "override"
       if section == "owner" and trimmed != header {
         let pieces = trimmed.split("=")
@@ -125,14 +162,18 @@ pure legacy_delete(original: Str, names: List[Str]) -> Result[Str] {
           found = true
           continue
         }
+
         if trimmed != "" { owner_content = true }
       }
+
       output = [@output, line]
     }
+
     if section == "owner" and ! owner_content { output = output[..owner_start] }
     fail f"cannot delete {name}: entry changed" unless found
     lines = output
   }
+
   Ok(lines.join("\n"))
 }
 
@@ -148,7 +189,10 @@ proc update_locked(file: Path, added: List[Str], archived_names: List[Str]) -> R
   for name in added {
     let parts = name.split("/")
     fail f"invalid repository: {name}" when parts.len() != 2
-    fail f"invalid repository: {name}" when ! identifier.matches(parts[0]) or ! identifier.matches(parts[1]) or parts[0] in [".", ".."] or parts[1] in [".", ".."]
+    fail f"invalid repository: {name}" when ! identifier.matches(parts[0]) or ! identifier.matches(parts[1]) or parts[0] in [
+      ".",
+      "..",
+    ] or parts[1] in [".", ".."]
     continue when name.lower() in known
     let matches = [entry.key for entry in repos if entry.key.lower() == parts[0].lower()]
     let owner = if matches.is_empty() { parts[0] } else { matches[0] }
@@ -158,6 +202,7 @@ proc update_locked(file: Path, added: List[Str], archived_names: List[Str]) -> R
     known = [@known, name.lower()]
     inserted = [@inserted, name]
   }
+
   var archived = intent.object_at(data, "archived")?
   var removed = []
   for name in archived_names {
@@ -167,6 +212,7 @@ proc update_locked(file: Path, added: List[Str], archived_names: List[Str]) -> R
       removed = [@removed, matches[0]]
     }
   }
+
   if ! inserted.is_empty() or ! removed.is_empty() {
     var updated = data.set("repos", repos)
     if version >= 4 and ! archived.is_empty() { updated = updated.set("archived", archived) }
@@ -181,17 +227,20 @@ proc update_locked(file: Path, added: List[Str], archived_names: List[Str]) -> R
           if key.lower() == name.lower() { overrides = overrides.remove(key) }
         }
       }
+
       fail "deleting the selected repositories would empty [repos]" when repos.is_empty()
       updated = data.set("repos", repos)
       if "overrides" in data {
         updated = if overrides.is_empty() { updated.remove("overrides") } else { updated.set("overrides", overrides) }
       }
     }
+
     let output = if inserted.is_empty() and version < 4 { base } else { codec.encode("toml", updated, source: base)? }
     let decoded = api.decode_catalog(file, output)?
     fail "catalog encoding changed unrelated data" unless intent.fingerprint(decoded)? == intent.fingerprint(updated)?
     file.write_atomic(output)
   }
+
   Ok({owners: [], uncatalogued: inserted, missing: [], pending: [], removed: sorted(removed)})
 }
 
@@ -203,7 +252,11 @@ export proc update(file: Path, added: List[Str], archived_names: List[Str]) [fs,
 }
 
 ## Discover, update the catalog, and return the resulting report.
-export proc collect(file: Path, requested: List[Str], connection: github.Client) [fs, net, process, env, time, error] -> Result[Report, Error] {
+export proc collect(
+  file: Path,
+  requested: List[Str],
+  connection: github.Client,
+) [fs, net, process, env, time, error] -> Result[Report, Error] {
   let data = api.load_catalog(file)?
   let all = views.inventory(data)?
   let identifier = rx"^[A-Za-z0-9_.-]+$"
@@ -213,6 +266,7 @@ export proc collect(file: Path, requested: List[Str], connection: github.Client)
     fail f"invalid owner '{name}'" when name in [".", ".."] or ! identifier.matches(name)
     if ! (name.lower() in selected) { selected = selected.set(name.lower(), name) }
   }
+
   let owners = sorted(selected.values())
   let found = repositories(connection, owners)?
   let targets = [row.key for row in all if row.key.split("/")[0].lower() in selected]
@@ -221,14 +275,24 @@ export proc collect(file: Path, requested: List[Str], connection: github.Client)
   var archived = []
   for row in remotes {
     let remote: intent.Object = row.value.require()?
-    if intent.field(remote, "archived") is true and (intent.field(remote, "error") is null or intent.field(remote, "default_branch") is null) {
+    if intent.field(remote, "archived") is true and (intent.field(remote, "error") is null or intent.field(
+      remote,
+      "default_branch",
+    ) is null) {
       archived = [@archived, row.key]
     }
   }
+
   archived = sorted(archived)
   let initial = reconcile(data, owners, found, archived)?
   let changed = update(file, initial.uncatalogued, archived)?
   let refreshed = api.load_catalog(file)?
   let result = reconcile(refreshed, owners, found, changed.removed)?
-  Ok({owners, uncatalogued: changed.uncatalogued, missing: result.missing, pending: result.pending, removed: changed.removed})
+  Ok({
+    owners,
+    uncatalogued: changed.uncatalogued,
+    missing: result.missing,
+    pending: result.pending,
+    removed: changed.removed,
+  })
 }

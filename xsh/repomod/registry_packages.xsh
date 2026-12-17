@@ -5,29 +5,40 @@ use fleet.intent
 use registry_report
 
 type Object = Map[Str, Any]
+
 ## An npm configuration assignment.
 export type Entry = {key: Str, value: Str}
 
 pure field(data: Object, key: Str) -> Any { intent.field(data, key) }
+
 pure object(data: Any) -> Object { data.require(Object) ?? {} }
+
 pure text(data: Any) -> Str {
   if let Ok(value) = data.require(Str) { return value }
   return "None" when data == null
   codec.encode("json", data) ?? "None"
 }
+
 pure relative(root: Path, file: Path) -> Str { f"{file.relative_to(root)}" }
+
 pure chain(root: Path, directory: Path) -> List[Path] {
   var result = [directory]
   var current = directory
-  while current != root { current = current.parent(); result += [current] }
+  while current != root {
+    current = current.parent()
+    result += [current]
+  }
+
   result
 }
+
 pure outside(root: Path, directory: Path, target: Str) -> Bool {
   return true when target.starts_with("/") or rx"^[A-Za-z]:".matches(target)
   let joined = f"{fp"{directory}/{target}".normalize()}"
   let base = f"{root.normalize()}"
   joined != base and ! joined.starts_with(if base == "/" { "/" } else { base + "/" })
 }
+
 proc read_toml(file: Path) -> Result[Object] { toml.decode(file.read_text()?)?.require() }
 
 ## Parse active npmrc assignments.
@@ -43,13 +54,22 @@ export pure npm_entries(source: Str) -> List[Entry] {
 }
 
 ## Report missing Cargo source replacement across the ancestor chain.
-export proc cargo_config(root: Path, repository: Str, directory: Path, policy: registry_report.Policy) [fs,error] -> Result[List[finding.Finding], Error] {
+export proc cargo_config(
+  root: Path,
+  repository: Str,
+  directory: Path,
+  policy: registry_report.Policy,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   let reasons = collect {
     for candidate in chain(root, directory) {
       let file = candidate / ".cargo/config.toml"
       continue unless file.is_file() ?? false
       let parsed = read_toml(file)
-      if let Err(problem) = parsed { yield f"{relative(root, file)} is unreadable: {problem.message}"; continue }
+      if let Err(problem) = parsed {
+        yield f"{relative(root, file)} is unreadable: {problem.message}"
+        continue
+      }
+
       let sources = object(field(parsed?, "source"))
       let crates = object(field(sources, "crates-io"))
       let replacement = field(crates, "replace-with").require(Str) ?? ""
@@ -64,7 +84,13 @@ export proc cargo_config(root: Path, repository: Str, directory: Path, policy: r
 }
 
 ## Inspect Cargo lock source IDs and approved git exceptions.
-export proc cargo_lock(root: Path, repository: Str, ignored: List[Str], lock: Path, policy: registry_report.Policy) [fs,error] -> Result[List[finding.Finding], Error] {
+export proc cargo_lock(
+  root: Path,
+  repository: Str,
+  ignored: List[Str],
+  lock: Path,
+  policy: registry_report.Policy,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   let file = relative(root, lock)
   let doc = read_toml(lock) ?? { fail f"cannot read {file}: {.message}" }
   let packages = field(doc, "package").require(List[Object]) ?? []
@@ -75,15 +101,43 @@ export proc cargo_lock(root: Path, repository: Str, ignored: List[Str], lock: Pa
     let name = text(field(package, "name"))
     continue when source == null
     let value = text(source)
-    continue when value in ["registry+https://github.com/rust-lang/crates.io-index", "sparse+https://index.crates.io/", policy.cargo_source, policy.cargo_native]
-    if value.starts_with("git+") { rows += registry_report.git_source(repository, ignored, file, "cargo", name, value.split("#")[0]) } else { other = other.set(value, [@other.get(value) ?? [], name]) }
+    continue when value in [
+      "registry+https://github.com/rust-lang/crates.io-index",
+      "sparse+https://index.crates.io/",
+      policy.cargo_source,
+      policy.cargo_native,
+    ]
+    if value.starts_with("git+") {
+      rows += registry_report.git_source(repository, ignored, file, "cargo", name, value.split("#")[0])
+    } else {
+      other = other.set(value, [@other.get(value) ?? [], name])
+    }
   }
-  for entry in other { rows += [registry_report.unapproved(repository, file, "cargo", entry.key, entry.value, "crates.io (replaced by stuff)", "remove the alternate registry or move the crates to stuff")] }
+
+  for entry in other {
+    rows += [
+      registry_report.unapproved(
+        repository,
+        file,
+        "cargo",
+        entry.key,
+        entry.value,
+        "crates.io (replaced by stuff)",
+        "remove the alternate registry or move the crates to stuff",
+      ),
+    ]
+  }
+
   Ok(rows)
 }
 
 ## Inspect effective npm configuration and workspace overrides.
-export proc npm_config(root: Path, repository: Str, directory: Path, policy: registry_report.Policy) [fs,error] -> Result[List[finding.Finding], Error] {
+export proc npm_config(
+  root: Path,
+  repository: Str,
+  directory: Path,
+  policy: registry_report.Policy,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   var satisfied = false
   let rows = collect {
     for candidate in chain(root, directory) {
@@ -129,16 +183,24 @@ export proc npm_config(root: Path, repository: Str, directory: Path, policy: reg
 }
 
 pure git_url(url: Str) -> Bool {
-  url.starts_with("git+") or url.starts_with("git:") or url.starts_with("github:") or rx"^https://(?:codeload\.)?github\.com/".matches(url)
+  url.starts_with("git+") or url.starts_with("git:") or url.starts_with("github:") or rx"^https://(?:codeload\.)?github\.com/".matches(
+    url,
+  )
 }
+
 pure approved_npm(url: Str, policy: registry_report.Policy) -> Bool {
   let accepted = [value for value in [policy.npm_registry, @policy.npm_allowed] if url.starts_with(value)]
   return false when accepted.is_empty()
   let after = url.split("://")
-  let path = if after.len() > 1 { after[1..].join("://").split("/")[1..].join("/").split("?")[0].split("#")[0] } else { "" }
+  let path = if after.len() > 1 {
+    after[1..].join("://").split("/")[1..].join("/").split("?")[0].split("#")[0]
+  } else {
+    ""
+  }
   let decoded = path.percent_decode() ?? ".."
   [part for part in decoded.split("/") if part in [".", ".."]].is_empty()
 }
+
 pure package_name(key: Str) -> Str {
   var name = key.trim()
   while name.starts_with("'") or name.starts_with("\"") { name = name[1..] }
@@ -148,11 +210,19 @@ pure package_name(key: Str) -> Str {
   let parts = name.split("@")
   if parts.len() > 1 and parts[..parts.len() - 1].join("@") != "" { parts[..parts.len() - 1].join("@") } else { name }
 }
+
 pure host(url: Str) -> Str { if "://" in url { url.split("/")[2] } else { url } }
+
 pure strip_quotes(value: Str) -> Str { rx"""^['"]+|['"]+$""".replace(value, with: "") }
 
 ## Inspect pnpm lockfile tarballs, git dependencies and local links.
-export proc pnpm_lock(root: Path, repository: Str, ignored: List[Str], lock: Path, policy: registry_report.Policy) [fs,error] -> Result[List[finding.Finding], Error] {
+export proc pnpm_lock(
+  root: Path,
+  repository: Str,
+  ignored: List[Str],
+  lock: Path,
+  policy: registry_report.Policy,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   let file = relative(root, lock)
   var other: Map[Str, List[Str]] = {}
   var section = ""
@@ -230,17 +300,32 @@ pure platform_skipped(entry: Object) -> Bool {
     var any_mirrored = false
     let platforms = if key == "os" { ["darwin", "linux"] } else { ["arm64", "x64"] }
     for item in list {
-      guard let value = item.require(Str) else { acceptable = false; break }
-      if value.starts_with("!") { acceptable = false; break }
+      guard let value = item.require(Str) else {
+        acceptable = false
+        break
+      }
+      if value.starts_with("!") {
+        acceptable = false
+        break
+      }
+
       if value in platforms { any_mirrored = true }
     }
+
     return true when acceptable and ! any_mirrored
   }
+
   false
 }
 
 ## Inspect npm package-lock entries, including optional platform and local-link semantics.
-export proc package_lock(root: Path, repository: Str, ignored: List[Str], lock: Path, policy: registry_report.Policy) [fs,error] -> Result[List[finding.Finding], Error] {
+export proc package_lock(
+  root: Path,
+  repository: Str,
+  ignored: List[Str],
+  lock: Path,
+  policy: registry_report.Policy,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   let file = relative(root, lock)
   let source = lock.read_text() ?? { fail f"cannot read {file}: {.message}" }
   let data = json.decode(source) ?? { fail f"cannot read {file}: {.message}" }
@@ -299,15 +384,24 @@ pure index_satisfied(raw: Any, policy: registry_report.Policy) -> Bool {
     let index = object(entry)
     return true when field(index, "default") is true and field(index, "url") == policy.python_index
   }
+
   false
 }
 
 ## Inspect inherited uv default-index configuration.
-export proc python_config(root: Path, repository: Str, directory: Path, policy: registry_report.Policy) [fs,error] -> Result[List[finding.Finding], Error] {
+export proc python_config(
+  root: Path,
+  repository: Str,
+  directory: Path,
+  policy: registry_report.Policy,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   for candidate in chain(root, directory) {
     let uv = candidate / "uv.toml"
     let project = candidate / "pyproject.toml"
-    if uv.is_file() ?? false { if let Ok(data) = read_toml(uv) { return Ok([]) when index_satisfied(field(data, "index"), policy) } }
+    if uv.is_file() ?? false {
+      if let Ok(data) = read_toml(uv) { return Ok([]) when index_satisfied(field(data, "index"), policy) }
+    }
+
     if project.is_file() ?? false {
       if let Ok(data) = read_toml(project) {
         let tool = object(field(data, "tool"))
@@ -316,13 +410,22 @@ export proc python_config(root: Path, repository: Str, directory: Path, policy: 
       }
     }
   }
+
   let filename = if (directory / "uv.toml").is_file() ?? false { "uv.toml" } else { "pyproject.toml" }
   let message = f"no default index points at stuff; add [[tool.uv.index]] url = \"{policy.python_index}\" default = true (or [[index]] in uv.toml)"
-  Ok([registry_report.row(repository, relative(root, directory / filename), message, fixable: filename == "pyproject.toml")])
+  Ok(
+    [registry_report.row(repository, relative(root, directory / filename), message, fixable: filename == "pyproject.toml")],
+  )
 }
 
 ## Inspect uv lock registry, git, and local-path sources.
-export proc uv_lock(root: Path, repository: Str, ignored: List[Str], lock: Path, policy: registry_report.Policy) [fs,error] -> Result[List[finding.Finding], Error] {
+export proc uv_lock(
+  root: Path,
+  repository: Str,
+  ignored: List[Str],
+  lock: Path,
+  policy: registry_report.Policy,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   let file = relative(root, lock)
   let doc = read_toml(lock) ?? { fail f"cannot read {file}: {.message}" }
   let packages = field(doc, "package").require(List[Object]) ?? []
@@ -335,16 +438,46 @@ export proc uv_lock(root: Path, repository: Str, ignored: List[Str], lock: Path,
       let registry = text(field(source, "registry"))
       if registry != policy.python_index { other = other.set(registry, [@other.get(registry) ?? [], name]) }
     } else if "git" in source {
-      rows += registry_report.git_source(repository, ignored, file, "python", name, text(field(source, "git")).split("#")[0])
+      rows += registry_report.git_source(
+        repository,
+        ignored,
+        file,
+        "python",
+        name,
+        text(field(source, "git")).split("#")[0],
+      )
     } else if ! [kind for kind in ["editable", "virtual", "directory", "path"] if kind in source].is_empty() {
       let kind = [kind for kind in ["editable", "virtual", "directory", "path"] if kind in source][0]
       let target = text(field(source, kind))
-      if outside(root, lock.parent(), target) { rows += registry_report.outside(repository, ignored, file, name, f"python package {name} resolves from {target} outside the repository") }
+      if outside(root, lock.parent(), target) {
+        rows += registry_report.outside(
+          repository,
+          ignored,
+          file,
+          name,
+          f"python package {name} resolves from {target} outside the repository",
+        )
+      }
     } else {
       let key = (source.keys() |> sort |> collect()).join(", ")
       other = other.set(key, [@other.get(key) ?? [], name])
     }
   }
-  for entry in other { rows += [registry_report.unapproved(repository, file, "python", entry.key, entry.value, policy.python_index, f"set the default index to {policy.python_index} and run uv lock", fixable: true)] }
+
+  for entry in other {
+    rows += [
+      registry_report.unapproved(
+        repository,
+        file,
+        "python",
+        entry.key,
+        entry.value,
+        policy.python_index,
+        f"set the default index to {policy.python_index} and run uv lock",
+        fixable: true,
+      ),
+    ]
+  }
+
   Ok(rows)
 }

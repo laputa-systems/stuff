@@ -11,15 +11,15 @@ test ordered_versions {
 
 test specifiers {
   assert dependency_versions.satisfies("1.4.9", "~=1.4.5")?
-  assert !dependency_versions.satisfies("1.5", "~=1.4.5")?
+  assert ! dependency_versions.satisfies("1.5", "~=1.4.5")?
   assert dependency_versions.satisfies("1.2.3", "==1.2.*")?
-  assert !dependency_versions.satisfies("1.3", "==1.2.*")?
+  assert ! dependency_versions.satisfies("1.3", "==1.2.*")?
   assert dependency_versions.satisfies("1.2+linux", "==1.2")?
-  assert !dependency_versions.satisfies("1.2.post1", ">1.2")?
-  assert !dependency_versions.satisfies("1.2rc1", "<1.2")?
-  assert !dependency_versions.satisfies("bad", ">=1")?
+  assert ! dependency_versions.satisfies("1.2.post1", ">1.2")?
+  assert ! dependency_versions.satisfies("1.2rc1", "<1.2")?
+  assert ! dependency_versions.satisfies("bad", ">=1")?
   assert dependency_versions.satisfies("bad", "===bad")?
-  assert !dependency_versions.satisfies("other", "===bad")?
+  assert ! dependency_versions.satisfies("other", "===bad")?
   assert dependency_versions.satisfies("bad", "")?
 }
 

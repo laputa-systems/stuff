@@ -110,9 +110,10 @@ export proc workspace_path(data: intent.Object) [env, error] -> Result[Path, Err
 export proc location(data: intent.Object, name: Str) [fs, env, error] -> Result[Path, Error] {
   let workspace = intent.object_at(data, "workspace")?
   let parts = name.split("/")
-  fail f"checkout path escapes configured root: {name}" unless parts.len() == 2 and [
-    part for part in parts if part in [".", ".."] or ! rx"^[A-Za-z0-9_.-]+$".matches(part)
-  ].is_empty()
+  fail f"checkout path escapes configured root: {name}" unless parts.len() == 2 and [part for part in parts if part in [
+    ".",
+    "..",
+  ] or ! rx"^[A-Za-z0-9_.-]+$".matches(part)].is_empty()
   let personal = intent.field(workspace, "personal_owner").require(Str)?
   let segments = if personal.lower() == parts[0].lower() { [parts[1]] } else { parts }
   var directory = workspace_path(data)?

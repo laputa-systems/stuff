@@ -2,8 +2,11 @@
 use fleet.intent
 
 type Object = Map[Str, Any]
+
 type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
+
 type Output = {stdout: Str, stderr: Str, code: Int}
+
 const edges = "version = 1\n[[edges]]\nprovider = 'acme/a'\nconsumer = 'acme/b'\nkind = 'build'\nreason = 'build input'\nevidence = {path = 'Makefile', contains = 'a'}\n[[edges]]\nprovider = 'acme/b'\nconsumer = 'acme/c'\nkind = 'runtime'\nreason = 'runtime input'\nevidence = {path = 'Makefile', contains = 'b'}\n"
 
 proc write(root: Path, relative: Str, content: Str) {
@@ -11,28 +14,100 @@ proc write(root: Path, relative: Str, content: Str) {
   file.parent().mkdir()
   file.write(content)
 }
+
 proc save(root: Path, relative: Str, value: Any) { write(root, relative, codec.encode("json", value)?) }
+
 pure object(raw: Any) -> Object { raw.require(Object) ?? {} }
+
 pure field(row: Object, key: Str) -> Any { intent.field(row, key) }
+
 proc fixture(root: Path) {
-  write(root, "catalog.toml", f"version = 4\n[workspace]\nroot = '{root / "work"}'\npersonal_owner = 'acme'\n[repos.acme]\na = ['tool']\nb = ['tool']\nc = ['tool']\n")
+  write(
+    root,
+    "catalog.toml",
+    f"version = 4\n[workspace]\nroot = '{root / "work"}'\npersonal_owner = 'acme'\n[repos.acme]\na = ['tool']\nb = ['tool']\nc = ['tool']\n",
+  )
   write(root, "policy/owned-tools.toml", "owners = ['acme']\n")
   write(root, "upgrades.toml", edges)
-  save(root, "inventory/index.json", {schema: 1, repositories: {"acme/a": {commit: null, state: "complete", inputs_fingerprint: "a"}}})
-  let repo: Object = {schema: 1, repository: "acme/a", tags: ["tool"], inputs: [], inputs_fingerprint: "a", components: [{purl: "pkg:github/acme/c", name: "acme/c", display_name: "acme/c", ecosystem: "github"}], instances: [{id: "c", component: "pkg:github/acme/c", purl: "pkg:github/acme/c", context: "", first_party: false, source_kind: "git"}], edges: [{from: ".:repo", to: "c", relation: "direct", scope: "build", optional: false, condition: "target == apple", source_kind: "git", resolution: "resolved", evidence: [{path: "Makefile", locator: "pin"}]}]}
+  save(
+    root,
+    "inventory/index.json",
+    {schema: 1, repositories: {"acme/a": {commit: null, state: "complete", inputs_fingerprint: "a"}}},
+  )
+  let repo: Object = {
+    schema: 1,
+    repository: "acme/a",
+    tags: [
+      "tool",
+    ],
+    inputs: [],
+    inputs_fingerprint: "a",
+    components: [
+      {
+        purl: "pkg:github/acme/c",
+        name: "acme/c",
+        display_name: "acme/c",
+        ecosystem: "github",
+      },
+    ],
+    instances: [
+      {
+        id: "c",
+        component: "pkg:github/acme/c",
+        purl: "pkg:github/acme/c",
+        context: "",
+        first_party: false,
+        source_kind: "git",
+      },
+    ],
+    edges: [
+      {
+        from: ".:repo",
+        to: "c",
+        relation: "direct",
+        scope: "build",
+        optional: false,
+        condition: "target == apple",
+        source_kind: "git",
+        resolution: "resolved",
+        evidence: [
+          {
+            path: "Makefile",
+            locator: "pin",
+          },
+        ],
+      },
+    ],
+  }
   save(root, "inventory/repos/acme/a.json", repo)
 }
+
 pure options(root: Path) -> List[Str] {
-  ["--manifest", f"{root / "upgrades.toml"}", "--inventory", f"{root / "inventory"}", "--catalog", f"{root / "catalog.toml"}", "--json"]
+  [
+    "--manifest",
+    f"{root / "upgrades.toml"}",
+    "--inventory",
+    f"{root / "inventory"}",
+    "--catalog",
+    f"{root / "catalog.toml"}",
+    "--json",
+  ]
 }
+
 proc command(ctx: Ctx, arguments: List[Str]) -> Result[Output, Error] {
   let executable = ctx.xsh_bin
   let cli = ctx.core_dir / "upgrades/cli.xsh"
-  env ({REPOMOD_ROOT: f"{ctx.temp_root / "work"}", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0"}) {
+  env ({
+    REPOMOD_ROOT: f"{ctx.temp_root / "work"}",
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_TERMINAL_PROMPT: "0",
+  }) {
     let result = run.capture --text --timeout=30s $executable $cli @arguments
     {stdout: result.stdout, stderr: result.stderr, code: result.status.shell_code()?}
   }?
 }
+
 pure decoded(output: Output) -> Result[Object, Error] { codec.decode("json", output.stdout)?.require() }
 
 test plans_filter_targets_and_render_text [fs, process, env, time, error] { |ctx|
@@ -48,6 +123,7 @@ test plans_filter_targets_and_render_text [fs, process, env, time, error] { |ctx
     assert [field(row, "node").require(Str)? for row in targets] == (if pair[2] == "1" { ["acme/a"] } else { [] })
     assert actions.is_empty() == (pair[2] == "0")
   }
+
   let machine = command(ctx, ["plan", @options(root), "--target", "acme/a=1.2.3", "--platform", "linux"])?
   let data = decoded(machine)?
   let text_args = [value for value in options(root) if value != "--json"]
@@ -69,16 +145,32 @@ test hold_dates_and_missing_manifest [fs, process, env, time, error] { |ctx|
   let no_file = command(ctx, ["validate", "--json", "--manifest", f"{missing}"])?
   assert no_file.code == 1 and no_file.stdout == "" and no_file.stderr == f"error: {missing}: manifest not found\n"
   for expires in ["123", "2027-01-31T12:00:00Z"] {
-    write(root, "upgrades.toml", edges + "[[holds]]\nrepository = 'acme/a'\nreason = 'pending review'\nreassess = 'review'\nexpires = " + expires + "\n")
+    write(
+      root,
+      "upgrades.toml",
+      edges + "[[holds]]\nrepository = 'acme/a'\nreason = 'pending review'\nreassess = 'review'\nexpires = " + expires + "\n",
+    )
     let result = command(ctx, ["validate", @options(root)])?
     assert result.code == 1 and "holds[0].expires: must be a TOML date" in result.stderr
   }
-  write(root, "upgrades.toml", edges + "[[holds]]\nrepository = 'acme/a'\nreason = 'pending review'\nreassess = 'review'\nexpires = 2000-01-01\n")
+
+  write(
+    root,
+    "upgrades.toml",
+    edges + "[[holds]]\nrepository = 'acme/a'\nreason = 'pending review'\nreassess = 'review'\nexpires = 2000-01-01\n",
+  )
   let expired = command(ctx, ["validate", @options(root)])?
   assert expired.code == 1
   let diagnostics = field(decoded(expired)?, "diagnostics").require(List[Object])?
-  assert ![row for row in diagnostics if field(row, "where") is "holds[0]" and field(row, "level") is "error" and field(row, "message") is "expired on 2000-01-01; reassess: review"].is_empty()
-  write(root, "upgrades.toml", edges + "[[holds]]\nrepository = 'acme/a'\nreason = 'pending review'\nreassess = 'review'\nexpires = 2099-01-31\n")
+  assert ! [row for row in diagnostics if field(row, "where") is "holds[0]" and field(row, "level") is "error" and field(
+    row,
+    "message",
+  ) is "expired on 2000-01-01; reassess: review"].is_empty()
+  write(
+    root,
+    "upgrades.toml",
+    edges + "[[holds]]\nrepository = 'acme/a'\nreason = 'pending review'\nreassess = 'review'\nexpires = 2099-01-31\n",
+  )
   let future = command(ctx, ["plan", @options(root), "--target", "acme/a=1.2.3", "--platform", "linux"])?
   assert future.code == 1 and field(decoded(future)?, "targets").require(List[Object])?[0]["node"] is "acme/a"
 }
@@ -114,12 +206,37 @@ test explain_related_unrelated_and_baseline_json [fs, process, env, time, error]
     assert field(document, "related") == related
     assert field(document, "paths").require(List[Any])?.is_empty() != related
   }
+
   save(root, "status.json", [])
   let empty = command(ctx, ["baseline", "--status", f"{root / "status.json"}"])?
   assert empty.code == 0 and object(field(decoded(empty)?, "repositories")).is_empty()
   let statuses: List[Object] = [
-    {repository: "acme/a", default_sha: "abc", ci_sha: "abc", ci_state: "passed"},
-    {repository: "acme/b", default_sha: "abc", ci_sha: "def", ci_state: "failed", open_prs: [{number: 9, mergeable: "CONFLICTING"}, {number: 2, mergeable: "CONFLICTING"}], upstream: {parent: "other/repo", behind_by: 4}},
+    {
+      repository: "acme/a",
+      default_sha: "abc",
+      ci_sha: "abc",
+      ci_state: "passed",
+    },
+    {
+      repository: "acme/b",
+      default_sha: "abc",
+      ci_sha: "def",
+      ci_state: "failed",
+      open_prs: [
+        {
+          number: 9,
+          mergeable: "CONFLICTING",
+        },
+        {
+          number: 2,
+          mergeable: "CONFLICTING",
+        },
+      ],
+      upstream: {
+        parent: "other/repo",
+        behind_by: 4,
+      },
+    },
   ]
   save(root, "status.json", statuses)
   let populated = command(ctx, ["baseline", "--status", f"{root / "status.json"}"])?
@@ -139,14 +256,39 @@ test check_plan_evidence_and_stale_inputs [fs, process, env, time, error] { |ctx
       let fingerprints = object(field(document, "fingerprints"))
       document = document.set("fingerprints", fingerprints.set("inventory", "stale"))
     }
+
     let records: List[Object] = if variant == "skipped-milestone" {
       [{action: "upgrade:acme/a", milestone: "source-prepared", result: "passed"}]
     } else if variant == "assessed" {
-      [{action: "upgrade:acme/a", milestone: "researched", result: "passed", assessment: {current: "before", proposed: "abc", sources: ["release notes"], changes: [{summary: "update", disposition: "adopted"}]}}]
-    } else { [] }
+      [
+        {
+          action: "upgrade:acme/a",
+          milestone: "researched",
+          result: "passed",
+          assessment: {
+            current: "before",
+            proposed: "abc",
+            sources: [
+              "release notes",
+            ],
+            changes: [
+              {
+                summary: "update",
+                disposition: "adopted",
+              },
+            ],
+          },
+        },
+      ]
+    } else {
+      []
+    }
     save(root, "plan.json", document)
     save(root, "evidence.json", {schema: 1, plan: id, records})
-    let checked = command(ctx, ["check", @options(root), "--plan", f"{root / "plan.json"}", "--evidence", f"{root / "evidence.json"}"])?
+    let checked = command(
+      ctx,
+      ["check", @options(root), "--plan", f"{root / "plan.json"}", "--evidence", f"{root / "evidence.json"}"],
+    )?
     let good = variant in ["empty", "assessed"]
     assert checked.code == (if good { 0 } else { 1 }), checked.stderr
     assert field(decoded(checked)?, "ok") == good
@@ -169,17 +311,32 @@ test installed_launcher_dispatches_all_upgrade_commands_offline [fs, process, en
   binary.parent().chmod(0o755)
   write(root, "bin/curl", "#!/bin/sh\nprintf attempted > \"$CURL_MARKER\"\nexit 98\n")
   (root / "bin/curl").chmod(0o755)
-  let vars = {REPOMOD_ENGINE: "xsh", REPOMOD_XSH_CACHE: f"{root / "cache"}", CURL_MARKER: f"{root / "curl-attempt"}", PATH: f"{root / "bin"}:/usr/bin:/bin:/usr/sbin:/sbin"}
+  let vars = {
+    REPOMOD_ENGINE: "xsh",
+    REPOMOD_XSH_CACHE: f"{root / "cache"}",
+    CURL_MARKER: f"{root / "curl-attempt"}",
+    PATH: f"{root / "bin"}:/usr/bin:/bin:/usr/sbin:/sbin",
+  }
   let script = root / "checkout/xsh/upgrades/cli.xsh"
-  for arguments in [["validate", "--json"], ["graph", "--json"], ["plan", "--json"], ["explain", "--producer", "acme/a", "--consumer", "acme/b"], ["baseline", "--status", "status.json"], ["check", "--plan", "plan.json", "--evidence", "result.json"]] {
+  for arguments in [
+    ["validate", "--json"],
+    ["graph", "--json"],
+    ["plan", "--json"],
+    ["explain", "--producer", "acme/a", "--consumer", "acme/b"],
+    ["baseline", "--status", "status.json"],
+    ["check", "--plan", "plan.json", "--evidence", "result.json"],
+  ] {
     let result = env (vars) { run.capture --text --timeout=10s $launcher upgrades @arguments }?
     assert result.status.shell_code()? == 7, result.stderr
     assert result.stdout.split("\n") == [f"{script}", @arguments, ""]
   }
-  let refused = env ({...vars, REPOMOD_ENGINE: "python"}) { run.capture --text --timeout=10s $launcher upgrades validate --json }?
+
+  let refused = env ({...vars, REPOMOD_ENGINE: "python"}) {
+    run.capture --text --timeout=10s $launcher upgrades validate --json
+  }?
   assert refused.status.shell_code()? == 2 and refused.stdout == ""
   assert refused.stderr == "repomod: REPOMOD_ENGINE must be xsh\n"
-  assert !(root / "curl-attempt").exists()?
+  assert ! (root / "curl-attempt").exists()?
 }
 
 test committed_fleet_snapshot_commands_run_from_disposable_copy [fs, process, env, time, error] { |ctx|
@@ -190,11 +347,25 @@ test committed_fleet_snapshot_commands_run_from_disposable_copy [fs, process, en
   let _ = fs.copy_tree(project / "fleet/dependencies/v1", fleet / "dependencies/v1")?
   (fleet / "catalog.toml").write((project / "fleet/catalog.toml").read_text()?)
   (fleet / "upgrades.toml").write((project / "fleet/upgrades.toml").read_text()?)
-  let arguments = ["--manifest", f"{fleet / "upgrades.toml"}", "--inventory", f"{fleet / "dependencies/v1"}", "--catalog", f"{fleet / "catalog.toml"}", "--json"]
+  let arguments = [
+    "--manifest",
+    f"{fleet / "upgrades.toml"}",
+    "--inventory",
+    f"{fleet / "dependencies/v1"}",
+    "--catalog",
+    f"{fleet / "catalog.toml"}",
+    "--json",
+  ]
   for operation in ["validate", "graph", "plan"] {
     let result = command(ctx, [operation, @arguments])?
     assert result.code == 0, result.stderr
     let document = decoded(result)?
-    if operation == "validate" { assert field(document, "ok") is true } else if operation == "graph" { assert !field(document, "nodes").require(List[Any])?.is_empty() and !field(document, "edges").require(List[Any])?.is_empty() } else { assert field(document, "id").require(Str)? != "" and field(document, "targets").require(List[Any])?.is_empty() }
+    if operation == "validate" {
+      assert field(document, "ok") is true
+    } else if operation == "graph" {
+      assert ! field(document, "nodes").require(List[Any])?.is_empty() and ! field(document, "edges").require(List[Any])?.is_empty()
+    } else {
+      assert field(document, "id").require(Str)? != "" and field(document, "targets").require(List[Any])?.is_empty()
+    }
   }
 }

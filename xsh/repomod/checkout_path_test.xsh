@@ -36,11 +36,26 @@ test rejects_checkout_owner_and_dangling_symlinks [fs, env, error] { |ctx|
   let data = catalog(root)
   env ({REPOMOD_ROOT: f"{root}"}) {
     for name in ["me/tool", "acme/tool", "me/dangling"] {
-      let expected = if name == "acme/tool" { root / "acme" } else if name == "me/tool" { root / "tool" } else { root / "dangling" }
+      let expected = if name == "acme/tool" {
+        root / "acme"
+      } else if name == "me/tool" {
+        root / "tool"
+      } else {
+        root / "dangling"
+      }
       let result = which.repository_path(data, name)
-      if let Err(problem) = result { assert problem.message == f"checkout path contains a symlink: {expected}" } else { fail f"accepted symlink for {name}" }
+      if let Err(problem) = result {
+        assert problem.message == f"checkout path contains a symlink: {expected}"
+      } else {
+        fail f"accepted symlink for {name}"
+      }
+
       let other = checkout.location(data, name)
-      if let Err(problem) = other { assert problem.message == f"checkout path contains a symlink: {expected}" } else { fail f"fleet accepted symlink for {name}" }
+      if let Err(problem) = other {
+        assert problem.message == f"checkout path contains a symlink: {expected}"
+      } else {
+        fail f"fleet accepted symlink for {name}"
+      }
     }
   }?
 }
@@ -51,7 +66,11 @@ test refuses_parent_component_escape [fs, env, error] { |ctx|
   let data = catalog(root)
   env ({REPOMOD_ROOT: f"{root}"}) {
     let result = which.repository_path(data, "../tool")
-    if let Err(problem) = result { assert problem.message == "checkout path escapes configured root: ../tool" } else { fail "accepted parent component outside workspace" }
+    if let Err(problem) = result {
+      assert problem.message == "checkout path escapes configured root: ../tool"
+    } else {
+      fail "accepted parent component outside workspace"
+    }
   }?
 }
 
@@ -61,7 +80,11 @@ test fleet_refuses_parent_component_escape [fs, env, error] { |ctx|
   let data = catalog(root)
   env ({REPOMOD_ROOT: f"{root}"}) {
     let result = checkout.location(data, "../tool")
-    if let Err(problem) = result { assert problem.message == "checkout path escapes configured root: ../tool" } else { fail "fleet accepted parent component outside workspace" }
+    if let Err(problem) = result {
+      assert problem.message == "checkout path escapes configured root: ../tool"
+    } else {
+      fail "fleet accepted parent component outside workspace"
+    }
   }?
 }
 

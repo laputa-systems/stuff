@@ -25,7 +25,15 @@ test damaged_record_does_not_discard_other_recorded_commits { |ctx|
     let document = read_index(root)?
     let rows = intent.object_at(document, "repositories")?
     let row = intent.object_at(rows, "acme/a")?
-    let broken = if damaged == "entry" { null } else if damaged == "state" { row.set("state", []) } else if damaged == "commit" { row.set("commit", []) } else { row.set("inputs_fingerprint", []) }
+    let broken = if damaged == "entry" {
+      null
+    } else if damaged == "state" {
+      row.set("state", [])
+    } else if damaged == "commit" {
+      row.set("commit", [])
+    } else {
+      row.set("inputs_fingerprint", [])
+    }
     file.write_atomic(codec.encode("json", document.set("repositories", rows.set("acme/a", broken)))?)
     let result = store.snapshot(root, [a, inspection("acme/b", "new-b")?], false)?
     assert result.entries.get("acme/a")?.commit == "old-a"

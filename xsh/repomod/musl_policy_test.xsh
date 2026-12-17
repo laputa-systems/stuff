@@ -43,8 +43,11 @@ test adapter_and_archive_checks [fs, env, error] {
 }
 
 test load_refuses_symlink_and_invalid_paths [fs, process, env, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
-  let file = root / "policy.toml"; file.write_atomic(source()?)
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
+  let file = root / "policy.toml"
+  file.write_atomic(source()?)
   let parsed = policy.load(file)?
   assert parsed.upstream_version == "1.2.6"
   let linked = root / "linked.toml"

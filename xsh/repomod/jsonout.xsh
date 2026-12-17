@@ -88,16 +88,19 @@ export pure object(level: Int, members: List[Member]) -> Str {
 export pure sorted_value(raw: Any, level: Int) -> Result[Str, Error] {
   if let Ok(fields) = raw.require(Map[Str, Any]) {
     var members: List[Member] = []
-    for key in fields.keys() |> sort() |> collect() {
+    for key in (fields.keys() |> sort |> collect()) {
       members = [@members, Member(key:, value: sorted_value(fields.get(key)?, level + 1)?)]
     }
+
     return Ok(object(level, members))
   }
+
   if let Ok(items) = raw.require(List[Any]) {
     var rendered = []
     for item in items { rendered = [@rendered, sorted_value(item, level + 1)?] }
     return Ok(array(level, rendered))
   }
+
   if let Ok(text) = raw.require(Str) { return Ok(string(text)) }
   codec.encode("json", raw)
 }

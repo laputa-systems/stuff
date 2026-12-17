@@ -8,7 +8,9 @@ pure row(ecosystem: Str, name: Str) -> insights.Outdated {
 }
 
 test partitions_and_casefolds {
-  let found = migrations.split([row("cargo", "Rustix"), row("npm", "OXLINT-TSGOLINT"), row("cargo", "oxlint-tsgolint"), row("npm", "rustix")])
+  let found = migrations.split(
+    [row("cargo", "Rustix"), row("npm", "OXLINT-TSGOLINT"), row("cargo", "oxlint-tsgolint"), row("npm", "rustix")],
+  )
   assert [item.migration.name for item in found.migrating] == ["rustix", "oxlint-tsgolint"]
   assert found.migrating[0].migration.target == "laputa-rustix"
   assert found.migrating[0].migration.command == "fleet/repomod fix --rule laputa-rustix"

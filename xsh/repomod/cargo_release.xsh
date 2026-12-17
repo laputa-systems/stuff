@@ -6,26 +6,33 @@ use fleet.intent
 use which
 
 type Object = Map[Str, Any]
+
 const id = "cargo-release"
 
 pure field(data: Object, key: Str) -> Any { intent.field(data, key) }
+
 pure object(value: Any) -> Object { value.require(Object) ?? {} }
+
 pure inherited(value: Any) -> Bool {
   guard let table = value.require(Object) else { return false }
   table.len() == 1 and field(table, "workspace") is true
 }
+
 pure ordered(file: Path) -> Str { casefold.fold(f"{file}") }
+
 proc manifest(file: Path) -> Object? {
   return null when file.is_symlink() ?? true
   guard let text = file.read_text() else { return null }
   guard let parsed = toml.decode(text) else { return null }
   if let Ok(data) = parsed.require(Object) { data } else { null }
 }
+
 proc inside(root: Path, file: Path) -> Bool {
   guard let base = root.resolve() else { return false }
   guard let resolved = file.resolve() else { return false }
   f"{resolved}" == f"{base}" or f"{resolved}".starts_with(if f"{base}" == "/" { "/" } else { f"{base}/" })
 }
+
 proc safe_file(root: Path, directory: Path, relative: Str) -> Path? {
   return null when relative.starts_with("/")
   let file = directory / relative
@@ -36,8 +43,10 @@ proc safe_file(root: Path, directory: Path, relative: Str) -> Path? {
     current = current / part
     return null when current.is_symlink() ?? true
   }
+
   if inside(root, file) { file } else { null }
 }
+
 proc cargo_paths(root: Path) -> List[Path] {
   let file = root / "Cargo.toml"
   return [] when file.is_symlink() ?? false
@@ -58,8 +67,10 @@ proc cargo_paths(root: Path) -> List[Path] {
       if field(package, "package") is Object and candidate not in files { files += [candidate] }
     }
   }
+
   files |> sort-by(ordered) |> collect()
 }
+
 pure publishable(package: Object, workspace: Object) -> Bool {
   var value = field(package, "publish")
   if inherited(value) { value = field(workspace, "publish") }
@@ -67,6 +78,7 @@ pure publishable(package: Object, workspace: Object) -> Bool {
   if let Ok(entries) = value.require(List[Any]) { return ! entries.is_empty() }
   true
 }
+
 pure origin_matches(repository: Str, value: Str) -> Bool {
   let remote = value.trim()
   var prefix = ""
@@ -80,16 +92,22 @@ pure origin_matches(repository: Str, value: Str) -> Bool {
     guard let slash = rest.find("/") else { return false }
     prefix = remote[..start + slash]
     path = rest[slash..]
-  } else { return false }
+  } else {
+    return false
+  }
+
   var folded = casefold.fold(path)
   if folded.ends_with(".git") and ! path.ends_with(".git") and path.count_chars() >= 4 {
     folded = casefold.fold(path[..path.count_chars() - 4]) + path[path.count_chars() - 4..]
   }
+
   which.origin_matches(casefold.fold(repository), prefix + folded)
 }
+
 pure violation(repository: Str, file: Str?, message: Str, fixable = false) -> finding.Finding {
   finding.finding(repository, id, file, message, "violation", fixable)
 }
+
 proc bump_findings(root: Path, repository: Str, policy: Object) -> Result[List[finding.Finding], Error] {
   let scripts = field(policy, "bump_scripts").require(List[Str])?
   let candidates = collect {
@@ -102,17 +120,41 @@ proc bump_findings(root: Path, repository: Str, policy: Object) -> Result[List[f
     let command = field(policy, "bump_command").require(Str)?
     return Ok([violation(repository, null, "provide a version-controlled Cargo registry bump procedure: " + command)])
   }
-  if candidates.len() > 1 { return Ok([violation(repository, null, "multiple Cargo release bump scripts make the version procedure ambiguous: " + candidates.join(", "))]) }
+
+  if candidates.len() > 1 {
+    return Ok(
+      [
+        violation(
+          repository,
+          null,
+          "multiple Cargo release bump scripts make the version procedure ambiguous: " + candidates.join(", "),
+        ),
+      ],
+    )
+  }
+
   let relative = candidates[0]
   let source = (root / relative).read_text()?
   let lines = source.replace("\r\n", with: "\n").replace("\r", with: "\n").split("\n")
   let filtered = casefold.fold([line for line in lines if ! line.trim().starts_with("#")].join("\n"))
-  let missing = [word for word in field(policy, "bump_requirements").require(List[Str])? if ! (casefold.fold(word) in filtered)]
-  if missing.is_empty() { Ok([]) } else { Ok([violation(repository, relative, "release bump procedure is missing " + missing.join(", "))]) }
+  let missing = [
+    word
+    for word in field(policy, "bump_requirements").require(List[Str])?
+    if ! (casefold.fold(word) in filtered)
+  ]
+  if missing.is_empty() {
+    Ok([])
+  } else {
+    Ok([violation(repository, relative, "release bump procedure is missing " + missing.join(", "))])
+  }
 }
 
 ## Inspect publishable Cargo packages and their release bump procedure.
-export proc check(root: Path, repository: Str, policy: intent.Object) [fs, error] -> Result[List[finding.Finding], Error] {
+export proc check(
+  root: Path,
+  repository: Str,
+  policy: intent.Object,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   let workspace_root = manifest(root / "Cargo.toml") ?? {}
   let workspace = object(field(object(field(workspace_root, "workspace")), "package"))
   let required = field(policy, "required_fields").require(List[Str])?
@@ -203,8 +245,12 @@ pure set_repository(source: Str, repository: Str) -> Str {
   let section = sections[0]
   var end = lines.len()
   for index in range(section + 1, lines.len()) {
-    if lines[index].trim().starts_with("[") { end = index; break }
+    if lines[index].trim().starts_with("[") {
+      end = index
+      break
+    }
   }
+
   for line in lines[section + 1..end] { return normalized when line.trim().starts_with("repository ") }
   [@lines[..end], assignment, @lines[end..]].join("")
 }
@@ -222,5 +268,6 @@ export proc plan(root: Path, repository: Str) [fs, error] -> Result[Map[Str, Str
     let updated = set_repository(source, repository)
     if updated != source { changes = changes.set(f"{file.relative_to(root)}", updated) }
   }
+
   Ok(changes)
 }

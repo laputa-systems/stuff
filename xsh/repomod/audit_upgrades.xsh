@@ -18,15 +18,26 @@ use registry_policy
 use typescript_stack
 
 type Object = Map[Str, Any]
+
 type Package = latest.LockedDependency
+
 type Source = registry.RegistrySources
+
 type Versions = Map[Str, Str]
+
 type Release = {release: registry.CrateRelease?, entries: Object, pacer: publications.Pacer}
+
 ## Rule findings and the compatible manifest changes needed by the relock sandbox.
 export type Review = {findings: List[finding.Finding], upgrades: Versions, cache: Object}
 
 pure name_key(eco: Str, name: Str) -> Str {
-  if eco == "crates" { manifests.normalize_rust(name) } else if eco == "pypi" { manifests.normalize_python(name) } else { casefold.fold(name) }
+  if eco == "crates" {
+    manifests.normalize_rust(name)
+  } else if eco == "pypi" {
+    manifests.normalize_python(name)
+  } else {
+    casefold.fold(name)
+  }
 }
 
 pure selected(items: List[Package], skipped: sources.Names, ignored: List[Str], frontend: Versions) -> List[Package] {
@@ -39,10 +50,21 @@ pure selected(items: List[Package], skipped: sources.Names, ignored: List[Str], 
     let eco = parts[1]
     skip = skip.set(eco, (skip.get(eco) ?? set.from([])).add(name_key(eco, parts[2])))
   }
-  [item for item in items if item.direct and name_key(item.ecosystem, item.name) not in (skip.get(item.ecosystem) ?? set.from([]))]
+
+  [item for item in items if item.direct and name_key(item.ecosystem, item.name) not in (skip.get(item.ecosystem) ?? set.from(
+    [],
+  ))]
 }
 
-proc release_for(name: Str, version: Str, index: Str?, entries: Object, now: Float, pacer: publications.Pacer, replies: List[publications.Reply]?) -> Result[Release] {
+proc release_for(
+  name: Str,
+  version: Str,
+  index: Str?,
+  entries: Object,
+  now: Float,
+  pacer: publications.Pacer,
+  replies: List[publications.Reply]?,
+) -> Result[Release] {
   let key = (index ?? "public") + ":" + casefold.fold(name) + ":" + version
   if let Ok(entry) = intent.field(entries, key).require(Object) {
     if cache.fresh(intent.field(entry, "fetched_at"), now) {
@@ -53,6 +75,7 @@ proc release_for(name: Str, version: Str, index: Str?, entries: Object, now: Flo
       }
     }
   }
+
   let fetched = registry.crate_release(name, version, index, pacer, replies)?
   guard let release = fetched.release else { return Ok(Release(release: null, entries:, pacer: fetched.pacer)) }
   let value: Object = {rust_version: release.rust_version, requirements: release.requirements}
@@ -64,9 +87,16 @@ pure order(item: Package) -> Str { item.ecosystem + ":" + casefold.fold(item.nam
 
 ## Resolve each registry independently and carry its fresh results into the shared cache.
 export proc review(
-  root: Path, repository: Str, tags: List[Str], ignored: List[Str], document: Object, now: Float,
-  configured: Source?, replies: List[publications.Reply]? = null, overrides: List[latest.Override]? = null,
-) [fs, env, net, time, io, error] -> Result[Review, Error] {
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  ignored: List[Str],
+  document: Object,
+  now: Float,
+  configured: Source?,
+  replies: List[publications.Reply]? = null,
+  overrides: List[latest.Override]? = null,
+) [fs, net, env, time, error, io] -> Result[Review, Error] {
   let locked = collection.collect_locked(root, repository, tags)?
   let skipped = sources.non_registry_names(root, python_standard.approved()?)?
   let direct = selected(locked.locked, skipped, ignored, typescript_stack.frontend_versions(repository)?)
@@ -82,6 +112,7 @@ export proc review(
         yield key
         origins = origins.set(key, origin)
       }
+
       groups = groups.set(key, (groups.get(key) ?? []) + [item])
     }
   }
@@ -89,11 +120,22 @@ export proc review(
   var pacer = publications.Pacer(0)
   var resolved: Map[Str, Str?] = {}
   for key in keys {
-    let result = latest.resolve_latest(groups.get(key)?, false, false, working, now, origins.get(key)?, pacer, replies, overrides)?
+    let result = latest.resolve_latest(
+      groups.get(key)?,
+      false,
+      false,
+      working,
+      now,
+      origins.get(key)?,
+      pacer,
+      replies,
+      overrides,
+    )?
     working = result.cache
     pacer = result.pacer
     for row in result.results { resolved = resolved.set(row.ecosystem + ":" + row.name, row.version) }
   }
+
   let dependencies = cargo.direct(root)?.dependencies
   let rust_reqs = constraints.rust_version_reqs(dependencies)
   let python = constraints.python_specifiers(manifests.python_direct(root)?.specs)
@@ -169,12 +211,18 @@ export proc review(
       )
     }
   }
-  if !releases.is_empty() { working = working.set("crate_releases", releases) }
+  if ! releases.is_empty() { working = working.set("crate_releases", releases) }
   Ok(Review(findings:, upgrades:, cache: working))
 }
 
 ## Resolve upgrades against configured registries or public upstream for mirror planning.
-export proc inspect(root: Path, repository: Str, tags: List[Str], ignored: List[Str], upstream: Bool) [fs, env, net, time, io, error] -> Result[Review, Error] {
+export proc inspect(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  ignored: List[Str],
+  upstream: Bool,
+) [fs, net, env, time, error, io] -> Result[Review, Error] {
   let path = files.file("audit.json")
   let session = cache.begin(path)
   let origin = if upstream { null } else { sources.configured_sources(root)? }
@@ -184,15 +232,33 @@ export proc inspect(root: Path, repository: Str, tags: List[Str], ignored: List[
 }
 
 ## Prepare a validated file plan without running package managers in the checkout.
-export proc plan(root: Path, repository: Str, tags: List[Str], ignored: List[Str]) [fs, env, net, time, io, process, error] -> Result[Versions, Error] {
+export proc plan(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  ignored: List[Str],
+) [fs, net, process, env, time, error, io] -> Result[Versions, Error] {
   let tasks = sandbox.tasks(root, tags)?
   let cargo_tasks = [item for item in tasks if item.tool == "cargo"]
-  let changes: Versions = if cargo_tasks.is_empty() { {} } else { inspect(root, repository, tags, ignored, false)?.upgrades }
+  let changes: Versions = if cargo_tasks.is_empty() {
+    {}
+  } else {
+    inspect(root, repository, tags, ignored, false)?.upgrades
+  }
   let policy = registry_policy.current()?
   let temp = fs.tempdir()?
   defer { temp.close() }
   let work = temp.host_path()? / "sandbox" / root.name()
   let frontend = typescript_stack.frontend_versions(repository)?
-  fail "nothing to upgrade" unless sandbox.upgrade(root, tags, work, false, changes, policy.python_index, policy.npm_registry, frontend)
+  fail "nothing to upgrade" unless sandbox.upgrade(
+    root,
+    tags,
+    work,
+    false,
+    changes,
+    policy.python_index,
+    policy.npm_registry,
+    frontend,
+  )
   sandbox.changed_plan(root, work)
 }

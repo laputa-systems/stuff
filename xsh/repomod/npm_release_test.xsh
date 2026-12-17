@@ -4,7 +4,9 @@ use finding
 use fleet.intent
 use npm_release
 
-pure policy() -> intent.Object { {lockfiles: ["package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb"]} }
+pure policy() -> intent.Object {
+  {lockfiles: ["package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb"]}
+}
 
 proc check(root: Path) -> Result[List[finding.Finding]] {
   npm_release.check(root, "acme/demo", policy())
@@ -25,7 +27,11 @@ test version_drift_repairs_only_the_versions [fs, error] { |ctx|
   let edits = plan(root)?
   assert edits.len() == 1
   let updated = edits["package-lock.json"]
-  assert updated == original.replace("\"version\": \"1.0.0\",\n  \"lockfileVersion\"", with: "\"version\": \"2.0.0\",\n  \"lockfileVersion\"").replace("\"name\": \"demo\", \"version\": \"1.0.0\"", with: "\"name\": \"demo\", \"version\": \"2.0.0\"")
+  assert updated == original.replace(
+    "\"version\": \"1.0.0\",\n  \"lockfileVersion\"",
+    with: "\"version\": \"2.0.0\",\n  \"lockfileVersion\"",
+  )
+    .replace("\"name\": \"demo\", \"version\": \"1.0.0\"", with: "\"name\": \"demo\", \"version\": \"2.0.0\"")
   assert lock.read_text()? == original
   lock.write(updated)
   assert check(root)?.is_empty()
@@ -48,7 +54,9 @@ test lockfile_v1_and_missing_root_version [fs, error] { |ctx|
 
 test private_workspace_and_exclusions [fs, error] { |ctx|
   let root = ctx.temp_root
-  (root / "package.json").write("{\"private\":true,\"workspaces\":[\"packages/*\",\"!packages/internal\"],\"packageManager\":\"npm@10\"}")
+  (root / "package.json").write(
+    "{\"private\":true,\"workspaces\":[\"packages/*\",\"!packages/internal\"],\"packageManager\":\"npm@10\"}",
+  )
   (root / "packages/public").mkdir()
   (root / "packages/public/package.json").write("{\"name\":\"public\",\"version\":\"1.2.3\"}")
   (root / "packages/internal").mkdir()

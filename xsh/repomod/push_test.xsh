@@ -14,10 +14,12 @@ test invalid_worker_count_is_rejected [fs, process, env, error, io] { |ctx|
 }
 
 type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
+
 type Fixture = {data: intent.Object, directory: Path, bare: Path}
 
 proc git(directory: Path, arguments: List[Str]) -> Result[Str] {
-  let output = run.capture --text --timeout=30s git -c user.name=test -c "user.email=test@example.invalid" -C $directory @arguments
+  let output = run.capture --text --timeout=30s git -c user.name=test -c "user.email=test@example.invalid" -C \
+    $directory @arguments
   fail f"git {arguments.join(" ")}: {output.stderr}" unless output.status.ok
   Ok(output.stdout.trim())
 }
@@ -92,7 +94,9 @@ test push_uses_checked_commit_if_branch_changes_in_hook [fs, process, env, error
   let f = fixture(ctx)?
   let expected = commit(f.directory, "local")?
   let hook = f.directory / ".git" / "hooks" / "pre-push"
-  hook.write("#!/bin/sh\ngit checkout -qb feature\ngit -c user.name=test -c user.email=test@example.invalid commit --allow-empty -qm changed\n")
+  hook.write(
+    "#!/bin/sh\ngit checkout -qb feature\ngit -c user.name=test -c user.email=test@example.invalid commit --allow-empty -qm changed\n",
+  )
   let mode = run.capture --text chmod +x $hook
   assert mode.status.ok
   assert push.run_push(f.data, ["acme/tool"], 1)? == 0

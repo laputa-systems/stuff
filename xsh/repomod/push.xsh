@@ -23,9 +23,11 @@ proc push_one(data: intent.Object, name: Str) -> Result[Outcome] {
   if state is "missing" or state is "invalid" {
     return Ok(result(name, .Skipped, intent.field(row, "local_error").require(Str) ?? "checkout is unavailable"))
   }
+
   if ! current.valid_origin {
     return Ok(result(name, .Failed, intent.field(row, "local_error").require(Str) ?? "origin is invalid"))
   }
+
   return Ok(result(name, .Skipped, "checkout is dirty")) when intent.field(row, "dirty") is true
   guard let branch = intent.field(row, "branch").require(Str) else {
     return Ok(result(name, .Skipped, "HEAD is detached"))
@@ -33,19 +35,33 @@ proc push_one(data: intent.Object, name: Str) -> Result[Outcome] {
   let tracking = intent.field(row, "tracking_ref").require(Str) ?? ""
   return Ok(result(name, .Skipped, "branch has no origin upstream")) unless tracking.starts_with("origin/")
   return Ok(result(name, .Skipped, "upstream branch does not match the current branch")) unless tracking == f"origin/{branch}"
-  return Ok(result(name, .Failed, "branch is behind its last-fetched upstream; sync before pushing")) when (intent.field(row, "behind").require(Int) ?? 0) > 0
-  return Ok(result(name, .Skipped, "no local commits ahead of the last-fetched upstream")) when (intent.field(row, "ahead").require(Int) ?? 0) == 0
+  return Ok(result(name, .Failed, "branch is behind its last-fetched upstream; sync before pushing")) when (intent.field(
+    row,
+    "behind",
+  ).require(Int) ?? 0) > 0
+  return Ok(result(name, .Skipped, "no local commits ahead of the last-fetched upstream")) when (intent.field(
+    row,
+    "ahead",
+  ).require(Int) ?? 0) == 0
   let head = sync_git.head(current.directory)?
   let confirmed = checkout.read(data, name, null, 0, limit: 120s)?
   if confirmed != current or sync_git.head(current.directory)? != head {
     return Ok(result(name, .Skipped, "checkout changed before push"))
   }
+
   let refspec = f"{head}:refs/heads/{branch}"
   let pushed = run.capture --text --timeout=120s GIT_TERMINAL_PROMPT=0 git -C $current.directory push origin $refspec
   if ! pushed.status.ok {
-    let detail = if pushed.stderr.trim() != "" { pushed.stderr.trim() } else if pushed.stdout.trim() != "" { pushed.stdout.trim() } else { "git push failed" }
+    let detail = if pushed.stderr.trim() != "" {
+      pushed.stderr.trim()
+    } else if pushed.stdout.trim() != "" {
+      pushed.stdout.trim()
+    } else {
+      "git push failed"
+    }
     return Ok(result(name, .Failed, detail))
   }
+
   Ok(result(name, .Pushed, null))
 }
 
@@ -67,12 +83,13 @@ export proc run_push(data: intent.Object, names: List[Str], workers: Int) -> Res
   for row in rows {
     let suffix = if row.message == null { "" } else { f": {row.message}" }
     let state = match row.state {
-      Skipped => "skipped"
-      Failed => "failed"
-      Pushed => "pushed"
+      Skipped => "skipped",
+      Failed => "failed",
+      Pushed => "pushed",
     }
     let line = f"{row.repository}: {state}{suffix}"
     if row.state == .Failed { io.write_stderr(f"{line}\n") } else { print $line }
   }
+
   Ok(if [row for row in rows if row.state == .Failed].is_empty() { 0 } else { 1 })
 }

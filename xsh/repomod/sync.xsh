@@ -232,7 +232,7 @@ proc result_for(data: intent.Object, job: Job, dry: Bool) -> Outcome {
 }
 
 ## Redraw a terminal progress line or emit one line per completed operation.
-export proc progress(stage: Str, completed: Int, total: Int, detail: Str, terminal: Bool) [io, error] {
+export proc progress(stage: Str, completed: Int, total: Int, detail: Str, terminal: Bool) [error, io] {
   let message = f"{stage}: {completed}/{total} complete{detail}"
   if terminal {
     io.write_stderr("\r" + message + "\u{1b}[K")

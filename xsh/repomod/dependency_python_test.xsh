@@ -7,12 +7,15 @@ test match_inputs {
   assert dependency_python.matches("uv.lock")
   assert dependency_python.matches("nested/requirements-dev.txt")
   assert dependency_python.matches("pyproject.toml")
-  assert !dependency_python.matches("Pipfile.lock")
+  assert ! dependency_python.matches("Pipfile.lock")
 }
 
 test requirements_without_a_lock {
   let source = "# deps\n--index-url https://example.invalid\nast_serialize==0.7.0\nwheel==0.36.2 \\\n --hash=sha256:abcd\n"
-  let result = dependency_python.extract([dependency_model.input_content("requirements.txt", source)], "https://pypi.org/simple")?
+  let result = dependency_python.extract(
+    [dependency_model.input_content("requirements.txt", source)],
+    "https://pypi.org/simple",
+  )?
   assert result.projects[0].id == ".:pypi"
   assert result.issues.len() == 1
   assert result.issues[0].kind == "missing_lock"
@@ -56,7 +59,10 @@ test simple_uv_graph {
     version = "0.17.2"
     source = { registry = "https://pypi.org/simple" }
     """
-  let inputs = [dependency_model.input_content("pyproject.toml", project), dependency_model.input_content("uv.lock", lock)]
+  let inputs = [
+    dependency_model.input_content("pyproject.toml", project),
+    dependency_model.input_content("uv.lock", lock),
+  ]
   let result = dependency_python.extract(inputs, "https://pypi.org/simple")?
   assert result.issues.is_empty(), codec.encode("json", result.issues) ?? "invalid"
   assert result.edges.len() == 3
@@ -71,7 +77,11 @@ test workspace_source_inheritance {
   let root = "[project]\nname='root'\n[tool.uv.workspace]\nmembers=['packages/*']\n[tool.uv.sources]\nshared={ workspace=true }\n"
   let child = "[project]\nname='child'\ndependencies=['shared']\n"
   let shared = "[project]\nname='shared'\nversion='1.0'\n"
-  let inputs = [dependency_model.input_content("pyproject.toml", root), dependency_model.input_content("packages/child/pyproject.toml", child), dependency_model.input_content("packages/shared/pyproject.toml", shared)]
+  let inputs = [
+    dependency_model.input_content("pyproject.toml", root),
+    dependency_model.input_content("packages/child/pyproject.toml", child),
+    dependency_model.input_content("packages/shared/pyproject.toml", shared),
+  ]
   let result = dependency_python.extract(inputs, "https://pypi.org/simple")?
   let edges = [edge for edge in result.edges if edge.from_id == "packages/child:pypi"]
   assert edges.len() == 1
@@ -107,7 +117,10 @@ test marker_variants_remain_distinct {
     source={registry='https://pypi.org/simple'}
     resolution-markers=["sys_platform == 'linux'"]
     """
-  let result = dependency_python.extract([dependency_model.input_content("pyproject.toml", project), dependency_model.input_content("uv.lock", lock)], "https://pypi.org/simple")?
+  let result = dependency_python.extract(
+    [dependency_model.input_content("pyproject.toml", project), dependency_model.input_content("uv.lock", lock)],
+    "https://pypi.org/simple",
+  )?
   assert result.issues.is_empty(), codec.encode("json", result.issues) ?? "invalid"
   assert result.edges.len() == 2
   assert result.edges[0].to_id != result.edges[1].to_id
@@ -123,7 +136,10 @@ test dependency_group_inclusion_and_cycle {
 }
 
 test multiple_requirements_files_deduplicate_missing_lock {
-  let inputs = [dependency_model.input_content("requirements-a.txt", "a\n"), dependency_model.input_content("requirements-b.txt", "b\n")]
+  let inputs = [
+    dependency_model.input_content("requirements-a.txt", "a\n"),
+    dependency_model.input_content("requirements-b.txt", "b\n"),
+  ]
   let result = dependency_python.extract(inputs, null)?
   assert [issue for issue in result.issues if issue.kind == "missing_lock"].len() == 1
 }
@@ -134,15 +150,20 @@ test recursive_group_depth_is_bounded {
     let next = index + 1
     groups = groups + f"g{index} = [{{ include-group = 'g{next}' }}]\n"
   }
+
   groups = groups + "g130 = ['leaf']\n"
   let result = dependency_python.extract([dependency_model.input_content("pyproject.toml", groups)], null)?
-  assert ![issue for issue in result.issues if "exceeds expansion limit" in issue.message].is_empty()
+  assert ! [issue for issue in result.issues if "exceeds expansion limit" in issue.message].is_empty()
 }
 
 test malformed_lock_and_requirement_are_reported {
   let project = "[project]\nname='app'\nversion='0.1'\n"
   let lock = "version=1\n[[package]]\nname='app'\nversion='0.1'\nsource={editable='.'}\ndependencies=['not-a-table']\n"
-  let inputs = [dependency_model.input_content("pyproject.toml", project), dependency_model.input_content("uv.lock", lock), dependency_model.input_content("requirements.txt", "not a requirement @@@\n")]
+  let inputs = [
+    dependency_model.input_content("pyproject.toml", project),
+    dependency_model.input_content("uv.lock", lock),
+    dependency_model.input_content("requirements.txt", "not a requirement @@@\n"),
+  ]
   let result = dependency_python.extract(inputs, null)?
   assert [issue for issue in result.issues if issue.path == "uv.lock" and issue.kind == "parse_error"].len() == 1
   assert [issue for issue in result.issues if issue.path == "requirements.txt" and issue.kind == "parse_error"].len() == 1
@@ -150,7 +171,10 @@ test malformed_lock_and_requirement_are_reported {
 
 test direct_url_and_vendored_edges {
   let project = "[project]\nname='app'\ndependencies=['demo @ https://user:secret@example.invalid/file.whl?token=secret']\n"
-  let result = dependency_python.extract([dependency_model.input_content("pyproject.toml", project, vendored: true)], null)?
+  let result = dependency_python.extract(
+    [dependency_model.input_content("pyproject.toml", project, vendored: true)],
+    null,
+  )?
   let encoded = codec.encode("json", result)?
   assert "secret" not in encoded
   assert result.edges[0].source_kind == "vendored"

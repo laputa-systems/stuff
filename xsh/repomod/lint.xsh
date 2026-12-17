@@ -39,7 +39,9 @@ export proc check(
   for entry in rule.registry() {
     if entry.id in rules and entry.id not in ignored and rule.applies(entry, tags) {
       guard let batch = rule.check(entry.id, directory, repo) else { |problem|
-        rows += [finding.finding(repository, entry.id, null, f"rule could not complete: {problem.message}", "operational")]
+        rows += [
+          finding.finding(repository, entry.id, null, f"rule could not complete: {problem.message}", "operational"),
+        ]
         continue
       }
       rows += batch
@@ -52,7 +54,13 @@ export proc check(
 ## Validate only the rule codes and the scoped exceptions that policy recognizes.
 export pure validate_ignored(repository: Str, ignored: List[Str]) -> Result[Unit, Error] {
   let known = rule.ids()
-  let unknown = intent.sorted([code for code in set.from(ignored) if code not in known and ! intent.scoped_ignore(code) and ! rx"^mdtool:[A-Z][0-9]{3}$".matches(code)])
+  let unknown = intent.sorted(
+    [
+      code
+      for code in set.from(ignored)
+      if code not in known and ! intent.scoped_ignore(code) and ! rx"^mdtool:[A-Z][0-9]{3}$".matches(code)
+    ],
+  )
   fail f"unknown ignored rule codes for {repository}: {unknown.join(", ")}" unless unknown.is_empty()
   Ok()
 }
@@ -66,7 +74,7 @@ export pure target(name: Str, item: intent.Object, private: Bool) -> Result[rule
 }
 
 pure paint(text: Str, code: Str, color: Bool) -> Str {
-  if color { f"\u{1b}[{code}m{text}\u{1b}[0m" } else { text }
+  if color { f"[{code}m{text}[0m" } else { text }
 }
 
 pure description(row: finding.Finding) -> Str {
@@ -87,13 +95,22 @@ export pure render(rows: List[finding.Finding], ignored: List[Str], color: Bool)
         yield paint(row.repository, "36", color)
         previous = row.repository
       }
+
       if let code = row.code {
         if code not in legend { legend = legend.set(code, row.message) }
       }
-      let hue = if row.kind == "operational" or row.severity == "error" { "31" } else if row.severity == "warning" { "33" } else { "36" }
+
+      let hue = if row.kind == "operational" or row.severity == "error" {
+        "31"
+      } else if row.severity == "warning" {
+        "33"
+      } else {
+        "36"
+      }
       yield "    " + paint(description(row), hue, color)
     }
-    for code in legend.keys() |> sort() |> collect() { yield f"{code}: {legend[code]}" }
+
+    for code in (legend.keys() |> sort |> collect()) { yield f"{code}: {legend[code]}" }
     for line in ignored { yield line }
     yield "no policy findings" when rows.is_empty()
   }
@@ -105,28 +122,38 @@ pure participating(jobs: List[Job], rules: List[Str], id: Str) -> List[Job] {
   if id in rules { [job for job in jobs if id not in job.repo.ignored] } else { [] }
 }
 
-proc remote_rows(jobs: List[Job], rules: List[Str], client: github.Client, workers: Int) -> Result[List[finding.Finding], Error] {
+proc remote_rows(
+  jobs: List[Job],
+  rules: List[Str],
+  client: github.Client,
+  workers: Int,
+) -> Result[List[finding.Finding], Error] {
   var rows = []
   let titles = [job.repo.name for job in participating(jobs, rules, "conventional-commits")]
-  if !titles.is_empty() {
+  if ! titles.is_empty() {
     let pulls = github.pull_requests(titles, client)?
     for name in titles { rows += conventional_commits.from_batch(name, pulls)? }
   }
-  let desired = {[job.repo.name]: job.repo.tags for job in participating(jobs, rules, "topics")}
-  if !desired.is_empty() {
+
+  let desired = {job.repo.name: job.repo.tags for job in participating(jobs, rules, "topics")}
+  if ! desired.is_empty() {
     for diff in topics.topic_diff(client, desired, intent.sorted(desired.keys()), workers)? {
       rows += remote_policy.topics_findings(diff.name, diff)
     }
   }
-  let roots = {[job.repo.name]: job.root for job in participating(jobs, rules, "github-protection")}
-  if !roots.is_empty() {
+
+  let roots = {job.repo.name: job.root for job in participating(jobs, rules, "github-protection")}
+  if ! roots.is_empty() {
     for item in remote_policy.protection_many(client, intent.sorted(roots.keys()), workers)? {
-      let produced = if item.protected and item.count == 0 and !item.contexts.is_empty() {
+      let produced = if item.protected and item.count == 0 and ! item.contexts.is_empty() {
         workflow_checks.produced_check_names(roots.get(item.name)?)?
-      } else { null }
+      } else {
+        null
+      }
       rows += remote_policy.protection_findings(item.name, item, produced)
     }
   }
+
   Ok(rows)
 }
 
@@ -146,6 +173,7 @@ export proc run_lint(
   if override != null and (filters.repos.len() != 1 or selected.len() != 1) {
     fail "--checkout requires exactly one --repo that selects one repository"
   }
+
   let client = github.client()
   let remotes = github.metadata(selected, client)?
   var rows = []
@@ -187,9 +215,9 @@ export proc run_lint(
     }
   }
 
-  let local = jobs |> par-map(jobs: workers) {
-    check(.repo.name, .root, .repo.tags, rules, .repo.private, .repo.ignored)
-  } |> collect()
+  let local = jobs
+    |> par-map(jobs: workers) check(.repo.name, .root, .repo.tags, rules, .repo.private, .repo.ignored)
+    |> collect()
   for batch in local { rows += batch? }
   rows += remote_rows(jobs, rules, client, workers)?
   let findings = rows |> sort-by(sort_key) |> collect()

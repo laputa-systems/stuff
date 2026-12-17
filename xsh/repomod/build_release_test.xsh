@@ -83,22 +83,86 @@ test compliant_and_workflow_variations [fs, error] {
   write(root, fixture)
   assert build_release.check(root, "acme/demo", ["build"], false)?.is_empty()
   let changes = [
-    {old: "  workflow_dispatch:\n", replacement: "  workflow_dispatch:\n  push:\n", expected: "only on workflow_dispatch"},
-    {old: "on:\n  workflow_dispatch:\n", replacement: "on:\n  push:\n", expected: "only on workflow_dispatch"},
-    {old: "  preflight:\n", replacement: "  guard:\n", expected: "needs a preflight job"},
-    {old: "refs/heads/$default_branch", replacement: "main", expected: "preflight job must compare github.ref"},
-    {old: r"REF: ${{ github.ref }}", replacement: "REF: x", expected: "preflight job must compare github.ref"},
-    {old: r"release-${{ github.sha }}", replacement: r"release-${{ github.run_id }}", expected: r"release-${{ github.sha }} tag"},
-    {old: "Write release notes", replacement: "Notes", expected: "shared 'Write release notes' step"},
-    {old: r""" --notes-file "$RUNNER_TEMP/release-notes.md" demo""", replacement: " demo", expected: "must pass --notes-file"},
-    {old: " --prerelease", replacement: "", expected: "must pass --prerelease"},
-    {old: " --verify-tag", replacement: "", expected: "must pass --verify-tag"},
-    {old: r""" --target "$GITHUB_SHA""" + "\"", replacement: "", expected: "must pass --target"},
-    {old: r""" --target "$GITHUB_SHA""" + "\"", replacement: " --target main", expected: "must pass --target"},
-    {old: "SHA256SUMS", replacement: "CHECKSUMS", expected: "SHA256SUMS file"},
-    {old: "sha256sum -c SHA256SUMS", replacement: "true", expected: "sha256sum -c"},
-    {old: ".tar.xz", replacement: ".zip", expected: ".tar.xz archives"},
-    {old: ".manifest.json", replacement: ".json", expected: ".manifest.json manifests"},
+    {
+      old: "  workflow_dispatch:\n",
+      replacement: "  workflow_dispatch:\n  push:\n",
+      expected: "only on workflow_dispatch",
+    },
+    {
+      old: "on:\n  workflow_dispatch:\n",
+      replacement: "on:\n  push:\n",
+      expected: "only on workflow_dispatch",
+    },
+    {
+      old: "  preflight:\n",
+      replacement: "  guard:\n",
+      expected: "needs a preflight job",
+    },
+    {
+      old: "refs/heads/$default_branch",
+      replacement: "main",
+      expected: "preflight job must compare github.ref",
+    },
+    {
+      old: r"REF: ${{ github.ref }}",
+      replacement: "REF: x",
+      expected: "preflight job must compare github.ref",
+    },
+    {
+      old: r"release-${{ github.sha }}",
+      replacement: r"release-${{ github.run_id }}",
+      expected: r"release-${{ github.sha }} tag",
+    },
+    {
+      old: "Write release notes",
+      replacement: "Notes",
+      expected: "shared 'Write release notes' step",
+    },
+    {
+      old: r""" --notes-file "$RUNNER_TEMP/release-notes.md" demo""",
+      replacement: " demo",
+      expected: "must pass --notes-file",
+    },
+    {
+      old: " --prerelease",
+      replacement: "",
+      expected: "must pass --prerelease",
+    },
+    {
+      old: " --verify-tag",
+      replacement: "",
+      expected: "must pass --verify-tag",
+    },
+    {
+      old: r""" --target "$GITHUB_SHA""" + "\"",
+      replacement: "",
+      expected: "must pass --target",
+    },
+    {
+      old: r""" --target "$GITHUB_SHA""" + "\"",
+      replacement: " --target main",
+      expected: "must pass --target",
+    },
+    {
+      old: "SHA256SUMS",
+      replacement: "CHECKSUMS",
+      expected: "SHA256SUMS file",
+    },
+    {
+      old: "sha256sum -c SHA256SUMS",
+      replacement: "true",
+      expected: "sha256sum -c",
+    },
+    {
+      old: ".tar.xz",
+      replacement: ".zip",
+      expected: ".tar.xz archives",
+    },
+    {
+      old: ".manifest.json",
+      replacement: ".json",
+      expected: ".manifest.json manifests",
+    },
   ]
   for change in changes {
     assert change.old in fixture, change.old
@@ -107,7 +171,9 @@ test compliant_and_workflow_variations [fs, error] {
     assert ! [row for row in rows if change.expected in row.message].is_empty(), change.expected
     assert rows.len() <= 2, change.expected
   }
-  let alternate = fixture.replace("sha256sum -c SHA256SUMS", with: "sha256sum --check SHA256SUMS").replace(r"""--target "$GITHUB_SHA""" + "\"", with: r"--target ${{ github.sha }}")
+
+  let alternate = fixture.replace("sha256sum -c SHA256SUMS", with: "sha256sum --check SHA256SUMS")
+    .replace(r"""--target "$GITHUB_SHA""" + "\"", with: r"--target ${{ github.sha }}")
   write(root, alternate)
   assert build_release.check(root, "acme/demo", ["build"], false)?.is_empty()
   write(root, fixture.replace("          sha256sum -c SHA256SUMS\n", with: "          # sha256sum -c SHA256SUMS\n"))
@@ -122,6 +188,7 @@ test flow_triggers_and_exact_notes [fs, error] {
     write(root, fixture.replace("on:\n  workflow_dispatch:\n", with: trigger))
     assert build_release.check(root, "acme/demo", ["build"], false)?.is_empty(), trigger
   }
+
   let altered = fixture.replace("printf 'Initial release at %s.\\n'", with: "printf 'Changed release at %s.\\n'")
   assert altered != fixture
   write(root, altered)

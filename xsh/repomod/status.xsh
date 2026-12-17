@@ -197,7 +197,13 @@ pure area_label(area: Area) -> Str {
 
 ## Share the terminal's visibility and severity policy with the static dashboard.
 export pure dashboard_items(row: intent.Object) -> List[StatusItem] {
-  [StatusItem(area: area_label(item.area), label: item.label, level: level_code(item.level), url: item.url, running: item.running) for item in status_items(row)]
+  [StatusItem(
+    area: area_label(item.area),
+    label: item.label,
+    level: level_code(item.level),
+    url: item.url,
+    running: item.running,
+  ) for item in status_items(row)]
 }
 
 pure level_code(level: Level) -> Str {
@@ -364,7 +370,13 @@ pure status_items(row: intent.Object) -> List[Item] {
           let name = string(workflow, "name") ?? ""
           items = [
             @items,
-            observation(.Workflows, f"{workflow_label(result)} {name}", state_level(result), string(workflow, "url"), result == "pending"),
+            observation(
+              .Workflows,
+              f"{workflow_label(result)} {name}",
+              state_level(result),
+              string(workflow, "url"),
+              result == "pending",
+            ),
           ]
         }
       }

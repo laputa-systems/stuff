@@ -6,19 +6,78 @@ use dependency_load as load
 use dependency_model as model
 
 type Object = Map[Str, Any]
-pure edge(from_id: Str, to_id: Str, relation: Str, scope: Str, optional: Bool, condition: Str?, version: Str?) -> model.Edge {
-  {from_id, to_id, relation, scope, optional, constraint: if relation == "direct" { "^1.0" } else { null }, resolved_version: version, condition, source_kind: "registry", resolution: if condition == null { "resolved" } else { "conditional" }, evidence: []}
+
+pure edge(
+  from_id: Str,
+  to_id: Str,
+  relation: Str,
+  scope: Str,
+  optional: Bool,
+  condition: Str?,
+  version: Str?,
+) -> model.Edge {
+  {
+    from_id,
+    to_id,
+    relation,
+    scope,
+    optional,
+    constraint: if relation == "direct" { "^1.0" } else { null },
+    resolved_version: version,
+    condition,
+    source_kind: "registry",
+    resolution: if condition == null { "resolved" } else { "conditional" },
+    evidence: [],
+  }
 }
-pure component(name: Str) -> model.Component { {purl: "pkg:cargo/" + name, ecosystem: "cargo", name, display_name: name} }
-pure instance(version: Str) -> model.Instance { model.instance("pkg:cargo/serde@" + version + "#", "pkg:cargo/serde@" + version, "pkg:cargo/serde", version, "registry") }
-pure repository(name: Str, instances: List[model.Instance], edges: List[model.Edge], issues: List[model.Issue]) -> model.RepositoryData {
-  {repository: name, tags: ["tool"], inputs: [], inputs_fingerprint: "fp", projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}], components: [component("serde")], instances, edges, issues, schema: 1}
+
+pure component(name: Str) -> model.Component {
+  {purl: "pkg:cargo/" + name, ecosystem: "cargo", name, display_name: name}
 }
+
+pure instance(version: Str) -> model.Instance {
+  model.instance(
+    "pkg:cargo/serde@" + version + "#",
+    "pkg:cargo/serde@" + version,
+    "pkg:cargo/serde",
+    version,
+    "registry",
+  )
+}
+
+pure repository(
+  name: Str,
+  instances: List[model.Instance],
+  edges: List[model.Edge],
+  issues: List[model.Issue],
+) -> model.RepositoryData {
+  {
+    repository: name,
+    tags: ["tool"],
+    inputs: [],
+    inputs_fingerprint: "fp",
+    projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}],
+    components: [component("serde")],
+    instances,
+    edges,
+    issues,
+    schema: 1,
+  }
+}
+
 pure shared() -> Result[graph.Graph, Error] {
   let a = instance("1.0.0")
   let b = instance("1.0.1")
   let one = repository("acme/one", [a], [edge(".:cargo", a.id, "direct", "runtime", false, null, "1.0.0")], [])
-  let two = repository("acme/two", [a, b], [edge(".:cargo", a.id, "direct", "dev", true, "cfg(dev)", "1.0.0"), edge(a.id, b.id, "transitive", "runtime", false, null, "1.0.1")], [])
+  let two = repository(
+    "acme/two",
+    [a, b],
+    [
+      edge(".:cargo", a.id, "direct", "dev", true, "cfg(dev)", "1.0.0"),
+      edge(a.id, b.id, "transitive", "runtime", false, null, "1.0.1"),
+    ],
+    [],
+  )
   let inventory = load.Inventory(path: p".", repositories: {"acme/one": one, "acme/two": two}, entries: {})
   graph.build_graph(inventory, {}, set.empty())
 }
@@ -67,9 +126,25 @@ test missing_edge_endpoint_fails [error] {
 test hostile_strings_are_escaped [error] {
   let name = "evil</script><script>alert(1)</script>"
   let id = "pkg:cargo/hostile#"
-  let hostile_component: model.Component = model.Component(purl: "pkg:cargo/hostile", ecosystem: "cargo", name:, display_name: name)
+  let hostile_component: model.Component = model.Component(
+    purl: "pkg:cargo/hostile",
+    ecosystem: "cargo",
+    name:,
+    display_name: name,
+  )
   let item = model.instance(id, "pkg:cargo/hostile", hostile_component.purl, null, "registry")
-  let data: model.RepositoryData = model.RepositoryData(repository: "acme/hostile", tags: [], inputs: [], inputs_fingerprint: "fp", projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}], components: [hostile_component], instances: [item], edges: [edge(".:cargo", id, "direct", "runtime", false, "<script>", null)], issues: [], schema: 1)
+  let data: model.RepositoryData = model.RepositoryData(
+    repository: "acme/hostile",
+    tags: [],
+    inputs: [],
+    inputs_fingerprint: "fp",
+    projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}],
+    components: [hostile_component],
+    instances: [item],
+    edges: [edge(".:cargo", id, "direct", "runtime", false, "<script>", null)],
+    issues: [],
+    schema: 1,
+  )
   let inventory = load.Inventory(path: p".", repositories: {"acme/hostile": data}, entries: {})
   let text = atlas.build(graph.build_graph(inventory, {}, set.empty())?)?
   assert ! ("</script>" in text)
@@ -78,7 +153,18 @@ test hostile_strings_are_escaped [error] {
 
 test summary_counts_indexed_projects [error] {
   let project: model.Project = model.Project(id: ".:cargo", ecosystem: "cargo", directory: ".")
-  let data: model.RepositoryData = model.RepositoryData(repository: "acme/a", tags: [], inputs: [], inputs_fingerprint: "fp", projects: [project, project], components: [], instances: [], edges: [], issues: [], schema: 1)
+  let data: model.RepositoryData = model.RepositoryData(
+    repository: "acme/a",
+    tags: [],
+    inputs: [],
+    inputs_fingerprint: "fp",
+    projects: [project, project],
+    components: [],
+    instances: [],
+    edges: [],
+    issues: [],
+    schema: 1,
+  )
   let inventory = load.Inventory(path: p".", repositories: {"acme/a": data}, entries: {})
   let result = atlas.payload(graph.build_graph(inventory, {}, set.empty())?, set.empty())?
   assert result.get("summary")?.require(Object)?.get("projects")? == 1

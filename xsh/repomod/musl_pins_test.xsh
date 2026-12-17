@@ -32,8 +32,8 @@ const fake_server = r"""
   }
   """
 
-
 type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
+
 type Fixture = {source: Str, observed: musl_pins.Observed}
 
 proc fixture(ctx: Ctx) -> Result[Fixture] {
@@ -51,7 +51,19 @@ proc fixture(ctx: Ctx) -> Result[Fixture] {
   var arm_index = ""
   for pair in arm { arm_index = arm_index + f"P:{pair.key}\nV:{pair.value.require(Str)?}\nS:1\n\n" }
   let extra = "P:unrelated\nV:1-r0\nS:1\n\nP:unrelated\nV:2-r0\nS:1\n\n"
-  let observed = musl_pins.Observed(version: intent.field(upstream, "version").require()?, released: intent.field(upstream, "released").require()?, index: intent.field(stable, "index_digest").require()?, amd64: intent.field(manifests, "amd64").require()?, arm64: intent.field(manifests, "arm64").require()?, release: intent.field(stable, "release").require()?, branch_release: "3.24.3", x86_main: x86_index, x86_community: extra, arm_main: arm_index, arm_community: extra)
+  let observed = musl_pins.Observed(
+    version: intent.field(upstream, "version").require()?,
+    released: intent.field(upstream, "released").require()?,
+    index: intent.field(stable, "index_digest").require()?,
+    amd64: intent.field(manifests, "amd64").require()?,
+    arm64: intent.field(manifests, "arm64").require()?,
+    release: intent.field(stable, "release").require()?,
+    branch_release: "3.24.3",
+    x86_main: x86_index,
+    x86_community: extra,
+    arm_main: arm_index,
+    arm_community: extra,
+  )
   Ok({source, observed})
 }
 
@@ -95,12 +107,12 @@ test duplicate_packages_use_alpine_version_order [error] {
   assert index.get("foo")? == "10.0-r4"
 }
 
-
 proc await_port(file: Path) -> Result[Str] {
   for _ in range(500) {
     return Ok(file.read_text()?.trim()) when file.exists()
     time.sleep(20ms)
   }
+
   fail "fixture HTTP server did not start"
 }
 
@@ -116,15 +128,24 @@ test refresh_collects_fixture_http_and_docker [fs, net, process, env, time, erro
   let f = fixture(ctx)?
   let root = ctx.temp_root / "http"
   root.mkdir()
-  (root / "releases.html").write("<p><dt><a href=\"releases/musl-1.2.6.tar.gz\">musl-1.2.6.tar.gz</a>\n(<a href=\"releases/musl-1.2.6.tar.gz.asc\">sig</a>)\n- March 20, 2026</p>\n")
+  (root / "releases.html").write(
+    "<p><dt><a href=\"releases/musl-1.2.6.tar.gz\">musl-1.2.6.tar.gz</a>\n(<a href=\"releases/musl-1.2.6.tar.gz.asc\">sig</a>)\n- March 20, 2026</p>\n",
+  )
   for arch in ["x86_64", "aarch64"] {
     for component in ["main", "community"] {
       let dest = root / "v3.24" / component / arch
       dest.mkdir()
-      let content = if component == "community" { "P:other\nV:1-r0\n" } else if arch == "x86_64" { f.observed.x86_main } else { f.observed.arm_main }
+      let content = if component == "community" {
+        "P:other\nV:1-r0\n"
+      } else if arch == "x86_64" {
+        f.observed.x86_main
+      } else {
+        f.observed.arm_main
+      }
       archive_fixture(ctx.temp_root, dest / "APKINDEX.tar.gz", content)
     }
   }
+
   let script = ctx.temp_root / "server.xsh"
   script.write(fake_server)
   let port_file = ctx.temp_root / "port"
@@ -148,22 +169,46 @@ test refresh_collects_fixture_http_and_docker [fs, net, process, env, time, erro
   let mode = run.capture --text chmod +x $docker
   fail mode.stderr unless mode.status.ok
   let base = f"http://127.0.0.1:{port}"
-  let report = env ({PATH: f"{bin}", TMPDIR: f"{ctx.temp_root}"}) { musl_pins.refresh_from(f.source, f"{base}/releases.html", base)? }?
+  let report = env ({PATH: f"{bin}", TMPDIR: f"{ctx.temp_root}"}) {
+    musl_pins.refresh_from(f.source, f"{base}/releases.html", base)?
+  }?
   assert report.after == f.source
   assert report.observations == ["alpine:3.24 currently releases Alpine 3.24.3"]
   let broken = root / "v3.24" / "main" / "aarch64" / "APKINDEX.tar.gz"
   broken.write("not an archive")
-  let bad_index = env ({PATH: f"{bin}", TMPDIR: f"{ctx.temp_root}"}) { musl_pins.refresh_from(f.source, f"{base}/releases.html", base) }?
-  if let Err(problem) = bad_index { assert "cannot read APKINDEX" in problem.message } else { fail "accepted invalid archive" }
+  let bad_index = env ({PATH: f"{bin}", TMPDIR: f"{ctx.temp_root}"}) {
+    musl_pins.refresh_from(f.source, f"{base}/releases.html", base)
+  }?
+  if let Err(problem) = bad_index {
+    assert "cannot read APKINDEX" in problem.message
+  } else {
+    fail "accepted invalid archive"
+  }
+
   (root / "releases.html").write("no releases")
-  let bad_page = env ({PATH: f"{bin}", TMPDIR: f"{ctx.temp_root}"}) { musl_pins.refresh_from(f.source, f"{base}/releases.html", base) }?
-  if let Err(problem) = bad_page { assert "no parseable release" in problem.message } else { fail "accepted invalid release page" }
-  let offline = env ({PATH: f"{bin}", TMPDIR: f"{ctx.temp_root}"}) { musl_pins.refresh_from(f.source, f"{base}/missing", base) }?
+  let bad_page = env ({PATH: f"{bin}", TMPDIR: f"{ctx.temp_root}"}) {
+    musl_pins.refresh_from(f.source, f"{base}/releases.html", base)
+  }?
+  if let Err(problem) = bad_page {
+    assert "no parseable release" in problem.message
+  } else {
+    fail "accepted invalid release page"
+  }
+
+  let offline = env ({PATH: f"{bin}", TMPDIR: f"{ctx.temp_root}"}) {
+    musl_pins.refresh_from(f.source, f"{base}/missing", base)
+  }?
   if let Err(problem) = offline { assert "cannot fetch" in problem.message } else { fail "accepted missing source" }
   (root / "releases.html").write("<a href=\"releases/musl-1.2.6.tar.gz\">musl-1.2.6.tar.gz</a> - March 20, 2026")
   docker.write("#!/bin/sh\nprintf 'broken docker' >&2\nexit 1\n")
-  let bad_docker = env ({PATH: f"{bin}", TMPDIR: f"{ctx.temp_root}"}) { musl_pins.refresh_from(f.source, f"{base}/releases.html", base) }?
-  if let Err(problem) = bad_docker { assert "docker failed while refreshing" in problem.message } else { fail "accepted docker failure" }
+  let bad_docker = env ({PATH: f"{bin}", TMPDIR: f"{ctx.temp_root}"}) {
+    musl_pins.refresh_from(f.source, f"{base}/releases.html", base)
+  }?
+  if let Err(problem) = bad_docker {
+    assert "docker failed while refreshing" in problem.message
+  } else {
+    fail "accepted docker failure"
+  }
 }
 
 test canonical_renderer_preserves_unicode_and_normalizes_hashes [fs, error] { |ctx|
@@ -171,7 +216,10 @@ test canonical_renderer_preserves_unicode_and_normalizes_hashes [fs, error] { |c
   let source = f.source.replace("the toolchain stages bootstrap", with: "café stages bootstrap")
   let result = musl_pins.plan(source, f.observed)?
   assert result.after == source
-  let upper = source.replace("d585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a", with: "D585FD3B613C66151FC3249E8ED44F77020CB5E6C1E635A616D3F9F82460512A")
+  let upper = source.replace(
+    "d585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a",
+    with: "D585FD3B613C66151FC3249E8ED44F77020CB5E6C1E635A616D3F9F82460512A",
+  )
   let normalized = musl_pins.plan(upper, f.observed)?
   assert normalized.after == source
 }
@@ -194,5 +242,9 @@ test invalid_musl_checksum_fails_before_network [fs, net, process, env, error] {
   let f = fixture(ctx)?
   let invalid = f.source.replace("d585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a", with: "bad")
   let attempt = musl_pins.refresh_from(invalid, "http://127.0.0.1:1/unreachable", "http://127.0.0.1:1")
-  if let Err(problem) = attempt { assert "musl_sha256 must be a sha256" in problem.message } else { fail "accepted invalid checksum" }
+  if let Err(problem) = attempt {
+    assert "musl_sha256 must be a sha256" in problem.message
+  } else {
+    fail "accepted invalid checksum"
+  }
 }

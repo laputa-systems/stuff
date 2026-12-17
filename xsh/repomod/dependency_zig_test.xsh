@@ -6,6 +6,7 @@ test matching {
   assert zig.matches("build.zig.zon") and zig.matches("a/build.zig.zon")
   assert ! zig.matches("build.zig.zon.bak") and ! zig.matches("build.zig")
 }
+
 test url_hash_and_lazy {
   let source = r""".{
     .name = .app,
@@ -25,19 +26,26 @@ test url_hash_and_lazy {
   assert result.edges[1].resolution == "resolved" and ! result.edges[1].optional
   assert result.edges[2].resolution == "declared_only" and result.edges[2].constraint == "https://example.com/source.tar.gz"
 }
+
 test paths_vendored_and_duplicate_names {
   let source = r""".{ .dependencies = .{
     .inside = .{ .path = "./pkg/inside" },
     .outside = .{ .path = "../../outside" },
     .lazy_path = .{ .path = "./pkg/lazy", .lazy = true },
   } }"""
-  let result = zig.extract([model.input_content("sub/build.zig.zon", source), model.input_content("vendor/build.zig.zon", r""".{.dependencies=.{.inside=.{.path="./elsewhere"}}}""", vendored: true)])?
+  let result = zig.extract(
+    [
+      model.input_content("sub/build.zig.zon", source),
+      model.input_content("vendor/build.zig.zon", r""".{.dependencies=.{.inside=.{.path="./elsewhere"}}}""", vendored: true),
+    ],
+  )?
   assert result.issues.is_empty() and result.edges.len() == 4
   assert result.instances.len() == 3
   assert result.instances[0].first_party and ! result.instances[1].first_party
   assert result.edges[2].resolution == "conditional" and result.edges[2].optional
   assert result.edges[3].source_kind == "vendored" and result.edges[3].to_id == "pkg:local/inside#"
 }
+
 test comments_literals_and_quoted_identifiers {
   let source = r""".{
     .name = .ghostty,
@@ -54,9 +62,14 @@ test comments_literals_and_quoted_identifiers {
   assert result.edges[0].to_id == "pkg:local/translate-c#" and result.edges[0].evidence[0].locator == "L7"
   assert zig.extract([model.input_content("build.zig.zon", source)])? == result
 }
+
 test malformed_and_dynamic_values {
   let source = r""".{ .dependencies = .{ .bad = .{ .git = "https://example.com/thing" }, .simple = "literal" } }"""
-  let inputs = [model.input_content("bad/build.zig.zon", ".{ .dependencies = .{ .foo = "), model.input_content("dynamic/build.zig.zon", source), model.input_content("list/build.zig.zon", ".{ \"entry\" }")]
+  let inputs = [
+    model.input_content("bad/build.zig.zon", ".{ .dependencies = .{ .foo = "),
+    model.input_content("dynamic/build.zig.zon", source),
+    model.input_content("list/build.zig.zon", ".{ \"entry\" }"),
+  ]
   let result = zig.extract(inputs)?
   assert [issue.kind for issue in result.issues] == ["parse_error", "dynamic_value", "dynamic_value", "parse_error"]
   assert result.issues[0].message == "invalid ZON: unexpected end of input at line 1"
@@ -65,11 +78,18 @@ test malformed_and_dynamic_values {
   assert result.issues[3].message == "ZON root is not a struct"
   assert result.edges.is_empty()
 }
+
 test missing_and_nonstruct_dependencies {
-  let result = zig.extract([model.input_content("a/build.zig.zon", ".{.name=.app}"), model.input_content("b/build.zig.zon", ".{.dependencies=.{\"item\"}}")])?
+  let result = zig.extract(
+    [
+      model.input_content("a/build.zig.zon", ".{.name=.app}"),
+      model.input_content("b/build.zig.zon", ".{.dependencies=.{\"item\"}}"),
+    ],
+  )?
   assert result.projects.len() == 2 and result.edges.is_empty()
   assert result.issues.len() == 1 and result.issues[0].message == "dependencies is not a struct"
 }
+
 test escapes_duplicate_fields_and_unicode_names {
   let source = r""".{ .dependencies = .{
     .@"café" = .{ .path = "\x7a\u{3b1}" },
@@ -82,16 +102,19 @@ test escapes_duplicate_fields_and_unicode_names {
   assert result.edges[0].constraint == "zα"
   assert result.edges[1].constraint == "new"
 }
+
 test unterminated_comment_reports_start_line {
   let result = zig.extract([model.input_content("build.zig.zon", ".{\n/* unfinished\nmore")])?
   assert result.issues.len() == 1 and result.issues[0].message == "invalid ZON: unterminated block comment at line 2"
 }
+
 test url_credentials_are_redacted_in_fields {
   let source = r""".{.dependencies=.{ .@"https://user:fixture-secret@example.org/name?token=fixture-secret"=.{.url="https://user:fixture-secret@example.org/a?token=fixture-secret", .hash="https://user:fixture-secret@example.org/hash?token=fixture-secret"} }}"""
   let result = zig.extract([model.input_content("build.zig.zon", source)])?
   assert result.edges.len() == 1 and result.issues.is_empty()
   assert "fixture-secret" not in json.encode(result)?
 }
+
 test unicode_digit_expression_matches_oracle {
   let result = zig.extract([model.input_content("build.zig.zon", ".{.dependencies=.{.foo=.{.path=²}}}")])?
   assert result.issues.is_empty() and result.edges.len() == 1

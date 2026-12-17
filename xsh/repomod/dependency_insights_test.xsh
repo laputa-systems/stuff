@@ -10,13 +10,48 @@ pure instance(ecosystem: Str, name: Str, version: Str, source = "registry") -> m
   let purl = f"pkg:{ecosystem}/{name}"
   model.instance(purl + "@" + version + "#", purl + "@" + version, purl, version, source)
 }
-pure component(item: model.Instance, ecosystem: Str, name: Str) -> model.Component { {purl: item.component, ecosystem, name, display_name: name} }
+
+pure component(item: model.Instance, ecosystem: Str, name: Str) -> model.Component {
+  {purl: item.component, ecosystem, name, display_name: name}
+}
+
 pure edge(from_id: Str, item: model.Instance, relation = "direct", scope = "runtime") -> model.Edge {
-  {from_id, to_id: item.id, relation, scope, optional: false, constraint: null, resolved_version: item.version, condition: null, source_kind: item.source_kind, resolution: "resolved", evidence: []}
+  {
+    from_id,
+    to_id: item.id,
+    relation,
+    scope,
+    optional: false,
+    constraint: null,
+    resolved_version: item.version,
+    condition: null,
+    source_kind: item.source_kind,
+    resolution: "resolved",
+    evidence: [],
+  }
 }
-pure repo(name: Str, instances: List[model.Instance], components: List[model.Component], edges: List[model.Edge], tags: List[Str] = []) -> model.RepositoryData {
-  {repository: name, tags, inputs: [], inputs_fingerprint: "fp", projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}], components, instances, edges, issues: [], schema: 1}
+
+pure repo(
+  name: Str,
+  instances: List[model.Instance],
+  components: List[model.Component],
+  edges: List[model.Edge],
+  tags: List[Str] = [],
+) -> model.RepositoryData {
+  {
+    repository: name,
+    tags,
+    inputs: [],
+    inputs_fingerprint: "fp",
+    projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}],
+    components,
+    instances,
+    edges,
+    issues: [],
+    schema: 1,
+  }
 }
+
 pure build(repositories: Map[Str, model.RepositoryData]) -> Result[graph.Graph, Error] {
   let inventory = load.Inventory(path: p".", repositories:, entries: {})
   graph.build_graph(inventory, {}, set.empty())
@@ -30,8 +65,18 @@ test version_order {
     assert insights.is_behind("cargo", pair[0], pair[1])
     assert ! insights.is_behind("cargo", pair[1], pair[0])
   }
+
   assert ! insights.is_behind("cargo", "git-main", "1.0.0")
-  for pair in [["1.0.dev1", "1.0a1.dev1"], ["1.0a1.dev1", "1.0a1"], ["1.0rc2", "1.0rc10"], ["1.0rc10", "1.0"], ["1.0", "1.0.post1.dev1"], ["1.0.post1.dev1", "1.0.post1"], ["1.0+2", "1.0+10"], ["2.0", "1!1.0"]] {
+  for pair in [
+    ["1.0.dev1", "1.0a1.dev1"],
+    ["1.0a1.dev1", "1.0a1"],
+    ["1.0rc2", "1.0rc10"],
+    ["1.0rc10", "1.0"],
+    ["1.0", "1.0.post1.dev1"],
+    ["1.0.post1.dev1", "1.0.post1"],
+    ["1.0+2", "1.0+10"],
+    ["2.0", "1!1.0"],
+  ] {
     assert insights.is_behind("pypi", pair[0], pair[1])
     assert ! insights.is_behind("pypi", pair[1], pair[0])
   }
@@ -41,7 +86,12 @@ test declarations_outdated_and_splits [error] {
   let a = instance("cargo", "log", "0.3.0")
   let b = instance("cargo", "log", "0.4.0")
   let local = instance("cargo", "local", "1", "path")
-  let r1 = repo("acme/one", [a, local], [component(a, "cargo", "log"), component(local, "cargo", "local")], [edge(".:cargo", a), edge(".:cargo", a, scope: "dev"), edge(".:cargo", local)])
+  let r1 = repo(
+    "acme/one",
+    [a, local],
+    [component(a, "cargo", "log"), component(local, "cargo", "local")],
+    [edge(".:cargo", a), edge(".:cargo", a, scope: "dev"), edge(".:cargo", local)],
+  )
   let r2 = repo("acme/two", [b], [component(b, "cargo", "log")], [edge(".:cargo", b)], tags: ["fork"])
   let data = build({"acme/one": r1, "acme/two": r2})?
   let found = insights.declarations(data)
@@ -61,8 +111,18 @@ test roles_vulnerabilities_and_scorecards [error] {
   let lexopt = instance("cargo", "lexopt", "1")
   let clap = instance("cargo", "clap", "1")
   let tokio = instance("cargo", "tokio", "1")
-  let a = repo("acme/mixed", [lexopt, clap, tokio], [component(lexopt, "cargo", "lexopt"), component(clap, "cargo", "clap"), component(tokio, "cargo", "tokio")], [edge(".:cargo", lexopt), edge(".:cargo", clap), edge(".:cargo", tokio)])
-  let b = repo("acme/locked", [clap, tokio], [component(clap, "cargo", "clap"), component(tokio, "cargo", "tokio")], [edge(".:cargo", clap), edge(clap.id, tokio, relation: "transitive")])
+  let a = repo(
+    "acme/mixed",
+    [lexopt, clap, tokio],
+    [component(lexopt, "cargo", "lexopt"), component(clap, "cargo", "clap"), component(tokio, "cargo", "tokio")],
+    [edge(".:cargo", lexopt), edge(".:cargo", clap), edge(".:cargo", tokio)],
+  )
+  let b = repo(
+    "acme/locked",
+    [clap, tokio],
+    [component(clap, "cargo", "clap"), component(tokio, "cargo", "tokio")],
+    [edge(".:cargo", clap), edge(clap.id, tokio, relation: "transitive")],
+  )
   let data = build({"acme/mixed": a, "acme/locked": b})?
   let text = "[cli]\necosystem='cargo'\npreferred='lexopt'\n[cli.options]\nlexopt=['lexopt']\nclap=['clap']\n[cli.exceptions]\n'acme/locked'='exception'\n"
   let raw = codec.decode("toml", text)?
@@ -78,7 +138,13 @@ test roles_vulnerabilities_and_scorecards [error] {
   let affected = insights.vulnerable(data, found, enrichment)
   assert affected.len() == 1 and affected[0].advisories == ["RUSTSEC-1"]
   assert affected[0].direct_in == ["acme/mixed"] and affected[0].transitive_in == ["acme/locked"]
-  let cards = insights.scorecards(["acme/locked", "acme/mixed"], insights.outdated(found, enrichment), affected, [], [role])
+  let cards = insights.scorecards(
+    ["acme/locked", "acme/mixed"],
+    insights.outdated(found, enrichment),
+    affected,
+    [],
+    [role],
+  )
   assert cards[0].repository == "acme/mixed" and cards[0].vulnerable == 1 and cards[0].behind == 1
   assert cards[0].mixed_roles == ["cli"] and cards[1].vulnerable == 1
 }
@@ -89,7 +155,13 @@ pure declaration(repository: Str, ecosystem: Str, name: Str, version: Str) -> in
 }
 
 test alignment_fallback_pins_and_stale_cache {
-  let found = [declaration("one", "github", "actions/checkout", "v4"), declaration("two", "github", "actions/checkout", "v5"), declaration("one", "github", "toolchain", "master"), declaration("two", "github", "toolchain", "master"), declaration("three", "github", "toolchain", "commit")]
+  let found = [
+    declaration("one", "github", "actions/checkout", "v4"),
+    declaration("two", "github", "actions/checkout", "v5"),
+    declaration("one", "github", "toolchain", "master"),
+    declaration("two", "github", "toolchain", "master"),
+    declaration("three", "github", "toolchain", "commit"),
+  ]
   let rows = insights.splits(found, {}, {"actions/checkout": "v4"})
   assert rows.len() == 2
   let action = [row for row in rows if row.component.name == "actions/checkout"][0]
@@ -104,12 +176,34 @@ test alignment_fallback_pins_and_stale_cache {
 }
 
 test docker_digests_and_alpine [error] {
-  let image1 = model.instance("docker1", "pkg:docker/alpine@3.19?digest=sha256%3Aaaa", "pkg:docker/alpine?digest=sha256%3Aaaa", "3.19", "registry")
-  let image2 = model.instance("docker2", "pkg:docker/alpine@3.20?digest=sha256%3Abbb", "pkg:docker/alpine?digest=sha256%3Abbb", "3.20", "registry")
+  let image1 = model.instance(
+    "docker1",
+    "pkg:docker/alpine@3.19?digest=sha256%3Aaaa",
+    "pkg:docker/alpine?digest=sha256%3Aaaa",
+    "3.19",
+    "registry",
+  )
+  let image2 = model.instance(
+    "docker2",
+    "pkg:docker/alpine@3.20?digest=sha256%3Abbb",
+    "pkg:docker/alpine?digest=sha256%3Abbb",
+    "3.20",
+    "registry",
+  )
   let alpine1 = instance("apk", "git", "1")
   let alpine2 = instance("apk", "git", "2")
-  let r1 = repo("one", [image1, alpine1], [component(image1, "docker", "alpine?digest=sha256:aaa"), component(alpine1, "apk", "git")], [edge(".:cargo", image1), edge(".:cargo", alpine1)])
-  let r2 = repo("two", [image2, alpine2], [component(image2, "docker", "alpine?digest=sha256:bbb"), component(alpine2, "apk", "git")], [edge(".:cargo", image2), edge(".:cargo", alpine2)])
+  let r1 = repo(
+    "one",
+    [image1, alpine1],
+    [component(image1, "docker", "alpine?digest=sha256:aaa"), component(alpine1, "apk", "git")],
+    [edge(".:cargo", image1), edge(".:cargo", alpine1)],
+  )
+  let r2 = repo(
+    "two",
+    [image2, alpine2],
+    [component(image2, "docker", "alpine?digest=sha256:bbb"), component(alpine2, "apk", "git")],
+    [edge(".:cargo", image2), edge(".:cargo", alpine2)],
+  )
   let data = build({one: r1, two: r2})?
   let found = insights.declarations(data)
   let rows = insights.splits(found, {}, {})
@@ -122,7 +216,14 @@ test role_complements_and_standard_library [error] {
   let decoded = codec.decode("toml", policy_text)?
   let document: intent.Object = decoded.require()?
   let policy = roles.parse_roles_ordered(document, "fixture", policy_text)?
-  let found = [declaration("both", "cargo", "rustix", "1"), declaration("both", "cargo", "libc", "1"), declaration("bare", "cargo", "libc", "1"), declaration("mixed", "cargo", "rustix", "1"), declaration("mixed", "cargo", "nix", "1"), declaration("web", "pypi", "requests", "1")]
+  let found = [
+    declaration("both", "cargo", "rustix", "1"),
+    declaration("both", "cargo", "libc", "1"),
+    declaration("bare", "cargo", "libc", "1"),
+    declaration("mixed", "cargo", "rustix", "1"),
+    declaration("mixed", "cargo", "nix", "1"),
+    declaration("web", "pypi", "requests", "1"),
+  ]
   let rows = insights.role_uses(policy, found)
   let systems = [row for row in rows if row.role.name == "system"][0]
   let http = [row for row in rows if row.role.name == "http"][0]
@@ -147,7 +248,10 @@ test latest_shared_across_partial_cache {
   let two = declaration("two", "cargo", "cc", "1.10.0")
   let three = declaration("three", "cargo", "cc", "1.8.0")
   let found = [one, two, three]
-  let enrichment: Map[Str, intent.Object] = {"pkg:cargo/cc@1.9.0": {latest: "1.11.1"}, "pkg:cargo/cc@1.10.0": {latest: "1.10.0"}}
+  let enrichment: Map[Str, intent.Object] = {
+    "pkg:cargo/cc@1.9.0": {latest: "1.11.1"},
+    "pkg:cargo/cc@1.10.0": {latest: "1.10.0"},
+  }
   let rows = insights.outdated(found, enrichment)
   assert rows.len() == 1 and rows[0].latest == "1.11.1" and insights.outdated_repositories(rows[0]) == 3
   let split = insights.splits(found, enrichment, {})
@@ -158,11 +262,20 @@ test latest_shared_across_partial_cache {
 
 test vulnerable_merges_registries [error] {
   let original = instance("cargo", "rustls", "0.23.45")
-  let mirrored = model.instance("mirror", "pkg:cargo/rustls@0.23.45?repository_url=mirror", "pkg:cargo/rustls?repository_url=mirror", "0.23.45", "registry")
+  let mirrored = model.instance(
+    "mirror",
+    "pkg:cargo/rustls@0.23.45?repository_url=mirror",
+    "pkg:cargo/rustls?repository_url=mirror",
+    "0.23.45",
+    "registry",
+  )
   let r1 = repo("one", [original], [component(original, "cargo", "rustls")], [edge(".:cargo", original)])
   let r2 = repo("two", [mirrored], [component(mirrored, "cargo", "rustls")], [edge(".:cargo", mirrored)])
   let data = build({one: r1, two: r2})?
-  let enrichment: Map[Str, intent.Object] = {"pkg:cargo/rustls@0.23.45": {latest: "0.23.46", vulns: [{id: "RUSTSEC-1"}]}, "pkg:cargo/rustls@0.23.45?repository_url=mirror": {latest: "0.23.46", vulns: [{id: "RUSTSEC-1"}]}}
+  let enrichment: Map[Str, intent.Object] = {
+    "pkg:cargo/rustls@0.23.45": {latest: "0.23.46", vulns: [{id: "RUSTSEC-1"}]},
+    "pkg:cargo/rustls@0.23.45?repository_url=mirror": {latest: "0.23.46", vulns: [{id: "RUSTSEC-1"}]},
+  }
   let found = insights.declarations(data)
   let affected = insights.vulnerable(data, found, enrichment)
   assert affected.len() == 1 and affected[0].direct_in == ["one", "two"] and affected[0].advisories == ["RUSTSEC-1"]

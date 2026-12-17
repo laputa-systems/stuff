@@ -39,7 +39,11 @@ export pure matching(path: Str) -> List[Str] {
   names
 }
 
-pure parse(name: Str, items: List[model.InputContent], policy: registry_report.Policy) -> Result[model.AdapterResult, Error] {
+pure parse(
+  name: Str,
+  items: List[model.InputContent],
+  policy: registry_report.Policy,
+) -> Result[model.AdapterResult, Error] {
   return cargo.extract(items, policy.cargo_source, policy.cargo_native) when name == "cargo"
   return python.extract(items, policy.python_index) when name == "python"
   return javascript.extract(items, policy.npm_registry) when name == "javascript"
@@ -59,7 +63,11 @@ pure parse(name: Str, items: List[model.InputContent], policy: registry_report.P
 }
 
 ## Preserve the first encounter order of parsers and report failures as coverage issues.
-export pure extract(inputs: List[model.InputContent], labels: Map[Str, Str], policy: registry_report.Policy) -> model.AdapterResult {
+export pure extract(
+  inputs: List[model.InputContent],
+  labels: Map[Str, Str],
+  policy: registry_report.Policy,
+) -> model.AdapterResult {
   var groups: Map[Str, List[model.InputContent]] = {}
   var order = []
   var issues: List[model.Issue] = []
@@ -69,6 +77,7 @@ export pure extract(inputs: List[model.InputContent], labels: Map[Str, Str], pol
       let label = labels.get(item.path) ?? item.path
       issues += [model.issue("unsupported_format", f"no parser for {label}", path: item.path)]
     }
+
     for name in names {
       order += [name] unless name in groups
       groups = groups.set(name, (groups.get(name) ?? []) + [item])
@@ -85,6 +94,7 @@ export pure extract(inputs: List[model.InputContent], labels: Map[Str, Str], pol
       issues += [model.issue("parse_error", model.redact_urls(f"{name}: {problem.message}"))]
       continue
     }
+
     if let Ok(data) = result {
       projects += data.projects
       components += data.components
@@ -93,5 +103,6 @@ export pure extract(inputs: List[model.InputContent], labels: Map[Str, Str], pol
       issues += data.issues
     }
   }
+
   model.adapter_result(projects, components, instances, edges, issues)
 }

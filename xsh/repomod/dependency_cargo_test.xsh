@@ -17,7 +17,9 @@ test unlocked_registry_declarations [error] {
   assert found.edges.len() == 1
   assert found.edges[0].from_id == ".:cargo" and found.edges[0].to_id == "pkg:cargo/serde#"
   assert found.edges[0].scope == "runtime" and found.edges[0].resolution == "declared_only"
-  assert found.edges[0].constraint == "1" and found.edges[0].evidence == [{path: "Cargo.toml", locator: "dependencies.serde"}]
+  assert found.edges[0].constraint == "1" and found.edges[0].evidence == [
+    {path: "Cargo.toml", locator: "dependencies.serde"},
+  ]
   assert [item.kind for item in found.issues] == ["missing_lock"]
   assert found.issues[0].path == "Cargo.lock"
 }
@@ -45,10 +47,15 @@ test optional_feature_condition [error] {
   assert found.edges[0].resolution == "declared_only"
 }
 
-
 test workspace_inheritance_targets_and_paths [error] {
-  let root = model.input_content("Cargo.toml", "[workspace]\nmembers = [\"app\", \"lib\"]\n[workspace.dependencies]\nserde = \"1\"\n")
-  let app = model.input_content("app/Cargo.toml", "[package]\nname = \"app\"\n[dependencies]\nserde = { workspace = true }\nlocal = { package = \"lib\", path = \"../lib\" }\n[target.'cfg(unix)'.dev-dependencies]\nserde = \"1\"\n")
+  let root = model.input_content(
+    "Cargo.toml",
+    "[workspace]\nmembers = [\"app\", \"lib\"]\n[workspace.dependencies]\nserde = \"1\"\n",
+  )
+  let app = model.input_content(
+    "app/Cargo.toml",
+    "[package]\nname = \"app\"\n[dependencies]\nserde = { workspace = true }\nlocal = { package = \"lib\", path = \"../lib\" }\n[target.'cfg(unix)'.dev-dependencies]\nserde = \"1\"\n",
+  )
   let library = model.input_content("lib/Cargo.toml", "[package]\nname = \"lib\"\nversion = \"1.0\"\n")
   let result = cargo.extract([root, app, library], null, null)?
   assert [item.id for item in result.projects] == ["app:cargo", "lib:cargo"]
@@ -61,21 +68,35 @@ test workspace_inheritance_targets_and_paths [error] {
   assert target_edges[0].evidence[0].locator == "target.'cfg(unix)'.dev-dependencies.serde"
 }
 
-
 test lock_resolution_and_transitive_edges [error] {
-  let manifest = model.input_content("Cargo.toml", "[package]\nname = \"app\"\nversion = \"0.1.0\"\n[dependencies]\nfoo = \"1\"\nsyn = \"2\"\n")
-  let lock = model.input_content("Cargo.lock", "version = 4\n[[package]]\nname = \"app\"\nversion = \"0.1.0\"\ndependencies = [\"foo\", \"syn 2.0.0\"]\n[[package]]\nname = \"foo\"\nversion = \"1.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\ndependencies = [\"syn 1.0.0\"]\n[[package]]\nname = \"syn\"\nversion = \"1.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n[[package]]\nname = \"syn\"\nversion = \"2.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n")
+  let manifest = model.input_content(
+    "Cargo.toml",
+    "[package]\nname = \"app\"\nversion = \"0.1.0\"\n[dependencies]\nfoo = \"1\"\nsyn = \"2\"\n",
+  )
+  let lock = model.input_content(
+    "Cargo.lock",
+    "version = 4\n[[package]]\nname = \"app\"\nversion = \"0.1.0\"\ndependencies = [\"foo\", \"syn 2.0.0\"]\n[[package]]\nname = \"foo\"\nversion = \"1.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\ndependencies = [\"syn 1.0.0\"]\n[[package]]\nname = \"syn\"\nversion = \"1.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n[[package]]\nname = \"syn\"\nversion = \"2.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n",
+  )
   let found = cargo.extract([manifest, lock], null, null)?
   assert found.issues.is_empty()
-  assert [edge.to_id for edge in found.edges if edge.relation == "direct"] == ["pkg:cargo/foo@1.0.0#", "pkg:cargo/syn@2.0.0#"]
+  assert [edge.to_id for edge in found.edges if edge.relation == "direct"] == [
+    "pkg:cargo/foo@1.0.0#",
+    "pkg:cargo/syn@2.0.0#",
+  ]
   let transitive = [edge for edge in found.edges if edge.relation == "transitive"]
   assert transitive.len() == 1 and transitive[0].from_id == "pkg:cargo/foo@1.0.0#" and transitive[0].to_id == "pkg:cargo/syn@1.0.0#"
   assert transitive[0].evidence[0].locator == "package[name=foo,version=1.0.0].dependencies[0]"
 }
 
 test lock_mismatch_and_registry_qualifiers [error] {
-  let manifest = model.input_content("Cargo.toml", "[package]\nname = \"app\"\nversion = \"1\"\n[dependencies]\nmissing = \"1\"\nprivate = { version = \"1\", registry = \"other\" }\n")
-  let lock = model.input_content("Cargo.lock", "[[package]]\nname = \"app\"\nversion = \"1\"\ndependencies = [\"private\"]\n[[package]]\nname = \"private\"\nversion = \"1.2\"\nsource = \"registry+https://u:p@example.org/index?secret=hidden\"\n")
+  let manifest = model.input_content(
+    "Cargo.toml",
+    "[package]\nname = \"app\"\nversion = \"1\"\n[dependencies]\nmissing = \"1\"\nprivate = { version = \"1\", registry = \"other\" }\n",
+  )
+  let lock = model.input_content(
+    "Cargo.lock",
+    "[[package]]\nname = \"app\"\nversion = \"1\"\ndependencies = [\"private\"]\n[[package]]\nname = \"private\"\nversion = \"1.2\"\nsource = \"registry+https://u:p@example.org/index?secret=hidden\"\n",
+  )
   let found = cargo.extract([manifest, lock], null, null)?
   assert [item.kind for item in found.issues] == ["dynamic_value", "lock_mismatch"]
   let missing = [edge for edge in found.edges if edge.to_id == "pkg:cargo/missing#"]
@@ -87,9 +108,18 @@ test lock_mismatch_and_registry_qualifiers [error] {
 }
 
 test workspace_lock_resolution [error] {
-  let root = model.input_content("Cargo.toml", "[workspace]\n[workspace.package]\nversion = \"1.0\"\n[workspace.dependencies]\nserde = \"1\"\n")
-  let app = model.input_content("app/Cargo.toml", "[package]\nname = \"app\"\nversion.workspace = true\n[dependencies]\nserde.workspace = true\n")
-  let lock = model.input_content("Cargo.lock", "[[package]]\nname = \"app\"\nversion = \"1.0\"\ndependencies = [\"serde\"]\n[[package]]\nname = \"serde\"\nversion = \"1.2\"\nsource = \"sparse+https://index.crates.io/\"\n")
+  let root = model.input_content(
+    "Cargo.toml",
+    "[workspace]\n[workspace.package]\nversion = \"1.0\"\n[workspace.dependencies]\nserde = \"1\"\n",
+  )
+  let app = model.input_content(
+    "app/Cargo.toml",
+    "[package]\nname = \"app\"\nversion.workspace = true\n[dependencies]\nserde.workspace = true\n",
+  )
+  let lock = model.input_content(
+    "Cargo.lock",
+    "[[package]]\nname = \"app\"\nversion = \"1.0\"\ndependencies = [\"serde\"]\n[[package]]\nname = \"serde\"\nversion = \"1.2\"\nsource = \"sparse+https://index.crates.io/\"\n",
+  )
   let found = cargo.extract([root, app, lock], null, null)?
   assert found.issues.is_empty()
   assert found.edges.len() == 1 and found.edges[0].resolution == "resolved" and found.edges[0].resolved_version == "1.2"
@@ -98,8 +128,14 @@ test workspace_lock_resolution [error] {
 }
 
 test multiple_source_contexts [error] {
-  let manifest = model.input_content("Cargo.toml", "[package]\nname = \"app\"\nversion = \"1\"\n[dependencies]\nfoo = \"1\"\n")
-  let lock = model.input_content("Cargo.lock", "[[package]]\nname = \"app\"\nversion = \"1\"\ndependencies = [\"foo\"]\n[[package]]\nname = \"foo\"\nversion = \"1\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n[[package]]\nname = \"foo\"\nversion = \"1\"\nsource = \"sparse+https://index.crates.io/\"\n")
+  let manifest = model.input_content(
+    "Cargo.toml",
+    "[package]\nname = \"app\"\nversion = \"1\"\n[dependencies]\nfoo = \"1\"\n",
+  )
+  let lock = model.input_content(
+    "Cargo.lock",
+    "[[package]]\nname = \"app\"\nversion = \"1\"\ndependencies = [\"foo\"]\n[[package]]\nname = \"foo\"\nversion = \"1\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n[[package]]\nname = \"foo\"\nversion = \"1\"\nsource = \"sparse+https://index.crates.io/\"\n",
+  )
   let found = cargo.extract([manifest, lock], null, null)?
   let foos = [item for item in found.instances if item.component == "pkg:cargo/foo"]
   assert foos.len() == 2 and foos[0].id != foos[1].id
@@ -108,7 +144,10 @@ test multiple_source_contexts [error] {
 }
 
 test preserves_declaration_order [error] {
-  let input = model.input_content("Cargo.toml", "[package]\nname = \"app\"\n[dependencies]\nzeta = \"1\"\nalpha = \"2\"\nmid = \"3\"\n")
+  let input = model.input_content(
+    "Cargo.toml",
+    "[package]\nname = \"app\"\n[dependencies]\nzeta = \"1\"\nalpha = \"2\"\nmid = \"3\"\n",
+  )
   let found = cargo.extract([input], null, null)?
   assert [item.name for item in found.components] == ["zeta", "alpha", "mid"]
   assert [edge.to_id for edge in found.edges] == ["pkg:cargo/zeta#", "pkg:cargo/alpha#", "pkg:cargo/mid#"]
@@ -123,15 +162,24 @@ test workspace_inherited_path_context [error] {
   assert found.edges[0].source_kind == "workspace"
 }
 
-
 test diagnostic_phase_order [error] {
   let b = model.input_content("b/Cargo.toml", "[package]\nname = \"b\"\n[dependencies]\nx = {}\n")
   let a = model.input_content("a/Cargo.toml", "[package]\nname = \"a\"\n[dependencies]\ny = {}\n")
   let found = cargo.extract([b, a], null, null)?
   assert [item.message for item in found.issues] == [
-    "dependency has no version, path, or Git source", "dependency has no version, path, or Git source",
-    "no lockfile at a/Cargo.lock", "cannot establish a version for y",
-    "no lockfile at b/Cargo.lock", "cannot establish a version for x",
+    "dependency has no version, path, or Git source",
+    "dependency has no version, path, or Git source",
+    "no lockfile at a/Cargo.lock",
+    "cannot establish a version for y",
+    "no lockfile at b/Cargo.lock",
+    "cannot establish a version for x",
   ]
-  assert [item.path ?? "" for item in found.issues] == ["b/Cargo.toml", "a/Cargo.toml", "a/Cargo.lock", "a/Cargo.toml", "b/Cargo.lock", "b/Cargo.toml"]
+  assert [item.path ?? "" for item in found.issues] == [
+    "b/Cargo.toml",
+    "a/Cargo.toml",
+    "a/Cargo.lock",
+    "a/Cargo.toml",
+    "b/Cargo.lock",
+    "b/Cargo.toml",
+  ]
 }

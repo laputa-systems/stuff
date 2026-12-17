@@ -3,10 +3,28 @@ use fleet.intent
 use workflows
 
 type Object = Map[Str, Any]
+
 type Entry = {key: Int, value: Int}
-type Node = {column: Int, end_column: Int, end_line: Int, entries: List[Entry], items: List[Int], kind: Str, line: Int, style: Str, text: Str, anchor: Str?, tag: Str?, target: Int?}
+
+type Node = {
+  column: Int,
+  end_column: Int,
+  end_line: Int,
+  entries: List[Entry],
+  items: List[Int],
+  kind: Str,
+  line: Int,
+  style: Str,
+  text: Str,
+  anchor: Str?,
+  tag: Str?,
+  target: Int?,
+}
+
 type Cell = {value: Any, date: Bool, special: Str?}
+
 type Combination = {values: Map[Cell], order: List[Str]}
+
 const reference = rx"(?u)\$\{\{\s*matrix\.([A-Za-z0-9_-]+)\s*\}\}"
 const radix_integer = rx"^[+-]?0[xob][0-9a-fA-F_]+$"
 const decimal_integer = rx"^[+-]?[0-9][0-9_]*$"
@@ -14,20 +32,31 @@ const nonfinite = rx"(?i)^[+-]?\.(?:inf|nan)$"
 const date = rx"^[0-9]{4}-[0-9]{2}-[0-9]{2}(?:$|[Tt \t])"
 
 pure obj(raw: Any) -> Object? { if let Ok(value) = raw.require(Object) { value } else { null } }
+
 pure field(row: Object, key: Str) -> Any { intent.field(row, key) }
+
 pure resolved(nodes: List[Node], index: Int) -> Int { nodes[index].target ?? index }
+
 pure entry_name(nodes: List[Node], entry: Entry) -> Str { nodes[resolved(nodes, entry.key)].text }
+
 pure put(nodes: List[Node], items: List[Entry], entry: Entry) -> List[Entry] {
   let name = entry_name(nodes, entry)
   var found = false
   let result: List[Entry] = collect {
     for item in items {
-      if entry_name(nodes, item) == name { yield entry; found = true } else { yield item }
+      if entry_name(nodes, item) == name {
+        yield entry
+        found = true
+      } else {
+        yield item
+      }
     }
+
     yield entry unless found
   }
   result
 }
+
 pure flattened(nodes: List[Node], index: Int, depth: Int) -> List[Entry] {
   return [] when depth > 100
   let node = nodes[resolved(nodes, index)]
@@ -44,19 +73,24 @@ pure flattened(nodes: List[Node], index: Int, depth: Int) -> List[Entry] {
       for inner in flattened(nodes, merged[position], depth + 1) { result = put(nodes, result, inner) }
     }
   }
+
   for entry in node.entries {
     let key = nodes[resolved(nodes, entry.key)]
     if key.text != "<<" or key.style != "plain" { result = put(nodes, result, entry) }
   }
+
   result
 }
+
 pure child(nodes: List[Node], index: Int, key: Str) -> Int? {
   for entry in flattened(nodes, index, 0) {
     let k = nodes[resolved(nodes, entry.key)]
     return entry.value when k.kind == "scalar" and k.text == key
   }
+
   null
 }
+
 pure keys(nodes: List[Node], index: Int) -> Result[List[Str], Error] {
   let node = nodes[resolved(nodes, index)]
   fail "not a mapping" unless node.kind == "mapping"
@@ -71,6 +105,7 @@ pure keys(nodes: List[Node], index: Int) -> Result[List[Str], Error] {
   }
   Ok(result)
 }
+
 pure convert_radix(digits: Str, base: Int) -> Str? {
   let alphabet = "0123456789abcdef"
   var output = "0"
@@ -88,12 +123,19 @@ pure convert_radix(digits: Str, base: Int) -> Str? {
       next = f"{sum % 10}" + next
       carry = sum / 10
     }
-    while carry > 0 { next = f"{carry % 10}" + next; carry = carry / 10 }
+
+    while carry > 0 {
+      next = f"{carry % 10}" + next
+      carry = carry / 10
+    }
+
     output = next
   }
+
   while output.starts_with("0") and output.byte_len() > 1 { output = output[1..] }
   output
 }
+
 pure oversized(node: Node) -> Str? {
   return null unless node.kind == "scalar" and node.style == "plain" and (node.tag == null or node.tag == "tag:yaml.org,2002:int")
   var digits = node.text.replace("_", with: "")
@@ -107,23 +149,34 @@ pure oversized(node: Node) -> Str? {
   } else {
     return null unless decimal_integer.matches(node.text)
   }
+
   while digits.starts_with("0") and digits.byte_len() > 1 { digits = digits[1..] }
   let value = (if negative { "-" } else { "" }) + digits
   if value.parse_int() is Err(_) { value } else { null }
 }
+
 pure special_value(node: Node) -> Str? {
   if let number = oversized(node) { return "big:" + number }
-  if node.kind == "scalar" and node.style == "plain" and (node.tag == null or node.tag == "tag:yaml.org,2002:float") and nonfinite.matches(node.text) {
+  if node.kind == "scalar" and node.style == "plain" and (node.tag == null or node.tag == "tag:yaml.org,2002:float") and nonfinite.matches(
+    node.text,
+  ) {
     let lower = node.text.lower()
     return if "nan" in lower { "nan" } else if lower.starts_with("-") { "-inf" } else { "inf" }
   }
+
   null
 }
+
 pure cell(nodes: List[Node], index: Int, value: Any) -> Cell {
   let node = nodes[resolved(nodes, index)]
   let special = special_value(node)
-  {value, date: node.kind == "scalar" and node.style == "plain" and node.tag == null and date.matches(node.text), special}
+  {
+    value,
+    date: node.kind == "scalar" and node.style == "plain" and node.tag == null and date.matches(node.text),
+    special,
+  }
 }
+
 pure entries(nodes: List[Node], matrix: Object, matrix_node: Int, name: Str) -> Result[List[Combination], Error] {
   let raw = field(matrix, name)
   return Ok([]) when raw == null
@@ -142,32 +195,44 @@ pure entries(nodes: List[Node], matrix: Object, matrix_node: Int, name: Str) -> 
         guard let element = child(nodes, location, key) else { fail "matrix entry value missing" }
         cells = cells.set(key, cell(nodes, element, field(row, key)))
       }
+
       yield {values: cells, order}
     }
   }
   Ok(result)
 }
+
 pure numeric(value: Any) -> Float? {
   if let Ok(flag) = value.require(Bool) { return if flag { 1.0 } else { 0.0 } }
   if let Ok(number) = value.require(Int) { return number.float() }
   if let Ok(number) = value.require(Float) { return number }
   null
 }
+
 pure integer(value: Any) -> Int? {
   if let Ok(flag) = value.require(Bool) { return if flag { 1 } else { 0 } }
   if let Ok(number) = value.require(Int) { return number }
   null
 }
+
 pure equal(left: Any, right: Any) -> Bool {
   let left_int = integer(left)
   let right_int = integer(right)
   return left_int == right_int when left_int != null and right_int != null
   if left_int != null {
-    if let Ok(number) = right.require(Float) { guard let floor = number.floor() else { return false }; return floor == left_int and number == left_int.float() }
+    if let Ok(number) = right.require(Float) {
+      guard let floor = number.floor() else { return false }
+      return floor == left_int and number == left_int.float()
+    }
   }
+
   if right_int != null {
-    if let Ok(number) = left.require(Float) { guard let floor = number.floor() else { return false }; return floor == right_int and number == right_int.float() }
+    if let Ok(number) = left.require(Float) {
+      guard let floor = number.floor() else { return false }
+      return floor == right_int and number == right_int.float()
+    }
   }
+
   let a = numeric(left)
   let b = numeric(right)
   return a == b when a != null and b != null
@@ -177,28 +242,38 @@ pure equal(left: Any, right: Any) -> Bool {
     for index, item in items { guard equal(item, others[index]) else { return false } }
     return true
   }
+
   if let left_row = obj(left) {
     guard let right_row = obj(right) else { return false }
     return false unless left_row.len() == right_row.len()
     for {key, value} in left_row { return false when key not in right_row or ! equal(value, field(right_row, key)) }
     return true
   }
+
   left == right
 }
+
 pure cell_equal(left: Cell, right: Cell) -> Bool {
   if left.special != null or right.special != null {
     if let left_special = left.special {
       if left_special.starts_with("big:") {
         if let right_special = right.special { return left_special == right_special }
-        if let Ok(number) = right.value.require(Float) { return (number.format_number("f", precision: 0) ?? "") == left_special[4..] }
+        if let Ok(number) = right.value.require(Float) {
+          return (number.format_number("f", precision: 0) ?? "") == left_special[4..]
+        }
+
         return false
       }
+
       return left_special != "nan" and left_special == right.special
     }
+
     return cell_equal(right, left)
   }
+
   left.date == right.date and equal(left.value, right.value)
 }
+
 pure python_float(number: Float) -> Str {
   let original = f"{number}"
   return original.lower() when original in ["inf", "-inf", "NaN"]
@@ -215,9 +290,11 @@ pure python_float(number: Float) -> Str {
       guard character == "0" else { break }
       zeroes += 1
     }
+
     exponent = 0 - zeroes - 1
     digits = fraction[zeroes..]
   }
+
   if digits != "" and (exponent >= 16 or exponent < -4) {
     while digits.ends_with("0") and digits.byte_len() > 1 { digits = digits[0..digits.byte_len() - 1] }
     let mantissa = digits[0..1] + (if digits.byte_len() > 1 { "." + digits[1..] } else { "" })
@@ -226,8 +303,10 @@ pure python_float(number: Float) -> Str {
     let amount = if magnitude < 10 { f"0{magnitude}" } else { f"{magnitude}" }
     return (if negative { "-" } else { "" }) + mantissa + "e" + sign + amount
   }
+
   if "." not in original { original + ".0" } else { original }
 }
+
 pure combinations(nodes: List[Node], job: Object, job_node: Int) -> Result[List[Combination], Error] {
   let strategy = field(job, "strategy")
   return Ok([]) when strategy == null
@@ -240,7 +319,7 @@ pure combinations(nodes: List[Node], job: Object, job_node: Int) -> Result[List[
   let order = keys(nodes, matrix_node)?
   let axes = [key for key in order if key not in ["include", "exclude"]]
   var combos: List[Combination] = []
-  if !axes.is_empty() { combos = [{values: {}, order: []}] }
+  if ! axes.is_empty() { combos = [{values: {}, order: []}] }
   for axis in axes {
     guard axis in matrix else { fail "matrix axis key is not a string" }
     guard let values = field(matrix, axis).require(List[Any]) else { fail "matrix axis must be a sequence" }
@@ -256,27 +335,31 @@ pure combinations(nodes: List[Node], job: Object, job_node: Int) -> Result[List[
     }
     combos = next
   }
+
   for excluded in entries(nodes, matrix, matrix_node, "exclude")? {
     let keep: List[Combination] = collect {
       for combo in combos {
         var matches = true
         for key in excluded.order {
-          if key not in combo.values or !cell_equal(combo.values[key], excluded.values[key]) { matches = false }
+          if key not in combo.values or ! cell_equal(combo.values[key], excluded.values[key]) { matches = false }
         }
+
         yield combo unless matches
       }
     }
     combos = keep
   }
+
   var appended: List[Combination] = []
   for included in entries(nodes, matrix, matrix_node, "include")? {
     var matches = false
     var result: List[Combination] = []
     for combo in combos {
-      var agrees = !axes.is_empty()
+      var agrees = ! axes.is_empty()
       for key in included.order {
-        if key in axes and !cell_equal(combo.values[key], included.values[key]) { agrees = false }
+        if key in axes and ! cell_equal(combo.values[key], included.values[key]) { agrees = false }
       }
+
       if agrees {
         matches = true
         var values = combo.values
@@ -285,14 +368,20 @@ pure combinations(nodes: List[Node], job: Object, job_node: Int) -> Result[List[
           if key not in values { names += [key] }
           values = values.set(key, included.values[key])
         }
+
         result += [{values, order: names}]
-      } else { result += [combo] }
+      } else {
+        result += [combo]
+      }
     }
+
     combos = result
-    if !matches { appended += [included] }
+    if ! matches { appended += [included] }
   }
+
   Ok([@combos, @appended])
 }
+
 pure render(item: Cell) -> Result[Str, Error] {
   fail "date is not a scalar" when item.date
   if let special = item.special { return Ok(if special.starts_with("big:") { special[4..] } else { special }) }
@@ -305,6 +394,7 @@ pure render(item: Cell) -> Result[Str, Error] {
   fail "dynamic matrix value" when r"${{" in result
   Ok(result)
 }
+
 pure expand(template: Str, combo: Combination) -> Result[Str, Error] {
   var output = ""
   var previous = 0
@@ -315,11 +405,14 @@ pure expand(template: Str, combo: Combination) -> Result[Str, Error] {
     output += template.byte_slice(previous, length: hit.start - previous) + render(combo.values[key])?
     previous = hit.end
   }
+
   output += template.byte_slice(previous)
   fail "dynamic name" when r"${{" in output
   Ok(output)
 }
+
 type Edit = {start: Int, end: Int, replacement: Str}
+
 pure offset(source: Str, line: Int, column: Int) -> Int {
   var position = 0
   var current = 1
@@ -329,11 +422,16 @@ pure offset(source: Str, line: Int, column: Int) -> Int {
     if character == "\r" {
       if position < source.count_chars() and source[position..position + 1] == "\n" { position += 1 }
       current += 1
-    } else if character == "\n" { current += 1 }
+    } else if character == "\n" {
+      current += 1
+    }
   }
+
   position + column - 1
 }
+
 pure reverse(edit: Edit) -> Int { 0 - edit.start }
+
 pure sanitized(source: Str, nodes: List[Node]) -> Str {
   var marker = "__repomod_scalar__"
   while marker in source { marker += "_" }
@@ -366,14 +464,16 @@ pure sanitized(source: Str, nodes: List[Node]) -> Str {
     }
   }
   var result = source
-  for edit in edits |> sort-by(reverse) |> collect() {
+  for edit in (edits |> sort-by(reverse) |> collect()) {
     result = result[0..edit.start] + edit.replacement + result[edit.end..]
   }
+
   result
 }
+
 pure document(source: Str) -> Result[Set[Str], Error] {
   let documents = yaml.source(source)?
-  fail "workflow needs one document" unless documents.len() == 1 and !documents[0].is_empty()
+  fail "workflow needs one document" unless documents.len() == 1 and ! documents[0].is_empty()
   let nodes = documents[0]
   let raw = yaml.decode(sanitized(source, nodes))?
   guard let doc = obj(raw) else { fail "workflow is not a mapping" }
@@ -389,6 +489,7 @@ pure document(source: Str) -> Result[Set[Str], Error] {
       let value = cell(nodes, name_node, raw_name)
       fail "job name is not a string" when value.date or value.special != null
     }
+
     let name = if raw_name == null { null } else { raw_name.require(Str)? }
     let combos = combinations(nodes, job, job_node)?
     if combos.is_empty() {
@@ -396,7 +497,9 @@ pure document(source: Str) -> Result[Set[Str], Error] {
       names = names.add(value)
     } else {
       for combo in combos {
-        let value = if let value = name { expand(value, combo)? } else {
+        let value = if let value = name {
+          expand(value, combo)?
+        } else {
           var parts = [render(combo.values[key])? for key in combo.order]
           f"{id} ({parts.join(", ")})"
         }
@@ -404,6 +507,7 @@ pure document(source: Str) -> Result[Set[Str], Error] {
       }
     }
   }
+
   Ok(names)
 }
 
@@ -411,12 +515,13 @@ pure document(source: Str) -> Result[Set[Str], Error] {
 export proc produced_check_names(root: Path) [fs, error] -> Result[Set[Str]?, Error] {
   let listed = workflows.files(root, "", "", false)
   guard let files = listed else { return Ok(null) }
-  return Ok(null) when !files.problems.is_empty() or files.paths.is_empty()
+  return Ok(null) when ! files.problems.is_empty() or files.paths.is_empty()
   var result: Set[Str] = set.from([])
   for relative in files.paths {
     guard let source = (root / relative).read_text() else { return Ok(null) }
     guard let names = document(source) else { return Ok(null) }
     for name in names { result = result.add(name) }
   }
+
   Ok(result)
 }

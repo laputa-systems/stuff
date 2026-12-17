@@ -10,6 +10,7 @@ use dependency_weight as weight
 use fleet.intent
 
 pure part(name: Str) -> model.Component { {purl: f"pkg:cargo/{name}", ecosystem: "cargo", name, display_name: name} }
+
 pure used(version: Str, names: List[Str]) -> insights.VersionUse { {version, repositories: names} }
 
 pure declaration(name: Str) -> insights.Declaration {
@@ -30,12 +31,32 @@ test empty_repository_matches_python_body [error] {
 
 test todo_covers_actions_and_filters_duplicates [error] {
   let name = "o/repo"
-  let vulnerable: insights.Vulnerable = insights.Vulnerable(component: part("unsafe"), version: "1", advisories: ["CVE-1", "CVE-2"], latest: null, direct_in: [name], transitive_in: [])
+  let vulnerable: insights.Vulnerable = insights.Vulnerable(
+    component: part("unsafe"),
+    version: "1",
+    advisories: ["CVE-1", "CVE-2"],
+    latest: null,
+    direct_in: [name],
+    transitive_in: [],
+  )
   let behind: insights.Outdated = insights.Outdated(part("old"), "2&", [used("1<", [name])])
-  let migrating: migrations.Pair = migrations.Pair(migration: {name: "rustix", target: null, reason: "", command: null}, row: {component: part("rustix"), latest: "3", uses: [used("2", [name])]})
+  let migrating: migrations.Pair = migrations.Pair(
+    migration: {name: "rustix", target: null, reason: "", command: null},
+    row: {component: part("rustix"), latest: "3", uses: [used("2", [name])]},
+  )
   let behind_component = part("old")
-  let blocked: insights.Split = insights.Split(behind_component, "3", .NewestInUse, [used("1<", [name]), used("3", ["o/other"])])
-  let distinct: insights.Split = insights.Split(part("ref"), "abcdefabcdefabcdefabcdefabcdefabcdefabcd", .NewestInUse, [used("a", [name]), used("abcdefabcdefabcdefabcdefabcdefabcdefabcd", ["o/other"])])
+  let blocked: insights.Split = insights.Split(
+    behind_component,
+    "3",
+    .NewestInUse,
+    [used("1<", [name]), used("3", ["o/other"])],
+  )
+  let distinct: insights.Split = insights.Split(
+    part("ref"),
+    "abcdefabcdefabcdefabcdefabcdefabcdefabcd",
+    .NewestInUse,
+    [used("a", [name]), used("abcdefabcdefabcdefabcdefabcdefabcdefabcd", ["o/other"])],
+  )
   let policy_text = "[parser]\necosystem='cargo'\npreferred='preferred'\n[parser.options]\npreferred=['preferred']\nother=['other']\n"
   let decoded = codec.decode("toml", policy_text)?
   let doc: intent.Object = decoded.require()?
@@ -47,8 +68,24 @@ test todo_covers_actions_and_filters_duplicates [error] {
   let old_rows: List[insights.Outdated] = [behind]
   let migration_rows: List[migrations.Pair] = [migrating]
   let split_rows: List[insights.Split] = [blocked, distinct]
-  let sections = detail.todo_sections(name, "abc", issue_rows, vuln_rows, old_rows, migration_rows, split_rows, role_rows)
-  assert [section.title for section in sections] == ["Security", "Coverage", "Migrate", "Role conflicts", "Version drift", "Upgrades"]
+  let sections = detail.todo_sections(
+    name,
+    "abc",
+    issue_rows,
+    vuln_rows,
+    old_rows,
+    migration_rows,
+    split_rows,
+    role_rows,
+  )
+  assert [section.title for section in sections] == [
+    "Security",
+    "Coverage",
+    "Migrate",
+    "Role conflicts",
+    "Version drift",
+    "Upgrades",
+  ]
   assert sections[0].lines[0].detail == "declared · 2 advisories"
   assert "a%20%26%20b.lock" in sections[1].lines[0].primary and "missing &lt;file&gt;" in sections[1].lines[0].detail
   assert sections[2].lines[0].detail == "2 → remove"
@@ -66,13 +103,19 @@ test evidence_escapes_and_missing_checkout_state [error] {
   assert detail.evidence_path("o/name", null, null, null) == ""
   let base = model.repository_data("evil/<repo>", [], [], "")
   let data: model.RepositoryData = {...base, issues: [model.issue("checkout_missing", "gone")]}
-  let card: insights.Scorecard = insights.Scorecard(repository: "evil/<repo>", vulnerable: 2, behind: 1, off_target: 3, mixed_roles: [], off_preferred: [])
+  let card: insights.Scorecard = insights.Scorecard(
+    repository: "evil/<repo>",
+    vulnerable: 2,
+    behind: 1,
+    off_target: 3,
+    mixed_roles: [],
+    off_preferred: [],
+  )
   let page = detail.repository("evil/<repo>", data, card, true, "<status>", detail.todo_panel([]), null, null)?
   assert "evil/&lt;repo&gt;" in page and "fork, tracked only" in page
   assert "ui-badge-bad" in page and "unavailable" in page and "tile-bad" in page
   assert "<status>" in page and "no dependency edges recorded" in page
 }
-
 
 test embeds_weight_and_loc_only_when_present [error] {
   let name = "acme/demo"
@@ -84,6 +127,7 @@ test embeds_weight_and_loc_only_when_present [error] {
     for language in weight.LANGUAGES { values = values.set(language.key, zero) }
     totals = totals.set(weight.variant_key(variant), values)
   }
+
   let empty = weight.Repository(repository: name, totals:, heaviest: [], dependencies: [])
   let counted = loc_view.Repository(name:, commit: null, state: .Failed, languages: [], error: "bad <input>")
   let first = detail.repository(name, data, null, false, "", detail.todo_panel([]), empty, counted)?
@@ -93,5 +137,5 @@ test embeds_weight_and_loc_only_when_present [error] {
   let populated = {...empty, totals: totals.set(weight.variant_key(weight.DEFAULT_VARIANT), changed)}
   let page = detail.repository(name, data, null, false, "", detail.todo_panel([]), populated, null)?
   assert "Dependency weight" in page and "1.2 kB" in page
-  assert !("id=\"code\"" in page)
+  assert ! ("id=\"code\"" in page)
 }

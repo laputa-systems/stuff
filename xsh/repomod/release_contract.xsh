@@ -28,6 +28,7 @@ pure split_lines(text: Str) -> List[Str] {
         start = index + 1
       }
     }
+
     yield chars[start..].join("") when start < chars.len()
   }
   rows
@@ -52,6 +53,7 @@ proc executable_package(root: Path, manifest: Path, data: Object) -> Bool {
     let file = child.path
     return true when file.name().ends_with(".rs") and ! (file.is_symlink() ?? false) and (file.is_file() ?? false)
   }
+
   false
 }
 
@@ -67,7 +69,11 @@ export proc cargo_has_executable(root: Path) [fs, error] -> Result[Bool, Error] 
   for member in members {
     guard let pattern = member.require(Str) else { continue }
     let glob_pattern = [if segment == "**" { "*" } else { segment } for segment in pattern.split("/")].join("/")
-    let entries = if glob_pattern.starts_with("/") { p"/".glob(f"{glob_pattern[1..]}/Cargo.toml") ?? [] } else { root.glob(f"{glob_pattern}/Cargo.toml") ?? [] }
+    let entries = if glob_pattern.starts_with("/") {
+      p"/".glob(f"{glob_pattern[1..]}/Cargo.toml") ?? []
+    } else {
+      root.glob(f"{glob_pattern}/Cargo.toml") ?? []
+    }
     for file in entries {
       continue unless (file.is_file() ?? false) and inside(root, file)
       guard let member_text = file.read_text() else { continue }
@@ -77,6 +83,7 @@ export proc cargo_has_executable(root: Path) [fs, error] -> Result[Bool, Error] 
       return Ok(true) when executable_package(root, file, package)
     }
   }
+
   Ok(false)
 }
 
@@ -89,19 +96,28 @@ proc go_executable(root: Path, source: Str) -> Bool {
     if let Ok(children) = fs.children(commands) {
       for child in children {
         let directory = child.path
-        if (directory.is_dir() ?? false) and ! (directory.is_symlink() ?? false) { files += directory.glob("*.go") ?? [] }
+        if (directory.is_dir() ?? false) and ! (directory.is_symlink() ?? false) {
+          files += directory.glob("*.go") ?? []
+        }
       }
     }
   }
+
   for file in files {
     continue when file.name().ends_with("_test.go") or (file.is_symlink() ?? false) or ! inside(root, file)
     if let Ok(text) = file.read_text() { return true when rx"(?u)(?m)^\s*package\s+main\b".matches(normalized(text)) }
   }
+
   false
 }
 
 proc make_recipe(root: Path, source: Str, zig: Bool) -> Bool {
-  if zig { return false unless rx"(?u)\bmake\b".matches(source) } else { return false unless rx"(?u)(?i)\bmake\s+(?:[^\n]*\s)?(?:release(?:-[a-z0-9_-]+)?|dist)\b".matches(source) }
+  if zig {
+    return false unless rx"(?u)\bmake\b".matches(source)
+  } else {
+    return false unless rx"(?u)(?i)\bmake\s+(?:[^\n]*\s)?(?:release(?:-[a-z0-9_-]+)?|dist)\b".matches(source)
+  }
+
   guard let text = safe_text(root / "Makefile") else { return false }
   let lines = split_lines(text)
   for index, line in lines {
@@ -110,6 +126,7 @@ proc make_recipe(root: Path, source: Str, zig: Bool) -> Bool {
     } else {
       continue unless rx"(?u)^(?:release(?:-[A-Za-z0-9_-]+)?|dist)\s*:".matches(line)
     }
+
     let recipe = collect {
       for next in lines[index + 1..] {
         break when next != "" and ! rx"(?u)^\s".matches(next)
@@ -123,8 +140,12 @@ proc make_recipe(root: Path, source: Str, zig: Bool) -> Bool {
       let file = root / args[0]
       return ! (file.is_symlink() ?? false) and (file.is_file() ?? false) and inside(root, file)
     }
-    if ! zig and rx"(?u)\bcargo\b".matches(commands) and rx"(?u)\bbuild\b".matches(commands) { return cargo_has_executable(root) ?? false }
+
+    if ! zig and rx"(?u)\bcargo\b".matches(commands) and rx"(?u)\bbuild\b".matches(commands) {
+      return cargo_has_executable(root) ?? false
+    }
   }
+
   false
 }
 
@@ -136,6 +157,7 @@ proc c_executable(root: Path) -> Bool {
       return true when (file.is_file() ?? false) and ! (file.is_symlink() ?? false) and inside(root, file)
     }
   }
+
   false
 }
 
@@ -151,18 +173,30 @@ proc native_build(root: Path, source: Str) -> Result[Bool] {
   let go = go_executable(root, source)
   var swift = false
   if rx"(?u)\bswift\s+build\b".matches(source) {
-    if let text = safe_text(root / "Package.swift") { swift = rx"(?u)\bexecutableTarget\s*\(|\.executable\s*\(".matches(text) }
+    if let text = safe_text(root / "Package.swift") {
+      swift = rx"(?u)\bexecutableTarget\s*\(|\.executable\s*\(".matches(text)
+    }
   }
+
   var cmake = false
   var zig = false
   for pair in [["CMakeLists.txt", "cmake"], ["build.zig", "zig"]] {
-    let command = if pair[1] == "cmake" { rx"(?u)\bcmake\s+--build\b".matches(source) } else { rx"(?u)\bzig\s+build\b".matches(source) }
+    let command = if pair[1] == "cmake" {
+      rx"(?u)\bcmake\s+--build\b".matches(source)
+    } else {
+      rx"(?u)\bzig\s+build\b".matches(source)
+    }
     let file = root / pair[0]
     if command and (file.is_file() ?? false) and ! (file.is_symlink() ?? false) {
       let text = normalized(file.read_text()?)
-      if pair[1] == "cmake" { cmake = rx"(?u)\badd_executable\s*\(".matches(text) } else { zig = rx"(?u)\baddExecutable\s*\(".matches(text) }
+      if pair[1] == "cmake" {
+        cmake = rx"(?u)\badd_executable\s*\(".matches(text)
+      } else {
+        zig = rx"(?u)\baddExecutable\s*\(".matches(text)
+      }
     }
   }
+
   let zig_make = make_recipe(root, source, true)
   let c_make = rx"(?u)\bmake\b".matches(source) and c_executable(root)
   let c_docker = docker_c(root, source)
@@ -172,19 +206,32 @@ proc native_build(root: Path, source: Str) -> Result[Bool] {
 ## Classify workflow text as binary, package, ambiguous, or no prerelease.
 export proc release_kind(root: Path, source: Str) [fs, error] -> Result[Str, Error] {
   let prerelease = rx"(?u)(?im)\bgh\s+release\s+create\b[\s\S]*?(?:^|\s)--prerelease\b".matches(source)
-    or (rx"(?u)(?i)\bsoftprops/action-gh-release\b".matches(source) and rx"(?u)(?im)^\s*prerelease\s*:\s*true\b".matches(source))
+    or (rx"(?u)(?i)\bsoftprops/action-gh-release\b".matches(source) and rx"(?u)(?im)^\s*prerelease\s*:\s*true\b".matches(
+      source,
+    ))
   return Ok("none") unless prerelease
   return Ok("package") when ".whl" in source.lower()
-  if rx"(?u)\bcargo\s+build\b[^\n]*\s--lib\b".matches(source) and ((root / "Cargo.toml").is_file() ?? false) { return Ok("package") }
+  if rx"(?u)\bcargo\s+build\b[^\n]*\s--lib\b".matches(source) and ((root / "Cargo.toml").is_file() ?? false) {
+    return Ok("package")
+  }
+
   let built = native_build(root, source)?
   let transfer = rx"(?u)(?im)^\s*(?:-\s*)?uses\s*:\s*actions/upload-artifact@".matches(source)
     and rx"(?u)(?im)^\s*(?:-\s*)?uses\s*:\s*actions/download-artifact@".matches(source)
   let assets = rx"(?u)(?i)\.(?:zip|tar\.xz|tar\.gz|tgz|dmg|exe|msi|deb|rpm)\b".matches(source)
     or (transfer and rx"(?u)(?i)(?:aarch64|arm64|x86_64|x64|amd64|apple-darwin|linux|windows|macos)".matches(source))
   let tag = rx"(?u)(?i)release-(?:\$\{\{\s*github\.sha\s*\}\}|\$\{GITHUB_SHA\}|\$GITHUB_SHA\b)".matches(source)
-  let target = rx"""(?u)(?i)(?:--target\s+['"]?\$\{?GITHUB_SHA\}?|target_commitish\s*:\s*\$\{\{\s*github\.sha\s*\}\})""".matches(source)
-    or rx"""(?u)(?i)gh\s+api\s+["']?repos/\$REPOSITORY/git/refs["']?\s+-f\s+["']?ref=refs/tags/\$RELEASE_TAG["']?\s+-f\s+["']?sha=\$GITHUB_SHA""".matches(source)
-  if rx"(?u)(?m)^\s*workflow_dispatch\s*:".matches(source) and built and assets and transfer and tag and target { Ok("binary") } else { Ok("ambiguous") }
+  let target = rx"""(?u)(?i)(?:--target\s+['"]?\$\{?GITHUB_SHA\}?|target_commitish\s*:\s*\$\{\{\s*github\.sha\s*\}\})""".matches(
+    source,
+  )
+    or rx"""(?u)(?i)gh\s+api\s+["']?repos/\$REPOSITORY/git/refs["']?\s+-f\s+["']?ref=refs/tags/\$RELEASE_TAG["']?\s+-f\s+["']?sha=\$GITHUB_SHA""".matches(
+      source,
+    )
+  if rx"(?u)(?m)^\s*workflow_dispatch\s*:".matches(source) and built and assets and transfer and tag and target {
+    Ok("binary")
+  } else {
+    Ok("ambiguous")
+  }
 }
 
 pure clean(text: Str) -> Str {
@@ -192,11 +239,18 @@ pure clean(text: Str) -> Str {
 }
 
 pure build_release(tags: List[Str], source: Str) -> Bool {
-  "build" in tags and "tool" not in tags and rx"(?u)\.tar\.xz\b".matches(source) and rx"(?u)\.manifest\.json\b".matches(source)
+  "build" in tags and "tool" not in tags and rx"(?u)\.tar\.xz\b".matches(source) and rx"(?u)\.manifest\.json\b".matches(
+    source,
+  )
 }
 
 ## Check tool roles only for workflows with a native binary contract.
-export proc check_tags(root: Path, repository: Str, tags: List[Str], private: Bool) [fs, error] -> Result[List[finding.Finding], Error] {
+export proc check_tags(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  private: Bool,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   return Ok([]) when private
   let id = "binary-release-tags"
   let found = workflows.files(root, repository, id, "fork" in tags)?
@@ -243,12 +297,17 @@ export proc check_tags(root: Path, repository: Str, tags: List[Str], private: Bo
 }
 
 ## Determine whether managed workflows declare a native binary prerelease contract.
-export proc has_binary_release_contract(root: Path, repository: Str, tags: List[Str]) [fs, error] -> Result[Bool, Error] {
+export proc has_binary_release_contract(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+) [fs, error] -> Result[Bool, Error] {
   let found = workflows.files(root, repository, "binary-release", "fork" in tags)?
   for relative in found.paths {
     guard let text = (root / relative).read_text() else { continue }
     let source = clean(text)
     return Ok(true) when release_kind(root, source)? == "binary" and ! build_release(tags, source)
   }
+
   Ok(false)
 }

@@ -13,24 +13,44 @@ use selection
 
 ## One repository's report split into output streams, with its failure status.
 export type Rendered = {stdout: Str, stderr: Str, failed: Bool}
+
 type Job = {repository: rule.Repo, branch: Str, sha: Str}
-enum PublicationState { Pushed, AutoMergeFailed, Held, PrFailed, Failed, Other }
+
+enum PublicationState {
+    Pushed,
+    AutoMergeFailed,
+    Held,
+    PrFailed,
+    Failed,
+    Other,
+}
+
 pure publication_state(value: Str) -> PublicationState {
   match value {
-    "pushed" => .Pushed,
-    "pr-automerge-failed" => .AutoMergeFailed,
-    "held" => .Held,
-    "pr-failed" => .PrFailed,
-    "failed" => .Failed,
-    else => .Other,
+    "pushed" => .Pushed
+    "pr-automerge-failed" => .AutoMergeFailed
+    "held" => .Held
+    "pr-failed" => .PrFailed
+    "failed" => .Failed
+    else => .Other
   }
 }
+
 pure key(item: fixrepo.Outcome) -> Str { casefold.fold(item.repository) }
+
 pure short(value: Str) -> Str { if value.count_chars() > 12 { value[..12] } else { value } }
-pure lines(values: List[Str]) -> Str { if values.is_empty() { "" } else { ["    " + line for line in values].join("\n") + "\n" } }
+
+pure lines(values: List[Str]) -> Str {
+  if values.is_empty() { "" } else { ["    " + line for line in values].join("\n") + "\n" }
+}
 
 ## Render one repository's results; an explicitly requested skipped repository fails.
-export pure render_outcome(outcome: fixrepo.Outcome, canonical: Str?, explicit_selection: Bool, color: Bool = false) -> Rendered {
+export pure render_outcome(
+  outcome: fixrepo.Outcome,
+  canonical: Str?,
+  explicit_selection: Bool,
+  color: Bool = false,
+) -> Rendered {
   var failed = false
   let output: List[Str] = collect {
     for retired in outcome.retired_branches { yield f"deleted stale fix branch {retired.branch}: {retired.reason}" }
@@ -75,15 +95,22 @@ export pure render_outcome(outcome: fixrepo.Outcome, canonical: Str?, explicit_s
   let stderr = if errors.is_empty() { "" } else { (if output.is_empty() { header } else { "" }) + lines(errors) }
   Rendered(stdout:, stderr:, failed:)
 }
+
 ## Render one publication outcome and its contribution to the batch status.
 export pure render_publication(row: publication.ResultRow) -> Rendered {
   let prefix = row.repository + ": "
   let message = row.message ?? ""
   let state = publication_state(row.state)
   if state == .Pushed { return Rendered(stdout: prefix + "pushed; PR " + message + "\n", stderr: "", failed: false) }
-  if state == .AutoMergeFailed { return Rendered(stdout: "", stderr: prefix + "pushed; PR " + message + "\n", failed: true) }
+  if state == .AutoMergeFailed {
+    return Rendered(stdout: "", stderr: prefix + "pushed; PR " + message + "\n", failed: true)
+  }
+
   if state == .Held { return Rendered(stdout: "", stderr: prefix + message + "\n", failed: true) }
-  if state == .PrFailed { return Rendered(stdout: "", stderr: prefix + "pushed; PR failed: " + message + "\n", failed: true) }
+  if state == .PrFailed {
+    return Rendered(stdout: "", stderr: prefix + "pushed; PR failed: " + message + "\n", failed: true)
+  }
+
   let suffix = if row.message == null { "" } else { ": " + message }
   Rendered(stdout: prefix + row.state + suffix + "\n", stderr: "", failed: state == .Failed)
 }
@@ -91,10 +118,16 @@ export pure render_publication(row: publication.ResultRow) -> Rendered {
 pure metadata_failure(name: Str, remote: intent.Object?) -> fixrepo.Outcome {
   var message = "repository is archived or remote default branch is unavailable"
   if let value = remote {
-    if let Ok(problem) = intent.field(value, "error").require(Str) { message = problem } else if intent.field(value, "sha") == null { message = "GitHub did not report the default branch commit" }
+    if let Ok(problem) = intent.field(value, "error").require(Str) {
+      message = problem
+    } else if intent.field(value, "sha") == null {
+      message = "GitHub did not report the default branch commit"
+    }
   }
+
   {...fixrepo.empty(name), failures: [fixrepo.Failure(rule: "metadata", message:)]}
 }
+
 pure job(repository: rule.Repo, remotes: intent.Object) -> Job? {
   guard let remote = remotes.get(repository.name) else { return null }
   guard let value = remote.require(intent.Object) else { return null }
@@ -103,18 +136,40 @@ pure job(repository: rule.Repo, remotes: intent.Object) -> Job? {
   return null unless intent.field(value, "error") == null and intent.field(value, "archived") is false
   Job(repository:, branch:, sha:)
 }
-proc execute(data: intent.Object, item: Job, selected: List[Str], connection: github.Client, released: model.Handoff?) -> fixrepo.Outcome {
+
+proc execute(
+  data: intent.Object,
+  item: Job,
+  selected: List[Str],
+  connection: github.Client,
+  released: model.Handoff?,
+) -> fixrepo.Outcome {
   let active = [id for id in selected if id not in item.repository.ignored]
   let attempt = fixrepo.fix_repository(data, item.repository, active, item.branch, item.sha, connection, released)
   if let Ok(outcome) = attempt { return outcome }
   if let Err(problem) = attempt {
-    return {...fixrepo.empty(item.repository.name), failures: [fixrepo.Failure(rule: "repository", message: problem.message)]}
+    return {
+      ...fixrepo.empty(item.repository.name),
+      failures: [fixrepo.Failure(rule: "repository", message: problem.message)],
+    }
   }
+
   fixrepo.empty(item.repository.name)
 }
 
 ## Process eligible repositories, report results, and publish settled branches.
-export proc run_batch(data: intent.Object, repositories: List[rule.Repo], selected: List[Str], remotes: intent.Object, workers: Int, auto_merge: Bool, cap: Int, connection: github.Client, explicit_selection: Bool, released: model.Handoff? = null) [fs, process, env, net, time, io, error] -> Result[Int, Error] {
+export proc run_batch(
+  data: intent.Object,
+  repositories: List[rule.Repo],
+  selected: List[Str],
+  remotes: intent.Object,
+  workers: Int,
+  auto_merge: Bool,
+  cap: Int,
+  connection: github.Client,
+  explicit_selection: Bool,
+  released: model.Handoff? = null,
+) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
   fail "--workers must be at least one" when workers < 1
   fail "the pull request cap must be between 1 and 8" unless cap >= 1 and cap <= 8
   let inventory = views.inventory(data)?
@@ -123,14 +178,19 @@ export proc run_batch(data: intent.Object, repositories: List[rule.Repo], select
   var jobs: List[Job] = []
   var outcomes: List[fixrepo.Outcome] = []
   for repository in repositories {
-    if let item = job(repository, remotes) { jobs += [item] } else {
+    if let item = job(repository, remotes) {
+      jobs += [item]
+    } else {
       let raw = intent.field(remotes, repository.name)
       let remote = if let Ok(value) = raw.require(intent.Object) { value } else { null }
       outcomes += [metadata_failure(repository.name, remote)]
     }
   }
+
   let limit = if workers < 16 { workers } else { 16 }
-  let completed = jobs |> par-map(jobs: limit) { |item| execute(data, item, selected, connection, released) } |> collect()
+  let completed = jobs
+    |> par-map(jobs: limit) { |item| execute(data, item, selected, connection, released) }
+    |> collect()
   outcomes += completed
   let color = unix.isatty(fd: 1) and (e"TERM" ?? "") != "dumb" and (e"NO_COLOR" ?? "\0unset") == "\0unset" and (e"CLICOLOR" ?? "") != "0"
   var failed = false
@@ -155,5 +215,6 @@ export proc run_batch(data: intent.Object, repositories: List[rule.Repo], select
     if rendered.stderr != "" { io.write_stderr(rendered.stderr) }
     failed = failed or rendered.failed
   }
+
   Ok(if failed { 1 } else { 0 })
 }

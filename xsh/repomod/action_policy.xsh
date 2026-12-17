@@ -15,13 +15,25 @@ export proc read(root: Path) [fs, env, error] -> Result[action_lock.ActionPins, 
   action_lock.read(root, catalog.parent() / "policy/actions.toml")
 }
 
-pure diagnostic(repository: Str, path: Str, item: action_uses.Use, message: Str, code: Str, fixable: Bool) -> finding.Finding {
+pure diagnostic(
+  repository: Str,
+  path: Str,
+  item: action_uses.Use,
+  message: Str,
+  code: Str,
+  fixable: Bool,
+) -> finding.Finding {
   let row = finding.finding(repository, id, path, message, fixable: fixable and item.rewritable)
   {...row, code: code, line: item.line, column: item.column}
 }
 
 ## Check a complete set of files, including callers of composite actions.
-export proc approvals(root: Path, repository: Str, paths: List[Str], pins: action_lock.ActionPins) [fs, error] -> Result[List[finding.Finding], Error] {
+export proc approvals(
+  root: Path,
+  repository: Str,
+  paths: List[Str],
+  pins: action_lock.ActionPins,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   var rows: List[finding.Finding] = []
   var uses: Map[Str, List[action_uses.Use]] = {}
   for path in paths {
@@ -38,21 +50,27 @@ export proc approvals(root: Path, repository: Str, paths: List[Str], pins: actio
       }
     }
   }
+
   if (root / lock_path).is_file() ?? false {
     let files = [path for path in paths if path in uses]
     let graph = action_graph.build(files, uses)
     for migration in action_graph.migrations(graph, files) {
       let {path, invocation: item, ..} = migration
-      let message = f"{item.value} uses remote actions. Migrate to \$/{item.value[2..]} for lockfile coverage."
+      let message = f"{item.value} uses remote actions. Migrate to $/{item.value[2..]} for lockfile coverage."
       let fixable = action_graph.workflow(path) or path.starts_with(".github/actions/")
       rows += [diagnostic(repository, path, item, message, "unmigrated-local-action", fixable)]
     }
   }
+
   Ok(rows)
 }
 
 ## Keep workflow-lint diagnostics before approval failures.
-export proc check(root: Path, repository: Str, fork: Bool) [fs, env, process, error] -> Result[List[finding.Finding], Error] {
+export proc check(
+  root: Path,
+  repository: Str,
+  fork: Bool,
+) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
   let files = workflows.action_files(root, repository, fork)?
   return Ok(files.problems) when files.paths.is_empty()
   let rows = files.problems + workflows.lint(root, repository, files.paths)?

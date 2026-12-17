@@ -1,7 +1,9 @@
 ##! Offline registry lock and hold parsing.
 use mirror_locks as mirror
 
-pure pkg(ecosystem: mirror.Ecosystem, name: Str, version: Str) -> mirror.Package { mirror.Package(ecosystem:, name:, version:) }
+pure pkg(ecosystem: mirror.Ecosystem, name: Str, version: Str) -> mirror.Package {
+  mirror.Package(ecosystem:, name:, version:)
+}
 
 test cargo_and_uv [error] {
   let cargo = """
@@ -40,7 +42,7 @@ test cargo_and_uv [error] {
   assert mirror.parse_uv_lock(uv)? == [pkg(.Pypi, "requests-http", "2.0")]
   assert mirror.uv_lock_requires_python(uv)? == ">=3.13, <3.16"
   assert mirror.admits_fleet_python(">3.15")?
-  assert !mirror.admits_fleet_python("<3.15")?
+  assert ! mirror.admits_fleet_python("<3.15")?
   assert mirror.uv_lock_requires_python("requires-python = 315") is Err(_)
   assert mirror.uv_lock_requires_python("requires-python = '>=3.x'") is Err(_)
 }
@@ -111,7 +113,10 @@ test pnpm_merges_typed_values_and_document_replacement [error] {
         resolution: {integrity: x}
         os: false
     """
-  assert mirror.parse_pnpm_lock(text, ["https://registry.example/"])? == [pkg(.Npm, "merged", "1.0.0"), pkg(.Npm, "scalar", "1.0.0")]
+  assert mirror.parse_pnpm_lock(text, ["https://registry.example/"])? == [
+    pkg(.Npm, "merged", "1.0.0"),
+    pkg(.Npm, "scalar", "1.0.0"),
+  ]
 }
 
 test pnpm_rejects_nonstring_package_keys {
@@ -157,7 +162,9 @@ test agrees_with_python_oracle [error] {
       tail@3.0:
         resolution: {integrity: z}
     """
-  let expected = json.decode("{\"labels\":[\"npm:@scope/a@1.0\",\"npm:tail@3.0\"],\"canonical\":[\"some-pkg\",\"1.0rc1\"],\"admitted\":{\">=3.15\":true,\"<3.15\":false,\"==3.15.*\":true,\">3.15\":true}}")?.require(Map[Str, Any])?
+  let expected = json.decode(
+    "{\"labels\":[\"npm:@scope/a@1.0\",\"npm:tail@3.0\"],\"canonical\":[\"some-pkg\",\"1.0rc1\"],\"admitted\":{\">=3.15\":true,\"<3.15\":false,\"==3.15.*\":true,\">3.15\":true}}",
+  )?.require(Map[Str, Any])?
   let labels = [mirror.label(item) for item in mirror.parse_pnpm_lock(text, ["https://example/"])?] |> sort |> collect()
   assert labels == expected.get("labels")?.require(List[Str])?
   let item = mirror.package_key(pkg(.Pypi, "Some_Pkg", "1.0RC01"))

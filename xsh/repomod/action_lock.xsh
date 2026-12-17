@@ -5,15 +5,19 @@ use fleet.intent
 use ownedpolicy
 
 type Object = Map[Str, Any]
+
 const lock_path = ".github/workflows/actions.lock"
 const sha = rx"(?i)^[0-9a-f]{40}$"
 
 ## A remote action invocation and whether it can use a lockfile tag.
 export type ActionRef = {name: Str, ref: Str, lockable: Bool}
+
 ## The lockfile's resolved commits and direct workflow coverage.
 export type ActionLock = {commits: Map[Str, Str], workflows: Map[Str, Set[Str]]}
+
 ## Validated policy pins and a repository's lockfile.
 export type ActionPins = {pins: Map[Str, actions_pins.Pin], lock: ActionLock}
+
 ## A structured approval problem and its user-facing description.
 export type Issue = {kind: Str, message: Str}
 
@@ -24,10 +28,12 @@ pure repr(raw: Any) -> Str {
   return ownedpolicy.repr(raw.require(Str) ?? "") when raw is Str
   return if raw is true { "True" } else { "False" } when raw is Bool
   if let Ok(items) = raw.require(List[Any]) { return "[" + [repr(item) for item in items].join(", ") + "]" }
-  if let Ok(fields) = raw.require(Object) { return "{" + [ownedpolicy.repr(entry.key) + ": " + repr(entry.value) for entry in fields].join(", ") + "}" }
+  if let Ok(fields) = raw.require(Object) {
+    return "{" + [ownedpolicy.repr(entry.key) + ": " + repr(entry.value) for entry in fields].join(", ") + "}"
+  }
+
   codec.encode("json", raw) ?? "None"
 }
-
 
 ## Parse a static remote action reference, excluding local and dynamic uses.
 export pure parse_action_ref(raw: Any, lockable: Bool) -> ActionRef? {
@@ -41,12 +47,17 @@ export pure parse_action_ref(raw: Any, lockable: Bool) -> ActionRef? {
 
 ## Return the repository action key used for policy and lock lookup.
 export pure action_name(reference: ActionRef) -> Str { reference.name.split("/")[..2].join("/").lower() }
+
 ## Return the full original invocation text.
 export pure spec(reference: ActionRef) -> Str { f"{reference.name}@{reference.ref}" }
+
 ## Return the normalized action key and original reference for the lockfile.
 export pure lock_key(reference: ActionRef) -> Str { f"{action_name(reference)}@{reference.ref}" }
+
 ## Render the policy-approved form of an action reference.
-export pure pinned(reference: ActionRef, pin: actions_pins.Pin) -> Str { actions_pins.action_ref(reference.name, pin, reference.lockable) }
+export pure pinned(reference: ActionRef, pin: actions_pins.Pin) -> Str {
+  actions_pins.action_ref(reference.name, pin, reference.lockable)
+}
 
 ## Return the union of the direct lock keys covered by all workflows.
 export pure direct_keys(lock: ActionLock) -> Set[Str] {
@@ -61,6 +72,7 @@ export proc read_lock(root: Path) [fs, error] -> Result[ActionLock, Error] {
   for relative in [".github", ".github/workflows", lock_path] {
     fail f"cannot read {lock_path}: lockfile path contains a symlink" when (root / relative).is_symlink() ?? false
   }
+
   let present = path.exists() ?? false
   return Ok(ActionLock(commits: {}, workflows: {})) unless present
   fail f"cannot read {lock_path}: expected a regular lockfile" unless path.is_file() ?? false
@@ -71,18 +83,27 @@ export proc read_lock(root: Path) [fs, error] -> Result[ActionLock, Error] {
   let empty: Object = {}
   let dependency_value: Any = if "dependencies" in doc { value(doc, "dependencies") } else { empty }
   let workflow_value: Any = if "workflows" in doc { value(doc, "workflows") } else { empty }
-  guard let dependencies = dependency_value.require(Object) else { fail f"cannot read {lock_path}: expected dependencies and workflows mappings" }
-  guard let workflows = workflow_value.require(Object) else { fail f"cannot read {lock_path}: expected dependencies and workflows mappings" }
+  guard let dependencies = dependency_value.require(Object) else {
+    fail f"cannot read {lock_path}: expected dependencies and workflows mappings"
+  }
+  guard let workflows = workflow_value.require(Object) else {
+    fail f"cannot read {lock_path}: expected dependencies and workflows mappings"
+  }
   var commits: Map[Str, Str] = {}
   for entry in dependencies {
     let detail = entry.value.require(Object) ?? {}
     let commit = value(detail, "commit").require(Str) ?? ""
-    fail f"cannot read {lock_path}: invalid dependency commit for {ownedpolicy.repr(entry.key)}" unless commit.starts_with("sha1-") and sha.matches(commit[5..])
+    fail f"cannot read {lock_path}: invalid dependency commit for {ownedpolicy.repr(entry.key)}" unless commit.starts_with(
+      "sha1-",
+    ) and sha.matches(commit[5..])
     commits = commits.set(entry.key, commit[5..].lower())
   }
+
   var coverage: Map[Str, Set[Str]] = {}
   for entry in workflows {
-    let items = entry.value.require(List[Any]) ?? { |_| fail f"cannot read {lock_path}: invalid dependency list for {ownedpolicy.repr(entry.key)}" }
+    let items = entry.value.require(List[Any]) ?? { |_|
+      fail f"cannot read {lock_path}: invalid dependency list for {ownedpolicy.repr(entry.key)}"
+    }
     let keys = collect {
       for item in items {
         guard let key = item.require(Str) else {
@@ -94,6 +115,7 @@ export proc read_lock(root: Path) [fs, error] -> Result[ActionLock, Error] {
     }
     coverage = coverage.set(entry.key, set.from(keys))
   }
+
   Ok(ActionLock(commits:, workflows: coverage))
 }
 
@@ -109,18 +131,30 @@ export proc read(root: Path, policy_file: Path) [fs, error] -> Result[ActionPins
 ## Diagnose an action reference against approved pins and workflow coverage.
 export pure issue(pins: ActionPins, reference: ActionRef, path: Str) -> Issue? {
   let action = action_name(reference)
-  guard let pin = pins.pins.get(action) else { return Issue(kind: "unknown-action", message: f"no approved pin for {action}") }
+  guard let pin = pins.pins.get(action) else {
+    return Issue(kind: "unknown-action", message: f"no approved pin for {action}")
+  }
   let current = spec(reference)
   var commit = ""
-  if sha.matches(reference.ref) { commit = reference.ref.lower() } else if ! reference.lockable or actions_pins.lock_policy(pin) == "inline-sha" {
+  if sha.matches(reference.ref) {
+    commit = reference.ref.lower()
+  } else if ! reference.lockable or actions_pins.lock_policy(pin) == "inline-sha" {
     return Issue(kind: "missing-lock-pin", message: f"{current} requires an inline SHA")
   } else {
     let key = lock_key(reference)
     let covered = pins.lock.workflows.get(path) ?? set.from([])
-    if key not in covered { return Issue(kind: "missing-lock-pin", message: f"{current} has no lock pin for this workflow") }
+    if key not in covered {
+      return Issue(kind: "missing-lock-pin", message: f"{current} has no lock pin for this workflow")
+    }
+
     commit = pins.lock.commits.get(key) ?? ""
   }
-  if commit != pin.sha { Issue(kind: "mismatched-pin", message: f"{current} resolves to {commit}, expected approved SHA {pin.sha}") } else { null }
+
+  if commit != pin.sha {
+    Issue(kind: "mismatched-pin", message: f"{current} resolves to {commit}, expected approved SHA {pin.sha}")
+  } else {
+    null
+  }
 }
 
 ## Test whether a workflow step is an approved invocation of the named action.

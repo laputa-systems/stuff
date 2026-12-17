@@ -52,7 +52,11 @@ cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
   help: reference.full,
 } {
-  if arguments.is_empty() { print $reference.full; return }
+  if arguments.is_empty() {
+    print $reference.full
+    return
+  }
+
   io.write_stderr(f"repomod: unsupported command {arguments[0]}\n")
   exit 2
 }
@@ -124,16 +128,23 @@ cli main deps snapshot(
   name: "repomod deps snapshot",
   help: reference.deps_snapshot_page + "\n\nFull reference: repomod -h",
   parameters: {
-    explicit: {form: "--repo REPO"},
-    tags: {form: "--tag TAG"},
+    explicit: {
+      form: "--repo REPO",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
   },
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private: true)
-  let result = try { dependency_snapshot.run_inventory(root, api.load_catalog(catalog)?, filters, workers, strict, true)? }
+  let result = try {
+    dependency_snapshot.run_inventory(root, api.load_catalog(catalog)?, filters, workers, strict, true)?
+  }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
   }
+
   exit result?
 }
 
@@ -147,8 +158,12 @@ cli main deps check(
   name: "repomod deps check",
   help: reference.deps_check_page + "\n\nFull reference: repomod -h",
   parameters: {
-    explicit: {form: "--repo REPO"},
-    tags: {form: "--tag TAG"},
+    explicit: {
+      form: "--repo REPO",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
   },
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private: true)
@@ -157,6 +172,7 @@ cli main deps check(
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
   }
+
   exit result?
 }
 
@@ -194,9 +210,15 @@ cli main deps ownership(
   name: "repomod deps ownership",
   help: reference.deps_ownership_page + "\n\nFull reference: repomod -h",
   parameters: {
-    explicit: {form: "--repo REPO"},
-    tags: {form: "--tag TAG"},
-    machine: {form: "--json"},
+    explicit: {
+      form: "--repo REPO",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+    machine: {
+      form: "--json",
+    },
   },
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private:)
@@ -205,6 +227,7 @@ cli main deps ownership(
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
   }
+
   exit result?
 }
 
@@ -214,11 +237,13 @@ cli main deps enrich(
   offline = false,
   refresh = false,
   machine = false,
-) [fs, net, process, env, error, io, time] with {
+) [fs, net, process, env, time, error, io] with {
   name: "repomod deps enrich",
   help: reference.deps_enrich_page + "\n\nFull reference: repomod -h",
   parameters: {
-    machine: {form: "--json"},
+    machine: {
+      form: "--json",
+    },
   },
 } {
   let result = try { deps.run_enrich(root, api.load_catalog(catalog)?, offline, refresh, machine)? }
@@ -226,12 +251,11 @@ cli main deps enrich(
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
   }
+
   exit result?
 }
 
-cli main deps apks(
-  write = false,
-) [fs, net, process, env, error, io, time] with {
+cli main deps apks(write = false) [fs, net, process, env, time, error, io] with {
   name: "repomod deps apks",
   help: reference.deps_apks_page + "\n\nFull reference: repomod -h",
 } {
@@ -241,6 +265,7 @@ cli main deps apks(
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
   }
+
   exit result?
 }
 
@@ -249,12 +274,16 @@ cli main deps mirror(
   tags: List[Str] = [],
   workers = 8,
   dry_run = false,
-) [fs, net, process, env, error, io, time] with {
+) [fs, net, process, env, time, error, io] with {
   name: "repomod deps mirror",
   help: reference.deps_mirror_page + "\n\nFull reference: repomod -h",
   parameters: {
-    explicit: {form: "--repo REPO"},
-    tags: {form: "--tag TAG"},
+    explicit: {
+      form: "--repo REPO",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
   },
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private: false)
@@ -263,6 +292,7 @@ cli main deps mirror(
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
   }
+
   exit result?
 }
 
@@ -274,13 +304,19 @@ cli main deps render(
   include_private = false,
   output = ".work/dependencies/dashboard",
   with_status = false,
-) [fs, net, process, env, error, io, time] with {
+) [fs, net, process, env, time, error, io] with {
   name: "repomod deps render",
   help: reference.deps_render_page + "\n\nFull reference: repomod -h",
   parameters: {
-    explicit: {form: "--repo REPO"},
-    tags: {form: "--tag TAG"},
-    with_status: {form: "--status"},
+    explicit: {
+      form: "--repo REPO",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+    with_status: {
+      form: "--status",
+    },
   },
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private:)
@@ -289,6 +325,7 @@ cli main deps render(
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
   }
+
   exit result?
 }
 
@@ -299,13 +336,19 @@ cli main deps report(
   tags: List[Str] = [],
   include_private = false,
   machine = false,
-) [fs, net, process, env, error, io, time] with {
+) [fs, net, process, env, time, error, io] with {
   name: "repomod deps report",
   help: reference.deps_report_page + "\n\nFull reference: repomod -h",
   parameters: {
-    explicit: {form: "--repo REPO"},
-    tags: {form: "--tag TAG"},
-    machine: {form: "--json"},
+    explicit: {
+      form: "--repo REPO",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+    machine: {
+      form: "--json",
+    },
   },
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private:)
@@ -314,6 +357,7 @@ cli main deps report(
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
   }
+
   exit result?
 }
 
@@ -394,7 +438,14 @@ cli main rule workflows() [fs, process, env, error, io] with {
   }
 }
 
-cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = [], private = false, ignored: List[Str] = []) [fs, net, process, env, time, error, io] with {
+cli main rule check(
+  id: Str,
+  name: Str,
+  checkout: Path,
+  tags: List[Str] = [],
+  private = false,
+  ignored: List[Str] = [],
+) [fs, net, process, env, time, error, io] with {
   name: "repomod rule check",
   help: "Run one native rule's check against a checkout and print its findings as JSON.",
   parameters: {
@@ -407,7 +458,9 @@ cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = [], pr
     checkout: {
       form: "--checkout PATH",
     },
-    ignored: { form: "--ignore RULE" },
+    ignored: {
+      form: "--ignore RULE",
+    },
     tags: {
       form: "--tag TAG",
     },
@@ -418,7 +471,14 @@ cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = [], pr
   json_output(result?)
 }
 
-cli main rule plan(id: Str, name: Str, checkout: Path, tags: List[Str] = [], private = false, ignored: List[Str] = []) [fs, net, process, env, time, error, io] with {
+cli main rule plan(
+  id: Str,
+  name: Str,
+  checkout: Path,
+  tags: List[Str] = [],
+  private = false,
+  ignored: List[Str] = [],
+) [fs, net, process, env, time, error, io] with {
   name: "repomod rule plan",
   help: "Print one native rule's fix plan (path to new contents) as JSON.",
   parameters: {
@@ -434,7 +494,9 @@ cli main rule plan(id: Str, name: Str, checkout: Path, tags: List[Str] = [], pri
     tags: {
       form: "--tag TAG",
     },
-    ignored: { form: "--ignore RULE" },
+    ignored: {
+      form: "--ignore RULE",
+    },
   },
 } {
   let result = try { rule.plan(id, checkout, rule.Repo(name:, tags:, private:, ignored:))? }
@@ -474,7 +536,14 @@ cli main rule validate(
   json_output(result?)
 }
 
-cli main rule apply(id: Str, name: Str, checkout: Path, tags: List[Str] = [], private = false, ignored: List[Str] = []) [fs, net, process, env, time, error, io] with {
+cli main rule apply(
+  id: Str,
+  name: Str,
+  checkout: Path,
+  tags: List[Str] = [],
+  private = false,
+  ignored: List[Str] = [],
+) [fs, net, process, env, time, error, io] with {
   name: "repomod rule apply",
   help: "Plan, write, validate and commit one native rule's fix in a checkout; print the outcome as JSON.",
   parameters: {
@@ -487,7 +556,9 @@ cli main rule apply(id: Str, name: Str, checkout: Path, tags: List[Str] = [], pr
     checkout: {
       form: "--checkout PATH",
     },
-    ignored: { form: "--ignore RULE" },
+    ignored: {
+      form: "--ignore RULE",
+    },
     tags: {
       form: "--tag TAG",
     },
@@ -532,21 +603,27 @@ cli main fix(
     io.write_stderr("repomod: --workers must be at least one\n")
     exit 2
   }
-  if !dry_run and (!owners.is_empty() or !repos.is_empty()) {
+  if ! dry_run and (! owners.is_empty() or ! repos.is_empty()) {
     io.write_stderr("repomod: --owner and positional repositories require --dry-run\n")
     exit 2
   }
+
   let result = try {
     fix.run_fix(
       api.load_catalog(catalog)?,
       selection.Filters(repos: repos + explicit, owners:, tags:, rules:, include_private: true),
-      workers, dry_run, !no_mirror, !no_auto_merge, max_pull_requests,
+      workers,
+      dry_run,
+      ! no_mirror,
+      ! no_auto_merge,
+      max_pull_requests,
     )?
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
   }
+
   let code = result?
   exit code
 }
@@ -595,17 +672,24 @@ cli main release(
     io.write_stderr("repomod: release: --propagate requires --repo; see repomod release -h\n")
     exit 2
   }
-  if !propagate and (!consumers.is_empty() or no_auto_merge or no_mirror) {
-    io.write_stderr("repomod: release: --consumer, --no-mirror and --no-auto-merge require --propagate; see repomod release -h\n")
+
+  if ! propagate and (! consumers.is_empty() or no_auto_merge or no_mirror) {
+    io.write_stderr(
+      "repomod: release: --consumer, --no-mirror and --no-auto-merge require --propagate; see repomod release -h\n",
+    )
     exit 2
   }
+
   if propagate and dry_run {
     io.write_stderr("repomod: release: --propagate cannot be combined with --dry-run\n")
     exit 2
   }
+
   let propagation = if propagate {
-    dispatch.Propagation(consumers:, workers:, mirror: !no_mirror, auto_merge: !no_auto_merge)
-  } else { null }
+    dispatch.Propagation(consumers:, workers:, mirror: ! no_mirror, auto_merge: ! no_auto_merge)
+  } else {
+    null
+  }
   let preflight_only = ! owners.is_empty() or ! repos.is_empty() or machine
   if ! dry_run and preflight_only {
     io.write_stderr("repomod: release: these options require a supported native dry-run invocation\n")
@@ -615,7 +699,11 @@ cli main release(
   let filters = selection.Filters(repos: repos + explicit, owners:, tags:, rules: [], include_private: true)
   let result = try {
     let data = api.load_catalog(catalog)?
-    if dry_run { release.run_release(data, filters, machine)? } else { dispatch.run_dispatch(data, filters, outcomes, propagation)? }
+    if dry_run {
+      release.run_release(data, filters, machine)?
+    } else {
+      dispatch.run_dispatch(data, filters, outcomes, propagation)?
+    }
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
@@ -687,10 +775,28 @@ pure last_number(values: List[Int]) -> Int? {
   if values.is_empty() { null } else { values[-1] }
 }
 
-cli main ci rank(data: List[Path] = [], days: List[Int] = [], limits: List[Int] = [], machine = false) [fs, env, time, error, io] with {
+cli main ci rank(
+  data: List[Path] = [],
+  days: List[Int] = [],
+  limits: List[Int] = [],
+  machine = false,
+) [fs, env, time, error, io] with {
   name: "repomod ci rank",
   help: reference.ci_rank_page + "\n\nFull reference: repomod -h",
-  parameters: {data: {form: "--data PATH"}, days: {form: "--days N"}, limits: {form: "--limit N"}, machine: {form: "--json"}},
+  parameters: {
+    data: {
+      form: "--data PATH",
+    },
+    days: {
+      form: "--days N",
+    },
+    limits: {
+      form: "--limit N",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
 } {
   let result = try {
     let dataset = ci_dataset(data)?
@@ -717,10 +823,25 @@ cli main ci snapshot(data: List[Path] = [], days: List[Int] = []) [fs, env, time
   if let Err(problem) = result { rule_failure(problem) }
 }
 
-cli main ci check(baseline: Path, data: List[Path] = [], snapshots: List[Path] = [], acknowledge_queueing = false) [fs, env, time, error, io] with {
+cli main ci check(
+  baseline: Path,
+  data: List[Path] = [],
+  snapshots: List[Path] = [],
+  acknowledge_queueing = false,
+) [fs, env, time, error, io] with {
   name: "repomod ci check",
   help: reference.ci_check_page + "\n\nFull reference: repomod -h",
-  parameters: {baseline: {form: "--baseline PATH"}, data: {form: "--data PATH"}, snapshots: {form: "--current-snapshot PATH"}},
+  parameters: {
+    baseline: {
+      form: "--baseline PATH",
+    },
+    data: {
+      form: "--data PATH",
+    },
+    snapshots: {
+      form: "--current-snapshot PATH",
+    },
+  },
 } {
   guard snapshots.is_empty() or data.is_empty() else {
     io.write_stderr("repomod: --current-snapshot and --data are mutually exclusive\n")
@@ -742,10 +863,28 @@ cli main ci check(baseline: Path, data: List[Path] = [], snapshots: List[Path] =
   exit report.status
 }
 
-cli main ci steps(repo: Str, data: List[Path] = [], days: List[Int] = [], machine = false) [fs, env, time, process, net, error, io] with {
+cli main ci steps(
+  repo: Str,
+  data: List[Path] = [],
+  days: List[Int] = [],
+  machine = false,
+) [fs, net, process, env, time, error, io] with {
   name: "repomod ci steps",
   help: reference.ci_steps_page + "\n\nFull reference: repomod -h",
-  parameters: {repo: {form: "--repo REPO"}, data: {form: "--data PATH"}, days: {form: "--days N"}, machine: {form: "--json"}},
+  parameters: {
+    repo: {
+      form: "--repo REPO",
+    },
+    data: {
+      form: "--data PATH",
+    },
+    days: {
+      form: "--days N",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
 } {
   let result = try {
     let rows = ci.rank(ci_dataset(data)?, last_number(days))
@@ -760,7 +899,7 @@ cli main ci steps(repo: Str, data: List[Path] = [], days: List[Int] = [], machin
   if machine { json_output(ci.steps_json(report)) } else { io.write_stdout(ci.render_steps(report)?) }
 }
 
-cli main ci refresh(days = 7, html = false) [fs, env, time, process, error, io] with {
+cli main ci refresh(days = 7, html = false) [fs, process, env, time, error, io] with {
   name: "repomod ci refresh",
   help: reference.ci_refresh_page + "\n\nFull reference: repomod -h",
 } {
@@ -785,7 +924,7 @@ cli main ci refresh(days = 7, html = false) [fs, env, time, process, error, io] 
   print f"wrote {result?}"
 }
 
-cli main musl build(platform: Str, output = p".work/oci/musl") [fs, env, process, io, error] with {
+cli main musl build(platform: Str, output = p".work/oci/musl") [fs, process, env, error, io] with {
   name: "repomod musl build",
   help: reference.musl_build_page + "\n\nFull reference: repomod -h",
   parameters: {platform: {form: "--platform PLATFORM"}},
@@ -801,7 +940,13 @@ cli main musl build(platform: Str, output = p".work/oci/musl") [fs, env, process
   exit code
 }
 
-cli main merge(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], dry_run = false, workers = 4) [fs, env, process, net, time, io, error] with {
+cli main merge(
+  catalog = catalog_file(),
+  repos: List[Str] = [],
+  tags: List[Str] = [],
+  dry_run = false,
+  workers = 4,
+) [fs, net, process, env, time, error, io] with {
   name: "repomod merge",
   help: reference.merge_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
@@ -814,10 +959,15 @@ cli main merge(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] 
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
   }
+
   exit result?
 }
 
-cli main discover(catalog = catalog_file(), owners: List[Str] = [], machine = false) [fs, env, net, process, time, error, io] with {
+cli main discover(
+  catalog = catalog_file(),
+  owners: List[Str] = [],
+  machine = false,
+) [fs, net, process, env, time, error, io] with {
   name: "repomod discover",
   help: reference.discover_page + "\n\nFull reference: repomod -h",
   parameters: {owners: {form: "--owner OWNER"}, machine: {form: "--json"}},
@@ -826,7 +976,7 @@ cli main discover(catalog = catalog_file(), owners: List[Str] = [], machine = fa
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
   }
-  if machine { json_output(report) } else { print (discover.render(report)) }
+  if machine { json_output(report) } else { print discover.render(report) }
 }
 
 cli main loc snapshot(
@@ -835,13 +985,15 @@ cli main loc snapshot(
   tags: List[Str] = [],
   workers = 4,
   strict = false,
-) [fs, env, process, error, io] with {
+) [fs, process, env, error, io] with {
   name: "repomod loc snapshot",
   help: reference.loc_snapshot_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
 } {
   guard let _ = process.which("loc") else {
-    io.write_stderr("repomod loc: `loc` is required; build it with `cargo install --path .` in ~/repos/loc (see https://github.com/joshuarli/loc)\n")
+    io.write_stderr(
+      "repomod loc: `loc` is required; build it with `cargo install --path .` in ~/repos/loc (see https://github.com/joshuarli/loc)\n",
+    )
     exit 2
   }
   let result = try {
@@ -866,6 +1018,7 @@ cli main loc snapshot(
   } else {
     print f"wrote {report.written.len()} files"
   }
+
   if ! report.deleted.is_empty() { print f"deleted {report.deleted.len()} stale files" }
   exit 1 when strict and ! errors.is_empty()
 }
@@ -881,7 +1034,12 @@ proc topic_command(catalog: Path, repos: List[Str], tags: List[Str], workers: In
   topics.run_topics(github.client(), targets, apply_changes, workers)
 }
 
-cli main topics diff(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], workers = 4) [fs, env, net, time, error, io] with {
+cli main topics diff(
+  catalog = catalog_file(),
+  repos: List[Str] = [],
+  tags: List[Str] = [],
+  workers = 4,
+) [fs, net, env, time, error, io] with {
   name: "repomod topics diff",
   help: reference.topics_diff_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
@@ -895,7 +1053,12 @@ cli main topics diff(catalog = catalog_file(), repos: List[Str] = [], tags: List
   exit result?
 }
 
-cli main topics apply(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], workers = 4) [fs, env, net, time, error, io] with {
+cli main topics apply(
+  catalog = catalog_file(),
+  repos: List[Str] = [],
+  tags: List[Str] = [],
+  workers = 4,
+) [fs, net, env, time, error, io] with {
   name: "repomod topics apply",
   help: reference.topics_apply_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
@@ -909,7 +1072,12 @@ cli main topics apply(catalog = catalog_file(), repos: List[Str] = [], tags: Lis
   exit result?
 }
 
-cli main push(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], workers = 4) [fs, process, env, error, io] with {
+cli main push(
+  catalog = catalog_file(),
+  repos: List[Str] = [],
+  tags: List[Str] = [],
+  workers = 4,
+) [fs, process, env, error, io] with {
   name: "repomod push",
   help: reference.push_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
@@ -1151,7 +1319,11 @@ cli main tools coverage(catalog = catalog_file(), machine = false) [fs, process,
   Ok()
 }
 
-cli main pins refresh(catalog = catalog_file(), only = "", check_only = false) [fs, net, process, time, env, error, io] with {
+cli main pins refresh(
+  catalog = catalog_file(),
+  only = "",
+  check_only = false,
+) [fs, net, process, env, time, error, io] with {
   name: "repomod pins refresh",
   help: reference.pins_refresh_page + "\n\nFull reference: repomod -h",
   parameters: {check_only: {form: "--check"}},

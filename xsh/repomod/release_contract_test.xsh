@@ -77,16 +77,34 @@ test go_and_swift_prereleases [fs, error] {
 
 test captured_binary_roles_and_exceptions [fs, error] { |ctx|
   let fixtures = ctx.file.parent().parent().parent() / "tests/repomod/fixtures/binary_release"
-  for name in ["laputa-systems/srv", "joshuarli/ish", "laputa-systems/diff-pretty", "laputa-systems/xsh", "joshuarli/mactop", "joshuarli/gh", "laputa-systems/zzz", "laputa-systems/git-build"] {
+  for name in [
+    "laputa-systems/srv",
+    "joshuarli/ish",
+    "laputa-systems/diff-pretty",
+    "laputa-systems/xsh",
+    "joshuarli/mactop",
+    "joshuarli/gh",
+    "laputa-systems/zzz",
+    "laputa-systems/git-build",
+  ] {
     let root = fixtures / name.replace("/", with: "_")
-    for tags in [["tool"], ["tool", "fork"], ["tool", "fork", "fork-diverged", "rust"], ["tool", "linux"], ["tool", "macos", "swift"], ["tool", "rust"]] {
+    for tags in [
+      ["tool"],
+      ["tool", "fork"],
+      ["tool", "fork", "fork-diverged", "rust"],
+      ["tool", "linux"],
+      ["tool", "macos", "swift"],
+      ["tool", "rust"],
+    ] {
       assert release_contract.check_tags(root, name, tags, false)?.is_empty(), name
     }
+
     for extra in ["app", "library"] {
       let rows = release_contract.check_tags(root, name, ["tool", extra], false)?
       assert rows.len() == 1 and rows[0].severity == "error", name
       assert rows[0].message.ends_with(f"remove {extra}")
     }
+
     assert release_contract.check_tags(root, name, ["library"], true)?.is_empty()
   }
 }
@@ -100,6 +118,7 @@ test prerelease_warnings_are_distinct_from_package_releases [fs, error] { |ctx|
   for tag in ["extension", "build"] {
     assert release_contract.check_tags(root, repo, [tag], false)?.is_empty()
   }
+
   (root / ".github/workflows/release.yml").write_atomic(workflow("echo package.whl"))
   assert release_contract.check_tags(root, repo, ["library"], false)?.is_empty()
 }
@@ -182,7 +201,9 @@ test absolute_workspace_member_is_confined [fs, error] {
   inside.mkdir()
   outside.mkdir()
   (inside / "Cargo.toml").write_atomic("[package]\nname = \"app\"\nversion = \"1.0.0\"\n[[bin]]\nname = \"app\"\n")
-  (outside / "Cargo.toml").write_atomic("[package]\nname = \"outside\"\nversion = \"1.0.0\"\n[[bin]]\nname = \"outside\"\n")
+  (outside / "Cargo.toml").write_atomic(
+    "[package]\nname = \"outside\"\nversion = \"1.0.0\"\n[[bin]]\nname = \"outside\"\n",
+  )
   let manifest = root / "Cargo.toml"
   manifest.write_atomic(f"[workspace]\nmembers = [\"{outside}\"]\n")
   assert ! release_contract.cargo_has_executable(root)?
@@ -215,7 +236,9 @@ test workspace_double_star_is_one_component [fs, error] {
   let root = temp.host_path()?
   (root / "Cargo.toml").write_atomic("[workspace]\nmembers = [\"**\"]\n")
   (root / "level/app").mkdir()
-  (root / "level/app/Cargo.toml").write_atomic("[package]\nname = \"app\"\nversion = \"1.0.0\"\n[[bin]]\nname = \"app\"\n")
+  (root / "level/app/Cargo.toml").write_atomic(
+    "[package]\nname = \"app\"\nversion = \"1.0.0\"\n[[bin]]\nname = \"app\"\n",
+  )
   assert ! release_contract.cargo_has_executable(root)?
 }
 
@@ -241,7 +264,8 @@ test api_tag_and_release_action [fs, error] {
     """
   file.write_atomic(source.replace("--target \"$GITHUB_SHA\"", with: "--verify-tag") + "\n" + api)
   assert release_contract.has_binary_release_contract(root, "acme/demo", ["tool"])?
-  let action = source.replace("gh release create", with: "softprops/action-gh-release").replace("--prerelease", with: "") + "\n  prerelease: true\n"
+  let action = source.replace("gh release create", with: "softprops/action-gh-release")
+    .replace("--prerelease", with: "") + "\n  prerelease: true\n"
   file.write_atomic(action)
   assert release_contract.has_binary_release_contract(root, "acme/demo", ["tool"])?
 }

@@ -7,11 +7,16 @@ use workflow_plan
 use workflows
 
 type Object = Map[Str, Any]
+
 const id = "gha-test-workflow"
+
 ## Trigger selection and any unsupported configuration.
 export type Trigger = {pull_request: Bool, problem: Str?}
+
 type Workflow = {path: Str, commands: List[Str], unsupported: List[Str]}
+
 pure field(value: Object, key: Str) -> Any { value.get(key) ?? null }
+
 pure object(value: Any) -> Object { value.require(Object) ?? {} }
 
 # Split a POSIX shell command as shlex.split does, without enabling comments.
@@ -27,22 +32,37 @@ pure shell_words(source: Str) -> List[Str]? {
       if mode == "'" {
         if c == "'" { mode = "" } else { word += c }
       } else if mode == "\"" {
-        if c == "\"" { mode = "" } else if c == "\\" {
+        if c == "\"" {
+          mode = ""
+        } else if c == "\\" {
           return null when index == source.count_chars()
           let next = source[index..index + 1]
           index += 1
           if next != "\"" and next != "\\" { word += "\\" }
           word += next
-        } else { word += c }
+        } else {
+          word += c
+        }
       } else if c in [" ", "\t", "\r", "\n"] {
-        if active { yield word; word = ""; active = false }
-      } else if c in ["'", "\""] { mode = c; active = true } else if c == "\\" {
+        if active {
+          yield word
+          word = ""
+          active = false
+        }
+      } else if c in ["'", "\""] {
+        mode = c
+        active = true
+      } else if c == "\\" {
         return null when index == source.count_chars()
         word += source[index..index + 1]
         index += 1
         active = true
-      } else { word += c; active = true }
+      } else {
+        word += c
+        active = true
+      }
     }
+
     yield word when active
   }
   return null when mode != ""
@@ -59,6 +79,7 @@ export pure make_command(command: Str, targets: Set[Str]) -> Bool {
   for token in tokens[1..] {
     if token in targets { count += 1 } else if ! assignment.matches(token) { return false }
   }
+
   count == 1
 }
 
@@ -77,25 +98,36 @@ export proc trigger_problem(document: Object, root: Path) -> Result[Trigger, Err
   let trigger = field(document, "on")
   if let Ok(name) = trigger.require(Str) { return Ok({pull_request: name == "pull_request", problem: null}) }
   if let Ok(events) = trigger.require(List[Any]) { return Ok({pull_request: "pull_request" in events, problem: null}) }
-  guard let options = trigger.require(Object) else { return Ok({pull_request: false, problem: "cannot determine the workflow triggers"}) }
+  guard let options = trigger.require(Object) else {
+    return Ok({pull_request: false, problem: "cannot determine the workflow triggers"})
+  }
   return Ok({pull_request: false, problem: null}) when "pull_request" not in options
   let value = field(options, "pull_request")
   return Ok({pull_request: true, problem: null}) when value == null
-  guard let config = value.require(Object) else { return Ok({pull_request: true, problem: "unsupported pull_request configuration"}) }
+  guard let config = value.require(Object) else {
+    return Ok({pull_request: true, problem: "unsupported pull_request configuration"})
+  }
   for key in ["paths", "paths-ignore", "branches-ignore"] {
     return Ok({pull_request: true, problem: f"unsupported pull_request {key}"}) when key in config
   }
+
   if "branches" in config {
     let branch = default_branch(root)?
-    guard let branches = field(config, "branches").require(List[Any]) else { return Ok({pull_request: true, problem: "unsupported or ambiguous pull_request branches"}) }
+    guard let branches = field(config, "branches").require(List[Any]) else {
+      return Ok({pull_request: true, problem: "unsupported or ambiguous pull_request branches"})
+    }
     return Ok({pull_request: true, problem: "unsupported or ambiguous pull_request branches"}) when branch == null or branch not in branches
   }
+
   if "types" in config {
-    guard let events = field(config, "types").require(List[Any]) else { return Ok({pull_request: true, problem: "unsupported pull_request types: require opened, synchronize, reopened"}) }
+    guard let events = field(config, "types").require(List[Any]) else {
+      return Ok({pull_request: true, problem: "unsupported pull_request types: require opened, synchronize, reopened"})
+    }
     for event in ["opened", "synchronize", "reopened"] {
       return Ok({pull_request: true, problem: "unsupported pull_request types: require opened, synchronize, reopened"}) when event not in events
     }
   }
+
   Ok({pull_request: true, problem: null})
 }
 
@@ -106,6 +138,7 @@ pure run_shell(scopes: List[Object]) -> Any {
     let run_defaults = object(field(defaults, "run"))
     return field(run_defaults, "shell") when "shell" in run_defaults
   }
+
   null
 }
 
@@ -121,15 +154,27 @@ pure step_problem(document: Object, job: Object, step: Object) -> Str? {
     let parts = rx"(?u)\s+".replace(value.trim(), with: " ").split(" ")
     return "unsupported step shell" when parts[0] not in ["bash", "sh"]
   }
-  guard let command = field(step, "run").require(Str) else { return "unsupported multi-line or wrapped command; cannot verify failure propagation; put make test in its own step; for a container, use a single-line make test-ci step whose Make target wraps the container run" }
+
+  guard let command = field(step, "run").require(Str) else {
+    return "unsupported multi-line or wrapped command; cannot verify failure propagation; put make test in its own step; for a container, use a single-line make test-ci step whose Make target wraps the container run"
+  }
   if "\n" not in command.trim() {
     let tokens = shell_words(command) ?? []
     if ! tokens.is_empty() and tokens[0] == "make" {
-      for token in tokens[1..] { return f"unsupported make flag {token}; put make test in its own step" when token.starts_with("-") }
-      for operator in ["||", "&&", ";", "|", ">", "<"] { return f"unsupported shell operator {operator}; put make test in its own step" when operator in command }
+      for token in tokens[1..] {
+        return f"unsupported make flag {token}; put make test in its own step" when token.starts_with("-")
+      }
+
+      for operator in ["||", "&&", ";", "|", ">", "<"] {
+        return f"unsupported shell operator {operator}; put make test in its own step" when operator in command
+      }
     }
   }
-  if ! make_command(command, set.from(["test", "test-ci"])) { return "unsupported multi-line or wrapped command; cannot verify failure propagation; put make test in its own step; for a container, use a single-line make test-ci step whose Make target wraps the container run" }
+
+  if ! make_command(command, set.from(["test", "test-ci"])) {
+    return "unsupported multi-line or wrapped command; cannot verify failure propagation; put make test in its own step; for a container, use a single-line make test-ci step whose Make target wraps the container run"
+  }
+
   null
 }
 
@@ -144,11 +189,14 @@ pure has_make_test(command: Str) -> Bool {
       return true when tail == "" or ! rx"(?u)^[\w-]".matches(tail)
     }
   }
+
   false
 }
 
 pure direct_test(command: Str) -> Bool {
-  rx"(?u)\bcargo\s+(?:\+\S+\s+)?(?:test|nextest)\b|\bpytest\b|\bvitest\b|\b(?:pnpm|npm|yarn)\s+(?:run\s+)?test\b|\bnode\s+(?:\S+\s+)*--test\b|\bgo\s+test\b".matches(command)
+  rx"(?u)\bcargo\s+(?:\+\S+\s+)?(?:test|nextest)\b|\bpytest\b|\bvitest\b|\b(?:pnpm|npm|yarn)\s+(?:run\s+)?test\b|\bnode\s+(?:\S+\s+)*--test\b|\bgo\s+test\b".matches(
+    command,
+  )
 }
 
 proc has_target(root: Path) -> Bool {
@@ -161,6 +209,7 @@ proc has_target(root: Path) -> Bool {
     guard let targets = workflow_make.declared(source) else { return true }
     return "test" in targets
   }
+
   false
 }
 
@@ -177,7 +226,9 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
       continue
     }
     guard let decoded = yaml.decode(source) else { |problem|
-      problems += [finding.finding(repository, id, relative, f"cannot parse workflow YAML: {problem.message}", "operational")]
+      problems += [
+        finding.finding(repository, id, relative, f"cannot parse workflow YAML: {problem.message}", "operational"),
+      ]
       continue
     }
     guard let document = decoded.require(Object) else {
@@ -189,6 +240,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
       if let issue = trigger.problem { problems += [finding.finding(repository, id, relative, issue, "operational")] }
       continue
     }
+
     let jobs = object(field(document, "jobs"))
     var commands = []
     var unsupported = []
@@ -206,19 +258,71 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
         }
       }
     }
+
     found += [{path: relative, commands, unsupported}]
   }
+
   return Ok(problems) unless problems.is_empty()
   return Ok([]) when supported
-  let unsupported = [finding.finding(repository, id, item.path, message) for item in found for message in item.unsupported]
+  let unsupported = [
+    finding.finding(repository, id, item.path, message)
+    for item in found
+    for message in item.unsupported
+  ]
   return Ok(unsupported) unless unsupported.is_empty()
-  let direct = [item.path for item in found if ! [command for command in item.commands if direct_test(command)].is_empty()] |> sort |> collect()
-  return Ok([finding.finding(repository, id, name, "runs tests directly on pull requests; run make test or make test-ci instead so CI and local verification share one entry point") for name in direct]) unless direct.is_empty()
-  if ! has_target(root) { return Ok([finding.finding(repository, id, "Makefile", "no pull request workflow runs the tests; add a root Makefile test target and a workflow that runs make test")]) }
-  for name in ["ci.yml", "ci.yaml"] {
-    if (root / ".github/workflows" / name).exists() ?? false { return Ok([finding.finding(repository, id, f".github/workflows/{name}", "no pull request workflow runs make test; add a make test step")]) }
+  let direct = [item.path for item in found if ! [command for command in item.commands if direct_test(command)].is_empty()]
+    |> sort
+    |> collect()
+  return Ok(
+    [
+      finding.finding(
+        repository,
+        id,
+        name,
+        "runs tests directly on pull requests; run make test or make test-ci instead so CI and local verification share one entry point",
+      )
+      for name in direct
+    ],
+  ) unless direct.is_empty()
+  if ! has_target(root) {
+    return Ok(
+      [
+        finding.finding(
+          repository,
+          id,
+          "Makefile",
+          "no pull request workflow runs the tests; add a root Makefile test target and a workflow that runs make test",
+        ),
+      ],
+    )
   }
-  Ok([finding.finding(repository, id, ".github/workflows/ci.yml", "add a CI workflow that runs make test on pull requests", fixable: true)])
+
+  for name in ["ci.yml", "ci.yaml"] {
+    if (root / ".github/workflows" / name).exists() ?? false {
+      return Ok(
+        [
+          finding.finding(
+            repository,
+            id,
+            f".github/workflows/{name}",
+            "no pull request workflow runs make test; add a make test step",
+          ),
+        ],
+      )
+    }
+  }
+
+  Ok(
+    [
+      finding.finding(
+        repository,
+        id,
+        ".github/workflows/ci.yml",
+        "add a CI workflow that runs make test on pull requests",
+        fixable: true,
+      ),
+    ],
+  )
 }
 
 ## Build an action-locked plan for a missing workflow without modifying the repository.
@@ -228,6 +332,7 @@ export proc plan(root: Path, repository: Str, tags: List[Str]) -> Result[Map[Str
   for name in ["ci.yml", "ci.yaml"] {
     fail "ci workflow appeared while planning the fix" when (root / ".github/workflows" / name).exists() ?? false
   }
+
   let source = lint_workflow.workflow_source(root, language_sources.sources(root)?, "ci", "test", "test")?
   workflow_plan.lock(root, {".github/workflows/ci.yml": source})
 }

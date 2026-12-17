@@ -29,6 +29,7 @@ export pure build(paths: List[Str], uses: Map[Str, List[action_uses.Use]]) -> Gr
       metadata = metadata.set(directory, path)
     }
   }
+
   var local: Map[Str, List[action_uses.Use]] = {}
   var callers: Map[Str, List[Str]] = {}
   let remote: List[Str] = collect {
@@ -64,6 +65,7 @@ export pure affected(graph: Graph, changed: List[Str]) -> Set[Str] {
     }
     pending = next
   }
+
   set.from(seen.to_list())
 }
 
@@ -88,7 +90,7 @@ export pure rewrite(source: Str, uses: List[action_uses.Use]) -> Result[Str, Err
   let edits = [invocation for invocation in uses if invocation.rewritable and invocation.value.starts_with("./")]
   var result = source
   var previous = source.count_chars()
-  for invocation in edits |> sort-by(descending) |> collect() {
+  for invocation in (edits |> sort-by(descending) |> collect()) {
     let start = invocation.start
     continue when start == previous
     previous = start
@@ -96,8 +98,11 @@ export pure rewrite(source: Str, uses: List[action_uses.Use]) -> Result[Str, Err
     let quote = invocation.quote
     let value = if raw.starts_with(quote + "./") {
       quote + r"$/" + raw[quote.count_chars() + 2..]
-    } else { json.encode(r"$/" + invocation.value[2..])? }
+    } else {
+      json.encode(r"$/" + invocation.value[2..])?
+    }
     result = result[..start] + value + result[invocation.end..]
   }
+
   Ok(result)
 }

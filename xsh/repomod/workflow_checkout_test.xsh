@@ -5,11 +5,29 @@ use workflow_checkout
 proc write(root: Path, steps: Str, extra = "") {
   let dir = root / ".github" / "workflows"
   dir.mkdir()
-  (dir / "ci.yml").write_atomic("on: push\njobs:\n  gate:\n    runs-on: ubuntu-latest\n" + extra + "    steps:\n" + steps)
+  (dir / "ci.yml").write_atomic(
+    "on: push\njobs:\n  gate:\n    runs-on: ubuntu-latest\n" + extra + "    steps:\n" + steps,
+  )
 }
 
 test reports_repository_script_forms [fs, error] { |ctx|
-  let commands = ["./ci/gate", "scripts/check.py --strict", "sh .github/workflows/scripts/require-green-ci.sh", "bash -euo pipefail scripts/gate.sh", "bash -o pipefail scripts/gate.sh", "python3 tools/gate.py", "source ./env.sh", ". scripts/env.sh", "VAR=1 ./gate.sh", "set -e; ./gate.sh", "if ./gate.sh; then echo ok; fi", "bash \"$GITHUB_WORKSPACE/scripts/gate.sh\"", r"${GITHUB_WORKSPACE}/scripts/gate.sh", r"${{ github.workspace }}/scripts/gate.sh", "cd /tmp && $GITHUB_WORKSPACE/scripts/gate.sh"]
+  let commands = [
+    "./ci/gate",
+    "scripts/check.py --strict",
+    "sh .github/workflows/scripts/require-green-ci.sh",
+    "bash -euo pipefail scripts/gate.sh",
+    "bash -o pipefail scripts/gate.sh",
+    "python3 tools/gate.py",
+    "source ./env.sh",
+    ". scripts/env.sh",
+    "VAR=1 ./gate.sh",
+    "set -e; ./gate.sh",
+    "if ./gate.sh; then echo ok; fi",
+    "bash \"$GITHUB_WORKSPACE/scripts/gate.sh\"",
+    r"${GITHUB_WORKSPACE}/scripts/gate.sh",
+    r"${{ github.workspace }}/scripts/gate.sh",
+    "cd /tmp && $GITHUB_WORKSPACE/scripts/gate.sh",
+  ]
   for command in commands {
     write(ctx.temp_root, f"      - name: Gate\n        run: {command}\n")
     let rows = workflow_checkout.check(ctx.temp_root, "owner/repo")?
@@ -19,7 +37,22 @@ test reports_repository_script_forms [fs, error] { |ctx|
 }
 
 test clean_commands_are_not_reported [fs, error] { |ctx|
-  let commands = ["echo ./gate.sh", "gh api repos/owner/repo --jq .default_branch", "sh -c './gate.sh'", "bash -ec ./gate.sh", "python3 -m pip install tools/gate.py", "python3 -c 'print(1)'", "/usr/local/bin/entrypoint.sh", "sh /opt/tool/run.sh", "source ~/.cargo/env", ". /etc/os-release", "../outside.sh", "./$TOOL", "cd /tmp && ./configure", "cat > note.txt <<'EOF'\n          ./gate.sh\n          EOF"]
+  let commands = [
+    "echo ./gate.sh",
+    "gh api repos/owner/repo --jq .default_branch",
+    "sh -c './gate.sh'",
+    "bash -ec ./gate.sh",
+    "python3 -m pip install tools/gate.py",
+    "python3 -c 'print(1)'",
+    "/usr/local/bin/entrypoint.sh",
+    "sh /opt/tool/run.sh",
+    "source ~/.cargo/env",
+    ". /etc/os-release",
+    "../outside.sh",
+    "./$TOOL",
+    "cd /tmp && ./configure",
+    "cat > note.txt <<'EOF'\n          ./gate.sh\n          EOF",
+  ]
   for command in commands {
     write(ctx.temp_root, f"      - run: |\n          {command}\n")
     let rows = workflow_checkout.check(ctx.temp_root, "owner/repo")?
@@ -28,7 +61,10 @@ test clean_commands_are_not_reported [fs, error] { |ctx|
 }
 
 test local_actions_and_later_checkout [fs, error] { |ctx|
-  write(ctx.temp_root, "      - run: echo gate\n      - name: Local gate\n        uses: './gate'\n      - uses: actions/checkout@pin\n")
+  write(
+    ctx.temp_root,
+    "      - run: echo gate\n      - name: Local gate\n        uses: './gate'\n      - uses: actions/checkout@pin\n",
+  )
   let rows = workflow_checkout.check(ctx.temp_root, "owner/repo")?
   assert rows.len() == 1 and rows[0].line == 7
   assert "a later checkout candidate is present" in rows[0].message
@@ -41,6 +77,7 @@ test uncertain_workspace_is_not_reported [fs, error] { |ctx|
     write(ctx.temp_root, "      - run: ./gate.sh\n" + extra)
     assert workflow_checkout.check(ctx.temp_root, "owner/repo")?.is_empty()
   }
+
   write(ctx.temp_root, "      - uses: actions/download-artifact@pin\n      - run: ./gate.sh\n")
   assert workflow_checkout.check(ctx.temp_root, "owner/repo")?.is_empty()
 }
@@ -57,6 +94,7 @@ test release_fixtures_match_before_and_after [fs, error] { |ctx|
     let expected = if name.starts_with("shck") { 44 } else { 40 }
     assert rows.len() == 1 and rows[0].line == expected, f"{name}: {rows.len()}"
   }
+
   for name in ["shck-release-after.yml", "chromium-build-release-linux-after.yml"] {
     target.write_atomic((fixtures / name).read_text()?)
     let rows = workflow_checkout.check(ctx.temp_root, "owner/repo")?
@@ -65,7 +103,17 @@ test release_fixtures_match_before_and_after [fs, error] { |ctx|
 }
 
 test earlier_provisioned_scripts_are_not_reported [fs, error] { |ctx|
-  let earlier = ["      - run: printf 'exit 0\\n' > gate.sh\n", "      - run: curl -fsSL -o tools/gate.sh https://example.test/gate.sh\n", "      - uses: actions/download-artifact@pin\n", "      - uses: actions/cache/restore@pin\n", "      - run: gh release download v1 --pattern '*.tar.xz'\n", "      - run: tar -xf bundle.tar\n", "      - run: git clone --depth=1 source .\n", "      - uses: actions/checkout@pin\n", "      - uses: laputa-systems/checkout@pin\n"]
+  let earlier = [
+    "      - run: printf 'exit 0\\n' > gate.sh\n",
+    "      - run: curl -fsSL -o tools/gate.sh https://example.test/gate.sh\n",
+    "      - uses: actions/download-artifact@pin\n",
+    "      - uses: actions/cache/restore@pin\n",
+    "      - run: gh release download v1 --pattern '*.tar.xz'\n",
+    "      - run: tar -xf bundle.tar\n",
+    "      - run: git clone --depth=1 source .\n",
+    "      - uses: actions/checkout@pin\n",
+    "      - uses: laputa-systems/checkout@pin\n",
+  ]
   for item in earlier {
     write(ctx.temp_root, item + "      - run: sh tools/gate.sh && ./gate.sh\n")
     let rows = workflow_checkout.check(ctx.temp_root, "owner/repo")?
@@ -78,7 +126,12 @@ test generated_action_and_uncertain_manifests [fs, error] { |ctx|
   let action = "      - uses: ./.github/actions/gate\n"
   write(ctx.temp_root, generated + action)
   assert workflow_checkout.check(ctx.temp_root, "owner/repo")?.is_empty()
-  for earlier in ["      - run: echo 'using .github/actions/gate/ later'\n", "      - run: printf '%s' 'test' > .github/actions/gate/readme.txt\n", "      - run: printf '%s' 'test' > .github/actions/gate/child/action.yml\n", "      - if: \u{24}{{ false }}\n        run: printf '%s' 'test' > .github/actions/gate/action.yml\n"] {
+  for earlier in [
+    "      - run: echo 'using .github/actions/gate/ later'\n",
+    "      - run: printf '%s' 'test' > .github/actions/gate/readme.txt\n",
+    "      - run: printf '%s' 'test' > .github/actions/gate/child/action.yml\n",
+    "      - if: \${{ false }}\n        run: printf '%s' 'test' > .github/actions/gate/action.yml\n",
+  ] {
     write(ctx.temp_root, earlier + action)
     let rows = workflow_checkout.check(ctx.temp_root, "owner/repo")?
     assert rows.len() == 1, earlier
@@ -86,9 +139,13 @@ test generated_action_and_uncertain_manifests [fs, error] { |ctx|
 }
 
 test job_default_and_workspace_directory [fs, error] { |ctx|
-  write(ctx.temp_root, "      - run: ./gate.sh\n", extra: "    defaults:\n      run:\n        working-directory: build\n")
+  write(
+    ctx.temp_root,
+    "      - run: ./gate.sh\n",
+    extra: "    defaults:\n      run:\n        working-directory: build\n",
+  )
   assert workflow_checkout.check(ctx.temp_root, "owner/repo")?.is_empty()
-  write(ctx.temp_root, "      - run: ./gate.sh\n        working-directory: \u{24}{{ github.workspace }}\n")
+  write(ctx.temp_root, "      - run: ./gate.sh\n        working-directory: \${{ github.workspace }}\n")
   assert workflow_checkout.check(ctx.temp_root, "owner/repo")?.len() == 1
 }
 

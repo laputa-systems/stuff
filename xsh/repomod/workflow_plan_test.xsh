@@ -34,16 +34,23 @@ proc write(root: Path, relative: Str, content: Str) {
   file.write_atomic(content)
   Ok()
 }
+
 proc git(root: Path, arguments: List[Str]) {
   let result = run.capture --text git -C $root @arguments
   fail result.stderr unless result.status.ok
   Ok()
 }
+
 proc output_lock(root: Path, commit: Str, include_other: Bool = false, key: Str = "actions/checkout@v4.4.0") {
   let other = if include_other { "  .github/workflows/other.yml: [" + key + "]\n" } else { "" }
-  write(root, "fake.lock", "version: v0.0.3\ndependencies:\n  " + key + ":\n    commit: sha1-" + commit + "\nworkflows:\n  .github/workflows/ci.yml: [" + key + "]\n" + other)
+  write(
+    root,
+    "fake.lock",
+    "version: v0.0.3\ndependencies:\n  " + key + ":\n    commit: sha1-" + commit + "\nworkflows:\n  .github/workflows/ci.yml: [" + key + "]\n" + other,
+  )
   Ok()
 }
+
 proc setup(root: Path) {
   write(root, "repo/.github/workflows/ci.yml", "name: before\n")
   let repo = root / "repo"
@@ -61,11 +68,24 @@ proc setup(root: Path) {
 
 proc fixture(root: Path, mode: Str, changes: Map[Str, Str]) [fs, process, env, error] -> Result[Map[Str, Str], Error] {
   let repo = root / "repo"
-  let overlay = {PATH: f"{root / "bin"}:/usr/bin:/bin", TMPDIR: f"{root / "scratch"}", FAKE_LOCK: f"{root / "fake.lock"}", FAKE_LOG: f"{root / "fake.log"}", FIXTURE_ROOT: f"{repo}", FAKE_MODE: mode, REPOMOD_CATALOG: f"{root / "fleet/catalog.toml"}"}
+  let overlay = {
+    PATH: f"{root / "bin"}:/usr/bin:/bin",
+    TMPDIR: f"{root / "scratch"}",
+    FAKE_LOCK: f"{root / "fake.lock"}",
+    FAKE_LOG: f"{root / "fake.log"}",
+    FIXTURE_ROOT: f"{repo}",
+    FAKE_MODE: mode,
+    REPOMOD_CATALOG: f"{root / "fleet/catalog.toml"}",
+  }
   env (overlay) { workflow_plan.lock(repo, changes)? }
 }
+
 proc policy(root: Path) {
-  write(root, "fleet/policy/actions.toml", "[actions.\"actions/checkout\"]\nchannel = \"v4\"\nversion = \"v4.4.0\"\nsha = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n")
+  write(
+    root,
+    "fleet/policy/actions.toml",
+    "[actions.\"actions/checkout\"]\nchannel = \"v4\"\nversion = \"v4.4.0\"\nsha = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n",
+  )
   Ok()
 }
 
@@ -104,10 +124,27 @@ test refuses_rewrites_unapproved_and_missing_coverage [fs, process, env, error] 
     let result = fixture(root, actual, {".github/workflows/ci.yml": source})
     assert result is Err(_), mode
     if let Err(problem) = result {
-      let expected = if mode == "rewrite" { "unexpectedly rewrote" } else if mode == "undeclared" { "undeclared file" } else if mode == "fail" { "exit status 17" } else if mode == "authfail" { "gh auth token failed" } else if mode == "missing" { "did not produce" } else if mode == "direct" { "expected approved SHA" } else if mode == "coverage" { "has no lock pin" } else { "cannot read" }
+      let expected = if mode == "rewrite" {
+        "unexpectedly rewrote"
+      } else if mode == "undeclared" {
+        "undeclared file"
+      } else if mode == "fail" {
+        "exit status 17"
+      } else if mode == "authfail" {
+        "gh auth token failed"
+      } else if mode == "missing" {
+        "did not produce"
+      } else if mode == "direct" {
+        "expected approved SHA"
+      } else if mode == "coverage" {
+        "has no lock pin"
+      } else {
+        "cannot read"
+      }
       assert expected in problem.message, problem.message
       assert ! ("SECRET_TOKEN" in problem.message)
     }
+
     assert (root / "scratch").glob("*")?.is_empty(), mode
     assert (root / "repo" / workflow).read_text()? == "name: before\n"
   }

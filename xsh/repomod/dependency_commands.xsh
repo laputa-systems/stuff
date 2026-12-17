@@ -7,8 +7,13 @@ use git_tree
 
 ## Command surfaces, tracked inputs and coverage issues decoded from Git blobs.
 export type RepositoryFiles = {files: List[surface.SurfaceFile], inputs: List[Str], issues: List[model.Issue]}
+
 ## Command components, surface-specific instances and distinct argument strings.
-export type Inventory = {components: List[model.Component], instances: List[model.Instance], arguments: Map[Str, List[Str]]}
+export type Inventory = {
+  components: List[model.Component],
+  instances: List[model.Instance],
+  arguments: Map[Str, List[Str]],
+}
 
 ## Select candidate Git blobs without reading files from the checkout.
 export pure select(entries: List[git_tree.TreeEntry]) -> List[git_tree.TreeEntry] {
@@ -23,12 +28,16 @@ export pure repository_files(entries: List[git_tree.TreeEntry], blobs: Map[Str, 
   for entry in select(entries) {
     guard let data = blobs.get(entry.object_id) else { continue }
     if let Ok(text) = data.utf8() {
-      if let found = surface.surface_file(entry.path, text) { files += [found]; inputs += [entry.path] }
+      if let found = surface.surface_file(entry.path, text) {
+        files += [found]
+        inputs += [entry.path]
+      }
     } else if surface.surface_file(entry.path, "") != null {
       inputs += [entry.path]
       issues += [model.issue("non_utf8", "dependency input is not UTF-8", path: entry.path)]
     }
   }
+
   {files, inputs, issues}
 }
 
@@ -48,6 +57,7 @@ export pure inventory(assembly: surface.Assembly, matches: List[scan.RawMatch]) 
       arguments = arguments.set(identifier, values)
     }
   }
+
   let names = [key for {key, value: _} in kinds] |> sort-by(identity) |> collect()
   var components: List[model.Component] = []
   var instances: List[model.Instance] = []
@@ -63,6 +73,7 @@ export pure inventory(assembly: surface.Assembly, matches: List[scan.RawMatch]) 
       result = result.set(identifier, values)
     }
   }
+
   Ok({components, instances, arguments: result})
 }
 

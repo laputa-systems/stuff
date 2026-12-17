@@ -13,5 +13,6 @@ export pure owned_commands(policy: ownedpolicy.Policy) -> Map[Str, Str] {
       if command.name not in result { result = result.set(command.name, producer.repo) }
     }
   }
+
   result
 }

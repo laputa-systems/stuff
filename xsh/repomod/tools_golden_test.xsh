@@ -4,19 +4,43 @@
 use fleet.intent
 
 type Object = intent.Object
+
 pure value(row: Object, key: Str) -> Any { intent.field(row, key) }
+
 pure obj(raw: Any) -> Object { raw.require(Object) ?? {} }
-type Recipe = {name: Str, args: List[Str], extra_path: List[Str], env: Map[Str, Str], dirs: Int, files: Int, links: Int, repos: Int}
-type Tracked = {path: Str, text: Int, mode: Int}
-type Repo = {path: Str, tracked: List[Tracked], origins: List[Str]}
-type File = {path: Str, text: Int?, base64: Str?, mode: Int}
-type Directory = {path: Str, mode: Int}
-type Link = {path: Str, target: Str}
-type Fixtures = {
-  pool: List[Str], cases: List[Recipe], dirs: List[List[Directory]],
-  repos: List[List[Repo]], files: List[List[File]], links: List[List[Link]],
+
+type Recipe = {
+  name: Str,
+  args: List[Str],
+  extra_path: List[Str],
+  env: Map[Str, Str],
+  dirs: Int,
+  files: Int,
+  links: Int,
+  repos: Int,
 }
+
+type Tracked = {path: Str, text: Int, mode: Int}
+
+type Repo = {path: Str, tracked: List[Tracked], origins: List[Str]}
+
+type File = {path: Str, text: Int?, base64: Str?, mode: Int}
+
+type Directory = {path: Str, mode: Int}
+
+type Link = {path: Str, target: Str}
+
+type Fixtures = {
+  pool: List[Str],
+  cases: List[Recipe],
+  dirs: List[List[Directory]],
+  repos: List[List[Repo]],
+  files: List[List[File]],
+  links: List[List[Link]],
+}
+
 type Expected = {exit: Int, stdout: Str, stderr: Str, loose: Bool}
+
 type Actual = {exit: Int, stdout: Str, stderr: Str}
 
 pure expanded(input: Str, root: Path) -> Str { input.replace("<ROOT>", with: f"{root}") }
@@ -26,6 +50,7 @@ proc git(directory: Path, arguments: List[Str]) {
   fail f"fixture git failed: {ran.stderr}" unless ran.status.ok
   Ok(())
 }
+
 proc setup(root: Path, recipe: Recipe, document: Fixtures) {
   root.mkdir()
   let pool = document.pool
@@ -34,8 +59,16 @@ proc setup(root: Path, recipe: Recipe, document: Fixtures) {
     directory.mkdir()
     directory.chmod(row.mode)
   }
+
   (root / "gitconfig").write("[user]\n\tname = T\n\temail = t@example.invalid\n")
-  env ({HOME: f"{root / "home"}", GIT_CONFIG_GLOBAL: f"{root / "gitconfig"}", GIT_CONFIG_NOSYSTEM: "1", GIT_AUTHOR_DATE: "2026-01-01T00:00:00Z", GIT_COMMITTER_DATE: "2026-01-01T00:00:00Z", GIT_TERMINAL_PROMPT: "0"}) {
+  env ({
+    HOME: f"{root / "home"}",
+    GIT_CONFIG_GLOBAL: f"{root / "gitconfig"}",
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_AUTHOR_DATE: "2026-01-01T00:00:00Z",
+    GIT_COMMITTER_DATE: "2026-01-01T00:00:00Z",
+    GIT_TERMINAL_PROMPT: "0",
+  }) {
     for repo in document.repos[recipe.repos] {
       let directory = root / repo.path
       git(directory, ["init", "--initial-branch=main"])
@@ -44,10 +77,15 @@ proc setup(root: Path, recipe: Recipe, document: Fixtures) {
         dest.parent().mkdir()
         dest.write(expanded(pool[file.text], root), mode: file.mode)
       }
+
       git(directory, ["add", "-A"])
       git(directory, ["commit", "-m", "initial"])
       for position, origin in repo.origins {
-        if position == 0 { git(directory, ["remote", "add", "origin", origin]) } else { git(directory, ["remote", "set-url", "--add", "origin", origin]) }
+        if position == 0 {
+          git(directory, ["remote", "add", "origin", origin])
+        } else {
+          git(directory, ["remote", "set-url", "--add", "origin", origin])
+        }
       }
     }
   }
@@ -61,11 +99,13 @@ proc setup(root: Path, recipe: Recipe, document: Fixtures) {
       dest.write(expanded(pool[id], root), mode: item.mode)
     }
   }
+
   for item in document.links[recipe.links] {
     let dest = root / item.path
     dest.parent().mkdir()
     dest.symlink(to: fp"{expanded(item.target, root)}")
   }
+
   # Symlink fingerprints include absolute target text, so restore them for this temp root.
   let manifest = root / "home/.local/state/sync/dl-owned.verified.json"
   if manifest.is_file() ?? false {
@@ -85,22 +125,32 @@ proc setup(root: Path, recipe: Recipe, document: Fixtures) {
             changed = true
           }
         }
+
         if changed { manifest.write(codec.encode("json", doc.set("entries", updated))?) }
       }
     }
   }
+
   Ok(())
 }
+
 pure loose_mask(input: Str) -> Str { rx"(cannot read [^\n]*?: ).*".replace(input, with: r"${1}<detail>") }
+
 proc compare(golden: Map[Str, Expected], name: Str, actual: Actual) -> Result[Str?, Error] {
   let expected = golden.get(name)?
   let status = actual.exit == expected.exit
   let {stdout, stderr, ..} = actual
   let {stdout: want_out, stderr: want_err, loose, ..} = expected
   let out_ok = if loose { loose_mask(stdout) == loose_mask(want_out) } else { stdout == want_out }
-  let err_ok = if loose { loose_mask(stderr) == loose_mask(want_err) or (stderr.starts_with("repomod:") and want_err.starts_with("repomod:")) } else { stderr == want_err }
+  let err_ok = if loose {
+    loose_mask(stderr) == loose_mask(want_err) or (stderr.starts_with("repomod:") and want_err.starts_with("repomod:"))
+  } else {
+    stderr == want_err
+  }
   return Ok(null) when status and out_ok and err_ok
-  Ok(f"{name}: expected exit {expected.exit}, stdout {codec.encode("json", want_out)?}, stderr {codec.encode("json", want_err)?}; got exit {actual.exit}, stdout {codec.encode("json", stdout)?}, stderr {codec.encode("json", stderr)?}")
+  Ok(
+    f"{name}: expected exit {expected.exit}, stdout {codec.encode("json", want_out)?}, stderr {codec.encode("json", want_err)?}; got exit {actual.exit}, stdout {codec.encode("json", stdout)?}, stderr {codec.encode("json", stderr)?}",
+  )
 }
 
 test all_recorded_tools_cli_scenarios { |ctx|

@@ -8,7 +8,9 @@ proc setup(ctx: Ctx) -> Result[Path] {
   let bin = ctx.temp_root / "bin"
   bin.mkdir()
   let command = bin / "workflow-lint"
-  command.write("#!/bin/sh\nprintf '%s\\n' \"$*\" > \"$WORKFLOW_TEST_LOG\"\nprintf '%s' \"$WORKFLOW_TEST_OUTPUT\"\nexit \"$WORKFLOW_TEST_STATUS\"\n")
+  command.write(
+    "#!/bin/sh\nprintf '%s\\n' \"$*\" > \"$WORKFLOW_TEST_LOG\"\nprintf '%s' \"$WORKFLOW_TEST_OUTPUT\"\nexit \"$WORKFLOW_TEST_STATUS\"\n",
+  )
   let mode = run.capture --text chmod +x $command
   fail "cannot make fake executable" unless mode.status.ok
   Ok(bin)
@@ -43,10 +45,26 @@ test correctness_profile_blocks_errors_but_keeps_all_diagnostics [fs, process, e
 test changed_lock_selects_managed_workflows_and_changed_composites [fs, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
-  for file in [".github/workflows/ci.yml", ".github/workflows/release.yml", ".github/workflows/upstream.yml", ".github/workflows/ci@ref.yml", ".github/actions/local/action.yml", "action.yaml", "vendor/a/action.yml"] { create(root, file) }
+  for file in [
+    ".github/workflows/ci.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/upstream.yml",
+    ".github/workflows/ci@ref.yml",
+    ".github/actions/local/action.yml",
+    "action.yaml",
+    "vendor/a/action.yml",
+  ] { create(root, file) }
+
   let selected = workflows.action_files(root, "acme/demo", false)?
   assert selected.problems.is_empty()
-  assert selected.paths == [".github/actions/local/action.yml", ".github/workflows/ci.yml", ".github/workflows/ci@ref.yml", ".github/workflows/release.yml", ".github/workflows/upstream.yml", "action.yaml"]
+  assert selected.paths == [
+    ".github/actions/local/action.yml",
+    ".github/workflows/ci.yml",
+    ".github/workflows/ci@ref.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/upstream.yml",
+    "action.yaml",
+  ]
   let fork = workflows.action_files(root, "acme/demo", true)?
   assert fork.paths == [".github/workflows/ci.yml"]
   let bin = setup(ctx)?
@@ -77,12 +95,34 @@ test rejects_invalid_output_status_and_targets [fs, process, env, error] { |ctx|
   create(root, ".github/workflows/ci.yml")
   let bin = setup(ctx)?
   let logfile = ctx.temp_root / "log"
-  for pair in [["2", ""], ["1", "{}"], ["1", "[]"], ["0", "not JSON"], ["0", "[{\"filepath\":\"foreign.yml\",\"line\":1,\"column\":1,\"id\":\"x\",\"severity\":\"error\",\"message\":\"x\",\"fixable\":false}]"]] {
+  for pair in [
+    [
+      "2",
+      "",
+    ],
+    [
+      "1",
+      "{}",
+    ],
+    [
+      "1",
+      "[]",
+    ],
+    [
+      "0",
+      "not JSON",
+    ],
+    [
+      "0",
+      "[{\"filepath\":\"foreign.yml\",\"line\":1,\"column\":1,\"id\":\"x\",\"severity\":\"error\",\"message\":\"x\",\"fixable\":false}]",
+    ],
+  ] {
     env ({PATH: f"{bin}", WORKFLOW_TEST_LOG: f"{logfile}", WORKFLOW_TEST_OUTPUT: pair[1], WORKFLOW_TEST_STATUS: pair[0]}) {
       let rows = workflows.lint(root, "acme/demo", [".github/workflows/ci.yml"])?
       assert rows.len() == 1 and rows[0].kind == "operational" and ! rows[0].fixable
     }
   }
+
   env ({PATH: f"{ctx.temp_root}/empty"}) {
     let rows = workflows.lint(root, "acme/demo", [".github/workflows/ci.yml"])?
     assert rows[0].message == "workflow-lint is required on PATH"
@@ -104,7 +144,14 @@ test real_workflow_lint_reports_invalid_yaml [fs, process, env, error] { |ctx|
 test composite_scan_skips_symlinks_and_excluded_trees [fs, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
-  for file in ["src/action.yml", ".hidden/action.YAML", "node_modules/a/action.yml", "testdata/b/action.yml", ".work/c/action.yml"] { create(root, file) }
+  for file in [
+    "src/action.yml",
+    ".hidden/action.YAML",
+    "node_modules/a/action.yml",
+    "testdata/b/action.yml",
+    ".work/c/action.yml",
+  ] { create(root, file) }
+
   (root / "linked").symlink(to: root / "src")
   (root / "linked-action.yaml").symlink(to: root / "src/action.yml")
   let found = workflows.action_files(root, "acme/demo", false)?
@@ -118,5 +165,7 @@ test changed_lock_preserves_enumeration_errors [fs, process, env, error] { |ctx|
   (root / ".github").symlink(to: ctx.temp_root / "missing")
   let found = workflows.action_files(root, "acme/demo", false)?
   assert found.problems.len() == 1 and found.problems[0].file == ".github"
-  assert workflows.validate(root, [".github/workflows/actions.lock"])? == [".github: workflow parent directory is a symlink"]
+  assert workflows.validate(root, [".github/workflows/actions.lock"])? == [
+    ".github: workflow parent directory is a symlink",
+  ]
 }

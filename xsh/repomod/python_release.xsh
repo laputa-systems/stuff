@@ -27,7 +27,11 @@ pure problem(repository: Str, message: Str, fixable = false) -> finding.Finding 
 }
 
 ## Check PyPI project metadata under the configured backend policy.
-export proc check(root: Path, repository: Str, policy: intent.Object) [fs, error] -> Result[List[finding.Finding], Error] {
+export proc check(
+  root: Path,
+  repository: Str,
+  policy: intent.Object,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   let backend = intent.field(policy, "build_backend").require(Str)?
   guard let project_file_value = project_file(root) else {
     return Ok([problem(repository, "PyPI tag requires readable project metadata")])
@@ -48,12 +52,15 @@ export proc check(root: Path, repository: Str, policy: intent.Object) [fs, error
     }
     rows = [@rows, problem(repository, message)]
   }
+
   if intent.field(build, "build-backend") != backend {
     rows = [@rows, problem(repository, f"canonical PyPI policy uses {backend}; backend migration needs review")]
   }
+
   if "readme" not in project and has_readme(root) {
     rows = [@rows, problem(repository, "declare the existing README as distribution metadata", true)]
   }
+
   Ok(rows)
 }
 
@@ -67,6 +74,7 @@ pure lines_with_endings(source: Str) -> List[Str] {
       start = index + 1
     }
   }
+
   if start < chars.len() { result = [@result, chars[start..].join("")] }
   result
 }
@@ -80,14 +88,22 @@ export proc plan(root: Path) [fs, error] -> Result[Map[Str, Str], Error] {
   let lines = lines_with_endings(found.source)
   var section = null
   for index, line in lines {
-    if line.trim() == "[project]" { section = index; break }
+    if line.trim() == "[project]" {
+      section = index
+      break
+    }
   }
+
   guard let start = section else { return Ok({}) }
   var end = lines.len()
   for index in range(lines.len() - start - 1) {
     let position = start + index + 1
-    if lines[position].trim().starts_with("[") { end = position; break }
+    if lines[position].trim().starts_with("[") {
+      end = position
+      break
+    }
   }
+
   let updated = [@lines[..end], "readme = \"README.md\"\n", @lines[end..]].join("")
   Ok({"pyproject.toml": updated})
 }

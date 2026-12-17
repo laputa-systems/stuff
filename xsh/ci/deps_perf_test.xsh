@@ -9,12 +9,30 @@ test modes_paths_and_native_commands [error] {
   let cold = perf.run_paths(p"/tmp/scratch", "cold", 2)?
   assert f"{cold.output}" == "/tmp/scratch/dashboard/cold-2" and cold.cache == p"/tmp/scratch/cache/cold-2"
   assert perf.run_paths(p"/tmp/scratch", "warm", 2)?.cache == null
-  assert perf.workflow_argv(p"/bin/xsh", p"/repo", p"/tmp/out") == ["/bin/xsh", "/repo/xsh/repomod/cli.xsh", "deps", "render", "--status", "--output", "/tmp/out"]
-  assert perf.measure_argv(p"/bin/xsh", p"/repo", "cold", 3) == ["/bin/xsh", "/repo/xsh/ci/deps_perf_cli.xsh", "measure", "--mode", "cold", "--run", "3"]
+  assert perf.workflow_argv(p"/bin/xsh", p"/repo", p"/tmp/out") == [
+    "/bin/xsh",
+    "/repo/xsh/repomod/cli.xsh",
+    "deps",
+    "render",
+    "--status",
+    "--output",
+    "/tmp/out",
+  ]
+  assert perf.measure_argv(p"/bin/xsh", p"/repo", "cold", 3) == [
+    "/bin/xsh",
+    "/repo/xsh/ci/deps_perf_cli.xsh",
+    "measure",
+    "--mode",
+    "cold",
+    "--run",
+    "3",
+  ]
 }
 
 test prepares_only_selected_scratch_and_never_warm_cache [fs, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
   let first = perf.prepare(root, "cold", 1)?
   assert first.cache != null and first.cache.is_dir()?
   first.output.mkdir()
@@ -31,8 +49,11 @@ test prepares_only_selected_scratch_and_never_warm_cache [fs, error] {
 }
 
 test refuses_symlinked_scratch_parent [fs, process, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
-  let outside = root / "outside"; outside.mkdir()
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
+  let outside = root / "outside"
+  outside.mkdir()
   (outside / "kept").write_atomic("kept")
   let linked = root / ".work"
   run ln -s $outside $linked
@@ -58,9 +79,13 @@ test phase_rounding_and_output_use_real_aggregate_values [error] {
 }
 
 test phase_controller_uses_fake_worker_and_isolated_scratch [fs, net, process, env, time, error] {
-  let temp = fs.tempdir()?; defer { temp.close() }; let root = temp.host_path()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
   let fake = root / "fake-xsh"
-  fake.write_atomic("#!/bin/sh\nprintf '%s\\n' '{\"mode\":\"fixture\",\"run\":1,\"load\":1.0,\"visibility\":2.0,\"status\":3.0,\"render\":4.0,\"total\":10.0,\"pages\":2,\"bytes\":42}'\n")
+  fake.write_atomic(
+    "#!/bin/sh\nprintf '%s\\n' '{\"mode\":\"fixture\",\"run\":1,\"load\":1.0,\"visibility\":2.0,\"status\":3.0,\"render\":4.0,\"total\":10.0,\"pages\":2,\"bytes\":42}'\n",
+  )
   run chmod +x $fake
   let result = perf.execute_using(root, "phases", "both", 1, fake)?
   assert result.exit_code == 0 and result.records.len() == 2

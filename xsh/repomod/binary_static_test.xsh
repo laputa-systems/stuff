@@ -55,7 +55,9 @@ test check_plan_and_idempotence [fs, env, error] { |ctx|
   assert findings[0].fixable
   let edits = binary_static.plan(root)?
   let changed = edits.get(".github/workflows/release.yml")?
-  assert (changed.find("actions/download-artifact") ?? -1) < (changed.find("Verify Linux ELF artifacts are fully static") ?? -1)
+  assert (changed.find("actions/download-artifact") ?? -1) < (changed.find(
+    "Verify Linux ELF artifacts are fully static",
+  ) ?? -1)
   assert (changed.find("Verify Linux ELF artifacts are fully static") ?? -1) < (changed.find("gh release create") ?? -1)
   assert "ELFCLASS64" in changed and "DT_NEEDED" in changed
   assert ! ("--trace \"$RUNNER_TEMP/linker-trace\"" in changed)
@@ -93,7 +95,14 @@ FROM ${BASE}@sha256:c0219cb1f54adf5f28879ca646b21363ef2a0aefcd0b5d08654712ef0614
   assert "--trace \"$RUNNER_TEMP/linker-trace\"" in changed
   file.write(changed)
   assert env ({REPOMOD_CATALOG: f"{catalog}"}) { binary_static.check(root, "acme/demo", ["tool"], false)? }?.is_empty()
-  let missing = source.replace("      - uses: actions/download-artifact@v7\n        with:\n          path: dist\n", with: "").replace("      - uses: actions/upload-artifact@v7", with: "      - uses: actions/download-artifact@v7\n      - uses: actions/upload-artifact@v7")
+  let missing = source.replace(
+    "      - uses: actions/download-artifact@v7\n        with:\n          path: dist\n",
+    with: "",
+  )
+    .replace(
+      "      - uses: actions/upload-artifact@v7",
+      with: "      - uses: actions/download-artifact@v7\n      - uses: actions/upload-artifact@v7",
+    )
   file.write(missing)
   let findings = binary_static.check(root, "acme/demo", ["tool"], false)?
   assert findings.len() == 1 and ! findings[0].fixable
@@ -136,7 +145,9 @@ test image_mode_requires_matching_digest [fs, env, error] { |ctx|
   let _ = fixture(root, source)?
   let catalog = ctx.core_dir.parent() / "fleet" / "catalog.toml"
   let dockerfile = root / "Dockerfile"
-  dockerfile.write("FROM ghcr.io/joshuarli/musl-toolchain:latest@sha256:c0219cb1f54adf5f28879ca646b21363ef2a0aefcd0b5d08654712ef061454c6\n")
+  dockerfile.write(
+    "FROM ghcr.io/joshuarli/musl-toolchain:latest@sha256:c0219cb1f54adf5f28879ca646b21363ef2a0aefcd0b5d08654712ef061454c6\n",
+  )
   let yes = env ({REPOMOD_CATALOG: f"{catalog}"}) { binary_static.plan(root)? }?
   assert "python3 - --trace" in yes.get(".github/workflows/release.yml")?
   dockerfile.write("FROM ghcr.io/joshuarli/musl-toolchain@sha256:wrong\n")
@@ -144,9 +155,10 @@ test image_mode_requires_matching_digest [fs, env, error] { |ctx|
   assert ! ("python3 - --trace" in no.get(".github/workflows/release.yml")?)
 }
 
-
-test proposed_workflow_passes_the_workflow_validator [fs, env, process, error] { |ctx|
-  let runnable = source.replace("  build:\n", with: "  build:\n    runs-on: ubuntu-latest\n").replace("  release:\n", with: "  release:\n    runs-on: ubuntu-latest\n").replace("@v7", with: "@0123456789abcdef0123456789abcdef01234567")
+test proposed_workflow_passes_the_workflow_validator [fs, process, env, error] { |ctx|
+  let runnable = source.replace("  build:\n", with: "  build:\n    runs-on: ubuntu-latest\n")
+    .replace("  release:\n", with: "  release:\n    runs-on: ubuntu-latest\n")
+    .replace("@v7", with: "@0123456789abcdef0123456789abcdef01234567")
   let file = fixture(ctx.temp_root, runnable)?
   let updated = binary_static.plan(ctx.temp_root)?.get(".github/workflows/release.yml")?
   file.write(updated)

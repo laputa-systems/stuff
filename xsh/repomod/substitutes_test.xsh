@@ -33,7 +33,12 @@ test declaration_order_and_matching [error] {
 }
 
 pure rejected(source: Str, message: Str) -> Result[Unit, Error] {
-  if let Err(problem) = substitutes.parse(source) { assert problem.message == message } else { fail "accepted invalid policy" }
+  if let Err(problem) = substitutes.parse(source) {
+    assert problem.message == message
+  } else {
+    fail "accepted invalid policy"
+  }
+
   Ok(())
 }
 
@@ -45,14 +50,38 @@ test policy_validation [error] {
   rejected("version=1\n[producers.x]\nlabel='a|b'\n", "producers.x.label must be a single-line table label")
   rejected("version=1\n[producers.x]\nlabel='a'\nunknown=true\n", "producers.x has unknown keys: unknown")
   rejected("version=1\n[producers.x]\nlabel='a'\n", "producers.x must declare packages, actions, urls, or manifests")
-  rejected("version=1\n[producers.x]\nlabel='a'\npackages=1\n", "producers.x.packages must be a table of manager package lists")
-  rejected("version=1\n[producers.x]\nlabel='a'\n[producers.x.packages]\nzypper=['pkg']\n", "producers.x.packages names an unknown manager 'zypper'")
-  rejected("version=1\n[producers.x]\nlabel='a'\n[producers.x.packages]\napt=['a']\napt-get=['b']\n", "producers.x.packages lists manager apt more than once")
-  rejected("version=1\n[producers.x]\nlabel='a'\nactions=['bad']\n", "producers.x.actions entry 'bad' is not OWNER/REPO")
-  rejected("version=1\n[producers.x]\nlabel='a'\nurls=['https://bad']\n", "producers.x.urls entry 'https://bad' must name a host or host/path prefix")
-  rejected("version=1\n[producers.x]\nlabel='a'\n[producers.x.manifests]\ncargo=['two words']\n", "producers.x.manifests.cargo entry 'two words' must not contain whitespace")
-  rejected("version=1\n[exempt.repo.producers.producer]\nreassess='later'\n", "exempt.repo.producers.producer needs a non-empty reason")
-  rejected("version=1\n[exempt.repo.producers.producer]\nreason='reason'\n", "exempt.repo.producers.producer needs a non-empty reassessment condition")
+  rejected(
+    "version=1\n[producers.x]\nlabel='a'\npackages=1\n",
+    "producers.x.packages must be a table of manager package lists",
+  )
+  rejected(
+    "version=1\n[producers.x]\nlabel='a'\n[producers.x.packages]\nzypper=['pkg']\n",
+    "producers.x.packages names an unknown manager 'zypper'",
+  )
+  rejected(
+    "version=1\n[producers.x]\nlabel='a'\n[producers.x.packages]\napt=['a']\napt-get=['b']\n",
+    "producers.x.packages lists manager apt more than once",
+  )
+  rejected(
+    "version=1\n[producers.x]\nlabel='a'\nactions=['bad']\n",
+    "producers.x.actions entry 'bad' is not OWNER/REPO",
+  )
+  rejected(
+    "version=1\n[producers.x]\nlabel='a'\nurls=['https://bad']\n",
+    "producers.x.urls entry 'https://bad' must name a host or host/path prefix",
+  )
+  rejected(
+    "version=1\n[producers.x]\nlabel='a'\n[producers.x.manifests]\ncargo=['two words']\n",
+    "producers.x.manifests.cargo entry 'two words' must not contain whitespace",
+  )
+  rejected(
+    "version=1\n[exempt.repo.producers.producer]\nreassess='later'\n",
+    "exempt.repo.producers.producer needs a non-empty reason",
+  )
+  rejected(
+    "version=1\n[exempt.repo.producers.producer]\nreason='reason'\n",
+    "exempt.repo.producers.producer needs a non-empty reassessment condition",
+  )
 }
 
 test invalid_regex_fails_closed [error] {
@@ -77,7 +106,11 @@ test symlink_refused [fs, error] {
   (root / "policy.toml").write(fixture())
   (root / "link.toml").symlink(to: p"policy.toml")
   let result = substitutes.load(root / "link.toml")
-  if let Err(problem) = result { assert problem.message == "owned-substitutes policy is a symlink" } else { fail "followed symlink" }
+  if let Err(problem) = result {
+    assert problem.message == "owned-substitutes policy is a symlink"
+  } else {
+    fail "followed symlink"
+  }
 }
 
 test inline_tables_and_unicode_regex [error] {
@@ -90,10 +123,13 @@ test inline_tables_and_unicode_regex [error] {
 }
 
 test unicode_whitespace_and_digits [error] {
-  let source = "version=1\n[producers.x]\nlabel=' X '\n[producers.x.packages]\napk=['^clang-\\d+$']\n[producers.x.manifests]\ncargo=[' thing ']\n"
+  let source = "version=1\n[producers.x]\nlabel='\u{a0}X\u{a0}'\n[producers.x.packages]\napk=['^clang-\\d+$']\n[producers.x.manifests]\ncargo=['\u{a0}thing\u{a0}']\n"
   let policy = substitutes.parse(source)?
   assert policy.producers.get("x")?.label == "X"
   assert substitutes.package_producer("clang-٣", "apk", policy)? == "x"
   assert substitutes.manifest_producer("thing", "cargo", policy)?.matched == "thing"
-  rejected("version=1\n[producers.x]\nlabel='a'\n[producers.x.manifests]\ncargo=['two words']\n", "producers.x.manifests.cargo entry 'two words' must not contain whitespace")
+  rejected(
+    "version=1\n[producers.x]\nlabel='a'\n[producers.x.manifests]\ncargo=['two\u{a0}words']\n",
+    "producers.x.manifests.cargo entry 'two\u{a0}words' must not contain whitespace",
+  )
 }

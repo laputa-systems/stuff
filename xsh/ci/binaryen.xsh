@@ -14,11 +14,17 @@ proc append(file: Path, value: Str) {
     fail "cannot append Binaryen path" when written == 0
     offset += written
   }
+
   Ok(())
 }
 
 ## Verify and extract one release, then append its binary directory to GITHUB_PATH.
-export proc install(data: Bytes, destination: Path, github_path: Path, expected: Str) [fs, net, process, error] -> Result[Unit, Error] {
+export proc install(
+  data: Bytes,
+  destination: Path,
+  github_path: Path,
+  expected: Str,
+) [fs, net, process, error] -> Result[Unit, Error] {
   fail "Binaryen archive checksum mismatch" unless hash.sha256(data).hex() == expected
   let root = fs.open_root(destination)?
   defer { root.close() }
@@ -30,6 +36,8 @@ export proc install(data: Bytes, destination: Path, github_path: Path, expected:
 
 ## Fetch the pinned release and install it to the supplied runner paths.
 export proc setup(destination: Path, github_path: Path) [fs, net, process, error] -> Result[Unit, Error] {
-  let response = net.request({method: "GET", url, timeout: 60s, redirects: 5, fail_status: true, max_body_bytes: 268435456})?
+  let response = net.request(
+    {method: "GET", url, timeout: 60s, redirects: 5, fail_status: true, max_body_bytes: 268435456},
+  )?
   install(response.body, destination, github_path, sha256)
 }

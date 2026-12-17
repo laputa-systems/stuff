@@ -16,7 +16,7 @@ export pure fresh(fetched_at: Any, now: Float) -> Bool {
   } else {
     return false
   }
-  return false if codec.encode("json", timestamp) is Err(_)
+  return false when codec.encode("json", timestamp) is Err(_)
   now - timestamp < 86400.0
 }
 
@@ -35,6 +35,7 @@ export proc begin(path: Path) [fs] -> Session {
   for section in ["latest", "osv"] {
     if ! (intent.field(working, section) is intent.Object) { working = working.set(section, {}) }
   }
+
   {original, working}
 }
 
@@ -54,11 +55,13 @@ pure equal(left: Any, right: Any) -> Bool {
       if let Ok(rounded) = number.floor() { return rounded == first and number == rounded.float() }
     }
   }
+
   if second != null {
     if let Ok(number) = left.require(Float) {
       if let Ok(rounded) = number.floor() { return rounded == second and number == rounded.float() }
     }
   }
+
   if let Ok(a) = left.require(intent.Object) {
     guard let b = right.require(intent.Object) else { return false }
     return false when a.len() != b.len()
@@ -66,14 +69,17 @@ pure equal(left: Any, right: Any) -> Bool {
       return false unless item.key in b
       return false unless equal(item.value, b.get(item.key) ?? null)
     }
+
     return true
   }
+
   if let Ok(a) = left.require(List[Any]) {
     guard let b = right.require(List[Any]) else { return false }
     return false when a.len() != b.len()
     for index, value in a { return false unless equal(value, b[index]) }
     return true
   }
+
   false
 }
 
@@ -86,11 +92,15 @@ pure merge_section(current: Any, original: Any, working: Any) -> Any {
     guard let parsed = original.require(intent.Object) else { return working }
     initial = parsed
   }
+
   var merged = existing
   for name in initial.keys() { if name not in updated { merged = merged.remove(name) } }
   for item in updated {
-    if item.key not in initial or ! equal(initial.get(item.key) ?? null, item.value) { merged = merged.set(item.key, item.value) }
+    if item.key not in initial or ! equal(initial.get(item.key) ?? null, item.value) {
+      merged = merged.set(item.key, item.value)
+    }
   }
+
   merged
 }
 
@@ -102,6 +112,7 @@ export pure merge(current: intent.Object, original: intent.Object, working: inte
     let value = merge_section(intent.field(merged, item.key), intent.field(original, item.key), item.value)
     merged = merged.set(item.key, value)
   }
+
   merged
 }
 
@@ -111,9 +122,11 @@ pure compact(value: Any) -> Result[Str, Error] {
     let fields = [jsonout.string(name) + ":" + compact(object.get(name)?)? for name in keys]
     return Ok("{" + fields.join(",") + "}")
   }
+
   if let Ok(items) = value.require(List[Any]) {
     return Ok("[" + [compact(item)? for item in items].join(",") + "]")
   }
+
   if let Ok(text) = value.require(Str) { return Ok(jsonout.string(text)) }
   codec.encode("json", value)
 }
@@ -156,8 +169,10 @@ export proc forget_latest(path: Path, sources: List[Str], names: List[Str]? = nu
         total += 1
       }
     }
+
     working = working.set(section, kept)
   }
+
   commit(path, session.original, working)
   Ok(total)
 }

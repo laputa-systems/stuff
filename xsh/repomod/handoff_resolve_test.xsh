@@ -6,7 +6,11 @@ use handoff_model as model
 use handoff_resolve as resolve
 
 pure client() -> github.Client { github.Client(base: "https://example.invalid", token: "") }
-pure producer() -> model.Producer { model.Producer(repository: "acme/producer", packages: {}, publishes_to_crates_io: true, tools: {}) }
+
+pure producer() -> model.Producer {
+  model.Producer(repository: "acme/producer", packages: {}, publishes_to_crates_io: true, tools: {})
+}
+
 pure offline() -> resolve.Fixtures { resolve.Fixtures(release: null, registry: [], archive: null) }
 
 test approved_tools_and_revision [error] {
@@ -24,19 +28,35 @@ test approved_tools_and_revision [error] {
   assert resolve.handoff_revision("fallback", bad) is Err(_)
 }
 
-test unused_remote_inputs_are_not_read [fs, process, net, time, io, error] { |ctx|
+test unused_remote_inputs_are_not_read [fs, net, process, time, error, io] { |ctx|
   let pins: List[model.Pins] = [{crates: [], kinds: set.empty()}]
   let result = resolve.resolve(producer(), "abc", pins, ctx.temp_root, client(), offline())?
   assert result.assets == null and result.crate_versions.is_empty() and result.archive_sha256 == null
 }
 
-test registry_and_release_fixtures [fs, process, net, time, io, error] { |ctx|
+test registry_and_release_fixtures [fs, net, process, time, error, io] { |ctx|
   let a = model.CrateSource(name: "serde", index: null)
   let b = model.CrateSource(name: "other", index: "sparse+https://index.example")
-  let pins: List[model.Pins] = [{crates: [a,b,a], kinds: set.from(["release-asset"])}]
-  let release: intent.Object = {tag_name: "release-abc", assets: [{name: "archive.tar.xz", size: 42, digest: "sha256:abcdef"}]}
+  let pins: List[model.Pins] = [{crates: [a, b, a], kinds: set.from(["release-asset"])}]
+  let release: intent.Object = {
+    tag_name: "release-abc",
+    assets: [{name: "archive.tar.xz", size: 42, digest: "sha256:abcdef"}],
+  }
   let answer = github.Reply(status: 200, value: release, problem: null)
-  let replies: List[publications.Reply] = [publications.Reply(url: "https://index.crates.io/se/rd/serde", status: 200, body: "{\"name\":\"serde\",\"vers\":\"1.0.0\",\"yanked\":false}\n{\"name\":\"serde\",\"vers\":\"1.1.0\",\"yanked\":false}\n", retry_after: null), publications.Reply(url: "https://index.example/ot/he/other", status: 200, body: "{\"name\":\"other\",\"vers\":\"2.0.0\",\"yanked\":false}\n", retry_after: null)]
+  let replies: List[publications.Reply] = [
+    publications.Reply(
+      url: "https://index.crates.io/se/rd/serde",
+      status: 200,
+      body: "{\"name\":\"serde\",\"vers\":\"1.0.0\",\"yanked\":false}\n{\"name\":\"serde\",\"vers\":\"1.1.0\",\"yanked\":false}\n",
+      retry_after: null,
+    ),
+    publications.Reply(
+      url: "https://index.example/ot/he/other",
+      status: 200,
+      body: "{\"name\":\"other\",\"vers\":\"2.0.0\",\"yanked\":false}\n",
+      retry_after: null,
+    ),
+  ]
   let fake = resolve.Fixtures(release: answer, registry: replies, archive: null)
   let result = resolve.resolve(producer(), "abc", pins, ctx.temp_root, client(), fake)?
   assert result.crate_versions.len() == 2
@@ -44,27 +64,39 @@ test registry_and_release_fixtures [fs, process, net, time, io, error] { |ctx|
   assert [row.version for row in result.crate_versions if row.source == b] == ["2.0.0"]
   guard let assets = result.assets else { fail "expected assets" }
   assert assets.get("archive.tar.xz")?.sha256 == "abcdef" and assets.get("archive.tar.xz")?.size == 42
-  let unpublished = resolve.Fixtures(release: github.Reply(status: 404, value: null, problem: "missing"), registry: replies, archive: null)
+  let unpublished = resolve.Fixtures(
+    release: github.Reply(status: 404, value: null, problem: "missing"),
+    registry: replies,
+    archive: null,
+  )
   assert resolve.resolve(producer(), "abc", pins, ctx.temp_root, client(), unpublished)?.assets == null
   let missing_digest: intent.Object = {tag_name: "release-abc", assets: [{name: "bad", size: 1}]}
-  let bad = resolve.Fixtures(release: github.Reply(status: 200, value: missing_digest, problem: null), registry: replies, archive: null)
+  let bad = resolve.Fixtures(
+    release: github.Reply(status: 200, value: missing_digest, problem: null),
+    registry: replies,
+    archive: null,
+  )
   assert resolve.resolve(producer(), "abc", pins, ctx.temp_root, client(), bad) is Err(_)
   let no_versions = resolve.Fixtures(release: answer, registry: [], archive: null)
   assert resolve.resolve(producer(), "abc", pins, ctx.temp_root, client(), no_versions) is Err(_)
 }
 
-test released_commit_workspace_versions_and_archive [fs, process, net, time, io, error] { |ctx|
+test released_commit_workspace_versions_and_archive [fs, net, process, time, error, io] { |ctx|
   let root = ctx.temp_root / "project"
   (root / "core").mkdir()
   (root / "xtask").mkdir()
-  (root / "Cargo.toml").write_atomic("[workspace]\nmembers = ['core', 'xtask']\n[workspace.package]\nversion = '0.4.0'\n")
+  (root / "Cargo.toml").write_atomic(
+    "[workspace]\nmembers = ['core', 'xtask']\n[workspace.package]\nversion = '0.4.0'\n",
+  )
   (root / "core/Cargo.toml").write_atomic("[package]\nname = 'gluon_core'\nversion.workspace = true\n")
   (root / "xtask/Cargo.toml").write_atomic("[package]\nname = 'xtask'\nversion = '0.0.0'\npublish = false\n")
   assert (run.capture --bytes git -C $root init -q).status.ok
   assert (run.capture --bytes git -C $root add .).status.ok
   assert (run.capture --bytes git -C $root -c user.name=test -c "user.email=test@example.invalid" commit -qm first).status.ok
   let revision = (run.capture --text git -C $root rev-parse HEAD).stdout.trim()
-  (root / "Cargo.toml").write_atomic("[workspace]\nmembers = ['core', 'xtask']\n[workspace.package]\nversion = '0.5.0-dev'\n")
+  (root / "Cargo.toml").write_atomic(
+    "[workspace]\nmembers = ['core', 'xtask']\n[workspace.package]\nversion = '0.5.0-dev'\n",
+  )
   assert (run.capture --bytes git -C $root -c user.name=test -c "user.email=test@example.invalid" commit -qam next).status.ok
   let selected = resolve.producer_of(root, "acme/gluon", ["rust", "crates-io"], {})?
   let expected_packages: Map[Str, Str] = {"gluon-core": "gluon_core"}

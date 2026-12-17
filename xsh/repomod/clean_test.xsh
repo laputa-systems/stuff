@@ -4,10 +4,12 @@ use clean
 use fleet.intent
 
 type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
+
 type Fixture = {data: intent.Object, directory: Path}
 
 proc git(directory: Path, arguments: List[Str]) -> Result[Str] {
-  let output = run.capture --text --timeout=30s git -c user.name=test -c "user.email=test@example.invalid" -C $directory @arguments
+  let output = run.capture --text --timeout=30s git -c user.name=test -c "user.email=test@example.invalid" -C \
+    $directory @arguments
   fail f"git {arguments.join(" ")}: {output.stderr}" unless output.status.ok
   Ok(output.stdout.trim())
 }
@@ -17,10 +19,15 @@ proc fixture(ctx: Ctx) -> Result[Fixture] {
   directory.mkdir()
   let _ = git(directory, ["init", "-b", "main"])?
   let _ = git(directory, ["remote", "add", "origin", "https://github.com/acme/tool.git"])?
-  (directory / ".gitignore").write("target\nnode_modules\n.venv\nvenv\n__pycache__\n.pytest_cache\n.mypy_cache\n.ruff_cache\n")
+  (directory / ".gitignore").write(
+    "target\nnode_modules\n.venv\nvenv\n__pycache__\n.pytest_cache\n.mypy_cache\n.ruff_cache\n",
+  )
   let _ = git(directory, ["add", ".gitignore"])?
   let _ = git(directory, ["commit", "-m", "initial"])?
-  let data: intent.Object = {workspace: {root: f"{ctx.temp_root}", personal_owner: "acme"}, repos: {acme: {tool: ["rust", "python", "typescript"]}}}
+  let data: intent.Object = {
+    workspace: {root: f"{ctx.temp_root}", personal_owner: "acme"},
+    repos: {acme: {tool: ["rust", "python", "typescript"]}},
+  }
   Ok({data, directory})
 }
 
@@ -116,7 +123,10 @@ test zig_and_swift_artifacts_follow_tags [fs, process, env, error, io] { |ctx|
   (f.directory / ".build").mkdir()
   let _ = git(f.directory, ["config", "core.excludesFile", f"{ctx.temp_root}/ignore"])?
   (ctx.temp_root / "ignore").write(".zig-cache\nzig-cache\n.build\n")
-  let data: intent.Object = {workspace: {root: f"{ctx.temp_root}", personal_owner: "acme"}, repos: {acme: {tool: ["zig", "swift"]}}}
+  let data: intent.Object = {
+    workspace: {root: f"{ctx.temp_root}", personal_owner: "acme"},
+    repos: {acme: {tool: ["zig", "swift"]}},
+  }
   assert clean.run_clean(data, ["acme/tool"], false, 1)? == 0
   assert ! (f.directory / ".zig-cache").exists()?
   assert ! (f.directory / "zig-cache").exists()?
@@ -138,6 +148,7 @@ test removes_artifact_larger_than_one_enumeration_batch [fs, process, env, error
   for index in range(65537) {
     (target / f"{index}").write("")
   }
+
   assert clean.run_clean(f.data, ["acme/tool"], false, 1)? == 0
   assert ! target.exists()?
 }
@@ -145,17 +156,22 @@ test removes_artifact_larger_than_one_enumeration_batch [fs, process, env, error
 test clean_cli_honors_repo_and_tag_filters [fs, process, env, error] { |ctx|
   let f = fixture(ctx)?
   let catalog = ctx.temp_root / "catalog.toml"
-  catalog.write("version = 3\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\nother = [\"tool\", \"zig\"]\n")
+  catalog.write(
+    "version = 3\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\nother = [\"tool\", \"zig\"]\n",
+  )
   let cli = ctx.file.parent() / "cli.xsh"
   let target = f.directory / "target"
   target.mkdir()
-  let ignored = run.capture --text --timeout=30s REPOMOD_ROOT=${ctx.temp_root} ${ctx.xsh_bin} $cli clean --tag zig --catalog $catalog
+  let ignored = run.capture --text --timeout=30s REPOMOD_ROOT=${ctx.temp_root} ${ctx.xsh_bin} $cli clean --tag zig \
+    --catalog $catalog
   assert ignored.status.ok, ignored.stderr
   assert ignored.stdout == "no cached build artifacts\n"
-  let preview = run.capture --text --timeout=30s REPOMOD_ROOT=${ctx.temp_root} ${ctx.xsh_bin} $cli clean --tag rust --dry-run --catalog $catalog
+  let preview = run.capture --text --timeout=30s REPOMOD_ROOT=${ctx.temp_root} ${ctx.xsh_bin} $cli clean --tag rust \
+    --dry-run --catalog $catalog
   assert preview.stdout == "acme/tool: planned: target: generated build artifact\n", preview.stderr
   assert target.is_dir()?
-  let applied = run.capture --text --timeout=30s REPOMOD_ROOT=${ctx.temp_root} ${ctx.xsh_bin} $cli clean --repo acme/tool --catalog $catalog
+  let applied = run.capture --text --timeout=30s REPOMOD_ROOT=${ctx.temp_root} ${ctx.xsh_bin} $cli clean --repo \
+    acme/tool --catalog $catalog
   assert applied.status.ok, applied.stderr
   assert applied.stdout == "acme/tool: removed: target: generated build artifact\n"
   assert ! target.exists()?

@@ -14,10 +14,12 @@ proc write(root: Path, relative: Str, content: Str) {
   file.parent().mkdir()
   file.write_atomic(content)
 }
+
 proc git(root: Path, args: List[Str]) {
   let result = run.capture --text git -C $root @args
   fail result.stderr unless result.status.ok
 }
+
 proc setup(root: Path) {
   let repo = root / "repo"
   repo.mkdir()
@@ -31,6 +33,7 @@ proc setup(root: Path) {
   fail "chmod failed" unless chmod.status.ok
   (root / "scratch").mkdir()
 }
+
 proc fake_lock(root: Path, source: Path, names: List[Str]) [fs, error] {
   let pins = actions_pins.parse(source.read_text()?)?
   var dependencies = []
@@ -41,7 +44,10 @@ proc fake_lock(root: Path, source: Path, names: List[Str]) [fs, error] {
     dependencies += ["  " + key + ":\n    commit: sha1-" + pin.sha]
     keys += [key]
   }
-  let text = "version: v0.0.3\ndependencies:\n" + dependencies.join("\n") + "\nworkflows:\n  .github/workflows/lint.yml: [" + keys.join(", ") + "]\n"
+
+  let text = "version: v0.0.3\ndependencies:\n" + dependencies.join("\n") + "\nworkflows:\n  .github/workflows/lint.yml: [" + keys.join(
+    ", ",
+  ) + "]\n"
   write(root, "fake.lock", text)
 }
 
@@ -83,7 +89,7 @@ test template_languages_and_owned_python [fs, env, error] { |ctx|
     assert "astral-sh/setup-uv@" in mixed and "pnpm/setup@" in mixed
     assert "runtime: node@" in mixed and "run: make lint" in mixed
     assert "uv python install 3.15" in mixed and "pnpm install --frozen-lockfile" in mixed
-    assert "group: \"\u{24}{{ github.workflow }}-\u{24}{{ github.head_ref || github.run_id }}\"" in mixed
+    assert "group: \"\${{ github.workflow }}-\${{ github.head_ref || github.run_id }}\"" in mixed
     let owned = lint_workflow.workflow_source(root, set.from(["python"]), "lint", "lint", "lint", owned_python: true)?
     assert "laputa-systems/buildlib/setup@" in owned and "UV_PYTHON_DOWNLOADS: never" in owned
     assert ! ("uv python install" in owned)
@@ -96,7 +102,12 @@ test creates_lint_and_action_lock_in_disposable_repo [fs, process, env, error] {
   setup(root)
   fake_lock(root, project / "fleet/policy/actions.toml", ["actions/checkout"])
   let repo = root / "repo"
-  let overlay = {PATH: f"{root / "bin"}:/usr/bin:/bin", TMPDIR: f"{root / "scratch"}", FAKE_LOCK: f"{root / "fake.lock"}", REPOMOD_CATALOG: f"{project}/fleet/catalog.toml"}
+  let overlay = {
+    PATH: f"{root / "bin"}:/usr/bin:/bin",
+    TMPDIR: f"{root / "scratch"}",
+    FAKE_LOCK: f"{root / "fake.lock"}",
+    REPOMOD_CATALOG: f"{project}/fleet/catalog.toml",
+  }
   env (overlay) {
     let changes = lint_workflow.plan(repo, "acme/demo", [])?
     assert changes.len() == 2 and ".github/workflows/lint.yml" in changes and ".github/workflows/actions.lock" in changes
@@ -121,8 +132,17 @@ test python_plan_includes_cpython_and_action_locks [fs, process, env, error] { |
   write(repo, ".github/tools.lock.json", "{\"schema\":1,\"tools\":{\"other\":{}},\"note\":\"kept\"}\n")
   git(repo, ["add", "."])
   git(repo, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "python"])
-  fake_lock(root, project / "fleet/policy/actions.toml", ["actions/checkout", "laputa-systems/buildlib", "astral-sh/setup-uv"])
-  let overlay = {PATH: f"{root / "bin"}:/usr/bin:/bin", TMPDIR: f"{root / "scratch"}", FAKE_LOCK: f"{root / "fake.lock"}", REPOMOD_CATALOG: f"{project}/fleet/catalog.toml"}
+  fake_lock(
+    root,
+    project / "fleet/policy/actions.toml",
+    ["actions/checkout", "laputa-systems/buildlib", "astral-sh/setup-uv"],
+  )
+  let overlay = {
+    PATH: f"{root / "bin"}:/usr/bin:/bin",
+    TMPDIR: f"{root / "scratch"}",
+    FAKE_LOCK: f"{root / "fake.lock"}",
+    REPOMOD_CATALOG: f"{project}/fleet/catalog.toml",
+  }
   env (overlay) {
     let changes = lint_workflow.plan(repo, "acme/demo", [])?
     assert changes.len() == 3 and ".github/tools.lock.json" in changes

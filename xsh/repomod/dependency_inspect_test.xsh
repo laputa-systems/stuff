@@ -4,7 +4,16 @@ use dependency_inspect as inventory
 use registry_report
 
 pure policy() -> registry_report.Policy {
-  {enforce: true, cargo_source: "", cargo_native: "", npm_registry: "", python_index: "", npm_allowed: [], artifact_mirror: "", artifact_alpine: ""}
+  {
+    enforce: true,
+    cargo_source: "",
+    cargo_native: "",
+    npm_registry: "",
+    python_index: "",
+    npm_allowed: [],
+    artifact_mirror: "",
+    artifact_alpine: "",
+  }
 }
 
 pure repo() -> inventory.Repository { {name: "acme/demo", tags: ["tool", "go"]} }

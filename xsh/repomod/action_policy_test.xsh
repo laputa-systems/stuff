@@ -34,7 +34,9 @@ test lock_coverage_and_manual_diagnostics [fs, env, error] { |ctx|
   let root = ctx.temp_root
   let config = root / "policy/actions.toml"
   config.parent().mkdir()
-  config.write("[actions.\"actions/checkout\"]\nchannel = \"v4\"\nversion = \"v4.4.0\"\nsha = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n")
+  config.write(
+    "[actions.\"actions/checkout\"]\nchannel = \"v4\"\nversion = \"v4.4.0\"\nsha = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n",
+  )
   let file = root / workflow
   file.parent().mkdir()
   file.write("jobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4.4.0\n      - uses: acme/other@v1\n")

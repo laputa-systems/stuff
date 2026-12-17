@@ -33,5 +33,6 @@ export pure excluded(prefixes: List[Str], relative: Str) -> Bool {
     let fields = parts(prefix)
     if ! fields.is_empty() and fields.len() <= segments.len() and segments[..fields.len()] == fields { return true }
   }
+
   false
 }

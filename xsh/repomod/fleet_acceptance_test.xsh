@@ -30,15 +30,23 @@ test unresolved_pause_requires_a_new_resumption_decision { |ctx|
   let active = catalog_source.replace("disposition = \"paused\"", with: "disposition = \"active\"")
   if let Err(problem) = api.decode_catalog(catalog, active) {
     assert problem.message == "campaigns.release cannot be active with an unresolved pause"
-  } else { fail "accepted an active campaign with an unresolved pause" }
+  } else {
+    fail "accepted an active campaign with an unresolved pause"
+  }
+
   let data = api.decode_catalog(catalog, catalog_source)?
   let campaigns = intent.object_at(data, "campaigns")?
   let paused = intent.object_at(campaigns, "release")?
   let desired = paused.remove("pause").set("disposition", "active")
-  let request: intent.Object = {expected_intent_revision: intent.intent_revision(data)?, changes: [{kind: "campaign", id: "release", desired: desired}]}
+  let request: intent.Object = {
+    expected_intent_revision: intent.intent_revision(data)?,
+    changes: [{kind: "campaign", id: "release", desired: desired}],
+  }
   if let Err(problem) = api.desired_state(data, request) {
     assert problem.message == "campaigns.release requires an explicit resumption decision to clear its pause"
-  } else { fail "cleared a pause without a new decision" }
+  } else {
+    fail "cleared a pause without a new decision"
+  }
 }
 
 # CLI catalog overrides and invalid pull selectors must produce distinct exit contracts.
@@ -64,7 +72,11 @@ test catalog_override_and_pull_argument_failures { |ctx|
       {schema: views.schema, op: "snapshot", freshness: "offline", select: {repos: ["missing/repository"]}},
       {schema: views.schema, op: "snapshot", freshness: "offline", limit: 0},
     ]
-    let messages = ["views must name one or more supported views", "select.repos contains an unknown repository ID", "offset must be nonnegative and limit must be positive"]
+    let messages = [
+      "views must name one or more supported views",
+      "select.repos contains an unknown repository ID",
+      "offset must be nonnegative and limit must be positive",
+    ]
     let request_file = root / "request.json"
     for i in range(requests.len()) {
       request_file.write_atomic(codec.encode("json", requests[i])?)
@@ -75,6 +87,7 @@ test catalog_override_and_pull_argument_failures { |ctx|
       assert intent.field(detail, "code") is "invalid_request"
       assert intent.field(detail, "message") == messages[i]
     }
+
     let hours = run.capture --text $executable $script prs --catalog $valid --freshness offline --stale-hours 0
     assert hours.status.shell_code()? == 2 and hours.stdout == ""
     assert "--stale-hours must be at least 1" in hours.stderr

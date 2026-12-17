@@ -3,7 +3,15 @@ use dependency_ui as ui
 
 test exact_markup [error] {
   let seg: ui.Segment = ui.Segment("R<&", 2, .MarkWarn)
-  let bar: ui.Bar = ui.Bar(label: "<b>label</b>", parts: [seg], note: "<em>note</em>", tip: "a\"&", tail: "<b>x</b>", href: "/?a=1&b=2", value: "v<")
+  let bar: ui.Bar = ui.Bar(
+    label: "<b>label</b>",
+    parts: [seg],
+    note: "<em>note</em>",
+    tip: "a\"&",
+    tail: "<b>x</b>",
+    href: "/?a=1&b=2",
+    value: "v<",
+  )
   let tile: ui.Tile = ui.Tile(value: "4<", label: "A&", note: "n\"", href: "/?q=<", tone: .ToneBad)
   let col: ui.Column = ui.Column(label: "A<", numeric: true, wrap: true, mono: true)
   let line: ui.Line = ui.Line(primary: "<b>x</b>", detail: "<i>d</i>", badge: "<span>B</span>", tip: "t\"&")
@@ -36,7 +44,7 @@ test exact_markup [error] {
   assert ui.copy_button("a\"&") == "<button type=\"button\" class=\"ui-btn ui-btn-small copy\" data-copy=\"a&quot;&amp;\">copy</button>"
   assert ui.shell("A<&", "id\"", "pkg", "../", [nav], "<main/>", stylesheets: ["x&y"]) == "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>A&lt;&amp; · dependencies</title>\n<link rel=\"stylesheet\" href=\"../assets/ui-dashboard/styles.css\">\n<link rel=\"stylesheet\" href=\"../assets/ui-dashboard/layout.css\">\n<link rel=\"stylesheet\" href=\"../assets/ui-dashboard/data.css\">\n<link rel=\"stylesheet\" href=\"../assets/app.css\">\n<link rel=\"stylesheet\" href=\"x&amp;y\">\n</head>\n<body data-page=\"id&quot;\" data-prefix=\"../\">\n<div class=\"ui-shell\">\n<aside class=\"ui-side\"><div class=\"ui-side-top\"><a class=\"ui-side-brand\" href=\"../index.html\">Dependencies</a></div><div class=\"ui-side-body\"><nav class=\"ui-side-nav\" aria-labelledby=\"ui-side-group-0\"><span class=\"ui-side-group\" id=\"ui-side-group-0\">G&lt;&amp;</span><a href=\"../pkg.html\" aria-current=\"page\">N&lt;&amp;<span class=\"nav-count\">3</span></a></nav></div></aside>\n<main class=\"ui-main\" id=\"main\" tabindex=\"-1\"><div class=\"page ui-page-section\"><div class=\"page-search\"><label class=\"ui-search\"><span class=\"ui-sr-only\">Search packages</span><svg class=\"ui-icon\" width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Z\"/><path d=\"m15.2 15.2 4.3 4.3\"/></svg><input id=\"search\" type=\"search\" placeholder=\"Search packages  /\" autocomplete=\"off\"></label><div id=\"search-results\"></div></div><main/></div></main>\n</div>\n<script src=\"../assets/search.js\"></script>\n<script src=\"../assets/app.js\"></script>\n</body>\n</html>\n"
   assert ui.treemap([block], 300, 200, "a<&")? == "<svg class=\"treemap\" viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"a&lt;&amp;\"><defs><pattern id=\"tm-hatch\" width=\"6\" height=\"6\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect class=\"tm-hatch-bg\" width=\"6\" height=\"6\"/><line class=\"tm-hatch-line\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"6\"/></pattern></defs><g data-tip=\"tip&quot;\"><rect class=\"tm-block tm-block-0\" x=\"0.0\" y=\"0.0\" width=\"300.0\" height=\"200.0\"/><text class=\"tm-heading-0\" x=\"4.0\" y=\"12.0\">Group&lt;&amp;</text><a href=\"/?a=1&amp;b=2\" data-tip=\"tip&quot;\"><rect class=\"tm-cell good&lt;&amp;\" x=\"1.0\" y=\"17.0\" width=\"298.0\" height=\"182.0\"/><text x=\"4.0\" y=\"29.0\">item&lt;&amp;</text></a></g></svg>"
-  assert ui.dump_js({x: "</script>&é  ", a: [1, 2]})? == "{\"a\":[1,2],\"x\":\"\\u003c/script\\u003e\\u0026é\\u2028\\u2029\"}"
+  assert ui.dump_js({x: "</script>&é\u{2028}\u{2029}", a: [1, 2]})? == "{\"a\":[1,2],\"x\":\"\\u003c/script\\u003e\\u0026é\\u2028\\u2029\"}"
   assert ui.dump_js([0.00001, 0.000001, 1e20, -0.0])? == "[1e-05,1e-06,1e+20,-0.0]"
 }
 
@@ -57,6 +65,7 @@ test treemap_geometry_and_refusals [error] {
       assert right - left <= 0.000001 or bottom - top <= 0.000001
     }
   }
+
   assert ui.squarify([0.0], {x: 0.0, y: 0.0, w: 5.0, h: 5.0}) is Err(_)
   let empty = ui.squarify([1.0], {x: 3.0, y: 4.0, w: 0.0, h: 5.0})?
   assert empty == [{x: 3.0, y: 4.0, w: 0.0, h: 0.0}]

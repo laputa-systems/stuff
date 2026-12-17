@@ -42,10 +42,18 @@ proc stage(root: Path) {
 test target_spellings_and_compile_only [fs, process, error] { |ctx|
   let root = ctx.temp_root
   init(root)
-  write(root, "Makefile", "SUPPORTED := x86_64-unknown-linux-musl aarch64-unknown-linux-musl aarch64-apple-darwin\nZIG := x86_64-linux-musl aarch64-macos\nCOMPILE_ONLY := wasm32-unknown-unknown bpfel-unknown-none\nGLIBC := x86_64-unknown-linux-gnu\nWINDOWS := x86_64-pc-windows-msvc\nINTEL_MAC := x86_64-apple-darwin\nVAGUE := x86_64-linux\n")
+  write(
+    root,
+    "Makefile",
+    "SUPPORTED := x86_64-unknown-linux-musl aarch64-unknown-linux-musl aarch64-apple-darwin\nZIG := x86_64-linux-musl aarch64-macos\nCOMPILE_ONLY := wasm32-unknown-unknown bpfel-unknown-none\nGLIBC := x86_64-unknown-linux-gnu\nWINDOWS := x86_64-pc-windows-msvc\nINTEL_MAC := x86_64-apple-darwin\nVAGUE := x86_64-linux\n",
+  )
   stage(root)
   let rows = platform_support.check_with_policy(root, "acme/demo", [], base)?
-  assert [row.message for row in rows] == ["names excluded target 'x86_64-unknown-linux-gnu'", "names excluded target 'x86_64-pc-windows-msvc'", "names excluded target 'x86_64-apple-darwin'"]
+  assert [row.message for row in rows] == [
+    "names excluded target 'x86_64-unknown-linux-gnu'",
+    "names excluded target 'x86_64-pc-windows-msvc'",
+    "names excluded target 'x86_64-apple-darwin'",
+  ]
   assert [row.line ?? 0 for row in rows] == [4, 5, 6]
 }
 
@@ -56,14 +64,22 @@ test platform_pairs_and_runners [fs, process, error] { |ctx|
   write(root, ".github/workflows/ci.yml", source)
   stage(root)
   let rows = platform_support.check_with_policy(root, "acme/demo", [], base)?
-  assert [row.message for row in rows] == ["runs on excluded runner 'windows-2025'", "runs on excluded runner 'macos-15-intel'", "names excluded platform 'linux/arm/v7'"]
+  assert [row.message for row in rows] == [
+    "runs on excluded runner 'windows-2025'",
+    "runs on excluded runner 'macos-15-intel'",
+    "names excluded platform 'linux/arm/v7'",
+  ]
   assert [row.line ?? 0 for row in rows] == [5, 5, 8]
 }
 
 test source_conditionals_and_platform_files [fs, process, error] { |ctx|
   let root = ctx.temp_root
   init(root)
-  write(root, "src/lib.rs", "#[cfg(windows)]\nfn a() {}\n#[cfg(target_os = \"macos\")]\nfn b() {}\n#[cfg(any(target_os = \"linux\", target_os = \"freebsd\"))]\nfn c() {}\n")
+  write(
+    root,
+    "src/lib.rs",
+    "#[cfg(windows)]\nfn a() {}\n#[cfg(target_os = \"macos\")]\nfn b() {}\n#[cfg(any(target_os = \"linux\", target_os = \"freebsd\"))]\nfn c() {}\n",
+  )
   write(root, "tool.py", "import sys\nif sys.platform == 'win32':\n    pass\n")
   write(root, "cli.ts", "if (process.platform === 'win32') {}\n")
   write(root, "Cargo.toml", "[target.'cfg(windows)'.dependencies]\nwindows-sys = \"0.61\"\n")
@@ -71,7 +87,14 @@ test source_conditionals_and_platform_files [fs, process, error] { |ctx|
   write(root, "src/pipe_unix.rs", "pub fn open() {}\n")
   stage(root)
   let rows = platform_support.check_with_policy(root, "acme/demo", [], base)?
-  assert [row.file ?? "" for row in rows] == ["Cargo.toml", "cli.ts", "src/lib.rs", "src/lib.rs", "src/pipe_windows.rs", "tool.py"]
+  assert [row.file ?? "" for row in rows] == [
+    "Cargo.toml",
+    "cli.ts",
+    "src/lib.rs",
+    "src/lib.rs",
+    "src/pipe_windows.rs",
+    "tool.py",
+  ]
   assert [row.code ?? "" for row in rows] == ["dependency", "code", "code", "code", "code", "code"]
 }
 
@@ -143,17 +166,37 @@ test invalid_exemptions_and_unreadable_manifest [fs, process, error] { |ctx|
 test windows_names_need_go_or_sibling_evidence [fs, process, error] { |ctx|
   let root = ctx.temp_root
   init(root)
-  for file in ["cloudflare/src/cli/windows.ts", "tests/tmux_windows.rs", "zig/src/core/lanes/windows.zig", "conn/pipe_windows.go", "conn/pipe_windows_amd64.go", "sys/windows.rs", "sys/unix.rs", "term/size_windows.zig", "term/size_posix.zig", "src/fs_freebsd.rs"] { write(root, file, "\n") }
+  for file in [
+    "cloudflare/src/cli/windows.ts",
+    "tests/tmux_windows.rs",
+    "zig/src/core/lanes/windows.zig",
+    "conn/pipe_windows.go",
+    "conn/pipe_windows_amd64.go",
+    "sys/windows.rs",
+    "sys/unix.rs",
+    "term/size_windows.zig",
+    "term/size_posix.zig",
+    "src/fs_freebsd.rs",
+  ] { write(root, file, "\n") }
+
   stage(root)
   let rows = platform_support.check_with_policy(root, "acme/demo", [], base)?
-  assert [row.file ?? "" for row in rows] == ["conn/pipe_windows.go", "conn/pipe_windows_amd64.go", "src/fs_freebsd.rs", "sys/windows.rs", "term/size_windows.zig"]
+  assert [row.file ?? "" for row in rows] == [
+    "conn/pipe_windows.go",
+    "conn/pipe_windows_amd64.go",
+    "src/fs_freebsd.rs",
+    "sys/windows.rs",
+    "term/size_windows.zig",
+  ]
 }
 
 test unicode_columns_and_lossy_utf8 [fs, process, error] { |ctx|
   let root = ctx.temp_root
   init(root)
   let file = root / "data"
-  let contents = bytes.concat([bytes.from_text("é "), bytes.from_ints([255])?, bytes.from_text(" x86_64-unknown-linux-gnu\n")])
+  let contents = bytes.concat(
+    [bytes.from_text("é "), bytes.from_ints([255])?, bytes.from_text(" x86_64-unknown-linux-gnu\n")],
+  )
   file.write(contents)
   stage(root)
   let rows = platform_support.check_with_policy(root, "acme/demo", [], base)?

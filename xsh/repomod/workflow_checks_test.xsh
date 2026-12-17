@@ -19,7 +19,10 @@ test no_workflows_and_static_jobs [fs, error] {
 
 test matrix_expansion_and_exclusion [fs, error] {
   let root = fs.tempdir()?.host_path()?
-  write(root, "ci.yml", r"""jobs:
+  write(
+    root,
+    "ci.yml",
+    r"""jobs:
   test:
     name: café (${{ matrix.os }}, ${{ matrix.python }})
     strategy:
@@ -36,27 +39,58 @@ test matrix_expansion_and_exclusion [fs, error] {
     strategy:
       matrix:
         node: [20, 22]
-""")
+""",
+  )
   let names = workflow_checks.produced_check_names(root)?
-  assert names == set.from(["café (ubuntu, 3.14)", "café (ubuntu, 3.15)", "café (macos, 3.15)", "café (windows, 3.15)", "unit (20)", "unit (22)"])
+  assert names == set.from(
+    ["café (ubuntu, 3.14)", "café (ubuntu, 3.15)", "café (macos, 3.15)", "café (windows, 3.15)", "unit (20)", "unit (22)"],
+  )
 }
 
 test includes_are_separate_and_overwrite_values [fs, error] {
   let root = fs.tempdir()?.host_path()?
-  write(root, "ci.yml", "jobs:\n  test:\n    strategy:\n      matrix:\n        fruit: [apple, pear]\n        animal: [cat, dog]\n        include:\n          - color: green\n          - color: pink\n            animal: cat\n          - fruit: apple\n            shape: circle\n          - fruit: banana\n")
-  assert workflow_checks.produced_check_names(root)? == set.from(["test (apple, cat, pink, circle)", "test (apple, dog, green, circle)", "test (pear, cat, pink)", "test (pear, dog, green)", "test (banana)"])
+  write(
+    root,
+    "ci.yml",
+    "jobs:\n  test:\n    strategy:\n      matrix:\n        fruit: [apple, pear]\n        animal: [cat, dog]\n        include:\n          - color: green\n          - color: pink\n            animal: cat\n          - fruit: apple\n            shape: circle\n          - fruit: banana\n",
+  )
+  assert workflow_checks.produced_check_names(root)? == set.from(
+    [
+      "test (apple, cat, pink, circle)",
+      "test (apple, dog, green, circle)",
+      "test (pear, cat, pink)",
+      "test (pear, dog, green)",
+      "test (banana)",
+    ],
+  )
 }
 
 test empty_axes_and_includes [fs, error] {
   let root = fs.tempdir()?.host_path()?
-  write(root, "ci.yml", "jobs:\n  first:\n    strategy:\n      matrix:\n        include:\n          - os: linux\n            runtime: '3.15'\n          - os: macos\n            runtime: '3.15'\n  second:\n    strategy:\n      matrix:\n        value: []\n")
-  assert workflow_checks.produced_check_names(root)? == set.from(["first (linux, 3.15)", "first (macos, 3.15)", "second"])
+  write(
+    root,
+    "ci.yml",
+    "jobs:\n  first:\n    strategy:\n      matrix:\n        include:\n          - os: linux\n            runtime: '3.15'\n          - os: macos\n            runtime: '3.15'\n  second:\n    strategy:\n      matrix:\n        value: []\n",
+  )
+  assert workflow_checks.produced_check_names(root)? == set.from(
+    ["first (linux, 3.15)", "first (macos, 3.15)", "second"],
+  )
 }
 
 test unknown_workflows_and_invalid_matrix [fs, error] {
   let root = fs.tempdir()?.host_path()?
   for source in [
-    "jobs: [bad]", "jobs: {test: {name: 2024-01-01}}", "jobs: {test: {name: .inf}}", "jobs: {test: {uses: owner/repo/path@v1}}", "jobs: {test: {name: 42}}", "jobs: {test: {strategy: {matrix: {os: linux}}}}", "jobs: {test: {strategy: {matrix: {42: [linux]}}}}", "jobs: {test: {strategy: {matrix: {include: [wrong]}}}}", "jobs: [", r"jobs: {test: {name: '${{ github.ref }}'}}", r"jobs: {test: {strategy: {matrix: '${{ fromJSON(needs.plan.outputs.matrix) }}'}}}",
+    "jobs: [bad]",
+    "jobs: {test: {name: 2024-01-01}}",
+    "jobs: {test: {name: .inf}}",
+    "jobs: {test: {uses: owner/repo/path@v1}}",
+    "jobs: {test: {name: 42}}",
+    "jobs: {test: {strategy: {matrix: {os: linux}}}}",
+    "jobs: {test: {strategy: {matrix: {42: [linux]}}}}",
+    "jobs: {test: {strategy: {matrix: {include: [wrong]}}}}",
+    "jobs: [",
+    r"jobs: {test: {name: '${{ github.ref }}'}}",
+    r"jobs: {test: {strategy: {matrix: '${{ fromJSON(needs.plan.outputs.matrix) }}'}}}",
   ] {
     write(root, "ci.yml", source)
     assert workflow_checks.produced_check_names(root)? == null, source
@@ -66,29 +100,51 @@ test unknown_workflows_and_invalid_matrix [fs, error] {
 test symlink_refusal_and_scalar_rendering [fs, error] {
   let root = fs.tempdir()?.host_path()?
   write(root, "ci.yml", "jobs:\n  test:\n    strategy:\n      matrix:\n        value: [true, false, null, yes, 42]\n")
-  assert workflow_checks.produced_check_names(root)? == set.from(["test (true)", "test (false)", "test ()", "test (yes)", "test (42)"])
+  assert workflow_checks.produced_check_names(root)? == set.from(
+    ["test (true)", "test (false)", "test ()", "test (yes)", "test (42)"],
+  )
   (root / ".github/workflows/linked.yml").symlink(to: root / ".github/workflows/ci.yml")
   assert workflow_checks.produced_check_names(root)? == null
 }
 
 test merged_axes_and_numeric_equality [fs, error] {
   let root = fs.tempdir()?.host_path()?
-  write(root, "ci.yml", "base: &base {os: [linux], value: [1, 2]}\njobs:\n  test:\n    strategy:\n      matrix:\n        <<: *base\n        exclude: [{value: true}]\n        include: [{value: 2, extra: yes}]\n")
+  write(
+    root,
+    "ci.yml",
+    "base: &base {os: [linux], value: [1, 2]}\njobs:\n  test:\n    strategy:\n      matrix:\n        <<: *base\n        exclude: [{value: true}]\n        include: [{value: 2, extra: yes}]\n",
+  )
   assert workflow_checks.produced_check_names(root)? == set.from(["test (linux, 2, yes)"])
-  write(root, "ci.yml", "jobs: {test: {strategy: {matrix: {v: [9007199254740992, 9007199254740993], exclude: [{v: 9007199254740992}]}}}}")
+  write(
+    root,
+    "ci.yml",
+    "jobs: {test: {strategy: {matrix: {v: [9007199254740992, 9007199254740993], exclude: [{v: 9007199254740992}]}}}}",
+  )
   assert workflow_checks.produced_check_names(root)? == set.from(["test (9007199254740993)"])
 }
 
 test floats_nonfinite_and_dates [fs, error] {
   let root = fs.tempdir()?.host_path()?
   write(root, "ci.yml", "jobs: {test: {strategy: {matrix: {v: [1.0, -0.0, 1e-5, 1e16, .nan, .inf, -.inf]}}}}")
-  assert workflow_checks.produced_check_names(root)? == set.from(["test (1.0)", "test (-0.0)", "test (1e-05)", "test (1e+16)", "test (nan)", "test (inf)", "test (-inf)"])
-  write(root, "ci.yml", "jobs: {test: {strategy: {matrix: {v: [2024-01-01, '2024-01-01'], exclude: [{v: 2024-01-01}]}}}}")
+  assert workflow_checks.produced_check_names(root)? == set.from(
+    ["test (1.0)", "test (-0.0)", "test (1e-05)", "test (1e+16)", "test (nan)", "test (inf)", "test (-inf)"],
+  )
+  write(
+    root,
+    "ci.yml",
+    "jobs: {test: {strategy: {matrix: {v: [2024-01-01, '2024-01-01'], exclude: [{v: 2024-01-01}]}}}}",
+  )
   assert workflow_checks.produced_check_names(root)? == set.from(["test (2024-01-01)"])
   write(root, "ci.yml", "jobs: {test: {strategy: {matrix: {v: [2024-01-01]}}}}")
   assert workflow_checks.produced_check_names(root)? == null
-  write(root, "ci.yml", "jobs: {test: {strategy: {matrix: {v: [0xffffffffffffffff, !!int 9223372036854775808, !!float .inf]}}}}")
-  assert workflow_checks.produced_check_names(root)? == set.from(["test (18446744073709551615)", "test (9223372036854775808)", "test (inf)"])
+  write(
+    root,
+    "ci.yml",
+    "jobs: {test: {strategy: {matrix: {v: [0xffffffffffffffff, !!int 9223372036854775808, !!float .inf]}}}}",
+  )
+  assert workflow_checks.produced_check_names(root)? == set.from(
+    ["test (18446744073709551615)", "test (9223372036854775808)", "test (inf)"],
+  )
   write(root, "ci.yml", "unused: .inf\njobs: {test: {}}")
   assert workflow_checks.produced_check_names(root)? == set.from(["test"])
 }

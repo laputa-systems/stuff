@@ -10,9 +10,9 @@ pure get(text: Str, vendored = false) -> Result[model.AdapterResult, Error] {
 test matches_direct_workflows_only {
   assert actions.matches(".github/workflows/ci.yml")
   assert actions.matches(".github/workflows/ci.yaml")
-  assert !actions.matches(".github/workflows/nested/ci.yml")
-  assert !actions.matches(".github/actions/action.yml")
-  assert !actions.matches(".github/workflows/ci.txt")
+  assert ! actions.matches(".github/workflows/nested/ci.yml")
+  assert ! actions.matches(".github/actions/action.yml")
+  assert ! actions.matches(".github/workflows/ci.txt")
 }
 
 test uses_pins_comments_local_docker_and_case [error] {
@@ -147,7 +147,10 @@ test tagged_mapping_keys_do_not_match_string_keys [error] {
 
 test deduplicates_instances_across_files_but_preserves_edge_sources [error] {
   let source = "jobs:\n  build:\n    steps:\n      - uses: owner/repo@v1\n"
-  let inputs = [model.input_content(".github/workflows/first.yml", source, vendored: true), model.input_content(".github/workflows/second.yml", source)]
+  let inputs = [
+    model.input_content(".github/workflows/first.yml", source, vendored: true),
+    model.input_content(".github/workflows/second.yml", source),
+  ]
   let result = actions.extract(inputs)?
   assert result.instances.len() == 1 and result.components.len() == 1
   assert result.instances[0].source_kind == "vendored"

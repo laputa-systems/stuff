@@ -4,7 +4,16 @@ use fix_publication
 use merge
 
 pure branch(name: Str) -> fix_publication.Branch {
-  fix_publication.Branch(repository: name, name: "fix", default_branch: "main", base: "a", head: "b", canonical_head: "a", canonical_branch: "main", replaces: null)
+  fix_publication.Branch(
+    repository: name,
+    name: "fix",
+    default_branch: "main",
+    base: "a",
+    head: "b",
+    canonical_head: "a",
+    canonical_branch: "main",
+    replaces: null,
+  )
 }
 
 pure listed(name: Str, archived = false) -> merge.Listing {
@@ -27,8 +36,13 @@ test count_open_branches_once_and_allow_updates [error] {
 }
 
 test listing_errors_prevent_all_writes [error] {
-  let errors = [merge.Listing(repository: "org/z", pulls: [], error: "timeout"), merge.Listing(repository: "org/a", pulls: [], error: "invalid")]
+  let errors = [
+    merge.Listing(repository: "org/z", pulls: [], error: "timeout"),
+    merge.Listing(repository: "org/a", pulls: [], error: "invalid"),
+  ]
   let blocked = fix_publication.held([branch("org/x"), branch("org/y")], errors, 8)?
   assert blocked.len() == 2
-  for entry in blocked { assert entry.value == "held: cannot count open repomod fix pull requests (org/a: invalid); rerun repomod fix" }
+  for entry in blocked {
+    assert entry.value == "held: cannot count open repomod fix pull requests (org/a: invalid); rerun repomod fix"
+  }
 }

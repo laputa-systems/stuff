@@ -41,13 +41,41 @@ pure has_primary(tags: List[Str]) -> Bool {
 pure validate_ignore(name: Str, code: Str) -> Result[Unit] {
   return when intent.scoped_ignore(code)
   let families = [
-    {prefix: "audit-upgrades:", kind: "dependency", usage: "audit-upgrades:ECOSYSTEM:NAME with pypi, npm, crates, or go"},
-    {prefix: "audit-banned:transitive:", kind: "banned transitive", usage: "audit-banned:transitive:NAME"},
-    {prefix: "audit-banned:direct:", kind: "banned direct", usage: "audit-banned:direct:NAME"},
-    {prefix: "audit-banned:", kind: "banned", usage: "audit-banned:transitive:NAME or audit-banned:direct:NAME"},
-    {prefix: "registry-sources:git:", kind: "git source", usage: "registry-sources:git:NAME"},
-    {prefix: "registry-sources:path:", kind: "local source", usage: "registry-sources:path:NAME"},
-    {prefix: "rust-project:lockfile:", kind: "lockfile", usage: "rust-project:lockfile:DIR with DIR relative to the repository root"},
+    {
+      prefix: "audit-upgrades:",
+      kind: "dependency",
+      usage: "audit-upgrades:ECOSYSTEM:NAME with pypi, npm, crates, or go",
+    },
+    {
+      prefix: "audit-banned:transitive:",
+      kind: "banned transitive",
+      usage: "audit-banned:transitive:NAME",
+    },
+    {
+      prefix: "audit-banned:direct:",
+      kind: "banned direct",
+      usage: "audit-banned:direct:NAME",
+    },
+    {
+      prefix: "audit-banned:",
+      kind: "banned",
+      usage: "audit-banned:transitive:NAME or audit-banned:direct:NAME",
+    },
+    {
+      prefix: "registry-sources:git:",
+      kind: "git source",
+      usage: "registry-sources:git:NAME",
+    },
+    {
+      prefix: "registry-sources:path:",
+      kind: "local source",
+      usage: "registry-sources:path:NAME",
+    },
+    {
+      prefix: "rust-project:lockfile:",
+      kind: "lockfile",
+      usage: "rust-project:lockfile:DIR with DIR relative to the repository root",
+    },
   ]
   for {prefix, kind, usage} in families {
     fail f"invalid {kind} ignore '{code}' for {name}; use {usage}" when code.starts_with(prefix)

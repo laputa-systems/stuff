@@ -6,12 +6,16 @@ use fleet.intent
 use rule
 
 type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
+
 type Fixture = {data: intent.Object, repo: rule.Repo, directory: Path, base: Str, remote: Path}
+
 proc git(directory: Path, arguments: List[Str]) -> Result[Str] {
-  let output = run.capture --text --timeout=30s GIT_TERMINAL_PROMPT=0 git -c user.name=test -c "user.email=test@example.invalid" -C $directory @arguments
+  let output = run.capture --text --timeout=30s GIT_TERMINAL_PROMPT=0 git -c user.name=test -c \
+    "user.email=test@example.invalid" -C $directory @arguments
   fail f"git {arguments.join(" ")}: {output.stderr}" unless output.status.ok
   Ok(output.stdout.trim())
 }
+
 proc fixture(ctx: Ctx) -> Result[Fixture] {
   let directory = ctx.temp_root / "tool"
   let remote = ctx.temp_root / "remote.git"
@@ -30,11 +34,14 @@ proc fixture(ctx: Ctx) -> Result[Fixture] {
   let repo = rule.Repo(name: "acme/tool", tags: [], private: false, ignored: [])
   Ok({data, repo, directory, base, remote})
 }
+
 pure client() -> github.Client { github.Client(base: "http://127.0.0.1:1", token: "") }
+
 proc execute(f: Fixture, selected: List[Str]) -> Result[fix_repository.Outcome] {
   fix_repository.fix_repository(f.data, f.repo, selected, "main", f.base, client())
 }
-test skips_unavailable_or_dirty_checkouts [fs,process,env,net,time,io,error] { |ctx|
+
+test skips_unavailable_or_dirty_checkouts [fs, net, process, env, time, error, io] { |ctx|
   env ({GIT_ALLOW_PROTOCOL: "file"}) {
     let f = fixture(ctx)?
     let empty = execute(f, [])?
@@ -45,7 +52,8 @@ test skips_unavailable_or_dirty_checkouts [fs,process,env,net,time,io,error] { |
     assert git(f.directory, ["rev-parse", "HEAD"])? == f.base
   }
 }
-test blocks_recovery_refs_and_prior_worktrees [fs,process,env,net,time,io,error] { |ctx|
+
+test blocks_recovery_refs_and_prior_worktrees [fs, net, process, env, time, error, io] { |ctx|
   env ({GIT_ALLOW_PROTOCOL: "file"}) {
     let f = fixture(ctx)?
     let reference = "refs/repomod/recovery/acme/tool/saved"
@@ -56,8 +64,15 @@ test blocks_recovery_refs_and_prior_worktrees [fs,process,env,net,time,io,error]
     assert git(f.directory, ["rev-parse", reference])? == f.base
   }
 }
-test no_change_removes_generated_branch_and_worktree [fs,process,env,net,time,io,error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+
+test no_change_removes_generated_branch_and_worktree [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     let f = fixture(ctx)?
     let outcome = execute(f, ["generated-artifacts"])?
     assert outcome.commits.is_empty()
@@ -67,8 +82,15 @@ test no_change_removes_generated_branch_and_worktree [fs,process,env,net,time,io
     assert git(f.directory, ["worktree", "list", "--porcelain"])?.split("worktree ").len() == 2
   }
 }
-test creates_fix_commit_and_rebuilds_without_touching_canonical [fs,process,env,net,time,io,error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+
+test creates_fix_commit_and_rebuilds_without_touching_canonical [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     var f = fixture(ctx)?
     (f.directory / "pyproject.toml").write("[project]\nname = 'demo'\nversion = '1'\n")
     (f.directory / "demo.py").write("value = 1\n")
@@ -88,13 +110,23 @@ test creates_fix_commit_and_rebuilds_without_touching_canonical [fs,process,env,
     assert git(f.directory, ["rev-parse", f"refs/heads/{first.branch}"])? == first.branch_head
   }
 }
-test cleanup_failure_retains_worktree_and_branch [fs,process,env,net,time,io,error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+
+test cleanup_failure_retains_worktree_and_branch [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     let f = fixture(ctx)?
     let bin = ctx.temp_root / "bin"
     bin.mkdir()
     let wrapper = bin / "git"
-    wrapper.write("#!/bin/sh\ncase \"$*\" in *'worktree remove'*) echo 'simulated cleanup failure' >&2; exit 1 ;; esac\nexec /usr/bin/git \"$@\"\n", mode: 0o755)
+    wrapper.write(
+      "#!/bin/sh\ncase \"$*\" in *'worktree remove'*) echo 'simulated cleanup failure' >&2; exit 1 ;; esac\nexec /usr/bin/git \"$@\"\n",
+      mode: 0o755,
+    )
     let result = env ({PATH: f"{bin}:/usr/bin:/bin"}) { execute(f, ["generated-artifacts"])? }?
     assert result.recovery_worktree != null and result.branch != null
     assert "simulated cleanup failure" in (result.cleanup_error ?? "")
@@ -104,7 +136,8 @@ test cleanup_failure_retains_worktree_and_branch [fs,process,env,net,time,io,err
     assert next.failures.len() == 1 and next.failures[0].rule == "recovery"
   }
 }
-test several_pending_branches_stop_before_mutating [fs,process,env,net,time,io,error] { |ctx|
+
+test several_pending_branches_stop_before_mutating [fs, net, process, env, time, error, io] { |ctx|
   env ({GIT_ALLOW_PROTOCOL: "file"}) {
     let f = fixture(ctx)?
     let tip = git(f.directory, ["commit-tree", f"{f.base}^{{tree}}", "-p", f.base, "-m", "existing"])?
@@ -119,10 +152,16 @@ test several_pending_branches_stop_before_mutating [fs,process,env,net,time,io,e
     assert git(f.directory, ["rev-parse", f"refs/heads/{b}"])? == tip
   }
 }
+
 proc fake_port(file: Path) -> Result[Str] {
-  for _ in range(500) { return Ok(file.read_text()?.trim()) when file.exists(); time.sleep(20ms) }
+  for _ in range(500) {
+    return Ok(file.read_text()?.trim()) when file.exists()
+    time.sleep(20ms)
+  }
+
   fail "fake GitHub did not start"
 }
+
 proc diverge(f: Fixture, message: Str) -> Result[Str] {
   let branch = "repomod/fix/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   let _ = git(f.directory, ["checkout", "-b", branch])?
@@ -135,8 +174,15 @@ proc diverge(f: Fixture, message: Str) -> Result[Str] {
   let _ = git(f.directory, ["commit", "-m", "advance main"])?
   Ok(tip)
 }
-test foreign_diverged_branch_is_preserved [fs,process,env,net,time,io,error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+
+test foreign_diverged_branch_is_preserved [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     var f = fixture(ctx)?
     let _ = diverge(f, "manual work")?
     f.base = git(f.directory, ["rev-parse", "HEAD"])?
@@ -153,8 +199,15 @@ test foreign_diverged_branch_is_preserved [fs,process,env,net,time,io,error] { |
     assert git(f.directory, ["rev-parse", f"refs/heads/{branch}"])? == before
   }
 }
-test unpublished_known_diverged_branch_is_retired [fs,process,env,net,time,io,error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+
+test unpublished_known_diverged_branch_is_retired [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     var f = fixture(ctx)?
     let _ = diverge(f, "chore(repomod): ignore generated artifact directories")?
     f.base = git(f.directory, ["rev-parse", "HEAD"])?
@@ -171,8 +224,15 @@ test unpublished_known_diverged_branch_is_retired [fs,process,env,net,time,io,er
     assert git(f.directory, ["rev-parse", "HEAD"])? == f.base
   }
 }
-test simultaneous_runs_share_repository_lock [fs,process,env,net,time,io,error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+
+test simultaneous_runs_share_repository_lock [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     var f = fixture(ctx)?
     (f.directory / "pyproject.toml").write("[project]\nname = 'demo'\nversion = '1'\n")
     (f.directory / "demo.py").write("value = 1\n")
@@ -183,18 +243,29 @@ test simultaneous_runs_share_repository_lock [fs,process,env,net,time,io,error] 
     let first = ctx.temp_root / "first.json"
     let second = ctx.temp_root / "second.json"
     let command = "\"$1\" \"$2\" \"$3\" \"$4\" \"$5\" & a=$!; \"$1\" \"$2\" \"$3\" \"$4\" \"$6\" & b=$!; wait $a && wait $b"
-    let execution = run.capture --text --timeout=60s /bin/sh -c $command worker ${ctx.xsh_bin} $script ${ctx.temp_root} ${f.base} $first $second
+    let execution = run.capture --text --timeout=60s /bin/sh -c $command worker ${ctx.xsh_bin} $script \
+      ${ctx.temp_root} ${f.base} $first $second
     assert execution.status.ok, execution.stderr
     let one = json.decode(first.read_text()?)?.require(intent.Object)?
     let two = json.decode(second.read_text()?)?.require(intent.Object)?
-    assert (intent.field(one, "commits") == 1 and intent.field(two, "commits") == 0) or (intent.field(one, "commits") == 0 and intent.field(two, "commits") == 1)
+    assert (intent.field(one, "commits") == 1 and intent.field(two, "commits") == 0) or (intent.field(one, "commits") == 0 and intent.field(
+      two,
+      "commits",
+    ) == 1)
     assert intent.field(one, "failures") == 0 and intent.field(two, "failures") == 0
     assert intent.field(one, "branch") == intent.field(two, "branch")
     assert git(f.directory, ["rev-parse", "HEAD"])? == f.base
   }
 }
-test canonical_change_during_fixer_preserves_branch [fs,process,env,net,time,io,error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+
+test canonical_change_during_fixer_preserves_branch [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     var f = fixture(ctx)?
     (f.directory / "pyproject.toml").write("[project]\nname = 'demo'\nversion = '1'\n")
     (f.directory / "demo.py").write("value = 1\n")
@@ -211,7 +282,8 @@ test canonical_change_during_fixer_preserves_branch [fs,process,env,net,time,io,
     assert git(f.directory, ["rev-parse", f"refs/heads/{result.branch ?? ""}"])? == result.branch_head
   }
 }
-test symlinked_worktree_root_is_rejected [fs,process,env,net,time,io,error] { |ctx|
+
+test symlinked_worktree_root_is_rejected [fs, net, process, env, time, error, io] { |ctx|
   env ({GIT_ALLOW_PROTOCOL: "file"}) {
     let f = fixture(ctx)?
     let outside = ctx.temp_root / "outside"
@@ -225,8 +297,15 @@ test symlinked_worktree_root_is_rejected [fs,process,env,net,time,io,error] { |c
     assert git(f.directory, ["rev-parse", "HEAD"])? == f.base
   }
 }
-test open_diverged_pull_request_blocks_retirement [fs,process,env,net,time,io,error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+
+test open_diverged_pull_request_blocks_retirement [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     var f = fixture(ctx)?
     let _ = diverge(f, "chore(repomod): ignore generated artifact directories")?
     f.base = git(f.directory, ["rev-parse", "HEAD"])?
@@ -247,8 +326,15 @@ test open_diverged_pull_request_blocks_retirement [fs,process,env,net,time,io,er
     assert git(f.directory, ["rev-parse", f"refs/heads/{branch}"])? == before
   }
 }
-test pending_branch_with_manual_commit_is_continued [fs,process,env,net,time,io,error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+
+test pending_branch_with_manual_commit_is_continued [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     var f = fixture(ctx)?
     (f.directory / "pyproject.toml").write("[project]\nname = 'demo'\nversion = '1'\n")
     (f.directory / "demo.py").write("value = 1\n")
@@ -269,10 +355,18 @@ test pending_branch_with_manual_commit_is_continued [fs,process,env,net,time,io,
     assert ! (f.directory / "manual.txt").exists()?
   }
 }
-test detached_and_remote_mismatch_are_skipped [fs,process,env,net,time,io,error] { |ctx|
+
+test detached_and_remote_mismatch_are_skipped [fs, net, process, env, time, error, io] { |ctx|
   env ({GIT_ALLOW_PROTOCOL: "file"}) {
     let f = fixture(ctx)?
-    let wrong = fix_repository.fix_repository(f.data, f.repo, ["generated-artifacts"], "main", "0000000000000000000000000000000000000000", client())?
+    let wrong = fix_repository.fix_repository(
+      f.data,
+      f.repo,
+      ["generated-artifacts"],
+      "main",
+      "0000000000000000000000000000000000000000",
+      client(),
+    )?
     assert wrong.skipped == "local default branch differs from GitHub default branch; sync before fixing"
     let _ = git(f.directory, ["checkout", "--detach"])?
     let detached = execute(f, ["generated-artifacts"])?
@@ -280,8 +374,15 @@ test detached_and_remote_mismatch_are_skipped [fs,process,env,net,time,io,error]
     assert git(f.directory, ["rev-parse", "HEAD"])? == f.base
   }
 }
-test rebuild_withdraws_ignored_prior_fix [fs,process,env,net,time,io,error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+
+test rebuild_withdraws_ignored_prior_fix [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     var f = fixture(ctx)?
     (f.directory / "pyproject.toml").write("[project]\nname = 'demo'\nversion = '1'\n")
     (f.directory / "demo.py").write("value = 1\n")
@@ -297,8 +398,15 @@ test rebuild_withdraws_ignored_prior_fix [fs,process,env,net,time,io,error] { |c
     assert git(f.directory, ["rev-parse", f"refs/heads/{first.branch ?? ""}"])? == f.base
   }
 }
-test interrupted_detached_rebuild_keeps_recovery_worktree [fs,process,env,net,time,io,error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+
+test interrupted_detached_rebuild_keeps_recovery_worktree [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     var f = fixture(ctx)?
     (f.directory / "pyproject.toml").write("[project]\nname = 'demo'\nversion = '1'\n")
     (f.directory / "demo.py").write("value = 1\n")
@@ -312,7 +420,11 @@ test interrupted_detached_rebuild_keeps_recovery_worktree [fs,process,env,net,ti
     hook.write(f"#!/bin/sh\nprintf ready > '{marker}'\nwhile :; do sleep 1; done\n", mode: 0o755)
     let script = ctx.file.parent() / "fix_repository_fixture.xsh"
     let worker = spawn run ${ctx.xsh_bin} $script ${ctx.temp_root} ${f.base} ${ctx.temp_root / "result.json"} ?
-    for _ in range(500) { break when marker.exists(); time.sleep(20ms) }
+    for _ in range(500) {
+      break when marker.exists()
+      time.sleep(20ms)
+    }
+
     assert marker.exists()?
     worker.cancel(signal: "TERM", kill_after: 1s)
     let after = execute(f, ["generated-artifacts"])?
@@ -322,8 +434,15 @@ test interrupted_detached_rebuild_keeps_recovery_worktree [fs,process,env,net,ti
     assert git(f.directory, ["rev-parse", "HEAD"])? == f.base
   }
 }
-test failed_detached_rebuild_retains_unsettled_commits [fs,process,env,net,time,io,error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+
+test failed_detached_rebuild_retains_unsettled_commits [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     var f = fixture(ctx)?
     (f.directory / "pyproject.toml").write("[project]\nname = 'demo'\nversion = '1'\n")
     (f.directory / "demo.py").write("value = 1\n")
@@ -341,8 +460,14 @@ test failed_detached_rebuild_retains_unsettled_commits [fs,process,env,net,time,
   }
 }
 
-test full_listing_is_required_before_fix_push [fs, process, env, net, time, io, error] { |ctx|
-  env ({GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+test full_listing_is_required_before_fix_push [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     var f = fixture(ctx)?
     (f.directory / "pyproject.toml").write("[project]\nname = 'demo'\nversion = '1'\n")
     (f.directory / "demo.py").write("value = 1\n")

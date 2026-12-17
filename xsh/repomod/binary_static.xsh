@@ -319,11 +319,15 @@ const action = rx"(?u)(?i)\bsoftprops/action-gh-release\b"
 const action_pre = rx"(?u)(?im)^\s*prerelease\s*:\s*true\b"
 const legacy_regular = "26a76e6c8ab1121cc64d190b91ac6f6e481e828aa954ad5c0e18dabb178ae46b"
 const legacy_image = "07ebfbd9c8080590c8683a851a7236bef8c08bf21940d10db996a0747144c726"
+
 type Edit = {start: Int, end: Int, block: List[Str]}
+
 type Source = {file: Str, text: Str}
+
 type Read = {files: List[Source], problems: List[finding.Finding]}
 
 pure spaces(count: Int) -> Str { [" " for _ in range(count)].join("") }
+
 ## Render the exact shared verifier step at a given indentation.
 export pure render_step(indentation: Int, image_mode: Bool) -> List[Str] {
   let prefix = spaces(indentation)
@@ -331,21 +335,37 @@ export pure render_step(indentation: Int, image_mode: Bool) -> List[Str] {
   let trace = if image_mode { " --trace \"$RUNNER_TEMP/linker-trace\"" } else { "" }
   let invocation = code + "python3 -" + trace + " dist <<'PY'"
   let lines = binary_notes.normalized(script_body)
-  [prefix + "- name: " + smoke_name, prefix + "  run: |", code + "set -euo pipefail", invocation, @[if line == "" { "" } else { code + line } for line in lines], code + "PY"]
+  [
+    prefix + "- name: " + smoke_name,
+    prefix + "  run: |",
+    code + "set -euo pipefail",
+    invocation,
+    @[if line == "" { "" } else { code + line } for line in lines],
+    code + "PY",
+  ]
 }
+
 pure line_indent(value: Str) -> Int { value.count_chars() - rx"^ *".replace(value, with: "").count_chars() }
+
 pure step_end(lines: List[Str], start: Int, end: Int, indentation: Int) -> Int {
   for index in range(start + 1, end) {
     let row = lines[index]
     if row.trim() != "" and line_indent(row) == indentation and row[indentation..].starts_with("-") { return index }
   }
+
   end
 }
-pure has_prerelease(source: Str) -> Bool { prerelease.matches(source) or (action.matches(source) and action_pre.matches(source)) }
+
+pure has_prerelease(source: Str) -> Bool {
+  prerelease.matches(source) or (action.matches(source) and action_pre.matches(source))
+}
+
 pure publish_jobs(lines: List[Str]) -> List[binary_notes.Job] {
   [job for job in binary_notes.jobs(lines) if has_prerelease(lines[job.start..job.end].join("\n"))]
 }
+
 pure rstrip(value: Str) -> Str { rx"(?u)\s+$".replace(value, with: "") }
+
 pure dedent(lines: List[Str]) -> Str {
   var prefix = null
   for line in lines {
@@ -353,13 +373,20 @@ pure dedent(lines: List[Str]) -> Str {
     let indent = rx"^[ \t]*".find(line)[0].text
     if let old = prefix {
       var count = 0
-      while count < old.count_chars() and count < indent.count_chars() and old[count..count + 1] == indent[count..count + 1] { count += 1 }
+      while count < old.count_chars() and count < indent.count_chars() and old[count..count + 1] == indent[count..count + 1] {
+        count += 1
+      }
+
       prefix = old[..count]
-    } else { prefix = indent }
+    } else {
+      prefix = indent
+    }
   }
+
   let length = (prefix ?? "").count_chars()
   [if line.trim() == "" { "" } else { line[length..] } for line in lines].join("\n")
 }
+
 pure smoke_valid(lines: List[Str], image_mode: Bool) -> Bool {
   let source = lines.join("\n")
   let download_hit = rx"(?um)^ *-\s+uses:\s*actions/download-artifact@".find(source)
@@ -368,7 +395,15 @@ pure smoke_valid(lines: List[Str], image_mode: Bool) -> Bool {
   let publisher_a = prerelease.find(source)
   let publisher_b = action.find(source)
   return false when publisher_a.is_empty() and publisher_b.is_empty()
-  let publication = if publisher_a.is_empty() { publisher_b[0].start } else if publisher_b.is_empty() { publisher_a[0].start } else if publisher_a[0].start < publisher_b[0].start { publisher_a[0].start } else { publisher_b[0].start }
+  let publication = if publisher_a.is_empty() {
+    publisher_b[0].start
+  } else if publisher_b.is_empty() {
+    publisher_a[0].start
+  } else if publisher_a[0].start < publisher_b[0].start {
+    publisher_a[0].start
+  } else {
+    publisher_b[0].start
+  }
   let location = smoke_hit[0].start
   return false unless download_hit[0].start < location and location < publication
   let start = source.byte_slice(0, length: location).split("\n").len() - 1
@@ -379,11 +414,13 @@ pure smoke_valid(lines: List[Str], image_mode: Bool) -> Bool {
   let old = hash.sha256(bytes.from_text(rstrip(dedent(block)))).hex()
   old == (if image_mode { legacy_image } else { legacy_regular })
 }
+
 pure edit_key(edit: Edit) -> Str {
   let start = f"0000000000{edit.start}"
   let end = f"0000000000{edit.end}"
   start[start.count_chars() - 10..] + end[end.count_chars() - 10..] + edit.block.join("\0")
 }
+
 pure apply_edits(lines: List[Str], edits: List[Edit]) -> Str {
   var current = lines
   let sorted = edits |> sort-by(edit_key) |> collect()
@@ -395,8 +432,10 @@ pure apply_edits(lines: List[Str], edits: List[Edit]) -> Str {
     while ! after.is_empty() and after[0].trim() == "" { after = after[1..] }
     current = [@before, "", @edit.block, "", @after]
   }
+
   current.join("\n") + "\n"
 }
+
 ## Generate a source-preserving repair when each publishing job downloads artifacts.
 export pure insert(source: Str, image_mode: Bool) -> Str? {
   let lines = binary_notes.normalized(source)
@@ -458,24 +497,36 @@ proc uses_image(root: Path) [fs, env, error] -> Result[Bool, Error] {
       let characters = last.byte_slice(0, length: colon).count_chars()
       name = name[..name.count_chars() - last.count_chars() + characters]
     }
+
     return Ok(true) when casefold.fold(name) == casefold.fold(reference)
   }
+
   Ok(false)
 }
+
 proc read_sources(root: Path, repository: Str) -> Result[Read, Error] {
   let listing = workflows.files(root, repository, id, false)?
   var files: List[Source] = []
   var problems = listing.problems
   for file in listing.paths {
     let contents = (root / file).read_text()
-    if let Ok(source) = contents { files += [{file, text: source}] } else if let Err(problem) = contents {
+    if let Ok(source) = contents {
+      files += [{file, text: source}]
+    } else if let Err(problem) = contents {
       problems += [finding.finding(repository, id, file, f"cannot read workflow: {problem.message}", "operational")]
     }
   }
+
   Ok({files, problems})
 }
+
 ## Check all public non-macOS binary prereleases for the verifier.
-export proc check(root: Path, repository: Str, tags: List[Str], private: Bool) [fs, env, error] -> Result[List[finding.Finding], Error] {
+export proc check(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  private: Bool,
+) [fs, env, error] -> Result[List[finding.Finding], Error] {
   return Ok([]) when private or "macos" in tags
   let mode = uses_image(root)?
   let sources = read_sources(root, repository)?
@@ -484,13 +535,20 @@ export proc check(root: Path, repository: Str, tags: List[Str], private: Bool) [
     let clean = binary_notes.uncommented(binary_notes.normalized(item.text))
     continue unless release_contract.release_kind(root, clean.join("\n"))? == "binary"
     let jobs = publish_jobs(clean)
-    if ! jobs.is_empty() and [job for job in jobs if ! smoke_valid(clean[job.start..job.end], mode)].is_empty() { continue }
-    let fixable = ! jobs.is_empty() and [job for job in jobs if [line for line in clean[job.start..job.end] if download.matches(line)].is_empty()].is_empty()
+    if ! jobs.is_empty() and [job for job in jobs if ! smoke_valid(clean[job.start..job.end], mode)].is_empty() {
+      continue
+    }
+
+    let fixable = ! jobs.is_empty() and [job for job in jobs if [line for line in clean[job.start..job.end] if download.matches(
+      line,
+    )].is_empty()].is_empty()
     let message = "binary prerelease must run the shared static ELF verifier on downloaded Linux artifacts before publication"
     findings += [finding.finding(repository, id, item.file, message, fixable:)]
   }
+
   Ok(findings)
 }
+
 ## Plan workflow repairs without modifying the checkout.
 export proc plan(root: Path) [fs, env, error] -> Result[Map[Str, Str], Error] {
   let mode = uses_image(root)?
@@ -501,5 +559,6 @@ export proc plan(root: Path) [fs, env, error] -> Result[Map[Str, Str], Error] {
     continue unless release_contract.release_kind(root, clean)? == "binary"
     if let changed = insert(item.text, mode) { if changed != item.text { edits = edits.set(item.file, changed) } }
   }
+
   Ok(edits)
 }

@@ -5,19 +5,43 @@ use dependency_migrations as migrations
 use dependency_model as model
 use dependency_roles as roles
 
-pure component() -> model.Component { model.Component(purl: "pkg:cargo/a%3Cb", ecosystem: "cargo", name: "a<b", display_name: "a<b") }
+pure component() -> model.Component {
+  model.Component(purl: "pkg:cargo/a%3Cb", ecosystem: "cargo", name: "a<b", display_name: "a<b")
+}
+
 pure uses() -> List[insights.VersionUse] {
   [insights.VersionUse("1.0", ["acme/one", "acme/<two>"]), insights.VersionUse("2.0", ["acme/three"])]
 }
+
 pure upgrade() -> insights.Outdated { insights.Outdated(component(), "3.0", uses()) }
+
 pure migration() -> migrations.Pair {
-  migrations.Pair(migration: migrations.Migration(name: "a<b", target: "a-new", reason: "safe & sound", command: "run <this>"), row: upgrade())
+  migrations.Pair(
+    migration: migrations.Migration(name: "a<b", target: "a-new", reason: "safe & sound", command: "run <this>"),
+    row: upgrade(),
+  )
 }
+
 pure drift() -> insights.Split { insights.Split(component(), "2.0", .Latest, uses()) }
+
 pure role() -> insights.RoleUse {
-  let policy = roles.Role(name: "tool<role>", ecosystem: "cargo", preferred: "good", options: {good: set.from(["good"]), old: set.from(["old-package"])}, option_order: ["good", "old"], complements: set.empty(), exceptions: {}, bans: [roles.BanRule("old", .Exact)])
-  insights.RoleUse(role: policy, options: {good: ["acme/one"], old: ["acme/<two>"]}, packages: {"acme/<two>": {old: ["old-package"]}})
+  let policy = roles.Role(
+    name: "tool<role>",
+    ecosystem: "cargo",
+    preferred: "good",
+    options: {good: set.from(["good"]), old: set.from(["old-package"])},
+    option_order: ["good", "old"],
+    complements: set.empty(),
+    exceptions: {},
+    bans: [roles.BanRule("old", .Exact)],
+  )
+  insights.RoleUse(
+    role: policy,
+    options: {good: ["acme/one"], old: ["acme/<two>"]},
+    packages: {"acme/<two>": {old: ["old-package"]}},
+  )
 }
+
 test empty_states_and_lanes {
   let unchecked = view.upgrades([], [], false, "no registry data")?
   assert "not checked" in unchecked
@@ -29,6 +53,7 @@ test empty_states_and_lanes {
   assert view.lane_label("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") == "aaaaaaa"
   assert view.lane_label("ABCDEF") == "ABCDEF"
 }
+
 test populated_upgrades_and_migrations {
   let body = view.upgrades([upgrade()], [migration()], true, "registry data from 2026-01-01")?
   assert "Migrate, don&#x27;t bump" in body and "a-new" in body
@@ -40,6 +65,7 @@ test populated_upgrades_and_migrations {
   let only = view.upgrades([], [migration()], true, "ok")?
   assert "migration candidates above supersede release bumps" in only
 }
+
 test drift_and_choices_are_escaped_and_prioritized {
   let body = view.alignment([drift()])
   assert "2 repositories off target" in body and "target is the latest release" in body
@@ -66,6 +92,7 @@ test migration_overflow_and_role_exceptions {
   let settled = view.choices([exception])
   assert "0 roles need a change · 1 settled" in settled and "Nothing to change" in settled
 }
+
 test target_fallback_and_choice_without_preference {
   let row = drift()
   let unseen: insights.Split = {...row, target: "v3", basis: .MostCommon}

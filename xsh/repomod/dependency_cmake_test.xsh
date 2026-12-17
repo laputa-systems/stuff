@@ -10,8 +10,8 @@ pure get(text: Str, vendored = false) -> Result[model.AdapterResult, Error] {
 test matches_only_cmakelists {
   assert cmake.matches("CMakeLists.txt")
   assert cmake.matches("src/CMakeLists.txt")
-  assert !cmake.matches("src/cmakelists.txt")
-  assert !cmake.matches("CMakeLists.txt.bak")
+  assert ! cmake.matches("src/cmakelists.txt")
+  assert ! cmake.matches("CMakeLists.txt.bak")
 }
 
 test packages_fetches_git_and_dynamic_values [error] {
@@ -59,7 +59,9 @@ test dynamic_versions_and_vendored_refs [error] {
 test project_and_source_identity_are_stable [error] {
   let first = "FetchContent_Declare(one URL https://example.com/same.tar.gz)\n"
   let second = "FetchContent_Declare(two URL https://example.com/same.tar.gz)\n"
-  let result = cmake.extract([model.input_content("one/CMakeLists.txt", first), model.input_content("two/CMakeLists.txt", second)])?
+  let result = cmake.extract(
+    [model.input_content("one/CMakeLists.txt", first), model.input_content("two/CMakeLists.txt", second)],
+  )?
   assert [item.id for item in result.projects] == ["one:repo", "two:repo"]
   assert result.instances.len() == 1 and result.instances[0].component.starts_with("pkg:artifact/one?")
   assert result.edges.len() == 2 and result.edges[1].to_id.starts_with("pkg:artifact/two?")

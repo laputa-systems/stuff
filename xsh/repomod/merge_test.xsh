@@ -4,13 +4,26 @@ use fleet.intent
 use merge
 
 pure request(number: Int, branch: Str, sha: Str, repository: Str, draft: Bool) -> intent.Object {
-  {number: number, node_id: "node", html_url: f"https://example.invalid/{number}", draft: draft, merged_at: null, auto_merge: null, head: {ref: branch, sha: sha, repo: {full_name: repository}}}
+  {
+    number: number,
+    node_id: "node",
+    html_url: f"https://example.invalid/{number}",
+    draft: draft,
+    merged_at: null,
+    auto_merge: null,
+    head: {ref: branch, sha: sha, repo: {full_name: repository}},
+  }
 }
 
 test filters_and_validates_listing {
   let branch = "repomod/fix/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   let sha = "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
-  let rows = [request(7, branch, sha, "ACME/demo", false), request(8, "manual", sha, "acme/demo", false), request(9, branch, sha, "acme/fork", false), request(10, branch, sha, "acme/demo", true)]
+  let rows = [
+    request(7, branch, sha, "ACME/demo", false),
+    request(8, "manual", sha, "acme/demo", false),
+    request(9, branch, sha, "acme/fork", false),
+    request(10, branch, sha, "acme/demo", true),
+  ]
   let found = merge.parse_listing("acme/demo", rows)
   assert found.error == null
   assert found.pulls.len() == 2
@@ -21,11 +34,20 @@ test filters_and_validates_listing {
 }
 
 test renders_failures_and_summary {
-  let pull = merge.Pull(number: 3, url: "url", branch: "branch", sha: "cccccccccccccccccccccccccccccccccccccccc", draft: false, archived: false)
+  let pull = merge.Pull(
+    number: 3,
+    url: "url",
+    branch: "branch",
+    sha: "cccccccccccccccccccccccccccccccccccccccc",
+    draft: false,
+    archived: false,
+  )
   let listing = merge.Listing(repository: "acme/demo", pulls: [pull], error: null)
   let failed = merge.Listing(repository: "acme/other", pulls: [], error: "boom")
   let outcome = merge.Outcome(repository: "acme/demo", pull:, state: .WouldMerge, detail: null)
-  let rendered = merge.render(merge.Report(names: ["acme/demo", "acme/other"], listings: [listing, failed], outcomes: [outcome], dry: true))
+  let rendered = merge.render(
+    merge.Report(names: ["acme/demo", "acme/other"], listings: [listing, failed], outcomes: [outcome], dry: true),
+  )
   assert rendered.code == 1
   assert rendered.stdout == "acme/demo: #3 would merge branch url\nsummary: 1 repomod pull request in 1 repository; would merge 1; skipped 0; failed 0; 1 listing failed\n"
   assert rendered.listing_stderr == "acme/other: failed: boom\n"
@@ -36,6 +58,7 @@ proc port(file: Path) -> Result[Str] {
     return Ok(file.read_text()?.trim()) when file.exists()
     time.sleep(20ms)
   }
+
   fail "fake did not start"
 }
 
@@ -75,10 +98,13 @@ test dry_run_and_listing_failure_do_not_write { |ctx|
   assert "PUT " not in log.read_text()?
   assert merge.run_merge([], false, 0) is Err(_)
   let file = root / "catalog.toml"
-  file.write_atomic("version = 4\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ndemo = [\"tool\"]\nbroken = [\"app\"]\n")
+  file.write_atomic(
+    "version = 4\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ndemo = [\"tool\"]\nbroken = [\"app\"]\n",
+  )
   let base = f"http://127.0.0.1:{address}"
   let cli = ctx.file.parent() / "cli.xsh"
-  let dry = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli merge --dry-run --tag tool --catalog $file
+  let dry = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli merge \
+    --dry-run --tag tool --catalog $file
   assert dry.status.exit_code()? == 0, dry.stderr
   assert dry.stdout == "acme/demo: #7 would merge repomod/fix/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa https://example.invalid/7\nsummary: 2 repomod pull requests in 1 repository; would merge 1; skipped 1; failed 0\n", dry.stdout
   assert dry.stderr == "Listing repomod pull requests in 1 repository...\nListing repomod pull requests: 1/1 complete\nFound 2 repomod pull requests across 1 repository.\nacme/demo: #8 skipped: pull request is a draft https://example.invalid/8\n", dry.stderr
@@ -105,7 +131,9 @@ test rejected_merge_fails_without_retry { |ctx|
 test no_requests_and_failure_summary {
   let empty = merge.Listing(repository: "acme/demo", pulls: [], error: null)
   let failure = merge.Listing(repository: "acme/other", pulls: [], error: "boom")
-  let result = merge.render(merge.Report(names: ["acme/demo", "acme/other"], listings: [empty, failure], outcomes: [], dry: false))
+  let result = merge.render(
+    merge.Report(names: ["acme/demo", "acme/other"], listings: [empty, failure], outcomes: [], dry: false),
+  )
   assert result.code == 1
   assert result.stdout == "summary: no repomod pull requests in 1 repository; 1 listing failed\n"
 }

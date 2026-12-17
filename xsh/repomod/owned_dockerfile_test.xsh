@@ -5,10 +5,24 @@ use substitutes
 const prefix = "COPY --from=oci.example/owned-tools@sha256:new /opt/laputa /opt/laputa\nENV PATH=$PATH:/opt/laputa/bin\n"
 
 pure fixture() -> docker.Context {
-  let sub = substitutes.ProducerSub(packages: {apk: ["git", "cmake", "meson", "ninja-build", "samurai", "mold", "^clang-?\\d+$", "^lld-?\\d+$", "^llvm-?\\d+$"]}, actions: set.empty(), urls: [], manifests: {}, label: "Owned")
+  let sub = substitutes.ProducerSub(
+    packages: {
+      apk: ["git", "cmake", "meson", "ninja-build", "samurai", "mold", "^clang-?\\d+$", "^lld-?\\d+$", "^llvm-?\\d+$"],
+    },
+    actions: set.empty(),
+    urls: [],
+    manifests: {},
+    label: "Owned",
+  )
   let policy = substitutes.Policy(producers: {"owner/tool": sub}, order: ["owner/tool"], exempt: {})
-  docker.Context(image: "oci.example/owned-tools@sha256:new", packages: ["git", "cmake", "meson", "ninja-build", "samurai", "mold", "^clang-?\\d+$", "^lld-?\\d+$", "^llvm-?\\d+$"], repository: "owner/user", policy:)
+  docker.Context(
+    image: "oci.example/owned-tools@sha256:new",
+    packages: ["git", "cmake", "meson", "ninja-build", "samurai", "mold", "^clang-?\\d+$", "^lld-?\\d+$", "^llvm-?\\d+$"],
+    repository: "owner/user",
+    policy:,
+  )
 }
+
 pure change(text: Str) -> Result[docker.Rewrite, Error] {
   guard let result = docker.rewrite(text, fixture())? else { fail "missing proposal" }
   Ok(result)
@@ -32,10 +46,20 @@ test safe_chains_and_empty_commands [error] {
 }
 
 test unsafe_and_non_alpine_are_untouched [error] {
-  for command in ["if apk add git; then make; fi", "apk add git | tee log", "apk add git &", "sh -c 'apk add git'", "apk add $(cat list)", "apk add git # comment", "apk add --unknown-flag git", "apk add git || echo fail"] {
+  for command in [
+    "if apk add git; then make; fi",
+    "apk add git | tee log",
+    "apk add git &",
+    "sh -c 'apk add git'",
+    "apk add $(cat list)",
+    "apk add git # comment",
+    "apk add --unknown-flag git",
+    "apk add git || echo fail",
+  ] {
     let input = "FROM alpine\nRUN " + command + "\n"
     assert change(input)?.text == input
   }
+
   let other = "FROM busybox\nRUN apk add git\n"
   assert change(other)?.text == other
 }
@@ -46,7 +70,9 @@ test stale_and_path_and_multiple_stages [error] {
   let result = change(input)?
   assert result.text == "FROM alpine\nCOPY --from=oci.example/owned-tools@sha256:new /opt/laputa /opt/laputa\nENV PATH=$PATH:/opt/laputa/bin\nRUN apk add curl\n"
   assert 2 in result.stale and 3 in result.prepended
-  let stages = change("FROM alpine AS a\nRUN apk add git\nFROM alpine AS b\nRUN apk add curl\nFROM alpine AS c\nRUN apk add cmake\n")?
+  let stages = change(
+    "FROM alpine AS a\nRUN apk add git\nFROM alpine AS b\nRUN apk add curl\nFROM alpine AS c\nRUN apk add cmake\n",
+  )?
   assert stages.text.split("COPY --from=").len() == 3
 }
 
@@ -89,11 +115,16 @@ test invalid_policy_refuses_context [fs, env, error] { |ctx|
   let file = directory / "owned-tools-image.toml"
   let original = (root / "tests/repomod/fixtures/owned_dockerfile/image-policy.toml").read_text()?
   let policy = fixture().policy
-  for bad in [original.replace("[packages.apk]", with: "[packages.unsupported]"), original.replace("git = \"git\"", with: "git = \"unshipped\""), original.replace("git = \"git\"", with: "\"^[\" = \"git\"")] {
+  for bad in [
+    original.replace("[packages.apk]", with: "[packages.unsupported]"),
+    original.replace("git = \"git\"", with: "git = \"unshipped\""),
+    original.replace("git = \"git\"", with: "\"^[\" = \"git\""),
+  ] {
     file.write_atomic(bad)
     let attempt = env ({REPOMOD_CATALOG: f"{catalog}"}) { docker.context("acme/consumer", policy) }?
     assert attempt is Err(_)
   }
+
   file.remove()
   file.symlink(to: root / "tests/repomod/fixtures/owned_dockerfile/image-policy.toml")
   let linked = env ({REPOMOD_CATALOG: f"{catalog}"}) { docker.context("acme/consumer", policy) }?
@@ -103,7 +134,11 @@ test invalid_policy_refuses_context [fs, env, error] { |ctx|
 test exemption_and_from_refresh [error] {
   let original = fixture()
   let exception = substitutes.Exemption(producer: "OWNER/TOOL", reason: "testing", reassess: "later")
-  let policy = substitutes.Policy(producers: original.policy.producers, order: original.policy.order, exempt: {"OWNER/USER": [exception]})
+  let policy = substitutes.Policy(
+    producers: original.policy.producers,
+    order: original.policy.order,
+    exempt: {"OWNER/USER": [exception]},
+  )
   let context = docker.Context(image: original.image, packages: original.packages, repository: "owner/user", policy:)
   guard let result = docker.rewrite("FROM alpine\nRUN apk add git curl\n", context)? else { fail "missing proposal" }
   assert result.removed.is_empty()

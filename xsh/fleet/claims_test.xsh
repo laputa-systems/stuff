@@ -1361,6 +1361,7 @@ test todo_sync_reuses_mixed_case_labels_and_preserves_foreign_prefix_issues { |c
   if let Err(problem) = foreign {
     assert "outside backlog Prefix ABC" in problem.message
   }
+
   assert todo_issues.resolve(fake, "acme/tool", "ABC-1")? == issue(21)
   let repeated = mirror(fake, catalog, true)?
   assert repeated.unchanged == ["ABC-1"] and repeated.relabel.is_empty() and repeated.applied.is_empty()

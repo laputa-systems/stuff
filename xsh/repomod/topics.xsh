@@ -23,8 +23,12 @@ pure query(names: List[Str]) -> Result[Str, Error] {
     let parts = name.split("/")
     let owner = codec.encode("json", parts[0])?
     let repo = codec.encode("json", parts[1])?
-    clauses = [@clauses, f"r{index}: repository(owner: {owner}, name: {repo}) " + "{ repositoryTopics(first: 20) { nodes { topic { name } } } }"]
+    clauses = [
+      @clauses,
+      f"r{index}: repository(owner: {owner}, name: {repo}) " + "{ repositoryTopics(first: 20) { nodes { topic { name } } } }",
+    ]
   }
+
   Ok("query { " + clauses.join(" ") + " }")
 }
 
@@ -37,11 +41,17 @@ pure topic_names(raw: Any) -> Result[List[Str], Error] {
     let topic: intent.Object = intent.field(node, "topic").require()?
     names = [@names, intent.field(topic, "name").require(Str)?]
   }
+
   Ok(names)
 }
 
 ## Compare desired catalog tags with current GitHub topics without writing.
-export proc topic_diff(connection: github.Client, inventory: Map[Str, List[Str]], names: List[Str], jobs: Int) -> Result[List[Row], Error] {
+export proc topic_diff(
+  connection: github.Client,
+  inventory: Map[Str, List[Str]],
+  names: List[Str],
+  jobs: Int,
+) -> Result[List[Row], Error] {
   let batches = [[names[index] for index in indexes] for indexes in github.batch_indices(names.len())]
   let calls = [github.Call(path: "graphql", query: query(batch)?) for batch in batches]
   let answers = github.exchange_bounded(connection, calls, jobs)?
@@ -58,6 +68,7 @@ export proc topic_diff(connection: github.Client, inventory: Map[Str, List[Str]]
         rows = [@rows, failure(name, problem)]
         continue
       }
+
       let value = intent.field(data, f"r{index}")
       if value == null {
         rows = [@rows, failure(name, github.inaccessible)]
@@ -68,14 +79,24 @@ export proc topic_diff(connection: github.Client, inventory: Map[Str, List[Str]]
       }
     }
   }
+
   Ok(rows)
 }
 
 ## Compare or replace topics for selected repositories.
-export proc run_topics(connection: github.Client, inventory: Map[Str, List[Str]], apply: Bool, jobs: Int) [net, time, error] -> Result[Int, Error] {
+export proc run_topics(
+  connection: github.Client,
+  inventory: Map[Str, List[Str]],
+  apply: Bool,
+  jobs: Int,
+) [net, time, error] -> Result[Int, Error] {
   fail "jobs must be at least one" when jobs < 1
   let names = [item.key for item in inventory] |> sort-by(lower) |> collect()
-  let rows = if apply { apply_topics(connection, inventory, names, jobs)? } else { topic_diff(connection, inventory, names, jobs)? }
+  let rows = if apply {
+    apply_topics(connection, inventory, names, jobs)?
+  } else {
+    topic_diff(connection, inventory, names, jobs)?
+  }
   var failed = false
   for row in rows {
     if row.error != null {
@@ -91,10 +112,16 @@ export proc run_topics(connection: github.Client, inventory: Map[Str, List[Str]]
       print f"{row.name}: {action}: {changes.join("; ")}"
     }
   }
+
   Ok(if failed { 1 } else { 0 })
 }
 
-proc apply_topics(connection: github.Client, inventory: Map[Str, List[Str]], names: List[Str], jobs: Int) -> Result[List[Row], Error] {
+proc apply_topics(
+  connection: github.Client,
+  inventory: Map[Str, List[Str]],
+  names: List[Str],
+  jobs: Int,
+) -> Result[List[Row], Error] {
   let calls = [github.Call(path: f"repos/{name}/topics", query: null) for name in names]
   let answers = github.exchange_bounded(connection, calls, jobs)?
   var rows: List[Row] = []
@@ -105,6 +132,7 @@ proc apply_topics(connection: github.Client, inventory: Map[Str, List[Str]], nam
       rows = [@rows, failure(name, answer.error)]
       continue
     }
+
     let document = answer.value.require(intent.Object) ?? {}
     let parsed = intent.field(document, "names").require(List[Str])
     guard let actual = parsed else {
@@ -115,18 +143,27 @@ proc apply_topics(connection: github.Client, inventory: Map[Str, List[Str]], nam
     if ! row.additions.is_empty() or ! row.removals.is_empty() {
       positions = [@positions, rows.len()]
     }
+
     rows = [@rows, row]
   }
+
   finish_writes(connection, inventory, rows, positions, jobs)
 }
 
-proc finish_writes(connection: github.Client, inventory: Map[Str, List[Str]], rows: List[Row], positions: List[Int], jobs: Int) -> Result[List[Row], Error] {
+proc finish_writes(
+  connection: github.Client,
+  inventory: Map[Str, List[Str]],
+  rows: List[Row],
+  positions: List[Int],
+  jobs: Int,
+) -> Result[List[Row], Error] {
   var writes: List[github.Write] = []
   for index in positions {
     let name = rows[index].name
     let body: intent.Object = {names: inventory.get(name)?}
     writes = [@writes, github.Write(path: f"repos/{name}/topics", body:)]
   }
+
   let results = github.write_bounded(connection, writes, jobs)?
   var completed: List[Row] = []
   var write_index = 0
@@ -135,7 +172,10 @@ proc finish_writes(connection: github.Client, inventory: Map[Str, List[Str]], ro
       let result = results[write_index]
       write_index += 1
       if result.error == null {
-        completed = [@completed, Row(name: row.name, changed: true, additions: row.additions, removals: row.removals, error: null)]
+        completed = [
+          @completed,
+          Row(name: row.name, changed: true, additions: row.additions, removals: row.removals, error: null),
+        ]
       } else {
         completed = [@completed, failure(row.name, result.error)]
       }
@@ -143,5 +183,6 @@ proc finish_writes(connection: github.Client, inventory: Map[Str, List[Str]], ro
       completed = [@completed, row]
     }
   }
+
   Ok(completed)
 }

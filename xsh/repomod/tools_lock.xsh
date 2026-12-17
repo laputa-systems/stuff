@@ -5,27 +5,56 @@ use jsonout
 use ownedpolicy
 
 type Object = Map[Str, Any]
+
 const id = "tools-lock"
 const policy_relative = "fleet/policy/tools-lock.toml"
+
 ## Repository locations supported by the tools lock and release handoff rules.
 export const lock_paths = ["tools.lock.json", ".github/tools.lock.json", "tools/sync/tools.lock.json"]
-const known = ["gluon", "rg", "fd", "jaq", "ast-grep", "bun", "git", "ssh", "oxish", "cmake", "node", "cpython", "llvm", "llvm-dev", "ffmpeg-runtime", "ffmpeg-tools", "ffmpeg-play-sdk", "ffmpeg-fixtures", "mold", "zig", "kache", "kache-engine", "shuck"]
 
-pure keys(object: Object) -> List[Str] { [item.key for item in object] |> sort() |> collect() }
+const known = [
+  "gluon",
+  "rg",
+  "fd",
+  "jaq",
+  "ast-grep",
+  "bun",
+  "git",
+  "ssh",
+  "oxish",
+  "cmake",
+  "node",
+  "cpython",
+  "llvm",
+  "llvm-dev",
+  "ffmpeg-runtime",
+  "ffmpeg-tools",
+  "ffmpeg-play-sdk",
+  "ffmpeg-fixtures",
+  "mold",
+  "zig",
+  "kache",
+  "kache-engine",
+  "shuck",
+]
+
+pure keys(object: Object) -> List[Str] { [item.key for item in object] |> sort |> collect() }
+
 pure value(object: Object, key: Str) -> Any { object.get(key) ?? null }
 
 pure approved_entry(raw: Any, where: Str) -> Result[Object, Error] {
   guard let entry = raw.require(Object) else { fail f"{where} must be a table" }
   let required = ["repository", "tag", "product", "version", "assets"]
-  let missing = [key for key in required if key not in entry] |> sort() |> collect()
+  let missing = [key for key in required if key not in entry] |> sort |> collect()
   let extra = [key for key in keys(entry) if key not in required]
   var problems = []
-  if !missing.is_empty() { problems = [@problems, "missing " + missing.join(", ")] }
-  if !extra.is_empty() { problems = [@problems, "unexpected " + extra.join(", ")] }
-  if !problems.is_empty() { fail f"{where}: {problems.join("; ")}" }
+  if ! missing.is_empty() { problems = [@problems, "missing " + missing.join(", ")] }
+  if ! extra.is_empty() { problems = [@problems, "unexpected " + extra.join(", ")] }
+  if ! problems.is_empty() { fail f"{where}: {problems.join("; ")}" }
   for key in ["repository", "tag", "product", "version"] {
     fail f"{where}.{key} must be a string" unless value(entry, key) is Str
   }
+
   guard let assets = value(entry, "assets").require(Object) else { fail f"{where}.assets must be a non-empty table" }
   fail f"{where}.assets must be a non-empty table" when assets.is_empty()
   for {key: triple, value: pin_raw} in assets {
@@ -40,6 +69,7 @@ pure approved_entry(raw: Any, where: Str) -> Result[Object, Error] {
     let sha = value(pin, "sha256").require(Str) ?? ""
     fail f"{asset_where}.sha256 must be 64 lowercase hex digits" unless rx"^[0-9a-f]{64}$".matches(sha)
   }
+
   Ok(entry)
 }
 
@@ -49,13 +79,17 @@ export proc read_policy(file: Path) [fs, error] -> Result[Object, Error] {
   let source = file.read_text() ?? { fail f"cannot load tools-lock policy: {.message}" }
   let decoded = codec.decode("toml", source) ?? { fail f"cannot load tools-lock policy: {.message}" }
   let data = decoded.require(Object) ?? {}
-  fail "unknown or missing tools-lock policy, or invalid version" unless [key for key in keys(data) if key not in ["version", "tools"]].is_empty() and value(data, "version") is 1
+  fail "unknown or missing tools-lock policy, or invalid version" unless [key for key in keys(data) if key not in [
+    "version",
+    "tools",
+  ]].is_empty() and value(data, "version") is 1
   guard let raw = value(data, "tools").require(Object) else { fail "tools-lock policy needs a [tools] table" }
   var approved: Object = {}
   for {key: name, value: entry} in raw {
     fail "tools-lock policy tool names must be non-empty strings" when name == ""
     approved = approved.set(name, approved_entry(entry, f"tools.{name}")?)
   }
+
   Ok(approved)
 }
 
@@ -67,12 +101,14 @@ pure repr(raw: Any) -> Str {
     let items = raw.require(List[Any]) ?? []
     return "[" + [repr(item) for item in items].join(", ") + "]"
   }
+
   if raw is Object {
     let object = raw.require(Object) ?? {}
     var entries = []
     for key in keys(object) { entries = [@entries, ownedpolicy.repr(key) + ": " + repr(value(object, key))] }
     return "{" + entries.join(", ") + "}"
   }
+
   codec.encode("json", raw) ?? "None"
 }
 
@@ -82,12 +118,19 @@ pure same(left: Any, right: Any) -> Bool {
   first == second and first != ""
 }
 
-pure entry_findings(document: Object, relative: Str, repository: Str, approved: Object, source: Str) -> List[finding.Finding] {
+pure entry_findings(
+  document: Object,
+  relative: Str,
+  repository: Str,
+  approved: Object,
+  source: Str,
+) -> List[finding.Finding] {
   let schema = value(document, "schema")
-  if !(schema is Int) or !(schema is 1) {
+  if ! (schema is Int) or ! (schema is 1) {
     let shown = repr(schema)
     return [finding.finding(repository, id, relative, f"{relative} schema must be 1, found {shown}")]
   }
+
   guard let tools = value(document, "tools").require(Object) else {
     return [finding.finding(repository, id, relative, f"{relative} tools must be an object")]
   }
@@ -100,6 +143,7 @@ pure entry_findings(document: Object, relative: Str, repository: Str, approved: 
       findings = [@findings, finding.finding(repository, id, relative, f"{relative} records unknown tool {name}")]
       continue
     }
+
     continue unless tool in approved
     let entry = value(approved, tool)
     continue when same(raw, entry)
@@ -107,36 +151,62 @@ pure entry_findings(document: Object, relative: Str, repository: Str, approved: 
     let expected_entry = entry.require(Object) ?? {}
     let tag = repr(value(raw_entry, "tag"))
     let expected = repr(value(expected_entry, "tag"))
-    findings = [@findings, finding.finding(repository, id, relative, f"{relative} pins {tool} at {tag}; policy approves {expected}", fixable: true)]
+    findings = [
+      @findings,
+      finding.finding(
+        repository,
+        id,
+        relative,
+        f"{relative} pins {tool} at {tag}; policy approves {expected}",
+        fixable: true,
+      ),
+    ]
   }
+
   findings
 }
 
 ## Check lock files against the supplied policy path.
-export proc check_policy(root: Path, repository: Str, policy: Path) [fs, error] -> Result[List[finding.Finding], Error] {
-  let approved = read_policy(policy) ?? { return Ok([finding.finding(repository, id, policy_relative, .message, "operational")]) }
+export proc check_policy(
+  root: Path,
+  repository: Str,
+  policy: Path,
+) [fs, error] -> Result[List[finding.Finding], Error] {
+  let approved = read_policy(policy) ?? {
+    return Ok([finding.finding(repository, id, policy_relative, .message, "operational")])
+  }
   var findings: List[finding.Finding] = []
   for relative in lock_paths {
     let file = root / relative
-    continue when (file.is_symlink() ?? false) or !(file.exists() ?? false)
+    continue when (file.is_symlink() ?? false) or ! (file.exists() ?? false)
     let text = file.read_text() ?? {
-      findings = [@findings, finding.finding(repository, id, relative, f"cannot read {relative}: {.message}", "operational")]
+      findings = [
+        @findings,
+        finding.finding(repository, id, relative, f"cannot read {relative}: {.message}", "operational"),
+      ]
       continue
     }
     let decoded = codec.decode("json", text) ?? {
       let kind = match . {
-        CodecError.DuplicateKey {..} => "operational"
-        else => "violation"
+        CodecError.DuplicateKey {..} => "operational",
+        else => "violation",
       }
-      findings = [@findings, finding.finding(repository, id, relative, f"{relative} is not a valid JSON object: {.message}", kind)]
+      findings = [
+        @findings,
+        finding.finding(repository, id, relative, f"{relative} is not a valid JSON object: {.message}", kind),
+      ]
       continue
     }
     guard let document = decoded.require(Object) else {
-      findings = [@findings, finding.finding(repository, id, relative, f"{relative} is not a valid JSON object: expected an object")]
+      findings = [
+        @findings,
+        finding.finding(repository, id, relative, f"{relative} is not a valid JSON object: expected an object"),
+      ]
       continue
     }
     findings = findings + entry_findings(document, relative, repository, approved, text)
   }
+
   Ok(findings)
 }
 
@@ -151,7 +221,7 @@ export proc pin_approved(root: Path, approved: Object) [fs, error] -> Result[Map
   var changes: Map[Str, Str] = {}
   for relative in lock_paths {
     let file = root / relative
-    continue when (file.is_symlink() ?? false) or !(file.exists() ?? false)
+    continue when (file.is_symlink() ?? false) or ! (file.exists() ?? false)
     guard let text = file.read_text() else { continue }
     guard let decoded = codec.decode("json", text) else { continue }
     guard let document = decoded.require(Object) else { continue }
@@ -160,15 +230,17 @@ export proc pin_approved(root: Path, approved: Object) [fs, error] -> Result[Map
     var updated = tools
     var changed = false
     for {key: name, value: entry} in approved {
-      if name in tools and !same(value(tools, name), entry) {
+      if name in tools and ! same(value(tools, name), entry) {
         updated = updated.set(name, entry)
         changed = true
       }
     }
+
     continue unless changed
     let result = jsonout.sorted_value(document.set("tools", updated), 0)? + "\n"
     if result != text { changes = changes.set(relative, result) }
   }
+
   Ok(changes)
 }
 
