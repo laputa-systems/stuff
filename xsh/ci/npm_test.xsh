@@ -83,6 +83,8 @@ test failures_leave_github_path_untouched [fs, net, process, env, error] { |ctx|
   let invalid = npm.Pin(version:, integrity: "sha512-not-the-digest")
   assert npm.install(data, root / "bad-digest", invalid, path_file) is Err(_)
   assert ! (root / "bad-digest").exists()?
+  let truncated = data[..data.len() / 2]
+  assert npm.install(truncated, root / "bad-archive", pin(truncated), path_file) is Err(_)
   assert env (overlay) { npm.install(data, root / "bad-version", pin(data), path_file) }? is Err(_)
   assert path_file.read_text()? == "original\n"
 }
