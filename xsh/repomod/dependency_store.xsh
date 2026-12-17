@@ -22,7 +22,8 @@ export pure repository_file(inventory: Path, repository: Str) -> Result[Path, Er
   Ok(inventory / "repos" / parts[0] / (parts[1] + ".json"))
 }
 
-proc refuse_symlinks(path: Path) {
+## Refuse existing symbolic links in an inventory path before opening it.
+export proc refuse_symlinks(path: Path) [fs, error] -> Result[Unit, Error] {
   var current = path
   while true {
     if current.exists(follow_symlinks: false) {
@@ -36,8 +37,8 @@ proc refuse_symlinks(path: Path) {
 }
 
 proc preflight(inventory: Path, inspections: List[Inspection]) {
-  refuse_symlinks(inventory / "index.json")
-  for item in inspections { refuse_symlinks(repository_file(inventory, item.data.repository)?) }
+  refuse_symlinks(inventory / "index.json")?
+  for item in inspections { refuse_symlinks(repository_file(inventory, item.data.repository)?)? }
   Ok(())
 }
 

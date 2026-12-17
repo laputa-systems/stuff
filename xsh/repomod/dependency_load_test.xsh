@@ -38,4 +38,12 @@ test loads_disposable_inventory_and_excludes [fs, error] { |ctx|
   let reduced = load.excluding(inventory, set.from(["acme/app"]))
   assert reduced.repositories.is_empty() and reduced.entries.is_empty()
   assert load.load_inventory(ctx.temp_root / "missing") is Err(_)
+  (folder / "app.json").write(wire.serialize(wire.repository_dict(model.repository_data("acme/other", [], [], "fp")))?)
+  assert load.load_inventory(root) is Err(_)
+  let linked = ctx.temp_root / "linked"
+  linked.symlink(to: root)
+  assert load.load_inventory(linked) is Err(_)
+  let invalid: Map[Str, model.IndexEntry] = {"../app": entries.get("acme/app")?}
+  (root / "index.json").write(wire.serialize(wire.index_dict(invalid, 11))?)
+  assert load.load_inventory(root) is Err(_)
 }

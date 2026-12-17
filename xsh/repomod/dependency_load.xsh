@@ -1,6 +1,7 @@
 ##! Decode and load dependency inventory files.
 
 use dependency_model as model
+use dependency_store as store
 
 type Object = Map[Str, Any]
 ## Inventory root and the typed index and repository snapshots it contains.
@@ -75,16 +76,17 @@ export pure parse_repository(document: Any) -> Result[model.RepositoryData, Erro
 ## Load an index and each referenced repository inventory.
 export proc load_inventory(root: Path) [fs, error] -> Result[Inventory, Error] {
   let index = root / "index.json"
+  store.refuse_symlinks(index)?
   fail f"dependency inventory not found: {index}" unless index.exists()
   let entries = parse_index(json.decode(index.read_text()?)?)?
   var repositories: Map[Str, model.RepositoryData] = {}
   for {key: name, value: _} in entries {
-    let pieces = name.split("/")
-    let owner = pieces[0]
-    let rest = pieces[1..].join("/")
-    let file = root / "repos" / owner / (rest + ".json")
+    let file = store.repository_file(root, name)?
+    store.refuse_symlinks(file)?
     fail f"dependency inventory file is missing: {file}" unless file.exists()
-    repositories = repositories.set(name, parse_repository(json.decode(file.read_text()?)?)?)
+    let repo = parse_repository(json.decode(file.read_text()?)?)?
+    fail f"dependency inventory repository mismatch: {file}" when repo.repository != name
+    repositories = repositories.set(name, repo)
   }
   Ok({path: root, repositories, entries})
 }
