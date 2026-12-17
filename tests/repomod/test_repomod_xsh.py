@@ -117,6 +117,7 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("pins refresh --check", False),
     ("sync --dry-run", True),
     ("sync", True),
+    ("clean --dry-run --tag rust", True),
     ("gc --dry-run --force", True),
     ("loc snapshot --strict --repo acme/tool", True),
     ("topics diff --repo acme/tool", True),

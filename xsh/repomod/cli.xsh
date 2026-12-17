@@ -1,6 +1,7 @@
 ##! Native repomod operations.
 
 use apply
+use clean
 use deps
 use dispatch
 use fix
@@ -38,7 +39,7 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, push, gc, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: "Native repomod commands include status, sync, push, gc, clean, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
@@ -315,6 +316,33 @@ cli main release(
 proc selected(data: intent.Object, repos: List[Str], tags: List[Str]) -> Result[List[Str]] {
   let filters = selection.Filters(repos:, owners: [], tags:, rules: [], include_private: true)
   selection.repositories(views.inventory(data)?, filters)
+}
+
+cli main clean(
+  catalog = catalog_file(),
+  repos: List[Str] = [],
+  tags: List[Str] = [],
+  dry_run = false,
+  workers = 4,
+) [fs, process, env, error, io] with {
+  name: "repomod clean",
+  help: "Remove generated artifacts from clean verified checkouts. Preview with --dry-run.",
+  parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
+} {
+  guard workers >= 1 else {
+    io.write_stderr("repomod: --workers must be at least one\n")
+    exit 2
+  }
+  let result = try {
+    let data = api.load_catalog(catalog)?
+    clean.run_clean(data, selected(data, repos, tags)?, dry_run, workers)?
+  }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  exit result?
 }
 
 cli main gc(catalog = catalog_file(), dry_run = false, force = false, workers = 4) [fs, process, env, error, io] with {

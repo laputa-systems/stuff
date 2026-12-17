@@ -24,7 +24,7 @@ rollback_hint() {
     case "$tool ${1:-}" in
         'fleet api' | 'fleet validate' | 'fleet brief' | 'fleet ready' | 'fleet show')
             printf '; set REPOMOD_FLEET_ENGINE=python to roll back' ;;
-        'repomod rule' | 'repomod gc' | 'repomod loc' | 'repomod push' | 'repomod tools' | 'repomod topics') ;;
+        'repomod rule' | 'repomod clean' | 'repomod gc' | 'repomod loc' | 'repomod push' | 'repomod tools' | 'repomod topics') ;;
         repomod*) printf '; set REPOMOD_ENGINE=python to roll back' ;;
     esac
 }
