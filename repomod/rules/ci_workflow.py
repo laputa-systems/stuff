@@ -8,12 +8,11 @@ from typing import Any
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
-from repomod.git import GitError
+from repomod.git import GitError, run_git
 from repomod.rules.actions import ACTION_LOCK_PATH, _validate_workflows, lock_workflow_plan
 from repomod.rules.consistency import _declared_make_targets
 from repomod.rules.languages import _language_sources
 from repomod.rules.lint import _root_makefile, workflow_source
-from repomod.rules.workflow_settings import _local_default_branch
 from repomod.rules.workflows import read_workflow_sources
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
 
@@ -50,6 +49,20 @@ def _make_command(command: str, targets: frozenset[str]) -> bool:
             for token in rest
         )
     )
+
+
+def _local_default_branch(root: Path) -> str | None:
+    result = run_git(["symbolic-ref", "refs/remotes/origin/HEAD"], cwd=root, check=False)
+    if result.returncode != 0:
+        return None
+    reference = result.stdout.strip()
+    prefix = "refs/remotes/origin/"
+    if not reference.startswith(prefix):
+        return None
+    branch = reference[len(prefix):]
+    if not branch or any(character.isspace() for character in branch):
+        return None
+    return branch
 
 
 def _trigger_problem(document: dict[str, Any], root: Path) -> tuple[bool, str | None]:

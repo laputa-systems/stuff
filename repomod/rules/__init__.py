@@ -23,7 +23,6 @@ from repomod.rules.shell_portability import shell_portability_rules
 from repomod.rules.template import template_rules
 from repomod.rules.tools_lock import tools_lock_rules
 from repomod.rules.typescript_standard import typescript_standard_rules
-from repomod.rules.workflow_settings import workflow_settings_rules
 from repomod.types import Finding, Repository, Rule, TagPredicate
 
 
@@ -180,7 +179,24 @@ def rules() -> tuple[Rule, ...]:
             "Reject workflows that repeat make lint already run by the lint workflow",
             TagPredicate(),
         ),
-        *workflow_settings_rules(),
+        native_rule(
+            "gha-settings",
+            "Require concurrency cancellation and bash run shell defaults",
+            TagPredicate(),
+            fixer=True,
+            commit_message="chore(repomod): enforce workflow settings",
+            allowed_paths=(".github/workflows/*.yml", ".github/workflows/*.yaml"),
+            validator=True,
+        ),
+        native_rule(
+            "gha-triggers",
+            "Require scoped push triggers alongside pull_request",
+            TagPredicate(),
+            fixer=True,
+            commit_message="chore(repomod): scope workflow push triggers",
+            allowed_paths=(".github/workflows/*.yml", ".github/workflows/*.yaml"),
+            validator=True,
+        ),
         native_rule(
             "fork-workflow-names",
             "Require forks to use fleet workflow names",

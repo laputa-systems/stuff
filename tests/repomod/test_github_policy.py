@@ -22,7 +22,6 @@ from github_fakes import (
     status_context_node,
     workflow_run_json,
 )
-from ruamel.yaml import YAML
 
 from repomod import ghapi, github
 from repomod.catalog import load_catalog
@@ -38,12 +37,6 @@ from repomod.policy import (
     lint_legend,
     lint_repositories,
     selected_rules,
-)
-from repomod.rules.workflow_settings import (
-    _fix_triggers,
-    _fix_workflow_settings,
-    _trigger_findings,
-    _workflow_settings,
 )
 from repomod.types import (
     Catalog,
@@ -772,7 +765,8 @@ def test_gha_settings_findings_carry_codes_locations_and_legend(tmp_path: Path) 
         "    steps:\n      - run: make test\n",
         encoding="utf-8",
     )
-    findings = _workflow_settings(tmp_path, repo())
+    rule = next(rule for rule in selected_rules(rule_ids=("gha-settings",)))
+    findings = rule.check(tmp_path, repo())
 
     assert sorted(code for code in (finding.code for finding in findings) if code is not None) == [
         "G001",
@@ -795,83 +789,12 @@ def test_gha_settings_findings_carry_codes_locations_and_legend(tmp_path: Path) 
     assert legend[0][1].startswith("concurrency.group must be")
 
 
-def test_gha_settings_wrong_values_point_at_key_lines(tmp_path: Path) -> None:
-    workflows = tmp_path / ".github" / "workflows"
-    workflows.mkdir(parents=True)
-    (workflows / "ci.yml").write_text(
-        "concurrency:\n  group: wrong\n  cancel-in-progress: false\n"
-        "defaults:\n  run:\n    shell: sh\n",
-        encoding="utf-8",
-    )
-    findings = {finding.code: finding for finding in _workflow_settings(tmp_path, repo())}
-
-    assert set(findings) == {"G001", "G002", "G003"}
-    assert (findings["G001"].line, findings["G001"].column) == (2, 3)
-    assert (findings["G002"].line, findings["G002"].column) == (3, 3)
-    assert (findings["G003"].line, findings["G003"].column) == (6, 5)
-
-
 def test_gha_settings_findings_are_fixable_and_rule_has_fixer() -> None:
     rule = next(rule for rule in selected_rules(rule_ids=("gha-settings",)))
 
     assert rule.fix is not None
     assert rule.commit_message == "chore(repomod): enforce workflow settings"
     assert rule.allowed_paths == (".github/workflows/*.yml", ".github/workflows/*.yaml")
-
-
-def test_gha_settings_fixer_inserts_missing_blocks_and_is_idempotent(tmp_path: Path) -> None:
-    workflows = tmp_path / ".github" / "workflows"
-    workflows.mkdir(parents=True)
-    (workflows / "ci.yml").write_text(
-        "name: ci\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n"
-        "    steps:\n      - run: make test\n",
-        encoding="utf-8",
-    )
-    repository = repo()
-    before = _workflow_settings(tmp_path, repository)
-
-    assert {finding.code for finding in before} == {"G001", "G002", "G003"}
-    assert all(finding.fixable for finding in before)
-
-    plan = _fix_workflow_settings(tmp_path, repository)
-
-    assert list(plan) == [".github/workflows/ci.yml"]
-    assert 'group: "${{ github.workflow }}-${{ github.head_ref || github.run_id }}"' in plan[
-        ".github/workflows/ci.yml"
-    ]
-    assert "cancel-in-progress: true" in plan[".github/workflows/ci.yml"]
-    assert "shell: bash -euo pipefail {0}" in plan[".github/workflows/ci.yml"]
-    assert "      - run: make test\n" in plan[".github/workflows/ci.yml"]
-    (workflows / "ci.yml").write_text(plan[".github/workflows/ci.yml"], encoding="utf-8")
-
-    assert _workflow_settings(tmp_path, repository) == []
-    assert _fix_workflow_settings(tmp_path, repository) == {}
-
-
-def test_gha_settings_fixer_repairs_values_and_scalar_blocks(tmp_path: Path) -> None:
-    workflows = tmp_path / ".github" / "workflows"
-    workflows.mkdir(parents=True)
-    (workflows / "ci.yml").write_text(
-        "name: ci\non: push\nconcurrency: shared\ndefaults:\n  run: sh\n"
-        "jobs:\n  test:\n    runs-on: ubuntu-latest\n",
-        encoding="utf-8",
-    )
-    (workflows / "other.yaml").write_text(
-        "concurrency:\n  group: wrong\n  cancel-in-progress: false\n"
-        "defaults:\n  run:\n    shell: sh\n",
-        encoding="utf-8",
-    )
-    repository = repo()
-    plan = _fix_workflow_settings(tmp_path, repository)
-
-    assert sorted(plan) == [".github/workflows/ci.yml", ".github/workflows/other.yaml"]
-    assert "concurrency: shared" not in plan[".github/workflows/ci.yml"]
-    assert "  run: sh" not in plan[".github/workflows/ci.yml"]
-    for relative, updated in plan.items():
-        (tmp_path / relative).write_text(updated, encoding="utf-8")
-
-    assert _workflow_settings(tmp_path, repository) == []
-    assert _fix_workflow_settings(tmp_path, repository) == {}
 
 
 def test_protection_reviews_reports_counts_and_skips_unprotected(github_api: UseGitHub) -> None:
@@ -1164,95 +1087,6 @@ def test_protection_lint_trusts_dynamic_matrix(tmp_path: Path, monkeypatch) -> N
     )
 
     assert _stale_check_findings(tmp_path, monkeypatch, workflow, ("anything",)) == []
-
-
-def _init_default_branch(root: Path, branch: str = "main") -> None:
-    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-    subprocess.run(
-        ["git", "remote", "add", "origin", "https://github.invalid/acme/demo.git"],
-        cwd=root,
-        check=True,
-    )
-    subprocess.run(
-        ["git", "symbolic-ref", "refs/remotes/origin/HEAD", f"refs/remotes/origin/{branch}"],
-        cwd=root,
-        check=True,
-    )
-
-
-def test_gha_triggers_fixer_scopes_bare_push_to_default_branch(tmp_path: Path) -> None:
-    workflows = tmp_path / ".github" / "workflows"
-    workflows.mkdir(parents=True)
-    (workflows / "ci.yml").write_text(
-        "name: ci\non:\n  push:\n  pull_request:\njobs:\n  test:\n    runs-on: ubuntu-latest\n",
-        encoding="utf-8",
-    )
-    _init_default_branch(tmp_path)
-    repository = repo()
-    findings = _trigger_findings(tmp_path, repository)
-
-    assert len(findings) == 1
-    assert findings[0].rule == "gha-triggers"
-    assert findings[0].fixable
-    assert "[main]" in findings[0].message
-    assert (findings[0].line, findings[0].column) == (3, 3)
-
-    plan = _fix_triggers(tmp_path, repository)
-
-    assert list(plan) == [".github/workflows/ci.yml"]
-    assert "  push:\n    branches: [main]\n  pull_request:\n" in plan[".github/workflows/ci.yml"]
-    (workflows / "ci.yml").write_text(plan[".github/workflows/ci.yml"], encoding="utf-8")
-
-    assert _trigger_findings(tmp_path, repository) == []
-    assert _fix_triggers(tmp_path, repository) == {}
-
-
-def test_gha_triggers_accepts_scoped_push_and_single_triggers(tmp_path: Path) -> None:
-    workflows = tmp_path / ".github" / "workflows"
-    workflows.mkdir(parents=True)
-    (workflows / "scoped.yml").write_text(
-        "on:\n  push:\n    branches: [main]\n  pull_request:\njobs: {}\n",
-        encoding="utf-8",
-    )
-    (workflows / "pr-only.yml").write_text("on:\n  pull_request:\njobs: {}\n", encoding="utf-8")
-    (workflows / "push-only.yml").write_text("on:\n  push:\njobs: {}\n", encoding="utf-8")
-    _init_default_branch(tmp_path)
-
-    assert _trigger_findings(tmp_path, repo()) == []
-    assert _fix_triggers(tmp_path, repo()) == {}
-
-
-def test_gha_triggers_handles_flow_on_block_and_unknown_default(tmp_path: Path) -> None:
-    workflows = tmp_path / ".github" / "workflows"
-    workflows.mkdir(parents=True)
-    (workflows / "flow.yml").write_text(
-        '---\nname: CI\n"on":\n  push: {}\n  pull_request: {}\njobs: {}\n',
-        encoding="utf-8",
-    )
-    _init_default_branch(tmp_path, "trunk")
-    repository = repo()
-    findings = _trigger_findings(tmp_path, repository)
-
-    assert len(findings) == 1
-    assert findings[0].fixable
-
-    plan = _fix_triggers(tmp_path, repository)
-
-    assert "  push:\n    branches: [trunk]\n" in plan[".github/workflows/flow.yml"]
-
-    plain = tmp_path / "plain"
-    plain.mkdir()
-    (plain / ".github" / "workflows").mkdir(parents=True)
-    ((plain / ".github" / "workflows") / "ci.yml").write_text(
-        "on:\n  push:\n  pull_request:\njobs: {}\n", encoding="utf-8"
-    )
-    subprocess.run(["git", "init", "-q"], cwd=plain, check=True)
-    manual = _trigger_findings(plain, repository)
-
-    assert len(manual) == 1
-    assert not manual[0].fixable
-    assert "default branch" in manual[0].message
-    assert _fix_triggers(plain, repository) == {}
 
 
 def test_lint_uses_short_format_with_legend(
@@ -1981,27 +1815,6 @@ def test_naming_a_private_repository_reports_it(
     assert _names(
         cmd_common.reporting_repositories(catalog, ["acme/secret"], [], include_private=False)
     ) == ["secret"]
-
-
-@pytest.mark.parametrize("defaults", [
-    "defaults: {run: {shell: bash, working-directory: frontend}}\n",
-    "defaults:\n  run: {shell: bash, working-directory: frontend}\n",
-])
-def test_workflow_settings_preserve_inline_run_fields(tmp_path: Path, defaults: str) -> None:
-    workflows = tmp_path / ".github/workflows"
-    workflows.mkdir(parents=True)
-    workflow = workflows / "ci.yml"
-    workflow.write_text(
-        "name: ci\non: push\n" + defaults +
-        "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: make test\n"
-    )
-    updated = _fix_workflow_settings(tmp_path, repo())[".github/workflows/ci.yml"]
-    workflow.write_text(updated)
-    document = YAML(typ="safe").load(updated)
-    assert document["defaults"]["run"]["working-directory"] == "frontend"
-    assert document["defaults"]["run"]["shell"] == "bash -euo pipefail {0}"
-    assert _workflow_settings(tmp_path, repo()) == []
-    assert _fix_workflow_settings(tmp_path, repo()) == {}
 
 
 def test_qualification_pull_request_disables_a_reused_auto_merge_request(github_api: UseGitHub) -> None:
