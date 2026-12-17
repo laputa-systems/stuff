@@ -3,29 +3,22 @@
 use finding
 use ownedpolicy
 
+type Object = Map[Str, Any]
+
 const id = "cache-read-without-write"
 
-pure field(nodes: List[YamlNode], index: Int, name: Str) -> Int {
-  if index < 0 or nodes[index].kind != "mapping" { return -1 }
-  for entry in nodes[index].entries {
-    if nodes[entry.key].text == name { return entry.value }
-  }
-  -1
-}
-
-pure specs(nodes: List[YamlNode], index: Int) -> List[Str] {
-  if index < 0 { return [] }
+pure specs(value: Any) -> List[Str] {
   var result: List[Str] = []
-  if nodes[index].kind == "scalar" {
-    for line in nodes[index].text.split("\n") {
-      let value = line.trim()
-      if value != "" { result = [@result, value] }
+  if value is Str {
+    for line in (value.require(Str) ?? "").split("\n") {
+      let item = line.trim()
+      if item != "" { result = [@result, item] }
     }
-  } else if nodes[index].kind == "sequence" {
-    for item in nodes[index].items {
-      if nodes[item].kind == "scalar" {
-        let value = nodes[item].text.trim()
-        if value != "" { result = [@result, value] }
+  } else if value is List[Any] {
+    for item in value.require(List[Any]) ?? [] {
+      if item is Str {
+        let text = (item.require(Str) ?? "").trim()
+        if text != "" { result = [@result, text] }
       }
     }
   }
@@ -64,45 +57,53 @@ pure warning(repository: Str, relative: Str, message: Str) -> finding.Finding {
 
 ## Report cache reads without matching writes in a workflow.
 export pure check(repository: Str, relative: Str, source: Str) -> List[finding.Finding] {
-  let documents = match yaml.compose(source) {
-    Ok(value) => value,
-    Err(problem) => {
-      let message = problem.message
-      return [finding.finding(repository, id, relative, f"cannot parse workflow YAML: {message}", "operational")]
-    },
+  let document = yaml.decode(source) ?? { |problem|
+    let message = problem.message
+    return [finding.finding(repository, id, relative, f"cannot parse workflow YAML: {message}", "operational")]
   }
-  if documents.len() == 0 or documents[0].len() == 0 { return [] }
-  let nodes = documents[0]
-  let jobs = field(nodes, 0, "jobs")
-  if jobs < 0 or nodes[jobs].kind != "mapping" { return [] }
+  let root = document.require(Object) ?? {}
+  let jobs = (root.get("jobs") ?? null).require(Object) ?? {}
   var result: List[finding.Finding] = []
-  for entry in nodes[jobs].entries {
-    let name = ownedpolicy.repr(nodes[entry.key].text)
-    let steps = field(nodes, entry.value, "steps")
-    if steps < 0 or nodes[steps].kind != "sequence" { continue }
+  var names: List[Str] = []
+  let documents = yaml.compose(source) ?? []
+  if !documents.is_empty() and !documents[0].is_empty() {
+    let nodes = documents[0]
+    for entry in nodes[0].entries {
+      if nodes[entry.key].text == "jobs" and nodes[entry.value].kind == "mapping" {
+        for job_entry in nodes[entry.value].entries {
+          let candidate = nodes[job_entry.key].text
+          if candidate in jobs { names = [@names, candidate] }
+        }
+      }
+    }
+  }
+  for {key: candidate, value: unused} in jobs {
+    if candidate not in names { names = [@names, candidate] }
+  }
+  for job_name in names {
+    let job_value = jobs.get(job_name) ?? null
+    let name = ownedpolicy.repr(job_name)
+    let job = job_value.require(Object) ?? {}
+    let steps = (job.get("steps") ?? null).require(List[Any]) ?? []
     var reads: List[Str] = []
     var writes: List[Str] = []
     var restores = false
     var saves = false
-    for step in nodes[steps].items {
-      let uses = field(nodes, step, "uses")
-      if uses >= 0 {
-        let action = nodes[uses].text.split("@")[0].lower()
-        if action == "actions/cache/restore" { restores = true }
-        if action == "actions/cache/save" { saves = true }
-      }
-      let inputs = field(nodes, step, "with")
-      reads = reads + specs(nodes, field(nodes, inputs, "cache-from"))
-      writes = writes + specs(nodes, field(nodes, inputs, "cache-to"))
-      let command = field(nodes, step, "run")
-      if command >= 0 and nodes[command].kind == "scalar" {
-        let pattern = rx"""(^|[\s;&|])--cache-(from|to)(=|\s+)("[^"]*"|'[^']*'|\S+)"""
-        for item in pattern.find(nodes[command].text) {
-          let groups = pattern.captures(item.text)
-          var value = groups[4]
-          if value.starts_with("\"") or value.starts_with("'") { value = value[1..value.byte_len() - 1] }
-          if groups[2] == "from" { reads = [@reads, value] } else { writes = [@writes, value] }
-        }
+    for step_value in steps {
+      let step = step_value.require(Object) ?? {}
+      let action = ((step.get("uses") ?? null).require(Str) ?? "").split("@")[0].lower()
+      if action == "actions/cache/restore" { restores = true }
+      if action == "actions/cache/save" { saves = true }
+      let inputs = (step.get("with") ?? null).require(Object) ?? {}
+      reads = reads + specs(inputs.get("cache-from") ?? null)
+      writes = writes + specs(inputs.get("cache-to") ?? null)
+      let command = (step.get("run") ?? null).require(Str) ?? ""
+      let pattern = rx"""(^|[\s;&|])--cache-(from|to)(=|\s+)("[^"]*"|'[^']*'|\S+)"""
+      for item in pattern.find(command) {
+        let groups = pattern.captures(item.text)
+        var value = groups[4]
+        if value.starts_with("\"") or value.starts_with("'") { value = value[1..value.byte_len() - 1] }
+        if groups[2] == "from" { reads = [@reads, value] } else { writes = [@writes, value] }
       }
     }
     let write_scopes = [scope(value) for value in writes]
