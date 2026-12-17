@@ -569,7 +569,9 @@ The phase is complete when:
 
 - Stuff has no unresolved critical obligations and few actionable TODOs.
 - First-party fleet automation is Python-free.
-- XSH has no known P1 or P2 correctness or runtime-integrity defects.
+- XSH reaches a qualified revision with every known Linux-relevant P1 and P2
+  semantic and runtime-integrity defect resolved, explicit dispositions for
+  deferred platform issues, and consumer acceptance tests passing.
 - Representative consumer benchmarks guard XSH performance regressions.
 - Laputa has reproducible self-hosting, upgrade and recovery proofs.
 - Forge and Crabc are qualified through real consumers.
@@ -600,7 +602,9 @@ policy and algorithms stay in XSH instead of moving to Rust for speed.
 [XSH's roadmap](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#campaign-native-compilation)
 owns the campaign: its phases, correctness requirements and the language
 design questions it raises. It starts as a feasibility campaign, not a
-committed compiler rewrite.
+committed compiler rewrite. Profiling and read-only compiler research may run
+during stabilization; implementation starts at the stabilization gate with one
+end-to-end native slice of a real XSH utility.
 
 ## Campaign: TypeScript scripting to XSH (approved 2026-12-15)
 
