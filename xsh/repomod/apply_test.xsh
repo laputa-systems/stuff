@@ -126,9 +126,11 @@ test release_repairs_commit_only_the_declared_file_once [fs, process, env, error
   for item in [
     ["python-release", "pypi", "pyproject.toml", "[build-system]\nrequires = ['uv_build']\nbuild-backend = 'uv_build'\n[project]\nname = 'demo'\nversion = '1.0.0'\n"],
     ["cargo-release", "crates-io", "Cargo.toml", "[package]\nname = 'demo'\nversion = '1.0.0'\nlicense = 'MIT'\n"],
+    ["npm-release", "npm", "package-lock.json", "{\"name\":\"demo\",\"version\":\"0.9.0\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"demo\",\"version\":\"0.9.0\"}}}\n"],
     ["npm-release", "npm", "package-lock.json", "{\"name\":\"demo\",\"version\":\"0.9.0\",\"lockfileVersion\":1}\n"],
   ] {
-    let root = checkout(ctx, item[0])?
+    let legacy = item[2] == "package-lock.json" and "packages" not in item[3]
+    let root = checkout(ctx, if legacy { "legacy-npm" } else { item[0] })?
     let repo = rule.Repo(name: "acme/demo", tags: ["library", item[1]], private: false, ignored: [])
     (root / item[2]).write(item[3])
     if item[1] == "crates-io" {
@@ -139,13 +141,20 @@ test release_repairs_commit_only_the_declared_file_once [fs, process, env, error
     git(root, ["add", "."])
     git(root, ["commit", "-qm", "package"])
     env ({GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
-      let result = apply.apply(root, repo, item[0])?
+      if legacy {
+        let refused = apply.apply(root, repo, item[0])?
+        assert refused.commit == null
+        assert refused.message == "package-lock.json predates lockfileVersion 2"
+        assert apply.changed_paths(root)?.is_empty()
+      }
+      let selected = if legacy { {...repo, ignored: ["registry-sources"]} } else { repo }
+      let result = apply.apply(root, selected, item[0])?
       assert result.commit != null, item[0] + (result.message ?? "")
       let diff = run.capture --text git -C $root diff --name-only "HEAD^" HEAD
       assert diff.stdout == item[2] + "\n"
       assert apply.changed_paths(root)?.is_empty()
       assert rule.check(item[0], root, repo)?.is_empty()
-      assert apply.apply(root, repo, item[0])?.commit == null
+      assert apply.apply(root, selected, item[0])?.commit == null
     }
   }
 }
