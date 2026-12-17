@@ -4,8 +4,16 @@ use fleet.checkout
 use fleet.intent
 use sync
 
-enum Action { Absent, Planned, Removed, Skipped, Failed }
+enum Action {
+    Absent,
+    Planned,
+    Removed,
+    Skipped,
+    Failed,
+}
+
 type Outcome = {repository: Str, name: Str, action: Action, message: Str}
+
 type Prepared = {name: Str, root: FsRoot, dev: Int, ino: Int}
 
 pure outcome(repository: Str, name: Str, action: Action, message: Str) -> Outcome {
@@ -20,6 +28,7 @@ pure names(tags: List[Str]) -> List[Str] {
       found = found.add(item)
     }
   }
+
   if "javascript" in tags or "typescript" in tags { found = found.add("node_modules") }
   if "zig" in tags { found = found.add(".zig-cache").add("zig-cache") }
   if "swift" in tags { found = found.add(".build") }
@@ -44,8 +53,10 @@ proc remove_contents(root: FsRoot) {
         fail problem.message unless problem is NotFound
       }
     }
+
     break when listing.enumeration_succeeded
   }
+
   Ok()
 }
 
@@ -63,6 +74,7 @@ proc remove_entry(root: FsRoot, child: RelPath) {
   } else {
     root.remove(child)
   }
+
   Ok()
 }
 
@@ -78,12 +90,15 @@ proc finish(top: FsRoot, name: Str, item: Prepared, dry: Bool) -> Result[Outcome
   if ! top.exists(relative, follow_symlinks: false) {
     return Ok(outcome(name, item.name, .Absent, f"{item.name}: already removed"))
   }
+
   if ! unchanged(top, relative, item.dev, item.ino) {
     return Ok(outcome(name, item.name, .Skipped, f"{item.name}: changed during inspection; refusing to remove"))
   }
+
   if dry {
     return Ok(outcome(name, item.name, .Planned, f"{item.name}: generated build artifact"))
   }
+
   remove_artifact(top, relative, item)
   Ok(outcome(name, item.name, .Removed, f"{item.name}: generated build artifact"))
 }
@@ -95,24 +110,31 @@ proc prepare(top: FsRoot, name: Str, item: Str, tracked: List[Str]) -> Result[In
   if item in tracked {
     return Ok({prepared: null, row: outcome(name, item, .Skipped, f"{item}: tracked by Git; refusing to remove")})
   }
+
   let info = top.stat(relative)?
   if info.kind == "symlink" {
     return Ok({prepared: null, row: outcome(name, item, .Skipped, f"{item}: symlink; refusing to remove")})
   }
+
   if info.kind != "dir" {
     return Ok({prepared: null, row: outcome(name, item, .Skipped, f"{item}: not a directory")})
   }
+
   let child = top.open_root(relative)?
   errdefer { child.close() }
   let actual = child.stat(p".")?
   if actual.dev != info.dev or actual.ino != info.ino {
     child.close()
-    return Ok({prepared: null, row: outcome(name, item, .Skipped, f"{item}: changed during inspection; refusing to remove")})
+    return Ok(
+      {prepared: null, row: outcome(name, item, .Skipped, f"{item}: changed during inspection; refusing to remove")},
+    )
   }
+
   if child.exists(p".git", follow_symlinks: false) {
     child.close()
     return Ok({prepared: null, row: outcome(name, item, .Skipped, f"{item}: contains a checkout; refusing to remove")})
   }
+
   Ok({prepared: Prepared(name: item, root: child, dev: actual.dev, ino: actual.ino), row: null})
 }
 
@@ -133,6 +155,7 @@ proc inspect(data: intent.Object, name: Str, dry: Bool) -> Result[List[Outcome]]
     let relative = fp"{item}".require(RelPath)?
     if top.exists(relative, follow_symlinks: false) { present = [@present, item] }
   }
+
   return Ok([]) when present.is_empty()
   let local = checkout.read(data, name, null, 0, limit: 120s)?
   let observed = fs.stat(directory)?
@@ -141,9 +164,11 @@ proc inspect(data: intent.Object, name: Str, dry: Bool) -> Result[List[Outcome]]
     let detail = intent.field(local.row, "local_error").require(Str) ?? "checkout origin does not match the catalog"
     return Ok([outcome(name, "", .Failed, f"{detail}; refusing to clean an unverified checkout")])
   }
+
   if intent.field(local.row, "dirty") is true {
     return Ok([outcome(name, "", .Skipped, "checkout has uncommitted changes; refusing to clean")])
   }
+
   let args = ["ls-files", "-z", "--", @present]
   let tracked = checkout.git(directory, args, limit: 120s)?
   fail tracked.stderr.trim() unless tracked.ok
@@ -160,6 +185,7 @@ proc inspect(data: intent.Object, name: Str, dry: Bool) -> Result[List[Outcome]]
       rows = [@rows, outcome(name, item, .Failed, f"{item}: {problem.message}")]
     }
   }
+
   if ! prepared.is_empty() {
     let lock = fs.lock(sync.lock_path(data, name)?)?
     defer { fs.unlock(lock) }
@@ -174,6 +200,7 @@ proc inspect(data: intent.Object, name: Str, dry: Bool) -> Result[List[Outcome]]
       }
     }
   }
+
   Ok(rows)
 }
 
@@ -197,14 +224,15 @@ export proc run_clean(data: intent.Object, names: List[Str], dry: Bool, workers:
   if ordered.is_empty() { print "no cached build artifacts" }
   for row in ordered {
     let action = match row.action {
-      Absent => "absent"
-      Planned => "planned"
-      Removed => "removed"
-      Skipped => "skipped"
-      Failed => "failed"
+      Absent => "absent",
+      Planned => "planned",
+      Removed => "removed",
+      Skipped => "skipped",
+      Failed => "failed",
     }
     let line = f"{row.repository}: {action}: {row.message}"
     if row.action == .Failed { io.write_stderr(f"{line}\n") } else { print $line }
   }
+
   Ok(if [row for row in ordered if row.action == .Failed].is_empty() { 0 } else { 1 })
 }

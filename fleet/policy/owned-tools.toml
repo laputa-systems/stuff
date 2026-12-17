@@ -375,8 +375,8 @@ ssh-keygen = { help = { source = "patches/openssh/0001-owned-help-footer.patch",
 [producers."laputa-systems/stuff"]
 
 [producers."laputa-systems/stuff".commands]
-fleet = { help = { source = "xsh/fleet/cli.xsh", test = "tests/repomod/test_fleet.py" } }
-repomod = { help = { source = "repomod/cli.py", test = "tests/repomod/test_owned_tools.py" } }
+fleet = { help = { source = "xsh/fleet/cli.xsh", test = "xsh/repomod/reference_test.xsh" } }
+repomod = { help = { source = "xsh/repomod/reference.xsh", test = "xsh/repomod/reference_test.xsh" } }
 stuff = { help = { source = "crates/stuff/src/cli.rs", test = "crates/stuff/tests/cli.rs" }, record = ".local/state/dl/stuff" }
 
 [producers."laputa-systems/tinyland"]

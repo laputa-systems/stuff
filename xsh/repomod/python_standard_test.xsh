@@ -29,7 +29,12 @@ test reject_invalid_or_stale_lock_output [fs, process, env, error] { |ctx|
   let expected = ["invalid TOML", "incompatible Python metadata", "did not lock the refreshed uv version"]
   for index, text in ["[", "requires-python = '>=3.14'", "requires-python = '>=3.15'"] {
     let attempt = env (vars.set("LOCK_TEXT", text)) { python_standard.plan(root, "acme/demo", ["python"]) }?
-    if let Err(problem) = attempt { assert expected[index] in problem.message, problem.message } else { fail "accepted invalid lock" }
+    if let Err(problem) = attempt {
+      assert expected[index] in problem.message, problem.message
+    } else {
+      fail "accepted invalid lock"
+    }
+
     assert ! ((root / "pyproject.toml").exists() ?? false)
   }
 }

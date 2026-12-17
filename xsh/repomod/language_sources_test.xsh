@@ -79,7 +79,10 @@ test warnings [fs, process, error] {
   write(root, "Cargo.toml", "[package]\nname = \"demo\"\n")
   write(root, "src/lib.rs")
   let rows = language_sources.check(root, "acme/demo", ["typescript"])?
-  assert [row.message for row in rows] == ["Rust source is present but the catalog has no rust tag", "TypeScript tag is present but no matching source was detected"]
+  assert [row.message for row in rows] == [
+    "Rust source is present but the catalog has no rust tag",
+    "TypeScript tag is present but no matching source was detected",
+  ]
   assert [row.severity for row in rows] == ["warning", "warning"]
 }
 
@@ -112,6 +115,7 @@ test ignored_tree_and_go_tests [fs, process, error] {
     write(root, f"{name}/dep/package.json", "{}")
     write(root, f"{name}/dep/src/index.js")
   }
+
   write(root, "go.mod", "module example\n")
   write(root, "service_test.go", "package example\n")
   assert language_sources.sources(root)?.is_empty()
@@ -133,7 +137,11 @@ test literal_glob_metacharacters_in_go_and_python_bases [fs, process, error] {
   write(root, "services/[edge]/main.go", "package main\n")
   assert "go" in language_sources.sources(root)?
   let flat = root / "python"
-  write(flat, "pyproject.toml", "[project]\nname = \"fleet\"\n[tool.uv.build-backend]\nmodule-root = \"\"\nmodule-name = \"[pkg]\"\n")
+  write(
+    flat,
+    "pyproject.toml",
+    "[project]\nname = \"fleet\"\n[tool.uv.build-backend]\nmodule-root = \"\"\nmodule-name = \"[pkg]\"\n",
+  )
   write(flat, "[pkg]/app.py")
   assert "python" in language_sources.sources(flat)?
 }

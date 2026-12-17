@@ -36,19 +36,32 @@ pure shell_words(source: Str) -> List[Str]? {
       if c == "'" { mode = .Unquoted } else { word += c }
       continue
     }
+
     if mode == .Double {
-      if c == "\"" { mode = .Unquoted; continue }
+      if c == "\"" {
+        mode = .Unquoted
+        continue
+      }
+
       if c == "\\" {
         return null when index == source.count_chars()
         let next = source[index..index + 1]
         index += 1
         if next != "\"" and next != "\\" { word += "\\" }
         word += next
-      } else { word += c }
+      } else {
+        word += c
+      }
+
       continue
     }
+
     if c in [" ", "\t", "\r", "\n"] {
-      if active { result += [word]; word = ""; active = false }
+      if active {
+        result += [word]
+        word = ""
+        active = false
+      }
     } else if c == "#" {
       while index < source.count_chars() and source[index..index + 1] != "\n" { index += 1 }
     } else if c == "'" {
@@ -67,6 +80,7 @@ pure shell_words(source: Str) -> List[Str]? {
       active = true
     }
   }
+
   return null unless mode == .Unquoted
   if active { result += [word] }
   result
@@ -82,6 +96,7 @@ export pure targets(command: Str) -> List[Str] {
       index += 1
       continue
     }
+
     index += 1
     let invocation: List[Str] = collect {
       while index < tokens.len() and ! (tokens[index] in operators) {
@@ -92,6 +107,7 @@ export pure targets(command: Str) -> List[Str] {
     continue unless [option for option in invocation if option in options_with_value].is_empty()
     found += [item for item in invocation if ! item.starts_with("-") and ! ("=" in item) and target.matches(item)]
   }
+
   found
 }
 
@@ -117,6 +133,7 @@ pure commands(source: Str) -> List[Str] {
       } else if value.count_chars() >= 2 and value.starts_with("'") and value.ends_with("'") {
         value = value[1..value.count_chars() - 1].replace("''", with: "'")
       }
+
       if value.starts_with("|") or value.starts_with(">") {
         while index < items.len() {
           let child = items[index]
@@ -125,7 +142,9 @@ pure commands(source: Str) -> List[Str] {
           yield py_trim(child)
           index += 1
         }
-      } else if value != "" { yield value }
+      } else if value != "" {
+        yield value
+      }
     }
   }
   result
@@ -141,16 +160,22 @@ export pure declared(source: Str, include_phony = true) -> List[Str]? {
     let statement = py_trim(line.split("#")[0])
     continue when statement == ""
     let directive = if line.starts_with("\t") { "" } else { py_words(statement)[0] }
-    if directive in ["ifeq", "ifneq", "ifdef", "ifndef"] { depth += 1; continue }
+    if directive in ["ifeq", "ifneq", "ifdef", "ifndef"] {
+      depth += 1
+      continue
+    }
+
     if directive in ["else", "endif"] {
       return null when depth == 0
       if directive == "endif" { depth -= 1 }
       continue
     }
+
     if depth > 0 {
       return null when ! assignment.matches(line) or statement.ends_with("\\")
       continue
     }
+
     continue when rx"(?u)^\s$".matches(line[0..1])
     let colon = line.find(":")
     continue when colon == null
@@ -161,9 +186,12 @@ export pure declared(source: Str, include_phony = true) -> List[Str]? {
       continue unless include_phony
       for value in py_words(right) { if target.matches(value) and ! (value in result) { result += [value] } }
     } else {
-      for value in py_words(left) { if ! ("%" in value) and ! ("$" in value) and ! (value in result) { result += [value] } }
+      for value in py_words(left) {
+        if ! ("%" in value) and ! ("$" in value) and ! (value in result) { result += [value] }
+      }
     }
   }
+
   if depth == 0 { result } else { null }
 }
 
@@ -188,18 +216,42 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
   return Ok(problems) when requested.is_empty()
   let file = root_makefile(root)
   if file == null {
-    for row in requested { problems += [finding.finding(repository, id, row.file, f"workflow runs make target '{row.target}', but the repository has no root Makefile")] }
+    for row in requested {
+      problems += [
+        finding.finding(
+          repository,
+          id,
+          row.file,
+          f"workflow runs make target '{row.target}', but the repository has no root Makefile",
+        ),
+      ]
+    }
+
     return Ok(problems)
   }
+
   if file.is_symlink() ?? false {
-    problems += [finding.finding(repository, id, file.name(), "root makefile is a symlink and was not inspected", "operational")]
+    problems += [
+      finding.finding(repository, id, file.name(), "root makefile is a symlink and was not inspected", "operational"),
+    ]
     return Ok(problems)
   }
+
   let source = file.read_text()?
   guard let names = declared(source) else { return Ok(problems) }
   for row in requested {
-    if ! (row.target in names) { problems += [finding.finding(repository, id, row.file, f"workflow runs make target '{row.target}', but the root Makefile does not define it")] }
+    if ! (row.target in names) {
+      problems += [
+        finding.finding(
+          repository,
+          id,
+          row.file,
+          f"workflow runs make target '{row.target}', but the root Makefile does not define it",
+        ),
+      ]
+    }
   }
+
   Ok(problems)
 }
 
@@ -210,6 +262,7 @@ proc root_makefile(root: Path) -> Path? {
     let candidate = root / name
     return candidate when (candidate.exists() ?? false) or (candidate.is_symlink() ?? false)
   }
+
   null
 }
 
@@ -223,6 +276,7 @@ pure lint_recipe(source: Str) -> Str {
       if current != "" and chunk != "" { recipes = recipes.set(current, [@recipes.get(current) ?? [], chunk]) }
       continue
     }
+
     current = ""
     let parts = rx"^([A-Za-z0-9_./%-][^:]*):([^=]*)$".captures(line)
     continue when parts.is_empty()
@@ -230,8 +284,16 @@ pure lint_recipe(source: Str) -> Str {
     continue when names.is_empty()
     current = names[0]
     let words = py_words(parts[2].split("#")[0])
-    prerequisites = prerequisites.set(current, [word for word in words if ! ("%" in word or "$" in word or "=" in word)])
+    prerequisites = prerequisites.set(
+      current,
+      [
+        word
+        for word in words
+        if ! ("%" in word or "$" in word or "=" in word)
+      ],
+    )
   }
+
   var queue = ["lint"]
   var chunks = []
   var index = 0
@@ -243,6 +305,7 @@ pure lint_recipe(source: Str) -> Str {
       if item not in queue { queue += [item] }
     }
   }
+
   chunks.join("\n")
 }
 
@@ -255,6 +318,7 @@ pure lint_problems(recipe: Str, languages: Set[Str]) -> List[Str] {
       yield "lint target must run ruff for Python sources" unless "ruff" in lower
       yield "lint target must never run flake8; use ruff" when "flake8" in lower
     }
+
     if ("typescript" in languages or "javascript" in languages) and ! ("oxlint" in lower)
       and ! rx"(?u)\b(?:(?:pnpm|npm|yarn)\b[^\n]*\brun|pnpm)\s+(?:lint|check)\b".matches(recipe) {
       yield "lint target must run oxlint for TypeScript sources"
@@ -263,7 +327,11 @@ pure lint_problems(recipe: Str, languages: Set[Str]) -> List[Str] {
 }
 
 ## Check a required root target and the reachable lint recipes.
-export proc required(root: Path, repository: Str, name: Str) [fs, process, error] -> Result[List[finding.Finding], Error] {
+export proc required(
+  root: Path,
+  repository: Str,
+  name: Str,
+) [fs, process, error] -> Result[List[finding.Finding], Error] {
   let rule = f"make-{name}-target"
   guard let file = root_makefile(root) else {
     let suffix = if name == "lint" { " so the lint workflow can run make lint" } else { "" }
@@ -271,10 +339,15 @@ export proc required(root: Path, repository: Str, name: Str) [fs, process, error
   }
   let relative = file.name()
   if file.is_symlink() ?? true {
-    return Ok([finding.finding(repository, rule, relative, "root makefile is a symlink and was not inspected", "operational")])
+    return Ok(
+      [finding.finding(repository, rule, relative, "root makefile is a symlink and was not inspected", "operational")],
+    )
   }
+
   guard let source = file.read_text() else { |problem|
-    return Ok([finding.finding(repository, rule, relative, f"cannot read root Makefile: {problem.message}", "operational")])
+    return Ok(
+      [finding.finding(repository, rule, relative, f"cannot read root Makefile: {problem.message}", "operational")],
+    )
   }
   let present = if let names = declared(source, include_phony: name == "lint") {
     name in names
@@ -286,6 +359,7 @@ export proc required(root: Path, repository: Str, name: Str) [fs, process, error
     let suffix = if name == "lint" { "; add one so the lint workflow can run make lint" } else { "" }
     return Ok([finding.finding(repository, rule, relative, f"root Makefile does not define a {name} target{suffix}")])
   }
+
   return Ok([]) when name != "lint"
   let messages = lint_recipe(source) |> lint_problems(_, language_sources.sources(root)?)
   Ok([finding.finding(repository, rule, relative, message) for message in messages])

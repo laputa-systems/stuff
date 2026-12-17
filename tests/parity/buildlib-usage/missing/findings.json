@@ -1,0 +1,50 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "pyproject.toml",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "message": "laputa-buildlib must be pinned exactly as laputa-buildlib==0.15.0; found laputa-buildlib>=0.1.0",
+    "repository": "joshuarli/pi-build",
+    "rule": "buildlib-usage",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "uv.lock",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "missing uv.lock; cannot verify the approved laputa_buildlib-0.15.0-py3-none-any.whl sha256",
+    "repository": "joshuarli/pi-build",
+    "rule": "buildlib-usage",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "tools/release.py",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "declared entrypoint tools/release.py does not exist",
+    "repository": "joshuarli/pi-build",
+    "rule": "buildlib-usage",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "tools/toolchain.sh",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "declared entrypoint tools/toolchain.sh does not exist",
+    "repository": "joshuarli/pi-build",
+    "rule": "buildlib-usage",
+    "severity": "error"
+  }
+]

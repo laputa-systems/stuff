@@ -123,7 +123,8 @@ proc removal_state(directory: Path) -> Result[Removal] {
   } else {
     null
   }
-  let origin = run.capture --text --timeout=120s GIT_TERMINAL_PROMPT=0 git -C $directory config --get-all remote.origin.url
+  let origin = run.capture --text --timeout=120s GIT_TERMINAL_PROMPT=0 git -C $directory config --get-all \
+    remote.origin.url
   fail f"git config failed: {origin.stderr.trim()}" unless origin.status.ok or origin.status.exited_with(1)
   Ok(
     Removal(
@@ -234,6 +235,7 @@ export proc removal_blocker(
       return Ok(blocker)
     }
   }
+
   let observed = checkout.read(data, name, null, 0, override: if uncatalogued { directory } else { null }, limit: 120s)?
   if (! uncatalogued and ! observed.valid_origin) or observed.row != current.row or observed.directory != directory or removal_state(
     directory,

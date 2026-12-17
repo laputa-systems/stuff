@@ -19,17 +19,18 @@ export pure excluded(value: Str, prefixes: List[Str]) -> Bool {
     return true when segments[-1] == "TODO.md"
     for segment in segments[..segments.len() - 1] { return true when segment in excluded_dirs }
   }
+
   workspace.excluded(prefixes, value)
 }
 
 pure severity(value: Str) -> Str? {
   match value {
-    "error" => "error",
-    "warn" => "warning",
-    "warning" => "warning",
-    "note" => "info",
-    "info" => "info",
-    else => null,
+    "error" => "error"
+    "warn" => "warning"
+    "warning" => "warning"
+    "note" => "info"
+    "info" => "info"
+    else => null
   }
 }
 
@@ -40,7 +41,14 @@ pure title_target(value: Str) -> Str {
 }
 
 ## Interpret JSON Lines emitted by mdtool and its exit status.
-export pure interpret(repository: Str, ignored: List[Str], prefixes: List[Str], stdout: Str, stderr: Str, status: Int) -> List[finding.Finding] {
+export pure interpret(
+  repository: Str,
+  ignored: List[Str],
+  prefixes: List[Str],
+  stdout: Str,
+  stderr: Str,
+  status: Int,
+) -> List[finding.Finding] {
   var rows: List[finding.Finding] = []
   var excluded_error = false
   let name = repository.split("/")[1]
@@ -65,6 +73,7 @@ export pure interpret(repository: Str, ignored: List[Str], prefixes: List[Str], 
       rows += [operational(repository, "mdtool returned a finding with invalid fields")]
       continue
     }
+
     let code_value = code ?? ""
     let level_value = level ?? ""
     let file_value = file ?? ""
@@ -82,19 +91,35 @@ export pure interpret(repository: Str, ignored: List[Str], prefixes: List[Str], 
       if mapped == "error" { excluded_error = true }
       continue
     }
+
     let line_number = intent.field(record, "line").require(Int)
     let column = intent.field(record, "col").require(Int)
     var detail = ""
     if let Ok(number) = line_number {
       if let Ok(col) = column { detail = f"line {number}:{col}: " }
     }
+
     detail += f"{code_value} {message_value}"
     if target_value != "" { detail += f": {target_value}" }
-    rows += [finding.Finding(repository:, rule: "mdtool", file: file_value, message: detail, severity: mapped, fixable: false, kind: "violation", line: null, column: null, code: null)]
+    rows += [
+      finding.Finding(
+        repository:,
+        rule: "mdtool",
+        file: file_value,
+        message: detail,
+        severity: mapped,
+        fixable: false,
+        kind: "violation",
+        line: null,
+        column: null,
+        code: null,
+      ),
+    ]
   }
+
   let errors = [row for row in rows if row.kind == "violation" and row.severity == "error"]
   let diagnostic = stderr.trim()
-  if !(status in [0, 1]) {
+  if ! (status in [0, 1]) {
     let detail = if diagnostic == "" { f"exited with status {status}" } else { diagnostic }
     rows += [operational(repository, f"mdtool failed: {detail}")]
   } else if status == 1 and errors.is_empty() and ! excluded_error {
@@ -103,21 +128,38 @@ export pure interpret(repository: Str, ignored: List[Str], prefixes: List[Str], 
   } else if diagnostic != "" {
     rows += [operational(repository, f"mdtool wrote to stderr: {diagnostic}")]
   }
+
   rows
 }
 
 ## Run mdtool and report its diagnostics for a catalogued repository.
-export proc check(root: Path, repository: Str, tags: List[Str], ignored: List[Str]) -> Result[List[finding.Finding], Error] {
+export proc check(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  ignored: List[Str],
+) -> Result[List[finding.Finding], Error] {
   return Ok([]) when "fork" in tags
   let home = e"HOME" ?? ""
   if home == "" { return Ok([operational(repository, "cannot locate mdtool without HOME")]) }
   let directory = path.absolute(root)?
   let executable = fp"{home}/.local/bin/mdtool"
-  let result = try { cd (root) { run.capture --bytes --timeout=60s $executable check --root $directory --untracked --quiet --json }? }
+  let result = try {
+    cd (root) { run.capture --bytes --timeout=60s $executable check --root $directory --untracked --quiet --json }?
+  }
   guard let output = result else { |problem|
     if problem is Timeout { return Ok([operational(repository, "mdtool timed out after 60 seconds")]) }
     return Ok([operational(repository, f"cannot run {executable}: {problem.message}")])
   }
   let status = if output.status.signaled() { 0 - output.status.signal_number()? } else { output.status.exit_code()? }
-  Ok(interpret(repository, ignored, workspace.workspace_excluded(root), diagnostic.lossy(output.stdout), diagnostic.lossy(output.stderr), status))
+  Ok(
+    interpret(
+      repository,
+      ignored,
+      workspace.workspace_excluded(root),
+      diagnostic.lossy(output.stdout),
+      diagnostic.lossy(output.stderr),
+      status,
+    ),
+  )
 }

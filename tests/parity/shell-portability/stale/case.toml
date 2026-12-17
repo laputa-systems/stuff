@@ -1,0 +1,4 @@
+repository = "joshuarli/shck"
+tags = ["tool"]
+git = false
+[symlinks]

@@ -27,7 +27,11 @@ pure ci(trigger: Str, steps: Str) -> Str {
 test detects_shared_events_and_reports_message [fs, error] { |ctx|
   let root = ctx.temp_root
   write(root, "lint.yml", lint)
-  write(root, "ci.yml", ci("on:\n  push:\n    branches: [main]\n  pull_request:", "      - run: make lint\n      - run: make test\n"))
+  write(
+    root,
+    "ci.yml",
+    ci("on:\n  push:\n    branches: [main]\n  pull_request:", "      - run: make lint\n      - run: make test\n"),
+  )
   let rows = workflow_redundancy.check(root, "acme/demo", [])?
   assert rows.len() == 1
   assert rows[0].file == ".github/workflows/ci.yml"
@@ -47,8 +51,16 @@ test detects_flow_scalar_and_shell_operators [fs, error] { |ctx|
 test ignores_different_events_and_command_lookalikes [fs, error] { |ctx|
   let root = ctx.temp_root
   write(root, "lint.yml", lint)
-  write(root, "nightly.yml", ci("on:\n  schedule:\n    - cron: '0 0 * * *'\n  workflow_dispatch:", "      - run: make lint\n"))
-  write(root, "ci.yml", ci("on: [push, pull_request]", "      - name: make lint\n        run: make lint-fix\n      - run: echo make lint\n"))
+  write(
+    root,
+    "nightly.yml",
+    ci("on:\n  schedule:\n    - cron: '0 0 * * *'\n  workflow_dispatch:", "      - run: make lint\n"),
+  )
+  write(
+    root,
+    "ci.yml",
+    ci("on: [push, pull_request]", "      - name: make lint\n        run: make lint-fix\n      - run: echo make lint\n"),
+  )
   assert workflow_redundancy.check(root, "acme/demo", [])?.is_empty()
 }
 

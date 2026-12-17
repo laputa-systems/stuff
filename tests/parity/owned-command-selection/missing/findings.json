@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/check.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "job 'check' runs git before buildlib/setup selects the approved release from laputa-systems/git-build; manual: no unconditional actions/checkout of this repository precedes the first step that runs it",
+    "repository": "acme/demo",
+    "rule": "owned-command-selection",
+    "severity": "warning"
+  }
+]

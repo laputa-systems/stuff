@@ -4,7 +4,13 @@ use binary_standard
 use fleet.intent
 
 pure policy() -> intent.Object {
-  {portable_targets: ["aarch64-apple-darwin", "x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"], macos_targets: ["aarch64-apple-darwin"], linux_arches: ["x86_64", "aarch64"], linux_musl_suffix: "-linux-musl", forbidden_target_markers: ["unknown-linux-gnu", "gnueabi"]}
+  {
+    portable_targets: ["aarch64-apple-darwin", "x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"],
+    macos_targets: ["aarch64-apple-darwin"],
+    linux_arches: ["x86_64", "aarch64"],
+    linux_musl_suffix: "-linux-musl",
+    forbidden_target_markers: ["unknown-linux-gnu", "gnueabi"],
+  }
 }
 
 proc write(root: Path, source: Str) {

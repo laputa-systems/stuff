@@ -24,6 +24,7 @@ pure hex(value: Int, count: Int) -> Str {
     result = digits[part..part + 1] + result
     rest = rest / 16
   }
+
   result
 }
 
@@ -36,12 +37,14 @@ pure strip(value: Str) -> Str {
     break unless rx"(?u)^\s$".matches(char) or (code >= 28 and code <= 31)
     start = start + 1
   }
+
   while end > start {
     let char = value[end - 1..end]
     let code = byte(char)
     break unless rx"(?u)^\s$".matches(char) or (code >= 28 and code <= 31)
     end = end - 1
   }
+
   value[start..end]
 }
 
@@ -68,6 +71,7 @@ pure repr(text: Str) -> Str {
       output = output + char
     }
   }
+
   output + quote
 }
 
@@ -79,14 +83,17 @@ export pure subject_problem(title: Str) -> Str? {
   if parts.is_empty() {
     return f"PR title {repr(title)} is not a Conventional Commit subject (type[(scope)][!]: description with type in {types.join(", ")})"
   }
+
   let kind = parts[1]
   if kind not in types {
     return f"PR title type {repr(kind)} is not conventional (use one of {types.join(", ")})"
   }
+
   let scope = parts[2]
   if scope != "" and strip(scope[1..scope.count_chars() - 1]) == "" {
     return f"PR title scope {repr(scope)} must be a non-empty name"
   }
+
   return "PR title description must not end with a period" when parts[5].ends_with(".")
   null
 }
@@ -105,6 +112,7 @@ pure sorted(pulls: List[Pull]) -> List[Pull] {
     while index < result.len() and ! before(pull, result[index]) { index = index + 1 }
     result = [@result[..index], pull, @result[index..]]
   }
+
   result
 }
 
@@ -122,6 +130,7 @@ export pure titles_findings(repository: Str, pulls: List[Pull], problem: Str?) -
       rows = [@rows, {...row, severity: "warning"}]
     }
   }
+
   rows
 }
 
@@ -131,7 +140,16 @@ export pure from_batch(repository: Str, batch: github.Pulls) -> Result[List[find
   guard let values = batch.rows.get(repository) else { return Ok(titles_findings(repository, [], "missing result")) }
   var pulls = []
   for row in values {
-    pulls = [@pulls, Pull(number: intent.field(row, "number").require()?, title: intent.field(row, "title").require()?, url: intent.field(row, "url").require()?, draft: intent.field(row, "draft").require()?)]
+    pulls = [
+      @pulls,
+      Pull(
+        number: intent.field(row, "number").require()?,
+        title: intent.field(row, "title").require()?,
+        url: intent.field(row, "url").require()?,
+        draft: intent.field(row, "draft").require()?,
+      ),
+    ]
   }
+
   Ok(titles_findings(repository, pulls, null))
 }

@@ -17,9 +17,9 @@ If `repomod/` or `fleet/` has uncommitted changes, stop before syncing: `status`
 ```sh
 git status --porcelain repomod fleet
 mkdir -p .work/tmp/fleet-green
-uv run repomod sync
-uv run repomod status --refresh --json > .work/tmp/fleet-green/status.json
-uv run repomod upgrades baseline --status .work/tmp/fleet-green/status.json > .work/tmp/fleet-green/baseline.json
+fleet/repomod sync
+fleet/repomod status --refresh --json > .work/tmp/fleet-green/status.json
+fleet/repomod upgrades baseline --status .work/tmp/fleet-green/status.json > .work/tmp/fleet-green/baseline.json
 ```
 
 `baseline.json` is the structured handoff. Per repository it records the observed default-branch SHA, the SHA CI last ran on, each workflow's state and URL, conflicting pull requests, upstream divergence, and one state: `green`, `failing` (current tip), `historical-failure` (an older commit failed and the tip is unvalidated), `stale`, `pending`, `missing`, `unavailable` or `exempt`. Only `green`, and `exempt` with a declared alternative validation, qualify. Producing it is a read; it changes nothing.

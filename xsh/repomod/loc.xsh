@@ -7,6 +7,7 @@ export enum State { Complete, Failed, Unavailable }
 
 ## An inspected repository.
 export type Inspection = {repository: Str, state: State, commit: Str?, payload: intent.Object?, error: Str?}
+
 ## Snapshot changes and observations.
 export type Snapshot = {repositories: List[Inspection], written: List[Path], deleted: List[Path]}
 
@@ -33,6 +34,7 @@ export pure render(value: Any, level: Int, pretty: Bool) -> Result[Str, Error] {
     let end = if pretty { "\n" + pad(level) + "}" } else { "}" }
     return Ok(start + items.join(sep) + end)
   }
+
   if let Ok(values) = value.require(List[Any]) {
     return Ok("[]") when values.is_empty()
     let items: List[Str] = collect {
@@ -46,6 +48,7 @@ export pure render(value: Any, level: Int, pretty: Bool) -> Result[Str, Error] {
     let end = if pretty { "\n" + pad(level) + "]" } else { "]" }
     return Ok(start + items.join(sep) + end)
   }
+
   codec.encode("json", value)
 }
 
@@ -61,6 +64,7 @@ pure valid(payload: intent.Object) -> Bool {
       guard let _ = intent.field(lines, key).require(Int) else { return false }
     }
   }
+
   true
 }
 
@@ -71,7 +75,8 @@ pure outcome(name: Str, state: State, commit: Str?, payload: intent.Object?, err
 type GitResult = {ok: Bool, stdout: Str, stderr: Str}
 
 proc git_ref(directory: Path) -> Result[GitResult, Error] {
-  let result = run.capture --text --timeout=120s git -C $directory rev-parse --verify "refs/remotes/origin/HEAD^{commit}"
+  let result = run.capture --text --timeout=120s git -C $directory rev-parse --verify \
+    "refs/remotes/origin/HEAD^{commit}"
   Ok({ok: result.status.ok, stdout: result.stdout, stderr: result.stderr})
 }
 
@@ -86,8 +91,11 @@ proc inspect(data: intent.Object, name: Str) -> Inspection {
   if ! result.ok {
     return outcome(name, .Failed, null, null, "cannot resolve refs/remotes/origin/HEAD: " + result.stderr.trim())
   }
+
   let commit = result.stdout.trim()
-  return outcome(name, .Failed, null, null, "git returned an invalid origin/HEAD object id") unless rx"^(?:[0-9a-f]{40}|[0-9a-f]{64})$".matches(commit)
+  return outcome(name, .Failed, null, null, "git returned an invalid origin/HEAD object id") unless rx"^(?:[0-9a-f]{40}|[0-9a-f]{64})$".matches(
+    commit,
+  )
   guard let binary = process.which("loc") else {
     return outcome(name, .Failed, commit, null, "`loc` is required; build it from ~/repos/loc (cargo install --path .)")
   }
@@ -96,9 +104,16 @@ proc inspect(data: intent.Object, name: Str) -> Inspection {
     return outcome(name, .Failed, commit, null, f"cannot run loc: {problem.message}")
   }
   if ! counted.status.ok {
-    let detail = if counted.stderr != "" { counted.stderr } else if counted.stdout != "" { counted.stdout } else { f"loc exited {counted.status.exit_code() ?? 1}" }
+    let detail = if counted.stderr != "" {
+      counted.stderr
+    } else if counted.stdout != "" {
+      counted.stdout
+    } else {
+      f"loc exited {counted.status.exit_code() ?? 1}"
+    }
     return outcome(name, .Failed, commit, null, detail.trim())
   }
+
   let parsed = codec.decode("json", counted.stdout)
   guard let decoded = parsed else { |problem|
     return outcome(name, .Failed, commit, null, f"loc produced invalid JSON: {problem.message}")
@@ -112,9 +127,9 @@ proc inspect(data: intent.Object, name: Str) -> Inspection {
 
 pure state_text(state: State) -> Str {
   match state {
-    Complete => "complete",
-    Failed => "failed",
-    Unavailable => "unavailable",
+    Complete => "complete"
+    Failed => "failed"
+    Unavailable => "unavailable"
   }
 }
 
@@ -132,7 +147,13 @@ proc loc_version() -> Result[Str, Error] {
 }
 
 ## Inspect and persist line counts.
-export proc snapshot(data: intent.Object, names: List[Str], output: Path, filtered: Bool, workers: Int) -> Result[Snapshot, Error] {
+export proc snapshot(
+  data: intent.Object,
+  names: List[Str],
+  output: Path,
+  filtered: Bool,
+  workers: Int,
+) -> Result[Snapshot, Error] {
   let jobs = if workers < 1 { 1 } else { workers }
   for name in names { let _ = checkout.location(data, name)? }
   let inspected = names |> par-map(jobs:) { |name| inspect(data, name) } |> collect()
@@ -147,23 +168,39 @@ export proc snapshot(data: intent.Object, names: List[Str], output: Path, filter
       }
     }
   }
+
   var entries: intent.Object = if filtered { recorded } else { {} }
   var written = []
   for item in inspected {
     let digest = hash.sha256(bytes.from_text(render(item.payload, 0, false)?)).hex()
     let previous = (recorded.get(item.repository) ?? null).require(intent.Object) ?? {}
     var commit = item.commit
-    if (intent.field(previous, "state").require(Str) ?? "") == state_text(item.state) and (intent.field(previous, "loc_fingerprint").require(Str) ?? "") == digest {
+    if (intent.field(previous, "state").require(Str) ?? "") == state_text(item.state) and (intent.field(
+      previous,
+      "loc_fingerprint",
+    ).require(Str) ?? "") == digest {
       if let Ok(old_commit) = intent.field(previous, "commit").require(Str) { commit = old_commit }
     }
+
     entries = entries.set(item.repository, {commit, state: state_text(item.state), loc_fingerprint: digest})
     let parts = item.repository.split("/")
     let target = fp"{output}/repos/{parts[0]}/{parts[1]}.json"
-    let row = {schema: 1, repository: item.repository, commit: item.commit, state: state_text(item.state), loc: item.payload, error: item.error}
+    let row = {
+      schema: 1,
+      repository: item.repository,
+      commit: item.commit,
+      state: state_text(item.state),
+      loc: item.payload,
+      error: item.error,
+    }
     if write_changed(target, render(row, 0, true)? + "\n") { written += [target] }
   }
+
   let version = loc_version() ?? "unknown"
-  if write_changed(index, render({schema: 1, loc_version: version, repositories: entries}, 0, true)? + "\n") { written += [index] }
+  if write_changed(index, render({schema: 1, loc_version: version, repositories: entries}, 0, true)? + "\n") {
+    written += [index]
+  }
+
   let root = fp"{output}/repos"
   let deleted: List[Path] = collect {
     if ! filtered and (root.is_dir() ?? false) {
@@ -178,6 +215,7 @@ export proc snapshot(data: intent.Object, names: List[Str], output: Path, filter
             yield file
           }
         }
+
         if (owner.glob("*")? + owner.glob(".*")?).is_empty() { owner.remove_dir() }
       }
     }

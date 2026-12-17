@@ -14,7 +14,15 @@ const native_registry = "sparse+https://crates.17166969.xyz/current/registry/"
 const mirror_registry = "sparse+https://crates.17166969.xyz/current/crates-io/"
 
 type Occurrence = {line: Int, column: Int, start: Int, end: Int}
-enum Decision { Swap, Migrated, Other, Local, Unknown, Invalid }
+
+enum Decision {
+    Swap,
+    Migrated,
+    Other,
+    Local,
+    Unknown,
+    Invalid,
+}
 
 pure table_path(text: Str) -> List[Str]? {
   var value = ""
@@ -55,14 +63,31 @@ pure value_end(source: Str, start: Int) -> Int {
   while index < source.count_chars() {
     let c = source[index..index + 1]
     if quote != "" {
-      if c == "\\" and quote == "\"" { index += 2; continue }
+      if c == "\\" and quote == "\"" {
+        index += 2
+        continue
+      }
+
       if c == quote { quote = "" }
       index += 1
       continue
     }
-    if c in ["\"", "'"] { quote = c } else if c == "#" { break } else if c in ["{", "["] { depth += 1 } else if c in ["}", "]"] { depth -= 1 } else if c == "\n" and depth == 0 { break }
+
+    if c in ["\"", "'"] {
+      quote = c
+    } else if c == "#" {
+      break
+    } else if c in ["{", "["] {
+      depth += 1
+    } else if c in ["}", "]"] {
+      depth -= 1
+    } else if c == "\n" and depth == 0 {
+      break
+    }
+
     index += 1
   }
+
   index
 }
 
@@ -86,9 +111,11 @@ pure occurrences(source: Str) -> List[Occurrence] {
             while start < source.count_chars() and source[start..start + 1] in [" ", "\t"] { start += 1 }
             yield {line: index + 1, column: column + 1, start, end: value_end(source, start)}
           }
+
           break
         }
       }
+
       offset += line.count_chars() + 1
     }
   }
@@ -139,6 +166,7 @@ export proc check(root: Path, repository: Str) -> Result[List[finding.Finding], 
       rows += [finding.finding(repository, id, relative, "manifest is a symlink", "operational")]
       continue
     }
+
     guard let source = file.read_text() else { |problem|
       rows += [finding.finding(repository, id, relative, f"cannot read manifest: {problem.message}", "operational")]
       continue
@@ -147,18 +175,43 @@ export proc check(root: Path, repository: Str) -> Result[List[finding.Finding], 
       rows += [finding.finding(repository, id, relative, f"manifest is invalid TOML: {problem.message}", "operational")]
       continue
     }
+
     for item in occurrences(source) {
       let result = decision(source, item)
       if result == .Invalid {
-        rows += [finding.finding(repository, id, relative, "cannot parse the `rustix` dependency specification", "operational")]
+        rows += [
+          finding.finding(repository, id, relative, "cannot parse the `rustix` dependency specification", "operational"),
+        ]
       } else if result == .Unknown {
-        rows += [finding.finding(repository, id, relative, "dependency `rustix` has an unrecognizable specification", "operational")]
+        rows += [
+          finding.finding(
+            repository,
+            id,
+            relative,
+            "dependency `rustix` has an unrecognizable specification",
+            "operational",
+          ),
+        ]
       } else if result == .Swap {
         let message = "dependency `rustix` is preferred as `laputa-rustix` (the laputa-systems fork of rustix without Windows support)"
-        rows += [finding.Finding(repository:, rule: id, file: relative, message:, severity: "error", fixable: true, kind: "violation", line: item.line, column: item.column, code: null)]
+        rows += [
+          finding.Finding(
+            repository:,
+            rule: id,
+            file: relative,
+            message:,
+            severity: "error",
+            fixable: true,
+            kind: "violation",
+            line: item.line,
+            column: item.column,
+            code: null,
+          ),
+        ]
       }
     }
   }
+
   Ok(rows)
 }
 
@@ -181,12 +234,15 @@ pure rewrite(source: Str) -> Str {
     }
     result = result[..item.start] + replacement + result[item.end..]
   }
+
   result
 }
 
 pure table(doc: intent.Object, key: Str, config: Path) -> Result[intent.Object, Error] {
   return Ok({}) unless key in doc
-  guard let value = doc.get(key)?.require(intent.Object) else { fail f"{config} defines `{key}` as a value, not a table" }
+  guard let value = doc.get(key)?.require(intent.Object) else {
+    fail f"{config} defines `{key}` as a value, not a table"
+  }
   Ok(value)
 }
 
@@ -195,9 +251,13 @@ pure missing_blocks(doc: intent.Object, config: Path, replace_crates: Bool) -> R
   if "mycrates" in registries {
     let raw = intent.field(registries, "mycrates")
     let row = raw.require(intent.Object) ?? {}
-    fail f"{config} defines `registries.mycrates` with an unexpected index; expected '{native_registry}'" unless (intent.field(row, "index").require(Str) ?? "") == native_registry
+    fail f"{config} defines `registries.mycrates` with an unexpected index; expected '{native_registry}'" unless (intent.field(
+      row,
+      "index",
+    ).require(Str) ?? "") == native_registry
     return Ok([])
   }
+
   let sources = table(doc, "source", config)?
   let blocks: List[Str] = collect {
     if replace_crates and ! ("crates-io" in sources) {
@@ -224,8 +284,10 @@ pure contains(composed: Any, original: Any) -> Bool {
     for entry in before {
       if ! (entry.key in after) or ! contains(intent.field(after, entry.key), entry.value) { return false }
     }
+
     return true
   }
+
   composed == original
 }
 
@@ -237,9 +299,14 @@ pure compose(source: Str, config: Path, replace_crates: Bool) -> Result[Str?, Er
   let joined = blocks.join("\n")
   let prefix = if source.ends_with("\n") { source } else { source + "\n" }
   let output = if source.trim() == "" { joined } else { prefix + "\n" + joined }
-  guard let parsed = toml.decode(output) else { |problem| fail f"{config} cannot take the `mycrates` alias as appended tables ({problem.message}); edit it manually" }
+  guard let parsed = toml.decode(output) else { |problem|
+    fail f"{config} cannot take the `mycrates` alias as appended tables ({problem.message}); edit it manually"
+  }
   let combined = parsed.require(intent.Object)?
-  fail f"{config} cannot take the `mycrates` alias without changing its existing keys" unless contains(combined, original) and missing_blocks(combined, config, replace_crates)?.is_empty()
+  fail f"{config} cannot take the `mycrates` alias without changing its existing keys" unless contains(
+    combined,
+    original,
+  ) and missing_blocks(combined, config, replace_crates)?.is_empty()
   Ok(output)
 }
 
@@ -252,9 +319,13 @@ proc copy(source: Path, destination: Path, base: Path) {
     if input.is_symlink() ?? false {
       let link = input.readlink()?
       fail f"cannot safely copy symlink {input}: absolute target" when f"{link}".starts_with("/")
-      guard let resolved = (input.dirname() / link).resolve() else { fail f"cannot safely copy symlink {input}: unresolved target" }
+      guard let resolved = (input.dirname() / link).resolve() else {
+        fail f"cannot safely copy symlink {input}: unresolved target"
+      }
       let root = f"{base}"
-      fail f"cannot safely copy symlink {input}: target escapes checkout" unless f"{resolved}" == root or f"{resolved}".starts_with(root + "/")
+      fail f"cannot safely copy symlink {input}: target escapes checkout" unless f"{resolved}" == root or f"{resolved}".starts_with(
+        root + "/",
+      )
       output.symlink(to: link)
     } else if input.is_dir() ?? false {
       copy(input, output, base)
@@ -263,6 +334,7 @@ proc copy(source: Path, destination: Path, base: Path) {
       input.copy(to: output)
     }
   }
+
   Ok()
 }
 
@@ -272,11 +344,14 @@ proc verify_links(directory: Path, base: Path) {
     if file.is_symlink() ?? false {
       guard let resolved = file.resolve() else { fail f"cannot safely use symlink {file}: unresolved target" }
       let root = f"{base}"
-      fail f"cannot safely use symlink {file}: target escapes scratch" unless f"{resolved}" == root or f"{resolved}".starts_with(root + "/")
+      fail f"cannot safely use symlink {file}: target escapes scratch" unless f"{resolved}" == root or f"{resolved}".starts_with(
+        root + "/",
+      )
     } else if file.is_dir() ?? false {
       verify_links(file, base)
     }
   }
+
   Ok()
 }
 
@@ -290,10 +365,12 @@ proc lock_directories(root: Path, manifests: List[Str]) -> List[Str] {
         if ! (relative in directories) { directories += [relative] }
         break
       }
+
       break when relative == "."
       parent = parent.dirname()
     }
   }
+
   directories |> sort |> collect()
 }
 
@@ -309,17 +386,28 @@ proc refresh_locks(root: Path, manifests: List[Str], changes: Map[Str, Str]) -> 
     file.dirname().mkdir()
     file.write(change.value)
   }
+
   var result = changes
   for directory in lock_directories(dest, manifests) {
     let project = dest / directory
-    let outcome = cd (project) { env ({CARGO_TERM_COLOR: "never"}) { run.capture --bytes --timeout=600s $cargo metadata --format-version 1 --color never }? }?
+    let outcome = cd (project) {
+      env ({CARGO_TERM_COLOR: "never"}) {
+        run.capture --bytes --timeout=600s $cargo metadata --format-version 1 --color never
+      }?
+    }?
     if ! outcome.status.ok {
-      let detail = if ! outcome.stderr.is_empty() { diagnostic.lossy(outcome.stderr).trim() } else { diagnostic.lossy(outcome.stdout).trim() }
+      let detail = if ! outcome.stderr.is_empty() {
+        diagnostic.lossy(outcome.stderr).trim()
+      } else {
+        diagnostic.lossy(outcome.stdout).trim()
+      }
       fail f"cargo metadata failed in {directory}: {detail}"
     }
+
     let name = if directory == "." { "Cargo.lock" } else { f"{directory}/Cargo.lock" }
     result = result.set(name, (project / "Cargo.lock").read_text()?)
   }
+
   Ok(result)
 }
 
@@ -332,6 +420,7 @@ export proc plan(root: Path, repository: Str, tags: List[Str]) -> Result[Map[Str
       changes = changes.set(row.file, rewrite((root / row.file).read_text()?))
     }
   }
+
   let manifests = changes.keys()
   return Ok(changes) when manifests.is_empty()
   let legacy = root / ".cargo" / "config"

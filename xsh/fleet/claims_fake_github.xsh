@@ -877,6 +877,7 @@ pure route(world: World, request: Request) -> Result[Served] {
     }
     return Ok(answer(next, 200, {encoding: "base64", content: bytes.from_text(source).base64()}))
   }
+
   if section == "compare" and rest.len() == 1 {
     return Ok(compare_route(next, repository, rest[0]))
   }

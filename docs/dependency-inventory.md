@@ -35,8 +35,8 @@ snapshot deletes files for repositories that are no longer selected. A `--repo` 
 snapshot is incremental: it touches only the selected files and their `index.json` entries.
 
 ```sh
-uv run repomod deps snapshot
-uv run repomod deps snapshot --repo joshuarli/kache --workers 8
+fleet/repomod deps snapshot
+fleet/repomod deps snapshot --repo joshuarli/kache --workers 8
 ```
 
 `--workers` defaults to 4. Output is byte-identical for any worker count. `--strict` exits 1
@@ -49,7 +49,7 @@ Regenerate the selected inventory in memory and list every file that differs fro
 selected repository is `failed` or `unavailable`.
 
 ```sh
-uv run repomod deps check --strict
+fleet/repomod deps check --strict
 ```
 
 ### `deps why`
@@ -61,9 +61,9 @@ path never repeats a node. The package can be a name, `ecosystem:name`, or eithe
 no path matches.
 
 ```sh
-uv run repomod deps why tokio
-uv run repomod deps why cargo:serde@1.0.229 --max-paths 5
-uv run repomod deps why npm:@types/node --json
+fleet/repomod deps why tokio
+fleet/repomod deps why cargo:serde@1.0.229 --max-paths 5
+fleet/repomod deps why npm:@types/node --json
 ```
 
 ### `deps report`
@@ -74,8 +74,8 @@ vulnerability counts come only from the enrichment cache and are labeled with it
 missing or stale enrichment is `not checked`, never clean.
 
 ```sh
-uv run repomod deps report
-uv run repomod deps report --json
+fleet/repomod deps report
+fleet/repomod deps report --json
 ```
 
 ### `deps ownership`
@@ -92,8 +92,8 @@ precedence class found among its instances. JSON output sorts all keys and is by
 across runs.
 
 ```sh
-uv run repomod deps ownership
-uv run repomod deps ownership --include-private --json
+fleet/repomod deps ownership
+fleet/repomod deps ownership --include-private --json
 ```
 
 The classes, in precedence order:
@@ -121,7 +121,7 @@ with each name's class, producer, repository count, and per-repository instance 
 detail, and `external_top`, the 40 external names used by the most repositories. Command
 components never feed the package classes above.
 
-Command names come from `repomod/dependencies/commands.py`, which selects workflow
+Command names come from `xsh/repomod/dependency_commands.xsh`, which selects workflow
 `.github/workflows/*.yml|yaml` `run:` values (parsed as YAML, never line-tokenized), Makefile,
 GNUmakefile, and `*.mk` tab-prefixed recipe lines (leading `@`, `-`, and `+` stripped and
 `$(MAKE)` treated as `make`), `*.sh`/`*.bash` files and extensionless files whose shebang names
@@ -144,8 +144,8 @@ repositories, instances, versions, sources, and issues. When the `--from` revisi
 inventory it prints `no baseline`.
 
 ```sh
-uv run repomod deps diff
-uv run repomod deps diff --from HEAD~1 --to HEAD --json
+fleet/repomod deps diff
+fleet/repomod deps diff --from HEAD~1 --to HEAD --json
 ```
 
 ### `deps enrich`
@@ -160,8 +160,8 @@ without `upstream_checked: true` are refreshed on the next online enrichment. En
 never opens a socket. Components in other ecosystems render as `not checked`.
 
 ```sh
-uv run repomod deps enrich
-uv run repomod deps enrich --offline --json
+fleet/repomod deps enrich
+fleet/repomod deps enrich --offline --json
 ```
 
 Enrichment also caches the repository and homepage URLs that public crates.io, npm, and PyPI list
@@ -219,8 +219,8 @@ the inventory and enrichment cache and consults GitHub visibility. `--status` ad
 See [the dashboard guide](dependency-dashboard.md).
 
 ```sh
-uv run repomod deps render
-uv run repomod deps render --output .work/dependencies/dashboard
+fleet/repomod deps render
+fleet/repomod deps render --output .work/dependencies/dashboard
 ```
 
 ### Source risk
@@ -301,7 +301,7 @@ unregistered purl types that exist only inside this inventory:
   `flake.nix`, `scripts/`, and `docker/` files. `apk add` packages reuse the `apk` ecosystem
   (`pkg:apk/git`) outside the Dockerfiles the containers adapter already reads, so Alpine
   packages share one identity. The installs adapter and the `owned-tool-substitution` rule
-  share one parser, `repomod/install_parse.py`, over the same surfaces; workflow `uses:`
+  share one parser, `xsh/repomod/dependency_installs.xsh`, over the same surfaces; workflow `uses:`
   actions stay with the actions adapter and are not recorded twice.
 - Owned-artifact locks (`tools.lock.json`, `sources.lock.json`, bootstrap `python.lock`,
   `setup-dev.lock`) become `artifact` instances, one per locked input and target. Each instance
@@ -328,38 +328,41 @@ similar package name.
 Edge resolution distinguishes `resolved`, `conditional`, `declared_only`, `unknown`, and
 `unsupported`. A declared dependency whose target cannot be resolved stays visible as an
 unresolved declaration, rather than disappearing or gaining a guessed version. The model in
-`repomod/dependencies/model.py` owns the format; there is no separate JSON Schema authority.
+`xsh/repomod/dependency_model.xsh` and `dependency_wire.xsh` define the snapshot format; there is no separate JSON Schema authority.
 Serialization sorts records deterministically. Snapshot replacement is atomic per file, not
 one transaction across the whole inventory.
 
 ## Layering
 
-`repomod/dependencies/` owns the inventory. `git_tree.py` performs Git reads through
-`git.py`; `discover.py` classifies recognized inputs; adapters under
-`dependencies/adapters/` are frozen classes with `name`, `matches(path)`, and
-`extract(inputs)`, and perform no I/O. A path may feed more than one adapter — a workflow
-reaches both the actions adapter and the installs adapter — and every matching adapter sees
-the same `InputContent`. `snapshot.py` orchestrates extraction and serialization;
-`graph.py`, `analysis.py`, `diff.py`, `enrich.py`, and `render.py` are read-only consumers,
-except that `enrich` writes its local cache and `render` writes its output directory.
+The XSH modules under `xsh/repomod/` own snapshot generation and checks.
+`git_tree.xsh` reads committed objects. `dependency_discovery.xsh` classifies inputs.
+`dependency_adapters.xsh` sends each input to every matching parser, so a workflow
+can contribute both action pins and installation commands. `dependency_inspect.xsh`
+collects the results before `dependency_store.xsh` compares or writes any files.
+The storage layer checks repository identifiers and existing symlinks before it
+writes. Use a trusted inventory directory. Concurrent changes to its ancestors
+can race those checks.
 
-`cmd/deps.py` imports `repomod.dependencies` inside the handler, so `repomod --help` and the
-other commands do not load `ruamel.yaml` or `packaging`. Policy rules stay read-only and fixers
+Native JSON decoding rejects duplicate keys and nonfinite numbers. Native parser
+diagnostics can differ from Python's wording. Python dependency markers are limited
+to 256 tokens and group expansion to 128 levels and 100,000 entries.
+
+Policy rules stay read-only and fixers
 keep explicit, validated file plans. The inventory does not feed lint or fix decisions
 automatically; it informs people and agents. Do not add a database, a background worker, or a
 generic workflow framework to support it.
 
 ## Updating the inventory
 
-1. Change the adapter or model. Bump `PARSER_VERSION` in `snapshot.py` when extraction output
+1. Change the adapter or model. Bump `PARSER_VERSION` in `xsh/repomod/dependency_wire.xsh` when extraction output
    changes, so fingerprints and incremental snapshots invalidate.
-2. Run `uv run repomod deps snapshot`.
-3. Run `uv run repomod deps check --strict` and `uv run repomod deps render`.
+2. Run `fleet/repomod deps snapshot`.
+3. Run `fleet/repomod deps check --strict` and `fleet/repomod deps render`.
 4. Commit code and data together. A data-only commit is `chore(deps): ...`; an adapter change
    that replaces data is one coherent commit with both.
-5. Run the full test suite and, for adapter or model changes, the opt-in fleet test with
-   `REPOMOD_FLEET=1`. That opt-in check compares audit coverage, parser errors, repeated runs,
-   worker counts, and checkout HEAD/status preservation. It needs the actual canonical fleet.
+5. Run `make repomod-test`. For adapter or model changes, compare the inventory across
+   worker counts and repeated runs on the canonical fleet. Check parser errors, audit
+   coverage and preservation of each checkout's HEAD and status.
 
 Source reads must stay EOL-independent: the inventory records blob IDs and content, so Git
 line-ending conversion cannot change a fingerprint.

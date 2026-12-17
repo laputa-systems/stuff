@@ -25,12 +25,25 @@ const c_macro = rx"(?u)^\s*#\s*(?:if|ifdef|ifndef|elif)\b[^\n]*\b(?:_WIN32|_WIN6
 const go_build = rx"(?u)^//go:build\b[^\n]*\b(?:windows|freebsd|openbsd|netbsd|dragonfly|solaris|illumos|aix|plan9|android|ios|js|wasip1|386|arm|ppc64|s390x|riscv64|mips\w*)\b"
 
 type Host = {arch: List[Str], os: List[Str], abi: List[Str]}
+
 type Exemption = {repository: Str?, reason: Str, paths: List[Str]}
-type Policy = {hosts: List[Host], compile_only: List[Str], pairs: List[Str], runners: Regex, skip_components: List[Str], skip_suffixes: List[Str], exemptions: List[Exemption]}
+
+type Policy = {
+  hosts: List[Host],
+  compile_only: List[Str],
+  pairs: List[Str],
+  runners: Regex,
+  skip_components: List[Str],
+  skip_suffixes: List[Str],
+  exemptions: List[Exemption],
+}
+
 type Entry = {mode: Str, path: Str}
 
 pure strings(doc: intent.Object, key: Str, label: Str) -> Result[List[Str]] {
-  guard let value = intent.field(doc, key).require(List[Str]) else { fail f"{policy_path}: {label} must be a list of strings" }
+  guard let value = intent.field(doc, key).require(List[Str]) else {
+    fail f"{policy_path}: {label} must be a list of strings"
+  }
   Ok(value)
 }
 
@@ -45,20 +58,28 @@ pure exemption(entry: intent.Object, label: Str, fleet: Bool) -> Result[Exemptio
     let parts = name.split("/")
     fail f"{policy_path}: {label}.repository must be an OWNER/REPO catalog key" when parts.len() != 2 or "" in parts
   }
+
   var paths = []
   if "paths" in entry {
     paths = strings(entry, "paths", f"{label}.paths")?
     fail f"{policy_path}: {label}.paths must name at least one glob" when paths.is_empty()
     for pattern in paths {
-      fail f"{policy_path}: {label}.paths entry '{pattern}' must be a relative path glob" when pattern == "" or pattern.starts_with("/")
+      fail f"{policy_path}: {label}.paths entry '{pattern}' must be a relative path glob" when pattern == "" or pattern.starts_with(
+        "/",
+      )
     }
-  } else if fleet { fail f"{policy_path}: {label}.paths must name at least one glob" }
+  } else if fleet {
+    fail f"{policy_path}: {label}.paths must name at least one glob"
+  }
+
   Ok({repository: name, reason: reason.trim(), paths})
 }
 
 pure tables(doc: intent.Object, key: Str) -> Result[List[intent.Object]] {
   return Ok([]) when key not in doc
-  guard let raw = intent.field(doc, key).require(List[Any]) else { fail f"{policy_path}: [[{key}]] must be an array of tables" }
+  guard let raw = intent.field(doc, key).require(List[Any]) else {
+    fail f"{policy_path}: [[{key}]] must be an array of tables"
+  }
   let rows = collect {
     for item in raw {
       guard let value = item.require(intent.Object) else { fail f"{policy_path}: [[{key}]] must be an array of tables" }
@@ -73,7 +94,10 @@ pure parse_policy(source: Str) -> Result[Policy] {
   fail f"{policy_path}: version must be 1" unless intent.field(doc, "version") is 1
   let hosts = intent.field(doc, "host").require(List[intent.Object]) ?? []
   fail f"{policy_path}: [[host]] entries are required" when hosts.is_empty()
-  let runner = intent.field(doc, "excluded_runners").require(Str) ?? { |problem| let _ = problem; fail f"{policy_path}: excluded_runners must be a regular expression" }
+  let runner = intent.field(doc, "excluded_runners").require(Str) ?? { |problem|
+    let _ = problem
+    fail f"{policy_path}: excluded_runners must be a regular expression"
+  }
   let runners = regex.compile("^(?:" + runner + ")$")?
   let loaded_exemptions = collect {
     for key in ["exempt", "fleet_exempt"] {
@@ -81,7 +105,22 @@ pure parse_policy(source: Str) -> Result[Policy] {
       for index, entry in entries { yield exemption(entry, f"{key}[{index}]", key == "fleet_exempt")? }
     }
   }
-  Ok({hosts: [{arch: strings(host, "arch", "host.arch")?, os: strings(host, "os", "host.os")?, abi: strings(host, "abi", "host.abi")?} for host in hosts], compile_only: strings(doc, "compile_only_arch", "compile_only_arch")?, pairs: strings(doc, "platform_pairs", "platform_pairs")?, runners, skip_components: strings(doc, "skip_components", "skip_components")?, skip_suffixes: strings(doc, "skip_suffixes", "skip_suffixes")?, exemptions: loaded_exemptions})
+  Ok({
+    hosts: [
+      {
+        arch: strings(host, "arch", "host.arch")?,
+        os: strings(host, "os", "host.os")?,
+        abi: strings(host, "abi", "host.abi")?,
+      }
+      for host in hosts
+    ],
+    compile_only: strings(doc, "compile_only_arch", "compile_only_arch")?,
+    pairs: strings(doc, "platform_pairs", "platform_pairs")?,
+    runners,
+    skip_components: strings(doc, "skip_components", "skip_components")?,
+    skip_suffixes: strings(doc, "skip_suffixes", "skip_suffixes")?,
+    exemptions: loaded_exemptions,
+  })
 }
 
 pure glob_regex(pattern: Str) -> Str {
@@ -92,12 +131,24 @@ pure glob_regex(pattern: Str) -> Str {
     let c = chars[index]
     if c == "*" {
       if index + 1 < chars.len() and chars[index + 1] == "*" {
-        if index + 2 < chars.len() and chars[index + 2] == "/" { expression += "(?:.*/)?"; index += 2 } else { expression += ".*"; index += 1 }
-      } else { expression += "[^/]*" }
-    } else if c == "?" { expression += "[^/]" } else if c == "[" {
+        if index + 2 < chars.len() and chars[index + 2] == "/" {
+          expression += "(?:.*/)?"
+          index += 2
+        } else {
+          expression += ".*"
+          index += 1
+        }
+      } else {
+        expression += "[^/]*"
+      }
+    } else if c == "?" {
+      expression += "[^/]"
+    } else if c == "[" {
       var end = index + 1
       while end < chars.len() and chars[end] != "]" { end += 1 }
-      if end == chars.len() { expression += "\\[" } else {
+      if end == chars.len() {
+        expression += "\\["
+      } else {
         var group = chars[index + 1..end].join("")
         if group.starts_with("!") { group = "^" + group[1..] }
         expression += "[" + group + "]"
@@ -107,8 +158,10 @@ pure glob_regex(pattern: Str) -> Str {
       if c in [".", "+", "(", ")", "{", "}", "|", "^", "$", "\\"] { expression += "\\" }
       expression += c
     }
+
     index += 1
   }
+
   expression + "$"
 }
 
@@ -116,21 +169,45 @@ pure covers(patterns: List[Str], path: Str) -> Result[Bool] {
   for pattern in patterns {
     return Ok(true) when regex.compile(glob_regex(pattern))?.matches(path)
   }
+
   Ok(false)
 }
 
-pure warn(repository: Str, file: Str, message: Str, code: Str, line: Int? = null, column: Int? = null) -> finding.Finding {
-  finding.Finding(repository:, rule: id, file:, message:, severity: "warning", fixable: false, kind: "violation", line:, column:, code:)
+pure warn(
+  repository: Str,
+  file: Str,
+  message: Str,
+  code: Str,
+  line: Int? = null,
+  column: Int? = null,
+) -> finding.Finding {
+  finding.Finding(
+    repository:,
+    rule: id,
+    file:,
+    message:,
+    severity: "warning",
+    fixable: false,
+    kind: "violation",
+    line:,
+    column:,
+    code:,
+  )
 }
 
-pure operational(repository: Str, file: Str?, message: Str) -> finding.Finding { finding.finding(repository, id, file, message, "operational") }
+pure operational(repository: Str, file: Str?, message: Str) -> finding.Finding {
+  finding.finding(repository, id, file, message, "operational")
+}
 
 pure boundary(line: Str, start: Int, end: Int, right_slash: Bool) -> Result[Bool] {
   let bytes = bytes.from_text(line)
   let left = bytes[..start] as Str
   let right = bytes[end..] as Str
   return Ok(false) when left != "" and rx"(?u)[\w./-]$".matches(left)
-  if right != "" and (if right_slash { rx"(?u)^[\w/-]".matches(right) } else { rx"(?u)^[\w-]".matches(right) }) { return Ok(false) }
+  if right != "" and (if right_slash { rx"(?u)^[\w/-]".matches(right) } else { rx"(?u)^[\w-]".matches(right) }) {
+    return Ok(false)
+  }
+
   Ok(true)
 }
 
@@ -146,8 +223,13 @@ pure supported(policy: Policy, text: Str) -> Bool? {
   return null when system in ["unknown", "none"] and vendor == ""
   return null when system == "linux" and abi == ""
   for host in policy.hosts {
-    if arch in host.arch and system in host.os and (host.abi.is_empty() or ! [prefix for prefix in host.abi if abi.starts_with(prefix)].is_empty()) { return true }
+    if arch in host.arch and system in host.os and (host.abi.is_empty() or ! [prefix for prefix in host.abi if abi.starts_with(
+      prefix,
+    )].is_empty()) {
+      return true
+    }
   }
+
   false
 }
 
@@ -157,24 +239,29 @@ pure rust_hits(line: Str) -> Result[List[Str]] {
   for item in rust_key.find(line) {
     let groups = rust_key.captures(item.text)
     let allowed = match groups[1] {
-      "os" => ["linux", "macos", "none", "unknown", "wasi"]
-      "arch" => ["x86_64", "aarch64", "wasm32", "bpf"]
-      "env" => ["musl", "", "p1", "p2"]
-      "family" => ["unix", "wasm"]
-      "pointer_width" => ["64"]
-      "endian" => ["little"]
-      "vendor" => ["apple", "unknown", "pc"]
-      else => []
+      "os" => ["linux", "macos", "none", "unknown", "wasi"],
+      "arch" => ["x86_64", "aarch64", "wasm32", "bpf"],
+      "env" => ["musl", "", "p1", "p2"],
+      "family" => ["unix", "wasm"],
+      "pointer_width" => ["64"],
+      "endian" => ["little"],
+      "vendor" => ["apple", "unknown", "pc"],
+      else => [],
     }
     if groups[2] not in allowed { hits += [f"target_{groups[1]} = \"{groups[2]}\""] }
   }
+
   let rest = rust_key.replace(line, with: "")
   for item in rust_windows.find(rest) {
     let bytes = bytes.from_text(rest)
     let before = bytes[..item.start] as Str
     let after = bytes[item.end..] as Str
-    if (before == "" or ! rx"(?u)[\w\x22-]$".matches(before)) and (after == "" or ! rx"(?u)^[\w\x22-]".matches(after)) { hits += ["windows"]; break }
+    if (before == "" or ! rx"(?u)[\w\x22-]$".matches(before)) and (after == "" or ! rx"(?u)^[\w\x22-]".matches(after)) {
+      hits += ["windows"]
+      break
+    }
   }
+
   Ok(hits)
 }
 
@@ -209,51 +296,119 @@ pure platform_file(path: Str, tracked: Set[Str]) -> Result[Bool] {
     let sibling = if parent in ["", "."] { before + other + after } else { f"{parent}/{before}{other}{after}" }
     return Ok(true) when sibling in tracked
   }
+
   Ok(false)
 }
 
 pure source_hits(language: Str, line: Str) -> Result[List[Str]] {
   return rust_hits(line) when language == "rust"
   let matches = match language {
-    "python" => py_platform.find(line)
-    "node" => node_platform.find(line)
-    "zig" => zig_os.find(line)
-    "swift" => swift_os.find(line)
-    "c" => c_macro.find(line)
-    "go" => go_build.find(line)
-    else => []
+    "python" => py_platform.find(line),
+    "node" => node_platform.find(line),
+    "zig" => zig_os.find(line),
+    "swift" => swift_os.find(line),
+    "c" => c_macro.find(line),
+    "go" => go_build.find(line),
+    else => [],
   }
   Ok(if matches.is_empty() { [] } else { [matches[0].text.trim()] })
 }
 
-pure file_findings(policy: Policy, repository: Str, file: Str, text: Str, tracked: Set[Str]) -> Result[List[finding.Finding]] {
+pure file_findings(
+  policy: Policy,
+  repository: Str,
+  file: Str,
+  text: Str,
+  tracked: Set[Str],
+) -> Result[List[finding.Finding]] {
   var rows = []
   let name = fp"{file}".name()
   let ext = fp"{file}".ext()
   let workflow = file.starts_with(".github/workflows/") and ext in ["yml", "yaml"]
   let language = kind(file)
-  if language != null and platform_file(file, tracked) { rows += [warn(repository, file, "file exists for an excluded platform", "code")] }
+  if language != null and platform_file(file, tracked) {
+    rows += [warn(repository, file, "file exists for an excluded platform", "code")]
+  }
+
   let manifest = name in ["Cargo.toml", "pyproject.toml", "package.json"] or name.starts_with("requirements")
   for index, line in text.lines() {
     let number = index + 1
     for hit in triple.find(line) {
       continue unless boundary(line, hit.start, hit.end, false)
-      if supported(policy, hit.text) is false { rows += [warn(repository, file, f"names excluded target '{hit.text}'", "target", line: number, column: column_at(line, hit.start)?)] }
+      if supported(policy, hit.text) is false {
+        rows += [
+          warn(
+            repository,
+            file,
+            f"names excluded target '{hit.text}'",
+            "target",
+            line: number,
+            column: column_at(line, hit.start)?,
+          ),
+        ]
+      }
     }
+
     for hit in pair.find(line) {
       continue unless boundary(line, hit.start, hit.end, true)
-      if hit.text not in policy.pairs { rows += [warn(repository, file, f"names excluded platform '{hit.text}'", "target", line: number, column: column_at(line, hit.start)?)] }
+      if hit.text not in policy.pairs {
+        rows += [
+          warn(
+            repository,
+            file,
+            f"names excluded platform '{hit.text}'",
+            "target",
+            line: number,
+            column: column_at(line, hit.start)?,
+          ),
+        ]
+      }
     }
+
     let uncommented = line.split("#")[0]
     if workflow and runner_line.matches(uncommented) {
       for token in runner_token.find(uncommented) {
-        if policy.runners.matches(token.text) { rows += [warn(repository, file, f"runs on excluded runner '{token.text}'", "runner", line: number, column: column_at(line, token.start)?)] }
+        if policy.runners.matches(token.text) {
+          rows += [
+            warn(
+              repository,
+              file,
+              f"runs on excluded runner '{token.text}'",
+              "runner",
+              line: number,
+              column: column_at(line, token.start)?,
+            ),
+          ]
+        }
       }
     }
+
     var hits = []
-    if name == "Cargo.toml" or file.ends_with(".cargo/config.toml") { hits = rust_hits(line)? } else if manifest { hits = [hit.text for hit in py_marker.find(line)] } else if language != null { hits = source_hits(language, line)? }
-    for hit in hits { rows += [warn(repository, file, f"conditional for an excluded platform: {hit}", if manifest { "dependency" } else { "code" }, line: number)] }
+    if name == "Cargo.toml" or file.ends_with(".cargo/config.toml") {
+      hits = rust_hits(line)?
+    } else if manifest {
+      hits = [hit.text for hit in py_marker.find(line)]
+    } else if language != null {
+      hits = source_hits(language, line)?
+    }
+
+    for hit in hits {
+      rows += [
+        warn(
+          repository,
+          file,
+          f"conditional for an excluded platform: {hit}",
+          if manifest {
+            "dependency"
+          } else {
+            "code"
+          },
+          line: number,
+        ),
+      ]
+    }
   }
+
   Ok(rows)
 }
 
@@ -265,8 +420,11 @@ pure repr_path(value: Str) -> Str {
     let first = encoded.byte_at(0) ?? 0
     if encoded.len() == 1 and (first < 32 or first == 127) {
       output += "\\x" + digits[first / 16..first / 16 + 1] + digits[first % 16..first % 16 + 1]
-    } else { output += character }
+    } else {
+      output += character
+    }
   }
+
   output
 }
 
@@ -278,7 +436,10 @@ pure tree_findings(repository: Str, entries: List[Entry]) -> List[finding.Findin
     let key = casefold.fold(entry.path)
     if key not in folded { keys += [key] }
     folded = folded.set(key, [@folded.get(key) ?? [], entry.path])
-    if entry.mode == "120000" { rows += [warn(repository, entry.path, "committed symlink; exfat checkouts cannot hold it", "tree")] }
+    if entry.mode == "120000" {
+      rows += [warn(repository, entry.path, "committed symlink; exfat checkouts cannot hold it", "tree")]
+    }
+
     for part in entry.path.split("/") {
       if rx"[\x00-\x1f\x22*:<>?\\|]".matches(part) or bytes.from_text(part).len() > 255 {
         rows += [warn(repository, entry.path, f"path component {repr_path(part)} is invalid on exfat", "tree")]
@@ -286,12 +447,23 @@ pure tree_findings(repository: Str, entries: List[Entry]) -> List[finding.Findin
       }
     }
   }
+
   for key in keys {
     let sorted = folded.get(key) ?? [] |> sort |> collect()
     if sorted.len() > 1 {
-      for file in sorted[1..] { rows += [warn(repository, file, f"differs from {repr_path(sorted[0])} only by case; apfs and exfat see one file", "tree")] }
+      for file in sorted[1..] {
+        rows += [
+          warn(
+            repository,
+            file,
+            f"differs from {repr_path(sorted[0])} only by case; apfs and exfat see one file",
+            "tree",
+          ),
+        ]
+      }
     }
   }
+
   rows
 }
 
@@ -375,7 +547,11 @@ proc resolution(root: Path, repository: Str, tracked: List[Str]) -> List[finding
 }
 
 pure exemptions(policy: Policy, repository: Str, findings: List[finding.Finding]) -> Result[List[finding.Finding]] {
-  let selected = [item for item in policy.exemptions if item.repository == null or casefold.fold(item.repository) == casefold.fold(repository)]
+  let selected = [
+    item
+    for item in policy.exemptions
+    if item.repository == null or casefold.fold(item.repository) == casefold.fold(repository)
+  ]
   var counts = [0 for _ in selected]
   let rows = collect {
     for item in findings {
@@ -443,11 +619,14 @@ pure exemptions(policy: Policy, repository: Str, findings: List[finding.Finding]
 proc scan(root: Path, repository: Str, tags: List[Str], policy: Policy) -> Result[List[finding.Finding]] {
   return exemptions(policy, repository, []) when "fork" in tags and "fork-diverged" not in tags
   let attempt = try { run.capture --bytes --timeout=120s git -C $root ls-files -s -z }
-  guard let output = attempt else { |problem| return Ok([operational(repository, null, f"git ls-files failed: {problem.message}")]) }
+  guard let output = attempt else { |problem|
+    return Ok([operational(repository, null, f"git ls-files failed: {problem.message}")])
+  }
   if ! output.status.ok {
     let detail = diagnostic.lossy(output.stderr).trim()
     return Ok([operational(repository, null, if detail == "" { "git ls-files failed" } else { detail })])
   }
+
   let entries = collect {
     for record in diagnostic.lossy(output.stdout).split("\0") {
       continue when record == ""
@@ -465,34 +644,65 @@ proc scan(root: Path, repository: Str, tags: List[Str], policy: Policy) -> Resul
     continue unless scanned(policy, relative)
     let file = root / relative
     continue unless file.is_file() ?? false
-    guard let info = file.metadata() else { |problem| findings += [operational(repository, relative, f"cannot read {relative}: {problem.message}")]; continue }
+    guard let info = file.metadata() else { |problem|
+      findings += [operational(repository, relative, f"cannot read {relative}: {problem.message}")]
+      continue
+    }
     var size = info.size
     if info.kind == "symlink" {
-      guard let target = file.resolve() else { |problem| findings += [operational(repository, relative, f"cannot read {relative}: {problem.message}")]; continue }
-      guard let actual = target.metadata() else { |problem| findings += [operational(repository, relative, f"cannot read {relative}: {problem.message}")]; continue }
+      guard let target = file.resolve() else { |problem|
+        findings += [operational(repository, relative, f"cannot read {relative}: {problem.message}")]
+        continue
+      }
+      guard let actual = target.metadata() else { |problem|
+        findings += [operational(repository, relative, f"cannot read {relative}: {problem.message}")]
+        continue
+      }
       size = actual.size
     }
+
     continue when size > 1048576
-    guard let data = file.read_bytes() else { |problem| findings += [operational(repository, relative, f"cannot read {relative}: {problem.message}")]; continue }
+    guard let data = file.read_bytes() else { |problem|
+      findings += [operational(repository, relative, f"cannot read {relative}: {problem.message}")]
+      continue
+    }
     var binary = false
     for index in range(if data.len() < 8192 { data.len() } else { 8192 }) {
-      if data.byte_at(index) == 0 { binary = true; break }
+      if data.byte_at(index) == 0 {
+        binary = true
+        break
+      }
     }
+
     continue when binary
     findings += file_findings(policy, repository, relative, diagnostic.lossy(data), tracked)?
   }
+
   exemptions(policy, repository, findings)
 }
 
 ## Check a checkout against supplied platform policy text.
-export proc check_with_policy(root: Path, repository: Str, tags: List[Str], source: Str) [fs, process, error] -> Result[List[finding.Finding], Error] {
-  guard let policy = parse_policy(source) else { |problem| return Ok([operational(repository, policy_path, problem.message)]) }
+export proc check_with_policy(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  source: Str,
+) [fs, process, error] -> Result[List[finding.Finding], Error] {
+  guard let policy = parse_policy(source) else { |problem|
+    return Ok([operational(repository, policy_path, problem.message)])
+  }
   scan(root, repository, tags, policy)
 }
 
 ## Report platform-support violations in tracked repository files.
-export proc check(root: Path, repository: Str, tags: List[Str]) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
+export proc check(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
   let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
-  guard let source = (catalog.parent() / "policy" / "platforms.toml").read_text() else { |problem| return Ok([operational(repository, policy_path, f"{policy_path}: {problem.message}")]) }
+  guard let source = (catalog.parent() / "policy" / "platforms.toml").read_text() else { |problem|
+    return Ok([operational(repository, policy_path, f"{policy_path}: {problem.message}")])
+  }
   check_with_policy(root, repository, tags, source)
 }

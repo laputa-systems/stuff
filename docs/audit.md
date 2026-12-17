@@ -8,7 +8,7 @@ policy bans. They trust lockfiles as the source of truth for installed versions.
 manual. `audit-vuln` and `audit-upgrades` query registries over the network.
 
 ```sh
-uv run repomod fix --rule audit-upgrades
+fleet/repomod fix --rule audit-upgrades
 ```
 
 ## Sources
@@ -44,6 +44,16 @@ pnpm 11+) are ignored unless `minimumReleaseAgeExclude` admits them (bare name,
 packument and are cached with the rest. `audit-upgrades` also skips `uv`,
 `ruff`, and `ty`, whose versions are set by `fleet/policy/python-tools.toml` and bumped
 only through `pins refresh`.
+The native readers reject overlapping YAML merge sources and use the XSH parser's
+diagnostics for malformed TOML. A package.json with duplicate keys is unreadable
+and supplies no direct JavaScript dependencies. A local JavaScript dependency
+must resolve inside the checkout, including through symlinks.
+
+Upgrade copies refuse absolute or escaping symlinks, non-UTF-8 Git paths and
+unreadable sibling inputs. Cargo edits require an unambiguous declaration.
+The scratch tree isolates file edits. Package managers still have their normal
+network and filesystem access.
+
 Results are cached under `XDG_CACHE_HOME/repomod/audit.json` for 24 hours.
 The current `lint` audit interface has no `--offline` or `--refresh` option.
 `status --offline` and `status --refresh` control status caches; `deps enrich --offline`

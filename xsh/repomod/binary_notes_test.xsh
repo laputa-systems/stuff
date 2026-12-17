@@ -81,6 +81,7 @@ proc write(root: Path, name: Str, value: Str) {
   file.write_atomic(value)
   Ok()
 }
+
 proc prepare(root: Path, contents: Str) {
   write(root, "Cargo.toml", "[package]\nname='demo'\nversion='1.0.0'\nedition='2024'\n")
   write(root, "src/main.rs", "fn main() {}\n")
@@ -151,7 +152,10 @@ test captured_fleet_workflows [fs, process, error] { |ctx|
     let root = ctx.temp_root / name
     let copied = run.capture --text cp -a $original $root
     assert copied.status.ok, copied.stderr
-    if name == "joshuarli_gh" { (root / ".github/workflows/prerelease.yml").rename(to: root / ".github/workflows/release.yml") }
+    if name == "joshuarli_gh" {
+      (root / ".github/workflows/prerelease.yml").rename(to: root / ".github/workflows/release.yml")
+    }
+
     let parts = name.split("_")
     let repository = parts[0] + "/" + parts[1]
     let rows = binary_notes.check(root, repository, false)?
@@ -201,11 +205,14 @@ esac
   runner.mkdir()
   let notes = runner / "release-notes.md"
   let search = f"{bin}:/usr/bin:/bin"
-  let ahead = run.capture --text PATH=$search RUNNER_TEMP=$runner GITHUB_REPOSITORY=acme/demo GITHUB_SHA=abc123 GITHUB_SERVER_URL=https://github.com FAKE_PREVIOUS=release-old FAKE_STATUS=ahead bash -euo pipefail -c $script
+  let ahead = run.capture --text PATH=$search RUNNER_TEMP=$runner GITHUB_REPOSITORY=acme/demo GITHUB_SHA=abc123 \
+    GITHUB_SERVER_URL=https://github.com FAKE_PREVIOUS=release-old FAKE_STATUS=ahead bash -euo pipefail -c $script
   assert ahead.status.exit_code()? == 0, ahead.stderr
   assert notes.read_text()? == "## Changes since release-old\n\n- 1111111111aa feat: one\n- 2222222222bb fix: two\n\n**Full changelog**: https://github.com/acme/demo/compare/release-old...abc123\n"
-  let initial = run.capture --text PATH=$search RUNNER_TEMP=$runner GITHUB_REPOSITORY=acme/demo GITHUB_SHA=abc123 GITHUB_SERVER_URL=https://github.com FAKE_PREVIOUS="" FAKE_STATUS=ahead bash -euo pipefail -c $script
+  let initial = run.capture --text PATH=$search RUNNER_TEMP=$runner GITHUB_REPOSITORY=acme/demo GITHUB_SHA=abc123 \
+    GITHUB_SERVER_URL=https://github.com FAKE_PREVIOUS="" FAKE_STATUS=ahead bash -euo pipefail -c $script
   assert initial.status.exit_code()? == 0 and notes.read_text()? == "Initial release at abc123.\n"
-  let rejected = run.capture --text PATH=$search RUNNER_TEMP=$runner GITHUB_REPOSITORY=acme/demo GITHUB_SHA=abc123 GITHUB_SERVER_URL=https://github.com FAKE_PREVIOUS=release-old FAKE_STATUS=diverged bash -euo pipefail -c $script
+  let rejected = run.capture --text PATH=$search RUNNER_TEMP=$runner GITHUB_REPOSITORY=acme/demo GITHUB_SHA=abc123 \
+    GITHUB_SERVER_URL=https://github.com FAKE_PREVIOUS=release-old FAKE_STATUS=diverged bash -euo pipefail -c $script
   assert rejected.status.exit_code()? == 1 and "abc123 is diverged relative to release-old" in rejected.stderr
 }

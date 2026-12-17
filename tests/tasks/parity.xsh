@@ -4,7 +4,9 @@ type Plan = {task: Str, steps: List[PlanStep]}
 type Timed = {code: Int, ms: Int}
 
 let here = process.script_path()?.resolve()?.parent()
-let root = here.parent().parent()
+let project = here.parent().parent()
+let scratch = fp"{project}/.work/tmp/tasks-parity"
+let root = scratch
 let skip_timing = "--skip-timing" in args
 if args.len() == 0 {
   eprint "usage: parity [--skip-timing]"
@@ -12,15 +14,14 @@ if args.len() == 0 {
 }
 let xsh = args[0]
 let script = f"{root}/fleet/tasks.xsh"
-let launcher = f"{root}/fleet/buildlib-tasks"
-let scratch = fp"{root}/.work/tasks-parity"
+let launcher = f"{project}/fleet/buildlib-tasks"
 let bin = fp"{scratch}/bin"
 let call_log = fp"{scratch}/calls.log"
 
 const cargo_script = r"""#!/bin/sh
 log=${PARITY_LOG:?}
 name=clippy
-printf '%s %s [CARGO_TARGET_DIR=%s UV_OFFLINE=%s PNPM_HOME=%s TMPDIR=%s]\n' "$name" "$*" "${CARGO_TARGET_DIR-}" "${UV_OFFLINE-}" "${PNPM_HOME-}" "${TMPDIR-}" >> "$log"
+printf '%s %s [CARGO_TARGET_DIR=%s XSH_PREPARED_CACHE=%s PNPM_HOME=%s TMPDIR=%s]\n' "$name" "$*" "${CARGO_TARGET_DIR-}" "${XSH_PREPARED_CACHE-}" "${PNPM_HOME-}" "${TMPDIR-}" >> "$log"
 printf 'out %s\n' "$name"
 printf 'err %s\n' "$name" >&2
 if [ -n "${PARITY_SLEEP-}" ] && [ "${PARITY_SLEEP_STEP-}" = "$name" ]; then
@@ -33,13 +34,14 @@ fi
 exit 0
 """
 
-const uv_script = r"""#!/bin/sh
+const xsht_script = r"""#!/bin/sh
 log=${PARITY_LOG:?}
 case " $* " in
-    *" ty "*) name=ty ;;
-    *) name=ruff ;;
+    " lint xsh/ ") name=xsht-lint ;;
+    " check xsh/ ") name=check ;;
+    *) exit 2 ;;
 esac
-printf '%s %s [CARGO_TARGET_DIR=%s UV_OFFLINE=%s PNPM_HOME=%s TMPDIR=%s]\n' "$name" "$*" "${CARGO_TARGET_DIR-}" "${UV_OFFLINE-}" "${PNPM_HOME-}" "${TMPDIR-}" >> "$log"
+printf '%s %s [CARGO_TARGET_DIR=%s XSH_PREPARED_CACHE=%s PNPM_HOME=%s TMPDIR=%s]\n' "$name" "$*" "${CARGO_TARGET_DIR-}" "${XSH_PREPARED_CACHE-}" "${PNPM_HOME-}" "${TMPDIR-}" >> "$log"
 printf 'out %s\n' "$name"
 printf 'err %s\n' "$name" >&2
 if [ -n "${PARITY_SLEEP-}" ] && [ "${PARITY_SLEEP_STEP-}" = "$name" ]; then
@@ -58,7 +60,7 @@ case " $* " in
     *" run lint "*) name=pnpm-lint ;;
     *) name=pnpm-install ;;
 esac
-printf '%s %s [CARGO_TARGET_DIR=%s UV_OFFLINE=%s PNPM_HOME=%s TMPDIR=%s]\n' "$name" "$*" "${CARGO_TARGET_DIR-}" "${UV_OFFLINE-}" "${PNPM_HOME-}" "${TMPDIR-}" >> "$log"
+printf '%s %s [CARGO_TARGET_DIR=%s XSH_PREPARED_CACHE=%s PNPM_HOME=%s TMPDIR=%s]\n' "$name" "$*" "${CARGO_TARGET_DIR-}" "${XSH_PREPARED_CACHE-}" "${PNPM_HOME-}" "${TMPDIR-}" >> "$log"
 printf 'out %s\n' "$name"
 printf 'err %s\n' "$name" >&2
 if [ -n "${PARITY_SLEEP-}" ] && [ "${PARITY_SLEEP_STEP-}" = "$name" ]; then
@@ -163,7 +165,7 @@ proc precedes(lines: List[Str], first: Str, second: Str) -> Bool {
 
 proc timed_plain(arguments: List[Str]) [fs, process, env, error, time] -> Result[Timed] {
   let started = time.monotonic()?
-  let out = cd (root) {
+  let out = cd (project) {
     let program = arguments[0]
     let rest = arguments[1..]
     run.capture --text $program @rest
@@ -225,8 +227,10 @@ scratch.remove(missing_ok: true)?
 bin.mkdir(parents: true)?
 fp"{bin}/cargo".write(cargo_script)?
 fp"{bin}/cargo".chmod(0o755)?
-fp"{bin}/uv".write(uv_script)?
-fp"{bin}/uv".chmod(0o755)?
+fp"{root}/fleet".mkdir()?
+fp"{root}/Makefile".write(fp"{project}/Makefile".read_text()?)?
+fp"{root}/fleet/tasks.xsh".write(fp"{project}/fleet/tasks.xsh".read_text()?)?
+fp"{root}/fleet/xsht".write(xsht_script)?
 fp"{bin}/pnpm".write(pnpm_script)?
 fp"{bin}/pnpm".chmod(0o755)?
 
@@ -249,14 +253,14 @@ let repomod_target_order = passed(make_n_repomod.code == 0 and plan_repomod_run.
   make_n_repomod_lines == plan_repomod_commands and plan_repomod.steps.len() == 2,
   "make -n repomod-lint matches plan steps and order",
   f"make={json.encode(make_n_repomod_lines)?} plan={json.encode(plan_repomod_commands)?}")
-let repomod_deps = passed(plan_repomod.steps[1].name == "repomod-ty" and
-  plan_repomod.steps[1].needs == ["repomod-ruff"] and
-  plan_repomod.steps[0].resources == ["uv-environment"] and
-  plan_repomod.steps[1].resources == ["uv-environment"],
+let repomod_deps = passed(plan_repomod.steps[1].name == "repomod-xsht-lint" and
+  plan_repomod.steps[1].needs == ["repomod-check"] and
+  plan_repomod.steps[0].resources == ["xsh-cache"] and
+  plan_repomod.steps[1].resources == ["xsh-cache"],
   "plan repomod-lint carries ordering and shared resource",
   json.encode(plan_repomod.steps)?)
 if repomod_target_order and repomod_deps {
-  rows += ["| `make -n repomod-lint` vs `plan repomod-lint` | `uv run --group dev --quiet ruff check repomod tests/repomod bench` then `uv run --group dev --quiet ty check` | same two steps in the same order; `ty` needs `ruff`; both use `uv-environment` | PASS |"]
+  rows += ["| `make -n repomod-lint` vs `plan repomod-lint` | `sh fleet/xsht check xsh/` then `sh fleet/xsht lint xsh/` | same two steps in the same order; `xsht-lint` needs `check`; both use `xsh-cache` | PASS |"]
 }
 
 let make_n_ts = make_run(["-n", "ts-lint"], empty)?
@@ -283,12 +287,12 @@ let same_lint_set = make_n_lint_lines.len() == plan_lint_commands.len() and
   [line for line in plan_lint_commands if line not in make_n_lint_lines].is_empty()
 let lint_plan_order = passed(make_n_lint.code == 0 and plan_lint_run.code == 0 and same_lint_set and
   plan_lint.steps.len() == 5 and plan_lint.steps[0].name == "clippy" and
-  plan_lint.steps[1].name == "repomod-ruff" and plan_lint.steps[2].name == "ts-install" and
-  plan_lint.steps[3].name == "repomod-ty" and plan_lint.steps[4].name == "ts-lint-run",
+  plan_lint.steps[1].name == "repomod-check" and plan_lint.steps[2].name == "ts-install" and
+  plan_lint.steps[3].name == "repomod-xsht-lint" and plan_lint.steps[4].name == "ts-lint-run",
   "make -n lint selects the same five commands as plan lint",
   f"make={json.encode(make_n_lint_lines)?} plan={json.encode(plan_lint_commands)?}")
 if lint_plan_order {
-  rows += ["| `make -n lint` vs `plan lint` | 5 commands in Make prerequisite/recipe order (`clippy`, `ruff`, `ty`, `install`, `lint`) | same 5 commands; plan is topological (`clippy`, `ruff`, `install`, `ty`, `lint`); per-recipe order (`ruff` before `ty`, `install` before `lint`) preserved; independent prerequisites interleave differently | PASS (same steps and per-target order) |"]
+  rows += ["| `make -n lint` vs `plan lint` | 5 commands in Make prerequisite/recipe order (`clippy`, `check`, `xsht-lint`, `install`, `lint`) | same 5 commands; plan is topological (`clippy`, `check`, `install`, `xsht-lint`, `lint`); per-recipe order (`check` before `xsht-lint`, `install` before `lint`) preserved; independent prerequisites interleave differently | PASS (same steps and per-target order) |"]
 }
 
 clear_log()?
@@ -312,13 +316,13 @@ clear_log()?
 let new_repomod = runner_run(["run", "repomod-lint"], empty)?
 let new_repomod_log = read_log()?
 let repomod_ok = passed(old_repomod.code == 0 and new_repomod.code == 0 and old_repomod_log == new_repomod_log and
-  old_repomod.stdout == "out ruff\nout ty\n" and
-  new_repomod.stdout == "uv run --group dev --quiet ruff check repomod tests/repomod bench\nout ruff\nuv run --group dev --quiet ty check\nout ty\n" and
-  old_repomod.stderr == "err ruff\nerr ty\n" and new_repomod.stderr == old_repomod.stderr,
+  old_repomod.stdout == "out check\nout xsht-lint\n" and
+  new_repomod.stdout == "sh fleet/xsht check xsh/\nout check\nsh fleet/xsht lint xsh/\nout xsht-lint\n" and
+  old_repomod.stderr == "err check\nerr xsht-lint\n" and new_repomod.stderr == old_repomod.stderr,
   "make repomod-lint vs direct runner agree",
   f"old={old_repomod.code} new={new_repomod.code} oldlog={json.encode(old_repomod_log)?} newlog={json.encode(new_repomod_log)?}")
 if repomod_ok {
-  rows += ["| `repomod-lint` success | exit 0; `ruff` then `ty`; tool stdout `out ruff`, `out ty` | exit 0; same order and tool output; adds the two echoed command lines (old recipe uses `@`) | PASS |"]
+  rows += ["| `repomod-lint` success | exit 0; `check` then `xsht-lint`; tool stdout `out check`, `out xsht-lint` | exit 0; same order and tool output; adds the two echoed command lines (old recipe uses `@`) | PASS |"]
 }
 
 clear_log()?
@@ -348,36 +352,36 @@ let lint_success = passed(old_lint.code == 0 and new_lint.code == 0 and
   "make lint vs direct runner select and run the same steps",
   f"old={old_lint.code} new={new_lint.code} oldlog={json.encode(old_lint_log)?} newlog={json.encode(new_lint_log)?}")
 if lint_success {
-  rows += ["| `lint` success | exit 0; 5 commands in serial order `clippy, ruff, ty, install, lint` | exit 0; same 5 commands and tool output; runner jobs=1 order is `ruff, install, clippy, ty, lint`; echo lines differ for the two `@` recipes | PASS (same steps/output) |"]
+  rows += ["| `lint` success | exit 0; 5 commands in serial order `clippy, check, xsht-lint, install, lint` | exit 0; same 5 commands and tool output; runner jobs=1 order is `check, install, clippy, xsht-lint, lint`; echo lines differ for the two `@` recipes | PASS (same steps/output) |"]
 }
 
 clear_log()?
-let old_repomod_fail = make_run(["repomod-lint"], {PARITY_FAIL: "ruff", PARITY_FAIL_CODE: "2"})?
+let old_repomod_fail = make_run(["repomod-lint"], {PARITY_FAIL: "check", PARITY_FAIL_CODE: "2"})?
 let old_repomod_fail_log = read_log()?
 clear_log()?
-let new_repomod_fail = runner_run(["run", "repomod-lint"], {PARITY_FAIL: "ruff", PARITY_FAIL_CODE: "2"})?
+let new_repomod_fail = runner_run(["run", "repomod-lint"], {PARITY_FAIL: "check", PARITY_FAIL_CODE: "2"})?
 let new_repomod_fail_log = read_log()?
 let repomod_fail_ok = passed(old_repomod_fail.code == 2 and new_repomod_fail.code == 2 and
   old_repomod_fail_log == new_repomod_fail_log and old_repomod_fail_log.len() == 1 and
   new_repomod_fail.stdout.ends_with(old_repomod_fail.stdout),
-  "injected ruff failure agrees",
+  "injected check failure agrees",
   f"old={old_repomod_fail.code} new={new_repomod_fail.code} oldlog={json.encode(old_repomod_fail_log)?} newlog={json.encode(new_repomod_fail_log)?}")
 if repomod_fail_ok {
-  rows += ["| `repomod-lint` injected `ruff` failure (exit 2) | exit 2; only `ruff` runs; `ty` does not run | exit 2; only `ruff` runs (`ty` blocked); same tool output plus echo; no `make: ***` line | PASS |"]
+  rows += ["| `repomod-lint` injected `check` failure (exit 2) | exit 2; only `check` runs; `xsht-lint` does not run | exit 2; only `check` runs (`xsht-lint` blocked); same tool output plus echo; no `make: ***` line | PASS |"]
 }
 
 clear_log()?
-let old_repomod_fail7 = make_run(["repomod-lint"], {PARITY_FAIL: "ruff", PARITY_FAIL_CODE: "7"})?
+let old_repomod_fail7 = make_run(["repomod-lint"], {PARITY_FAIL: "check", PARITY_FAIL_CODE: "7"})?
 let old_repomod_fail7_log = read_log()?
 clear_log()?
-let new_repomod_fail7 = runner_run(["run", "repomod-lint"], {PARITY_FAIL: "ruff", PARITY_FAIL_CODE: "7"})?
+let new_repomod_fail7 = runner_run(["run", "repomod-lint"], {PARITY_FAIL: "check", PARITY_FAIL_CODE: "7"})?
 let new_repomod_fail7_log = read_log()?
 let repomod_fail7_ok = passed(old_repomod_fail7.code == 2 and new_repomod_fail7.code == 7 and
   old_repomod_fail7_log == new_repomod_fail7_log,
-  "injected ruff failure status mapping",
+  "injected check failure status mapping",
   f"old={old_repomod_fail7.code} new={new_repomod_fail7.code}")
 if repomod_fail7_ok {
-  rows += ["| `repomod-lint` injected `ruff` failure (exit 7) | exit 2 (Make normalizes recipe failure) | exit 7 (runner returns the failing step status) | DIFF (documented; old recipes kept) |"]
+  rows += ["| `repomod-lint` injected `check` failure (exit 7) | exit 2 (Make normalizes recipe failure) | exit 7 (runner returns the failing step status) | DIFF (documented; old recipes kept) |"]
 }
 
 clear_log()?
@@ -431,7 +435,7 @@ let multi_ok = passed(old_multi.code == 0 and new_multi_one.code == 0 and new_mu
   "multi-goal make repomod-lint ts-lint matches two runner invocations",
   f"oldlog={json.encode(old_multi_log)?} newlog={json.encode(new_multi_log)?}")
 if multi_ok {
-  rows += ["| multi-goal `make repomod-lint ts-lint` | exit 0; runs both goals in order: `ruff, ty, install, lint` | exit 0; `run repomod-lint` then `run ts-lint` runs the same four commands in the same order; `run` accepts one task per invocation | PASS |"]
+  rows += ["| multi-goal `make repomod-lint ts-lint` | exit 0; runs both goals in order: `check, xsht-lint, install, lint` | exit 0; `run repomod-lint` then `run ts-lint` runs the same four commands in the same order; `run` accepts one task per invocation | PASS |"]
 }
 
 clear_log()?
@@ -443,11 +447,11 @@ let new_jobs_log = read_log()?
 let jobs_ok = passed(old_jobs.code == 0 and new_jobs.code == 0 and
   old_jobs_log.len() == 5 and new_jobs_log.len() == 5 and
   sorted_copy(old_jobs_log) == sorted_copy(new_jobs_log) and
-  precedes(new_jobs_log, "ruff ", "ty ") and precedes(new_jobs_log, "pnpm-install ", "pnpm-lint "),
+  precedes(new_jobs_log, "check ", "xsht-lint ") and precedes(new_jobs_log, "pnpm-install ", "pnpm-lint "),
   "make -j4 lint matches runner --jobs 4",
   f"old={old_jobs.code} new={new_jobs.code} oldlog={json.encode(old_jobs_log)?} newlog={json.encode(new_jobs_log)?}")
 if jobs_ok {
-  rows += ["| `make -j4 lint` vs `run lint --jobs 4` | exit 0; runs all five commands once; independent prerequisites overlap | exit 0; same five commands once; `ruff` before `ty` and `install` before `lint` still hold through shared resources; independent groups overlap | PASS |"]
+  rows += ["| `make -j4 lint` vs `run lint --jobs 4` | exit 0; runs all five commands once; independent prerequisites overlap | exit 0; same five commands once; `check` before `xsht-lint` and `install` before `lint` still hold through shared resources; independent groups overlap | PASS |"]
 }
 
 clear_log()?
@@ -457,11 +461,11 @@ clear_log()?
 let new_override_clippy = runner_run(["run", "clippy"], {CARGO_TARGET_DIR: "/tmp/stuff-parity-cargo-target"})?
 let new_override_clippy_log = read_log()?
 clear_log()?
-let old_override_uv = make_run(["repomod-lint", "UV_OFFLINE=1"], empty)?
-let old_override_uv_log = read_log()?
+let old_override_cache = make_run(["repomod-lint", "XSH_PREPARED_CACHE=off"], empty)?
+let old_override_cache_log = read_log()?
 clear_log()?
-let new_override_uv = runner_run(["run", "repomod-lint"], {UV_OFFLINE: "1"})?
-let new_override_uv_log = read_log()?
+let new_override_cache = runner_run(["run", "repomod-lint"], {XSH_PREPARED_CACHE: "off"})?
+let new_override_cache_log = read_log()?
 clear_log()?
 let old_override_pnpm = make_run(["ts-lint", "PNPM_HOME=/tmp/stuff-parity-pnpm"], empty)?
 let old_override_pnpm_log = read_log()?
@@ -471,38 +475,38 @@ let new_override_pnpm_log = read_log()?
 let overrides_ok = passed(old_override_clippy.code == 0 and new_override_clippy.code == 0 and
   old_override_clippy_log == new_override_clippy_log and
   "CARGO_TARGET_DIR=/tmp/stuff-parity-cargo-target" in old_override_clippy_log[0] and
-  old_override_uv.code == 0 and new_override_uv.code == 0 and
-  old_override_uv_log == new_override_uv_log and "UV_OFFLINE=1" in old_override_uv_log[0] and
+  old_override_cache.code == 0 and new_override_cache.code == 0 and
+  old_override_cache_log == new_override_cache_log and "XSH_PREPARED_CACHE=off" in old_override_cache_log[0] and
   old_override_pnpm.code == 0 and new_override_pnpm.code == 0 and
   old_override_pnpm_log == new_override_pnpm_log and "PNPM_HOME=/tmp/stuff-parity-pnpm" in old_override_pnpm_log[0],
   "make variable overrides reach recipes and the runner equally",
-  f"clippy={json.encode(old_override_clippy_log)?}/{json.encode(new_override_clippy_log)?} uv={json.encode(old_override_uv_log)?}/{json.encode(new_override_uv_log)?} pnpm={json.encode(old_override_pnpm_log)?}/{json.encode(new_override_pnpm_log)?}")
+  f"clippy={json.encode(old_override_clippy_log)?}/{json.encode(new_override_clippy_log)?} cache={json.encode(old_override_cache_log)?}/{json.encode(new_override_cache_log)?} pnpm={json.encode(old_override_pnpm_log)?}/{json.encode(new_override_pnpm_log)?}")
 if overrides_ok {
-  rows += ["| variable overrides (`CARGO_TARGET_DIR=...` on `clippy`, `UV_OFFLINE=1` on `repomod-lint`, `PNPM_HOME=...` on `ts-lint`) | make command-line variables are exported to the recipes; values observed: `CARGO_TARGET_DIR=/tmp/stuff-parity-cargo-target`, `UV_OFFLINE=1`, `PNPM_HOME=/tmp/stuff-parity-pnpm` | same values reach the runner's steps through the inherited environment | PASS |"]
+  rows += ["| variable overrides (`CARGO_TARGET_DIR=...` on `clippy`, `XSH_PREPARED_CACHE=off` on `repomod-lint`, `PNPM_HOME=...` on `ts-lint`) | make command-line variables are exported to the recipes; values observed: `CARGO_TARGET_DIR=/tmp/stuff-parity-cargo-target`, `XSH_PREPARED_CACHE=off`, `PNPM_HOME=/tmp/stuff-parity-pnpm` | same values reach the runner's steps through the inherited environment | PASS |"]
 }
 
 let sig_ready = fp"{scratch}/signals.ready"
 clear_log()?
-let old_int = signal_case("make", ["make", "repomod-lint"], "INT", sig_ready, "ruff")?
+let old_int = signal_case("make", ["make", "repomod-lint"], "INT", sig_ready, "check")?
 clear_log()?
-let new_int = signal_case(launcher, [launcher, script, "run", "repomod-lint"], "INT", sig_ready, "ruff")?
+let new_int = signal_case(launcher, [launcher, script, "run", "repomod-lint"], "INT", sig_ready, "check")?
 clear_log()?
-let old_term = signal_case("make", ["make", "repomod-lint"], "TERM", sig_ready, "ruff")?
+let old_term = signal_case("make", ["make", "repomod-lint"], "TERM", sig_ready, "check")?
 clear_log()?
-let new_term = signal_case(launcher, [launcher, script, "run", "repomod-lint"], "TERM", sig_ready, "ruff")?
+let new_term = signal_case(launcher, [launcher, script, "run", "repomod-lint"], "TERM", sig_ready, "check")?
 let signals_ok = passed(old_int == 130 and new_int == 130 and old_term == 143 and new_term == 143,
   "SIGINT/SIGTERM statuses agree",
   f"INT old={old_int} new={new_int}; TERM old={old_term} new={new_term}")
 if signals_ok {
-  rows += ["| SIGINT / Ctrl-C and SIGTERM | `make repomod-lint`: 130 / 143, running `ruff` stopped | `run repomod-lint`: 130 / 143, signal hook stops `ruff` and reraises | PASS |"]
+  rows += ["| SIGINT / Ctrl-C and SIGTERM | `make repomod-lint`: 130 / 143, running `check` stopped | `run repomod-lint`: 130 / 143, signal hook stops `check` and reraises | PASS |"]
 }
 
 var timing_rows: List[Str] = []
 if !skip_timing {
   let real_old_repomod = timed_plain(["make", "repomod-lint"])?
-  let real_new_repomod = timed_plain([launcher, script, "run", "repomod-lint"])?
+  let real_new_repomod = timed_plain([launcher, f"{project}/fleet/tasks.xsh", "run", "repomod-lint"])?
   let real_old_lint = timed_plain(["make", "lint"])?
-  let real_new_lint = timed_plain([launcher, script, "run", "lint"])?
+  let real_new_lint = timed_plain([launcher, f"{project}/fleet/tasks.xsh", "run", "lint"])?
   let real_ok = passed(real_old_repomod.code == 0 and real_new_repomod.code == 0 and
     real_old_lint.code == 0 and real_new_lint.code == 0,
     "real make and direct runner lint runs exit 0",
@@ -517,9 +521,9 @@ if !skip_timing {
   var new_lint_samples: List[Int] = []
   for i in range(3) {
     old_repomod_samples += [timed_plain(["make", "repomod-lint"])?.ms]
-    new_repomod_samples += [timed_plain([launcher, script, "run", "repomod-lint"])?.ms]
+    new_repomod_samples += [timed_plain([launcher, f"{project}/fleet/tasks.xsh", "run", "repomod-lint"])?.ms]
     old_lint_samples += [timed_plain(["make", "lint"])?.ms]
-    new_lint_samples += [timed_plain([launcher, script, "run", "lint"])?.ms]
+    new_lint_samples += [timed_plain([launcher, f"{project}/fleet/tasks.xsh", "run", "lint"])?.ms]
   }
   timing_rows += [f"| `repomod-lint` | {show_samples(old_repomod_samples)} | {median3(old_repomod_samples)} | {show_samples(new_repomod_samples)} | {median3(new_repomod_samples)} |"]
   timing_rows += [f"| `lint` | {show_samples(old_lint_samples)} | {median3(old_lint_samples)} | {show_samples(new_lint_samples)} | {median3(new_lint_samples)} |"]

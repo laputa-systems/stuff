@@ -6,7 +6,8 @@ use fleet.intent
 type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
 
 proc git(root: Path, args: List[Str]) -> Result[Str] {
-  let result = run.capture --text --timeout=30s git -c user.name=test -c "user.email=test@example.invalid" -C $root @args
+  let result = run.capture --text --timeout=30s git -c user.name=test -c "user.email=test@example.invalid" -C $root \
+    @args
   fail f"git failed: {result.stderr}" unless result.status.ok
   Ok(result.stdout.trim())
 }
@@ -26,12 +27,34 @@ pure item(ecosystem: Str, name: Str, version: Str, source = "registry", url: Str
 proc inventory(root: Path, instances: List[intent.Object], issues: List[intent.Object] = []) {
   let path = root / "fleet/dependencies/v1"
   (path / "repos/acme").mkdir()
-  let index: intent.Object = {schema: 1, repositories: {"acme/tool": {inputs_fingerprint: "fingerprint", state: "complete", commit: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}}
+  let index: intent.Object = {
+    schema: 1,
+    repositories: {
+      "acme/tool": {
+        inputs_fingerprint: "fingerprint",
+        state: "complete",
+        commit: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      },
+    },
+  }
   let components: List[intent.Object] = [
-    {purl: intent.field(row, "component"), ecosystem: intent.field(row, "component").require(Str)?.split("/")[0][4..], display_name: intent.field(row, "component").require(Str)?.split("/")[1], name: intent.field(row, "component").require(Str)?.split("/")[1]}
+    {
+      purl: intent.field(row, "component"),
+      ecosystem: intent.field(row, "component").require(Str)?.split("/")[0][4..],
+      display_name: intent.field(row, "component").require(Str)?.split("/")[1],
+      name: intent.field(row, "component").require(Str)?.split("/")[1],
+    }
     for row in instances
   ]
-  let data: intent.Object = {repository: "acme/tool", inputs_fingerprint: "fingerprint", tags: [], inputs: [], components, instances, issues}
+  let data: intent.Object = {
+    repository: "acme/tool",
+    inputs_fingerprint: "fingerprint",
+    tags: [],
+    inputs: [],
+    components,
+    instances,
+    issues,
+  }
   (path / "index.json").write(codec.encode("json", index)?)
   (path / "repos/acme/tool.json").write(codec.encode("json", data)?)
   Ok(())
@@ -87,9 +110,29 @@ test changes_sources_issues_and_version_directions [fs, process, error] { |ctx|
   let _ = git(root, ["init", "-q"])?
   let issue1: intent.Object = {kind: "missing_lock", path: "Cargo.lock", locator: null, message: "missing"}
   let issue2: intent.Object = {kind: "dynamic_value", path: "Dockerfile", locator: null, message: "dynamic"}
-  inventory(root, [item("cargo", "up", "1.0.0"), item("cargo", "down", "2.0.0"), item("pypi", "python", "1.0.0a1"), item("toolchain", "floating", "nightly-2026-09"), item("cargo", "source", "1.0.0")], [issue1])
+  inventory(
+    root,
+    [
+      item("cargo", "up", "1.0.0"),
+      item("cargo", "down", "2.0.0"),
+      item("pypi", "python", "1.0.0a1"),
+      item("toolchain", "floating", "nightly-2026-09"),
+      item("cargo", "source", "1.0.0"),
+    ],
+    [issue1],
+  )
   let first = commit(root)?
-  inventory(root, [item("cargo", "up", "1.1.0"), item("cargo", "down", "1.5"), item("pypi", "python", "1.0.0"), item("toolchain", "floating", "stable"), item("cargo", "source", "1.0.0", "git", "https://github.com/acme/foo")], [issue2])
+  inventory(
+    root,
+    [
+      item("cargo", "up", "1.1.0"),
+      item("cargo", "down", "1.5"),
+      item("pypi", "python", "1.0.0"),
+      item("toolchain", "floating", "stable"),
+      item("cargo", "source", "1.0.0", "git", "https://github.com/acme/foo"),
+    ],
+    [issue2],
+  )
   let second = commit(root)?
   let change = changes(invoke(ctx, root, ["--from", first, "--to", second, "--json"])?)?[0]
   let versions = rows(change, "versions")?
@@ -133,13 +176,32 @@ test missing_baseline_subdirectory_and_unknown_revision [fs, process, error] { |
 }
 
 test pep440_and_numeric_direction [error] {
-  for pair in [["1.0.dev1", "1.0a1"], ["1.0a1", "1.0b1"], ["1.0b1", "1.0rc1"], ["1.0rc1", "1.0"], ["1.0", "1.0.post1"], ["1.0.post1.dev1", "1.0.post1"], ["1.0", "1.0+abc"], ["1.0+abc", "1.0+1"], ["1.0+1", "1.0+2"], ["999999999999999999999999", "1!0"]] {
+  for pair in [
+    ["1.0.dev1", "1.0a1"],
+    ["1.0a1", "1.0b1"],
+    ["1.0b1", "1.0rc1"],
+    ["1.0rc1", "1.0"],
+    ["1.0", "1.0.post1"],
+    ["1.0.post1.dev1", "1.0.post1"],
+    ["1.0", "1.0+abc"],
+    ["1.0+abc", "1.0+1"],
+    ["1.0+1", "1.0+2"],
+    ["999999999999999999999999", "1!0"],
+  ] {
     assert deps_diff.direction(pair[0], pair[1], "pypi")? == "upgrade", pair.join(" -> ")
     assert deps_diff.direction(pair[1], pair[0], "pypi")? == "downgrade", pair.join(" <- ")
   }
-  for pair in [["1.0", "1.0.0"], ["v1.0-1", "1.0.post1"], ["1.0alpha", "1.0a0"], ["1.0+ABC_01", "1+abc.1"], ["invalid", "1"]] {
+
+  for pair in [
+    ["1.0", "1.0.0"],
+    ["v1.0-1", "1.0.post1"],
+    ["1.0alpha", "1.0a0"],
+    ["1.0+ABC_01", "1+abc.1"],
+    ["invalid", "1"],
+  ] {
     assert deps_diff.direction(pair[0], pair[1], "pypi")? == "changed", pair.join(" -> ")
   }
+
   assert deps_diff.direction("v1.0", "1.0.0", "cargo")? == "upgrade"
   assert deps_diff.direction("2.0", "1.5", "cargo")? == "downgrade"
   assert deps_diff.direction("nightly-2026-09", "stable", "toolchain")? == "changed"

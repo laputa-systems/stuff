@@ -4,35 +4,266 @@ use views
 
 pure fixture() -> intent.Object {
   {
-    workspace: {root: "/unused", personal_owner: "owner"},
+    workspace: {
+      root: "/unused",
+      personal_owner: "owner",
+    },
     repos: {
-      owner: {continuous: ["tool"], build: ["build"], smolith: ["tool"], held: ["tool"], ignored: ["tool", "IGNORE"], other: ["tool"]},
-      org: {venus: ["system"], runtime: ["tool"], node: ["build"], ctl: ["tool"]},
+      owner: {
+        continuous: [
+          "tool",
+        ],
+        build: [
+          "build",
+        ],
+        smolith: [
+          "tool",
+        ],
+        held: [
+          "tool",
+        ],
+        ignored: [
+          "tool",
+          "IGNORE",
+        ],
+        other: [
+          "tool",
+        ],
+      },
+      org: {
+        venus: [
+          "system",
+        ],
+        runtime: [
+          "tool",
+        ],
+        node: [
+          "build",
+        ],
+        ctl: [
+          "tool",
+        ],
+      },
     },
     policy: {
-      "owner/continuous": {standing: "continuous"},
-      "owner/build": {standing: "demand-driven"},
-      "owner/smolith": {standing: "demand-driven"},
-      "owner/held": {standing: "scoped-hold", pause: {scope: "feature and research work"}},
-      "owner/ignored": {management_exclusion: {reason: "the ones you cant resolve are out of scope"}},
+      "owner/continuous": {
+        standing: "continuous",
+      },
+      "owner/build": {
+        standing: "demand-driven",
+      },
+      "owner/smolith": {
+        standing: "demand-driven",
+      },
+      "owner/held": {
+        standing: "scoped-hold",
+        pause: {
+          scope: "feature and research work",
+        },
+      },
+      "owner/ignored": {
+        management_exclusion: {
+          reason: "the ones you cant resolve are out of scope",
+        },
+      },
     },
     campaigns: {
-      "python-jit": {repositories: ["owner/build"], disposition: "paused", reconciliation: {sources: [{ref: "https://example.invalid/plan", revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}},
-      "smolith-http": {repositories: ["owner/smolith"], disposition: "retired", reconciliation: {sources: [{ref: "https://example.invalid/plan", revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}},
-      "laputa-venus": {repositories: ["org/venus"], disposition: "active", environment: "dev-dri", reconciliation: {sources: [{ref: "https://example.invalid/plan", revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}},
-      "stats-ns4": {repositories: ["org/ctl"], disposition: "completed", outcome: "accepted", reconciliation: {sources: [{ref: "https://example.invalid/plan", revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}},
-      "staffed-work": {repositories: ["org/runtime"], disposition: "active", assignment: "Another lane", reconciliation: {sources: [{ref: "https://example.invalid/plan", revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}},
-      "staffed-second": {repositories: ["org/runtime"], disposition: "active", assignment: "Second lane", reconciliation: {sources: []}},
-      "staffed-third": {repositories: ["org/ctl"], disposition: "active", assignment: "Third lane", reconciliation: {sources: []}},
-      "staffed-fourth": {repositories: ["org/ctl"], disposition: "active", assignment: "Fourth lane", reconciliation: {sources: []}},
-      "paused-host": {repositories: ["org/runtime"], disposition: "paused", reconciliation: {sources: []}},
-      "paused-benchmarks": {repositories: ["org/ctl"], disposition: "paused", reconciliation: {sources: []}},
-      compatibility: {repositories: ["org/ctl"], disposition: "active", reconciliation: {sources: []}},
-      completion: {repositories: ["org/runtime"], disposition: "active", reconciliation: {sources: []}},
-      integration: {repositories: ["org/runtime"], disposition: "active", reconciliation: {sources: []}},
-      "node-icu": {repositories: ["org/node"], disposition: "retired", reconciliation: {sources: [{ref: "https://example.invalid/plan", revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}},
-      "node-crypto": {repositories: ["org/node"], disposition: "active", next: "Complete crypto (CTRS-248)", evidence: [{source: "https://example.invalid/pull/62"}], reconciliation: {sources: [{ref: "https://example.invalid/plan", revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}},
-      "usr-xsh": {repositories: ["owner/other"], disposition: "active", reconciliation: {sources: [{ref: "https://example.invalid/plan", revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}},
+      "python-jit": {
+        repositories: [
+          "owner/build",
+        ],
+        disposition: "paused",
+        reconciliation: {
+          sources: [
+            {
+              ref: "https://example.invalid/plan",
+              revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            },
+          ],
+        },
+      },
+      "smolith-http": {
+        repositories: [
+          "owner/smolith",
+        ],
+        disposition: "retired",
+        reconciliation: {
+          sources: [
+            {
+              ref: "https://example.invalid/plan",
+              revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            },
+          ],
+        },
+      },
+      "laputa-venus": {
+        repositories: [
+          "org/venus",
+        ],
+        disposition: "active",
+        environment: "dev-dri",
+        reconciliation: {
+          sources: [
+            {
+              ref: "https://example.invalid/plan",
+              revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            },
+          ],
+        },
+      },
+      "stats-ns4": {
+        repositories: [
+          "org/ctl",
+        ],
+        disposition: "completed",
+        outcome: "accepted",
+        reconciliation: {
+          sources: [
+            {
+              ref: "https://example.invalid/plan",
+              revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            },
+          ],
+        },
+      },
+      "staffed-work": {
+        repositories: [
+          "org/runtime",
+        ],
+        disposition: "active",
+        assignment: "Another lane",
+        reconciliation: {
+          sources: [
+            {
+              ref: "https://example.invalid/plan",
+              revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            },
+          ],
+        },
+      },
+      "staffed-second": {
+        repositories: [
+          "org/runtime",
+        ],
+        disposition: "active",
+        assignment: "Second lane",
+        reconciliation: {
+          sources: [],
+        },
+      },
+      "staffed-third": {
+        repositories: [
+          "org/ctl",
+        ],
+        disposition: "active",
+        assignment: "Third lane",
+        reconciliation: {
+          sources: [],
+        },
+      },
+      "staffed-fourth": {
+        repositories: [
+          "org/ctl",
+        ],
+        disposition: "active",
+        assignment: "Fourth lane",
+        reconciliation: {
+          sources: [],
+        },
+      },
+      "paused-host": {
+        repositories: [
+          "org/runtime",
+        ],
+        disposition: "paused",
+        reconciliation: {
+          sources: [],
+        },
+      },
+      "paused-benchmarks": {
+        repositories: [
+          "org/ctl",
+        ],
+        disposition: "paused",
+        reconciliation: {
+          sources: [],
+        },
+      },
+      compatibility: {
+        repositories: [
+          "org/ctl",
+        ],
+        disposition: "active",
+        reconciliation: {
+          sources: [],
+        },
+      },
+      completion: {
+        repositories: [
+          "org/runtime",
+        ],
+        disposition: "active",
+        reconciliation: {
+          sources: [],
+        },
+      },
+      integration: {
+        repositories: [
+          "org/runtime",
+        ],
+        disposition: "active",
+        reconciliation: {
+          sources: [],
+        },
+      },
+      "node-icu": {
+        repositories: [
+          "org/node",
+        ],
+        disposition: "retired",
+        reconciliation: {
+          sources: [
+            {
+              ref: "https://example.invalid/plan",
+              revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            },
+          ],
+        },
+      },
+      "node-crypto": {
+        repositories: [
+          "org/node",
+        ],
+        disposition: "active",
+        next: "Complete crypto (CTRS-248)",
+        evidence: [
+          {
+            source: "https://example.invalid/pull/62",
+          },
+        ],
+        reconciliation: {
+          sources: [
+            {
+              ref: "https://example.invalid/plan",
+              revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            },
+          ],
+        },
+      },
+      "usr-xsh": {
+        repositories: [
+          "owner/other",
+        ],
+        disposition: "active",
+        reconciliation: {
+          sources: [
+            {
+              ref: "https://example.invalid/plan",
+              revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            },
+          ],
+        },
+      },
     },
   }
 }
@@ -42,8 +273,19 @@ pure request(data: intent.Object, selected: List[Str], names: List[Str]) -> Resu
   views.normalize_snapshot(raw, views.inventory(data)?)
 }
 
-pure project(data: intent.Object, observations: intent.Object, selected: List[Str], names: List[Str]) -> Result[intent.Object, Error] {
-  let result = views.project(data, intent.intent_revision(data)?, observations, request(data, selected, names)?, "2026-12-11T00:00:00Z")?
+pure project(
+  data: intent.Object,
+  observations: intent.Object,
+  selected: List[Str],
+  names: List[Str],
+) -> Result[intent.Object, Error] {
+  let result = views.project(
+    data,
+    intent.intent_revision(data)?,
+    observations,
+    request(data, selected, names)?,
+    "2026-12-11T00:00:00Z",
+  )?
   intent.object_at(result, "results")
 }
 
@@ -60,9 +302,19 @@ pure ids(items: List[intent.Object]) -> Result[List[Str], Error] {
   Ok([intent.field(item, "id").require(Str)? for item in items])
 }
 
-proc collect_offline(data: intent.Object, selected: List[Str], names: List[Str], root: Path) -> Result[intent.Object, Error] {
+proc collect_offline(
+  data: intent.Object,
+  selected: List[Str],
+  names: List[Str],
+  root: Path,
+) -> Result[intent.Object, Error] {
   let snapshot = request(data, selected, names)?
-  env ({XDG_CACHE_HOME: f"{root}/cache", REPOMOD_ROOT: f"{root}/repos", GITHUB_API_URL: "http://127.0.0.1:1", GH_TOKEN: "offline-only"}) {
+  env ({
+    XDG_CACHE_HOME: f"{root}/cache",
+    REPOMOD_ROOT: f"{root}/repos",
+    GITHUB_API_URL: "http://127.0.0.1:1",
+    GH_TOKEN: "offline-only",
+  }) {
     facts.collect(data, snapshot, root, 0)?
   }?
 }
@@ -70,7 +322,15 @@ proc collect_offline(data: intent.Object, selected: List[Str], names: List[Str],
 test owner_scopes_offline { |ctx|
   let data = fixture()
   let root = test.temp_dir(ctx, name: "offline")?
-  let selected = ["owner/continuous", "owner/build", "owner/smolith", "owner/held", "owner/ignored", "org/venus", "org/ctl"]
+  let selected = [
+    "owner/continuous",
+    "owner/build",
+    "owner/smolith",
+    "owner/held",
+    "owner/ignored",
+    "org/venus",
+    "org/ctl",
+  ]
   let snapshot = request(data, selected, ["repositories", "campaigns", "ready", "blockers", "conflicts", "status"])?
   let before = intent.fingerprint(data)?
   let original_campaigns = intent.object_at(data, "campaigns")?
@@ -93,7 +353,10 @@ test owner_scopes_offline { |ctx|
   assert intent.field(row(campaigns, "smolith-http")?, "disposition") is "retired"
   let venus = row(campaigns, "laputa-venus")?
   let reasons = intent.field(venus, "reasons").require(List[intent.Object])?
-  assert ! [reason for reason in reasons if intent.field(reason, "code") is "environment_required" and intent.field(reason, "ref") is "dev-dri"].is_empty()
+  assert ! [reason for reason in reasons if intent.field(reason, "code") is "environment_required" and intent.field(
+    reason,
+    "ref",
+  ) is "dev-dri"].is_empty()
   assert intent.field(row(campaigns, "stats-ns4")?, "outcome") is "accepted"
   assert "stats-ns4" not in ids(rows(result, "ready")?)?
   assert rows(result, "conflicts")?.is_empty()
@@ -128,7 +391,9 @@ test management_exclusions_remain_visible_without_observations { |ctx|
 test curated_work_distinguishes_staffed_and_closed_actions [error] {
   let data = fixture()
   let selected = ["org/runtime", "org/node", "org/ctl"]
-  let observations: intent.Object = {metadata: {"org/runtime": {archived: false}, "org/node": {archived: false}, "org/ctl": {archived: false}}}
+  let observations: intent.Object = {
+    metadata: {"org/runtime": {archived: false}, "org/node": {archived: false}, "org/ctl": {archived: false}},
+  }
   let result = project(data, observations, selected, ["brief", "campaigns", "ready"])?
   let brief = intent.object_at(result, "brief")?
   let staffed = intent.field(brief, "staffed").require(List[Str])?
@@ -136,6 +401,7 @@ test curated_work_distinguishes_staffed_and_closed_actions [error] {
   for name in ["staffed-work", "staffed-second", "staffed-third", "staffed-fourth"] {
     assert name in staffed and name not in ready
   }
+
   assert "node-icu" not in ready and "node-icu" not in staffed
   assert "node-crypto" in ready
   for name in ["compatibility", "completion", "integration"] { assert name in ready }
@@ -181,7 +447,10 @@ test reconciliation_reports_reviewed_conflict { |ctx|
   var data = fixture()
   var campaigns = intent.object_at(data, "campaigns")?
   var usr = intent.object_at(campaigns, "usr-xsh")?
-  let review = intent.object_at(usr, "reconciliation")?.set("conflict", {code: "fixture_disagreement", detail: "Two reviewed sources disagree"})
+  let review = intent.object_at(usr, "reconciliation")?.set(
+    "conflict",
+    {code: "fixture_disagreement", detail: "Two reviewed sources disagree"},
+  )
   usr = usr.set("reconciliation", review)
   campaigns = campaigns.set("usr-xsh", usr)
   data = data.set("campaigns", campaigns)
@@ -206,7 +475,21 @@ test second_campaign_does_not_change_venus_readiness [error] {
   let before = project(data, observed, selected, names)?
   let original = row(rows(before, "campaigns")?, "laputa-venus")?
   assert intent.field(original, "readiness") is "ready"
-  let independent: intent.Object = {repositories: ["org/venus"], disposition: "active", assignment: "Another lane", reconciliation: {sources: [{ref: "https://example.invalid/plan", revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}}
+  let independent: intent.Object = {
+    repositories: [
+      "org/venus",
+    ],
+    disposition: "active",
+    assignment: "Another lane",
+    reconciliation: {
+      sources: [
+        {
+          ref: "https://example.invalid/plan",
+          revision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        },
+      ],
+    },
+  }
   data = data.set("campaigns", alone.set("laputa-independent", independent))
   let after = project(data, observed, selected, names)?
   let campaigns = rows(after, "campaigns")?

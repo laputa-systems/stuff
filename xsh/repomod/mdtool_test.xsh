@@ -3,8 +3,26 @@
 use mdtool
 
 test path_exclusions_and_ignores {
-  for path in ["tests/upstream/expected/content.md", "internal/testdata/a.md", "tests/fixtures/a.md", "tests/snapshots/output.md", "a/golden/readme.md", "TODO.md", "docs/TODO.md"] { assert mdtool.excluded(path, []) }
-  for path in ["AGENTS.md", "README.md", "docs/rfc/PAR-1.md", ".github/workflows/ci.yml", "todo.md", "docs/fixtures.md", "expected"] { assert ! mdtool.excluded(path, []) }
+  for path in [
+    "tests/upstream/expected/content.md",
+    "internal/testdata/a.md",
+    "tests/fixtures/a.md",
+    "tests/snapshots/output.md",
+    "a/golden/readme.md",
+    "TODO.md",
+    "docs/TODO.md",
+  ] { assert mdtool.excluded(path, []) }
+
+  for path in [
+    "AGENTS.md",
+    "README.md",
+    "docs/rfc/PAR-1.md",
+    ".github/workflows/ci.yml",
+    "todo.md",
+    "docs/fixtures.md",
+    "expected",
+  ] { assert ! mdtool.excluded(path, []) }
+
   assert mdtool.excluded("crates/vendor/README.md", ["crates/vendor"])
   assert ! mdtool.excluded("crates/vendor-other/README.md", ["crates/vendor"])
 }
@@ -35,11 +53,13 @@ test handles_excluded_errors_and_process_status {
   assert mdtool.interpret("acme/demo", [], [], "[]\n", "", 0)[0].message == "mdtool returned a non-object finding"
 }
 
-test invokes_local_binary_and_reads_workspace_exclusions [fs, env, process, error] { |ctx|
+test invokes_local_binary_and_reads_workspace_exclusions [fs, process, env, error] { |ctx|
   let home = ctx.temp_root / "home"
   let binary = home / ".local" / "bin" / "mdtool"
   binary.dirname().mkdir()
-  binary.write("#!/bin/sh\n[ \"$1\" = check ] && [ \"$2\" = --root ] && [ \"$4\" = --untracked ] && [ \"$5\" = --quiet ] && [ \"$6\" = --json ] || exit 7\nprintf '%s\\n' '{\"code\":\"L001\",\"severity\":\"error\",\"file\":\"crates/vendor/README.md\",\"message\":\"missing\",\"target\":\"x\"}'\nexit 1\n")
+  binary.write(
+    "#!/bin/sh\n[ \"$1\" = check ] && [ \"$2\" = --root ] && [ \"$4\" = --untracked ] && [ \"$5\" = --quiet ] && [ \"$6\" = --json ] || exit 7\nprintf '%s\\n' '{\"code\":\"L001\",\"severity\":\"error\",\"file\":\"crates/vendor/README.md\",\"message\":\"missing\",\"target\":\"x\"}'\nexit 1\n",
+  )
   let mode = run.capture --text chmod +x $binary
   assert mode.status.ok
   let root = ctx.temp_root / "repo"
@@ -52,8 +72,7 @@ test invokes_local_binary_and_reads_workspace_exclusions [fs, env, process, erro
   assert fork.is_empty()
 }
 
-
-test invalid_utf8_is_replaced_in_subprocess_output [fs, env, process, error] { |ctx|
+test invalid_utf8_is_replaced_in_subprocess_output [fs, process, env, error] { |ctx|
   let home = ctx.temp_root / "home"
   let binary = home / ".local" / "bin" / "mdtool"
   binary.dirname().mkdir()
@@ -78,7 +97,7 @@ test malformed_findings_do_not_suppress_exit_errors {
   assert rows[3].message == "mdtool reported an error exit without an error finding"
 }
 
-test absent_binary_is_an_operational_finding_and_forks_skip_it [fs, env, process, error] { |ctx|
+test absent_binary_is_an_operational_finding_and_forks_skip_it [fs, process, env, error] { |ctx|
   let home = ctx.temp_root / "home"
   let root = ctx.temp_root / "repo"
   home.mkdir()
@@ -92,7 +111,7 @@ test absent_binary_is_an_operational_finding_and_forks_skip_it [fs, env, process
   assert skipped.is_empty()
 }
 
-test reports_signal_status [fs, env, process, error] { |ctx|
+test reports_signal_status [fs, process, env, error] { |ctx|
   let home = ctx.temp_root / "home"
   let binary = home / ".local" / "bin" / "mdtool"
   binary.dirname().mkdir()
@@ -107,8 +126,19 @@ test reports_signal_status [fs, env, process, error] { |ctx|
 }
 
 test rustdoc_paths_filter_only_valid_qualified_links {
-  let targets = ["crate::résumé", "crate::ziparchive::from_file", "crate::readerat", "self::guide", "ziparchive::from_slice", "undefined", "a::"]
-  let lines = [f"{{\"code\":\"L005\",\"severity\":\"error\",\"file\":\"docs/a.md\",\"message\":\"missing\",\"target\":\"{target}\"}}" for target in targets]
+  let targets = [
+    "crate::résumé",
+    "crate::ziparchive::from_file",
+    "crate::readerat",
+    "self::guide",
+    "ziparchive::from_slice",
+    "undefined",
+    "a::",
+  ]
+  let lines = [
+    f"{{\"code\":\"L005\",\"severity\":\"error\",\"file\":\"docs/a.md\",\"message\":\"missing\",\"target\":\"{target}\"}}"
+    for target in targets
+  ]
   let rows = mdtool.interpret("acme/demo", [], [], lines.join("\n"), "", 1)
   assert [row.message for row in rows] == ["L005 missing: undefined", "L005 missing: a::"]
 }

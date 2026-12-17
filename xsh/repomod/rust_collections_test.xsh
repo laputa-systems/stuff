@@ -18,7 +18,9 @@ test findings_positions_and_masking [fs, process, error] {
   assert [row.kind for row in rows] == ["violation", "violation"]
   assert "rustc-hash" in rows[0].message
   assert "foldhash::fast" in rows[1].message
-  source.write_atomic("// BTreeMap\n/* BTreeSet /* nested BTreeMap */ */\nconst DOC: &str = \"BTreeMap\";\nconst RAW: &str = r#\"BTreeSet\"#;\nconst BYTE: &[u8] = br#\"BTreeMap\"#;\nstruct MyBTreeMap;\nfn main() { let _ = MyBTreeMap; }\n")
+  source.write_atomic(
+    "// BTreeMap\n/* BTreeSet /* nested BTreeMap */ */\nconst DOC: &str = \"BTreeMap\";\nconst RAW: &str = r#\"BTreeSet\"#;\nconst BYTE: &[u8] = br#\"BTreeMap\"#;\nstruct MyBTreeMap;\nfn main() { let _ = MyBTreeMap; }\n",
+  )
   assert rust_collections.check(root, "acme/demo", ["rust"])?.is_empty()
   source.write_atomic("const QUOTE: char = '\"';\nuse std::collections::BTreeMap;\n")
   let quote = rust_collections.check(root, "acme/demo", ["rust"])?

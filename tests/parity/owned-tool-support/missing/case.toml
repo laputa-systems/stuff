@@ -1,0 +1,4 @@
+repository = "laputa-systems/ast-grep"
+tags = ["tool"]
+git = true
+[symlinks]

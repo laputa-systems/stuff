@@ -5,6 +5,7 @@ use finding
 use language_sources
 
 type Artifact = {name: Str, language: Str?, pathspec: Str}
+
 type Probe = {language: Str, path: Str, pattern: Str}
 
 const artifacts: List[Artifact] = [
@@ -44,17 +45,28 @@ pure path_key(value: Str) -> Str { casefold.fold(value) }
 
 proc tracked(root: Path, detected: Set[Str]) -> Result[List[Str]] {
   let specs = [item.pathspec for item in artifacts if item.language == null or item.language in detected]
-  let result = run.capture --text --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z -- @specs
+  let result = run.capture --text --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
+    -- @specs
   if ! result.status.ok {
     let problem = result.stderr.trim()
     fail if problem == "" { "git ls-files failed" } else { problem }
   }
+
   Ok([item for item in result.stdout.split("\0") if item != ""] |> sort-by(path_key) |> collect())
 }
 
 pure artifact_name(relative: Str, detected: Set[Str]) -> Str? {
   let parts = relative.split("/")
-  return null when ! [part for part in parts if casefold.fold(part) in ["example", "examples", "fixture", "fixtures", "test", "tests", "third_party", "vendor"]].is_empty()
+  return null when ! [part for part in parts if casefold.fold(part) in [
+    "example",
+    "examples",
+    "fixture",
+    "fixtures",
+    "test",
+    "tests",
+    "third_party",
+    "vendor",
+  ]].is_empty()
   for item in artifacts {
     continue when item.language != null and item.language not in detected
     if item.name in [".pyc", ".pyo"] {
@@ -62,13 +74,18 @@ pure artifact_name(relative: Str, detected: Set[Str]) -> Str? {
     } else if item.name in parts {
       if item.name == "target" {
         let preceding = collect {
-          for part in parts { break when part == "target"; yield part }
+          for part in parts {
+            break when part == "target"
+            yield part
+          }
         }
         continue when "src" in preceding
       }
+
       return item.name
     }
   }
+
   null
 }
 
@@ -78,11 +95,13 @@ proc missing_patterns(root: Path, detected: Set[Str]) -> Result[List[Str]] {
   var matched: Set[Str] = set.empty()
   if ! selected.is_empty() and ! (file.is_symlink() ?? false) and (file.is_file() ?? false) {
     let payload = bytes.from_text([item.path + "\0" for item in selected].join(""))
-    let result = run.capture --text --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root check-ignore --no-index --verbose -z --stdin < $payload
+    let result = run.capture --text --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root \
+      check-ignore --no-index --verbose -z --stdin < $payload
     if ! result.status.ok and ! result.status.exited_with(1) {
       let problem = result.stderr.trim()
       fail if problem == "" { "git check-ignore failed" } else { problem }
     }
+
     if result.status.ok {
       let fields = result.stdout.split("\0")
       fail "git check-ignore returned invalid verbose output" unless fields.len() % 4 == 1 and fields[-1] == ""
@@ -94,11 +113,13 @@ proc missing_patterns(root: Path, detected: Set[Str]) -> Result[List[Str]] {
           if let Ok(resolved) = absolute.resolve() {
             if resolved == expected { matched = matched.add(fields[index + 3]) }
           }
+
           index += 4
         }
       }
     }
   }
+
   Ok(set.from([item.pattern for item in selected if item.path not in matched]).to_list() |> sort |> collect())
 }
 
@@ -115,15 +136,38 @@ export proc check(root: Path, repository: Str) [fs, process, error] -> Result[Li
   for relative in paths {
     if let name = artifact_name(relative, detected) { groups = groups.set(name, [@groups.get(name) ?? [], relative]) }
   }
+
   var rows = []
   for name in (groups.keys() |> sort |> collect()) {
     let found = groups.get(name)?
-    rows += [finding.finding(repository, "generated-artifacts", found[0], f"{found.len()} tracked generated artifact path(s) match {name}; remove them from Git")]
+    rows += [
+      finding.finding(
+        repository,
+        "generated-artifacts",
+        found[0],
+        f"{found.len()} tracked generated artifact path(s) match {name}; remove them from Git",
+      ),
+    ]
   }
+
   let missing = missing_patterns(root, detected)?
   if ! missing.is_empty() {
-    rows += [finding.Finding(repository:, rule: "generated-artifacts", file: ".gitignore", message: "composed ignore policy is missing in-repository patterns for " + missing.join(", "), severity: "warning", fixable: appendable(root), kind: "violation", line: null, column: null, code: null)]
+    rows += [
+      finding.Finding(
+        repository:,
+        rule: "generated-artifacts",
+        file: ".gitignore",
+        message: "composed ignore policy is missing in-repository patterns for " + missing.join(", "),
+        severity: "warning",
+        fixable: appendable(root),
+        kind: "violation",
+        line: null,
+        column: null,
+        code: null,
+      ),
+    ]
   }
+
   Ok(rows)
 }
 

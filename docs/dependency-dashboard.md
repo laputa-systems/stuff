@@ -6,7 +6,7 @@ reads the inventory and enrichment cache, and consults GitHub visibility, cached
 is `.work/dependencies/dashboard/`, which is disposable and not tracked.
 
 ```sh
-uv run repomod deps render
+fleet/repomod deps render
 open .work/dependencies/dashboard/index.html
 ```
 
@@ -21,12 +21,11 @@ port.
 network, or live status. The dataset in `tests/fixtures/dashboard/` is a frozen slice of the real
 fleet: the inventory and line counts of 18 public repositories, the enrichment entries they
 reference, their status as last collected, an earlier snapshot scripted in
-`repomod/dependencies/preview.py` for the Changes page, and a fixed render time.
-`tests/repomod/test_dashboard_preview.py` renders the same dataset and compares what every page
-presents (title, headings, tables, list rows, tiles, navigation counts) with
-`tests/fixtures/dashboard/golden.json`.
-After an intended change, run `REPOMOD_UPDATE_GOLDEN=1 uv run pytest tests/repomod/test_dashboard_preview.py`
-and review the golden diff. `uv run python -m repomod.dependencies.preview freeze` rebuilds the
+`xsh/repomod/dependency_preview.xsh` for the Changes page, and a fixed render time.
+Run `sh fleet/xsht test xsh/repomod/preview_golden_test.xsh` to check page titles,
+change details and language counts against `tests/fixtures/dashboard/golden.json`.
+`make bench TIER=change` also checks every page byte for byte. After an intended change,
+review the rendered diff before updating the fixture and digests in `xsh/ci/suite.xsh`. `sh fleet/xsh xsh/repomod/preview_freeze_cli.xsh` rebuilds the
 dataset from the current fleet. `make preview-check` renders the same dataset and checks every page in
 agent-browser at 390 and 1440 px: no horizontal page overflow, no empty state beside matching
 rows, no panel title over its meta, and no clipped heading or link.
@@ -38,11 +37,11 @@ every page as well. Their inventory files remain until the next unfiltered `deps
 them. With `--repo` or `--tag`, pages, search, counts, changes, and status include only the selected
 reportable repositories. Explicit `--repo` selection includes that repository even when it is private.
 
-The site needs no runtime data fetch, CDN, or web font, and works from `file://`. Python prepares
+The site needs no runtime data fetch, CDN, or web font, and works from `file://`. XSH prepares
 the pages and data. Explore renders its graph with the vendored Sigma.js and Graphology bundle
 described below; the other pages use static markup and browser filters.
 
-The pages use the CSS-only mode of `@laputa-systems/ui-dashboard`. `repomod/dependencies/ui.py`
+The pages use the CSS-only mode of `@laputa-systems/ui-dashboard`. `xsh/repomod/dependency_ui.xsh`
 owns the `ui-*` markup. `assets/app.css` holds only what the library lacks, built from `--ui-*`
 tokens.
 
@@ -56,7 +55,7 @@ Overview next to Explore, the interactive dependency graph.
 - **To do** (`index.html`) starts with open work per repository, then groups each change once:
   **Fix now** for vulnerable packages with a clean upgrade, **Decide** for those without one,
   and **Clear in one pass** for lockfiles, pinned Python tools, fleet migrations, and all upgrades. Forks are left
-  out. `triage.py` builds this list. Migrations are direct dependencies the fleet replaces
+  out. `dependency_triage.xsh` builds this list. Migrations are direct dependencies the fleet replaces
   rather than bumps: `rustix` (the laputa-systems fork, through `laputa-rustix`) and
   `oxlint-tsgolint` (Oxlint loads tsrs-lint from the `tsrs` package). They appear on To do and
   under **Migrate, don't bump** on Upgrades, never as an upgrade.
@@ -170,7 +169,7 @@ Overview next to Explore, the interactive dependency graph.
     package. A package reached from both kinds of dependency counts as runtime. The inventory uses
     `dev` for npm and PyPI dev groups, and `dev` and `build` for Cargo.
 
-  Python precomputes totals for every platform and scope, and the browser only switches between
+  XSH precomputes totals for every platform and scope, and the browser only switches between
   them, recomputing totals, bar lengths, order, the collapsed line, and package lists. The choice
   is written to the URL hash: `weight.html#lang=npm` opens TypeScript/JavaScript only,
   `#lang=npm&platform=linux-x64-musl&dev=1` adds a platform and dev dependencies, and
@@ -254,10 +253,10 @@ are no known vulnerabilities.
 Regenerate after a snapshot, enrichment, or adapter change:
 
 ```sh
-uv run repomod deps snapshot
-uv run repomod deps check --strict
-uv run repomod deps enrich
-uv run repomod deps render
+fleet/repomod deps snapshot
+fleet/repomod deps check --strict
+fleet/repomod deps enrich
+fleet/repomod deps render
 ```
 
 Enrichment checks public upstream registries for current releases, consulting configured registries
@@ -315,11 +314,11 @@ degrading to ~85–110 ms interaction frames at ~50k edges, far beyond any real 
 
 The [`make deps` recipe](../Makefile#L42) updates and commits the tracked snapshots, then renders
 and serves the dashboard. The render reads the tracked inventory and collects live repository
-status. `bench/deps_perf.py` measures warm-cache behavior and an isolated cold run.
+status. `xsh/ci/deps_perf_cli.xsh` measures warm-cache behavior and an isolated cold run.
 
 ```sh
 make bench              # live phase breakdown, cold and warm, 3 runs each
-make bench-cli          # the real `uv run repomod deps render --status` command
+make bench-cli          # native `repomod deps render --status` excluding bootstrap
 make bench RUNS=1
 make bench-list         # list isolated workloads
 make bench-check        # dry selection and preflight (default: edit)
@@ -327,18 +326,17 @@ make bench TIER=edit
 make bench TIER=change WORKLOAD=preview-render
 ```
 
-The isolated tiered entrypoint requires the existing `uv` environment and tracked preview fixture.
-`TIER` is a ceiling: `edit`, `change`, `scenario`, or `full`. `WORKLOAD` selects a named workload.
-An unknown name or empty selection fails. Full requires `ALLOW_FULL=1` and is manual-only.
-Scenario and Full currently add no workloads or comparison rounds. `selection` runs harness tests;
-`preview-render` renders the canonical preview and checks its content against the golden fixture
-before printing timing and process RSS JSON. Both take an estimated few seconds. These single-run
-measurements are operability evidence, not a performance verdict. The isolated entrypoint uses no
-canonical checkouts or GitHub; the default live commands above retain their existing behavior.
-
+The isolated workloads use the pinned XSH launcher and the tracked preview fixture.
+Put the matching `xsht` on PATH for the selection tests. `TIER` sets the maximum level
+(`edit`, `change`, `scenario`, `full`), and `WORKLOAD` restricts that set to one name.
+Full runs require `ALLOW_FULL=1`. The selection workload refuses a zero-test run.
+Preview rendering checks the exact set and bytes of 31 pages plus the golden fixture
+digest. After an intentional rendering change, verify the content against the fixture
+before updating the digests in `xsh/ci/suite.xsh`. Resource measurements include child
+interpreter startup. A single sample establishes that the workload ran.
 
 `warm` uses the real cache directory, as `make deps` does. `cold` points `XDG_CACHE_HOME` at a
 scratch directory under `.work/tmp/` and clears it before each run, so it measures the first run
-after the caches expire. The `work_*` columns sum operations that run concurrently, so they can
-exceed the wall-clock `status` time; `load`, `visibility`, `status`, and `render` partition the
-wall-clock `total`.
+after the caches expire. The phase report measures the same render path. It separates catalog
+and inventory loading, visibility filtering and graph construction, status queries, and final
+rendering (including changes and enrichment). Concurrent status queries share one measurement.

@@ -33,7 +33,9 @@ test complete_snapshot_is_fixed_point [fs, process, env, error] { |ctx|
   repo.mkdir()
   bin.mkdir()
   let fake = bin / "loc"
-  fake.write("#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'loc 2'; else echo '{\"languages\":[{\"name\":\"XSH\",\"file_count\":1,\"lines\":{\"total\":1,\"code\":1,\"comment\":0,\"blank\":0,\"shebang\":0}}],\"totals\":{},\"paths\":[\".\"]}'; fi\n")
+  fake.write(
+    "#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'loc 2'; else echo '{\"languages\":[{\"name\":\"XSH\",\"file_count\":1,\"lines\":{\"total\":1,\"code\":1,\"comment\":0,\"blank\":0,\"shebang\":0}}],\"totals\":{},\"paths\":[\".\"]}'; fi\n",
+  )
   let mode = run.capture --text chmod +x $fake
   assert mode.status.ok
   let init = run.capture --text git -C $repo init -q
@@ -70,7 +72,9 @@ test complete_snapshot_is_fixed_point [fs, process, env, error] { |ctx|
   let payload = intent.field(row, "loc").require(intent.Object)?
   assert intent.field(payload, "paths").require(List[Str])? == ["acme/active"]
 
-  fake.write("#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'loc 2'; else echo 'cannot read a file' >&2; exit 1; fi\n")
+  fake.write(
+    "#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'loc 2'; else echo 'cannot read a file' >&2; exit 1; fi\n",
+  )
   let failure = env (overlay) { loc.snapshot(data, ["acme/active"], output, false, 1)? }?
   assert failure.repositories[0].state == .Failed
   assert failure.repositories[0].error == "cannot read a file"

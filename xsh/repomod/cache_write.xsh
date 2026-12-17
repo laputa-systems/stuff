@@ -22,6 +22,7 @@ pure specs(value: Any) -> List[Str] {
       }
     }
   }
+
   result
 }
 
@@ -31,6 +32,7 @@ pure scope(spec: Str) -> Str {
     let pieces = part.split("=")
     if pieces.len() > 1 { fields[pieces[0].trim().lower()] = pieces[1..].join("=").trim() }
   }
+
   let kind = (fields.get("type") ?? "").lower()
   return f"ref:{spec}" when kind == ""
   if kind == "gha" {
@@ -38,18 +40,31 @@ pure scope(spec: Str) -> Str {
     let name = if value == "" { "buildkit" } else { value }
     return f"gha:{name}"
   }
+
   var parts = []
   for key in (fields.keys() |> sort |> collect()) {
     continue when key in ["type", "mode"] or (kind == "local" and key in ["src", "dest"])
     let value = fields.get(key) ?? ""
     parts = [@parts, f"{key}={value}"]
   }
+
   let identity = parts.join(",")
   f"{kind}:{identity}"
 }
 
 pure warning(repository: Str, relative: Str, message: Str) -> finding.Finding {
-  finding.Finding(repository:, rule: id, file: relative, message:, severity: "warning", fixable: false, kind: "violation", line: null, column: null, code: null)
+  finding.Finding(
+    repository:,
+    rule: id,
+    file: relative,
+    message:,
+    severity: "warning",
+    fixable: false,
+    kind: "violation",
+    line: null,
+    column: null,
+    code: null,
+  )
 }
 
 ## Report cache reads without matching writes in a workflow.
@@ -63,7 +78,7 @@ export pure check(repository: Str, relative: Str, source: Str) -> List[finding.F
   var result: List[finding.Finding] = []
   var names = []
   let documents = yaml.compose(source) ?? []
-  if !documents.is_empty() and !documents[0].is_empty() {
+  if ! documents.is_empty() and ! documents[0].is_empty() {
     let nodes = documents[0]
     for entry in nodes[0].entries {
       if nodes[entry.key].text == "jobs" and nodes[entry.value].kind == "mapping" {
@@ -74,9 +89,11 @@ export pure check(repository: Str, relative: Str, source: Str) -> List[finding.F
       }
     }
   }
+
   for candidate in jobs.keys() {
     if candidate not in names { names = [@names, candidate] }
   }
+
   for job_name in names {
     let job_value = jobs.get(job_name) ?? null
     let name = ownedpolicy.repr(job_name)
@@ -103,18 +120,32 @@ export pure check(repository: Str, relative: Str, source: Str) -> List[finding.F
         if groups[2] == "from" { reads = [@reads, value] } else { writes = [@writes, value] }
       }
     }
+
     let write_scopes = [scope(value) for value in writes]
     var missing = []
     for value in reads {
       if scope(value) not in write_scopes and value not in missing { missing = [@missing, value] }
     }
+
     if ! missing.is_empty() {
-      let joined = (missing |> sort() |> collect()).join(", ")
-      result = [@result, warning(repository, relative, f"job {name} reads buildx cache {joined} without a matching cache-to")]
+      let joined = (missing |> sort |> collect()).join(", ")
+      result = [
+        @result,
+        warning(repository, relative, f"job {name} reads buildx cache {joined} without a matching cache-to"),
+      ]
     }
-    if restores and !saves {
-      result = [@result, warning(repository, relative, f"job {name} runs actions/cache/restore without actions/cache/save in the same job")]
+
+    if restores and ! saves {
+      result = [
+        @result,
+        warning(
+          repository,
+          relative,
+          f"job {name} runs actions/cache/restore without actions/cache/save in the same job",
+        ),
+      ]
     }
   }
+
   result
 }

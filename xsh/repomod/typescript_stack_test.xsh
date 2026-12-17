@@ -9,7 +9,27 @@ type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Pat
 proc policy(ctx: Ctx) -> Path { ctx.file.parent().parent().parent() / "fleet/policy" }
 
 pure package() -> intent.Object {
-  {name: "demo", private: true, type: "module", packageManager: "pnpm@12.21.0", engines: {node: ">=26.13.1"}, scripts: {lint: "oxlint src", typecheck: "tsrs --noEmit", test: "vitest run", check: "pnpm run lint && pnpm run typecheck && pnpm run test"}, devDependencies: {typescript: "^7.0.0", oxlint: "^1.92.0", tsrs: "0.25.0-ts7.1.0-beta", vitest: "^5.0.0"}}
+  {
+    name: "demo",
+    private: true,
+    type: "module",
+    packageManager: "pnpm@12.21.0",
+    engines: {
+      node: ">=26.13.1",
+    },
+    scripts: {
+      lint: "oxlint src",
+      typecheck: "tsrs --noEmit",
+      test: "vitest run",
+      check: "pnpm run lint && pnpm run typecheck && pnpm run test",
+    },
+    devDependencies: {
+      typescript: "^7.0.0",
+      oxlint: "^1.92.0",
+      tsrs: "0.25.0-ts7.1.0-beta",
+      vitest: "^5.0.0",
+    },
+  }
 }
 
 proc project(root: Path, data: intent.Object) {
@@ -26,7 +46,10 @@ proc check(ctx: Ctx, tags = ["library", "typescript"]) -> Result[List[finding.Fi
 test range_floors_match_original_examples {
   for version in ["^7.0.0", ">=7.0.0 <8", "npm:typescript@7.0.2"] { assert typescript_stack.minimum(version, 7) }
   for version in ["^6.9.0", ">=6 <8", "^6.0.0 || ^7.0.0", "latest"] { assert ! typescript_stack.minimum(version, 7) }
-  for version in [">=26.13.1", ">=26.13.1 <27", ">=27 || >=26.13.1"] { assert typescript_stack.floor(version, "26.13.1") }
+  for version in [">=26.13.1", ">=26.13.1 <27", ">=27 || >=26.13.1"] {
+    assert typescript_stack.floor(version, "26.13.1")
+  }
+
   for version in [">=26.13.0", ">=26.13.1 || >=26.0.0"] { assert ! typescript_stack.floor(version, "26.13.1") }
   assert typescript_stack.floor("0.25.0-ts7.1.0-beta", "0.23.0")
   assert typescript_stack.floor(">1.2.99999999999999999999", "1.2.100000000000000000000")
@@ -42,7 +65,10 @@ test baseline_and_script_plan [fs, process, error] { |ctx|
   let source = "{\n  \"description\": \"npm run is mentioned here\",\n  \"scripts\": {\"check\": \"npm run lint && npm run typecheck\", \"message\": \"echo 'npm run lint'\"}\n}\n"
   (root / "package.json").write(source)
   let plan = typescript_stack.plan(root, "acme/demo", ["typescript"])?
-  assert plan["package.json"] == source.replace("\"npm run lint && npm run typecheck\"", with: "\"pnpm run lint && pnpm run typecheck\"")
+  assert plan["package.json"] == source.replace(
+    "\"npm run lint && npm run typecheck\"",
+    with: "\"pnpm run lint && pnpm run typecheck\"",
+  )
   assert (root / "package.json").read_text()? == source
   (root / "package.json").write(plan["package.json"])
   assert typescript_stack.validate(root, "acme/demo", ["typescript"], ["package.json"])?.is_empty()
@@ -92,7 +118,8 @@ test app_frontend_and_forbidden_scripts [fs, process, error] { |ctx|
   let root = ctx.temp_root
   var data = package()
   let deps = intent.field(data, "devDependencies").require(intent.Object)?.set("react", "^19.0.0")
-  data = data.set("devDependencies", deps).set("scripts", {lint: "oxlint", typecheck: "tsrs --noEmit", check: "npm run lint && pnpm run typecheck"})
+  data = data.set("devDependencies", deps)
+    .set("scripts", {lint: "oxlint", typecheck: "tsrs --noEmit", check: "npm run lint && pnpm run typecheck"})
   project(root, data)
   let rows = check(ctx, ["app", "typescript"])?
   assert [item for item in rows if "declare effect" in item.message].len() == 1
@@ -114,7 +141,13 @@ test node_tests_and_nested_check_script_cycles [fs, process, error] { |ctx|
   let root = ctx.temp_root
   var data = package()
   let dependencies = intent.field(data, "devDependencies").require(intent.Object)?.remove("vitest")
-  let scripts: intent.Object = {lint: "oxlint src", typecheck: "tsrs --noEmit", test: "node --test test/*.test.ts", check: "pnpm run check:web && cargo check -q", "check:web": "pnpm run lint && pnpm run typecheck && pnpm run test"}
+  let scripts: intent.Object = {
+    lint: "oxlint src",
+    typecheck: "tsrs --noEmit",
+    test: "node --test test/*.test.ts",
+    check: "pnpm run check:web && cargo check -q",
+    "check:web": "pnpm run lint && pnpm run typecheck && pnpm run test",
+  }
   data = data.set("devDependencies", dependencies).set("scripts", scripts)
   project(root, data)
   let rows = check(ctx)?
@@ -163,7 +196,9 @@ test frontend_policy_exact_pins_and_bad_policy [fs, process, error] { |ctx|
 test independent_roots_each_need_typescript [fs, process, error] { |ctx|
   let root = ctx.temp_root
   project(root / "api", package())
-  let dependencies = intent.field(package(), "devDependencies").require(intent.Object)?.remove("typescript").remove("tsrs")
+  let dependencies = intent.field(package(), "devDependencies").require(intent.Object)?.remove("typescript").remove(
+    "tsrs",
+  )
   project(root / "scripts", package().set("devDependencies", dependencies))
   let rows = check(ctx, ["library", "typescript"])?
   assert [item for item in rows if item.file == "scripts/package.json" and item.message == "declare TypeScript >=7 in package.json dependencies"].len() == 1

@@ -4,7 +4,21 @@ use cache_write
 use casefold
 use finding
 
-const skipped = [".cache", ".git", ".repomod", ".tox", ".venv", ".work", "__pycache__", "build", "dist", "node_modules", "target", "testdata", "vendor"]
+const skipped = [
+  ".cache",
+  ".git",
+  ".repomod",
+  ".tox",
+  ".venv",
+  ".work",
+  "__pycache__",
+  "build",
+  "dist",
+  "node_modules",
+  "target",
+  "testdata",
+  "vendor",
+]
 const lock = ".github/workflows/actions.lock"
 
 ## Managed workflow paths and problems encountered while enumerating them.
@@ -23,14 +37,21 @@ export proc files(root: Path, repository: Str, id: Str, fork: Bool) [fs, error] 
   let github = root / ".github"
   let directory = github / "workflows"
   if github.is_symlink() ?? false {
-    return Ok(Files(paths: [], problems: [finding.finding(repository, id, ".github", "workflow parent directory is a symlink", "operational")]))
+    return Ok(
+      Files(
+        paths: [],
+        problems: [finding.finding(repository, id, ".github", "workflow parent directory is a symlink", "operational")],
+      ),
+    )
   }
 
   let linked = directory.is_symlink() ?? false
   return Ok(Files(paths: [], problems: [])) unless linked or (directory.exists() ?? false)
   if linked or ! (directory.is_dir() ?? false) {
     let message = "workflow directory is not a real directory"
-    return Ok(Files(paths: [], problems: [finding.finding(repository, id, ".github/workflows", message, "operational")]))
+    return Ok(
+      Files(paths: [], problems: [finding.finding(repository, id, ".github/workflows", message, "operational")]),
+    )
   }
 
   var problems = []
@@ -86,7 +107,8 @@ type Diagnostic = {filepath: Str, id: Str, message: Str, line: Int, column: Int,
 
 pure workflow_path(name: Str) -> Bool {
   let pieces = name.split("/")
-  pieces.len() == 3 and pieces[0] == ".github" and pieces[1] == "workflows" and (pieces[2].lower().ends_with(".yml") or pieces[2].lower().ends_with(".yaml"))
+  pieces.len() == 3 and pieces[0] == ".github" and pieces[1] == "workflows" and (pieces[2].lower().ends_with(".yml") or pieces[2].lower()
+    .ends_with(".yaml"))
 }
 
 pure composite_path(name: Str) -> Bool {
@@ -110,6 +132,7 @@ proc composites(root: Path) -> List[Str] {
       }
     }
   }
+
   found
 }
 
@@ -119,12 +142,24 @@ export proc action_files(root: Path, repository: Str, fork = false) [fs, error] 
   var paths = selected.paths
   if fork {
     paths = [file for file in paths if rx"^(ci|lint|test)\.ya?ml$".matches(casefold.fold(fp"{file}".name()))]
-  } else { paths += composites(root) }
+  } else {
+    paths += composites(root)
+  }
+
   var problems = selected.problems
   if (root / lock).is_symlink() ?? false {
     paths = []
-    problems += [finding.finding(repository, "gha-syntax", lock, "GitHub Actions lockfile symlinks are not followed", "operational")]
+    problems += [
+      finding.finding(
+        repository,
+        "gha-syntax",
+        lock,
+        "GitHub Actions lockfile symlinks are not followed",
+        "operational",
+      ),
+    ]
   }
+
   Ok(Files(paths: set.from(paths).to_list() |> sort-by(lower_key) |> collect(), problems:))
 }
 
@@ -146,7 +181,13 @@ pure decode(repository: Str, output: Str, status: Int, targets: List[Str]) -> Re
   Ok(rows)
 }
 
-proc invoke(root: Path, executable: Path, targets: List[Str], correctness: Bool, repository: Str) -> Result[List[finding.Finding]] {
+proc invoke(
+  root: Path,
+  executable: Path,
+  targets: List[Str],
+  correctness: Bool,
+  repository: Str,
+) -> Result[List[finding.Finding]] {
   let profile = if correctness { "--profile=correctness" } else { "--profile=default" }
   let result = cd (root) { run.capture --text --timeout=120s $executable $profile --format=json -- @targets }?
   let status = result.status.exit_code()?
@@ -154,30 +195,55 @@ proc invoke(root: Path, executable: Path, targets: List[Str], correctness: Bool,
     let detail = result.stderr.trim()
     fail if detail == "" { f"workflow-lint exited {status}" } else { detail }
   }
+
   decode(repository, result.stdout, status, targets)
 }
 
 ## Run workflow-lint and return structured diagnostics without checking action approval.
-export proc lint(root: Path, repository: Str, targets: List[Str], correctness = false) [fs, env, process, error] -> Result[List[finding.Finding], Error] {
+export proc lint(
+  root: Path,
+  repository: Str,
+  targets: List[Str],
+  correctness = false,
+) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
   return Ok([]) when targets.is_empty()
   guard let executable = process.which("workflow-lint") else {
-    return Ok([finding.finding(repository, "gha-syntax", ".github/workflows", "workflow-lint is required on PATH", "operational")])
+    return Ok(
+      [finding.finding(repository, "gha-syntax", ".github/workflows", "workflow-lint is required on PATH", "operational")],
+    )
   }
   guard let rows = invoke(root, executable, targets, correctness, repository) else { |problem|
-    let message = if problem is Timeout { "workflow-lint timed out while checking GitHub Actions files" } else { f"workflow-lint could not check GitHub Actions files: {problem.message}" }
+    let message = if problem is Timeout {
+      "workflow-lint timed out while checking GitHub Actions files"
+    } else {
+      f"workflow-lint could not check GitHub Actions files: {problem.message}"
+    }
     return Ok([finding.finding(repository, "gha-syntax", ".github/workflows", message, "operational")])
   }
   Ok(rows)
 }
 
 ## Check changed workflow and local action files before committing a fix.
-export proc validate(root: Path, changed: List[Str], fork = false) [fs, env, process, error] -> Result[List[Str], Error] {
+export proc validate(
+  root: Path,
+  changed: List[Str],
+  fork = false,
+) [fs, process, env, error] -> Result[List[Str], Error] {
   var targets = [name for name in changed if workflow_path(name) or composite_path(name)]
   if lock in changed {
     let selected = action_files(root, "", fork)?
     return Ok([f"{row.file ?? ""}: {row.message}" for row in selected.problems]) unless selected.problems.is_empty()
-    targets = set.from(targets + [name for name in selected.paths if workflow_path(name)]).to_list() |> sort() |> collect()
+    targets = set.from(targets + [name for name in selected.paths if workflow_path(name)]).to_list()
+      |> sort
+      |> collect()
   }
+
   let rows = lint(root, "", targets, true)?
-  Ok([f"{row.file ?? ""}:{if row.line == null or row.line == 0 { 1 } else { row.line }}: {row.message}" for row in rows if row.severity == "error"])
+  Ok(
+    [
+      f"{row.file ?? ""}:{if row.line == null or row.line == 0 { 1 } else { row.line }}: {row.message}"
+      for row in rows
+      if row.severity == "error"
+    ],
+  )
 }

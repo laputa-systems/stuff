@@ -25,14 +25,16 @@ test unknown_invalid_and_unreleased_tools [fs, error] { |ctx|
   let findings = tools_lock.check_policy(root, "acme/repo", policy)?
   assert findings.len() == 1
   assert findings[0].message == "tools.lock.json records unknown tool 'not-a-tool'"
-  assert !findings[0].fixable
+  assert ! findings[0].fixable
   assert tools_lock.plan_policy(root, policy)?.is_empty()
   lock.write("{\"schema\":2,\"tools\":{}}")
   let invalid = tools_lock.check_policy(root, "acme/repo", policy)?
   assert invalid[0].message == "tools.lock.json schema must be 1, found 2"
   assert tools_lock.plan_policy(root, policy)?.is_empty()
   lock.write("{bad")
-  assert tools_lock.check_policy(root, "acme/repo", policy)?[0].message.starts_with("tools.lock.json is not a valid JSON object:")
+  assert tools_lock.check_policy(root, "acme/repo", policy)?[0].message.starts_with(
+    "tools.lock.json is not a valid JSON object:",
+  )
   assert tools_lock.plan_policy(root, policy)?.is_empty()
 }
 
@@ -52,7 +54,7 @@ test duplicate_keys_are_operational_and_never_fixed [fs, error] { |ctx|
   let findings = tools_lock.check_policy(ctx.temp_root, "acme/repo", policy)?
   assert findings.len() == 1
   assert findings[0].kind == "operational"
-  assert !findings[0].fixable
+  assert ! findings[0].fixable
   assert tools_lock.plan_policy(ctx.temp_root, policy)?.is_empty()
 }
 
@@ -73,7 +75,7 @@ test sync_lock_is_planned_and_conforms_afterwards [fs, error] { |ctx|
   let file = directory / "tools.lock.json"
   file.write((fixture / "before" / "consumer" / "tools.lock.json").read_text()?)
   let result = tools_lock.check_policy(ctx.temp_root, "acme/repo", policy)?
-  assert !result.is_empty()
+  assert ! result.is_empty()
   assert result[0].file == "tools/sync/tools.lock.json"
   let plan = tools_lock.plan_policy(ctx.temp_root, policy)?
   let updated = plan.get("tools/sync/tools.lock.json")?
@@ -97,7 +99,7 @@ test symlink_lock_is_ignored [fs, error] { |ctx|
 test shipped_policy_is_valid [fs, error] { |ctx|
   let root = ctx.file.parent().parent().parent()
   let approved = tools_lock.read_policy(root / "fleet" / "policy" / "tools-lock.toml")?
-  assert !approved.is_empty()
+  assert ! approved.is_empty()
 }
 
 test invalid_schema_uses_python_value_rendering [fs, error] { |ctx|

@@ -1,0 +1,169 @@
+##! Pull request test workflow checks and isolated plans.
+use ci_workflow as ci
+
+const prefix = "on:\n  pull_request:\njobs:\n  ci:\n    runs-on: ubuntu-26.04-arm\n    steps:\n"
+const fake_gh = r"""#!/bin/sh
+set -eu
+if [ "$*" = 'auth token' ]; then printf 'fixture-token\n'; exit 0; fi
+[ "$GH_ACTIONS_LOCK_REPO_ROOT" = "$PWD" ]
+[ "$PWD" != "$FIXTURE_ROOT" ]
+cat "$FAKE_LOCK" > .github/workflows/actions.lock
+"""
+
+proc write(root: Path, relative: Str, content: Str) {
+  let file = root / relative
+  file.parent().mkdir()
+  file.write_atomic(content)
+  Ok()
+}
+
+proc git(root: Path, arguments: List[Str]) {
+  let result = run.capture --text git -C $root @arguments
+  fail result.stderr unless result.status.ok
+  Ok()
+}
+
+proc setup(root: Path) {
+  root.mkdir()
+  write(root, "Makefile", "test:\n\ttrue\n")
+  git(root, ["init", "-q"])
+  git(root, ["add", "."])
+  git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"])
+  Ok()
+}
+
+test single_make_command_validation {
+  let targets = set.from(["test", "test-ci"])
+  assert ci.make_command("make test", targets)
+  assert ci.make_command("make test-ci TARGET=\"" + r"${{ matrix.target }}" + "\"", targets)
+  assert ! ci.make_command("make test-ci TARGET=\"a b\"", targets)
+  assert ! ci.make_command("make test-ci-extra", targets)
+  assert ! ci.make_command("make test test-ci", targets)
+  assert ! ci.make_command("make test #stuff", targets)
+  assert ! ci.make_command("make test\necho ok", targets)
+  assert ! ci.make_command("make 'test", targets)
+}
+
+test supported_and_unsupported_workflows [fs, process, error] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()? / "repo"
+  setup(root)
+  for command in ["make test", "make test-ci TARGET=x", "make test-ci TARGET=\"" + r"${{ matrix.target }}" + "\""] {
+    write(root, ".github/workflows/ci.yml", prefix + f"      - run: {command}\n")
+    assert ci.check(root, "acme/demo", [])?.is_empty(), command
+  }
+
+  let cases = [
+    ["      - run: make test\n        if: false\n", "step-level if"],
+    ["      - run: make test\n        continue-on-error: true\n", "step continue-on-error"],
+    ["      - run: make test || true\n", "shell operator ||"],
+    ["      - run: make -n test\n", "make flag -n"],
+    ["      - run: make testing test\n", "multi-line or wrapped"],
+    ["      - run: make test\n        shell: pwsh\n", "step shell"],
+    ["      - run: |\n          make test\n          echo done\n", "cannot verify failure propagation"],
+    ["      - run: make test-ci TARGET=\"a b\"\n", "multi-line or wrapped"],
+  ]
+  for row in cases {
+    write(root, ".github/workflows/ci.yml", prefix + row[0])
+    let issues = ci.check(root, "acme/demo", [])?
+    assert issues.len() == 1 and row[1] in issues[0].message, row[1]
+    assert ! issues[0].fixable and issues[0].kind == "violation"
+  }
+}
+
+test reusable_jobs_and_supported_precedence [fs, process, error] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()? / "repo"
+  setup(root)
+  write(
+    root,
+    ".github/workflows/ci.yml",
+    "on: pull_request\njobs:\n  ci:\n    uses: acme/demo/.github/workflows/test.yml@main\n",
+  )
+  let rows = ci.check(root, "acme/demo", [])?
+  assert rows.len() == 1 and "reusable-workflow job uses" in rows[0].message
+  write(root, ".github/workflows/other.yml", prefix + "      - run: make test\n")
+  assert ci.check(root, "acme/demo", [])?.is_empty()
+  write(root, ".github/workflows/broken.yml", "on: [\n")
+  let broken = ci.check(root, "acme/demo", [])?
+  assert broken.len() == 1 and broken[0].kind == "operational"
+}
+
+test trigger_filters_and_branch [fs, process, error] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()? / "repo"
+  setup(root)
+  for name in ["paths", "paths-ignore", "branches-ignore"] {
+    let source = prefix.replace("  pull_request:\n", with: f"  pull_request:\n    {name}: [main]\n") + "      - run: make test\n"
+    write(root, ".github/workflows/ci.yml", source)
+    let issues = ci.check(root, "acme/demo", [])?
+    assert issues.len() == 1 and f"unsupported pull_request {name}" in issues[0].message
+  }
+
+  let filtered = prefix.replace("  pull_request:\n", with: "  pull_request:\n    types: [opened, reopened]\n") + "      - run: make test\n"
+  write(root, ".github/workflows/ci.yml", filtered)
+  assert "pull_request types" in ci.check(root, "acme/demo", [])?[0].message
+  let branches = prefix.replace("  pull_request:\n", with: "  pull_request:\n    branches: [main]\n") + "      - run: make test\n"
+  write(root, ".github/workflows/ci.yml", branches)
+  assert "ambiguous pull_request branches" in ci.check(root, "acme/demo", [])?[0].message
+  git(root, ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"])
+  assert ci.check(root, "acme/demo", [])?.is_empty()
+}
+
+test direct_errors_and_missing_target [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()? / "repo"
+  setup(root)
+  write(root, ".github/workflows/a.yml", prefix + "      - run: cargo test --locked\n")
+  write(root, ".github/workflows/z.yml", prefix + "      - run: pnpm run test\n")
+  let direct = ci.check(root, "acme/demo", ["fork"])?
+  assert direct.len() == 2 and direct[0].file == ".github/workflows/a.yml" and direct[1].file == ".github/workflows/z.yml"
+  assert "runs tests directly" in direct[0].message
+  assert (ci.plan(root, "acme/demo", [])?).is_empty()
+  write(root, ".github/workflows/a.yml", prefix + "      - run: make test\n")
+  write(root, ".github/workflows/z.yml", "on: [\n")
+  let errors = ci.check(root, "acme/demo", [])?
+  assert errors.len() == 1 and errors[0].kind == "operational" and "cannot parse workflow YAML" in errors[0].message
+  (root / ".github/workflows/a.yml").unlink()
+  (root / ".github/workflows/z.yml").unlink()
+  (root / "Makefile").write_atomic("lint:\n\ttrue\n")
+  let missing = ci.check(root, "acme/demo", [])?
+  assert missing.len() == 1 and missing[0].file == "Makefile" and ! missing[0].fixable
+}
+
+test plans_locked_workflow_without_touching_repository [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let base = temp.host_path()?
+  let root = base / "repo"
+  setup(root)
+  let policy = "[actions.\"actions/checkout\"]\nchannel = \"v4\"\nversion = \"v4.4.0\"\nsha = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n"
+  write(base, "fleet/policy/actions.toml", policy)
+  write(
+    base,
+    "fake.lock",
+    "version: v0.0.3\ndependencies:\n  actions/checkout@v4.4.0:\n    commit: sha1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nworkflows:\n  .github/workflows/ci.yml: [actions/checkout@v4.4.0]\n",
+  )
+  let bin = base / "bin"
+  bin.mkdir()
+  (bin / "gh").write(fake_gh, mode: 0o755)
+  (base / "scratch").mkdir()
+  let findings = ci.check(root, "acme/demo", [])?
+  assert findings.len() == 1 and findings[0].fixable
+  let result = env ({
+    PATH: f"{bin}:/usr/bin:/bin",
+    REPOMOD_CATALOG: f"{base}/fleet/catalog.toml",
+    TMPDIR: f"{base}/scratch",
+    FAKE_LOCK: f"{base}/fake.lock",
+    FIXTURE_ROOT: f"{root}",
+  }) { ci.plan(root, "acme/demo", [])? }?
+  assert "run: make test\n" in result.get(".github/workflows/ci.yml")?
+  assert "actions/checkout@v4.4.0" in result.get(".github/workflows/actions.lock")?
+  assert ! (root / ".github/workflows/ci.yml").exists()?
+  assert ! (root / ".github/workflows/actions.lock").exists()?
+  assert (base / "scratch").glob("*")?.is_empty()
+}

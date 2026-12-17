@@ -39,6 +39,13 @@ export const tags = [
   "zig",
 ]
 
+## Recognize scoped package and lockfile exceptions in catalog and policy checks.
+export pure scoped_ignore(code: Str) -> Bool {
+  rx"^(?:(?:audit-upgrades:(?:pypi|npm|crates|go)|registry-sources:(?:git|path)):[A-Za-z0-9@_./+-]+|audit-banned:(?:transitive|direct):[A-Za-z0-9_.+-]+|rust-project:lockfile:[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_.+-]+)*)$".matches(
+    code,
+  )
+}
+
 ## Digest the canonical JSON representation of a structured value.
 export pure fingerprint(value: Any) -> Result[Str, Error] {
   let wire = codec.encode("json", value)?

@@ -20,12 +20,19 @@ const old_upload = "dist/zips/*.zip dist/zips/SHA256SUMS"
 const new_upload = "dist/archives/*.tar.xz dist/archives/SHA256SUMS"
 
 type Source = {file: Str, text: Str}
+
 type Sources = {files: List[Source], problems: List[finding.Finding]}
+
 type Job = {start: Int, end: Int}
 
-pure has_prerelease(source: Str) -> Bool { prerelease.matches(source) or (action.matches(source) and action_pre.matches(source)) }
+pure has_prerelease(source: Str) -> Bool {
+  prerelease.matches(source) or (action.matches(source) and action_pre.matches(source))
+}
+
 pure clean(source: Str) -> Str { [line for line in source.split("\n") if ! line.trim().starts_with("#")].join("\n") }
+
 pure normalized(source: Str) -> Str { source.replace("\r\n", with: "\n").replace("\r", with: "\n") }
+
 pure violation(repository: Str, file: Str, message: Str, fixable = false) -> finding.Finding {
   finding.finding(repository, id, file, message, fixable:)
 }
@@ -36,10 +43,13 @@ proc sources(root: Path, repository: Str) -> Result[Sources] {
   var result = []
   for file in found.paths {
     let source = (root / file).read_text()
-    if let Ok(text) = source { result += [{file, text: normalized(text)}] } else if let Err(problem) = source {
+    if let Ok(text) = source {
+      result += [{file, text: normalized(text)}]
+    } else if let Err(problem) = source {
       problems += [finding.finding(repository, id, file, f"cannot read workflow: {problem.message}", "operational")]
     }
   }
+
   Ok({files: result, problems})
 }
 
@@ -57,8 +67,10 @@ pure remove_smoke(source: Str) -> Str {
       break when item.trim() != "" and spaces == indent and item.trim().starts_with("-")
       end += 1
     }
+
     return (lines[..start] + lines[end..]).join("\n")
   }
+
   source
 }
 
@@ -66,16 +78,28 @@ pure job_ranges(source: Str) -> List[Job] {
   let lines = source.split("\n")
   var jobs = -1
   for index, line in lines {
-    if rx"(?u)^jobs:\s*$".matches(line) { jobs = index; break }
+    if rx"(?u)^jobs:\s*$".matches(line) {
+      jobs = index
+      break
+    }
   }
+
   return [] when jobs < 0
   var end = lines.len()
   for index in range(jobs + 1, lines.len()) {
     let line = lines[index]
-    if line != "" and ! line.starts_with(" ") and ! line.starts_with("\t") and ! line.starts_with("#") { end = index; break }
+    if line != "" and ! line.starts_with(" ") and ! line.starts_with("\t") and ! line.starts_with("#") {
+      end = index
+      break
+    }
   }
+
   var starts = [index for index in range(jobs + 1, end) if rx"(?u)^  [A-Za-z0-9_-]+:\s*$".matches(lines[index])]
-  collect { for pos, index in starts { yield Job(start: index, end: if pos + 1 < starts.len() { starts[pos + 1] } else { end }) } }
+  collect {
+    for pos, index in starts {
+      yield Job(start: index, end: if pos + 1 < starts.len() { starts[pos + 1] } else { end })
+    }
+  }
 }
 
 pure occurrences(source: Str, word: Str) -> Int { source.split(word).len() - 1 }
@@ -109,39 +133,103 @@ pure archive_fix(source: Str) -> Str? {
     continue unless lines[next] == zip_line and lines[next + 1] == indent + "done" and lines[next + 2] == indent + "cd dist/zips" and lines[next + 3] == indent + "sha256sum *.zip | LC_ALL=C sort -k2 > SHA256SUMS" and lines[next + 4] == indent + "sha256sum -c SHA256SUMS"
     starts += [index]
     ends += [next + 5]
-    blocks += [[indent + "mkdir dist/archives", indent + "for file in \\", @members, indent + "  " + tar_executable, indent + "done", indent + "cd dist/archives", indent + "sha256sum *.tar.xz | LC_ALL=C sort -k2 > SHA256SUMS", indent + "sha256sum -c SHA256SUMS"]]
+    blocks += [
+      [
+        indent + "mkdir dist/archives",
+        indent + "for file in \\",
+        @members,
+        indent + "  " + tar_executable,
+        indent + "done",
+        indent + "cd dist/archives",
+        indent + "sha256sum *.tar.xz | LC_ALL=C sort -k2 > SHA256SUMS",
+        indent + "sha256sum -c SHA256SUMS",
+      ],
+    ]
   }
+
   return null unless starts.len() == 1
-  let publish_job = [job for job in job_ranges(source) if starts[0] >= job.start and starts[0] < job.end and has_prerelease(clean(lines[job.start..job.end].join("\n"))) and rx"(?m)^    runs-on: ubuntu-".matches(lines[job.start..job.end].join("\n"))]
+  let publish_job = [
+    job
+    for job in job_ranges(source)
+    if starts[0] >= job.start and starts[0] < job.end and has_prerelease(clean(lines[job.start..job.end].join("\n"))) and rx"(?m)^    runs-on: ubuntu-".matches(
+      lines[job.start..job.end].join("\n"),
+    )
+  ]
   return null when publish_job.is_empty()
   [@lines[..starts[0]], @blocks[0], @lines[ends[0]..]].join("\n").replace(old_upload, with: new_upload)
 }
 
-pure target_findings(repository: Str, file: Str, source: Str, tags: List[Str], policy: intent.Object) -> Result[List[finding.Finding]] {
+pure target_findings(
+  repository: Str,
+  file: Str,
+  source: Str,
+  tags: List[Str],
+  policy: intent.Object,
+) -> Result[List[finding.Finding]] {
   let content = remove_smoke(source)
   let lowered = casefold.fold(content)
   let forbidden = intent.field(policy, "forbidden_target_markers").require(List[Str])?
   let markers = intent.sorted(set.from([marker for marker in forbidden if marker in lowered]).to_list())
   if ! markers.is_empty() {
-    return Ok([violation(repository, file, "binary prerelease targets must be musl or Apple silicon; remove glibc markers: " + markers.join(", "))])
+    return Ok(
+      [
+        violation(
+          repository,
+          file,
+          "binary prerelease targets must be musl or Apple silicon; remove glibc markers: " + markers.join(", "),
+        ),
+      ],
+    )
   }
+
   let found = intent.sorted(set.from([item.text.lower() for item in triples.find(content)]).to_list())
   let display = if found.is_empty() { "no release targets" } else { found.join(", ") }
   if "macos" in tags and "linux" not in tags {
     let expected = intent.sorted(intent.field(policy, "macos_targets").require()?)
     return Ok([]) when found == expected
-    return Ok([violation(repository, file, "macOS-only binary prerelease must build exactly " + expected.join(", ") + "; found: " + display)])
+    return Ok(
+      [
+        violation(
+          repository,
+          file,
+          "macOS-only binary prerelease must build exactly " + expected.join(", ") + "; found: " + display,
+        ),
+      ],
+    )
   }
+
   if "linux" in tags and "macos" not in tags {
     let expected = intent.sorted(intent.field(policy, "linux_arches").require()?)
     let arches = intent.sorted(set.from([item.split("-")[0] for item in found]).to_list())
     let suffix = intent.field(policy, "linux_musl_suffix").require(Str)?
-    if ! found.is_empty() and arches == expected and [item for item in found if ! item.ends_with(suffix) or "darwin" in item].is_empty() { return Ok([]) }
-    return Ok([violation(repository, file, "Linux-only binary prerelease must build the musl targets for " + expected.join(", ") + " with no darwin or glibc targets; found: " + display)])
+    if ! found.is_empty() and arches == expected and [item for item in found if ! item.ends_with(suffix) or "darwin" in item].is_empty() {
+      return Ok([])
+    }
+
+    return Ok(
+      [
+        violation(
+          repository,
+          file,
+          "Linux-only binary prerelease must build the musl targets for " + expected.join(", ") + " with no darwin or glibc targets; found: " + display,
+        ),
+      ],
+    )
   }
+
   let expected = intent.sorted(intent.field(policy, "portable_targets").require()?)
-  if found == expected { Ok([]) } else {
-    Ok([violation(repository, file, "portable binary prerelease must build exactly " + expected.join(", ") + " with no glibc targets; found: " + display)])
+  if found == expected {
+    Ok([])
+  } else {
+    Ok(
+      [
+        violation(
+          repository,
+          file,
+          "portable binary prerelease must build exactly " + expected.join(", ") + " with no glibc targets; found: " + display,
+        ),
+      ],
+    )
   }
 }
 
@@ -201,7 +289,13 @@ pure format_findings(repository: Str, file: Str, source: Str) -> List[finding.Fi
 }
 
 ## Report target and archive standard violations for public, non-fork prereleases.
-export proc check(root: Path, repository: Str, tags: List[Str], private: Bool, policy: intent.Object) [fs, error] -> Result[List[finding.Finding], Error] {
+export proc check(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  private: Bool,
+  policy: intent.Object,
+) [fs, error] -> Result[List[finding.Finding], Error] {
   return Ok([]) when private or "fork" in tags
   let found = sources(root, repository)?
   var rows = found.problems
@@ -211,6 +305,7 @@ export proc check(root: Path, repository: Str, tags: List[Str], private: Bool, p
     rows += target_findings(repository, item.file, source, tags, policy)?
     rows += format_findings(repository, item.file, source)
   }
+
   Ok(rows)
 }
 
@@ -225,5 +320,6 @@ export proc plan(root: Path, tags: List[Str], private: Bool) [fs, error] -> Resu
     updated = executable_fix(updated) ?? updated
     if updated != item.text { result = result.set(item.file, updated) }
   }
+
   Ok(result)
 }

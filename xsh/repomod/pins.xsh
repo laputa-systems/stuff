@@ -6,8 +6,10 @@ use musl_pins
 use typescript_pins
 
 const domains = ["actions", "python", "typescript", "musl"]
+
 ## Development tools governed by the fleet Python policy.
 export const python_tools = ["uv", "ruff", "ty"]
+
 const numeric = rx"^[0-9]+(?:\.[0-9]+){1,3}$"
 
 type Change = {target: Path, before: Str, after: Str, observations: List[Str]}
@@ -26,6 +28,7 @@ export pure older(release: Str, previous: Str) -> Bool {
       return if part.byte_len() == other.byte_len() { part < other } else { part.byte_len() < other.byte_len() }
     }
   }
+
   false
 }
 
@@ -49,10 +52,15 @@ export pure python_versions(source: Str) -> Result[Map[Str, Str], Error] {
   }
   let current = decoded.require(intent.Object)?
   let tools = intent.field(current, "tools").require(intent.Object) ?? {}
-  fail "python-tools.toml must contain only [tools] with uv, ruff, and ty" unless current.len() == 1 and intent.sorted(tools.keys()) == ["ruff", "ty", "uv"]
+  fail "python-tools.toml must contain only [tools] with uv, ruff, and ty" unless current.len() == 1 and intent.sorted(
+    tools.keys(),
+  ) == ["ruff", "ty", "uv"]
   for name in python_tools {
-    fail f"python-tools.toml contains an invalid approved version for {name}" unless numeric.matches(intent.field(tools, name).require(Str) ?? "")
+    fail f"python-tools.toml contains an invalid approved version for {name}" unless numeric.matches(
+      intent.field(tools, name).require(Str) ?? "",
+    )
   }
+
   Ok(tools.require()?)
 }
 
@@ -68,20 +76,26 @@ proc python(source: Str, origin: Str) -> Result[Str] {
     let information = intent.field(data, "info").require(intent.Object) ?? {}
     let observed = intent.field(information, "name").require(Str) ?? ""
     let release = intent.field(information, "version").require(Str) ?? ""
-    fail f"PyPI returned invalid stable version metadata for {name}" when observed.lower() != name or ! numeric.matches(release)
-    fail f"PyPI reported only an older version of {name}; refusing to replace {previous} with {release}" when older(release, previous)
+    fail f"PyPI returned invalid stable version metadata for {name}" when observed.lower() != name or ! numeric.matches(
+      release,
+    )
+    fail f"PyPI reported only an older version of {name}; refusing to replace {previous} with {release}" when older(
+      release,
+      previous,
+    )
     lines = [@lines, f"{name} = \"{release}\""]
   }
+
   Ok(lines.join("\n") + "\n")
 }
 
 proc plan(policy: Path, name: Str, pypi: Str) -> Result[Change] {
   let filename = match name {
-    "actions" => "actions.toml"
-    "python" => "python-tools.toml"
-    "typescript" => "typescript-tools.toml"
-    "musl" => "musl-toolchain.toml"
-    else => { fail f"unknown pin group: {name}" }
+    "actions" => "actions.toml",
+    "python" => "python-tools.toml",
+    "typescript" => "typescript-tools.toml",
+    "musl" => "musl-toolchain.toml",
+    else => { fail f"unknown pin group: {name}" },
   }
   let target = policy / filename
   fail f"{target} is a symlink and is not refreshed" when target.is_symlink() ?? false
@@ -90,16 +104,21 @@ proc plan(policy: Path, name: Str, pypi: Str) -> Result[Change] {
     let report = musl_pins.refresh(before)?
     return Ok({target, before, after: report.after, observations: report.observations})
   }
+
   let after = match name {
-    "actions" => actions_pins.refresh(before)?
-    "python" => python(before, pypi)?
-    else => typescript_pins.refresh(before)?
+    "actions" => actions_pins.refresh(before)?,
+    "python" => python(before, pypi)?,
+    else => typescript_pins.refresh(before)?,
   }
   Ok({target, before, after, observations: []})
 }
 
 ## Plan every selected group before reporting observations or committing changes.
-export proc refresh(policy: Path, only: Str, check_only: Bool) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
+export proc refresh(
+  policy: Path,
+  only: Str,
+  check_only: Bool,
+) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
   let names = if only == "" { domains } else { [only] }
   let origin = e"REPOMOD_PYPI_ORIGIN" ?? "https://pypi.org"
   let results = names |> par-map(jobs: 4) { |name| plan(policy, name, origin) } |> collect()
@@ -113,6 +132,7 @@ export proc refresh(policy: Path, only: Str, check_only: Bool) [fs, net, process
     observations = observations + change.observations
     if change.before != change.after { changes = [@changes, change] }
   }
+
   for note in observations { io.write_stderr(note + "\n") }
   for change in changes {
     if check_only {
@@ -122,5 +142,6 @@ export proc refresh(policy: Path, only: Str, check_only: Bool) [fs, net, process
       print f"{change.target}: updated"
     }
   }
+
   Ok(if check_only and ! changes.is_empty() { 1 } else { 0 })
 }

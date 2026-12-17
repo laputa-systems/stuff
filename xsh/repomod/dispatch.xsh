@@ -1,10 +1,14 @@
 ##! Dispatch release workflows for the observed default branch and wait for their runs.
 
+use fix
 use fleet.checkout
 use fleet.github
 use fleet.intent
 use fleet.remote_status
 use fleet.views
+use handoff
+use handoff_consumers
+use handoff_mirror
 use release
 use selection
 use status
@@ -181,6 +185,68 @@ proc ci_gate(connection: github.Client, target: Release, fork: Bool, remote: int
 }
 
 # Take one repository as far as a dispatched, running or finished release.
+## Consumer restrictions and publication choices for a producer release.
+export type Propagation = {consumers: List[Str], workers: Int, mirror: Bool, auto_merge: Bool}
+
+## A producer without a release workflow still needs current passing checks.
+export pure handoff_blocker(target: Release, ci: Str?) -> Str? {
+  if target.remote_error != null or (target.sha ?? "") == "" {
+    return "hand-off skipped: default branch HEAD unavailable"
+  }
+
+  return null when target.state in ["passed", "exists"]
+  if target.state == "skipped" and target.workflow == null {
+    if let problem = ci { return f"hand-off blocked: {problem}" }
+    return null
+  }
+
+  f"hand-off skipped: release {target.state}"
+}
+
+proc propagate_release(
+  data: intent.Object,
+  target: Release,
+  fork: Bool,
+  remote: intent.Object,
+  options: Propagation,
+  connection: github.Client,
+) -> Result[Bool, Error] {
+  let ci = if target.state == "skipped" and target.workflow == null and target.remote_error == null and target.sha != null {
+    ci_gate(connection, target, fork, remote)?
+  } else {
+    null
+  }
+  if let reason = handoff_blocker(target, ci) {
+    io.write_stderr(f"{target.repository}: {reason}\n")
+    return Ok(true)
+  }
+
+  guard let revision = target.sha else { fail "missing producer revision" }
+  let prepared = handoff_consumers.prepare(
+    data,
+    target.repository,
+    revision,
+    options.consumers,
+    options.workers,
+    connection,
+  )?
+  guard let resolved = prepared.resolved else { return Ok(prepared.failed) }
+  let mirror_failed = handoff_mirror.serve_crates(resolved, options.mirror)?
+  let result = fix.repair(
+    data,
+    prepared.repositories,
+    [handoff.id],
+    options.workers,
+    false,
+    options.auto_merge,
+    true,
+    8,
+    connection,
+    resolved,
+  )?
+  Ok(prepared.failed or mirror_failed or result != 0)
+}
+
 proc start(
   data: intent.Object,
   connection: github.Client,
@@ -293,9 +359,17 @@ export proc run_dispatch(
   data: intent.Object,
   filters: selection.Filters,
   outcomes: Str,
+  propagation: Propagation?,
 ) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
   let inventory = views.inventory(data)?
   var names = selection.repositories(inventory, filters)?
+  if let options = propagation {
+    let _ = selection.repositories(
+      inventory,
+      selection.Filters(repos: options.consumers, owners: [], tags: [], rules: [], include_private: true),
+    )?
+  }
+
   let connection = github.client()
   let remotes = github.metadata(names, connection)?
   if filters.repos.is_empty() and filters.tags.is_empty() {
@@ -357,5 +431,21 @@ export proc run_dispatch(
     fp"{outcomes}".write_atomic(codec.encode("json", targets)?)
   }
 
-  Ok(if failed == 0 { 0 } else { 1 })
+  var unsuccessful = failed != 0
+  if let options = propagation {
+    for target in targets {
+      let fork = "fork" in intent.field(inventory.get(target.repository)?, "tags").require(List[Str])?
+      let problem = propagate_release(
+        data,
+        target,
+        fork,
+        intent.object_at(remotes, target.repository)?,
+        options,
+        connection,
+      )?
+      unsuccessful = unsuccessful or problem
+    }
+  }
+
+  Ok(if unsuccessful { 1 } else { 0 })
 }
