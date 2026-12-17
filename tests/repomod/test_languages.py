@@ -4,13 +4,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from repomod.rules.languages import (
-    _javascript_findings,
-    _language_sources,
-    _python_findings,
-    _rust_findings,
-)
+from repomod.rules import rules
+from repomod.rules.languages import _language_sources, _rust_findings
 from repomod.types import RepoId, Repository
+
+_javascript_findings = next(rule.check for rule in rules() if rule.id == "javascript-project")
+_python_findings = next(rule.check for rule in rules() if rule.id == "python-project")
 
 
 def repository(*tags: str) -> Repository:

@@ -71,6 +71,12 @@ def rules() -> tuple[Rule, ...]:
         *formatter_rules(),
         native_rule("language-tags", "Check catalog language tags against detected first-party source", TagPredicate()),
         *language_rules(),
+        native_rule(
+            "javascript-project",
+            "Check JavaScript and TypeScript package-manager metadata and configuration",
+            TagPredicate(),
+        ),
+        native_rule("python-project", "Check Python metadata and uv lock coherence", TagPredicate()),
         *lint_rules(),
         *ci_workflow_rules(),
         *deslop_rules(),

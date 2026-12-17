@@ -7,19 +7,11 @@ from typing import Any
 
 from repomod.catalog import LOCKFILE_IGNORE_PREFIX
 from repomod.git import GitError, run_git
-from repomod.io import read_json_object, read_toml, safe_relative
+from repomod.io import read_toml, safe_relative
 from repomod.run_cache import cached
 from repomod.types import Finding, Repository, Rule, TagPredicate
 from repomod.types import violation as _violation
 
-_LOCKFILES = {
-    "package-lock.json": "npm",
-    "npm-shrinkwrap.json": "npm",
-    "pnpm-lock.yaml": "pnpm",
-    "yarn.lock": "yarn",
-    "bun.lock": "bun",
-    "bun.lockb": "bun",
-}
 _IGNORED_PACKAGES = {".git", ".work", "node_modules", "vendor", "dist", "build", ".venv", "zig-pkg"}
 _IGNORED_SOURCE_PARTS = {
     ".git",
@@ -311,69 +303,6 @@ def _js_manifests(root: Path) -> list[Path]:
     return cached(("js_manifests", root), lambda: _js_manifests_uncached(root))
 
 
-def _javascript_findings(root: Path, repository: Repository) -> list[Finding]:
-    manifests = _js_manifests(root)
-    findings = []
-    if not manifests:
-        if set(repository.tags) & {"javascript", "typescript"}:
-            findings.append(
-                _finding(repository, "javascript-project", None, "JavaScript or TypeScript tag has no package.json")
-            )
-        return findings
-    root_package = None
-    for path in manifests:
-        relative = path.relative_to(root).as_posix()
-        package, error = read_json_object(path)
-        if package is None:
-            findings.append(
-                _finding(repository, "javascript-project", relative, f"package manifest is invalid JSON: {error}")
-            )
-            continue
-        if path == root / "package.json":
-            root_package = package
-        for name in ("tsconfig.json",):
-            config = path.parent / name
-            if config.is_symlink():
-                relative_config = config.relative_to(root).as_posix()
-                findings.append(
-                    _finding(repository, "javascript-project", relative_config, "TypeScript configuration is a symlink")
-                )
-            elif config.is_file():
-                _, config_error = read_json_object(config, allow_jsonc=True)
-                if config_error is not None:
-                    relative_config = config.relative_to(root).as_posix()
-                    findings.append(
-                        _finding(
-                            repository,
-                            "javascript-project",
-                            relative_config,
-                            f"TypeScript configuration is invalid JSON: {config_error}",
-                        )
-                    )
-    locks = [name for name in _LOCKFILES if (root / name).is_file() or (root / name).is_symlink()]
-    managers = {_LOCKFILES[name] for name in locks}
-    if len(locks) > 1:
-        lock_names = ", ".join(sorted(locks))
-        findings.append(
-            _finding(
-                repository,
-                "javascript-project",
-                None,
-                "multiple package-manager lockfiles are present: " + lock_names,
-            )
-        )
-    if isinstance(root_package, dict):
-        manager = root_package.get("packageManager")
-        if isinstance(manager, str) and len(managers) == 1 and manager.split("@", 1)[0] not in managers:
-            lock_manager = next(iter(managers))
-            message = f"packageManager {manager} conflicts with lockfile manager {lock_manager}"
-            findings.append(_finding(repository, "javascript-project", "package.json", message))
-        elif isinstance(manager, str) and not managers:
-            message = f"packageManager {manager} is declared without a matching lockfile"
-            findings.append(_finding(repository, "javascript-project", "package.json", message))
-    return findings
-
-
 _PYTHON_BUILD_PATTERNS = ("*.py", "build/*.py", "buildsys/*.py")
 _PYTHON_MANAGED_PATTERNS = (
     "src/*.py",
@@ -619,41 +548,6 @@ def _language_sources(root: Path, *, nested_manifests: bool = True) -> set[str]:
     )
 
 
-def _python_findings(root: Path, repository: Repository) -> list[Finding]:
-    path = root / "pyproject.toml"
-    if path.is_symlink():
-        return [_finding(repository, "python-project", path.name, "pyproject.toml is a symlink and is not followed")]
-    if not path.is_file():
-        if "python" in repository.tags and not _python_source_present(root):
-            return [_finding(repository, "python-project", None, "python language tag has no pyproject.toml")]
-        return []
-    document, error = read_toml(path)
-    if document is None:
-        return [_finding(repository, "python-project", path.name, f"pyproject.toml is invalid TOML: {error}")]
-    project = document.get("project")
-    uv_lock = root / "uv.lock"
-    findings = []
-    if uv_lock.is_symlink():
-        findings.append(_finding(repository, "python-project", "uv.lock", "uv.lock is a symlink and is not followed"))
-    elif uv_lock.is_file():
-        lock, lock_error = read_toml(uv_lock)
-        if lock is None:
-            findings.append(_finding(repository, "python-project", "uv.lock", f"uv.lock is invalid TOML: {lock_error}"))
-        elif isinstance(project, dict):
-            project_python = project.get("requires-python")
-            lock_python = lock.get("requires-python")
-            if isinstance(project_python, str) and isinstance(lock_python, str) and project_python != lock_python:
-                findings.append(
-                    _finding(
-                        repository,
-                        "python-project",
-                        "uv.lock",
-                        "uv.lock requires-python differs from project.requires-python; run uv lock",
-                    )
-                )
-    return findings
-
-
 def language_rules() -> tuple[Rule, ...]:
     return (
         Rule(
@@ -661,24 +555,6 @@ def language_rules() -> tuple[Rule, ...]:
             "Check Cargo manifests, workspace inheritance, Rust tool config, and binary lockfiles",
             TagPredicate(),
             _rust_findings,
-            None,
-            None,
-            (),
-        ),
-        Rule(
-            "javascript-project",
-            "Check JavaScript and TypeScript package-manager metadata and configuration",
-            TagPredicate(),
-            _javascript_findings,
-            None,
-            None,
-            (),
-        ),
-        Rule(
-            "python-project",
-            "Check Python metadata and uv lock coherence",
-            TagPredicate(),
-            _python_findings,
             None,
             None,
             (),

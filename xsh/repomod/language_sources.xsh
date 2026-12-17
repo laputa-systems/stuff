@@ -214,6 +214,20 @@ proc bases(root: Path, manifest: Str, excluded: List[Str]) -> List[Str] {
   rows
 }
 
+pure package_base(base: Str) -> Bool {
+  [part for part in base.split("/") if part in [".git", ".work", "node_modules", "vendor", "dist", "build", ".venv", "zig-pkg"]].is_empty()
+}
+
+## Package manifests used by the JavaScript project check.
+export proc packages(root: Path) [fs, process, error] -> Result[List[Path], Error] {
+  Ok([if base == "" { root / "package.json" } else { root / base / "package.json" } for base in bases(root, "package.json", ignored(root)) if package_base(base)])
+}
+
+## Include managed layouts for an explicitly tagged Python project.
+export proc python_project(root: Path) [fs, process, error] -> Result[Bool, Error] {
+  Ok(python_present(root, true, ignored(root)))
+}
+
 proc python_present(root: Path, managed: Bool, excluded: List[Str]) -> Bool {
   var patterns = ["*.py", "build/*.py", "buildsys/*.py"]
   if managed {
@@ -251,7 +265,7 @@ export proc sources(root: Path, nested_manifests = true) [fs, process, error] ->
   var observed: Set[Str] = set.empty()
   var managed: Set[Str] = set.empty()
   var js_bases = bases(root, "package.json", excluded) + bases(root, "tsconfig.json", excluded)
-  js_bases = [base for base in js_bases if (nested_manifests or base == "") and [part for part in base.split("/") if part in [".git", ".work", "node_modules", "vendor", "dist", "build", ".venv", "zig-pkg"]].is_empty()]
+  js_bases = [base for base in js_bases if (nested_manifests or base == "") and package_base(base)]
   let go_bases = if nested_manifests { bases(root, "go.mod", excluded) } else if ((root / "go.mod").is_file() ?? false) and ! ((root / "go.mod").is_symlink() ?? false) { [""] } else { [] }
   if ! js_bases.is_empty() {
     managed = managed.add("javascript")
