@@ -375,3 +375,16 @@ def test_text_prints_per_ecosystem_table_and_substitutable(tmp_path: Path) -> No
     assert "criterion" in text
     assert "laputa-systems/rustybench" in text
     assert "excluded:" in text
+
+def test_native_ownership_matches_inventory_selection(tmp_path: Path) -> None:
+    from test_deps_snapshot import _catalog, _native
+
+    graph = _fleet(tmp_path)
+    (tmp_path / "data").rename(tmp_path / "fleet")
+    _catalog(tmp_path, '[repos.acme]\none = ["tool"]\ntwo = ["tool"]\n')
+    report = _native(tmp_path, "ownership", "--include-private", "--json")
+    assert report.returncode == 0, report.stderr
+    assert json.loads(report.stdout) == ownership.ownership(graph)
+    selected = _native(tmp_path, "ownership", "--repo", "acme/one")
+    assert selected.returncode == 0, selected.stderr
+    assert selected.stdout.splitlines() == ownership.ownership_text(ownership.ownership(graph, ["acme/one"]))

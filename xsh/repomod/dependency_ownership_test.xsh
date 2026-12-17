@@ -42,7 +42,7 @@ test package_and_command_classification [fs, error] { |ctx|
     package("command", "curl", "path", "workflow", null, null)?,
     package("command", "curl", "path", "shell", null, null)?,
   ])
-  let inventory: load.Inventory = {path: p".", repositories: {"acme/one": first, "acme/two": second}, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories: {"acme/one": first, "acme/two": second}, entries: {})
   let built = graph.build_graph(inventory, {}, set.empty())?
   let found = ownership.ownership(built, source, owned, baseline)?
   assert found.totals == {owned: 2, mirrored: 1, substitutable: 2, upstream: 1}
@@ -66,7 +66,7 @@ test package_and_command_classification [fs, error] { |ctx|
 test substitute_kind_filter_is_applied_before_matching [error] {
   let source = "version = 1\n[producers.\"acme/tool\"]\nlabel = \"example\"\n[producers.\"acme/tool\".packages]\napk = [\"thing\"]\n[producers.\"acme/tool\".manifests]\ncargo = [\"thing\"]\n"
   let item = package("cargo", "thing", "registry", "", null, null)?
-  let inventory: load.Inventory = {path: p".", repositories: {"acme/a": repository("acme/a", [item])}, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories: {"acme/a": repository("acme/a", [item])}, entries: {})
   let built = graph.build_graph(inventory, {}, set.empty())?
   let found = ownership.ownership(built, source, {}, set.empty())?
   assert found.totals.substitutable == 1
@@ -79,13 +79,13 @@ test mirrored_host_must_be_a_domain_boundary [error] {
     package("cargo", "bad", "registry", "", "https://evil17166969.xyz/path", null)?,
     package("cargo", "owned", "registry", "", "https://foo.17166969.xyz/path", "https://github.com/laputa-systems/x")?,
   ]
-  let inventory: load.Inventory = {path: p".", repositories: {"acme/a": repository("acme/a", rows)}, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories: {"acme/a": repository("acme/a", rows)}, entries: {})
   let found = ownership.ownership(graph.build_graph(inventory, {}, set.empty())?, "version = 1\n[producers]\n", {}, set.empty())?
   assert found.totals == {owned: 1, mirrored: 1, substitutable: 0, upstream: 1}
 }
 
 test empty_report_text_and_counts [error] {
-  let inventory: load.Inventory = {path: p".", repositories: {}, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories: {}, entries: {})
   let found = ownership.ownership(graph.build_graph(inventory, {}, set.empty())?, "version = 1\n[producers]\n", {}, set.empty())?
   assert ownership.ownership_text(found) == [
     "ownership (unique package names per ecosystem)", "",

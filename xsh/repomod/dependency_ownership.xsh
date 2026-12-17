@@ -44,7 +44,7 @@ pure command_add(value: CommandCounts, name: Str, amount: Int) -> CommandCounts 
 }
 pure priority(name: Str) -> Int { if name == "owned" { 0 } else if name == "mirrored" { 1 } else if name == "substitutable" { 2 } else { 3 } }
 
-pure producer(source: Str, ecosystem: Str, name: Str) -> Result[Str?, Error] {
+pure producer(source: List[tools.Producer], ecosystem: Str, name: Str) -> Result[Str?, Error] {
   var wanted = name
   var accepted = []
   if ecosystem == "system" and "/" in name {
@@ -52,13 +52,13 @@ pure producer(source: Str, ecosystem: Str, name: Str) -> Result[Str?, Error] {
     wanted = parts[1..].join("/")
     accepted = ["package:" + parts[0]]
   } else if ecosystem == "apk" { accepted = ["package:apk"] } else if ecosystem in ["cargo", "pypi", "npm"] { accepted = ["manifest:" + ecosystem] } else if ecosystem == "github" { accepted = ["action"] } else if ecosystem == "artifact" { accepted = ["url"] } else if ecosystem in ["docker", "toolchain"] { accepted = ["label", "package:*"] } else { return Ok(null) }
-  let matches = tools.substitute(source, wanted, kinds: accepted)?
+  let matches = tools.lookup(source, wanted, kinds: accepted)?
   Ok(if matches.is_empty() { null } else { matches[0].producer })
 }
 
-pure command_class(source: Str, name: Str, owned: Map[Str, Str], baseline: Set[Str]) -> Result[Class, Error] {
+pure command_class(source: List[tools.Producer], name: Str, owned: Map[Str, Str], baseline: Set[Str]) -> Result[Class, Error] {
   if let Ok(found) = owned.get(name) { return Ok({name: "owned", producer: found}) }
-  let matches = tools.substitute(source, name, kinds: ["label", "package:*"])?
+  let matches = tools.lookup(source, name, kinds: ["label", "package:*"])?
   if ! matches.is_empty() { return Ok({name: "substitutable", producer: matches[0].producer}) }
   return Ok({name: "baseline", producer: null}) when name in baseline
   Ok({name: "external", producer: null})
@@ -107,7 +107,7 @@ pure owned_reference(component: model.Component, item: model.Instance) -> Bool {
 }
 
 
-pure commands_section(g: graph.Graph, selected: List[Str], source: Str, owned: Map[Str, Str], baseline: Set[Str]) -> Result[Commands, Error] {
+pure commands_section(g: graph.Graph, selected: List[Str], source: List[tools.Producer], owned: Map[Str, Str], baseline: Set[Str]) -> Result[Commands, Error] {
   var per_name: Map[Str, Map[Str, MutableUsage]] = {}
   for repository in selected {
     let data = g.repositories.get(repository)?
@@ -115,7 +115,7 @@ pure commands_section(g: graph.Graph, selected: List[Str], source: Str, owned: M
       guard let component = g.components.get(item.component) else { continue }
       continue unless component.ecosystem == "command"
       var repositories = per_name.get(component.name) ?? {}
-      let usage = repositories.get(repository) ?? MutableUsage(instances: 0, kinds: set.empty())
+      let usage = repositories.get(repository) ?? {instances: 0, kinds: set.empty()}
       repositories = repositories.set(repository, {instances: usage.instances + 1, kinds: usage.kinds.add(item.context)})
       per_name = per_name.set(component.name, repositories)
     }
@@ -146,6 +146,7 @@ pure commands_section(g: graph.Graph, selected: List[Str], source: Str, owned: M
 
 ## Classify package and command ownership for selected repositories.
 export pure ownership(g: graph.Graph, substitute_source: Str, owned: Map[Str, Str], baseline: Set[Str], repositories: List[Str]? = null) -> Result[Ownership, Error] {
+  let policy = tools.producers(substitute_source)?
   let filter = if let selected = repositories { set.from([casefold.fold(item) for item in selected]) } else { set.empty() }
   let names = [key for {key, value: _} in g.repositories if repositories == null or casefold.fold(key) in filter] |> sort-by(fold) |> collect()
   var aggregates: Map[Str, Aggregate] = {}
@@ -170,7 +171,7 @@ export pure ownership(g: graph.Graph, substitute_source: Str, owned: Map[Str, St
       } else if mirrored(item) {
         found = {name: "mirrored", producer: null}
       } else {
-        if key not in producers { producers = producers.set(key, producer(substitute_source, ecosystem, component.name)? ?? "") }
+        if key not in producers { producers = producers.set(key, producer(policy, ecosystem, component.name)? ?? "") }
         let selected = producers.get(key) ?? ""
         if selected != "" { found = {name: "substitutable", producer: selected} }
       }
@@ -197,7 +198,7 @@ export pure ownership(g: graph.Graph, substitute_source: Str, owned: Map[Str, St
   var excluded: Map[Str, Excluded] = {}
   for {key, value} in excluded_components { excluded = excluded.set(key, {components: value.len(), instances: excluded_instances.get(key) ?? 0}) }
   let ordered = upstream |> sort-by(up_rank) |> collect()
-  let commands = commands_section(g, names, substitute_source, owned, baseline)?
+  let commands = commands_section(g, names, policy, owned, baseline)?
   Ok({totals, ecosystems, repositories: per_repository, excluded, substitutable, upstream_top: ordered[..if ordered.len() > 50 { 50 } else { ordered.len() }], commands})
 }
 

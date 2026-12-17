@@ -1,12 +1,19 @@
 ##! Inspect tracked dependency inventories without regenerating them.
 
 use casefold
+use command_scan
+use dependency_command_policy
+use dependency_graph
+use dependency_load
+use dependency_ownership
 use deps_diff
 use deps_why
 use fleet.github
 use fleet.intent
 use fleet.views
 use jsonout
+use ownedpolicy
+use registry_policy
 use selection
 use sync_git
 
@@ -629,18 +636,7 @@ export proc run_why(
   let loaded = load(root, null)?
   fail f"dependency inventory not found: {root}/{inventory}/index.json" unless loaded.present
   let available = [name for name in candidates if name in loaded.repositories]
-  var names = available
-  if ! filters.include_private and filters.repos.is_empty() {
-    let metadata = github.metadata(available, github.client())?
-    names = []
-    for name in available {
-      let row = intent.object_at(metadata, name)?
-      let private = intent.field(row, "private")
-      fail f"visibility unavailable for {name}" when private == null
-      if private is false { names = [@names, name] }
-    }
-  }
-
+  let names = visible(available, filters)?
   let result = explain(loaded, names, query, cap)?
   if machine {
     print (codec.encode(
@@ -652,4 +648,49 @@ export proc run_why(
   }
 
   Ok(if result.paths.is_empty() { 1 } else { 0 })
+}
+
+proc visible(available: List[Str], filters: selection.Filters) -> Result[List[Str], Error] {
+  var names = available
+  if ! filters.include_private and filters.repos.is_empty() {
+    let metadata = github.metadata(available, github.client())?
+    names = []
+    for name in available {
+      let row = intent.object_at(metadata, name)?
+      let private = intent.field(row, "private")
+      fail f"visibility unavailable for {name}" when private == null
+      if private is false { names = [@names, name] }
+    }
+  }
+  Ok(names)
+}
+
+proc build_graph(root: Path, metadata: Map[Str, intent.Object]) -> Result[dependency_graph.Graph, Error] {
+  let loaded = dependency_load.load_inventory(root / inventory)?
+  var tags: Map[Str, List[Str]] = {}
+  for {key, value} in metadata {
+    tags = tags.set(key, intent.field(value, "tags").require()?)
+  }
+  let policy = registry_policy.current()?
+  dependency_graph.build_graph(loaded, tags, set.from([policy.cargo_native]))
+}
+
+## Classify packages and commands in the selected dependency inventory.
+export proc run_ownership(root: Path, data: intent.Object, filters: selection.Filters, machine: Bool) [fs, net, process, env, error, io] -> Result[Int, Error] {
+  let metadata = views.inventory(data)?
+  let selected = selection.repositories(metadata, filters)?
+  let graph = build_graph(root, metadata)?
+  let names = visible(selected, filters)?
+  let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+  let policy = catalog.parent() / "policy"
+  let source = (policy / "owned-substitutes.toml").read_text()?
+  let owned = dependency_command_policy.owned_commands(ownedpolicy.load(policy / "owned-tools.toml")?)
+  let baseline = command_scan.policy()?.baseline
+  let value = dependency_ownership.ownership(graph, source, owned, baseline, names)?
+  if machine {
+    print (codec.encode("json", value)?)
+  } else {
+    for line in dependency_ownership.ownership_text(value) { print $line }
+  }
+  Ok(0)
 }

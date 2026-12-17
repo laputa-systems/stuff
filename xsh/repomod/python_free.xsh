@@ -167,6 +167,11 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let strict = command(cli, ["deps", "check", "--strict", @args], warm_variables)?
   expect(strict, 1, "strict dependency check")
   fail "missing strict coverage diagnostic" unless "failed or unavailable" in strict.stderr
+  let ownership = command(cli, ["deps", "ownership", @args, "--repo", "acme/tool", "--json"], warm_variables)?
+  expect(ownership, 0, "dependency ownership")
+  let report = json.decode(ownership.stdout)?.require(Map[Str, Any])?
+  let totals = report.get("totals")?.require(Map[Str, Int])?
+  fail "unavailable checkout contributed dependencies" unless totals.get("owned")? == 0 and totals.get("upstream")? == 0
   let sync = command(cli, ["sync", "--dry-run", "--catalog", f"{catalog}"], warm_variables)?
   expect(sync, 0, "offline sync")
   fail "sync did not plan the missing checkout" unless "acme/tool: planned:" in sync.stdout

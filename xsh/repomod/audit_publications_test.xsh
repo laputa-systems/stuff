@@ -14,7 +14,7 @@ test source_urls_and_failures [net, error] {
 test crates_batch_and_pacer [net, time, io, error] {
   let url = "https://crates.io/api/v1/crates?per_page=50&ids%5B%5D=missing&ids%5B%5D=serde"
   let fake = [reply(url, 429, retry_after: "3"), reply(url, 200, "{\"crates\":[{\"id\":\"serde\",\"max_version\":\"2\",\"max_stable_version\":\"1\",\"repository\":\"https://repo\",\"homepage\":\"https://repo\"}]}")]
-  let result = pubs.resolve_crates(["serde", "missing", "serde"], pubs.Pacer(next_ns: 0), fake)?
+  let result = pubs.resolve_crates(["serde", "missing", "serde"], pubs.Pacer(0), fake)?
   assert result.error == null and result.rows.len() == 2 and result.rows[0].name == "missing" and result.rows[0].record == null
   guard let record = result.rows[1].record else { fail "missing serde" }
   assert record.latest == "1" and record.urls == ["https://repo"]
@@ -26,16 +26,16 @@ test crates_batch_and_pacer [net, time, io, error] {
 test throttle_budget_and_http_date [net, time, io, error] {
   let url = "https://crates.io/api/v1/crates?per_page=50&ids%5B%5D=serde"
   let fake = [reply(url, 429, retry_after: "60") for _ in range(31)]
-  let result = pubs.resolve_crates(["serde"], pubs.Pacer(next_ns: 0), fake)?
+  let result = pubs.resolve_crates(["serde"], pubs.Pacer(0), fake)?
   assert result.rows.is_empty() and result.error == "crates.io kept rate limiting requests after 1800s of backoff"
   let date = [reply(url, 503, retry_after: "Thu, 01 Jan 1970 00:00:03 GMT"), reply(url, 200, "{\"crates\":[]}")]
-  let second = pubs.resolve_crates(["serde"], pubs.Pacer(next_ns: 0), date)?
+  let second = pubs.resolve_crates(["serde"], pubs.Pacer(0), date)?
   assert second.error == null and second.pacer.next_ns == 4000000000 and second.rows[0].record == null
 }
 test resolve_sizes_and_failure_omission [net, time, io, error] {
   let packages = [version("npm", "@scope/pkg", "1.0.0"), version("npm", "gone", "1.0.0"), version("pypi", "requests", "2.0.0"), version("crates", "serde", "1.0.0"), version("crates", "serde", "1.1.0"), version("crates", "lost", "1.0.0"), version("golang", "example.com/mod", "v1.0.0")]
   let fake = [reply("https://registry.npmjs.org/@scope%2Fpkg/1.0.0", 200, "{\"dist\":{\"unpackedSize\":500,\"fileCount\":3}}"), reply("https://registry.npmjs.org/gone/1.0.0", 404), reply("https://pypi.org/pypi/requests/2.0.0/json", 200, "{\"urls\":[{\"filename\":\"r-2-py3-none-any.whl\",\"size\":70,\"packagetype\":\"bdist_wheel\"}]}"), reply("https://crates.io/api/v1/crates/lost/versions", 404), reply("https://crates.io/api/v1/crates/serde/versions", 200, "{\"versions\":[{\"num\":\"1.0.0\",\"crate_size\":80},{\"num\":\"1.1.0\",\"crate_size\":90}]}")]
-  let found = pubs.resolve_sizes(packages, pubs.Pacer(next_ns: 0), fake)?
+  let found = pubs.resolve_sizes(packages, pubs.Pacer(0), fake)?
   assert found.rows.len() == 6
   assert found.rows[0].size.bytes == 500 and found.rows[1].size.bytes == null
   assert found.rows[2].size.bytes == 70 and found.rows[2].size.platform == "any"
@@ -46,18 +46,18 @@ test resolve_sizes_and_failure_omission [net, time, io, error] {
 test failed_lookups_and_exponential_backoff [net, time, io, error] {
   let packages = [version("npm", "flaky", "1"), version("npm", "fine", "1"), version("crates", "serde", "1")]
   let fake = [reply("https://registry.npmjs.org/fine/1", 200, "{\"dist\":{\"unpackedSize\":10}}"), reply("https://registry.npmjs.org/flaky/1", 503), reply("https://crates.io/api/v1/crates/serde/versions", 500)]
-  let result = pubs.resolve_sizes(packages, pubs.Pacer(next_ns: 0), fake)?
+  let result = pubs.resolve_sizes(packages, pubs.Pacer(0), fake)?
   assert result.rows.len() == 1 and result.rows[0].package.name == "fine" and result.rows[0].size.bytes == 10
   let url = "https://crates.io/api/v1/crates?per_page=50&ids%5B%5D=serde"
   let backoffs = [reply(url, 429), reply(url, 503), reply(url, 200, "{\"crates\":[]}")]
-  let batch = pubs.resolve_crates(["serde"], pubs.Pacer(next_ns: 0), backoffs)?
+  let batch = pubs.resolve_crates(["serde"], pubs.Pacer(0), backoffs)?
   assert batch.error == null and batch.pacer.next_ns == 7000000000
 }
 test obsolete_http_dates [net, time, io, error] {
   let url = "https://crates.io/api/v1/crates?per_page=50&ids%5B%5D=serde"
   for header in ["Thursday, 01-Jan-70 00:00:03 GMT", "Thu Jan  1 00:00:03 1970", "Thu, 01 Jan 1970 01:00:03 +0100"] {
     let fake = [reply(url, 429, retry_after: header), reply(url, 200, "{\"crates\":[]}")]
-    let result = pubs.resolve_crates(["serde"], pubs.Pacer(next_ns: 0), fake)?
+    let result = pubs.resolve_crates(["serde"], pubs.Pacer(0), fake)?
     assert result.error == null and result.pacer.next_ns == 4000000000, header
   }
 }
@@ -66,7 +66,7 @@ test crates_are_batched_and_sorted [net, time, io, error] {
   let first = "https://crates.io/api/v1/crates?per_page=50" + ["&ids%5B%5D=" + name for name in names[..50]].join("")
   let second = "https://crates.io/api/v1/crates?per_page=50&ids%5B%5D=pkg50"
   let fake = [reply(first, 200, "{\"crates\":[]}"), reply(second, 200, "{\"crates\":[]}")]
-  let result = pubs.resolve_crates([@names, "pkg01"], pubs.Pacer(next_ns: 0), fake)?
+  let result = pubs.resolve_crates([@names, "pkg01"], pubs.Pacer(0), fake)?
   assert result.error == null and result.rows.len() == 51 and result.rows[0].name == "pkg00" and result.rows[50].name == "pkg50"
   assert result.pacer.next_ns == 2000000000
 }
@@ -82,6 +82,6 @@ test public_document_failure_categories {
 }
 test far_future_retry_after_exhausts_budget [net, time, io, error] {
   let url = "https://crates.io/api/v1/crates?per_page=50&ids%5B%5D=serde"
-  let result = pubs.resolve_crates(["serde"], pubs.Pacer(next_ns: 0), [reply(url, 429, retry_after: "Fri, 01 Jan 9999 00:00:00 GMT")])?
+  let result = pubs.resolve_crates(["serde"], pubs.Pacer(0), [reply(url, 429, retry_after: "Fri, 01 Jan 9999 00:00:00 GMT")])?
   assert result.error == "crates.io kept rate limiting requests after 0s of backoff"
 }

@@ -67,7 +67,7 @@ export pure url_candidates(values: List[Any]) -> List[Str] {
 ## Decode one npm or PyPI source document, preserving PyPI URL declaration order.
 export pure source_urls(ecosystem: Str, name: Str, body: Str?) -> Result[List[Str], Error] {
   guard let source = body else { return Ok([]) }
-  let raw = json.decode(source) ?? { |problem| fail "source document could not be read" }
+  let raw = json.decode(source) ?? { |_| fail "source document could not be read" }
   guard let doc = raw.require(Object) else { fail "source document returned malformed data" }
   if ecosystem == "npm" { return Ok(url_candidates([field(doc, "repository"), field(doc, "homepage")])) }
   if ecosystem == "pypi" {
@@ -84,7 +84,7 @@ export pure source_urls(ecosystem: Str, name: Str, body: Str?) -> Result[List[St
 }
 proc request(url: Str, fixtures: List[Reply]?, cursor: Int, accept_json: Bool) [net, error] -> Fetch {
   if let fake = fixtures {
-    if cursor < fake.len() and fake[cursor].url == url { return Fetch(reply: fake[cursor], cursor: cursor + 1) }
+    if cursor < fake.len() and fake[cursor].url == url { return Fetch(fake[cursor], cursor + 1) }
     return Fetch(reply: null, cursor:)
   }
   let headers = if accept_json { [{name: "User-Agent", value: "repomod"}, {name: "Accept", value: "application/json"}] } else { [{name: "User-Agent", value: "repomod"}] }
@@ -101,7 +101,7 @@ export pure published_document(url: Str, reply: Reply?) -> Result[Object?, Error
   return Ok(null) when response.status == 404
   fail f"{url} returned HTTP {response.status}" when response.status < 200 or response.status >= 300
   guard let body = response.body else { fail f"{url} could not be read" }
-  let decoded = json.decode(body) ?? { |problem| fail f"{url} could not be read" }
+  let decoded = json.decode(body) ?? { |_| fail f"{url} could not be read" }
   guard let document = decoded.require(Object) else { fail f"{url} returned malformed data" }
   Ok(document)
 }
@@ -123,10 +123,10 @@ export proc resolve_source_urls(packages: List[Package], fixtures: List[Reply]?)
     let fetched = request(url, fixtures, cursor, false)
     cursor = fetched.cursor
     guard let reply = fetched.reply else { continue }
-    if reply.status == 404 { result += [SourceRow(package: item, urls: [])]; continue }
+    if reply.status == 404 { result += [SourceRow(item, [])]; continue }
     continue unless reply.status >= 200 and reply.status < 300 and reply.body != null
-    let links = source_urls(item.ecosystem, item.name, reply.body) ?? { |problem| continue }
-    result += [SourceRow(package: item, urls: links)]
+    let links = source_urls(item.ecosystem, item.name, reply.body) ?? { |_| continue }
+    result += [SourceRow(item, links)]
   }
   Ok(result)
 }
@@ -184,7 +184,7 @@ proc retry_after_ms(value: Str?, wall_ms: Int) [time, error] -> Int? {
     return null when zh > 23 or zm > 59
     offset = (zh * 3600 + zm * 60) * (if zone.starts_with("-") { -1 } else { 1 })
   }
-  let epoch = time.from_calendar(year, month, day, hour:, minute:, second:, utc: zone != "") ?? { |problem| return null }
+  let epoch = time.from_calendar(year, month, day, hour:, minute:, second:, utc: zone != "") ?? { |_| return null }
   let remaining = epoch / 1000000 - offset * 1000 - wall_ms
   if remaining < 0 { 0 } else { remaining }
 }
@@ -205,7 +205,7 @@ proc crates_document(url: Str, pacer: Pacer, fixtures: List[Reply]?, initial_cur
     let delay = state.next_ns - before
     if delay > 0 and fixtures == null { time.sleep(time.millis((delay + 999999) / 1000000)) }
     clock = if fixtures == null { time.monotonic()? } else { higher(before, state.next_ns) }
-    state = Pacer(next_ns: clock + 1000000000)
+    state = Pacer(clock + 1000000000)
     let fetched = request(url, fixtures, cursor, true)
     cursor = fetched.cursor
     if fixtures == null { clock = time.monotonic()? }
@@ -217,13 +217,13 @@ proc crates_document(url: Str, pacer: Pacer, fixtures: List[Reply]?, initial_cur
       if waited + pause > 1800000 { return Ok(CrateFetch(document: null, pacer: state, cursor:, clock_ns: clock, error: f"crates.io kept rate limiting requests after {rounded_seconds(waited)}s of backoff")) }
       waited += pause
       io.write_stderr(f"crates.io is rate limiting; retrying in {rounded_seconds(pause)}s\n")
-      state = Pacer(next_ns: higher(state.next_ns, clock + pause * 1000000))
+      state = Pacer(higher(state.next_ns, clock + pause * 1000000))
       continue
     }
     let empty: Object = {}
     if reply.status == 404 and missing_404 { return Ok(CrateFetch(document: empty, pacer: state, cursor:, clock_ns: clock, error: null)) }
     if reply.status < 200 or reply.status >= 300 or reply.body == null { return Ok(CrateFetch(document: null, pacer: state, cursor:, clock_ns: clock, error: null)) }
-    let raw = json.decode(reply.body) ?? { |problem| return Ok(CrateFetch(document: null, pacer: state, cursor:, clock_ns: clock, error: null)) }
+    let raw = json.decode(reply.body) ?? { |_| return Ok(CrateFetch(document: null, pacer: state, cursor:, clock_ns: clock, error: null)) }
     let document = if let Ok(value) = raw.require(Object) { value } else { null }
     return Ok(CrateFetch(document:, pacer: state, cursor:, clock_ns: clock, error: null))
   }
@@ -297,7 +297,7 @@ export proc resolve_sizes(packages: List[Versioned], pacer: Pacer, fixtures: Lis
       continue
     }
     continue unless reply.status >= 200 and reply.status < 300 and reply.body != null
-    let raw = json.decode(reply.body) ?? { |problem| continue }
+    let raw = json.decode(reply.body) ?? { |_| continue }
     guard let doc = raw.require(Object) else { continue }
     let size = if item.ecosystem == "npm" { catalog.npm_size(doc, item.version) } else { catalog.pypi_size(doc) }
     rows += [SizeRow(package: item, size:)]

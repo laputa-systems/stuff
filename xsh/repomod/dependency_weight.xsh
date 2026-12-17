@@ -46,7 +46,7 @@ export const PLATFORMS = [
 ## Default platform.
 export const DEFAULT_PLATFORM = "darwin-arm64"
 ## Default platform and runtime-only selection.
-export const DEFAULT_VARIANT = Variant(platform: "darwin-arm64", dev: false)
+export const DEFAULT_VARIANT = Variant(DEFAULT_PLATFORM, false)
 
 ## Key used by totals and impact maps for a platform/scope variant.
 export pure variant_key(variant: Variant) -> Str { variant.platform + (if variant.dev { "-dev" } else { "-run" }) }
@@ -128,8 +128,8 @@ export pure dependency_counts(dependency: Dependency, variant: Variant) -> Bool 
 }
 pure default_rank(dependency: Dependency) -> DependencyRank { dependency_rank(dependency, DEFAULT_VARIANT) }
 pure name_rank(name: Str) -> Str { casefold.fold(name) }
-pure group_key(item: model.Instance) -> Str { item.component + "\0" + (if item.version == null { "0" } else { "1" + (item.version ?? "") }) }
-pure package_key(item: Package) -> Str { item.purl + "\0" + (if item.version == null { "0" } else { "1" + (item.version ?? "") }) }
+pure group_key(item: model.Instance) -> Str { item.component + "\0" + (if item.version == null { "0" } else { "1" + item.version }) }
+pure package_key(item: Package) -> Str { item.purl + "\0" + (if item.version == null { "0" } else { "1" + item.version }) }
 pure is_dev(scope: Str) -> Bool { scope in ["dev", "test", "build", "ci"] }
 pure reach(edges: List[model.Edge], projects: Set[Str], by_id: Map[Str, model.Instance], dev: Bool) -> Set[Str] {
   var following: Map[Str, List[Str]] = {}

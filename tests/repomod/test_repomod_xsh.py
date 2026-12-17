@@ -151,7 +151,7 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("deps check", True),
     ("deps snapshot", True),
     ("deps report", False),
-    ("deps ownership", False),
+    ("deps ownership", True),
     ("fix --dry-run --rule repo-template --owner acme acme/tool", True),
     ("fix --rule repo-integrity --repo acme/tool", True),
     ("fix --rule owned-tool-support", False),

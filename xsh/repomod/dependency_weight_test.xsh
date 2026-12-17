@@ -37,11 +37,14 @@ test formats_decimal_bytes {
 test npm_platform_allow_and_deny {
   let mac = weight.PLATFORMS[0]
   let linux = weight.PLATFORMS[1]
-  let size = audit.PackageSize(bytes: 1, kind: "unpacked", files: null, platform: null, os: ["linux", "!win32"], cpu: ["x64"], libc: ["musl"])
-  assert ! weight.npm_allows(mac, size) and weight.npm_allows(linux, size)
+  let linux_only = audit.PackageSize(bytes: 1, kind: "unpacked", files: null, platform: null, os: ["linux", "!win32"], cpu: ["x64"], libc: ["musl"])
+  assert ! weight.npm_allows(mac, linux_only) and weight.npm_allows(linux, linux_only)
   let denies = audit.PackageSize(bytes: 1, kind: "unpacked", files: null, platform: null, os: ["!win32"], cpu: [], libc: ["glibc"])
   assert weight.npm_allows(mac, denies) and ! weight.npm_allows(linux, denies)
   assert weight.npm_allows(linux, null)
+  assert weight.kind_label(linux_only.kind) == "unpacked"
+  assert weight.kind_label("crate") == "crate archive"
+  assert weight.kind_label(null) == ""
 }
 test removal_impact_and_dev_reach [error] {
   let heavy = instance("heavy")
@@ -63,6 +66,8 @@ test removal_impact_and_dev_reach [error] {
   assert dependencies.get("heavy")?.shared.get(root)?.bytes == 200
   assert dependencies.get("light")?.frees.get(root)?.bytes == 10
   assert dependencies.get("inner")?.frees.get(root)?.bytes == 5
+  assert ! weight.dependency_counts(dependencies.get("tool")?, weight.DEFAULT_VARIANT)
+  assert weight.dependency_counts(dependencies.get("tool")?, variant(weight.DEFAULT_PLATFORM, true))
   assert dependencies.get("tool")?.frees.get(root)?.packages == 0
   assert dependencies.get("tool")?.frees.get(dev)?.bytes == 7
   assert dependencies.get("tool")?.shared.get(dev)?.bytes == 50
