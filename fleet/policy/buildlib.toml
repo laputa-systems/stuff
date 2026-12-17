@@ -67,10 +67,6 @@ reassess = "Reassess when the integrator reconciles shared bootstrap and skill o
 reason = "Established native shell/jaq implementation accepted by the previous build campaign; native tooling sufficient."
 reassess = "Reassess on a named maintenance or correctness benefit from buildlib."
 
-[exempt."laputa-systems/asterinas"]
-reason = "Upstream kernel fork built with upstream's cargo-osdk toolchain inside the published dev image; buildlib models no kernel image target."
-reassess = "Reassess if Laputa stops consuming upstream's dev image for the kernel build."
-
 [exempt."laputa-systems/llvm-prebuilt-musl"]
 reason = "Established native shell/jaq implementation accepted by the previous build campaign; native tooling sufficient."
 reassess = "Reassess on a named maintenance or correctness benefit from buildlib."

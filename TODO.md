@@ -88,15 +88,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: approve a disposition for each remaining fork workflow action
 
-### STUF-168 · P2 · Container CI cannot persist a compile cache until the kache actions are proved in containers
-
-- **Area:** Fleet CI / buildlib
-- **Where:** laputa-systems/buildlib setup/action.yml; fleet/policy/compile-cache.toml (laputa-systems/asterinas firecracker and laputa-systems/crabtables ci exemptions); closed PRs laputa-systems/crabtables#8 and laputa-systems/asterinas#5
-- **Problem:** buildlib #91 (43403a7b, in 0.13.0) fixed the setup action inside container jobs. The kache actions are still unproven in a container. The CI6 compile-cache branches for crabtables and asterinas were parked as closed PRs for the setup failure, and both repositories still carry compile-cache exemptions in fleet/policy/compile-cache.toml that cite it.
-- **Recommendation:** Prove kache-restore and kache-save in a container job, then reopen the crabtables and asterinas compile-cache branches and delete their two exemptions. Progress, 2026-12-17: buildlib v0.15.0's setup, kache-restore and kache-save pass inside crabtables' rust:1-trixie container ([run 50141417966](https://github.com/laputa-systems/crabtables/actions/runs/50141417966)); [crabtables#17](https://github.com/laputa-systems/crabtables/pull/17) lands it. It moves the job from ci.yml to test.yml, because every pull-request run of the ci.yml workflow (id 417831655) fails at startup once it references a buildlib action, while identical content in lint.yml or a new file starts; disabling and re-enabling the workflow did not help. In asterinas, workflows were disabled from 2026-11-26 until the owner enabled them on 2026-12-17. [asterinas#20](https://github.com/laputa-systems/asterinas/pull/20) now passes buildlib setup (with `executor: xsh`, because the kernel-dev container's musl 1.2.4 cannot load buildlib's CPython) and kache-restore. Main's own CI is broken, so kache-save stays unproven: the aster-ext4 unit tests need fixtures CI does not generate, and lint fails because the nightly split `allocator_api` into `allocator_ext`.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-180 · P2 · Move owned build, test and guest images off stock Alpine roots that ship OpenSSL
 
 - **Area:** Fleet images / TLS

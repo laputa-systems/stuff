@@ -121,10 +121,3 @@ file = ".github/workflows/test.yml"
 job = "wasm"
 reason = "test.yml is upstream hickory-dns's own workflow and this job runs on ubuntu-latest; adding fleet cache steps would conflict with every upstream merge of the file."
 reassess = "Reassess if the fork replaces upstream's workflows with its own, as asterinas did."
-
-[[exempt]]
-repository = "laputa-systems/asterinas"
-file = ".github/workflows/ci.yml"
-job = "firecracker"
-reason = "Main's CI fails independently of caching: workflows did not run from 2026-11-26 to 2026-12-17, and since then the aster-ext4 unit tests need fixtures CI does not generate and lint trips on the allocator_api feature split. laputa-systems/asterinas#20 runs buildlib setup (XSH executor) and kache-restore in the kernel-dev container; kache-save is unproven until the tests pass."
-reassess = "Reassess when asterinas main's ci and lint workflows pass."
