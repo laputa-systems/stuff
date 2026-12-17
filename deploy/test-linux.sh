@@ -36,6 +36,11 @@ if [ "${RUSTC_WRAPPER:-}" = kache ] && [ -n "${KACHE_CACHE_DIR:-}" ] && [ "$(una
     KACHE_BIN=$(readlink -f "$KACHE_BIN")
     mkdir -p "$KACHE_CACHE_DIR"
     KACHE_ARGS="-v $KACHE_BIN:/opt/kache/kache:ro -v $KACHE_CACHE_DIR:/kache-store -e RUSTC_WRAPPER=/opt/kache/kache -e KACHE_CACHE_DIR=/kache-store"
+    # Kache 2 runs its engine from the directory holding the kache binary.
+    KACHE_ENGINE=${KACHE_BIN%/*}/kache-engine
+    if [ -x "$KACHE_ENGINE" ]; then
+      KACHE_ARGS="$KACHE_ARGS -v $KACHE_ENGINE:/opt/kache/kache-engine:ro"
+    fi
   fi
 fi
 NAME=stuff-linux-$ARCH-$$
