@@ -142,7 +142,7 @@ def test_shipped_policy_approves_only_known_tools(monkeypatch: pytest.MonkeyPatc
 
 
 def test_native_rule_recognizes_the_buildlib_tool_set(tmp_path: Path) -> None:
-    tools = dict.fromkeys(buildlib_pins.TOOLS_LOCK_TOOLS, {})
+    tools = {name: {} for name in buildlib_pins.TOOLS_LOCK_TOOLS}
     (tmp_path / "tools.lock.json").write_text(json.dumps({"schema": 1, "tools": tools}))
     rows = tools_lock_rules()[0].check(tmp_path, REPOSITORY)
     assert rows

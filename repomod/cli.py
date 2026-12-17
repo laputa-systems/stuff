@@ -10,8 +10,6 @@ from typing import override
 
 from repomod import paths, xsh_runtime
 from repomod.catalog import CatalogError
-from repomod.cmd.ci import _ci
-from repomod.cmd.ci import register as register_ci
 from repomod.cmd.deps import _deps
 from repomod.cmd.fix import PULL_REQUEST_CAP, _fix, pull_request_cap
 from repomod.cmd.lint import _lint
@@ -26,7 +24,7 @@ from repomod.github import RELEASE_STALE_COMMITS, GitHubError
 from repomod.policy import PolicyError
 from repomod.upgrades.manifest import default_path as upgrades_manifest_path
 
-_XSH_ONLY = frozenset({"clean", "discover", "gc", "loc", "merge", "musl", "push", "tools", "topics"})
+_XSH_ONLY = frozenset({"ci", "clean", "discover", "gc", "loc", "merge", "musl", "push", "tools", "topics"})
 _NATIVE_FIXERS = frozenset({"gha-macos", "gha-ubuntu", "tools-lock"})
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "cache-read-without-write", "fork-workflow-names", "mirrored-docs", "repo-integrity", "repo-template",
@@ -497,7 +495,81 @@ def _parser() -> argparse.ArgumentParser:
     tool_substitute.add_argument("--json", action="store_true", help="write structured JSON to stdout")
 
     register_upgrades(commands)
-    register_ci(commands)
+    ci = commands.add_parser(
+        "ci",
+        epilog="Examples:\n  repomod ci refresh\n  repomod ci rank --limit 20",
+        help="collect, rank and snapshot fleet CI timings",
+    )
+    operations = ci.add_subparsers(dest="operation", required=True)
+    refresh = operations.add_parser(
+        "refresh",
+        epilog="Examples:\n  repomod ci refresh --html\n  repomod ci refresh --days 30",
+        help="backfill recent GitHub Actions timings for every catalogued repository",
+        description=(
+            "Run the owned github-actions-report collector into a new dataset under "
+            ".work/ci-report/data covering the last DAYS days through today."
+        ),
+    )
+    refresh.add_argument("--days", type=int, default=7, help="days of history to collect")
+    refresh.add_argument("--html", action="store_true", help="also build the offline HTML report")
+
+    def window(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--data", type=Path, metavar="PATH", help="dataset directory (default: newest)")
+        parser.add_argument("--days", type=int, help="rank only the last DAYS days of the dataset")
+
+    rank = operations.add_parser(
+        "rank",
+        epilog="Examples:\n  repomod ci rank --limit 20\n  repomod ci rank --json",
+        help="rank repositories by default-branch time-to-green from saved data, offline",
+        description=(
+            "Time-to-green is a green commit's earliest run creation to latest completion, for "
+            "default-branch pushes and separately for pull-request heads; a commit is green when every "
+            "workflow's latest attempt succeeded. A commit is flaky when a workflow failed an attempt and "
+            "a later attempt on the same SHA succeeded; flake rate is reported and breaks time-to-green ties. "
+            "A repository with fewer than 5 default-branch commits in the window is measured over the last "
+            "30 days of collected runs. The critical job is the slowest job of a default-branch commit."
+        ),
+    )
+    window(rank)
+    rank.add_argument("--limit", type=int, help="show only the slowest N repositories")
+    rank.add_argument("--json", action="store_true", help="write structured JSON to stdout")
+    steps = operations.add_parser(
+        "steps",
+        epilog="Examples:\n  repomod ci steps --repo joshuarli/kache",
+        help="fetch step timings of a repository's latest critical-path job",
+    )
+    window(steps)
+    steps.add_argument("--repo", required=True, metavar="OWNER/REPO", help="repository (required)")
+    steps.add_argument("--json", action="store_true", help="write structured JSON to stdout")
+    snapshot = operations.add_parser(
+        "snapshot",
+        epilog="Examples:\n  repomod ci snapshot",
+        help="write public repositories' CI aggregates and fleet-wide totals to fleet/ci/v1/index.json",
+    )
+    window(snapshot)
+    check = operations.add_parser(
+        "check",
+        epilog="Examples:\n  repomod ci check --baseline fleet/ci/v1/index.json",
+        help="fail when a repository's default-branch time-to-green p90 regresses beyond the threshold",
+        description=(
+            "Compare a dataset or public snapshot with a committed baseline. A sufficient repository fails "
+            "when its default-branch time-to-green p90 rises by more than the larger of 20% or 2 minutes. A rise is "
+            "reported as a flake regression instead when it is no larger than the increase in flake rate "
+            "applied to the baseline p90, because added rerun wait explains it. Repositories absent from "
+            "either side, or without a sufficient default-branch sample or p90, are skipped with a reason. A "
+            "regression whose repository queue p90 rose by at least half of its time-to-green rise is reported "
+            "as explained by queueing and still fails unless --acknowledge-queueing is given."
+        ),
+    )
+    check.add_argument("--baseline", required=True, type=Path, metavar="PATH", help="committed CI snapshot (required)")
+    current = check.add_mutually_exclusive_group()
+    current.add_argument("--data", type=Path, metavar="PATH", help="dataset directory (default: newest)")
+    current.add_argument("--current-snapshot", type=Path, metavar="PATH", help="current public CI snapshot")
+    check.add_argument(
+        "--acknowledge-queueing",
+        action="store_true",
+        help="exit 0 for regressions explained by queueing; they are still reported",
+    )
 
     topics = commands.add_parser(
         "topics",
@@ -642,7 +714,6 @@ def _python_main(args: argparse.Namespace) -> int:
         "release": _release,
         "deps": _deps,
         "upgrades": _upgrades,
-        "ci": _ci,
     }
     return dispatch[args.command](args)
 

@@ -1,7 +1,9 @@
 ##! Native repomod operations.
 
 use apply
+use ci
 use clean
+use fleet.checkout
 use deps
 use dispatch
 use fix
@@ -9,6 +11,7 @@ use fleet.api
 use fleet.github
 use fleet.intent
 use gc
+use jsonout
 use lint
 use discover
 use loc
@@ -42,7 +45,7 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, push, gc, clean, discover, merge, musl build, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: "Native repomod commands include status, sync, push, gc, clean, ci, discover, merge, musl build, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
@@ -362,6 +365,117 @@ cli main gc(catalog = catalog_file(), dry_run = false, force = false, workers = 
   for row in rows { print f"{row.repository}: {row.action}: {row.message}" }
   if rows.is_empty() { print "no unreferenced checkouts" }
   exit 1 unless [row for row in rows if row.failed].is_empty()
+}
+
+proc ci_work() -> Result[Path] {
+  Ok(path.absolute(catalog_file().parent().parent() / ".work" / "ci-report")?)
+}
+
+proc ci_dataset(data: List[Path]) -> Result[ci.Dataset] {
+  let source = if data.is_empty() { ci.latest_dataset(ci_work()? / "data")? } else { data[-1] }
+  ci.load_dataset(source)
+}
+
+pure last_number(values: List[Int]) -> Int? {
+  if values.is_empty() { null } else { values[-1] }
+}
+
+cli main ci rank(data: List[Path] = [], days: List[Int] = [], limits: List[Int] = [], machine = false) [fs, env, time, error, io] with {
+  name: "repomod ci rank",
+  help: "Rank repository CI times from a collector dataset.",
+  parameters: {data: {form: "--data PATH"}, days: {form: "--days N"}, limits: {form: "--limit N"}, machine: {form: "--json"}},
+} {
+  let result = try {
+    let dataset = ci_dataset(data)?
+    let rows = ci.displayed(ci.rank(dataset, last_number(days)), last_number(limits))
+    if machine { json_output(ci.rank_json(dataset, rows)?) } else { io.write_stdout(ci.render_rank(rows)?) }
+  }
+  if let Err(problem) = result { rule_failure(problem) }
+}
+
+cli main ci snapshot(data: List[Path] = [], days: List[Int] = []) [fs, env, time, error, io] with {
+  name: "repomod ci snapshot",
+  help: "Write public CI metrics and anonymous fleet totals.",
+  parameters: {data: {form: "--data PATH"}, days: {form: "--days N"}},
+} {
+  let result = try {
+    let dataset = ci_dataset(data)?
+    let window = last_number(days)
+    let snapshot = ci.snapshot(dataset, ci.rank(dataset, window), window)?
+    let target = catalog_file().parent() / "ci" / "v1" / "index.json"
+    target.parent().mkdir()
+    target.write_atomic(jsonout.sorted_value(snapshot, 0)? + "\n")
+    print "wrote fleet/ci/v1/index.json"
+  }
+  if let Err(problem) = result { rule_failure(problem) }
+}
+
+cli main ci check(baseline: Path, data: List[Path] = [], snapshots: List[Path] = [], acknowledge_queueing = false) [fs, env, time, error, io] with {
+  name: "repomod ci check",
+  help: "Compare CI time to green with a baseline, failing on regressions.",
+  parameters: {baseline: {form: "--baseline PATH"}, data: {form: "--data PATH"}, snapshots: {form: "--current-snapshot PATH"}},
+} {
+  guard snapshots.is_empty() or data.is_empty() else {
+    io.write_stderr("repomod: --current-snapshot and --data are mutually exclusive\n")
+    exit 2
+  }
+  let result = try {
+    let prior = ci.load_snapshot(baseline)?
+    let rows = if snapshots.is_empty() {
+      ci.check(prior, ci.rank(ci_dataset(data)?, null))
+    } else {
+      ci.check_snapshots(prior, ci.load_snapshot(snapshots[-1])?)
+    }
+    ci.render_check(rows, acknowledge_queueing)?
+  }
+  if let Err(problem) = result { rule_failure(problem) }
+  let report = result?
+  io.write_stdout(report.stdout)
+  io.write_stderr(report.stderr)
+  exit report.status
+}
+
+cli main ci steps(repo: Str, data: List[Path] = [], days: List[Int] = [], machine = false) [fs, env, time, process, net, error, io] with {
+  name: "repomod ci steps",
+  help: "Show step timing for the critical default-branch job.",
+  parameters: {repo: {form: "--repo REPO"}, data: {form: "--data PATH"}, days: {form: "--days N"}, machine: {form: "--json"}},
+} {
+  let result = try {
+    let rows = ci.rank(ci_dataset(data)?, last_number(days))
+    let matches = [row for row in rows if row.repository == repo]
+    if matches.is_empty() { null } else { ci.steps(github.client(), matches[0])? }
+  }
+  if let Err(problem) = result { rule_failure(problem) }
+  guard let report = result? else {
+    io.write_stderr(f"repomod: no default-branch CI for {repo} in the dataset\n")
+    exit 1
+  }
+  if machine { json_output(ci.steps_json(report)) } else { io.write_stdout(ci.render_steps(report)?) }
+}
+
+cli main ci refresh(days = 7, html = false) [fs, env, time, process, error, io] with {
+  name: "repomod ci refresh",
+  help: "Collect GitHub Actions timings for catalogued repositories.",
+} {
+  guard days > 0 else {
+    io.write_stderr("repomod: --days must be positive\n")
+    exit 2
+  }
+  let result = try {
+    let data = api.load_catalog(catalog_file())?
+    let names = selected(data, [], [])?
+    let override = e"CI_REPORT_REPO" ?? ""
+    let collector = if override != "" {
+      path.absolute(fp"{override}")?
+    } else {
+      let name = "joshuarli/github-actions-report"
+      checkout.location(data, selected(data, [name], [])?[0])?
+    }
+    let script = collector / "src" / "cli.mts"
+    ci.refresh(script, names, ci_work()?, days, html, time.now(), p"node")?
+  }
+  if let Err(problem) = result { rule_failure(problem) }
+  print f"wrote {result?}"
 }
 
 cli main musl build(platform: Str, output = p".work/oci/musl") [fs, env, process, io, error] with {

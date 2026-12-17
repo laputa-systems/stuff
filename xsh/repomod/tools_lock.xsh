@@ -75,26 +75,9 @@ pure repr(raw: Any) -> Str {
   codec.encode("json", raw) ?? "None"
 }
 
-pure json_text(raw: Any, level: Int) -> Result[Str, Error] {
-  if raw is Object {
-    let object = raw.require(Object)?
-    var members: List[jsonout.Member] = []
-    for key in keys(object) { members = [@members, jsonout.Member(key:, value: json_text(value(object, key), level + 1)?)] }
-    return Ok(jsonout.object(level, members))
-  }
-  if raw is List[Any] {
-    let items = raw.require(List[Any])?
-    var rendered = []
-    for item in items { rendered = [@rendered, json_text(item, level + 1)?] }
-    return Ok(jsonout.array(level, rendered))
-  }
-  if raw is Str { return Ok(jsonout.string(raw.require(Str)?)) }
-  codec.encode("json", raw)
-}
-
 pure same(left: Any, right: Any) -> Bool {
-  let first = json_text(left, 0) ?? ""
-  let second = json_text(right, 0) ?? ""
+  let first = jsonout.sorted_value(left, 0) ?? ""
+  let second = jsonout.sorted_value(right, 0) ?? ""
   first == second and first != ""
 }
 
@@ -177,7 +160,7 @@ export proc plan_policy(root: Path, policy: Path) [fs, error] -> Result[Map[Str,
       }
     }
     continue unless changed
-    let result = json_text(document.set("tools", updated), 0)? + "\n"
+    let result = jsonout.sorted_value(document.set("tools", updated), 0)? + "\n"
     if result != text { changes = changes.set(relative, result) }
   }
   Ok(changes)

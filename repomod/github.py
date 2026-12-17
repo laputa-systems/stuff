@@ -2174,9 +2174,3 @@ def workflow_runs(
 
 def workflow_run(repository: RepoId, run_id: int) -> ghapi.WorkflowRun:
     return ghapi.workflow_run(_client(), str(repository), run_id)
-
-
-def workflow_job(repository: RepoId, job_id: int) -> ghapi.WorkflowJob:
-    return ghapi.parse(
-        _client().get(f"{_repo_path(repository)}/actions/jobs/{job_id}"), ghapi.WorkflowJob, "workflow job"
-    )
