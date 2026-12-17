@@ -78,8 +78,8 @@ jobs:
             echo 'a run executed Python or uv' >&2
             exit 1
           fi
-          if grep 'connect(' "$q/out/warm.trace"; then
-            echo 'the warm run tried to open a connection' >&2
+          if grep -E 'connect\(.*sa_family=AF_INET6?[,}]' "$q/out/warm.trace"; then
+            echo 'the warm run tried to open a network connection' >&2
             exit 1
           fi
           test -z "$(git status --porcelain)"
