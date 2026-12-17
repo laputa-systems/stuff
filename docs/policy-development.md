@@ -596,7 +596,7 @@ fails, and use the same validated sources for publication. Choose a registry ref
 tag, then publish the multi-architecture image with Docker Buildx:
 
 ```sh
-uv run repomod musl build --platform linux/amd64 --output .work/musl-amd64
+fleet/repomod musl build --platform linux/amd64 --output .work/musl-amd64
 REPOMOD_IMAGE=ghcr.io/OWNER/musl-toolchain:VERSION
 docker buildx build --platform linux/amd64,linux/arm64 --push \
   -t "$REPOMOD_IMAGE" -f docker/musl/Dockerfile docker/musl
@@ -604,7 +604,7 @@ docker buildx imagetools inspect "$REPOMOD_IMAGE"
 ```
 
 Record the published reference and index digest in `[image]` of `fleet/policy/musl-toolchain.toml`.
-Run `uv run repomod pins refresh --check --only musl` and the image-mode policy fixtures.
+Run `fleet/repomod pins refresh --check --only musl` and the image-mode policy fixtures.
 Qualify the `srv`, `tm`, and `fdu` canaries on both Linux architectures: verify asset checksums,
 run the shared ELF verifier, and execute each repository's runtime smoke command on its target.
 Current verifier defects are tracked in [TODO.md](../TODO.md); a green directory scan alone is

@@ -60,7 +60,8 @@ eval "$(scripts/dev-tools)"
 make test
 ```
 
-It runs the native Buildlib installer at the revision the setup actions pin, so local tests run on the same CPython, Git, Kache and Node releases as CI. LLVM
+The local installer uses the setup actions’ Buildlib revision (`251b059b`). CI’s Worker
+and installer tests load Buildlib source at `936cf2c0`. Both use the same tool lock. LLVM
 has Linux assets only. The lines put the tool directories first on `PATH` and set CI's
 `UV_PYTHON_PREFERENCE=only-system` and `UV_PYTHON_DOWNLOADS=never`, so uv runs repomod on the
 locked CPython; remove a `.venv` made on another interpreter. Name lock entries to install only
@@ -170,7 +171,7 @@ Ruff caches. It preserves installed dependencies and refuses symlinked outputs o
 | Area | Commands |
 | --- | --- |
 | Python oracle | `make test-mycrates` (needs Cargo for the native publication proof) |
-| repomod | `uv sync`, then `uv run repomod --help`; `make repomod-test`, `make repomod-lint`. Set `TMPDIR` to `.work/tmp` for scratch data. |
+| repomod | `fleet/repomod --help`; `make repomod-test`, `make repomod-lint`. Set `TMPDIR` to `.work/tmp` for scratch data. |
 | Buildlib lint tasks | `fleet/buildlib-tasks fleet/tasks.xsh tasks --json`, `plan lint --json`, `run repomod-lint`, `run lint` run `fleet/tasks.xsh` through the Buildlib consumer entry vendored verbatim from `936cf2c0`. The first run downloads and verifies the pinned XSH runtime and the immutable `release-936cf2c0` Buildlib module archive from `fleet/buildlib-tasks.lock` into `${XDG_CACHE_HOME:-$HOME/.cache}/buildlib-xsh` (or `$RUNNER_TEMP/buildlib-xsh`) without Python; warm runs verify the cache and need no network. `make lint`, `make clippy`, `make repomod-lint` and `make ts-lint` keep their existing recipes. `sh tests/tasks/parity` reruns the old-Make versus runner parity table and the three-sample warm wall-time comparison. |
 | Engine baseline | `xsh xsh/bench/engines.xsh --runs=5` times fleet reads and repomod upgrade commands on the pinned XSH runtime, isolated from checkouts and GitHub. Compare with [the recorded baseline](evidence/engine-baseline-20261217.md). |
 | Fleet dashboard | `make deps` (syncs checkouts, snapshots tracked inventory, renders and serves); `make bench`; `make preview` (canonical preview dataset). See [dependency dashboard](dependency-dashboard.md). |

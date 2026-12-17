@@ -118,7 +118,7 @@ shims, copied from `fleet/policy/buildlib-bootstrap/`, the released buildlib boo
 digests the policy approves. To approve a new buildlib release, update `[artifact]` (version,
 filename, sha256, size and bootstrap revision), replace the two files in
 `fleet/policy/buildlib-bootstrap/` with that release's `bootstrap/`, and run
-`uv run repomod fix --rule buildlib-usage`; it opens one pull request per consumer.
+`fleet/repomod fix --rule buildlib-usage`; it opens one pull request per consumer.
 
 ## Make targets
 

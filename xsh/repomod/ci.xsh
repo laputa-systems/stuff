@@ -627,7 +627,7 @@ export proc rank_json(dataset: Dataset, rows: List[Measurement]) -> Result[inten
 ## Backfill one dataset through the owned collector.
 export proc refresh(cli: Path, names: List[Str], work: Path, days: Int, html: Bool, now: Int, node: Path) -> Result[Path, Error] {
   fail "--days must be positive" when days < 1
-  fail f"missing {cli}; run `uv run repomod sync --repo joshuarli/github-actions-report` or set CI_REPORT_REPO" unless cli.is_file() ?? false
+  fail f"missing {cli}; run `fleet/repomod sync --repo joshuarli/github-actions-report` or set CI_REPORT_REPO" unless cli.is_file() ?? false
   let today = time.to_calendar_ms(now, utc: true)?
   let midnight = time.from_calendar(today.year, today.month, today.day, utc: true)? / 1000000
   let end = midnight + 86400000

@@ -255,7 +255,7 @@ export pure page(rows: List[weight.Repository], extra = "") -> Result[Str, Error
     if amount > scale { scale = amount }
     if ![item for item in row.heaviest if item.bytes != null].is_empty() { sized = true }
   }
-  let notice = if sized { "" } else { ui.notice("Package sizes are not looked up yet. Run <span class=\"mono\">uv run repomod deps enrich</span>, then render again.") + "\n" }
+  let notice = if sized { "" } else { ui.notice("Package sizes are not looked up yet. Run <span class=\"mono\">fleet/repomod deps enrich</span>, then render again.") + "\n" }
   let items = [row_markup(row, scale) for row in ordered].join("")
   let empty = all_languages() |> empty_text(ordered, _)
   let repo_panel = ui.panel("By repository", legend("Each bar stacks one segment per language.") + f"<ul class=\"weight-list\" data-weight-list aria-label=\"Third-party weight by repository\">{items}</ul><p class=\"weight-empty\" data-empty-line{hidden(empty != "")}>{ui.escape(empty)}</p>")

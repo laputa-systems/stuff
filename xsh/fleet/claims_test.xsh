@@ -554,7 +554,7 @@ test a_claim_comment_carries_its_protocol_and_reads_back {
   let body = claim_body(7, alice, now, now + hour)?
   assert "https://" not in body
   assert "gh api -X POST repos/acme/tool/issues/7/comments -F body=@claim.md" in body
-  assert "uv run fleet claim acquire|renew|release|show acme/tool#7" in body
+  assert "fleet/fleet claim acquire|renew|release|show acme/tool#7" in body
   guard let claim = claims.read_claim(claims.Subject("acme/tool", .Issue, 7), body)? else {
     fail "the rendered comment does not read back as a claim"
   }

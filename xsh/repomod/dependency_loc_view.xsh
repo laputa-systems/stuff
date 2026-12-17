@@ -221,7 +221,7 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
   let title = "Lines"
   if data.missing {
     let header = ui.page_header(title, "lines of code, by language and repository")
-    let empty = ui.empty_state("No line counts", "Run <span class=\"mono\">uv run repomod loc snapshot</span> and re-render the dashboard.")
+    let empty = ui.empty_state("No line counts", "Run <span class=\"mono\">fleet/repomod loc snapshot</span> and re-render the dashboard.")
     return Ok(header + "\n" + ui.panel("Lines of code", empty, flush: true))
   }
   let excluded = set.from(forks + hidden)

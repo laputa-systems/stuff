@@ -131,13 +131,13 @@ export pure actions(vulnerable: List[insights.Vulnerable], outdated: List[insigh
     let routine = [row for row in split.rest if ! tool_purls[row.component.purl]]
     if ! tooling.is_empty() {
       let names = ordered(set.from([row.component.name for row in tooling]))
-      yield Action(kind: .Tooling, subject: names.join(", "), purl: null, change: "", reason: "Centrally pinned Python tools", repositories: repositories(tooling), step: "Align with the approved pins", command: "uv run repomod fix --rule python-standard", details: [], blocked: false)
+      yield Action(kind: .Tooling, subject: names.join(", "), purl: null, change: "", reason: "Centrally pinned Python tools", repositories: repositories(tooling), step: "Align with the approved pins", command: "fleet/repomod fix --rule python-standard", details: [], blocked: false)
     }
     if ! routine.is_empty() {
       let subject = if routine.len() == 1 { "1 upgrade" } else { f"{routine.len()} upgrades" }
-      yield Action(kind: .Routine, subject:, purl: null, change: "", reason: "Applied one pull request per repository", repositories: repositories(routine), step: "Run the fixer, which opens pull requests", command: "uv run repomod fix --rule audit-upgrades", details: [], blocked: false)
+      yield Action(kind: .Routine, subject:, purl: null, change: "", reason: "Applied one pull request per repository", repositories: repositories(routine), step: "Run the fixer, which opens pull requests", command: "fleet/repomod fix --rule audit-upgrades", details: [], blocked: false)
     }
-    if ! unreadable.is_empty() { yield Action(kind: .Unreadable, subject: "Unreadable checkouts", purl: null, change: "", reason: "Dependencies in these repositories are unknown", repositories: unreadable, step: "Restore the checkout, then re-snapshot", command: "uv run repomod deps snapshot", details: [], blocked: false) }
+    if ! unreadable.is_empty() { yield Action(kind: .Unreadable, subject: "Unreadable checkouts", purl: null, change: "", reason: "Dependencies in these repositories are unknown", repositories: unreadable, step: "Restore the checkout, then re-snapshot", command: "fleet/repomod deps snapshot", details: [], blocked: false) }
     if ! missing_locks.is_empty() { yield Action(kind: .Lockfile, subject: "Missing lockfiles", purl: null, change: "", reason: "Exact versions are unknown, so vulnerabilities can be missed", repositories: missing_locks, step: "Generate and commit a lockfile", command: null, details: [], blocked: false) }
   }
   var sorted: List[Action] = []

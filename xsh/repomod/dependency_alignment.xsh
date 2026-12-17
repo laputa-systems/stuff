@@ -61,7 +61,7 @@ export pure upgrades(outdated: List[insights.Outdated], migrating: List[migratio
   for row in outdated { counts = counts.set(row.component.ecosystem, (counts.get(row.component.ecosystem) ?? 0) + 1) }
   let sorted = [CountRank(0 - entry.value, entry.key) for entry in counts] |> sort-by(count_rank) |> collect()
   let by_ecosystem = [f"{0 - entry.count} {entry.name}" for entry in sorted].join(" · ")
-  body += [ui.notice("Apply upgrades with <span class=\"mono\">uv run repomod fix --rule audit-upgrades</span>, which opens one pull request per repository.")]
+  body += [ui.notice("Apply upgrades with <span class=\"mono\">fleet/repomod fix --rule audit-upgrades</span>, which opens one pull request per repository.")]
   let rows: List[List[Str]] = collect {
     for row in outdated {
       let versions = [item.version for item in row.uses].join(", ") + " → " + row.latest

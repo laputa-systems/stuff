@@ -8,7 +8,7 @@ policy bans. They trust lockfiles as the source of truth for installed versions.
 manual. `audit-vuln` and `audit-upgrades` query registries over the network.
 
 ```sh
-uv run repomod fix --rule audit-upgrades
+fleet/repomod fix --rule audit-upgrades
 ```
 
 ## Sources

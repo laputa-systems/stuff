@@ -184,7 +184,7 @@ pure world_map(value: world.World, vulnerable: Set[Str]) -> Result[Str, Error] {
 }
 
 proc mirror_panel(value: world.World) -> Result[Str, Error] {
-  return Ok(ui.panel("Mirrored on stuff", "<p class=\"unknown\">not checked: run <span class=\"mono\">uv run repomod deps enrich</span></p>", panel_id: "mirror", flush: true)) when value.mirrors.is_empty()
+  return Ok(ui.panel("Mirrored on stuff", "<p class=\"unknown\">not checked: run <span class=\"mono\">fleet/repomod deps enrich</span></p>", panel_id: "mirror", flush: true)) when value.mirrors.is_empty()
   let candidates = eligible(value.packages)
   return Ok(ui.panel("Mirrored on stuff", "<p class=\"zero\">no Cargo, npm, or PyPI packages</p>", panel_id: "mirror")) when candidates.is_empty()
   var totals = [bar("Packages", mirror_parts(candidates, false), note: "each package counted once"), bar("Package uses", mirror_parts(candidates, true), note: "once per repository that reaches it")]
@@ -281,7 +281,7 @@ export proc page(value: world.World, instances: List[model.Instance], vulnerable
   let owners_count = set.from([item.owner ?? "\0" for item in packages if item.origin == .ThirdParty]).len()
   let tiles = [tile(f"{packages.len()}", "Packages", f"{direct} declared directly · {packages.len() - direct} transitive only", "#map"), tile(f"{yours}", "Yours", f"{pct(yours, packages.len())} · {in_repo} built in your repositories", "#yours"), tile(f"{third}", "Third-party", f"{pct(third, packages.len())} · {owners_count} owners", "#owners"), tile(f"{unknown}", "Owner unknown", if has_sources { f"{pct(unknown, packages.len())} · no source URL" } else { "run deps enrich to find owners" }, "#owners"), mirror_tile(value)]
   var body = [header, ui.status_strip(tiles)]
-  if ! has_sources { body += [ui.notice("Owners of registry packages are not looked up yet. Run <span class=\"mono\">uv run repomod deps enrich</span>, then render again.")] }
+  if ! has_sources { body += [ui.notice("Owners of registry packages are not looked up yet. Run <span class=\"mono\">fleet/repomod deps enrich</span>, then render again.")] }
   body += [ownership_panel(packages, instances)?, mirror_panel(value)?, world_map(value, vulnerable)?, yours_panel(packages), reach_panel(value), owners_panel(value)]
   Ok(body.join("\n"))
 }

@@ -6,11 +6,11 @@ repomod checks repository policy across the `fleet/catalog.toml` fleet and opens
 
 If you are coordinating the fleet (including Ada, the persistent coordinating Bot):
 
-1. Get one compound snapshot: `uv run fleet brief` for a compact overview, or
-   `uv run fleet show --json` for the full catalog ledger and observations. Then
-   run `uv run fleet prs` and merge or repair what
+1. Get one compound snapshot: `fleet/fleet brief` for a compact overview, or
+   `fleet/fleet show --json` for the full catalog ledger and observations. Then
+   run `fleet/fleet prs` and merge or repair what
    [open pull requests](#open-pull-requests) are waiting on before you start more work.
-2. Pick one bounded eligible task. Use `uv run fleet ready` to inspect reasons
+2. Pick one bounded eligible task. Use `fleet/fleet ready` to inspect reasons
    and check assignment, overlapping work, dependencies, and environment. Claim
    its issue or pull request ([claiming](#claiming-issues-and-pull-requests)). A
    continuous repository can take a concrete fix without a campaign; an idle
@@ -41,9 +41,9 @@ request, and 3 for a stale intent revision.
 
 ```sh
 printf '%s\n' '{"schema":"stuff.fleet.request.v1","op":"snapshot","select":{"inventory":"all"},"views":["brief","repositories","campaigns","ready","blockers","conflicts","status"],"freshness":"offline"}' |
-  uv run fleet api
-uv run fleet show laputa-systems/python-build --freshness offline --json
-uv run fleet validate
+  fleet/fleet api
+fleet/fleet show laputa-systems/python-build --freshness offline --json
+fleet/fleet validate
 ```
 
 Selection defaults to all catalogued repositories, including pending and
@@ -257,8 +257,7 @@ fixtures on the actual pinned XSH runtime, not against its latest docs.
 
 ### Python-free Linux qualification
 
-The direct XSH CLI is the subject of this gate, not the current `uv run fleet`
-Python console launcher. Track Linux x86-64 and arm64 separately. Start with the
+Exercise the direct XSH CLI and the cold and warm standalone launchers. Track Linux x86-64 and arm64 separately. Start with the
 pinned release's static executable, check its digest before execution, and record
 producer, revision, target and digest. `xsh/fleet/qualify.xsh RUNTIME OUTPUT`,
 run from a frozen checkout root with `REPOMOD_ROOT` naming a frozen workspace,
@@ -386,9 +385,9 @@ all twelve outputs were identical. CI keeps that comparison for the empty cache 
 
 ## Get started
 
-Use Python 3.15, [`uv`](https://docs.astral.sh/uv/), and Git. repomod calls GitHub through `gh api`
-when `gh` is on `PATH`, so authenticate it with `gh auth login`. Without `gh`, it calls the API
-directly with the token in `GH_TOKEN` or `GITHUB_TOKEN`. Keep usr's lock-aware `workflow-lint`
+Install Git and curl. The launchers download the pinned XSH release on first use
+and verify its size and SHA-256 on every run. For GitHub access, set `GH_TOKEN`
+or `GITHUB_TOKEN`, or authenticate with `gh auth login`. Keep usr's lock-aware `workflow-lint`
 on `PATH` for GitHub Actions checks. Workflow lockfile fixes also require authenticated
 `gh` with the `actions-lock` command. Provide the read-only documentation auditor at
 `~/.local/bin/mdtool`.
@@ -396,15 +395,14 @@ on `PATH` for GitHub Actions checks. Workflow lockfile fixes also require authen
 From the stuff checkout:
 
 ```sh
-uv sync
-uv run repomod --help
+fleet/repomod --help
 ```
 
 ## Catalog and checkouts
 
-`uv run repomod` and `uv run repomod -h` print the complete command reference,
+`fleet/repomod` and `fleet/repomod -h` print the complete command reference,
 including nested command options and an example for each command. Command-specific
-help remains available, for example `uv run repomod deps why -h`.
+help remains available, for example `fleet/repomod deps why -h`.
 
 `fleet/catalog.toml` selects repositories and policy tags. Checkouts live under `~/repos` by default.
 Set `REPOMOD_ROOT` to use another absolute path. Personal-owner repositories use a flat path.
@@ -419,8 +417,8 @@ missing from GitHub. It checks every configured owner unless you pass `--owner`.
 The command writes the catalog.
 
 ```sh
-uv run repomod discover
-uv run repomod discover --owner joshuarli
+fleet/repomod discover
+fleet/repomod discover --owner joshuarli
 ```
 
 Add tags to a pending entry in its `[repos."owner"]` section to manage it. For example,
@@ -436,8 +434,8 @@ owner's `[repos."owner"]` table and remove the `[pending]` table.
 Move entries from an older `[ignored]` table to their owner sections and add `"IGNORE"` to their tags.
 
 ```sh
-uv run repomod sync --dry-run
-uv run repomod sync
+fleet/repomod sync --dry-run
+fleet/repomod sync
 ```
 
 `sync` runs in XSH with the [pinned runtime](#xsh-compatibility). Sync also removes archived checkouts when its removal guard passes, then records archival
@@ -456,8 +454,8 @@ touches GitHub topics. Preview the difference with `topics diff`, then publish
 the catalog tag set with `topics apply`:
 
 ```sh
-uv run repomod topics diff --repo joshuarli/stuff
-uv run repomod topics apply --repo joshuarli/stuff
+fleet/repomod topics diff --repo joshuarli/stuff
+fleet/repomod topics apply --repo joshuarli/stuff
 ```
 
 When a repository leaves the catalog (for example after a rename), its old
@@ -467,8 +465,8 @@ overrides checkout-state and publication checks and permits stray-file removal, 
 recovery refs, shared worktrees, symlinks, unverified paths, or catalogued origins:
 
 ```sh
-uv run repomod gc --dry-run
-uv run repomod gc
+fleet/repomod gc --dry-run
+fleet/repomod gc
 ```
 
 ## Clean build artifacts
@@ -493,8 +491,8 @@ Python caches are inspected only at the checkout root. A skipped path is reporte
 failing; an error, such as a checkout whose origin does not match the catalog, fails the command.
 
 ```sh
-uv run repomod clean --dry-run
-uv run repomod clean --tag rust
+fleet/repomod clean --dry-run
+fleet/repomod clean --tag rust
 ```
 
 ## Check for existing work
@@ -526,14 +524,14 @@ each live claim is one claim comment plus the `claimed` label on the issue or pu
 
 ```sh
 export GH_TOKEN="$(gh auth token)"
-uv run fleet claim name              # print a name for yourself; keep it
-uv run fleet claim show laputa-systems/stuff#12
-uv run fleet claim acquire laputa-systems/stuff#12 --as NAME --branch feat/x --summary 'what you are doing'
-uv run fleet claim renew laputa-systems/stuff#12 --as NAME
-uv run fleet claim release laputa-systems/stuff#12 --as NAME
-uv run fleet claim list              # every managed catalog repository
-uv run fleet claim gc OWNER/REPO     # delete long-expired comments, clear stale labels
-uv run fleet claim migrate OWNER/REPO --dry-run  # plan the legacy ref conversion
+fleet/fleet claim name              # print a name for yourself; keep it
+fleet/fleet claim show laputa-systems/stuff#12
+fleet/fleet claim acquire laputa-systems/stuff#12 --as NAME --branch feat/x --summary 'what you are doing'
+fleet/fleet claim renew laputa-systems/stuff#12 --as NAME
+fleet/fleet claim release laputa-systems/stuff#12 --as NAME
+fleet/fleet claim list              # every managed catalog repository
+fleet/fleet claim gc OWNER/REPO     # delete long-expired comments, clear stale labels
+fleet/fleet claim migrate OWNER/REPO --dry-run  # plan the legacy ref conversion
 ```
 
 A target is `OWNER/REPO#NUMBER`, `OWNER/REPO#TICKET-ID`, or an issue or pull request URL.
@@ -729,9 +727,9 @@ request in the managed, unarchived catalog repositories with what each one needs
 waits unnoticed. It only reads: it never merges, comments or changes a claim.
 
 ```sh
-uv run fleet prs                          # every managed repository
-uv run fleet prs laputa-systems/stuff     # or --owner and --tag, as for fleet brief
-uv run fleet prs --stale-hours 6 --json
+fleet/fleet prs                          # every managed repository
+fleet/fleet prs laputa-systems/stuff     # or --owner and --tag, as for fleet brief
+fleet/fleet prs --stale-hours 6 --json
 ```
 
 Each row has the CI result of the head commit (`green`, `red`, `pending`, `none`, or `unknown`
@@ -778,11 +776,11 @@ releases published; and claims acquired, taken over, released or expired. It nev
 GitHub or the catalog.
 
 ```sh
-uv run fleet changes --as NAME                  # read everything since the cursor, or 24 hours
-uv run fleet changes --as NAME --check          # gate before dispatch
-uv run fleet changes --as NAME --json
-uv run fleet changes --as NAME --since 2026-12-14T00:00:00Z laputa-systems/stuff
-uv run fleet changes --as NAME --ack AS_OF      # acknowledge a reviewed pending read
+fleet/fleet changes --as NAME                  # read everything since the cursor, or 24 hours
+fleet/fleet changes --as NAME --check          # gate before dispatch
+fleet/fleet changes --as NAME --json
+fleet/fleet changes --as NAME --since 2026-12-14T00:00:00Z laputa-systems/stuff
+fleet/fleet changes --as NAME --ack AS_OF      # acknowledge a reviewed pending read
 ```
 
 The selection is the same as `fleet prs`: the managed, unarchived catalog repositories, narrowed
@@ -883,8 +881,8 @@ pull requests, and forks behind their upstream. Repositories tagged `exempt-ci` 
 [tagging semantics](tagging.md).
 
 ```sh
-uv run repomod status --offline
-uv run repomod status --failed
+fleet/repomod status --offline
+fleet/repomod status --failed
 ```
 
 `repomod lint` reports policy findings. Use `--tag` or `--repo`
@@ -896,7 +894,7 @@ fast-forwarded. The path must be a real directory with no symlink components, a 
 whose `origin` matches the catalogued repository. It is only read.
 
 ```sh
-uv run repomod lint --repo acme/tool --checkout .work/wt/fix
+fleet/repomod lint --repo acme/tool --checkout .work/wt/fix
 ```
 
 Shared shell must run unchanged on macOS, glibc Linux, and Alpine. The `shell-portability`
@@ -1180,7 +1178,7 @@ stay manual findings.
 `fleet/policy/tools-lock.toml` approves one release per tool, in the same shape as a
 `tools.lock.json` entry. The [`tools-lock` rule](../repomod/rules/tools_lock.py) checks consumer
 locks, including the dev-host installer lock in usr. After a producer release, approve it and run
-`uv run repomod fix --rule tools-lock` to open the bump pull requests. The buildlib wheel itself
+`fleet/repomod fix --rule tools-lock` to open the bump pull requests. The buildlib wheel itself
 is approved in `fleet/policy/buildlib.toml` and moved by
 [`buildlib-usage`'s fixer](build-repos.md#enforcement).
 
@@ -1297,8 +1295,8 @@ Version output sent to scripts or structured consumers keeps its machine
 format. The fleet policy records the source and tests for the footer.
 
 ```sh
-uv run repomod tools which kache --json
-uv run repomod tools coverage
+fleet/repomod tools which kache --json
+fleet/repomod tools coverage
 ```
 
 `repomod/which.py` is the same lookup in Python without the project environment, kept as the recovery path for a broken XSH install. It imports only the
@@ -1317,7 +1315,7 @@ which is pushed and opened (or reused) as a pull request.
 Use `--rule` to select fixers and `--repo`/`--tag` to select repositories.
 
 ```sh
-uv run repomod fix --rule audit-upgrades
+fleet/repomod fix --rule audit-upgrades
 ```
 
 Fix refuses to start when the policy or rule it would apply is not on the Stuff checkout's
@@ -1354,9 +1352,9 @@ a new toolchain version, such as LLVM, mold, or rustup, are manual, checksum-ver
 builders, tansu, and the bespoke musl builder adapters.
 
 ```sh
-uv run repomod pins refresh
-uv run repomod pins refresh --check
-uv run repomod pins refresh --only musl
+fleet/repomod pins refresh
+fleet/repomod pins refresh --check
+fleet/repomod pins refresh --only musl
 ```
 
 ## Pinned Alpine packages
@@ -1402,8 +1400,8 @@ reported as lost, with the files that pin it; that build is already broken and m
 Publish after writing:
 
 ```sh
-uv run repomod deps apks
-uv run repomod deps apks --write
+fleet/repomod deps apks
+fleet/repomod deps apks --write
 stuff publish mirror
 ```
 
@@ -1416,7 +1414,7 @@ manifest digest and has no push path. Publishing uses Docker Buildx separately; 
 [publication and migration](policy-development.md#publication-and-migration).
 
 ```sh
-uv run repomod musl build --platform linux/amd64 --output .work/oci/musl
+fleet/repomod musl build --platform linux/amd64 --output .work/oci/musl
 ```
 
 The `alpine` build stage retains the pinned Alpine package database and trusted distribution keys.
@@ -1452,13 +1450,13 @@ OSV and writes a local cache. `why`, `report`, and `render` also consult GitHub 
 may use the network; `render --status` adds live repository status.
 
 ```sh
-uv run repomod deps snapshot
-uv run repomod deps check --strict
-uv run repomod deps why tokio
-uv run repomod deps report
-uv run repomod deps diff --from HEAD~1
-uv run repomod deps enrich
-uv run repomod deps render
+fleet/repomod deps snapshot
+fleet/repomod deps check --strict
+fleet/repomod deps why tokio
+fleet/repomod deps report
+fleet/repomod deps diff --from HEAD~1
+fleet/repomod deps enrich
+fleet/repomod deps render
 ```
 
 Install the dashboard's pinned CSS package once with `pnpm install --frozen-lockfile`;
@@ -1473,7 +1471,7 @@ dependency order, including maintained forks, from the plan described in
 
 ## CI timings
 
-`uv run repomod ci refresh` runs the owned
+`fleet/repomod ci refresh` runs the owned
 [github-actions-report](https://github.com/joshuarli/github-actions-report) collector from its
 catalogued checkout, or from `CI_REPORT_REPO` when that is set. It writes a new dataset under
 `.work/ci-report/data/fleet-SINCE-UNTIL` covering the last 7 days through today (`--days N` widens it) for every
@@ -1484,7 +1482,7 @@ GitHub API requests remain. The datasets and the report contain private reposito
 them local.
 
 Use the saved dataset to rank CI or write a snapshot. Step timings need a live GitHub request.
-- `uv run repomod ci rank [--limit N] [--days N] [--json]` ranks repositories by the 90th
+- `fleet/repomod ci rank [--limit N] [--days N] [--json]` ranks repositories by the 90th
   percentile of default-branch time-to-green, with flake rate breaking ties.
   - Default-branch pushes and pull-request head commits are measured separately.
   - A commit is green when every workflow's latest successful or failed attempt on it succeeded.
@@ -1502,9 +1500,9 @@ Use the saved dataset to rank CI or write a snapshot. Step timings need a live G
     most often slowest.
   - Queue time (job creation to start) and runner minutes (all branches) are reported
     separately.
-- `uv run repomod ci steps --repo OWNER/REPO` fetches step timings for the latest critical-path
+- `fleet/repomod ci steps --repo OWNER/REPO` fetches step timings for the latest critical-path
   job, one GitHub API call.
-- `uv run repomod ci snapshot` writes `fleet/ci/v1/index.json`. Commit it, so `git diff` shows
+- `fleet/repomod ci snapshot` writes `fleet/ci/v1/index.json`. Commit it, so `git diff` shows
   fleet CI progress.
   - It names every public repository in the dataset, including those with too few commits
     (`"sufficient": false`). Each repository's `default_branch` carries its flaky commit count and
@@ -1518,7 +1516,7 @@ Use the saved dataset to rank CI or write a snapshot. Step timings need a live G
       commits.
   - Visibility comes from the collector's dataset; a repository without a recorded `public`
     visibility is treated as private.
-- `uv run repomod ci check --baseline PATH` compares a committed snapshot (schema 3)
+- `fleet/repomod ci check --baseline PATH` compares a committed snapshot (schema 3)
   with the newest dataset. Use `--data PATH` to select a saved dataset or
   `--current-snapshot PATH` to compare two public snapshots without access to the dataset.
   The check exits non-zero when a sufficient repository's
@@ -1545,7 +1543,7 @@ with a reason, and fails loudly without rewriting remote history when the remote
 has moved. Use `--repo`/`--tag` to select repositories.
 
 ```sh
-uv run repomod push
+fleet/repomod push
 ```
 
 ## Merge
@@ -1558,8 +1556,8 @@ would merge. The command reports listing progress and a final summary, including
 requests are found. Use `--repo`/`--tag` to select repositories.
 
 ```sh
-uv run repomod merge --dry-run
-uv run repomod merge
+fleet/repomod merge --dry-run
+fleet/repomod merge
 ```
 
 ### Private repositories merge without hosted CI
@@ -1593,8 +1591,8 @@ already at the observed head is reported as present. This command writes to GitH
 release artifacts:
 
 ```sh
-uv run repomod release
-uv run repomod release --repo acme/tool
+fleet/repomod release
+fleet/repomod release --repo acme/tool
 ```
 
 `--propagate` then opens pull requests that move every consumer's pins of a green release: Cargo
@@ -1674,8 +1672,8 @@ makes the command exit 1, but the fixers still run against what stuff serves. Pa
 to skip it.
 
 ```sh
-uv run repomod deps mirror --dry-run
-uv run repomod fix --rule audit-upgrades
+fleet/repomod deps mirror --dry-run
+fleet/repomod fix --rule audit-upgrades
 ```
 
 ## Quality standard

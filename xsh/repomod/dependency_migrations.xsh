@@ -16,7 +16,7 @@ export pure split(rows: List[insights.Outdated]) -> Split {
   for row in rows {
     let name = casefold.fold(row.component.name)
     let migration: Migration? = if row.component.ecosystem == "cargo" and name == "rustix" {
-      {name: "rustix", target: "laputa-rustix", reason: "The fleet prefers the laputa-systems fork of rustix; migrate the dependency instead of bumping it", command: "uv run repomod fix --rule laputa-rustix"}
+      {name: "rustix", target: "laputa-rustix", reason: "The fleet prefers the laputa-systems fork of rustix; migrate the dependency instead of bumping it", command: "fleet/repomod fix --rule laputa-rustix"}
     } else if row.component.ecosystem == "npm" and name == "oxlint-tsgolint" {
       {name: "oxlint-tsgolint", target: null, reason: "Oxlint loads tsrs-lint from the tsrs package; remove oxlint-tsgolint instead of bumping it", command: null}
     } else { null }

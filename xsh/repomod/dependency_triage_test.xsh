@@ -46,10 +46,10 @@ test migration_tooling_routine_and_repairs_are_ordered {
   let found = actions(outdated: rows, unreadable: ["gone"], missing: ["nolio"])
   let kinds: List[triage.ActionKind] = [.Unreadable, .Lockfile, .Tooling, .Migrate, .Migrate, .Routine]
   assert [row.kind for row in found] == kinds
-  assert found[2].subject == "ruff, ty" and found[2].command == "uv run repomod fix --rule python-standard"
+  assert found[2].subject == "ruff, ty" and found[2].command == "fleet/repomod fix --rule python-standard"
   assert found[3].subject == "oxlint-tsgolint → remove" and found[3].command == null
-  assert found[4].subject == "rustix → laputa-rustix" and found[4].command == "uv run repomod fix --rule laputa-rustix"
-  assert found[5].subject == "1 upgrade" and found[5].command == "uv run repomod fix --rule audit-upgrades"
+  assert found[4].subject == "rustix → laputa-rustix" and found[4].command == "fleet/repomod fix --rule laputa-rustix"
+  assert found[5].subject == "1 upgrade" and found[5].command == "fleet/repomod fix --rule audit-upgrades"
 }
 
 test tuple_version_comparison_preserves_release_precision {

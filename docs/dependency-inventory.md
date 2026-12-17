@@ -35,8 +35,8 @@ snapshot deletes files for repositories that are no longer selected. A `--repo` 
 snapshot is incremental: it touches only the selected files and their `index.json` entries.
 
 ```sh
-uv run repomod deps snapshot
-uv run repomod deps snapshot --repo joshuarli/kache --workers 8
+fleet/repomod deps snapshot
+fleet/repomod deps snapshot --repo joshuarli/kache --workers 8
 ```
 
 `--workers` defaults to 4. Output is byte-identical for any worker count. `--strict` exits 1
@@ -49,7 +49,7 @@ Regenerate the selected inventory in memory and list every file that differs fro
 selected repository is `failed` or `unavailable`.
 
 ```sh
-uv run repomod deps check --strict
+fleet/repomod deps check --strict
 ```
 
 ### `deps why`
@@ -61,9 +61,9 @@ path never repeats a node. The package can be a name, `ecosystem:name`, or eithe
 no path matches.
 
 ```sh
-uv run repomod deps why tokio
-uv run repomod deps why cargo:serde@1.0.229 --max-paths 5
-uv run repomod deps why npm:@types/node --json
+fleet/repomod deps why tokio
+fleet/repomod deps why cargo:serde@1.0.229 --max-paths 5
+fleet/repomod deps why npm:@types/node --json
 ```
 
 ### `deps report`
@@ -74,8 +74,8 @@ vulnerability counts come only from the enrichment cache and are labeled with it
 missing or stale enrichment is `not checked`, never clean.
 
 ```sh
-uv run repomod deps report
-uv run repomod deps report --json
+fleet/repomod deps report
+fleet/repomod deps report --json
 ```
 
 ### `deps ownership`
@@ -92,8 +92,8 @@ precedence class found among its instances. JSON output sorts all keys and is by
 across runs.
 
 ```sh
-uv run repomod deps ownership
-uv run repomod deps ownership --include-private --json
+fleet/repomod deps ownership
+fleet/repomod deps ownership --include-private --json
 ```
 
 The classes, in precedence order:
@@ -144,8 +144,8 @@ repositories, instances, versions, sources, and issues. When the `--from` revisi
 inventory it prints `no baseline`.
 
 ```sh
-uv run repomod deps diff
-uv run repomod deps diff --from HEAD~1 --to HEAD --json
+fleet/repomod deps diff
+fleet/repomod deps diff --from HEAD~1 --to HEAD --json
 ```
 
 ### `deps enrich`
@@ -160,8 +160,8 @@ without `upstream_checked: true` are refreshed on the next online enrichment. En
 never opens a socket. Components in other ecosystems render as `not checked`.
 
 ```sh
-uv run repomod deps enrich
-uv run repomod deps enrich --offline --json
+fleet/repomod deps enrich
+fleet/repomod deps enrich --offline --json
 ```
 
 Enrichment also caches the repository and homepage URLs that public crates.io, npm, and PyPI list
@@ -219,8 +219,8 @@ the inventory and enrichment cache and consults GitHub visibility. `--status` ad
 See [the dashboard guide](dependency-dashboard.md).
 
 ```sh
-uv run repomod deps render
-uv run repomod deps render --output .work/dependencies/dashboard
+fleet/repomod deps render
+fleet/repomod deps render --output .work/dependencies/dashboard
 ```
 
 ### Source risk
@@ -358,8 +358,8 @@ generic workflow framework to support it.
 
 1. Change the adapter or model. Bump `PARSER_VERSION` in `snapshot.py` when extraction output
    changes, so fingerprints and incremental snapshots invalidate.
-2. Run `uv run repomod deps snapshot`.
-3. Run `uv run repomod deps check --strict` and `uv run repomod deps render`.
+2. Run `fleet/repomod deps snapshot`.
+3. Run `fleet/repomod deps check --strict` and `fleet/repomod deps render`.
 4. Commit code and data together. A data-only commit is `chore(deps): ...`; an adapter change
    that replaces data is one coherent commit with both.
 5. Run the full test suite and, for adapter or model changes, the opt-in fleet test with

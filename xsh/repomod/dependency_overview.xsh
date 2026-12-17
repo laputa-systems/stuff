@@ -103,7 +103,7 @@ export proc page(repository_count: Int, forks: List[Str], fetched_at: Float?, ch
   let checked = fetched_at != null
   let subtitle = f"{repository_count - forks.len()} repositories · {enrichment_stamp(fetched_at)?} · {changes_line(changes)}"
   var body = [ui.page_header("To do", subtitle), ui.status_strip(tiles(checked, actions, outdated_count, drift_count, roles))]
-  if ! checked { body += [ui.notice("Vulnerabilities and upgrades are not checked yet. Run <span class=\"mono\">uv run repomod deps enrich</span>, then render again.", .ToneWarn)] }
+  if ! checked { body += [ui.notice("Vulnerabilities and upgrades are not checked yet. Run <span class=\"mono\">fleet/repomod deps enrich</span>, then render again.", .ToneWarn)] }
   if actions.is_empty() {
     let empty = ui.empty_state("Nothing to fix", "No vulnerabilities, unreadable checkouts, missing lockfiles, or pending upgrades.")
     body += [ui.panel("Next", empty, flush: true)]

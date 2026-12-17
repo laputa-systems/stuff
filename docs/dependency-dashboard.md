@@ -6,7 +6,7 @@ reads the inventory and enrichment cache, and consults GitHub visibility, cached
 is `.work/dependencies/dashboard/`, which is disposable and not tracked.
 
 ```sh
-uv run repomod deps render
+fleet/repomod deps render
 open .work/dependencies/dashboard/index.html
 ```
 
@@ -254,10 +254,10 @@ are no known vulnerabilities.
 Regenerate after a snapshot, enrichment, or adapter change:
 
 ```sh
-uv run repomod deps snapshot
-uv run repomod deps check --strict
-uv run repomod deps enrich
-uv run repomod deps render
+fleet/repomod deps snapshot
+fleet/repomod deps check --strict
+fleet/repomod deps enrich
+fleet/repomod deps render
 ```
 
 Enrichment checks public upstream registries for current releases, consulting configured registries
