@@ -5,7 +5,7 @@ use fleet.intent
 use sync
 
 ## A selected pull request and its observed head.
-export type Pull = {number: Int, url: Str, branch: Str, sha: Str, draft: Bool}
+export type Pull = {number: Int, url: Str, branch: Str, sha: Str, draft: Bool, archived: Bool}
 ## One repository's listing and any failure.
 export type Listing = {repository: Str, pulls: List[Pull], error: Str?}
 ## The outcome of one pull request.
@@ -46,18 +46,21 @@ export pure parse_listing(name: Str, value: Any) -> Listing {
     return invalid unless "repo" in head
     let source = field(head, "repo")
     var source_name = ""
+    var archived = false
     if source != null {
       guard let repo = source.require(intent.Object) else { return invalid }
       guard let full = field(repo, "full_name").require(Str) else { return invalid }
       source_name = full
-      let archived = field(repo, "archived")
-      return invalid when "archived" in repo and ! (archived is Bool)
+      if "archived" in repo {
+        guard let flag = field(repo, "archived").require(Bool) else { return invalid }
+        archived = flag
+      }
     }
     continue unless rx"^repomod/fix/[0-9a-f]{32}$".matches(branch) and source_name.lower() == name.lower()
     if number < 1 or !rx"^[0-9a-fA-F]{40}$".matches(sha) {
       return Listing(repository: name, pulls: empty, error: "GitHub returned an invalid repomod pull request")
     }
-    pulls = [@pulls, Pull(number:, url:, branch:, sha: sha.lower(), draft:)]
+    pulls = [@pulls, Pull(number:, url:, branch:, sha: sha.lower(), draft:, archived:)]
   }
   Listing(repository: name, pulls: pulls |> sort-by(pull_number) |> collect(), error: null)
 }
@@ -65,7 +68,8 @@ export pure parse_listing(name: Str, value: Any) -> Listing {
 pure pull_number(pull: Pull) -> Int { pull.number }
 pure name_key(name: Str) -> Str { name.lower() }
 
-proc list_one(connection: github.Client, name: Str) -> Listing {
+## Fetch one repository’s open repomod pull requests, retaining failures for cap checks.
+export proc list_one(connection: github.Client, name: Str) [net, time, error] -> Listing {
   let route = f"repos/{name}/pulls?state=open&per_page=100"
   guard let rows = github.read_list(connection, route, "pull request") else { |problem|
     return Listing(repository: name, pulls: [], error: problem.message)
