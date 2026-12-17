@@ -7,6 +7,7 @@
 
 use build_repos
 use finding
+use formatters
 use generated_artifacts
 use language_sources
 use laputa_rustix
@@ -107,6 +108,7 @@ export pure registry() -> List[Rule] {
     entry("test-network-isolation", "Report test jobs whose tests run without an OS-level network denial"),
     entry("platform-support", "software targets only the supported platforms in fleet/policy/platforms.toml"),
     entry("pytest-parallel", "Require Python test suites to run pytest through the owned pytest-parallel runner", all_of: ["python"]),
+    entry("no-formatters", "Ban language formatters, SwiftLint, and their commands and configuration"),
     entry("workflow-make-targets", "Check literal workflow make targets against the root Makefile"),
     entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
@@ -165,6 +167,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "test-network-isolation" => network_isolation.check(directory, repository.name, repository.tags)
     "platform-support" => platform_support.check(directory, repository.name, repository.tags)
     "pytest-parallel" => pytest_parallel.check(directory, repository.name, repository.tags)
+    "no-formatters" => formatters.check(directory, repository.name, repository.tags)
     "workflow-make-targets" => workflow_make.check(directory, repository.name, repository.tags)
     "workflow-script-checkout" => workflow_checkout.check(directory, repository.name)
     "workflow-redundancy" => workflow_redundancy.check(directory, repository.name, repository.tags)

@@ -12,7 +12,6 @@ from repomod.rules.buildlib import buildlib_rules
 from repomod.rules.ci_workflow import ci_workflow_rules
 from repomod.rules.compile_cache import compile_cache_rules
 from repomod.rules.deslop import deslop_rules
-from repomod.rules.formatters import formatter_rules
 from repomod.rules.lint import lint_rules
 from repomod.rules.musl_toolchain import musl_toolchain_rules
 from repomod.rules.native_bridge import native_rule
@@ -70,7 +69,11 @@ def rules() -> tuple[Rule, ...]:
         native_rule(
             "conventional-commits", "Require Conventional Commit subjects on open pull requests", TagPredicate(),
         ),
-        *formatter_rules(),
+        native_rule(
+            "no-formatters",
+            "Ban language formatters, SwiftLint, and their commands and configuration",
+            TagPredicate(),
+        ),
         native_rule("language-tags", "Check catalog language tags against detected first-party source", TagPredicate()),
         native_rule(
             "rust-project",

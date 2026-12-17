@@ -37,6 +37,7 @@ _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "test-network-isolation",
     "platform-support",
     "pytest-parallel",
+    "no-formatters",
     "workflow-make-targets", "workflow-redundancy", "workflow-script-checkout",
 })
 
