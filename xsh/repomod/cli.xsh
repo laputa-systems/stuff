@@ -840,7 +840,7 @@ cli main tools coverage(catalog = catalog_file(), machine = false) [fs, process,
   Ok()
 }
 
-cli main pins refresh(catalog = catalog_file(), only = "", check_only = false) [fs, net, env, error, io] with {
+cli main pins refresh(catalog = catalog_file(), only = "", check_only = false) [fs, net, process, time, env, error, io] with {
   name: "repomod pins refresh",
   help: "Refresh approved pins or report drift without writing.",
   parameters: {check_only: {form: "--check"}},

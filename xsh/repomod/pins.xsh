@@ -1,6 +1,6 @@
 ##! Plan and publish refreshed pins, validating all plans before writing any.
 
-use fleet.github
+use actions_pins
 use fleet.intent
 use typescript_pins
 
@@ -79,56 +79,13 @@ proc python(source: Str, origin: Str) -> Result[Str] {
   Ok(lines.join("\n") + "\n")
 }
 
-proc actions(source: Str) -> Result[Str] {
-  let current = codec.decode("toml", source)?.require(intent.Object)?
-  let entries = intent.object_at(current, "actions")?
-  let names = entries.keys() |> sort |> collect()
-  let connection = github.client()
-  let tags = github.get(connection, [f"repos/{name}/tags?per_page=100" for name in names])?
-  var lines = []
-  for name in names {
-    let row = intent.object_at(entries, name)?
-    let previous = intent.field(row, "version").require(Str)?
-    let channel = intent.field(row, "channel").require(Str)?
-    let sha = intent.field(row, "sha").require(Str)?
-    fail f"invalid approved pin for {name}" unless action_version.matches(previous) and previous.split(".")[0] == channel and commit.matches(
-      sha,
-    )
-    let records = (tags.get(f"repos/{name}/tags?per_page=100") ?? null).require(List[intent.Object]) ?? []
-    let labels = [
-      intent.field(record, "name").require(Str) ?? ""
-      for record in records
-    ]
-    guard let selected = latest([label for label in labels if action_version.matches(label)], null) else {
-      fail f"GitHub did not report a stable version for {name} in {channel}"
-    }
-    fail f"GitHub reported only older versions for {name}; refusing to replace {previous} with {selected.label}" when newer(
-      version(previous),
-      selected,
-    )
-    let chosen = [record for record in records if intent.field(record, "name") == selected.label][0]
-    let resolved = intent.field(intent.object_at(chosen, "commit")?, "sha").require(Str)?.lower()
-    fail f"GitHub did not resolve {name}@{selected.label} to a commit" unless commit.matches(resolved)
-    lines = [
-      @lines,
-      f"[actions.\"{name}\"]",
-      f"channel = \"{selected.label.split(".")[0]}\"",
-      f"version = \"{selected.label}\"",
-      f"sha = \"{resolved}\"",
-      "",
-    ]
-  }
-
-  Ok(lines.join("\n"))
-}
-
 proc plan(policy: Path, name: Str, pypi: Str) -> Result[Change] {
   let filename = if name == "python" or name == "typescript" { f"{name}-tools.toml" } else { f"{name}.toml" }
   let target = fp"{policy}/{filename}"
   fail f"{target} is a symlink and is not refreshed" when target.is_symlink() ?? false
   let before = target.read_text()?
   let after = if name == "actions" {
-    actions(before)?
+    actions_pins.refresh(before)?
   } else if name == "python" {
     python(before, pypi)?
   } else {
@@ -138,7 +95,7 @@ proc plan(policy: Path, name: Str, pypi: Str) -> Result[Change] {
 }
 
 ## Refresh pin groups after all selected upstream data has been validated.
-export proc refresh(policy: Path, only: Str, check_only: Bool) [fs, net, env, error, io] -> Result[Int, Error] {
+export proc refresh(policy: Path, only: Str, check_only: Bool) [fs, net, process, time, env, error, io] -> Result[Int, Error] {
   fail f"unknown pin group: {only}" when only != "" and ! (only in domains)
   let names = if only == "" { domains } else { [only] }
   var changes: List[Change] = []
