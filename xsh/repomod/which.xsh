@@ -1,5 +1,6 @@
 ##! Resolve an owned command to its producer, checkout and installed executable without running it.
 
+use fleet.checkout
 use fleet.intent
 use fleet.views
 use jsonout
@@ -205,35 +206,10 @@ export pure catalogued(data: intent.Object) -> Result[Map[Catalogued], Error] {
   Ok(rows)
 }
 
-proc workspace_root(data: intent.Object) -> Result[Str, Error] {
-  let workspace = intent.object_at(data, "workspace")?
-  let configured = e"REPOMOD_ROOT" ?? intent.field(workspace, "root").require(Str)?
-  let home = e"HOME" ?? ""
-  let base = if configured == "~" and home != "" {
-    home
-  } else if configured.starts_with("~/") and home != "" {
-    home + configured[1..]
-  } else {
-    configured
-  }
-  Ok(resolve_loose(base))
-}
-
 ## Resolve a checkout path under the workspace without traversing a symlink.
 export proc repository_path(data: intent.Object, name: Str) [fs, env, error] -> Result[Str, Error] {
-  let workspace = intent.object_at(data, "workspace")?
-  let personal = intent.field(workspace, "personal_owner").require(Str)?
-  let parts = name.split("/")
-  let segments = if personal.lower() == parts[0].lower() { [parts[1]] } else { parts }
-  var current = workspace_root(data)?
-  for segment in segments {
-    current = join_path(current, segment)
-    if fp"{current}".is_symlink() ?? false {
-      fail f"checkout path contains a symlink: {current}"
-    }
-  }
-
-  Ok(current)
+  let directory = checkout.location(data, name)?
+  Ok(resolve_loose(f"{directory}"))
 }
 
 proc observe_checkout(data: intent.Object, rows: Map[Catalogued], repository: Str) -> Result[Checkout, Error] {

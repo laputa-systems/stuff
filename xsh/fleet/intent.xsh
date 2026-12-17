@@ -3,6 +3,11 @@
 ## An untyped structured-data object.
 export type Object = Map[Str, Any]
 
+## Recognize scoped package and lockfile exceptions in catalog and policy checks.
+export pure scoped_ignore(code: Str) -> Bool {
+  rx"^(?:(?:audit-upgrades:(?:pypi|npm|crates|go)|registry-sources:(?:git|path)):[A-Za-z0-9@_./+-]+|audit-banned:(?:transitive|direct):[A-Za-z0-9_.+-]+|rust-project:lockfile:[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_.+-]+)*)$".matches(code)
+}
+
 ## Tags that identify a repository's primary role.
 export const primary_tags = ["app", "build", "cloudflare", "config", "data", "extension", "library", "system", "tool"]
 

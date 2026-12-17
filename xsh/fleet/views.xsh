@@ -33,6 +33,11 @@ export pure inventory(data: intent.Object) -> Result[Map[Str, intent.Object], Er
       let policy = intent.object_at(policies, name)?
       let management = if "IGNORE" in tags { "ignored" } else if ! tags.is_empty() { "managed" } else { "pending" }
       let standing = if "build" in tags and management == "managed" { "continuous" } else { "unclassified" }
+      var options = intent.object_at(folded, name.lower())?
+      for key in ["reason", "ignore_reason"] {
+        if let Ok(value) = options.get(key) { options = options.set(key, value.require(Str)?.trim()) }
+      }
+
       let row: intent.Object = {
         id: name,
         management: management,
@@ -40,7 +45,7 @@ export pure inventory(data: intent.Object) -> Result[Map[Str, intent.Object], Er
         tags: intent.sorted([tag for tag in tags if tag != "IGNORE"]),
         standing: policy.get("standing") ?? standing,
         pause: intent.field(policy, "pause"),
-        overrides: intent.object_at(folded, name.lower())?,
+        overrides: options,
       }
       let item = if management == "ignored" and "management_exclusion" in policy {
         row.set("management_exclusion", policy.get("management_exclusion")?)

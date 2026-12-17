@@ -51,9 +51,8 @@ export proc check(
 
 ## Validate only the rule codes and the scoped exceptions that policy recognizes.
 export pure validate_ignored(repository: Str, ignored: List[Str]) -> Result[Unit, Error] {
-  let scoped = rx"^(?:mdtool:[A-Z][0-9]{3}|(?:audit-upgrades:(?:pypi|npm|crates|go)|registry-sources:(?:git|path)):[A-Za-z0-9@_./+-]+|audit-banned:(?:transitive|direct):[A-Za-z0-9_.+-]+|rust-project:lockfile:[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_.+-]+)*)$"
   let known = rule.ids()
-  let unknown = intent.sorted([code for code in set.from(ignored) if code not in known and !scoped.matches(code)])
+  let unknown = intent.sorted([code for code in set.from(ignored) if code not in known and ! intent.scoped_ignore(code) and ! rx"^mdtool:[A-Z][0-9]{3}$".matches(code)])
   fail f"unknown ignored rule codes for {repository}: {unknown.join(", ")}" unless unknown.is_empty()
   Ok()
 }
