@@ -1,0 +1,85 @@
+name: Python-free fleet entry
+on:
+  pull_request:
+    paths:
+      - .github/workflows/fleet-entry.yml
+      - fleet/fleet
+      - fleet/xsh-runtime.toml
+      - xsh/fleet/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/fleet-entry.yml
+      - fleet/fleet
+      - fleet/xsh-runtime.toml
+      - xsh/fleet/**
+permissions:
+  contents: read
+jobs:
+  entry:
+    name: entry (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-26.04, ubuntu-26.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build an Alpine root with curl, Git and strace, but no Python
+        shell: bash -euo pipefail {0}
+        run: |
+          q="$RUNNER_TEMP/fleet-entry"
+          mkdir -p "$q"/{home,image,out}
+          printf '%s\n' 'FROM alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6' \
+            'RUN apk add --no-cache ca-certificates curl git strace' > "$q/image/Dockerfile"
+          docker build -q -t stuff-fleet-entry "$q/image"
+          docker image inspect --format '{{.Architecture}}' stuff-fleet-entry
+      - name: Cold run downloads the pinned runtime through fleet/fleet
+        shell: bash -euo pipefail {0}
+        run: |
+          q="$RUNNER_TEMP/fleet-entry"
+          docker run --rm --network bridge --cap-add SYS_PTRACE --user "$(id -u):$(id -g)" \
+            -v "$PWD:/proof/stuff:ro" -v "$q/out:/proof/out" -v "$q/home:/proof/home" \
+            -e HOME=/proof/home -w /proof/stuff stuff-fleet-entry sh -eu -c '
+              for tool in python3 python uv pip xsh; do if command -v "$tool"; then exit 1; fi; done
+              strace -f -qq -e trace=execve,execveat -o /proof/out/cold.trace \
+                sh fleet/fleet validate > /proof/out/cold-validate.txt 2> /proof/out/cold-validate.err
+            '
+          cat "$q/out/cold-validate.err" "$q/out/cold-validate.txt"
+          grep -q '^downloading XSH release-' "$q/out/cold-validate.err"
+          grep -q '^valid catalog (sha256:' "$q/out/cold-validate.txt"
+          find "$q/home/.cache/repomod/xsh" -type f -name xsh -exec sha256sum {} +
+      - name: Warm run is offline, never downloads and runs no Python
+        shell: bash -euo pipefail {0}
+        run: |
+          q="$RUNNER_TEMP/fleet-entry"
+          docker run --rm --network none --cap-add SYS_PTRACE --user "$(id -u):$(id -g)" \
+            -v "$PWD:/proof/stuff:ro" -v "$q/out:/proof/out" -v "$q/home:/proof/home" \
+            -e HOME=/proof/home -w /tmp stuff-fleet-entry sh -eu -c '
+              for tool in python3 python uv pip xsh; do if command -v "$tool"; then exit 1; fi; done
+              strace -f -qq -e trace=execve,execveat,connect -o /proof/out/warm.trace sh -c "
+                sh /proof/stuff/fleet/fleet validate > /proof/out/warm-validate.txt 2> /proof/out/warm.err
+                sh /proof/stuff/fleet/fleet brief --freshness offline > /proof/out/warm-brief.txt 2>> /proof/out/warm.err
+                sh /proof/stuff/fleet/fleet ready --freshness offline --json > /proof/out/warm-ready.json 2>> /proof/out/warm.err
+              "
+            '
+          cat "$q/out/warm.err" "$q/out/warm-brief.txt"
+          cmp "$q/out/cold-validate.txt" "$q/out/warm-validate.txt"
+          test ! -s "$q/out/warm.err"
+          jq -e '.schema and .results.ready' "$q/out/warm-ready.json" > /dev/null
+          echo "programs executed (cold, then warm):"
+          for trace in cold warm; do
+            sed -nE 's/.*execve(at)?\("([^"]+)".*/\2/p' "$q/out/$trace.trace" | sort | uniq -c
+          done
+          if grep -hE 'execve(at)?\("[^"]*/(python[0-9.]*|uv|pip[0-9.]*)"' "$q/out/cold.trace" "$q/out/warm.trace"; then
+            echo 'a run executed Python or uv' >&2
+            exit 1
+          fi
+          if grep 'connect(' "$q/out/warm.trace"; then
+            echo 'the warm run tried to open a connection' >&2
+            exit 1
+          fi
+          test -z "$(git status --porcelain)"

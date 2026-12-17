@@ -1,0 +1,232 @@
+##! The POSIX fleet entry point, fleet/fleet: runtime pin, cache checks, download, dispatch and
+##! rollback. Each test copies the entry into a scratch checkout with its own pin, and puts stand-in
+##! curl, uname and uv first on PATH, so no test touches the network or the real runtime cache.
+
+type Ran = {code: Int, stdout: Str, stderr: Str}
+
+## The harness context each test receives.
+type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
+
+type Rig = {root: Path, entry: Path, bin: Path, cache: Path, asset: Path, log: Path, digest: Str}
+
+const none: Map[Str, Str] = {}
+const pinned_url = "https://example.invalid/xsh-release-test"
+const other_digest = "0000000000000000000000000000000000000000000000000000000000000000"
+
+## A runtime that answers --startup and otherwise prints the catalog and its arguments.
+const runtime_text = r"""
+  #!/bin/sh
+  [ "${1:-}" = --startup ] && exit 0
+  printf 'catalog=%s\n' "$REPOMOD_CATALOG"
+  for a in "$@"; do printf 'arg=%s\n' "$a"; done
+  """
+
+## Logs the URL, then writes FAKE_ASSET to --output, or fails when FAKE_CURL_FAIL is set.
+const curl_text = r"""
+  #!/bin/sh
+  out=''
+  while [ "$#" -gt 1 ]; do
+    case "$1" in --output) out=$2; shift ;; esac
+    shift
+  done
+  printf '%s\n' "$1" >> "$FAKE_CURL_LOG"
+  [ -z "${FAKE_CURL_FAIL:-}" ] || exit 22
+  cat "$FAKE_ASSET" > "$out"
+  """
+
+const uname_text = r"""
+  #!/bin/sh
+  case "$1" in -s) echo Plan9 ;; -m) echo mips ;; esac
+  """
+
+const uv_text = r"""
+  #!/bin/sh
+  printf 'uv'
+  for a in "$@"; do printf ' %s' "$a"; done
+  printf '\n'
+  """
+
+const path_xsh_text = r"""
+  #!/bin/sh
+  echo path-xsh
+  exit 9
+  """
+
+const tampered_text = r"""
+  #!/bin/sh
+  echo tampered
+  """
+
+pure pin_text(url: Str, size: Int, digest: Str) -> Str {
+  let targets = ["aarch64-apple-darwin", "aarch64-linux-musl", "x86_64-linux-musl"]
+  let tables = [f"[targets.{target}]\nurl = \"{url}\"\nsize = {size}\nsha256 = \"{digest}\"\n" for target in targets]
+  "# test pin\nrevision = \"feedface\"\n\n" + tables.join("\n")
+}
+
+proc rig(ctx: Ctx, name: Str) -> Result[Rig] {
+  let root = test.temp_dir(ctx, name:)?
+  let checkout = ctx.file.parent().parent().parent()
+  let entry = fp"{root}/fleet/fleet"
+  entry.parent().mkdir()
+  entry.write(fp"{checkout}/fleet/fleet".read_text()?, mode: 0o755)
+  fp"{root}/xsh/fleet".mkdir()
+  let bin = fp"{root}/bin"
+  bin.mkdir()
+  fp"{bin}/curl".write(curl_text, mode: 0o755)
+  let asset = fp"{root}/asset"
+  asset.write(runtime_text, mode: 0o644)
+  let digest = hash.sha256(asset.read_bytes()?).hex()
+  write_pin(root, pinned_url, runtime_text.byte_len(), digest)
+  Ok({root, entry, bin, cache: fp"{root}/cache", asset, log: fp"{root}/curl.log", digest})
+}
+
+proc write_pin(root: Path, url: Str, size: Int, digest: Str) {
+  fp"{root}/fleet/xsh-runtime.toml".write(pin_text(url, size, digest))
+  Ok()
+}
+
+proc run_entry(r: Rig, args: List[Str], extra: Map[Str, Str]) -> Result[Ran] {
+  let path = e"PATH" ?? "/usr/bin:/bin"
+  let overlay = {
+    PATH: f"{r.bin}:{path}",
+    REPOMOD_XSH_CACHE: f"{r.cache}",
+    FAKE_ASSET: f"{r.asset}",
+    FAKE_CURL_LOG: f"{r.log}",
+  }
+  env (overlay) {
+    env (extra) {
+      let ran = run.capture --text --timeout=60s sh ${r.entry} @args
+      {code: ran.status.exit_code()?, stdout: ran.stdout, stderr: ran.stderr}
+    }?
+  }?
+}
+
+proc downloads(r: Rig) -> Result[Int] {
+  return Ok(0) unless r.log.exists()
+  Ok(r.log.read_lines()?.len())
+}
+
+proc cached(r: Rig) -> Path {
+  fp"{r.cache}/{r.digest}/xsh"
+}
+
+test cold_run_downloads_verifies_and_dispatches_every_argument { |ctx|
+  let r = rig(ctx, "entry-cold")?
+  let ran = run_entry(r, ["show", "--freshness", "offline", "--json"], none)?
+  assert ran.code == 0, ran.stderr
+  assert "downloading XSH release-feedface to " in ran.stderr, ran.stderr
+  assert downloads(r)? == 1
+  assert r.log.read_text()? == pinned_url + "\n"
+  assert cached(r).read_text()? == runtime_text
+  let lines = ran.stdout.lines()
+  assert lines.len() == 6, ran.stdout
+  assert lines[0].starts_with("catalog=/") and lines[0].ends_with("/fleet/catalog.toml"), lines[0]
+  assert lines[1].starts_with("arg=/") and lines[1].ends_with("/xsh/fleet/cli.xsh"), lines[1]
+  assert [lines[2], lines[3], lines[4], lines[5]] == ["arg=show", "arg=--freshness", "arg=offline", "arg=--json"]
+}
+
+test warm_run_uses_the_verified_cache_without_a_download { |ctx|
+  let r = rig(ctx, "entry-warm")?
+  let cold = run_entry(r, ["validate"], none)?
+  assert cold.code == 0, cold.stderr
+  let warm = run_entry(r, ["validate"], {FAKE_CURL_FAIL: "1"})?
+  assert warm.code == 0, warm.stderr
+  assert warm.stderr == "", warm.stderr
+  assert warm.stdout == cold.stdout
+  assert downloads(r)? == 1
+}
+
+test the_entry_runs_from_any_directory_and_ignores_xsh_on_path { |ctx|
+  let r = rig(ctx, "entry-cwd")?
+  fp"{r.bin}/xsh".write(path_xsh_text, mode: 0o755)
+  let elsewhere = fp"{r.root}/elsewhere"
+  elsewhere.mkdir()
+  let ran = cd (elsewhere) { run_entry(r, ["brief"], none)? }?
+  assert ran.code == 0, ran.stderr
+  assert "path-xsh" not in ran.stdout
+  assert ran.stdout.lines()[-1] == "arg=brief"
+}
+
+test a_cached_runtime_that_lost_its_mode_is_made_executable { |ctx|
+  let r = rig(ctx, "entry-mode")?
+  fp"{r.cache}/{r.digest}".mkdir()
+  cached(r).write(runtime_text, mode: 0o644)
+  let ran = run_entry(r, ["brief"], {FAKE_CURL_FAIL: "1"})?
+  assert ran.code == 0, ran.stderr
+  assert downloads(r)? == 0
+}
+
+test a_corrupt_cached_runtime_is_replaced { |ctx|
+  let r = rig(ctx, "entry-corrupt")?
+  fp"{r.cache}/{r.digest}".mkdir()
+  cached(r).write(tampered_text, mode: 0o755)
+  let ran = run_entry(r, ["brief"], none)?
+  assert ran.code == 0, ran.stderr
+  assert "replacing a corrupt or partial cached runtime" in ran.stderr, ran.stderr
+  assert "tampered" not in ran.stdout
+  assert cached(r).read_text()? == runtime_text
+  assert downloads(r)? == 1
+}
+
+test a_mismatched_download_fails_with_the_rollback_and_leaves_nothing { |ctx|
+  let r = rig(ctx, "entry-mismatch")?
+  write_pin(r.root, pinned_url, runtime_text.byte_len(), other_digest)
+  let ran = run_entry(r, ["validate"], none)?
+  assert ran.code == 1
+  assert ran.stdout == ""
+  assert "does not match its pinned size and SHA-256" in ran.stderr, ran.stderr
+  assert "set REPOMOD_FLEET_ENGINE=python to roll back" in ran.stderr, ran.stderr
+  assert [entry for entry in fs.children(fp"{r.cache}/{other_digest}")?].is_empty()
+}
+
+test a_failed_download_of_an_xsh_only_command_offers_no_rollback { |ctx|
+  let r = rig(ctx, "entry-offline")?
+  let ran = run_entry(r, ["prs"], {FAKE_CURL_FAIL: "1"})?
+  assert ran.code == 1
+  assert "cannot get XSH release-feedface from " + pinned_url + ": the download failed" in ran.stderr, ran.stderr
+  assert "roll back" not in ran.stderr, ran.stderr
+  assert [entry for entry in fs.children(fp"{r.cache}/{r.digest}")?].is_empty()
+}
+
+test a_pin_that_is_not_https_is_refused { |ctx|
+  let r = rig(ctx, "entry-http")?
+  write_pin(r.root, "http://example.invalid/xsh", runtime_text.byte_len(), r.digest)
+  let ran = run_entry(r, ["brief"], none)?
+  assert ran.code == 1
+  assert "is not HTTPS" in ran.stderr, ran.stderr
+  assert downloads(r)? == 0
+}
+
+test a_writable_cache_directory_is_refused { |ctx|
+  let r = rig(ctx, "entry-writable")?
+  let directory = fp"{r.cache}/{r.digest}"
+  directory.mkdir()
+  directory.chmod(0o777)
+  let ran = run_entry(r, ["brief"], none)?
+  assert ran.code == 1
+  assert "not writable by group or others" in ran.stderr, ran.stderr
+  assert downloads(r)? == 0
+}
+
+test an_unsupported_host_names_the_platforms { |ctx|
+  let r = rig(ctx, "entry-host")?
+  fp"{r.bin}/uname".write(uname_text, mode: 0o755)
+  let ran = run_entry(r, ["ready"], none)?
+  assert ran.code == 1
+  assert "no pinned XSH release for Plan9 mips (supported: Linux x86-64 and arm64, macOS arm64)" in ran.stderr, ran.stderr
+  assert "set REPOMOD_FLEET_ENGINE=python to roll back" in ran.stderr, ran.stderr
+  assert downloads(r)? == 0
+}
+
+test the_python_engine_hands_the_command_to_uv { |ctx|
+  let r = rig(ctx, "entry-python")?
+  fp"{r.bin}/uv".write(uv_text, mode: 0o755)
+  let ran = run_entry(r, ["brief", "--json"], {REPOMOD_FLEET_ENGINE: "python"})?
+  assert ran.code == 0, ran.stderr
+  assert ran.stdout.starts_with("uv run --quiet --project /"), ran.stdout
+  assert ran.stdout.ends_with(" fleet brief --json\n"), ran.stdout
+  assert downloads(r)? == 0
+  let bad = run_entry(r, ["brief"], {REPOMOD_FLEET_ENGINE: "perl"})?
+  assert bad.code == 2
+  assert bad.stderr == "fleet: REPOMOD_FLEET_ENGINE must be python or xsh\n", bad.stderr
+}
