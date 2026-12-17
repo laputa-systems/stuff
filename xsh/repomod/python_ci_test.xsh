@@ -170,7 +170,9 @@ test workflow_symlinks_and_fork_filter [fs, process, error] {
 test nonempty_dynamic_value_does_not_consume_indented_lines [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, ".github/workflows/ci.yml", "python-version: " + r"${{ matrix.python }}" + "\n  - '3.13'\n")
+  write(root, ".github/workflows/ci.yml", r"""python-version: ${{ matrix.python }}
+  - '3.13'
+""")
   assert python_ci.check(root, "acme/demo", ["python"])?.is_empty()
 }
 

@@ -59,7 +59,7 @@ pure set_string(source: Str, name: Str, key: Str, value: Str) -> Str {
     let comments = rx"[ \t]+#.*$".find(pieces[2])
     let comment = if comments.is_empty() { "" } else { " " + comments[0].text.trim() }
     let replacement = pieces[1] + jsonout.string(value) + comment + newline
-    return ([@items[..index], replacement, @items[index + 1..]]).join("")
+    return [@items[..index], replacement, @items[index + 1..]].join("")
   }
   insert_lines(items, location.end, [f"{key} = " + jsonout.string(value) + "\n"]).join("")
 }
@@ -145,7 +145,7 @@ pure replace_dev_group(source: Str, document: Object, versions: Map[Str, Str]) -
     }
     var encoded = [json_text(value)? for value in rewritten]
     let replacement = prefix[0].text + "[" + encoded.join(", ") + "]" + tail
-    return Ok(([@items[..index], replacement, @items[index + 1..]]).join(""))
+    return Ok([@items[..index], replacement, @items[index + 1..]].join(""))
   }
   var closing = null
   for candidate in range(index + 1, loc.end) {
@@ -172,7 +172,7 @@ pure replace_dev_group(source: Str, document: Object, versions: Map[Str, Str]) -
     rewritten += [parts[1] + parts[2] + f"{name}=={version}" + parts[2] + ending + "\n"]
   }
   rewritten += tool_lines(versions, present)?
-  Ok(([@items[..index + 1], @rewritten, @items[end..]]).join(""))
+  Ok([@items[..index + 1], @rewritten, @items[end..]].join(""))
 }
 
 ## Update the Python floor, tool settings and development pins in a pyproject.

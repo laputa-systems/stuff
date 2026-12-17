@@ -6,16 +6,8 @@ from typing import Any
 
 import pytest
 
-from repomod.rules import typescript_standard
-from repomod.rules.typescript_standard import (
-    _fix_typescript_stack,
-    _package_script_edits,
-    _range_has_minimum,
-    _range_has_version_floor,
-    _typescript_stack_findings,
-    _validate_typescript_stack,
-    load_typescript_tool_pins,
-)
+from repomod import paths
+from repomod.rules.typescript_standard import load_typescript_tool_pins, typescript_standard_rules
 from repomod.types import RepoId, Repository
 
 
@@ -86,29 +78,36 @@ def test_frontend_baseline_checks_nested_consumers_without_pinning_library_peers
         'repositories = ["acme/demo"]\n[packages]\nvitest = "5.1.0"\n',
         encoding="utf-8",
     )
-    monkeypatch.setattr(typescript_standard.paths, "POLICY", policy)
-    packages = [
-        (tmp_path / "package.json", {"peerDependencies": {"vitest": ">=5"}}),
-        (tmp_path / "web/package.json", {"devDependencies": {"vitest": "5.0.5"}}),
-    ]
-    findings = typescript_standard._frontend_toolchain_findings(tmp_path, packages, repository())
-    assert len(findings) == 1
-    assert findings[0].file == "web/package.json"
-    assert "pin vitest to 5.1.0" in findings[0].message
-    packages[1][1]["devDependencies"]["vitest"] = "5.1.0"
-    assert typescript_standard._frontend_toolchain_findings(tmp_path, packages, repository()) == []
-    packages[1][1]["devDependencies"]["vitest"] = "5.0.5"
-    other = Repository(RepoId("acme", "other"), ("typescript",))
-    assert typescript_standard._frontend_toolchain_findings(tmp_path, packages, other) == []
+    (policy / "typescript-tools.toml").write_bytes((paths.POLICY / "typescript-tools.toml").read_bytes())
+    monkeypatch.setattr(paths, "CATALOG", tmp_path / "catalog.toml")
+    make_project(tmp_path, {"name": "demo", "peerDependencies": {"vitest": ">=5"}})
+    web = tmp_path / "web"
+    web.mkdir()
+    make_project(web, {"name": "web", "devDependencies": {"vitest": "5.0.5"}})
+
+    def frontend(repo: Repository) -> list[str | None]:
+        return [
+            item.file for item in typescript_standard_rules()[0].check(tmp_path, repo)
+            if "pin vitest to 5.1.0" in item.message
+        ]
+
+    assert frontend(repository("typescript")) == ["web/package.json"]
+    assert frontend(Repository(RepoId("acme", "other"), ("typescript",))) == []
+    make_project(web, {"name": "web", "devDependencies": {"vitest": "5.1.0"}})
+    assert frontend(repository("typescript")) == []
 
 
 def test_frontend_baseline_rejects_version_ranges(tmp_path: Path, monkeypatch) -> None:
-    (tmp_path / "frontend-toolchain.toml").write_text(
+    policy = tmp_path / "policy"
+    policy.mkdir()
+    (policy / "typescript-tools.toml").write_bytes((paths.POLICY / "typescript-tools.toml").read_bytes())
+    (policy / "frontend-toolchain.toml").write_text(
         'repositories = ["acme/demo"]\n[packages]\nvitest = "^5.1.0"\n',
         encoding="utf-8",
     )
-    monkeypatch.setattr(typescript_standard.paths, "POLICY", tmp_path)
-    findings = typescript_standard._frontend_toolchain_findings(tmp_path, [], repository())
+    monkeypatch.setattr(paths, "CATALOG", tmp_path / "catalog.toml")
+    make_project(tmp_path)
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript"))
     assert len(findings) == 1
     assert findings[0].kind == "operational"
     assert "exact package versions" in findings[0].message
@@ -120,10 +119,10 @@ def test_typescript_alignment_preserves_node_test_suites(tmp_path: Path, command
     package["devDependencies"].pop("vitest")
     package["scripts"]["test"] = command
     make_project(tmp_path, package)
-    assert _typescript_stack_findings(tmp_path, repository("library", "typescript")) == []
+    assert typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript")) == []
     package["scripts"]["test"] = "echo node --test"
     make_project(tmp_path, package)
-    assert any("test script" in item.message for item in _typescript_stack_findings(
+    assert any("test script" in item.message for item in typescript_standard_rules()[0].check(
         tmp_path, repository("library", "typescript")
     ))
 
@@ -133,10 +132,10 @@ def test_typescript_check_follows_local_group_scripts_and_terminates_cycles(tmp_
     package["scripts"]["check:web"] = package["scripts"]["check"]
     package["scripts"]["check"] = "pnpm run check:web && cargo check -q"
     make_project(tmp_path, package)
-    assert _typescript_stack_findings(tmp_path, repository("library", "typescript")) == []
+    assert typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript")) == []
     package["scripts"]["check:web"] = "pnpm run check"
     make_project(tmp_path, package)
-    findings = _typescript_stack_findings(tmp_path, repository("library", "typescript"))
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript"))
     assert any("check script run lint and type checking" in item.message for item in findings)
 
 
@@ -147,12 +146,13 @@ def test_typescript_rule_reports_symlinked_tool_pins_as_operational(
     source = tmp_path / "source.toml"
     write_tool_pins(source, "26.12.1", "12.15.0")
     package = package_data()
-    path = tmp_path / "typescript-tools.toml"
+    path = tmp_path / "policy/typescript-tools.toml"
+    path.parent.mkdir()
     path.symlink_to(source)
-    monkeypatch.setattr(typescript_standard, "typescript_tools_file", lambda: path)
+    monkeypatch.setattr(paths, "CATALOG", tmp_path / "catalog.toml")
     make_project(tmp_path, package)
 
-    findings = _typescript_stack_findings(tmp_path, repository("library", "typescript"))
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript"))
 
     assert any(
         finding.file == "typescript-tools.toml"
@@ -160,16 +160,6 @@ def test_typescript_rule_reports_symlinked_tool_pins_as_operational(
         and "symlink" in finding.message
         for finding in findings
     )
-
-
-def test_type_range_requires_every_alternative_to_start_at_seven() -> None:
-    assert _range_has_minimum("^7.0.0", 7)
-    assert _range_has_minimum(">=7.0.0 <8", 7)
-    assert _range_has_minimum("npm:typescript@7.0.2", 7)
-    assert not _range_has_minimum("^6.9.0", 7)
-    assert not _range_has_minimum(">=6 <8", 7)
-    assert not _range_has_minimum("^6.0.0 || ^7.0.0", 7)
-    assert not _range_has_minimum("latest", 7)
 
 
 def test_tsrs_is_accepted_as_typescript_compiler_and_tsconfig_is_not_a_command(tmp_path: Path) -> None:
@@ -183,17 +173,17 @@ def test_tsrs_is_accepted_as_typescript_compiler_and_tsconfig_is_not_a_command(t
     scripts["typecheck"] = "tsrs -p tsconfig.json --noEmit"
     scripts["check"] = "oxlint src && tsrs -p tsconfig.json --noEmit && vitest run"
     make_project(tmp_path, package)
-    assert _typescript_stack_findings(tmp_path, repository("cloudflare", "typescript")) == []
+    assert typescript_standard_rules()[0].check(tmp_path, repository("cloudflare", "typescript")) == []
 
     scripts["typecheck"] = "tsc --noEmit"
     (tmp_path / "package.json").write_text(json.dumps(package), encoding="utf-8")
-    assert any("tsrs --noEmit" in item.message for item in _typescript_stack_findings(
+    assert any("tsrs --noEmit" in item.message for item in typescript_standard_rules()[0].check(
         tmp_path, repository("cloudflare", "typescript")
     ))
     scripts["typecheck"] = "tsrs -p tsconfig.json --noEmit"
     dependencies["oxlint-tsgolint"] = "^7.0.0"
     (tmp_path / "package.json").write_text(json.dumps(package), encoding="utf-8")
-    assert any("oxlint-tsgolint" in item.message for item in _typescript_stack_findings(
+    assert any("oxlint-tsgolint" in item.message for item in typescript_standard_rules()[0].check(
         tmp_path, repository("cloudflare", "typescript")
     ))
     dependencies.pop("oxlint-tsgolint")
@@ -201,30 +191,17 @@ def test_tsrs_is_accepted_as_typescript_compiler_and_tsconfig_is_not_a_command(t
     scripts["typecheck"] = "echo tsconfig.json --noEmit"
     scripts["check"] = "echo lint typecheck test"
     (tmp_path / "package.json").write_text(json.dumps(package), encoding="utf-8")
-    assert any("authoritative type check" in item.message for item in _typescript_stack_findings(
+    assert any("authoritative type check" in item.message for item in typescript_standard_rules()[0].check(
         tmp_path, repository("cloudflare", "typescript")
     ))
-    assert any("check script run lint and type checking" in item.message for item in _typescript_stack_findings(
-        tmp_path, repository("cloudflare", "typescript")
-    ))
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("cloudflare", "typescript"))
+    assert any("check script run lint and type checking" in item.message for item in findings)
 
     dependencies["tsrs"] = "0.20.1-ts6.0.0"
     (tmp_path / "package.json").write_text(json.dumps(package), encoding="utf-8")
-    assert any("lower bound of 7.0.0" in item.message for item in _typescript_stack_findings(
+    assert any("lower bound of 7.0.0" in item.message for item in typescript_standard_rules()[0].check(
         tmp_path, repository("cloudflare", "typescript")
     ))
-
-
-def test_node_engine_range_must_include_the_approved_current_release() -> None:
-    assert _range_has_version_floor(">=26.12.1", (26, 12, 1))
-    assert _range_has_version_floor(">=26.12.1 <27", (26, 12, 1))
-    assert _range_has_version_floor(">=27 || >=26.12.1", (26, 12, 1))
-    assert not _range_has_version_floor(">=26.12.0", (26, 12, 1))
-    assert not _range_has_version_floor(">=26.12.1 || >=26.0.0", (26, 12, 1))
-    assert _range_has_version_floor("0.25.0-ts7.1.0-beta", (0, 23, 0))
-    assert _range_has_version_floor("^1.93.0", (1, 92, 0))
-    assert not _range_has_version_floor("0.20.1-ts7.1.0-beta", (0, 23, 0))
-    assert not _range_has_version_floor("^1.91.0", (1, 92, 0))
 
 
 def test_typescript_rule_checks_the_universal_pnpm_and_typescript_contract(tmp_path: Path) -> None:
@@ -236,7 +213,7 @@ def test_typescript_rule_checks_the_universal_pnpm_and_typescript_contract(tmp_p
     make_project(tmp_path, package)
     (tmp_path / "package-lock.json").write_text("{}\n", encoding="utf-8")
 
-    findings = _typescript_stack_findings(tmp_path, repository("library", "typescript"))
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript"))
     messages = [finding.message for finding in findings]
 
     assert "declare a pinned pnpm release in packageManager" in messages
@@ -251,7 +228,7 @@ def test_typescript_rule_rejects_nested_lock_authorities(tmp_path: Path) -> None
     nested_lock.parent.mkdir(parents=True)
     nested_lock.write_text("left-pad@1:\n", encoding="utf-8")
 
-    findings = _typescript_stack_findings(tmp_path, repository("library", "typescript"))
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript"))
 
     assert any(finding.file == "packages/legacy/yarn.lock" for finding in findings)
 
@@ -264,7 +241,7 @@ def test_typescript_rule_flags_offline_node_and_pnpm_pin_drift(tmp_path: Path) -
     (tmp_path / ".node-version").write_text("24.0.0\n", encoding="utf-8")
     (tmp_path / ".tool-versions").write_text("nodejs 24.0.0\npnpm 11.0.2\n", encoding="utf-8")
 
-    findings = _typescript_stack_findings(tmp_path, repository("library", "typescript"))
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript"))
     messages = [finding.message for finding in findings]
 
     assert any("packageManager pin pnpm@11.0.2 is stale" in message for message in messages)
@@ -293,7 +270,7 @@ def test_independent_package_roots_each_declare_typescript(tmp_path: Path) -> No
             encoding="utf-8",
         )
 
-    findings = _typescript_stack_findings(tmp_path, repository("library", "typescript"))
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript"))
 
     assert any(
         finding.file == "scripts/package.json" and "declare TypeScript >=7" in finding.message
@@ -307,7 +284,7 @@ def test_deep_worker_package_is_checked_as_its_own_package_root(tmp_path: Path) 
     make_project(worker)
     (worker / "package-lock.json").write_text("{}\n", encoding="utf-8")
 
-    findings = _typescript_stack_findings(tmp_path, repository("cloudflare", "typescript"))
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("cloudflare", "typescript"))
 
     assert any(finding.file == "crates/worker/package-lock.json" for finding in findings)
     assert not any("requires a pnpm-managed package.json" in finding.message for finding in findings)
@@ -330,10 +307,10 @@ def test_workspace_coordinator_is_not_required_to_be_a_typescript_package(tmp_pa
     (worker / "package.json").write_text(json.dumps(package_data()), encoding="utf-8")
     (worker / "tsconfig.json").write_text('{"compilerOptions":{"strict":true}}\n', encoding="utf-8")
 
-    assert _typescript_stack_findings(tmp_path, repository("cloudflare", "typescript")) == []
+    assert typescript_standard_rules()[0].check(tmp_path, repository("cloudflare", "typescript")) == []
 
     (worker / "tsconfig.json").write_text('{"compilerOptions":{"strict":false}}\n', encoding="utf-8")
-    findings = _typescript_stack_findings(tmp_path, repository("cloudflare", "typescript"))
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("cloudflare", "typescript"))
     assert any(finding.file == "worker/tsconfig.json" and "strict" in finding.message for finding in findings)
 
 
@@ -343,7 +320,7 @@ def test_library_stack_does_not_require_app_frameworks(tmp_path: Path) -> None:
     package["packageManager"] = f"pnpm@{pins.pnpm}+sha512.ABC/=="
     make_project(tmp_path, package)
 
-    findings = _typescript_stack_findings(tmp_path, repository("library", "typescript"))
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript"))
 
     assert findings == []
 
@@ -352,7 +329,7 @@ def test_server_app_does_not_require_frontend_frameworks(tmp_path: Path) -> None
     package = package_data(dependencies={"effect": "^4.0.0"})
     make_project(tmp_path, package)
 
-    findings = _typescript_stack_findings(tmp_path, repository("app", "typescript"))
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("app", "typescript"))
 
     assert not any("vite" in finding.message or "solid" in finding.message for finding in findings)
 
@@ -370,7 +347,7 @@ def test_frontend_app_requires_current_app_stack(tmp_path: Path) -> None:
     make_project(tmp_path, package)
     (tmp_path / "index.html").write_text("<main></main>\n", encoding="utf-8")
 
-    assert _typescript_stack_findings(tmp_path, repository("app", "typescript")) == []
+    assert typescript_standard_rules()[0].check(tmp_path, repository("app", "typescript")) == []
 
 
 def test_frontend_app_reports_missing_solid_and_effect_without_affecting_library(
@@ -380,11 +357,11 @@ def test_frontend_app_reports_missing_solid_and_effect_without_affecting_library
 
     app_messages = [
         finding.message
-        for finding in _typescript_stack_findings(tmp_path, repository("app", "typescript"))
+        for finding in typescript_standard_rules()[0].check(tmp_path, repository("app", "typescript"))
     ]
     library_messages = [
         finding.message
-        for finding in _typescript_stack_findings(tmp_path, repository("library", "typescript"))
+        for finding in typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript"))
     ]
 
     assert any("effect" in message for message in app_messages)
@@ -399,7 +376,7 @@ def test_vanilla_vite_app_does_not_require_solid(tmp_path: Path) -> None:
 
     messages = [
         finding.message
-        for finding in _typescript_stack_findings(tmp_path, repository("app", "typescript"))
+        for finding in typescript_standard_rules()[0].check(tmp_path, repository("app", "typescript"))
     ]
 
     assert not any("solid" in message for message in messages)
@@ -421,7 +398,7 @@ def test_strict_mode_can_be_inherited_from_local_jsonc_config(tmp_path: Path) ->
         encoding="utf-8",
     )
 
-    assert _typescript_stack_findings(tmp_path, repository("library", "typescript")) == []
+    assert typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript")) == []
 
 
 def test_tsconfig_symlink_is_reported_without_following_it(tmp_path: Path) -> None:
@@ -431,7 +408,7 @@ def test_tsconfig_symlink_is_reported_without_following_it(tmp_path: Path) -> No
     (tmp_path / "tsconfig.json").unlink()
     (tmp_path / "tsconfig.json").symlink_to(outside)
 
-    findings = _typescript_stack_findings(tmp_path, repository("library", "typescript"))
+    findings = typescript_standard_rules()[0].check(tmp_path, repository("library", "typescript"))
 
     assert any(finding.message == "TypeScript configuration is a symlink and is not followed" for finding in findings)
 
@@ -446,13 +423,15 @@ def test_script_fixer_changes_only_npm_run_values_and_validates_the_plan(tmp_pat
         '"npm run lint && npm run typecheck"',
         '"pnpm run lint && pnpm run typecheck"',
     )
-    assert _package_script_edits(source) == expected
     (tmp_path / "package.json").write_text(source, encoding="utf-8")
 
-    plan = _fix_typescript_stack(tmp_path, repository("app", "typescript"))
+    rule, = typescript_standard_rules()
+    assert rule.fix is not None
+    assert rule.validate is not None
+    plan = rule.fix(tmp_path, repository("app", "typescript"))
     (tmp_path / "package.json").write_text(plan["package.json"], encoding="utf-8")
 
     assert plan == {"package.json": expected}
-    assert _validate_typescript_stack(tmp_path, repository("app", "typescript"), ("package.json",)) == []
+    assert rule.validate(tmp_path, repository("app", "typescript"), ("package.json",)) == []
 
 

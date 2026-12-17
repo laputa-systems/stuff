@@ -1,0 +1,4 @@
+repository = "acme/tool"
+tags = ["typescript","app"]
+git = false
+[symlinks]

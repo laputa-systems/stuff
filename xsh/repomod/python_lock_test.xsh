@@ -11,8 +11,7 @@ proc fixture(base: Path, script: Str) -> Result[Fixture, Error] {
   (root / ".python-version").write("3.14\n")
   (root / "uv.lock").write("old lock\n")
   let executable = bin / "uv"
-  executable.write("#!/bin/sh\n" + script)
-  executable.chmod(0o755)
+  executable.write("#!/bin/sh\n" + script, mode: 0o755)
   Ok(Fixture(root:, bin:))
 }
 proc no_scratch(root: Path) -> Result[Bool, Error] {

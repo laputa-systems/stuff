@@ -85,7 +85,7 @@ pure rewrite_value(value: Str) -> Rewrite {
     }
     var versions = []
     for item in values { if legacy(item.version) and item.version not in versions { versions += [item.version] } }
-    return Rewrite(value: null, versions: [], fixable: true) when versions.is_empty()
+    return Rewrite(null, [], true) when versions.is_empty()
     var rendered = []
     var seen = []
     for item in values {
@@ -96,14 +96,14 @@ pure rewrite_value(value: Str) -> Rewrite {
       rendered += [item.quote + version + item.quote]
     }
     let suffix = if trailing_comment == "" { "" } else { " " + trailing_comment }
-    return Rewrite(value: fields[1] + "[" + rendered.join(", ") + "]" + fields[3] + suffix, versions:, fixable: true)
+    return Rewrite(fields[1] + "[" + rendered.join(", ") + "]" + fields[3] + suffix, versions, true)
   }
   if let parsed = scalar(body) {
-    return Rewrite(value: null, versions: [], fixable: true) unless legacy(parsed.version)
+    return Rewrite(null, [], true) unless legacy(parsed.version)
     let leading = rx"(?u)^\s*".find(body)[0].text
     let trailing = rx"(?u)\s*$".find(body)[0].text
     let suffix = if trailing_comment == "" { "" } else { " " + trailing_comment }
-    return Rewrite(value: leading + parsed.quote + "3.15" + parsed.quote + trailing + suffix, versions: [parsed.version], fixable: true)
+    return Rewrite(leading + parsed.quote + "3.15" + parsed.quote + trailing + suffix, [parsed.version], true)
   }
   let versions = old_versions(body)
   Rewrite(value: null, versions:, fixable: versions.is_empty())

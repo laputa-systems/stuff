@@ -1,0 +1,1 @@
+{"name":"demo","private":true,"scripts":{"check":"npm run lint","lint":"npx eslint ."},"devDependencies":{"typescript":"6.0.0"}}

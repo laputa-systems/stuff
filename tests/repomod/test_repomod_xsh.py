@@ -214,19 +214,24 @@ def test_installed_repomod_engine(
 @pytest.mark.parametrize("command", [
     "fix --dry-run --rule owned-tool-support",
     "fix --dry-run --rule python-standard",
+    "fix --dry-run --rule typescript-stack",
     "release --dry-run",
     "release --repo acme/tool --json",
     "release acme/tool",
 ])
 def test_native_dry_run_never_invokes_a_python_write(
-    engine: str, command: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    engine: str, command: str, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str],
 ) -> None:
     args = command.split()
     monkeypatch.setenv("REPOMOD_ENGINE", engine)
     monkeypatch.setattr(sys, "argv", ["repomod", *args])
     monkeypatch.setattr(cli, "_" + args[0], lambda _: pytest.fail("dry-run reached the Python write handler"))
     assert cli.main() == 2
-    assert "require a supported native dry-run invocation" in capsys.readouterr().err
+    error = capfd.readouterr().err
+    if engine == "xsh" and args[-1] in {"python-standard", "typescript-stack"}:
+        assert f"native fix publication is not ported yet; set REPOMOD_ENGINE=python to fix {args[-1]}" in error
+    else:
+        assert "require a supported native dry-run invocation" in error
 
 
 @pytest.mark.parametrize("extra", [[], ["--propagate"]])

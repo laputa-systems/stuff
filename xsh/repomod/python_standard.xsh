@@ -191,8 +191,8 @@ export proc plan(root: Path, repo: Str, tags: List[Str]) [fs, env, process, erro
   let lock = decoded.require(Object)?
   fail "uv lock produced a lockfile with incompatible Python metadata" unless compatible(lock, required)
   for name in pins.python_tools {
-    let version = versions.get(name)?
-    fail f"uv lock did not lock the refreshed {name} version {version}" unless locked(lock, name) == [version]
+    let expected = versions.get(name)?
+    fail f"uv lock did not lock the refreshed {name} version {expected}" unless locked(lock, name) == [expected]
   }
   var edits = python_ci.plan(root, repo, tags)?
   if let replacement = pin.replacement { edits = edits.set(version_path, replacement) }
