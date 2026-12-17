@@ -16,7 +16,6 @@ from repomod.rules.formatters import formatter_rules
 from repomod.rules.lint import lint_rules
 from repomod.rules.musl_toolchain import musl_toolchain_rules
 from repomod.rules.native_bridge import native_rule
-from repomod.rules.network_isolation import network_isolation_rules
 from repomod.rules.owned_command_selection import owned_command_selection_rules
 from repomod.rules.owned_substitution import owned_substitution_rules
 from repomod.rules.owned_tools import owned_tool_rules
@@ -128,7 +127,11 @@ def rules() -> tuple[Rule, ...]:
         *python_standard_rules(),
         *pytest_parallel_rules(),
         *python_network_rules(),
-        *network_isolation_rules(),
+        native_rule(
+            "test-network-isolation",
+            "Report test jobs whose tests run without an OS-level network denial",
+            TagPredicate(),
+        ),
         *template_rules(),
         *tools_lock_rules(),
         *typescript_standard_rules(),

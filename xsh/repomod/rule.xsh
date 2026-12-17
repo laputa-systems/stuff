@@ -6,6 +6,7 @@
 ##! fixer or a validator. `apply.xsh` turns a plan into a checked commit.
 
 use build_repos
+use network_isolation
 use finding
 use generated_artifacts
 use language_sources
@@ -101,6 +102,7 @@ export pure registry() -> List[Rule] {
     entry("conventional-commits", "Require Conventional Commit subjects on open pull requests"),
     entry("language-tags", "Check catalog language tags against detected first-party source"),
     entry("mdtool", "Audit repository documentation with the local mdtool script"),
+    entry("test-network-isolation", "Report test jobs whose tests run without an OS-level network denial"),
     entry("workflow-make-targets", "Check literal workflow make targets against the root Makefile"),
     entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
@@ -156,6 +158,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "conventional-commits" => Ok([])
     "language-tags" => language_sources.check(directory, repository.name, repository.tags)
     "mdtool" => mdtool.check(directory, repository.name, repository.tags, repository.ignored)
+    "test-network-isolation" => network_isolation.check(directory, repository.name, repository.tags)
     "workflow-make-targets" => workflow_make.check(directory, repository.name, repository.tags)
     "workflow-script-checkout" => workflow_checkout.check(directory, repository.name)
     "workflow-redundancy" => workflow_redundancy.check(directory, repository.name, repository.tags)

@@ -34,6 +34,7 @@ _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "conventional-commits", "coverage-target", "mutation-lane", "strict-profile", "strict-typing-profile",
     "javascript-project", "language-tags", "python-project", "release-archive-format",
     "rust-collections", "rust-project",
+    "test-network-isolation",
     "workflow-make-targets", "workflow-redundancy", "workflow-script-checkout",
 })
 
