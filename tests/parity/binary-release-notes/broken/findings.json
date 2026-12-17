@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "message": "binary prerelease must publish the commit changelog since the previous release: run the shared 'Write release notes' step before gh release create and pass --notes-file \"$RUNNER_TEMP/release-notes.md\"",
+    "repository": "acme/tool",
+    "rule": "binary-release-notes",
+    "severity": "error"
+  }
+]

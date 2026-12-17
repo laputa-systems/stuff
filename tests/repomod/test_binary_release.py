@@ -14,18 +14,25 @@ import pytest
 from repomod import paths
 from repomod.rules import musl_toolchain, release_notes, rules, static_elf
 from repomod.rules.binary_release import (
-    _binary_release_notes_findings,
-    _binary_release_notes_fix,
     _binary_release_standard_findings,
     _binary_release_standard_fix,
     _binary_release_static_findings,
     _binary_release_static_fix,
     has_binary_release_contract,
 )
-from repomod.types import RepoId, Repository
+from repomod.types import RepoId, Repository, Rule
 
-_binary_release_findings = next(rule.check for rule in rules() if rule.id == "binary-release-tags")
 STATIC_FIXTURES = Path(__file__).parent / "fixtures" / "static_elf"
+
+
+def release_rule(name: str) -> Rule:
+    return next(rule for rule in rules() if rule.id == f"binary-release-{name}")
+
+
+def release_fix(name: str, root: Path, repository: Repository) -> dict[str, str]:
+    fix = release_rule(name).fix
+    assert fix is not None
+    return fix(root, repository)
 
 
 def write_workflow(root: Path, source: str) -> None:
@@ -139,9 +146,9 @@ def test_standard_native_prerelease_requires_tool_only(
     write_workflow(tmp_path, binary_workflow(command))
     tool = Repository(RepoId("laputa-systems", "srv"), ("tool",))
 
-    assert _binary_release_findings(tmp_path, tool) == []
+    assert release_rule("tags").check(tmp_path, tool) == []
     vacuous = Repository(tool.id, ("library",))
-    vacuous_findings = _binary_release_findings(tmp_path, vacuous)
+    vacuous_findings = release_rule("tags").check(tmp_path, vacuous)
 
     assert len(vacuous_findings) == 1
     assert vacuous_findings[0].rule == "binary-release-tags"
@@ -164,11 +171,11 @@ def test_make_c_build_recognizes_c_makefile_layout(tmp_path: Path) -> None:
     write_workflow(tmp_path, binary_workflow("make git"))
     tool = Repository(RepoId("laputa-systems", "git-build"), ("tool",))
 
-    assert _binary_release_findings(tmp_path, tool) == []
-    assert _binary_release_findings(tmp_path, Repository(tool.id, ("tool", "c"))) == []
+    assert release_rule("tags").check(tmp_path, tool) == []
+    assert release_rule("tags").check(tmp_path, Repository(tool.id, ("tool", "c"))) == []
 
     bare = Repository(tool.id, ("library",))
-    bare_findings = _binary_release_findings(tmp_path, bare)
+    bare_findings = release_rule("tags").check(tmp_path, bare)
 
     assert len(bare_findings) == 1
     assert bare_findings[0].rule == "binary-release-tags"
@@ -179,7 +186,7 @@ def test_make_without_c_sources_is_not_a_native_build(tmp_path: Path) -> None:
     write_workflow(tmp_path, binary_workflow("make git"))
     repository = Repository(RepoId("laputa-systems", "git-build"), ("tool",))
 
-    findings = _binary_release_findings(tmp_path, repository)
+    findings = release_rule("tags").check(tmp_path, repository)
 
     assert len(findings) == 1
     assert findings[0].severity == "warning"
@@ -204,11 +211,11 @@ def test_docker_c_build_recognizes_tarball_layout_without_sources(
     write_workflow(tmp_path, binary_workflow("make git"))
     repository = Repository(RepoId("laputa-systems", "git-build"), ("tool", "c"))
 
-    assert _binary_release_findings(tmp_path, repository) == []
+    assert release_rule("tags").check(tmp_path, repository) == []
 
     (tmp_path / "Dockerfile").write_text("FROM alpine:3.24.1\n", encoding="utf-8")
 
-    findings = _binary_release_findings(tmp_path, repository)
+    findings = release_rule("tags").check(tmp_path, repository)
 
     assert len(findings) == 1
     assert findings[0].severity == "warning"
@@ -225,7 +232,7 @@ def test_captured_c_makefile_fixture_passes_binary_policy(tmp_path: Path) -> Non
     shutil.copytree(fixture, root)
     repository = Repository(RepoId("laputa-systems", "git-build"), ("tool", "c"))
 
-    assert _binary_release_findings(root, repository) == []
+    assert release_rule("tags").check(root, repository) == []
     assert any(".tar.xz archives" in f.message for f in _binary_release_standard_findings(root, repository))
 
     plan = _binary_release_static_fix(root, repository)
@@ -260,7 +267,7 @@ def test_captured_python_wheel_prerelease_is_not_a_binary_tool_policy(
     root = tmp_path / "pytest-parallel"
     shutil.copytree(fixture, root)
 
-    findings = _binary_release_findings(
+    findings = release_rule("tags").check(
         root,
         Repository(RepoId("joshuarli", "pytest-parallel"), ("library", "pypi", "python")),
     )
@@ -355,7 +362,7 @@ def test_shared_library_prerelease_does_not_require_tool_only(tmp_path: Path) ->
     write_workflow(tmp_path, workflow)
     library = Repository(RepoId("acme", "demo"), ("library", "rust", "crates-io"))
 
-    assert _binary_release_findings(tmp_path, library) == []
+    assert release_rule("tags").check(tmp_path, library) == []
 
 
 def test_python_wheel_prerelease_does_not_activate_binary_release_policy(
@@ -372,7 +379,7 @@ def test_python_wheel_prerelease_does_not_activate_binary_release_policy(
     )
     repository = Repository(RepoId("joshuarli", "pytest-parallel"), ("library", "pypi", "python"))
 
-    assert _binary_release_findings(tmp_path, repository) == []
+    assert release_rule("tags").check(tmp_path, repository) == []
 
 
 def test_library_ci_without_release_is_not_classified(tmp_path: Path) -> None:
@@ -380,7 +387,7 @@ def test_library_ci_without_release_is_not_classified(tmp_path: Path) -> None:
     write_workflow(tmp_path, "on:\n  push:\njobs:\n  test:\n    steps:\n      - run: cargo test\n")
     repository = Repository(RepoId("laputa-systems", "h12tiny"), ("library", "rust", "crates-io"))
 
-    assert _binary_release_findings(tmp_path, repository) == []
+    assert release_rule("tags").check(tmp_path, repository) == []
 
 
 def test_unconventional_prerelease_is_reported_without_guessing_role(tmp_path: Path) -> None:
@@ -391,7 +398,7 @@ def test_unconventional_prerelease_is_reported_without_guessing_role(tmp_path: P
     )
     repository = Repository(RepoId("acme", "unknown"), ("library",))
 
-    findings = _binary_release_findings(tmp_path, repository)
+    findings = release_rule("tags").check(tmp_path, repository)
 
     assert len(findings) == 1
     assert findings[0].severity == "warning"
@@ -417,7 +424,7 @@ def test_api_tag_creation_establishes_binary_contract(tmp_path: Path) -> None:
         "      - run: gh release create \"release-${{ github.sha }}\" dist/demo.zip --prerelease --verify-tag\n",
     )
 
-    assert _binary_release_findings(tmp_path, Repository(RepoId("acme", "demo"), ("tool",))) == []
+    assert release_rule("tags").check(tmp_path, Repository(RepoId("acme", "demo"), ("tool",))) == []
 
 
 def test_standard_rule_accepts_portable_musl_matrix(tmp_path: Path) -> None:
@@ -529,8 +536,8 @@ def test_extension_and_build_repositories_accept_ambiguous_prerelease(
     )
     repo = RepoId("acme", "demo")
 
-    assert _binary_release_findings(tmp_path, Repository(repo, (tag,))) == []
-    warnings = _binary_release_findings(tmp_path, Repository(repo, ("library",)))
+    assert release_rule("tags").check(tmp_path, Repository(repo, (tag,))) == []
+    warnings = release_rule("tags").check(tmp_path, Repository(repo, ("library",)))
     assert [finding.severity for finding in warnings] == ["warning"]
 
 
@@ -542,8 +549,8 @@ def test_extension_and_build_repositories_keep_binary_contract_checks(
     write_workflow(tmp_path, binary_workflow("cargo build --release"))
     repo = RepoId("acme", "demo")
 
-    without_tool = _binary_release_findings(tmp_path, Repository(repo, (tag,)))
-    with_tool = _binary_release_findings(tmp_path, Repository(repo, ("tool", tag)))
+    without_tool = release_rule("tags").check(tmp_path, Repository(repo, (tag,)))
+    with_tool = release_rule("tags").check(tmp_path, Repository(repo, ("tool", tag)))
 
     assert [finding.message for finding in without_tool] == [
         "standard binary prerelease repositories require the tool role"
@@ -901,14 +908,14 @@ def test_verifier_rejects_gcc_objects_in_the_comment_section(tmp_path: Path) -> 
 
 
 def fix_release_notes(root: Path, repository: Repository) -> str:
-    findings = _binary_release_notes_findings(root, repository)
+    findings = release_rule("notes").check(root, repository)
     assert [finding.fixable for finding in findings] == [True]
-    plan = _binary_release_notes_fix(root, repository)
+    plan = release_fix("notes", root, repository)
     assert set(plan) == {".github/workflows/release.yml"}
     workflow = plan[".github/workflows/release.yml"]
     (root / ".github" / "workflows" / "release.yml").write_text(workflow, encoding="utf-8")
-    assert _binary_release_notes_findings(root, repository) == []
-    assert _binary_release_notes_fix(root, repository) == {}
+    assert release_rule("notes").check(root, repository) == []
+    assert release_fix("notes", root, repository) == {}
     return workflow
 
 
@@ -990,10 +997,10 @@ def test_release_notes_rule_reports_release_action_publishers_as_manual(
     write_workflow(tmp_path, workflow)
     tool = Repository(RepoId("acme", "demo"), ("tool",))
 
-    findings = _binary_release_notes_findings(tmp_path, tool)
+    findings = release_rule("notes").check(tmp_path, tool)
 
     assert [finding.fixable for finding in findings] == [False]
-    assert _binary_release_notes_fix(tmp_path, tool) == {}
+    assert release_fix("notes", tmp_path, tool) == {}
 
 
 FAKE_GH = """#!/usr/bin/env bash
@@ -1149,7 +1156,7 @@ def test_tar_xz_tool_is_not_a_build_release(tmp_path: Path) -> None:
     write_workflow(tmp_path, source)
     tool = Repository(RepoId("acme", "demo"), ("tool",))
     assert has_binary_release_contract(tmp_path, tool)
-    assert _binary_release_findings(tmp_path, tool) == []
+    assert release_rule("tags").check(tmp_path, tool) == []
 
 
 def test_non_template_archive_is_not_fixed(tmp_path: Path) -> None:

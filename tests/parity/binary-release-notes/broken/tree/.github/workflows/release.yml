@@ -1,0 +1,13 @@
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    steps:
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v7
+  release:
+    env:
+      RELEASE_TAG: release-${{ github.sha }}
+    steps:
+      - uses: actions/download-artifact@v7
+      - run: gh release create "$RELEASE_TAG" demo.zip --prerelease --target "$GITHUB_SHA"
