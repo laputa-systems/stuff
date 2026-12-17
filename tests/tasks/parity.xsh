@@ -256,7 +256,7 @@ let repomod_deps = passed(plan_repomod.steps[1].name == "repomod-ty" and
   "plan repomod-lint carries ordering and shared resource",
   json.encode(plan_repomod.steps)?)
 if repomod_target_order and repomod_deps {
-  rows += ["| `make -n repomod-lint` vs `plan repomod-lint` | `uv run --group dev --quiet ruff check repomod tests/repomod bench` then `uv run --group dev --quiet ty check` | same two steps in the same order; `ty` needs `ruff`; both use `uv-environment` | PASS |"]
+  rows += ["| `make -n repomod-lint` vs `plan repomod-lint` | `uv run --group dev --quiet ruff check repomod tests/repomod` then `uv run --group dev --quiet ty check` | same two steps in the same order; `ty` needs `ruff`; both use `uv-environment` | PASS |"]
 }
 
 let make_n_ts = make_run(["-n", "ts-lint"], empty)?
@@ -313,7 +313,7 @@ let new_repomod = runner_run(["run", "repomod-lint"], empty)?
 let new_repomod_log = read_log()?
 let repomod_ok = passed(old_repomod.code == 0 and new_repomod.code == 0 and old_repomod_log == new_repomod_log and
   old_repomod.stdout == "out ruff\nout ty\n" and
-  new_repomod.stdout == "uv run --group dev --quiet ruff check repomod tests/repomod bench\nout ruff\nuv run --group dev --quiet ty check\nout ty\n" and
+  new_repomod.stdout == "uv run --group dev --quiet ruff check repomod tests/repomod\nout ruff\nuv run --group dev --quiet ty check\nout ty\n" and
   old_repomod.stderr == "err ruff\nerr ty\n" and new_repomod.stderr == old_repomod.stderr,
   "make repomod-lint vs direct runner agree",
   f"old={old_repomod.code} new={new_repomod.code} oldlog={json.encode(old_repomod_log)?} newlog={json.encode(new_repomod_log)?}")

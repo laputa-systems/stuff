@@ -98,13 +98,16 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let pinned_url = asset.get("url")?.require(Str)?
   let pinned_digest = asset.get("sha256")?.require(Str)?
   let downloads = scratch / "downloads"
-  let variables: Map[Str, Str] = {PATH: f"{bin}", HOME: f"{home}", TMPDIR: f"{scratch}", XDG_CACHE_HOME: f"{xdg}", REPOMOD_ROOT: f"{workspace}", REPOMOD_XSH_CACHE: f"{cache}", STUF_XSH_SEED: f"{seed}", STUF_EXPECT_URL: pinned_url, STUF_DOWNLOAD_LOG: f"{downloads}", GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_TOKEN: "fixture", REPOMOD_ENGINE: "xsh", REPOMOD_FLEET_ENGINE: "xsh", XSH_PREPARED_CACHE: "off"}
+  let variables: Map[Str, Str] = {PATH: f"{bin}", HOME: f"{home}", TMPDIR: f"{scratch}", XDG_CACHE_HOME: f"{xdg}", REPOMOD_ROOT: f"{workspace}", REPOMOD_XSH_CACHE: f"{cache}", STUF_XSH_SEED: f"{seed}", STUF_EXPECT_URL: pinned_url, STUF_DOWNLOAD_LOG: f"{downloads}", GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_TOKEN: "fixture", REPOMOD_ENGINE: "", REPOMOD_FLEET_ENGINE: "", XSH_PREPARED_CACHE: "off"}
   for name in ["python", "python3", "uv"] {
     let resolved = env (variables) { process.which(name) }?
     fail f"isolated PATH unexpectedly contains {name}" when resolved is Ok(_)
   }
   let cli = root / "fleet" / "repomod"
   let fleet = root / "fleet" / "fleet"
+  let rollback = command(cli, ["fix", "--dry-run"], variables.set("REPOMOD_ENGINE", "python"))?
+  expect(rollback, 2, "retired engine")
+  fail "rollback reached runtime acquisition" when downloads.exists()
   let cold = command(cli, ["rule", "list"], variables)?
   expect(cold, 0, "cold launcher")
   let registry = json.decode(cold.stdout)?.require(List[Any])?

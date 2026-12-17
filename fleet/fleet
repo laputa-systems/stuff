@@ -8,8 +8,7 @@
 #   sh fleet/xsh SCRIPT [ARGS...]
 #
 # The invoked symlink selects the CLI or the direct script runner.
-# The runtime is cached where repomod's Python launcher
-# keeps it, ${REPOMOD_XSH_CACHE:-${XDG_CACHE_HOME:-~/.cache}/repomod/xsh}/<sha256>/xsh, and its
+# The runtime is cached at ${REPOMOD_XSH_CACHE:-${XDG_CACHE_HOME:-~/.cache}/repomod/xsh}/<sha256>/xsh, and its
 # size and SHA-256 are checked on every run. A missing or mismatched runtime is downloaded over
 # HTTPS, verified and smoke-tested before it replaces the cached file. PATH is never searched for
 # xsh.
@@ -18,20 +17,6 @@ set -eu
 fail() {
     printf '%s: %s\n' "$tool" "$*" >&2
     exit 1
-}
-
-native_repomod() {
-    [ "$tool" = repomod ] || return 1
-    case "$command" in
-        "deps apks"|"deps mirror"|"deps check"|"deps diff"|"deps enrich"|"deps ownership"|"deps render"|"deps report"|"deps snapshot"|"deps why"|rule|ci|musl|pins|merge|discover|clean|gc|loc|push|release|status|sync|tools|topics|upgrades) return 0 ;;
-        *) return 1 ;;
-    esac
-}
-
-rollback_hint() {
-    if [ "$tool" = repomod ] && ! native_repomod; then
-        printf '; set REPOMOD_ENGINE=python to roll back'
-    fi
 }
 
 is_digest() {
@@ -72,7 +57,7 @@ select_target() {
         Linux:x86_64) target=x86_64-linux-musl ;;
         Linux:aarch64|Linux:arm64) target=aarch64-linux-musl ;;
         Darwin:arm64|Darwin:aarch64) target=aarch64-apple-darwin ;;
-        *) fail "no pinned XSH release for $system $machine (supported: Linux x86-64 and arm64, macOS arm64)$(rollback_hint)" ;;
+        *) fail "no pinned XSH release for $system $machine (supported: Linux x86-64 and arm64, macOS arm64)" ;;
     esac
 }
 
@@ -97,7 +82,7 @@ read_pin() {
             "[targets.$target]:sha256") asset_digest=$value ;;
         esac
     done < "$pin"
-    [ -n "$asset_url" ] || fail "no pinned XSH release for $target in $pin$(rollback_hint)"
+    [ -n "$asset_url" ] || fail "no pinned XSH release for $target in $pin"
     case "$asset_url" in https://*) ;; *) fail "the pinned XSH URL for $target is not HTTPS: $asset_url" ;; esac
     is_size "$asset_size" || fail "the pinned XSH size for $target is not a byte count: $asset_size"
     is_digest "$asset_digest" || fail "the pinned XSH sha256 for $target is not a lowercase SHA-256: $asset_digest"
@@ -117,7 +102,7 @@ select_cache() {
 }
 
 cannot_get() {
-    fail "cannot get XSH release-$revision from $asset_url: $*$(rollback_hint)"
+    fail "cannot get XSH release-$revision from $asset_url: $*"
 }
 
 download() {
@@ -183,42 +168,24 @@ acquire() {
 case "${0##*/}" in
     xsh)
         tool=xsh
-        engine=xsh
         ;;
     repomod)
         tool=repomod
-        engine=${REPOMOD_ENGINE:-xsh}
+        if [ "${REPOMOD_ENGINE:-xsh}" != xsh ]; then
+            printf 'repomod: REPOMOD_ENGINE must be xsh\n' >&2
+            exit 2
+        fi
         ;;
     *)
         tool=fleet
         case "${REPOMOD_FLEET_ENGINE:-xsh}" in
-            xsh) engine=xsh ;;
+            xsh) ;;
             python) fail "${1:-fleet} has no Python engine; unset REPOMOD_FLEET_ENGINE" ;;
             *) printf 'fleet: REPOMOD_FLEET_ENGINE must be xsh\n' >&2; exit 2 ;;
         esac
         ;;
 esac
-command=${1:-}
-case "$command ${2:-}" in
-    "deps apks"|"deps mirror"|"deps check"|"deps diff"|"deps enrich"|"deps ownership"|"deps render"|"deps report"|"deps snapshot"|"deps why") command="deps $2" ;;
-esac
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P) || fail 'cannot find the Stuff checkout'
-
-case "$engine" in
-    xsh) ;;
-    python)
-        if native_repomod; then
-            printf 'repomod: %s runs only in XSH: unset REPOMOD_ENGINE\n' "$command" >&2
-            exit 2
-        fi
-        command -v uv >/dev/null 2>&1 || fail "REPOMOD_ENGINE=python needs uv on PATH"
-        exec uv run --quiet --project "$root" "$tool" "$@"
-        ;;
-    *)
-        printf 'repomod: REPOMOD_ENGINE must be python or xsh\n' >&2
-        exit 2
-        ;;
-esac
 
 uid=$(id -u)
 select_target
@@ -232,7 +199,7 @@ fi
 
 REPOMOD_CATALOG=$root/fleet/catalog.toml
 export REPOMOD_CATALOG
-if [ "$tool" = repomod ] && [ "$command" = upgrades ]; then
+if [ "$tool" = repomod ] && [ "${1:-}" = upgrades ]; then
     shift
     exec "$runtime" "$root/xsh/upgrades/cli.xsh" "$@"
 fi

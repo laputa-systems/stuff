@@ -158,8 +158,8 @@ replaces the catalog while preserving comments on retained entries.
 command downloads the host's asset (x86-64 or arm64 Linux, or arm64 macOS) from the public XSH
 release to `repomod/xsh/<sha256>/xsh` under `${XDG_CACHE_HOME:-~/.cache}`, or to `<sha256>/xsh`
 under `REPOMOD_XSH_CACHE` when that is set. Every run checks the cached file's size and SHA-256 and
-downloads it again if they differ. A failed download or check, or any other host, is an error
-that names any available rollback. The launcher never triggers a retry in Python. CI installs the same release through
+downloads it again if they differ. A failed download or check, or any other host, stops the command.
+The standalone launchers never retry in Python. CI installs the same release through
 `xsh/work-pilot/verify_linux.sh`, and a test holds the two pins equal.
 
 The installed `repomod` command has separate ownership. These invocations
@@ -229,9 +229,9 @@ Every XSH command refuses to send a token to a plain-HTTP `GITHUB_API_URL` unles
 reports progress and results after each group, in name order, where the Python engine reports
 each repository as it finishes. Final output, exit codes, checkouts and catalog edits match.
 
-Set `REPOMOD_ENGINE=python` to roll back to Python. For XSH-owned invocations,
-an unset engine or `REPOMOD_ENGINE=xsh` runs the [pinned runtime](#xsh-compatibility). An
-unavailable runtime or an XSH error never triggers an automatic retry in Python.
+The standalone `fleet/repomod` command requires XSH for every invocation. It rejects
+`REPOMOD_ENGINE=python` before acquiring a runtime or touching a checkout. The installed
+Python adapter remains available separately for comparison during qualification.
 The `conventional-commits` check uses one batched pull request observation during lint.
 The local rule has no title input. Mixed lint sends the observations to `rule titles`
 as JSON on standard input. Drafts are skipped and incomplete observations produce operational findings.
@@ -246,10 +246,7 @@ repairs with `gh actions-lock` in a disposable Git worktree and checks the
 result before returning a file plan. Other workflow fixers still call the Python
 lock planner.
 
-all `deps` operations and `release` (including `--propagate`) reject Python rollback. A native `fix` dry run
-never falls back to the Python write command. Commands with no Python engine
-reject `REPOMOD_ENGINE=python` and report an unavailable runtime
-without a rollback hint. Recover a broken XSH runtime with `repomod/which.py`, below.
+Recover a broken XSH runtime with `repomod/which.py`, below.
 
 The conformance fixture in `tests/repomod/fleet-conformance.json` freezes
 intent, observations, request and time. Port pure policy/views first,

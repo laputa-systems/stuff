@@ -125,7 +125,7 @@ pure validate_catalog(source: Str, data: intent.Object, root: Str?) -> Result[Un
           missing = [@missing, f"{id} must have at least one primary tag"]
         }
 
-        if ! tags.is_empty() and "IGNORE" not in tags { yield id }
+        yield id when ! tags.is_empty() and "IGNORE" not in tags
         ids = ids.set(id, tags)
       }
     }

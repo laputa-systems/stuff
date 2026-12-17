@@ -7,7 +7,7 @@ let catalog = task_runner.Catalog(
     task_runner.Step(name: "clippy", needs: [], resources: ["cargo-target"], effects: [.Write],
                      action: .Argv(["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"])),
     task_runner.Step(name: "repomod-ruff", needs: [], resources: ["uv-environment"], effects: [.Write, .Network],
-                     action: .Argv(["uv", "run", "--group", "dev", "--quiet", "ruff", "check", "repomod", "tests/repomod", "bench"])),
+                     action: .Argv(["uv", "run", "--group", "dev", "--quiet", "ruff", "check", "repomod", "tests/repomod"])),
     task_runner.Step(name: "repomod-ty", needs: ["repomod-ruff"], resources: ["uv-environment"], effects: [.Write, .Network],
                      action: .Argv(["uv", "run", "--group", "dev", "--quiet", "ty", "check"])),
     task_runner.Step(name: "ts-install", needs: [], resources: ["worker-dependencies"], effects: [.Write, .Network],

@@ -270,33 +270,27 @@ test repomod_upgrades_preserves_arguments_and_uses_the_planner { |ctx|
   assert downloads(r)? == 1
 }
 
-test the_repomod_python_engine_hands_the_command_to_uv { |ctx|
+test repomod_refuses_other_engines_before_download_or_dispatch { |ctx|
   let r = rig(ctx, "entry-repomod-python")?
   fp"{r.bin}/uv".write(uv_text, mode: 0o755)
-  let ran = run_repomod(r, ["lint", "--json"], {REPOMOD_ENGINE: "python"})?
-  assert ran.code == 0, ran.stderr
-  assert ran.stdout.starts_with("uv run --quiet --project /"), ran.stdout
-  assert ran.stdout.ends_with(" repomod lint --json\n"), ran.stdout
+  for command in ["lint", "fix", "release", "rule", "status", "sync", "upgrades", "deps diff", "deps why"] {
+    for engine in ["python", "perl"] {
+      let refused = run_repomod(r, command.split(" "), {REPOMOD_ENGINE: engine})?
+      assert refused.code == 2 and refused.stdout == ""
+      assert refused.stderr == "repomod: REPOMOD_ENGINE must be xsh\n", refused.stderr
+    }
+  }
+
   assert downloads(r)? == 0
-  let bad = run_repomod(r, ["lint"], {REPOMOD_ENGINE: "perl"})?
-  assert bad.code == 2
-  assert bad.stderr == "repomod: REPOMOD_ENGINE must be python or xsh\n", bad.stderr
 }
 
-test repomod_failures_offer_the_python_rollback_except_for_native_only_commands { |ctx|
+test repomod_failures_offer_no_python_rollback { |ctx|
   let r = rig(ctx, "entry-repomod-rollback")?
   fp"{r.bin}/uname".write(uname_text, mode: 0o755)
-  let lint = run_repomod(r, ["lint"], none)?
-  assert lint.code == 1
-  assert lint.stderr.starts_with("repomod: no pinned XSH release for Plan9 mips"), lint.stderr
-  assert "set REPOMOD_ENGINE=python to roll back" in lint.stderr, lint.stderr
-  fp"{r.bin}/uv".write(uv_text, mode: 0o755)
-  for command in ["release", "rule", "status", "sync", "upgrades", "deps diff", "deps why"] {
+  for command in ["lint", "fix", "release", "rule", "status", "sync", "upgrades", "deps diff", "deps why"] {
     let native = run_repomod(r, command.split(" "), none)?
     assert native.code == 1
-    assert ! ("roll back" in native.stderr), native.stderr
-    let refused = run_repomod(r, command.split(" "), {REPOMOD_ENGINE: "python"})?
-    assert refused.code == 2
-    assert refused.stderr == f"repomod: {command} runs only in XSH: unset REPOMOD_ENGINE\n", refused.stderr
+    assert native.stderr.starts_with("repomod: no pinned XSH release for Plan9 mips"), native.stderr
+    assert "roll back" not in native.stderr, native.stderr
   }
 }
