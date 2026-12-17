@@ -1,0 +1,91 @@
+##! Merge policy and GitHub behavior against a local fake.
+
+use fleet.intent
+use merge
+
+pure request(number: Int, branch: Str, sha: Str, repository: Str, draft: Bool) -> intent.Object {
+  {number: number, node_id: "node", html_url: f"https://example.invalid/{number}", draft: draft, merged_at: null, auto_merge: null, head: {ref: branch, sha: sha, repo: {full_name: repository}}}
+}
+
+test filters_and_validates_listing {
+  let branch = "repomod/fix/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  let sha = "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+  let rows = [request(7, branch, sha, "ACME/demo", false), request(8, "manual", sha, "acme/demo", false), request(9, branch, sha, "acme/fork", false), request(10, branch, sha, "acme/demo", true)]
+  let found = merge.parse_listing("acme/demo", rows)
+  assert found.error == null
+  assert found.pulls.len() == 2
+  assert found.pulls[0].sha == sha.lower()
+  assert found.pulls[1].draft
+  assert merge.parse_listing("acme/demo", {}).error == "GitHub returned an invalid pull request page"
+  assert merge.parse_listing("acme/demo", [request(0, branch, sha, "acme/demo", false)]).error == "GitHub returned an invalid repomod pull request"
+}
+
+test renders_failures_and_summary {
+  let pull = merge.Pull(number: 3, url: "url", branch: "branch", sha: "cccccccccccccccccccccccccccccccccccccccc", draft: false)
+  let listing = merge.Listing(repository: "acme/demo", pulls: [pull], error: null)
+  let failed = merge.Listing(repository: "acme/other", pulls: [], error: "boom")
+  let outcome = merge.Outcome(repository: "acme/demo", pull:, state: .WouldMerge, detail: null)
+  let rendered = merge.render(merge.Report(names: ["acme/demo", "acme/other"], listings: [listing, failed], outcomes: [outcome], dry: true))
+  assert rendered.code == 1
+  assert rendered.stdout == "acme/demo: #3 would merge branch url\nsummary: 1 repomod pull request in 1 repository; would merge 1; skipped 0; failed 0; 1 listing failed\n"
+  assert rendered.listing_stderr == "acme/other: failed: boom\n"
+}
+
+proc port(file: Path) -> Result[Str] {
+  for _ in range(500) {
+    return Ok(file.read_text()?.trim()) when file.exists()
+    time.sleep(20ms)
+  }
+  fail "fake did not start"
+}
+
+test merge_pins_head_and_skips_drafts { |ctx|
+  let root = test.temp_dir(ctx, name: "merge")?
+  let port_file = root / "port"
+  let log = root / "log"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/merge_fake.xsh"} $port_file $log ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let address = port(port_file)?
+  let data: intent.Object = {}
+  let result = env ({GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_TOKEN: "test-token"}) {
+    merge.run_merge(data, ["acme/demo"], false, 2)?
+  }?
+  assert result == 0
+  let calls = log.read_text()?
+  assert "GET /page2" in calls
+  assert "PUT /repos/acme/demo/pulls/7/merge" in calls
+  assert "cccccccccccccccccccccccccccccccccccccccc" in calls
+  assert "PUT /repos/acme/demo/pulls/8/merge" not in calls
+}
+
+test dry_run_and_listing_failure_do_not_write { |ctx|
+  let root = test.temp_dir(ctx, name: "dry")?
+  let port_file = root / "port"
+  let log = root / "log"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/merge_fake.xsh"} $port_file $log ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let address = port(port_file)?
+  let data: intent.Object = {}
+  let result = env ({GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_TOKEN: "test-token"}) {
+    merge.run_merge(data, ["acme/demo", "acme/broken"], true, 2)?
+  }?
+  assert result == 1
+  assert "PUT " not in log.read_text()?
+  assert merge.run_merge(data, [], false, 0) is Err(_)
+}
+
+test rejected_merge_fails_without_retry { |ctx|
+  let root = test.temp_dir(ctx, name: "reject")?
+  let port_file = root / "port"
+  let log = root / "log"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/merge_fake.xsh"} $port_file $log ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let address = port(port_file)?
+  let data: intent.Object = {}
+  let result = env ({GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_TOKEN: "test-token"}) {
+    merge.run_merge(data, ["acme/reject"], false, 1)?
+  }?
+  assert result == 1
+  let calls = log.read_text()?
+  assert calls.split("PUT /repos/acme/reject/pulls/5/merge").len() == 2
+}

@@ -1,0 +1,106 @@
+##! Loopback GitHub fake for merge tests.
+
+use fleet.intent
+
+type Request = {method: Str, path: Str, token: Str, body: intent.Object}
+type Response = {status: Int, value: Any, link: Str?}
+
+proc receive(fd: Int) -> Result[Request] {
+  var chunks = []
+  while true {
+    let chunk = unix.read_fd(fd, 65536)?
+    fail "the client closed the connection early" when chunk.is_empty()
+    chunks = [@chunks, chunk]
+    let decoded = bytes.concat(chunks).utf8()
+    guard let text = decoded else {
+      continue
+    }
+
+    let end = text.find("\r\n\r\n")
+    continue when end == null
+
+    let sections = text.split("\r\n\r\n")
+    let lines = sections[0].split("\r\n")
+    var length = 0
+    var token = ""
+    for line in lines[1..] {
+      let lower = line.lower()
+      if lower.starts_with("content-length:") {
+        length = lower.split(":")[1].trim() as Int
+      } else if lower.starts_with("authorization:") {
+        token = line.split(": ")[1..].join(": ")
+      }
+    }
+
+    let body = sections[1..].join("\r\n\r\n")
+    continue when bytes.from_text(body).len() < length
+
+    let empty: intent.Object = {}
+    let start = lines[0].split(" ")
+    let document: intent.Object = if body == "" { empty } else { codec.decode("json", body)?.require()? }
+    return Ok(Request(method: start[0], path: start[1], token:, body: document))
+  }
+
+  fail "unreachable"
+}
+
+proc reply(fd: Int, response: Response) {
+  let body = if response.status == 204 { "" } else { codec.encode("json", response.value)? }
+  let size = bytes.from_text(body).len()
+  let link = if response.link == null { "" } else { f"Link: {response.link}\r\n" }
+  let date = ""
+
+  let error_row = response.value.require(intent.Object) ?? {}
+  let limited = response.status == 429 or intent.field(error_row, "message") is "rate limited"
+  let limit = if limited { "Retry-After: 0\r\n" } else { "" }
+  let wire = bytes.from_text(
+    f"HTTP/1.1 {response.status} Fake\r\nContent-Type: application/json\r\n{link}{date}{limit}Content-Length: {size}\r\nConnection: close\r\n\r\n{body}",
+  )
+  var sent = 0
+  while sent < wire.len() {
+    sent += unix.write_fd(fd, wire[sent..])?
+  }
+
+  unix.close_fd(fd)
+}
+
+
+cli main(port_file: Path, log_file: Path) {
+  let listener = linux.socket(2, 1)?
+  linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
+  linux.listen(listener)
+  let port = linux.getsockname(listener)?.port
+  port_file.write_atomic(f"{port}")
+  var log = ""
+  let branch = "repomod/fix/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  let sha = "cccccccccccccccccccccccccccccccccccccccc"
+  while true {
+    let accepted = linux.accept(listener)?
+    let request = receive(accepted.fd)?
+    log = log + request.method + " " + request.path + " " + codec.encode("json", request.body)? + "\n"
+    log_file.write_atomic(log)
+    var response: Response = {status: 200, value: [], link: null}
+    if request.path == "/repos/acme/demo/pulls?state=open&per_page=100" {
+      let pull = {number: 7, node_id: "node", html_url: "https://example.invalid/7", draft: false, merged_at: null, auto_merge: null, head: {ref: branch, sha: sha, repo: {full_name: "acme/demo"}}}
+      response.value = [pull]
+      response.link = f"<http://127.0.0.1:{port}/page2>; rel=\"next\""
+    } else if request.path == "/page2" {
+      let pull = {number: 8, node_id: "node", html_url: "https://example.invalid/8", draft: true, merged_at: null, auto_merge: null, head: {ref: branch, sha: sha, repo: {full_name: "acme/demo"}}}
+      response.value = [pull]
+    } else if request.path == "/repos/acme/demo/pulls/7/merge" and request.method == "PUT" {
+      if (intent.field(request.body, "sha").require(Str) ?? "") == sha and intent.field(request.body, "merge_method") is "rebase" {
+        response.value = {merged: true, sha: "dddddddddddddddddddddddddddddddddddddddd"}
+      } else {
+        response = {status: 409, value: {message: "head changed"}, link: null}
+      }
+    } else if request.path == "/repos/acme/reject/pulls?state=open&per_page=100" {
+      let pull = {number: 5, node_id: "node", html_url: "https://example.invalid/5", draft: false, merged_at: null, auto_merge: null, head: {ref: branch, sha: sha, repo: {full_name: "acme/reject"}}}
+      response.value = [pull]
+    } else if request.path == "/repos/acme/reject/pulls/5/merge" {
+      response = {status: 200, value: {merged: false}, link: null}
+    } else if request.path == "/repos/acme/broken/pulls?state=open&per_page=100" {
+      response.value = {bad: true}
+    }
+    reply(accepted.fd, response)
+  }
+}

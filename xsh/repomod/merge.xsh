@@ -1,0 +1,192 @@
+##! List and merge repomod pull requests with their observed head commits.
+
+use fleet.github
+use fleet.intent
+
+## A selected pull request and its observed head.
+export type Pull = {number: Int, url: Str, branch: Str, sha: Str, draft: Bool}
+## One repository's listing and any failure.
+export type Listing = {repository: Str, pulls: List[Pull], error: Str?}
+## The outcome of one pull request.
+export enum State { Merged, WouldMerge, Skipped, Failed }
+## One pull request and its result.
+export type Outcome = {repository: Str, pull: Pull, state: State, detail: Str?}
+## The complete report for selected repositories.
+export type Report = {names: List[Str], listings: List[Listing], outcomes: List[Outcome], dry: Bool}
+## Rendered output and exit code.
+export type Rendered = {stdout: Str, stderr: Str, listing_stderr: Str, code: Int}
+
+pure field(row: intent.Object, name: Str) -> Any { intent.field(row, name) }
+
+## Validate and filter the REST pull request list.
+export pure parse_listing(name: Str, value: Any) -> Listing {
+  let empty: List[Pull] = []
+  let invalid = Listing(repository: name, pulls: empty, error: "GitHub returned an invalid pull request page")
+  guard let items = value.require(List[Any]) else { return invalid }
+  var pulls: List[Pull] = []
+  for raw in items {
+    guard let item = raw.require(intent.Object) else { return invalid }
+    guard let number = field(item, "number").require(Int) else { return invalid }
+    guard let url = field(item, "html_url").require(Str) else { return invalid }
+    guard let node_id = field(item, "node_id").require(Str) else { return invalid }
+    if !("merged_at" in item) or !("auto_merge" in item) { return invalid }
+    let merged_at = field(item, "merged_at")
+    if merged_at != null and !(merged_at is Str) { return invalid }
+    let auto_merge = field(item, "auto_merge")
+    if auto_merge != null and !(auto_merge is intent.Object) { return invalid }
+    let status = field(item, "state")
+    if "state" in item and !(status is "open" or status is "closed") { return invalid }
+    guard let head = field(item, "head").require(intent.Object) else { return invalid }
+    guard let branch = field(head, "ref").require(Str) else { return invalid }
+    guard let sha = field(head, "sha").require(Str) else { return invalid }
+    let draft_value = field(item, "draft")
+    if "draft" in item and !(draft_value is Bool) { return invalid }
+    let draft = draft_value.require(Bool) ?? false
+    let source = field(head, "repo")
+    var source_name = ""
+    if source != null {
+      guard let repo = source.require(intent.Object) else { return invalid }
+      guard let full = field(repo, "full_name").require(Str) else { return invalid }
+      source_name = full
+      let archived = field(repo, "archived")
+      if "archived" in repo and !(archived is Bool) { return invalid }
+    }
+    continue unless rx"^repomod/fix/[0-9a-f]{32}$".matches(branch) and source_name.lower() == name.lower()
+    if number < 1 or !rx"^[0-9a-fA-F]{40}$".matches(sha) {
+      return Listing(repository: name, pulls: empty, error: "GitHub returned an invalid repomod pull request")
+    }
+    pulls = [@pulls, Pull(number:, url:, branch:, sha: sha.lower(), draft:)]
+  }
+  Listing(repository: name, pulls: pulls |> sort-by(pull_number) |> collect(), error: null)
+}
+
+pure pull_number(pull: Pull) -> Int { pull.number }
+pure name_key(name: Str) -> Str { name.lower() }
+
+proc list_one(connection: github.Client, name: Str) -> Listing {
+  let route = f"repos/{name}/pulls?state=open&per_page=100"
+  let answer = github.fetch_pages(connection, [route])
+  guard let replies = answer else { |problem| return Listing(repository: name, pulls: [], error: problem.message) }
+  let reply = replies[0]
+  if reply.problem != null {
+    let message = if reply.status == 200 { "GitHub returned an invalid pull request page" } else { reply.problem }
+    return Listing(repository: name, pulls: [], error: message)
+  }
+  parse_listing(name, reply.value)
+}
+
+proc merge_one(connection: github.Client, listing: Listing, dry: Bool) -> List[Outcome] {
+  var outcomes: List[Outcome] = []
+  for pull in listing.pulls {
+    var state: State = .Skipped
+    var detail: Str? = "pull request is a draft"
+    if !pull.draft {
+      if dry {
+        state = .WouldMerge
+        detail = null
+      } else {
+        let route = f"repos/{listing.repository}/pulls/{pull.number}/merge"
+        let body: intent.Object = {merge_method: "rebase", sha: pull.sha}
+        let reply = github.send(connection, "PUT", route, body)
+        state = .Failed
+        if let Ok(response) = reply {
+          if response.problem != null {
+            detail = response.problem
+          } else {
+            let returned = response.value.require(intent.Object) ?? {}
+            if !(field(returned, "merged") is Bool) {
+              detail = "GitHub returned an invalid pull request merge"
+            } else if field(returned, "merged") is false {
+              detail = "GitHub did not confirm the merge"
+            } else {
+              let sha = field(returned, "sha").require(Str) ?? ""
+              if rx"^[0-9a-fA-F]{40}$".matches(sha) { state = .Merged; detail = sha } else { detail = "GitHub merged the pull request without a commit SHA" }
+            }
+          }
+        } else if let Err(problem) = reply { detail = problem.message }
+      }
+    }
+    outcomes = [@outcomes, Outcome(repository: listing.repository, pull:, state:, detail:)]
+  }
+  outcomes
+}
+
+pure plural(count: Int, one: Str, many: Str) -> Str {
+  let word = if count == 1 { one } else { many }
+  f"{count} {word}"
+}
+
+## Render deterministic findings, summary, and failure status.
+export pure render(report: Report) -> Rendered {
+  var out = ""
+  var err = ""
+  var listing_stderr = ""
+  let failures = [entry for entry in report.listings if entry.error != null]
+  let pending = [entry for entry in report.listings if entry.error == null and !entry.pulls.is_empty()]
+  var total = 0
+  for entry in pending { total = total + entry.pulls.len() }
+  for entry in failures {
+    let message = entry.error ?? ""
+    listing_stderr = listing_stderr + f"{entry.repository}: failed: {message}\n"
+  }
+  var merged = 0
+  var would = 0
+  var skipped = 0
+  var failed = 0
+  for name in report.names |> sort-by(name_key) |> collect() {
+    for outcome in report.outcomes {
+      continue unless outcome.repository == name
+      let pull = outcome.pull
+      if outcome.state == .Merged {
+        merged = merged + 1
+        let sha = outcome.detail ?? ""
+        out = out + f"{name}: #{pull.number} merged {sha[..12]} {pull.url}\n"
+      } else if outcome.state == .WouldMerge {
+        would = would + 1
+        out = out + f"{name}: #{pull.number} would merge {pull.branch} {pull.url}\n"
+      } else {
+        let label = if outcome.state == .Skipped { "skipped" } else { "failed" }
+        if outcome.state == .Skipped { skipped = skipped + 1 } else { failed = failed + 1 }
+        let message = outcome.detail ?? ""
+        err = err + f"{name}: #{pull.number} {label}: {message} {pull.url}\n"
+      }
+    }
+  }
+  let scanned = report.names.len() - failures.len()
+  var summary = if total == 0 {
+    "summary: no repomod pull requests in " + plural(scanned, "repository", "repositories")
+  } else {
+    let action = if report.dry { "would merge" } else { "merged" }
+    let completed = if report.dry { would } else { merged }
+    "summary: " + plural(total, "repomod pull request", "repomod pull requests") + " in " + plural(pending.len(), "repository", "repositories") + f"; {action} {completed}; skipped {skipped}; failed {failed}"
+  }
+  if !failures.is_empty() { summary = summary + "; " + plural(failures.len(), "listing failed", "listings failed") }
+  out = out + summary + "\n"
+  Rendered(stdout: out, stderr: err, listing_stderr:, code: if failures.is_empty() and failed == 0 { 0 } else { 1 })
+}
+
+## List and merge selected repositories, reporting progress and results.
+export proc run_merge(data: intent.Object, names: List[Str], dry: Bool, workers: Int) -> Result[Int, Error] {
+  fail "--workers must be at least one" when workers < 1
+  let connection = github.client()
+  let count = plural(names.len(), "repository", "repositories")
+  io.write_stderr(f"Listing repomod pull requests in {count}...\n")
+  let list_jobs = if workers < 24 { workers } else { 24 }
+  let listings = names |> par-map(jobs: list_jobs) { |name| list_one(connection, name) } |> collect()
+  for index, _ in listings { io.write_stderr(f"Listing repomod pull requests: {index + 1}/{names.len()} complete\n") }
+  var total = 0
+  for listing in listings { total = total + listing.pulls.len() }
+  let early = render(Report(names:, listings:, outcomes: [], dry:))
+  io.write_stderr(early.listing_stderr)
+  let found = plural(total, "repomod pull request", "repomod pull requests")
+  io.write_stderr(f"Found {found} across {count}.\n")
+  let pending = [listing for listing in listings if listing.error == null and !listing.pulls.is_empty()]
+  let jobs = if workers < 16 { workers } else { 16 }
+  let grouped = pending |> par-map(jobs:) { |listing| merge_one(connection, listing, dry) } |> collect()
+  var outcomes: List[Outcome] = []
+  for group in grouped { outcomes = outcomes + group }
+  let rendered = render(Report(names:, listings:, outcomes:, dry:))
+  io.write_stderr(rendered.stderr)
+  io.write_stdout(rendered.stdout)
+  Ok(rendered.code)
+}
