@@ -264,6 +264,50 @@ pure updated_catalog(data: intent.Object, changes: List[Change]) -> Result[inten
   Ok(updated)
 }
 
+pure nested(value: Any) -> Bool {
+  return true when value is intent.Object
+  guard let items = value.require(List[Any]) else { return false }
+  ! [item for item in items if item is intent.Object].is_empty()
+}
+
+# Stand a scalar in for each object or array-of-objects field that a change adds to an existing
+# campaign or policy record. The source-preserving TOML encoder inserts a new nested table at a
+# position taken from its own re-encoding, which can put it far from its parent, even after
+# `[archived]` (STUF-212). A new scalar goes inside the parent table, and encoding the real value
+# over it then writes an inline table there, the form every existing pause and reconciliation uses.
+pure placeholders(data: intent.Object, changes: List[Change]) -> Result[intent.Object] {
+  var policy = intent.object_at(data, "policy")?
+  var campaigns = intent.object_at(data, "campaigns")?
+  for change in changes {
+    continue when change.kind == "repository"
+    let records = if change.kind == "campaign" { campaigns } else { policy }
+    guard let current = intent.field(records, change.id).require(intent.Object) else { continue }
+    var record = current
+    for entry in change.desired {
+      record = record.set(entry.key, "") when ! (entry.key in current) and nested(entry.value)
+    }
+
+    if change.kind == "campaign" {
+      campaigns = campaigns.set(change.id, record)
+    } else {
+      policy = policy.set(change.id, record)
+    }
+  }
+
+  var seeded = data
+  seeded = seeded.set("policy", policy) when ! policy.is_empty()
+  seeded = seeded.set("campaigns", campaigns) when ! campaigns.is_empty()
+  Ok(seeded)
+}
+
+# Encode the updated catalog over its source, writing new nested fields of existing records
+# inline in their own table rather than as tables the encoder places elsewhere.
+pure encode_catalog(original: Str, data: intent.Object, changes: List[Change]) -> Result[Str] {
+  let seeded = placeholders(data, changes)?
+  let base = if seeded == data { original } else { codec.encode("toml", seeded, source: original)? }
+  codec.encode("toml", updated_catalog(data, changes)?, source: base)
+}
+
 proc apply_locked(file: Path, request: intent.Object) -> Result[Reply] {
   guard let original = file.read_text() else { |problem|
     return Ok(rejected(1, "catalog_error", f"cannot read catalog {file}: {problem.message}"))
@@ -277,8 +321,7 @@ proc apply_locked(file: Path, request: intent.Object) -> Result[Reply] {
   return Ok(revision_conflict(revision)) when expected != revision
   let changes = desired_state(data, request)?
   if ! changes.is_empty() {
-    let updated = updated_catalog(data, changes)?
-    let output = codec.encode("toml", updated, source: original)?
+    let output = encode_catalog(original, data, changes)?
     revision = intent.intent_revision(decode_catalog(file, output)?)?
     guard let _ = file.write_atomic(output) else { |problem|
       return Ok(rejected(1, "catalog_error", problem.message))
