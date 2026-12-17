@@ -804,13 +804,117 @@ no daemon, tracker, merge queue, second dependency graph or management layer.
 
 **Sequence.**
 
-1. **F0, measure.** Record median and p95 for four intervals: defect found to
+1. **F0, measure (done 2026-12-17).** Record median and p95 for four intervals: defect found to
    fix merged, fix merged to artifact available, artifact available to consumer
    start, and consumer start to focused validation. Use GitHub events, release
    metadata, consumer PRs and the existing CI timing reports, without a new
    metrics service. Name the dominant interval: compilation, queueing, release
    orchestration or propagation. Proposed budget for a simple fix: 30, 15, 5 and
    20 minutes. Compiler and kernel builds get their own budgets.
+
+   **Result (2026-12-17).** Window 2026-11-15 to 2026-12-17. 18 fix releases
+   from five producers (gluon 7, kache 3, XSH 5, Buildlib 2, Forge 1), and 23
+   producer-to-consumer pin pairs across Stuff, usr, Buildlib, Asterinas,
+   Play, Chromium-build and Laputa. Crabc has no consumed release in the window.
+   Forge's fix reached Asterinas by source revision and manual KVM runs, not a
+   pin, so it has no intervals 3 or 4. Minutes; p95 is nearest-rank, so at
+   these sizes it is close to the maximum.
+
+   | Interval | Median | p95 | n | Budget | Dominant cause |
+   | --- | --- | --- | --- | --- | --- |
+   | 1. Defect found to fix merged | 58m (42m without one outlier) | 12.4d (134m without it) | 8 | 30m | Fix authoring and priority. Recoverable only for gluon (7) and Forge (1); the outlier is GLU-45, filed 2026-11-29 and merged 2026-12-12. |
+   | 2. Fix merged to artifact available | 129m | 800m | 18 | 15m | Release orchestration (manual dispatch idle) for gluon, Kache and Buildlib; compilation (release matrix) for XSH. |
+   | 3. Artifact available to consumer start | 5.7m (first consumer per release: 1.6m) | 38h | 23 | 5m | Propagation. About 1 minute when a lane is waiting for the fix; 3h to 55h in 6 of 23 pairs where nobody was. |
+   | 4. Consumer start to focused validation | 7.7m (focused pins) | 74m | 12 | 20m | CI run time (median longest job 7m). Queue spikes of 14m to 19m in bursts of simultaneous XSH pin PRs. |
+
+   Per producer, median / p95 (n):
+
+   | Producer | 1 | 2 | 3 | 4 |
+   | --- | --- | --- | --- | --- |
+   | gluon | 42m / 12.4d (7) | 7m / 800m (7) | 1m / 16m (8) | 7m / 23m (6) |
+   | kache | n/r | 156m / 658m (3) | 1.7m / 29.6h (3) | 6m / 7m (2) |
+   | xsh | n/r | 178m / 234m (5) | 24m / 38h (9) | 19m / 74m (4) |
+   | buildlib | n/r | 17m / 28m (2) | 5.5m / 55h (3) | bundled only |
+   | forge | 74m (1) | 114m (1) | no pin | no pin |
+
+   Per sample ("n/r" is not recoverable, "*" a pin PR that also carried
+   other work, "red" a consumer check that failed on the next defect, "draft"
+   an unmerged consumer branch). Interval 1 is the consumer CI failure
+   or ticket filing that reported the defect; elsewhere the earliest
+   record is the fix PR itself, whose open-to-merge median is 26m (n=18).
+   Interval 3 ends at the pin commit; interval 4 runs from it to PR merge or
+   the last push check.
+
+   | Producer | Fix | Release | Consumer pin | 1 | 2 | 3 | 4 |
+   | --- | --- | --- | --- | --- | --- | --- | --- |
+   | gluon | gluon#68 | b05cc1a6 | stuff 0765a5bc | 42m | 11m | 9m | 7m |
+   | gluon | gluon#69 | 147737fd | stuff 12dabe74 | 2.2h | 7m | 1m | 7m |
+   | gluon | gluon#70 | 98582731 | stuff cd058cc1 | 23m | 9m | <1m | 6m |
+   | gluon | gluon#71 | 2cb44faa | stuff 4b929e89 | 21m | 5m | <1m | 7m |
+   | gluon | gluon#90 | c9b2a7e8 | stuff #331 | 12.4d | 13.3h | 2m | 23m |
+   |  |  |  | asterinas #14 |  |  | 16m | no CI |
+   | gluon | gluon#13 | 494abcc6 | play #13 | 13m | 3m | <1m | red |
+   | gluon | gluon#14 | dd4b9664 | play #13 | 2.1h | 3m | <1m | 8m |
+   | kache | kache#200 | 1a57ddd8 | stuff 98127dce | n/r | 2.6h | 2m | 6m |
+   | kache | kache#207 | d7e00e2c | stuff 5cb6d1d4 | n/r | 11.0h | <1m | 7m |
+   | kache | kache#238 | 7ba33eb6 | chromium-build #86 | n/r | 2.6h | 29.6h | 44m* |
+   | xsh | xsh#530 | f3cfaf1d | usr b28a6705 | n/r | 3.0h | 11.1h | 14m |
+   | xsh | xsh#277 | a9b1734f | usr #146 | n/r | 3.3h | 19m | 15m |
+   |  |  |  | stuff #373 |  |  | 22m | 23m |
+   |  |  |  | buildlib #112 |  |  | 24m | 74m |
+   | xsh | xsh#167 | 439ecf3d | usr #100 | n/r | 2.4h | <1m | 36m* |
+   |  |  |  | stuff #329 |  |  | 2.9h | 8m* |
+   |  |  |  | buildlib #106 |  |  | 28.8h | 2.9h* |
+   | xsh | xsh#638 | 702157aa | stuff #457 | n/r | 2.6h | 6m | 2.3h* |
+   | xsh | xsh#80 | 087ac355 | laputa f1e1f93d | n/r | 3.9h | 38.3h | draft |
+   | buildlib | buildlib#110 | 936cf2c0 | stuff #365 | n/r | 5m | 6m | 8m* |
+   |  |  |  | usr 537473e8 |  |  | 2.3d | no CI |
+   | buildlib | buildlib#109 | 48dfb74c | stuff #365 | n/r | 28m | 1m | 48m* |
+   | forge | forge#5 | f69f1891 | none | 74m | 114m | - | - |
+
+   **Conclusion.** The dominant interval is the second, fix merged to artifact
+   available: median 129m against its 15m budget (8.6x), while the other
+   medians are 58m, 5.7m and 7.7m. Of its 2,561 minutes over the 16 releases
+   with a release run (gate and release workflows matched by commit), 56% is
+   a release that nobody had dispatched yet (Kache d7e00e2c waited 10.4h,
+   gluon c9b2a7e8 13h, and all 16 matched release runs were manual `workflow_dispatch`), 22% is the
+   release run itself (XSH 132m to 191m, one job up to 121m; 73% of XSH's
+   three decomposed releases), 9% is the commit's CI gate, 5% is waiting for a releasable commit, and 8%
+   is runner queueing
+   (Kache 7ba33eb6: 79m of CI queue; Forge 30m; XSH f3cfaf1d 28m in release). So
+   the cause is release orchestration first and compilation second; queueing is
+   episodic and propagation (interval 3) dominates only when no lane is waiting.
+   For gluon, the one simple-fix producer with enough samples, medians 7m, 1m and 7m
+   are inside budget; only interval 1 (42m) is over.
+   Compiler releases (XSH, Kache, Forge) need their own budgets. F1 should aim
+   at dispatch lag and the Darwin wait first.
+
+   **Limits.** Consumers were found by a release SHA in a commit subject or body,
+   so pins by other means are missed (21 of 37 releases in the window were so
+   named). Interval 3 is biased low because most pins were made by a waiting lane.
+   The XSH 439ecf3d release run failed at 02:55 and was published at 04:51 by a run
+   the API did not list, and no release run was found for 702157aa, so neither is
+   in the decomposition. Existing CI reports were absent (`.work/ci-report` is not
+   generated here), so durations come from the same GitHub Actions job timestamps.
+   The pin to gluon 494abcc6 stayed red until the next defect (dd4b9664) was fixed.
+
+   **Reproduce** (POSIX sh, read-only):
+
+   ```sh
+   gh release list -R laputa-systems/xsh -L 100 --json tagName,createdAt,publishedAt
+   gh api repos/$R/commits/$SHA/pulls --jq '.[]|[.number,.created_at,.merged_at]|@tsv'
+   gh api repos/$R/commits/$SHA --jq .commit.committer.date
+   git -C $CONSUMER log --all -i --grep=$SHA7 --format='%H|%cI|%s'
+   gh api "repos/$R/actions/runs?head_sha=$SHA" --jq '.workflow_runs[]|[.id,.name,.event,.created_at,.updated_at,.conclusion]|@tsv'
+   gh api "repos/$R/actions/runs/$RUN/jobs" --jq '.jobs[]|[.name,.created_at,.started_at,.completed_at]|@tsv'
+   gh api repos/$R/pulls/$N --jq '[.created_at,.merged_at,.head.sha]|@tsv'
+   gh run list -R laputa-systems/kbvm -L 60 --json databaseId,createdAt,conclusion
+   ```
+
+   Producers: laputa-systems/xsh, joshuarli/kache, laputa-systems/buildlib,
+   laputa-systems/forge, laputa-systems/gluon, joshuarli/crabc. Interval 1:
+   `git -C gluon log -S GLU-45 -- TODO.md`; kbvm and play failures by run time.
+   Medians and p95 are `sort -n` and nearest rank of each column.
 2. **F1, automatic releases.** Generalize XSH's release model through Buildlib:
    - trigger on the required workflows passing on an exact default-branch commit;
    - release that commit even after the branch moves;
