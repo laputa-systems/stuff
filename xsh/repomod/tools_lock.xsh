@@ -7,7 +7,8 @@ use ownedpolicy
 type Object = Map[Str, Any]
 const id = "tools-lock"
 const policy_relative = "fleet/policy/tools-lock.toml"
-const lock_paths = ["tools.lock.json", ".github/tools.lock.json", "tools/sync/tools.lock.json"]
+## Repository locations supported by the tools lock and release handoff rules.
+export const lock_paths = ["tools.lock.json", ".github/tools.lock.json", "tools/sync/tools.lock.json"]
 const known = ["gluon", "rg", "fd", "jaq", "ast-grep", "bun", "git", "ssh", "oxish", "cmake", "node", "cpython", "llvm", "llvm-dev", "ffmpeg-runtime", "ffmpeg-tools", "ffmpeg-play-sdk", "ffmpeg-fixtures", "mold", "zig", "kache", "kache-engine", "shuck"]
 
 pure keys(object: Object) -> List[Str] { [item.key for item in object] |> sort() |> collect() }
@@ -142,6 +143,11 @@ export proc check_policy(root: Path, repository: Str, policy: Path) [fs, error] 
 ## Plan lock rewrites using the supplied policy path.
 export proc plan_policy(root: Path, policy: Path) [fs, error] -> Result[Map[Str, Str], Error] {
   guard let approved = read_policy(policy) else { return Ok({}) }
+  pin_approved(root, approved)
+}
+
+## Update only declared tools present in the supplied set of approved releases.
+export proc pin_approved(root: Path, approved: Object) [fs, error] -> Result[Map[Str, Str], Error] {
   var changes: Map[Str, Str] = {}
   for relative in lock_paths {
     let file = root / relative
