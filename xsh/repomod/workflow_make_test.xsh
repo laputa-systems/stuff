@@ -100,3 +100,53 @@ test symlinked_makefile_is_not_followed [fs, process, error] { |ctx|
   assert rows[0].file == "Makefile"
   assert rows[0].message == "root makefile is a symlink and was not inspected"
 }
+
+test required_targets_follow_make_precedence [fs, process, error] { |ctx|
+  let root = ctx.temp_root
+  let repo = "acme/demo"
+  for name in ["lint", "test", "clean"] {
+    let missing = workflow_make.required(root, repo, name)?
+    assert missing.len() == 1 and missing[0].file == "Makefile" and ! missing[0].fixable
+  }
+  (root / "Makefile").write("lint:\ntest:\nclean:\n\trm -rf ./dist\n")
+  assert workflow_make.required(root, repo, "clean")?.is_empty()
+  (root / "makefile").write(".PHONY: test clean lint\n")
+  assert workflow_make.required(root, repo, "lint")?.is_empty()
+  for name in ["test", "clean"] {
+    let phony = workflow_make.required(root, repo, name)?
+    assert phony.len() == 1 and phony[0].file == "makefile" and ! phony[0].fixable
+  }
+  (root / "GNUmakefile").symlink(to: root / "Makefile")
+  let linked = workflow_make.required(root, repo, "test")?
+  assert linked[0].kind == "operational" and linked[0].file == "GNUmakefile"
+}
+
+test dynamic_makefiles_still_need_literal_targets [fs, process, error] { |ctx|
+  let root = ctx.temp_root
+  (root / "Makefile").write("include rules.mk\nall:\ntest :\nclean:\n")
+  assert workflow_make.required(root, "acme/demo", "test")?.is_empty()
+  assert workflow_make.required(root, "acme/demo", "clean")?.is_empty()
+  let missing = workflow_make.required(root, "acme/demo", "lint")?
+  assert "does not define a lint target" in missing[0].message
+}
+
+test lint_follows_prerequisites_once_and_ignores_unrelated_recipes [fs, process, error] { |ctx|
+  let root = ctx.temp_root
+  let file = root / "Makefile"
+  (root / "Cargo.toml").write("[package]\nname = \"demo\"\n")
+  (root / "package.json").write("{}")
+  (root / "pyproject.toml").write("[project]\nname = \"demo\"\n")
+  (root / "src").mkdir()
+  (root / "src/main.rs").write("fn main() {}\n")
+  (root / "main.py").write("pass\n")
+  (root / "src/main.ts").write("export {};\n")
+  file.write("lint: check\ncheck: lint\n\tflake8 --fix\n")
+  let rows = workflow_make.required(root, "acme/demo", "lint")?
+  assert rows.len() == 5
+  assert "--fix" in rows[0].message and "clippy" in rows[1].message
+  assert "ruff" in rows[2].message and "flake8" in rows[3].message and "oxlint" in rows[4].message
+  for js in ["pnpm run lint", "npm run check", "yarn run lint", "pnpm lint", "oxlint"] {
+    file.write(f"lint: rs py js\nrs: lint\n\tcargo clippy\npy:\n\truff check .\njs:\n\t{js}\nfix:\n\tflake8 --fix\n")
+    assert workflow_make.required(root, "acme/demo", "lint")?.is_empty()
+  }
+}

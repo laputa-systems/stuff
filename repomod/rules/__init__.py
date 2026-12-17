@@ -96,6 +96,10 @@ def rules() -> tuple[Rule, ...]:
         ),
         native_rule("python-project", "Check Python metadata and uv lock coherence", TagPredicate()),
         *lint_rules(),
+        *(
+            native_rule(f"make-{target}-target", f"Require a root Makefile {target} target", TagPredicate())
+            for target in ("lint", "test", "clean")
+        ),
         *ci_workflow_rules(),
         *deslop_rules(),
         native_rule(

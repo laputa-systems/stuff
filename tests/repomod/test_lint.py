@@ -10,7 +10,6 @@ from repomod.rules.actions import ACTION_LOCK_PATH
 from repomod.rules.lint import (
     _gha_lint_workflow_findings,
     _lint_workflow_fix,
-    _make_lint_target_findings,
     workflow_source,
 )
 from repomod.types import RepoId, Repository
@@ -120,111 +119,6 @@ def test_lint_workflow_symlink_is_operational(tmp_path: Path) -> None:
     assert findings[0].kind == "operational"
 
 
-def test_missing_makefile_needs_a_manual_lint_target(tmp_path: Path) -> None:
-    findings = _make_lint_target_findings(tmp_path, repository("tool"))
-
-    assert [(item.rule, item.file, item.fixable) for item in findings] == [
-        ("make-lint-target", "Makefile", False)
-    ]
-
-
-def test_makefile_without_lint_target_is_reported(tmp_path: Path) -> None:
-    (tmp_path / "Makefile").write_text(".PHONY: test\ntest:\n\t@echo ok\n", encoding="utf-8")
-
-    findings = _make_lint_target_findings(tmp_path, repository("tool"))
-
-    assert len(findings) == 1
-    assert "does not define a lint target" in findings[0].message
-    assert findings[0].fixable is False
-
-
-def test_makefile_with_lint_target_passes(tmp_path: Path) -> None:
-    (tmp_path / "Makefile").write_text(
-        ".PHONY: lint\nlint:\n\tcargo clippy -- --deny warnings\n", encoding="utf-8"
-    )
-
-    assert _make_lint_target_findings(tmp_path, repository("tool")) == []
-
-
-def test_rust_lint_target_must_run_non_mutating_clippy(tmp_path: Path) -> None:
-    (tmp_path / "Cargo.toml").write_text('[package]\nname = "demo"\n', encoding="utf-8")
-    source = tmp_path / "src" / "main.rs"
-    source.parent.mkdir()
-    source.write_text("fn main() {}\n", encoding="utf-8")
-
-    (tmp_path / "Makefile").write_text(".PHONY: test\ntest:\n\tcargo test\n", encoding="utf-8")
-    assert any(
-        "does not define a lint target" in finding.message
-        for finding in _make_lint_target_findings(tmp_path, repository("tool"))
-    )
-
-    (tmp_path / "Makefile").write_text(
-        ".PHONY: lint\nlint:\n\tcargo clippy --fix --allow-dirty -- --deny warnings\n",
-        encoding="utf-8",
-    )
-    assert any(
-        "--fix" in finding.message
-        for finding in _make_lint_target_findings(tmp_path, repository("tool"))
-    )
-
-    (tmp_path / "Makefile").write_text(
-        ".PHONY: lint\nlint:\n\tcargo clippy --all-targets -- --deny warnings\n",
-        encoding="utf-8",
-    )
-    assert _make_lint_target_findings(tmp_path, repository("tool")) == []
-
-
-def test_python_lint_target_must_run_ruff_never_flake8(tmp_path: Path) -> None:
-    (tmp_path / "demo.py").write_text("def run(): pass\n", encoding="utf-8")
-
-    (tmp_path / "Makefile").write_text(
-        ".PHONY: lint\nlint:\n\tflake8 src tests\n", encoding="utf-8"
-    )
-    messages = [
-        finding.message for finding in _make_lint_target_findings(tmp_path, repository("tool"))
-    ]
-    assert any("ruff" in message for message in messages)
-    assert any("flake8" in message for message in messages)
-
-    (tmp_path / "Makefile").write_text(
-        ".PHONY: lint\nlint:\n\truff check src tests\n", encoding="utf-8"
-    )
-    assert _make_lint_target_findings(tmp_path, repository("tool")) == []
-
-
-def test_typescript_lint_target_must_reach_oxlint(tmp_path: Path) -> None:
-    (tmp_path / "package.json").write_text('{"name": "demo"}\n', encoding="utf-8")
-    source = tmp_path / "src" / "index.ts"
-    source.parent.mkdir()
-    source.write_text("export {};\n", encoding="utf-8")
-
-    (tmp_path / "Makefile").write_text(
-        ".PHONY: lint\nlint:\n\ttsc --noEmit\n", encoding="utf-8"
-    )
-    assert any(
-        "oxlint" in finding.message
-        for finding in _make_lint_target_findings(tmp_path, repository("tool", "typescript"))
-    )
-
-    (tmp_path / "Makefile").write_text(
-        ".PHONY: lint\nlint:\n\tpnpm run lint\n", encoding="utf-8"
-    )
-    assert _make_lint_target_findings(tmp_path, repository("tool", "typescript")) == []
-
-
-def test_lint_target_follows_prerequisites(tmp_path: Path) -> None:
-    (tmp_path / "Cargo.toml").write_text('[package]\nname = "demo"\n', encoding="utf-8")
-    source = tmp_path / "src" / "main.rs"
-    source.parent.mkdir()
-    source.write_text("fn main() {}\n", encoding="utf-8")
-    (tmp_path / "Makefile").write_text(
-        ".PHONY: lint lint-rs\nlint: lint-rs\nlint-rs:\n\tcargo clippy -- --deny warnings\n",
-        encoding="utf-8",
-    )
-
-    assert _make_lint_target_findings(tmp_path, repository("tool")) == []
-
-
 def test_lint_rules_are_registered_and_blacklistable() -> None:
     rule_ids = {rule.id for rule in rules()}
 
@@ -236,43 +130,7 @@ def test_lint_rules_are_registered_and_blacklistable() -> None:
         ignored_rules=frozenset({"gha-lint-workflow", "make-lint-target", "make-clean-target", "make-test-target"}),
     )
     validate_ignored_rules((ignored,))
-
-
-def test_missing_makefile_needs_manual_clean_target(tmp_path: Path) -> None:
-    from repomod.rules.lint import _required_make_target_findings
-
-    findings = _required_make_target_findings(tmp_path, repository("tool"), target="clean")
-
-    assert [(item.rule, item.file, item.fixable) for item in findings] == [
-        ("make-clean-target", "Makefile", False)
-    ]
-    clean_rule = next(rule for rule in rules() if rule.id == "make-clean-target")
-    assert clean_rule.fix is None
-
-
-def test_makefile_without_clean_target_needs_manual_change(tmp_path: Path) -> None:
-    from repomod.rules.lint import _required_make_target_findings
-
-    (tmp_path / "Makefile").write_text(".PHONY: lint\nlint:\n\t@echo ok\n", encoding="utf-8")
-
-    findings = _required_make_target_findings(tmp_path, repository("tool"), target="clean")
-
-    assert len(findings) == 1
-    assert not findings[0].fixable
-
-
-def test_clean_target_can_preserve_dependencies(tmp_path: Path) -> None:
-    from repomod.rules.lint import _required_make_target_findings
-
-    (tmp_path / "package.json").write_text('{"name":"demo"}\n', encoding="utf-8")
-    src = tmp_path / "src" / "index.ts"
-    src.parent.mkdir()
-    src.write_text("export {};\n", encoding="utf-8")
-    (tmp_path / "Makefile").write_text(
-        ".PHONY: clean\nclean:\n\trm -rf ./dist\n", encoding="utf-8"
-    )
-
-    assert _required_make_target_findings(tmp_path, repository("tool", "typescript"), target="clean") == []
+    assert all(rule.fix is None for rule in rules() if rule.id in ignored.ignored_rules - {"gha-lint-workflow"})
 
 
 def test_make_test_target_requires_a_rule_for_all_repositories(tmp_path: Path) -> None:

@@ -110,6 +110,9 @@ export pure registry() -> List[Rule] {
     entry("platform-support", "software targets only the supported platforms in fleet/policy/platforms.toml"),
     entry("pytest-parallel", "Require Python test suites to run pytest through the owned pytest-parallel runner", all_of: ["python"]),
     entry("no-formatters", "Ban language formatters, SwiftLint, and their commands and configuration"),
+    entry("make-test-target", "Require a root Makefile test target"),
+    entry("make-clean-target", "Require a root Makefile clean target"),
+    entry("make-lint-target", "Require a root Makefile lint target"),
     entry("workflow-make-targets", "Check literal workflow make targets against the root Makefile"),
     entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
@@ -172,6 +175,9 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "platform-support" => platform_support.check(directory, repository.name, repository.tags)
     "pytest-parallel" => pytest_parallel.check(directory, repository.name, repository.tags)
     "no-formatters" => formatters.check(directory, repository.name, repository.tags)
+    "make-test-target" => workflow_make.required(directory, repository.name, "test")
+    "make-clean-target" => workflow_make.required(directory, repository.name, "clean")
+    "make-lint-target" => workflow_make.required(directory, repository.name, "lint")
     "workflow-make-targets" => workflow_make.check(directory, repository.name, repository.tags)
     "workflow-script-checkout" => workflow_checkout.check(directory, repository.name)
     "workflow-redundancy" => workflow_redundancy.check(directory, repository.name, repository.tags)

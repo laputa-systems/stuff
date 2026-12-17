@@ -1,0 +1,38 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "lint target must be a non-mutating check; remove --fix",
+    "repository": "acme/tool",
+    "rule": "make-lint-target",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "lint target must run ruff for Python sources",
+    "repository": "acme/tool",
+    "rule": "make-lint-target",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "lint target must never run flake8; use ruff",
+    "repository": "acme/tool",
+    "rule": "make-lint-target",
+    "severity": "error"
+  }
+]

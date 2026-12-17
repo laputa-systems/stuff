@@ -36,7 +36,7 @@ _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "rust-collections", "rust-project",
     "test-network-isolation",
     "platform-support",
-    "pytest-parallel",
+    "make-clean-target", "make-lint-target", "make-test-target", "pytest-parallel",
     "no-formatters",
     "workflow-make-targets", "workflow-redundancy", "workflow-script-checkout",
 })

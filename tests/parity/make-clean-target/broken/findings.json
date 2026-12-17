@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "root Makefile does not define a clean target",
+    "repository": "acme/tool",
+    "rule": "make-clean-target",
+    "severity": "error"
+  }
+]

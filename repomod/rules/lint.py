@@ -2,13 +2,11 @@ from __future__ import annotations
 
 import os
 import re
-from functools import partial
 from pathlib import Path
 
 from repomod.git import GitError
 from repomod.owned_python import environment_lines, lock_plan, render_lock, setup_step_lines
 from repomod.rules.actions import ACTION_LOCK_PATH, _validate_workflows, load_pins, lock_workflow_plan, workflow_action
-from repomod.rules.consistency import _declared_make_targets
 from repomod.rules.languages import _language_sources
 from repomod.rules.python_standard import load_approved_python_tool_versions
 from repomod.rules.typescript_standard import load_typescript_tool_pins
@@ -18,11 +16,6 @@ _LINT_WORKFLOW_NAMES = ("lint.yml", "lint.yaml")
 _MAKE_LINT = re.compile(r"(?m)\bmake\s+(?:[^\n#]*\s)?lint\b")
 _MAKEFILE_NAMES = ("GNUmakefile", "makefile", "Makefile")
 _TARGET = re.compile(r"^([A-Za-z0-9_./%-][^:]*?)\s*:(?!/=)([^=]*)$")
-_PACKAGE_LINT = re.compile(
-    r"\b(?:pnpm|npm|yarn)\b[^\n]*\brun\s+(?:lint|check)\b"
-    r"|\bpnpm\s+(?:lint|check)\b"
-    r"|\bnpm\s+run\s+(?:lint|check)\b"
-)
 
 
 def _lint_workflow_path(root: Path) -> Path | None:
@@ -263,167 +256,6 @@ def _makefile_parts(source: str) -> tuple[dict[str, list[str]], dict[str, list[s
     return recipes, prerequisites
 
 
-def _lint_recipe_text(source: str) -> str | None:
-    recipes, prerequisites = _makefile_parts(source)
-    if "lint" not in recipes:
-        return None
-    seen = {"lint"}
-    queue = ["lint"]
-    chunks: list[str] = []
-    while queue:
-        name = queue.pop(0)
-        chunks.extend(recipes.get(name, []))
-        for prerequisite in prerequisites.get(name, []):
-            if prerequisite not in seen:
-                seen.add(prerequisite)
-                queue.append(prerequisite)
-    return "\n".join(chunk for chunk in chunks if chunk)
-
-
-def _linter_findings(
-    repository: Repository, relative: str, languages: set[str], recipe: str
-) -> list[Finding]:
-    findings = []
-    lowered = recipe.lower()
-    if "--fix" in lowered:
-        findings.append(
-            violation(
-                repository,
-                "make-lint-target",
-                relative,
-                "lint target must be a non-mutating check; remove --fix",
-            )
-        )
-    if "rust" in languages and "clippy" not in lowered:
-        findings.append(
-            violation(
-                repository,
-                "make-lint-target",
-                relative,
-                "lint target must run cargo clippy for Rust sources",
-            )
-        )
-    if "python" in languages:
-        if "ruff" not in lowered:
-            findings.append(
-                violation(
-                    repository,
-                    "make-lint-target",
-                    relative,
-                    "lint target must run ruff for Python sources",
-                )
-            )
-        if "flake8" in lowered:
-            findings.append(
-                violation(
-                    repository,
-                    "make-lint-target",
-                    relative,
-                    "lint target must never run flake8; use ruff",
-                )
-            )
-    if {"typescript", "javascript"} & languages and (
-        "oxlint" not in lowered and _PACKAGE_LINT.search(recipe) is None
-    ):
-        findings.append(
-            violation(
-                repository,
-                "make-lint-target",
-                relative,
-                "lint target must run oxlint for TypeScript sources",
-            )
-        )
-    return findings
-
-
-def _make_lint_target_findings(root: Path, repository: Repository) -> list[Finding]:
-    makefile = _root_makefile(root)
-    if makefile is None:
-        return [
-            violation(
-                repository,
-                "make-lint-target",
-                "Makefile",
-                "add a root Makefile with a lint target so the lint workflow can run make lint",
-            )
-        ]
-    relative = makefile.relative_to(root).as_posix()
-    if makefile.is_symlink():
-        return [
-            operational(
-                repository,
-                "make-lint-target",
-                relative,
-                "root makefile is a symlink and was not inspected",
-            )
-        ]
-    try:
-        source = makefile.read_text(encoding="utf-8")
-    except (OSError, UnicodeError) as error:
-        return [
-            operational(
-                repository,
-                "make-lint-target",
-                relative,
-                f"cannot read root Makefile: {error}",
-            )
-        ]
-    targets = _declared_make_targets(makefile)
-    if targets is not None:
-        if "lint" not in targets:
-            return [
-                violation(
-                    repository,
-                    "make-lint-target",
-                    relative,
-                    "root Makefile does not define a lint target; "
-                    "add one so the lint workflow can run make lint",
-                )
-            ]
-    elif re.search(r"(?m)^lint\s*:", source) is None:
-        return [
-            violation(
-                repository,
-                "make-lint-target",
-                relative,
-                "root Makefile does not define a lint target; "
-                "add one so the lint workflow can run make lint",
-            )
-        ]
-    recipe = _lint_recipe_text(source) or ""
-    return _linter_findings(repository, relative, _language_sources(root), recipe)
-
-
-def _required_make_target_findings(root: Path, repository: Repository, *, target: str) -> list[Finding]:
-    rule = f"make-{target}-target"
-    makefile = _root_makefile(root)
-    if makefile is None:
-        return [
-            violation(repository, rule, "Makefile", f"add a root Makefile with a {target} target")
-        ]
-    relative = makefile.relative_to(root).as_posix()
-    if makefile.is_symlink():
-        return [
-            operational(repository, rule, relative, "root makefile is a symlink and was not inspected")
-        ]
-    try:
-        source = makefile.read_text(encoding="utf-8")
-    except (OSError, UnicodeError) as error:
-        return [
-            operational(repository, rule, relative, f"cannot read root Makefile: {error}")
-        ]
-    targets = _declared_make_targets(makefile, include_phony=False)
-    if targets is not None:
-        has_target = target in targets
-    else:
-        has_target = re.search(rf"(?m)^{re.escape(target)}\s*:", source) is not None
-    if has_target:
-        return []
-    return [
-        violation(repository, rule, relative, f"root Makefile does not define a {target} target")
-    ]
-
-
 def lint_rules() -> tuple[Rule, ...]:
     return (
         Rule(
@@ -435,26 +267,5 @@ def lint_rules() -> tuple[Rule, ...]:
             "chore(repomod): add lint workflow",
             (".github/workflows/lint.yml", ".github/tools.lock.json", ACTION_LOCK_PATH),
             _validate_workflows,
-        ),
-        Rule(
-            "make-lint-target",
-            "Require a root Makefile lint target",
-            TagPredicate(),
-            _make_lint_target_findings,
-            None,
-            None,
-            (),
-        ),
-        *(
-            Rule(
-                f"make-{target}-target",
-                f"Require a root Makefile {target} target",
-                TagPredicate(),
-                partial(_required_make_target_findings, target=target),
-                None,
-                None,
-                (),
-            )
-            for target in ("test", "clean")
         ),
     )
