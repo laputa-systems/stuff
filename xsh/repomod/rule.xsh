@@ -45,6 +45,7 @@ pure entry(id: Str, description: Str, any_of: List[Str] = [], all_of: List[Str] 
 ## Every native rule, in registration order.
 export pure registry() -> List[Rule] {
   [
+    entry("cache-read-without-write", "Report workflow caches that are read but never written"),
     entry("mirrored-docs", "Reject agent doc trees mirrored by copy instead of symlink"),
     entry("repo-integrity", "Check basic repository integrity"),
     entry(
@@ -88,6 +89,7 @@ export pure applies(rule: Rule, tags: List[Str]) -> Bool {
 ## Run one rule's check against a checkout. It does not consult `applies`.
 export proc check(id: Str, directory: Path, repository: Repo) [fs, error] -> Result[List[finding.Finding], Error] {
   match id {
+    "cache-read-without-write" => workflows.caches(directory, repository.name, repository.tags)
     "fork-workflow-names" => workflows.fork_names(directory, repository.name)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
     "repo-integrity" => Ok(repo_template.integrity(repository.name, directory))

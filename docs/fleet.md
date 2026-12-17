@@ -168,9 +168,9 @@ default to XSH; all other invocations remain Python-owned, including when
 | `push` | All invocations. Push the checked commit to the matching origin branch under the checkout lock. | None |
 | `pins` | `refresh --only python` (including `--check`) | Actions, TypeScript, and musl pins, and refresh of all groups |
 | `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | Rollback only. `fix` and `release --propagate` synchronize their selected checkouts through XSH too |
-| `lint` | Explicit `--rule` selections from `mirrored-docs`, `repo-integrity`, `repo-template` and `fork-workflow-names`, without `--checkout` | Full or mixed rulesets and checkout overrides |
+| `lint` | Explicit `--rule` selections from `cache-read-without-write`, `mirrored-docs`, `repo-integrity`, `repo-template` and `fork-workflow-names`, without `--checkout` | Full or mixed rulesets and checkout overrides |
 | `deps` | `diff` and `why` | Other dependency operations |
-| `fix` | Explicit selection of the native lint rules with default publication settings. All four rules are read-only and refuse automatic fixes. | All actual repairs and publication |
+| `fix` | Explicit selection of the native lint rules with default publication settings. These rules are read-only and refuse automatic fixes. | All actual repairs and publication |
 | `release` | Dispatch, stale-release selection, the CI gate and polling; `--dry-run` with an explicit selector | The `--propagate` hand-off, which takes its releases from the XSH dispatch; rollback |
 
 XSH reads GitHub metadata, open pull requests, and the release preflight's CI rollup

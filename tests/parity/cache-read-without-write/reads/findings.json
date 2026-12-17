@@ -1,0 +1,50 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/link.yml",
+    "fixable": false,
+    "kind": "operational",
+    "line": null,
+    "message": "workflow symlinks are not followed",
+    "repository": "acme/demo",
+    "rule": "cache-read-without-write",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/ci.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "job 'z' reads buildx cache type=gha,scope=\u03bb without a matching cache-to",
+    "repository": "acme/demo",
+    "rule": "cache-read-without-write",
+    "severity": "warning"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/ci.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "job 'z' runs actions/cache/restore without actions/cache/save in the same job",
+    "repository": "acme/demo",
+    "rule": "cache-read-without-write",
+    "severity": "warning"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/ci.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "job 'a' reads buildx cache type=registry,ref=a without a matching cache-to",
+    "repository": "acme/demo",
+    "rule": "cache-read-without-write",
+    "severity": "warning"
+  }
+]

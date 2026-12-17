@@ -1,0 +1,12 @@
+jobs:
+  z:
+    steps:
+      - uses: actions/cache/restore@v4
+      - run: docker buildx build --cache-from "type=gha,scope=λ" .
+  a:
+    steps:
+      - with:
+          cache-from: |
+            type=local,src=here
+            type=registry,ref=a
+          cache-to: type=local,dest=there
