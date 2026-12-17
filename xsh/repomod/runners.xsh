@@ -5,6 +5,15 @@ use workflows
 
 type Match = {start: Int, end: Int, text: Str, replacement: Str}
 type Line = {body: Str, ending: Str}
+enum Family { Macos, Ubuntu }
+
+pure family_for(id: Str) -> Result[Family, Error] {
+  match id {
+    "gha-macos" => Ok(.Macos)
+    "gha-ubuntu" => Ok(.Ubuntu)
+    else => fail f"unknown runner rule {id}"
+  }
+}
 
 pure source_lines(source: Str) -> List[Line] {
   var rows: List[Line] = []
@@ -77,8 +86,8 @@ pure amd64(lines: List[Str], index: Int) -> Bool {
   false
 }
 
-pure matches(id: Str, code: Str, x86: Bool) -> List[Match] {
-  let pattern = if id == "gha-macos" { rx"(macos|xcode)-(latest|[0-9]+(\.[0-9]+)?)([-.][0-9A-Za-z._]+)*" } else { rx"ubuntu-(latest|[0-9]+(\.[0-9]+)?)(-arm)?" }
+pure matches(family: Family, code: Str, x86: Bool) -> List[Match] {
+  let pattern = if family == .Macos { rx"(macos|xcode)-(latest|[0-9]+(\.[0-9]+)?)([-.][0-9A-Za-z._]+)*" } else { rx"ubuntu-(latest|[0-9]+(\.[0-9]+)?)(-arm)?" }
   return [] unless runner_line(code, pattern)
   var result: List[Match] = []
   for item in pattern.find(code) {
@@ -89,7 +98,7 @@ pure matches(id: Str, code: Str, x86: Bool) -> List[Match] {
     continue unless (before == "" or is_boundary(before)) and (after == "" or is_boundary(after))
     let label = item.text
     var replacement = label
-    if id == "gha-macos" {
+    if family == .Macos {
       let accepted = label.ends_with("-intel") or label in ["xcode-27", "xcode-27-xlarge"]
       if ! accepted { replacement = if label.ends_with("-xlarge") { "xcode-27-xlarge" } else { "xcode-27" } }
     } else {
@@ -102,28 +111,28 @@ pure matches(id: Str, code: Str, x86: Bool) -> List[Match] {
   result
 }
 
-pure scan(id: Str, repository: Str, relative: Str, source: Str) -> List[finding.Finding] {
+pure scan(id: Str, family: Family, repository: Str, relative: Str, source: Str) -> List[finding.Finding] {
   let lines = [row.body for row in source_lines(source)]
   var found: List[finding.Finding] = []
-  let family = if id == "gha-macos" { "macOS" } else { "Ubuntu" }
-  let guidance = if id == "gha-macos" { "use xcode-27, or xcode-27-xlarge" } else { "use ubuntu-26.04-arm, or ubuntu-26.04 for an x86-only job" }
+  let label = if family == .Macos { "macOS" } else { "Ubuntu" }
+  let guidance = if family == .Macos { "use xcode-27, or xcode-27-xlarge" } else { "use ubuntu-26.04-arm, or ubuntu-26.04 for an x86-only job" }
   for index, line in lines {
     let code = line.split("#")[0]
-    for item in matches(id, code, amd64(lines, index)) {
-      let message = f"{family} runner '{item.text}' is not supported; {guidance}"
+    for item in matches(family, code, amd64(lines, index)) {
+      let message = f"{label} runner '{item.text}' is not supported; {guidance}"
       found = [@found, finding.Finding(repository:, rule: id, file: relative, message:, severity: "error", fixable: true, kind: "violation", line: index + 1, column: item.start + 1, code: null)]
     }
   }
   found
 }
 
-pure repair(id: Str, source: Str) -> Str {
+pure repair(family: Family, source: Str) -> Str {
   let rows = source_lines(source)
   let lines = [row.body for row in rows]
   var output = []
   for index, line in lines {
     let code = line.split("#")[0]
-    let changes = matches(id, code, amd64(lines, index))
+    let changes = matches(family, code, amd64(lines, index))
     var cursor = 0
     var parts = []
     for item in changes {
@@ -137,6 +146,7 @@ pure repair(id: Str, source: Str) -> Str {
 
 ## Check runner labels in workflow files.
 export proc check(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, error] -> Result[List[finding.Finding], Error] {
+  let family = family_for(id)?
   return Ok([]) when "fork" in tags
   let files = workflows.files(root, repository, id, false)?
   var problems = files.problems
@@ -144,7 +154,7 @@ export proc check(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, er
   for relative in files.paths {
     let source = (root / relative).read_text()
     if let Ok(text) = source {
-      rows = rows + scan(id, repository, relative, text)
+      rows = rows + scan(id, family, repository, relative, text)
     } else if let Err(problem) = source {
       problems = [@problems, finding.finding(repository, id, relative, f"cannot read workflow: {problem.message}", "operational")]
     }
@@ -154,6 +164,7 @@ export proc check(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, er
 
 ## Plan runner replacements without modifying the checkout.
 export proc plan(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, error] -> Result[Map[Str, Str], Error] {
+  let family = family_for(id)?
   return Ok({}) when "fork" in tags
   let files = workflows.files(root, repository, id, false)?
   fail [f"{problem.file ?? ""}: {problem.message}" for problem in files.problems].join("; ") unless files.problems.is_empty()
@@ -161,7 +172,7 @@ export proc plan(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, err
   for relative in files.paths {
     let read = (root / relative).read_text()
     guard let source = read else { |problem| fail f"cannot read {relative}: {problem.message}" }
-    let updated = repair(id, source)
+    let updated = repair(family, source)
     if updated != source { result = result.set(relative, updated) }
   }
   Ok(result)
