@@ -97,8 +97,21 @@ jobs:
       # pnpm and the native wheel checks must all be musl. bubblewrap needs the sysctl.
       - name: allow unprivileged user namespaces
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - uses: laputa-systems/buildlib/setup@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+        with:
+          tools: kache
+          lock: .github/tools.lock.json
+      # deploy/test-linux.sh mounts the runner's musl-static kache and this store into the container.
+      - id: repomod-kache
+        uses: laputa-systems/buildlib/kache-restore@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+        with:
+          target: musl-${{ matrix.os }}
       - name: registry flows with real package managers, in the musl image
         run: make test-smoke-linux
+      - uses: laputa-systems/buildlib/kache-save@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+        with:
+          key: ${{ steps.repomod-kache.outputs.key }}
+          cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
 
   ecosystem-smoke-macos:
     if: ${{ inputs.mac_only || github.event_name == 'workflow_dispatch' }}
@@ -162,8 +175,21 @@ jobs:
           persist-credentials: false
       - name: allow unprivileged user namespaces
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - uses: laputa-systems/buildlib/setup@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+        with:
+          tools: kache
+          lock: .github/tools.lock.json
+      # deploy/test-linux.sh mounts the runner's musl-static kache and this store into the container.
+      - id: repomod-kache
+        uses: laputa-systems/buildlib/kache-restore@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+        with:
+          target: musl-${{ matrix.os }}
       - name: build and publish native wheels on musl Linux
         run: make test-mypypi-linux-native
+      - uses: laputa-systems/buildlib/kache-save@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+        with:
+          key: ${{ steps.repomod-kache.outputs.key }}
+          cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
 
   pipeline-independence:
     if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}
@@ -175,10 +201,23 @@ jobs:
           persist-credentials: false
       - name: allow unprivileged user namespaces
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - uses: laputa-systems/buildlib/setup@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+        with:
+          tools: kache
+          lock: .github/tools.lock.json
+      # deploy/test-linux.sh mounts the runner's musl-static kache and this store into the container.
+      - id: repomod-kache
+        uses: laputa-systems/buildlib/kache-restore@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+        with:
+          target: musl-ubuntu-26.04
       - name: single-registry publishes leave other generations untouched, in the musl image
         run: make pipecheck-linux
       - name: OCI publication against the fake S3 endpoint, in the musl image
         run: make test-oci-publish-linux
+      - uses: laputa-systems/buildlib/kache-save@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+        with:
+          key: ${{ steps.repomod-kache.outputs.key }}
+          cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
 
   worker-runtime:
     if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}

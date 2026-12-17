@@ -285,15 +285,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-196 · P3 · Stuff's musl container CI jobs compile Rust without the kache store
-
-- **Area:** CI · compile cache
-- **Where:** .github/workflows/ci.yml (ecosystem-smoke, mypypi-linux-native, pipeline-independence); deploy/test-linux.sh; repomod/rules/compile_cache.py
-- **Problem:** These jobs run cargo inside the musl Linux image through deploy/test-linux.sh with a fresh CARGO_HOME and target directory under .work/linux, so every run compiles the registries cold. The compile-cache rule cannot see compilation inside deploy/test-linux.sh containers, so it reports none of them; it flagged pipeline-independence only through a Makefile help-comment misparse, fixed on 2026-12-05.
-- **Recommendation:** Install kache on the runner with buildlib setup, restore the store with kache-restore, mount the musl-static kache binary and the store into the container in deploy/test-linux.sh with RUSTC_WRAPPER set, and save it with kache-save; then teach compile-cache to follow deploy/test-linux.sh or record why it cannot.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-197 · P3 · deploy/test-linux.sh has no offline mode for container tests
 
 - **Area:** CI · network isolation
