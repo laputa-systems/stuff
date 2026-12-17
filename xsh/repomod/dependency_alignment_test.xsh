@@ -7,15 +7,15 @@ use dependency_roles as roles
 
 pure component() -> model.Component { model.Component(purl: "pkg:cargo/a%3Cb", ecosystem: "cargo", name: "a<b", display_name: "a<b") }
 pure uses() -> List[insights.VersionUse] {
-  [insights.VersionUse(version: "1.0", repositories: ["acme/one", "acme/<two>"]), insights.VersionUse(version: "2.0", repositories: ["acme/three"])]
+  [insights.VersionUse("1.0", ["acme/one", "acme/<two>"]), insights.VersionUse("2.0", ["acme/three"])]
 }
-pure upgrade() -> insights.Outdated { insights.Outdated(component: component(), latest: "3.0", uses: uses()) }
+pure upgrade() -> insights.Outdated { insights.Outdated(component(), "3.0", uses()) }
 pure migration() -> migrations.Pair {
   migrations.Pair(migration: migrations.Migration(name: "a<b", target: "a-new", reason: "safe & sound", command: "run <this>"), row: upgrade())
 }
-pure drift() -> insights.Split { insights.Split(component: component(), target: "2.0", basis: .Latest, uses: uses()) }
+pure drift() -> insights.Split { insights.Split(component(), "2.0", .Latest, uses()) }
 pure role() -> insights.RoleUse {
-  let policy = roles.Role(name: "tool<role>", ecosystem: "cargo", preferred: "good", options: {good: set.from(["good"]), old: set.from(["old-package"])}, complements: set.empty(), exceptions: {}, bans: [roles.BanRule(option: "old", mode: .Exact)])
+  let policy = roles.Role(name: "tool<role>", ecosystem: "cargo", preferred: "good", options: {good: set.from(["good"]), old: set.from(["old-package"])}, option_order: ["good", "old"], complements: set.empty(), exceptions: {}, bans: [roles.BanRule("old", .Exact)])
   insights.RoleUse(role: policy, options: {good: ["acme/one"], old: ["acme/<two>"]}, packages: {"acme/<two>": {old: ["old-package"]}})
 }
 test empty_states_and_lanes {
@@ -54,7 +54,7 @@ test drift_and_choices_are_escaped_and_prioritized {
 
 test migration_overflow_and_role_exceptions {
   let example = upgrade()
-  let many = insights.VersionUse(version: "v1", repositories: ["org/e", "org/d", "org/c", "org/b", "org/a"])
+  let many = insights.VersionUse("v1", ["org/e", "org/d", "org/c", "org/b", "org/a"])
   let migrated = {...migration(), row: {...example, uses: [many]}}
   let output = view.upgrades([], [migrated], true, "no registry data")?
   assert "5 repositories:" in output and "+1 more" in output

@@ -88,12 +88,12 @@ export pure todo_sections(name: Str, commit: Str?, issues: List[model.Issue], vu
   var conflicts: List[ui.Line] = []
   for used in roles {
     continue when name not in insights.overlapping(used) and name not in insights.off_preferred(used)
-    let options = [entry.key for entry in used.options if name in entry.value].join(", ")
+    let options = [option for option in used.role.option_order if name in (used.options.get(option) ?? [])].join(", ")
     let preferred = if let value = used.role.preferred { " · preferred " + ui.escape(value) } else { "" }
     let label = ui.escape(used.role.name)
     conflicts += [line(f"<a href=\"{prefix}choices.html#role-{label}\">{label}</a>", "uses " + ui.escape(options) + preferred)]
   }
-  let sections = [Section(title: "Security", tone: .ToneBad, lines: security), Section(title: "Coverage", tone: .ToneWarn, lines: coverage), Section(title: "Migrate", tone: .ToneNeutral, lines: migrated), Section(title: "Role conflicts", tone: .ToneNeutral, lines: conflicts), Section(title: "Version drift", tone: .ToneNeutral, lines: drifting), Section(title: "Upgrades", tone: .ToneNeutral, lines: upgrades)]
+  let sections = [Section("Security", .ToneBad, security), Section("Coverage", .ToneWarn, coverage), Section("Migrate", .ToneNeutral, migrated), Section("Role conflicts", .ToneNeutral, conflicts), Section("Version drift", .ToneNeutral, drifting), Section("Upgrades", .ToneNeutral, upgrades)]
   [section for section in sections if ! section.lines.is_empty()]
 }
 

@@ -5,10 +5,11 @@ use dependency_load as load
 use dependency_loc_view as loc_view
 use dependency_model as model
 use fleet.intent
+use status as observations
 
 type Object = Map[Str, Any]
 ## One status observation as displayed by the dashboard.
-export type StatusItem = {area: Str, label: Str, level: Str, url: Str?, running: Bool}
+export type StatusItem = observations.StatusItem
 ## Fixture inputs and the scripted previous snapshot for the changes page.
 export type Dataset = {inventory: load.Inventory, graph: graph.Graph, enrichment: enrichment.Enrichment, loc: loc_view.Data, status: Map[Str, List[StatusItem]], previous: load.Inventory, rendered_at: Float}
 
@@ -47,7 +48,7 @@ export pure status_document(raw: Any) -> Result[Map[Str, List[StatusItem]], Erro
         let raw_url = field(data, "url")
         var url = null
         if raw_url != null { url = raw_url.require(Str)? }
-        yield StatusItem(area:, label:, level:, url:, running: truthy(field(data, "running")))
+        yield observations.StatusItem(area:, label:, level:, url:, running: truthy(field(data, "running")))
       }
     }
     result = result.set(entry.key, rows)

@@ -175,7 +175,30 @@ enum Area {
 
 enum Level { Good, Attention, Failing, Muted }
 
-type Item = {area: Area, label: Str, level: Level}
+type Item = {area: Area, label: Str, level: Level, url: Str?, running: Bool}
+
+## One workflow or repository status for the dashboard and its frozen preview.
+export type StatusItem = {area: Str, label: Str, level: Str, url: Str?, running: Bool}
+
+pure observation(area: Area, label: Str, level: Level, url: Str? = null, running = false) -> Item {
+  {area, label, level, url: if url == "" { null } else { url }, running}
+}
+
+pure area_label(area: Area) -> Str {
+  match area {
+    Local => "local"
+    Ci => "CI"
+    Workflows => "workflows"
+    Pulls => "PRs"
+    Upstream => "upstream"
+    Release => "release"
+  }
+}
+
+## Share the terminal's visibility and severity policy with the static dashboard.
+export pure dashboard_items(row: intent.Object) -> List[StatusItem] {
+  [StatusItem(area: area_label(item.area), label: item.label, level: level_code(item.level), url: item.url, running: item.running) for item in status_items(row)]
+}
 
 pure level_code(level: Level) -> Str {
   match level {
@@ -284,7 +307,7 @@ pure upstream_item(upstream: intent.Object) -> Item? {
   }
 
   let level: Level = if parent != "" and ! failed and state == "identical" { .Good } else { .Attention }
-  Item(.Upstream, label, level)
+  observation(.Upstream, label, level)
 }
 
 pure release_item(release: intent.Object) -> Item? {
@@ -313,14 +336,14 @@ pure release_item(release: intent.Object) -> Item? {
     f"{name} {state}{suffix}"
   }
 
-  Item(.Release, label, level)
+  observation(.Release, label, level, string(release, "url"))
 }
 
 pure status_items(row: intent.Object) -> List[Item] {
   var items: List[Item] = []
   if local_surfaced(row) {
     let local = string(row, "local") ?? ""
-    items = [@items, Item(.Local, local, local_level(local, intent.field(row, "stale_local_work") is true))]
+    items = [@items, observation(.Local, local, local_level(local, intent.field(row, "stale_local_work") is true))]
   }
 
   if ! (intent.field(row, "ci_exempt") is true) {
@@ -329,11 +352,11 @@ pure status_items(row: intent.Object) -> List[Item] {
     let workflows = known.require(List[intent.Object]) ?? []
     let failed_workflows = ! [item for item in workflows if intent.field(item, "state") is "failed"].is_empty()
     if ! (state in ["passed", "none"]) and ! (state == "failed" and failed_workflows) {
-      items = [@items, Item(.Ci, string(row, "ci") ?? state, state_level(state))]
+      items = [@items, observation(.Ci, string(row, "ci") ?? state, state_level(state), running: state == "pending")]
     }
 
     if known == null {
-      items = [@items, Item(.Workflows, "unavailable", .Attention)]
+      items = [@items, observation(.Workflows, "unavailable", .Attention)]
     } else {
       for workflow in workflows {
         let result = string(workflow, "state") ?? "unknown"
@@ -341,7 +364,7 @@ pure status_items(row: intent.Object) -> List[Item] {
           let name = string(workflow, "name") ?? ""
           items = [
             @items,
-            Item(.Workflows, f"{workflow_label(result)} {name}", state_level(result)),
+            observation(.Workflows, f"{workflow_label(result)} {name}", state_level(result), string(workflow, "url"), result == "pending"),
           ]
         }
       }
@@ -353,7 +376,7 @@ pure status_items(row: intent.Object) -> List[Item] {
     let shown = if number == null { "?" } else { f"{number}" }
     let mergeable = string(pull, "mergeable") ?? "UNKNOWN"
     let merge_state = string(pull, "merge_state") ?? "UNKNOWN"
-    items = [@items, Item(.Pulls, f"#{shown} {mergeable}·{merge_state}", .Failing)]
+    items = [@items, observation(.Pulls, f"#{shown} {mergeable}·{merge_state}", .Failing, string(pull, "url"))]
   }
 
   if let Ok(upstream) = intent.field(row, "upstream").require(intent.Object) {

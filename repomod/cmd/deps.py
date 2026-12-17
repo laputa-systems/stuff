@@ -11,37 +11,14 @@ from repomod.cmd import common
 
 if TYPE_CHECKING:
     from repomod import mirror as mirror_module
-    from repomod.dependencies.graph import Graph
-    from repomod.types import Catalog, Repository, StatusItem
+    from repomod.types import Catalog, Repository
 
 
 def _root() -> Path:
     return paths.ROOT
 
 
-def _inventory() -> Path:
-    return paths.INVENTORY
-
-
-def _render_output(value: str | None) -> Path:
-    root = _root()
-    if value is None:
-        return root / ".work" / "dependencies" / "dashboard"
-    path = Path(value).expanduser()
-    return path if path.is_absolute() else root / path
-
-
-def _display(path: Path) -> str:
-    try:
-        return path.relative_to(_root()).as_posix()
-    except ValueError:
-        return str(path)
-
-
 def _deps(args: argparse.Namespace) -> int:
-    from repomod.dependencies import graph
-
-    inventory = _inventory()
     catalog = common.default_catalog()
     repositories = common.select_repositories(
         catalog, getattr(args, "repo", []), getattr(args, "tag", [])
@@ -50,38 +27,6 @@ def _deps(args: argparse.Namespace) -> int:
         return _apks(catalog, write=args.write)
     if args.operation == "mirror":
         return _mirror(catalog, common.with_visibility(repositories), dry_run=args.dry_run, workers=args.workers)
-    loaded = graph.load_inventory(inventory)
-    reported = common.reporting_repositories(
-        catalog,
-        getattr(args, "repo", []),
-        getattr(args, "tag", []),
-        include_private=args.include_private,
-    )
-    selected = [str(repository.id) for repository in reported]
-    if args.operation == "render":
-        from repomod.dependencies import render as render_module
-
-        managed = frozenset(str(repository.id) for repository in catalog.repositories)
-        hidden = frozenset(str(repository.id) for repository in repositories) - frozenset(selected)
-        unmanaged = frozenset(loaded.repositories) - managed
-        visible_inventory = graph.excluding(loaded, frozenset(loaded.repositories) - frozenset(selected))
-        visible_graph = graph.build_graph(visible_inventory, catalog)
-        output = _render_output(args.output)
-        status = _repository_status(catalog, reported, visible_graph) if args.status else None
-        result = render_module.render(
-            visible_inventory,
-            visible_graph,
-            output,
-            root=_root(),
-            status=status,
-            hidden=hidden,
-            unmanaged=unmanaged,
-        )
-        print(
-            f"wrote {len(result.pages)} pages to {_display(result.output)} "
-            f"({result.bytes} bytes)"
-        )
-        return 0
     raise ValueError(f"unsupported Python dependency operation: {args.operation}")
 
 
@@ -231,21 +176,3 @@ def print_mirror_report(report: mirror_module.Report) -> None:
         key=lambda package: (package.ecosystem.value, package.name, package.version),
     ):
         print(f"not served after publishing: {package.label}", file=sys.stderr)
-
-
-def _repository_status(
-    catalog: Catalog, repositories: tuple[Repository, ...], built: Graph
-) -> dict[str, tuple[StatusItem, ...]]:
-    from repomod.cmd import status as status_module
-
-    report = status_module.collect_status(
-        catalog,
-        tuple(repository for repository in repositories if str(repository.id) in built.repositories),
-        {},
-        offline=False,
-        refresh=False,
-    )
-    return {
-        str(row["repository"]): status_module.status_items(row, report.ci[str(row["repository"])])
-        for row in report.rows
-    }

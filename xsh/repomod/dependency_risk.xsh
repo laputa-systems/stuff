@@ -22,7 +22,7 @@ const categories = [Category(id: "git_sources", title: "Git sources", note: "A g
 pure field(value: Object, name: Str) -> Any { intent.field(value, name) }
 pure table(value: Any) -> Object { value.require(Object) ?? {} }
 pure string(value: Any) -> Str { value.require(Str) ?? "" }
-pure group_order(row: DuplicateGroup) -> DuplicateOrder { DuplicateOrder(count: 0 - row.found.len(), name: casefold.fold(row.repository)) }
+pure group_order(row: DuplicateGroup) -> DuplicateOrder { DuplicateOrder(0 - row.found.len(), casefold.fold(row.repository)) }
 pure lock_order(row: Lock) -> LockOrder { LockOrder(name: casefold.fold(row.repository), path: row.path) }
 pure instance_order(row: model.Instance) -> InstanceOrder { InstanceOrder(purl: casefold.fold(row.purl), version: row.version ?? "") }
 pure number_compare(left: Str, right: Str) -> Int {

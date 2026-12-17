@@ -8,7 +8,7 @@ use dependency_ui as ui
 
 ## Segments used by repository work bars.
 export pure work_parts(card: insights.Scorecard) -> List[ui.Segment] {
-  [ui.Segment(label: "Vulnerable", value: card.vulnerable, mark: .MarkBad), ui.Segment(label: "Upgrades", value: card.behind, mark: .MarkGhost)]
+  [ui.Segment("Vulnerable", card.vulnerable, .MarkBad), ui.Segment("Upgrades", card.behind, .MarkGhost)]
 }
 ## Total visible work for a repository.
 export pure work_total(card: insights.Scorecard) -> Int { card.vulnerable + card.behind }

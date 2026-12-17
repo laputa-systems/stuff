@@ -102,3 +102,17 @@ test direct_dependency_limits_and_dev_variants {
   assert "data-f-darwin-arm64-dev=\"1234,1,0\"" in output
   assert "ui-badge ui-badge-neutral\">dev</span>" in output
 }
+
+test equal_byte_counts_rank_more_packages_first {
+  let base = fixture()
+  let first = {...base, repository: "acme/a"}
+  var updated = base.totals
+  for {key, value} in base.totals {
+    updated = updated.set(key, value.set("npm", weight.Total(bytes: 1234, packages: 2, unknown: 0)))
+  }
+  let second = {...base, repository: "acme/z", totals: updated}
+  let output = view.page([first, second])?
+  let z = output.find("data-repo=\"acme/z\"") ?? -1
+  let a = output.find("data-repo=\"acme/a\"") ?? -1
+  assert z >= 0 and z < a
+}

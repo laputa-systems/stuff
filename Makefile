@@ -60,7 +60,7 @@ ci-report: ci-report-build ## Build and serve the fleet CI timing report ([DAYS=
 	@exec srv -p $(PORT) .work/ci-report
 
 preview: ## Render the dependency dashboard from its canonical preview dataset and serve it ([PORT=8765])
-	@TMPDIR="$$PWD/.work/tmp" uv run python -m repomod.dependencies.preview render
+	@TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/repomod/preview.xsh
 	@exec srv -p $(PORT) .work/preview/dashboard
 
 preview-check: ## Check the preview's layout in a real browser at 390 and 1440 px

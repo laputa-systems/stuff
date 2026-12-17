@@ -69,14 +69,14 @@ test role_overlap_and_exception [error] {
   let g = graph.build_graph(inventory, {}, set.empty())?
   let cache = enrichment.Enrichment(path: p".", fetched_at: null, results: {}, sources: {}, mirror: {})
   let options: Map[Str, Set[Str]] = {alpha: set.from(["alpha"]), beta: set.from(["beta"])}
-  let role = roles.Role(name: "network", ecosystem: "cargo", preferred: "alpha", options:, complements: set.empty(), exceptions: {}, bans: [])
+  let role = roles.Role(name: "network", ecosystem: "cargo", preferred: "alpha", options:, option_order: options.keys(), complements: set.empty(), exceptions: {}, bans: [])
   let result = analysis.report(g, null, 10, cache, 0.0, [role], {})?
   let summary = obj(get(result, "roles"))
   assert get(obj(get(summary, "repositories")), "value").require(Int)? == 1
   let rows = get(summary, "rows").require(List[Any])?
   assert rows.len() == 1
   assert get(obj(rows[0]), "packages").require(List[Str])? == ["alpha", "beta"]
-  let exempt = roles.Role(name: "network", ecosystem: "cargo", preferred: "alpha", options:, complements: set.empty(), exceptions: {"acme/one": "allowed"}, bans: [])
+  let exempt = roles.Role(name: "network", ecosystem: "cargo", preferred: "alpha", options:, option_order: options.keys(), complements: set.empty(), exceptions: {"acme/one": "allowed"}, bans: [])
   let suppressed = analysis.report(g, null, 10, cache, 0.0, [exempt], {})?
   assert get(obj(get(obj(get(suppressed, "roles")), "repositories")), "value").require(Int)? == 0
 }

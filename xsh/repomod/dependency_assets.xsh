@@ -168,7 +168,7 @@ export proc write_page(output: Path, relative: Path, content: Str) [fs, error] -
   let safe = relative.require(RelPath)?.normalize()
   fail "page path must name a file" when safe == p"."
   let dest = open_output(output)?
-  let parent = safe.parent().require(RelPath)?
+  let parent = safe.parent()
   let directory = open_components(dest, parent.components(), true)?
   defer { directory.close() }
   let leaf = safe.components()[-1].require(RelPath)?

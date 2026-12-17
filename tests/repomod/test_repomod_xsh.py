@@ -151,6 +151,7 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("deps check", True),
     ("deps snapshot", True),
     ("deps enrich --offline", True),
+    ("deps render", True),
     ("deps report", True),
     ("deps ownership", True),
     ("fix --dry-run --rule repo-template --owner acme acme/tool", True),
@@ -2374,3 +2375,68 @@ def test_propagate_refuses_a_state_it_does_not_know(
 
     with pytest.raises(GitError, match="XSH reported a release as running"):
         release_cmd._native_releases(catalog, catalog.repositories, args)
+
+@pytest.mark.parametrize("selected", [None, "app", "secret"])
+def test_render_restricts_pages_status_and_changes_to_visible_repositories(
+    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git_environment: None, selected: str | None,
+) -> None:
+    from deps_fixtures import instance, project, repository, write_inventory
+
+    from repomod.dependencies.model import Ecosystem
+
+    names = ("app", "secret", "tool")
+    git("init", cwd=tmp_path)
+    for version in ("2", "1"):
+        write_inventory(tmp_path / version, [
+            repository(f"acme/{name}", (instance(Ecosystem.CARGO, f"{name}-pkg", version),),
+                       projects=(project(".", Ecosystem.CARGO),)) for name in names
+        ])
+        location = tmp_path / "fleet/dependencies/v1"
+        location.parent.mkdir(parents=True, exist_ok=True)
+        if location.exists():
+            location.rename(tmp_path / "baseline")
+        (tmp_path / version / "data/dependencies/v1").rename(location)
+        git("add", "fleet", cwd=tmp_path)
+        git("commit", "-m", version, cwd=tmp_path)
+    catalog = tmp_path / "catalog.toml"
+    catalog.write_text(
+        'version = 1\n[workspace]\nroot = "~/repos"\npersonal_owner = "acme"\n'
+        '[repos.acme]\napp = ["tool"]\nsecret = ["tool"]\ntool = ["IGNORE", "tool"]\n',
+        encoding="utf-8",
+    )
+    counts = tmp_path / "fleet/loc/v1"
+    (counts / "repos/acme").mkdir(parents=True)
+    (counts / "index.json").write_text('{"loc_version":"loc 2.0"}')
+    for name in names:
+        (counts / f"repos/acme/{name}.json").write_text(json.dumps({
+            "repository": f"acme/{name}", "state": "complete", "commit": "abc",
+            "loc": {"languages": [{"name": "XSH", "file_count": 1,
+                                   "lines": {"total": 100, "code": 90, "comment": 5, "blank": 5}}]},
+        }))
+    output = tmp_path / "dashboard"
+    fake = status_github()
+    args = ["--repo", f"acme/{selected}", "--status"] if selected is not None else []
+    with serve_status(fake, monkeypatch):
+        result = subprocess.run(
+            [xsh, CLI, "deps", "render", "--root", tmp_path, "--catalog", catalog, "--output", output, *args],
+            cwd=paths.ROOT, capture_output=True, text=True, check=False, timeout=120,
+            env={**os.environ, "REPOMOD_CATALOG": str(paths.CATALOG), "XDG_CACHE_HOME": str(tmp_path / "cache"),
+                 "REPOMOD_ROOT": str(tmp_path / "workspace"), "GH_TOKEN": "fixture", "GITHUB_TOKEN": "fixture"},
+        )
+    assert result.returncode == 0, result.stderr
+    assert "wrote 14 pages" in result.stdout
+    visible = selected or "app"
+    if selected is not None:
+        assert any(f"repos/acme/{selected}/" in call for call in fake.calls)
+        assert not any(f"repos/acme/{name}" in call for call in fake.calls for name in names if name != selected)
+    else:
+        assert "1 private hidden" in (output / "repositories.html").read_text()
+    lines = (output / "lines.html").read_text()
+    for name in names:
+        assert (f"acme/{name}" in lines) == (name == visible)
+        assert (output / "repos/acme" / name / "index.html").is_file() == (name == visible)
+    for page in ("packages.html", "changes.html", "assets/search.js", "assets/atlas-data.js"):
+        text = (output / page).read_text()
+        assert f"{visible}-pkg" in text
+        for name in set(names) - {visible}:
+            assert f"{name}-pkg" not in text

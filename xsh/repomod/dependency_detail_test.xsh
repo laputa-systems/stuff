@@ -31,11 +31,11 @@ test empty_repository_matches_python_body [error] {
 test todo_covers_actions_and_filters_duplicates [error] {
   let name = "o/repo"
   let vulnerable: insights.Vulnerable = insights.Vulnerable(component: part("unsafe"), version: "1", advisories: ["CVE-1", "CVE-2"], latest: null, direct_in: [name], transitive_in: [])
-  let behind: insights.Outdated = insights.Outdated(component: part("old"), latest: "2&", uses: [used("1<", [name])])
+  let behind: insights.Outdated = insights.Outdated(part("old"), "2&", [used("1<", [name])])
   let migrating: migrations.Pair = migrations.Pair(migration: {name: "rustix", target: null, reason: "", command: null}, row: {component: part("rustix"), latest: "3", uses: [used("2", [name])]})
   let behind_component = part("old")
-  let blocked: insights.Split = insights.Split(component: behind_component, target: "3", basis: .NewestInUse, uses: [used("1<", [name]), used("3", ["o/other"])])
-  let distinct: insights.Split = insights.Split(component: part("ref"), target: "abcdefabcdefabcdefabcdefabcdefabcdefabcd", basis: .NewestInUse, uses: [used("a", [name]), used("abcdefabcdefabcdefabcdefabcdefabcdefabcd", ["o/other"])])
+  let blocked: insights.Split = insights.Split(behind_component, "3", .NewestInUse, [used("1<", [name]), used("3", ["o/other"])])
+  let distinct: insights.Split = insights.Split(part("ref"), "abcdefabcdefabcdefabcdefabcdefabcdefabcd", .NewestInUse, [used("a", [name]), used("abcdefabcdefabcdefabcdefabcdefabcdefabcd", ["o/other"])])
   let policy_text = "[parser]\necosystem='cargo'\npreferred='preferred'\n[parser.options]\npreferred=['preferred']\nother=['other']\n"
   let decoded = codec.decode("toml", policy_text)?
   let doc: intent.Object = decoded.require()?

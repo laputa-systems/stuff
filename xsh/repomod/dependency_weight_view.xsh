@@ -6,7 +6,7 @@ use dependency_weight as weight
 const EMPTY_NAMES = 12
 const DEPENDENCY_ROWS = 30
 
-type Rank = {bytes: Int, packages: Int, name: Str}
+type Rank = {a_bytes: Int, b_packages: Int, c_name: Str}
 type Cell = {text: Str, note: Str}
 pure all_languages() -> List[Str] { [language.key for language in weight.LANGUAGES] }
 pure zero() -> weight.Total { weight.Total(bytes: 0, packages: 0, unknown: 0) }
@@ -87,7 +87,7 @@ pure segments(row: weight.Repository) -> Str {
 }
 pure rank(row: weight.Repository) -> Rank {
   let total = sum(row, all_languages())
-  Rank(bytes: 0 - total.bytes, packages: 0 - total.packages, name: row.repository.lower())
+  Rank(a_bytes: 0 - total.bytes, b_packages: 0 - total.packages, c_name: row.repository.lower())
 }
 
 pure dependency_attributes(item: weight.Dependency) -> Str {

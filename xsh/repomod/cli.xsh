@@ -48,7 +48,7 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, push, gc, clean, ci, discover, merge, musl build, topics, loc snapshot, lint, fix, release, rule, deps (check, diff, enrich, ownership, report, snapshot, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: "Native repomod commands include status, sync, push, gc, clean, ci, discover, merge, musl build, topics, loc snapshot, lint, fix, release, rule, deps (check, diff, enrich, ownership, render, report, snapshot, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
@@ -163,6 +163,32 @@ cli main deps enrich(
   },
 } {
   let result = try { deps.run_enrich(root, api.load_catalog(catalog)?, offline, refresh, machine)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+  exit result?
+}
+
+cli main deps render(
+  root = catalog_file().parent().parent(),
+  catalog = catalog_file(),
+  explicit: List[Str] = [],
+  tags: List[Str] = [],
+  include_private = false,
+  output = ".work/dependencies/dashboard",
+  with_status = false,
+) [fs, net, process, env, error, io, time] with {
+  name: "repomod deps render",
+  help: "Write a static dependency dashboard for visible repositories.",
+  parameters: {
+    explicit: {form: "--repo REPO"},
+    tags: {form: "--tag TAG"},
+    with_status: {form: "--status"},
+  },
+} {
+  let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private:)
+  let result = try { deps.run_render(root, api.load_catalog(catalog)?, filters, output, with_status)? }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2

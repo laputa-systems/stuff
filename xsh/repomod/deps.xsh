@@ -10,8 +10,11 @@ use dependency_enrich
 use dependency_enrichment
 use dependency_graph
 use dependency_load
+use dependency_loc_view
 use dependency_ownership
+use dependency_render
 use dependency_roles
+use dependency_wire
 use deps_diff
 use deps_why
 use fleet.cache
@@ -22,6 +25,7 @@ use jsonout
 use ownedpolicy
 use registry_policy
 use selection
+use status
 use sync_git
 
 const inventory = "fleet/dependencies/v1"
@@ -741,4 +745,78 @@ export proc run_enrich(root: Path, data: intent.Object, offline: Bool, refresh: 
     print (dependency_enrichment.summary_text(value))
   }
   Ok(dependency_enrichment.exit_status(value))
+}
+
+pure current_snapshot(loaded: dependency_load.Inventory) -> Result[Inventory, Error] {
+  let entries = dependency_wire.index_dict(loaded.entries, dependency_wire.PARSER_VERSION)
+  let repositories: intent.Object = {[row.key]: dependency_wire.repository_dict(row.value) for row in loaded.repositories}
+  Ok(Inventory(present: true, entries: intent.object_at(entries, "repositories")?, repositories:))
+}
+
+## Compare only the visible repositories before counting changes for dashboard pages.
+export proc dashboard_diff(root: Path, visible_inventory: dependency_load.Inventory, previous: dependency_load.Inventory?) -> Result[intent.Object?, Error] {
+  let current = current_snapshot(visible_inventory)?
+  let old = if previous != null {
+    current_snapshot(previous)?
+  } else {
+    guard let revision = revision_oid(root, "HEAD~1") else { return Ok(null) }
+    guard let base = load(root, revision) else { return Ok(null) }
+    base
+  }
+  let changed: List[Change] = collect {
+    if old.present {
+      let names = current.repositories.keys() |> sort-by(folded) |> collect()
+      for name in names {
+        if let change = compare(name, old, current)? { yield change }
+      }
+    }
+  }
+  let result: intent.Object = {
+    baseline: old.present, summary: summary(changed), repositories: changed,
+    from: if previous == null { "HEAD~1" } else { "previous snapshot" },
+    to: if previous == null { "working tree" } else { "preview" },
+  }
+  Ok(result)
+}
+
+proc dashboard_status(data: intent.Object, names: List[Str]) -> Result[Map[Str, List[status.StatusItem]], Error] {
+  return Ok({}) when names.is_empty()
+  let filters = selection.Filters(repos: names, owners: [], tags: [], rules: [], include_private: true)
+  let report = status.collect(data, status.Options(filters:, offline: false, refresh: false, checkout_override: null))?
+  var observed: Map[Str, List[status.StatusItem]] = {}
+  for row in report.rows {
+    let name = intent.field(row, "repository").require(Str)?
+    observed = observed.set(name, status.dashboard_items(row))
+  }
+  Ok(observed)
+}
+
+## Limit all dashboard inputs, including changes and optional status queries, to the visible selection.
+export proc run_render(root: Path, data: intent.Object, filters: selection.Filters, output: Str, with_status: Bool) [fs, net, process, env, error, io, time] -> Result[Int, Error] {
+  let metadata = views.inventory(data)?
+  let selected = selection.repositories(metadata, filters)?
+  let names = set.from(visible(selected, filters)?)
+  let hidden = set.from([name for name in selected if name not in names])
+  let loaded = dependency_load.load_inventory(root / inventory)?
+  let excluded = set.from([name for name in loaded.repositories.keys() if name not in names])
+  let allowed = dependency_load.excluding(loaded, excluded)
+  let policy = registry_policy.current()?
+  var tags: Map[Str, List[Str]] = {}
+  for name in names { tags = tags.set(name, intent.field(metadata.get(name)?, "tags").require()?) }
+  let graph = dependency_graph.build_graph(allowed, tags, set.from([policy.cargo_native]))?
+  let details = if with_status { dashboard_status(data, graph.repositories.keys())? } else { null }
+  let changes = dashboard_diff(root, allowed, null)?
+  let enrichment = dependency_enrichment.load_cache(cache.file("deps-enrichment.json"))?
+  let counts = dependency_loc_view.load(root / "fleet/loc/v1")?
+  let lines = dependency_loc_view.Data(
+    repositories: [row for row in counts.repositories if row.name in names or row.name in hidden],
+    version: counts.version, missing: counts.missing,
+  )
+  let now = f"{time.now()}" as Float / 1000.0
+  let base = path.absolute(root)?.normalize()
+  let directory = if output.starts_with("~/") { fp"{e"HOME"?}/{output[2..]}" } else if output.starts_with("/") { fp"{output}" } else { base / output }
+  let built = dependency_render.render(p".", directory, allowed, graph, enrichment, lines, now, changes, details, hidden)?
+  let shown = if directory.starts_with(base) { f"{directory.strip_prefix(base)?}" } else { f"{directory}" }
+  print f"wrote {built.pages.len()} pages to {shown} ({built.bytes} bytes)"
+  Ok(0)
 }

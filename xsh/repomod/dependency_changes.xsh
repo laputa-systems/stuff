@@ -66,8 +66,8 @@ pure parse_change(value: intent.Object) -> Result[Change, Error] {
 pure version_change(item: Version) -> Str {
   let name = f"<span class=\"mono\">{ui.escape(item.name)}</span>"
   return name + " " + ui.escape(item.new ?? "") when item.old == null
-  return name + " " + ui.escape(item.old ?? "") when item.new == null
-  f"{name} {ui.escape(item.old ?? "")} → {ui.escape(item.new ?? "")}"
+  return name + " " + ui.escape(item.old) when item.new == null
+  f"{name} {ui.escape(item.old)} → {ui.escape(item.new)}"
 }
 pure source_change(item: Source) -> Str { f"<span class=\"mono\">{ui.escape(item.component)}</span> {ui.escape(item.old)} → {ui.escape(item.new)}" }
 pure issue_change(item: Issue) -> Str {
@@ -109,8 +109,8 @@ pure render_change(item: Change) -> Str {
   var notes = [plural(counted, "change", "changes")]
   if item.status != .RepoChanged { notes += ["repository " + status_text(item.status)] }
   if item.old_state != item.new_state {
-    let old = if item.old_state == null or item.old_state == "" { "absent" } else { item.old_state ?? "absent" }
-    let new = if item.new_state == null or item.new_state == "" { "absent" } else { item.new_state ?? "absent" }
+    let old = if item.old_state == null or item.old_state == "" { "absent" } else { item.old_state }
+    let new = if item.new_state == null or item.new_state == "" { "absent" } else { item.new_state }
     notes += [f"scan {ui.escape(old)} → {ui.escape(new)}"]
   }
   let detail = if groups == "" { "<p class=\"note\">only the recorded commit moved</p>" } else { groups }

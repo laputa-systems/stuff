@@ -37,6 +37,7 @@ test ban_order_and_load [fs, error] {
   let path = temp.host_path()? / "policy.toml"
   path.write(text)
   let list = roles.load_roles(path)?
+  assert list[0].option_order == ["own", "z", "a"]
   guard let found = roles.find_ban(list, "cargo", "tokio-util") else { fail "missing match" }
   assert found.option == "z"
 }

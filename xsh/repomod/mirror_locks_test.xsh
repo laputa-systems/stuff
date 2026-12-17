@@ -85,7 +85,7 @@ test holds_and_served [error] {
   let parsed = mirror.parse_holds(holds, "mirror-holds.toml")?
   assert parsed.len() == 1
   assert parsed[0].package == pkg(.Pypi, "requests-http", "1.0rc1")
-  let served = [mirror.Served(ecosystem: .Pypi, name: "requests-http", versions: set.from(["1.0rc1"]))]
+  let served = [mirror.Served(.Pypi, "requests-http", set.from(["1.0rc1"]))]
   assert mirror.is_served(pkg(.Pypi, "requests_http", "1.0RC1"), served)
   let duplicate = holds + "\n[[pypi]]\nname='requests-http'\nversion='1.0rc1'\nreason='another'\n"
   assert mirror.parse_holds(duplicate, "holds") is Err(_)

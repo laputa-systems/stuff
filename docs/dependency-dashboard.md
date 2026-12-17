@@ -21,7 +21,7 @@ port.
 network, or live status. The dataset in `tests/fixtures/dashboard/` is a frozen slice of the real
 fleet: the inventory and line counts of 18 public repositories, the enrichment entries they
 reference, their status as last collected, an earlier snapshot scripted in
-`repomod/dependencies/preview.py` for the Changes page, and a fixed render time.
+`xsh/repomod/dependency_preview.xsh` for the Changes page, and a fixed render time.
 `tests/repomod/test_dashboard_preview.py` renders the same dataset and compares what every page
 presents (title, headings, tables, list rows, tiles, navigation counts) with
 `tests/fixtures/dashboard/golden.json`.
@@ -38,7 +38,7 @@ every page as well. Their inventory files remain until the next unfiltered `deps
 them. With `--repo` or `--tag`, pages, search, counts, changes, and status include only the selected
 reportable repositories. Explicit `--repo` selection includes that repository even when it is private.
 
-The site needs no runtime data fetch, CDN, or web font, and works from `file://`. Python prepares
+The site needs no runtime data fetch, CDN, or web font, and works from `file://`. XSH prepares
 the pages and data. Explore renders its graph with the vendored Sigma.js and Graphology bundle
 described below; the other pages use static markup and browser filters.
 
@@ -170,7 +170,7 @@ Overview next to Explore, the interactive dependency graph.
     package. A package reached from both kinds of dependency counts as runtime. The inventory uses
     `dev` for npm and PyPI dev groups, and `dev` and `build` for Cargo.
 
-  Python precomputes totals for every platform and scope, and the browser only switches between
+  XSH precomputes totals for every platform and scope, and the browser only switches between
   them, recomputing totals, bar lengths, order, the collapsed line, and package lists. The choice
   is written to the URL hash: `weight.html#lang=npm` opens TypeScript/JavaScript only,
   `#lang=npm&platform=linux-x64-musl&dev=1` adds a platform and dev dependencies, and

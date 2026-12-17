@@ -7,8 +7,8 @@ use dependency_ui as ui
 
 type CountRank = {count: Int, name: Str}
 type VersionRank = {count: Int, version: Str}
-type RoleRank = {off: Int, mixed: Int, name: Str}
-type OptionRank = {preferred: Int, count: Int, name: Str}
+type RoleRank = {a_off: Int, b_mixed: Int, c_name: Str}
+type OptionRank = {a_preferred: Int, b_count: Int, c_name: Str}
 pure folded(value: Str) -> Str { casefold.fold(value) }
 pure short(name: Str) -> Str { name.split("/")[-1] }
 pure plural(count: Int, word: Str, many: Str = "") -> Str {
@@ -59,7 +59,7 @@ export pure upgrades(outdated: List[insights.Outdated], migrating: List[migratio
   }
   var counts: Map[Str, Int] = {}
   for row in outdated { counts = counts.set(row.component.ecosystem, (counts.get(row.component.ecosystem) ?? 0) + 1) }
-  let sorted = [CountRank(count: 0 - entry.value, name: entry.key) for entry in counts] |> sort-by(count_rank) |> collect()
+  let sorted = [CountRank(0 - entry.value, entry.key) for entry in counts] |> sort-by(count_rank) |> collect()
   let by_ecosystem = [f"{0 - entry.count} {entry.name}" for entry in sorted].join(" · ")
   body += [ui.notice("Apply upgrades with <span class=\"mono\">uv run repomod fix --rule audit-upgrades</span>, which opens one pull request per repository.")]
   let rows: List[List[Str]] = collect {
@@ -105,11 +105,11 @@ pure version_line(item: insights.VersionUse, tone: ui.Tone, text: Str) -> Str {
   let suffix = if names.is_empty() { "" } else { " · " + ui.escape(names.join(", ")) }
   f"<li>{ui.state(lane_label(item.version), tone)} <span class=\"line-detail\">{text}{suffix}</span></li>"
 }
-pure version_rank(item: insights.VersionUse) -> VersionRank { VersionRank(count: 0 - item.repositories.len(), version: item.version) }
-pure drift_rank(item: insights.Split) -> CountRank { CountRank(count: 0 - set.from(insights.off_target(item)).len(), name: folded(item.component.name)) }
+pure version_rank(item: insights.VersionUse) -> VersionRank { VersionRank(0 - item.repositories.len(), item.version) }
+pure drift_rank(item: insights.Split) -> CountRank { CountRank(0 - set.from(insights.off_target(item)).len(), folded(item.component.name)) }
 pure drift_row(row: insights.Split) -> Str {
   let targets = [item for item in row.uses if item.version == row.target]
-  let target = if targets.is_empty() { insights.VersionUse(version: row.target, repositories: []) } else { targets[0] }
+  let target = if targets.is_empty() { insights.VersionUse(row.target, []) } else { targets[0] }
   let others = [item for item in row.uses if item.version != row.target] |> sort-by(version_rank) |> collect()
   let versions = version_line(target, .ToneOk, "target") + [version_line(item, .ToneNeutral, "move") for item in others].join("")
   let count = set.from(insights.off_target(row)).len()
@@ -126,9 +126,9 @@ export pure alignment(rows: List[insights.Split]) -> Str {
   let panel = ui.panel("Version drift", ui.scope(f"<ul class=\"change-list\">{body}</ul>", search: "Filter packages"), meta:, flush: true)
   header + "\n" + panel
 }
-pure role_rank(row: insights.RoleUse) -> RoleRank { RoleRank(off: 0 - insights.off_preferred(row).len(), mixed: 0 - insights.overlapping(row).len(), name: folded(row.role.name)) }
+pure role_rank(row: insights.RoleUse) -> RoleRank { RoleRank(a_off: 0 - insights.off_preferred(row).len(), b_mixed: 0 - insights.overlapping(row).len(), c_name: folded(row.role.name)) }
 pure option_rank(row: insights.RoleUse, option: Str) -> OptionRank {
-  OptionRank(preferred: if row.role.preferred == option { 0 } else { 1 }, count: 0 - (row.options.get(option) ?? []).len(), name: option)
+  OptionRank(a_preferred: if row.role.preferred == option { 0 } else { 1 }, b_count: 0 - (row.options.get(option) ?? []).len(), c_name: option)
 }
 pure role_option(row: insights.RoleUse, option: Str) -> Str {
   let repositories = row.options.get(option) ?? [] |> sort-by(folded) |> collect()

@@ -9,7 +9,7 @@ export enum BanMatch { Exact, Prefix }
 ## One banned option and its matching rule, in policy declaration order.
 export type BanRule = {option: Str, mode: BanMatch}
 ## A curated dependency role.
-export type Role = {name: Str, ecosystem: Str, preferred: Str?, options: Map[Str, Set[Str]], complements: Set[Str], exceptions: Map[Str, Str], bans: List[BanRule]}
+export type Role = {name: Str, ecosystem: Str, preferred: Str?, options: Map[Str, Set[Str]], option_order: List[Str], complements: Set[Str], exceptions: Map[Str, Str], bans: List[BanRule]}
 ## A matched ban and its suggested replacement.
 export type Ban = {role: Role, option: Str, replacement: Str}
 
@@ -63,7 +63,9 @@ pure ordered_keys(table: intent.Object, document: Str?, path: List[Str]) -> Resu
   Ok(table.keys() |> sort |> collect())
 }
 
-pure parse_options(raw: Any, role: Str, source: Str, preferred: Str?, document: Str?) -> Result[Map[Str, Set[Str]], Error] {
+type Options = {options: Map[Str, Set[Str]], option_order: List[Str]}
+
+pure parse_options(raw: Any, role: Str, source: Str, preferred: Str?, document: Str?) -> Result[Options, Error] {
   guard let options = raw.require(intent.Object) else { fail f"{source} [{role}.options] must name at least two options" }
   fail f"{source} [{role}.options] must name at least two options" when options.len() < 2
   let names = ordered_keys(options, document, [role, "options"])?
@@ -79,7 +81,7 @@ pure parse_options(raw: Any, role: Str, source: Str, preferred: Str?, document: 
     }
     output = output.set(option, set.from(packages))
   }
-  Ok(output)
+  Ok(Options(output, names))
 }
 
 pure parse_bans(raw: Any, name: Str, source: Str, options: Map[Str, Set[Str]], preferred: Str?, document: Str?) -> Result[List[BanRule], Error] {
@@ -109,7 +111,7 @@ pure parse(data: intent.Object, source: Str, text: Str?) -> Result[List[Role], E
     fail f"{source} [{name}] has an unknown ecosystem" when ecosystem not in ecosystems
     let raw_preferred = intent.field(table, "preferred")
     let preferred = if raw_preferred == null { null } else { raw_preferred.require(Str)? }
-    let options = parse_options(intent.field(table, "options"), name, source, preferred, text)?
+    let {options, option_order} = parse_options(intent.field(table, "options"), name, source, preferred, text)?
     if preferred != null and preferred not in options { fail f"{source} [{name}] prefers {ownedpolicy.repr(preferred)}, which is not an option" }
     let complements = (table.get("complements") ?? []).require(List[Str]) ?? { |_| fail f"{source} [{name}] complements must list option names" }
     fail f"{source} [{name}] complements need a preferred option" when ! complements.is_empty() and preferred == null
@@ -118,7 +120,7 @@ pure parse(data: intent.Object, source: Str, text: Str?) -> Result[List[Role], E
     guard let exceptions = raw_exceptions.require(Map[Str, Str]) else { fail f"{source} [{name}] exceptions must map repositories to reasons" }
     fail f"{source} [{name}] exceptions must map repositories to reasons" when ! [item.key for item in exceptions if item.value.trim() == ""].is_empty()
     let bans = parse_bans(table.get("ban") ?? {}, name, source, options, preferred, text)?
-    roles = [@roles, Role(name:, ecosystem:, preferred:, options:, complements: set.from(complements), exceptions:, bans:)]
+    roles = [@roles, Role(name:, ecosystem:, preferred:, options:, option_order:, complements: set.from(complements), exceptions:, bans:)]
   }
   Ok(roles)
 }

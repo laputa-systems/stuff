@@ -445,6 +445,7 @@ def _parser() -> argparse.ArgumentParser:
         "--output",
         help="output directory (default .work/dependencies/dashboard)",
     )
+    _filters(render)
     _private_option(render)
     render.add_argument(
         "--status",
@@ -624,7 +625,7 @@ def _checkout_option(parser: argparse.ArgumentParser) -> None:
 
 def _xsh_only(args: argparse.Namespace) -> bool:
     if args.command == "deps":
-        return args.operation in {"check", "diff", "enrich", "ownership", "report", "snapshot", "why"}
+        return args.operation in {"check", "diff", "enrich", "ownership", "render", "report", "snapshot", "why"}
     return args.command in _XSH_ONLY
 
 

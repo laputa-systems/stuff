@@ -13,11 +13,13 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 from dataclasses import asdict, dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import override
 
+from repomod import paths, xsh_runtime
 from repomod.dependencies import preview
 
 GOLDEN = preview.FIXTURE / "golden.json"
@@ -121,7 +123,12 @@ def summarize(output: Path) -> dict[str, object]:
 
 
 def test_preview_pages_match_the_golden(tmp_path: Path) -> None:
-    preview.render_preview(tmp_path / "dashboard")
+    subprocess.run(
+        [xsh_runtime.executable(), paths.ROOT / "xsh/repomod/preview.xsh", "--out", tmp_path / "dashboard"],
+        check=True,
+        cwd=paths.ROOT,
+        timeout=300,
+    )
     actual = summarize(tmp_path / "dashboard")
     if os.environ.get("REPOMOD_UPDATE_GOLDEN") == "1":
         GOLDEN.write_text(json.dumps(actual, indent=1, sort_keys=True) + "\n", encoding="utf-8")
