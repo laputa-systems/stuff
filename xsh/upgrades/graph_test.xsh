@@ -22,21 +22,21 @@ pure green(nodes: List[Str]) -> Result[values.Object] {
   baseline.from_status(rows)
 }
 
-proc json_file(file: Path, data: Any) -> Result[Unit] {
+proc json_file(file: Path, data: Any) {
   file.parent().mkdir()
   file.write_atomic(codec.encode("json", data)?)
   Ok()
 }
 
-proc fixture(base: Path, names: List[Str]) -> Result[Unit] {
+proc fixture(base: Path, names: List[Str]) {
   (base / "policy").mkdir()
   (base / "policy/owned-tools.toml").write_atomic("owners = [\"acme\"]\n")
   let catalog = "version = 1\n[workspace]\nroot = \"/nonexistent\"\npersonal_owner = \"acme\"\n[repos.acme]\n" + [f"{name} = [\"tool\"]" for name in names].join("\n") + "\n"
   (base / "catalog.toml").write_atomic(catalog)
   (base / "upgrades.toml").write_atomic("version = 1\n")
   let entries: values.Object = {[f"acme/{name}"]: {state: "complete", commit: "cccccccccccccccccccccccccccccccccccccccc", inputs_fingerprint: f"fingerprint-{name}"} for name in names}
-  json_file(base / "inventory/index.json", {schema: 1, repositories: entries})?
-  for name in names { json_file(base / f"inventory/repos/acme/{name}.json", {components: [], inputs: [], instances: [], edges: [], issues: []})? }
+  json_file(base / "inventory/index.json", {schema: 1, repositories: entries})
+  for name in names { json_file(base / f"inventory/repos/acme/{name}.json", {components: [], inputs: [], instances: [], edges: [], issues: []}) }
   Ok()
 }
 
@@ -84,8 +84,8 @@ pure locked_capture(provider: Str, name: Str) -> values.Object {
 test lock_provider_edges_and_platform_evidence [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["python-build", "app"])?
-  json_file(base / "inventory/repos/acme/app.json", locked_capture("acme/python-build", "python-build"))?
+  fixture(base, ["python-build", "app"])
+  json_file(base / "inventory/repos/acme/app.json", locked_capture("acme/python-build", "python-build"))
   let data = load(base)?
   assert data.edges.len() == 1
   let found = data.edges[0]
@@ -131,7 +131,7 @@ test invalid_manifest_shapes_are_rejected [error] {
 test duplicate_component_products_and_paths_are_rejected [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["app"])?
+  fixture(base, ["app"])
   let file = base / "upgrades.toml"
   file.write_atomic("version = 1\n[components.\"acme/app\".a]\nsummary = \"a\"\npaths = [\"src/\"]\nproducts = [\"x\"]\nimages = [\"acme/image\"]\n[components.\"acme/app\".b]\nsummary = \"b\"\npaths = [\"src/b/\"]\nproducts = [\"x\"]\nimages = [\"acme/image\"]\n")
   let result = load(base)?
@@ -144,7 +144,7 @@ test duplicate_component_products_and_paths_are_rejected [fs, process, env, time
 test component_paths_redirect_consumers_without_self_cycles [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["stuff", "python-build"])?
+  fixture(base, ["stuff", "python-build"])
   (base / "upgrades.toml").write_atomic("version = 1\n[components.\"acme/stuff\".image]\nsummary = \"owned tools image\"\npaths = [\"docker/owned-tools/\"]\nproducts = [\"owned-tools\"]\n")
   let observed = locked_capture("acme/python-build", "cpython")
   let rows = values.rows(observed, "edges")?
@@ -152,7 +152,7 @@ test component_paths_redirect_consumers_without_self_cycles [fs, process, env, t
   let own = locked_capture("acme/stuff", "stuff")
   let self_edges: List[values.Object] = [row.set("evidence", [{path: "ci/tools.lock.json", locator: "tools.stuff"}]) for row in values.rows(own, "edges")?]
   let combined = observed.set("edges", rewritten + self_edges).set("components", values.rows(observed, "components")? + values.rows(own, "components")?).set("instances", values.rows(observed, "instances")? + values.rows(own, "instances")?)
-  json_file(base / "inventory/repos/acme/stuff.json", combined)?
+  json_file(base / "inventory/repos/acme/stuff.json", combined)
   let data = load(base)?
   assert data.edges.len() == 1
   assert data.edges[0].provider == "acme/python-build"
@@ -163,21 +163,21 @@ test component_paths_redirect_consumers_without_self_cycles [fs, process, env, t
 test inventory_fingerprint_changes_with_recorded_locks [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["base", "app", "extra"])?
+  fixture(base, ["base", "app", "extra"])
   let index = base / "inventory/index.json"
   let document = codec.read("json", index)?.require(values.Object)?
   let entries = values.table(document, "repositories")?
   let app = values.table(entries, "acme/app")?
   let first = locked_capture("acme/base", "base")
-  json_file(base / "inventory/repos/acme/app.json", first)?
+  json_file(base / "inventory/repos/acme/app.json", first)
   let first_fingerprint = values.fingerprint(values.field(first, "inputs"))?
-  json_file(index, document.set("repositories", entries.set("acme/app", app.set("inputs_fingerprint", first_fingerprint))))?
+  json_file(index, document.set("repositories", entries.set("acme/app", app.set("inputs_fingerprint", first_fingerprint))))
   let before = load(base)?
   let second = locked_capture("acme/extra", "extra")
   let changed = first.set("inputs", [{path: ".github/tools.lock.json", blob: "2222222222222222222222222222222222222222"}]).set("components", values.rows(first, "components")? + values.rows(second, "components")?).set("instances", values.rows(first, "instances")? + values.rows(second, "instances")?).set("edges", values.rows(first, "edges")? + values.rows(second, "edges")?)
-  json_file(base / "inventory/repos/acme/app.json", changed)?
+  json_file(base / "inventory/repos/acme/app.json", changed)
   let second_fingerprint = values.fingerprint(values.field(changed, "inputs"))?
-  json_file(index, document.set("repositories", entries.set("acme/app", app.set("inputs_fingerprint", second_fingerprint))))?
+  json_file(index, document.set("repositories", entries.set("acme/app", app.set("inputs_fingerprint", second_fingerprint))))
   let after = load(base)?
   assert before.edges.len() == 1 and after.edges.len() == 2
   assert before.fingerprints.get("inventory")? != after.fingerprints.get("inventory")?
@@ -194,9 +194,9 @@ pure package_capture(ecosystem: Str, name: Str, first_party: Bool) -> values.Obj
 test substitutions_are_not_consumption [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["rg", "app"])?
+  fixture(base, ["rg", "app"])
   (base / "policy/owned-substitutes.toml").write_atomic("[producers.\"acme/rg\".packages]\napk = [\"ripgrep\"]\n")
-  json_file(base / "inventory/repos/acme/app.json", package_capture("apk", "ripgrep", false))?
+  json_file(base / "inventory/repos/acme/app.json", package_capture("apk", "ripgrep", false))
   let data = load(base)?
   assert data.edges.is_empty()
   assert data.substitutions.len() == 1
@@ -210,26 +210,26 @@ test substitutions_are_not_consumption [fs, process, env, time, error] {
 test unpublished_registry_names_do_not_create_owned_edges [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["vendor", "app"])?
-  json_file(base / "inventory/repos/acme/vendor.json", package_capture("cargo", "regex", true))?
-  json_file(base / "inventory/repos/acme/app.json", package_capture("cargo", "regex", false))?
+  fixture(base, ["vendor", "app"])
+  json_file(base / "inventory/repos/acme/vendor.json", package_capture("cargo", "regex", true))
+  json_file(base / "inventory/repos/acme/app.json", package_capture("cargo", "regex", false))
   assert load(base)?.edges.is_empty()
 }
 
 test missing_failed_and_ambiguous_inputs_remain_visible [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["one", "two", "app", "absent"])?
+  fixture(base, ["one", "two", "app", "absent"])
   (base / "catalog.toml").write_atomic("version = 1\n[workspace]\nroot = \"/nonexistent\"\npersonal_owner = \"acme\"\n[repos.acme]\none = [\"library\", \"crates-io\"]\ntwo = [\"library\", \"crates-io\"]\napp = [\"tool\"]\nabsent = [\"tool\"]\n")
-  json_file(base / "inventory/repos/acme/one.json", package_capture("cargo", "shared", true))?
-  json_file(base / "inventory/repos/acme/two.json", package_capture("cargo", "shared", true))?
+  json_file(base / "inventory/repos/acme/one.json", package_capture("cargo", "shared", true))
+  json_file(base / "inventory/repos/acme/two.json", package_capture("cargo", "shared", true))
   let app = package_capture("cargo", "shared", false)
-  json_file(base / "inventory/repos/acme/app.json", app.set("issues", [{kind: "parse_error", path: "tools.lock.json"}]))?
+  json_file(base / "inventory/repos/acme/app.json", app.set("issues", [{kind: "parse_error", path: "tools.lock.json"}]))
   let index = base / "inventory/index.json"
   let document = codec.read("json", index)?.require(values.Object)?
   let entries = values.table(document, "repositories")?
   let row = values.table(entries, "acme/app")?
-  json_file(index, document.set("repositories", entries.remove("acme/absent").set("acme/app", row.set("state", "failed"))))?
+  json_file(index, document.set("repositories", entries.remove("acme/absent").set("acme/app", row.set("state", "failed"))))
   let data = load(base)?
   assert data.coverage.get("acme/absent")?.state == "missing"
   assert data.coverage.get("acme/absent")?.blocks_ordering
@@ -241,7 +241,7 @@ test missing_failed_and_ambiguous_inputs_remain_visible [fs, process, env, time,
 test declarations_use_committed_blobs_and_preserve_checkout [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["demo", "llvm"])?
+  fixture(base, ["demo", "llvm"])
   let root = base / "fleet"
   let checkout = root / "demo"
   (checkout / "scripts").mkdir()
@@ -257,7 +257,7 @@ test declarations_use_committed_blobs_and_preserve_checkout [fs, process, env, t
   let document = codec.read("json", index)?.require(values.Object)?
   let entries = values.table(document, "repositories")?
   let demo = values.table(entries, "acme/demo")?
-  json_file(index, document.set("repositories", entries.set("acme/demo", demo.set("commit", head))))?
+  json_file(index, document.set("repositories", entries.set("acme/demo", demo.set("commit", head))))
   (base / "upgrades.toml").write_atomic("version = 1\n[[edges]]\nprovider = \"acme/llvm\"\nconsumer = \"acme/demo\"\nkind = \"build\"\nreason = \"build downloads LLVM\"\nevidence = { path = \"scripts/build.py\", contains = \"acme/llvm\" }\n")
   env ({REPOMOD_ROOT: f"{root}"}) {
     let result = load(base)?
@@ -266,7 +266,7 @@ test declarations_use_committed_blobs_and_preserve_checkout [fs, process, env, t
     assert result.edges[0].consumer == "acme/demo"
     assert result.edges[0].status == "declared"
     assert [item for item in result.diagnostics if item.level == "error"].is_empty()
-  }?
+  }
   assert (run.text git -C $checkout rev-parse HEAD).trim() == head
   assert (run.text git -C $checkout status --porcelain) == before
   assert ! (checkout / "EXECUTED").exists()?
@@ -275,7 +275,7 @@ test declarations_use_committed_blobs_and_preserve_checkout [fs, process, env, t
 test stale_declared_evidence_is_reported [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["demo", "llvm"])?
+  fixture(base, ["demo", "llvm"])
   let root = base / "fleet"
   let checkout = root / "demo"
   (checkout / "scripts").mkdir()
@@ -288,7 +288,7 @@ test stale_declared_evidence_is_reported [fs, process, env, time, error] {
   let document = codec.read("json", index)?.require(values.Object)?
   let entries = values.table(document, "repositories")?
   let demo = values.table(entries, "acme/demo")?
-  json_file(index, document.set("repositories", entries.set("acme/demo", demo.set("commit", head))))?
+  json_file(index, document.set("repositories", entries.set("acme/demo", demo.set("commit", head))))
   (base / "upgrades.toml").write_atomic("version = 1\n[[edges]]\nprovider = \"acme/llvm\"\nconsumer = \"acme/demo\"\nkind = \"build\"\nreason = \"build downloads LLVM\"\nevidence = { path = \"scripts/build.py\", contains = \"acme/llvm\" }\n")
   env ({REPOMOD_ROOT: f"{root}"}) {
     let result = load(base)?
@@ -300,8 +300,8 @@ test stale_declared_evidence_is_reported [fs, process, env, time, error] {
 test overrides_require_matching_inventory_blob [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["app", "llvm"])?
-  json_file(base / "inventory/repos/acme/app.json", locked_capture("acme/llvm", "llvm"))?
+  fixture(base, ["app", "llvm"])
+  json_file(base / "inventory/repos/acme/app.json", locked_capture("acme/llvm", "llvm"))
   let file = base / "upgrades.toml"
   let declaration = "version = 1\n[[overrides]]\nconsumer = \"acme/app\"\npath = \".github/tools.lock.json\"\nprovider = \"acme/llvm\"\ninput_blob = \"1111111111111111111111111111111111111111\"\nreason = \"test\"\n"
   file.write_atomic(declaration)
@@ -314,7 +314,7 @@ test overrides_require_matching_inventory_blob [fs, process, env, time, error] {
 test tracking_cannot_contradict_owned_producer [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["gh"])?
+  fixture(base, ["gh"])
   (base / "policy/owned-tools.toml").write_atomic("owners = [\"acme\"]\n[producers.\"acme/gh\"]\nupstream = \"cli/cli\"\n")
   (base / "upgrades.toml").write_atomic("version = 1\n[repos.\"acme/gh\".tracking]\nstrategy = \"merge\"\nupstream = \"someone/else\"\nreason = \"fork\"\n")
   let result = load(base)?
@@ -324,8 +324,8 @@ test tracking_cannot_contradict_owned_producer [fs, process, env, time, error] {
 test stale_and_expired_holds_report_diagnostics [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["app", "llvm"])?
-  json_file(base / "inventory/repos/acme/app.json", locked_capture("acme/llvm", "llvm"))?
+  fixture(base, ["app", "llvm"])
+  json_file(base / "inventory/repos/acme/app.json", locked_capture("acme/llvm", "llvm"))
   (base / "upgrades.toml").write_atomic("version = 1\n[[holds]]\nrepository = \"acme/app\"\ninput = \"rust\"\nreason = \"pin\"\nreassess = \"next release\"\nexpires = 2000-01-01\n")
   let result = load(base)?
   assert ! [item for item in result.diagnostics if "expired on 2000-01-01" in item.message].is_empty()
@@ -335,7 +335,7 @@ test stale_and_expired_holds_report_diagnostics [fs, process, env, time, error] 
 test overlapping_component_paths_are_rejected [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["app"])?
+  fixture(base, ["app"])
   (base / "upgrades.toml").write_atomic("version = 1\n[components.\"acme/app\".a]\nsummary = \"a\"\npaths = [\"src/\"]\n[components.\"acme/app\".b]\nsummary = \"b\"\npaths = [\"src/b/\"]\n")
   let attempt = load(base)
   if let Ok(result) = attempt {
@@ -346,7 +346,7 @@ test overlapping_component_paths_are_rejected [fs, process, env, time, error] {
 test unknown_manifest_references_are_rejected [fs, process, env, time, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
-  fixture(base, ["app"])?
+  fixture(base, ["app"])
   (base / "upgrades.toml").write_atomic("version = 1\n[repos.\"acme/ghost\"]\ncritical = true\n")
   let attempt = load(base)
   if let Err(problem) = attempt {

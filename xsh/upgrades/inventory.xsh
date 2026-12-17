@@ -129,31 +129,46 @@ type Claims = {products: Map[Str, Str], images: Map[Str, Str], diagnostics: List
 pure claims(components: List[manifest.Component]) -> Claims {
   var products: Map[Str, Str] = {}
   var images: Map[Str, Str] = {}
-  var diagnostics: List[graph.Diagnostic] = []
-  for component in components {
-    let where = f"components.{component.repository}.{component.name}"
-    let owner = node(component)
-    for product in component.products {
-      if let Ok(previous) = products.get(product) {
-        if previous != owner {
-          diagnostics += [{level: "error", where: f"{where}.products", message: f"product '{product}' is also claimed by {previous}; a product needs one producer"}]
+  let diagnostics: List[graph.Diagnostic] = collect {
+    for component in components {
+      let where = f"components.{component.repository}.{component.name}"
+      let owner = node(component)
+      for product in component.products {
+        if let Ok(previous) = products.get(product) {
+          if previous != owner {
+            yield {
+              level: "error",
+              where: f"{where}.products",
+              message: f"product '{product}' is also claimed by {previous}; a product needs one producer",
+            }
+          }
+        } else {
+          products = products.set(product, owner)
         }
-      } else { products = products.set(product, owner) }
-    }
-    for image in component.images {
-      if let Ok(previous) = images.get(image) {
-        if previous != owner {
-          diagnostics += [{level: "error", where: f"{where}.images", message: f"image '{image}' is also claimed by {previous}"}]
+      }
+
+      for image in component.images {
+        if let Ok(previous) = images.get(image) {
+          if previous != owner {
+            yield {level: "error", where: f"{where}.images", message: f"image '{image}' is also claimed by {previous}"}
+          }
+        } else {
+          images = images.set(image, owner)
         }
-      } else { images = images.set(image, owner) }
-    }
-    for other in components {
-      continue when component.repository != other.repository or component.name == other.name
-      for left in component.paths {
-        for right in other.paths {
-          continue unless right.starts_with(left)
-          continue when left == right and component.name > other.name
-          diagnostics += [{level: "error", where: f"components.{component.repository}", message: f"path '{right}' of {other.name} lies inside '{left}' of {component.name}; component paths must not overlap"}]
+      }
+
+      for other in components {
+        continue when component.repository != other.repository or component.name == other.name
+        for left in component.paths {
+          for right in other.paths {
+            continue unless right.starts_with(left)
+            continue when left == right and component.name > other.name
+            yield {
+              level: "error",
+              where: f"components.{component.repository}",
+              message: f"path '{right}' of {other.name} lies inside '{left}' of {component.name}; component paths must not overlap",
+            }
+          }
         }
       }
     }
@@ -163,8 +178,8 @@ pure claims(components: List[manifest.Component]) -> Claims {
 
 pure consumes(repo: Captured, input: Str) -> Bool {
   for component in repo.components { return true when component.value.name == input }
-  for instance in repo.instances {
-    if let Ok(product) = split_fields(instance.value.context, ";").get("product") { return true when product == input }
+  for item in repo.instances {
+    if let Ok(product) = split_fields(item.value.context, ";").get("product") { return true when product == input }
   }
   false
 }

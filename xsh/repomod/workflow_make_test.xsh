@@ -18,8 +18,8 @@ test shell_words_follow_python_shlex {
 test makefile_detection_is_conservative {
   assert workflow_make.declared(".PHONY: test lint\ntest:\n\t@echo hi\n") == ["test", "lint"]
   assert workflow_make.declared("include targets.mk\ntest:\n") == null
-  assert workflow_make.declared(r"$(eval x)" + "\ntest:\n") == null
-  assert workflow_make.declared(r"$(evalé x)" + "\ntest:\n") != null
+  assert workflow_make.declared("$(eval x)\ntest:\n") == null
+  assert workflow_make.declared("$(evalé x)\ntest:\n") != null
   assert workflow_make.declared("ifeq (a,b)\ntest:\nendif\n") == null
   assert workflow_make.declared("ifeq (a,b)\nA = b\nendif\ntest:\n") == ["test"]
   assert workflow_make.declared("ifeq (a,b)\n  A = b\\  \nendif\n") == null
@@ -39,10 +39,10 @@ test checks_workflow_and_reports_missing_targets [fs, error] { |ctx|
 
 test unicode_eval_word_boundaries_match_python {
   for character in ["é", "９", "𐐀", "²", "Ⅷ", "_"] {
-    assert workflow_make.declared(r"$(eval" + character + " x)\ntest:\n") != null
+    assert workflow_make.declared("$(eval" + character + " x)\ntest:\n") != null
   }
   for character in [" ", "-", "́", "\t"] {
-    assert workflow_make.declared(r"$(eval" + character + "x)\ntest:\n") == null
+    assert workflow_make.declared("$(eval" + character + "x)\ntest:\n") == null
   }
 }
 

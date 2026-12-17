@@ -3,24 +3,24 @@
 use apply
 use ci
 use clean
-use fleet.checkout
 use deps
+use discover
 use dispatch
 use fix
 use fleet.api
+use fleet.checkout
 use fleet.github
 use fleet.intent
+use fleet.views
 use gc
 use jsonout
 use lint
-use discover
 use loc
 use merge
 use musl
 use ownedpolicy
 use pins
 use push
-use fleet.views
 use release
 use rule
 use selection
@@ -569,11 +569,10 @@ proc topic_command(catalog: Path, repos: List[Str], tags: List[Str], workers: In
   let data = api.load_catalog(catalog)?
   let inventory = views.inventory(data)?
   let filters = selection.Filters(repos:, owners: [], tags:, rules: [], include_private: true)
-  var targets: Map[Str, List[Str]] = {}
-  for name in selection.repositories(inventory, filters)? {
-    targets[name] = intent.field(inventory.get(name)?, "tags").require(List[Str])?
+  var targets = {
+    name: intent.field(inventory.get(name)?, "tags").require(List[Str])?
+    for name in selection.repositories(inventory, filters)?
   }
-
   topics.run_topics(github.client(), targets, apply_changes, workers)
 }
 

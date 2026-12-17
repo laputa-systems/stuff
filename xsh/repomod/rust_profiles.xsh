@@ -30,16 +30,14 @@ pure release_status(value: Any) -> Profile {
   let strip = intent.field(table, "strip")
   return .Deviates unless strip == null or strip is false or strip is "none"
   let units = intent.field(table, "codegen-units")
-  return .Deviates when units != null and integer(units, 1)
-  return .Conformant
+  if units != null and integer(units, 1) { .Deviates } else { .Conformant }
 }
 
 pure dist_status(value: Any) -> Profile {
   return .Absent when value == null
   guard let table = value.require(intent.Object) else { return .Deviates }
   return .Deviates unless intent.field(table, "inherits") is "release" and intent.field(table, "lto") is "fat"
-  return .Deviates unless integer(intent.field(table, "codegen-units"), 1) and intent.field(table, "strip") is true
-  return .Conformant
+  if integer(intent.field(table, "codegen-units"), 1) and intent.field(table, "strip") is true { .Conformant } else { .Deviates }
 }
 
 proc manifest(root: Path) -> Manifest {

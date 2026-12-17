@@ -31,7 +31,7 @@ pure raw_end(chars: List[Str], start: Int) -> Int? {
     if chars[at] == "\"" {
       var count = 0
       while count < hashes and at + 1 + count < chars.len() and chars[at + 1 + count] == "#" { count += 1 }
-      if count == hashes { return at + 1 + count }
+      return at + 1 + count when count == hashes
     }
     at += 1
   }
@@ -54,36 +54,47 @@ pure character_end(chars: List[Str], start: Int) -> Int? {
 ## Mask Rust comments and literals while preserving line and character positions.
 export pure mask(source: Str) -> Str {
   let chars = [character for character in source]
-  var pieces = []
   var at = 0
-  while at < chars.len() {
-    var end: Int? = null
-    if chars[at] == "/" and at + 1 < chars.len() and chars[at + 1] == "/" {
-      var cursor = at + 2
-      while cursor < chars.len() and chars[cursor] != "\n" { cursor += 1 }
-      end = cursor
-    } else if chars[at] == "/" and at + 1 < chars.len() and chars[at + 1] == "*" {
-      var cursor = at + 2
-      var depth = 1
-      while cursor < chars.len() and depth > 0 {
-        if cursor + 1 < chars.len() and chars[cursor] == "/" and chars[cursor + 1] == "*" {
-          depth += 1
-          cursor += 2
-        } else if cursor + 1 < chars.len() and chars[cursor] == "*" and chars[cursor + 1] == "/" {
-          depth -= 1
-          cursor += 2
-        } else { cursor += 1 }
+  let pieces = collect {
+    while at < chars.len() {
+      var end = null
+      if chars[at] == "/" and at + 1 < chars.len() and chars[at + 1] == "/" {
+        var cursor = at + 2
+        while cursor < chars.len() and chars[cursor] != "\n" { cursor += 1 }
+        end = cursor
+      } else if chars[at] == "/" and at + 1 < chars.len() and chars[at + 1] == "*" {
+        var cursor = at + 2
+        var depth = 1
+        while cursor < chars.len() and depth > 0 {
+          if cursor + 1 < chars.len() and chars[cursor] == "/" and chars[cursor + 1] == "*" {
+            depth += 1
+            cursor += 2
+          } else if cursor + 1 < chars.len() and chars[cursor] == "*" and chars[cursor + 1] == "/" {
+            depth -= 1
+            cursor += 2
+          } else {
+            cursor += 1
+          }
+        }
+
+        end = cursor
+      } else if chars[at] == "\"" {
+        end = quoted_end(chars, at)
+      } else if chars[at] in ["b", "r"] {
+        end = raw_end(chars, at)
+      } else if chars[at] == "'" {
+        end = character_end(chars, at)
       }
-      end = cursor
-    } else if chars[at] == "\"" { end = quoted_end(chars, at) } else if chars[at] in ["b", "r"] { end = raw_end(chars, at) } else if chars[at] == "'" { end = character_end(chars, at) }
-    if end != null {
-      while at < end and at < chars.len() {
-        pieces += [if chars[at] == "\n" { "\n" } else { " " }]
+
+      if end != null {
+        while at < end and at < chars.len() {
+          yield if chars[at] == "\n" { "\n" } else { " " }
+          at += 1
+        }
+      } else {
+        yield chars[at]
         at += 1
       }
-    } else {
-      pieces += [chars[at]]
-      at += 1
     }
   }
   pieces.join("")
@@ -95,21 +106,33 @@ proc read_source(root: Path, directory: FsRoot, relative: Str) -> Result[Str] {
     current = fp"{current}/{part}"
     fail "symbolic links are not followed" when current.is_symlink() ?? false
   }
-  directory.read_text(fp"{relative}".require(RelPath)?)
+  directory.read_text(fp"{relative}".require()?)
 }
 
 pure collection_findings(source: Str, repository: Str, relative: Str) -> Result[List[finding.Finding]] {
   return Ok([]) unless "BTreeMap" in source or "BTreeSet" in source
   let masked = mask(source)
-  var rows = []
-  for found in banned.find(masked) {
-    let before = bytes.from_text(masked)[..found.start].utf8()?
-    let lines = before.split("\n")
-    let line = lines.len()
-    let column = lines[line - 1].count_chars() + 1
-    let category = if found.text == "BTreeMap" { "maps" } else { "sets" }
-    let message = f"std::collections::{found.text} is banned: use rustc-hash 2.x for small integer-heavy {category}, rapidhash::fast for general-purpose performance, or foldhash::fast with hashbrown"
-    rows += [finding.Finding(repository:, rule: rule_id, file: relative, message:, severity: "error", fixable: false, kind: "violation", line:, column:, code: null)]
+  let rows = collect {
+    for found in banned.find(masked) {
+      let before = bytes.from_text(masked)[..found.start] as Str
+      let lines = before.split("\n")
+      let line = lines.len()
+      let column = lines[line - 1].count_chars() + 1
+      let category = if found.text == "BTreeMap" { "maps" } else { "sets" }
+      let message = f"std::collections::{found.text} is banned: use rustc-hash 2.x for small integer-heavy {category}, rapidhash::fast for general-purpose performance, or foldhash::fast with hashbrown"
+      yield finding.Finding(
+        repository:,
+        rule: rule_id,
+        file: relative,
+        message:,
+        severity: "error",
+        fixable: false,
+        kind: "violation",
+        line:,
+        column:,
+        code: null,
+      )
+    }
   }
   Ok(rows)
 }
@@ -125,15 +148,22 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, process, er
   let directory = fs.open_root(root)?
   defer { directory.close() }
   let excluded = workspace.workspace_excluded(root)
-  var rows = []
-  for relative in result.stdout.split("\0") {
-    continue when relative == "" or workspace.excluded(excluded, relative)
-    continue when ! [part for part in relative.split("/") if part.lower() in skipped].is_empty()
-    let source = read_source(root, directory, relative)
-    if let Ok(text) = source {
-      rows += collection_findings(text, repository, relative)?
-    } else if let Err(problem) = source {
-      rows += [finding.finding(repository, rule_id, relative, f"cannot read Rust source: {problem.message}", "operational")]
+  let rows = collect {
+    for relative in result.stdout.split("\0") {
+      continue when relative == "" or workspace.excluded(excluded, relative)
+      continue when ! [part for part in relative.split("/") if part.lower() in skipped].is_empty()
+      let source = read_source(root, directory, relative)
+      if let Ok(text) = source {
+        yield @collection_findings(text, repository, relative)?
+      } else if let Err(problem) = source {
+        yield finding.finding(
+          repository,
+          rule_id,
+          relative,
+          f"cannot read Rust source: {problem.message}",
+          "operational",
+        )
+      }
     }
   }
   Ok(rows)

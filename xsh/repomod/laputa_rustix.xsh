@@ -17,16 +17,24 @@ type Occurrence = {line: Int, column: Int, start: Int, end: Int}
 enum Decision { Swap, Migrated, Other, Local, Unknown, Invalid }
 
 pure table_path(text: Str) -> List[Str]? {
-  var items: List[Str] = []
   var value = ""
   var quote = ""
-  for character in text {
-    if quote != "" {
-      if character == quote { quote = "" } else { value += character }
-    } else if character in ["'", "\""] { quote = character } else if character == "." { items += [value.trim()]; value = "" } else { value += character }
+  let items: List[Str] = collect {
+    for character in text {
+      if quote != "" {
+        if character == quote { quote = "" } else { value += character }
+      } else if character in ["'", "\""] {
+        quote = character
+      } else if character == "." {
+        yield value.trim()
+        value = ""
+      } else {
+        value += character
+      }
+    }
   }
   return null when quote != ""
-  items + [value.trim()]
+  [@items, value.trim()]
 }
 
 pure table_header(line: Str) -> Str? {
@@ -61,27 +69,28 @@ pure value_end(source: Str, start: Int) -> Int {
 pure occurrences(source: Str) -> List[Occurrence] {
   var dependency = false
   var offset = 0
-  var result: List[Occurrence] = []
-  for index, line in source.split("\n") {
-    if let header = table_header(line) {
-      let fields = table_path(header) ?? []
-      dependency = ! fields.is_empty() and fields[-1] in dependency_tables
-    } else if dependency {
-      let stripped = rx"(?u)^\s+".replace(line, with: "")
-      let column = line.count_chars() - stripped.count_chars()
-      for key in ["rustix", "'rustix'", "\"rustix\""] {
-        continue unless stripped.starts_with(key)
-        let tail = rx"(?u)^\s+".replace(stripped[key.count_chars()..], with: "")
-        if tail.starts_with("=") {
-          let equals = line.find("=") ?? 0
-          var start = offset + equals + 1
-          while start < source.count_chars() and source[start..start + 1] in [" ", "\t"] { start += 1 }
-          result += [{line: index + 1, column: column + 1, start, end: value_end(source, start)}]
+  let result: List[Occurrence] = collect {
+    for index, line in source.split("\n") {
+      if let header = table_header(line) {
+        let fields = table_path(header) ?? []
+        dependency = ! fields.is_empty() and fields[-1] in dependency_tables
+      } else if dependency {
+        let stripped = rx"(?u)^\s+".replace(line, with: "")
+        let column = line.count_chars() - stripped.count_chars()
+        for key in ["rustix", "'rustix'", "\"rustix\""] {
+          continue unless stripped.starts_with(key)
+          let tail = rx"(?u)^\s+".replace(stripped[key.count_chars()..], with: "")
+          if tail.starts_with("=") {
+            let equals = line.find("=") ?? 0
+            var start = offset + equals + 1
+            while start < source.count_chars() and source[start..start + 1] in [" ", "\t"] { start += 1 }
+            yield {line: index + 1, column: column + 1, start, end: value_end(source, start)}
+          }
+          break
         }
-        break
       }
+      offset += line.count_chars() + 1
     }
-    offset += line.count_chars() + 1
   }
   result
 }
@@ -91,27 +100,27 @@ pure decision(source: Str, item: Occurrence) -> Decision {
   guard let decoded = data else { return .Invalid }
   let document = decoded.require(intent.Object) ?? {}
   let spec = intent.field(document, "rustix")
-  if spec is Str { return .Swap }
+  return .Swap when spec is Str
   guard let row = spec.require(intent.Object) else { return .Unknown }
   let package = intent.field(row, "package")
-  if package is "laputa-rustix" { return .Migrated }
-  if package is Str { return .Other }
-  if package != null { return .Unknown }
-  if "path" in row or "git" in row { return .Local }
-  .Swap
+  return .Migrated when package is "laputa-rustix"
+  return .Other when package is Str
+  return .Unknown when package != null
+  if "path" in row or "git" in row { .Local } else { .Swap }
 }
 
 proc walk(root: Path, directory: Path, excluded: List[Str]) -> Result[List[Path], Error] {
-  var found: List[Path] = []
-  for child in fs.children(directory)? {
-    let file = child.path
-    let relative = f"{file.relative_to(root)}"
-    continue when [part for part in relative.split("/") if casefold.fold(part) in skipped].len() > 0
-    if file.is_dir() ?? false {
-      continue when (file.is_symlink() ?? false) or file.name() in pruned or workspace.excluded(excluded, relative)
-      found += walk(root, file, excluded)?
-    } else if file.name() == "Cargo.toml" {
-      found += [file]
+  let found: List[Path] = collect {
+    for child in fs.children(directory)? {
+      let file = child.path
+      let relative = f"{file.relative_to(root)}"
+      continue when ! [part for part in relative.split("/") if casefold.fold(part) in skipped].is_empty()
+      if file.is_dir() ?? false {
+        continue when (file.is_symlink() ?? false) or file.name() in pruned or workspace.excluded(excluded, relative)
+        yield @walk(root, file, excluded)?
+      } else if file.name() == "Cargo.toml" {
+        yield file
+      }
     }
   }
   Ok(found)
@@ -120,7 +129,7 @@ proc walk(root: Path, directory: Path, excluded: List[Str]) -> Result[List[Path]
 pure by_file(path_value: Path) -> Str { f"{path_value}" }
 
 ## Find direct rustix dependencies and unreadable or invalid manifests.
-export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[finding.Finding], Error] {
+export proc check(root: Path, repository: Str) -> Result[List[finding.Finding], Error] {
   let excluded = workspace.workspace_excluded(root)
   let paths = walk(root, root, excluded)? |> sort-by(by_file) |> collect()
   var rows: List[finding.Finding] = []
@@ -190,15 +199,22 @@ pure missing_blocks(doc: intent.Object, config: Path, replace_crates: Bool) -> R
     return Ok([])
   }
   let sources = table(doc, "source", config)?
-  var blocks: List[Str] = []
-  if replace_crates and ! ("crates-io" in sources) {
-    blocks += ["[source.crates-io]\nreplace-with = \"stuff\"\n"]
-    if "stuff" in sources {
-      let mirror = intent.field(sources, "stuff").require(intent.Object) ?? {}
-      fail f"{config} defines `source.stuff` without the expected registry '{mirror_registry}'" unless (intent.field(mirror, "registry").require(Str) ?? "") == mirror_registry
-    } else { blocks += [f"[source.stuff]\nregistry = \"{mirror_registry}\"\n"] }
+  let blocks: List[Str] = collect {
+    if replace_crates and ! ("crates-io" in sources) {
+      yield "[source.crates-io]\nreplace-with = \"stuff\"\n"
+      if "stuff" in sources {
+        let mirror = intent.field(sources, "stuff").require(intent.Object) ?? {}
+        fail f"{config} defines `source.stuff` without the expected registry '{mirror_registry}'" unless (intent.field(
+          mirror,
+          "registry",
+        ).require(Str) ?? "") == mirror_registry
+      } else {
+        yield f"[source.stuff]\nregistry = \"{mirror_registry}\"\n"
+      }
+    }
+
+    yield f"[registries.mycrates]\nindex = \"{native_registry}\"\n"
   }
-  blocks += [f"[registries.mycrates]\nindex = \"{native_registry}\"\n"]
   Ok(blocks)
 }
 
@@ -227,7 +243,7 @@ pure compose(source: Str, config: Path, replace_crates: Bool) -> Result[Str?, Er
   Ok(output)
 }
 
-proc copy(source: Path, destination: Path, base: Path) -> Result[Unit, Error] {
+proc copy(source: Path, destination: Path, base: Path) {
   destination.mkdir()
   for child in fs.children(source)? {
     let input = child.path
@@ -241,16 +257,16 @@ proc copy(source: Path, destination: Path, base: Path) -> Result[Unit, Error] {
       fail f"cannot safely copy symlink {input}: target escapes checkout" unless f"{resolved}" == root or f"{resolved}".starts_with(root + "/")
       output.symlink(to: link)
     } else if input.is_dir() ?? false {
-      copy(input, output, base)?
+      copy(input, output, base)
     } else {
       fail f"cannot copy non-regular file {input}" unless fs.stat(input, follow_symlinks: false)?.kind == "file"
-      input.copy(to: output)?
+      input.copy(to: output)
     }
   }
   Ok()
 }
 
-proc verify_links(directory: Path, base: Path) -> Result[Unit, Error] {
+proc verify_links(directory: Path, base: Path) {
   for child in fs.children(directory)? {
     let file = child.path
     if file.is_symlink() ?? false {
@@ -258,14 +274,14 @@ proc verify_links(directory: Path, base: Path) -> Result[Unit, Error] {
       let root = f"{base}"
       fail f"cannot safely use symlink {file}: target escapes scratch" unless f"{resolved}" == root or f"{resolved}".starts_with(root + "/")
     } else if file.is_dir() ?? false {
-      verify_links(file, base)?
+      verify_links(file, base)
     }
   }
   Ok()
 }
 
 proc lock_directories(root: Path, manifests: List[Str]) -> List[Str] {
-  var directories: List[Str] = []
+  var directories = []
   for name in manifests {
     var parent = fp"{name}".dirname()
     while true {
@@ -286,8 +302,8 @@ proc refresh_locks(root: Path, manifests: List[Str], changes: Map[Str, Str]) -> 
   let temporary = fs.tempdir()?
   defer { temporary.close() }
   let dest = fp"{temporary.host_path()?}/work"
-  copy(root, dest, root.resolve()?)?
-  verify_links(dest, dest.resolve()?)?
+  copy(root, dest, root.resolve()?)
+  verify_links(dest, dest.resolve()?)
   for change in changes {
     let file = fp"{dest}/{change.key}"
     file.dirname().mkdir()
@@ -298,7 +314,7 @@ proc refresh_locks(root: Path, manifests: List[Str], changes: Map[Str, Str]) -> 
     let project = dest / directory
     let outcome = cd (project) { env ({CARGO_TERM_COLOR: "never"}) { run.capture --bytes --timeout=600s $cargo metadata --format-version 1 --color never }? }?
     if ! outcome.status.ok {
-      let detail = if outcome.stderr.len() != 0 { diagnostic.lossy(outcome.stderr).trim() } else { diagnostic.lossy(outcome.stdout).trim() }
+      let detail = if ! outcome.stderr.is_empty() { diagnostic.lossy(outcome.stderr).trim() } else { diagnostic.lossy(outcome.stdout).trim() }
       fail f"cargo metadata failed in {directory}: {detail}"
     }
     let name = if directory == "." { "Cargo.lock" } else { f"{directory}/Cargo.lock" }
@@ -309,7 +325,7 @@ proc refresh_locks(root: Path, manifests: List[Str], changes: Map[Str, Str]) -> 
 
 ## Construct a validated manifest, registry and lockfile change plan.
 export proc plan(root: Path, repository: Str, tags: List[Str]) -> Result[Map[Str, Str], Error] {
-  let rows = check(root, repository, tags)?
+  let rows = check(root, repository)?
   var changes: Map[Str, Str] = {}
   for row in rows {
     if row.fixable and row.file != null and ! (row.file in changes) {

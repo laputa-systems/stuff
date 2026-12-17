@@ -51,7 +51,7 @@ test cargo_workspace_and_bin_directory [fs, error] {
 test rust_prerelease_and_build_repository [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  setup(root, "cargo build --release")?
+  setup(root, "cargo build --release")
   (root / "Cargo.toml").write_atomic("[package]\nname = \"demo\"\nversion = \"1.0.0\"\n[[bin]]\nname = \"demo\"\n")
   assert release_contract.has_binary_release_contract(root, "acme/demo", ["tool", "rust"])?
   let path = root / ".github/workflows/release.yml"
@@ -65,7 +65,7 @@ test rust_prerelease_and_build_repository [fs, error] {
 test go_and_swift_prereleases [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  setup(root, "go build ./cmd/demo")?
+  setup(root, "go build ./cmd/demo")
   (root / "go.mod").write_atomic("module example.com/demo\n")
   (root / "cmd/demo").mkdir()
   (root / "cmd/demo/main.go").write_atomic("package main\n")
@@ -78,7 +78,7 @@ test go_and_swift_prereleases [fs, error] {
 test c_make_and_docker_contracts [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  setup(root, "make release")?
+  setup(root, "make release")
   (root / "Makefile").write_atomic("CC = cc\nrelease:\n\t$(CC) src/main.c -o demo\n")
   assert ! release_contract.has_binary_release_contract(root, "acme/demo", ["tool"])?
   (root / "src").mkdir()
@@ -92,7 +92,7 @@ test c_make_and_docker_contracts [fs, error] {
 test cmake_and_zig_contracts [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  setup(root, "cmake --build build")?
+  setup(root, "cmake --build build")
   (root / "CMakeLists.txt").write_atomic("add_executable(demo main.c)\n")
   assert release_contract.has_binary_release_contract(root, "acme/demo", ["tool"])?
   (root / ".github/workflows/release.yml").write_atomic(workflow("zig build"))
@@ -107,7 +107,7 @@ test cmake_and_zig_contracts [fs, error] {
 test incomplete_and_commented_contracts [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  setup(root, "cargo build --release")?
+  setup(root, "cargo build --release")
   (root / "Cargo.toml").write_atomic("[package]\nname = \"demo\"\nversion = \"1.0.0\"\n[[bin]]\nname = \"demo\"\n")
   let file = root / ".github/workflows/release.yml"
   let source = workflow("cargo build --release")
@@ -127,7 +127,7 @@ test incomplete_and_commented_contracts [fs, error] {
 test unicode_word_boundary_is_not_a_release_command [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  setup(root, "cargo build --release")?
+  setup(root, "cargo build --release")
   (root / "Cargo.toml").write_atomic("[package]\nname = \"demo\"\nversion = \"1.0.0\"\n[[bin]]\nname = \"demo\"\n")
   let file = root / ".github/workflows/release.yml"
   file.write_atomic(workflow("cargo build --release").replace("gh release create", with: "égh release create"))
@@ -193,7 +193,7 @@ test workspace_double_star_is_one_component [fs, error] {
 test workflow_newline_normalization [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  setup(root, "cargo build --release")?
+  setup(root, "cargo build --release")
   (root / "Cargo.toml").write_atomic("[package]\nname = \"demo\"\nversion = \"1.0.0\"\n[[bin]]\nname = \"demo\"\n")
   let file = root / ".github/workflows/release.yml"
   file.write_atomic(("# comment\n" + workflow("cargo build --release")).replace("\n", with: "\r"))
@@ -203,7 +203,7 @@ test workflow_newline_normalization [fs, error] {
 test api_tag_and_release_action [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  setup(root, "cargo build --release")?
+  setup(root, "cargo build --release")
   (root / "Cargo.toml").write_atomic("[package]\nname = \"demo\"\nversion = \"1.0.0\"\n[[bin]]\nname = \"demo\"\n")
   let file = root / ".github/workflows/release.yml"
   let source = workflow("cargo build --release")

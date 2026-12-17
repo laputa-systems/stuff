@@ -1033,7 +1033,7 @@ export proc exchange_bounded(connection: Client, calls: List[Call], jobs: Int) [
 export proc read_list(connection: Client, route: Str, kind: Str) [net, time, error] -> Result[List[Any], Error] {
   let prefix = connection.base + "/"
   var current = route
-  var rows: List[Any] = []
+  var rows = []
   for _ in range(page_limit) {
     let reply = exchange(connection, [Call(path: current, query: null)])?[0]
     if let problem = reply.error { fail problem }

@@ -20,12 +20,13 @@ pure pad(n: Int) -> Str {
 export pure render(value: Any, level: Int, pretty: Bool) -> Result[Str, Error] {
   if let Ok(obj) = value.require(intent.Object) {
     let keys = intent.sorted(obj.keys())
-    if keys.is_empty() { return Ok("{}") }
-    var items: List[Str] = []
-    for key in keys {
-      let prefix = if pretty { pad(level + 1) } else { "" }
-      let sep = if pretty { ": " } else { ":" }
-      items += [prefix + codec.encode("json", key)? + sep + render(obj.get(key)?, level + 1, pretty)?]
+    return Ok("{}") when keys.is_empty()
+    let items: List[Str] = collect {
+      for key in keys {
+        let prefix = if pretty { pad(level + 1) } else { "" }
+        let sep = if pretty { ": " } else { ":" }
+        yield prefix + codec.encode("json", key)? + sep + render(obj.get(key)?, level + 1, pretty)?
+      }
     }
     let sep = if pretty { ",\n" } else { "," }
     let start = if pretty { "{\n" } else { "{" }
@@ -33,11 +34,12 @@ export pure render(value: Any, level: Int, pretty: Bool) -> Result[Str, Error] {
     return Ok(start + items.join(sep) + end)
   }
   if let Ok(values) = value.require(List[Any]) {
-    if values.is_empty() { return Ok("[]") }
-    var items: List[Str] = []
-    for item in values {
-      let prefix = if pretty { pad(level + 1) } else { "" }
-      items += [prefix + render(item, level + 1, pretty)?]
+    return Ok("[]") when values.is_empty()
+    let items: List[Str] = collect {
+      for item in values {
+        let prefix = if pretty { pad(level + 1) } else { "" }
+        yield prefix + render(item, level + 1, pretty)?
+      }
     }
     let sep = if pretty { ",\n" } else { "," }
     let start = if pretty { "[\n" } else { "[" }
@@ -117,9 +119,9 @@ pure state_text(state: State) -> Str {
 }
 
 proc write_changed(target: Path, content: Str) -> Result[Bool, Error] {
-  if (target.is_file() ?? false) and target.read_text()? == content { return Ok(false) }
-  target.dirname().mkdir(parents: true)?
-  target.write_atomic(content)?
+  return Ok(false) when (target.is_file() ?? false) and target.read_text()? == content
+  target.dirname().mkdir()
+  target.write_atomic(content)
   Ok(true)
 }
 
@@ -146,7 +148,7 @@ export proc snapshot(data: intent.Object, names: List[Str], output: Path, filter
     }
   }
   var entries: intent.Object = if filtered { recorded } else { {} }
-  var written: List[Path] = []
+  var written = []
   for item in inspected {
     let digest = hash.sha256(bytes.from_text(render(item.payload, 0, false)?)).hex()
     let previous = (recorded.get(item.repository) ?? null).require(intent.Object) ?? {}
@@ -158,25 +160,26 @@ export proc snapshot(data: intent.Object, names: List[Str], output: Path, filter
     let parts = item.repository.split("/")
     let target = fp"{output}/repos/{parts[0]}/{parts[1]}.json"
     let row = {schema: 1, repository: item.repository, commit: item.commit, state: state_text(item.state), loc: item.payload, error: item.error}
-    if write_changed(target, render(row, 0, true)? + "\n")? { written += [target] }
+    if write_changed(target, render(row, 0, true)? + "\n") { written += [target] }
   }
   let version = loc_version() ?? "unknown"
-  if write_changed(index, render({schema: 1, loc_version: version, repositories: entries}, 0, true)? + "\n")? { written += [index] }
-  var deleted: List[Path] = []
+  if write_changed(index, render({schema: 1, loc_version: version, repositories: entries}, 0, true)? + "\n") { written += [index] }
   let root = fp"{output}/repos"
-  if ! filtered and (root.is_dir() ?? false) {
-    for owner in root.glob("*")? {
-      continue when (owner.is_symlink() ?? false) or ! (owner.is_dir() ?? false)
-      for file in owner.glob("*.json")? {
-        continue when file.is_dir() ?? false
-        let name = f"{owner.name()}/{file.name()}"
-        let id = name[..name.count_chars() - 5]
-        if ! (id in entries) {
-          file.unlink()?
-          deleted += [file]
+  let deleted: List[Path] = collect {
+    if ! filtered and (root.is_dir() ?? false) {
+      for owner in root.glob("*")? {
+        continue when (owner.is_symlink() ?? false) or ! (owner.is_dir() ?? false)
+        for file in owner.glob("*.json")? {
+          continue when file.is_dir() ?? false
+          let name = f"{owner.name()}/{file.name()}"
+          let id = name[..name.count_chars() - 5]
+          if ! (id in entries) {
+            file.unlink()
+            yield file
+          }
         }
+        if (owner.glob("*")? + owner.glob(".*")?).is_empty() { owner.remove_dir() }
       }
-      if (owner.glob("*")? + owner.glob(".*")?).is_empty() { owner.remove_dir()? }
     }
   }
   Ok({repositories: inspected, written, deleted})

@@ -39,7 +39,7 @@ pure topic_names(raw: Any) -> Result[List[Str], Error] {
   Ok(names)
 }
 
-proc topic_diff(connection: github.Client, inventory: Map[Str, List[Str]], names: List[Str], jobs: Int) [net, time, error] -> Result[List[Row], Error] {
+proc topic_diff(connection: github.Client, inventory: Map[Str, List[Str]], names: List[Str], jobs: Int) -> Result[List[Row], Error] {
   let batches = [[names[index] for index in indexes] for indexes in github.batch_indices(names.len())]
   let calls = [github.Call(path: "graphql", query: query(batch)?) for batch in batches]
   let answers = github.exchange_bounded(connection, calls, jobs)?
@@ -92,7 +92,7 @@ export proc run_topics(connection: github.Client, inventory: Map[Str, List[Str]]
   Ok(if failed { 1 } else { 0 })
 }
 
-proc apply_topics(connection: github.Client, inventory: Map[Str, List[Str]], names: List[Str], jobs: Int) [net, time, error] -> Result[List[Row], Error] {
+proc apply_topics(connection: github.Client, inventory: Map[Str, List[Str]], names: List[Str], jobs: Int) -> Result[List[Row], Error] {
   let calls = [github.Call(path: f"repos/{name}/topics", query: null) for name in names]
   let answers = github.exchange_bounded(connection, calls, jobs)?
   var rows: List[Row] = []
@@ -118,12 +118,12 @@ proc apply_topics(connection: github.Client, inventory: Map[Str, List[Str]], nam
   finish_writes(connection, inventory, rows, positions, jobs)
 }
 
-proc finish_writes(connection: github.Client, inventory: Map[Str, List[Str]], rows: List[Row], positions: List[Int], jobs: Int) [net, time, error] -> Result[List[Row], Error] {
+proc finish_writes(connection: github.Client, inventory: Map[Str, List[Str]], rows: List[Row], positions: List[Int], jobs: Int) -> Result[List[Row], Error] {
   var writes: List[github.Write] = []
   for index in positions {
     let name = rows[index].name
     let body: intent.Object = {names: inventory.get(name)?}
-    writes = [@writes, github.Write(path: f"repos/{name}/topics", body: body)]
+    writes = [@writes, github.Write(path: f"repos/{name}/topics", body:)]
   }
   let results = github.write_bounded(connection, writes, jobs)?
   var completed: List[Row] = []

@@ -78,7 +78,7 @@ test generated_action_and_uncertain_manifests [fs, error] { |ctx|
   let action = "      - uses: ./.github/actions/gate\n"
   write(ctx.temp_root, generated + action)
   assert workflow_checkout.check(ctx.temp_root, "owner/repo")?.is_empty()
-  for earlier in ["      - run: echo 'using .github/actions/gate/ later'\n", "      - run: printf '%s' 'test' > .github/actions/gate/readme.txt\n", "      - run: printf '%s' 'test' > .github/actions/gate/child/action.yml\n", "      - if: " + r"${{ false }}" + "\n        run: printf '%s' 'test' > .github/actions/gate/action.yml\n"] {
+  for earlier in ["      - run: echo 'using .github/actions/gate/ later'\n", "      - run: printf '%s' 'test' > .github/actions/gate/readme.txt\n", "      - run: printf '%s' 'test' > .github/actions/gate/child/action.yml\n", "      - if: \u{24}{{ false }}\n        run: printf '%s' 'test' > .github/actions/gate/action.yml\n"] {
     write(ctx.temp_root, earlier + action)
     let rows = workflow_checkout.check(ctx.temp_root, "owner/repo")?
     assert rows.len() == 1, earlier
@@ -88,7 +88,7 @@ test generated_action_and_uncertain_manifests [fs, error] { |ctx|
 test job_default_and_workspace_directory [fs, error] { |ctx|
   write(ctx.temp_root, "      - run: ./gate.sh\n", extra: "    defaults:\n      run:\n        working-directory: build\n")
   assert workflow_checkout.check(ctx.temp_root, "owner/repo")?.is_empty()
-  write(ctx.temp_root, "      - run: ./gate.sh\n        working-directory: " + r"${{ github.workspace }}" + "\n")
+  write(ctx.temp_root, "      - run: ./gate.sh\n        working-directory: \u{24}{{ github.workspace }}\n")
   assert workflow_checkout.check(ctx.temp_root, "owner/repo")?.len() == 1
 }
 

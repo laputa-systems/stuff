@@ -44,6 +44,6 @@ const CASEFOLD: Map[Str] = {
 
 ## Compare without case while retaining distinctions such as dotted and dotless i.
 export pure fold(value: Str) -> Str {
-  if ! rx"[^\x00-\x7f]".matches(value) { return value.lower() }
+  guard rx"[^\x00-\x7f]".matches(value) else { return value.lower() }
   [CASEFOLD.get(c) ?? c.lower() for c in value].join("")
 }

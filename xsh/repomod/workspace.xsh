@@ -10,10 +10,11 @@ export proc workspace_excluded(root: Path) [fs] -> List[Str] {
   guard let table = document.require(intent.Object) else { return [] }
   guard let workspace = intent.object_at(table, "workspace") else { return [] }
   guard let entries = intent.field(workspace, "exclude").require(List[Any]) else { return [] }
-  var prefixes = []
-  for entry in entries {
-    if let Ok(value) = entry.require(Str) {
-      if value != "" and value != "." { prefixes += [value] }
+  let prefixes = collect {
+    for entry in entries {
+      if let Ok(value) = entry.require(Str) {
+        yield value when value != "" and value != "."
+      }
     }
   }
   prefixes

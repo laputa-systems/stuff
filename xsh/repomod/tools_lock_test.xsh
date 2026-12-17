@@ -69,7 +69,7 @@ test sync_lock_is_planned_and_conforms_afterwards [fs, error] { |ctx|
   let fixture = fixtures(ctx.file)
   let policy = fixture / "policy" / "tools-lock.toml"
   let directory = ctx.temp_root / "tools" / "sync"
-  directory.mkdir(parents: true)
+  directory.mkdir()
   let file = directory / "tools.lock.json"
   file.write((fixture / "before" / "consumer" / "tools.lock.json").read_text()?)
   let result = tools_lock.check_policy(ctx.temp_root, "acme/repo", policy)?
@@ -89,7 +89,7 @@ test symlink_lock_is_ignored [fs, error] { |ctx|
   let policy = fixture / "policy" / "tools-lock.toml"
   let target = ctx.temp_root / "target"
   target.write("{bad")
-  fs.symlink(target, ctx.temp_root / "tools.lock.json")?
+  (ctx.temp_root / "tools.lock.json").symlink(to: target)
   assert tools_lock.check_policy(ctx.temp_root, "acme/repo", policy)?.is_empty()
   assert tools_lock.plan_policy(ctx.temp_root, policy)?.is_empty()
 }

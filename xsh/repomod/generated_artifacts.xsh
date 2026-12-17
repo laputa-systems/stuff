@@ -61,8 +61,9 @@ pure artifact_name(relative: Str, detected: Set[Str]) -> Str? {
       return item.name when relative.ends_with(item.name)
     } else if item.name in parts {
       if item.name == "target" {
-        var preceding = []
-        for part in parts { if part == "target" { break }; preceding += [part] }
+        let preceding = collect {
+          for part in parts { break when part == "target"; yield part }
+        }
         continue when "src" in preceding
       }
       return item.name
@@ -107,12 +108,12 @@ proc appendable(root: Path) -> Bool {
 }
 
 ## Report tracked artifacts and missing root ignore patterns.
-export proc check(root: Path, repository: Str, tags: List[Str]) [fs, process, error] -> Result[List[finding.Finding], Error] {
+export proc check(root: Path, repository: Str) [fs, process, error] -> Result[List[finding.Finding], Error] {
   let detected = language_sources.sources(root)?
   let paths = tracked(root, detected)?
   var groups: Map[Str, List[Str]] = {}
   for relative in paths {
-    if let name = artifact_name(relative, detected) { groups = groups.set(name, (groups.get(name) ?? []) + [relative]) }
+    if let name = artifact_name(relative, detected) { groups = groups.set(name, [@groups.get(name) ?? [], relative]) }
   }
   var rows = []
   for name in (groups.keys() |> sort |> collect()) {
@@ -127,7 +128,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, process, er
 }
 
 ## Plan the missing ignore patterns without changing the checkout.
-export proc plan(root: Path, repository: Str, tags: List[Str]) [fs, process, error] -> Result[Map[Str, Str], Error] {
+export proc plan(root: Path) [fs, process, error] -> Result[Map[Str, Str], Error] {
   let missing = missing_patterns(root, language_sources.sources(root)?)?
   return Ok({}) when missing.is_empty()
   fail "cannot fix .gitignore because it is not a regular file" unless appendable(root)
