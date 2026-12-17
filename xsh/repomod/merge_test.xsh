@@ -89,3 +89,20 @@ test rejected_merge_fails_without_retry { |ctx|
   let calls = log.read_text()?
   assert calls.split("PUT /repos/acme/reject/pulls/5/merge").len() == 2
 }
+
+test no_requests_and_failure_summary {
+  let empty = merge.Listing(repository: "acme/demo", pulls: [], error: null)
+  let failure = merge.Listing(repository: "acme/other", pulls: [], error: "boom")
+  let result = merge.render(merge.Report(names: ["acme/demo", "acme/other"], listings: [empty, failure], outcomes: [], dry: false))
+  assert result.code == 1
+  assert result.stdout == "summary: no repomod pull requests in 1 repository; 1 listing failed\n"
+}
+
+test listing_rejects_invalid_metadata_and_invalid_head {
+  let branch = "repomod/fix/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  let good_sha = "cccccccccccccccccccccccccccccccccccccccc"
+  let bad = request(4, branch, "not-a-sha", "acme/demo", false)
+  assert merge.parse_listing("acme/demo", [bad]).error == "GitHub returned an invalid repomod pull request"
+  let missing: intent.Object = {number: 4, head: {ref: branch, sha: good_sha, repo: {full_name: "acme/demo"}}}
+  assert merge.parse_listing("acme/demo", [missing]).error == "GitHub returned an invalid pull request page"
+}
