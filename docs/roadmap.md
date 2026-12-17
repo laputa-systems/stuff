@@ -7,8 +7,11 @@ This is the single plan for this repository: all current and future work, and th
 ### Resume work
 
 **Owner direction, 2026-12-17: consolidate around XSH.** The fleet enters a
-consolidation and stabilization phase with XSH at its center. The goal is a
-stable, Python-free, XSH-native stack, proved by daily dogfooding. Investment
+consolidation and stabilization phase with XSH at its center, proved by daily
+dogfooding. The objective (owner, 2026-12-17): **XSH is the fleet's default and sole first-party systems scripting, automation and workflow orchestration language.** Other languages remain where they serve a distinct application, implementation or toolchain role. POSIX shell establishes the initial XSH environment and hands off immediately. The
+[XSH-native fleet campaign](#campaign-xsh-native-fleet-approved-2026-12-17)
+runs the Python, TypeScript, shell and Makefile migrations as four tracks of
+that one objective. Investment
 moves from adding independent capabilities to making the existing components
 work together. Follow [the consolidation campaign](#campaign-consolidation-around-xsh-approved-2026-12-17)
 for order, investment posture and acceptance. [XSH native compilation](#campaign-xsh-native-compilation-after-consolidation)
@@ -458,8 +461,9 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
 
 ### Goal and state
 
-Make the fleet a stable, Python-free, XSH-native systems stack, and prove it
-better through sustained dogfooding. This is not a maintenance-only phase: it
+Make XSH the fleet's sole first-party systems scripting, automation and
+workflow orchestration language, stable and proved through sustained
+dogfooding. This is not a maintenance-only phase: it
 completes the transition to XSH that is already under way. Stuff exercises XSH
 as an engineering automation language, Laputa exercises it as a systems
 language, and Forge and Crabc exercise the foundations beneath it.
@@ -499,7 +503,9 @@ Consumer-discovered XSH fixes and serious Laputa defects proceed immediately.
    mutation-testing backlog fold into step 2. Re-evaluate tickets inherited from
    paused projects, and close an obsolete one with its rationale instead of
    implementing it to shrink the count.
-2. **Python to XSH: a decisive cutover.** Port the remaining fleet and repomod
+2. **XSH-native fleet automation.** Four tracks of one campaign; see
+   [Campaign: XSH-native fleet](#campaign-xsh-native-fleet-approved-2026-12-17).
+   The Python track is a decisive cutover: port the remaining fleet and repomod
    rules, fixers, scripts, benchmarks and tests. Establish parity on real fleet
    repositories. Fix XSH defects in XSH rather than adding consumer workarounds.
    Delete the Python implementations, compatibility dispatch, redundant fixtures
@@ -508,8 +514,9 @@ Consumer-discovered XSH fixes and serious Laputa defects proceed immediately.
    dependency where it is genuinely required. It stops being a first-party fleet
    implementation language.
 3. **XSH: stabilization above feature development.** This takes the largest
-   share of engineering. A temporary feature freeze holds, with exceptions for
-   capabilities Stuff, Buildlib and Laputa need. Areas, with representative
+   share of engineering. A temporary feature freeze holds. Any approved fleet
+   migration that demonstrates a language deficiency qualifies for an exception,
+   as do capabilities Stuff, Buildlib and Laputa need. Areas, with representative
    tickets:
 
    | Area | Tickets |
@@ -557,8 +564,10 @@ to XSH as the consumer.
 ### Capacity
 
 Illustrative split while consolidating: XSH stabilization 40%, Stuff and
-Python retirement 25%, Laputa stabilization 20%, supporting foundations 15%.
-Move Stuff's share to XSH and Laputa as its backlog retires. Send the backlog,
+fleet migrations 25%, Laputa stabilization 20%, supporting foundations 15%.
+The percentages are guidance, not lane limits: the coordinator allocates work
+by dependencies and available resources (owner, 2026-12-17). Move Stuff's share
+to XSH and Laputa as its backlog retires. Send the backlog,
 migrations and regression tests to the cheaper worker and expert lanes; keep
 frontier reasoning for language semantics, architecture, formal verification
 and cross-project integration decisions.
@@ -568,7 +577,9 @@ and cross-project integration decisions.
 The phase is complete when:
 
 - Stuff has no unresolved critical obligations and few actionable TODOs.
-- First-party fleet automation is Python-free.
+- First-party fleet automation is Python-free, and the TypeScript, shell and
+  Makefile tracks meet their
+  [acceptance](#campaign-xsh-native-fleet-approved-2026-12-17).
 - XSH reaches a qualified revision with every known Linux-relevant P1 and P2
   semantic and runtime-integrity defect resolved, explicit dispositions for
   deferred platform issues, and consumer acceptance tests passing.
@@ -582,15 +593,99 @@ These are the targets, not claims about the current state.
 
 ### Coordinator proposals awaiting owner confirmation
 
-- Apply the capacity split as concurrent lane limits when dispatching, for
-  example at most three XSH stabilization lanes, two Stuff lanes, one Laputa
-  lane and one foundations lane.
-- A feature qualifies for the XSH freeze exception only when it links the
-  blocking Stuff, Buildlib or Laputa issue.
+The owner declined lane limits and broadened the freeze exception on
+2026-12-17 (see Capacity and Sequence). Still open:
+
 - Run Laputa's system proofs nightly and before releases, not on every pull
   request, so that bug fixes and features still merge on green Test and Lint.
 - STUF-205 closes #455 through an XSH or native installer rather than the npm
   installer.
+
+## Campaign: XSH-native fleet (approved 2026-12-17)
+
+### Goal and state
+
+**XSH is the fleet's default and sole first-party systems scripting, automation
+and workflow orchestration language.** Other languages remain where they serve a
+distinct application, implementation or toolchain role. POSIX shell establishes
+the initial XSH environment and hands off immediately.
+
+An agent in almost any owned repository should meet the same scripting
+language, task model, module conventions, test system and bootstrap. The
+migrations are also the real workloads that make XSH stabilization meaningful:
+each port reports the language or standard-library deficiency it finds to XSH,
+rather than adding consumer-specific compensating machinery.
+
+| Track | State | Direction | XSH capabilities it exercises |
+| --- | --- | --- | --- |
+| Python | Advanced; the Stuff cutover is in qualification | Finish decisively and delete the old implementations | Collections, structured data, filesystem, algorithmic performance |
+| TypeScript and JavaScript | Active; usr, agentctl and finances shipped | Accelerate: port eligible first-party scripting, keep application and SDK code ([track](#campaign-typescript-scripting-to-xsh-approved-2026-12-15)) | Type inference, records, JSON, async, SQLite |
+| Shell | New | Reduce shell to runtime bootstrap and unavoidable invocation boundaries | Processes, pipelines, signals, capabilities, descriptors, environment |
+| Makefile | Pilot did not qualify | Revive with narrower requirements; Buildlib's XSH task graph becomes authoritative ([track](#campaign-buildlib-tasks-and-thin-make-shims)) | DAG execution, concurrency, resource exclusion, cancellation |
+
+Laputa exercises privileged system operations, lifecycle management and
+durability alongside these tracks.
+
+### Ownership
+
+Stuff owns the inventory, policy and rollout, using existing repomod inventory
+and rules; there is no separate migration tracker. XSH owns language
+deficiencies. Buildlib owns the reusable bootstrap and execution machinery. Each
+repository owns its consumer implementation.
+
+### Shell track
+
+Shell exists to establish the XSH execution environment, not to implement
+application or fleet policy. The bootstrap uses one canonical Buildlib
+acquisition mechanism wherever possible: acquire the pinned XSH artifact, verify
+it, install it atomically and `exec` XSH. No independent shell implementation of
+dependency resolution, configuration management, JSON processing, process
+supervision or deployment logic survives past that boundary. Ports also retire
+incidental `jq`, `sed`, `awk`, `cut`, `xargs` and similar uses for internal
+data processing.
+
+| Surface | Disposition |
+| --- | --- |
+| Standalone shell scripts | Port to XSH |
+| GitHub Actions `run:` blocks | Invoke XSH entry points |
+| Dockerfile `RUN` instructions | Delegate nontrivial logic to XSH after bootstrap |
+| Makefile recipes | Move orchestration into XSH tasks |
+| Deployment and service scripts | Port to XSH |
+| Test harnesses and fixture generators | Port to XSH and XSHT |
+| Git hooks | Direct XSH invocation or a minimal launcher |
+| Initial runtime installation | Keep minimal POSIX sh |
+| Vendored upstream shell | Leave intact |
+
+XSH writes a shell-to-XSH porting guide beside the
+[TypeScript porting guide](https://github.com/laputa-systems/xsh/blob/master/docs/typescript-porting-guide.md).
+
+### Makefile track
+
+The goal is to replace Make as a workflow orchestration language, not to
+implement Make in XSH. Two contracts:
+
+- **Semantic parity** is mandatory: equivalent work, dependencies, ordering,
+  cancellation, outputs, artifact generation and safe failure behavior.
+- **GNU Make behavioral parity** (recipe echo conventions, failure status
+  normalized to 2, obscure invocation options) is required only where an
+  existing caller depends on it. XSH may deliberately behave better.
+
+Make the XSH task graph authoritative, keep thin Make shims while existing
+callers need them, and move callers to the native task entry point where
+appropriate. Investigate the warm-run overhead measured in the Stuff pilot, but
+do not treat it as a reason to keep Make orchestration. Leave genuine file
+dependency graphs in GNU Make, Ninja, Cargo and other specialized build systems.
+
+### Measures and acceptance
+
+Track remaining first-party code and runtime dependencies per track, not the
+number of completed ports. A track is done when its consumers reach parity on
+native XSH, the legacy paths are deleted, and an executable fleet contract keeps
+them from returning. Do not port TypeScript application code or rewrite upstream
+build systems to raise XSH line counts.
+
+When the Stuff cutover merges, reconcile `docs/fleet.md`, which still describes
+Python-owned paths.
 
 ## Campaign: XSH native compilation (after consolidation)
 
@@ -687,14 +782,15 @@ imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
   the private originals is unverified (FIN-6). Its lessons are in the guide
   (xsh #474): `map.get(k) ?? null` hides missing fields, `json.decode` keeps
   `Int` and `Float` apart, a top-level `Err` exits 3, and `json.encode` sorts keys.
-- Order 5, niceforge, moves to next-touch porting under the 2026-12-16
-  investment boundary: port a script when niceforge work changes it, not as a
-  dedicated campaign.
+- Order 5, niceforge, is a dedicated slice again (owner, 2026-12-17, reversing
+  the 2026-12-16 next-touch demotion): raising real XSH adoption is itself an
+  objective.
 
 ### Next
 
-Finish order 1. Orders 5 and 6 port each script with its repository's next
-touch. Each slice follows the guide:
+Finish order 1, then port orders 5 and 6 as dedicated slices, one entry point
+at a time. Do not port application code or SDK-bound scripts to raise XSH line
+counts. Each slice follows the guide:
 keep the TypeScript script as the differential reference until the consumer is
 qualified, then delete it, and add what the port taught to the guide.
 
@@ -1550,6 +1646,15 @@ shows output/status differences (Make echoes only non-`@` recipes and normalizes
 independent steps after a serial Make failure), and first-use module acquisition breaks
 offline runs just as Buildlib's XSH launcher does. `sh tests/tasks/parity` reruns the parity
 table and timings.
+
+**Owner direction, 2026-12-17: revive this as the Makefile track of the
+[XSH-native fleet](#campaign-xsh-native-fleet-approved-2026-12-17).** The
+TASK2 echo and exit-status differences are GNU Make behavioral parity, required
+only where a caller depends on them; they no longer block a shim. Semantic
+parity stays mandatory. The offline first-use acquisition gap is a Buildlib
+bootstrap defect to fix, and the warm overhead (264 versus 351 ms, 863 versus
+992 ms) is a performance item, not a rejection. Retry the Stuff `lint` pilot
+with the task graph authoritative and a thin Make shim.
 
 Move owned phony workflow orchestration to [Buildlib's XSH task campaign](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims),
 not file graphs to a Make interpreter. Existing Make targets remain the
