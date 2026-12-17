@@ -358,15 +358,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** durable-state
 - **Effort:** S
 
-### STUF-221 · P3 · Publish preflight's authenticated-read test flakes on a loaded runner
-
-- **Area:** Publishing · tests
-- **Where:** crates/stuff/src/publish/preflight.rs::tests::authenticated_reads_do_not_claim_publication_evidence
-- **Problem:** On PR #434 (docs only), the hosted rust job failed `assertion failed: json.contains("\"authenticated_read\":\"pass\"")` and passed on rerun. The fake server's 1 s read timeout and polling accept loop can lose to a busy runner. Reproduced on threadripper (2026-12-16): 2 of 201 runs of `cargo test -p stuff --lib -- --test-threads=64`, then 1 of 244. Shapes: the coordinator read passed and the gateway listing failed with `Connection reset by peer` while the fake server never panicked; once the server's write of the coordinator response failed with EPIPE, so the coordinator client had already dropped its connection. 272 further runs with server-side tracing did not reproduce. The same loop hit a sibling flake once: `tool_probe_checks_the_pinned_uv_and_does_not_pass_credentials` got None from probing a script it had just written, the shape of ETXTBSY from a concurrent fork. The assertion now prints the report JSON.
-- **Recommendation:** Make the fake server deterministic (blocking accept with a bounded overall deadline, no 1 s per-read timeout on the happy path) and keep the assertions.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-204 · P4 · shadowdriver's verified_descendant_kill_terminates_matching_process may race spawn and exec
 
 - **Area:** shadowdriver / tests
