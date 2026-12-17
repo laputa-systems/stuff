@@ -20,6 +20,16 @@ equal to `fleet/policy/platforms.toml`): `linux-x64-musl`, `linux-arm64-musl` an
 `linux-x64`, `mac-x64`, a Windows target) is refused as a configuration error (exit 2) before
 any state is read. Inventories that recorded retired targets stay readable.
 
+## Dist-tags
+
+A mirrored packument's `dist-tags` come from the upstream packument recorded with the
+newest mirrored version (by its `time.modified`). A tag is kept only when it names a mirrored
+version. So a tag can lag upstream, and a package can have no tags at all when upstream's
+tags all point at versions the mirror never acquired. Records are immutable per version, so
+`fetch` does not refresh tags in place. Resolve channels such as `latest` or `beta` upstream,
+or pin exact versions; do not mix a channel resolved here with one resolved upstream in a
+single dependency group.
+
 ## Metadata-only versions
 
 Packages whose `os`/`cpu`/`libc` exclude every configured target (win32,

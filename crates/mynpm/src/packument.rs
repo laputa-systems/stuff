@@ -325,6 +325,16 @@ mod tests {
     use super::*;
 
     fn serde_json_like_with_time(name: &str, version: &str, sha512: &str, modified: &str) -> deser_value::Value {
+        serde_json_like_with_tags(name, version, sha512, modified, &format!("{{\"latest\":\"{version}\"}}"))
+    }
+
+    fn serde_json_like_with_tags(
+        name: &str,
+        version: &str,
+        sha512: &str,
+        modified: &str,
+        dist_tags: &str,
+    ) -> deser_value::Value {
         use base64::Engine;
         let raw: Vec<u8> = (0..sha512.len())
             .step_by(2)
@@ -335,7 +345,7 @@ mod tests {
             base64::engine::general_purpose::STANDARD.encode(&raw)
         );
         let text = format!(
-            "{{\"name\":\"{name}\",\"version\":\"{version}\",\"packument\":{{\"name\":\"{name}\",\"dist-tags\":{{\"latest\":\"{version}\"}},\"time\":{{\"created\":\"2026-01-01T00:00:00.000Z\",\"modified\":\"{modified}\",\"{version}\":\"{modified}\"}}}},\"metadata\":{{\"name\":\"{name}\",\"version\":\"{version}\",\"dist\":{{\"tarball\":\"https://registry.npmjs.org/{name}/-/{version}.tgz\"}}}},\"artifact\":{{\"sha512\":\"{sha512}\",\"integrity\":\"{integrity}\",\"shasum\":null,\"sourceUrl\":\"https://registry.npmjs.org/{name}/-/{version}.tgz\",\"legacySha1Only\":false}}}}"
+            "{{\"name\":\"{name}\",\"version\":\"{version}\",\"packument\":{{\"name\":\"{name}\",\"dist-tags\":{dist_tags},\"time\":{{\"created\":\"2026-01-01T00:00:00.000Z\",\"modified\":\"{modified}\",\"{version}\":\"{modified}\"}}}},\"metadata\":{{\"name\":\"{name}\",\"version\":\"{version}\",\"dist\":{{\"tarball\":\"https://registry.npmjs.org/{name}/-/{version}.tgz\"}}}},\"artifact\":{{\"sha512\":\"{sha512}\",\"integrity\":\"{integrity}\",\"shasum\":null,\"sourceUrl\":\"https://registry.npmjs.org/{name}/-/{version}.tgz\",\"legacySha1Only\":false}}}}"
         );
         deser_json::from_str(&text).unwrap()
     }
@@ -373,6 +383,32 @@ mod tests {
         assert_eq!(tags.get("latest").unwrap().as_str().unwrap(), "0.11.3");
         let time = map.get("time").unwrap().as_map().unwrap();
         assert_eq!(time.get("modified").unwrap().as_str().unwrap(), "2026-11-15T16:52:05.234Z");
+    }
+
+    #[test]
+    fn dist_tags_are_the_newest_acquisition_view_restricted_to_mirrored_versions() {
+        let zeros = "0".repeat(128);
+        let older = serde_json_like_with_tags(
+            "pkg",
+            "1.0.0",
+            &zeros,
+            "2026-01-10T00:00:00.000Z",
+            r#"{"latest":"1.0.0","beta":"1.1.0-rc.1"}"#,
+        );
+        let newest = serde_json_like_with_tags(
+            "pkg",
+            "2.0.0-rc.1",
+            &zeros,
+            "2026-02-10T00:00:00.000Z",
+            r#"{"latest":"1.0.0","beta":"2.0.0-rc.1","next":"3.0.0"}"#,
+        );
+        let files = render_packument_files(&[older, newest], &[], "https://example.test/mirror/", None).unwrap();
+        let packument: deser_value::Value = deser_json::from_str(std::str::from_utf8(&files[0].bytes).unwrap()).unwrap();
+        let tags = packument.as_map().unwrap().get("dist-tags").unwrap().as_map().unwrap();
+        assert_eq!(tags.get("latest").unwrap().as_str().unwrap(), "1.0.0");
+        assert_eq!(tags.get("beta").unwrap().as_str().unwrap(), "2.0.0-rc.1");
+        assert!(tags.get("next").is_none(), "a tag whose version is not mirrored is omitted");
+        assert_eq!(tags.len(), 2);
     }
 
     #[test]
