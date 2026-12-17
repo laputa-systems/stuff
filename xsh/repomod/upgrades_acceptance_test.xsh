@@ -169,7 +169,7 @@ test installed_launcher_dispatches_all_upgrade_commands_offline [fs, process, en
   binary.parent().chmod(0o755)
   write(root, "bin/curl", "#!/bin/sh\nprintf attempted > \"$CURL_MARKER\"\nexit 98\n")
   (root / "bin/curl").chmod(0o755)
-  let vars = {REPOMOD_ENGINE: "xsh", REPOMOD_XSH_CACHE: f"{root / "cache"}", CURL_MARKER: f"{root / "curl-attempt"}", PATH: f"{root / "bin"}:/usr/bin:/bin"}
+  let vars = {REPOMOD_ENGINE: "xsh", REPOMOD_XSH_CACHE: f"{root / "cache"}", CURL_MARKER: f"{root / "curl-attempt"}", PATH: f"{root / "bin"}:/usr/bin:/bin:/usr/sbin:/sbin"}
   let script = root / "checkout/xsh/upgrades/cli.xsh"
   for arguments in [["validate", "--json"], ["graph", "--json"], ["plan", "--json"], ["explain", "--producer", "acme/a", "--consumer", "acme/b"], ["baseline", "--status", "status.json"], ["check", "--plan", "plan.json", "--evidence", "result.json"]] {
     let result = env (vars) { run.capture --text --timeout=10s $launcher upgrades @arguments }?
