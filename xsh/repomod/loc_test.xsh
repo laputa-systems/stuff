@@ -17,7 +17,7 @@ test missing_checkout_and_filtered_retention [fs, process, env, error] { |ctx|
   let overlay = {REPOMOD_ROOT: f"{root}"}
   let result = env (overlay) { loc.snapshot(data, ["acme/first", "acme/second"], output, false, 2)? }?
   assert result.repositories.len() == 2
-  assert result.repositories[0].state == "unavailable"
+  assert result.repositories[0].state == .Unavailable
   let again = env (overlay) { loc.snapshot(data, ["acme/first"], output, true, 1)? }?
   assert again.deleted.is_empty()
   assert (output / "repos" / "acme" / "second.json").is_file()?
@@ -51,7 +51,7 @@ test complete_snapshot_is_fixed_point [fs, process, env, error] { |ctx|
   let overlay = {REPOMOD_ROOT: f"{root}", PATH: f"{bin}:" + (e"PATH" ?? "")}
   let output = ctx.temp_root / "counts"
   let first = env (overlay) { loc.snapshot(data, ["acme/active"], output, false, 1)? }?
-  assert first.repositories[0].state == "complete", first.repositories[0].error ?? "missing error"
+  assert first.repositories[0].state == .Complete, first.repositories[0].error ?? "missing error"
   assert first.written.len() == 2
   let second = env (overlay) { loc.snapshot(data, ["acme/active"], output, false, 1)? }?
   assert second.written.is_empty()
@@ -61,10 +61,24 @@ test complete_snapshot_is_fixed_point [fs, process, env, error] { |ctx|
 
   fake.write("#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'loc 2'; else echo 'cannot read a file' >&2; exit 1; fi\n")
   let failure = env (overlay) { loc.snapshot(data, ["acme/active"], output, false, 1)? }?
-  assert failure.repositories[0].state == "failed"
+  assert failure.repositories[0].state == .Failed
   assert failure.repositories[0].error == "cannot read a file"
   fake.write("#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'loc 2'; else echo 'not json'; fi\n")
   let invalid = env (overlay) { loc.snapshot(data, ["acme/active"], output, false, 1)? }?
-  assert invalid.repositories[0].state == "failed"
+  assert invalid.repositories[0].state == .Failed
   assert "loc produced invalid JSON" in (invalid.repositories[0].error ?? "")
+}
+
+test checkout_symlink_is_refused [fs, process, env, error] { |ctx|
+  let root = ctx.temp_root / "fleet"
+  root.mkdir()
+  let link = root / "linked"
+  let made = run.capture --text ln -s $root $link
+  assert made.status.ok
+  let data: intent.Object = {workspace: {root: f"{root}", personal_owner: "acme"}}
+  let overlay = {REPOMOD_ROOT: f"{root}"}
+  env (overlay) {
+    let attempt = loc.snapshot(data, ["acme/linked"], ctx.temp_root / "counts", false, 1)
+    assert attempt is Err(_)
+  }?
 }

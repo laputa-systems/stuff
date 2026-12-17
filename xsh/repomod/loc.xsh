@@ -2,8 +2,11 @@
 use fleet.checkout
 use fleet.intent
 
+## An inspection outcome.
+export enum State { Complete, Failed, Unavailable }
+
 ## An inspected repository.
-export type Inspection = {repository: Str, state: Str, commit: Str?, payload: intent.Object?, error: Str?}
+export type Inspection = {repository: Str, state: State, commit: Str?, payload: intent.Object?, error: Str?}
 ## Snapshot changes and observations.
 export type Snapshot = {repositories: List[Inspection], written: List[Path], deleted: List[Path]}
 
@@ -59,41 +62,57 @@ pure valid(payload: intent.Object) -> Bool {
   true
 }
 
-pure outcome(name: Str, state: Str, commit: Str?, payload: intent.Object?, error: Str?) -> Inspection {
+pure outcome(name: Str, state: State, commit: Str?, payload: intent.Object?, error: Str?) -> Inspection {
   {repository: name, state, commit, payload, error}
 }
 
-proc inspect(data: intent.Object, name: Str) -> Inspection {
-  let located = checkout.location(data, name)
-  guard let directory = located else { |problem|
-    return outcome(name, "unavailable", null, null, f"cannot resolve the checkout path: {problem.message}")
-  }
-  return outcome(name, "unavailable", null, null, "no checkout at the catalogued path") unless directory.is_dir() ?? false
+type GitResult = {ok: Bool, stdout: Str, stderr: Str}
+
+proc git_ref(directory: Path) -> Result[GitResult, Error] {
   let result = run.capture --text --timeout=120s git -C $directory rev-parse --verify "refs/remotes/origin/HEAD^{commit}"
-  if ! result.status.ok {
-    return outcome(name, "failed", null, null, "cannot resolve refs/remotes/origin/HEAD: " + result.stderr.trim())
+  Ok({ok: result.status.ok, stdout: result.stdout, stderr: result.stderr})
+}
+
+proc inspect(data: intent.Object, name: Str) -> Inspection {
+  guard let directory = checkout.location(data, name) else { |problem|
+    return outcome(name, .Unavailable, null, null, problem.message)
+  }
+  return outcome(name, .Unavailable, null, null, "no checkout at the catalogued path") unless directory.is_dir() ?? false
+  guard let result = git_ref(directory) else { |problem|
+    return outcome(name, .Failed, null, null, f"cannot resolve refs/remotes/origin/HEAD: {problem.message}")
+  }
+  if ! result.ok {
+    return outcome(name, .Failed, null, null, "cannot resolve refs/remotes/origin/HEAD: " + result.stderr.trim())
   }
   let commit = result.stdout.trim()
-  return outcome(name, "failed", null, null, "git returned an invalid origin/HEAD object id") unless rx"^(?:[0-9a-f]{40}|[0-9a-f]{64})$".matches(commit)
+  return outcome(name, .Failed, null, null, "git returned an invalid origin/HEAD object id") unless rx"^(?:[0-9a-f]{40}|[0-9a-f]{64})$".matches(commit)
   let found = run.capture --text --timeout=30s which loc
-  return outcome(name, "failed", commit, null, "`loc` is required; build it from ~/repos/loc (cargo install --path .)") unless found.status.ok
+  return outcome(name, .Failed, commit, null, "`loc` is required; build it from ~/repos/loc (cargo install --path .)") unless found.status.ok
   let execution = cd (directory) { run.capture --text --timeout=900s loc --git . --output json }
   guard let counted = execution else { |problem|
-    return outcome(name, "failed", commit, null, f"cannot run loc: {problem.message}")
+    return outcome(name, .Failed, commit, null, f"cannot run loc: {problem.message}")
   }
   if ! counted.status.ok {
     let detail = if counted.stderr != "" { counted.stderr } else if counted.stdout != "" { counted.stdout } else { f"loc exited {counted.status.exit_code() ?? 1}" }
-    return outcome(name, "failed", commit, null, detail.trim())
+    return outcome(name, .Failed, commit, null, detail.trim())
   }
   let parsed = codec.decode("json", counted.stdout)
   guard let decoded = parsed else { |problem|
-    return outcome(name, "failed", commit, null, f"loc produced invalid JSON: {problem.message}")
+    return outcome(name, .Failed, commit, null, f"loc produced invalid JSON: {problem.message}")
   }
   guard let payload = decoded.require(intent.Object) else {
-    return outcome(name, "failed", commit, null, "loc produced an unexpected JSON shape")
+    return outcome(name, .Failed, commit, null, "loc produced an unexpected JSON shape")
   }
-  return outcome(name, "failed", commit, null, "loc produced an unexpected JSON shape") unless valid(payload)
-  outcome(name, "complete", commit, payload.set("paths", [name]), null)
+  return outcome(name, .Failed, commit, null, "loc produced an unexpected JSON shape") unless valid(payload)
+  outcome(name, .Complete, commit, payload.set("paths", [name]), null)
+}
+
+pure state_text(state: State) -> Str {
+  match state {
+    Complete => "complete",
+    Failed => "failed",
+    Unavailable => "unavailable",
+  }
 }
 
 proc write_changed(target: Path, content: Str) -> Result[Bool, Error] {
@@ -113,6 +132,7 @@ proc loc_version() -> Result[Str, Error] {
 ## Inspect and persist line counts.
 export proc snapshot(data: intent.Object, names: List[Str], output: Path, filtered: Bool, workers: Int) -> Result[Snapshot, Error] {
   let jobs = if workers < 1 { 1 } else { workers }
+  for name in names { let _ = checkout.location(data, name)? }
   let inspected = names |> par-map(jobs:) { |name| inspect(data, name) } |> collect()
   let index = fp"{output}/index.json"
   var recorded: intent.Object = {}
@@ -131,13 +151,13 @@ export proc snapshot(data: intent.Object, names: List[Str], output: Path, filter
     let digest = hash.sha256(bytes.from_text(render(item.payload, 0, false)?)).hex()
     let previous = (recorded.get(item.repository) ?? null).require(intent.Object) ?? {}
     var commit = item.commit
-    if (intent.field(previous, "state").require(Str) ?? "") == item.state and (intent.field(previous, "loc_fingerprint").require(Str) ?? "") == digest {
+    if (intent.field(previous, "state").require(Str) ?? "") == state_text(item.state) and (intent.field(previous, "loc_fingerprint").require(Str) ?? "") == digest {
       if let Ok(old_commit) = intent.field(previous, "commit").require(Str) { commit = old_commit }
     }
-    entries = entries.set(item.repository, {commit, state: item.state, loc_fingerprint: digest})
+    entries = entries.set(item.repository, {commit, state: state_text(item.state), loc_fingerprint: digest})
     let parts = item.repository.split("/")
     let target = fp"{output}/repos/{parts[0]}/{parts[1]}.json"
-    let row = {schema: 1, repository: item.repository, commit: item.commit, state: item.state, loc: item.payload, error: item.error}
+    let row = {schema: 1, repository: item.repository, commit: item.commit, state: state_text(item.state), loc: item.payload, error: item.error}
     if write_changed(target, render(row, 0, true)? + "\n")? { written += [target] }
   }
   let version = loc_version() ?? "unknown"
