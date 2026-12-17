@@ -359,15 +359,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** durable-state
 - **Effort:** S
 
-### STUF-204 · P4 · shadowdriver's verified_descendant_kill_terminates_matching_process may race spawn and exec
-
-- **Area:** shadowdriver / tests
-- **Where:** shadowdriver src/process.rs (verified_descendant_kill_terminates_matching_process, line 1012 on master)
-- **Problem:** The test failed once during the shadowdriver 0.1.0 work and passed on rerun. The likely cause is that it checks the descendant before the child has replaced its image with exec, so the process does not yet match.
-- **Recommendation:** Have the test wait until the child reports its exec (for example by reading a readiness byte or polling /proc/PID/exe) before it kills, and loop the test 200 times to confirm.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
 
 - **Area:** CI / XSH migration
