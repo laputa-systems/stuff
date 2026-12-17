@@ -303,15 +303,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-198 · P3 · joshuarli/e's image links proc macros only for a nightly rust-toolchain.toml no longer selects
-
-- **Area:** Fleet images
-- **Where:** joshuarli/e Dockerfile (rustup toolchain install nightly-2026-09-15 and the libgcc_s.so links into that toolchain's target-libdir), rust-toolchain.toml (channel nightly-2026-11-09), Makefile test-ci
-- **Problem:** The image installs nightly-2026-09-15 and links libgcc_s.so, libgcc_s.so.1 and libc.so only into that toolchain's target-libdir, while rust-toolchain.toml selects nightly-2026-11-09, so make test-ci inside the image fails with mold: fatal: library not found: gcc_s. CI runs make test on hosted runners, not in that image, so nothing catches it and the image cannot run the repository's own tests.
-- **Recommendation:** Install the channel rust-toolchain.toml names instead of a separate pin, and make libgcc_s.so visible to every toolchain the way the Stuff musl image does with /usr/lib/libgcc_s.so; prove it with make test-ci inside the rebuilt image.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-200 · P3 · laputa's test X.509 PKI is still made with OpenSSL in generate-tls-pki.sh
 
 - **Area:** Fleet tests / TLS
