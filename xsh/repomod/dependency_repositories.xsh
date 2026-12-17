@@ -3,6 +3,7 @@ use casefold
 use dependency_insights as insights
 use dependency_model as model
 use dependency_preview as preview
+use dependency_security as security
 use dependency_ui as ui
 
 ## Segments used by repository work bars.
@@ -95,10 +96,9 @@ export pure repository_status_panel(status: Map[Str, List[preview.StatusItem]]?,
 }
 
 pure plural(count: Int, noun: Str) -> Str { if count == 1 { f"{count} {noun}" } else if noun == "repository" { f"{count} repositories" } else { f"{count} {noun}s" } }
-pure short_name(name: Str) -> Str { name.split("/")[-1] }
 pure repo_names(names: List[Str]) -> Str {
   var links = [
-    f"<a href=\"repos/{ui.escape(name)}/index.html\">{ui.escape(short_name(name))}</a>"
+    f"<a href=\"repos/{ui.escape(name)}/index.html\">{ui.escape(security.short_repository(name))}</a>"
     for name in names
   ]
   return links.join(", ") when links.len() <= 4
@@ -196,42 +196,6 @@ pure ordered_names(names: List[Str]) -> List[Str] {
   result
 }
 
-## Vulnerable package descriptions per tracked fork.
-export pure fork_exposure(forks: Set[Str], vulnerable: List[insights.Vulnerable]) -> Map[Str, List[Str]] {
-  var exposure: Map[Str, List[Str]] = {}
-  for name in forks { exposure = exposure.set(name, []) }
-  for row in vulnerable {
-    let names = set.from(row.direct_in + row.transitive_in)
-    for name in names {
-      if name in exposure { exposure = exposure.set(name, [@exposure.get(name) ?? [], f"{row.component.display_name}@{row.version}"]) }
-    }
-  }
-  exposure
-}
-pure ordered_exposed(exposure: Map[Str, List[Str]]) -> List[Str] {
-  var result = []
-  for name in ordered_names([entry.key for entry in exposure if ! entry.value.is_empty()]) {
-    let count = (exposure.get(name) ?? []).len()
-    var pos = 0
-    while pos < result.len() and (exposure.get(result[pos]) ?? []).len() >= count { pos += 1 }
-    result = [@result[..pos], name, @result[pos..]]
-  }
-  result
-}
-## Collapsed fork exposure section for the security page.
-export pure forks_panel(forks: Set[Str], vulnerable: List[insights.Vulnerable]) -> Str {
-  let exposure = fork_exposure(forks, vulnerable)
-  let names = ordered_exposed(exposure)
-  return "" when names.is_empty()
-  let chips: List[Str] = collect {
-    for name in names {
-      let packages = exposure.get(name) ?? []
-      let sorted = packages |> sort |> collect()
-      yield ui.chip_link(short_name(name), f"repos/{name}/index.html", packages.len(), tip: sorted.join(", "))
-    }
-  }
-  ui.collapsed_panel("Forks", ui.chip_links(chips), meta: f"{names.len()} of {forks.len()} carry vulnerable versions", panel_id: "forks")
-}
 pure failing(status: Map[Str, List[preview.StatusItem]]?, name: Str) -> Int {
   guard let all = status else { return 0 }
   let items = all.get(name) ?? []
@@ -281,11 +245,11 @@ export pure repositories(cards: List[insights.Scorecard], repository_count: Int,
       panels += [ui.panel(titles[index], f"<ul class=\"change-list\">{content}</ul>", meta:, flush: true)]
     }
   }
-  let exposure = fork_exposure(forks, vulnerable)
-  let exposed = ordered_exposed(exposure)
+  let exposure = security.fork_exposure(vulnerable, forks.to_list())
+  let exposed = security.ordered_exposed(exposure)
   if ! exposed.is_empty() {
     var chips: List[Str] = [
-      ui.chip_link(short_name(name), f"repos/{name}/index.html", (exposure.get(name) ?? []).len(), tip: name)
+      ui.chip_link(security.short_repository(name), f"repos/{name}/index.html", (exposure.get(name) ?? []).len(), tip: name)
       for name in exposed
     ]
     panels += [ui.panel("Forks with vulnerable versions", ui.chip_links(chips), meta: "tracked only; vulnerable packages per fork")]

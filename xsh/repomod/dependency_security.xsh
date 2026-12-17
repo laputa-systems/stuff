@@ -88,15 +88,22 @@ export pure fork_exposure(vulnerable: List[insights.Vulnerable], forks: List[Str
   exposure
 }
 
-pure forks_panel(vulnerable: List[insights.Vulnerable], forks: List[Str]) -> Str {
-  let exposure = fork_exposure(vulnerable, forks)
+## Rank affected forks by number of affected versions and repository name.
+export pure ordered_exposed(exposure: Map[Str, List[Str]]) -> List[Str] {
   var names = []
-  for name in forks {
+  for name in exposure.keys() {
     continue when exposure[name].is_empty()
     var index = 0
     while index < names.len() and (exposure[names[index]].len() > exposure[name].len() or (exposure[names[index]].len() == exposure[name].len() and casefold.fold(names[index]) <= casefold.fold(name))) { index += 1 }
     names = [@names[..index], name, @names[index..]]
   }
+  names
+}
+
+## Summarize vulnerable forks without including them in owned work.
+export pure forks_panel(vulnerable: List[insights.Vulnerable], forks: List[Str]) -> Str {
+  let exposure = fork_exposure(vulnerable, forks)
+  let names = ordered_exposed(exposure)
   return "" when names.is_empty()
   let chips = ui.chip_links([ui.chip_link(short_repository(name), f"repos/{name}/index.html", exposure[name].len(), tip: (exposure[name] |> sort |> collect()).join(", ")) for name in names])
   ui.collapsed_panel("Forks", chips, meta: f"{names.len()} of {forks.len()} carry vulnerable versions", panel_id: "forks")

@@ -3,6 +3,7 @@ use dependency_insights as insights
 use dependency_model as model
 use dependency_preview as preview
 use dependency_repositories as views
+use dependency_security as security
 
 pure card(name: Str, vulnerable: Int, behind: Int, off_target: Int = 0) -> insights.Scorecard {
   {repository: name, vulnerable, behind, off_target, mixed_roles: [], off_preferred: []}
@@ -28,9 +29,9 @@ test repository_order_and_fork_exposure {
   let package: model.Component = model.Component(purl: "pkg:cargo/foo", ecosystem: "cargo", name: "foo", display_name: "foo<script>")
   let vulnerable: insights.Vulnerable = insights.Vulnerable(component: package, version: "1", advisories: [], latest: null, direct_in: ["fork/a"], transitive_in: ["fork/a"])
   let forks = set.from(["fork/a", "fork/clean"])
-  let exposure = views.fork_exposure(forks, [vulnerable])
+  let exposure = security.fork_exposure([vulnerable], forks.to_list())
   assert (exposure.get("fork/a") ?? []).len() == 1
-  let section = views.forks_panel(forks, [vulnerable])
+  let section = security.forks_panel([vulnerable], forks.to_list())
   assert "1 of 2 carry vulnerable versions" in section and "foo&lt;script&gt;@1" in section
   let statuses: Map[Str, List[preview.StatusItem]] = {"owned/b": [status("CI", "bad", "31")]}
   let page = views.repositories([card("owned/a", 1, 0), card("owned/b", 1, 0), card("owned/c", 0, 0)], 5, forks, 1, [vulnerable], statuses, "no registry data")
