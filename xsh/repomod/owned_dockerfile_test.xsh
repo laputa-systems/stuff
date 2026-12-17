@@ -2,6 +2,8 @@
 use owned_dockerfile as docker
 use substitutes
 
+const prefix = "COPY --from=oci.example/owned-tools@sha256:new /opt/laputa /opt/laputa\nENV PATH=$PATH:/opt/laputa/bin\n"
+
 pure fixture() -> docker.Context {
   let sub = substitutes.ProducerSub(packages: {apk: ["git", "cmake", "meson", "ninja-build", "samurai", "mold", "^clang-?\\d+$", "^lld-?\\d+$", "^llvm-?\\d+$"]}, actions: set.empty(), urls: [], manifests: {}, label: "Owned")
   let policy = substitutes.Policy(producers: {"owner/tool": sub}, order: ["owner/tool"], exempt: {})
@@ -11,7 +13,6 @@ pure change(text: Str) -> Result[docker.Rewrite, Error] {
   guard let result = docker.rewrite(text, fixture())? else { fail "missing proposal" }
   Ok(result)
 }
-const prefix = "COPY --from=oci.example/owned-tools@sha256:new /opt/laputa /opt/laputa\nENV PATH=$PATH:/opt/laputa/bin\n"
 
 test source_layout_and_removals [error] {
   let result = change("FROM alpine:3.20 AS build\nRUN apk add --no-cache \\\n    git=2 cmake=3 curl\n")?
@@ -67,9 +68,9 @@ test real_policy_context_and_fixture [fs, env, error] { |ctx|
   let fixture_dir = root / "tests/repomod/fixtures/owned_dockerfile"
   let image_text = (fixture_dir / "image-policy.toml").read_text()?
   let temp = ctx.temp_root / "fleet/policy"
-  temp.mkdir()?
-  (temp / "owned-tools-image.toml").write_atomic(image_text)?
-  (temp / "tools-lock.toml").write_atomic((root / "fleet/policy/tools-lock.toml").read_text()?)?
+  temp.mkdir()
+  (temp / "owned-tools-image.toml").write_atomic(image_text)
+  (temp / "tools-lock.toml").write_atomic((root / "fleet/policy/tools-lock.toml").read_text()?)
   let fixture_catalog = ctx.temp_root / "fleet/catalog.toml"
   let special = env ({REPOMOD_CATALOG: f"{fixture_catalog}"}) { docker.context("acme/consumer", policy)? }?
   guard let context = special else { fail "expected fixture context" }
@@ -83,18 +84,18 @@ test invalid_policy_refuses_context [fs, env, error] { |ctx|
   let root = ctx.file.parent().parent().parent()
   let catalog = ctx.temp_root / "fleet/catalog.toml"
   let directory = ctx.temp_root / "fleet/policy"
-  directory.mkdir()?
-  (directory / "tools-lock.toml").write_atomic((root / "fleet/policy/tools-lock.toml").read_text()?)?
+  directory.mkdir()
+  (directory / "tools-lock.toml").write_atomic((root / "fleet/policy/tools-lock.toml").read_text()?)
   let file = directory / "owned-tools-image.toml"
   let original = (root / "tests/repomod/fixtures/owned_dockerfile/image-policy.toml").read_text()?
   let policy = fixture().policy
   for bad in [original.replace("[packages.apk]", with: "[packages.unsupported]"), original.replace("git = \"git\"", with: "git = \"unshipped\""), original.replace("git = \"git\"", with: "\"^[\" = \"git\"")] {
-    file.write_atomic(bad)?
+    file.write_atomic(bad)
     let attempt = env ({REPOMOD_CATALOG: f"{catalog}"}) { docker.context("acme/consumer", policy) }?
     assert attempt is Err(_)
   }
-  file.remove()?
-  file.symlink(to: root / "tests/repomod/fixtures/owned_dockerfile/image-policy.toml")?
+  file.remove()
+  file.symlink(to: root / "tests/repomod/fixtures/owned_dockerfile/image-policy.toml")
   let linked = env ({REPOMOD_CATALOG: f"{catalog}"}) { docker.context("acme/consumer", policy) }?
   assert linked is Err(_)
 }

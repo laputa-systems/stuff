@@ -24,6 +24,7 @@ _XSH_ONLY = frozenset({
     "topics", "upgrades",
 })
 _NATIVE_FIXERS = frozenset({
+    "mutants-diff-lane", "owned-command-selection", "owned-tool-substitution",
     "alpine-apk-repository", "generated-artifacts", "gha-macos", "gha-settings", "gha-triggers", "gha-ubuntu",
     "audit-upgrades", "compile-cache", "gha-lint-workflow", "gha-test-workflow", "gha-syntax", "laputa-rustix",
     "binary-release-notes", "binary-release-standard",
@@ -31,6 +32,7 @@ _NATIVE_FIXERS = frozenset({
     "rust-release-profiles", "rust-toolchain", "tools-lock",
 })
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
+    "owned-tool-support",
     "audit-lock", "audit-banned", "audit-registry", "audit-vuln",
     "binary-release-tags", "build-make-targets", "build-locks", "build-release-standard",
     "cache-read-without-write", "fork-workflow-names", "mdtool", "mirrored-docs", "repo-integrity", "repo-template",

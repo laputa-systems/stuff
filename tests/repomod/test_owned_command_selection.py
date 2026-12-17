@@ -6,12 +6,11 @@ from pathlib import Path
 import pytest
 from action_lock_fakes import write_action_lock
 
+from repomod import paths
 from repomod.rules import actions, rules
 from repomod.rules.actions import Pin
 from repomod.rules.tools_lock import _load_policy
 from repomod.types import Finding, RepoId, Repository, Rule
-
-pytestmark = pytest.mark.usefixtures("offline_action_lock")
 
 _SHA = "a" * 40
 _WORKFLOW = "on: pull_request\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n"
@@ -26,8 +25,19 @@ _TEST_REPOSITORY = RepoId("owner", "repo")
 
 
 @pytest.fixture(autouse=True)
-def buildlib_action_pin(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(actions, "load_pins", lambda: {"laputa-systems/buildlib": Pin("v0", "v0.15.0", _SHA)})
+def buildlib_action_pin(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> None:
+    directory = tmp_path_factory.mktemp("policies")
+    policy = directory / "policy"
+    policy.mkdir()
+    for name in ("tools-lock.toml", "owned-tools.toml"):
+        (policy / name).write_bytes((paths.POLICY / name).read_bytes())
+    (policy / "actions.toml").write_text(
+        f'[actions."laputa-systems/buildlib"]\nchannel = "v0"\nversion = "v0.15.0"\nsha = "{_SHA}"\n'
+    )
+    monkeypatch.setattr(paths, "CATALOG", directory / "catalog.toml")
+
+
+pytestmark = pytest.mark.usefixtures("workflow_checkout")
 
 
 def _findings(
@@ -143,7 +153,7 @@ def _rule() -> Rule:
 
 
 def _buildlib_pin() -> Pin:
-    return actions.load_pins()["laputa-systems/buildlib"]
+    return actions.load_pins(paths.CATALOG.parent / "policy/actions.toml")["laputa-systems/buildlib"]
 
 
 def _write(root: Path, files: dict[str, str]) -> None:

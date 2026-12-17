@@ -1,0 +1,6 @@
+on: pull_request
+jobs:
+  check:
+    runs-on: ubuntu-26.04
+    steps:
+      - run: git status

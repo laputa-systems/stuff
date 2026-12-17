@@ -146,7 +146,7 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("push --repo acme/tool --tag rust --workers 2", True),
     ("lint --rule repo-template --rule repo-integrity --json", True),
     ("lint --rule mirrored-docs --rule fork-workflow-names --json", True),
-    ("lint --rule repo-template --rule owned-tool-support", False),
+    ("lint --rule repo-template --rule owned-tool-support", True),
     ("lint --rule repo-template --checkout /tmp --repo acme/tool", False),
     ("lint", False),
     ("deps diff", True),
@@ -161,7 +161,7 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("deps ownership", True),
     ("fix --dry-run --rule repo-template --owner acme acme/tool", True),
     ("fix --rule repo-integrity --repo acme/tool", True),
-    ("fix --rule owned-tool-support", False),
+    ("fix --rule owned-tool-support", True),
     ("fix", False),
     ("release --dry-run --repo acme/tool --json", True),
     ("release --repo acme/tool --propagate", False),
@@ -236,7 +236,9 @@ def test_native_dry_run_never_invokes_a_python_write(
     monkeypatch.setattr(cli, "_" + args[0], lambda _: pytest.fail("dry-run reached the Python write handler"))
     assert cli.main() == 2
     error = capfd.readouterr().err
-    if engine == "xsh" and args[-1] in {"python-standard", "typescript-stack"}:
+    if engine == "xsh" and args[-1] == "owned-tool-support":
+        assert "selected rules have no automatic fixer" in error
+    elif engine == "xsh" and args[-1] in {"python-standard", "typescript-stack"}:
         assert f"native fix publication is not ported yet; set REPOMOD_ENGINE=python to fix {args[-1]}" in error
     else:
         assert "require a supported native dry-run invocation" in error
@@ -500,14 +502,10 @@ def test_fix_refuses_rules_without_native_fixers(
     with metadata_server(monkeypatch, {"r0": github_repository("f" * 40)}):
         actual = run([xsh, str(CLI), "fix", "--dry-run", "--catalog", str(catalog),
                       "--owner", "acme", "--tag", "tool", "--rule", rule, "tool"])
-        if rule != "owned-tool-support":
-            expected = run_oracle(catalog, ["fix", "--repo", "tool", "--rule", rule])
-            assert (actual.returncode, actual.stdout, actual.stderr) == (
-                expected.returncode, expected.stdout, expected.stderr,
-            )
-        else:
-            assert actual.returncode == 2
-            assert "rules not supported by native lint: owned-tool-support" in actual.stderr
+        expected = run_oracle(catalog, ["fix", "--repo", "tool", "--rule", rule])
+        assert (actual.returncode, actual.stdout, actual.stderr) == (
+            expected.returncode, expected.stdout, expected.stderr,
+        )
     assert not (tmp_path / "tool").exists()
 
 

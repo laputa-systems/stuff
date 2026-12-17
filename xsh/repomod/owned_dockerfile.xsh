@@ -5,6 +5,10 @@ use fleet.intent
 use substitutes
 use tools_lock
 
+const value_flags = ["--virtual", "-t", "--repository", "-X", "--arch", "-a", "--cache-dir", "--keys-dir", "--fetch-timeout", "--timeout", "--proxy", "--mirror", "--allow-untrusted", "--force-non-repository", "--force-overwrite", "--force-old-package", "--latest", "-l"]
+const safe_flags = ["--no-cache", "--no-network", "--update-cache", "--clean-protected-names", "--simulate", "-s", "--quiet", "-q", "--interactive", "-i", "--progress", "--upgrade", "-u", "--available"]
+const pre_safe = ["-q", "--quiet", "-v", "--verbose"]
+
 ## Policy and repository context for a Dockerfile rewrite.
 export type Context = {image: Str, packages: List[Str], repository: Str, policy: substitutes.Policy}
 ## A package removed from a RUN instruction at its original line.
@@ -34,7 +38,7 @@ export proc context(repository: Str, policy: substitutes.Policy) [fs, env, error
   let empty: intent.Object = {}
   guard let managers = (data.get("packages") ?? empty).require(intent.Object) else { fail "owned-tools image policy packages must be a table" }
   var seen: Set[Str] = set.empty()
-  var packages: List[Str] = []
+  var packages = []
   for entry in managers {
     let manager = substitutes.normalize_manager(entry.key)
     fail f"owned-tools image policy packages names an unknown manager {entry.key}" when manager not in ["apk", "apt", "brew", "dnf", "pacman"]
@@ -59,12 +63,13 @@ export proc context(repository: Str, policy: substitutes.Policy) [fs, env, error
 pure lines(text: Str) -> List[Str] {
   let data = bytes.from_text(text)
   var start = 0
-  var result: List[Str] = []
-  for hit in rx"(?u)\r\n|[\n\r\x0b\x0c\x1c-\x1e\x{85}\x{2028}\x{2029}]".find(text) {
-    result += [data[start..hit.end] as Str]
-    start = hit.end
+  let result: List[Str] = collect {
+    for hit in rx"(?u)\r\n|[\n\r\x0b\x0c\x1c-\x1e\x{85}\x{2028}\x{2029}]".find(text) {
+      yield data[start..hit.end] as Str
+      start = hit.end
+    }
+    yield data[start..] as Str when start < data.len()
   }
-  if start < data.len() { result += [data[start..] as Str] }
   result
 }
 pure eol(raw: Str) -> Str { if raw.ends_with("\r\n") { "\r\n" } else if raw.ends_with("\n") { "\n" } else if raw.ends_with("\r") { "\r" } else { "\n" } }
@@ -72,7 +77,7 @@ pure remove_eol(raw: Str) -> Str { rx"[\r\n]+$".replace(raw, with: "") }
 pure words(text: Str) -> List[Str] { [item for item in rx"(?u)\s+".replace(text.trim(), with: " ").split(" ") if item != ""] }
 pure rstrip(text: Str) -> Str { rx"(?u)\s+$".replace(text, with: "") }
 pure continued(raw: Str) -> Bool {
-  let body = rstrip(remove_eol(raw))
+  let body = remove_eol(raw) |> rstrip(_)
   body.ends_with("\\") and ! body.ends_with("\\\\")
 }
 pure blocks(rows: List[Str]) -> List[Block] {
@@ -90,17 +95,18 @@ pure blocks(rows: List[Str]) -> List[Block] {
   output
 }
 pure logical(rows: List[Str]) -> Str {
-  var parts: List[Str] = []
-  for i in range(rows.len()) {
-    var body = rstrip(remove_eol(rows[i]))
-    if i < rows.len() - 1 and body != "" { body = rstrip(body[..body.count_chars() - 1]) }
-    parts += [body]
+  let parts: List[Str] = collect {
+    for i in range(rows.len()) {
+      var body = remove_eol(rows[i]) |> rstrip(_)
+      if i < rows.len() - 1 and body != "" { body = rstrip(body[..body.count_chars() - 1]) }
+      yield body
+    }
   }
   words(parts.join(" ")).join(" ")
 }
 pure image_from(rows: List[Str], block: Block) -> Str? {
-  let parts = words(logical(rows[block.start..block.end]))
-  if parts.len() < 2 { return null }
+  let parts = logical(rows[block.start..block.end]) |> words(_)
+  return null when parts.len() < 2
   for word in parts[1..] { return word unless word.starts_with("--") }
   null
 }
@@ -133,17 +139,15 @@ pure covered(name: Str, packages: List[Str]) -> Result[Bool, Error] {
   }
   Ok(false)
 }
-const value_flags = ["--virtual", "-t", "--repository", "-X", "--arch", "-a", "--cache-dir", "--keys-dir", "--fetch-timeout", "--timeout", "--proxy", "--mirror", "--allow-untrusted", "--force-non-repository", "--force-overwrite", "--force-old-package", "--latest", "-l"]
-const safe_flags = ["--no-cache", "--no-network", "--update-cache", "--clean-protected-names", "--simulate", "-s", "--quiet", "-q", "--interactive", "-i", "--progress", "--upgrade", "-u", "--available"]
-const pre_safe = ["-q", "--quiet", "-v", "--verbose"]
 pure package_tokens(args: List[Str]) -> List[Str] {
-  var result: List[Str] = []
   var index = 0
-  while index < args.len() {
-    let token = args[index]
-    if token.starts_with("-") and token != "-" {
-      index += if "=" not in token and token in value_flags { 2 } else { 1 }
-    } else { result += [token]; index += 1 }
+  let result: List[Str] = collect {
+    while index < args.len() {
+      let token = args[index]
+      if token.starts_with("-") and token != "-" {
+        index += if "=" not in token and token in value_flags { 2 } else { 1 }
+      } else { yield token; index += 1 }
+    }
   }
   result
 }
@@ -158,8 +162,8 @@ pure segment(text: Str, ctx: Context) -> Result[Segment?, Error] {
   return Ok(null) when index >= parts.len() or parts[index] != "add"
   let before = parts[1..index]
   let args = parts[index + 1..]
-  var kept: List[Str] = []
-  var removed: List[Str] = []
+  var kept = []
+  var removed = []
   var cursor = 0
   while cursor < args.len() {
     let token = args[cursor]
@@ -175,7 +179,7 @@ pure segment(text: Str, ctx: Context) -> Result[Segment?, Error] {
       kept += [token]; cursor += 1; continue
     }
     let name = installs.package_name(token)
-    if name != "" and covered(name, ctx.packages)? and ! keep_package(name, ctx)? { removed += [name] } else { kept += [token] }
+    if name != "" and covered(name, ctx.packages) and ! keep_package(name, ctx) { removed += [name] } else { kept += [token] }
     cursor += 1
   }
   return Ok(null) when removed.is_empty()
@@ -185,7 +189,7 @@ pure segment(text: Str, ctx: Context) -> Result[Segment?, Error] {
 type Span = {start: Int, end: Int}
 pure strip_in_place(rows: List[Str], names: List[Str]) -> List[Str]? {
   let wanted = set.from([casefold.fold(name) for name in names])
-  var output: List[Str] = []
+  var output = []
   var saw_apk = false
   var in_add = false
   var skip_value = false
@@ -196,20 +200,35 @@ pure strip_in_place(rows: List[Str], names: List[Str]) -> List[Str]? {
     let stripped = rx"[ \t]+$".replace(body, with: "")
     let continuation = stripped.ends_with("\\")
     var content = if continuation { stripped[..stripped.count_chars() - 1] } else { body }
-    var spans: List[Span] = []
-    for token in rx"(?u)\S+".find(content) {
-      let data = bytes.from_text(content)
-      let word = data[token.start..token.end] as Str
-      if word in ["&&", "||", ";"] { saw_apk = false; in_add = false; skip_value = false } else if rx"&&|\|\||;".matches(word) { return null } else if skip_value { skip_value = false } else if word == "apk" and ! in_add { saw_apk = true } else if saw_apk and ! in_add and word == "add" { in_add = true } else if in_add and word in value_flags { skip_value = true } else if in_add and ! word.starts_with("-") and casefold.fold(installs.package_name(word)) in wanted {
-        let before = data[..token.start] as Str
-        if before.trim() != "" {
-          let trimmed = rx"[ \t]+$".replace(before, with: "")
-          spans += [{start: trimmed.byte_len(), end: token.end}]
-        } else {
-          let after = data[token.end..] as Str
-          let spaces = rx"^[ \t]*".find(after)
-          let amount = if spaces.is_empty() { 0 } else { spaces[0].end }
-          spans += [{start: token.start, end: token.end + amount}]
+    let spans: List[Span] = collect {
+      for token in rx"(?u)\S+".find(content) {
+        let data = bytes.from_text(content)
+        let word = data[token.start..token.end] as Str
+        if word in ["&&", "||", ";"] {
+          saw_apk = false
+          in_add = false
+          skip_value = false
+        } else if rx"&&|\|\||;".matches(word) {
+          return null
+        } else if skip_value {
+          skip_value = false
+        } else if word == "apk" and ! in_add {
+          saw_apk = true
+        } else if saw_apk and ! in_add and word == "add" {
+          in_add = true
+        } else if in_add and word in value_flags {
+          skip_value = true
+        } else if in_add and ! word.starts_with("-") and casefold.fold(installs.package_name(word)) in wanted {
+          let before = data[..token.start] as Str
+          if before.trim() != "" {
+            let trimmed = rx"[ \t]+$".replace(before, with: "")
+            yield {start: trimmed.byte_len(), end: token.end}
+          } else {
+            let after = data[token.end..] as Str
+            let spaces = rx"^[ \t]*".find(after)
+            let amount = if spaces.is_empty() { 0 } else { spaces[0].end }
+            yield {start: token.start, end: token.end + amount}
+          }
         }
       }
     }
@@ -242,15 +261,16 @@ pure operator(value: Str) -> Str {
   if hits.is_empty() { ";" } else { let data = bytes.from_text(value); data[hits[0].start..hits[0].end] as Str }
 }
 pure rewrite_run(rows: List[Str], ctx: Context) -> Result[RunEdit?, Error] {
-  let all = words(logical(rows))
+  let all = logical(rows) |> words(_)
   return Ok(null) when all.len() < 2 or all[0].upper() != "RUN"
   var index = 1
-  var flags: List[Str] = []
-  while index < all.len() and all[index].starts_with("--") { flags += [all[index]]; index += 1 }
+  let flags: List[Str] = collect {
+    while index < all.len() and all[index].starts_with("--") { yield all[index]; index += 1 }
+  }
   let command = all[index..].join(" ")
   return Ok(null) when command == "" or rx"""["'`$()<>#]""".matches(command) or rx"(^|[^&])&([^&]|$)|(^|[^|])\|([^|]|$)".matches(command)
-  var segments: List[Str] = []
-  var separators: List[Str] = []
+  var segments = []
+  var separators = []
   var cursor = 0
   let data = bytes.from_text(command)
   for hit in rx"[ \t]*(?:&&|\|\||;)[ \t]*".find(command) {
@@ -259,15 +279,16 @@ pure rewrite_run(rows: List[Str], ctx: Context) -> Result[RunEdit?, Error] {
     cursor = hit.end
   }
   segments += [data[cursor..] as Str]
-  var rebuilt: List[Str?] = []
-  var removed: List[Str] = []
+  var removed = []
   var dropped: Set[Int] = set.empty()
-  for pos in range(segments.len()) {
-    if let result = segment(segments[pos], ctx)? {
-      removed += result.removed
-      rebuilt += [result.text]
-      if result.text == null { dropped = dropped.add(pos) }
-    } else { rebuilt += [segments[pos].trim()] }
+  let rebuilt: List[Str?] = collect {
+    for pos in range(segments.len()) {
+      if let result = segment(segments[pos], ctx)? {
+        removed += result.removed
+        yield result.text
+        if result.text == null { dropped = dropped.add(pos) }
+      } else { yield segments[pos].trim() }
+    }
   }
   return Ok(null) when removed.is_empty()
   for pos in dropped {
@@ -344,7 +365,7 @@ export pure rewrite(text: Str, ctx: Context) -> Result[Rewrite?, Error] {
       if let proposal = rewrite_run(rows[block.start..block.end], ctx)? {
         edits = add_edit(edits, {start: block.start, end: block.end, replacement: proposal.lines})
         for name in proposal.removed {
-          let item: Removed = {line: block.start + 1, package: casefold.fold(name)}
+          let item: Removed = Removed(block.start + 1, casefold.fold(name))
           removed += [item] when item not in removed
           touched = true
         }
@@ -362,9 +383,10 @@ export pure rewrite(text: Str, ctx: Context) -> Result[Rewrite?, Error] {
       }
     }
     let ending = eol(rows[from.end - 1])
-    var inserted: List[Str] = []
-    if ! has_copy { inserted += ["COPY --from=" + ctx.image + " /opt/laputa /opt/laputa" + ending] }
-    if ! has_env { inserted += ["ENV PATH=$PATH:/opt/laputa/bin" + ending] }
+    let inserted: List[Str] = collect {
+      yield "COPY --from=" + ctx.image + " /opt/laputa /opt/laputa" + ending unless has_copy
+      yield "ENV PATH=$PATH:/opt/laputa/bin" + ending unless has_env
+    }
     if ! inserted.is_empty() { edits = add_edit(edits, {start: from.end, end: from.end, replacement: inserted}) }
   }
   var prepended: Set[Int] = set.empty()
@@ -380,13 +402,14 @@ export pure rewrite(text: Str, ctx: Context) -> Result[Rewrite?, Error] {
       prepended = prepended.add(block.start + 1)
     }
   }
-  var output: List[Str] = []
   var cursor = 0
-  for edit in edits {
-    output += rows[cursor..edit.start]
-    output += edit.replacement
-    cursor = edit.end
+  let output: List[Str] = collect {
+    for edit in edits {
+      yield @rows[cursor..edit.start]
+      yield @edit.replacement
+      cursor = edit.end
+    }
+    yield @rows[cursor..]
   }
-  output += rows[cursor..]
   Ok({text: output.join(""), removed, prepended, stale})
 }

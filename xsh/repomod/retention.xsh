@@ -447,7 +447,7 @@ proc action_data(root: Path, policy_dir: Path) -> Result[Approval] {
 }
 
 ## Check the mutation lane, optionally requiring a particular cargo-mutants version.
-export proc mutation(root: Path, repository: Str, tags: List[Str], policy_dir: Path, id: Str = "mutation-lane", pin: Str? = null) -> Result[List[finding.Finding], Error] {
+export proc mutation(root: Path, repository: Str, tags: List[Str], policy_dir: Path, id = "mutation-lane", pin: Str? = null) -> Result[List[finding.Finding], Error] {
   var rows = targets(root, repository, id, "mutants-diff")?
   let python = "python" in tags and "rust" not in tags
   if python { rows += locked_mutmut(root, repository, id)? }

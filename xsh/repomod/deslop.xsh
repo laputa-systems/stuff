@@ -8,18 +8,19 @@ use workflow_make
 use workflow_plan
 use workflows
 
-type Object = Map[Str, Any]
-type Lane = {found: Bool, job: Bool}
-type Source = {path: Str, text: Str, document: Object}
-type Sources = {files: workflows.Files, rows: List[Source]}
 const id = "mutants-diff-lane"
 const policy_name = "fleet/policy/rust-tools.toml"
 const retention_name = "fleet/policy/retention.toml"
 const gate_config = ".cargo/mutants-gate.toml"
 const hint = "declare the required mutation scope in .cargo/mutants-gate.toml: scope (the files holding the important contract) and critical (a regex naming its functions); the fixer never writes a default scope"
 const legacy_names = ["mutants_gate.py", "test_mutants_gate.py"]
-pure legacy_digest(name: Str) -> Str { if name == "mutants_gate.py" { "54f0f541c22140ac3e6370eac56329fd93d9e50fcf2ece6c64a33d4309dd3b30" } else { "9a30582600fb9d6d732acbf86cb6effff6e7177b5f8053c5cd51d10bc25c73f8" } }
 const make_block = "\nBASE ?= origin/main\n\n.PHONY: mutants-selftest mutants-diff\nmutants-selftest:\n\tpython3 -B -m unittest discover -s scripts -p 'test_mutants_gate.py'\n\nmutants-diff: mutants-selftest\n\tpython3 -B scripts/mutants_gate.py \"$(BASE)\"\n"
+
+type Object = Map[Str, Any]
+type Lane = {found: Bool, job: Bool}
+type Source = {path: Str, text: Str, document: Object}
+type Sources = {files: workflows.Files, rows: List[Source]}
+pure legacy_digest(name: Str) -> Str { if name == "mutants_gate.py" { "54f0f541c22140ac3e6370eac56329fd93d9e50fcf2ece6c64a33d4309dd3b30" } else { "9a30582600fb9d6d732acbf86cb6effff6e7177b5f8053c5cd51d10bc25c73f8" } }
 
 pure field(row: Object, key: Str) -> Any { row.get(key) ?? null }
 pure keys(row: Object) -> List[Str] { [entry.key for entry in row] |> sort() |> collect() }
@@ -103,9 +104,9 @@ proc sources(root: Path, repository: Str) -> Result[Sources, Error] {
     guard let decoded = yaml.decode(source) else { continue }
     guard let document = decoded.require(Object) else { continue }
     let trigger = ci_workflow.trigger_problem(document, root)?
-    if trigger.pull_request and trigger.problem == null { rows += [Source(path:, text: source, document:)] }
+    if trigger.pull_request and trigger.problem == null { rows = [@rows, Source(path:, text: source, document:)] }
   }
-  Ok(Sources(files:, rows: rows))
+  Ok(Sources(files:, rows:))
 }
 pure lane(items: List[Source]) -> Lane {
   var found = false
@@ -119,21 +120,28 @@ pure lane(items: List[Source]) -> Lane {
 }
 
 proc base_findings(items: List[Source], repository: Str) -> List[finding.Finding] {
-  var result = []
-  for source in items {
-    let jobs = field(source.document, "jobs").require(Object) ?? {}
-    let job = field(jobs, "mutants").require(Object) ?? {}
-    let steps = field(job, "steps").require(List[Any]) ?? []
-    for raw in steps {
-      guard let step = raw.require(Object) else { continue }
-      guard let command = field(step, "run").require(Str) else { continue }
-      continue unless ci_workflow.make_command(command, set.from(["mutants-diff"]))
-      let step_env = field(step, "env").require(Object)
-      let job_env = field(job, "env").require(Object)
-      let environment = if let Ok(value) = step_env { value } else { job_env ?? {} }
-      let base = field(environment, "BASE_REF").require(Str) ?? ""
-      if "github.base_ref" not in base { result += [finding.finding(repository, id, source.path, "mutants-diff job step must pass BASE_REF through env (github.base_ref)")] }
-      break
+  let result = collect {
+    for source in items {
+      let jobs = field(source.document, "jobs").require(Object) ?? {}
+      let job = field(jobs, "mutants").require(Object) ?? {}
+      let steps = field(job, "steps").require(List[Any]) ?? []
+      for raw in steps {
+        guard let step = raw.require(Object) else { continue }
+        guard let command = field(step, "run").require(Str) else { continue }
+        continue unless ci_workflow.make_command(command, set.from(["mutants-diff"]))
+        let environment = field(step, "env").require(Object) ?? field(job, "env").require(Object) ?? {}
+        let base = field(environment, "BASE_REF").require(Str) ?? ""
+        if "github.base_ref" not in base {
+          yield finding.finding(
+            repository,
+            id,
+            source.path,
+            "mutants-diff job step must pass BASE_REF through env (github.base_ref)",
+          )
+        }
+
+        break
+      }
     }
   }
   result
@@ -152,13 +160,13 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, env, proces
   let selected = lane(found.rows)
   let fixable = selected.found and !selected.job
   let target = retention.targets(root, repository, id, "mutants-diff")?
-  let checked = retention.mutation(root, repository, ["rust"], catalog.parent() / "policy", id: id, pin: pin)?
+  let checked = retention.mutation(root, repository, ["rust"], catalog.parent() / "policy", id:, pin:)?
   var result = [{...item, fixable: true} for item in target]
   result += [{...item, fixable: fixable} for item in checked]
   result += base_findings(found.rows, repository)
   result += gate_findings(root, repository)?
   let legacy = legacy_gate(root)
-  if let Err(problem) = legacy { result += [finding.finding(repository, id, "scripts", problem.message, "operational")] } else if legacy? {
+  if let Err(problem) = legacy { result += [finding.finding(repository, id, "scripts", problem.message, "operational")] } else if legacy {
     result += [finding.finding(repository, id, "scripts/mutants_gate.py", "reference mutation gate does not classify .github/workflows/actions.lock", fixable: true)]
   }
   Ok(result)

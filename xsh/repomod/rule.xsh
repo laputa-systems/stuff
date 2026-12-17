@@ -18,6 +18,7 @@ use build_repos
 use cargo_release
 use ci_workflow
 use compile_cache
+use deslop
 use finding
 use fleet.cache
 use fnmatch
@@ -30,6 +31,10 @@ use mdtool
 use mirrored_docs
 use network_isolation
 use npm_release
+use owned_command_selection
+use owned_substitution
+use owned_support
+use ownedpolicy
 use platform_support
 use projects
 use pytest_parallel
@@ -188,6 +193,16 @@ export pure registry() -> List[Rule] {
       all_of: [], any_of: ["python", "typescript", "javascript", "rust", "go"], fixer: true, validator: false,
       commit_message: "chore(repomod): upgrade dependencies",
       allowed_paths: ["uv.lock", "pnpm-lock.yaml", "*/pnpm-lock.yaml", "package.json", "*/package.json", "Cargo.lock", "Cargo.toml", "*/Cargo.toml", "go.mod", "go.sum"]),
+    Rule(id: "mutants-diff-lane", description: "Require the pull_request mutants-diff lane pinned to the approved cargo-mutants",
+      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "ci(deslop): add the mutants-diff lane",
+      allowed_paths: ["Makefile", ".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/workflows/actions.lock", "scripts/mutants_gate.py", "scripts/test_mutants_gate.py"]),
+    entry("owned-tool-support", "Require owned agent-facing commands to name their maintained repository in help"),
+    Rule(id: "owned-command-selection", description: "Require hosted workflow jobs to select the locked owned commands they invoke",
+      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "ci(tools): select owned commands through buildlib setup",
+      allowed_paths: [".github/tools.lock.json", ".github/workflows/actions.lock", ".github/workflows/*.yml", ".github/workflows/*.yaml"]),
+    Rule(id: "owned-tool-substitution", description: "Block upstream installs of tools an owned producer ships",
+      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "fix(owned-tools): acquire python through the buildlib setup action",
+      allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/tools.lock.json", ".github/workflows/actions.lock", "*Dockerfile*", "*dockerfile*", "*DOCKERFILE*", "*Containerfile*", "*containerfile*", "*CONTAINERFILE*"]),
     Rule(id: "registry-sources", description: "Require dependencies to resolve only from the private stuff registry",
       all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): resolve dependencies from stuff",
       allowed_paths: [".cargo/config.toml", ".npmrc", "*/.npmrc", "pyproject.toml", "*/pyproject.toml", "uv.lock", "*/uv.lock"]),
@@ -278,6 +293,16 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "audit-upgrades" => {
       if repository.private or "fork" in repository.tags { Ok([]) } else { Ok(audit_upgrades.inspect(directory, repository.name, repository.tags, repository.ignored, false)?.findings) }
     }
+    "mutants-diff-lane" => deslop.check(directory, repository.name, repository.tags)
+    "owned-tool-support" => {
+      let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+      guard let policy = ownedpolicy.load(catalog.parent() / "policy/owned-tools.toml") else { |problem|
+        return Ok([finding.finding(repository.name, id, "fleet/policy/owned-tools.toml", problem.message, "operational")])
+      }
+      owned_support.check(directory, repository.name, repository.tags, policy)
+    }
+    "owned-command-selection" => owned_command_selection.check(directory, repository.name, repository.tags)
+    "owned-tool-substitution" => owned_substitution.check(directory, repository.name)
     "registry-sources" => registry_sources.check(directory, repository.name, repository.tags, repository.ignored, registry_policy.current()?)
     "alpine-apk-repository" => alpine_repository.check(directory, repository.name, repository.tags)
     "rust-toolchain" => rust_toolchain.check(directory, repository.name, repository.tags)
@@ -316,6 +341,9 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
     "generated-artifacts" => generated_artifacts.plan(directory)
     "laputa-rustix" => laputa_rustix.plan(directory, repository.name, repository.tags)
     "audit-upgrades" => audit_upgrades.plan(directory, repository.name, repository.tags, repository.ignored)
+    "mutants-diff-lane" => deslop.plan(directory, repository.name, repository.tags)
+    "owned-command-selection" => owned_command_selection.plan(directory, repository.name, repository.tags)
+    "owned-tool-substitution" => owned_substitution.plan(directory, repository.name)
     "registry-sources" => registry_sources.plan(directory, repository.name, repository.tags, repository.ignored, registry_policy.current()?)
     "alpine-apk-repository" => alpine_repository.plan(directory, repository.tags)
     "rust-toolchain" => rust_toolchain.plan(directory, repository.name, repository.tags)
@@ -345,7 +373,7 @@ export proc validate(
     "typescript-stack" => typescript_stack.validate(directory, repository.name, repository.tags, changed)
     "python-standard" => Ok([row.message for row in python_standard.check(directory, repository.name, repository.tags)? if row.fixable or row.kind == "operational"])
     "rust-release-profiles" => rust_profiles.validate(directory, repository.name, repository.tags, changed)
-    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" => workflows.validate(directory, changed, "fork" in repository.tags)
+    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" | "mutants-diff-lane" | "owned-command-selection" => workflows.validate(directory, changed, "fork" in repository.tags)
     else => fail f"rule {id} declares a validator that is not registered"
   }
 }

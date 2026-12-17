@@ -10,6 +10,13 @@ use substitutes
 use which
 use workflow_plan
 
+const ignored = [".git", ".work", "work", "node_modules", "vendor", "dist", "build", "target", ".venv", "venv", "__pycache__", ".zig-cache", "zig-cache", "zig-pkg", ".next", ".nuxt", "third_party", "fixtures", "generated", "tests", "test", "testing", "docs", "doc", "examples", "example", "samples", ".cache", "coverage", ".tox", "eggs", ".direnv", "result", "Pods", "DerivedData", ".cargo-home", ".idea", ".vscode"]
+const id = "owned-tool-substitution"
+const policy_relative = "fleet/policy/owned-substitutes.toml"
+const owned_relative = "fleet/policy/owned-tools.toml"
+const image_relative = "fleet/policy/owned-tools-image.toml"
+const hint = "buildlib.tools or the laputa-systems/buildlib/setup action"
+
 type Object = Map[Str, Any]
 ## One upstream acquisition or dependency and its owning producer.
 export type Hit = {line: Int, label: Str, producer: Str, manager: Str?, package: Str?}
@@ -22,9 +29,9 @@ pure lines(text: Str) -> List[Str] { rx"(?u)\r\n|[\n\r\x0b\x0c\x1c-\x1e\x{85}\x{
 export pure surface_kind(relative: Str) -> Str? {
   let parts = relative.split("/")
   let name = casefold.fold(parts[-1])
-  if name == "cargo.toml" { return "manifest:cargo" }
+  return "manifest:cargo" when name == "cargo.toml"
   if name == "pyproject.toml" or (name.starts_with("requirements") and name.ends_with(".txt")) { return "manifest:pypi" }
-  if name == "package.json" { return "manifest:npm" }
+  return "manifest:npm" when name == "package.json"
   if parts.len() >= 2 and parts[-2] == ".cargo" and name in ["config", "config.toml"] { return "cargo-config" }
   if parts.len() == 3 and parts[0] == ".github" and parts[1] == "workflows" and (name.ends_with(".yml") or name.ends_with(".yaml")) { return "workflow" }
   if name in ["makefile", "gnumakefile", "flake.nix"] or name.ends_with(".mk") or name.starts_with("dockerfile") or name.starts_with("containerfile") or name.ends_with(".dockerfile") { return "text" }
@@ -61,10 +68,16 @@ export pure manifest_deps(kind: Str, filename: Str, text: Str) -> List[Str] {
     return collect { for key in ["dependencies", "devDependencies", "optionalDependencies"] { for entry in object(field(doc, key)) { yield entry.key } } }
   }
   if kind == "manifest:cargo" {
-    var result: List[Str] = []
-    for key in ["dependencies", "dev-dependencies", "build-dependencies"] { result += collect_deps(field(doc, key)) }
-    for target in object(field(doc, "target")) { for key in ["dependencies", "dev-dependencies", "build-dependencies"] { result += collect_deps(field(object(target.value), key)) } }
-    result += collect_deps(field(object(field(doc, "workspace")), "dependencies"))
+    let result: List[Str] = collect {
+      for key in ["dependencies", "dev-dependencies", "build-dependencies"] { yield @collect_deps(field(doc, key)) }
+      for target in object(field(doc, "target")) {
+        for key in ["dependencies", "dev-dependencies", "build-dependencies"] {
+          yield @collect_deps(field(object(target.value), key))
+        }
+      }
+
+      yield @collect_deps(field(object(field(doc, "workspace")), "dependencies"))
+    }
     return result
   }
   let project = object(field(doc, "project"))
@@ -81,11 +94,10 @@ pure dep_line(text: Str, name: Str, matched: Str) -> Int {
   for candidate in [name, matched] {
     continue when candidate == ""
     let pattern = regex.compile("(?iu)(^|[^\\w.-])" + escaped_regex(candidate) + "([^\\w.-]|$)") ?? { |_| continue }
-    for index, row in rows { if pattern.matches(row) { return index + 1 } }
+    for index, row in rows { return index + 1 when pattern.matches(row) }
   }
   1
 }
-pure hit_order(value: Hit) -> Str { f"{value.line}" }
 ## Find managed manifest dependencies, retaining source locations and producer identity.
 export pure manifest_hits(kind: Str, filename: Str, text: Str, policy: substitutes.Policy) -> List[Hit] {
   let ecosystem = kind.split(":")[1]
@@ -118,7 +130,7 @@ pure command_args(text: Str, values: Map[Str, Str]) -> List[Str] {
 }
 pure manifest_name(token: Str) -> Str {
   let name = installs.package_name(token)
-  if let i = name.find("[") { if i > 0 { return name[..i] } }
+  if let i = name.find("[") { return name[..i] when i > 0 }
   name
 }
 pure preceding_word(source: Bytes, start: Int) -> Bool {
@@ -131,19 +143,23 @@ pure manifest_commands(line: Str, values: Map[Str, Str], policy: substitutes.Pol
   let ecosystems = ["pypi", "pypi", "pypi", "cargo"]
   let labels = ["pip", "uv add", "uv pip install", "cargo install"]
   let source = bytes.from_text(line)
-  var result: List[Hit] = []
-  for i, pattern in patterns {
-    for located in pattern.find(line) {
-      if i == 0 {
-        continue when preceding_word(source, located.start)
-        let before = source[..located.start] as Str
-        continue when before.ends_with("uv ")
-      }
-      let suffix = source[located.end..] as Str
-      for raw in command_args(suffix, values) {
-        let name = manifest_name(raw)
-        continue when name == ""
-        if let found = substitutes.manifest_producer(name, ecosystems[i], policy) { result += [hit(0, f"package '{name}' installed by {labels[i]}", found.producer)] }
+  let result: List[Hit] = collect {
+    for i, pattern in patterns {
+      for located in pattern.find(line) {
+        if i == 0 {
+          continue when preceding_word(source, located.start)
+          let before = source[..located.start] as Str
+          continue when before.ends_with("uv ")
+        }
+
+        let suffix = source[located.end..] as Str
+        for raw in command_args(suffix, values) {
+          let name = manifest_name(raw)
+          continue when name == ""
+          if let found = substitutes.manifest_producer(name, ecosystems[i], policy) {
+            yield hit(0, f"package '{name}' installed by {labels[i]}", found.producer)
+          }
+        }
       }
     }
   }
@@ -151,7 +167,7 @@ pure manifest_commands(line: Str, values: Map[Str, Str], policy: substitutes.Pol
 }
 pure uv_producer(policy: substitutes.Policy) -> Str {
   for producer in policy.order {
-    if let Ok(row) = policy.producers.get(producer) { if "astral-sh/setup-uv" in row.actions { return producer } }
+    if let Ok(row) = policy.producers.get(producer) { return producer when "astral-sh/setup-uv" in row.actions }
   }
   "laputa-systems/python-build"
 }
@@ -166,13 +182,13 @@ pure setup_supplies_python(rows: List[Str], index: Int) -> Bool {
     let item = rows[j]; let text = item.trim()
     continue when text == ""
     let level = rx"^ *".find(item)[0].end
-    if level < key_indent or (level == key_indent and text.starts_with("- ")) { break }
+    break when level < key_indent or (level == key_indent and text.starts_with("- "))
     if level == key_indent and rx"^\s*with\s*:".matches(item) { with_at = j; break }
   }
   if with_at >= 0 {
     for k in range(with_at + 1, rows.len()) {
       let inner = rows[k]
-      if inner.trim() != "" and rx"^ *".find(inner)[0].end <= key_indent { break }
+      break when inner.trim() != "" and rx"^ *".find(inner)[0].end <= key_indent
       return true when rx"^\s*python-version\s*:".matches(inner)
     }
   }
@@ -187,14 +203,15 @@ pure actions(text: Str, policy: substitutes.Policy) -> List[Hit] {
     guard let entry = policy.producers.get(producer) else { continue }
     for action in entry.actions { action_map = action_map.set(casefold.fold(action), producer) }
   }
-  var result: List[Hit] = []
-  for index, row in rows {
-    let groups = expression.captures(row)
-    continue when groups.is_empty()
-    let action = rx"\.+$".replace(groups[1], with: "")
-    guard let producer = action_map.get(casefold.fold(action)) else { continue }
-    continue when casefold.fold(action) == "astral-sh/setup-uv" and ! setup_supplies_python(rows, index)
-    result += [hit(index + 1, f"action '{action}'", producer)]
+  let result: List[Hit] = collect {
+    for index, row in rows {
+      let groups = expression.captures(row)
+      continue when groups.is_empty()
+      let action = rx"\.+$".replace(groups[1], with: "")
+      guard let producer = action_map.get(casefold.fold(action)) else { continue }
+      continue when casefold.fold(action) == "astral-sh/setup-uv" and ! setup_supplies_python(rows, index)
+      yield hit(index + 1, f"action '{action}'", producer)
+    }
   }
   result
 }
@@ -257,17 +274,27 @@ export pure file_hits(kind: Str, text: Str, policy: substitutes.Policy) -> Resul
   let values = installs.assignments(text)
   var result: List[Hit] = if kind == "workflow" { actions(text, policy) } else { [] }
   for line in installs.logical_lines(text) {
-    var found: List[Hit] = []
-    for install in installs.system_package_installs(line.text, values) {
-      if let producer = substitutes.package_producer(install.name, install.manager, policy)? {
-        found += [hit(0, f"package '{install.name}' installed by {install.manager}", producer, manager: install.manager, package: install.name)]
+    let found: List[Hit] = collect {
+      for install in installs.system_package_installs(line.text, values) {
+        if let producer = substitutes.package_producer(install.name, install.manager, policy)? {
+          yield hit(
+            0,
+            f"package '{install.name}' installed by {install.manager}",
+            producer,
+            manager: install.manager,
+            package: install.name,
+          )
+        }
+      }
+
+      yield @manifest_commands(line.text, values, policy)
+      yield @wrapper_hits(line.text, policy)
+      yield @compiler_hits(line.text, policy)?
+      yield @url_hits(line.text, policy)
+      if rx"(?u)\buv\s+python\s+install\b".matches(line.text) {
+        yield hit(0, "command 'uv python install'", uv_producer(policy))
       }
     }
-    found += manifest_commands(line.text, values, policy)
-    found += wrapper_hits(line.text, policy)
-    found += compiler_hits(line.text, policy)?
-    found += url_hits(line.text, policy)
-    if rx"(?u)\buv\s+python\s+install\b".matches(line.text) { found += [hit(0, "command 'uv python install'", uv_producer(policy))] }
     for item in found { result += [{...item, line: line.line}] }
   }
   var deduped: List[Hit] = []
@@ -287,14 +314,15 @@ export pure file_hits(kind: Str, text: Str, policy: substitutes.Policy) -> Resul
 export pure cargo_config_hits(text: Str, policy: substitutes.Policy) -> Result[List[Hit], Error] {
   let decoded = codec.decode("toml", text) ?? { |_| return Ok([]) }
   let doc = object(decoded)
-  var linkers: List[Hit] = []
-  if let producer = compiler_producer(policy)? {
-    for entry in object(field(doc, "target")) {
-      let target = object(entry.value)
-      guard let linker = field(target, "linker").require(Str) else { continue }
-      let basename = linker.trim().split("/")[-1]
-      continue unless rx"(?u)^(?:[\w.]+-)*gcc(?:-\d+)?$".matches(basename)
-      linkers += [hit(dep_line(text, linker, ""), f"Cargo linker '{basename}'", producer)]
+  let linkers: List[Hit] = collect {
+    if let producer = compiler_producer(policy)? {
+      for entry in object(field(doc, "target")) {
+        let target = object(entry.value)
+        guard let linker = field(target, "linker").require(Str) else { continue }
+        let basename = linker.trim().split("/")[-1]
+        continue unless rx"(?u)^(?:[\w.]+-)*gcc(?:-\d+)?$".matches(basename)
+        yield hit(dep_line(text, linker, ""), f"Cargo linker '{basename}'", producer)
+      }
     }
   }
   let build = object(field(doc, "build"))
@@ -309,18 +337,17 @@ export pure cargo_config_hits(text: Str, policy: substitutes.Policy) -> Result[L
 
 ## One text surface or an operational read error.
 export type Surface = {path: Str, kind: Str, text: Str}
-const ignored = [".git", ".work", "work", "node_modules", "vendor", "dist", "build", "target", ".venv", "venv", "__pycache__", ".zig-cache", "zig-cache", "zig-pkg", ".next", ".nuxt", "third_party", "fixtures", "generated", "tests", "test", "testing", "docs", "doc", "examples", "example", "samples", ".cache", "coverage", ".tox", "eggs", ".direnv", "result", "Pods", "DerivedData", ".cargo-home", ".idea", ".vscode"]
 pure path_order(value: Path) -> Str { f"{value}" }
 proc enumerate(root: Path, directory: Path) [fs, error] -> Result[List[Surface], Error] {
   guard let visible = directory.glob("*") else { return Ok([]) }
   guard let hidden = directory.glob(".*") else { return Ok([]) }
   let children = [@visible, @hidden] |> sort-by(path_order) |> collect()
   var result: List[Surface] = []
-  var directories: List[Path] = []
+  var directories = []
   for entry in children {
     continue when entry.is_symlink() ?? false
     if entry.is_dir() ?? false {
-      if f"{entry.name()}" not in ignored { directories += [entry] }
+      if entry.name() not in ignored { directories += [entry] }
       continue
     }
     continue unless entry.is_file() ?? false
@@ -338,13 +365,8 @@ proc enumerate(root: Path, directory: Path) [fs, error] -> Result[List[Surface],
 ## Walk install, workflow and manifest files without following symlinks or ignored directories.
 export proc surface_files(root: Path) [fs, error] -> Result[List[Surface], Error] { enumerate(root, root) }
 
-const id = "owned-tool-substitution"
-const policy_relative = "fleet/policy/owned-substitutes.toml"
-const owned_relative = "fleet/policy/owned-tools.toml"
-const image_relative = "fleet/policy/owned-tools-image.toml"
-const hint = "buildlib.tools or the laputa-systems/buildlib/setup action"
 pure finding_at(repository: Str, path: Str, line: Int?, message: Str, fixable: Bool = false, kind: Str = "violation") -> finding.Finding {
-  let base = finding.finding(repository, id, path, message, kind: kind, fixable: fixable)
+  let base = finding.finding(repository, id, path, message, kind:, fixable:)
   {...base, line: line}
 }
 pure exemptions(policy: substitutes.Policy, repository: Str) -> Map[Str, substitutes.Exemption] {
@@ -356,16 +378,17 @@ pure exemptions(policy: substitutes.Policy, repository: Str) -> Map[Str, substit
   {}
 }
 pure canonical(policy: substitutes.Policy, name: Str) -> Str {
-  for item in policy.order { if casefold.fold(item) == casefold.fold(name) { return item } }
+  for item in policy.order { return item when casefold.fold(item) == casefold.fold(name) }
   name
 }
 pure semantic(repository: Str, policy: substitutes.Policy, known: List[Str], owned: Set[Str]) -> List[finding.Finding] {
   let ordered = known |> sort-by(casefold.fold) |> collect()
-  if ! ordered.is_empty() and ordered[0] != repository { return [] }
-  var result: List[finding.Finding] = []
-  for name in policy.order {
-    if casefold.fold(name) not in owned { result += [finding_at(repository, policy_relative, null, f"owned-substitutes producer {name} is not an owned-tools producer")] }
-  }
+  return [] when ! ordered.is_empty() and ordered[0] != repository
+  var result: List[finding.Finding] = [
+    finding_at(repository, policy_relative, null, f"owned-substitutes producer {name} is not an owned-tools producer")
+    for name in policy.order
+    if casefold.fold(name) not in owned
+  ]
   for entry in policy.exempt {
     let name = entry.key
     if name.split("/").len() != 2 {
@@ -383,11 +406,11 @@ pure docker_path(path: Str) -> Bool {
   let name = casefold.fold(path.split("/")[-1])
   name.starts_with("dockerfile") or name.starts_with("containerfile") or name.ends_with(".dockerfile")
 }
-proc catalog_data(file: Path) [fs, error] -> Result[Object, Error] { codec.decode("toml", file.read_text()?)?.require(Object) }
+proc catalog_data(file: Path) [fs, error] -> Result[Object, Error] { codec.decode("toml", file.read_text()?)?.require() }
 proc policy_paths() [env] -> Path { fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}" }
 
 ## Check the owned-tool substitution rule in one repository.
-export proc check(root: Path, repository: Str, tags: List[Str]) [fs, env, error] -> Result[List[finding.Finding], Error] {
+export proc check(root: Path, repository: Str) [fs, env, error] -> Result[List[finding.Finding], Error] {
   let catalog_path = policy_paths()
   let policy_file = catalog_path.parent() / "policy/owned-substitutes.toml"
   guard let policy = substitutes.load(policy_file) else { |problem| return Ok([finding_at(repository, policy_relative, null, problem.message, kind: "operational")]) }
@@ -433,7 +456,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, env, error]
       if let rewrite = workflow_rewrite { fixable = item.line in rewrite.install_lines or item.line in rewrite.setup_lines } else if let rewrite = docker_rewrite {
         if item.manager == "apk" { if let package = item.package { fixable = ! [row for row in rewrite.removed if row.line == item.line and row.package == casefold.fold(package)].is_empty() } }
       }
-      reported += [finding_at(repository, surface.path, item.line, f"{item.label} duplicates owned producer {producer}; {remedy}", fixable: fixable)]
+      reported += [finding_at(repository, surface.path, item.line, f"{item.label} duplicates owned producer {producer}; {remedy}", fixable:)]
     }
     if let rewrite = docker_rewrite {
       for line in rewrite.prepended.to_list() |> sort |> collect() { reported += [finding_at(repository, surface.path, line, "ENV PATH puts /opt/laputa/bin before the base image's PATH, so the owned-tools image shadows packages the stage still installs; append it with ENV PATH=$PATH:/opt/laputa/bin", fixable: true)] }
@@ -447,7 +470,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, env, error]
 }
 
 ## Plan safe workflow and container rewrites, locking changed workflows in scratch.
-export proc plan(root: Path, repository: Str, tags: List[Str]) [fs, process, env, error] -> Result[Map[Str, Str], Error] {
+export proc plan(root: Path, repository: Str) [fs, process, env, error] -> Result[Map[Str, Str], Error] {
   let catalog = policy_paths()
   guard let policy = substitutes.load(catalog.parent() / "policy/owned-substitutes.toml") else { return Ok({}) }
   let exempt = exemptions(policy, repository)

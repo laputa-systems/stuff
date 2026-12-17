@@ -24,7 +24,11 @@ HEADER = (
 
 
 def write_policy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, body: str) -> Path:
-    path = tmp_path / "owned-tools.toml"
+    catalog = tmp_path / "fleet/catalog.toml"
+    path = catalog.parent / "policy/owned-tools.toml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / "pyproject.toml").write_bytes((paths.ROOT / "pyproject.toml").read_bytes())
+    monkeypatch.setattr(paths, "CATALOG", catalog)
     path.write_text(HEADER + body, encoding="utf-8")
     monkeypatch.setattr(owned_tools, "policy_file", lambda: path)
     return path
@@ -156,14 +160,13 @@ def test_gaps_are_warnings_not_successes(tmp_path: Path, monkeypatch: pytest.Mon
 def test_manifest_links_must_name_the_maintained_repository_or_declared_upstream(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    write_policy(tmp_path, monkeypatch, tool_policy('tool = { exempt = "companion" }'))
+    path = write_policy(tmp_path, monkeypatch, tool_policy('tool = { exempt = "companion" }'))
     repository = Repository(RepoId("acme", "tool"), ("tool", "rust"))
     write(tmp_path, "Cargo.toml", '[package]\nname = "tool"\nrepository = "https://github.com/old-org/tool"\n')
     write(tmp_path, "package.json", '{"repository": {"url": "git+https://github.com/acme/tool.git"}}')
     assert messages(check(tmp_path, repository)) == [
         "repository link names old-org/tool, not the maintained acme/tool"
     ]
-    path = tmp_path / "owned-tools.toml"
     section = '[producers."acme/tool".commands]'
     upstream = '[producers."acme/tool"]\nupstream = "old-org/tool"\n\n'
     path.write_text(path.read_text().replace(section, upstream + section))

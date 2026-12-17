@@ -24,7 +24,7 @@ export pure shell_tokens(source: Str, split_redirects = false) -> List[ShellToke
         continue
       }
       if split_redirects and character == ">" {
-        let end = index + if index + 1 < length and source[index + 1..index + 2] == ">" { 2 } else { 1 }
+        let end = index + (if index + 1 < length and source[index + 1..index + 2] == ">" { 2 } else { 1 })
         yield ShellToken(text: source[index..end], start: index, end:, separator: false)
         index = end
         continue

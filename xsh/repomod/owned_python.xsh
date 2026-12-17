@@ -1,7 +1,7 @@
 ##! Plan owned CPython lock and workflow substitutions without writing files.
 use fleet.intent
 use jsonout
-use repomod.actions_pins as actions_pins
+use repomod.actions_pins
 use tools_lock
 
 type Object = Map[Str, Any]
@@ -66,19 +66,20 @@ export proc lock_plan(root: Path, context: Context) [fs, error] -> Result[Map[St
 
 pure line_parts(text: Str) -> List[Str] {
   let chars = [item for item in text]
-  var result: List[Str] = []
   var current = ""
   var index = 0
-  while index < chars.len() {
-    let character = chars[index]
-    current += character
-    if character == "\r" {
-      if index + 1 < chars.len() and chars[index + 1] == "\n" { index += 1; current += "\n" }
-      result += [current]; current = ""
-    } else if character == "\n" { result += [current]; current = "" }
-    index += 1
+  let result: List[Str] = collect {
+    while index < chars.len() {
+      let character = chars[index]
+      current += character
+      if character == "\r" {
+        if index + 1 < chars.len() and chars[index + 1] == "\n" { index += 1; current += "\n" }
+        yield current; current = ""
+      } else if character == "\n" { yield current; current = "" }
+      index += 1
+    }
+    yield current when current != ""
   }
-  if current != "" { result += [current] }
   result
 }
 pure body(line: Str) -> Str { rx"[\r\n]+$".replace(line, with: "") }
@@ -109,7 +110,7 @@ pure setup_match(line: Str) -> List[Str] { rx"^( *)- +uses: +astral-sh/setup-uv@
 pure sites(lines: List[Str], minor: Str) -> List[Site] {
   var found: List[Site] = []
   for index, raw in lines {
-    let matched = setup_match(body(raw))
+    let matched = body(raw) |> setup_match(_)
     continue when matched.is_empty()
     let spaces = matched[1]
     let end = step_end(lines, index + 1, spaces.byte_len())
@@ -130,7 +131,7 @@ pure setup_resolved(lines: List[Str], removed: Set[Int]) -> Set[Int] {
   for index, raw in lines { if rx"\buv\s+python\s+install\b".matches(body(raw)) and index + 1 not in removed { remaining = remaining.add(index + 1) } }
   var result: Set[Int] = set.empty()
   for index, raw in lines {
-    let matched = setup_match(body(raw))
+    let matched = body(raw) |> setup_match(_)
     continue when matched.is_empty()
     let end = step_end(lines, index + 1, matched[1].byte_len())
     continue when ![line for line in lines[index + 1..end] if body(line).trim() != "" and rx"^[ \t]*python-version[ \t]*:".matches(body(line))].is_empty()
@@ -143,7 +144,7 @@ pure merge_existing(lines: List[Str], index: Int) -> List[Str]? {
   let current = body(lines[index]).split(":")
   let after = current[1..].join(":").trim()
   return null when after != "" and !after.starts_with("#")
-  var indentation: Str? = null
+  var indentation = null
   var present: Set[Str] = set.empty()
   var last = index
   var cursor = index + 1
@@ -161,9 +162,10 @@ pure merge_existing(lines: List[Str], index: Int) -> List[Str]? {
   }
   let end = eol(lines[last])
   let spaces = indentation ?? "  "
-  var inserted: List[Str] = []
-  if downloads not in present { inserted += [f"{spaces}{downloads}: never{end}"] }
-  if preference not in present { inserted += [f"{spaces}{preference}: only-system{end}"] }
+  let inserted: List[Str] = collect {
+    yield f"{spaces}{downloads}: never{end}" when downloads not in present
+    yield f"{spaces}{preference}: only-system{end}" when preference not in present
+  }
   [@lines[..last + 1], @inserted, @lines[last + 1..]]
 }
 pure insert_env(lines: List[Str]) -> List[Str]? {
@@ -195,17 +197,24 @@ export pure rewrite_workflow(text: Str, context: Context) -> Rewrite? {
   let matched = sites(lines, context.minor)
   return null when matched.is_empty()
   let removed = set.from([site.install + 1 for site in matched])
-  var output: List[Str] = []
-  for index, line in lines {
-    continue when index + 1 in removed
-    let found = [site for site in matched if site.setup == index]
-    if !found.is_empty() {
-      let spaces = found[0].indent
-      let end = eol(line)
-      let action = actions_pins.action_ref("laputa-systems/buildlib/setup", context.pin, true)
-      output += [f"{spaces}- uses: {action}{end}", f"{spaces}  with:{end}", f"{spaces}    tools: cpython{end}", f"{spaces}    lock: {lock_path}{end}"]
+  let output: List[Str] = collect {
+    for index, line in lines {
+      continue when index + 1 in removed
+      let found = [site for site in matched if site.setup == index]
+      if ! found.is_empty() {
+        let spaces = found[0].indent
+        let end = eol(line)
+        let action = actions_pins.action_ref("laputa-systems/buildlib/setup", context.pin, true)
+        yield @[
+          f"{spaces}- uses: {action}{end}",
+          f"{spaces}  with:{end}",
+          f"{spaces}    tools: cpython{end}",
+          f"{spaces}    lock: {lock_path}{end}",
+        ]
+      }
+
+      yield line
     }
-    output += [line]
   }
   guard let rewritten = merge_env(output.join("")) else { return null }
   Rewrite(text: rewritten, install_lines: removed, setup_lines: setup_resolved(lines, removed))

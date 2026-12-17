@@ -1,0 +1,4 @@
+repository = "joshuarli/loc"
+tags = ["rust"]
+git = true
+[symlinks]

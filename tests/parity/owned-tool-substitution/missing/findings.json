@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "Dockerfile",
+    "fixable": true,
+    "kind": "violation",
+    "line": 2,
+    "message": "package 'ripgrep' installed by apk duplicates owned producer laputa-systems/rg; acquire it through buildlib.tools or the laputa-systems/buildlib/setup action instead of the upstream install",
+    "repository": "acme/demo",
+    "rule": "owned-tool-substitution",
+    "severity": "error"
+  }
+]

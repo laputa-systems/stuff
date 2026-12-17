@@ -5,12 +5,8 @@ from pathlib import Path
 from repomod.rules.actions import action_rules
 from repomod.rules.binary_release import binary_release_rules
 from repomod.rules.buildlib import buildlib_rules
-from repomod.rules.deslop import deslop_rules
 from repomod.rules.musl_toolchain import musl_toolchain_rules
 from repomod.rules.native_bridge import native_rule
-from repomod.rules.owned_command_selection import owned_command_selection_rules
-from repomod.rules.owned_substitution import owned_substitution_rules
-from repomod.rules.owned_tools import owned_tool_rules
 from repomod.rules.python_network import python_network_rules
 from repomod.rules.python_standard import python_standard_rules
 from repomod.rules.registry_sources import registry_sources_rules
@@ -142,7 +138,22 @@ def rules() -> tuple[Rule, ...]:
             "Require a coverage make target in hardened Rust repositories",
             TagPredicate(),
         ),
-        *deslop_rules(),
+        native_rule(
+            "mutants-diff-lane",
+            "Require the pull_request mutants-diff lane pinned to the approved cargo-mutants",
+            TagPredicate(),
+            fixer=True,
+            commit_message="ci(deslop): add the mutants-diff lane",
+            allowed_paths=(
+                "Makefile",
+                ".github/workflows/*.yml",
+                ".github/workflows/*.yaml",
+                ".github/workflows/actions.lock",
+                "scripts/mutants_gate.py",
+                "scripts/test_mutants_gate.py",
+            ),
+            validator=True,
+        ),
         native_rule(
             "strict-typing-profile",
             "Require the fleet-wide strict typing settings where the deslop pass adopted them",
@@ -176,9 +187,44 @@ def rules() -> tuple[Rule, ...]:
             TagPredicate(),
         ),
         *musl_toolchain_rules(),
-        *owned_tool_rules(),
-        *owned_command_selection_rules(),
-        *owned_substitution_rules(),
+        native_rule(
+            "owned-tool-support",
+            "Require owned agent-facing commands to name their maintained repository in help",
+            TagPredicate(),
+        ),
+        native_rule(
+            "owned-command-selection",
+            "Require hosted workflow jobs to select the locked owned commands they invoke",
+            TagPredicate(),
+            fixer=True,
+            commit_message="ci(tools): select owned commands through buildlib setup",
+            allowed_paths=(
+                ".github/tools.lock.json",
+                ".github/workflows/actions.lock",
+                ".github/workflows/*.yml",
+                ".github/workflows/*.yaml",
+            ),
+            validator=True,
+        ),
+        native_rule(
+            "owned-tool-substitution",
+            "Block upstream installs of tools an owned producer ships",
+            TagPredicate(),
+            fixer=True,
+            commit_message="fix(owned-tools): acquire python through the buildlib setup action",
+            allowed_paths=(
+                ".github/workflows/*.yml",
+                ".github/workflows/*.yaml",
+                ".github/tools.lock.json",
+                ".github/workflows/actions.lock",
+                "*Dockerfile*",
+                "*dockerfile*",
+                "*DOCKERFILE*",
+                "*Containerfile*",
+                "*containerfile*",
+                "*CONTAINERFILE*",
+            ),
+        ),
         *python_standard_rules(),
         native_rule(
             "pytest-parallel",

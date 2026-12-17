@@ -1,6 +1,8 @@
 ##! Offline mutation-lane validation and planning fixtures.
 use deslop
 
+const fake_lock = "version: v0.0.3\ndependencies:\n  actions/checkout@v4.0.0:\n    commit: sha1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n  taiki-e/install-action@v2.0.0:\n    commit: sha1-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nworkflows:\n  .github/workflows/ci.yml: [actions/checkout@v4.0.0, taiki-e/install-action@v2.0.0]\n"
+
 const workflow = "on: pull_request\njobs:\n  mutants:\n    runs-on: ubuntu-26.04-arm\n    steps:\n      - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n        with:\n          fetch-depth: 0\n      - uses: taiki-e/install-action@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n        with:\n          tool: cargo-mutants@27.1.0\n      - run: make mutants-diff BASE=\"origin/\$BASE_REF\"\n        env:\n          BASE_REF: \${{ github.base_ref }}\n"
 const valid_config = "scope = ['src/lib.rs']\ncritical = 'parse'\nirrelevant = ['*.md']\n"
 proc write(root: Path, name: Str, content: Str) {
@@ -59,7 +61,6 @@ if [ "$*" = 'auth token' ]; then printf 'fixture-token\n'; exit 0; fi
 [ "$GH_TOKEN" = fixture-token ]
 cat "$FAKE_LOCK" > .github/workflows/actions.lock
 """
-const fake_lock = "version: v0.0.3\ndependencies:\n  actions/checkout@v4.0.0:\n    commit: sha1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n  taiki-e/install-action@v2.0.0:\n    commit: sha1-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nworkflows:\n  .github/workflows/ci.yml: [actions/checkout@v4.0.0, taiki-e/install-action@v2.0.0]\n"
 proc git(root: Path, argv: List[Str]) {
   let result = run.capture --text git -C $root @argv
   fail result.stderr unless result.status.ok
