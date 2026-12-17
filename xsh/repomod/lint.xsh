@@ -54,43 +54,44 @@ export proc run_lint(
   let selected = selection.repositories(inventory, filters)?
   let client = github.client()
   let remotes = github.metadata(selected, client)?
-  var title_repos: List[Str] = []
   var rows = []
   var ignored = []
-  for name in selected {
-    let remote = intent.object_at(remotes, name)?
-    let private = intent.field(remote, "private").require(Bool)
-    if let Err(_) = private {
-      let error_text = intent.field(remote, "error").require(Str) ?? "GitHub did not report it"
-      fail f"cannot read the visibility of {name}: {error_text}" when error_text != "repository not found or not accessible"
-    }
-
-    continue when (private ?? false) and ! filters.include_private and filters.repos.is_empty()
-    let item = inventory.get(name)?
-    let override = intent.object_at(item, "overrides")?
-    let exclusions = intent.field(override, "ignore").require(List[Str]) ?? []
-    if let Ok(reason) = intent.field(override, "ignore_reason").require(Str) {
-      ignored = [@ignored, f"ignored {name}: {intent.sorted(exclusions).join(", ")} - {reason}"]
-    }
-
-    let directory = checkout.location(data, name)
-    if let Ok(root) = directory {
-      let tags = intent.field(item, "tags").require(List[Str])?
-      rows = rows + check(name, root, tags, rules, private ?? false, exclusions)?
-      if "conventional-commits" in rules and "conventional-commits" not in exclusions {
-        title_repos += [name]
+  let title_repos: List[Str] = collect {
+    for name in selected {
+      let remote = intent.object_at(remotes, name)?
+      let private = intent.field(remote, "private").require(Bool)
+      if let Err(_) = private {
+        let error_text = intent.field(remote, "error").require(Str) ?? "GitHub did not report it"
+        fail f"cannot read the visibility of {name}: {error_text}" when error_text != "repository not found or not accessible"
       }
-    } else if let Err(problem) = directory {
-      rows = [
-        @rows,
-        finding.finding(
-          name,
-          "repo-integrity",
-          null,
-          f"cannot resolve canonical checkout: {problem.message}",
-          "operational",
-        ),
-      ]
+
+      continue when (private ?? false) and ! filters.include_private and filters.repos.is_empty()
+      let item = inventory.get(name)?
+      let override = intent.object_at(item, "overrides")?
+      let exclusions = intent.field(override, "ignore").require(List[Str]) ?? []
+      if let Ok(reason) = intent.field(override, "ignore_reason").require(Str) {
+        ignored = [@ignored, f"ignored {name}: {intent.sorted(exclusions).join(", ")} - {reason}"]
+      }
+
+      let directory = checkout.location(data, name)
+      if let Ok(root) = directory {
+        let tags = intent.field(item, "tags").require(List[Str])?
+        rows = rows + check(name, root, tags, rules, private ?? false, exclusions)?
+        if "conventional-commits" in rules and "conventional-commits" not in exclusions {
+          yield name
+        }
+      } else if let Err(problem) = directory {
+        rows = [
+          @rows,
+          finding.finding(
+            name,
+            "repo-integrity",
+            null,
+            f"cannot resolve canonical checkout: {problem.message}",
+            "operational",
+          ),
+        ]
+      }
     }
   }
 

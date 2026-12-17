@@ -79,28 +79,31 @@ cli main(port_file: Path, log_file: Path) {
     let request = receive(accepted.fd)?
     log = log + request.method + " " + request.path + " " + codec.encode("json", request.body)? + "\n"
     log_file.write_atomic(log)
-    var response: Response = {status: 200, value: [], link: null}
+    var status = 200
+    var value: Any = []
+    var link = null
     if request.path == "/repos/acme/demo/pulls?state=open&per_page=100" {
       let pull = {number: 7, node_id: "node", html_url: "https://example.invalid/7", draft: false, merged_at: null, auto_merge: null, head: {ref: branch, sha: sha, repo: {full_name: "acme/demo"}}}
-      response.value = [pull]
-      response.link = f"<http://127.0.0.1:{port}/page2>; rel=\"next\""
+      value = [pull]
+      link = f"<http://127.0.0.1:{port}/page2>; rel=\"next\""
     } else if request.path == "/page2" {
       let pull = {number: 8, node_id: "node", html_url: "https://example.invalid/8", draft: true, merged_at: null, auto_merge: null, head: {ref: branch, sha: sha, repo: {full_name: "acme/demo"}}}
-      response.value = [pull]
+      value = [pull]
     } else if request.path == "/repos/acme/demo/pulls/7/merge" and request.method == "PUT" {
       if (intent.field(request.body, "sha").require(Str) ?? "") == sha and intent.field(request.body, "merge_method") is "rebase" {
-        response.value = {merged: true, sha: "dddddddddddddddddddddddddddddddddddddddd"}
+        value = {merged: true, sha: "dddddddddddddddddddddddddddddddddddddddd"}
       } else {
-        response = {status: 409, value: {message: "head changed"}, link: null}
+        status = 409
+        value = {message: "head changed"}
       }
     } else if request.path == "/repos/acme/reject/pulls?state=open&per_page=100" {
       let pull = {number: 5, node_id: "node", html_url: "https://example.invalid/5", draft: false, merged_at: null, auto_merge: null, head: {ref: branch, sha: sha, repo: {full_name: "acme/reject"}}}
-      response.value = [pull]
+      value = [pull]
     } else if request.path == "/repos/acme/reject/pulls/5/merge" {
-      response = {status: 200, value: {merged: false}, link: null}
+      value = {merged: false}
     } else if request.path == "/repos/acme/broken/pulls?state=open&per_page=100" {
-      response.value = {bad: true}
+      value = {bad: true}
     }
-    reply(accepted.fd, response)
+    reply(accepted.fd, {status, value, link})
   }
 }

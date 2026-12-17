@@ -17,15 +17,16 @@ pure field(value: Object, key: Str) -> Any { value.get(key) ?? null }
 proc policy(catalog_file: Path) -> Result[Object] {
   let file = catalog_file.parent() / "policy" / "retention.toml"
   fail "retention policy is a symlink" when file.is_symlink() ?? false
-  let source = file.read_text() ?? { |problem| fail f"cannot load retention policy or catalog: {problem.message}" }
-  let data = toml.decode(source) ?? { |problem| fail f"cannot load retention policy or catalog: {problem.message}" }
+  let source = file.read_text() ?? { fail f"cannot load retention policy or catalog: {.message}" }
+  let data = toml.decode(source) ?? { fail f"cannot load retention policy or catalog: {.message}" }
   let doc = data.require(Object)?
-  let catalog = api.load_catalog(catalog_file) ?? { |problem| fail f"cannot load retention policy or catalog: {problem.message}" }
+  let catalog = api.load_catalog(catalog_file) ?? { fail f"cannot load retention policy or catalog: {.message}" }
   let repos = intent.object_at(catalog, "repos")?
-  var known = []
-  for owner in repos {
-    for repo in owner.value.require(Object)? { known += [f"{owner.key}/{repo.key}"] }
-  }
+  var known = [
+    f"{owner.key}/{repo.key}"
+    for owner in repos
+    for repo in owner.value.require(Object)?
+  ]
   fail "unknown or missing retention guarantee, or invalid version" unless keys(doc) == ["coverage-target", "mutation-lane", "strict-profile", "version"] and field(doc, "version") is 1
   for guarantee in ["mutation-lane", "coverage-target"] {
     guard let section = field(doc, guarantee).require(Object) else { fail f"invalid {guarantee} policy" }
@@ -112,14 +113,29 @@ pure path_key(value: Path) -> Str { f"{value}".lower() }
 
 proc manifest_paths(directory: Path, depth: Int) -> List[Path] {
   guard let children = fs.children(directory) else { return [] }
-  var paths = []
-  for entry in children {
-    let file = entry.path
-    let name = file.name()
-    if name == "Cargo.toml" and ((file.is_file() ?? false) or (file.is_symlink() ?? false)) {
-      paths += [file]
-    } else if depth < 4 and name not in [".git", ".venv", ".work", "__pycache__", "dist", "fixtures", "generated", "node_modules", "target", "tests", "third_party", "vendor", "zig-pkg"] and (file.is_dir() ?? false) and ! (file.is_symlink() ?? false) {
-      paths += manifest_paths(file, depth + 1)
+  let paths = collect {
+    for entry in children {
+      let file = entry.path
+      let name = file.name()
+      if name == "Cargo.toml" and ((file.is_file() ?? false) or (file.is_symlink() ?? false)) {
+        yield file
+      } else if depth < 4 and name not in [
+        ".git",
+        ".venv",
+        ".work",
+        "__pycache__",
+        "dist",
+        "fixtures",
+        "generated",
+        "node_modules",
+        "target",
+        "tests",
+        "third_party",
+        "vendor",
+        "zig-pkg",
+      ] and (file.is_dir() ?? false) and ! (file.is_symlink() ?? false) {
+        yield @manifest_paths(file, depth + 1)
+      }
     }
   }
   paths
@@ -152,16 +168,19 @@ proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Resul
     if group in ["rust", "clippy"] {
       if let Ok(workspace) = field(data, "workspace").require(Object) {
         let exclusions = field(workspace, "exclude").require(List[Any]) ?? []
-        var excluded: List[Path] = []
-        for item in exclusions {
-          if let Ok(pattern) = item.require(Str) {
-            if pattern != "" and ! pattern.starts_with("/") and ".." not in pattern.split("/") { excluded += root.glob(pattern)? }
+        let excluded: List[Path] = collect {
+          for item in exclusions {
+            if let Ok(pattern) = item.require(Str) {
+              if pattern != "" and ! pattern.starts_with("/") and ".." not in pattern.split("/") {
+                yield @root.glob(pattern)?
+              }
+            }
           }
         }
         var members = []
         let initial_count = rows.len()
         var manifests = manifest_paths(root, 0)
-        var explicit: List[Path] = []
+        var explicit = []
         let raw_members = field(workspace, "members")
         if raw_members != null and ! (raw_members is List[Any]) {
           rows += [finding.finding(repository, id, "Cargo.toml", "workspace.members must be an array", "operational")]
@@ -182,7 +201,7 @@ proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Resul
         }
         for manifest in explicit { if manifest not in manifests { manifests += [manifest] } }
         manifests = manifests |> sort-by(path_key) |> collect()
-        var ignored: List[Str] = []
+        var ignored = []
         if (root / ".git").exists() ?? false {
           let result = run.capture --text --timeout=30s git -C $root ls-files -z --others --ignored --exclude-standard --directory
           if result.status.ok { ignored = [if entry.ends_with("/") { entry[..entry.count_chars() - 1] } else { entry } for entry in result.stdout.split("\0") if entry != ""] }
@@ -309,10 +328,8 @@ pure action_ok(step: Object, name: Str, relative: Str, pins: Map[Str, actions_pi
   let parts = spec.split("@")
   return false unless parts.len() == 2 and parts[0].lower() == name
   guard let pin = pins.get(name) else { return false }
-  let sha = pin.sha
-  let version = pin.version
-  let channel = pin.channel
-  if rx"^[a-fA-F0-9]{40}$".matches(parts[1]) { return parts[1].lower() == sha.lower() }
+  let {sha, version, channel, ..} = pin
+  return parts[1].lower() == sha.lower() when rx"^[a-fA-F0-9]{40}$".matches(parts[1])
   return false unless version != channel and rx"^v[0-9]+\.[0-9]+\.[0-9]+$".matches(version)
   let coverage = nested(lock, ["workflows", relative]).require(List[Str]) ?? []
   let lock_key = f"{parts[0].lower()}@{parts[1]}"
@@ -331,16 +348,18 @@ proc locked_mutmut(root: Path, repository: Str, id: Str) -> Result[List[finding.
     if let Err(problem) = text { return Ok([finding.finding(repository, id, relative, problem.message, "operational")]) }
     let parsed = toml.decode(text?)
     if let Err(problem) = parsed { return Ok([finding.finding(repository, id, relative, problem.message, "operational")]) }
-    documents = documents.set(relative, parsed?.require(Object)?)
+    documents = documents.set(relative, parsed?.require()?)
   }
   let raw_dev = nested(documents.get("pyproject.toml")?, ["dependency-groups", "dev"]).require(List[Any]) ?? []
   let raw_packages = field(documents.get("uv.lock")?, "package").require(List[Any]) ?? []
-  var dev = []
-  var versions = []
-  for item in raw_dev { if let Ok(value) = item.require(Str) { dev += [value] } }
-  for item in raw_packages {
-    if let Ok(package) = item.require(Object) {
-      if field(package, "name") is "mutmut" { versions += [field(package, "version").require(Str) ?? ""] }
+  let dev = collect {
+    for item in raw_dev { if let Ok(value) = item.require(Str) { yield value } }
+  }
+  let versions = collect {
+    for item in raw_packages {
+      if let Ok(package) = item.require(Object) {
+        if field(package, "name") is "mutmut" { yield field(package, "version").require(Str) ?? "" }
+      }
     }
   }
   if versions.len() == 1 and rx"^[0-9]+\.[0-9]+\.[0-9]+$".matches(versions[0]) and f"mutmut=={versions[0]}" in dev { return Ok([]) }
@@ -349,38 +368,49 @@ proc locked_mutmut(root: Path, repository: Str, id: Str) -> Result[List[finding.
 
 pure command_words(command: Str) -> List[Str]? {
   let chars = [char for char in command]
-  var words = []
   var item = ""
   var active = false
   var quote = ""
   var index = 0
-  while index < chars.len() {
-    let char = chars[index]
-    if quote == "'" {
-      if char == "'" { quote = "" } else { item += char }
-    } else if quote == "\"" {
-      if char == "\"" { quote = "" } else if char == "\\" and index + 1 < chars.len() and chars[index + 1] in ["\\", "\""] {
+  let words = collect {
+    while index < chars.len() {
+      let char = chars[index]
+      if quote == "'" {
+        if char == "'" { quote = "" } else { item += char }
+      } else if quote == "\"" {
+        if char == "\"" {
+          quote = ""
+        } else if char == "\\" and index + 1 < chars.len() and chars[index + 1] in ["\\", "\""] {
+          index += 1
+          item += chars[index]
+        } else {
+          item += char
+        }
+      } else if char in ["'", "\""] {
+        quote = char
+        active = true
+      } else if char == "\\" {
         index += 1
+        return null when index >= chars.len()
         item += chars[index]
-      } else { item += char }
-    } else if char in ["'", "\""] {
-      quote = char
-      active = true
-    } else if char == "\\" {
+        active = true
+      } else if char in [" ", "\t", "\n", "\r"] {
+        if active {
+          yield item
+          item = ""
+          active = false
+        }
+      } else {
+        item += char
+        active = true
+      }
+
       index += 1
-      return null when index >= chars.len()
-      item += chars[index]
-      active = true
-    } else if char in [" ", "\t", "\n", "\r"] {
-      if active { words += [item]; item = ""; active = false }
-    } else {
-      item += char
-      active = true
     }
-    index += 1
+
+    return null when quote != ""
+    yield item when active
   }
-  return null when quote != ""
-  if active { words += [item] }
   words
 }
 
@@ -420,8 +450,8 @@ proc action_data(root: Path, policy_dir: Path) -> Result[Approval] {
   }
   if file.exists() ?? false {
     fail "cannot read .github/workflows/actions.lock: expected a regular lockfile" unless file.is_file() ?? false
-    let source = file.read_text() ?? { |problem| fail f"cannot read .github/workflows/actions.lock: {problem.message}" }
-    let parsed = yaml.decode(source) ?? { |problem| fail f"cannot read .github/workflows/actions.lock: {problem.message}" }
+    let source = file.read_text() ?? { fail f"cannot read .github/workflows/actions.lock: {.message}" }
+    let parsed = yaml.decode(source) ?? { fail f"cannot read .github/workflows/actions.lock: {.message}" }
     guard let decoded = parsed.require(Object) else { fail "cannot read .github/workflows/actions.lock: expected a v0.0.3 lockfile" }
     fail "cannot read .github/workflows/actions.lock: expected a v0.0.3 lockfile" unless field(decoded, "version") is "v0.0.3"
     let dependencies = intent.object_at(decoded, "dependencies") ?? { |_| fail "cannot read .github/workflows/actions.lock: expected dependencies and workflows mappings" }
@@ -462,7 +492,7 @@ proc mutation(root: Path, repository: Str, tags: List[Str], policy_dir: Path) ->
     let candidate = if head.status.ok and reference.starts_with(prefix) { reference[prefix.count_chars()..] } else { "" }
     let branch = if candidate != "" and ! rx"\s".matches(candidate) { candidate } else { null }
     for relative in files.paths {
-      if relative not in sources { continue }
+      continue when relative not in sources
       let parsed = yaml.decode(sources.get(relative)?)
       if let Err(problem) = parsed {
         rows += [finding.finding(repository, id, relative, f"cannot parse workflow YAML: {problem.message}", "operational")]
@@ -475,8 +505,9 @@ proc mutation(root: Path, repository: Str, tags: List[Str], policy_dir: Path) ->
         guard let raw_job = job_entry.value.require(Object) else { continue }
         let job = if field(raw_job, "if") is "github.event_name == 'pull_request'" { raw_job.remove("if") } else { raw_job }
         let items = field(job, "steps").require(List[Any]) ?? []
-        var steps: List[Object] = []
-        for item in items { if let Ok(step) = item.require(Object) { steps += [step] } }
+        let steps: List[Object] = collect {
+          for item in items { if let Ok(step) = item.require(Object) { yield step } }
+        }
         for index, step in steps {
           continue unless valid_step(document, job, step)
           var checkout = false
@@ -493,7 +524,7 @@ proc mutation(root: Path, repository: Str, tags: List[Str], policy_dir: Path) ->
               if action_ok(item, "taiki-e/install-action", relative, pins, lock) and rx"^cargo-mutants@[0-9]+\.[0-9]+\.[0-9]+$".matches(value) { tool = true }
             }
           }
-          if checkout and tool { return Ok(rows) }
+          return Ok(rows) when checkout and tool
         }
       }
     }
@@ -514,13 +545,13 @@ export proc check(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, en
   let doc = loaded?
   if id in ["strict-profile", "strict-typing-profile"] {
     let entries = intent.object_at(doc, "strict-profile")?
-    if repository not in entries { return Ok([]) }
+    return Ok([]) when repository not in entries
     let requested = intent.field(intent.object_at(entries, repository)?, "settings").require(List[Str])?
     return strict(root, repository, id, requested)
   }
   fail f"unknown retention rule {id}" unless id in ["coverage-target", "mutation-lane"]
   let entries = intent.field(intent.object_at(doc, id)?, "repositories").require(List[Str])?
   return Ok([]) when repository not in entries
-  if id == "coverage-target" { return targets(root, repository, id, "coverage") }
+  return targets(root, repository, id, "coverage") when id == "coverage-target"
   mutation(root, repository, tags, catalog.parent() / "policy")
 }

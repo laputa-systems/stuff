@@ -46,7 +46,7 @@ pure candidate(label: Str) -> Candidate {
 }
 
 pure compare_number(left: Str, right: Str) -> Int {
-  if left.byte_len() != right.byte_len() { return if left.byte_len() > right.byte_len() { 1 } else { -1 } }
+  guard left.byte_len() == right.byte_len() else { return if left.byte_len() > right.byte_len() { 1 } else { -1 } }
   if left == right { 0 } else if left > right { 1 } else { -1 }
 }
 
@@ -122,7 +122,7 @@ proc fetch_tags(connection: github.Client, names: List[Str]) -> Result[Map[Str, 
         clauses = [@clauses, query_repository(alias, batch[index], body)?]
       }
       let data = ask(connection, "query { " + clauses.join(" ") + " }")?
-      var next: List[Int] = []
+      var next = []
       for index in active {
         let alias = f"a{index}"
         let name = batch[index]
@@ -205,7 +205,7 @@ proc resolve(connection: github.Client, selected: Map[Str, Str], names: List[Str
 export pure render(source: Str, tags: Map[Str, List[Str]], commits: Map[Str, Str]) -> Result[Str, Error] {
   let pins = parse(source)?
   let names = pins.keys() |> sort |> collect()
-  var lines: List[Str] = []
+  var lines = []
   for name in names {
     let selected = select(name, pins.get(name)?, tags.get(name) ?? [])?
     let sha = commits.get(name) ?? ""

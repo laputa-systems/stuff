@@ -7,11 +7,11 @@
 
 use finding
 use generated_artifacts
-use laputa_rustix
 use language_sources
+use laputa_rustix
 use mdtool
-use projects
 use mirrored_docs
+use projects
 use release_archive
 use repo_template
 use retention
@@ -158,8 +158,8 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "gha-macos" => runners.check(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.check(id, directory, repository.name, repository.tags)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
-    "generated-artifacts" => generated_artifacts.check(directory, repository.name, repository.tags)
-    "laputa-rustix" => laputa_rustix.check(directory, repository.name, repository.tags)
+    "generated-artifacts" => generated_artifacts.check(directory, repository.name)
+    "laputa-rustix" => laputa_rustix.check(directory, repository.name)
     "rust-toolchain" => rust_toolchain.check(directory, repository.name, repository.tags)
     "rust-release-profiles" => rust_profiles.check(directory, repository.name, repository.tags)
     "release-archive-format" => release_archive.check(directory, repository.name, repository.tags, repository.private)
@@ -177,7 +177,7 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
   match id {
     "gha-macos" => runners.plan(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
-    "generated-artifacts" => generated_artifacts.plan(directory, repository.name, repository.tags)
+    "generated-artifacts" => generated_artifacts.plan(directory)
     "laputa-rustix" => laputa_rustix.plan(directory, repository.name, repository.tags)
     "rust-toolchain" => rust_toolchain.plan(directory, repository.name, repository.tags)
     "rust-release-profiles" => rust_profiles.plan(directory, repository.name, repository.tags)

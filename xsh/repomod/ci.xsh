@@ -60,8 +60,8 @@ pure skip_reason(baseline: SnapshotRepository?, current: SnapshotRepository?) ->
 
 pure compare(name: Str, baseline: SnapshotRepository?, current: SnapshotRepository?) -> CheckRow {
   let skip = skip_reason(baseline, current)
-  var delta: Float? = null
-  var queue_delta: Float? = null
+  var delta = null
+  var queue_delta = null
   var flake = false
   var failed = false
   var queueing = false
@@ -103,17 +103,18 @@ pure sort_floats(values: List[Float]) -> List[Float] {
   let right = sort_floats(values[middle..])
   var a = 0
   var b = 0
-  var merged: List[Float] = []
-  while a < left.len() and b < right.len() {
-    if left[a] <= right[b] {
-      merged += [left[a]]
-      a += 1
-    } else {
-      merged += [right[b]]
-      b += 1
+  let merged: List[Float] = collect {
+    while a < left.len() and b < right.len() {
+      if left[a] <= right[b] {
+        yield left[a]
+        a += 1
+      } else {
+        yield right[b]
+        b += 1
+      }
     }
   }
-  merged + left[a..] + right[b..]
+  [@merged, @left[a..], @right[b..]]
 }
 
 ## Return the nearest-rank percentile of a sequence.
@@ -146,41 +147,51 @@ export type Critical = {name: Str, labels: List[Str], p90: Float, job_id: Int, u
 export type Measurement = {repository: Str, window_days: Int, default_branch: Commits, pull_requests: Commits, queue_p90: Float?, runner_minutes: Float, critical: Critical?}
 
 pure duration(job: Job) -> Float? {
-  if job.started == null or job.completed == null { return null }
+  return null when job.started == null or job.completed == null
   let elapsed = job.completed - job.started
   if elapsed < 0 { 0.0 } else { elapsed.float() / 1000000.0 }
 }
 
 pure commit_stats(groups: Map[Str, List[Run]]) -> Commits {
-  var durations: List[Float] = []
   var flaky = 0
-  for group in groups {
-    var latest: Map[Str, Run] = {}
-    var first_failure: Map[Str, Int] = {}
-    var is_flaky = false
-    var earliest = group.value[0].created
-    var completed = group.value[0].completed ?? earliest
-    for item in group.value {
-      if item.created < earliest { earliest = item.created }
-      let finished = item.completed ?? item.created
-      if finished > completed { completed = finished }
-      if item.workflow in latest {
-        let old = latest.get(item.workflow) ?? item
-        if item.attempt > old.attempt or (item.attempt == old.attempt and item.created > old.created) or (item.attempt == old.attempt and item.created == old.created and item.id > old.id) {
+  let durations: List[Float] = collect {
+    for group in groups {
+      var latest: Map[Str, Run] = {}
+      var first_failure: Map[Str, Int] = {}
+      var is_flaky = false
+      var earliest = group.value[0].created
+      var completed = group.value[0].completed ?? earliest
+      for item in group.value {
+        if item.created < earliest { earliest = item.created }
+        let finished = item.completed ?? item.created
+        if finished > completed { completed = finished }
+        if item.workflow in latest {
+          let old = latest.get(item.workflow) ?? item
+          if item.attempt > old.attempt or (item.attempt == old.attempt and item.created > old.created) or (item.attempt == old.attempt and item.created == old.created and item.id > old.id) {
+            latest = latest.set(item.workflow, item)
+          }
+        } else {
           latest = latest.set(item.workflow, item)
         }
-      } else { latest = latest.set(item.workflow, item) }
-      if item.conclusion == .Failure {
-        let old = first_failure.get(item.workflow) ?? item.attempt
-        if item.attempt <= old { first_failure = first_failure.set(item.workflow, item.attempt) }
+
+        if item.conclusion == .Failure {
+          let old = first_failure.get(item.workflow) ?? item.attempt
+          if item.attempt <= old { first_failure = first_failure.set(item.workflow, item.attempt) }
+        }
       }
-    }
-    for item in group.value {
-      if item.conclusion == .Success and item.workflow in first_failure and item.attempt > (first_failure.get(item.workflow) ?? item.attempt) { is_flaky = true }
-    }
-    if is_flaky { flaky += 1 }
-    if [item for item in latest if item.value.conclusion != .Success].is_empty() {
-      durations += [(completed - earliest).float() / 1000000.0]
+
+      for item in group.value {
+        if item.conclusion == .Success and item.workflow in first_failure and item.attempt > (first_failure.get(
+          item.workflow,
+        ) ?? item.attempt) {
+          is_flaky = true
+        }
+      }
+
+      if is_flaky { flaky += 1 }
+      if [item for item in latest if item.value.conclusion != .Success].is_empty() {
+        yield (completed - earliest).float() / 1000000.0
+      }
     }
   }
   {count: groups.len(), green: durations.len(), flaky, p50: percentile(durations, 50), p90: percentile(durations, 90)}
@@ -229,7 +240,7 @@ export pure measure(repository: Str, branch: Str, runs: List[Run], jobs: List[Jo
     let key = f"{job.run_id}:{job.attempt}"
     jobs_by_run = jobs_by_run.set(key, (jobs_by_run.get(key) ?? []) + [job])
   }
-  var queues: List[Float] = []
+  var queues = []
   var slowest: List[Job] = []
   for group in main {
     var best: Job? = null
@@ -254,18 +265,18 @@ export type Dataset = {source: Path, since: Int, until: Int, runs_since: Int, re
 
 proc date_us(raw: Str) -> Result[Int, Error] {
   fail f"invalid ISO timestamp: {raw}" unless rx"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$".matches(raw)
-  let year = raw[0..4].parse_int()?
-  let month = raw[5..7].parse_int()?
-  let day = raw[8..10].parse_int()?
+  let year = raw[0..4] as Int
+  let month = raw[5..7] as Int
+  let day = raw[8..10] as Int
   var hour = 0
   var minute = 0
   var second = 0
   var fraction = 0
   var offset = 0
   if raw.count_chars() > 10 {
-    hour = raw[11..13].parse_int()?
-    minute = raw[14..16].parse_int()?
-    second = raw[17..19].parse_int()?
+    hour = raw[11..13] as Int
+    minute = raw[14..16] as Int
+    second = raw[17..19] as Int
     var suffix = raw[19..]
     if suffix.starts_with(".") {
       var digits = ""
@@ -274,13 +285,13 @@ proc date_us(raw: Str) -> Result[Int, Error] {
         digits += character
       }
       let micros = (digits + "000000")[0..6]
-      fraction = micros.parse_int()?
+      fraction = micros as Int
       suffix = suffix[digits.count_chars() + 1..]
     }
     if suffix.starts_with("+") or suffix.starts_with("-") {
       let sign = if suffix.starts_with("-") { -1 } else { 1 }
       let zone = suffix[1..].replace(":", with: "")
-      offset = sign * ((zone[0..2].parse_int()? * 60 + zone[2..4].parse_int()?) * 60000000)
+      offset = sign * ((zone[0..2] as Int * 60 + zone[2..4] as Int) * 60000000)
     }
   }
   let epoch = time.from_calendar(year, month, day, hour:, minute:, second:, utc: true)?
@@ -299,7 +310,7 @@ proc read_run(raw: Any) -> Result[Run?, Error] {
   guard let id = intent.field(entry, "id").require(Int) else { return Ok(null) }
   guard let created_text = intent.field(entry, "createdAt").require(Str) else { return Ok(null) }
   let created = date_us(created_text)?
-  var completed: Int? = null
+  var completed = null
   if let Ok(text) = intent.field(entry, "completedAt").require(Str) { completed = date_us(text)? }
   let event: Event = match string(entry, "event") {
     "push" => .Push,
@@ -320,15 +331,15 @@ proc read_job(raw: Any) -> Result[Job?, Error] {
   guard let run_id = intent.field(entry, "runId").require(Int) else { return Ok(null) }
   guard let created_text = intent.field(entry, "createdAt").require(Str) else { return Ok(null) }
   let created = date_us(created_text)?
-  var started: Int? = null
-  var completed: Int? = null
+  var started = null
+  var completed = null
   if let Ok(text) = intent.field(entry, "startedAt").require(Str) { started = date_us(text)? }
   if let Ok(text) = intent.field(entry, "completedAt").require(Str) { completed = date_us(text)? }
   let url: Str? = if let Ok(value) = intent.field(entry, "url").require(Str) { value } else { null }
   let label_values = intent.field(entry, "labels").require(List[Any]) ?? []
   let labels = collect {
-    for raw in label_values {
-      if let Ok(label) = raw.require(Str) { yield label }
+    for candidate in label_values {
+      if let Ok(label) = candidate.require(Str) { yield label }
     }
   }
   Ok({id, run_id, attempt: attempt(entry), workflow: string(entry, "workflow"), name: string(entry, "name"), labels, created, started, completed, url})
@@ -374,13 +385,13 @@ export proc load_dataset(source: Path) -> Result[Dataset, Error] {
 pure precedes(a: Measurement, b: Measurement) -> Bool {
   let a_sufficient = a.default_branch.count >= 5
   let b_sufficient = b.default_branch.count >= 5
-  if a_sufficient != b_sufficient { return a_sufficient }
+  return a_sufficient when a_sufficient != b_sufficient
   let a_p90 = if a.default_branch.p90 == null or a.default_branch.p90 == 0.0 { -1.0 } else { a.default_branch.p90 }
   let b_p90 = if b.default_branch.p90 == null or b.default_branch.p90 == 0.0 { -1.0 } else { b.default_branch.p90 }
-  if a_p90 != b_p90 { return a_p90 > b_p90 }
+  return a_p90 > b_p90 when a_p90 != b_p90
   let a_flake = if a.default_branch.count == 0 { 0.0 } else { a.default_branch.flaky.float() / a.default_branch.count.float() }
   let b_flake = if b.default_branch.count == 0 { 0.0 } else { b.default_branch.flaky.float() / b.default_branch.count.float() }
-  if a_flake != b_flake { return a_flake < b_flake }
+  return a_flake < b_flake when a_flake != b_flake
   a.repository < b.repository
 }
 
@@ -397,23 +408,24 @@ export pure rank(dataset: Dataset, days: Int?) -> List[Measurement] {
     if row.default_branch.count < 5 and wide < since {
       row = measure(repo.repository, repo.default_branch, repo.runs, repo.jobs, wide, dataset.until, (dataset.until - wide) / 86400000000)
     }
-    var next: List[Measurement] = []
     var inserted = false
-    for existing in ordered {
-      if ! inserted and precedes(row, existing) {
-        next += [row]
-        inserted = true
+    let next: List[Measurement] = collect {
+      for existing in ordered {
+        if ! inserted and precedes(row, existing) {
+          yield row
+          inserted = true
+        }
+        yield existing
       }
-      next += [existing]
+      yield row unless inserted
     }
-    if ! inserted { next += [row] }
     ordered = next
   }
   ordered
 }
 
 pure rounded(value: Float?, digits: Int) -> Result[Float?, Error] {
-  if value == null { return Ok(null) }
+  guard value != null else { return Ok(null) }
   Ok(value.format_number("f", precision: digits)?.parse_float()?)
 }
 
@@ -442,10 +454,10 @@ export proc snapshot(dataset: Dataset, rows: List[Measurement], days: Int?) -> R
   let until_text = time.format_ms(dataset.until / 1000, "%Y-%m-%d", utc: true)?
   var published: intent.Object = {}
   var runner = 0.0
-  var p50: List[Float] = []
-  var p90: List[Float] = []
-  var pull_p90: List[Float] = []
-  var success: List[Float] = []
+  var p50 = []
+  var p90 = []
+  var pull_p90 = []
+  var success = []
   var sufficient = 0
   for row in rows {
     runner += row.runner_minutes
@@ -466,7 +478,7 @@ export proc snapshot(dataset: Dataset, rows: List[Measurement], days: Int?) -> R
 
 ## Locate the dataset with the latest declared end date, breaking ties by directory name.
 export proc latest_dataset(root: Path) -> Result[Path, Error] {
-  var best: Path? = null
+  var best = null
   var best_end = ""
   for manifest in root.glob("*/manifest.json")? {
     let data = codec.decode("json", manifest.read_text()?)?.require(intent.Object)?
@@ -507,18 +519,18 @@ pure pad_right(text: Str, width: Int) -> Str {
 }
 
 pure minutes(value: Float?) -> Result[Str, Error] {
-  if value == null { return Ok("-") }
+  guard value != null else { return Ok("-") }
   Ok((value / 60.0).format_number("f", precision: 1)? + "m")
 }
 
 pure signed_minutes(value: Float?) -> Result[Str, Error] {
-  if value == null { return Ok("-") }
+  guard value != null else { return Ok("-") }
   let sign = if value >= 0.0 { "+" } else { "" }
   Ok(sign + (value / 60.0).format_number("f", precision: 1)? + "m")
 }
 
 pure percent(value: Float?) -> Result[Str, Error] {
-  if value == null { return Ok("-") }
+  guard value != null else { return Ok("-") }
   Ok((value * 100.0).format_number("f", precision: 0)? + "%")
 }
 
@@ -565,13 +577,14 @@ export pure render_check(rows: List[CheckRow], acknowledge_queueing: Bool) -> Re
     if row.queueing { queued += 1 }
     if row.failed and ! (acknowledge_queueing and row.queueing) { failed += 1 }
   }
-  var errors: List[Str] = []
-  if failed > 0 { errors += [f"repomod: {failed} CI regression(s) beyond the threshold"] }
-  if queued > 0 {
-    if acknowledge_queueing {
-      errors += [f"repomod: accepted {queued} regression(s) explained by queueing (--acknowledge-queueing)"]
-    } else {
-      errors += [f"repomod: {queued} of them explained by queueing; pass --acknowledge-queueing to accept those"]
+  let errors: List[Str] = collect {
+    yield f"repomod: {failed} CI regression(s) beyond the threshold" when failed > 0
+    if queued > 0 {
+      if acknowledge_queueing {
+        yield f"repomod: accepted {queued} regression(s) explained by queueing (--acknowledge-queueing)"
+      } else {
+        yield f"repomod: {queued} of them explained by queueing; pass --acknowledge-queueing to accept those"
+      }
     }
   }
   Ok({stdout: lines.join("\n") + "\n", stderr: if errors.is_empty() { "" } else { errors.join("\n") + "\n" }, status: if failed > 0 { 1 } else { 0 }})
@@ -580,7 +593,7 @@ export pure render_check(rows: List[CheckRow], acknowledge_queueing: Bool) -> Re
 ## Select the displayed rank rows, omitting repositories without commits.
 export pure displayed(rows: List[Measurement], limit: Int?) -> List[Measurement] {
   let visible = [row for row in rows if row.default_branch.count > 0 or row.pull_requests.count > 0]
-  if limit == null { return visible }
+  return visible when limit == null
   let end = if limit < 0 { visible.len() + limit } else { limit }
   let count = if end < 0 { 0 } else if end > visible.len() { visible.len() } else { end }
   visible[..count]
@@ -591,8 +604,7 @@ export pure render_rank(rows: List[Measurement]) -> Result[Str, Error] {
   var lines = ["repository                               days commits green flaky flake     p50     p90  prs  pr-p90 queue90 runner-min  critical job"]
   var insufficient = false
   for row in rows {
-    let main = row.default_branch
-    let pulls = row.pull_requests
+    let {default_branch: main, pull_requests: pulls, ..} = row
     let enough = main.count >= 5
     if ! enough { insufficient = true }
     let success: Float? = if main.count == 0 { null } else { main.green.float() / main.count.float() }
@@ -632,7 +644,7 @@ export proc refresh(cli: Path, names: List[Str], work: Path, days: Int, html: Bo
   cd (cwd) {
     run $node $cli backfill f"--dataset={dataset}" f"--repos-from={listing}" f"--since={since_text}" f"--until={until_text}" "--rate-reserve=1500" f"--data={data}"
     if html { run $node $cli build f"--dataset={dataset}" f"--data={data}" f"--out={work}/index.html" }
-  }?
+  }
   Ok(data / dataset)
 }
 
@@ -648,26 +660,27 @@ export proc steps(connection: github.Client, row: Measurement) -> Result[StepRep
   let route = f"repos/{row.repository}/actions/jobs/{critical.job_id}"
   let reply = github.exchange(connection, [github.Call(path: route, query: null)])?[0]
   if let problem = reply.error { fail problem }
-  Ok(parse_steps(row.repository, critical.name, reply.value.require(intent.Object)?)?)
+  Ok(parse_steps(row.repository, critical.name, reply.value.require()?)?)
 }
 
 ## Decode the GitHub workflow job response.
 export proc parse_steps(repository: Str, job_name: Str, data: intent.Object) -> Result[StepReport, Error] {
   let url = intent.field(data, "html_url").require(Str)?
   let raw_steps = intent.field(data, "steps").require(List[Any]) ?? []
-  var result: List[Step] = []
-  for raw in raw_steps {
-    let item = raw.require(intent.Object)?
-    let number = intent.field(item, "number").require(Int)?
-    let name = intent.field(item, "name").require(Str)?
-    let conclusion: Str? = if let Ok(value) = intent.field(item, "conclusion").require(Str) { value } else { null }
-    var seconds: Float? = null
-    if let Ok(started) = intent.field(item, "started_at").require(Str) {
-      if let Ok(completed) = intent.field(item, "completed_at").require(Str) {
-        seconds = (date_us(completed)? - date_us(started)?).float() / 1000000.0
+  let result: List[Step] = collect {
+    for raw in raw_steps {
+      let item = raw.require(intent.Object)?
+      let step_number = intent.field(item, "number").require(Int)?
+      let name = intent.field(item, "name").require(Str)?
+      let conclusion: Str? = if let Ok(value) = intent.field(item, "conclusion").require(Str) { value } else { null }
+      var seconds = null
+      if let Ok(started) = intent.field(item, "started_at").require(Str) {
+        if let Ok(completed) = intent.field(item, "completed_at").require(Str) {
+          seconds = (date_us(completed)? - date_us(started)?).float() / 1000000.0
+        }
       }
+      yield {number: step_number, name, seconds, conclusion}
     }
-    result += [{number, name, seconds, conclusion}]
   }
   Ok({repository, job: job_name, url, steps: result})
 }
@@ -681,16 +694,17 @@ export pure steps_json(report: StepReport) -> intent.Object {
 export pure render_steps(report: StepReport) -> Result[Str, Error] {
   var ordered: List[Step] = []
   for step in report.steps {
-    var next: List[Step] = []
     var inserted = false
-    for old in ordered {
-      if ! inserted and (step.seconds ?? 0.0) > (old.seconds ?? 0.0) {
-        next += [step]
-        inserted = true
+    let next: List[Step] = collect {
+      for old in ordered {
+        if ! inserted and (step.seconds ?? 0.0) > (old.seconds ?? 0.0) {
+          yield step
+          inserted = true
+        }
+        yield old
       }
-      next += [old]
+      yield step unless inserted
     }
-    if ! inserted { next += [step] }
     ordered = next
   }
   var lines = [f"{report.repository}: {report.job} {report.url}"]

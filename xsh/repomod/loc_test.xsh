@@ -30,7 +30,7 @@ test complete_snapshot_is_fixed_point [fs, process, env, error] { |ctx|
   let root = ctx.temp_root / "fleet"
   let repo = root / "active"
   let bin = ctx.temp_root / "bin"
-  repo.mkdir(parents: true)
+  repo.mkdir()
   bin.mkdir()
   let fake = bin / "loc"
   fake.write("#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'loc 2'; else echo '{\"languages\":[{\"name\":\"XSH\",\"file_count\":1,\"lines\":{\"total\":1,\"code\":1,\"comment\":0,\"blank\":0,\"shebang\":0}}],\"totals\":{},\"paths\":[\".\"]}'; fi\n")

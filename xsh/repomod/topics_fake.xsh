@@ -89,6 +89,6 @@ cli main(port_file: Path) {
       status = 404
       value = {message: "not found"}
     }
-    reply(fd, Response(status: status, value: value))
+    reply(fd, Response(status:, value:))
   }
 }

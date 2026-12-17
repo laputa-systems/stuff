@@ -48,15 +48,16 @@ proc safe(root: Path, file: Path) -> Bool {
 
 proc scan_manifests(root: Path, directory: Path, name: Str, depth: Int, excluded: List[Str]) -> List[Path] {
   guard let children = fs.children(directory) else { return [] }
-  var rows = []
-  for entry in children {
-    let file = entry.path
-    let relative = f"{file.relative_to(root)}"
-    continue when ignored_path(relative, excluded)
-    if file.name() == name and ((file.is_file() ?? false) or (file.is_symlink() ?? false)) {
-      rows += [file]
-    } else if depth < 4 and file.name() not in ignored_parts and (file.is_dir() ?? false) and ! (file.is_symlink() ?? false) {
-      rows += scan_manifests(root, file, name, depth + 1, excluded)
+  let rows = collect {
+    for entry in children {
+      let file = entry.path
+      let relative = f"{file.relative_to(root)}"
+      continue when ignored_path(relative, excluded)
+      if file.name() == name and ((file.is_file() ?? false) or (file.is_symlink() ?? false)) {
+        yield file
+      } else if depth < 4 and file.name() not in ignored_parts and (file.is_dir() ?? false) and ! (file.is_symlink() ?? false) {
+        yield @scan_manifests(root, file, name, depth + 1, excluded)
+      }
     }
   }
   rows
@@ -78,9 +79,9 @@ pure safe_manifest_parts(relative: Str) -> Bool {
 proc read_manifest(root: Path, file: Path) -> Result[Object] {
   fail "Cargo manifest is a symlink and is not followed" when file.is_symlink() ?? false
   fail "unsafe Cargo manifest path" unless (file.is_file() ?? false) and safe_manifest_parts(f"{file.relative_to(root)}") and safe(root, file)
-  let text = file.read_text() ?? { |problem| fail f"Cargo manifest is unreadable: {problem.message}" }
-  let document = toml.decode(text) ?? { |problem| fail f"Cargo manifest is unreadable: {problem.message}" }
-  document.require(Object)
+  let text = file.read_text() ?? { fail f"Cargo manifest is unreadable: {.message}" }
+  let document = toml.decode(text) ?? { fail f"Cargo manifest is unreadable: {.message}" }
+  document.require()
 }
 
 proc rust_manifests_with(root: Path, excluded: List[Str]) -> Result[Manifests] {
@@ -126,19 +127,23 @@ proc rust_manifests_with(root: Path, excluded: List[Str]) -> Result[Manifests] {
       }
     }
   }
-  var rows: List[Manifest] = []
   let names = documents.keys() |> sort-by(name_key) |> collect()
-  for name in names {
-    let file = fp"{name}"
-    var selected = ""
-    for workspace in workspaces {
-      let base = fp"{workspace.key}".parent()
-      if (file == fp"{workspace.key}" or name.starts_with(f"{base}/")) and workspace.key.count_chars() > selected.count_chars() { selected = workspace.key }
+  let rows: List[Manifest] = collect {
+    for name in names {
+      let file = fp"{name}"
+      var selected = ""
+      for workspace in workspaces {
+        let base = fp"{workspace.key}".parent()
+        if (file == fp"{workspace.key}" or name.starts_with(f"{base}/")) and workspace.key.count_chars() > selected.count_chars() {
+          selected = workspace.key
+        }
+      }
+
+      let document = documents.get(name)?
+      let workspace = if selected == "" { document } else { workspaces.get(selected)? }
+      let workspace_root = if selected == "" { file.parent() } else { fp"{selected}".parent() }
+      yield {path: file, document, workspace, workspace_root}
     }
-    let document = documents.get(name)?
-    let workspace = if selected == "" { document } else { workspaces.get(selected)? }
-    let workspace_root = if selected == "" { file.parent() } else { fp"{selected}".parent() }
-    rows += [{path: file, document, workspace, workspace_root}]
   }
   Ok({manifests: rows, problems: problems |> sort-by(problem_key) |> collect()})
 }
@@ -151,9 +156,18 @@ export proc rust_manifests(root: Path) [fs, process, error] -> Result[Manifests,
 }
 
 pure glob_escape(value: Str) -> Str {
-  var pieces = []
-  for character in value {
-    if character == "*" { pieces += ["[*]"] } else if character == "?" { pieces += ["[?]"] } else if character == "[" { pieces += ["[[]"] } else { pieces += [character] }
+  let pieces = collect {
+    for character in value {
+      if character == "*" {
+        yield "[*]"
+      } else if character == "?" {
+        yield "[?]"
+      } else if character == "[" {
+        yield "[[]"
+      } else {
+        yield character
+      }
+    }
   }
   pieces.join("")
 }
@@ -161,12 +175,13 @@ pure glob_escape(value: Str) -> Str {
 pure variants(pattern: Str) -> List[Str] {
   var rows = [""]
   for part in pattern.split("/") {
-    var next = []
-    for prefix in rows {
-      let separator = if prefix == "" { "" } else { "/" }
-      next += [prefix + separator + part]
-      if part.starts_with("*") or part.starts_with("?") {
-        next += [prefix + separator + "." + part]
+    let next = collect {
+      for prefix in rows {
+        let separator = if prefix == "" { "" } else { "/" }
+        yield prefix + separator + part
+        if part.starts_with("*") or part.starts_with("?") {
+          yield prefix + separator + "." + part
+        }
       }
     }
     rows = next
@@ -174,7 +189,7 @@ pure variants(pattern: Str) -> List[Str] {
   rows
 }
 
-proc source_present(root: Path, patterns: List[Str], suffixes: List[Str], excluded: List[Str], hidden: Bool = true) -> Bool {
+proc source_present(root: Path, patterns: List[Str], suffixes: List[Str], excluded: List[Str], hidden = true) -> Bool {
   for pattern in patterns {
     let patterns_to_scan = if hidden { variants(pattern) } else { [pattern] }
     for expression in patterns_to_scan {
@@ -205,11 +220,12 @@ pure shallow(directories: List[Str], suffixes: List[Str], base: Str) -> List[Str
 }
 
 proc bases(root: Path, manifest: Str, excluded: List[Str]) -> List[Str] {
-  var rows = []
-  for file in manifest_paths(root, manifest, excluded) {
-    continue when (file.is_symlink() ?? false) or ! safe(root, file)
-    let base = f"{file.parent().relative_to(root)}"
-    rows += [if base == "." { "" } else { base }]
+  let rows = collect {
+    for file in manifest_paths(root, manifest, excluded) {
+      continue when (file.is_symlink() ?? false) or ! safe(root, file)
+      let base = f"{file.parent().relative_to(root)}"
+      yield if base == "." { "" } else { base }
+    }
   }
   rows
 }
@@ -249,7 +265,7 @@ proc python_present(root: Path, managed: Bool, excluded: List[Str]) -> Bool {
         let valid_name = "module-name" not in backend or field(backend, "module-name") is Str
         if name != "" and module_name != "" and valid_root and valid_name {
           let parts = [part for part in module_root.split("/") if part != ""]
-          let base = (parts + [module_name]).join("/")
+          let base = [@parts, module_name].join("/")
           patterns += [f"{glob_escape(base)}/*.py"]
         }
       }
@@ -269,29 +285,32 @@ export proc sources(root: Path, nested_manifests = true) [fs, process, error] ->
   let go_bases = if nested_manifests { bases(root, "go.mod", excluded) } else if ((root / "go.mod").is_file() ?? false) and ! ((root / "go.mod").is_symlink() ?? false) { [""] } else { [] }
   if ! js_bases.is_empty() {
     managed = managed.add("javascript")
-    var javascript = []
     var typescript = []
-    for base in js_bases {
-      javascript += shallow(["src", "web", "app", "packages", "extensions", "ts"], ["js", "jsx", "mjs", "cjs"], base)
-      typescript += shallow(["src", "web", "app", "packages", "extensions", "ts"], ["ts", "tsx", "mts", "cts"], base)
+    let javascript = collect {
+      for base in js_bases {
+        yield @shallow(["src", "web", "app", "packages", "extensions", "ts"], ["js", "jsx", "mjs", "cjs"], base)
+        typescript += shallow(["src", "web", "app", "packages", "extensions", "ts"], ["ts", "tsx", "mts", "cts"], base)
+      }
     }
     if source_present(root, javascript, [".js", ".jsx", ".mjs", ".cjs"], excluded) { observed = observed.add("javascript") }
     if source_present(root, typescript, [".ts", ".tsx", ".mts", ".cts"], excluded) { observed = observed.add("typescript") }
   }
-  var rust_patterns = []
-  for manifest in rust.manifests {
-    continue when ! nested_manifests and manifest.workspace_root != root
-    managed = managed.add("rust")
-    let base = f"{manifest.path.parent().relative_to(root)}"
-    let prefix = if base == "." { "" } else { base + "/" }
-    for pattern in ["*.rs", "src/*.rs", "src/*/*.rs", "src/bin/*.rs", "src/bin/*/*.rs"] { rust_patterns += [prefix + pattern] }
+  let rust_patterns = collect {
+    for manifest in rust.manifests {
+      continue when ! nested_manifests and manifest.workspace_root != root
+      managed = managed.add("rust")
+      let base = f"{manifest.path.parent().relative_to(root)}"
+      let prefix = if base == "." { "" } else { base + "/" }
+      for pattern in ["*.rs", "src/*.rs", "src/*/*.rs", "src/bin/*.rs", "src/bin/*/*.rs"] { yield prefix + pattern }
+    }
   }
   if source_present(root, rust_patterns, [".rs"], excluded) { observed = observed.add("rust") }
   if ! go_bases.is_empty() { managed = managed.add("go") }
-  var go_patterns = []
-  for base in go_bases {
-    let prefix = if base == "" { "" } else { glob_escape(base) + "/" }
-    for pattern in ["*.go", "cmd/*/*.go", "cmd/*/*/*.go", "internal/*/*.go", "pkg/*/*.go"] { go_patterns += [prefix + pattern] }
+  let go_patterns = collect {
+    for base in go_bases {
+      let prefix = if base == "" { "" } else { glob_escape(base) + "/" }
+      for pattern in ["*.go", "cmd/*/*.go", "cmd/*/*/*.go", "internal/*/*.go", "pkg/*/*.go"] { yield prefix + pattern }
+    }
   }
   if source_present(root, go_patterns, [".go"], excluded) { observed = observed.add("go") }
   for row in [["swift", "Package.swift"], ["zig", "build.zig"], ["python", "pyproject.toml"]] {
@@ -327,10 +346,11 @@ pure warning(repository: Str, message: Str) -> finding.Finding {
 ## Compare detected languages with catalog tags.
 export proc check(root: Path, repository: Str, tags: List[Str]) [fs, process, error] -> Result[List[finding.Finding], Error] {
   let detected = sources(root, nested_manifests: "fork" not in tags)?
-  var rows = []
-  for language in languages {
-    if language in detected and language not in tags { rows += [warning(repository, f"{label(language)} source is present but the catalog has no {language} tag")] }
-  }
+  var rows = [
+    warning(repository, f"{label(language)} source is present but the catalog has no {language} tag")
+    for language in languages
+    if language in detected and language not in tags
+  ]
   for language in languages {
     if language in tags and language not in detected { rows += [warning(repository, f"{label(language)} tag is present but no matching source was detected")] }
   }

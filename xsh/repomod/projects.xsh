@@ -73,7 +73,7 @@ export proc javascript(root: Path, repository: Str, tags: List[Str]) [fs, proces
     }
     return Ok(rows)
   }
-  var manager: Str? = null
+  var manager = null
   for file in packages {
     guard let data = json_object(file, false) else { |problem|
       rows += [finding.finding(repository, rule, f"{file.relative_to(root)}", f"package manifest is invalid JSON: {problem.message}")]
@@ -92,13 +92,14 @@ export proc javascript(root: Path, repository: Str, tags: List[Str]) [fs, proces
       }
     }
   }
-  var names: List[Str] = []
   var managers: Set[Str] = set.empty()
-  for entry in locks {
-    let file = root / entry.key
-    if (file.is_symlink() ?? false) or (file.is_file() ?? false) {
-      names += [entry.key]
-      managers = managers.add(entry.value)
+  let names: List[Str] = collect {
+    for entry in locks {
+      let file = root / entry.key
+      if (file.is_symlink() ?? false) or (file.is_file() ?? false) {
+        yield entry.key
+        managers = managers.add(entry.value)
+      }
     }
   }
   if names.len() > 1 {
@@ -118,14 +119,14 @@ export proc javascript(root: Path, repository: Str, tags: List[Str]) [fs, proces
 ## Check pyproject metadata against the uv lock without executing Python.
 export proc python(root: Path, repository: Str, tags: List[Str]) [fs, process, error] -> Result[List[finding.Finding], Error] {
   let rule = "python-project"
-  var version: Str? = null
+  var version = null
   for name in ["pyproject.toml", "uv.lock"] {
     let file = root / name
     if file.is_symlink() ?? false {
       return Ok([finding.finding(repository, rule, name, f"{name} is a symlink and is not followed")])
     }
     if ! (file.is_file() ?? false) {
-      if name == "pyproject.toml" and "python" in tags and ! language_sources.python_project(root)? {
+      if name == "pyproject.toml" and "python" in tags and ! language_sources.python_project(root) {
         return Ok([finding.finding(repository, rule, null, "python language tag has no pyproject.toml")])
       }
       return Ok([])

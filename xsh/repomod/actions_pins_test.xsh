@@ -16,43 +16,6 @@ const source = """
   sha = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   """
 
-test select_latest_and_render {
-  let tags: Map[Str, List[Str]] = {"actions/checkout": ["v4.3.0", "v4.5.0", "v5.0.0", "v99.0.0-rc.1"], "actions/setup-python": ["v5.6.0", "v6.0.0"]}
-  let commits: Map[Str, Str] = {"actions/checkout": "cccccccccccccccccccccccccccccccccccccccc", "actions/setup-python": "dddddddddddddddddddddddddddddddddddddddd"}
-  let output = actions_pins.render(source, tags, commits)?
-  assert output == "[actions.\"actions/checkout\"]\nchannel = \"v5\"\nversion = \"v5.0.0\"\nsha = \"cccccccccccccccccccccccccccccccccccccccc\"\n\n[actions.\"actions/setup-python\"]\nchannel = \"v6\"\nversion = \"v6.0.0\"\nsha = \"dddddddddddddddddddddddddddddddddddddddd\"\n"
-  assert actions_pins.render(output, tags, commits)? == output
-}
-
-test versions_and_downgrade {
-  let pin = actions_pins.Pin(channel: "v2", version: "v2.8", sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-  assert actions_pins.select("a/b", pin, ["v2.8", "v2.10", "v2.9.1"])? == "v2.10"
-  let major = actions_pins.Pin(channel: "v1", version: "v1", sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-  assert actions_pins.select("a/b", major, ["v1"])? == "v1"
-  assert actions_pins.select("a/b", major, ["v999999999999999999999999999999999999", "v1000000000000000000000000000000000000"])? == "v1000000000000000000000000000000000000"
-  assert actions_pins.select("a/b", pin, ["v2.8.0", "v2.8"])? == "v2.8.0"
-  assert actions_pins.select("a/b", pin, ["v2.7.9"]) is Err(_)
-  assert actions_pins.select("a/b", pin, ["v2.9-rc1"]) is Err(_)
-}
-
-test malformed_policy_is_rejected {
-  assert actions_pins.parse("version = 1") is Err(_)
-  assert actions_pins.parse("[actions.x]\nchannel='v1'\nversion='v2'\nsha='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\n") is Err(_)
-  assert actions_pins.parse("[actions.x]\nchannel='v1'\nversion='v1'\nsha='bad'\n") is Err(_)
-  assert actions_pins.parse("[actions]\na=1\n") is Err(_)
-  assert actions_pins.parse("invalid = [") is Err(_)
-}
-
-test annotated_tags_resolve_only_to_commits {
-  let commit: Object = {__typename: "Commit", oid: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-  let tagged: Object = {__typename: "Tag", oid: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", target: commit}
-  assert actions_pins.commit_sha(tagged) == "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-  let wrong: Object = {__typename: "Tree", oid: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-  assert actions_pins.commit_sha(wrong) == null
-  let uppercase: Object = {__typename: "Commit", oid: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
-  assert actions_pins.commit_sha(uppercase) == null
-}
-
 const fake_source = r"""
   use fleet.intent
 
@@ -150,6 +113,43 @@ const fake_source = r"""
     }
   }
   """
+
+test select_latest_and_render {
+  let tags: Map[Str, List[Str]] = {"actions/checkout": ["v4.3.0", "v4.5.0", "v5.0.0", "v99.0.0-rc.1"], "actions/setup-python": ["v5.6.0", "v6.0.0"]}
+  let commits: Map[Str, Str] = {"actions/checkout": "cccccccccccccccccccccccccccccccccccccccc", "actions/setup-python": "dddddddddddddddddddddddddddddddddddddddd"}
+  let output = actions_pins.render(source, tags, commits)?
+  assert output == "[actions.\"actions/checkout\"]\nchannel = \"v5\"\nversion = \"v5.0.0\"\nsha = \"cccccccccccccccccccccccccccccccccccccccc\"\n\n[actions.\"actions/setup-python\"]\nchannel = \"v6\"\nversion = \"v6.0.0\"\nsha = \"dddddddddddddddddddddddddddddddddddddddd\"\n"
+  assert actions_pins.render(output, tags, commits)? == output
+}
+
+test versions_and_downgrade {
+  let pin = actions_pins.Pin(channel: "v2", version: "v2.8", sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+  assert actions_pins.select("a/b", pin, ["v2.8", "v2.10", "v2.9.1"])? == "v2.10"
+  let major = actions_pins.Pin(channel: "v1", version: "v1", sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+  assert actions_pins.select("a/b", major, ["v1"])? == "v1"
+  assert actions_pins.select("a/b", major, ["v999999999999999999999999999999999999", "v1000000000000000000000000000000000000"])? == "v1000000000000000000000000000000000000"
+  assert actions_pins.select("a/b", pin, ["v2.8.0", "v2.8"])? == "v2.8.0"
+  assert actions_pins.select("a/b", pin, ["v2.7.9"]) is Err(_)
+  assert actions_pins.select("a/b", pin, ["v2.9-rc1"]) is Err(_)
+}
+
+test malformed_policy_is_rejected {
+  assert actions_pins.parse("version = 1") is Err(_)
+  assert actions_pins.parse("[actions.x]\nchannel='v1'\nversion='v2'\nsha='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\n") is Err(_)
+  assert actions_pins.parse("[actions.x]\nchannel='v1'\nversion='v1'\nsha='bad'\n") is Err(_)
+  assert actions_pins.parse("[actions]\na=1\n") is Err(_)
+  assert actions_pins.parse("invalid = [") is Err(_)
+}
+
+test annotated_tags_resolve_only_to_commits {
+  let commit: Object = {__typename: "Commit", oid: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+  let tagged: Object = {__typename: "Tag", oid: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", target: commit}
+  assert actions_pins.commit_sha(tagged) == "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  let wrong: Object = {__typename: "Tree", oid: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+  assert actions_pins.commit_sha(wrong) == null
+  let uppercase: Object = {__typename: "Commit", oid: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
+  assert actions_pins.commit_sha(uppercase) == null
+}
 
 proc await_port(file: Path) -> Result[Str] {
   for _ in range(500) {

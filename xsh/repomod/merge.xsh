@@ -30,20 +30,20 @@ export pure parse_listing(name: Str, value: Any) -> Listing {
     guard let number = field(item, "number").require(Int) else { return invalid }
     guard let url = field(item, "html_url").require(Str) else { return invalid }
     guard let _ = field(item, "node_id").require(Str) else { return invalid }
-    if !("merged_at" in item) or !("auto_merge" in item) { return invalid }
+    return invalid when ! ("merged_at" in item) or ! ("auto_merge" in item)
     let merged_at = field(item, "merged_at")
-    if merged_at != null and !(merged_at is Str) { return invalid }
+    return invalid when merged_at != null and ! (merged_at is Str)
     let auto_merge = field(item, "auto_merge")
-    if auto_merge != null and !(auto_merge is intent.Object) { return invalid }
+    return invalid when auto_merge != null and ! (auto_merge is intent.Object)
     let status = field(item, "state")
-    if "state" in item and !(status is "open" or status is "closed") { return invalid }
+    return invalid when "state" in item and ! (status is "open" or status is "closed")
     guard let head = field(item, "head").require(intent.Object) else { return invalid }
     guard let branch = field(head, "ref").require(Str) else { return invalid }
     guard let sha = field(head, "sha").require(Str) else { return invalid }
     let draft_value = field(item, "draft")
-    if "draft" in item and !(draft_value is Bool) { return invalid }
+    return invalid when "draft" in item and ! (draft_value is Bool)
     let draft = draft_value.require(Bool) ?? false
-    if !("repo" in head) { return invalid }
+    return invalid unless "repo" in head
     let source = field(head, "repo")
     var source_name = ""
     if source != null {
@@ -51,7 +51,7 @@ export pure parse_listing(name: Str, value: Any) -> Listing {
       guard let full = field(repo, "full_name").require(Str) else { return invalid }
       source_name = full
       let archived = field(repo, "archived")
-      if "archived" in repo and !(archived is Bool) { return invalid }
+      return invalid when "archived" in repo and ! (archived is Bool)
     }
     continue unless rx"^repomod/fix/[0-9a-f]{32}$".matches(branch) and source_name.lower() == name.lower()
     if number < 1 or !rx"^[0-9a-fA-F]{40}$".matches(sha) {

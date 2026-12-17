@@ -26,7 +26,7 @@ pure shell_words(source: Str) -> List[Str]? {
   var mode: Quote = .Unquoted
   var word = ""
   var active = false
-  var result: List[Str] = []
+  var result = []
   var index = 0
   while index < source.count_chars() {
     let c = source[index..index + 1]
@@ -74,7 +74,7 @@ pure shell_words(source: Str) -> List[Str]? {
 ## Extract literal make targets using the Python rule's POSIX shell tokenization.
 export pure targets(command: Str) -> List[Str] {
   let tokens = shell_words(github_expression.replace(command, with: " ")) ?? []
-  var found: List[Str] = []
+  var found = []
   var index = 0
   while index < tokens.len() {
     if tokens[index] != "make" or (index > 0 and ! (tokens[index - 1] in operators)) {
@@ -82,10 +82,11 @@ export pure targets(command: Str) -> List[Str] {
       continue
     }
     index += 1
-    var invocation: List[Str] = []
-    while index < tokens.len() and ! (tokens[index] in operators) {
-      invocation += [tokens[index]]
-      index += 1
+    let invocation: List[Str] = collect {
+      while index < tokens.len() and ! (tokens[index] in operators) {
+        yield tokens[index]
+        index += 1
+      }
     }
     continue unless [option for option in invocation if option in options_with_value].is_empty()
     found += [item for item in invocation if ! item.starts_with("-") and ! ("=" in item) and target.matches(item)]
@@ -101,29 +102,30 @@ pure lines(source: Str) -> List[Str] {
 
 pure commands(source: Str) -> List[Str] {
   let items = lines(source)
-  var result: List[Str] = []
   var index = 0
-  while index < items.len() {
-    let line = items[index]
-    index += 1
-    continue unless run_line.matches(line)
-    let captures = run_line.captures(line)
-    let indent = captures[1].count_chars()
-    var value = py_trim(captures[2])
-    if value.count_chars() >= 2 and value.starts_with("\"") and value.ends_with("\"") {
-      if let Ok(decoded) = codec.decode("json", value) { value = decoded.require(Str) ?? value }
-    } else if value.count_chars() >= 2 and value.starts_with("'") and value.ends_with("'") {
-      value = value[1..value.count_chars() - 1].replace("''", with: "'")
-    }
-    if value.starts_with("|") or value.starts_with(">") {
-      while index < items.len() {
-        let child = items[index]
-        let leading = child.count_chars() - rx"^ *".replace(child, with: "").count_chars()
-        break when py_trim(child) != "" and leading <= indent
-        result += [py_trim(child)]
-        index += 1
+  let result: List[Str] = collect {
+    while index < items.len() {
+      let line = items[index]
+      index += 1
+      continue unless run_line.matches(line)
+      let captures = run_line.captures(line)
+      let indent = captures[1].count_chars()
+      var value = py_trim(captures[2])
+      if value.count_chars() >= 2 and value.starts_with("\"") and value.ends_with("\"") {
+        if let Ok(decoded) = codec.decode("json", value) { value = decoded.require(Str) ?? value }
+      } else if value.count_chars() >= 2 and value.starts_with("'") and value.ends_with("'") {
+        value = value[1..value.count_chars() - 1].replace("''", with: "'")
       }
-    } else if value != "" { result += [value] }
+      if value.starts_with("|") or value.starts_with(">") {
+        while index < items.len() {
+          let child = items[index]
+          let leading = child.count_chars() - rx"^ *".replace(child, with: "").count_chars()
+          break when py_trim(child) != "" and leading <= indent
+          yield py_trim(child)
+          index += 1
+        }
+      } else if value != "" { yield value }
+    }
   }
   result
 }
@@ -132,7 +134,7 @@ pure commands(source: Str) -> List[Str] {
 export pure declared(source: Str) -> List[Str]? {
   return null when rx"(?mu)^\s*-?include\s".matches(source)
   return null when rx"(?u)\$\(eval\b".matches(source)
-  var result: List[Str] = []
+  var result = []
   var depth = 0
   for line in lines(source) {
     let statement = py_trim(line.split("#")[0])
@@ -167,19 +169,22 @@ export pure declared(source: Str) -> List[Str]? {
 export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[finding.Finding], Error] {
   let files = workflows.files(root, repository, id, "fork" in tags)?
   var problems = files.problems
-  var requested: List[Request] = []
-  for relative in files.paths {
-    guard let source = (root / relative).read_text() else { |problem|
-      problems += [finding.finding(repository, id, relative, f"cannot read workflow: {problem.message}", "operational")]
-      continue
-    }
-    continue when rx"(?mu)^\s*working-directory\s*:".matches(source)
-    for command in commands(source) {
-      for item in targets(command) { requested += [{file: relative, target: item}] }
+  let requested: List[Request] = collect {
+    for relative in files.paths {
+      guard let source = (root / relative).read_text() else { |problem|
+        problems += [
+          finding.finding(repository, id, relative, f"cannot read workflow: {problem.message}", "operational"),
+        ]
+        continue
+      }
+      continue when rx"(?mu)^\s*working-directory\s*:".matches(source)
+      for command in commands(source) {
+        for item in targets(command) { yield {file: relative, target: item} }
+      }
     }
   }
   return Ok(problems) when requested.is_empty()
-  var file: Path? = null
+  var file = null
   for name in ["GNUmakefile", "makefile", "Makefile"] {
     let candidate = root / name
     if (candidate.exists() ?? false) or (candidate.is_symlink() ?? false) { file = candidate; break }

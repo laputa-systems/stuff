@@ -5,7 +5,7 @@ use laputa_rustix
 test finds_bare_workspace_and_target_dependencies [fs, error] { |ctx|
   let root = ctx.temp_root
   (root / "Cargo.toml").write("[workspace]\nmembers = [\"a\"]\n\n[workspace.dependencies]\nrustix = \"1\"\n[target.'cfg(unix)'.dependencies]\nrustix = { version = \"1\" }\n")
-  let rows = laputa_rustix.check(root, "acme/demo", ["rust"])?
+  let rows = laputa_rustix.check(root, "acme/demo")?
   assert rows.len() == 2
   assert rows[0].line == 5 and rows[0].column == 1
   assert rows[1].line == 7 and rows[1].column == 1
@@ -15,9 +15,9 @@ test finds_bare_workspace_and_target_dependencies [fs, error] { |ctx|
 test ignores_local_migrated_and_other_packages [fs, error] { |ctx|
   let root = ctx.temp_root
   (root / "Cargo.toml").write("[dependencies]\nrustix = { git = \"https://example.invalid/rustix\" }\n")
-  assert laputa_rustix.check(root, "acme/demo", [])?.is_empty()
+  assert laputa_rustix.check(root, "acme/demo")?.is_empty()
   (root / "Cargo.toml").write("[dependencies]\nrustix = { version = \"1\", package = \"laputa-rustix\" }\nupstream = { version = \"1\", package = \"rustix\" }\n")
-  assert laputa_rustix.check(root, "acme/demo", [])?.is_empty()
+  assert laputa_rustix.check(root, "acme/demo")?.is_empty()
 }
 
 test skips_fixture_vendor_and_workspace_exclusions [fs, error] { |ctx|
@@ -28,7 +28,7 @@ test skips_fixture_vendor_and_workspace_exclusions [fs, error] { |ctx|
     path_value.mkdir()
     (path_value / "Cargo.toml").write("[dependencies]\nrustix = \"1\"\n")
   }
-  let rows = laputa_rustix.check(root, "acme/demo", [])?
+  let rows = laputa_rustix.check(root, "acme/demo")?
   assert rows.len() == 1
   assert rows[0].file == "crates/demo/Cargo.toml"
 }
@@ -36,17 +36,17 @@ test skips_fixture_vendor_and_workspace_exclusions [fs, error] { |ctx|
 test invalid_spec_and_manifest_are_operational [fs, error] { |ctx|
   let root = ctx.temp_root
   (root / "Cargo.toml").write("[dependencies]\nrustix = 1\n")
-  let invalid = laputa_rustix.check(root, "acme/demo", [])?
+  let invalid = laputa_rustix.check(root, "acme/demo")?
   assert invalid.len() == 1 and invalid[0].kind == "operational" and ! invalid[0].fixable
   (root / "Cargo.toml").write("[dependencies\nrustix = ")
-  let malformed = laputa_rustix.check(root, "acme/demo", [])?
+  let malformed = laputa_rustix.check(root, "acme/demo")?
   assert malformed.len() == 1 and malformed[0].kind == "operational"
 }
 
 test multiline_inline_dependency_is_detected [fs, error] { |ctx|
   let root = ctx.temp_root
   (root / "Cargo.toml").write("[dependencies]\nrustix = { version = \"1.1.4\", features = [\n  \"event\",\n  \"fs\",\n] }\n")
-  let rows = laputa_rustix.check(root, "acme/demo", [])?
+  let rows = laputa_rustix.check(root, "acme/demo")?
   assert rows.len() == 1 and rows[0].fixable, rows[0].message
 }
 
@@ -210,7 +210,7 @@ test symlinked_manifest_is_operational [fs, process, error] { |ctx|
   let link = root / "Cargo.toml"
   let made = run.capture --text ln -s $external $link
   assert made.status.ok
-  let rows = laputa_rustix.check(root, "acme/demo", [])?
+  let rows = laputa_rustix.check(root, "acme/demo")?
   assert rows.len() == 1
   assert rows[0].kind == "operational"
   assert rows[0].message == "manifest is a symlink"

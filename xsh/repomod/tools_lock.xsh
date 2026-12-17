@@ -45,8 +45,8 @@ pure approved_entry(raw: Any, where: Str) -> Result[Object, Error] {
 ## Read and validate a policy file.
 export proc read_policy(file: Path) [fs, error] -> Result[Object, Error] {
   fail "tools-lock policy is a symlink" when file.is_symlink() ?? false
-  let source = file.read_text() ?? { |problem| fail f"cannot load tools-lock policy: {problem.message}" }
-  let decoded = codec.decode("toml", source) ?? { |problem| fail f"cannot load tools-lock policy: {problem.message}" }
+  let source = file.read_text() ?? { fail f"cannot load tools-lock policy: {.message}" }
+  let decoded = codec.decode("toml", source) ?? { fail f"cannot load tools-lock policy: {.message}" }
   let data = decoded.require(Object) ?? {}
   fail "unknown or missing tools-lock policy, or invalid version" unless [key for key in keys(data) if key not in ["version", "tools"]].is_empty() and value(data, "version") is 1
   guard let raw = value(data, "tools").require(Object) else { fail "tools-lock policy needs a [tools] table" }
@@ -59,16 +59,16 @@ export proc read_policy(file: Path) [fs, error] -> Result[Object, Error] {
 }
 
 pure repr(raw: Any) -> Str {
-  if raw == null { return "None" }
-  if raw is Str { return ownedpolicy.repr(raw.require(Str) ?? "") }
-  if raw is Bool { return if raw is true { "True" } else { "False" } }
+  guard raw != null else { return "None" }
+  return ownedpolicy.repr(raw.require(Str) ?? "") when raw is Str
+  return if raw is true { "True" } else { "False" } when raw is Bool
   if raw is List[Any] {
     let items = raw.require(List[Any]) ?? []
     return "[" + [repr(item) for item in items].join(", ") + "]"
   }
   if raw is Object {
     let object = raw.require(Object) ?? {}
-    var entries: List[Str] = []
+    var entries = []
     for key in keys(object) { entries = [@entries, ownedpolicy.repr(key) + ": " + repr(value(object, key))] }
     return "{" + entries.join(", ") + "}"
   }
@@ -113,21 +113,21 @@ pure entry_findings(document: Object, relative: Str, repository: Str, approved: 
 
 ## Check lock files against the supplied policy path.
 export proc check_policy(root: Path, repository: Str, policy: Path) [fs, error] -> Result[List[finding.Finding], Error] {
-  let approved = read_policy(policy) ?? { |problem| return Ok([finding.finding(repository, id, policy_relative, problem.message, "operational")]) }
+  let approved = read_policy(policy) ?? { return Ok([finding.finding(repository, id, policy_relative, .message, "operational")]) }
   var findings: List[finding.Finding] = []
   for relative in lock_paths {
     let file = root / relative
     continue when (file.is_symlink() ?? false) or !(file.exists() ?? false)
-    let text = file.read_text() ?? { |problem|
-      findings = [@findings, finding.finding(repository, id, relative, f"cannot read {relative}: {problem.message}", "operational")]
+    let text = file.read_text() ?? {
+      findings = [@findings, finding.finding(repository, id, relative, f"cannot read {relative}: {.message}", "operational")]
       continue
     }
-    let decoded = codec.decode("json", text) ?? { |problem|
-      let kind = match problem {
+    let decoded = codec.decode("json", text) ?? {
+      let kind = match . {
         CodecError.DuplicateKey {..} => "operational"
         else => "violation"
       }
-      findings = [@findings, finding.finding(repository, id, relative, f"{relative} is not a valid JSON object: {problem.message}", kind)]
+      findings = [@findings, finding.finding(repository, id, relative, f"{relative} is not a valid JSON object: {.message}", kind)]
       continue
     }
     guard let document = decoded.require(Object) else {
@@ -141,13 +141,13 @@ export proc check_policy(root: Path, repository: Str, policy: Path) [fs, error] 
 
 ## Plan lock rewrites using the supplied policy path.
 export proc plan_policy(root: Path, policy: Path) [fs, error] -> Result[Map[Str, Str], Error] {
-  let approved = read_policy(policy) ?? { |problem| return Ok({}) }
+  guard let approved = read_policy(policy) else { return Ok({}) }
   var changes: Map[Str, Str] = {}
   for relative in lock_paths {
     let file = root / relative
     continue when (file.is_symlink() ?? false) or !(file.exists() ?? false)
-    let text = file.read_text() ?? { |problem| continue }
-    let decoded = codec.decode("json", text) ?? { |problem| continue }
+    guard let text = file.read_text() else { continue }
+    guard let decoded = codec.decode("json", text) else { continue }
     guard let document = decoded.require(Object) else { continue }
     continue unless value(document, "schema") is Int and value(document, "schema") is 1
     guard let tools = value(document, "tools").require(Object) else { continue }

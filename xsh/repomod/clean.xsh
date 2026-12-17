@@ -39,7 +39,7 @@ proc remove_contents(root: FsRoot) {
     let listing = root.children(p".")?
     fail "artifact directory enumeration failed" unless listing.enumeration_succeeded or listing.state == "truncated"
     for child in listing.children {
-      let attempt = remove_entry(root, child)
+      let attempt = try { remove_entry(root, child) }
       if let Err(problem) = attempt {
         fail problem.message unless problem is NotFound
       }
@@ -49,7 +49,7 @@ proc remove_contents(root: FsRoot) {
   Ok()
 }
 
-proc remove_entry(root: FsRoot, child: RelPath) -> Result[Unit, Error] {
+proc remove_entry(root: FsRoot, child: RelPath) {
   let info = root.stat(child)?
   if info.kind == "dir" {
     let sub = root.open_root(child)?

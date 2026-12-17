@@ -9,7 +9,7 @@ pure check(source: Str) -> List[finding.Finding] {
 
 test cache_matching {
   let source = "jobs:\n  build:\n    steps:\n      - with:\n          cache-from: type=gha,scope=app\n          cache-to: type=gha,mode=max,scope=app\n      - uses: actions/cache/restore@v4\n      - uses: actions/cache/save@v4\n"
-  assert check(source).len() == 0
+  assert check(source).is_empty()
 }
 
 test unmatched_reads_are_job_local {
@@ -22,7 +22,7 @@ test unmatched_reads_are_job_local {
 
 test command_flags {
   let source = "jobs:\n  build:\n    steps:\n      - run: docker buildx build --cache-from type=gha,scope=app --cache-to type=gha,mode=max,scope=app .\n"
-  assert check(source).len() == 0
+  assert check(source).is_empty()
   let missing = "jobs:\n  build:\n    steps:\n      - run: docker buildx build --cache-from=type=gha,scope=app .\n"
   assert check(missing).len() == 1
 }

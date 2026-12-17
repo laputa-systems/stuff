@@ -8,7 +8,7 @@ type Object = Map[Str, Any]
 const id = "cache-read-without-write"
 
 pure specs(value: Any) -> List[Str] {
-  var result: List[Str] = []
+  var result = []
   if value is Str {
     for line in (value.require(Str) ?? "").split("\n") {
       let item = line.trim()
@@ -32,13 +32,13 @@ pure scope(spec: Str) -> Str {
     if pieces.len() > 1 { fields[pieces[0].trim().lower()] = pieces[1..].join("=").trim() }
   }
   let kind = (fields.get("type") ?? "").lower()
-  if kind == "" { return f"ref:{spec}" }
+  return f"ref:{spec}" when kind == ""
   if kind == "gha" {
     let value = fields.get("scope") ?? ""
     let name = if value == "" { "buildkit" } else { value }
     return f"gha:{name}"
   }
-  var parts: List[Str] = []
+  var parts = []
   for key in (fields.keys() |> sort |> collect()) {
     continue when key in ["type", "mode"] or (kind == "local" and key in ["src", "dest"])
     let value = fields.get(key) ?? ""
@@ -54,14 +54,14 @@ pure warning(repository: Str, relative: Str, message: Str) -> finding.Finding {
 
 ## Report cache reads without matching writes in a workflow.
 export pure check(repository: Str, relative: Str, source: Str) -> List[finding.Finding] {
-  let document = yaml.decode(source) ?? { |problem|
-    let message = problem.message
+  let document = yaml.decode(source) ?? {
+    let message = .message
     return [finding.finding(repository, id, relative, f"cannot parse workflow YAML: {message}", "operational")]
   }
   let root = document.require(Object) ?? {}
   let jobs = (root.get("jobs") ?? null).require(Object) ?? {}
   var result: List[finding.Finding] = []
-  var names: List[Str] = []
+  var names = []
   let documents = yaml.compose(source) ?? []
   if !documents.is_empty() and !documents[0].is_empty() {
     let nodes = documents[0]
@@ -82,8 +82,8 @@ export pure check(repository: Str, relative: Str, source: Str) -> List[finding.F
     let name = ownedpolicy.repr(job_name)
     let job = job_value.require(Object) ?? {}
     let steps = (job.get("steps") ?? null).require(List[Any]) ?? []
-    var reads: List[Str] = []
-    var writes: List[Str] = []
+    var reads = []
+    var writes = []
     var restores = false
     var saves = false
     for step_value in steps {
@@ -104,11 +104,11 @@ export pure check(repository: Str, relative: Str, source: Str) -> List[finding.F
       }
     }
     let write_scopes = [scope(value) for value in writes]
-    var missing: List[Str] = []
+    var missing = []
     for value in reads {
       if scope(value) not in write_scopes and value not in missing { missing = [@missing, value] }
     }
-    if missing.len() > 0 {
+    if ! missing.is_empty() {
       let joined = (missing |> sort() |> collect()).join(", ")
       result = [@result, warning(repository, relative, f"job {name} reads buildx cache {joined} without a matching cache-to")]
     }

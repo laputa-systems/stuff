@@ -18,15 +18,16 @@ pure normalized(text: Str) -> Str {
 
 pure split_lines(text: Str) -> List[Str] {
   let chars = [character for character in text]
-  var rows = []
   var start = 0
-  for index, character in chars {
-    if character in ["\n", "\u{b}", "\u{c}", "\u{1c}", "\u{1d}", "\u{1e}", "\u{85}", "\u{2028}", "\u{2029}"] {
-      rows += [chars[start..index].join("")]
-      start = index + 1
+  let rows = collect {
+    for index, character in chars {
+      if character in ["\n", "\u{b}", "\u{c}", "\u{1c}", "\u{1d}", "\u{1e}", "\u{85}", "\u{2028}", "\u{2029}"] {
+        yield chars[start..index].join("")
+        start = index + 1
+      }
     }
+    yield chars[start..].join("") when start < chars.len()
   }
-  if start < chars.len() { rows += [chars[start..].join("")] }
   rows
 }
 
@@ -107,10 +108,11 @@ proc make_recipe(root: Path, source: Str, zig: Bool) -> Bool {
     } else {
       continue unless rx"(?u)^(?:release(?:-[A-Za-z0-9_-]+)?|dist)\s*:".matches(line)
     }
-    var recipe = []
-    for next in lines[index + 1..] {
-      if next != "" and ! rx"(?u)^\s".matches(next) { break }
-      recipe += [next]
+    let recipe = collect {
+      for next in lines[index + 1..] {
+        break when next != "" and ! rx"(?u)^\s".matches(next)
+        yield next
+      }
     }
     let commands = recipe.join("\n")
     if zig and rx"(?u)\bzig\s+build-exe\b".matches(commands) {

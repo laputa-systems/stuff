@@ -141,7 +141,7 @@ test discovers_paginated_owned_and_private_repositories [fs, net, process, env, 
   let cli = ctx.file.parent() / "cli.xsh"
   let result = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli discover --owner acme --owner ACME --catalog $file --json
   assert result.status.exit_code()? == 0, result.stderr
-  assert result.stdout == "{\"missing\":[],\"owners\":[\"acme\"],\"pending\":[\"acme/first\",\"acme/last\",\"acme/private\"],\"removed\":[\"acme/gone\"],\"uncatalogued\":[\"acme/first\",\"acme/last\",\"acme/private\"]}" + "\n", result.stdout
+  assert result.stdout == "{\"missing\":[],\"owners\":[\"acme\"],\"pending\":[\"acme/first\",\"acme/last\",\"acme/private\"],\"removed\":[\"acme/gone\"],\"uncatalogued\":[\"acme/first\",\"acme/last\",\"acme/private\"]}\n", result.stdout
   let data = api.load_catalog(file)?
   assert intent.field(intent.object_at(data, "archived")?, "acme/gone") is true
 }
