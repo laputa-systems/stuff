@@ -147,7 +147,8 @@ export proc load_catalog(file: Path) [fs, env, error] -> Result[intent.Object, E
   decode_catalog(file, source)
 }
 
-proc decode_catalog(file: Path, source: Str) -> Result[intent.Object, Error] {
+## Parse and validate catalog contents before committing an edit.
+export proc decode_catalog(file: Path, source: Str) [env, error] -> Result[intent.Object, Error] {
   guard let raw = codec.decode("toml", source) else { |problem|
     fail f"cannot read catalog {file}: {problem.message}"
   }

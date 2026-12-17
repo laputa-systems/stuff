@@ -10,6 +10,7 @@ use fleet.github
 use fleet.intent
 use gc
 use lint
+use discover
 use loc
 use ownedpolicy
 use pins
@@ -39,7 +40,7 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, push, gc, clean, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: "Native repomod commands include status, sync, push, gc, clean, discover, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
@@ -359,6 +360,18 @@ cli main gc(catalog = catalog_file(), dry_run = false, force = false, workers = 
   for row in rows { print f"{row.repository}: {row.action}: {row.message}" }
   if rows.is_empty() { print "no unreferenced checkouts" }
   exit 1 unless [row for row in rows if row.failed].is_empty()
+}
+
+cli main discover(catalog = catalog_file(), owners: List[Str] = [], machine = false) [fs, env, net, process, time, error, io] with {
+  name: "repomod discover",
+  help: "Record new repositories as pending and reconcile archived repositories.",
+  parameters: {owners: {form: "--owner OWNER"}, machine: {form: "--json"}},
+} {
+  guard let report = discover.collect(catalog, owners, github.client()) else { |problem|
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+  if machine { json_output(report) } else { print (discover.render(report)) }
 }
 
 cli main loc snapshot(

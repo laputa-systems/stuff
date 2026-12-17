@@ -860,7 +860,7 @@ export proc rest_rollup(connection: Client, repository: Str, sha: Str) [net, err
 export type Call = {path: Str, query: Str?}
 
 ## GitHub's decoded reply, or the problem in the Python transport's words. Status 0 means no reply.
-export type Response = {value: Any, error: Str?, status: Int, date: Int?}
+export type Response = {value: Any, error: Str?, status: Int, date: Int?, next: Str?}
 
 proc response_date(received: List[Header]) -> Result[Int?, Error] {
   let value = header_value(received, "date")
@@ -970,20 +970,20 @@ export type Write = {path: Str, body: intent.Object}
 
 type Request = {method: Str, path: Str, body: Str?}
 
-pure call_response(call: Request, status: Int, body: Bytes, date: Int?) -> Response {
+pure call_response(call: Request, status: Int, body: Bytes, date: Int?, next: Str?) -> Response {
   if status < 200 or status >= 300 {
     let problem = f"GitHub {call.method} {call.path}: HTTP {status}: {failure_text(body)}"
-    return {value: null, error: redact(problem), status, date}
+    return {value: null, error: redact(problem), status, date, next}
   }
 
   if let Ok(decoded) = body.utf8() {
-    return {value: null, error: null, status, date} when decoded.trim() == ""
+    return {value: null, error: null, status, date, next} when decoded.trim() == ""
     if let Ok(value) = codec.decode("json", decoded) {
-      return {value, error: null, status, date}
+      return {value, error: null, status, date, next}
     }
   }
 
-  {value: null, error: "GitHub returned malformed JSON", status, date}
+  {value: null, error: "GitHub returned malformed JSON", status, date, next}
 }
 
 proc wire(connection: Client, call: Request) -> Result[Record] {
@@ -1029,6 +1029,23 @@ export proc exchange_bounded(connection: Client, calls: List[Call], jobs: Int) [
   execute(connection, batch, jobs)
 }
 
+## Fetch a paginated REST array using the same retries and diagnostics as single reads.
+export proc read_list(connection: Client, route: Str, kind: Str) [net, time, error] -> Result[List[Any], Error] {
+  let prefix = connection.base + "/"
+  var current = route
+  var rows: List[Any] = []
+  for _ in range(page_limit) {
+    let reply = exchange(connection, [Call(path: current, query: null)])?[0]
+    if let problem = reply.error { fail problem }
+    guard let page = reply.value.require(List[Any]) else { fail f"GitHub returned an invalid {kind} page" }
+    rows = rows + page
+    guard let next = reply.next else { return Ok(rows) }
+    fail "GitHub returned a pagination link outside the API host" unless next.starts_with(prefix)
+    current = next[prefix.count_chars()..]
+  }
+  fail f"GitHub {route}: pagination exceeded {page_limit} pages"
+}
+
 ## Replace REST resources under the same retry policy as reads, preserving input order.
 export proc write_bounded(connection: Client, calls: List[Write], jobs: Int) [net, time, error] -> Result[List[Response], Error] {
   let batch = [Request(method: "PUT", path: call.path, body: codec.encode("json", call.body)?) for call in calls]
@@ -1057,11 +1074,15 @@ proc execute(connection: Client, calls: List[Request], jobs: Int) -> Result[List
           date = found
         }
 
-        finished = finished.set(f"{index}", call_response(call, http.status, http.body, date))
+        var next = null
+        for header in http.headers {
+          if header.name.lower() == "link" { next = next_link(header.value) }
+        }
+        finished = finished.set(f"{index}", call_response(call, http.status, http.body, date, next))
       } else if let Err(problem) = reply {
         delay = retry_pauses[attempt]
         let failure = f"GitHub {call.method} {call.path}: {problem.message}"
-        finished = finished.set(f"{index}", Response(value: null, error: redact(failure), status: 0, date: null))
+        finished = finished.set(f"{index}", Response(value: null, error: redact(failure), status: 0, date: null, next: null))
       }
 
       if delay != null and attempt < attempts - 1 {

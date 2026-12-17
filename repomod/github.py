@@ -527,57 +527,6 @@ def _parent_reference(value: ghapi.ParentRepository | None) -> tuple[str | None,
     return parent, branch["name"], _commit_oid(branch)
 
 
-def _collect_discover_items(path: str, owners: set[str], owner_name: str) -> list[str]:
-    repositories: list[str] = []
-    for page in _client().pages(path):
-        for item in ghapi.parse_list(page.json(), ghapi.ListedRepository, f"repository page for {owner_name}"):
-            full_name = item.get("full_name")
-            login = item["owner"].get("login")
-            if (
-                full_name is not None
-                and login is not None
-                and login.casefold() in owners
-                and not item["archived"]
-            ):
-                repositories.append(full_name)
-    return repositories
-
-
-def discover_owner(owner_name: str, owners: set[str]) -> list[str]:
-    api = _client()
-    account = ghapi.parse(api.get(f"users/{owner_name}"), ghapi.Account, f"account {owner_name}")
-    endpoint = "orgs" if account["type"] == "Organization" else "users"
-    repositories = _collect_discover_items(
-        f"{endpoint}/{owner_name}/repos?type=all&per_page=100", owners, owner_name
-    )
-    if endpoint == "users":
-        try:
-            viewer = ghapi.parse(api.get("user"), ghapi.Account, "authenticated user")
-        except GitHubError:
-            return repositories
-        if viewer["login"].casefold() == owner_name.casefold():
-            repositories.extend(
-                _collect_discover_items("user/repos?type=all&per_page=100", owners, owner_name)
-            )
-    return repositories
-
-
-def discover(owner_names: tuple[str, ...]) -> list[str]:
-    if not owner_names:
-        return []
-    owners = {owner.casefold() for owner in owner_names}
-    if len(owner_names) == 1:
-        return sorted(set(discover_owner(owner_names[0], owners)), key=str.casefold)
-    repositories: list[str] = []
-    with ThreadPoolExecutor(
-        max_workers=min(MAX_API_WORKERS, len(owner_names)), thread_name_prefix="repomod-discover"
-    ) as pool:
-        futures = [pool.submit(discover_owner, owner, owners) for owner in owner_names]
-        for future in as_completed(futures):
-            repositories.extend(future.result())
-    return sorted(set(repositories), key=str.casefold)
-
-
 def _state_for_checks(checks: tuple[CheckResult, ...], complete: bool) -> CiState:
     if not complete:
         return "unknown"

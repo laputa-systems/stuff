@@ -109,7 +109,8 @@ also block it; missing and locked worktrees still count. `gc --force` overrides 
 current-branch, stash, and publication checks and permits stray-file removal. It cannot override
 shared-storage, registered-worktree, recovery-ref, symlink, path, or catalogued-origin protection.
 
-`git.py` owns inspection and remote queries; `clean.py` owns the shared removal decision.
+`xsh/repomod/sync_git.xsh` owns the removal checks shared by `sync` and `gc`.
+The Python `sync` rollback uses `git.py` and `clean.py`. Artifact cleanup lives in `xsh/repomod/clean.xsh`.
 Mutating removal holds repomod's repository lock and rechecks checkout and Git-directory
 identities, HEAD, refs, origin, worktrees, and status before deletion. The lock excludes cooperating
 repomod commands. Other writers can race after the final check, and remote refs can change after

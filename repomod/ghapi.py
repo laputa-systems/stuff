@@ -501,21 +501,6 @@ class Repository(TypedDict):
     allow_auto_merge: NotRequired[bool]
 
 
-class Account(TypedDict):
-    login: str
-    type: str
-
-
-class ListedRepositoryOwner(TypedDict):
-    login: NotRequired[str]
-
-
-class ListedRepository(TypedDict):
-    full_name: NotRequired[str]
-    archived: bool
-    owner: ListedRepositoryOwner
-
-
 class Release(TypedDict):
     tag_name: str
     target_commitish: str
