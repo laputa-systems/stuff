@@ -527,13 +527,16 @@ xsh xsh/fleet/cli.xsh todo sync --all --json
 Repeat `--repo OWNER/NAME` to select several repositories, or use `--all` for the catalog.
 Fleet reads the canonical checkout's local `origin/<default branch>` ref and verifies that it
 matches GitHub's branch head before planning any changes. The owned `todo` CLI must be on
-`PATH`. Missing checkouts and unreadable or invalid backlogs fail the repository. Repositories
-without a `TODO.md`, archived repositories, repositories with issues disabled and repositories
+`PATH`. Unreadable or invalid backlogs fail the repository. Repositories without a local
+checkout, repositories without a `TODO.md`, archived repositories, repositories with issues disabled and repositories
 that return HTTP 404 from GitHub are skipped.
 
 After reviewing the plan, add `--apply` to write it. Applies that share the repomod cache use
 the same lock. An apply exits if another holds the lock. Fleet identifies each mirror by its
-case-insensitive `todo` label, ticket marker and trusted issue author.
+case-insensitive `todo` label, ticket marker and trusted issue author. GitHub's issue list can
+lag a create, so Fleet records the mirrors it creates in the repomod cache for a day and reads
+each one directly while the list does not show it yet, rather than creating it again. The record
+is per host.
 
 Each current ticket's mirror carries one priority label, `p0` through `p4`, matching the
 ticket's `P0` through `P4` priority. Fleet creates missing repository labels in lowercase
