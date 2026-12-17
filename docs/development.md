@@ -177,6 +177,12 @@ Ruff caches. It preserves installed dependencies and refuses symlinked outputs o
 
 ## Verification and CI
 
+The Linux Worker runtime check runs `sh fleet/xsh xsh/ci/setup_binaryen.xsh`.
+The launcher verifies the runtime pinned in `fleet/xsh-runtime.toml`. The installer
+checks the Binaryen archive digest before extracting into `RUNNER_TEMP` and appends
+the binary directory to `GITHUB_PATH`. Run `xsht test xsh/ci/binaryen_test.xsh`
+to test installation and refusal cases offline.
+
 Warm costs on an M-series Mac: `make test` 163 s, `make repomod-test` 60 s, `make repomod-lint`
 under 1 s, `make lint` 19 s. The count is a snapshot, not a contract. `make test`'s macOS
 sandbox test needs a real Python first on `PATH`, not Apple's `/usr/bin/python3` shim.

@@ -251,7 +251,7 @@ jobs:
       - name: install wasm-bindgen
         run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - name: install binaryen
-        run: python3 .github/workflows/scripts/setup-binaryen.py
+        run: sh fleet/xsh xsh/ci/setup_binaryen.xsh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12.20.0

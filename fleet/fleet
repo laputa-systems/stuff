@@ -1,11 +1,13 @@
 #!/bin/sh
-# Run Stuff's fleet or repomod command on the XSH release pinned in fleet/xsh-runtime.toml,
+# Run Stuff's commands and CI scripts on the XSH release pinned in fleet/xsh-runtime.toml,
 # without Python.
 #
 #   sh fleet/fleet COMMAND [ARGS...]
 #   sh fleet/repomod COMMAND [ARGS...]
 #
-# fleet/repomod is a symlink to this file. The invoked name selects the CLI.
+#   sh fleet/xsh SCRIPT [ARGS...]
+#
+# The invoked symlink selects the CLI or the direct script runner.
 # The runtime is cached where repomod's Python launcher
 # keeps it, ${REPOMOD_XSH_CACHE:-${XDG_CACHE_HOME:-~/.cache}/repomod/xsh}/<sha256>/xsh, and its
 # size and SHA-256 are checked on every run. A missing or mismatched runtime is downloaded over
@@ -179,6 +181,10 @@ acquire() {
 }
 
 case "${0##*/}" in
+    xsh)
+        tool=xsh
+        engine=xsh
+        ;;
     repomod)
         tool=repomod
         engine=${REPOMOD_ENGINE:-xsh}
@@ -219,6 +225,10 @@ select_target
 read_pin "$root/fleet/xsh-runtime.toml"
 select_cache
 acquire
+
+if [ "$tool" = xsh ]; then
+    exec "$runtime" "$@"
+fi
 
 REPOMOD_CATALOG=$root/fleet/catalog.toml
 export REPOMOD_CATALOG
