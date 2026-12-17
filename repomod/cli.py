@@ -678,7 +678,8 @@ def _run_xsh(args: argparse.Namespace, module: str) -> int:
     try:
         executable = xsh_runtime.executable()
     except xsh_runtime.XshRuntimeError as error:
-        rollback = "" if args.command in _XSH_ONLY else "; set REPOMOD_ENGINE=python to roll back"
+        native_only = args.command in _XSH_ONLY or args.command == "release"
+        rollback = "" if native_only else "; set REPOMOD_ENGINE=python to roll back"
         print(f"repomod: {error}{rollback}", file=sys.stderr)
         return 1
     script = paths.ROOT / "xsh" / module / "cli.xsh"
@@ -699,7 +700,7 @@ def _python_main(args: argparse.Namespace) -> int:
         args.dry_run or args.owner or args.repos or (args.command == "release" and args.json)
     ):
         raise ValueError(f"{args.command}: these options require a supported native dry-run invocation")
-    if args.command in _XSH_ONLY:
+    if args.command in _XSH_ONLY or (args.command == "release" and os.getenv("REPOMOD_ENGINE") == "python"):
         raise ValueError(f"{args.command} runs only in XSH: unset REPOMOD_ENGINE")
     dispatch = {
         "lint": _lint,

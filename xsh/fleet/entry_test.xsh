@@ -291,7 +291,7 @@ test repomod_failures_offer_the_python_rollback_except_for_native_only_commands 
   assert lint.stderr.starts_with("repomod: no pinned XSH release for Plan9 mips"), lint.stderr
   assert "set REPOMOD_ENGINE=python to roll back" in lint.stderr, lint.stderr
   fp"{r.bin}/uv".write(uv_text, mode: 0o755)
-  for command in ["rule", "status", "sync", "upgrades"] {
+  for command in ["release", "rule", "status", "sync", "upgrades"] {
     let native = run_repomod(r, [command], none)?
     assert native.code == 1
     assert ! ("roll back" in native.stderr), native.stderr

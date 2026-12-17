@@ -2,18 +2,12 @@
 
 from __future__ import annotations
 
-import os
 import subprocess
 import sys
 from pathlib import Path
 
 from repomod import paths, xsh_runtime
 from repomod.git import GitError
-
-
-def rolled_back() -> bool:
-    """Whether the Python engine was asked for, so a flow keeps its Python steps."""
-    return os.environ.get("REPOMOD_ENGINE") == "python"
 
 
 def run(purpose: str, command: str, *options: str) -> int:

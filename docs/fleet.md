@@ -179,7 +179,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | `lint` | Explicit `--rule` selections from `cache-read-without-write`, `conventional-commits`, `coverage-target`, `laputa-rustix`, `generated-artifacts`, `mutation-lane`, `strict-profile`, `strict-typing-profile`, `gha-macos`, `gha-ubuntu`, `javascript-project`, `language-tags`, `mdtool`, `mirrored-docs`, `python-project`, `release-archive-format`, `repo-integrity`, `repo-template`, `rust-collections`, `rust-project`, `rust-release-profiles`, `rust-toolchain`, `tools-lock`, `workflow-make-targets`, `workflow-script-checkout`, `workflow-redundancy` and `fork-workflow-names`, without `--checkout` | Full or mixed rulesets and checkout overrides |
 | `deps` | `diff` and `why` | Other dependency operations |
 | `fix` | `rule plan`, `rule validate` and `rule apply` implement `generated-artifacts`, `laputa-rustix`, runner, tool lock, Rust toolchain and release profile repairs in a disposable worktree. Duplicate JSON keys in a tools lock cause an operational error and prevent rewriting that file. Direct `fix` refuses publication. | The installed `fix` command runs native fixers through the rule bridge and owns publication. |
-| `release` | Dispatch, stale-release selection, the CI gate and polling; `--dry-run` with an explicit selector | The `--propagate` hand-off, which takes its releases from the XSH dispatch; rollback |
+| `release` | Dispatch, stale-release selection, the CI gate and polling; `--dry-run` with an explicit selector | The `--propagate` hand-off, which takes its releases from the XSH dispatch |
 
 XSH reads GitHub metadata, open pull requests, and the release preflight's CI rollup
 through GraphQL first. When GraphQL is refused or does not answer, it reads the same facts
@@ -207,8 +207,8 @@ The `conventional-commits` check uses one batched pull request observation durin
 The local rule has no title input. Mixed lint sends the observations to `rule titles`
 as JSON on standard input. Drafts are skipped and incomplete observations produce operational findings.
 
-The native-only release and fix dry-run options are rejected on rollback;
-they never run the corresponding Python write command. Commands with no Python engine
+`release` rejects Python rollback, including for `--propagate`. A native `fix` dry run
+never falls back to the Python write command. Commands with no Python engine
 reject `REPOMOD_ENGINE=python` and report an unavailable runtime
 without a rollback hint. Recover a broken XSH runtime with `repomod/which.py`, below.
 

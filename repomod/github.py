@@ -1966,16 +1966,6 @@ def repomod_pull_requests(
     return found
 
 
-def release_tag_exists(repository: RepoId, tag: str) -> bool:
-    try:
-        _client().call("GET", f"{_repo_path(repository)}/releases/tags/{quote(tag, safe='')}")
-    except GitHubError as error:
-        if error.status == 404:
-            return False
-        raise
-    return True
-
-
 def release_assets(repository: RepoId, tag: str) -> list[ghapi.ReleaseAssetRecord] | None:
     try:
         value = _client().get(f"{_repo_path(repository)}/releases/tags/{quote(tag, safe='')}")
@@ -1984,39 +1974,3 @@ def release_assets(repository: RepoId, tag: str) -> list[ghapi.ReleaseAssetRecor
             return None
         raise
     return ghapi.parse(value, ghapi.ReleaseWithAssets, f"release {tag} of {repository}")["assets"]
-
-
-def _workflow_path(repository: RepoId, workflow: str) -> str:
-    return f"{_repo_path(repository)}/actions/workflows/{quote(workflow, safe='')}"
-
-
-def dispatch_workflow(repository: RepoId, workflow: str, ref: str) -> None:
-    once = ghapi.Client(_client().transport, attempts=1)
-    once.call("POST", f"{_workflow_path(repository, workflow)}/dispatches", {"ref": ref})
-
-
-def workflow_runs(
-    repository: RepoId,
-    workflow: str,
-    *,
-    branch: str | None = None,
-    event: str | None = None,
-    limit: int = 20,
-) -> list[ghapi.WorkflowRun]:
-    if not 1 <= limit <= 100:
-        raise ValueError("limit must be between 1 and 100")
-    parameters: dict[str, str | int] = {"per_page": limit}
-    if branch is not None:
-        parameters["branch"] = branch
-    if event is not None:
-        parameters["event"] = event
-    runs = ghapi.parse(
-        _client().get(f"{_workflow_path(repository, workflow)}/runs?{urlencode(parameters)}"),
-        ghapi.WorkflowRuns,
-        f"{workflow} runs for {repository}",
-    )
-    return runs["workflow_runs"]
-
-
-def workflow_run(repository: RepoId, run_id: int) -> ghapi.WorkflowRun:
-    return ghapi.workflow_run(_client(), str(repository), run_id)

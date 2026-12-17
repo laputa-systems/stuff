@@ -22,7 +22,7 @@ fail() {
 native_repomod() {
     [ "$tool" = repomod ] || return 1
     case "$command" in
-        rule|ci|musl|pins|merge|discover|clean|gc|loc|push|status|sync|tools|topics|upgrades) return 0 ;;
+        rule|ci|musl|pins|merge|discover|clean|gc|loc|push|release|status|sync|tools|topics|upgrades) return 0 ;;
         *) return 1 ;;
     esac
 }

@@ -132,6 +132,13 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   expect(status, 0, "offline status")
   let _ = json.decode(status.stdout)?
   fail "offline status omitted the selected repository" unless "acme/tool" in status.stdout
+  let capture = scratch / "status.json"
+  capture.write(status.stdout)
+  let baseline = command(cli, ["upgrades", "baseline", "--status", f"{capture}"], warm_variables)?
+  expect(baseline, 0, "upgrade baseline")
+  let snapshot = json.decode(baseline.stdout)?.require(Map[Str, Any])?
+  let repos = snapshot.get("repositories")?.require(Map[Str, Any])?
+  fail "upgrade baseline changed the repository selection" unless repos.len() == 1 and "acme/tool" in repos
   let sync = command(cli, ["sync", "--dry-run", "--catalog", f"{catalog}"], warm_variables)?
   expect(sync, 0, "offline sync")
   fail "sync did not plan the missing checkout" unless "acme/tool: planned:" in sync.stdout
@@ -172,6 +179,11 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let bad_platform = command(cli, ["musl", "build", "--platform", "invalid"], warm_variables)?
   expect(bad_platform, 2, "musl platform refusal")
   fail "musl did not reject an unsupported platform" unless "--platform must be" in bad_platform.stderr
+  let release = command(cli, ["release", "--dry-run", "--repo", "acme/tool", "--json", "--catalog", f"{catalog}"], warm_variables)?
+  expect(release, 0, "release preflight")
+  let preflight = json.decode(release.stdout)?.require(Map[Str, Any])?
+  let releases = preflight.get("targets")?.require(List[Map[Str, Any]])?
+  fail "release preflight missed the absent workflow" unless releases.len() == 1 and releases[0].get("state")? is "skipped" and releases[0].get("repository")? is "acme/tool"
   let bad_release = command(cli, ["release", "--workers", "0", "--catalog", f"{catalog}"], warm_variables)?
   expect(bad_release, 2, "release worker refusal")
   fail "release did not reject zero workers" unless "--workers must be at least one" in bad_release.stderr
@@ -181,5 +193,5 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let bad_pin = command(cli, ["pins", "refresh", "--only", "not-a-group", "--catalog", f"{catalog}"], warm_variables)?
   expect(bad_pin, 2, "pin group refusal")
   fail "pins did not reject an unknown group" unless "unknown pin group" in bad_pin.stderr
-  print "python-free cold and warm bootstrap, fleet, sync, status, push, clean, gc, lint, rules and fix checks passed"
+  print "python-free cold and warm bootstrap, fleet, sync, status, upgrades, release, push, clean, gc, lint, rules and fix checks passed"
 }

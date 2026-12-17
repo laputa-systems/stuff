@@ -885,10 +885,6 @@ def repository(client: Client, name: str) -> Repository:
     return parse(client.get(repo_path(name)), Repository, "repository")
 
 
-def workflow_run(client: Client, name: str, run_id: int) -> WorkflowRun:
-    return parse(client.get(f"{repo_path(name)}/actions/runs/{run_id}"), WorkflowRun, "workflow run")
-
-
 def workflow_jobs(client: Client, name: str, run_id: int) -> WorkflowJobs:
     jobs: list[WorkflowJob] = []
     totals: set[int] = set()

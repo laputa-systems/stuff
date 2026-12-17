@@ -31,7 +31,7 @@ import pytest
 from exposed_origin import exposed_origin
 from git_helpers import git, make_parent, make_remote
 
-from repomod import checkout_sync, cli, fleet_api, ghapi, github, paths, substitutes, xsh_runtime
+from repomod import checkout_sync, cli, fleet_api, github, paths, substitutes, xsh_runtime
 from repomod.catalog import load_catalog, remove_repository
 from repomod.cmd import deps as deps_cmd
 from repomod.cmd import fix as fix_cmd
@@ -229,6 +229,17 @@ def test_native_dry_run_never_invokes_a_python_write(
     monkeypatch.setattr(cli, "_" + args[0], lambda _: pytest.fail("dry-run reached the Python write handler"))
     assert cli.main() == 2
     assert "require a supported native dry-run invocation" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("extra", [[], ["--propagate"]])
+def test_release_rejects_rollback(
+    extra: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("REPOMOD_ENGINE", "python")
+    monkeypatch.setattr(sys, "argv", ["repomod", "release", "--repo", "acme/tool", *extra])
+    monkeypatch.setattr(cli, "_release", lambda _: pytest.fail("rollback reached the hand-off"))
+    assert cli.main() == 2
+    assert capsys.readouterr().err == "repomod: release runs only in XSH: unset REPOMOD_ENGINE\n"
 
 
 def test_installed_repomod_runs_native_substitute(xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -515,21 +526,17 @@ def test_release_read_only_preflight(
         assert target["detail"] == "checkout is dirty"
         assert (checkout / "keep").read_text() == "local"
         return
-    catalog = load_catalog(catalog_path)
-    oracle = release_cmd.ReleaseTarget(
-        repository=catalog.repositories[0], workflow=None, remote=RemoteRepository("acme/tool", "main", sha, False),
-        tag=None, state="skipped", detail="pending",
-    )
-    gate = f"CI on {sha[:12]} is failed" if scenario == "red" else None
-    monkeypatch.setattr(release_cmd, "_ci_gate_detail", lambda *_: gate)
-    monkeypatch.setattr(release_cmd.github, "release_tag_exists", lambda *_: scenario == "released")
-    monkeypatch.setattr(release_cmd, "_attach_run", lambda *_: False)
-    monkeypatch.setattr(release_cmd.github, "dispatch_workflow", lambda *_: None)
-    release_cmd._dispatch_target(catalog, oracle)
-    if oracle.state == "dispatched":
-        oracle.state = "planned"
-    assert human.stdout.splitlines()[0] == release_cmd._label(oracle)
-    assert (target["workflow"], target["tag"]) == (oracle.workflow, oracle.tag)
+    tag = f"release-{sha}" if state in {"planned", "exists"} else None
+    detail = {
+        "skipped": "no dispatchable release workflow",
+        "blocked": f"CI on {sha[:12]} is failed",
+        "planned": f"{tag} on main",
+        "exists": tag,
+    }[state]
+    assert target["detail"] == detail
+    assert human.stdout.splitlines()[0] == f"{state:<10} acme/tool  {detail}"
+    assert target["workflow"] == (None if state == "skipped" else "release.yml")
+    assert target["tag"] == tag
 
 
 def test_sync_applies_only_safe_changes(
@@ -2057,12 +2064,12 @@ def test_runtime_pin_covers_each_host_and_matches_ci() -> None:
 
 
 COMMIT_TAG_WORKFLOW = "on: workflow_dispatch\nenv: {TAG: 'release-${{ github.sha }}'}\n"
-RELEASE_ORACLE = (
-    "import sys; from pathlib import Path; from repomod import paths, cli, ghapi, github\n"
-    "from repomod.cmd import release\n"
-    "paths.CATALOG = Path(sys.argv.pop(1)); release._POLL_INTERVAL_SECONDS = 0\n"
-    "with github.request_client(ghapi.Client(ghapi.HttpTransport.from_environment())):\n"
-    "    raise SystemExit(cli.main(sys.argv[1:]))"
+INSTALLED_RELEASE = (
+    "import sys; from pathlib import Path; from repomod import paths, cli, xsh_runtime\n"
+    "paths.CATALOG = Path(sys.argv.pop(1))\n"
+    "runtime = Path(sys.argv.pop(1))\n"
+    "xsh_runtime.executable = lambda: runtime\n"
+    "raise SystemExit(cli.main())"
 )
 
 
@@ -2152,17 +2159,17 @@ class ReleaseWorld:
         return {**kept, "XDG_CACHE_HOME": str(self.root / engine), "TERM": "xterm"}
 
     def command(self, engine: str, args: list[str]) -> list[str]:
-        if engine == "python":
-            return [sys.executable, "-c", RELEASE_ORACLE, str(self.catalog()), "release", *args]
+        if engine == "installed":
+            return [sys.executable, "-c", INSTALLED_RELEASE, str(self.catalog()), self.xsh, "release", *args]
         return [self.xsh, str(CLI), "release", "--catalog", str(self.catalog()), *args]
 
     def writes(self) -> list[str]:
         return [call for call in self.github.calls if call.startswith("POST ") and call != "POST graphql"]
 
     def both(self, args: list[str]) -> tuple[subprocess.CompletedProcess[str], list[str]]:
-        """Run both engines from the same GitHub state and require the same output and the same writes."""
+        """Require identical output and writes from the installed and direct commands."""
         results = []
-        for engine in ("python", "xsh"):
+        for engine in ("installed", "xsh"):
             self.github.calls.clear()
             self.github.dispatched.clear()
             completed = subprocess.run(
@@ -2239,7 +2246,7 @@ def test_release_redraws_its_lines_on_a_terminal(releases: ReleaseWorld) -> None
     releases.github.add("acme/published", tag_status=200)
     args = ["--repo", "going", "--repo", "published"]
 
-    expected = on_terminal(releases.command("python", args), releases.environment("python"), 100)
+    expected = on_terminal(releases.command("installed", args), releases.environment("installed"), 100)
     actual = on_terminal(releases.command("xsh", args), releases.environment("xsh"), 100)
 
     assert actual == expected
@@ -2294,7 +2301,7 @@ def test_propagate_reads_its_releases_from_xsh(
         no_auto_merge=False,
     )
     handed: dict[str, list[tuple[object, ...]]] = {}
-    for engine in (None, "python"):
+    for engine in (None, "xsh"):
         if engine is None:
             monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
         else:
@@ -2309,19 +2316,18 @@ def test_propagate_reads_its_releases_from_xsh(
             remote = target.remote
             assert remote is not None
             seen.append((
-                target.repository, target.state, target.detail, target.workflow, remote.sha, remote.default_branch,
+                target.repository, target.state, target.workflow, remote.sha, remote.default_branch,
                 remote.error,
             ))
             return False
 
         monkeypatch.setattr(release_cmd, "_hand_off", hand_off)
         capfd.readouterr()
-        with github.request_client(ghapi.Client(ghapi.HttpTransport.from_environment())):
-            assert release_cmd._release(args) == 1
+        assert release_cmd._release(args) == 1
         assert capfd.readouterr().out.splitlines()[-1] == "summary: ok 1; failed 1; skipped 1"
         handed[str(engine)] = seen
 
-    assert handed["None"] == handed["python"]
+    assert handed["None"] == handed["xsh"]
     assert [row[1] for row in handed["None"]] == ["exists", "skipped", "blocked"]
     assert releases.writes() == []
 
