@@ -145,7 +145,7 @@ cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = [], pr
   json_output(result?)
 }
 
-cli main rule plan(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, env, error, io] with {
+cli main rule plan(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, process, env, error, io] with {
   name: "repomod rule plan",
   help: "Print one native rule's fix plan (path to new contents) as JSON.",
   parameters: {

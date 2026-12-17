@@ -15,6 +15,7 @@ use retention
 use runners
 use rust_collections
 use rust_profiles
+use rust_toolchain
 use tools_lock
 use workflow_checkout
 use workflow_make
@@ -93,6 +94,9 @@ export pure registry() -> List[Rule] {
     entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
     entry("fork-workflow-names", "Require forks to use fleet workflow names", all_of: ["fork"]),
+    Rule(id: "rust-toolchain", description: "Require the pinned nightly Rust toolchain and rust-src and clippy components",
+      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): enforce rust toolchain policy",
+      allowed_paths: ["rust-toolchain.toml"]),
     Rule(id: "rust-release-profiles", description: "Require thin release profiles for CI and fat dist profiles for prereleases",
       all_of: [], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): enforce release and dist profiles",
       allowed_paths: ["Cargo.toml"]),
@@ -136,6 +140,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "gha-macos" => runners.check(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.check(id, directory, repository.name, repository.tags)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
+    "rust-toolchain" => rust_toolchain.check(directory, repository.name, repository.tags)
     "rust-release-profiles" => rust_profiles.check(directory, repository.name, repository.tags)
     "release-archive-format" => release_archive.check(directory, repository.name, repository.tags, repository.private)
     "rust-collections" => rust_collections.check(directory, repository.name, repository.tags)
@@ -146,12 +151,13 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
 }
 
 ## Ask one rule's fixer for its plan. A fixer reads the checkout and never writes to it.
-export proc plan(id: Str, directory: Path, repository: Repo) [fs, env, error] -> Result[FixPlan, Error] {
+export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, error] -> Result[FixPlan, Error] {
   let rule = find(id)?
   fail f"rule {id} has no fixer" unless rule.fixer
   match id {
     "gha-macos" => runners.plan(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
+    "rust-toolchain" => rust_toolchain.plan(directory, repository.name, repository.tags)
     "rust-release-profiles" => rust_profiles.plan(directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.plan_policy(directory, tools_lock.policy_file())
     else => fail f"rule {id} declares a fixer that is not registered"

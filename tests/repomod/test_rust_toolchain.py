@@ -8,15 +8,15 @@ import pytest
 from repomod import paths
 from repomod.policy import validate_ignored_rules
 from repomod.rules import rules
-from repomod.rules.rust_toolchain import (
-    _CHANNEL,
-    _REQUIRED_COMPONENTS,
-    _analysis,
-    _findings,
-    _fix,
-    _read_config,
-)
 from repomod.types import RepoId, Repository
+
+_rule = next(rule for rule in rules() if rule.id == "rust-toolchain")
+_findings = _rule.check
+
+
+def _fix(root: Path, project: Repository) -> dict[str, str]:
+    assert _rule.fix is not None
+    return _rule.fix(root, project)
 
 
 def repository(*tags: str) -> Repository:
@@ -115,13 +115,11 @@ def test_malformed_or_non_table_toolchain_config_needs_manual_repair(
     project = repository("rust")
 
     findings = _findings(tmp_path, project)
-    message, fixable = _analysis(_read_config(tmp_path))
 
     assert len(findings) == 1
     assert findings[0].fixable is False
-    assert message is not None
-    assert fixable is False
-    with pytest.raises(ValueError, match=r"cannot fix rust-toolchain\.toml"):
+    assert findings[0].message
+    with pytest.raises(RuntimeError, match=r"cannot fix rust-toolchain\.toml"):
         _fix(tmp_path, project)
 
 
@@ -141,7 +139,7 @@ def test_symlinked_toolchain_config_is_reported_without_following_or_fixing(
     assert findings[0].message == "rust-toolchain.toml is a symlink"
     assert findings[0].fixable is False
     assert target.read_bytes() == before
-    with pytest.raises(ValueError, match=r"cannot fix rust-toolchain\.toml"):
+    with pytest.raises(RuntimeError, match=r"cannot fix rust-toolchain\.toml"):
         _fix(tmp_path, project)
 
 
@@ -149,9 +147,12 @@ def test_non_rust_repository_does_not_receive_toolchain_policy(tmp_path: Path) -
     assert _findings(tmp_path, repository("python")) == []
 
 
-def test_policy_guide_matches_rust_toolchain_rule_constants() -> None:
+def test_policy_guide_matches_rust_toolchain_rule_constants(tmp_path: Path) -> None:
+    plan = _fix(tmp_path, repository("rust"))
+    toolchain = tomllib.loads(plan["rust-toolchain.toml"])["toolchain"]
     guide = paths.ROOT / "docs" / "policy-development.md"
     contents = guide.read_text(encoding="utf-8")
 
-    assert f"pin `{_CHANNEL}`" in contents
-    assert f"include `{_REQUIRED_COMPONENTS[0]}` and `{_REQUIRED_COMPONENTS[1]}`" in contents
+    assert f"pin `{toolchain['channel']}`" in contents
+    first, second = toolchain["components"]
+    assert f"include `{first}` and `{second}`" in contents

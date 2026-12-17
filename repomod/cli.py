@@ -24,7 +24,7 @@ _XSH_ONLY = frozenset({
     "ci", "clean", "discover", "gc", "loc", "merge", "musl", "pins", "push", "status", "sync", "tools", "topics",
     "upgrades",
 })
-_NATIVE_FIXERS = frozenset({"gha-macos", "gha-ubuntu", "rust-release-profiles", "tools-lock"})
+_NATIVE_FIXERS = frozenset({"gha-macos", "gha-ubuntu", "rust-release-profiles", "rust-toolchain", "tools-lock"})
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "cache-read-without-write", "fork-workflow-names", "mdtool", "mirrored-docs", "repo-integrity", "repo-template",
     "coverage-target", "mutation-lane", "strict-profile", "strict-typing-profile",

@@ -30,7 +30,6 @@ from repomod.rules.python_network import python_network_rules
 from repomod.rules.python_standard import python_standard_rules
 from repomod.rules.registry_sources import registry_sources_rules
 from repomod.rules.release import release_rules
-from repomod.rules.rust_toolchain import rust_toolchain_rules
 from repomod.rules.shell_portability import shell_portability_rules
 from repomod.rules.template import template_rules
 from repomod.rules.tools_lock import tools_lock_rules
@@ -138,7 +137,14 @@ def rules() -> tuple[Rule, ...]:
         *laputa_rustix_rules(),
         *release_rules(),
         native_rule("release-archive-format", "Require tar.xz release archives", TagPredicate()),
-        *rust_toolchain_rules(),
+        native_rule(
+            "rust-toolchain",
+            "Require the pinned nightly Rust toolchain and rust-src and clippy components",
+            TagPredicate(),
+            fixer=True,
+            commit_message="chore(repomod): enforce rust toolchain policy",
+            allowed_paths=("rust-toolchain.toml",),
+        ),
         native_rule(
             "rust-release-profiles",
             "Require thin release profiles for CI and fat dist profiles for prereleases",
