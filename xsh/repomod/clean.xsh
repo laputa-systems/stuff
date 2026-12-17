@@ -39,25 +39,29 @@ proc remove_contents(root: FsRoot) {
     let listing = root.children(p".")?
     fail "artifact directory enumeration failed" unless listing.enumeration_succeeded or listing.state == "truncated"
     for child in listing.children {
-      let info = root.stat(child)?
-      if info.kind == "dir" {
-        let sub = root.open_root(child)?
-        let observed = sub.stat(p".")?
-        if observed.dev != info.dev or observed.ino != info.ino {
-          sub.close()
-          fail "artifact directory changed during removal"
-        }
-        let removed = remove_contents(sub)
-        sub.close()
-        let _ = removed?
-        let final = root.stat(child)?
-        fail "artifact directory changed during removal" when final.dev != info.dev or final.ino != info.ino
-        root.remove(child, dir: true)
-      } else {
-        root.remove(child)
+      let attempt = remove_entry(root, child)
+      if let Err(problem) = attempt {
+        fail problem.message unless problem is NotFound
       }
     }
     break when listing.enumeration_succeeded
+  }
+  Ok()
+}
+
+proc remove_entry(root: FsRoot, child: RelPath) -> Result[Unit, Error] {
+  let info = root.stat(child)?
+  if info.kind == "dir" {
+    let sub = root.open_root(child)?
+    defer { sub.close() }
+    let observed = sub.stat(p".")?
+    fail "artifact directory changed during removal" when observed.dev != info.dev or observed.ino != info.ino
+    remove_contents(sub)
+    let final = root.stat(child)?
+    fail "artifact directory changed during removal" when final.dev != info.dev or final.ino != info.ino
+    root.remove(child, dir: true)
+  } else {
+    root.remove(child)
   }
   Ok()
 }
