@@ -115,3 +115,10 @@ test rustdoc_paths_filter_only_valid_qualified_links {
   let rows = mdtool.interpret("acme/demo", [], [], lines.join("\n"), "", 1)
   assert [row.message for row in rows] == ["L005 missing: undefined", "L005 missing: a::"]
 }
+
+test boolean_locations_are_not_numeric {
+  let record = "{\"code\":\"L001\",\"severity\":\"error\",\"file\":\"README.md\",\"line\":true,\"col\":2,\"message\":\"missing\",\"target\":\"x\"}"
+  let rows = mdtool.interpret("acme/demo", [], [], record, "", 1)
+  assert rows.len() == 1
+  assert rows[0].message == "L001 missing: x"
+}
