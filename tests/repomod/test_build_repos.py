@@ -9,7 +9,6 @@ from test_binary_release import binary_workflow, write_rust_executable
 
 from repomod.rules import rules
 from repomod.rules.binary_release import has_binary_release_contract
-from repomod.rules.release_notes import render_workflow_step
 from repomod.types import Finding, RepoId, Repository
 
 SHA = "0123456789abcdef" * 4
@@ -33,7 +32,10 @@ def check(rule_id: str, root: Path, repo: Repository) -> list[Finding]:
 
 
 def release_workflow() -> str:
-    notes = "\n".join(render_workflow_step(6))
+    captured = Path(__file__).parent / "fixtures/binary_release/ish_archive/release.yml"
+    source = captured.read_text(encoding="utf-8")
+    start = source.index("      - name: Write release notes")
+    notes = source[start:source.index("\n\n", start)]
     return (
         "name: release\n"
         "on:\n"

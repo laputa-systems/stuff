@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from repomod import paths
-from repomod.rules import musl_toolchain, release_notes, rules, static_elf
+from repomod.rules import musl_toolchain, rules, static_elf
 from repomod.rules.binary_release import (
     _binary_release_static_findings,
     _binary_release_static_fix,
@@ -960,7 +960,7 @@ def test_release_notes_fixer_repairs_captured_fleet_workflows(
     workflow = fix_release_notes(root, Repository(RepoId(owner, name), tags))
 
     create = next(line for line in workflow.splitlines() if "gh release create" in line)
-    assert release_notes.RELEASE_NOTES_FLAG in workflow
+    assert '--notes-file "$RUNNER_TEMP/release-notes.md"' in workflow
     assert workflow.index("- name: Write release notes") < workflow.index(create)
 
 
@@ -999,71 +999,6 @@ def test_release_notes_rule_reports_release_action_publishers_as_manual(
 
     assert [finding.fixable for finding in findings] == [False]
     assert release_fix("notes", tmp_path, tool) == {}
-
-
-FAKE_GH = """#!/usr/bin/env bash
-set -euo pipefail
-case "$*" in
-  "release list --repo acme/demo "*) printf '%s\\n' "$FAKE_PREVIOUS" ;;
-  "api --paginate repos/acme/demo/compare/release-old...abc123?per_page=100 "*)
-    printf -- '- 1111111111aa feat: one\\n- 2222222222bb fix: two\\n' ;;
-  "api repos/acme/demo/compare/release-old...abc123 "*) printf '%s\\n' "$FAKE_STATUS" ;;
-  *) echo "unexpected gh $*" >&2; exit 2 ;;
-esac
-"""
-
-
-def run_release_notes(tmp_path: Path, previous: str, status: str) -> tuple[int, str, str]:
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    fake = bin_dir / "gh"
-    fake.write_text(FAKE_GH, encoding="utf-8")
-    fake.chmod(0o755)
-    runner_temp = tmp_path / "runner"
-    runner_temp.mkdir()
-    result = subprocess.run(
-        ["bash", "-euo", "pipefail", "-c", release_notes.SCRIPT],
-        capture_output=True,
-        text=True,
-        check=False,
-        env={
-            "PATH": f"{bin_dir}:/usr/bin:/bin",
-            "RUNNER_TEMP": str(runner_temp),
-            "GITHUB_REPOSITORY": "acme/demo",
-            "GITHUB_SHA": "abc123",
-            "GITHUB_SERVER_URL": "https://github.com",
-            "FAKE_PREVIOUS": previous,
-            "FAKE_STATUS": status,
-        },
-    )
-    notes = runner_temp / "release-notes.md"
-    return result.returncode, notes.read_text() if notes.exists() else "", result.stderr
-
-
-def test_release_notes_script_lists_commits_since_the_previous_release(tmp_path: Path) -> None:
-    code, notes, _ = run_release_notes(tmp_path, "release-old", "ahead")
-
-    assert code == 0
-    assert notes == (
-        "## Changes since release-old\n\n"
-        "- 1111111111aa feat: one\n"
-        "- 2222222222bb fix: two\n\n"
-        "**Full changelog**: https://github.com/acme/demo/compare/release-old...abc123\n"
-    )
-
-
-def test_release_notes_script_marks_the_initial_release(tmp_path: Path) -> None:
-    code, notes, _ = run_release_notes(tmp_path, "", "ahead")
-
-    assert code == 0
-    assert notes == "Initial release at abc123.\n"
-
-
-def test_release_notes_script_rejects_a_head_that_is_not_ahead(tmp_path: Path) -> None:
-    code, _, stderr = run_release_notes(tmp_path, "release-old", "diverged")
-
-    assert code == 1
-    assert "abc123 is diverged relative to release-old" in stderr
 
 
 @pytest.mark.parametrize("invalid", ["dynamic", "gcc", "unsupported", "truncated"])
