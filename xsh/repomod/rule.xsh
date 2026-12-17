@@ -6,6 +6,7 @@
 ##! fixer or a validator. `apply.xsh` turns a plan into a checked commit.
 
 use alpine_repository
+use build_release
 use build_repos
 use cargo_release
 use finding
@@ -77,6 +78,7 @@ pure runner(id: Str, description: Str, message: Str) -> Rule {
 export pure registry() -> List[Rule] {
   [
     entry("build-make-targets", "Require build, verify, lint, and clean targets in build repositories", all_of: ["build"]),
+    entry("build-release-standard", "Check the standard release workflow of build repositories", all_of: ["build"]),
     entry("build-locks", "Check the pinned-input lock files of build repositories", all_of: ["build"]),
     entry("cache-read-without-write", "Report workflow caches that are read but never written"),
     entry("strict-typing-profile", "Require the fleet-wide strict typing settings where the deslop pass adopted them"),
@@ -176,6 +178,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
   match id {
     "strict-typing-profile" | "make-coverage-target" | "mutation-lane" | "coverage-target" | "strict-profile" => retention.check(id, directory, repository.name, repository.tags)
     "build-make-targets" => build_repos.make_targets(directory, repository.name, repository.private)
+    "build-release-standard" => build_release.check(directory, repository.name, repository.tags, repository.private)
     "build-locks" => build_repos.locks(directory, repository.name, repository.private)
     "cache-read-without-write" => workflows.caches(directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.check_policy(directory, repository.name, tools_lock.policy_file())

@@ -6,7 +6,6 @@ from repomod.rules.actions import action_rules
 from repomod.rules.audit_findings import audit_finding_rules
 from repomod.rules.audit_upgrades import audit_upgrade_rules
 from repomod.rules.binary_release import binary_release_rules
-from repomod.rules.build_repos import build_repo_rules
 from repomod.rules.buildlib import buildlib_rules
 from repomod.rules.ci_workflow import ci_workflow_rules
 from repomod.rules.compile_cache import compile_cache_rules
@@ -53,7 +52,21 @@ def rules() -> tuple[Rule, ...]:
         *audit_finding_rules(),
         *audit_upgrade_rules(),
         *binary_release_rules(),
-        *build_repo_rules(),
+        native_rule(
+            "build-make-targets",
+            "Require build, verify, lint, and clean targets in build repositories",
+            TagPredicate(all_of=frozenset({"build"})),
+        ),
+        native_rule(
+            "build-locks",
+            "Check the pinned-input lock files of build repositories",
+            TagPredicate(all_of=frozenset({"build"})),
+        ),
+        native_rule(
+            "build-release-standard",
+            "Check the standard release workflow of build repositories",
+            TagPredicate(all_of=frozenset({"build"})),
+        ),
         *buildlib_rules(),
         native_rule(
             "cache-read-without-write",

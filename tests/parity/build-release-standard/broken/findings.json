@@ -1,0 +1,110 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "build release must trigger only on workflow_dispatch",
+    "repository": "acme/tool",
+    "rule": "build-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "build release needs a preflight job that rejects refs other than the default branch",
+    "repository": "acme/tool",
+    "rule": "build-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "build release must publish under the release-${{ github.sha }} tag",
+    "repository": "acme/tool",
+    "rule": "build-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "build release must run the shared 'Write release notes' step before gh release create and pass --notes-file \"$RUNNER_TEMP/release-notes.md\"",
+    "repository": "acme/tool",
+    "rule": "build-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "build release must publish with gh release create",
+    "repository": "acme/tool",
+    "rule": "build-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "build release must publish a SHA256SUMS file",
+    "repository": "acme/tool",
+    "rule": "build-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "build release must check SHA256SUMS with sha256sum -c before publishing",
+    "repository": "acme/tool",
+    "rule": "build-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "build release must publish .tar.xz archives",
+    "repository": "acme/tool",
+    "rule": "build-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "build release must publish .manifest.json manifests",
+    "repository": "acme/tool",
+    "rule": "build-release-standard",
+    "severity": "error"
+  }
+]
