@@ -13,6 +13,7 @@ use lint
 use discover
 use loc
 use merge
+use musl
 use ownedpolicy
 use pins
 use push
@@ -41,7 +42,7 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, push, gc, clean, discover, merge, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: "Native repomod commands include status, sync, push, gc, clean, discover, merge, musl build, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
@@ -361,6 +362,22 @@ cli main gc(catalog = catalog_file(), dry_run = false, force = false, workers = 
   for row in rows { print f"{row.repository}: {row.action}: {row.message}" }
   if rows.is_empty() { print "no unreferenced checkouts" }
   exit 1 unless [row for row in rows if row.failed].is_empty()
+}
+
+cli main musl build(platform: Str, output = p".work/oci/musl") [fs, env, process, io, error] with {
+  name: "repomod musl build",
+  help: "Build the canonical musl image as a local OCI layout for linux/amd64 or linux/arm64.",
+  parameters: {platform: {form: "--platform PLATFORM"}},
+} {
+  guard platform in ["linux/amd64", "linux/arm64"] else {
+    io.write_stderr("repomod: --platform must be linux/amd64 or linux/arm64\n")
+    exit 2
+  }
+  guard let code = musl.run_build(catalog_file().parent().parent(), platform, output) else { |problem|
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+  exit code
 }
 
 cli main merge(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], dry_run = false, workers = 4) [fs, env, process, net, time, io, error] with {

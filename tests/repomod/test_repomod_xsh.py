@@ -117,6 +117,7 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("pins refresh --check", False),
     ("sync --dry-run", True),
     ("sync", True),
+    ("musl build --platform linux/amd64", True),
     ("merge --dry-run --repo acme/tool", True),
     ("discover --owner acme --json", True),
     ("lint --rule workflow-redundancy", True),
