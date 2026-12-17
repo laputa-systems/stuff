@@ -119,7 +119,9 @@ pure targeted(raw_os: Any, raw_cpu: Any) -> Bool {
   }
   true
 }
-pure documents(text: Str) -> Result[List[Object], Error] {
+
+## Decode the mapping documents in a validated pnpm lock stream.
+export pure documents(text: Str) -> Result[List[Object], Error] {
   # Validate the entire YAML stream before decoding each document with the native decoder.
   let _ = yaml.compose(text)?
   var output: List[Object] = []
