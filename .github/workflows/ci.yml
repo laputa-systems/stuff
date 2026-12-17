@@ -205,6 +205,25 @@ jobs:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
 
+  # Node and CPython keep dynamic musl by owner decision; qualify the exact locked archives'
+  # ELF closure, musl provenance and native-module smoke on each Linux architecture.
+  dynamic-musl:
+    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, ubuntu-26.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: qualify the locked dynamic-musl products
+        env:
+          XSH_MODULE_PATH: ${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
+        run: sh fleet/xsh scripts/dynamic_musl_cli.xsh node cpython --work "$RUNNER_TEMP/dynamic-musl" --smoke
+
   pipeline-independence:
     if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-26.04
