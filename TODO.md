@@ -376,15 +376,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** repomod
 - **Effort:** M
 
-### STUF-212 · P3 · fleet api apply writes a new campaign pause as a trailing table the Python catalog reader rejects
-
-- **Area:** fleet
-- **Where:** xsh/fleet/api.xsh (apply writer), repomod/catalog.py (parse_catalog)
-- **Problem:** Applying a campaign change that adds a pause (laputa-systems/stuff#364) wrote it as a [campaigns.xsh-sx.pause] table at the end of fleet/catalog.toml, after [archived]. fleet validate accepted it, but tests/repomod/test_repomod_xsh.py::test_archive_record_matches_python_on_the_fleet_catalog failed in CI with "campaigns.xsh-sx.pause must be an object". The inline form every other pause uses passes.
-- **Recommendation:** Make the apply writer emit a new nested table inline (or within its parent table), as existing records are written, and add a test that applies a campaign pause and then runs the Python catalog reader on the result.
-- **Fix with:** Reproduce by applying the xsh-sx pause from #364 against the pre-merge catalog, then run the archive-record parity test.
-- **Effort:** S
-
 ### STUF-213 · P3 · fleet claim migrate can outrank a newer v2 claim or shorten a renewed one
 
 - **Area:** Fleet claims

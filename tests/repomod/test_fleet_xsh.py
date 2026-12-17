@@ -22,7 +22,7 @@ from exposed_origin import exposed_origin
 from fleet_pulls_fake import TOKEN, Pull, World, claim, serve
 
 from repomod import paths, xsh_runtime
-from repomod.catalog import atomic_write
+from repomod.catalog import atomic_write, parse_catalog
 from repomod.fleet_api import desired_state, dispatch, main
 from repomod.fleet_intent import intent_revision
 from repomod.fleet_views import SCHEMA, inventory, normalize_snapshot, project
@@ -335,6 +335,32 @@ def test_installed_apply_matches_python(xsh: str, tmp_path: Path, monkeypatch: p
     assert tomllib.loads(catalog.read_text()) == tomllib.loads(oracle.read_text())
     assert "# fleet rationale" in catalog.read_text()
     assert "# retained policy note" in catalog.read_text()
+
+
+def test_apply_writes_a_new_campaign_pause_inline_in_its_table(xsh: str, tmp_path: Path) -> None:
+    catalog = tmp_path / "catalog.toml"
+    before = paths.CATALOG.read_text()
+    catalog.write_text(before)
+    data = tomllib.loads(before)
+    name, campaign = next((key, value) for key, value in data["campaigns"].items() if "pause" not in value)
+    pause = {"scope": "all work", "reason": "test", "source": "test", "resume": "test"}
+    desired = {**campaign, "disposition": "paused", "pause": pause}
+    request = {
+        "schema": SCHEMA, "op": "apply", "expected_intent_revision": intent_revision(data),
+        "changes": [{"kind": "campaign", "id": name, "desired": desired}],
+    }
+
+    run = run_xsh(xsh, ["api", "--catalog", str(catalog)], request)
+
+    assert run.returncode == 0, run.stderr
+    after = catalog.read_text()
+    assert f"[campaigns.{name}.pause]" not in after
+    header = after.index(f"[campaigns.{name}]\n")
+    assert "\npause = {" in after[header : after.index("\n[", header + 1)]
+    assert tomllib.loads(after)["campaigns"][name] == desired
+    truncated = after[: after.index("\n[archived]\n") + 1]
+    assert tomllib.loads(truncated)["campaigns"][name]["pause"] == pause
+    parse_catalog(catalog, after, {**os.environ, "REPOMOD_ROOT": str(paths.ROOT)})
 
 
 def test_apply_waits_for_python_directory_lock(xsh: str, tmp_path: Path) -> None:
